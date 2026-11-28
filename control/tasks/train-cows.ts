@@ -79,24 +79,6 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
         phase('combat-banking');
         const slotsBefore = sdk.getInventory().length;
         const coinsBefore = sdk.findInventoryItem(/^coins$/i)?.count ?? 0;
-        reportTaskActivity('Walking to the Al Kharid toll gate');
-        const gateApproach = await bot.walkTo(3267, 3228, 1);
-        if (!gateApproach.success) throw new Error(gateApproach.message);
-        const gate = sdk.getState()?.nearbyLocs.find(loc => /gate/i.test(loc.name) && loc.x >= 3267 && loc.x <= 3270 && Math.abs(loc.z - 3228) <= 2);
-        if (!gate) throw new Error('Al Kharid toll gate not found');
-        reportTaskActivity('Crossing the Al Kharid toll gate');
-        await sdk.sendInteractLoc(gate.x, gate.z, gate.id, 1);
-        await sdk.waitForTicks(2);
-        for (let i = 0; i < 10; i++) {
-            const dialog = sdk.getState()?.dialog;
-            if (!dialog?.isOpen) break;
-            const yes = dialog.options.find(option => /^yes\b/i.test(option.text));
-            if (!yes && dialog.options.some(option => /^(no|cancel)\b/i.test(option.text))) break;
-            await sdk.sendClickDialog(yes?.index ?? 0);
-            await sdk.waitForTicks(1);
-        }
-        const crossed = await bot.walkTo(3277, 3227, 2);
-        if (!crossed.success) throw new Error(crossed.message);
         reportTaskActivity('Walking to Al Kharid Bank');
         const walked = await bot.walkTo(3269, 3167, 3);
         if (!walked.success) throw new Error(walked.message);

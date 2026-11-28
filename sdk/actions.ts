@@ -8,6 +8,7 @@ import { throwIfExecutionAborted, withExecutionDeadline } from './execution-cont
 import { GEActions } from './ge-actions';
 import type { GEOfferRequest, GEActionResult } from './ge-types';
 import { ActionHelpers, ALREADY_FIGHTING_REFUSALS, NO_RUNES_REFUSALS } from './actions-helpers';
+import { alKharidTollOnSegment, isAlKharidTollDialog, isAlKharidTollTile } from './al-kharid-toll';
 import type {
     ActionResult,
     BotWorldState,
@@ -1100,7 +1101,8 @@ export class BotActions {
         };
         const stale = await ensureFreshState();
         if (stale) return stale;
-        await this.dismissBlockingUI();
+        const beforeWalk = this.sdk.getState();
+        if (!beforeWalk?.dialog || !isAlKharidTollDialog(beforeWalk)) await this.dismissBlockingUI();
 
         const state = this.sdk.getState();
         if (!state?.player || state.inGame === false) return { success: false, message: 'No in-game player state' };
@@ -1166,11 +1168,14 @@ export class BotActions {
             return false;
         };
 
-        for (let i = 0; i < MAX_ITERATIONS; i++) {
+        route: for (let i = 0; i < MAX_ITERATIONS; i++) {
             const stale = await ensureFreshState();
             if (stale) return stale;
             const dead = diedEnRoute();
             if (dead) return dead;
+            const current = this.sdk.getState();
+            if (current?.player) pos = { x: current.player.worldX, z: current.player.worldZ };
+            if (distTo(pos) <= tolerance) return { success: true, message: 'Arrived' };
 
             // Try pathfinding (with one retry)
             let path = await this.sdk.sendFindPath(x, z, 500);
@@ -1187,6 +1192,17 @@ export class BotActions {
                     console.error(`[walkTo] PATHFINDING FAILED: ${reason} - from (${pos.x}, ${pos.z}) to (${x}, ${z})`);
                     return { success: false, message: `No path to (${x}, ${z}) from (${pos.x}, ${pos.z}): ${reason}` };
                 }
+            }
+
+            const tollCrossings = new Map(path.waypoints.flatMap((waypoint, index, points) => {
+                if (waypoint.level !== 0) return [];
+                const gate = alKharidTollOnSegment(points[index - 1] ?? pos, waypoint);
+                return gate ? [[waypoint, gate] as const] : [];
+            }));
+            if (!tollCrossings.size && current?.dialog && isAlKharidTollDialog(current)) {
+                const closed = await this.sdk.sendCloseModal();
+                if (!closed.success) return closed;
+                await this.sdk.waitForCondition(next => !next.dialog.isOpen, 5000);
             }
 
             // A partial path (reachedDestination=false) stopping short of the
@@ -1213,7 +1229,7 @@ export class BotActions {
             lastPartialEnd = partial ? { x: endWp.x, z: endWp.z } : null;
 
             // Identify doors the path crosses through so we can open them proactively
-            const requiredDoors = path.doors ?? [];
+            const requiredDoors = (path.doors ?? []).filter(door => door.level !== 0 || !isAlKharidTollTile(door.x, door.z));
             const requiredDoorKeys = new Set(requiredDoors.map(d => `${d.x},${d.z}`));
 
             // Walk waypoints
@@ -1222,6 +1238,14 @@ export class BotActions {
             for (const wp of path.waypoints) {
                 const stale = await ensureFreshState();
                 if (stale) return stale;
+                const toll = tollCrossings.get(wp);
+                if (toll && !this.sdk.isDoorTemporarilyBlocked(0, toll.x, toll.z)) {
+                    const result = await this.helpers.openDoorAt(toll.x, toll.z);
+                    if (result === 'reroute') {
+                        lastPartialEnd = null;
+                        continue route;
+                    }
+                }
                 // Proactively open doors the path requires — only when we're close enough to see them
                 if (requiredDoorKeys.size > 0) {
                     const wpDoorKey = `${wp.x},${wp.z}`;

@@ -557,13 +557,8 @@ async function makeUnfiredBowl(ctx: QuestContext) {
 }
 
 async function crossAlKharidToll(ctx: QuestContext, east: boolean) {
-    const { sdk } = ctx;
-    const arrived = () => (position(ctx).worldX >= 3268) === east;
-    if (arrived()) return;
-    await walk(ctx, east ? 3267 : 3268, 3227, 0);
-    await activate(ctx, [2882], 3268, 3227, 'Ask the border guard to cross the Al Kharid toll gate', { walkFirst: false });
-    await continueDialog(ctx, [/^yes,?\s+ok\.?$/i]);
-    await sdk.waitForCondition(arrived, 8000);
+    if ((position(ctx).worldX >= 3268) === east) return;
+    await walk(ctx, east ? 3277 : 3263, 3227, 0);
     auditEvent('check', 'dragon-slayer-al-kharid-crossing', { outcome: 'complete', east });
 }
 
