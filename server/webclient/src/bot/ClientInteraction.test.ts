@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import '../lite/dom-shim.js';
 
 import { ClientProt } from '#/io/ClientProt.js';
@@ -20,6 +20,18 @@ const { BotSDK } = await import('../../../../sdk/index.js');
 
 const BUTTON_OK = 1;
 const BUTTON_CLOSE = 3;
+
+const savedLocs = { recent: LocType.recent, idx: LocType.idx, dat: LocType.dat, numDefinitions: LocType.numDefinitions };
+const savedObjs = { recent: ObjType.recent, idx: ObjType.idx, dat: ObjType.dat };
+const savedInterfaces = IfType.list;
+beforeEach(() => { IfType.list = []; });
+afterEach(() => {
+    Object.assign(LocType, savedLocs);
+    Object.assign(ObjType, savedObjs);
+    IfType.list = savedInterfaces;
+    resetBaseInterfaces();
+    if (savedInterfaces.length) captureBaseInterfaces();
+});
 
 /** Install a component in the shared IfType registry the client reads from. */
 function defineComponent(id: number, com: Record<string, unknown>): void {
