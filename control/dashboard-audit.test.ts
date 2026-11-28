@@ -15,9 +15,25 @@ import { dashboardSessions } from './dashboard-session';
 function dashboardAudit(directory: string, clock = Date.now) {
     const writer = recordDashboardAudit(directory, clock);
     const db = new Database(join(directory, 'activity-audit.sqlite'), { readonly: true });
+    const read = (params: URLSearchParams) => readDashboardAudit(db, clock(), params);
     return {
         ...writer,
-        read: (params: URLSearchParams) => readDashboardAudit(db, clock(), params),
+        read,
+        summary(params: URLSearchParams) {
+            const report = read(params);
+            if (!report || !('totals' in report)) throw new Error('Expected an audit summary');
+            return report;
+        },
+        runs(params: URLSearchParams) {
+            const report = read(params);
+            if (!report || !('runs' in report)) throw new Error('Expected an audit run list');
+            return report;
+        },
+        detail(params: URLSearchParams) {
+            const report = read(params);
+            if (!report || !('events' in report)) throw new Error('Expected audit run details');
+            return report;
+        },
         close() {
             db.close();
             writer.close();
@@ -252,24 +268,24 @@ test('groups matching breakpoints and preserves bounded evidence beyond trace ev
             audit.finish(run, 1, false);
             now += 500;
         }
-        const summary = audit.read(new URLSearchParams('mode=summary&days=35'));
+        const summary = audit.summary(new URLSearchParams('mode=summary&days=35'));
         expect(summary?.breakpoints).toEqual([expect.objectContaining({
             task: 'witchs-house', phase: 'quest-execution', step: 'floor-change', runs: 2, bots: 2,
             site: 'control/tasks/quests/shared.ts:62:11', example_message: 'Climb failed token=[redacted]',
         })]);
-        const latest = audit.read(new URLSearchParams('mode=runs&limit=1'));
-        const older = audit.read(new URLSearchParams(`mode=runs&limit=1&before=${latest?.nextBefore}`));
+        const latest = audit.runs(new URLSearchParams('mode=runs&limit=1'));
+        const older = audit.runs(new URLSearchParams(`mode=runs&limit=1&before=${latest?.nextBefore}`));
         expect(latest?.runs).toEqual([expect.objectContaining({ bot: 'Scout' })]);
         expect(older?.runs).toEqual([expect.objectContaining({ bot: 'A Pirate' })]);
         const id = latest?.runs?.[0]?.id;
         if (!id) throw new Error('Expected a stored run');
-        const page = audit.read(new URLSearchParams(`run=${id}&limit=2`));
+        const page = audit.detail(new URLSearchParams(`run=${id}&limit=2`));
         expect(page?.events?.map(event => event.name)).toEqual(['script-finish', 'quest-failed']);
         expect(page?.nextBefore).toBeNumber();
         const storage = new Database(join(directory, 'activity-audit.sqlite'));
         storage.exec('DELETE FROM audit_events');
         storage.close();
-        const evidence = audit.read(new URLSearchParams(`run=${id}`));
+        const evidence = audit.detail(new URLSearchParams(`run=${id}`));
         expect(evidence?.events).toEqual([]);
         expect(evidence?.failureEvidence).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'floor-change' })]));
         expect(JSON.stringify(evidence)).not.toContain('unique-secret');
@@ -301,7 +317,7 @@ test('reports garden catches and crossings even when the terminal failure is in 
             if (code) audit.append(run, { kind: 'failure', name: 'script-finish', message: 'Fight did not yield the ball' });
             audit.finish(run, code, false);
         }
-        const report = audit.read(new URLSearchParams('mode=summary&phase=garden-crossing'));
+        const report = audit.summary(new URLSearchParams('mode=summary&phase=garden-crossing'));
         expect(report?.totals).toEqual(expect.arrayContaining([
             expect.objectContaining({ run_outcome: 'before-failure', duration_ms: 12_000, setbacks: 1, strategy: 'direct-waypoints' }),
             expect.objectContaining({ run_outcome: 'succeeded', duration_ms: 12_000, setbacks: 1 }),
@@ -310,7 +326,7 @@ test('reports garden catches and crossings even when the terminal failure is in 
             expect.objectContaining({ name: 'witch-caught', kind: 'setback', count: 2, in_successful_runs: 1, before_later_failure: 1 }),
             expect.objectContaining({ name: 'garden-crossed', kind: 'milestone', count: 2, before_later_failure: 1 }),
         ]));
-        expect(audit.read(new URLSearchParams('mode=summary'))?.breakpoints).toEqual([
+        expect(audit.summary(new URLSearchParams('mode=summary'))?.breakpoints).toEqual([
             expect.objectContaining({ phase: 'shed-fight', runs: 1 }),
         ]);
         audit.close();
@@ -335,7 +351,7 @@ test('keeps thieving success, stun costs, and live phase time for an ongoing gri
         audit.append(run, { kind: 'milestone', name: 'pickpocket-attempt-succeeded', elapsedMs: 1200, xpGained: 80, coinsGained: 50 });
         now += 6000;
         audit.append(run, { kind: 'milestone', name: 'pickpocket-attempt-succeeded', elapsedMs: 1800, xpGained: 80, coinsGained: 50 });
-        let summary = audit.read(new URLSearchParams('mode=summary&task=pickpocket-knights'));
+        let summary = audit.summary(new URLSearchParams('mode=summary&task=pickpocket-knights'));
         expect(summary?.totals).toContainEqual(expect.objectContaining({ phase: 'thieving-pickpocket', run_outcome: 'running', duration_ms: 6000 }));
 
         audit.append(run, { kind: 'setback', name: 'pickpocket-attempt-stunned', elapsedMs: 2000, hpLost: 3,
@@ -343,13 +359,13 @@ test('keeps thieving success, stun costs, and live phase time for an ongoing gri
         audit.append(run, { kind: 'phase', name: 'thieving-banking' });
         audit.append(run, { kind: 'failure', name: 'script-finish', message: 'Banking failed' });
         audit.finish(run, 1, false);
-        summary = audit.read(new URLSearchParams('mode=summary&task=pickpocket-knights'));
+        summary = audit.summary(new URLSearchParams('mode=summary&task=pickpocket-knights'));
         expect(summary?.signals).toEqual(expect.arrayContaining([
             expect.objectContaining({ name: 'pickpocket-attempt-succeeded', count: 2, elapsed_ms: 3000, xp_gained: 160, coins_gained: 100, before_later_failure: 2 }),
             expect.objectContaining({ name: 'pickpocket-attempt-stunned', count: 1, elapsed_ms: 2000, hp_lost: 3, before_later_failure: 1 }),
         ]));
         expect(summary?.breakpoints).toContainEqual(expect.objectContaining({ phase: 'thieving-banking' }));
-        const detail = audit.read(new URLSearchParams(`run=${run}`));
+        const detail = audit.detail(new URLSearchParams(`run=${run}`));
         expect(detail?.signals).toContainEqual(expect.objectContaining({ name: 'pickpocket-attempt-stunned',
             evidence: expect.arrayContaining([expect.objectContaining({ data: expect.objectContaining({ target: { index: 32 } }) })]) }));
     } finally {
@@ -373,15 +389,15 @@ test('keeps a pickpocket intent, dispatch, and outcome linked in the live trace 
         audit.append(run, { kind: 'setback', name: 'pickpocket-attempt-not-started', operationId: 7, intent, outcome: 'not-started' });
         audit.append(run, { kind: 'result', name: 'pickpocket-npc', operationId: 7, intent, outcome: 'not-started' });
         const params = new URLSearchParams(`run=${run}`);
-        const live = audit.read(params);
+        const live = audit.detail(params);
         expect(live?.events?.filter(event => event.data.operationId === 7).map(event => event.data.outcome))
             .toEqual(['pending', 'dispatched', 'not-started', 'not-started']);
         expect(live?.events?.find(event => event.kind === 'intent' && event.data.operationId === 8)?.data.parentOperationId).toBe(7);
-        const operation = audit.read(new URLSearchParams(`run=${run}&operation=7&event=unrelated&kind=failure`));
+        const operation = audit.detail(new URLSearchParams(`run=${run}&operation=7&event=unrelated&kind=failure`));
         expect(operation?.events?.map(event => event.name))
             .toEqual(['pickpocket-npc', 'interactNpc', 'wait-ticks', 'wait-ticks', 'pickpocket-attempt-not-started', 'pickpocket-npc']);
         expect(operation?.matchingEvents).toBe(6);
-        const matched = audit.read(new URLSearchParams(`run=${run}&event=pickpocket-attempt-not-started&kind=setback&limit=1`));
+        const matched = audit.detail(new URLSearchParams(`run=${run}&event=pickpocket-attempt-not-started&kind=setback&limit=1`));
         expect(matched?.events?.map(event => event.name)).toEqual(['pickpocket-attempt-not-started']);
         expect(matched?.nextBefore).toBeNull();
         expect(() => audit.read(new URLSearchParams(`run=${run}&operation=0`))).toThrow('Invalid operation');
@@ -391,7 +407,7 @@ test('keeps a pickpocket intent, dispatch, and outcome linked in the live trace 
             })]),
         }));
         audit.finish(run, 1, false);
-        expect(audit.read(params)?.failureEvidence).toContainEqual(expect.objectContaining({
+        expect(audit.detail(params)?.failureEvidence).toContainEqual(expect.objectContaining({
             kind: 'result',
             data: expect.objectContaining({ operationId: 7, intent, outcome: 'not-started' }),
         }));
@@ -483,7 +499,7 @@ test('reloads a committed Fleet Desk presentation while the same audit writer ke
     mkdirSync(source);
     const git = (...args: string[]) => {
         const result = Bun.spawnSync(['git', '-c', 'user.name=Fleet Desk test', '-c', 'user.email=fleet@example.test',
-            '-c', 'commit.gpgSign=false', '-c', 'core.hooksPath=/dev/null', ...args], { cwd: directory });
+            '-c', 'commit.gpgSign=false', '-c', 'core.hooksPath=/dev/null', ...args], { cwd: directory, stderr: 'pipe' });
         if (!result.success) throw new Error(result.stderr.toString());
     };
     const audit = dashboardAudit(directory);

@@ -496,3 +496,28 @@ test('a planned launch follows the newest placement during the Lite login wait',
         expect(f.traffic.filter(packet => packet.type === 'sdk-start')).toHaveLength(1);
     } finally { await f.close(); }
 });
+
+test('backend handoff keeps accounts isolated and reuses each backend host when switching back', async () => {
+    const { pools } = fakePools();
+    const config = { envFile: 'bot.env', cacheDir: 'cache', receive: () => {} };
+    const bun = pools.startLite(alpha, { ...config, bot: 'Atlas' });
+    const rustGroup = { ...alpha, backend: 'rust' as const };
+    pools.refreshGroup(rustGroup);
+    expect(() => pools.startLite(rustGroup, { ...config, bot: 'Atlas' })).toThrow();
+    const rust = pools.startLite(rustGroup, { ...config, bot: 'Birch' });
+    expect(rust.pid).not.toBe(bun.pid);
+    expect(rust.backend).toBe('rust');
+    await Bun.sleep(0);
+    bun.kill('SIGTERM');
+    await bun.exited;
+    const second = pools.startLite(rustGroup, { ...config, bot: 'Atlas' });
+    expect(second.pid).toBe(rust.pid);
+    second.kill('SIGTERM');
+    await second.exited;
+    const rollback = pools.startLite(alpha, { ...config, bot: 'Atlas' });
+    expect(rollback.pid).toBe(bun.pid);
+    expect(rollback.backend).toBe('bun');
+    rollback.kill('SIGTERM');
+    rust.kill('SIGTERM');
+    await Promise.all([rollback.exited, rust.exited]);
+});

@@ -1634,6 +1634,7 @@
     const groupMembership = creationForm.querySelector('#runtime-membership');
     const groupMembers = creationForm.querySelector('#runtime-members');
     const groupSafe = creationForm.querySelector('#runtime-safe');
+    const groupBackend = creationForm.querySelector('#runtime-backend');
     const groupTiming = creationForm.querySelector('#runtime-timing');
     const groupResults = runtimeDialog.querySelector('#runtime-results');
     let groupTrigger, groupData, groupRequest, groupPoll;
@@ -1669,7 +1670,7 @@
         if (!groupPending.hidden) {
             const label = id => groupData.groups.find(item => item.id === id)?.name ?? 'Dedicated';
             groupPending.textContent = groupData.activeGroupId === groupData.groupId
-                ? `SDK sharing change pending for ${label(groupData.groupId)}.`
+                ? `Runtime settings change pending for ${label(groupData.groupId)}.`
                 : `Currently using ${label(groupData.activeGroupId)}. Move to ${label(groupData.groupId)} pending.`;
         }
         groupField.disabled = groupNew.disabled = !groupData || groupWriting;
@@ -1689,6 +1690,11 @@
         groupClose.disabled = groupOffline.disabled = groupWriting;
         runtimeDialog.querySelector('#runtime-handoff').hidden = !groupData?.online || !creationForm.hidden;
         for (const field of creationForm.elements) field.disabled = groupWriting;
+        if (groupBackend) {
+            const supported = groupData?.canSelectRustLite === true;
+            groupBackend.closest('label').hidden = !supported;
+            groupBackend.disabled = !supported || groupWriting;
+        }
     }
 
     function showGroupCreation(show, edit) {
@@ -1708,6 +1714,7 @@
             if (edit) {
                 creationForm.elements['runtime-name'].value = edit.name;
                 creationForm.elements['runtime-mode'].value = edit.mode;
+                if (groupBackend && groupData?.canSelectRustLite) groupBackend.value = edit.backend ?? 'bun';
             }
             const members = groupData?.members;
             groupMembership.hidden = !(groupData?.canConfigureGroups && Array.isArray(members));
@@ -1862,6 +1869,7 @@
         event.preventDefault();
         const payload = { action: editingRuntimeGroup ? 'edit' : 'create', name: creationForm.elements['runtime-name'].value.trim(),
             mode: creationForm.elements['runtime-mode'].value };
+        if (groupBackend && groupData?.canSelectRustLite === true) payload.backend = groupBackend.value;
         if (editingRuntimeGroup) {
             payload.groupId = editingRuntimeGroup.id;
             payload.expectedRevision = editingRuntimeGroup.revision;

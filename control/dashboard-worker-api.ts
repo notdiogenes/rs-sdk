@@ -33,11 +33,11 @@ export type DashboardWorkerApiRuntime = {
     standaloneUpdates?: StandaloneUpdates;
     runtimeGroups?: {
         store: Pick<ReturnType<typeof dashboardRuntimeGroups>, 'list' | 'create' | 'assignment' | 'assign'> &
-            Partial<Pick<ReturnType<typeof dashboardRuntimeGroups>, 'listConfigured' | 'createWithMembers' | 'editWithMembers'>>;
+            Partial<Pick<ReturnType<typeof dashboardRuntimeGroups>, 'listConfigured' | 'createWithMembers' | 'editWithMembers' | 'supportsRustLite'>>;
         members?(): Promise<ManagedProfile[]>;
         relaunch?(profile: ManagedProfile, target: RuntimeGroup | null, mode: RelaunchMode): Promise<RuntimeRelaunchResult>;
         refreshGroup?(group: RuntimeGroup): void;
-        state(profile: ManagedProfile): Promise<{ online: boolean; activeGroupId: string | null; activeTaskGroupId?: string | null }>;
+        state(profile: ManagedProfile): Promise<{ online: boolean; activeGroupId: string | null; activeBackend?: 'bun' | 'rust'; activeTaskGroupId?: string | null }>;
         offline(profile: ManagedProfile): Promise<void>;
     };
     invalidateSnapshot(): void;
@@ -71,6 +71,7 @@ async function handleRuntimeGroups(request: Request, bot: string | null, session
     if (!profile) return reply({ error: 'Bot profile not found.' }, 404);
     const { store } = runtimeGroups;
     const relaunch = runtimeGroups.relaunch;
+    const canSelectRustLite = store.supportsRustLite === true;
     const canApplyAssignment = typeof relaunch === 'function';
     let state = await runtimeGroups.state(profile);
     const canConfigureGroups = !!(runtimeGroups.members && runtimeGroups.relaunch &&
@@ -84,6 +85,14 @@ async function handleRuntimeGroups(request: Request, bot: string | null, session
             return reply({ error: 'Send the runtime group command as JSON.' }, 415);
         }
         const body = await request.json().catch(() => null);
+        if (body?.action === 'create' || body?.action === 'edit') {
+            if (body.backend !== undefined && body.backend !== 'bun' && body.backend !== 'rust') {
+                return reply({ error: 'Choose Bun or Rust as the Lite client.' }, 400);
+            }
+            if (body.backend === 'rust' && !canSelectRustLite) {
+                return reply({ error: 'Restart the Fleet Desk worker from Updates to enable Rust Lite groups.' }, 503);
+            }
+        }
         const mode = body?.relaunch === undefined ? 'safe' : body.relaunch;
         if (['assign', 'edit', 'create'].includes(body?.action) && mode !== 'safe' && mode !== 'immediate') {
             return reply({ error: 'Choose a supported relaunch mode.' }, 400);
@@ -116,11 +125,11 @@ async function handleRuntimeGroups(request: Request, bot: string | null, session
             let affected: { bot: string; group: RuntimeGroup | null }[];
             try {
                 if (body.action === 'create') {
-                    const group = store.createWithMembers!(body.name, body.mode, [...names]);
+                    const group = store.createWithMembers!(body.name, body.mode, [...names], body.backend);
                     created = group;
                     affected = [...names].map(bot => ({ bot, group }));
                 } else {
-                    const result = store.editWithMembers!(body.groupId, body.expectedRevision, body.name, body.mode, [...names]);
+                    const result = store.editWithMembers!(body.groupId, body.expectedRevision, body.name, body.mode, [...names], body.backend);
                     edited = result.group;
                     affected = result.affected;
                     runtimeGroups.refreshGroup?.(edited);
@@ -136,7 +145,7 @@ async function handleRuntimeGroups(request: Request, bot: string | null, session
             }));
         } else {
             try {
-                if (body?.action === 'create') created = store.create(body.name, body.mode);
+                if (body?.action === 'create') created = store.create(body.name, body.mode, body.backend);
                 else if (body?.action === 'assign') {
                     if (!canApplyAssignment && body.relaunch !== undefined) {
                         return reply({ error: 'Restart the Fleet Desk worker to switch a running bot to its assigned group.' }, 503);
@@ -154,10 +163,10 @@ async function handleRuntimeGroups(request: Request, bot: string | null, session
     const assignment = store.assignment(profile.name);
     const groupId = assignment?.id ?? null;
     const desiredTaskGroupId = assignment?.mode === 'client-and-task' ? groupId : null;
-    const pending = state.online && (state.activeGroupId !== groupId ||
+    const pending = state.online && (state.activeGroupId !== groupId || (state.activeBackend ?? 'bun') !== (assignment?.backend ?? 'bun') ||
         (state.activeTaskGroupId !== undefined && state.activeTaskGroupId !== desiredTaskGroupId));
     return reply({ groups: canConfigureGroups ? store.listConfigured!() : store.list(), groupId, ...state, pending,
-        members: members.map(({ name }) => ({ name })), canConfigureGroups, canApplyAssignment, created, edited, relaunches }, created ? 201 : 200);
+        members: members.map(({ name }) => ({ name })), canConfigureGroups, canApplyAssignment, canSelectRustLite, created, edited, relaunches }, created ? 201 : 200);
 }
 
 async function handlePlan(request: Request, name: string | null, session: string | undefined,

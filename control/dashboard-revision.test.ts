@@ -62,6 +62,8 @@ test('a controlled upgrade leaves an unstamped or previous worker running', () =
         expect(worker('changed')).toBe(1);
         legacyWorker('Fleet Desk worker restart inputs v8');
         expect(worker('changed')).toBe(1);
+        legacyWorker('Fleet Desk worker restart inputs v9');
+        expect(worker('changed')).toBe(1);
         expect(worker('record')).toBe(0);
         expect(worker('changed')).toBe(1);
     });

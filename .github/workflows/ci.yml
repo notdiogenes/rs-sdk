@@ -35,6 +35,65 @@ jobs:
           BUILD_VERIFY: "false"
         run: bun run build
 
+      - name: Test and build the native Lite worker
+        working-directory: server/lite-rust
+        run: |
+          tree=$(git rev-parse HEAD:server/lite-rust)
+          export RS_LITE_SOURCE_TREE="$tree"
+          cargo test --locked
+          cargo build --release --locked
+          test "$(target/release/lite-client-rust --source-tree)" = "$tree"
+
+      - name: Verify installation of the source-pinned native Lite worker
+        env:
+          RS_CONTROL_CONFIG_DIR: ${{ runner.temp }}/rs-sdk-control
+        run: |
+          bash control/install-native-lite.sh --binary "$PWD/server/lite-rust/target/release/lite-client-rust"
+          tree=$(git rev-parse HEAD:server/lite-rust)
+          test "$("$RS_CONTROL_CONFIG_DIR/lite-releases/$tree/lite-client-rust" --source-tree)" = "$tree"
+
+      - name: Package the verified Linux x64 native Lite release
+        id: lite_release
+        run: |
+          tree=$(git rev-parse HEAD:server/lite-rust)
+          name=lite-client-rust-linux-x64-$tree
+          binary=server/lite-rust/target/release/lite-client-rust
+          test "$(uname -m)" = x86_64
+          test "$("$binary" --source-tree)" = "$tree"
+          output="$RUNNER_TEMP/native-lite-upload"
+          mkdir -p "$output"
+          tar -czf "$output/$name.tar.gz" -C "$(dirname "$binary")" lite-client-rust
+          (cd "$output" && sha256sum "$name.tar.gz" > SHA256SUMS)
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the optional native Lite installer input
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.lite_release.outputs.name }}
+          path: ${{ runner.temp }}/native-lite-upload/
+          if-no-files-found: error
+
+      - name: Compare native actions and SDK state with the stock client on local game data
+        env:
+          WEB_TRANSPORT_WORKER: "false"
+          NODE_TICKRATE: "120"
+          BUILD_VERIFY: "false"
+        run: |
+          (cd server/engine && exec bun src/app.ts) >"$RUNNER_TEMP/lite-engine.log" 2>&1 &
+          engine=$!
+          trap 'kill "$engine" 2>/dev/null || true; wait "$engine" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 60 --retry-connrefused --retry-delay 1 \
+            --max-time 2 http://127.0.0.1:8888/api/version >/dev/null
+          export RS_SDK_PARITY_CACHE
+          RS_SDK_PARITY_CACHE=$(bun -e '
+            import { prepareNativeCache } from "./server/webclient/src/lite/native-cache.ts";
+            const {cacheDir} = await prepareNativeCache("http://127.0.0.1:8888", process.env.RUNNER_TEMP + "/lite-cache");
+            process.stdout.write(cacheDir);')
+          cargo test --locked --manifest-path server/lite-rust/Cargo.toml sdk_ -- --ignored
+          export RS_LITE_CACHE_DIR="$RUNNER_TEMP/lite-cache"
+          bun server/lite-rust/integration/pool-canary.ts rust 1 --template --recovery
+          bun server/lite-rust/integration/pool-canary.ts rust 8 --rollback
+
       - name: Type-check, test, and verify generated docs
         run: bun run check
 

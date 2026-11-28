@@ -260,3 +260,35 @@ test('pool edits preserve group identity, reject stale revisions and only relaun
         expect(store.assignment('Third')).toBeNull();
     } finally { await fixture.close(); }
 });
+
+test('runtime API negotiates Rust support with the running store before changing a group', async () => {
+    const fixture = await groupApi();
+    const { runtime, store, request, calls } = fixture;
+    try {
+        expect((await (await request()).json()).canSelectRustLite).toBe(true);
+        const { supportsRustLite: _capability, ...legacy } = store;
+        runtime.runtimeGroups!.store = legacy;
+        expect((await (await request()).json()).canSelectRustLite).toBe(false);
+
+        const create = { action:'create', name:'Legacy', mode:'client' };
+        expect((await request({ ...create, backend:'rust' })).status).toBe(503);
+        expect((await request({ ...create, bots:['First'], backend:'rust' })).status).toBe(503);
+        expect((await request({ ...create, backend:'typo' })).status).toBe(400);
+        expect(store.list()).toEqual([]);
+        const created = await request({ ...create, bots:['First'], backend:'bun' });
+        expect(created.status).toBe(201);
+        const group = (await (await request()).json()).groups[0];
+        const edit = { action:'edit', groupId:group.id, expectedRevision:group.revision, name:'Renamed', mode:'client', bots:['First'] };
+        calls.length = 0;
+        expect((await request({ ...edit, backend:'rust' })).status).toBe(503);
+        expect(store.assignment('First')?.name).toBe('Legacy');
+        expect(calls).toEqual([]);
+        expect((await request(edit)).status).toBe(200);
+        expect(store.assignment('First')?.name).toBe('Renamed');
+
+        runtime.runtimeGroups!.store = store;
+        const rust = await request({ ...create, name:'Native', backend:'rust' });
+        expect(rust.status).toBe(201);
+        expect((await rust.json()).created.backend).toBe('rust');
+    } finally { await fixture.close(); }
+});

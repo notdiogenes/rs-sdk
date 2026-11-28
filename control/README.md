@@ -313,6 +313,28 @@ Use **Runtime group** on a bot's card to choose how Fleet Desk runs its Lite
 client and SDK task. Existing bots start in **Dedicated**. Each bot keeps its
 own game login, task, inventory commands and activity plan in every mode.
 
+For a Rust pool, run the installer once as the Fleet Desk service user
+from the checkout which supplies the worker, normally `~/rs-sdk-sync`.
+It builds the committed `server/lite-rust` crate with Cargo and installs it
+under `~/.config/rs-sdk-control/lite-releases/<source-tree>/`. Run it again
+when that crate changes. CI also publishes a Linux x64 artifact named
+`lite-client-rust-linux-x64-<source-tree>`. After downloading and unpacking
+the GitHub artifact, run `sha256sum -c SHA256SUMS`, extract its tarball, and
+pass `--binary /absolute/path/to/lite-client-rust` to the installer. The pool
+checks its embedded source revision when it starts. [Installer](install-native-lite.sh)
+
+```bash
+cd ~/rs-sdk-sync
+bash control/install-native-lite.sh
+```
+
+Create or edit a named runtime group and select **Rust (experimental)** under
+**Lite client**. The group’s Bun gateway adapter runs one native worker with a
+game connection per account. The runtime prepares game-cache data on first use.
+For rollback, edit the group, select **Bun**, and save using the same relaunch
+policy. Other groups keep their selected backend. The API accepts
+`"backend":"rust"` and `"backend":"bun"` on create and edit. [Runtime groups](dashboard-runtime-groups.ts)
+
 | Assignment | Lite clients | SDK tasks |
 | --- | --- | --- |
 | Dedicated | One process per bot | One process per running task |
