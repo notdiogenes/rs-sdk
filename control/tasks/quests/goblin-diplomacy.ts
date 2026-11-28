@@ -10,11 +10,11 @@ const blue = 'Blue goblin mail';
 const result = await runScript(async ctx => {
     const { bot, sdk } = ctx;
     await sdk.waitForReady();
-    questPhase('quest-journal-preflight');
+    questPhase('quest-journal-preflight', 'Checking the quest journal');
     await waitForQuestJournal(ctx, journal, 'available', 15_000);
-    questPhase('quest-prepare');
+    questPhase('quest-prepare', 'Preparing for Goblin Diplomacy');
     if (readQuest(ctx, journal) === 'complete') { questLog('quest-already-complete', { quest }); return; }
-    questPhase('goblin-start');
+    questPhase('goblin-start', 'Asking the Port Sarim bartender about the goblins');
     if (readQuest(ctx, journal) === 'not-started') {
         questLog('quest-start', { quest });
         await talkAt(ctx, 3045, 3257, /^bartender$/i, [/not very busy in here today/i]);
@@ -41,7 +41,7 @@ const result = await runScript(async ctx => {
             : /i gave some orange/i.test(text) ? blue
             : /bring the goblins some orange/i.test(text) ? orange : undefined;
         if (requested && !count(requested)) {
-            questPhase('goblin-gather-dyes');
+            questPhase('goblin-gather-dyes', 'Gathering dyes for goblin mail');
             if (requested === orange && !count('Orange dye')) {
                 await dye('Red', 'Redberries', 3, () => groundItem(ctx, /^redberries$/i, 3271, 3369, 3));
                 await dye('Yellow', 'Onion', 2, async () => {
@@ -58,18 +58,18 @@ const result = await runScript(async ctx => {
             if (requested === blue) await dye('Blue', 'Woad leaf', 2, () => talkAt(ctx, 3027, 3379, /^wyson the gardener$/i,
                 [/looking for woad leaves/i, /20 coins/i]), 20);
             if (!count(armor)) {
-                questPhase('goblin-gather-armour');
+                questPhase('goblin-gather-armour', 'Collecting goblin mail');
                 await prepare(1);
                 await equipQuestSword(ctx);
                 await lootFromNpc(ctx, itemNamed(armor), /^goblin$/i, 2958, 3507);
             }
             if (requested !== armor) {
-                questPhase('goblin-dye-armour');
+                questPhase('goblin-dye-armour', requested === orange ? 'Dyeing goblin mail orange' : 'Dyeing goblin mail blue');
                 await useTogether(ctx, requested === orange ? /^orange dye$/i : /^blue dye$/i, itemNamed(armor));
                 await sdk.waitForCondition(() => count(requested) > 0, 8000);
             }
         }
-        questPhase('goblin-deliver');
+        questPhase('goblin-deliver', 'Showing the goblin mail to General Wartface');
         await talkAt(ctx, 2957, 3510, /^general wartface$/i, [/pick an armour colour/i]);
     }
     await waitForQuestJournal(ctx, journal, 'complete', 12_000);

@@ -1,6 +1,7 @@
 import { auditEnabled, auditEvent, auditFrame } from '../../sdk/audit-trace';
 import { runScript, type ScriptContext } from '../../sdk/runner';
 import { readFileSync } from 'node:fs';
+import { reportTaskActivity } from '../dashboard-task-activity';
 import { meleeGoalMet, meleeSkills as melee, meleeTargetSkills, meleeTrainingStyle, parseMeleeGoal, type MeleeGoal } from '../melee-training';
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
@@ -36,6 +37,7 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
         auditEvent('phase', name, { focus, goal, state: auditFrame(sdk.getState()) });
     };
     phase('combat-requirements');
+    reportTaskActivity('Preparing to train melee on cows');
     await sdk.waitForReady();
     const trackedSkills = goal?.levels.Hitpoints !== undefined ? meleeTargetSkills : melee;
     const stats = () => trackedSkills.map(name => {
@@ -51,6 +53,7 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
             if (equipped?.name === name) return;
             const item = sdk.getInventory().find(item => item.name === name);
             if (item) {
+                reportTaskActivity(`Equipping the ${name.toLowerCase()}`);
                 const result = await bot.equipItem(item);
                 auditEvent(result.success ? 'milestone' : 'setback', result.success ? 'combat-equipped' : 'combat-equip-failed',
                     { item: item.name, message: result.message });
@@ -60,7 +63,9 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
     }
 
     async function buryBones() {
-        for (const bone of sdk.getInventory().filter(item => /bones$/i.test(item.name))) {
+        const bones = sdk.getInventory().filter(item => /bones$/i.test(item.name));
+        if (bones.length) reportTaskActivity('Burying bones');
+        for (const bone of bones) {
             const bury = bone.optionsWithIndex?.find(option => /^bury$/i.test(option.text));
             const sent = await sdk.sendUseItem(bone.slot, bury?.opIndex ?? 1);
             const observed = sent.success && await sdk.waitForCondition(s => !s.inventory.some(item => item.slot === bone.slot && item.id === bone.id), 4000).catch(() => null);
@@ -74,10 +79,12 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
         phase('combat-banking');
         const slotsBefore = sdk.getInventory().length;
         const coinsBefore = sdk.findInventoryItem(/^coins$/i)?.count ?? 0;
+        reportTaskActivity('Walking to the Al Kharid toll gate');
         const gateApproach = await bot.walkTo(3267, 3228, 1);
         if (!gateApproach.success) throw new Error(gateApproach.message);
         const gate = sdk.getState()?.nearbyLocs.find(loc => /gate/i.test(loc.name) && loc.x >= 3267 && loc.x <= 3270 && Math.abs(loc.z - 3228) <= 2);
         if (!gate) throw new Error('Al Kharid toll gate not found');
+        reportTaskActivity('Crossing the Al Kharid toll gate');
         await sdk.sendInteractLoc(gate.x, gate.z, gate.id, 1);
         await sdk.waitForTicks(2);
         for (let i = 0; i < 10; i++) {
@@ -90,10 +97,13 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
         }
         const crossed = await bot.walkTo(3277, 3227, 2);
         if (!crossed.success) throw new Error(crossed.message);
+        reportTaskActivity('Walking to Al Kharid Bank');
         const walked = await bot.walkTo(3269, 3167, 3);
         if (!walked.success) throw new Error(walked.message);
+        reportTaskActivity('Opening Al Kharid Bank');
         const bank = await bot.openBank();
         if (!bank.success) throw new Error(bank.message);
+        reportTaskActivity('Depositing loot at Al Kharid Bank');
         for (const name of new Set(sdk.getInventory().map(item => item.name))) {
             if (swords.includes(name) || edible.test(name)) continue;
             const coinsToDeposit = (sdk.findInventoryItem(/^coins$/i)?.count ?? 0) - 20;
@@ -116,6 +126,7 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
         const state = sdk.getState();
         if (!state?.inGame || sdk.getStateAge() > 10_000) throw new Error('Waiting for fresh melee level data.');
         if (!meleeGoalMet(goal, state.skills)) return false;
+        reportTaskActivity('Finishing melee training');
         auditEvent('milestone', 'combat-goal-reached', { goal });
         return true;
     }
@@ -128,6 +139,7 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
         await buryBones();
         const before = stats();
         if (!goal && !planned && before.every(skill => skill.baseLevel >= 99)) {
+            reportTaskActivity('Finishing melee training');
             console.log('Confirmed 99/99/99', before);
             auditEvent('milestone', 'combat-goal-reached');
             return;
@@ -138,6 +150,7 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
             phase('combat-recovery');
             const food = sdk.getInventory().find(item => edible.test(item.name));
             if (food) {
+                reportTaskActivity('Eating to recover Hitpoints');
                 const result = await bot.eatFood(food);
                 auditEvent(result.success ? 'milestone' : 'setback', result.success ? 'food-eaten' : 'food-eat-failed',
                     { item: food.name, hpBefore: player.hp, hpGained: result.hpGained, message: result.message });
@@ -158,6 +171,8 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
         const training = goal ? style.trainsSkills.join('/') : legacySkill?.name;
         if (combat?.currentStyle !== style.index) {
             phase('combat-style');
+            reportTaskActivity(/^(accurate|aggressive|controlled|defensive)$/i.test(style.type)
+                ? `Selecting the ${style.type.toLowerCase()} melee style` : 'Changing melee combat style');
             const change = await sdk.sendSetCombatStyle(style.index);
             if (!change.success) throw new Error(change.message);
             await sdk.waitForCondition(s => s.combatStyle?.currentStyle === style.index, 6000);
@@ -169,6 +184,7 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
             let target = sdk.findNearbyNpc(cow, { reachable: true });
             if (!target) {
                 phase('combat-search');
+                reportTaskActivity('Looking for cows in the Lumbridge pen');
                 const penSpots = [[3254, 3258], [3265, 3262], [3248, 3284], [3258, 3292]] as const;
                 const [x, z] = penSpots[misses % penSpots.length] ?? penSpots[0];
                 const walk = await bot.walkTo(x, z, 2);
@@ -183,16 +199,22 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
             if (goalReached()) return;
             phase('combat-fight');
             roundStarted = performance.now();
+            const animal = /^cow calf$/i.test(target.name) ? 'cow calf' : 'cow';
+            reportTaskActivity(`Attacking a ${animal}`);
             const attack = await bot.attack(target);
             auditEvent(attack.success ? 'milestone' : 'setback', attack.success ? 'combat-engaged' : 'combat-engage-failed',
                 { target: { id: target.id, index: target.index, x: target.x, z: target.z }, skill: training,
                     reason: attack.reason, message: attack.message, after: auditFrame(sdk.getState()) });
             if (!attack.success) {
+                reportTaskActivity('Waiting to try another cow');
                 await sdk.waitForTicks(3);
                 if (++misses >= 12) throw new Error(`Could not engage a cow: ${attack.message}`);
                 continue;
             }
             console.log('Attacking', target.name, target.x, target.z, 'for', training);
+            reportTaskActivity(`Fighting a ${animal}`);
+        } else {
+            reportTaskActivity('Finishing the current fight');
         }
         phase('combat-fight');
         misses = 0;
@@ -204,16 +226,19 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
             { xpGained, experience, elapsedMs: Math.round(performance.now() - roundStarted), after: auditFrame(sdk.getState()) });
         if (sdk.getState()?.player?.isDead) {
             phase('combat-respawn');
+            reportTaskActivity('Waiting to respawn after combat');
             auditEvent('setback', 'activity-death', { before: auditFrame(sdk.getState()) });
             console.log('Waiting for respawn');
             await sdk.waitForCondition(s => s.inGame && !!s.player && !s.player.isDead, 90000);
             auditEvent('milestone', 'activity-respawned', { after: auditFrame(sdk.getState()) });
         }
         phase('combat-loot');
+        reportTaskActivity('Looking for cow drops');
         await sdk.waitForTicks(1);
         for (const item of await sdk.scanGroundItems(12)) {
             if (item.reachable === false || (!/bones$/i.test(item.name) && !isStackable(item.name, item.count))) continue;
             if (sdk.getInventory().length >= 28 && !sdk.getInventory().some(slot => slot.id === item.id && isStackable(slot.name, slot.count))) continue;
+            reportTaskActivity(/bones$/i.test(item.name) ? 'Picking up bones' : 'Collecting loot from the ground');
             const picked = await bot.pickupItem(item);
             auditEvent(picked.success ? 'milestone' : 'setback', picked.success ? 'combat-loot-picked' : 'combat-loot-failed',
                 { item: item.name, count: item.count, x: item.x, z: item.z, message: picked.message });
@@ -226,6 +251,7 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
 }
 
 if (import.meta.main) {
+    reportTaskActivity('Connecting to the game to train melee on cows');
     const result = await runScript(withTaskUpdateCheckpoints(trainCows), { printState: false });
     if (!result.success) process.exitCode = 1;
 }

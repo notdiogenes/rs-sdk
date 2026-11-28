@@ -24,6 +24,7 @@ const checkpointScripts = new Set([
     'train-cows.ts', 'train-hitpoints.ts', 'train-hp-pickpocket.ts',
 ]);
 const questCombat = new Set(['quests/dragon-slayer.ts', 'quests/lost-city.ts']);
+const dragonScripts = new Set(['quests/dragon-slayer.ts', 'quests/dragon-maze-recovery.ts']);
 
 export function activityAffected(task: ActivityId, paths: readonly string[]): boolean {
     if (!isActivity(task)) return true;
@@ -33,9 +34,10 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
         if (path.startsWith('sdk/') || path.startsWith('server/vendor/rsmod-pathfinder/')) return true;
         if (['package.json', 'bun.lock', 'bun.lockb'].includes(path)) return true;
         if (path === 'control/melee-training.ts') return script === 'train-cows.ts';
-        if (path === 'control/mining-routes.ts') return category === 'Mining';
-        if (path === 'control/dashboard-task-activity.ts' && script === 'craft-body-runes.ts') return true;
-        if (path === 'control/bank-locations.ts' || path === 'control/dashboard-task-activity.ts') {
+        if (path === 'control/mining-routes.ts') return category === 'Mining' || script === 'smelt-mithril-falador.ts';
+        if (path === 'control/dashboard-task-activity.ts') return true;
+        if (path === 'control/dashboard-pickpocket-activity.ts') return usesAdventure(script);
+        if (path === 'control/bank-locations.ts') {
             return category === 'Mining' || category === 'Fishing' || category === 'Smithing';
         }
         if (path === 'control/task-update-safety.ts' || path === 'control/tasks/update-checkpoint.ts') return checkpointScripts.has(script);
@@ -46,15 +48,16 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
 
         const changed = path.slice(taskDirectory.length);
         if (changed === script) return true;
+        if (changed === 'quests/dragon-slayer.ts') return dragonScripts.has(script);
         if (scripts.has(changed)) return false;
         if (changed === 'bank-stock.ts') return ['mine-resources.ts', 'fish-sharks.ts', 'smelt-mithril-falador.ts'].includes(script);
         if (changed === 'adventure.ts') return usesAdventure(script);
         if (changed === 'mithril-smithing-training.ts') return script === 'smelt-mithril-falador.ts';
         if (changed === 'tutorial.ts') return script === 'pickpocket.ts' || script === 'skip-tutorial.ts';
         if (changed === 'quests/shared.ts') return script.startsWith('quests/');
-        if (changed === 'quests/quest-combat.ts') return questCombat.has(script);
+        if (changed === 'quests/quest-combat.ts') return questCombat.has(script) || dragonScripts.has(script);
         if (changed === 'quests/dragon-slayer-return.ts' || changed === 'quests/dragon-slayer-smithing.ts') {
-            return script === 'quests/dragon-slayer.ts';
+            return dragonScripts.has(script);
         }
         // A new helper may be shared. Treat it as a possible task change until scoped.
         return true;

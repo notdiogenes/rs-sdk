@@ -13,9 +13,9 @@ const sabotaged = /sabotaged the witch.s potion/i;
 const result = await runScript(async ctx => {
     const { bot, sdk } = ctx;
     await sdk.waitForReady();
-    questPhase('quest-journal-preflight');
+    questPhase('quest-journal-preflight', 'Checking the quest journal');
     await waitForQuestJournal(ctx, journal, 'available', 15_000);
-    questPhase('quest-prepare');
+    questPhase('quest-prepare', "Preparing for Black Knights' Fortress");
     if (readQuest(ctx, journal) === 'complete') { questLog('quest-already-complete', { quest }); return; }
     const floor = () => sdk.getState()?.player?.level ?? 0;
     const climb = async (direction: 'up'|'down', x: number, z: number) => {
@@ -126,7 +126,7 @@ const result = await runScript(async ctx => {
     if (!resumingInside) {
         if (player && Math.abs(player.worldX - 2960) < 15 && Math.abs(player.worldZ - 3338) < 15) await castleExit();
         if (floor() > 0) throw new Error('A Pirate is upstairs away from Sir Amik’s tower. Exit the fortress before retrying.');
-        questPhase('fortress-briefing');
+        questPhase('fortress-briefing', 'Speaking to Sir Amik Varze about the fortress');
         if (readQuest(ctx, journal) === 'not-started') { questLog('quest-start', { quest }); await sirAmik(); }
     }
     const page = savedPage ?? await story();
@@ -136,7 +136,7 @@ const result = await runScript(async ctx => {
         await bot.interactLoc(await questLoc(ctx, /^cabbage$/i, /^pick$/i), /^pick$/i);
         await sdk.waitForCondition(hasCabbage, 8000);
     };
-    questPhase('fortress-infiltration');
+    questPhase('fortress-infiltration', "Preparing a disguise to enter the Black Knights' Fortress");
     if (!sabotaged.test(page)) {
         if (!resumingInside) {
             const needsGear = (name: string) => !sdk.findInventoryItem(itemNamed(name)) && !sdk.findEquipmentItem(itemNamed(name));
@@ -160,7 +160,7 @@ const result = await runScript(async ctx => {
             if (!hasCabbage()) await gatherCabbage();
             await passage(2337, /^open$/i, 3016, 3513);
         }
-        questPhase('fortress-eavesdrop');
+        questPhase('fortress-eavesdrop', 'Listening at the fortress grill');
         if (!/eavesdropped on a witch/i.test(page)) {
             if (resumeEavesdrop) {
                 questLog('fortress-eavesdrop-resumed', { x: player?.worldX, z: player?.worldZ, plane: player?.level });
@@ -180,7 +180,7 @@ const result = await runScript(async ctx => {
             questLog('fortress-return-resumed', { x: player?.worldX, z: player?.worldZ, plane: player?.level });
             await leaveGrillRoute();
         }
-        questPhase('fortress-sabotage');
+        questPhase('fortress-sabotage', "Sabotaging the Black Knights' secret weapon");
         let inCabbageRoom = resumeSabotage;
         if (!hasCabbage()) {
             if (inCabbageRoom) await leaveSabotageRoute();
@@ -210,10 +210,10 @@ const result = await runScript(async ctx => {
         if (!sabotaged.test(await story())) throw new Error('The journal did not confirm the weapon was sabotaged');
         await leaveSabotageRoute();
     } else if (resumeSabotage || resumeExit) {
-        questPhase('fortress-sabotage-exit');
+        questPhase('fortress-sabotage-exit', "Leaving the Black Knights' Fortress");
         await leaveSabotageRoute();
     }
-    questPhase('fortress-report');
+    questPhase('fortress-report', 'Reporting back to Sir Amik Varze');
     await sirAmik();
     await waitForQuestJournal(ctx, journal, 'complete', 12_000);
     questLog('quest-complete', { quest, evidence: 'journal', questPoints: sdk.getState()?.questPoints });

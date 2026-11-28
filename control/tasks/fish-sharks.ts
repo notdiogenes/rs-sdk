@@ -259,7 +259,10 @@ export async function fishSharks({ bot, sdk }: ScriptContext, cook = cookingActi
             reportTaskActivity(`Looking for a ${tool.name} inside the Fishing Guild`);
             for (let attempt = 0; attempt < 3 && !quantity(current(), tool.id); attempt++) {
                 const item = (await sdk.scanGroundItems(3)).find(item => item.id === tool.id && item.x === spawn.x && item.z === spawn.z);
-                if (item) await bot.pickupItem(item);
+                if (item) {
+                    reportTaskActivity(`Picking up a ${tool.name} inside the Fishing Guild`);
+                    await bot.pickupItem(item);
+                }
                 if (!quantity(current(), tool.id)) await sdk.waitForTicks(3);
             }
         } else if (!quantity(current(), tool.id)) {
@@ -444,6 +447,7 @@ export async function fishSharks({ bot, sdk }: ScriptContext, cook = cookingActi
         await openBank(nearbyBank);
         if (await finishAtBank()) return;
         if (quantity(current(), product)) {
+            reportTaskActivity(cook ? 'Banking cooked sharks' : 'Banking raw sharks');
             await deposit(product);
             if (await finishAtBank()) return;
         }

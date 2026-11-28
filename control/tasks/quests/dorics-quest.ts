@@ -1,4 +1,5 @@
 import { runScript } from '../../../sdk/runner';
+import { reportTaskActivity } from '../../dashboard-task-activity';
 import { prepareQuestStep, groundItem, itemNamed, questLog, questPhase, waitForQuestJournal, readQuest, talkAt, walk } from './shared';
 
 const quest = "Doric's Quest";
@@ -9,12 +10,12 @@ const pickaxe = /^(?:bronze|iron|steel|mithril|adamant|rune) pickaxe$/i;
 const result = await runScript(async ctx => {
     const { sdk, bot } = ctx;
     await sdk.waitForReady();
-    questPhase('quest-journal-preflight');
+    questPhase('quest-journal-preflight', 'Checking the quest journal');
     await waitForQuestJournal(ctx, journal, 'available', 15_000);
-    questPhase('quest-prepare');
+    questPhase('quest-prepare', "Preparing for Doric's Quest");
     if (readQuest(ctx, journal) === 'complete') { questLog('quest-already-complete', { quest }); return; }
     const visit = () => talkAt(ctx, 2952, 3451, /^doric$/i, [/wanted to use your anvils/i, /yes,? i will get you materials/i]);
-    questPhase('doric-start');
+    questPhase('doric-start', 'Asking Doric about his anvils');
     if (readQuest(ctx, journal) === 'not-started') { questLog('quest-start', { quest }); await visit(); }
     const held = (name: string) => sdk.countInventoryItems(itemNamed(name));
     const missing = ores.reduce((total, [name, count]) => total + Math.max(0, count - held(name)), 0);
@@ -29,9 +30,10 @@ const result = await runScript(async ctx => {
         if (iron && held('Iron ore') < 2) throw new Error("Doric needs two iron ore. Bring them or reach level 15 Mining.");
         if (needsPickaxe && ores.some(([name, count]) => held(name) < count)) await groundItem(ctx, /^bronze pickaxe$/i, 2963, 3216);
     }
-    questPhase('doric-mine-ores');
+    questPhase('doric-mine-ores', 'Gathering clay and ore for Doric');
     for (const [name, count, x, z, ids] of ores) {
         if (held(name) >= count) continue;
+        reportTaskActivity(`Mining ${name.toLowerCase()} for Doric`);
         await walk(ctx, x, z, 3);
         for (let attempt = 0; attempt < 36 && held(name) < count; attempt++) {
             const rocks = (await sdk.scanNearbyLocs(12)).filter(loc => ids.some(id => id === loc.id) &&
@@ -43,7 +45,7 @@ const result = await runScript(async ctx => {
         if (held(name) < count) throw new Error(`Could not mine the required ${name}`);
         questLog('quest-ingredient', { quest, item: `${count} × ${name}` });
     }
-    questPhase('doric-deliver');
+    questPhase('doric-deliver', 'Bringing the clay and ore to Doric');
     await visit();
     await waitForQuestJournal(ctx, journal, 'complete', 12_000);
     questLog('quest-complete', { quest, evidence: 'journal', questPoints: sdk.getState()?.questPoints });

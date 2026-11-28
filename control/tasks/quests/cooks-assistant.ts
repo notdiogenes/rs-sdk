@@ -18,9 +18,9 @@ const keep = /^(?:pot of flour|egg|bucket of milk|pot|bucket|grain)$/i;
 const result = await runScript(async ctx => {
     const { bot, sdk } = ctx;
     await sdk.waitForReady();
-    questPhase('quest-journal-preflight');
+    questPhase('quest-journal-preflight', 'Checking the quest journal');
     await waitForQuestJournal(ctx, journal, 'available', 12_000);
-    questPhase('quest-prepare');
+    questPhase('quest-prepare', "Preparing for Cook's Assistant");
     if (readQuest(ctx, journal) === 'complete') {
         questLog('quest-already-complete', { quest: "Cook's Assistant" });
         return;
@@ -36,7 +36,7 @@ const result = await runScript(async ctx => {
         await walk(ctx, 3209, 3215, 4);
         await talk(ctx, cook, cookChoices);
     };
-    questPhase('cook-start');
+    questPhase('cook-start', 'Speaking to the Lumbridge cook');
     if (readQuest(ctx, journal) === 'not-started') {
         questLog('quest-start', { quest: "Cook's Assistant" });
         await visitCook();
@@ -46,7 +46,7 @@ const result = await runScript(async ctx => {
         questLog('quest-complete', { quest: "Cook's Assistant", evidence: 'journal' });
         return;
     }
-    questPhase('cook-mill-flour');
+    questPhase('cook-mill-flour', 'Getting flour at the Lumbridge mill');
     if (!got(flour)) {
         await prepareQuestStep(ctx, { slots: Number(!got(pot)), keep });
         if (!got(pot)) await groundItem(ctx, pot, 3208, 3213);
@@ -91,13 +91,13 @@ const result = await runScript(async ctx => {
         }
         questLog('quest-ingredient', { item: 'Pot of flour' });
     }
-    questPhase('cook-gather-egg');
+    questPhase('cook-gather-egg', 'Collecting an egg for the cook');
     if (!got(egg)) {
         await prepareQuestStep(ctx, { slots: 1, keep });
         await groundItem(ctx, egg, 3227, 3300);
         questLog('quest-ingredient', { item: 'Egg' });
     }
-    questPhase('cook-fetch-milk');
+    questPhase('cook-fetch-milk', 'Milking a cow in Lumbridge');
     if (!got(milk)) {
         await prepareQuestStep(ctx, { slots: Number(!got(bucket)), keep });
         if (!got(bucket)) await groundItem(ctx, bucket, 3225, 3294);
@@ -110,7 +110,7 @@ const result = await runScript(async ctx => {
         await sdk.waitForCondition(() => got(milk), 10_000);
         questLog('quest-ingredient', { item: 'Bucket of milk' });
     }
-    questPhase('cook-deliver');
+    questPhase('cook-deliver', 'Bringing the ingredients to the Lumbridge cook');
     await visitCook();
     await waitForQuestJournal(ctx, journal, 'complete', 12_000);
     questLog('quest-complete', { quest: "Cook's Assistant", evidence: 'journal' });

@@ -7,7 +7,7 @@ import { dashboardAudit as recordDashboardAudit } from './dashboard-audit';
 import { auditDashboardLocation, readDashboardAudit } from './dashboard-audit-report';
 import { dashboardPresentation } from './dashboard-presentation';
 import { fleetPage } from './dashboard-fleet-page';
-import { pickpocketActiveLabels } from './dashboard-pickpocket-activity';
+import { pickpocketActiveLabels, pickpocketResting } from './dashboard-pickpocket-activity';
 import type { Bot } from './public-status';
 import { dashboardWebHandler } from './dashboard-web';
 import { dashboardSessions } from './dashboard-session';
@@ -102,12 +102,12 @@ test('renders named task activity with its own timestamp and ignores reports fro
     );
     const render = async () => (await handle(new Request('https://fleet.test/bots'))).text();
     try {
-        expect(await render()).toContain('Moved to X 2635, Z 3381');
+        expect(await render()).toContain('<span>Current activity</span><strong>Waiting for activity details</strong>');
         now += 120_000;
         bot.control!.waiting = 'Recovering HP · resumes at 40 HP';
         const recovering = await render();
         expect(recovering).toContain('data-name="Scout" data-status="idle"');
-        expect(recovering).toContain('<span>Current activity</span><strong>Recovering HP · resumes at 40 HP</strong>');
+        expect(recovering).toContain(`<span>Current activity</span><strong>${pickpocketResting}</strong>`);
         expect(recovering).not.toContain('class="reason"');
         expect(recovering).not.toContain('Moved to X 2635, Z 3381');
         expect(recovering).toContain('<dt>Last Action</dt><dd class="">2m</dd>');
@@ -125,8 +125,10 @@ test('renders named task activity with its own timestamp and ignores reports fro
         now += 1000;
         const fishingRun = recording.begin('Scout', 'fish-sharks-cook', null, null, []);
         recording.append(run, { kind: 'task-event', name: 'fleet-activity', label: 'Moving to a new coal rock' });
-        expect(await render()).toContain('Moved to X 2635, Z 3381');
+        expect(await render()).toContain('<span>Current activity</span><strong>Waiting for activity details</strong>');
         expect(await render()).not.toContain('Moving to a new coal rock');
+        bot.control = undefined;
+        expect(await render()).toContain('Moved to X 2635, Z 3381');
 
         bot.activity = 'Fish sharks and cook them';
         bot.control = { bot: bot.name, label: bot.activity, running: true, transitioning: true };
@@ -147,6 +149,14 @@ test('renders named task activity with its own timestamp and ignores reports fro
         expect(preparing).not.toContain('Moved to X 2635, Z 3381');
         recording.append(runecraftRun, { kind: 'task-event', name: 'fleet-activity', label: 'Crafting Body runes at the Body altar' });
         expect(await render()).toContain('<strong>Crafting Body runes at the Body altar</strong>');
+
+        now += 1000;
+        const cowsRun = recording.begin('Scout', 'train-cows', null, null, []);
+        bot.activity = 'Train melee on cows';
+        bot.control = { bot: bot.name, label: bot.activity, running: true, startedAt: new Date(now).toISOString() };
+        expect(await render()).toContain('<span>Current activity</span><strong>Waiting for activity details</strong>');
+        recording.append(cowsRun, { kind: 'task-event', name: 'fleet-activity', label: 'Fighting a cow' });
+        expect(await render()).toContain('<strong>Fighting a cow</strong>');
     } finally {
         reports.close();
         recording.close();
@@ -190,16 +200,18 @@ test('shows active pickpocket recovery work as Running and passive recovery as I
         now += 2 * 60_000;
         const stale = await render();
         expect(stale).toContain('data-name="Scout" data-status="idle"');
-        expect(stale).toContain(`<span>Current activity</span><strong>${waiting}</strong>`);
+        expect(stale).toContain(`<span>Current activity</span><strong>${pickpocketResting}</strong>`);
 
         // Movement supports a longer banking trip, but a new wait report supersedes it.
         bot.lastActivity = { at: new Date(now).toISOString(), reason: 'Moved' };
         expect(await render()).toContain('data-name="Scout" data-status="active"');
         delete bot.control!.waiting;
         report('Waiting to recover to 40 HP');
+        expect(await render()).toContain(`<span>Current activity</span><strong>${pickpocketResting}</strong>`);
+        report(pickpocketResting);
         const resting = await render();
         expect(resting).toContain('data-name="Scout" data-status="idle"');
-        expect(resting).toContain('<span>Current activity</span><strong>Waiting to recover to 40 HP</strong>');
+        expect(resting).toContain(`<span>Current activity</span><strong>${pickpocketResting}</strong>`);
     } finally {
         reports.close();
         recording.close();

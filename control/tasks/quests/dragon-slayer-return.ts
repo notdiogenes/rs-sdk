@@ -1,4 +1,5 @@
 import { auditOperation } from '../../../sdk/audit-trace';
+import { reportTaskActivity } from '../../dashboard-task-activity';
 import { continueDialog, questPhase, talkAt, walk, type QuestContext } from './shared';
 
 const fare = 30;
@@ -34,13 +35,14 @@ async function earnFare(ctx: QuestContext) {
     const funds = () => sdk.countInventoryItems(coins);
     if (funds() >= fare) return;
 
-    questPhase('dragon-slayer-return-fare', { fare, held: funds() });
+    questPhase('dragon-slayer-return-fare', { fare, held: funds() }, 'Asking Luthas for work to earn the Karamja ferry fare');
     const employment = /^could you offer me employment/i;
     const alreadyWorking = /^no, the crate isn.t full yet/i;
     const done = /^thank you, i.ll be on my way/i;
     await talkAt(ctx, 2939, 3154, luthas, [employment, alreadyWorking, done], 10000);
     if (funds() >= fare) return;
 
+    reportTaskActivity('Picking bananas for the Karamja ferry fare');
     await walk(ctx, 2931, 3157, 2);
     const spentTrees = new Set<string>();
     while (sdk.countInventoryItems(banana) < 10) {
@@ -58,6 +60,7 @@ async function earnFare(ctx: QuestContext) {
         if (!picked) spentTrees.add(`${tree.x},${tree.z}`);
     }
 
+    reportTaskActivity("Packing bananas into Luthas's crate");
     await walk(ctx, crate.x, crate.z, 2);
     for (let packed = 0; packed < 10; packed++) {
         const fruit = sdk.findInventoryItem(banana);
@@ -80,6 +83,7 @@ async function earnFare(ctx: QuestContext) {
         if (outcome === 'already full') break;
     }
 
+    reportTaskActivity('Collecting the ferry fare from Luthas');
     await auditOperation('dragon-slayer-return-collect-fare', 'Collect the 30 coins owed for the banana crate',
         { fare }, () => sdk.getState(), async () => {
             await talkAt(ctx, 2939, 3154, luthas, [done], 10000);
@@ -99,13 +103,13 @@ export async function returnToOziach(ctx: QuestContext) {
     await continueDialog(ctx);
     const start = position();
     if (start.worldX >= 2820 && start.worldX <= 2870 && start.worldZ >= 3210 && start.worldZ <= 3270) {
-        questPhase('dragon-slayer-return-crandor-entrance');
+        questPhase('dragon-slayer-return-crandor-entrance', 'Entering the passage beneath Crandor');
         await walk(ctx, 2833, 3255, 2);
         await travelThrough(ctx, 'dragon-slayer-return-rock-opening', 'Descend into Crandor’s passage',
             { id: 2609, x: 2833, z: 3255 }, player => !!player && inCrandorCaves(player));
     }
     if (inCrandorCaves(position())) {
-        questPhase('dragon-slayer-return-crandor-passage');
+        questPhase('dragon-slayer-return-crandor-passage', 'Taking the underground passage from Crandor to Karamja');
         if (position().worldZ >= 9600) {
             await walk(ctx, 2836, 9600, 0);
             await travelThrough(ctx, 'dragon-slayer-return-secret-door', 'Pass through the secret door toward Karamja',
@@ -118,7 +122,7 @@ export async function returnToOziach(ctx: QuestContext) {
     const surface = position();
     if (surface.worldX >= 2825 && surface.worldX <= 2960 && surface.worldZ >= 3125 && surface.worldZ <= 3200) {
         await earnFare(ctx);
-        questPhase('dragon-slayer-return-to-port-sarim', { fare });
+        questPhase('dragon-slayer-return-to-port-sarim', { fare }, 'Taking the ferry from Karamja to Port Sarim');
         await auditOperation('dragon-slayer-return-ferry', 'Pay the Customs officer to reach the mainland',
             { fare, destination: 'Port Sarim' }, () => sdk.getState(), async () => {
                 await talkAt(ctx, 2954, 3147, /^customs officer$/i,
@@ -128,18 +132,18 @@ export async function returnToOziach(ctx: QuestContext) {
             }, player => ({ outcome: 'complete', player }));
     }
     if (onPortSarimFerry(position())) {
-        questPhase('dragon-slayer-return-disembark');
+        questPhase('dragon-slayer-return-disembark', 'Disembarking at Port Sarim');
         await travelThrough(ctx, 'dragon-slayer-return-disembark', 'Cross the gangplank onto the Port Sarim dock',
             { id: 2084, x: 3031, z: 3217 }, player => !!player && player.level === 0);
     }
-    questPhase('dragon-slayer-return-oziach-house', arrival);
+    questPhase('dragon-slayer-return-oziach-house', arrival, "Walking to Oziach's house in Edgeville");
     await auditOperation('dragon-slayer-return-oziach-house', 'Reach Oziach’s front door for the final conversation', arrival,
         () => sdk.getState(), async () => {
             await walk(ctx, arrival.x, arrival.z, 0);
             return position();
         }, player => ({ outcome: 'complete', x: player.worldX, z: player.worldZ, plane: player.level }));
 
-    questPhase('dragon-slayer-final-oziach-dialogue');
+    questPhase('dragon-slayer-final-oziach-dialogue', "Reporting Elvarg's defeat to Oziach");
     await auditOperation('dragon-slayer-final-oziach-dialogue', 'Tell Oziach that Elvarg was slain and verify that he opens his armour shop',
         { npc: 'Oziach' }, () => sdk.getState(), async () => {
             await talkAt(ctx, arrival.x, arrival.z, /^oziach$/i, [/^can i buy a rune plate mail body now please/i], 10000);

@@ -1,4 +1,5 @@
 import { auditEvent, auditOperation } from '../../../sdk/audit-trace';
+import { reportTaskActivity } from '../../dashboard-task-activity';
 import { runScript } from '../../../sdk/runner';
 import { Spells } from '../../../sdk/spells';
 import { returnToOziach } from './dragon-slayer-return';
@@ -96,7 +97,7 @@ async function exitZanaris(ctx: QuestContext) {
     const p = position(ctx);
     if (p.worldX < 3140 || p.worldX > 3270 || p.worldZ < 9536 || p.worldZ >= 9600) return;
     const { sdk, bot } = ctx;
-    questPhase('dragon-slayer-leave-zanaris');
+    questPhase('dragon-slayer-leave-zanaris', 'Looking for a way out of Zanaris');
     await bot.closeInterface();
     await sdk.sendBlockDoorTemporarily(0, 3238, 9558, 600_000);
     await sdk.sendBlockDoorTemporarily(0, 3233, 9554, 600_000);
@@ -144,7 +145,7 @@ async function exitZanaris(ctx: QuestContext) {
             const wield = await bot.equipItem(sword);
             if (!wield.success) throw new Error(wield.message);
         }
-        questPhase('dragon-slayer-collect-teleport-rune');
+        questPhase('dragon-slayer-collect-teleport-rune', 'Collecting runes to teleport out of Zanaris');
         await walk(ctx, 3156, 9545, 4);
         for (let attempt = 0; attempt < 28 && !spell(); attempt++) {
             if (await pickUp(ctx, 563, 10)) break;
@@ -181,7 +182,7 @@ async function exitZanaris(ctx: QuestContext) {
 
 async function getReplacementMazeKey(ctx: QuestContext) {
     if (has(ctx, 1542)) return;
-    questPhase('dragon-slayer-recover-maze-key');
+    questPhase('dragon-slayer-recover-maze-key', 'Getting a replacement maze key from Oziach');
     await walk(ctx, 3068, 3517, 0);
     await talk(ctx, /^oziach$/i, [
         /try and get everything together/i, /first piece/i, /where can I find this dragon/i,
@@ -191,10 +192,11 @@ async function getReplacementMazeKey(ctx: QuestContext) {
 
 async function getBriefing(ctx: QuestContext) {
     const { sdk } = ctx;
-    questPhase('dragon-slayer-briefing');
+    questPhase('dragon-slayer-briefing', 'Checking the Dragon Slayer quest journal');
     let page = await journalText(ctx, journal, title);
     if (readQuest(ctx, journal) === 'not-started') {
         if ((sdk.getState()?.questPoints ?? 0) < 32) throw new Error('The Champions’ Guild requires 32 quest points');
+        reportTaskActivity('Speaking to the Guildmaster about Dragon Slayer');
         await talkAt(ctx, 3191, 3362, /^guild master$/i, [/where I could get a rune plate mail/i], 8000);
         await sdk.waitForCondition(s => s.questJournal?.[journal] === 'in-progress', 8000);
         page = await journalText(ctx, journal, title);
@@ -207,6 +209,7 @@ async function getBriefing(ctx: QuestContext) {
         /how am I meant to prove/i, /a dragon.*sounds like fun/i];
     const farewell = /try and get everything together/i;
     const findDragon = /where can I find this dragon/i;
+    reportTaskActivity('Asking Oziach about the Crandor map and the shield');
     await walk(ctx, 3068, 3517, 0);
     for (const topic of [/first piece/i, /second piece/i, /third piece/i, /where can I get an antidragon shield/i]) {
         await talk(ctx, /^oziach$/i, [...introductions, farewell, topic, findDragon], 48);
@@ -225,7 +228,7 @@ async function getShield(ctx: QuestContext) {
     const hasShield = () => shieldEquipped(ctx) || has(ctx, 1540);
     const aboveCastle = () => area(ctx, 3212, 3218, 16) && position(ctx).level > 0;
     if (hasShield() && !aboveCastle()) return;
-    questPhase('dragon-slayer-get-shield');
+    questPhase('dragon-slayer-get-shield', 'Getting the anti-dragonbreath shield');
     if (!hasShield() && !aboveCastle()) {
         await prepareQuestStep(ctx, { slots: 3, withdraw: [{ name: 'Dragonfire shield', count: 1 }] });
         if (hasShield()) return;
@@ -239,6 +242,7 @@ async function getShield(ctx: QuestContext) {
         await changeFloor(ctx, 'up', 3204, 3229, 0, { requireReachable: true });
     }
     if (!hasShield()) {
+        reportTaskActivity('Asking Duke Horacio for the anti-dragonbreath shield');
         await walk(ctx, 3211, 3219, 0);
         await talk(ctx, /^duke horacio$/i, [/shield that will protect me/i]);
         await sdk.waitForCondition(hasShield, 6000);
@@ -291,6 +295,7 @@ async function prepareCombat(ctx: QuestContext, hitpoints: number) {
         keep: /map part|crandor map|maze key|dragonfire shield/i });
     const targetFood = questSkill(ctx, 'Defence') >= 60 ? 9 : 14;
     if (sdk.countInventoryItems(questFood) >= targetFood) return;
+    reportTaskActivity('Restocking food at Draynor Bank for Dragon Slayer');
     await walk(ctx, bankLocation[0], bankLocation[1], 4);
     const opened = await bot.openBank();
     if (!opened.success) throw new Error(opened.message);
@@ -357,7 +362,8 @@ async function escapeMazeFight(ctx: QuestContext, fallback: readonly [number, nu
 async function mazeRoom(ctx: QuestContext, room: typeof mazeRooms[number], crossed: () => boolean) {
     const { sdk } = ctx;
     if (crossed()) return;
-    questPhase('dragon-slayer-maze-room', { target: room.name, door: { x: room.x, z: room.z } });
+    questPhase('dragon-slayer-maze-room', { target: room.name, door: { x: room.x, z: room.z } },
+        "Looking for a key to the next room in Melzar's Maze");
     const fallback: readonly [number, number] = room.npc === 752 ? [2929, 9653]
         : room.npc === 753 ? [2928, 9645] : room.npc === 751 ? [2932, 9640]
             : room.npc === 750 ? [2933, 3255] : room.npc === 749 ? [2927, 3256] : [2940, 3248];
@@ -372,6 +378,7 @@ async function mazeRoom(ctx: QuestContext, room: typeof mazeRooms[number], cross
                     !!s.player && s.player.combat.inCombat && s.player.hp < Math.max(25, room.hit * 3), 8000).catch(() => null);
                 const target = seen && availableQuestTarget(seen, room.npc);
                 if (!target) throw new Error(`${room.name} was not available to fight in this maze room`);
+                reportTaskActivity(`Fighting ${room.name} for the maze room key`);
                 await withQuestProtection(ctx, ['protect_from_melee'], () => fightQuestNpc(ctx, target, fight, plan, {
                     retreat: () => escapeMazeFight(ctx, fallback),
                 }));
@@ -380,6 +387,7 @@ async function mazeRoom(ctx: QuestContext, room: typeof mazeRooms[number], cross
             }
         }
         if (!has(ctx, room.key)) throw new Error(`No ${room.name} key was recovered`);
+        reportTaskActivity("Unlocking the next room in Melzar's Maze");
         await activate(ctx, [room.door], room.x, room.z, 'Unlock the door for the next maze room', { item: room.key });
         if (!crossed()) await walk(ctx, room.x + room.dx, room.z + room.dz, 0);
         if (!crossed()) throw new Error(`The ${room.name} door did not lead into the expected room`);
@@ -402,6 +410,7 @@ async function leaveMazeWithMap(ctx: QuestContext) {
     }
     const p = position(ctx);
     if (p.level !== 0 || p.worldX < 2921 || p.worldX > 2940 || p.worldZ < 3240 || p.worldZ > 3257) return;
+    reportTaskActivity("Leaving Melzar's Maze");
     if (p.worldX >= 2938 && p.worldZ >= 3252) {
         await walk(ctx, 2938, 3252, 0);
         await activate(ctx, [2602], 2938, 3252, 'Leave the maze return corridor', { walkFirst: false });
@@ -437,7 +446,7 @@ async function melzarsMaze(ctx: QuestContext, inspectBasement?: (ctx: QuestConte
         }
         planQuestFight(ctx, { name: 'Melzar’s Maze', hitpoints: mazeHealth, incomingHit: 8, meleeLevel: 40, minimumFood: 2 },
             { magicOnly: !hasMeleeWeapon(ctx) });
-        questPhase('dragon-slayer-maze-entry');
+        questPhase('dragon-slayer-maze-entry', "Unlocking the entrance to Melzar's Maze");
         await activate(ctx, [2595], 2941, 3248, 'Unlock the entrance to Melzar’s Maze', { item: 1542 });
         await walk(ctx, 2940, 3248, 0);
     }
@@ -471,7 +480,7 @@ async function melzarsMaze(ctx: QuestContext, inspectBasement?: (ctx: QuestConte
     await mazeRoom(ctx, mazeRooms[4], () => p().worldZ >= 9652);
     await inspectBasement?.(ctx);
     await mazeRoom(ctx, mazeRooms[5], () => p().worldZ >= 9655 && p().worldX >= 2933);
-    questPhase('dragon-slayer-maze-chest');
+    questPhase('dragon-slayer-maze-chest', "Collecting the map piece from Melzar's Maze");
     await takeMapFromChest(ctx, 2935, 9657, [2603, 2604], 1535);
     await leaveMazeWithMap(ctx);
 }
@@ -485,6 +494,7 @@ async function makeUnfiredBowl(ctx: QuestContext) {
             await walk(ctx, 3231, 3203);
             await buyQuestSupply(ctx, /^bob$/i, 'Bronze pickaxe', 12);
         }
+        reportTaskActivity("Mining clay in Rimmington for the Oracle's bowl");
         const clayRocks = [{ id: 2108, x: 2986, z: 3239 }, { id: 2109, x: 2987, z: 3240 }];
         for (const target of [...clayRocks, ...clayRocks]) {
             await walk(ctx, target.x, target.z - 1, 0);
@@ -523,6 +533,7 @@ async function makeUnfiredBowl(ctx: QuestContext) {
     const bowlOption = (option: { componentId?: number; text: string }) =>
         option.componentId === bowlComponent || bowlName.test(option.text);
 
+    reportTaskActivity('Shaping an unfired bowl at the Barbarian Village pottery wheel');
     await walk(ctx, 3086, 3409, 0);
     await activate(ctx, [2642], 3087, 3409, 'Open the Barbarian Village pottery wheel with soft clay',
         { item: 1761, walkFirst: false });
@@ -559,7 +570,7 @@ async function crossAlKharidToll(ctx: QuestContext, east: boolean) {
 async function oracleMap(ctx: QuestContext) {
     const { sdk } = ctx;
     const inMine = () => inDwarvenMine(ctx);
-    questPhase('dragon-slayer-oracle-map');
+    questPhase('dragon-slayer-oracle-map', "Gathering supplies to find the Oracle's map piece");
     if (!inMine()) {
         await prepareQuestStep(ctx, { slots: 8, withdraw: [
             ...magicDoorSupplies.map(name => ({ name, count: 1 })),
@@ -567,24 +578,29 @@ async function oracleMap(ctx: QuestContext) {
             { name: 'Bronze pickaxe', count: 1 }, { name: 'Bucket of water', count: 1 },
         ] });
         if (!has(ctx, 950)) {
+            reportTaskActivity('Buying silk from the Al Kharid silk trader');
             await crossAlKharidToll(ctx, true);
             await talkAt(ctx, 3299, 3204, /^silk trader$/i, [/how much are they/i, /sounds good/i], 8000);
             await sdk.waitForCondition(() => has(ctx, 950), 6000);
         }
         if (position(ctx).worldX >= 3268 && position(ctx).worldZ < 3240) await crossAlKharidToll(ctx, false);
         if (!has(ctx, 1907)) {
+            reportTaskActivity("Buying a Wizard's mind bomb in Falador");
             await talkAt(ctx, 2957, 3370, /^barmaid$/i, [/try the mind bomb/i], 8000);
             await sdk.waitForCondition(() => has(ctx, 1907), 6000);
         }
         if (!has(ctx, 301)) {
+            reportTaskActivity('Buying a lobster pot from Gerrant in Port Sarim');
             await walk(ctx, 3013, 3225, 3);
             await buyQuestSupply(ctx, /^gerrant$/i, 'Lobster pot', 45);
         }
         await makeUnfiredBowl(ctx);
+        reportTaskActivity('Asking the Oracle about the map piece');
         await talkAt(ctx, 3015, 3504, /^oracle$/i, [/seek a piece of the map/i], 8000);
         await walk(ctx, 3019, 3450, 2);
         await changeFloor(ctx, 'down', 3019, 3450, 2);
     }
+    reportTaskActivity("Collecting the Oracle's map piece in the Dwarven Mine");
     if (position(ctx).worldX < 3051) {
         await activate(ctx, [2586], 3051, 9840, 'Offer the four items to the Dwarven Mine map room');
         await walk(ctx, 3052, 9840, 0);
@@ -654,6 +670,7 @@ async function buyWormbrainMap(ctx: QuestContext) {
     const cost = wormbrainPrice;
     await prepareQuestStep(ctx, { bank: mapSupplyBank(ctx), slots: 2, withdraw: [{ name: 'Coins', count: cost }] });
     if (held(ctx, 995) < cost) throw new Error('Wormbrain requires Telekinetic Grab supplies or 10,000 coins for his map piece');
+    reportTaskActivity("Buying Wormbrain's map piece at Port Sarim jail");
     await auditOperation('dragon-slayer-buy-wormbrain-map', 'Buy Wormbrain’s map piece at the fixed quest price',
         { cost }, () => sdk.getState(), async () => {
             for (const z of [3187, 3186, 3188]) {
@@ -681,7 +698,7 @@ async function buyWormbrainMap(ctx: QuestContext) {
 async function wormbrainMap(ctx: QuestContext) {
     const { sdk, bot } = ctx;
     const telegrab = 1168;
-    questPhase('dragon-slayer-wormbrain-map');
+    questPhase('dragon-slayer-wormbrain-map', "Making a plan to get Wormbrain's map piece");
     const magic = questSkill(ctx, 'Magic');
     if (magic < 33 || (held(ctx, 995) >= wormbrainPrice && area(ctx, 3012, 3187, 12))) return buyWormbrainMap(ctx);
     await prepareQuestStep(ctx, { bank: mapSupplyBank(ctx), slots: 5, withdraw: [
@@ -694,11 +711,13 @@ async function wormbrainMap(ctx: QuestContext) {
     if (!enoughForBolt && !enoughForBlast && !await buyWormbrainRunes(ctx)) return buyWormbrainMap(ctx);
     const plan = planQuestFight(ctx, { name: 'Wormbrain', hitpoints: 5, incomingHit: 0, meleeLevel: 1, minimumFood: 0 }, { magicOnly: true });
     if (plan.style !== 'magic') throw new Error('A combat spell is required to target Wormbrain through the bars');
+    reportTaskActivity("Fighting Wormbrain for his map piece");
     await walk(ctx, 3014, 3188, 2);
     let cast = 0;
     for (; cast < 15 && !has(ctx, 1536); cast++) {
         const drop = (await sdk.scanGroundItems(10)).find(item => item.id === 1536);
         if (drop) {
+            reportTaskActivity("Retrieving Wormbrain's map piece with Telekinetic Grab");
             await auditOperation('dragon-slayer-telegrab', 'Retrieve Wormbrain’s map piece through the prison bars',
                 { x: drop.x, z: drop.z, item: drop.id }, () => sdk.getState(),
                 () => sdk.sendSpellOnGroundItem(drop.x, drop.z, drop.id, telegrab),
@@ -721,7 +740,7 @@ async function collectShipPlanks(ctx: QuestContext) {
     // Keep each walking leg below the long route timeout for the Outpost trip.
     const westbound = [[2846, 3453], [2690, 3423], [2578, 3414]] as const;
     if (held(ctx, 960) < 3) {
-        questPhase('dragon-slayer-collect-ship-planks');
+        questPhase('dragon-slayer-collect-ship-planks', 'Collecting planks to repair the Lady Lumbridge');
         for (const [x, z] of westbound) {
             if (position(ctx).worldX > x + 4) await walk(ctx, x, z, 4);
         }
@@ -790,11 +809,12 @@ async function leaveShip(ctx: QuestContext) {
 
 async function prepareShip(ctx: QuestContext, page: string) {
     const { sdk } = ctx;
-    questPhase('dragon-slayer-buy-and-repair-ship');
+    questPhase('dragon-slayer-buy-and-repair-ship', 'Preparing to repair the Lady Lumbridge');
     if (!area(ctx, 3047, 9640, 5)) {
         const bought = shipBought.test(page);
         await shipMaterials(ctx, bought);
-        questPhase('dragon-slayer-buy-and-repair-ship', { bought, planks: held(ctx, 960), nails: held(ctx, 1539) });
+        questPhase('dragon-slayer-buy-and-repair-ship', { bought, planks: held(ctx, 960), nails: held(ctx, 1539) },
+            bought ? 'Boarding the Lady Lumbridge to repair it' : 'Buying the Lady Lumbridge from Klarense');
         if (!bought) {
             if (sdk.countInventoryItems(coins) < 2000) throw new Error('Klarense requires 2,000 coins to buy the Lady Lumbridge');
             await talkAt(ctx, 3047, 3204, /^klarense$/i, [/suppose I could buy it/i, /yep.*sounds good/i], 8000);
@@ -802,6 +822,7 @@ async function prepareShip(ctx: QuestContext, page: string) {
             if (!shipBought.test(bought)) throw new Error('The journal did not confirm the ship purchase');
         }
     }
+    reportTaskActivity('Repairing the Lady Lumbridge in Port Sarim');
     await shipHold(ctx);
     for (let attempt = 0; attempt < 3 && position(ctx).level === 1; attempt++) {
         const before = held(ctx, 960);
@@ -816,7 +837,7 @@ async function prepareShip(ctx: QuestContext, page: string) {
 async function bankBeforeElvarg(ctx: QuestContext) {
     const { sdk, bot } = ctx;
     const plan = planQuestFight(ctx, elvarg, { magicOnly: !hasMeleeWeapon(ctx) });
-    questPhase('dragon-slayer-bank-before-elvarg', { style: plan.style });
+    questPhase('dragon-slayer-bank-before-elvarg', { style: plan.style }, 'Banking spare equipment before the Elvarg fight');
     const combatRunes: Record<string, number> = plan.style === 'magic' ? { ...plan.spell.runes } : {};
     const escape = questSkill(ctx, 'Magic') >= 31 && has(ctx, 563) && has(ctx, 557) && held(ctx, 556) >= 3;
     const needed = (item: { id: number; name: string; count: number }) =>
@@ -858,7 +879,7 @@ async function fightElvarg(ctx: QuestContext, page: string) {
     const onCrandor = () => area(ctx, 2845, 3246, 29);
     const inLair = () => area(ctx, 2847, 9645, 30);
     if (!onCrandor() && !inLair()) {
-        questPhase('dragon-slayer-prepare-elvarg');
+        questPhase('dragon-slayer-prepare-elvarg', 'Preparing gear and supplies to fight Elvarg');
         if (inShipHold(ctx) || onShipDeck(ctx)) await leaveShip(ctx);
         await getShield(ctx);
         await prepareCombat(ctx, elvarg.hitpoints);
@@ -869,7 +890,7 @@ async function fightElvarg(ctx: QuestContext, page: string) {
             if (!result.success || !shieldEquipped(ctx)) throw new Error(`Could not equip the anti-dragonbreath shield: ${result.message}`);
         }
         await bankBeforeElvarg(ctx);
-        questPhase('dragon-slayer-sail-crandor');
+        questPhase('dragon-slayer-sail-crandor', 'Preparing to sail to Crandor with Ned');
         if (!nedHired.test(page) && !finishedSailing.test(page)) {
             await talkAt(ctx, 3100, 3258, /^ned$/i, [
                 /could you take me to the island of crandor/i, /are you going to take me to crandor island/i,
@@ -889,6 +910,7 @@ async function fightElvarg(ctx: QuestContext, page: string) {
             }
             if (!nedHired.test(await journalText(ctx, journal, title))) throw new Error('The journal did not confirm that Ned was hired');
         }
+        reportTaskActivity('Sailing to Crandor with Ned');
         await shipHold(ctx);
         await talkAt(ctx, 3046, 9640, /^ned$/i, [/yep.*lets go/i], 8000);
         await sdk.waitForCondition(() => onCrandor(), 30000);
@@ -900,11 +922,12 @@ async function fightElvarg(ctx: QuestContext, page: string) {
         await activate(ctx, [2609], 2833, 3255, 'Descend from Crandor to the dungeon');
         await sdk.waitForCondition(() => inLair(), 9000);
     }
-    questPhase('dragon-slayer-elvarg');
+    questPhase('dragon-slayer-elvarg', "Entering Elvarg's lair");
     const crossedGate = () => position(ctx).worldX >= elvargGate.x;
     const retreat = async () => {
         const live = sdk.getState()?.player;
         if (!live || live.isDead || !inLair() || !crossedGate()) return;
+        reportTaskActivity("Retreating from Elvarg's lair");
         const food = sdk.findInventoryItem(questFood);
         if (food && live.hp <= Math.max(30, Math.ceil(live.maxHp * 0.45))) await bot.eatFood(food);
         if (questSkill(ctx, 'Magic') >= 31 && has(ctx, 563) && has(ctx, 557) && held(ctx, 556) >= 3) {
@@ -928,6 +951,7 @@ async function fightElvarg(ctx: QuestContext, page: string) {
             const state = await sdk.waitForCondition(s => !!availableQuestTarget(s, 742), 5500);
             const dragon = availableQuestTarget(state, 742);
             if (!dragon) throw new Error('Could not find Elvarg after reaching the lair');
+            reportTaskActivity("Fighting Elvarg beneath Crandor");
             await fightQuestNpc(ctx, dragon, elvarg, plan, {
                 won: () => readQuest(ctx, journal) === 'complete', protectedFromDamage: () => shieldEquipped(ctx), retreat,
             });
@@ -953,6 +977,7 @@ export async function checkDragonMazeBasement(ctx: QuestContext, inspectBasement
 if (import.meta.main) {
     const result = await runScript(async ctx => {
         const { sdk } = ctx;
+        reportTaskActivity('Preparing for Dragon Slayer');
         await sdk.waitForReady();
         await waitForQuestJournal(ctx, journal, 'available', 15000);
         if (readQuest(ctx, journal) === 'complete') {
@@ -967,7 +992,7 @@ if (import.meta.main) {
             if (has(ctx, 1537) || has(ctx, 1538)) await leaveDwarvenMine(ctx);
             if (shipRepaired.test(page)) await leaveShip(ctx);
             if (!has(ctx, 1538) && !inMazeBasement(ctx) && !area(ctx, 2930, 3248, 14) && !inDwarvenMine(ctx) && !inShipHold(ctx)) {
-                questPhase('dragon-slayer-map-preflight');
+                questPhase('dragon-slayer-map-preflight', 'Checking the bank for Crandor map pieces');
                 await prepareQuestStep(ctx, { bank: mapSupplyBank(ctx), slots: 13, withdraw: [
                     { name: 'Maze key', count: 1 }, ...mapPieces, { name: 'Crandor map', count: 1 },
                 ] });
@@ -978,7 +1003,7 @@ if (import.meta.main) {
                 if (!has(ctx, 1535)) await melzarsMaze(ctx);
                 if (!has(ctx, 1537)) await oracleMap(ctx);
                 if (!has(ctx, 1536)) await wormbrainMap(ctx);
-                questPhase('dragon-slayer-assemble-map');
+                questPhase('dragon-slayer-assemble-map', 'Assembling the Crandor map');
                 const first = inventory(ctx, 1535);
                 const second = inventory(ctx, 1536);
                 if (!first || !second) throw new Error('The map parts are missing or banked');

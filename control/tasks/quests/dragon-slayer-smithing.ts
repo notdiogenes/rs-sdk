@@ -1,4 +1,5 @@
 import { auditEvent, auditOperation } from '../../../sdk/audit-trace';
+import { reportTaskActivity } from '../../dashboard-task-activity';
 import { questSkill } from './quest-combat';
 import { buyQuestSupply, continueDialog, itemNamed, prepareQuestStep, questPhase, readQuest, walk, type QuestContext } from './shared';
 
@@ -33,6 +34,7 @@ async function miningApproach({ sdk }: QuestContext, rock: { x: number; z: numbe
 
 async function collectOre(ctx: QuestContext, ore: Ore, amount: number) {
     if (count(ctx, stock[ore]) >= amount) return;
+    reportTaskActivity(`Mining ${stock[ore].toLowerCase()} for Dragon Slayer Smithing`);
     const faladorMine = [2908, 3363] as const;
     const anchors = ore === 'coal' ? [[3236, 3167] as const, [3088, 3432] as const, faladorMine]
         : [ore === 'iron' ? [2903, 3353] as const : faladorMine];
@@ -96,6 +98,7 @@ async function smeltBars(ctx: QuestContext, type: 'Bronze' | 'Steel', target: nu
     const { sdk } = ctx;
     const bar = type + ' bar';
     if (count(ctx, bar) >= target) return;
+    reportTaskActivity(`Smelting ${type.toLowerCase()} bars at the Falador furnace`);
     await walk(ctx, 2975, 3368, 2);
     const furnace = (await sdk.scanNearbyLocs(8)).find(loc => loc.id === 2781 && loc.x === 2975 && loc.z === 3368);
     if (!furnace) throw new Error('The Falador furnace was not visible');
@@ -116,7 +119,9 @@ async function smeltBars(ctx: QuestContext, type: 'Bronze' | 'Steel', target: nu
 async function smithAvailable(ctx: QuestContext, metal: 'Bronze' | 'Iron' | 'Steel', product: string, enough: () => boolean) {
     const name = metal + ' bar';
     if (!count(ctx, name) || enough()) return;
-    const anvil = canUseDoricAnvil(ctx) ? doricAnvil : varrockAnvil;
+    const useDoric = canUseDoricAnvil(ctx);
+    const anvil = useDoric ? doricAnvil : varrockAnvil;
+    reportTaskActivity(`Smithing ${product === 'steel nails' ? product : product + 's'} at ${useDoric ? "Doric's anvil" : 'the west Varrock anvil'}`);
     await walk(ctx, anvil[0], anvil[1], 1);
     let misses = 0;
     while (count(ctx, name) && !enough()) {
@@ -143,7 +148,7 @@ export async function makeShipNails(ctx: QuestContext) {
     const { sdk } = ctx;
     const needed = () => Math.max(0, 12 - count(ctx, 'Nails'));
     if (!needed()) return;
-    questPhase('dragon-slayer-smith-ship-nails');
+    questPhase('dragon-slayer-smith-ship-nails', 'Preparing to smith steel nails for the Lady Lumbridge');
     const qualified = () => questSkill(ctx, 'Smithing') >= 34;
     if (!qualified()) {
         await smithAvailable(ctx, 'Iron', 'iron dagger', () => qualified() || questSkill(ctx, 'Smithing') < 15);

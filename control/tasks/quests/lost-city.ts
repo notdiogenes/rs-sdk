@@ -1,6 +1,7 @@
 import { auditEvent, auditOperation } from '../../../sdk/audit-trace';
 import { runScript } from '../../../sdk/runner';
 import { Spells } from '../../../sdk/spells';
+import { reportTaskActivity } from '../../dashboard-task-activity';
 import { fightQuestNpc, planQuestFight, questFood, questFoodSupplies, questSpellSupplies, withQuestProtection } from './quest-combat';
 import {
     buyQuestSupply, changeFloor, continueDialog, groundItem, journalText, prepareQuestStep, questLoc,
@@ -31,7 +32,7 @@ async function loadAxe(ctx: QuestContext) {
 
 async function trainWoodcutting(ctx: QuestContext) {
     const { sdk, bot } = ctx;
-    questPhase('lost-city-train-woodcutting');
+    questPhase('lost-city-train-woodcutting', 'Preparing to cut trees near Draynor Village');
     await loadAxe(ctx);
     if (sdk.findEquipmentItem(axe) && !sdk.findInventoryItem(axe)) {
         const worn = sdk.findEquipmentItem(axe)!;
@@ -51,6 +52,7 @@ async function trainWoodcutting(ctx: QuestContext) {
         targets.sort((a, b) => (Number(/^tree$/i.test(a.name)) - Number(/^tree$/i.test(b.name))) || a.distance - b.distance);
         const target = targets[0];
         const before = sdk.getSkill('Woodcutting')?.experience ?? 0;
+        reportTaskActivity(target ? 'Cutting trees near Draynor Village' : 'Looking for a tree near Draynor Village');
         const cut = target && await bot.chopTree(target);
         const after = sdk.getSkill('Woodcutting')?.experience ?? 0;
         auditEvent('check', 'lost-city-woodcutting-progress', {
@@ -65,7 +67,7 @@ async function trainWoodcutting(ctx: QuestContext) {
 
 async function trainCrafting(ctx: QuestContext) {
     const { sdk, bot } = ctx;
-    questPhase('lost-city-train-crafting');
+    questPhase('lost-city-train-crafting', 'Gathering flax for the spinning wheel');
     const level = () => sdk.getSkill('Crafting')?.baseLevel ?? 0;
     const upstairs = () => sdk.getState()?.player?.level === 1;
     while (level() < 31) {
@@ -73,8 +75,9 @@ async function trainCrafting(ctx: QuestContext) {
         await prepareQuestStep(ctx, {
             slots: 26 - sdk.countInventoryItems(flax), keep: flax, withdraw: [{ name: 'Flax', count: 26 }], bank: [2725, 3493],
         });
-        questPhase('lost-city-train-crafting');
+        questPhase('lost-city-train-crafting', 'Gathering flax for the spinning wheel');
         if (sdk.countInventoryItems(flax) < 26) {
+            reportTaskActivity("Picking flax near Seers' Village");
             await walk(ctx, 2742, 3444, 3);
             let misses = 0;
             while (sdk.countInventoryItems(flax) < 26) {
@@ -89,6 +92,7 @@ async function trainCrafting(ctx: QuestContext) {
                 else await sdk.waitForTicks(3);
             }
         }
+        reportTaskActivity("Spinning flax into bow strings in Seers' Village");
         await walk(ctx, 2715, 3470, 1);
         await changeFloor(ctx, 'up', 2715, 3470, 2);
         await walk(ctx, 2712, 3471, 2);
@@ -123,6 +127,7 @@ async function prepareEntrana(ctx: QuestContext) {
     ];
     await prepareQuestStep(ctx, { slots: Math.max(6, sdk.getEquipment().length), withdraw });
     if (!sdk.getEquipment().length && sdk.getInventory().every(item => keep(item.name))) return;
+    reportTaskActivity('Banking equipment before sailing to Entrana');
     await walk(ctx, 3092, 3243, 4);
     for (const item of sdk.getEquipment()) {
         const result = await bot.unequipItem(item);
@@ -206,6 +211,7 @@ const result = await runScript(async ctx => {
         return p && surface(p.worldX, p.worldZ);
     };
     const has = (id: number) => sdk.getInventory().some(i => i.id === id) || sdk.getEquipment().some(i => i.id === id);
+    reportTaskActivity('Preparing for the Lost City quest');
     await sdk.waitForReady();
     await waitForQuestJournal(ctx, journal, 'available', 15000);
     if (readQuest(ctx, journal) === 'complete') return;
@@ -213,16 +219,16 @@ const result = await runScript(async ctx => {
     const hasDefeatedSpirit = async () => spiritDefeat.test(await journalText(ctx, journal, /^lost city$/i));
     let defeated = false;
     if (inside() && !has(771) && !has(772)) {
-        questPhase('lost-city-read-cave-progress');
+        questPhase('lost-city-read-cave-progress', 'Checking Lost City progress in the Entrana Dungeon');
         defeated = await hasDefeatedSpirit();
         if (!defeated && sdk.countInventoryItems(questFood) < spiritFight.minimumFood) {
-            questPhase('lost-city-restore-depleted-supplies');
+            questPhase('lost-city-restore-depleted-supplies', 'Leaving the Entrana Dungeon to restock supplies');
             await leaveCave(ctx);
         }
     }
     if (!inside() && !onIsland() && !has(771) && !has(772)) {
         if (readQuest(ctx, journal) === 'not-started') {
-            questPhase('lost-city-adventurers');
+            questPhase('lost-city-adventurers', 'Talking to the adventurers in Lumbridge Swamp');
             await talkAt(ctx, 3145, 3202, /^warrior$/i, [/what are you camped/i, /what makes you think/i, /if it.s hidden/i, /looks like you don.t know/i]);
             await sdk.waitForCondition(s => s.questJournal?.[journal] === 'in-progress', 8000);
         }
@@ -230,7 +236,7 @@ const result = await runScript(async ctx => {
         if ((sdk.getSkill('Crafting')?.baseLevel ?? 0) < 31) await trainCrafting(ctx);
         const page = await journalText(ctx, journal, /^lost city$/i);
         if (/leprechaun.*hiding.*tree.*who can tell me/i.test(page)) {
-            questPhase('lost-city-shamus');
+            questPhase('lost-city-shamus', 'Looking for Shamus at the leprechaun tree');
             await loadAxe(ctx);
             await walk(ctx, 3138, 3212, 2);
             if (!sdk.findNearbyNpc(/^shamus$/i)) {
@@ -253,18 +259,19 @@ const result = await runScript(async ctx => {
                 }
                 if (!sdk.findNearbyNpc(/^shamus$/i)) throw new Error('Shamus did not appear from the reachable sides of the leprechaun tree');
             }
+            reportTaskActivity('Talking to Shamus about Zanaris');
             await talk(ctx, /^shamus$/i, [/how does it fit/i]);
         }
-        questPhase('lost-city-entrana-loadout');
+        questPhase('lost-city-entrana-loadout', 'Preparing supplies for the trip to Entrana');
         await prepareEntrana(ctx);
         if (!has(946)) await groundItem(ctx, /^knife$/i, 3224, 3202);
-        questPhase('lost-city-sail-entrana');
+        questPhase('lost-city-sail-entrana', 'Sailing to Entrana from Port Sarim');
         await talkAt(ctx, 3047, 3235, /^monk of entrana$/i, [/yes.*ready to go/i]);
         await sdk.waitForCondition(() => !!onIsland(), 16000);
         await continueDialog(ctx);
     }
     if (onIsland() && !has(771) && !has(772)) {
-        questPhase('lost-city-enter-cave');
+        questPhase('lost-city-enter-cave', 'Entering the Entrana Dungeon');
         planQuestFight(ctx, spiritFight);
         if ((player()?.level ?? 0) === 0 && (player()?.worldZ ?? 0) < 3334) {
             await walk(ctx, 2829, 3330, 3);
@@ -277,10 +284,10 @@ const result = await runScript(async ctx => {
     if (!has(771) && !has(772)) {
         if (!inside()) throw new Error('The Entrana cave entrance did not produce a dungeon state');
         if (!sdk.findInventoryItem(axe) && !sdk.findEquipmentItem(axe)) {
-            questPhase('lost-city-dungeon-axe');
+            questPhase('lost-city-dungeon-axe', 'Recovering an axe from the Entrana Dungeon zombies');
             await recoverCaveAxe(ctx);
         }
-        questPhase('lost-city-tree-spirit');
+        questPhase('lost-city-tree-spirit', 'Approaching the Dramen tree to face the Tree Spirit');
         await walk(ctx, 2860, 9735, 2);
         const tree = await questLoc(ctx, /^dramen tree$/i);
         for (let attempt = 0; attempt < 4 && !has(771); attempt++) {
@@ -295,6 +302,7 @@ const result = await runScript(async ctx => {
             if (defeated) continue;
             const spirit = sdk.getNearbyNpcs().find(n => n.id === 655 && n.hp !== 0);
             if (spirit) {
+                reportTaskActivity('Fighting the Tree Spirit at the Dramen tree');
                 const plan = planQuestFight(ctx, spiritFight);
                 if (plan.style === 'melee' && !sdk.findEquipmentItem(axe)) {
                     const wielded = await bot.equipItem(axe);
@@ -322,26 +330,28 @@ const result = await runScript(async ctx => {
                 await sdk.waitForTicks(3);
                 await continueDialog(ctx);
                 defeated = await hasDefeatedSpirit();
+                if (defeated) reportTaskActivity('Cutting a branch from the Dramen tree');
             }
         }
         if (!has(771)) throw new Error('Could not verify a Dramen branch after the Tree Spirit fight');
     }
     if (!has(772)) {
-        questPhase('lost-city-carve-staff');
+        questPhase('lost-city-carve-staff', 'Carving the Dramen branch into a staff');
         await useTogether(ctx, /^knife$/i, /^dramen branch$/i);
         await sdk.waitForCondition(() => has(772), 8000);
     }
     if (inside()) {
-        questPhase('lost-city-leave-cave');
+        questPhase('lost-city-leave-cave', 'Leaving the Entrana Dungeon');
         await leaveCave(ctx);
     }
     if (onIsland()) {
+        reportTaskActivity('Sailing back to Port Sarim from Entrana');
         await talkAt(ctx, 2835, 3335, /^monk of entrana$/i, [/yes.*ready to go/i]);
         await sdk.waitForCondition(() => !onIsland(), 16000);
         await continueDialog(ctx);
         if ((player()?.level ?? 0) === 1) await leaveShip(ctx, 3048, 3232, 2413);
     }
-    questPhase('lost-city-enter-zanaris');
+    questPhase('lost-city-enter-zanaris', 'Entering Zanaris with the Dramen staff');
     const equip = await bot.equipItem(/^dramen staff$/i);
     if (!equip.success && !sdk.findEquipmentItem(/^dramen staff$/i)) throw new Error(equip.message);
     try {

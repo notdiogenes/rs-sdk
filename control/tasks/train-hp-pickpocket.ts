@@ -1,7 +1,9 @@
 import { runScript } from '../../sdk/runner';
+import { reportTaskActivity } from '../dashboard-task-activity';
 import { adventure } from './adventure';
 import { withTaskUpdateCheckpoints } from './update-checkpoint';
 
+reportTaskActivity('Connecting to the game to train Hitpoints and pickpocket');
 const result = await runScript(withTaskUpdateCheckpoints(async (ctx, checkpoint) => {
     await ctx.sdk.waitForReady();
     const { trainHitpoints, pickpocket } = adventure(ctx, checkpoint);

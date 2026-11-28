@@ -1,4 +1,5 @@
 import { runScript } from '../../../sdk/runner';
+import { reportTaskActivity } from '../../dashboard-task-activity';
 import { prepareQuestStep, changeFloor, equipQuestSword, itemNamed, journalText, lootFromNpc, questLoc, questLog, questPhase, waitForQuestJournal, readQuest, talkAt, walk } from './shared';
 
 const quest = 'Druidic Ritual';
@@ -13,9 +14,9 @@ const meats = [
 const result = await runScript(async ctx => {
     const { bot, sdk } = ctx;
     await sdk.waitForReady();
-    questPhase('quest-journal-preflight');
+    questPhase('quest-journal-preflight', 'Checking the quest journal');
     await waitForQuestJournal(ctx, journal, 'available', 15_000);
-    questPhase('quest-prepare');
+    questPhase('quest-prepare', 'Preparing for Druidic Ritual');
     if (readQuest(ctx, journal) === 'complete') { questLog('quest-already-complete', { quest }); return; }
     const inDungeon = () => (sdk.getState()?.player?.worldZ ?? 0) >= 9700;
     const dungeonExit = async () => {
@@ -36,7 +37,7 @@ const result = await runScript(async ctx => {
         await talkAt(ctx, 2897, 3426, /^Sanfew$/i, [/sent to help purify/i, /i.ll do that then/i, /i.ll get on with it/i], 3_000);
         await townExit();
     };
-    questPhase('druidic-start');
+    questPhase('druidic-start', 'Speaking to Kaqemeex at the stone circle');
     if (readQuest(ctx, journal) === 'not-started') {
         await dungeonExit();
         await townExit();
@@ -44,7 +45,7 @@ const result = await runScript(async ctx => {
         await kaqemeex();
     }
     let text = await journalText(ctx, journal, /^druidic ritual$/i);
-    questPhase('druidic-sanfew-briefing');
+    questPhase('druidic-sanfew-briefing', 'Asking Sanfew about the ritual');
     if (/should speak to Sanfew/i.test(text)) {
         await sanfew();
         text = await journalText(ctx, journal, /^druidic ritual$/i);
@@ -55,15 +56,18 @@ const result = await runScript(async ctx => {
         if (missing.length) {
             await dungeonExit();
             await townExit();
-            questPhase('druidic-gather-meats');
+            questPhase('druidic-gather-meats', 'Gathering raw meat for Sanfew');
             await prepareQuestStep(ctx, {
                 slots: missing.length, keep: /^(?:raw (?:bear meat|rat meat|chicken|beef)|enchanted (?:bear|rat|chicken|beef)|adamant longsword)$/i,
                 bank: [2946, 3369],
             });
             await equipQuestSword(ctx);
-            for (const [raw, , target, x, z] of missing) await lootFromNpc(ctx, itemNamed(raw), target, x, z);
+            for (const [raw, , target, x, z] of missing) {
+                reportTaskActivity(`Gathering ${raw.toLowerCase()} for Sanfew`);
+                await lootFromNpc(ctx, itemNamed(raw), target, x, z);
+            }
         }
-        questPhase('druidic-enchant-meats');
+        questPhase('druidic-enchant-meats', 'Enchanting meat at the Cauldron of Thunder');
         if (meats.some(([, charged]) => !has(charged))) {
             if (!inDungeon()) {
                 await townExit();
@@ -90,10 +94,10 @@ const result = await runScript(async ctx => {
             }
             await dungeonExit();
         }
-        questPhase('druidic-deliver-meats');
+        questPhase('druidic-deliver-meats', 'Bringing the enchanted meat to Sanfew');
         await sanfew();
     }
-    questPhase('druidic-report');
+    questPhase('druidic-report', 'Reporting back to Kaqemeex');
     await dungeonExit();
     await townExit();
     await kaqemeex();

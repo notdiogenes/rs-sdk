@@ -45,6 +45,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
     const { resource } = selection;
     const settings = miningResources[resource];
     const material = settings.label.toLowerCase();
+    reportTaskActivity(`Preparing to mine ${material}`);
     const rockLabel = resource === 'gems' ? 'gem rock' : `${material} rock`;
     const products: readonly number[] = settings.items;
     const rockIds: readonly number[] = settings.rocks;
@@ -106,6 +107,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
     async function leaveEssenceMine() {
         if (!insideEssenceMine(tile(current()))) return;
         phase('mining-essence-exit');
+        reportTaskActivity('Leaving the rune essence mine through the portal');
         const portals = (await sdk.scanNearbyLocs(36)).filter(loc => loc.id === 2492 && loc.reachable !== false)
             .sort((a, b) => a.distance - b.distance);
         for (const portal of portals) {
@@ -127,6 +129,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
             .sort((a, b) => a.distance - b.distance)[0];
         if (!ladder) throw new Error('No reachable Mining Guild ladder was found.');
         const direction = enter ? /^climb-down$/i : /^climb-up$/i;
+        reportTaskActivity(enter ? 'Climbing down into the Mining Guild' : 'Climbing out of the Mining Guild');
         await act('mining-guild-ladder', enter ? 'Enter the Mining Guild' : 'Leave the Mining Guild', { id: ladder.id },
             () => bot.interactLoc(ladder, direction));
         await observe(state => inMiningGuild(tile(state)) === enter, 10_000);
@@ -177,7 +180,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         if (current().bank.isOpen) await act('mining-close-bank', 'Close the bank', {}, () => bot.closeBank());
     }
 
-    async function bankItems(keep: (item: InventoryItem) => boolean, label = 'Banking items') {
+    async function bankItems(keep: (item: InventoryItem) => boolean, label: string) {
         const items = current().inventory.filter(item => !keep(item));
         if (items.length) reportTaskActivity(label);
         for (const id of new Set(items.map(item => item.id))) {
@@ -205,7 +208,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
     const bag = current();
     if (bankTarget !== undefined || bag.bank.isOpen || !hasPick(bag) || bag.inventory.some(item => !keep(item))) {
         await openSetupBank();
-        await bankItems(keep);
+        await bankItems(keep, 'Banking carried items before mining');
         if (checkStock()) {
             await closeBank();
             return;
@@ -213,6 +216,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         if (!hasPick(current())) {
             const stored = current().bank.items.find(item => item.id === pickaxe);
             if (!stored) throw new Error('The rune pickaxe was not found in the backpack, equipment, or bank.');
+            reportTaskActivity('Withdrawing the rune pickaxe');
             await act('mining-withdraw-rune-pickaxe', 'Withdraw the rune pickaxe', { id: pickaxe },
                 () => bot.withdrawItem(stored, 1, { asNote: false }));
         }
@@ -224,7 +228,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
 
     const isRock = (loc: NearbyLoc) => loc.reachable !== false && rockIds.includes(loc.id) &&
         loc.optionsWithIndex.some(option => /^mine$/i.test(option.text));
-    async function mineRock(rock: NearbyLoc) {
+    async function mineRock(rock: NearbyLoc, siteName: string) {
         if (resource !== 'essence') {
             const position = tile(current());
             const sides = [{ x: rock.x + 1, z: rock.z }, { x: rock.x, z: rock.z - 1 },
@@ -254,7 +258,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         const count = quantity(before);
         const dispatch = await sdk.sendInteractLoc(live.x, live.z, live.id, option.opIndex);
         if (!dispatch.success) return { outcome: 'unconfirmed', message: dispatch.message };
-        reportTaskActivity(`Mining ${material}`);
+        reportTaskActivity(`Mining ${material} at ${siteName}`);
         const timeout = resource === 'adamantite' || resource === 'mithril' ? 45_000 : 24_000;
         const feedback = (state: BotWorldState, pattern: RegExp) => state.gameMessages?.find(message =>
             message.tick > before.tick && message.type === 0 && pattern.test(message.text))?.text;
@@ -310,6 +314,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         if (Boolean(site.guild) !== underground) await guildTransition(Boolean(site.guild));
         await walk(site.mine, site.teleport ? 4 : 8);
         if (site.teleport) {
+            reportTaskActivity(`Teleporting to the rune essence mine with ${site.teleport}`);
             await act('mining-essence-teleport', `Teleport with ${site.teleport}`, { npc: site.teleport },
                 () => bot.interactNpc(site.teleport!, /^teleport$/i));
             await observe(state => insideEssenceMine(tile(state)), 12_000);
@@ -329,6 +334,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
                 .find(candidate => !visited.has(candidate));
             if (!site) break;
             visited.add(site);
+            const siteName = site.teleport ? 'the rune essence mine' : site.guild ? 'the Mining Guild' : site.mine.name;
             try {
                 await travel(site);
                 phase('mining-extract', { site: site.mine.name });
@@ -342,6 +348,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
                     if (state.player!.hp <= Math.max(8, Math.floor(state.player!.maxHp / 3))) {
                         const food = state.inventory.find(canEat);
                         if (!food) throw new MiningSuppliesError('Low HP and no food in the backpack.');
+                        reportTaskActivity('Eating to recover before mining');
                         await act('mining-eat', 'Recover HP', {}, () => bot.eatFood(food));
                     }
                     if (state.inventory.length >= capacity || quantity(state) >= remaining) {
@@ -362,7 +369,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
                         if (tooManyMisses) break;
                         if (!emptySince) {
                             emptySince = Date.now();
-                            reportTaskActivity(`Waiting for a ${rockLabel}`);
+                            reportTaskActivity(`Waiting for a ${rockLabel} at ${siteName}`);
                         }
                         const nearbyPlayers = here.nearbyPlayers.filter(player => miningDistance(player, site.mine) <= 16).length;
                         const wait = nearbyPlayers && !yieldedHere ? 18_000 : Math.min(90_000, Math.max(24_000, settings.respawn * 1000));
@@ -375,7 +382,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
                     }
                     emptySince = 0;
                     const result = await auditOperation('mining-swing', `Mine ${settings.label}`, { rock: rock.id, x: rock.x, z: rock.z },
-                        () => sdk.getState(), () => mineRock(rock), value => value);
+                        () => sdk.getState(), () => mineRock(rock, siteName), value => value);
                     if (result.outcome === 'complete') {
                         produced = true;
                         yieldedHere = true;
@@ -416,6 +423,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
 }
 
 if (import.meta.main) {
+    reportTaskActivity('Connecting to the game to start mining');
     const { runScript } = await import('../../sdk/runner');
     await runScript(withTaskUpdateCheckpoints((context, checkpoint) => mineResources(context, undefined, undefined, checkpoint)));
 }

@@ -1,5 +1,6 @@
 import { auditEvent, auditFrame } from '../../sdk/audit-trace';
 import type { ScriptContext } from '../../sdk/runner';
+import { reportTaskActivity } from '../dashboard-task-activity';
 import { inTutorialDestination, onTutorial } from '../dashboard-task-catalog';
 
 export async function leaveTutorial({ sdk, bot }: ScriptContext) {
@@ -17,7 +18,9 @@ export async function leaveTutorial({ sdk, bot }: ScriptContext) {
     };
     for (let attempt = 0; attempt < 4 && !arrived(); attempt++) {
         const before = auditFrame(sdk.getState());
+        reportTaskActivity(attempt ? 'Retrying departure from Tutorial Island' : 'Leaving Tutorial Island');
         await bot.skipTutorial();
+        reportTaskActivity('Checking arrival in Lumbridge');
         await sdk.waitForCondition(arrived, 5000).catch(() => null);
         const verified = arrived();
         auditEvent('check', 'tutorial-arrival', { outcome: verified ? 'complete' : 'unconfirmed', attempt: attempt + 1,

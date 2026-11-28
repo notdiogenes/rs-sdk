@@ -68,6 +68,7 @@ export async function trainSmithingWithIron({ bot, sdk }: ScriptContext, ops: Tr
         if ((sdk.getSkill('Mining')?.level ?? 0) < 41 || banked(runePickaxe) === 0) {
             throw new Error('More iron ore is needed for Smithing 50. Mining it requires a banked rune pickaxe and Mining 41.');
         }
+        reportTaskActivity(`Withdrawing the rune pickaxe at ${bank.name}`);
         await ops.withdraw(runePickaxe, 1);
         await ops.closeBank();
         await ops.walk(ironMine, 3);
@@ -86,6 +87,7 @@ export async function trainSmithingWithIron({ bot, sdk }: ScriptContext, ops: Tr
     }
 
     async function smithIron(destinationBank: NamedTile, anvil: NamedTile, amount: number) {
+        reportTaskActivity('Withdrawing a hammer and iron bars');
         await ops.withdraw(hammer, 1);
         await ops.withdraw(ironBar, amount);
         await ops.closeBank();
@@ -101,6 +103,7 @@ export async function trainSmithingWithIron({ bot, sdk }: ScriptContext, ops: Tr
             else if (++misses >= 3) throw new Error(`Could not smith an ${product}. ${action.message}`);
         }
         await ops.openBank(destinationBank);
+        reportTaskActivity(`Banking finished ironwork and supplies at ${destinationBank.name}`);
         await ops.depositAll();
     }
 
@@ -132,6 +135,7 @@ export async function trainSmithingWithIron({ bot, sdk }: ScriptContext, ops: Tr
         const oreNeeded = Math.max(5, Math.ceil((smithXpStillNeeded() - projectedXp) / (smeltXpPerBar * 3)) * 2);
         const storedOre = banked(ironOre);
         if (storedOre) {
+            reportTaskActivity(`Withdrawing iron ore at ${bank.name}`);
             await ops.withdraw(ironOre, Math.min(28, storedOre, oreNeeded));
             await ops.closeBank();
         } else {
@@ -144,6 +148,7 @@ export async function trainSmithingWithIron({ bot, sdk }: ScriptContext, ops: Tr
         const gained = smithing().experience - before;
         if (produced && gained > 0) smeltXpPerBar = gained / produced;
         await ops.openBank(bank);
+        reportTaskActivity(`Banking iron at ${bank.name}`);
         await ops.depositAll();
     }
     await ops.closeBank();

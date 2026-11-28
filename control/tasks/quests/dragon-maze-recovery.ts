@@ -1,5 +1,6 @@
 import { auditEvent } from '../../../sdk/audit-trace';
 import { runScript } from '../../../sdk/runner';
+import { reportTaskActivity } from '../../dashboard-task-activity';
 import { checkDragonMazeBasement } from './dragon-slayer';
 import { questLog, questPhase, type QuestContext } from './shared';
 
@@ -7,7 +8,7 @@ import { questLog, questPhase, type QuestContext } from './shared';
 const previousLoadout = new Set([772, 946, 1540, 1542, 1351, 556, 554, 563, 557, 562, 558, 379]);
 
 async function inspectDrops({ sdk, bot }: QuestContext) {
-    questPhase('dragon-maze-recovery-ground');
+    questPhase('dragon-maze-recovery-ground', "Searching for dropped equipment in Melzar's Maze");
     const recovered: { id: number; name: string; count: number }[] = [];
     for (let attempt = 0; attempt < 25; attempt++) {
         const seen = (await sdk.scanGroundItems(16)).filter(item => previousLoadout.has(item.id) &&
@@ -24,6 +25,7 @@ async function inspectDrops({ sdk, bot }: QuestContext) {
         }
         const held = () => sdk.getInventory().filter(item => item.id === target.id).reduce((sum, item) => sum + item.count, 0);
         const before = held();
+        reportTaskActivity("Picking up dropped equipment in Melzar's Maze");
         const picked = await bot.pickupItem(target);
         const count = held() - before;
         if (!picked.success || count <= 0) throw new Error(`Could not recover ${target.name}: ${picked.message}`);
@@ -35,6 +37,7 @@ async function inspectDrops({ sdk, bot }: QuestContext) {
 
 const result = await runScript(async ctx => {
     const { sdk } = ctx;
+    reportTaskActivity("Preparing to recover equipment from Melzar's Maze");
     await sdk.waitForReady();
     questPhase('dragon-maze-recovery-start');
     auditEvent('check', 'dragon-maze-recovery-carried', {

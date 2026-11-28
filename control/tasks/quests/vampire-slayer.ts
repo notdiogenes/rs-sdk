@@ -10,9 +10,9 @@ const beer = /^beer$/i;
 const result = await runScript(async ctx => {
     const { sdk, bot } = ctx;
     await sdk.waitForReady();
-    questPhase('quest-journal-preflight');
+    questPhase('quest-journal-preflight', 'Checking the quest journal');
     await waitForQuestJournal(ctx, journal, 'available', 15_000);
-    questPhase('quest-prepare');
+    questPhase('quest-prepare', 'Preparing for Vampire Slayer');
     if (readQuest(ctx, journal) === 'complete') { questLog('quest-already-complete', { quest }); return; }
     const leaveCrypt = async () => {
         if ((sdk.getState()?.player?.worldZ ?? 0) >= 9700) {
@@ -22,7 +22,7 @@ const result = await runScript(async ctx => {
     };
     const has = (item: RegExp) => !!sdk.findInventoryItem(item);
     const inCrypt = () => (sdk.getState()?.player?.worldZ ?? 0) >= 9700;
-    questPhase('vampire-prepare');
+    questPhase('vampire-prepare', 'Preparing to hunt Count Draynor');
     if (readQuest(ctx, journal) === 'not-started') {
         await leaveCrypt();
         questLog('quest-start', { quest });
@@ -31,7 +31,7 @@ const result = await runScript(async ctx => {
     if (!has(stake) || !has(hammer)) {
         const coinsNeeded = (has(hammer) ? 0 : 8) + (!has(stake) && !has(beer) ? 2 : 0);
         await leaveCrypt();
-        questPhase('vampire-gather-gear');
+        questPhase('vampire-gather-gear', 'Gathering a stake and hammer');
         await prepareQuestStep(ctx, {
             slots: Number(!has(hammer)) + Number(!has(stake) && !has(beer)) + Number(coinsNeeded > 0 && !has(/^coins$/i)),
             keep: /^(?:stake|hammer|beer|coins|garlic|adamant longsword)$/i,
@@ -54,12 +54,12 @@ const result = await runScript(async ctx => {
     }
     await equipQuestSword(ctx);
     if (!inCrypt()) {
-        questPhase('vampire-enter-crypt');
+        questPhase('vampire-enter-crypt', "Entering Count Draynor's crypt");
         await walk(ctx, 3115, 3357, 2);
         await changeFloor(ctx, 'down', 3115, 3357);
         await walk(ctx, 3077, 9774, 2);
     }
-    questPhase('vampire-fight');
+    questPhase('vampire-fight', 'Fighting Count Draynor');
     for (let attempt = 0; attempt < 10 && readQuest(ctx, journal) !== 'complete'; attempt++) {
         const count = sdk.findNearbyNpc(/^count draynor$/i);
         const player = sdk.getState()?.player;
@@ -77,7 +77,7 @@ const result = await runScript(async ctx => {
         await sdk.waitForCondition(s => s.questJournal?.[journal] === 'complete', 8000).catch(() => null);
     }
     await waitForQuestJournal(ctx, journal, 'complete', 6000);
-    questPhase('vampire-exit');
+    questPhase('vampire-exit', "Leaving Count Draynor's crypt");
     await leaveCrypt();
     questLog('quest-complete', { quest, evidence: 'journal', questPoints: sdk.getState()?.questPoints });
 }, { printState: false, timeout: 1_200_000 });

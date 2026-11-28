@@ -1,5 +1,6 @@
 import { auditEnabled, auditEvent, auditFrame } from '../../../sdk/audit-trace';
 import { runScript } from '../../../sdk/runner';
+import { reportTaskActivity } from '../../dashboard-task-activity';
 import { prepareQuestStep, buyQuestSupply, changeFloor, continueDialog, equipQuestSword, groundItem, journalText, questLog, questPhase, waitForQuestJournal, readQuest, talkAt, walk, type QuestContext } from './shared';
 
 const quest = "Witch's House";
@@ -14,10 +15,11 @@ async function locById({ sdk }: QuestContext, id: number) {
 
 const result = await runScript(async ctx => {
     const { bot, sdk } = ctx;
+    reportTaskActivity("Preparing for the Witch's House quest");
     await sdk.waitForReady();
-    questPhase('quest-journal-preflight');
+    questPhase('quest-journal-preflight', "Checking the Witch's House quest journal");
     await waitForQuestJournal(ctx, journal, 'available', 15_000);
-    questPhase('quest-prepare');
+    questPhase('quest-prepare', "Preparing to enter the Witch's House");
     if (readQuest(ctx, journal) === 'complete') { questLog('quest-already-complete', { quest }); return; }
     const has = (id: number) => sdk.getInventory().find(item => item.id === id);
     const boy = () => talkAt(ctx, 2928, 3456, /^boy$/i, [/what.s the matter/i, /i.ll see what i can do/i]);
@@ -29,22 +31,24 @@ const result = await runScript(async ctx => {
     };
     await exitCellar();
     await descendDiary();
-    questPhase('witch-meet-boy');
+    questPhase('witch-meet-boy', "Checking on the boy outside the Witch's House");
     if (readQuest(ctx, journal) === 'not-started') { questLog('quest-start', { quest }); await boy(); }
     const textAtStart = has(2407) ? '' : await journalText(ctx, journal, /^witch.s house$/i);
     const defeated = /shapeshifter.*dead/i.test(textAtStart);
     if (defeated && !has(2407)) {
+        reportTaskActivity("Looking for the boy's ball after the fight");
         const nearbyBall = sdk.getInventory().length < 28
             ? (await sdk.scanGroundItems(8)).find(item => item.id === 2407 && item.reachable === true) : undefined;
         if (nearbyBall) await bot.pickupItem(nearbyBall);
         if (!has(2407)) await prepareQuestStep(ctx, { slots: 1, keep, withdraw: [{ name: 'Ball', count: 1 }], bank: [2946, 3369] });
     }
     if (has(2407)) {
+        reportTaskActivity('Returning the ball to the boy');
         await boy();
     } else {
         let text = textAtStart;
         const unlocked = () => /unlock the back door|shapeshifter.*dead/i.test(text);
-        questPhase('witch-gather-supplies');
+        questPhase('witch-gather-supplies', "Gathering supplies for the Witch's House");
         if (!unlocked() && !has(2410) && /i have found a magnet/i.test(text)) {
             await prepareQuestStep(ctx, { slots: 1, keep, withdraw: [{ name: 'Magnet', count: 1 }], bank: [2946, 3369] });
         }
@@ -78,11 +82,12 @@ const result = await runScript(async ctx => {
             await bot.useItemOnLoc(has(2409)!, await locById(ctx, 2861));
             await walk(ctx, 2904, 3472, 1);
         };
-        questPhase('witch-enter-house');
+        questPhase('witch-enter-house', "Entering the Witch's House");
         await enterHouse();
         if (!unlocked()) {
             questPhase('witch-get-magnet');
             if (!has(2410)) {
+                reportTaskActivity('Searching the cellar for the magnet');
                 if (!sdk.getEquipment().some(i => i.id === 1059)) await bot.equipItem(/^leather gloves$/i);
                 await walk(ctx, 2907, 3476, 2);
                 await changeFloor(ctx, 'down', 2907, 3476);
@@ -102,7 +107,7 @@ const result = await runScript(async ctx => {
                 if (insideGate) await bot.interactLoc(insideGate, /^open$/i);
                 await exitCellar();
             }
-            questPhase('witch-unlock-garden');
+            questPhase('witch-unlock-garden', 'Using the mouse to unlock the garden door');
             await walk(ctx, 2902, 3466, 1);
             await bot.useItemOnLoc(/^cheese$/i, await locById(ctx, 2870));
             await continueDialog(ctx);
@@ -114,7 +119,7 @@ const result = await runScript(async ctx => {
             if (!unlocked()) throw new Error('The journal did not confirm the garden door was unlocked');
         }
         if (!defeated) {
-            questPhase('witch-read-diary');
+            questPhase('witch-read-diary', "Reading the witch's diary before entering the garden");
             if (!has(2408)) {
                 await walk(ctx, 2906, 3469, 2); await changeFloor(ctx, 'up', 2906, 3469);
                 await groundItem(ctx, /^diary$/i, 2900, 3473);
@@ -160,12 +165,16 @@ const result = await runScript(async ctx => {
         };
         for (let attempt=0; attempt<5 && !has(2407); attempt++) {
             try {
-                if (caught()) await enterHouse();
-                auditEvent('phase', 'garden-crossing', { strategy: 'direct-waypoints' });
+                if (caught()) {
+                    reportTaskActivity("Returning to the Witch's House to try the garden again");
+                    await enterHouse();
+                }
+                questPhase('garden-crossing', { strategy: 'direct-waypoints' }, "Crossing the witch's garden toward the shed");
                 auditEvent('milestone', 'garden-attempt', { attempt: attempt + 1, strategy: 'direct-waypoints' });
                 await garden();
                 await gardenRoute([[2901,3460],[2933,3460],[2933,3466]]);
                 if (!defeated && !has(2411)) {
+                    reportTaskActivity('Checking the garden fountain for the shed key');
                     await gardenRoute([[2912,3466],[2912,3467],[2911,3469]]);
                     await bot.interactLoc(await locById(ctx, 2864), /^check$/i);
                     await continueDialog(ctx);
@@ -174,7 +183,7 @@ const result = await runScript(async ctx => {
                 }
                 await gardenRoute([[2933,3463]]);
                 auditEvent('milestone', 'garden-crossed', { attempt: attempt + 1, strategy: 'direct-waypoints' });
-                auditEvent('phase', 'shed-fight');
+                questPhase('shed-fight', defeated ? "Recovering the boy's ball from the shed" : "Fighting the Witch's experiment in the shed");
                 const shed = await locById(ctx, 2863);
                 if (defeated) await bot.interactLoc(shed, /^open$/i);
                 else await bot.useItemOnLoc(has(2411)!, shed);
@@ -193,12 +202,13 @@ const result = await runScript(async ctx => {
                 if (!has(2407)) throw new Error('The experiment fight did not yield the boy’s ball');
             } catch (error) {
                 if (!caught()) throw error;
-                auditEvent('phase', 'garden-crossing');
+                questPhase('garden-crossing', "Preparing to retry the crossing through the witch's garden");
                 auditEvent('setback', 'witch-caught', { attempt: attempt + 1, strategy: 'direct-waypoints', after: auditFrame(sdk.getState()) });
                 if (attempt === 4) throw error;
                 questLog('quest-retry', { quest, reason: 'Witch spotted the bot' });
             }
         }
+        reportTaskActivity('Returning the ball to the boy');
         await boy();
     }
     await waitForQuestJournal(ctx, journal, 'complete', 12_000);

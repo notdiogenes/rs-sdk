@@ -53,9 +53,9 @@ async function move(ctx: QuestContext, step: Move) {
 const result = await runScript(async ctx => {
     const { bot, sdk } = ctx;
     await sdk.waitForReady();
-    questPhase('quest-journal-preflight');
+    questPhase('quest-journal-preflight', 'Checking the quest journal');
     await waitForQuestJournal(ctx, journal, 'available', 15_000);
-    questPhase('quest-prepare');
+    questPhase('quest-prepare', 'Preparing for Ernest the Chicken');
     if (readQuest(ctx, journal) === 'complete') { questLog('quest-already-complete', { quest }); return; }
     const has = (name: string) => !!sdk.findInventoryItem(itemNamed(name));
     const top = () => sdk.getState()?.player?.level ?? 0;
@@ -80,7 +80,7 @@ const result = await runScript(async ctx => {
         await leaveFloors();
     };
     const prepare = (slots: number) => prepareQuestStep(ctx, { slots, keep, beforeBank: leaveFloors });
-    questPhase('ernest-start');
+    questPhase('ernest-start', 'Looking for Ernest at Draynor Manor');
     if (readQuest(ctx, journal) === 'not-started') {
         await leaveFloors();
         questLog('quest-start', { quest });
@@ -89,7 +89,7 @@ const result = await runScript(async ctx => {
     const text = await journalText(ctx, journal, /^ernest the chicken$/i);
     if (!/oil can|pressure gauge/i.test(text)) await professor();
     else if (top() > 0) await leaveFloors();
-    questPhase('ernest-pressure-gauge');
+    questPhase('ernest-pressure-gauge', 'Retrieving the pressure gauge from the manor fountain');
     if (!has('Pressure gauge')) {
         if (!has('Poisoned fish food')) await prepare(1);
         await walk(ctx, 3087, 3336, 3);
@@ -118,7 +118,7 @@ const result = await runScript(async ctx => {
         }
         questLog('quest-ingredient', { quest, item: 'Pressure gauge' });
     }
-    questPhase('ernest-rubber-tube');
+    questPhase('ernest-rubber-tube', 'Retrieving the rubber tube from the manor closet');
     if (!has('Rubber tube')) {
         await prepare(Number(!has('Spade') && !has('Key')) + Number(!has('Key')) + 1);
         if (!has('Key')) {
@@ -137,7 +137,7 @@ const result = await runScript(async ctx => {
         if (inside) await bot.useItemOnLoc(/^key$/i, inside);
         questLog('quest-ingredient', { quest, item: 'Rubber tube' });
     }
-    questPhase('ernest-cellar-puzzle');
+    questPhase('ernest-cellar-puzzle', 'Solving the manor cellar puzzle for the oil can');
     if (!has('Oil can')) {
         await prepare(1);
         await walk(ctx, 3098, 3358, 0);
@@ -166,7 +166,7 @@ const result = await runScript(async ctx => {
         await bot.interactLoc(await questLoc(ctx, /^lever$/i, /^pull$/i), /^pull$/i);
         await sdk.waitForCondition(s => (s.player?.worldX ?? 0) >= 3098, 9000);
     }
-    questPhase('ernest-deliver');
+    questPhase('ernest-deliver', 'Bringing the machine parts to Professor Oddenstein');
     await professor();
     await waitForQuestJournal(ctx, journal, 'complete', 12_000);
     const exit = (await sdk.scanNearbyLocs(20)).find(loc => loc.id === 136);

@@ -1,10 +1,15 @@
 import { auditEnabled, auditEvent, auditFeedback, auditFrame } from '../../../sdk/audit-trace';
 import type { ScriptContext } from '../../../sdk/runner';
+import { reportTaskActivity } from '../../dashboard-task-activity';
 
 export type QuestContext = Pick<ScriptContext, 'bot' | 'sdk'>;
 export const questLog = (stage: string, data: object = {}) =>
     console.log('[pickpocket-demo] ' + JSON.stringify({ stage, ...data }));
-export const questPhase = (name: string, data: object = {}) => auditEvent('phase', name, data);
+export function questPhase(name: string, data: object | string = {}, activityLabel?: string) {
+    auditEvent('phase', name, typeof data === 'string' ? {} : data);
+    const label = typeof data === 'string' ? data : activityLabel;
+    if (label) reportTaskActivity(label);
+}
 
 export function readQuest({ sdk }: QuestContext, component: number) {
     return sdk.getState()?.questJournal?.[component];

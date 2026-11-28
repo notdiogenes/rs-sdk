@@ -1,6 +1,6 @@
 import { fleetSkills } from './dashboard-fleet-stats';
 import { fleetActionIcon, fleetSkillIcon, type FleetActionIcon } from './dashboard-fleet-icons';
-import { pickpocketActiveLabels } from './dashboard-pickpocket-activity';
+import { pickpocketActiveLabels, pickpocketResting } from './dashboard-pickpocket-activity';
 import { questHiscore, type QuestColumn } from './dashboard-quests';
 import { activity, activityIds } from './dashboard-task-catalog';
 import type { Bot, ControlActivity, Snapshot } from './public-status';
@@ -11,12 +11,19 @@ const escape = (value: string) => value.replaceAll('&', '&amp;').replaceAll('<',
 const groups = { attention: 'Needs attention', active: 'Running', idle: 'Idle', offline: 'Offline' } as const;
 const recentActivityMs = 2 * 60_000;
 const activePickpocketActivity = new Set<string>(Object.values(pickpocketActiveLabels));
-const passivePickpocketActivity = /^(?:Waiting to recover to \d+ HP|Waiting to retry banking)$/;
+const bankTravelLabels = new Set<string>([
+    pickpocketActiveLabels.bank, pickpocketActiveLabels.deposit, pickpocketActiveLabels.walkToDraynor, pickpocketActiveLabels.walkToArdougne,
+]);
+const legacyRecoveryLabel = /^(?:Recovering HP · resumes at |Recovering to |Waiting to recover to )\d+ HP$/;
+const passivePickpocketActivity = (label: string) =>
+    label === pickpocketResting || label === 'Waiting to retry banking' || legacyRecoveryLabel.test(label);
+const describeActivity = (label: string) => legacyRecoveryLabel.test(label) ? pickpocketResting : label;
+const waitingForDetails = 'Waiting for activity details';
 const taskActivityFallbacks = new Map<string, string>();
 for (const id of activityIds) {
     const { category, label } = activity(id);
-    if (category === 'Fishing') taskActivityFallbacks.set(label, 'Waiting for fishing activity details');
-    if (category === 'Runecraft') taskActivityFallbacks.set(label, 'Waiting for runecrafting activity details');
+    taskActivityFallbacks.set(label, category === 'Fishing' ? 'Waiting for fishing activity details'
+        : category === 'Runecraft' ? 'Waiting for runecrafting activity details' : waitingForDetails);
 }
 // Row order from the game's stats tab. Runecraft shares the last row with the total.
 const skillTabOrder = [
@@ -52,10 +59,10 @@ function classify(bot: Bot, managed: ControlActivity | undefined, now: number,
         const { at, reason } = reportedActivity;
         const reportedAt = Date.parse(at);
         const recentReport = now - reportedAt < recentActivityMs;
-        const stillWalkingToBank = (reason === pickpocketActiveLabels.bank || reason === pickpocketActiveLabels.deposit) &&
+        const stillWalkingToBank = bankTravelLabels.has(reason) &&
             recentEffect && lastEffect >= reportedAt && bot.lastActivity?.reason.split(' · ').includes('Moved');
         if ((recentReport || stillWalkingToBank) && activePickpocketActivity.has(reason)) return { category: 'active', reason };
-        if (recentReport && passivePickpocketActivity.test(reason)) return { category: 'idle', reason };
+        if (recentReport && passivePickpocketActivity(reason)) return { category: 'idle', reason };
     }
     if (managed?.waiting) return { category: 'idle', reason: managed.waiting };
     if (bot.inCombat || recentEffect) {
@@ -107,10 +114,11 @@ function cardAction(label: string, icon: FleetActionIcon, attributes: string) {
 function card(bot: Bot, category: Group, reason: string, managed: ControlActivity | undefined, now: number,
     reportedActivity?: LastActivity) {
     const name = escape(bot.name);
-    const waiting = category === 'idle' && (managed?.waiting === reason || passivePickpocketActivity.test(reason));
+    const waiting = category === 'idle' && (managed?.waiting === reason || passivePickpocketActivity(reason));
     let currentActivity: string | undefined;
     if (waiting) {
         currentActivity = reportedActivity && !activePickpocketActivity.has(reportedActivity.reason) ? reportedActivity.reason : reason;
+        currentActivity = describeActivity(currentActivity);
     } else if (bot.status === 'Online' && managed?.running) {
         if (managed.transitioning) {
             const label = managed.label ?? bot.activity;
@@ -118,15 +126,16 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
         } else if (category === 'active' && reportedActivity?.reason === reason && activePickpocketActivity.has(reason)) {
             currentActivity = reason;
         } else if (!reportedActivity) {
-            currentActivity = taskActivityFallbacks.get(bot.activity);
+            currentActivity = taskActivityFallbacks.get(bot.activity)
+                ?? (/^Training Hitpoints(?: to \d+)?$/.test(bot.activity) ? waitingForDetails : undefined);
         }
     }
     const last = currentActivity ? undefined : reportedActivity ?? bot.lastActivity;
     const timestamp = last ? `<time datetime="${escape(last.at)}">${activityClock.format(new Date(last.at))}</time>` : '';
-    const activityDetail = currentActivity ?? last?.reason.split(' · ').map(signal => {
+    const activityDetail = currentActivity ?? (last && describeActivity(last.reason).split(' · ').map(signal => {
         if (signal !== 'Moved') return signal;
         return bot.location ? `Moved to ${bot.location}` : 'Position changed';
-    }).join(' · ') ?? 'No activity observed';
+    }).join(' · ')) ?? 'No activity observed';
     const watch = bot.status === 'Online'
         ? `<a class="card-action" href="https://maxbittker.github.io/rs-world/?follow=${encodeURIComponent(bot.name)}" target="_blank" rel="noopener"
             aria-label="Watch live" title="Watch live in a new tab">${fleetActionIcon('watch')}</a>` : '';
@@ -137,7 +146,7 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
     const showReason = category === 'attention' && reason !== bot.activity;
     return `<article class="bot" data-bot-row data-name="${name}" data-status="${category}">
     <div class="bot-header">
-      <div class="bot-identity"><h3>${name}</h3><span class="badge bot-status ${category}" title="${escape(reason)}">${groups[category]}</span></div>
+      <div class="bot-identity"><h3>${name}</h3><span class="badge bot-status ${category}" title="${escape(describeActivity(reason))}">${groups[category]}</span></div>
       <span class="quest-count" data-card-levels hidden></span></div>
     <div class="card-task">
       ${bot.activity === '—' ? '' : `<p class="task-line" data-activity>${escape(bot.activity)}</p>`}

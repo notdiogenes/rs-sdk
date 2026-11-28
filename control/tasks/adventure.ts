@@ -2,7 +2,7 @@ import { auditEnabled, auditEvent, auditFrame, auditOperation } from '../../sdk/
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import type { ScriptContext } from '../../sdk/runner';
 import type { InventoryItem, NearbyNpc } from '../../sdk/types';
-import { pickpocketActiveLabels } from '../dashboard-pickpocket-activity';
+import { pickpocketActiveLabels, pickpocketResting } from '../dashboard-pickpocket-activity';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { activity } from '../dashboard-task-catalog';
 import type { TaskCheckpoint } from './update-checkpoint';
@@ -32,6 +32,13 @@ const guards = /^guard$/i;
 const knights = /^knight of ardougne$/i;
 const paladins = /^paladin$/i;
 const heroes = /^hero$/i;
+function trainingOpponent(name: string | undefined) {
+    switch (name?.toLowerCase()) {
+        case 'cow': return 'a cow';
+        case 'cow calf': return 'a cow calf';
+        case 'chicken': return 'a chicken';
+    }
+}
 // Knight of Ardougne spawn tiles in m41_51.
 const knightSpots = [[2652, 3318], [2653, 3300], [2669, 3298], [2671, 3313]] as const;
 const guardSpots = [[2651, 3307], [2660, 3308], [2635, 3339]] as const;
@@ -46,6 +53,23 @@ const isMissingPickpocketTarget = (reason?: string) =>
     reason === 'target_not_found' || reason === 'npc_not_found' || reason === 'no_pickpocket_option';
 
 export type PickpocketTarget = 'men' | 'guards' | 'knights' | 'paladins' | 'heroes' | 'adaptive';
+
+const pickpocketTargets: Record<PickpocketTarget, string> = {
+    men: 'men in Lumbridge',
+    guards: 'guards in East Ardougne',
+    knights: 'Ardougne Knights',
+    paladins: 'Paladins in East Ardougne',
+    heroes: 'Heroes in East Ardougne',
+    adaptive: 'pickpocket targets in East Ardougne',
+};
+
+const pickpocketActions = [
+    [men, 'Pickpocketing a man in Lumbridge'],
+    [guards, 'Pickpocketing a guard'],
+    [knights, 'Pickpocketing a Knight of Ardougne'],
+    [paladins, 'Pickpocketing a Paladin'],
+    [heroes, 'Pickpocketing a Hero'],
+] as const;
 
 function npcEvidence(npc: NearbyNpc, action = pocket) {
     const option = npc.optionsWithIndex.find(entry => action.test(entry.text));
@@ -105,17 +129,27 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
         if (!arrived) log('walk-incomplete', { destination: [x, z], message: walked.message, ...metrics() });
         return arrived;
     };
+    let combatActivity = '';
+    const reportCombatActivity = (label: string) => {
+        if (label === combatActivity) return;
+        combatActivity = label;
+        reportTaskActivity(label);
+    };
     const buySwords = async () => {
         if (swords.every(([, name]) => sdk.findInventoryItem(name) || sdk.getState()?.equipment.some(item => item.name === name))) return;
+        if (distance(3203, 3397) > 3) reportCombatActivity('Walking to the Varrock sword shop');
         if (!await travel(3203, 3397, 3, 110_000)) return;
         const keeper = closest(/^shop (?:keeper|assistant)$/i, /trade/i);
-        if (!keeper || !(await bot.openShop(keeper)).success) return;
+        if (!keeper) return;
+        reportCombatActivity('Opening the Varrock sword shop');
+        if (!(await bot.openShop(keeper)).success) return;
         try {
             const stock = sdk.getState()?.shop.shopItems ?? [];
             for (const [, name] of [...swords].reverse()) {
                 if (sdk.findInventoryItem(name) || sdk.getState()?.equipment.some(item => item.name === name)) continue;
                 const offer = stock.find(item => item.name === name && item.count > 0);
                 if (offer) {
+                    reportCombatActivity(`Buying the ${name.toLowerCase()}`);
                     const bought = await bot.buyFromShop(name, 1);
                     log('equipment-purchase', { item: name, bought: bought.amountBought ?? 0, ...metrics() });
                 }
@@ -130,14 +164,20 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
             if (level('Attack') < required) continue;
             if (equipped?.name === name) return;
             const item = sdk.findInventoryItem(name);
-            if (item && (await bot.equipItem(item)).success) {
-                log('equipment-upgrade', { item: name, ...metrics() });
-                return;
+            if (item) {
+                reportCombatActivity(`Equipping the ${name.toLowerCase()}`);
+                if ((await bot.equipItem(item)).success) {
+                    log('equipment-upgrade', { item: name, ...metrics() });
+                    return;
+                }
             }
         }
         if (!equipped) {
             const starter = sdk.findInventoryItem(/bronze (?:sword|dagger|axe)/i);
-            if (starter) await bot.equipItem(starter);
+            if (starter) {
+                reportCombatActivity('Equipping a bronze weapon');
+                await bot.equipItem(starter);
+            }
         }
     };
     const trainStyle = async () => {
@@ -147,6 +187,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
         const style = sdk.getState()?.combatStyle;
         const next = style?.styles.find(entry => entry.trainsSkills.includes(skill));
         if (style && next && style.currentStyle !== next.index) {
+            reportCombatActivity(`Choosing a combat style for ${skill}`);
             const selected = await sdk.sendSetCombatStyle(next.index);
             if (selected.success) {
                 await sdk.waitForCondition(s => s.combatStyle?.currentStyle === next.index, 6000).catch(() => {});
@@ -205,6 +246,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
             auditEvent('phase', name, { state: auditFrame(sdk.getState()) });
         };
         phase('combat-requirements');
+        reportCombatActivity('Preparing to train Hitpoints');
         if (level('Hitpoints') < goal) {
             log('training-hitpoints', { goal: Number.isFinite(goal) ? goal : undefined, ...metrics() });
             if (shop) {
@@ -225,7 +267,10 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
                 lastXp = xp;
             };
             while (level('Hitpoints') < goal) {
-                if (auditEnabled && sdk.getState()?.player?.isDead) phase('combat-respawn');
+                if (sdk.getState()?.player?.isDead) {
+                    phase('combat-respawn');
+                    reportCombatActivity('Waiting to respawn after combat');
+                }
                 await waitAlive(auditEnabled);
                 const stronger = level('Attack') >= 12 && level('Hitpoints') >= 15;
                 const spots = stronger ? [[3154, 3325], [3156, 3342]] as const : [[3225, 3300], [3185, 3277]] as const;
@@ -235,8 +280,14 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
                 if (!player) throw new Error('Player state unavailable in Hitpoints phase');
                 if (player.combat.inCombat) {
                     phase('combat-fight');
-                    if (player.hp <= Math.max(3, Math.floor(player.maxHp / 4)) && !await eat(auditEnabled)) {
+                    const target = player.combat.targetType === 'npc'
+                        ? world()?.nearbyNpcs.find(npc => npc.index === player.combat.targetIndex) : undefined;
+                    const opponent = trainingOpponent(target?.name);
+                    reportCombatActivity(opponent ? `Fighting ${opponent}` : 'Finishing the current fight');
+                    if (player.hp <= Math.max(3, Math.floor(player.maxHp / 4)) &&
+                        !await eat(auditEnabled, false, () => reportCombatActivity('Eating to recover Hitpoints'))) {
                         phase('combat-retreat');
+                        reportCombatActivity('Retreating to recover Hitpoints');
                         const walked = await bot.walkTo(player.worldX, player.worldZ + 12, 2, { timeout: 10_000 });
                         auditEvent('setback', 'combat-emergency-retreat', { hp: player.hp, success: walked.success, message: walked.message, after: auditFrame(sdk.getState()) });
                     }
@@ -245,7 +296,10 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
                 }
                 reportXp();
                 const minimum = Math.max(5, Math.ceil(player.maxHp * 0.45));
-                if (player.hp < minimum) phase('combat-recovery');
+                if (player.hp < minimum) {
+                    phase('combat-recovery');
+                    reportCombatActivity('Recovering Hitpoints before fighting');
+                }
                 await rest(minimum, undefined, auditEnabled);
                 await equipBest();
                 await trainStyle();
@@ -255,13 +309,19 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
                 if (!target) {
                     phase('combat-search');
                     auditEvent('setback', 'combat-target-unavailable', { npc: targetName.source, waypoint: spot, misses, state: auditFrame(sdk.getState()) });
-                    if (distance(spot[0], spot[1]) > 5) await travel(spot[0], spot[1], 4, 80_000, auditEnabled);
+                    if (distance(spot[0], spot[1]) > 5) {
+                        reportCombatActivity(stronger ? 'Walking to the cow pens near Barbarian Village' : 'Walking to a chicken farm');
+                        await travel(spot[0], spot[1], 4, 80_000, auditEnabled);
+                    }
+                    reportCombatActivity(stronger ? 'Looking for cows' : 'Looking for chickens');
                     misses++;
                     if (misses % 12 === 0) log('combat-rescan', { npc: stronger ? 'Cow' : 'Chicken', ...metrics() });
                     await sdk.waitForTicks(3);
                     continue;
                 }
                 phase('combat-fight');
+                const opponent = trainingOpponent(target.name);
+                reportCombatActivity(opponent ? `Attacking ${opponent}` : 'Starting a training fight');
                 const attack = await bot.attack(target);
                 auditEvent(attack.success ? 'milestone' : 'setback', attack.success ? 'combat-engaged' : 'combat-engage-failed',
                     { target: npcEvidence(target, attackable), reason: attack.reason, message: attack.message, after: auditFrame(sdk.getState()) });
@@ -276,6 +336,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
             }
             reportXp();
         }
+        reportCombatActivity('Finishing Hitpoints training');
         log('hitpoints-goal-reached', { goal, ...metrics() });
         auditEvent('milestone', 'hitpoints-goal-reached', { goal, level: level('Hitpoints') });
     }
@@ -328,9 +389,11 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
     };
     const foodSlots = () => sdk.getInventory().filter(isPickpocketFood).length;
     const inventoryAmount = (id: number) => sdk.getInventory().filter(item => item.id === id).reduce((sum, item) => sum + item.count, 0);
-    async function bankPickpocketSupplies(lumbridge: boolean, restockFromBank: boolean, auditing: boolean) {
+    async function bankPickpocketSupplies(lumbridge: boolean, restockFromBank: boolean, auditing: boolean,
+        describe: (label: string) => void) {
         if (!world()?.bank.isOpen) {
             const [x, z] = lumbridge ? [3092, 3243] : [2656, 3283];
+            if (distance(x, z) > 4) describe(lumbridge ? pickpocketActiveLabels.walkToDraynor : pickpocketActiveLabels.walkToArdougne);
             const timeout = Math.min(480_000, Math.max(40_000, 25_000 + distance(x, z) * 1000));
             if (!await travel(x, z, 4, timeout, auditing, 'Reach the bank to clear backpack space')) {
                 throw new Error('Could not reach the pickpocket supply bank.');
@@ -340,6 +403,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
             if (!world()?.bank.isOpen) throw new Error(`Could not open the pickpocket supply bank: ${opened.message}`);
         }
         try {
+            describe(restockFromBank ? pickpocketActiveLabels.bank : pickpocketActiveLabels.deposit);
             const itemIds = new Set(sdk.getInventory().map(item => item.id));
             const slotsBefore = sdk.getInventory().length;
             for (const id of itemIds) {
@@ -363,6 +427,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
                 if (!bankFood.has(item.id)) continue;
                 const amount = Math.min(foodTarget - foodSlots(), bankAt - sdk.getInventory().length, item.count);
                 if (amount <= 0) break;
+                describe(pickpocketActiveLabels.restock);
                 await auditOperation('bank-withdraw', 'Withdraw unnoted food for HP recovery', { id: item.id, item: item.name, amount }, world,
                     () => bot.withdrawItem(item, amount, { asNote: false }),
                     result => ({ ...actionResult(result), amountWithdrawn: result.amountWithdrawn }));
@@ -395,11 +460,18 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
         let lastTarget = '';
         const auditing = auditEnabled;
         let currentPhase = '';
-        const phase = (name: string, label: string) => {
-            if (!auditing || name === currentPhase) return;
-            currentPhase = name;
-            auditEvent('phase', name, { strategy: focus === 'adaptive' ? 'adaptive-priority' : 'nearest-reachable', focus, state: auditFrame(sdk.getState()) });
+        let currentLabel = '';
+        const describe = (label: string) => {
+            if (label === currentLabel) return;
+            currentLabel = label;
             reportTaskActivity(label);
+        };
+        const phase = (name: string, label: string) => {
+            if (auditing && name !== currentPhase) {
+                currentPhase = name;
+                auditEvent('phase', name, { strategy: focus === 'adaptive' ? 'adaptive-priority' : 'nearest-reachable', focus, state: auditFrame(sdk.getState()) });
+            }
+            describe(label);
         };
         let lastTargetIndex: number | undefined;
         const reportError = (name: string, error: unknown) => {
@@ -429,7 +501,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
             phase('thieving-banking', banking ? pickpocketActiveLabels.bank : pickpocketActiveLabels.deposit);
             let banked = false;
             try {
-                await bankPickpocketSupplies(lumbridge, banking, auditing);
+                await bankPickpocketSupplies(lumbridge, banking, auditing, describe);
                 successesAtBank = successes;
                 banked = true;
             } catch (error) {
@@ -480,8 +552,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
                 outcome: p.hp <= low ? 'recover-first' : 'continue', hp: p.hp, maxHp: p.maxHp, lowThreshold: low });
             if (p.hp <= low) {
                 const resumeAt = Math.min(p.maxHp, lumbridge ? 6 : Math.max(low + 4, Math.ceil(p.maxHp / 2)));
-                const recovering = `Recovering to ${resumeAt} HP`;
-                phase('thieving-recovery', recovering);
+                phase('thieving-recovery', pickpocketResting);
                 await rest(resumeAt, banking ? async () => {
                     if (Date.now() >= nextFood) await visitSupplyBank();
                 } : lumbridge ? undefined : async () => {
@@ -495,7 +566,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
                     await buyFood(auditing).catch(error => reportError('thieving-resupply-error', error));
                 }, auditing, {
                     eating: () => phase('thieving-eating', pickpocketActiveLabels.eat),
-                    waiting: () => phase('thieving-recovery-wait', `Waiting to recover to ${resumeAt} HP`),
+                    waiting: () => phase('thieving-recovery-wait', pickpocketResting),
                 });
             }
             if (banking) {
@@ -541,7 +612,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
                     : searchKnights ? knightSpots : heroSpots;
                 const spot = locations[(searchKnights ? (knightWaypoint ?? 0) : nextScan) % locations.length] ?? locations[0];
                 nextScan++;
-                if (!target) phase('thieving-search', 'Looking for a pickpocket target');
+                if (!target) phase('thieving-search', `Looking for ${pickpocketTargets[focus]}`);
                 if (auditing && !target) {
                     lastTargetIndex = undefined;
                     const candidates = (sdk.getState()?.nearbyNpcs ?? []).filter(npc => (adaptive ? /^(?:guard|knight of ardougne|hero)$/i : fixedTarget).test(npc.name));
@@ -551,7 +622,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
                     });
                 }
                 if (adaptive && thieving >= 80 && knight && !hero && distance(2630, 3288) > 8) {
-                    phase('thieving-search', 'Looking for a pickpocket target');
+                    phase('thieving-search', 'Looking for Heroes in East Ardougne');
                     await travel(2630, 3288, 6, 35_000, auditing, 'Look for a Hero while an eligible lower-tier target is available');
                 } else if (searchKnights) {
                     const [x, z] = spot;
@@ -594,7 +665,8 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
             }
             knightWaypoint = undefined;
             knightLegs = 0;
-            phase('thieving-pickpocket', 'Picking pockets');
+            const pickpocketAction = pickpocketActions.find(([pattern]) => pattern.test(target.name))?.[1];
+            phase('thieving-pickpocket', pickpocketAction ?? 'Picking pockets');
             if (auditing && target.index !== lastTargetIndex) {
                 lastTargetIndex = target.index;
                 auditEvent('milestone', 'thieving-target-acquired', { target: npcEvidence(target) });

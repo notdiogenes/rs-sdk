@@ -1,5 +1,6 @@
 import { auditOperation } from '../../sdk/audit-trace';
 import { runScript } from '../../sdk/runner';
+import { reportTaskActivity } from '../dashboard-task-activity';
 import { adventure, type PickpocketTarget } from './adventure';
 import { leaveTutorial } from './tutorial';
 import { withTaskUpdateCheckpoints } from './update-checkpoint';
@@ -11,6 +12,7 @@ const targets: Record<string, PickpocketTarget> = {
 };
 const target = targets[process.env.RS_ACTIVITY ?? ''];
 
+reportTaskActivity('Connecting to the game to start pickpocketing');
 const result = await runScript(withTaskUpdateCheckpoints(async (ctx, checkpoint) => {
     if (!target) throw new Error('Choose a supported pickpocket target.');
     await auditOperation('prepare-pickpocket-client', 'Wait for a live client and finish the required tutorial setup before choosing targets',
