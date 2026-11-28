@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 import type { ScriptContext } from '../sdk/runner';
 import type { BankItem, BotWorldState, InventoryItem } from '../sdk/types';
 import { fishSharks } from './tasks/fish-sharks';
@@ -102,6 +102,18 @@ test('resuming with the last raw sharks in the backpack confirms their deposit b
     expect(f.log.casts).toBe(0);
     expect(f.stored(raw)).toBe(10);
     expect(f.log.deposits).toEqual([raw]);
+});
+
+test('travel from Al Kharid to Catherby gets a longer deadline than local walks', async () => {
+    const f = fixture('catherby', [item(harpoon)]);
+    Object.assign(f.state.player!, { worldX: 3269, worldZ: 3167 });
+    const walk = spyOn(f.ctx.bot, 'walkTo');
+
+    await fishSharks(f.ctx, false, undefined, 'catherby', 1);
+
+    expect(walk).toHaveBeenCalledWith(3269, 3167, 3, { timeout: 120_000 });
+    expect(walk).toHaveBeenCalledWith(2809, 3441, 3, { timeout: 480_000 });
+    expect(f.stored(raw)).toBe(1);
 });
 
 test('an invalid shark target fails before any game action', async () => {
