@@ -4,12 +4,13 @@ import { createDashboardMonitor, downsampleMonitorHistory, parseProcStat, type M
 test('parses CPU ticks, RSS, and process birth despite spaces and parentheses in comm', () => {
     const fields = Array.from({ length: 24 }, () => '0');
     fields[2] = 'R';
+    fields[3] = '31';
     fields[13] = '123';
     fields[14] = '77';
     fields[21] = '6543';
     fields[23] = '42';
     const stat = () => `321 (controller (bot)) ${fields.slice(2).join(' ')}`;
-    expect(parseProcStat(stat())).toEqual({ cpuTicks: 200, startTicks: 6543, rssPages: 42 });
+    expect(parseProcStat(stat())).toEqual({ parentPid: 31, cpuTicks: 200, startTicks: 6543, rssPages: 42 });
     fields[2] = 'Z';
     expect(parseProcStat(stat())).toBeNull();
     expect(parseProcStat('malformed')).toBeNull();
@@ -35,6 +36,15 @@ test('keeps endpoints and individual process peaks in a bounded history', () => 
     for (const index of [1511, 2541, 4962, 6891, 3021, 3022, 5131, 5132]) expect(indexes).toContain(index);
 });
 
+async function waitFor(monitor: ReturnType<typeof createDashboardMonitor>, condition: (snapshot: MonitorSnapshot) => boolean) {
+    for (let attempt = 0; attempt < 300; attempt++) {
+        const snapshot = monitor.read();
+        if (condition(snapshot)) return snapshot;
+        await Bun.sleep(10);
+    }
+    throw new Error('Timed out waiting for a resource sample.');
+}
+
 test.skipIf(process.platform !== 'linux')('samples each PID once and ignores missing or reused descriptors', async () => {
     const child = Bun.spawn([process.execPath, '-e', 'setInterval(() => {}, 60_000)'], {
         stdin: 'ignore', stdout: 'ignore', stderr: 'ignore',
@@ -46,36 +56,27 @@ test.skipIf(process.platform !== 'linux')('samples each PID once and ignores mis
     let descriptors: MonitorProcess[] = [live, reused, missing, group];
     const monitor = createDashboardMonitor(() => descriptors);
 
-    async function waitFor(condition: (snapshot: MonitorSnapshot) => boolean) {
-        for (let attempt = 0; attempt < 300; attempt++) {
-            const snapshot = monitor.read();
-            if (condition(snapshot)) return snapshot;
-            await Bun.sleep(10);
-        }
-        throw new Error('Timed out waiting for a resource sample.');
-    }
-
     try {
         expect(monitor.read()).toMatchObject({ sampledAt: null, processes: [], history: [] });
         monitor.start();
-        const first = await waitFor(value => value.sampledAt !== null);
+        const first = await waitFor(monitor, value => value.sampledAt !== null);
         expect(first.processes).toHaveLength(2);
         expect(first.processes[0]?.cpuPercent).toBeNull();
         expect(first.processes[0]!.rssBytes).toBeGreaterThan(0);
         expect(first.processes[0]).toMatchObject(group);
         expect(first.processes[1]).toMatchObject({ rssBytes: null, cpuPercent: null });
         descriptors = [{ ...group, bots: ['Scout'] }, missing];
-        const second = await waitFor(value => value.processes[0]?.bots?.length === 1);
+        const second = await waitFor(monitor, value => value.processes[0]?.bots?.length === 1);
         expect(second.processes[0]!.cpuPercent).toBeGreaterThanOrEqual(0);
         expect(second.history.length).toBeGreaterThanOrEqual(2);
         expect(monitor.read(0).history).toEqual([]);
         descriptors = [reused, missing];
-        const stale = await waitFor(value => value.processes[0]?.bot === reused.bot);
+        const stale = await waitFor(monitor, value => value.processes[0]?.bot === reused.bot);
         expect(stale.processes[0]).toMatchObject({ rssBytes: null, cpuPercent: null });
         child.kill();
         await child.exited;
         descriptors = [group, missing];
-        const third = await waitFor(value => value.processes[0]?.groupName === group.groupName);
+        const third = await waitFor(monitor, value => value.processes[0]?.groupName === group.groupName);
         expect(third.processes[0]).toMatchObject({ rssBytes: null, cpuPercent: null });
     } finally {
         monitor.stop();
@@ -83,3 +84,43 @@ test.skipIf(process.platform !== 'linux')('samples each PID once and ignores mis
         await child.exited;
     }
 });
+
+test.skipIf(process.platform !== 'linux')('samples a shared native child once across accounts, exit and replacement', async () => {
+    const host: MonitorProcess = {
+        kind: 'client', bot: null, bots: ['Atlas', 'Birch', 'Scout'], groupName: 'Gathering', nativeWorkerHost: true,
+        pid: process.pid, startedAt: new Date(Date.now() - process.uptime() * 1000).toISOString(),
+    };
+    const monitor = createDashboardMonitor(() => [
+        ...host.bots!.map(bot => ({ kind: host.kind, pid: host.pid, startedAt: host.startedAt, bot })), host,
+    ]);
+    function spawnWorker() {
+        const child = Bun.spawn([process.execPath, '-e', 'setInterval(() => { const end = performance.now() + 8; while (performance.now() < end) {} }, 30)'],
+            { stdin: 'ignore', stdout: 'ignore', stderr: 'ignore' });
+        host.nativeWorker = { pid: child.pid, startedAt: new Date().toISOString() };
+        return child;
+    }
+    let child = spawnWorker();
+    try {
+        monitor.start();
+        const first = await waitFor(monitor, s => s.processes.some(row => row.pid === child.pid && (row.cpuPercent ?? 0) > 0));
+        expect(first.processes.map(row => row.pid)).toEqual([host.pid, child.pid]);
+        expect(first.processes[1]).toMatchObject({ implementation: 'native', bots: host.bots, groupName: host.groupName });
+        expect(first.processes.every(row => (row.rssBytes ?? 0) > 0)).toBe(true);
+        child.kill(); await child.exited;
+        await waitFor(monitor, s => s.processes.length === 1);
+        child = spawnWorker();
+        const restarted = await waitFor(monitor, s => s.processes.some(row => row.pid === child.pid));
+        expect(restarted.processes.map(row => row.pid)).toEqual([host.pid, child.pid]);
+        expect(restarted.processes[1]!.cpuPercent).toBeNull();
+        // An unrelated process or a recycled PID must never be charged to the pool.
+        host.nativeWorker = { pid: process.ppid, startedAt: host.startedAt };
+        await waitFor(monitor, s => s.processes.length === 1);
+        host.nativeWorker = { pid: child.pid, startedAt: new Date(0).toISOString() };
+        const stale = await waitFor(monitor, s => s.processes[0]?.nativeWorker?.startedAt === new Date(0).toISOString());
+        expect(stale.processes.map(row => row.pid)).toEqual([host.pid]);
+    } finally {
+        monitor.stop();
+        if (child.exitCode === null) child.kill();
+        await child.exited;
+    }
+}, 10000);

@@ -5,6 +5,7 @@ type Start = { type: 'lite-start'; sessionId: string; bot: string; envFile: stri
 type Stop = { type: 'lite-stop'; sessionId: string; force?: boolean };
 type Send = { type: 'lite-send'; sessionId: string; message: unknown };
 type HostMessage = { type: 'lite-ready' }
+    | { type: 'lite-worker'; worker: { pid: number; startedAt: string } | null }
     | { type: 'lite-started'; sessionId: string }
     | { type: 'lite-ended'; sessionId: string; exitCode: number; error?: string }
     | { type: 'lite-message'; sessionId: string; message: LiteRunnerMessage };
@@ -107,6 +108,10 @@ if (import.meta.main) {
         try { process.send?.(message); }
         catch { /* The supervisor closed IPC and will own the process exit. */ }
     };
+    if (process.env.RS_LITE_BACKEND === 'rust') {
+        const { monitorNativePool } = await import('./native-session.js');
+        monitorNativePool(worker => send({ type: 'lite-worker', worker }));
+    }
     const pool = createLitePool(send);
     let stopping = false;
     const shutdown = () => {

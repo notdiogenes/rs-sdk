@@ -45,6 +45,8 @@ type Session = {
 
 type Host = {
     kind: RuntimeKind;
+    readonly backend: LiteBackend;
+    nativeWorker?: MonitorProcess['nativeWorker'];
     group: RuntimeGroup;
     child: PoolChild;
     startedAt: string;
@@ -138,6 +140,15 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
     function receive(host: Host, payload: unknown) {
         if (!payload || typeof payload !== 'object') return;
         const { type, sessionId, exitCode, error, chunk, message } = payload as Record<string, unknown>;
+        if (type === 'lite-worker' && host.kind === 'lite' && host.backend === 'rust') {
+            const { worker } = payload as { worker?: { pid?: unknown; startedAt?: unknown } | null };
+            if (worker === null) host.nativeWorker = undefined;
+            else if (typeof worker?.pid === 'number' && Number.isSafeInteger(worker.pid) && worker.pid > 0 &&
+                typeof worker.startedAt === 'string' && Number.isFinite(Date.parse(worker.startedAt))) {
+                host.nativeWorker = { pid: worker.pid, startedAt: worker.startedAt };
+            }
+            return;
+        }
         if (type === `${host.kind}-ready`) {
             if (host.retiring || host.ready) return;
             clearTimeout(host.startup);
@@ -173,8 +184,9 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
             clearTimeout(existing.idle);
             return existing;
         }
-        const child = spawn(kind, message => receive(host, message), group.backend ?? 'bun');
-        const host: Host = { kind, group, child, startedAt: new Date().toISOString(), sessions: new Map(), ready: false, retiring: false };
+        const backend = group.backend ?? 'bun';
+        const child = spawn(kind, message => receive(host, message), backend);
+        const host: Host = { kind, backend, group, child, startedAt: new Date().toISOString(), sessions: new Map(), ready: false, retiring: false };
         pools.set(key, host);
         host.startup = setTimeout(() => {
             host.retiring = true;
@@ -241,6 +253,7 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
             kind: host.kind === 'lite' ? 'client' : 'task',
             bot: null,
             groupName: host.group.name,
+            ...(host.kind === 'lite' && host.backend === 'rust' && { nativeWorkerHost: true, nativeWorker: host.nativeWorker }),
             bots: [...host.sessions.values()].map(session => session.bot),
             pid: host.child.pid,
             startedAt: host.startedAt,

@@ -2295,7 +2295,10 @@
             groups.set(key, group);
             for (const bot of monitorBots(process)) group.bots.add(bot);
             const startedAt = Date.parse(process.startedAt);
-            group.rows.push(`<tr><td>${monitorProcessLabel(process.kind, process.groupName)}</td>
+            const role = process.nativeWorkerHost ? 'Bun Lite adapter'
+                : process.kind === 'client' && process.implementation === 'native' ? 'Rust Lite worker'
+                : monitorProcessLabel(process.kind, process.groupName);
+            group.rows.push(`<tr><td>${role}</td>
               <td><button type="button" data-monitor-pid="${process.pid}" aria-label="Copy PID ${process.pid}">${process.pid}</button></td>
               <td>${monitorRss(process.rssBytes)}</td><td>${monitorCpu(process.cpuPercent)}</td>
               <td>${Number.isFinite(startedAt) ? `<time datetime="${escape(process.startedAt)}" title="${escape(labelTime(startedAt))}">${monitorClock.format(startedAt)}</time>` : '—'}</td></tr>`);
@@ -2352,10 +2355,12 @@
             const total = monitorTotal(bots, field);
             return bots.length && Number.isFinite(total) ? { value: total / units } : null;
         }
-        const process = sample.processes.find(row => row.kind === kind &&
-            (kind === 'pathfinder' || monitorBots(row).some(bot => monitorBotKey(bot) === monitorSubject.value)));
-        const value = process?.[field];
-        return Number.isFinite(value) ? { pid: process.pid, startedAt: process.startedAt, groupName: process.groupName, value: value / units } : null;
+        const matches = sample.processes.filter(row => row.kind === kind &&
+            (kind === 'pathfinder' || monitorKey(row) === monitorSubject.value || monitorBots(row).some(bot => monitorBotKey(bot) === monitorSubject.value)));
+        const value = monitorTotal(matches, field);
+        if (!matches.length || !Number.isFinite(value)) return null;
+        return { pid: matches.map(row => row.pid).join(', '), startedAt: matches.map(row => row.startedAt).join(', '),
+            groupName: matches[0].groupName, value: value / units };
     }
 
     function monitorBankTrips(events) {
@@ -2524,7 +2529,7 @@
         monitorCursorAt = at;
         const readings = chart.readings[index].map((reading, series) => {
             if (!reading) return null;
-            const pid = reading.pid === undefined ? '' : ` PID ${reading.pid}`;
+            const pid = reading.pid === undefined ? '' : ` ${reading.pid.includes(',') ? 'PIDs' : 'PID'} ${reading.pid}`;
             const group = reading.groupName ? ` · ${reading.groupName} group total` : '';
             return `${monitorProcessLabel(chart.kinds[series], reading.groupName)}${pid} · ${chart.format(reading.value)}${group}`;
         }).filter(Boolean);

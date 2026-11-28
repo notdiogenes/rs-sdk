@@ -1,5 +1,6 @@
 import { spawn, spawnSync, type ChildProcessWithoutNullStreams } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -19,6 +20,33 @@ type Pending = { resolve: (reply: Reply) => void; reject: (error: Error) => void
 
 export const nativeExecutable = fileURLToPath(new URL('../../../lite-rust/target/release/lite-client-rust', import.meta.url));
 
+function matchesSourceTree(binary: string, tree: string): boolean {
+    if (!existsSync(binary)) return false;
+    const probe = spawnSync(binary, ['--source-tree'], { encoding: 'utf8', timeout: 3000, stdio: ['ignore', 'pipe', 'ignore'] });
+    return probe.status === 0 && probe.stdout.trim() === tree;
+}
+
+export function selectNativeRelease(repo: string, config: string, tree: string, platform = `${process.platform}-${process.arch}`): string {
+    const installed = join(config, 'lite-releases', tree, 'lite-client-rust');
+    if (matchesSourceTree(installed, tree)) return installed;
+    if (platform === 'linux-x64') {
+        const directory = join(repo, 'server/vendor/native-lite');
+        const binary = join(directory, platform, 'lite-client-rust');
+        try {
+            const manifest = JSON.parse(readFileSync(join(directory, 'manifest.json'), 'utf8'));
+            const expected = manifest.sha256?.[platform];
+            if (manifest.sourceTree === tree && typeof expected === 'string' && /^[a-f0-9]{64}$/.test(expected)
+                && createHash('sha256').update(readFileSync(binary)).digest('hex') === expected
+                && matchesSourceTree(binary, tree)) return binary;
+        } catch {
+            // Older checkouts and source-only distributions can still supply a local build.
+        }
+    }
+    const local = join(repo, 'server/lite-rust/target/release/lite-client-rust');
+    if (matchesSourceTree(local, tree)) return local;
+    throw new Error('No matching native Lite release. Install it with bash control/install-native-lite.sh');
+}
+
 /** Resolve once for the whole pool. The installed release follows the exact native Git tree. */
 function defaultCommand(): string[] {
     if (process.env.RS_LITE_RUST_BIN) return [process.env.RS_LITE_RUST_BIN, '--worker'];
@@ -28,17 +56,14 @@ function defaultCommand(): string[] {
     const tree = version.stdout?.trim();
     if (version.status === 0 && tree && /^[a-f0-9]{40,64}$/.test(tree)) {
         const config = process.env.RS_CONTROL_CONFIG_DIR || join(homedir(), '.config/rs-sdk-control');
-        const installed = join(config, 'lite-releases', tree, 'lite-client-rust');
-        const binary = existsSync(installed) ? installed : nativeExecutable;
-        const info = spawnSync(binary, ['--source-tree'], { encoding: 'utf8', timeout: 3000, stdio: ['ignore', 'pipe', 'ignore'] });
-        if (info.status === 0 && info.stdout.trim() === tree) return [binary, '--worker'];
-        throw new Error('Install the matching native Lite worker with bash control/install-native-lite.sh');
+        return [selectNativeRelease(root, config, tree), '--worker'];
     }
     if (!existsSync(nativeExecutable)) throw new Error('Native Lite executable missing; build the release or set RS_LITE_RUST_BIN');
     return [nativeExecutable, '--worker'];
 }
 
 /** A pool owns one worker process. Account tokens distinguish successive logins of the same bot. */
+export type NativeWorkerProcess = { pid: number; startedAt: string };
 export class NativeWorker {
     private child?: ChildProcessWithoutNullStreams;
     private nextId = 0;
@@ -46,7 +71,7 @@ export class NativeWorker {
     private listeners = new Map<string, (event: NativeEvent) => void>();
     private previous = new Map<string, BotWorldState>();
 
-    constructor(private readonly command = defaultCommand()) {}
+    constructor(private readonly command = defaultCommand(), private readonly onProcess?: (worker: NativeWorkerProcess | null) => void) {}
 
     listen(account: string, receive: (event: NativeEvent) => void): void {
         this.listeners.set(account, receive);
@@ -62,12 +87,14 @@ export class NativeWorker {
         const [file, ...args] = this.command;
         const child = spawn(file, args, { stdio: 'pipe' });
         this.child = child;
+        if (child.pid) this.onProcess?.({ pid: child.pid, startedAt: new Date().toISOString() });
         const kill = () => child.kill();
         process.once('exit', kill);
         const finish = () => {
             process.off('exit', kill);
             if (this.child !== child) return;
             this.child = undefined;
+            this.onProcess?.(null);
             for (const request of this.pending.values()) {
                 clearTimeout(request.timer);
                 request.reject(new Error('Native Lite worker disconnected'));

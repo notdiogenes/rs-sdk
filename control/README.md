@@ -313,20 +313,17 @@ Use **Runtime group** on a bot's card to choose how Fleet Desk runs its Lite
 client and SDK task. Existing bots start in **Dedicated**. Each bot keeps its
 own game login, task, inventory commands and activity plan in every mode.
 
-For a Rust pool, run the installer once as the Fleet Desk service user
-from the checkout which supplies the worker, normally `~/rs-sdk-sync`.
-It builds the committed `server/lite-rust` crate with Cargo and installs it
-under `~/.config/rs-sdk-control/lite-releases/<source-tree>/`. Run it again
-when that crate changes. CI also publishes a Linux x64 artifact named
-`lite-client-rust-linux-x64-<source-tree>`. After downloading and unpacking
-the GitHub artifact, run `sha256sum -c SHA256SUMS`, extract its tarball, and
-pass `--binary /absolute/path/to/lite-client-rust` to the installer. The pool
-checks its embedded source revision when it starts. [Installer](install-native-lite.sh)
+Linux x64 checkouts include the Rust Lite worker. Selecting a Rust group uses
+the synced release after checking its SHA-256 and embedded source tree against
+the bundle manifest and the checkout’s `HEAD:server/lite-rust`. The pool
+prefers a matching locally installed release. [Bundle manifest](../server/vendor/native-lite/manifest.json)
 
-```bash
-cd ~/rs-sdk-sync
-bash control/install-native-lite.sh
-```
+For another architecture or a local build, run `bash control/install-native-lite.sh`
+as the Fleet Desk service user from the worker checkout, normally `~/rs-sdk-sync`.
+It installs the committed crate under `~/.config/rs-sdk-control/lite-releases/<source-tree>/`.
+CI also provides a Linux x64 tarball with `SHA256SUMS`. Verify it with
+`sha256sum -c SHA256SUMS`, extract it, and pass `--binary /absolute/path/to/lite-client-rust`
+to the installer. [Installer](install-native-lite.sh)
 
 Create or edit a named runtime group and select **Rust (experimental)** under
 **Lite client**. The group’s Bun gateway adapter runs one native worker with a
@@ -338,8 +335,8 @@ policy. Other groups keep their selected backend. The API accepts
 | Assignment | Lite clients | SDK tasks |
 | --- | --- | --- |
 | Dedicated | One process per bot | One process per running task |
-| Named group sharing clients | One process for the group's online clients | One process per running task |
-| Named group sharing clients and tasks | One process for the group's online clients | One process for the group's running tasks |
+| Named group sharing clients | One Bun process, or a Bun adapter and one Rust worker, for the group | One process per running task |
+| Named group sharing clients and tasks | One Bun process, or a Bun adapter and one Rust worker, for the group | One process for the group's running tasks |
 
 A group hosts only its assigned bots. For example, use separate groups for
 pickpocketers and questers, then leave an experimental boss bot dedicated.
@@ -406,8 +403,9 @@ take only this account offline, POST `{"action":"offline"}`.
 Open **Monitor** beside **New bot** to see CPU, resident memory, VPS PIDs,
 and start times for Fleet Desk's managed Lite clients and SDK tasks. A pool
 PID reports usage for its members together and appears once in the fleet
-total. The shared pathfinder appears once. The worker samples every 500 ms and keeps up
-to one hour of readings in memory.
+total. Rust pools list the Bun adapter and Rust Lite worker separately and count
+both PIDs. The shared pathfinder appears once. The worker samples every 500 ms
+and keeps up to one hour of readings in memory.
 
 Use `GET /bots/activity?view=monitor&window=30` with a dashboard session or
 control Bearer credential. The window is in seconds and accepts `30`, `300`,

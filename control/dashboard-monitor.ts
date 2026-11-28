@@ -6,6 +6,8 @@ export type MonitorProcess = {
     pid: number;
     startedAt: string;
     implementation?: 'native' | 'bun';
+    nativeWorkerHost?: boolean;
+    nativeWorker?: { pid: number; startedAt: string };
     groupName?: string;
     bots?: string[];
 };
@@ -20,7 +22,7 @@ export type MonitorSnapshot = {
     downsampled: boolean;
 };
 
-type ProcStat = { startTicks: number; cpuTicks: number; rssPages: number };
+type ProcStat = { parentPid: number; startTicks: number; cpuTicks: number; rssPages: number };
 type ProcUnits = { clockTicks: number; pageBytes: number; bootAt: number | null };
 type ProcessBaseline = { startTicks: number; cpuTicks: number | null; monotonicAt: number };
 
@@ -36,12 +38,13 @@ export function parseProcStat(line: string): ProcStat | null {
     if (end < 0) return null;
     const fields = line.slice(end + 1).trim().split(/\s+/);
     if (fields[0] === 'Z' || fields[0] === 'X') return null;
+    const parentPid = Number(fields[1]);
     const userTicks = Number(fields[11]);
     const systemTicks = Number(fields[12]);
     const startTicks = Number(fields[19]);
     const rssPages = Number(fields[21]);
-    if (![userTicks, systemTicks, startTicks, rssPages].every(value => Number.isSafeInteger(value) && value >= 0)) return null;
-    return { startTicks, cpuTicks: userTicks + systemTicks, rssPages };
+    if (![parentPid, userTicks, systemTicks, startTicks, rssPages].every(value => Number.isSafeInteger(value) && value >= 0)) return null;
+    return { parentPid, startTicks, cpuTicks: userTicks + systemTicks, rssPages };
 }
 
 async function procUnits(): Promise<ProcUnits | null> {
@@ -92,7 +95,7 @@ export function downsampleMonitorHistory(history: MonitorSample[]): MonitorSampl
         let rss = 0;
         let cpu = 0;
         for (const reading of sample.processes) {
-            const key = JSON.stringify([reading.kind, reading.bot, reading.groupName]);
+            const key = JSON.stringify([reading.kind, reading.bot, reading.groupName, reading.implementation]);
             const peak = peaks.get(key) ?? { rss: -1, rssAt: index, cpu: -1, cpuAt: index };
             if (reading.rssBytes != null) {
                 rss += reading.rssBytes;
@@ -154,12 +157,11 @@ export function createDashboardMonitor(getProcesses: () => MonitorProcess[]) {
         try {
             const units = await (unitsPromise ??= procUnits());
             const children = uniqueMonitorProcesses(getProcesses());
-            const processes = await Promise.all(children.map(async (child): Promise<MonitorReading> => {
+            const sampleProcess = (child: MonitorProcess, stat: ProcStat | null): MonitorReading => {
                 const unavailable = { ...child, rssBytes: null, cpuPercent: null };
                 if (!units) return unavailable;
                 const key = JSON.stringify([child.pid, child.startedAt]);
                 const baseline = previous.get(key);
-                const stat = await processStat(child.pid);
                 if (baseline && (!stat || baseline.startTicks !== stat.startTicks)) {
                     // Keep the original birth identity across disappearance or
                     // PID reuse, but restart CPU measurement after missing data.
@@ -181,7 +183,26 @@ export function createDashboardMonitor(getProcesses: () => MonitorProcess[]) {
                     rssBytes: stat.rssPages * units.pageBytes,
                     cpuPercent: elapsed > 0 && delta >= 0 ? delta * 100_000 / (units.clockTicks * elapsed) : null,
                 };
+            };
+            const seen = new Set(children.map(process => process.pid));
+            const rows = await Promise.all(children.map(async child => {
+                const stat = units ? await processStat(child.pid) : null;
+                const reading = sampleProcess(child, stat);
+                const readings = [reading];
+                const worker = child.nativeWorker;
+                if (!worker || !child.nativeWorkerHost || !stat || reading.rssBytes === null || seen.has(worker.pid)) return readings;
+                const workerStat = await processStat(worker.pid);
+                if (workerStat?.parentPid === child.pid && workerStat.startTicks >= stat.startTicks && !seen.has(worker.pid)) {
+                    seen.add(worker.pid);
+                    const workerReading = sampleProcess({
+                        kind: 'client', bot: child.bot, groupName: child.groupName, bots: child.bots,
+                        ...worker, implementation: 'native',
+                    }, workerStat);
+                    if (workerReading.rssBytes !== null) readings.push(workerReading);
+                }
+                return readings;
             }));
+            const processes = rows.flat();
             if (!running || thisGeneration !== generation) return;
             previous = next;
             samples.push({ at, processes });
