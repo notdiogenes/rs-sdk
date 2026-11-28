@@ -1604,6 +1604,8 @@
         if (!response.ok) {
             const error = new Error(result.error || 'The control API could not complete the request.');
             error.status = response.status;
+            error.code = result.code;
+            if (result.profileCreated && typeof result.bot === 'string') error.createdBot = result.bot;
             throw error;
         }
         return result;
@@ -2752,7 +2754,8 @@
     const planForm = planDialog.querySelector('form');
     const planTitle = planDialog.querySelector('#plan-title');
     const planName = planDialog.querySelector('#plan-bot-name');
-    const planNameField = planDialog.querySelector('#plan-name-field');
+    const planNewBotFields = planDialog.querySelector('#plan-new-bot-fields');
+    const planGroup = planDialog.querySelector('#plan-bot-group');
     const planError = planDialog.querySelector('#plan-error');
     const planSteps = planDialog.querySelector('#plan-steps');
     const planReviewSettings = planDialog.querySelector('#plan-review-settings');
@@ -2769,6 +2772,7 @@
     const registerBotFields = registerBotDialog.querySelector('#register-bot-fields');
     const registerBotName = registerBotDialog.querySelector('#register-bot-name');
     const registerBotPassword = registerBotDialog.querySelector('#register-bot-password');
+    const registerGroup = registerBotDialog.querySelector('#register-bot-group');
     const registerBotStatus = registerBotDialog.querySelector('#register-bot-status');
     const registerBotSubmit = registerBotDialog.querySelector('#register-bot-submit');
     const registerBotClose = registerBotDialog.querySelector('#register-bot-close');
@@ -2776,6 +2780,7 @@
     let planState = null;
     let planCanRemoveCompleted = false;
     let planCanRegisterExisting;
+    let newBotRuntimeGroups;
     let planCanFinishOnEssenceExhausted;
     let planCatalog = [];
     let planSkills = [];
@@ -2796,6 +2801,35 @@
     let registeredBot = false;
 
     const planUrl = () => '/bots/activity?view=plan' + (planBot ? '&bot=' + encodeURIComponent(planBot) : '');
+    function setNewBotGroups(groups, reset = false) {
+        newBotRuntimeGroups = Array.isArray(groups) ? groups : undefined;
+        for (const select of [planGroup, registerGroup]) {
+            const previous = reset ? '' : select.value;
+            const previousLabel = select.selectedOptions[0]?.label ?? previous;
+            const choices = (newBotRuntimeGroups ?? []).map(group => new Option(group.name + (group.mode === 'client'
+                ? ' · Shared Lite clients' : ' · Shared Lite clients and SDK tasks'), group.id));
+            select.replaceChildren(new Option('Dedicated', ''), ...choices);
+            const unavailable = previous && !choices.some(option => option.value === previous);
+            if (unavailable) {
+                const option = new Option(previousLabel, previous);
+                option.disabled = true;
+                select.add(option);
+            }
+            select.value = previous;
+            select.setCustomValidity(unavailable ? 'This runtime group is unavailable. Choose another group or Dedicated.' : '');
+            select.disabled = !newBotRuntimeGroups && !unavailable;
+            select.parentElement.querySelector('[data-group-unavailable]').hidden = reset || !!newBotRuntimeGroups;
+        }
+    }
+    for (const select of [planGroup, registerGroup]) select.addEventListener('change', () => select.setCustomValidity(''));
+    async function refreshNewBotGroups(version) {
+        try {
+            const catalog = await request('/bots/activity?view=plan');
+            if (planDialog.open && !planBot && planVersion === version) setNewBotGroups(catalog.runtimeGroups);
+        } catch {
+            // The submission error stays visible; the operator can retry or reopen the dialog.
+        }
+    }
     const metaFor = id => planCatalog.find(entry => entry.id === id);
     const labelFor = id => metaFor(id)?.label || (id === 'skip-tutorial' ? 'Skip Tutorial Island' : id);
     const checkboxOptionsFor = (task, finish) => (metaFor(task)?.options ?? []).filter(option => option.type === 'checkbox' &&
@@ -3196,8 +3230,9 @@
     }
 
     function renderPlanActions() {
-        planNameField.hidden = !!planBot || !editing;
-        planName.disabled = planNameField.hidden || planSubmitting;
+        planNewBotFields.hidden = !!planBot || !editing;
+        planName.disabled = planNewBotFields.hidden || planSubmitting;
+        planGroup.disabled = planName.disabled || (!newBotRuntimeGroups && !planGroup.value);
         registerBotOpen.hidden = !!planBot;
         registerBotOpen.disabled = planSubmitting || planCanRegisterExisting === undefined;
         planSteps.inert = planSubmitting;
@@ -3293,6 +3328,7 @@
             planState = data.plan;
             planCanRemoveCompleted = data.canRemoveCompleted === true;
             planCanRegisterExisting = data.canRegisterExisting === true;
+            if (!planBot) setNewBotGroups(data.runtimeGroups);
             planCanFinishOnEssenceExhausted = data.canFinishOnEssenceExhausted;
             let reviewChanged = false;
             if (initialLoad) {
@@ -3313,7 +3349,14 @@
             if (reviewChanged) planError.textContent = 'This plan changed. Open Activity updates to review the latest settings.';
             if (!editing && planState?.status === 'running') planWatch = setTimeout(() => void refreshPlan(version), 3000);
         } catch (error) {
-            if (version === planVersion) planError.textContent = error.message;
+            if (version === planVersion) {
+                planError.textContent = error.message;
+                if (initialLoad && !planBot && error.status === 401) {
+                    setSignedIn(false);
+                    planDialog.close();
+                    openSignIn(document.querySelector('#new-bot'));
+                }
+            }
         }
     }
 
@@ -3331,6 +3374,7 @@
         removedCompletedIndexes = [];
         planChanged = planConflict = planSubmitting = planReloading = planSaved = false;
         planName.value = '';
+        setNewBotGroups(undefined, true);
         planTitle.textContent = planBot ? `Activity plan · ${planBot}` : 'New bot';
         planError.textContent = 'Loading activities…';
         renderPlan();
@@ -3372,6 +3416,8 @@
         if (!signedIn) { openSignIn(registerBotOpen); return; }
         registeredBot = false;
         registerBotForm.reset();
+        registerGroup.value = planGroup.value;
+        registerGroup.setCustomValidity(planGroup.validationMessage);
         registerBotFields.hidden = registerBotSubmit.hidden = !planCanRegisterExisting;
         registerBotStatus.textContent = planCanRegisterExisting ? ''
             : 'Restart the Fleet Desk worker from Updates to enable registration.';
@@ -3398,9 +3444,10 @@
             registerBotName.focus();
             return;
         }
-        const result = request(planUrl(), { action: 'register', name, password: registerBotPassword.value });
-        registerBotPassword.value = '';
+        const result = request(planUrl(), { action: 'register', name, password: registerBotPassword.value,
+            ...(registerGroup.value && { groupId: registerGroup.value }) });
         registerBotSubmit.disabled = registerBotClose.disabled = registerBotName.disabled = registerBotPassword.disabled = true;
+        registerGroup.disabled = true;
         registerBotStatus.textContent = 'Registering bot…';
         try {
             const { bot } = await result;
@@ -3409,16 +3456,23 @@
             registerBotFields.hidden = registerBotSubmit.hidden = true;
             registerBotStatus.textContent = `Registered ${bot}.`;
         } catch (error) {
+            if (error.code === 'runtime-group-unavailable') await refreshNewBotGroups(planVersion);
+            else registerBotPassword.value = '';
+            if (error.createdBot) {
+                registeredBot = true;
+                registerBotFields.hidden = registerBotSubmit.hidden = true;
+            }
             if (error.status === 401) {
                 setSignedIn(false);
-                registerBotDialog.close();
-                openSignIn(registerBotOpen);
+                openSignIn();
             } else {
                 registerBotStatus.textContent = error.message;
             }
         } finally {
             registerBotSubmit.disabled = registerBotClose.disabled = registerBotName.disabled = registerBotPassword.disabled = false;
-            if (registerBotDialog.open) (registeredBot ? registerBotClose : registerBotPassword).focus();
+            registerGroup.disabled = !newBotRuntimeGroups && !registerGroup.value;
+            if (registerBotDialog.open && !signIn.open) (registeredBot ? registerBotClose :
+                !registerGroup.validity.valid ? registerGroup : registerBotPassword).focus();
         }
     });
 
@@ -3489,7 +3543,8 @@
         const payload = action === 'update' ? { action, steps: draft, expectedRevision: planEditBase.revision,
             ...(removedCompletedIndexes.length && { removedCompletedIndexes }),
             ...(planReview && { reviewedStep: planReview.index, reviewedRevision: planReview.revision }) }
-            : editing ? { action, steps: draft, ...(!planBot ? { name: planName.value.trim() } : {}) } : { action };
+            : editing ? { action, steps: draft, ...(!planBot ? { name: planName.value.trim(),
+                ...(planGroup.value && { groupId: planGroup.value }) } : {}) } : { action };
         planSubmitting = true;
         renderPlanActions();
         try {
@@ -3511,7 +3566,25 @@
         } catch (error) {
             if (version === planVersion) {
                 if (action === 'update' && error.status === 409) planConflict = true;
+                if (action === 'create' && error.createdBot) {
+                    planChanged = true;
+                    planBot = error.createdBot;
+                    planTitle.textContent = `Activity plan · ${planBot}`;
+                    const unsaved = draft;
+                    await refreshPlan(version, true);
+                    if (version !== planVersion) return;
+                    if (!planState) {
+                        editing = 'new';
+                        draft = unsaved;
+                        renderPlan();
+                    }
+                }
                 planError.textContent = error.message;
+                if (action === 'create' && error.code === 'runtime-group-unavailable') await refreshNewBotGroups(version);
+                if (action === 'create' && error.status === 401) {
+                    setSignedIn(false);
+                    openSignIn();
+                }
             }
         } finally {
             if (version === planVersion) {

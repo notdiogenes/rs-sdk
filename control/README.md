@@ -220,13 +220,16 @@ a fresh location, run `smoke-move` once, and verify the new coordinates.
 
 Choose **New bot** to create a hosted profile and start its first activity plan,
 or **Plan activities** on a roster card. Leave the name blank to generate one.
+Under **Runtime group**, keep **Dedicated** or select an existing pool.
+The first Lite client and SDK task use that pool's sharing mode.
 The dashboard stores new profiles under its private runtime `bots/` directory
 and starts their lite clients. A first-login setup step verifies arrival in
 Lumbridge before the requested activities start.
 
 To add a game account you created yourself, sign in and choose **New bot**,
-then **Register existing bot**. Fleet Desk saves the profile in its private
-runtime directory. Open its card to assign an activity plan when ready.
+then **Register existing bot**. Select its runtime group there too. Fleet Desk
+saves the profile and assignment and leaves the account offline. Open its
+card to assign an activity plan when ready.
 
 Choose an activity family in the plan editor, then select the resource, target,
 or method for that step. For example, choose **Mining**, **Iron**, and the
@@ -271,7 +274,11 @@ the same task and launch settings. Pausing leaves its managed client online.
 Use `GET /bots/activity?view=plan` to fetch the catalog, or add `&bot=NAME` to
 read a saved plan. A signed-in session or control Bearer credential can POST
 `{ "action": "start", "steps": [...] }` with the bot query, or
-`{ "action": "create", "name": "", "steps": [...] }` without it. To edit a saved
+`{ "action": "create", "name": "", "steps": [...] }` without it. The fleet
+catalog lists available pools under `runtimeGroups`. Pass a pool's `id` as
+`groupId` on `create` or `register`, or omit it for Dedicated. If the profile
+was saved but placement or plan startup failed, the response includes
+`profileCreated: true` and the saved bot name for recovery. To edit a saved
 plan, POST `{ "action": "update", "expectedRevision": "...", "steps": [...] }`
 with the bot query and the plan's current `revision` from GET. A stale revision
 returns `409`. When `canRemoveCompleted` is true, include `removedCompletedIndexes`

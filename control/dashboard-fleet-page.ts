@@ -436,7 +436,11 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
 <dialog id="plan-dialog" aria-labelledby="plan-title"><form class="dialog-body" id="plan-form">
   <div class="dialog-header plan-header"><h2 id="plan-title">Activity plan</h2><button type="button" id="plan-close" autofocus>Close</button></div>
   <div class="plan-content">
-    <label id="plan-name-field" hidden>Bot name <input id="plan-bot-name" maxlength="12" pattern="[A-Za-z0-9 ]{1,12}" placeholder="Random name" autocomplete="off"></label>
+    <div id="plan-new-bot-fields" hidden>
+      <label>Bot name <input id="plan-bot-name" maxlength="12" pattern="[A-Za-z0-9 ]{1,12}" placeholder="Random name" autocomplete="off"></label>
+      <label>Runtime group <select id="plan-bot-group"><option value="">Dedicated</option></select>
+        <small class="muted" data-group-unavailable hidden>Restart the Fleet Desk worker from Updates to select a runtime group.</small></label>
+    </div>
     <button type="button" id="register-bot-open" aria-haspopup="dialog" aria-controls="register-bot-dialog" hidden>Register existing bot</button>
     <p id="plan-error" role="status" aria-live="polite"></p>
     <p id="plan-edit-status" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -458,6 +462,8 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   <div class="register-bot-fields" id="register-bot-fields" hidden>
     <label>Bot name <input id="register-bot-name" maxlength="12" pattern="[A-Za-z0-9_ ]{1,12}" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
     <label>Game password <input id="register-bot-password" type="password" maxlength="20" autocomplete="off" required></label>
+    <label>Runtime group <select id="register-bot-group"><option value="">Dedicated</option></select>
+      <small class="muted" data-group-unavailable hidden>Restart the Fleet Desk worker from Updates to select a runtime group.</small></label>
   </div>
   <p id="register-bot-status" role="status" aria-atomic="true"></p>
   <button type="submit" id="register-bot-submit" hidden>Register bot</button>
