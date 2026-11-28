@@ -278,6 +278,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   </form>
   <form id="runtime-creation" hidden>
     <label>Group name<input id="runtime-name" required maxlength="40" autocomplete="off"></label>
+    <label hidden>Lite client<select id="runtime-backend"><option value="bun">Bun</option><option value="rust">Rust (experimental)</option></select></label>
     <label>Sharing mode<select id="runtime-mode">
       <option value="client">Share Lite clients</option>
       <option value="client-and-task">Share Lite clients and SDK tasks</option>

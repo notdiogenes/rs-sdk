@@ -308,10 +308,15 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         }
     }
 
+    function matchesRuntime(handle: ManagedClient, group: RuntimeGroup | null) {
+        return (handle.process.groupId ?? null) === (group?.id ?? null)
+            && (handle.process.backend ?? 'bun') === (group?.backend ?? 'bun');
+    }
+
     async function clientForTask(bot: string, active: ManagedClient, group: RuntimeGroup | null, epoch: number,
         checkLaunch?: () => void, followAssignment = false) {
         requireCurrentClient(active, epoch);
-        while ((active.process.groupId ?? null) !== (group?.id ?? null)) {
+        while (!matchesRuntime(active, group)) {
             if (task) throw new Error('The current activity has not stopped yet.');
             await stopProcess(active, 'SIGINT');
             await active.settled;
@@ -328,7 +333,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 requireCurrentClient(active, epoch);
                 if (followAssignment) {
                     group = runtime?.assignment(bot) ?? null;
-                    if ((active.process.groupId ?? null) !== (group?.id ?? null)) break;
+                    if (!matchesRuntime(active, group)) break;
                 }
                 const frame = active.feed.state();
                 if (frame?.state.inGame && frame.state.player && isFreshBotState(Date.now() - frame.at)) {
@@ -376,7 +381,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 checkLaunch?.();
                 requireCurrentClient(placedClient, epoch);
                 if (followAssignment) group = runtime?.assignment(bot) ?? null;
-            } while ((placedClient.process.groupId ?? null) !== (group?.id ?? null));
+            } while (!matchesRuntime(placedClient, group));
             auditId = audit?.begin(bot, name, launchRevision ?? null, scriptSha, [credentials.password, token]);
             const activityEnv = (selected?.value.taskEnvironment ?? taskEnvironment)(skill, bankTarget, options, meleeGoal);
             const env = {
@@ -799,6 +804,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     return {
         handle, profile, status, allowed, recentEvents, planBackend, inventoryClient, fleetState,
         runtimeTaskGroupId: () => task?.process.exitCode === null ? task.process.groupId ?? null : undefined,
+        activeBackend: () => client?.process.backend ?? 'bun',
         activeGroupId: () => client?.process.exitCode === null ? client.process.groupId ?? null : null,
         takeOffline,
         monitoredProcesses, monitorTimeline, standaloneActivity, requestStandaloneRelaunch, requestStandaloneUpdate, cancelStandaloneUpdate, ...actions,

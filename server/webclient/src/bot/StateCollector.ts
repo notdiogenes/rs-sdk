@@ -761,6 +761,15 @@ export class BotStateCollector implements ScanProvider {
         ]
     };
 
+    /** Export the same content-defined tables to native clients during cache preparation. */
+    static nativeCombatStyles(): Record<number, CombatStyleOption[]> {
+        return Object.fromEntries(Object.entries(this.COMBAT_STYLE_TABLES).map(([tab, rows]) => [
+            tab, rows.map(([name, damageStyle, damageType], index) => ({
+                index, name, ...this.DAMAGE_STYLES[damageStyle], damageType
+            }))
+        ]));
+    }
+
     /**
      * The com_mode values an unrecognised combat tab offers, read from its
      * select-buttons the same way Client.setCombatStyle does: each carries the

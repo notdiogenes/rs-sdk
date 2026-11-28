@@ -20,7 +20,7 @@ case "$role" in
     worker)
         # Activate the new runtime handoff behavior with a controlled restart.
         # ExecStartPost records the new stamp after the service starts.
-        worker_stamp_version='Fleet Desk worker restart inputs v9'
+        worker_stamp_version='Fleet Desk worker restart inputs v10'
         if [[ "$3" == changed ]]; then
             if [[ ! -r "$stamp" ]] || ! IFS= read -r installed_version < "$stamp" ||
                 [[ "$installed_version" != "$worker_stamp_version" ]]; then
@@ -52,6 +52,17 @@ case "$role" in
             "$source_dir/../server/webclient/src/bot/StateCollector.ts" "$source_dir/../server/webclient/src/bot/quest-journal.ts"
         )
         # A release manifest or native source change activates the new pathfinder.
+        lite_dir="$source_dir/../server/lite-rust"
+        files+=("$lite_dir/Cargo.toml" "$lite_dir/Cargo.lock"
+            "$source_dir/../server/webclient/src/lite/NativeWorker.ts"
+            "$source_dir/../server/webclient/src/lite/net/login-config.ts")
+        while IFS= read -r -d '' input; do files+=("$input"); done < <(
+            find -L "$lite_dir/src" -type f -name '*.rs' -print0 | LC_ALL=C sort -z
+        )
+        files+=("$source_dir/../server/webclient/src/wordfilter/WordFilter.ts")
+        while IFS= read -r -d '' input; do files+=("$input"); done < <(
+            find -L "$source_dir/../server/webclient/src/lite" -maxdepth 1 -name 'native-*.ts' ! -name '*.test.ts' -print0 | LC_ALL=C sort -z
+        )
         native_dir="$source_dir/../sdk/native-pathfinder"
         files+=("$source_dir/../server/vendor/native-pathfinder/manifest.json" "$native_dir/Cargo.toml" "$native_dir/Cargo.lock")
         while IFS= read -r -d '' input; do files+=("$input"); done < <(

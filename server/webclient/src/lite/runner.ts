@@ -10,15 +10,14 @@
 //
 // Run from server/webclient so the '#/*' import map resolves.
 
-import './dom-shim.js';
 import { fileURLToPath } from 'node:url';
 
-import { OutdatedClientError } from './net/GameConnection.js';
-import { startSession, type LiteSession, type SessionOptions } from './session.js';
-import { type ActionResult } from '#/bot/ActionExecutor.js';
+import { OutdatedClientError } from './net/login-config.js';
+import type { SessionEnd, SessionOptions } from './session.js';
+import type { ActionResult } from '#/bot/ActionExecutor.js';
 import { BotActionQueue, type QueuedBotAction } from '#/bot/ActionQueue.js';
 import type { BotAction, BotWorldState } from '#/bot/types.js';
-import type { LiteClient } from './LiteClient.js';
+import type { LiteClient, ClientActionResult } from './LiteClient.js';
 import type { FleetBankFrame, FleetStateFrame } from '../../../../sdk/fleet-telemetry';
 import { parseInventoryCommand, prepareInventoryCommand,
     type InventoryReply, type InventoryRequest, type InventoryResult } from '../../../../sdk/inventory-command';
@@ -42,8 +41,22 @@ function sendToParent(message: LiteRunnerMessage): void {
     catch { /* The parent may have closed IPC while the game is still connected. */ }
 }
 
+type RunnerClient = Pick<LiteClient, 'getCredentials' | 'getMaxMessageLength' | 'executeBotAction' |
+    'findNpcIndexByExactName' | 'setOnBankUpdateCallback'> & {
+    setOnGameTickCallback(cb: ((tick?: number) => void) | null): void;
+    collectBotState(tick: number): BotWorldState | null;
+    interactNpc(index: number, option: number): ClientActionResult | Promise<ClientActionResult>;
+};
+
+export interface RunnerSession {
+    client: RunnerClient;
+    asynchronousActions?: boolean;
+    stopped: Promise<SessionEnd>;
+    stop(): void;
+}
+
 export class LiteGatewayRunner {
-    private client: LiteClient;
+    private client: RunnerClient;
     private actionQueue = new BotActionQueue();
     private waitTicks = 0;
     private serverTick = 0;
@@ -52,12 +65,16 @@ export class LiteGatewayRunner {
     private inventoryCommand?: {
         request: InventoryRequest;
         deadline: number;
+        sending?: boolean;
         dispatched?: { tick: number; name: string; observed: (state: BotWorldState) => boolean };
     };
     private lastFastKbdAttackTick = -1;
     private fastKbdPolicyEligible = false;
     private fastKbdWasVisible = false;
     private fastKbdRawWasVisible = false;
+    private nativeFastState?: BotWorldState;
+    private nativeFastRunning = false;
+    private nativeFastPublished = -1;
     private fastKbdLastState: BotWorldState | null = null;
     private lastFastKbdPrayerOnTick = -1;
     private lastFastKbdPrayerOnIndices: number[] = [];
@@ -72,7 +89,7 @@ export class LiteGatewayRunner {
     private tickTimer: ReturnType<typeof setInterval> | null = null;
 
     constructor(
-        private session: LiteSession,
+        private session: RunnerSession,
         private gatewayUrl: string,
         private fastKbdAttackEnabled = false,
         private publish?: (message: LiteRunnerMessage) => void,
@@ -84,14 +101,14 @@ export class LiteGatewayRunner {
         });
         // State collection and action execution go through the client, which
         // activates this bot's interface table first - see LiteClient.activate.
-        this.client.setOnGameTickCallback(() => {
-            this.serverTick++;
+        this.client.setOnGameTickCallback(tick => {
+            this.serverTick = tick ?? this.serverTick + 1;
             this.lastGameTickAt = performance.now();
             // Reuse the previous authoritative one-item policy snapshot and
             // probe the newly decoded raw NPC table before full state
             // collection. This puts KBD op2 ahead of reachability, nearby
             // player/loc/item scans, and UI serialization.
-            if (this.fastKbdAttackEnabled) {
+            if (this.fastKbdAttackEnabled && !this.session.asynchronousActions) {
                 const targetIndex = this.fastKbdPolicyEligible
                     ? this.client.findNpcIndexByExactName('King black dragon')
                     : undefined;
@@ -107,11 +124,15 @@ export class LiteGatewayRunner {
             this.sendState(true);
         });
 
-        this.tickTimer = setInterval(() => this.tick(), TICK_MS);
+        if (!this.session.asynchronousActions) this.ensureActionTimer();
+    }
+
+    private ensureActionTimer(): void {
+        if (!this.preventReconnect && !this.tickTimer) this.tickTimer = setInterval(() => this.tick(), TICK_MS);
     }
 
     connect(): void {
-        if (this.ws || this.resolvingGateway) return;
+        if (this.preventReconnect || this.ws || this.resolvingGateway) return;
         // Re-checked on every (re)connect, so the direct port is picked up again
         // after a server restart and abandoned if it ever stops answering.
         this.resolvingGateway = true;
@@ -122,10 +143,16 @@ export class LiteGatewayRunner {
     }
 
     private open(url: string): void {
-        console.log(`[lite-runner] Connecting to gateway ${url}`);
-        this.ws = new WebSocket(url);
+        let socket: WebSocket;
+        try {
+            console.log(`[lite-runner] Connecting to gateway ${new URL(url).origin}`);
+            socket = new WebSocket(url);
+        }
+        catch { this.scheduleReconnect(); return; }
+        this.ws = socket;
 
-        this.ws.onopen = () => {
+        socket.onopen = () => {
+            if (this.preventReconnect || this.ws !== socket) return;
             this.wsConnected = true;
             const { username, password } = this.client.getCredentials();
             console.log(`[lite-runner] Gateway connected, registering as '${username}'`);
@@ -145,34 +172,41 @@ export class LiteGatewayRunner {
             this.waitTicks = 0;
         };
 
-        this.ws.onmessage = event => {
+        socket.onmessage = event => {
+            if (this.preventReconnect || this.ws !== socket) return;
             try {
                 this.handleMessage(JSON.parse(String(event.data)));
-            } catch (e) {
-                console.error('[lite-runner] Bad gateway message:', e);
+            } catch {
+                console.error('[lite-runner] Bad gateway message');
             }
         };
 
-        this.ws.onclose = () => {
+        socket.onclose = () => {
+            if (this.ws !== socket) return;
             this.wsConnected = false;
             this.ws = null;
-            if (!this.preventReconnect) {
-                console.warn(`[lite-runner] Gateway closed, reconnecting in ${RECONNECT_MS}ms`);
-                if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
-                this.reconnectTimer = setTimeout(() => this.connect(), RECONNECT_MS);
-            }
+            this.scheduleReconnect();
         };
+        socket.onerror = () => { /* onclose follows */ };
+    }
 
-        this.ws.onerror = () => {
-            // onclose follows
-        };
+    private scheduleReconnect(): void {
+        if (this.preventReconnect) return;
+        if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
+        this.reconnectTimer = setTimeout(() => this.connect(), RECONNECT_MS);
+        console.warn(`[lite-runner] Gateway closed, reconnecting in ${RECONNECT_MS}ms`);
     }
 
     stop(): void {
+        if (this.preventReconnect) return;
         this.preventReconnect = true;
         if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
         if (this.tickTimer) clearInterval(this.tickTimer);
         this.ws?.close();
+        if (this.inventoryCommand) {
+            this.replyInventory(this.inventoryCommand.request.requestId, { status: 409, message: 'The game session ended.' });
+            this.inventoryCommand = undefined;
+        }
         this.session.stop();
     }
 
@@ -193,7 +227,7 @@ export class LiteGatewayRunner {
             // Headless: no canvas. Answer so the requester doesn't hang on a timeout.
             this.send({ type: 'screenshot_response', dataUrl: '', screenshotId: msg.screenshotId });
         } else if (msg.type === 'save_and_disconnect') {
-            console.log(`[lite-runner] save_and_disconnect: ${msg.reason || 'session replaced'}`);
+            console.log('[lite-runner] Gateway requested save and disconnect');
             // Closing the game socket triggers the engine-side save, same as browser logout.
             this.stop();
         }
@@ -202,6 +236,7 @@ export class LiteGatewayRunner {
     private onAction(action: BotAction, actionId: string | null, actionTimeoutMs?: number): void {
         const queueTtlMs = actionTimeoutMs === undefined ? undefined : Math.max(0, actionTimeoutMs - 1_000);
         const queued = this.actionQueue.enqueue({ action, actionId }, queueTtlMs);
+        if (queued) this.ensureActionTimer();
         if (!queued) {
             const result: ActionResult = {
                 success: false,
@@ -221,6 +256,7 @@ export class LiteGatewayRunner {
             this.replyInventory(request.requestId, { status: 409, message: 'The client could not queue this inventory action.' });
             return;
         }
+        this.ensureActionTimer();
         this.inventoryCommand = {
             request: { type: request.type, requestId: request.requestId, command },
             deadline: performance.now() + INVENTORY_TIMEOUT_MS,
@@ -260,6 +296,7 @@ export class LiteGatewayRunner {
             }
             return true;
         }
+        if (pending.sending) return true;
         if (this.actionQueue.active || this.waitTicks > 0) return false;
         if (performance.now() - this.lastGameTickAt > 3500) {
             return finish({ status: 409, message: 'The game client has no recent inventory state.' });
@@ -269,11 +306,20 @@ export class LiteGatewayRunner {
         const prepared = prepareInventoryCommand(this.client.collectBotState(this.serverTick), request.command);
         if ('status' in prepared) return finish(prepared);
         const result = this.client.executeBotAction(prepared.action);
-        // OPHELD and DROP are synchronous packet dispatches.
-        if (result instanceof Promise || !result.success) {
-            return finish({ status: 422, message: 'The game client could not send the inventory action.' });
-        }
-        pending.dispatched = { tick: this.serverTick, name: prepared.name, observed: prepared.observed };
+        const sentAt = this.serverTick;
+        const sent = (ack: ActionResult) => {
+            if (this.inventoryCommand !== pending) return;
+            if (!ack.success) {
+                finish({ status: 422, message: 'The game client could not send the inventory action.' });
+            } else {
+                pending.dispatched = { tick: sentAt, name: prepared.name, observed: prepared.observed };
+                pending.sending = false;
+            }
+        };
+        if (result instanceof Promise) {
+            pending.sending = true;
+            void result.then(sent, () => sent({ success: false, message: 'Inventory action failed' }));
+        } else sent(result);
         return true;
     }
 
@@ -317,32 +363,33 @@ export class LiteGatewayRunner {
         if (this.actionQueue.active) return;
 
         const queued = this.actionQueue.startNext();
-        if (!queued) return;
+        if (!queued) {
+            // The native worker owns the game loop. The IPC adapter only needs this
+            // clock for active controller work, including wait and inventory deadlines.
+            if (this.session.asynchronousActions && !this.inventoryCommand && this.tickTimer) {
+                clearInterval(this.tickTimer);
+                this.tickTimer = null;
+            }
+            return;
+        }
 
         const action = queued.action;
         this.lastScriptDispatchTick = this.serverTick;
         const resultOrPromise = this.client.executeBotAction(action);
 
+        const complete = (result: ActionResult) => {
+            if (this.actionQueue.active !== queued) return;
+            if (action.type === 'wait' && result.success && this.actionQueue.isCurrentGeneration(queued)) {
+                this.waitTicks = action.ticks || 1;
+                return;
+            }
+            this.finishAction(queued, result);
+        };
         if (resultOrPromise instanceof Promise) {
-            resultOrPromise
-                .then(result => this.finishAction(queued, result))
-                .catch(e =>
-                    this.finishAction(queued, {
-                        success: false,
-                        message: `Error: ${e}`,
-                        phase: 'completion',
-                        reason: 'execution_error'
-                    })
-                );
-            return;
-        }
-
-        if (action.type === 'wait' && resultOrPromise.success) {
-            this.waitTicks = (action as any).ticks || 1;
-            return;
-        }
-
-        this.finishAction(queued, resultOrPromise);
+            void resultOrPromise.then(complete, () => complete({
+                success: false, message: 'Action execution failed', phase: 'completion', reason: 'execution_error'
+            }));
+        } else complete(resultOrPromise);
     }
 
     private finishAction(entry: QueuedBotAction, result: ActionResult): void {
@@ -364,7 +411,7 @@ export class LiteGatewayRunner {
 
     private dispatchFastKbdAttack(targetIndex: number): void {
         const result = this.client.interactNpc(targetIndex, 2);
-        if (result.success) this.lastFastKbdAttackTick = this.serverTick;
+        if (!(result instanceof Promise) && result.success) this.lastFastKbdAttackTick = this.serverTick;
     }
 
     private dispatchFastKbdPrayerOn(state: BotWorldState): void {
@@ -380,6 +427,46 @@ export class LiteGatewayRunner {
         if (emitted.length > 0) {
             this.lastFastKbdPrayerOnTick = this.serverTick;
             this.lastFastKbdPrayerOnIndices = emitted;
+        }
+    }
+
+    // Native actions cross an IPC boundary. Publish the KBD markers only after
+    // acknowledgment, so a script receiving this state does not repeat an attack.
+    private async publishNativeFastState(state: BotWorldState): Promise<void> {
+        this.nativeFastState = state;
+        if (this.nativeFastRunning) return;
+        this.nativeFastRunning = true;
+        try {
+            while (this.nativeFastState && this.wsConnected && !this.preventReconnect) {
+                const frame = this.nativeFastState;
+                this.nativeFastState = undefined;
+                const tick = frame.tick;
+                if (this.nativeFastPublished !== tick) {
+                    const target = findFastKbdAttackTarget(frame);
+                    const visible = target !== undefined;
+                    const eligible = isFastKbdPolicyState(frame);
+                    if (this.fastKbdWasVisible && !visible && eligible) this.fastKbdPrayerOffPending = true;
+                    if (visible || !eligible) this.fastKbdPrayerOffPending = false;
+                    const toggles = visible ? findFastKbdPrayerOnIndices(frame)
+                        : findFastKbdPrayerOffIndices(frame, this.fastKbdPrayerOffPending);
+                    const prayerResults = toggles.map(prayerIndex => this.client.executeBotAction({
+                        type: 'togglePrayer', prayerIndex, reason: visible ? 'runner-fast KBD publication' : 'runner-fast KBD removal',
+                    }));
+                    const attack = target === undefined ? undefined : this.client.interactNpc(target, 2);
+                    const emitted = (await Promise.all(prayerResults)).flatMap((r, i) => r.success ? [toggles[i]] : []);
+                    if (emitted.length) {
+                        if (visible) frame.fastKbdPrayerOn = { tick, prayerIndices: emitted };
+                        else frame.fastKbdPrayerOff = { tick, prayerIndices: emitted };
+                    }
+                    if ((await attack)?.success) frame.fastKbdAttackTick = tick;
+                    if (this.fastKbdPrayerOffPending && !frame.prayers.activePrayers.some(Boolean)) this.fastKbdPrayerOffPending = false;
+                    this.fastKbdWasVisible = visible;
+                    this.nativeFastPublished = tick;
+                }
+                if (tick === this.serverTick && !this.preventReconnect) this.send({ type: 'state', state: frame });
+            }
+        } finally {
+            this.nativeFastRunning = false;
         }
     }
 
@@ -403,6 +490,12 @@ export class LiteGatewayRunner {
             });
         }
         if (!this.wsConnected) return;
+        if (this.fastKbdAttackEnabled && this.session.asynchronousActions) {
+            void this.publishNativeFastState(state).catch(() => {
+                if (state.tick === this.serverTick) this.send({ type: 'state', state });
+            });
+            return;
+        }
         if (this.fastKbdAttackEnabled) {
             const targetIndex = findFastKbdAttackTarget(state);
             if (targetIndex !== undefined && this.lastFastKbdAttackTick !== this.serverTick) {
@@ -516,7 +609,17 @@ export async function readLiteRunnerOptions(envPath: string, cacheDir?: string,
 export async function startLiteRunner(options: LiteRunnerOptions, publish?: (message: LiteRunnerMessage) => void) {
     const runtimeMode = await Bun.file(`${repoRoot}bots/logs/fleet-runtime.mode`).text()
         .then(value => value.trim()).catch(() => '');
-    const session = await startSession(options);
+    const backend = process.env.RS_LITE_BACKEND || 'bun';
+    let session: RunnerSession;
+    if (backend === 'rust') {
+        const { startNativeSession } = await import('./native-session.js');
+        session = await startNativeSession(options);
+    } else if (backend === 'bun') {
+        const { startSession } = await import('./session.js');
+        session = await startSession(options);
+    } else {
+        throw new Error('Invalid RS_LITE_BACKEND; expected bun or rust');
+    }
     console.log(`[lite-runner] '${options.username}' logged into ${options.host}`);
     const fastKbdAttackEnabled = runtimeMode === FAST_KBD_RUNTIME_MODE;
     if (fastKbdAttackEnabled) console.log('[lite-runner] in-process KBD op2 enabled');
@@ -545,11 +648,8 @@ if (import.meta.main) {
         process.on('message', message => runner.acceptInventoryCommand(message));
         sendToParent({ type: 'inventory-ready' });
     }
-    process.on('SIGINT', () => {
-        console.log('\n[lite-runner] SIGINT, shutting down');
-        runner.stop();
-        process.exit(0);
-    });
+    process.once('SIGINT', () => runner.stop());
+    process.once('SIGTERM', () => runner.stop());
     const end = await runner.stopped;
     console.log(`[lite-runner] Game session ended (${end.reason})`, end.error ?? '');
     runner.stop();

@@ -33,12 +33,12 @@ export default class WordFilter {
 
     private static whitelist: string[] = ['cook', "cook's", 'cooks', 'seeks', 'sheet', 'woop', 'woops', 'faq', 'noob', 'noobs'];
 
-    private static readonly tlds: Uint16Array[] = [];
-    private static readonly tldTypes: number[] = [];
-    private static readonly badWords: Uint16Array[] = [];
-    private static readonly badCombinations: number[][][] = [];
-    private static readonly domains: Uint16Array[] = [];
-    private static readonly fragments: number[] = [];
+    private static tlds: Uint16Array[] = [];
+    private static tldTypes: number[] = [];
+    private static badWords: Uint16Array[] = [];
+    private static badCombinations: number[][][] = [];
+    private static domains: Uint16Array[] = [];
+    private static fragments: number[] = [];
 
     static unpack(wordenc: JagFile): void {
         const fragments: Packet = new Packet(wordenc.read('fragmentsenc.txt'));
@@ -48,13 +48,26 @@ export default class WordFilter {
         this.read(bad, domain, fragments, tld);
     }
 
-    static filter(input: string): string {
+    /** A native pool can serve multiple game cache revisions and filter settings. */
+    static forArchive(archive: JagFile): (input: string, enabled: boolean) => string {
+        class Dictionary extends WordFilter {}
+        Dictionary.tlds = [];
+        Dictionary.tldTypes = [];
+        Dictionary.badWords = [];
+        Dictionary.badCombinations = [];
+        Dictionary.domains = [];
+        Dictionary.fragments = [];
+        Dictionary.unpack(archive);
+        return (input, enabled) => Dictionary.filter(input, enabled);
+    }
+
+    static filter(input: string, enabled = this.enabled): string {
         const characters: string[] = [...input];
         this.format(characters);
         const trimmed: string = characters.join('').trim();
         const lowercase: string = trimmed.toLowerCase();
         const filtered: string[] = [...lowercase];
-        if (this.enabled) {
+        if (enabled) {
             this.filterTlds(filtered);
             this.filterBadWords(filtered);
             this.filterDomains(filtered);

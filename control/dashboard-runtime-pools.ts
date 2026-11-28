@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import type { MonitorProcess } from './dashboard-monitor';
-import type { RuntimeGroup } from './dashboard-runtime-groups';
+import type { LiteBackend, RuntimeGroup } from './dashboard-runtime-groups';
 
 type RuntimeKind = 'lite' | 'sdk';
 type ProcessSignal = 'SIGINT' | 'SIGTERM' | 'SIGKILL';
@@ -11,6 +11,7 @@ export type RuntimeProcess = {
     readonly exitCode: number | null;
     readonly exited: Promise<number>;
     readonly groupId?: string;
+    readonly backend?: LiteBackend;
     send(message: unknown): void;
     kill(signal: ProcessSignal): void;
 };
@@ -25,8 +26,10 @@ type SdkStart = { bot: string; script: string; cwd: string; env: Record<string, 
 type PoolChild = Pick<Bun.Subprocess, 'pid' | 'exited' | 'exitCode' | 'send' | 'kill'>;
 type PoolOptions = {
     webclient?: string;
+    nativeCacheDir?: string;
+    configDir?: string;
     dependencies?: string;
-    spawn?(kind: RuntimeKind, receive: (message: unknown) => void): PoolChild;
+    spawn?(kind: RuntimeKind, receive: (message: unknown) => void, backend: LiteBackend): PoolChild;
 };
 
 type Session = {
@@ -78,11 +81,11 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
     const webclient = options.webclient ?? join(import.meta.dir, '../server/webclient');
     const pools = new Map<string, Host>();
     const sessions = new Set<string>();
-    const hostKey = (kind: RuntimeKind, id: string) => `${kind}\0${id}`;
+    const hostKey = (kind: RuntimeKind, group: RuntimeGroup) => `${kind}\0${group.id}\0${kind === 'lite' ? (group.backend ?? 'bun') : ''}`;
     const botKey = (kind: RuntimeKind, bot: string) => `${kind}\0${bot.toLowerCase()}`;
 
-    function spawn(kind: RuntimeKind, receive: (message: unknown) => void): PoolChild {
-        if (options.spawn) return options.spawn(kind, receive);
+    function spawn(kind: RuntimeKind, receive: (message: unknown) => void, backend: LiteBackend): PoolChild {
+        if (options.spawn) return options.spawn(kind, receive, backend);
         const lite = kind === 'lite';
         return Bun.spawn([process.execPath, '--no-env-file',
             lite ? join(webclient, 'src/lite/pool.ts') : join(import.meta.dir, 'runtime-task-host.ts')], {
@@ -91,7 +94,11 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
             ipc: receive,
             env: {
                 ...process.env,
-                ...(lite && { GATEWAY_DIRECT: 'false' }),
+                ...(lite && { GATEWAY_DIRECT: 'false', RS_LITE_BACKEND: backend }),
+                ...(lite && backend === 'rust' && options.nativeCacheDir && {
+                    RS_LITE_RUST_CACHE_DIR: process.env.RS_LITE_RUST_CACHE_DIR || options.nativeCacheDir,
+                }),
+                ...(lite && backend === 'rust' && options.configDir && { RS_CONTROL_CONFIG_DIR: options.configDir }),
                 ...(lite && options.dependencies && { NODE_PATH: options.dependencies }),
             },
         });
@@ -159,14 +166,14 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
     }
 
     function hostFor(kind: RuntimeKind, group: RuntimeGroup) {
-        const key = hostKey(kind, group.id);
+        const key = hostKey(kind, group);
         const existing = pools.get(key);
         if (existing && !existing.retiring && existing.child.exitCode === null) {
             existing.group = group;
             clearTimeout(existing.idle);
             return existing;
         }
-        const child = spawn(kind, message => receive(host, message));
+        const child = spawn(kind, message => receive(host, message), group.backend ?? 'bun');
         const host: Host = { kind, group, child, startedAt: new Date().toISOString(), sessions: new Map(), ready: false, retiring: false };
         pools.set(key, host);
         host.startup = setTimeout(() => {
@@ -198,6 +205,7 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
         return {
             pid: host.child.pid,
             groupId: group.id,
+            backend: kind === 'lite' ? group.backend ?? 'bun' : undefined,
             get exitCode() { return session.exitCode; },
             exited: exit.promise,
             send(message: unknown) {

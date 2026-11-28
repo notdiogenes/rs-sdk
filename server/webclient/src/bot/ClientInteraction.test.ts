@@ -1,77 +1,8 @@
-import { describe, expect, mock, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import '../lite/dom-shim.js';
 
 import { ClientProt } from '#/io/ClientProt.js';
 import { ServerProt } from '#/io/ServerProt.js';
-
-mock.module('#3rdparty/tinymidipcm.js', () => ({
-    stopMidi() {},
-    setMidiVolume() {},
-    playMidi() {}
-}));
-mock.module('#/client/MobileKeyboard.js', () => ({
-    default: {
-        draw() {},
-        show() {},
-        hide() {},
-        isDisplayed: () => false,
-        isWithinCanvasKeyboard: () => false,
-        captureMouseDown() {},
-        captureMouseUp() {},
-        notifyTouchMove() {}
-    }
-}));
-
-(globalThis as any).window = {
-    audioContext: {
-        currentTime: 0,
-        destination: {},
-        createGain() {
-            return {
-                gain: { setValueAtTime() {}, linearRampToValueAtTime() {} },
-                connect() {}
-            };
-        },
-        createBuffer() {
-            return { copyToChannel() {} };
-        },
-        createBufferSource() {
-            return { connect() {}, start() {}, stop() {} };
-        }
-    }
-};
-(globalThis as any).navigator = { userAgent: 'bun-test' };
-(globalThis as any).fetch = async () => ({
-    arrayBuffer: async () => new ArrayBuffer(0)
-});
-(globalThis as any).document = {
-    hidden: false,
-    body: { appendChild() {}, removeChild() {} },
-    addEventListener() {},
-    removeEventListener() {},
-    getElementById() { return null; },
-    createElement(tag: string) {
-        const element = {
-            style: {},
-            setAttribute() {},
-            addEventListener() {},
-            removeEventListener() {},
-            dispatchEvent() {},
-            focus() {},
-            blur() {}
-        };
-        if (tag === 'canvas') {
-            return {
-                ...element,
-                getContext: () => ({
-                    clearRect() {},
-                    drawImage() {},
-                    getImageData() { return {}; }
-                })
-            };
-        }
-        return element;
-    }
-};
 
 const { Client } = await import('../client/Client.js');
 const { interactPlayer: liteInteractPlayer, spellOnLoc: liteSpellOnLoc } = await import('../lite/actions.js');
@@ -89,6 +20,18 @@ const { BotSDK } = await import('../../../../sdk/index.js');
 
 const BUTTON_OK = 1;
 const BUTTON_CLOSE = 3;
+
+const savedLocs = { recent: LocType.recent, idx: LocType.idx, dat: LocType.dat, numDefinitions: LocType.numDefinitions };
+const savedObjs = { recent: ObjType.recent, idx: ObjType.idx, dat: ObjType.dat };
+const savedInterfaces = IfType.list;
+beforeEach(() => { IfType.list = []; });
+afterEach(() => {
+    Object.assign(LocType, savedLocs);
+    Object.assign(ObjType, savedObjs);
+    IfType.list = savedInterfaces;
+    resetBaseInterfaces();
+    if (savedInterfaces.length) captureBaseInterfaces();
+});
 
 /** Install a component in the shared IfType registry the client reads from. */
 function defineComponent(id: number, com: Record<string, unknown>): void {

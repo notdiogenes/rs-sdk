@@ -58,7 +58,10 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
     const revision = git.success ? git.stdout.toString().trim() : undefined;
     const recordStats = dashboardFleetStats(runtimeDir);
     const groupStore = dashboardRuntimeGroups(runtimeDir);
-    const pools = createDashboardRuntimePools({ dependencies: join(dirname(botsDir), 'server/webclient/node_modules') });
+    const pools = createDashboardRuntimePools({
+        dependencies: join(dirname(botsDir), 'server/webclient/node_modules'),
+        configDir, nativeCacheDir: join(runtimeDir, 'native-lite-cache'),
+    });
     const runtime = { pools, assignment: groupStore.assignment };
     const takingOffline = new Set<string>();
     const botCommands = new Map<string, Promise<void>>();
@@ -263,7 +266,7 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
         return sequenceCommand(bot, async (): Promise<RuntimeRelaunchResult> => {
             const stillAssigned = () => {
                 const current = groupStore.assignment(bot);
-                return current?.id === target?.id && current?.mode === target?.mode;
+                return current?.id === target?.id && current?.mode === target?.mode && (current?.backend ?? 'bun') === (target?.backend ?? 'bun');
             };
             const worker = profile.worker ?? rosterControllers.get(bot.toLowerCase());
             const planRun = plans.activeUpdate(bot).running;
@@ -274,7 +277,7 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
             }
 
             const desiredSdk = target?.mode === 'client-and-task' ? target.id : null;
-            if (worker.activeGroupId() === (target?.id ?? null) && worker.runtimeTaskGroupId() === desiredSdk) {
+            if (worker.activeGroupId() === (target?.id ?? null) && worker.activeBackend() === (target?.backend ?? 'bun') && worker.runtimeTaskGroupId() === desiredSdk) {
                 return { bot, status: 'assigned', message: 'Already running with these settings.' };
             }
             const status = planRun ? plans.requestRuntimeMove(bot, run.runId, mode, stillAssigned)
@@ -289,7 +292,7 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
     async function runtimeState(profile: ManagedProfile) {
         const worker = profile.worker ?? rosterControllers.get(profile.name.toLowerCase());
         if (worker?.status(profile.name).client || workerStatus(profile.name, worker)?.starting) {
-            return { online: true, activeGroupId: worker?.activeGroupId() ?? null, activeTaskGroupId: worker?.runtimeTaskGroupId() };
+            return { online: true, activeGroupId: worker?.activeGroupId() ?? null, activeBackend: worker?.activeBackend(), activeTaskGroupId: worker?.runtimeTaskGroupId() };
         }
         const primary = await primaryStatus();
         const online = primary?.bot?.toLowerCase() === profile.name.toLowerCase() &&

@@ -146,3 +146,27 @@ test('existing databases can acquire revisions while keeping the original group 
         await rm(dir, { recursive: true, force: true });
     }
 });
+
+test('backend changes persist, affect members, and remain intact for an older editor', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'fleet-group-backend-'));
+    let store = dashboardRuntimeGroups(dir);
+    try {
+        const group = store.createWithMembers('Native trial', 'client', ['Atlas']);
+        const edit = (backend?: string) => store.editWithMembers(group.id, store.listConfigured()[0]!.revision,
+            group.name, group.mode, ['Atlas'], backend);
+        expect(group.backend).toBe('bun');
+        const native = edit('rust');
+        expect(native.affected).toEqual([{ bot: 'Atlas', group: native.group }]);
+        store.close();
+        store = dashboardRuntimeGroups(dir);
+        expect(store.assignment('Atlas')?.backend).toBe('rust');
+        expect(edit().affected).toEqual([]);
+        expect(() => edit('unknown')).toThrow();
+        expect(store.assignment('Atlas')?.backend).toBe('rust');
+        expect(edit('bun').affected).toHaveLength(1);
+        expect(store.assignment('Atlas')?.backend).toBe('bun');
+    } finally {
+        store.close();
+        await rm(dir, { recursive: true, force: true });
+    }
+});

@@ -1,0 +1,853 @@
+//! One OS thread owns each game connection and its private simulation state.
+//! The controller never waits for network login, including while closing an account.
+use crate::{
+    actions,
+    catalog::Catalog,
+    sdk_state,
+    state::{Character, InterfaceDefs},
+    wire::{self, Cancellation, GameSocket},
+    world::{Scene, SharedWorld},
+};
+use serde_json::{json, Value};
+use std::{
+    collections::{BTreeMap, VecDeque},
+    io::{self, BufRead, Write},
+    os::{fd::AsRawFd, unix::net::UnixDatagram},
+    path::{Path, PathBuf},
+    sync::{
+        mpsc::{self, Receiver, SyncSender},
+        Arc, Mutex, Weak,
+    },
+    thread,
+    time::{Duration, Instant},
+};
+type Result<T> = std::result::Result<T, String>;
+
+#[derive(Default)]
+struct Output {
+    sessions: Mutex<BTreeMap<String, Account>>,
+}
+impl Output {
+    fn write(message: &impl serde::Serialize) -> io::Result<()> {
+        let mut stdout = io::stdout().lock();
+        serde_json::to_writer(&mut stdout, message)?;
+        stdout.write_all(b"\n")?;
+        stdout.flush()
+    }
+    fn reply(&self, id: Value, result: Result<Value>) {
+        let mut message = match result {
+            Ok(fields) => fields,
+            Err(err) => {
+                let code = login_code(&err);
+                json!({"ok":false,"error":err,"code":code,"kind":if code==Some(6){"outdated"}else{"error"}})
+            }
+        };
+        if message["ok"].is_null() {
+            message["ok"] = true.into();
+        }
+        message["id"] = id;
+        let _ = Self::write(&message);
+    }
+    fn forget(&self, account: &str, generation: u64) {
+        let mut active = self.sessions.lock().unwrap_or_else(|p| p.into_inner());
+        if active.get(account).map(|a| a.generation) == Some(generation) {
+            active.remove(account);
+        }
+    }
+    fn tick(
+        &self,
+        account: &str,
+        generation: u64,
+        current: &Value,
+        previous: Option<&Value>,
+        filter_chat: Vec<usize>,
+    ) {
+        let guard = self.sessions.lock().unwrap_or_else(|p| p.into_inner());
+        if guard.get(account).map(|a| a.generation) != Some(generation) {
+            return;
+        }
+        let message = TickFrame::new(account, current, previous, filter_chat);
+        let _ = Self::write(&message);
+    }
+    fn event(&self, account: &str, generation: u64, event: &str, mut fields: Value) {
+        let mut active = self.sessions.lock().unwrap_or_else(|p| p.into_inner());
+        if active.get(account).map(|a| a.generation) != Some(generation) {
+            return;
+        }
+        if event == "end" {
+            active.remove(account);
+        }
+        fields["event"] = event.into();
+        fields["account"] = account.into();
+        let _ = Self::write(&fields);
+    }
+}
+
+// A new account generation always begins with a full snapshot. Later frames
+// reference only changed values. The gateway adapter reconstructs the same
+// complete SDK object and may keep previous snapshots for action observation.
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct TickFrame<'a> {
+    event: &'static str,
+    account: &'a str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    state: Option<&'a Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    patch: Option<BTreeMap<&'a str, &'a Value>>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    removed: Vec<&'a str>,
+    filter_chat: Vec<usize>,
+}
+impl<'a> TickFrame<'a> {
+    fn new(
+        account: &'a str,
+        state: &'a Value,
+        previous: Option<&'a Value>,
+        filter_chat: Vec<usize>,
+    ) -> Self {
+        let mut frame = Self {
+            event: "tick",
+            account,
+            state: Some(state),
+            patch: None,
+            removed: vec![],
+            filter_chat,
+        };
+        if let (Some(before), Some(after)) =
+            (previous.and_then(Value::as_object), state.as_object())
+        {
+            frame.patch = Some(
+                after
+                    .iter()
+                    .filter(|(k, v)| k.as_str() == "tick" || before.get(*k) != Some(*v))
+                    .map(|(key, value)| (key.as_str(), value))
+                    .collect(),
+            );
+            frame.removed = before
+                .keys()
+                .filter(|key| !after.contains_key(*key))
+                .map(String::as_str)
+                .collect();
+            frame.state = None;
+        }
+        frame
+    }
+}
+
+fn login_code(err: &str) -> Option<u8> {
+    err.strip_prefix("game login rejected (")
+        .or_else(|| err.strip_prefix("game login hello rejected ("))?
+        .strip_suffix(')')?
+        .parse()
+        .ok()
+}
+
+// If a socket or account worker exits with queued commands, their callers
+// still receive a terminal response.
+struct Reply {
+    id: Option<Value>,
+    out: Arc<Output>,
+}
+impl Reply {
+    fn opened(mut self, account: &str, generation: u64) -> bool {
+        let active = self.out.sessions.lock().unwrap_or_else(|p| p.into_inner());
+        let valid = active.get(account).map(|a| a.generation) == Some(generation);
+        if let Some(id) = self.id.take() {
+            self.out.reply(
+                id,
+                if valid {
+                    Ok(json!({}))
+                } else {
+                    Err("account login cancelled".into())
+                },
+            );
+        }
+        valid
+    }
+    fn finish(mut self, result: Result<Value>) {
+        if let Some(id) = self.id.take() {
+            self.out.reply(id, result);
+        }
+    }
+}
+impl Drop for Reply {
+    fn drop(&mut self) {
+        if let Some(id) = self.id.take() {
+            self.out.reply(id, Err("account session closed".into()));
+        }
+    }
+}
+enum Command {
+    State(Reply),
+    Action(Value, Reply),
+}
+struct Account {
+    commands: SyncSender<Command>,
+    wake: UnixDatagram,
+    cancel: Arc<Cancellation>,
+    generation: u64,
+}
+impl Account {
+    fn stop(&self) {
+        self.cancel.stop();
+        let _ = self.wake.send(&[1]);
+    }
+    fn send(&self, command: Command) {
+        match self.commands.try_send(command) {
+            Ok(()) => {
+                let _ = self.wake.send(&[1]);
+            }
+            Err(mpsc::TrySendError::Full(command)) => {
+                let reply = match command {
+                    Command::State(r) | Command::Action(_, r) => r,
+                };
+                reply.finish(Err("account command queue is full".into()));
+            }
+            Err(mpsc::TrySendError::Disconnected(_)) => {}
+        }
+    }
+}
+
+struct Assets {
+    world: Arc<SharedWorld>,
+    interfaces: Arc<InterfaceDefs>,
+    catalog: Catalog,
+    crc: [u32; 9],
+}
+type Caches = Arc<Mutex<BTreeMap<(PathBuf, [u32; 9]), Weak<Assets>>>>;
+fn read_crc(path: &Path) -> Result<[u32; 9]> {
+    let bytes = std::fs::read(path).map_err(|e| format!("cache CRC: {e}"))?;
+    if bytes.len() != 40 {
+        return Err("invalid game cache CRC table length".into());
+    }
+    let mut crcs = [0; 9];
+    for (out, bytes) in crcs.iter_mut().zip(bytes.as_chunks::<4>().0) {
+        *out = u32::from_be_bytes(*bytes);
+    }
+    let checksum = crcs.iter().fold(1234u32, |current, next| {
+        current.wrapping_mul(2).wrapping_add(*next)
+    });
+    if checksum != u32::from_be_bytes(bytes[36..40].try_into().unwrap()) {
+        return Err("invalid game cache CRC table checksum".into());
+    }
+    Ok(crcs)
+}
+fn shared_assets(caches: &Caches, dir: &Path) -> Result<Arc<Assets>> {
+    let path = dir.canonicalize().map_err(|e| format!("game cache: {e}"))?;
+    let crc = read_crc(&path.join("crc"))?;
+    let mut caches = caches.lock().map_err(|_| "game cache lock failed")?;
+    let key = (path.clone(), crc);
+    if let Some(cached) = caches.get(&key).and_then(Weak::upgrade) {
+        return Ok(cached);
+    }
+    caches.retain(|_, v| v.strong_count() > 0);
+    let assets = Arc::new(Assets {
+        world: Arc::new(SharedWorld::load(&path)?),
+        interfaces: Arc::new(InterfaceDefs::load(&path)?),
+        catalog: Catalog::load(&path)?,
+        crc,
+    });
+    caches.insert(key, Arc::downgrade(&assets));
+    Ok(assets)
+}
+fn string(value: &Value, key: &str) -> Result<String> {
+    value[key]
+        .as_str()
+        .filter(|v| !v.is_empty())
+        .map(str::to_owned)
+        .ok_or_else(|| format!("missing {key}"))
+}
+struct Login {
+    username: String,
+    password: String,
+    url: String,
+    cache: PathBuf,
+    modulus: String,
+    exponent: String,
+}
+impl Login {
+    fn parse(v: &Value) -> Result<Self> {
+        let host = string(v, "host")?;
+        if host.contains(['@', '?', '#', '/', '\\'])
+            || host.chars().any(|c| c.is_control() || c.is_whitespace())
+        {
+            return Err("expected a game server hostname with optional port".into());
+        }
+        let secured = v["secured"].as_bool().ok_or("missing secured flag")?;
+        let username = string(v, "username")?;
+        let password = string(v, "password")?;
+        if [&username, &password]
+            .iter()
+            .any(|s| s.encode_utf16().any(|v| v as u8 == 10))
+        {
+            return Err("invalid game credential encoding".into());
+        }
+        Ok(Self {
+            username,
+            password,
+            url: format!("{}://{host}/", if secured { "wss" } else { "ws" }),
+            cache: PathBuf::from(string(v, "cacheDir")?),
+            modulus: string(v, "modulus")?,
+            exponent: string(v, "exponent")?,
+        })
+    }
+}
+struct Session {
+    account: String,
+    username: String,
+    generation: u64,
+    out: Arc<Output>,
+    assets: Arc<Assets>,
+    character: Character,
+    scene: Scene,
+    socket: GameSocket,
+    pending: actions::ActionState,
+    count_request: Option<(i32, Instant, Value, Reply)>,
+    last_state: Option<Value>,
+    bank_synced: bool,
+    last_packet: Instant,
+    dispatch_errors: VecDeque<Instant>,
+}
+struct End {
+    reason: &'static str,
+    detail: String,
+}
+impl End {
+    fn new(reason: &'static str, detail: impl Into<String>) -> Self {
+        Self {
+            reason,
+            detail: detail.into(),
+        }
+    }
+}
+impl Session {
+    fn pump(&mut self) -> std::result::Result<bool, End> {
+        for _ in 0..64 {
+            let Some(batch) = self
+                .socket
+                .try_read_batch()
+                .map_err(|e| End::new("disconnected", e))?
+            else {
+                return Ok(false);
+            };
+            self.last_packet = Instant::now();
+            for (op, body) in batch {
+                if op == 121 {
+                    return Err(End::new("logged-out", "game server logged out the account"));
+                }
+                let result = self
+                    .scene
+                    .packet(op, &body, self.character.pid)
+                    .and_then(|handled| {
+                        if handled {
+                            Ok(true)
+                        } else {
+                            self.character.handle(op, &body)
+                        }
+                    });
+                if result.is_err() {
+                    let now = Instant::now();
+                    while self
+                        .dispatch_errors
+                        .front()
+                        .is_some_and(|x| now.duration_since(*x) > Duration::from_secs(10))
+                    {
+                        self.dispatch_errors.pop_front();
+                    }
+                    self.dispatch_errors.push_back(now);
+                    if self.dispatch_errors.len() >= 20 {
+                        return Err(End::new(
+                            "error",
+                            format!("repeated game packet decode errors, last opcode {op}"),
+                        ));
+                    }
+                    continue;
+                }
+                for (kind, text, sender, filter) in self.scene.pending_chat.drain(..) {
+                    self.character.add_wire_chat(kind, text, sender, filter);
+                }
+                if matches!(op, 28 | 76 | 107) && body.starts_with(&5382u16.to_be_bytes()) {
+                    if op == 28 {
+                        self.bank_synced = false;
+                    } else {
+                        if op == 107 {
+                            self.bank_synced = true;
+                        }
+                        if self.bank_synced {
+                            let items =
+                                sdk_state::bank_items(&self.character, &self.assets.catalog);
+                            self.out.event(
+                                &self.account,
+                                self.generation,
+                                "bank",
+                                json!({"items":items}),
+                            );
+                        }
+                    }
+                }
+                if op == 188 {
+                    self.character.ticks = self.character.ticks.saturating_add(1);
+                    let tick = self.character.ticks;
+                    let state = sdk_state::collect(
+                        &mut self.character,
+                        &mut self.scene,
+                        &self.assets.catalog,
+                        &self.username,
+                        tick,
+                    );
+                    self.out.tick(
+                        &self.account,
+                        self.generation,
+                        &state,
+                        self.last_state.as_ref(),
+                        self.character.filter_chat_indices(),
+                    );
+                    self.last_state = Some(state);
+                }
+            }
+        }
+        Ok(true)
+    }
+    fn execute(&mut self, action: Value) -> Result<Value> {
+        let outcome = actions::execute(
+            &action,
+            &mut self.character,
+            &mut self.scene,
+            Some(&self.assets.catalog),
+            &mut self.pending,
+        );
+        for (op, body) in outcome.packets {
+            self.socket.send(op, &body)?;
+        }
+        self.socket.flush()?;
+        Ok(outcome.result)
+    }
+    fn action_request(&mut self, action: Value, reply: Reply) {
+        if self.count_request.is_some() {
+            reply.finish(Ok(json!({"result":{"success":false,"reason":"busy","message":"Waiting for the current numeric input."}})));
+            return;
+        }
+        match self.execute(action) {
+            Err(err) => reply.finish(Err(err)),
+            Ok(mut result) => {
+                let amount = result
+                    .as_object_mut()
+                    .and_then(|obj| obj.remove("awaitCount"))
+                    .and_then(|v| v.as_i64())
+                    .and_then(|n| i32::try_from(n).ok());
+                if let Some(amount) = amount {
+                    self.count_request = Some((
+                        amount,
+                        Instant::now() + Duration::from_secs(3),
+                        result,
+                        reply,
+                    ));
+                } else {
+                    reply.finish(Ok(json!({"result":result})));
+                }
+            }
+        }
+    }
+    fn resume_count_prompt(&mut self) -> Result<()> {
+        let Some((_, deadline, _, _)) = self.count_request.as_ref() else {
+            return Ok(());
+        };
+        if !self.character.ui.dialog_input && Instant::now() < *deadline {
+            return Ok(());
+        }
+        let (amount, _, result, reply) = self.count_request.take().unwrap();
+        if !self.character.ui.dialog_input {
+            reply.finish(Ok(json!({"result":{"success":false,"reason":"no_dialog","message":"Numeric input dialog did not open."}})));
+            return Ok(());
+        }
+        if let Err(err) = self
+            .socket
+            .send(180, &amount.to_be_bytes())
+            .and_then(|_| self.socket.flush())
+        {
+            reply.finish(Err(err.clone()));
+            return Err(err);
+        }
+        self.character.ui.dialog_input = false;
+        reply.finish(Ok(json!({"result":result})));
+        Ok(())
+    }
+    fn serve(
+        &mut self,
+        rx: Receiver<Command>,
+        wake: UnixDatagram,
+        cancel: &Cancellation,
+    ) -> std::result::Result<(), End> {
+        let mut keepalive = Instant::now() + Duration::from_secs(1);
+        let mut cycle = Instant::now() + Duration::from_millis(20);
+        loop {
+            cancel.check().map_err(|e| End::new("stopped", e))?;
+            let busy = self.pump()?;
+            self.resume_count_prompt()
+                .map_err(|e| End::new("disconnected", e))?;
+            let now = Instant::now();
+            if now >= self.last_packet + Duration::from_secs(60) {
+                return Err(End::new("idle", "game server stopped sending packets"));
+            }
+            if now >= cycle {
+                self.scene.advance_cycle();
+                cycle = now + Duration::from_millis(20);
+            }
+            if now >= keepalive {
+                self.socket
+                    .send(181, &[])
+                    .map_err(|e| End::new("error", e))?;
+                keepalive = now + Duration::from_secs(1);
+            }
+            while let Ok(cmd) = rx.try_recv() {
+                match cmd {
+                    Command::State(reply) => reply.finish(Ok(json!({"state":&self.last_state}))),
+                    Command::Action(action, reply) => self.action_request(action, reply),
+                }
+            }
+            self.socket
+                .flush()
+                .map_err(|e| End::new("disconnected", e))?;
+            if busy {
+                continue;
+            }
+            let mut fds = [
+                libc::pollfd {
+                    fd: wake.as_raw_fd(),
+                    events: libc::POLLIN,
+                    revents: 0,
+                },
+                libc::pollfd {
+                    fd: self.socket.readable_fd(),
+                    events: libc::POLLIN
+                        | if self.socket.needs_write() {
+                            libc::POLLOUT
+                        } else {
+                            0
+                        },
+                    revents: 0,
+                },
+            ];
+            let timeout = cycle
+                .min(keepalive)
+                .saturating_duration_since(Instant::now())
+                .as_millis() as i32
+                + 1;
+            // Both descriptors and the stack array stay alive until poll returns.
+            let count = unsafe { libc::poll(fds.as_mut_ptr(), fds.len() as libc::nfds_t, timeout) };
+            if count < 0 {
+                let e = io::Error::last_os_error();
+                if e.kind() != io::ErrorKind::Interrupted {
+                    return Err(End::new("error", e.to_string()));
+                }
+            }
+            if fds[0].revents != 0 {
+                let _ = wake.recv(&mut [0; 1]);
+            }
+        }
+    }
+}
+
+struct Pool {
+    out: Arc<Output>,
+    caches: Caches,
+    generation: u64,
+}
+impl Pool {
+    fn new() -> Self {
+        Self {
+            out: Default::default(),
+            caches: Default::default(),
+            generation: 0,
+        }
+    }
+    fn close(&mut self, account: &str) {
+        let handle = self
+            .out
+            .sessions
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .remove(account);
+        if let Some(handle) = handle {
+            handle.stop();
+            let _ = Output::write(&json!({"event":"end","account":account,"reason":"stopped"}));
+        }
+    }
+    fn open(&mut self, account: String, v: &Value, reply: Reply) {
+        if self
+            .out
+            .sessions
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .contains_key(&account)
+        {
+            reply.finish(Err("account already open or opening".into()));
+            return;
+        }
+        let login = match Login::parse(v) {
+            Ok(login) => login,
+            Err(e) => {
+                reply.finish(Err(e));
+                return;
+            }
+        };
+        let (wake, control) = match UnixDatagram::pair() {
+            Ok(pair) => pair,
+            Err(e) => {
+                reply.finish(Err(e.to_string()));
+                return;
+            }
+        };
+        if let Err(err) = control.set_nonblocking(true) {
+            reply.finish(Err(err.to_string()));
+            return;
+        }
+        let (tx, rx) = mpsc::sync_channel(32);
+        self.generation += 1;
+        let gen = self.generation;
+        let out = Arc::clone(&self.out);
+        let caches = Arc::clone(&self.caches);
+        let name = account.clone();
+        let cancel = Arc::new(Cancellation::default());
+        let token = Arc::clone(&cancel);
+        self.out.sessions.lock().unwrap().insert(
+            account.clone(),
+            Account {
+                commands: tx,
+                wake: control,
+                cancel,
+                generation: gen,
+            },
+        );
+        let guard = Arc::clone(&out);
+        let spawn = thread::Builder::new()
+            .name(format!("lite-session-{gen}"))
+            .spawn(move || {
+                let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    let setup = (|| -> Result<_> {
+                        token.check()?;
+                        let assets = shared_assets(&caches, &login.cache)?;
+                        token.check()?;
+                        let mut socket = wire::connect(
+                            &login.url,
+                            &login.username,
+                            &login.password,
+                            assets.crc,
+                            &login.modulus,
+                            &login.exponent,
+                            &token,
+                        )?;
+                        socket.set_polling()?;
+                        token.check()?;
+                        Ok((assets, socket))
+                    })();
+                    // Credentials are needed only by the login handshake.
+                    let mut login = login;
+                    let username = std::mem::take(&mut login.username);
+                    drop(login);
+                    let (assets, socket) = match setup {
+                        Ok(pair) => pair,
+                        Err(e) => {
+                            guard.forget(&name, gen);
+                            reply.finish(Err(e));
+                            return None;
+                        }
+                    };
+                    let mut scene = Scene::new(
+                        Arc::clone(&assets.world),
+                        Arc::clone(&assets.catalog.animations),
+                    );
+                    scene.has_local_player = true;
+                    let mut pending = actions::ActionState::default();
+                    pending.username = username.clone();
+                    let mut session = Session {
+                        account: name.clone(),
+                        username,
+                        generation: gen,
+                        out: Arc::clone(&out),
+                        character: Character::new(Arc::clone(&assets.interfaces)),
+                        scene,
+                        socket,
+                        assets,
+                        pending,
+                        count_request: None,
+                        bank_synced: false,
+                        last_state: None,
+                        last_packet: Instant::now(),
+                        dispatch_errors: VecDeque::new(),
+                    };
+                    if !reply.opened(&name, gen) {
+                        return None;
+                    }
+                    let err = session
+                        .serve(rx, wake, &token)
+                        .err()
+                        .unwrap_or_else(|| End::new("stopped", ""));
+                    Some(err)
+                }));
+                token.stop();
+                match result {
+                    Ok(Some(end)) => guard.event(
+                        &name,
+                        gen,
+                        "end",
+                        json!({"reason":end.reason,"detail":end.detail}),
+                    ),
+                    Err(_) => guard.event(
+                        &name,
+                        gen,
+                        "end",
+                        json!({"reason":"error","detail":"account simulation failed"}),
+                    ),
+                    Ok(None) => guard.forget(&name, gen),
+                }
+            });
+        if spawn.is_err() {
+            self.out.forget(&account, gen);
+        }
+    }
+    fn command(&mut self, v: Value) -> bool {
+        let id = v["id"].clone();
+        let reply = Reply {
+            id: Some(id),
+            out: Arc::clone(&self.out),
+        };
+        if !(v["id"].is_u64() || v["id"].is_string()) {
+            reply.finish(Err("missing request id".into()));
+            return true;
+        }
+        let op = v["op"].as_str().unwrap_or("");
+        if op == "quit" {
+            self.stop();
+            reply.finish(Ok(json!({})));
+            return false;
+        }
+        let name = match string(&v, "account") {
+            Ok(s) if s.len() <= 256 => s,
+            _ => {
+                reply.finish(Err("invalid account key".into()));
+                return true;
+            }
+        };
+        match op {
+            "open" => self.open(name, &v, reply),
+            "close" => {
+                self.close(&name);
+                reply.finish(Ok(json!({})));
+            }
+            "state" | "action" => match self
+                .out
+                .sessions
+                .lock()
+                .unwrap_or_else(|p| p.into_inner())
+                .get(&name)
+            {
+                None => reply.finish(Err("account session is closed".into())),
+                Some(account) => {
+                    if op == "state" {
+                        account.send(Command::State(reply))
+                    } else if v["action"].is_object() {
+                        account.send(Command::Action(v["action"].clone(), reply))
+                    } else {
+                        reply.finish(Err("missing action object".into()));
+                    }
+                }
+            },
+            _ => reply.finish(Err("unknown worker command".into())),
+        }
+        true
+    }
+    fn stop(&mut self) {
+        let names = self
+            .out
+            .sessions
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .keys()
+            .cloned()
+            .collect::<Vec<_>>();
+        for name in names {
+            self.close(&name);
+        }
+    }
+}
+pub fn run() -> io::Result<()> {
+    let mut pool = Pool::new();
+    let mut input = io::stdin().lock();
+    let mut line = Vec::new();
+    const MAX_COMMAND: usize = 1024 * 1024;
+    loop {
+        use std::io::Read;
+        line.clear();
+        let n = input
+            .by_ref()
+            .take(MAX_COMMAND as u64 + 1)
+            .read_until(b'\n', &mut line)?;
+        if n == 0 {
+            break;
+        }
+        if n > MAX_COMMAND {
+            if line.last() != Some(&b'\n') {
+                input.skip_until(b'\n')?;
+            }
+            pool.out.reply(
+                Value::Null,
+                Err("worker command exceeds maximum size".into()),
+            );
+            continue;
+        }
+        match serde_json::from_slice(&line) {
+            Ok(v) => {
+                if !pool.command(v) {
+                    break;
+                }
+            }
+            Err(_) => pool
+                .out
+                .reply(Value::Null, Err("invalid worker command JSON".into())),
+        }
+    }
+    pool.stop();
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn full_and_delta_frames_restore_exact_fields() {
+        let before =
+            json!({"tick":1,"revision":1,"stable":[{"id":1}],"optional":true,"nested":{"a":2}});
+        let after =
+            json!({"tick":2,"revision":2,"stable":[{"id":1}],"nested":{"a":3},"newValue":null});
+        let first = serde_json::to_value(TickFrame::new("peer", &before, None, vec![])).unwrap();
+        assert_eq!(first["state"], before);
+        assert!(first.get("patch").is_none());
+        let changed =
+            serde_json::to_value(TickFrame::new("peer", &after, Some(&before), vec![1])).unwrap();
+        assert!(changed.get("state").is_none());
+        assert!(changed["patch"].get("stable").is_none());
+        assert_eq!(changed["filterChat"], json!([1]));
+        let mut restored = first["state"].clone();
+        let object = restored.as_object_mut().unwrap();
+        for name in changed["removed"].as_array().unwrap() {
+            object.remove(name.as_str().unwrap());
+        }
+        object.extend(changed["patch"].as_object().unwrap().clone());
+        assert_eq!(restored, after);
+    }
+    #[test]
+    fn parses_login_status_without_echoing_credentials() {
+        assert_eq!(login_code("game login rejected (6)"), Some(6));
+        assert_eq!(login_code("game login hello rejected (5)"), Some(5));
+        assert_eq!(login_code("game peer closed socket"), None);
+        let mut input = json!({"host":"host:443","secured":true,"username":"test","password":"example","cacheDir":".","modulus":"11","exponent":"1"});
+        assert_eq!(Login::parse(&input).unwrap().url, "wss://host:443/");
+        input["host"] = "user:secret@host".into();
+        assert_eq!(
+            Login::parse(&input).err().unwrap(),
+            "expected a game server hostname with optional port"
+        );
+    }
+}

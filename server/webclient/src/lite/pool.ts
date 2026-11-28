@@ -1,5 +1,4 @@
-import './dom-shim.js';
-import { OutdatedClientError } from './net/GameConnection.js';
+import { OutdatedClientError } from './net/login-config.js';
 import { readLiteRunnerOptions, startLiteRunner, type LiteGatewayRunner, type LiteRunnerMessage } from './runner.js';
 
 type Start = { type: 'lite-start'; sessionId: string; bot: string; envFile: string; cacheDir?: string; gatewayDirect?: boolean };
@@ -93,7 +92,12 @@ export function createLitePool(send: (message: HostMessage) => void, launch: Lau
         }
     }
 
-    return { accept, stopAll: () => { for (const [id, session] of sessions) stop(id, session, true); } };
+    async function stopAll(): Promise<void> {
+        const endings = [...sessions.values()].flatMap(session => session.runner ? [session.runner.stopped] : []);
+        for (const [id, session] of sessions) stop(id, session, true);
+        await Promise.allSettled([starts, ...endings]);
+    }
+    return { accept, stopAll };
 }
 
 if (import.meta.main) {
@@ -104,9 +108,12 @@ if (import.meta.main) {
         catch { /* The supervisor closed IPC and will own the process exit. */ }
     };
     const pool = createLitePool(send);
+    let stopping = false;
     const shutdown = () => {
-        pool.stopAll();
-        process.exit(0);
+        if (stopping) return;
+        stopping = true;
+        const limit = setTimeout(() => process.exit(0), 5000);
+        void pool.stopAll().finally(() => { clearTimeout(limit); process.exit(0); });
     };
     process.on('message', pool.accept);
     process.once('disconnect', shutdown);
