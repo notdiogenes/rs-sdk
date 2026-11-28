@@ -7,6 +7,7 @@ import type { BotWorldState } from '../sdk/types';
 import { checkStepCompatibility, nextWork, parseSteps, type Finish } from './dashboard-plan';
 import { createPlanManager, PlanEditConflict, type PlanBackend } from './dashboard-plan-runner';
 import { dashboardRoster } from './dashboard-roster';
+import { dashboardRuntimeGroups } from './dashboard-runtime-groups';
 import { dashboardSessions } from './dashboard-session';
 import { planCatalog } from './dashboard-task-catalog';
 import { handleWorkerRequest, type DashboardWorkerApiRuntime } from './dashboard-worker-api';
@@ -322,6 +323,91 @@ test('the plan API registers an existing bot only from a same-origin dashboard s
     } finally {
         manager.close();
         rmSync(scratch, { recursive: true, force: true });
+    }
+});
+
+test('New bot validates a pool before saving credentials and assigns it before the first plan starts', async () => {
+    const directory = mkdtempSync(join(process.cwd(), '.plan-test-'));
+    const roster = dashboardRoster(join(directory, 'legacy'), directory);
+    const store = dashboardRuntimeGroups(directory);
+    const pool = store.create('Pickpockets', 'client-and-task');
+    const starts: Array<{ bot: string; groupId: string | null }> = [];
+    const runtime = {
+        botRoster: roster,
+        runtimeGroups: { store },
+        sessions: { authenticate: async (request: Request) => request.headers.get('Cookie') ?? undefined },
+        demo: { allowed: async (request: Request) => request.headers.get('Authorization') === 'Bearer delegated', profile: async () => null },
+        plans: { start: (bot: string) => { starts.push({ bot, groupId: store.assignment(bot)?.id ?? null }); } },
+        invalidateSnapshot: () => {},
+    } as unknown as DashboardWorkerApiRuntime;
+    const endpoint = 'https://fleet.test/bots/activity?view=plan';
+    const session = { Cookie: 'dashboard-session' };
+    const read = async () => (await handleWorkerRequest(new Request(endpoint, { headers: session }), runtime)).json();
+    const post = (data: object, signedIn = true) => handleWorkerRequest(new Request(endpoint, {
+        method: 'POST', headers: signedIn ? session : { Authorization: 'Bearer delegated' },
+        body: JSON.stringify(data),
+    }), runtime);
+    const steps = [{ task: 'pickpocket-men', finish: { type: 'forever' } }];
+    const create = { action: 'create', steps };
+    const register = { action: 'register', password: 'local-fixture' };
+    try {
+        expect((await read()).runtimeGroups).toEqual([pool]);
+        for (const action of [create, register]) {
+            for (const groupId of ['stale-pool-id', '', {}, 0]) {
+                const rejected = await post({ ...action, name: 'Unassigned', groupId });
+                expect(rejected.status).toBe(400);
+                expect((await rejected.json()).code).toBe('runtime-group-unavailable');
+            }
+        }
+        const unauthorized = await post({ ...register, name: 'Unassigned', groupId: pool.id }, false);
+        const unknown = await post({ ...register, name: 'Unassigned', groupId: 'stale-pool-id' }, false);
+        expect([unauthorized.status, unknown.status]).toEqual([401, 401]);
+        expect(await unknown.json()).toEqual(await unauthorized.json());
+        expect(await roster.list()).toEqual([]);
+        expect(starts).toEqual([]);
+        expect(store.listConfigured()[0]?.members).toEqual([]);
+
+        const saved = await post({ ...register, name: 'Manual_Scout', groupId: pool.id });
+        expect(saved.status).toBe(201);
+        expect((await saved.json()).bot).toBe('Manual Scout');
+        expect(store.assignment('Manual Scout')).toEqual(pool);
+        expect(starts).toEqual([]);
+
+        const created = await post({ ...create, groupId: pool.id });
+        expect(created.status).toBe(202);
+        const { bot } = await created.json();
+        expect(bot).toMatch(/^B[a-f0-9]{8}$/);
+        expect(starts).toEqual([{ bot, groupId: pool.id }]);
+        expect(store.assignment(bot)).toEqual(pool);
+        expect((await post({ ...register, name: 'manual scout', groupId: null })).status).toBe(400);
+        expect(store.assignment('Manual Scout')).toEqual(pool);
+
+        store.assign('Dedicated', pool.id);
+        expect((await post({ ...create, name: 'Dedicated', groupId: null })).status).toBe(202);
+        expect(starts.at(-1)).toEqual({ bot: 'Dedicated', groupId: null });
+        runtime.runtimeGroups!.store = { ...store, assign: () => { throw new Error('Pool database unavailable'); } };
+        for (const [action, name] of [[create, 'SavedCreate'], [register, 'SavedManual']] as const) {
+            const failed = await post({ ...action, name, groupId: pool.id });
+            expect(failed.status).toBe(409);
+            expect(await failed.json()).toMatchObject({ error: expect.any(String), bot: name, profileCreated: true });
+            const profile = (await roster.list()).find(entry => entry.name === name)!;
+            const saved = await botCredentials(name, profile.directory);
+            expect(saved).toEqual({ username: name, password: action === register ? register.password : expect.stringMatching(/^[a-f0-9]{12}$/) });
+        }
+        expect(starts).toHaveLength(2);
+        delete runtime.runtimeGroups;
+        expect((await read()).runtimeGroups).toBeUndefined();
+        for (const action of [create, register]) {
+            expect((await post({ ...action, name: 'Unsupported', groupId: pool.id })).status).toBe(503);
+        }
+        expect((await roster.list()).map(profile => profile.name)).not.toContain('Unsupported');
+        expect((await post({ ...create, name: 'OldDefault' })).status).toBe(202);
+        expect(starts.at(-1)).toEqual({ bot: 'OldDefault', groupId: null });
+        expect((await post({ ...register, name: 'Old Manual', groupId: null })).status).toBe(201);
+        expect(store.assignment('Old Manual')).toBeNull();
+    } finally {
+        store.close();
+        rmSync(directory, { recursive: true, force: true });
     }
 });
 

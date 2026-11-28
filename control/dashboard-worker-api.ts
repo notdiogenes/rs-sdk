@@ -161,7 +161,7 @@ async function handleRuntimeGroups(request: Request, bot: string | null, session
 }
 
 async function handlePlan(request: Request, name: string | null, session: string | undefined,
-    { demo, botProfile, botRoster, plans, invalidateSnapshot, isPlanEditConflict, updateSource }: DashboardWorkerApiRuntime) {
+    { demo, botProfile, botRoster, plans, invalidateSnapshot, isPlanEditConflict, updateSource, runtimeGroups }: DashboardWorkerApiRuntime) {
     const headers = { 'Cache-Control': 'no-store', ...(session ? { 'Set-Cookie': session } : {}) };
     const reply = (body: object, status = 200) => Response.json(body, { status, headers });
     const canRemoveCompleted = plans.supportsCompletedRemoval === true;
@@ -174,7 +174,8 @@ async function handlePlan(request: Request, name: string | null, session: string
         const catalog = canFinishOnEssenceExhausted ? planCatalog : planCatalog.map(entry => entry.id === 'craft-body-runes'
             ? { ...entry, options: entry.options?.filter(option => option.id !== 'finishOnEssenceExhausted') } : entry);
         return reply({ catalog, skills: trainingSkills, plan: profile && plans.get(profile.name),
-            canRemoveCompleted, canRegisterExisting, canFinishOnEssenceExhausted });
+            canRemoveCompleted, canRegisterExisting, canFinishOnEssenceExhausted,
+            runtimeGroups: name === null ? runtimeGroups?.store.list() : undefined });
     }
     if (request.method !== 'POST') return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET, POST' } });
     const body = await request.json().catch(() => null);
@@ -184,38 +185,52 @@ async function handlePlan(request: Request, name: string | null, session: string
         return reply({ error: 'Restart the Fleet Desk worker from Updates to enable finishing on essence exhaustion.' }, 503);
     }
     if (name === null) {
-        if (body.action === 'register') {
-            if (!session) return reply({ error: 'Sign in to Fleet Desk to register an existing bot.' }, 401);
-            if (!botRoster.register) return reply({ error: 'Restart the Fleet Desk worker from Updates to enable registration.' }, 503);
-            try {
-                const profile = await botRoster.register(body.name, body.password, (await demo.profile())?.name);
-                invalidateSnapshot();
-                return reply({ bot: profile.name }, 201);
-            } catch (error) {
-                return reply({ error: error instanceof Error ? error.message : 'Could not register the bot.' }, 400);
+        const registering = body.action === 'register';
+        if (!registering && body.action !== 'create') return reply({ error: 'Choose a bot to manage.' }, 400);
+        if (registering && !session) return reply({ error: 'Sign in to Fleet Desk to register an existing bot.' }, 401);
+        if (registering && !botRoster.register) {
+            return reply({ error: 'Restart the Fleet Desk worker from Updates to enable registration.' }, 503);
+        }
+        const groupId = body.groupId ?? null;
+        if (groupId !== null) {
+            if (!runtimeGroups) return reply({ code: 'runtime-group-unavailable', error: 'This worker does not support runtime groups.' }, 503);
+            if (typeof groupId !== 'string' || !runtimeGroups.store.list().some(group => group.id === groupId)) {
+                return reply({ code: 'runtime-group-unavailable', error: 'Choose an available runtime group.' }, 400);
             }
         }
-        if (body.action !== 'create') return reply({ error: 'Choose a bot to manage.' }, 400);
         const requested = typeof body.name === 'string' ? body.name.trim() : '';
-        if (body.name !== undefined && (typeof body.name !== 'string' || (requested && !hostedBotName.test(requested)))) {
+        if (!registering && body.name !== undefined && (typeof body.name !== 'string' || (requested && !hostedBotName.test(requested)))) {
             return reply({ error: 'Use up to 12 letters, digits, or spaces, or leave the name blank.' }, 400);
         }
         const spacedName = requested.includes(' ');
         if (spacedName && !botRoster.register) {
             return reply({ error: 'Restart the Fleet Desk worker from Updates to create a bot with spaces in its name.' }, 503);
         }
+        let profile: ManagedProfile | undefined;
+        let placementSaved = false;
         try {
-            const steps = parseSteps(body.steps);
+            const steps = registering ? undefined : parseSteps(body.steps);
             const reservedName = (await demo.profile())?.name;
+            if (registering) profile = await botRoster.register!(body.name, body.password, reservedName);
             // The live worker already saves spaced names through registration.
-            const profile = spacedName && botRoster.register
-                ? await botRoster.register(requested, randomBytes(6).toString('hex'), reservedName)
-                : await botRoster.create(body.name, reservedName);
-            const plan = plans.start(profile.name, steps);
+            else if (spacedName) profile = await botRoster.register!(requested, randomBytes(6).toString('hex'), reservedName);
+            else profile = await botRoster.create(body.name, reservedName);
+
+            // Persist placement before the first plan can acquire a client, including its tutorial step.
+            runtimeGroups?.store.assign(profile.name, groupId);
+            placementSaved = true;
+            const plan = steps && plans.start(profile.name, steps);
             invalidateSnapshot();
-            return reply({ bot: profile.name, plan, canRemoveCompleted }, 202);
+            return registering ? reply({ bot: profile.name }, 201) : reply({ bot: profile.name, plan, canRemoveCompleted }, 202);
         } catch (error) {
-            return reply({ error: error instanceof Error ? error.message : 'Could not create the bot.' }, 400);
+            const message = error instanceof Error ? error.message : 'Could not complete the request.';
+            if (profile) {
+                invalidateSnapshot();
+                const recovery = placementSaved ? 'Open its activity plan to start it.' : 'Open Runtime group on its card to assign it.';
+                return reply({ bot: profile.name, profileCreated: true,
+                    error: `${profile.name} was added to the fleet. ${message} ${recovery}` }, 409);
+            }
+            return reply({ error: message }, 400);
         }
     }
     const profile = await botProfile(name);

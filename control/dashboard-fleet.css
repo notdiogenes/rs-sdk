@@ -388,7 +388,8 @@ dialog h3{margin-top:12px}
 .plan-header{align-items:center;border-bottom:1px solid var(--line)}
 .plan-header h2{font-size:clamp(20px,3.5vw,25px);letter-spacing:-.025em;overflow-wrap:anywhere}
 .plan-content{display:grid;align-content:start;gap:11px;min-height:0;padding:14px 18px;overflow:auto;overscroll-behavior:contain}
-#plan-name-field{max-width:300px}
+#plan-new-bot-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+#plan-new-bot-fields label,#plan-new-bot-fields input,#plan-new-bot-fields select,#register-bot-group{min-width:0;width:100%}
 #register-bot-open,#register-bot-submit{justify-self:start}
 #register-bot-dialog{max-width:min(430px,calc(100vw - 24px))}
 #register-bot-dialog .dialog-header{margin:0;align-items:center}
