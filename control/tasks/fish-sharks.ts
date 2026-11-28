@@ -8,7 +8,7 @@ import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpo
 
 const catherbyBank = { name: 'Catherby Bank', x: 2809, z: 3441 };
 const catherbyRange = { name: 'the Catherby range', x: 2817, z: 3444 };
-const harrysShop = { name: 'Harry’s Fishing Shop', x: 2834, z: 3445 };
+const harrysShop = { name: 'Harry’s Fishing Shop', x: 2835, z: 3445 };
 const beach = { name: 'the Catherby fishing spots', x: 2845, z: 3433 };
 // Land tiles beside the four groups of NPC movement tiles on the beach.
 const shoreline = [{ x: 2837, z: 3432 }, beach, { x: 2853, z: 3425 }, { x: 2859, z: 3427 }];
@@ -212,11 +212,22 @@ export async function fishSharks({ bot, sdk }: ScriptContext, cook = cookingActi
     }
 
     async function openFishingShop(tool: Stage['tool']) {
-        await walk(harrysShop, 4, 'Reach Harry’s Fishing Shop');
+        await walk(harrysShop, 0, 'Reach Harry’s Fishing Shop');
         reportTaskActivity(`Checking for a ${tool.name} at ${harrysShop.name}`);
-        const harry = current().nearbyNpcs.find(npc => npc.id === 576);
-        if (!harry) throw new Error('Harry was not visible at the Catherby fishing shop.');
-        await requireAction('Open Harry’s Fishing Shop', bot.openShop(harry));
+        let message = 'Harry was not visible.';
+        for (let attempt = 1; attempt <= 3; attempt++) {
+            const harry = current().nearbyNpcs.find(npc => npc.id === 576);
+            if (harry) {
+                const opened = await bot.openShop(harry);
+                if (current().shop.isOpen) return;
+                message = opened.message;
+            } else {
+                message = 'Harry was not visible.';
+            }
+            auditEvent('setback', 'fishing-shop-open-unconfirmed', { attempt, message });
+            if (attempt < 3) await sdk.waitForTicks(2);
+        }
+        throw new Error(`Open Harry’s Fishing Shop: ${message}`);
     }
 
     async function buyTool(tool: Stage['tool']) {
