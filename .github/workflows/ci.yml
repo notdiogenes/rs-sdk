@@ -35,6 +35,18 @@ jobs:
           BUILD_VERIFY: "false"
         run: bun run build
 
+      - name: Verify the bundled Linux x64 native Lite worker
+        run: |
+          tree=$(git rev-parse HEAD:server/lite-rust)
+          bundle=server/vendor/native-lite
+          binary=$bundle/linux-x64/lite-client-rust
+          test -x "$binary"
+          test "$(jq -er '.sourceTree' "$bundle/manifest.json")" = "$tree"
+          checksum=$(jq -er '.sha256["linux-x64"]' "$bundle/manifest.json")
+          printf '%s  %s\n' "$checksum" "$binary" | sha256sum --check --strict
+          test "$("$binary" --source-tree)" = "$tree"
+          printf '%s\n' '{"id":1,"op":"quit"}' | "$binary" --worker | jq -e '.id == 1 and .ok == true'
+
       - name: Test and build the native Lite worker
         working-directory: server/lite-rust
         run: |

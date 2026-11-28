@@ -498,7 +498,7 @@ test('a planned launch follows the newest placement during the Lite login wait',
 });
 
 test('backend handoff keeps accounts isolated and reuses each backend host when switching back', async () => {
-    const { pools } = fakePools();
+    const { pools, hosts } = fakePools();
     const config = { envFile: 'bot.env', cacheDir: 'cache', receive: () => {} };
     const bun = pools.startLite(alpha, { ...config, bot: 'Atlas' });
     const rustGroup = { ...alpha, backend: 'rust' as const };
@@ -507,6 +507,13 @@ test('backend handoff keeps accounts isolated and reuses each backend host when 
     const rust = pools.startLite(rustGroup, { ...config, bot: 'Birch' });
     expect(rust.pid).not.toBe(bun.pid);
     expect(rust.backend).toBe('rust');
+    const worker = { pid: 9876, startedAt: new Date().toISOString() };
+    hosts[1]!.receive({ type: 'lite-worker', worker });
+    pools.refreshGroup(alpha);
+    expect(pools.monitoredProcesses().find(row => row.pid === bun.pid)?.nativeWorkerHost).toBeUndefined();
+    expect(pools.monitoredProcesses().find(row => row.pid === rust.pid)).toMatchObject({ nativeWorkerHost: true, nativeWorker: worker });
+    hosts[1]!.receive({ type: 'lite-worker', worker: null });
+    expect(pools.monitoredProcesses().find(row => row.pid === rust.pid)?.nativeWorker).toBeUndefined();
     await Bun.sleep(0);
     bun.kill('SIGTERM');
     await bun.exited;

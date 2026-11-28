@@ -6,14 +6,18 @@ import { loginJitterMs } from './LoginBackoff.js';
 import { DEFAULT_RSA_EXPONENT, DEFAULT_RSA_MODULUS, OutdatedClientError } from './net/login-config.js';
 import type { RunnerSession } from './runner.js';
 import type { SessionEnd, SessionOptions } from './session.js';
-import { NativeWorker } from './NativeWorker.js';
+import { NativeWorker, type NativeWorkerProcess } from './NativeWorker.js';
 import { prepareNativeCache } from './native-cache.js';
 import { nativeChat, chatForAction } from './native-chat.js';
 
 let pool: NativeWorker | undefined;
+let reportProcess: ((worker: NativeWorkerProcess | null) => void) | undefined;
+export function monitorNativePool(report: NonNullable<typeof reportProcess>): void {
+    reportProcess = report;
+}
 export async function startNativeSession(
     opts: SessionOptions,
-    worker = pool ??= new NativeWorker(),
+    worker = pool ??= new NativeWorker(undefined, reportProcess),
     prepare = prepareNativeCache,
     chatFor = nativeChat,
 ): Promise<RunnerSession> {
