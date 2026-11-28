@@ -1625,6 +1625,10 @@
     const groupOffline = runtimeDialog.querySelector('#runtime-offline');
     const groupSharing = runtimeDialog.querySelector('#runtime-sharing');
     const groupPending = runtimeDialog.querySelector('#runtime-pending');
+    const assignmentTiming = assignmentForm.querySelector('#runtime-assignment-timing');
+    const assignmentSafe = assignmentForm.querySelector('#runtime-assignment-safe');
+    const assignmentHelp = assignmentForm.querySelector('#runtime-assignment-help');
+    const assignmentCompatibility = assignmentForm.querySelector('#runtime-assignment-compatibility');
     const groupMembership = creationForm.querySelector('#runtime-membership');
     const groupMembers = creationForm.querySelector('#runtime-members');
     const groupSafe = creationForm.querySelector('#runtime-safe');
@@ -1634,6 +1638,7 @@
     let groupWriting = false;
     let groupFleetChanged = false;
     let editingRuntimeGroup;
+    let awaitingAssignmentGroupId;
 
     function showGroupTiming() {
         groupTiming.dataset.immediate = String(!groupSafe.checked);
@@ -1643,6 +1648,7 @@
     }
 
     function showGroupResults(results) {
+        awaitingAssignmentGroupId = undefined;
         const labels = { queued: 'Queued for a safe checkpoint', relaunching: 'Relaunching', assigned: 'Assigned', failed: 'Failed' };
         groupResults.replaceChildren(...results.map(result => {
             const item = document.createElement('li');
@@ -1667,7 +1673,17 @@
         groupField.disabled = groupNew.disabled = !groupData || groupWriting;
         groupEdit.hidden = !(groupData?.canConfigureGroups && group?.revision && Array.isArray(group.members));
         groupEdit.disabled = !!groupRequest;
-        groupSave.disabled = groupField.disabled || groupField.value === (groupData?.groupId ?? '');
+        const unchanged = groupField.value === (groupData?.groupId ?? '');
+        const applyPending = groupData?.canApplyAssignment && groupData.pending && unchanged;
+        groupSave.disabled = groupField.disabled || (unchanged && !applyPending);
+        groupSave.textContent = applyPending ? 'Apply pending move' : 'Save assignment';
+        assignmentTiming.hidden = !groupData?.canApplyAssignment;
+        assignmentSafe.disabled = groupWriting;
+        assignmentHelp.dataset.immediate = String(!assignmentSafe.checked);
+        assignmentHelp.textContent = assignmentSafe.checked
+            ? 'The running task switches at a safe checkpoint, or on its next launch if it has no checkpoint.'
+            : 'The running task will restart immediately to apply this assignment.';
+        assignmentCompatibility.hidden = !groupData || groupData.canApplyAssignment === true;
         groupClose.disabled = groupOffline.disabled = groupWriting;
         runtimeDialog.querySelector('#runtime-handoff').hidden = !groupData?.online || !creationForm.hidden;
         for (const field of creationForm.elements) field.disabled = groupWriting;
@@ -1737,7 +1753,7 @@
             groupData = data;
             groupField.replaceChildren(new Option('Dedicated', ''), ...data.groups.map(item => new Option(item.name, item.id)));
             groupField.value = selected;
-            groupStatus.dataset.error = 'false';
+            if (payload || groupResults.hidden) groupStatus.dataset.error = 'false';
             if (payload?.action === 'create' || payload?.action === 'edit') {
                 showGroupCreation(false);
                 if (payload.bots) {
@@ -1755,12 +1771,37 @@
                     groupStatus.textContent = 'Group created. Save the assignment to use it for this bot.';
                 }
             } else if (payload?.action === 'assign') {
+                groupFleetChanged = true;
                 groupStatus.textContent = 'Assignment saved.';
+                if (payload.relaunch) {
+                    const results = data.relaunches ?? [];
+                    showGroupResults(results);
+                    const result = results.find(item => item.bot.toLowerCase() === groupTrigger.dataset.runtimeBot.toLowerCase());
+                    if (!result) {
+                        groupStatus.dataset.error = 'true';
+                        groupStatus.textContent = 'Assignment saved. The worker did not confirm the handoff.';
+                    } else if (result.status === 'failed') {
+                        groupStatus.dataset.error = 'true';
+                        groupStatus.textContent = 'Assignment saved. The handoff needs attention.';
+                    } else if (result.status === 'queued' || result.status === 'relaunching') {
+                        awaitingAssignmentGroupId = payload.groupId;
+                    }
+                }
             } else if (payload?.action === 'offline') {
                 groupFleetChanged = true;
                 groupStatus.textContent = 'Bot taken offline.';
             } else if (groupResults.hidden) {
                 groupStatus.textContent = '';
+            }
+            if (awaitingAssignmentGroupId !== undefined && data.groupId !== awaitingAssignmentGroupId) {
+                showGroupResults([]);
+                groupStatus.dataset.error = 'false';
+                groupStatus.textContent = 'The saved assignment changed.';
+            } else if (awaitingAssignmentGroupId !== undefined && data.online && data.pending === false &&
+                data.activeTaskGroupId !== undefined && data.activeGroupId === awaitingAssignmentGroupId) {
+                showGroupResults([]);
+                groupStatus.dataset.error = 'false';
+                groupStatus.textContent = 'Assignment applied.';
             }
         } catch (error) {
             if (controller.signal.aborted || !runtimeDialog.open) return;
@@ -1778,7 +1819,7 @@
                 groupWriting = false;
                 renderGroupControls();
                 if (runtimeDialog.open && (payload?.action === 'create' || payload?.action === 'edit') && creationForm.hidden) groupField.focus();
-                if (runtimeDialog.open && groupData?.pending && creationForm.hidden)
+                if (runtimeDialog.open && (groupData?.pending || awaitingAssignmentGroupId !== undefined) && creationForm.hidden)
                     groupPoll = setTimeout(() => void loadRuntimeGroup(), 5000);
             }
         }
@@ -1791,6 +1832,7 @@
         groupTrigger = button;
         groupData = null;
         groupFleetChanged = false;
+        assignmentSafe.checked = true;
         groupField.replaceChildren(new Option('Dedicated', ''));
         showGroupCreation(false);
         groupStatus.dataset.error = 'false';
@@ -1799,6 +1841,7 @@
         void loadRuntimeGroup();
     });
     groupField.addEventListener('change', renderGroupControls);
+    assignmentSafe.addEventListener('change', renderGroupControls);
     function openGroupEditor(edit) {
         clearTimeout(groupPoll);
         groupRequest?.abort();
@@ -1829,7 +1872,10 @@
     });
     assignmentForm.addEventListener('submit', event => {
         event.preventDefault();
-        if (!groupSave.disabled) void loadRuntimeGroup({ action: 'assign', groupId: groupField.value || null });
+        if (groupSave.disabled) return;
+        const payload = { action: 'assign', groupId: groupField.value || null };
+        if (groupData?.canApplyAssignment) payload.relaunch = assignmentSafe.checked ? 'safe' : 'immediate';
+        void loadRuntimeGroup(payload);
     });
     groupOffline.addEventListener('click', () => {
         if (window.confirm(`Take ${groupTrigger.dataset.runtimeBot} offline? Its task will stop, its running plan will pause, and its game session will close.`))

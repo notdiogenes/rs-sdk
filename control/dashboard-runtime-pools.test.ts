@@ -279,13 +279,20 @@ test('standalone safe moves wait for both a fresh safe state and an accepted che
         expect(f.worker.requestStandaloneRelaunch(runId, 'safe', () => true)).toBe('queued');
         const request = host.packets.at(-1)!.message as { type: string; id: string };
         expect(request.type).toBe('fleet-update-request');
+        const packetCount = host.packets.length;
+        expect(f.worker.requestStandaloneRelaunch(runId, 'safe', () => true)).toBe('queued');
         send({ type: 'fleet-update-ready', id: request.id });
+        expect(f.worker.requestStandaloneRelaunch(runId, 'safe', () => true)).toBe('queued');
+        expect(host.packets).toHaveLength(packetCount);
         await Bun.sleep(600);
         expect(host.packets.at(-1)!.message).toEqual(request);
         f.setStateAge(0);
         await until(() => host.packets.find(packet =>
             (packet.message as { type?: string })?.type === 'fleet-update-commit'));
+        expect(f.worker.requestStandaloneRelaunch(runId, 'immediate', () => true)).toBe('relaunching');
         send({ type: 'fleet-update-accepted', id: request.id });
+        expect(f.worker.requestStandaloneRelaunch(runId, 'safe', () => true)).toBe('relaunching');
+        expect(host.packets).toHaveLength(packetCount + 1);
         host.receive({ type: 'sdk-ended', sessionId, exitCode: 0 });
         await publishReplacementClient(f);
         await until(() => f.worker.runtimeTaskGroupId() === beta.id ? true : undefined);
@@ -340,10 +347,18 @@ test('changing a pending safe move lets the newer standalone request take priori
         f.assign(beta);
         let first = true;
         expect(f.worker.requestStandaloneRelaunch(runId, 'safe', () => first)).toBe('queued');
+        const firstCheckpoint = host.packets.at(-1)!.message as { id: string };
         first = false;
+        const gamma = { ...beta, id: 'gamma', name: 'Gamma' };
+        f.assign(gamma);
+        expect(f.worker.requestStandaloneRelaunch(runId, 'safe', () => !first)).toBe('queued');
+        const nextCheckpoint = host.packets.at(-1)!.message as { id: string };
+        expect(host.packets.at(-2)?.message).toEqual({ type: 'fleet-update-cancel', id: firstCheckpoint.id });
+        expect(nextCheckpoint.id).not.toBe(firstCheckpoint.id);
         expect(f.worker.requestStandaloneRelaunch(runId, 'immediate', () => !first)).toBe('relaunching');
+        expect(host.packets.at(-2)?.message).toEqual({ type: 'fleet-update-cancel', id: nextCheckpoint.id });
         await publishReplacementClient(f);
-        await until(() => f.worker.runtimeTaskGroupId() === beta.id ? true : undefined);
+        await until(() => f.worker.runtimeTaskGroupId() === gamma.id ? true : undefined);
         expect(f.traffic.filter(packet => packet.type === 'sdk-start')).toHaveLength(2);
     } finally { await f.close(); }
 });

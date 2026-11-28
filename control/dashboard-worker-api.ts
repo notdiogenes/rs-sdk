@@ -70,6 +70,8 @@ async function handleRuntimeGroups(request: Request, bot: string | null, session
     const profile = bot && await botProfile(bot);
     if (!profile) return reply({ error: 'Bot profile not found.' }, 404);
     const { store } = runtimeGroups;
+    const relaunch = runtimeGroups.relaunch;
+    const canApplyAssignment = typeof relaunch === 'function';
     let state = await runtimeGroups.state(profile);
     const canConfigureGroups = !!(runtimeGroups.members && runtimeGroups.relaunch &&
         store.listConfigured && store.createWithMembers && store.editWithMembers);
@@ -82,6 +84,17 @@ async function handleRuntimeGroups(request: Request, bot: string | null, session
             return reply({ error: 'Send the runtime group command as JSON.' }, 415);
         }
         const body = await request.json().catch(() => null);
+        const mode = body?.relaunch === undefined ? 'safe' : body.relaunch;
+        if (['assign', 'edit', 'create'].includes(body?.action) && mode !== 'safe' && mode !== 'immediate') {
+            return reply({ error: 'Choose a supported relaunch mode.' }, 400);
+        }
+        async function schedule(member: ManagedProfile, group: RuntimeGroup | null): Promise<RuntimeRelaunchResult> {
+            try {
+                return await relaunch!(member, group, mode);
+            } catch (error) {
+                return { bot: member.name, status: 'failed', message: error instanceof Error ? error.message : 'Could not schedule the relaunch.' };
+            }
+        }
         if (body?.action === 'offline') {
             try {
                 await runtimeGroups.offline(profile);
@@ -90,8 +103,6 @@ async function handleRuntimeGroups(request: Request, bot: string | null, session
             catch (error) { return reply({ error: error instanceof Error ? error.message : 'Could not take this bot offline.' }, 409); }
         } else if (body?.action === 'edit' || (body?.action === 'create' && ('bots' in body || 'relaunch' in body))) {
             if (!canConfigureGroups) return reply({ error: 'Restart the Fleet Desk worker to configure group members and relaunch tasks.' }, 503);
-            const mode = body.relaunch === undefined ? 'safe' : body.relaunch;
-            if (mode !== 'safe' && mode !== 'immediate') return reply({ error: 'Choose a supported relaunch mode.' }, 400);
             if (!Array.isArray(body.bots)) {
                 return reply({ error: 'Select the bots for this group.' }, 400);
             }
@@ -119,19 +130,20 @@ async function handleRuntimeGroups(request: Request, bot: string | null, session
                     error instanceof Error && error.name === 'RuntimeGroupConflict' ? 409 : 400);
             }
             // All assignments commit together. Each running bot then schedules its own handoff.
-            relaunches = await Promise.all(affected.map(async ({ bot, group }): Promise<RuntimeRelaunchResult> => {
-                try {
-                    const member = roster.get(bot.toLowerCase());
-                    if (!member) return { bot, status: 'assigned', message: 'No managed bot to relaunch.' };
-                    return await runtimeGroups.relaunch!(member, group, mode);
-                } catch (error) {
-                    return { bot, status: 'failed', message: error instanceof Error ? error.message : 'Could not schedule the relaunch.' };
-                }
+            relaunches = await Promise.all(affected.map(({ bot, group }): RuntimeRelaunchResult | Promise<RuntimeRelaunchResult> => {
+                const member = roster.get(bot.toLowerCase());
+                return member ? schedule(member, group) : { bot, status: 'assigned', message: 'No managed bot to relaunch.' };
             }));
         } else {
             try {
                 if (body?.action === 'create') created = store.create(body.name, body.mode);
-                else if (body?.action === 'assign') store.assign(profile.name, body.groupId);
+                else if (body?.action === 'assign') {
+                    if (!canApplyAssignment && body.relaunch !== undefined) {
+                        return reply({ error: 'Restart the Fleet Desk worker to switch a running bot to its assigned group.' }, 503);
+                    }
+                    store.assign(profile.name, body.groupId);
+                    if (canApplyAssignment) relaunches = [await schedule(profile, store.assignment(profile.name))];
+                }
                 else return reply({ error: 'Unknown runtime group command.' }, 400);
             } catch (error) {
                 return reply({ error: error instanceof Error ? error.message : 'Invalid runtime group.' }, 400);
@@ -145,7 +157,7 @@ async function handleRuntimeGroups(request: Request, bot: string | null, session
     const pending = state.online && (state.activeGroupId !== groupId ||
         (state.activeTaskGroupId !== undefined && state.activeTaskGroupId !== desiredTaskGroupId));
     return reply({ groups: canConfigureGroups ? store.listConfigured!() : store.list(), groupId, ...state, pending,
-        members: members.map(({ name }) => ({ name })), canConfigureGroups, created, edited, relaunches }, created ? 201 : 200);
+        members: members.map(({ name }) => ({ name })), canConfigureGroups, canApplyAssignment, created, edited, relaunches }, created ? 201 : 200);
 }
 
 async function handlePlan(request: Request, name: string | null, session: string | undefined,
