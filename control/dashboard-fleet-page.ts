@@ -254,6 +254,11 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <select id="runtime-group" aria-describedby="runtime-sharing" disabled><option value="">Dedicated</option></select>
     <p id="runtime-sharing" class="muted"></p>
     <p id="runtime-pending" hidden></p>
+    <div id="runtime-assignment-timing" hidden>
+      <label class="runtime-check"><input type="checkbox" id="runtime-assignment-safe" checked aria-describedby="runtime-assignment-help">Wait for a safe checkpoint</label>
+      <p id="runtime-assignment-help" class="muted"></p>
+    </div>
+    <p id="runtime-assignment-compatibility" class="muted" hidden>Assignments apply on the next activity launch. Restart the Fleet Desk worker from Updates to apply an assignment to a running task.</p>
     <div class="runtime-actions">
       <div class="runtime-group-actions">
         <button type="button" id="runtime-new" aria-controls="runtime-creation" aria-expanded="false" disabled>New group</button>

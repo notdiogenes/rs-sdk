@@ -42,7 +42,7 @@ function rolloutFixture(run: (fixture: {
     }
 }
 
-test('the first live-update deployment leaves an unstamped or legacy worker running', () => {
+test('a controlled upgrade leaves an unstamped or previous worker running', () => {
     rolloutFixture(({ worker, legacyWorker, update }) => {
         expect(worker('changed')).toBe(1);
         legacyWorker();
@@ -59,6 +59,8 @@ test('the first live-update deployment leaves an unstamped or legacy worker runn
         legacyWorker('Fleet Desk worker restart inputs v6');
         expect(worker('changed')).toBe(1);
         legacyWorker('Fleet Desk worker restart inputs v7');
+        expect(worker('changed')).toBe(1);
+        legacyWorker('Fleet Desk worker restart inputs v8');
         expect(worker('changed')).toBe(1);
         expect(worker('record')).toBe(0);
         expect(worker('changed')).toBe(1);

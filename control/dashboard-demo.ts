@@ -118,7 +118,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     let busy = false;
     let taskStopped = false;
     let startingPlanTask = false;
-    let standaloneUpdate: { runId: string; switching: boolean; cancelled: boolean; runtimeMove: boolean } | undefined;
+    let standaloneUpdate: { runId: string; switching: boolean; cancelled: boolean; stillAssigned?: () => boolean } | undefined;
     let clientEpoch = 0;
     let offlining: Promise<void> | undefined;
 
@@ -498,7 +498,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 return json({ error: 'Demo credentials or game gateway state are unavailable' }, 503);
             }
         }
-        const stoppingRuntimeMove = standaloneUpdate?.runtimeMove && (route === 'client/stop' || route === 'task/stop');
+        const stoppingRuntimeMove = standaloneUpdate?.stillAssigned && (route === 'client/stop' || route === 'task/stop');
         if (busy || startingPlanTask || (standaloneUpdate?.switching && !stoppingRuntimeMove)) return json({ error: 'Another demo command is in progress' }, 409);
         busy = true;
         try {
@@ -604,12 +604,18 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     }
 
     function requestStandaloneRelaunch(runId: string, mode: 'safe' | 'immediate', stillAssigned: () => boolean): 'queued' | 'relaunching' | 'next-launch' {
+        if (busy || offlining || startingPlanTask || !stillAssigned()) return 'next-launch';
+        const pending = standaloneUpdate;
+        if (pending && (pending.runId !== runId || !pending.stillAssigned || pending.cancelled)) return 'next-launch';
+        if (pending?.switching) return 'relaunching';
         const running = task;
         if (!running?.standalone || running.runId !== runId || !client || running.process.exitCode !== null ||
-            running.stopping || running.finishedScript || running.completion || busy || offlining || startingPlanTask || !stillAssigned()) return 'next-launch';
-        if (standaloneUpdate) {
-            if (standaloneUpdate.runId !== runId || !standaloneUpdate.runtimeMove || standaloneUpdate.switching) return 'next-launch';
-            standaloneUpdate.cancelled = true;
+            running.stopping || running.finishedScript || running.completion) return 'next-launch';
+        if (pending) {
+            // Reapplying the same placement must keep the existing checkpoint,
+            // including a ready one waiting for a fresh safe game frame.
+            if (mode === 'safe' && pending.stillAssigned?.()) return 'queued';
+            pending.cancelled = true;
             running.update.cancel();
             standaloneUpdate = undefined;
         }
@@ -620,7 +626,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
 
     function scheduleStandaloneSwitch(running: Task, activeClient: ManagedClient, mode: 'safe' | 'now',
         options: ActivityOptions | undefined, release: WorkerRelease | undefined, stillAssigned?: () => boolean) {
-        const pending = standaloneUpdate = { runId: running.runId, switching: mode === 'now', cancelled: false, runtimeMove: !!stillAssigned };
+        const pending = standaloneUpdate = { runId: running.runId, switching: mode === 'now', cancelled: false, stillAssigned };
         const stillWanted = () => !pending.cancelled && !offlining;
         const checkLaunch = () => {
             if (!stillWanted() || busy || startingPlanTask || task) throw new Error('The requested task relaunch was superseded.');
@@ -700,7 +706,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             },
             async start(name: ActivityId, skill?: string, bankTarget?: number, options?: ActivityOptions, release?: WorkerRelease, meleeGoal?: MeleeGoal) {
                 if (!client || task || busy || startingPlanTask) throw new Error('The managed client is busy.');
-                if (standaloneUpdate?.runtimeMove) standaloneUpdate.cancelled = true;
+                if (standaloneUpdate?.stillAssigned) standaloneUpdate.cancelled = true;
                 startingPlanTask = true;
                 try { await startTask(bot, name, { planned: true, skill, bankTarget, meleeGoal, options, release, followAssignment: true }); }
                 finally { startingPlanTask = false; }

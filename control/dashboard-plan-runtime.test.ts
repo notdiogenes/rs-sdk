@@ -117,6 +117,7 @@ test('a safe group move re-arms on reassignment and keeps task release and credi
         await until(() => run.messages.length === 3);
         const id = run.messages[2]!.id;
         expect(id).not.toBe(oldId);
+        expect(run.manager.requestRuntimeMove(bot, 'run:1', 'safe', () => run.settings.group === 'second')).toBe('queued');
         run.channel.receive({ type: 'fleet-update-ready', id });
         const previous = run.game.tick;
         await until(() => run.game.tick > previous);
@@ -127,18 +128,53 @@ test('a safe group move re-arms on reassignment and keeps task release and credi
         run.settings.safe = true;
         await until(() => run.messages.length === 4);
         expect(run.messages[3]).toEqual({ type: 'fleet-update-commit', id });
+        expect(run.manager.requestRuntimeMove(bot, 'run:1', 'immediate', () => run.settings.group === 'second')).toBe('queued');
         run.channel.receive({ type: 'fleet-update-accepted', id });
+        run.settings.group = 'third';
+        expect(run.manager.requestRuntimeMove(bot, 'run:1', 'immediate', () => run.settings.group === 'third')).toBe('queued');
         const elapsedMs = run.manager.get(bot)!.elapsedMs;
         run.settings.release = laterRelease;
         run.end({ updateId: id });
         expect(() => run.manager.update(bot,
             parseSteps([{ task: 'pickpocket-men', finish: { type: 'minutes', minutes: 41 } }]), revision)).toThrow('switching');
         await until(() => run.started.length === 2);
-        expect(run.started[1]).toEqual({ task: 'pickpocket-men', group: 'second', revision: originalRelease.revision, elapsedMs });
+        expect(run.started[1]).toEqual({ task: 'pickpocket-men', group: 'third', revision: originalRelease.revision, elapsedMs });
         expect(run.manager.get(bot)).toMatchObject({ status: 'running', index, revision, elapsedMs });
+        expect(run.messages).toHaveLength(4);
         expect(run.stopped()).toBe(0);
     } finally { await run.close(); }
 }, 26_000);
+
+test('a planned safe group move upgrades to immediate before the checkpoint commits', async () => {
+    const run = fixture();
+    const gate = Promise.withResolvers<void>();
+    try {
+        run.manager.start(bot, parseSteps([{ task: 'pickpocket-men', finish: { type: 'forever' } }]));
+        await until(() => run.started.length === 1);
+        run.channel.receive({ type: 'fleet-update-supported' });
+        run.settings.group = 'new';
+        const move = (mode: 'safe' | 'immediate') =>
+            run.manager.requestRuntimeMove(bot, 'run:1', mode, () => run.settings.group === 'new');
+        expect(move('safe')).toBe('queued');
+        await until(() => run.messages.length === 1);
+        const id = run.messages[0]!.id;
+        run.channel.receive({ type: 'fleet-update-ready', id });
+        run.settings.stopGate = gate.promise;
+        expect(move('immediate')).toBe('relaunching');
+        expect(run.messages).toEqual([
+            { type: 'fleet-update-request', id },
+            { type: 'fleet-update-cancel', id },
+        ]);
+        await until(() => run.stopped() === 1, 1000);
+        expect(move('immediate')).toBe('relaunching');
+        expect(move('safe')).toBe('relaunching');
+        expect(run.started).toHaveLength(1);
+        gate.resolve();
+        await until(() => run.started.length === 2);
+        expect(run.started[1]).toMatchObject({ task: 'pickpocket-men', group: 'new', revision: originalRelease.revision });
+        expect(run.stopped()).toBe(1);
+    } finally { gate.resolve(); await run.close(); }
+}, 17_000);
 
 test('an immediate group move stops without fresh or safe state and starts exactly one replacement', async () => {
     const run = fixture();
@@ -176,6 +212,7 @@ test('a natural completed step launches the next step in the selected group inst
         run.settings.group = 'new';
         expect(run.manager.requestRuntimeMove(bot, 'run:1', 'safe', () => true)).toBe('queued');
         run.end({ completion: 'bank-stock' });
+        expect(run.manager.requestRuntimeMove(bot, 'run:1', 'immediate', () => true)).toBe('next-launch');
         await until(() => run.started.length === 2);
         expect(run.started.map(({ task, group }) => [task, group])).toEqual([
             ['mine-iron-bank', 'dedicated'], ['pickpocket-men', 'new'],

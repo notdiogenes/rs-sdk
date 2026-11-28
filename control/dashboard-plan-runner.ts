@@ -178,18 +178,23 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         stillAssigned: () => boolean): 'queued' | 'relaunching' | 'next-launch' {
         const job = jobs.get(bot.toLowerCase());
         const backend = job?.backend;
-        const running = backend?.activeUpdate?.();
         if (!job || !backend || job.plan.status !== 'running' || job.cancel.signal.aborted ||
-            running?.runId !== runId || !backend.status().task || !assignmentMatches(stillAssigned)) return 'next-launch';
+            !assignmentMatches(stillAssigned)) return 'next-launch';
         cancelSupersededRuntimeMove(job);
-        if (job.pending) {
-            if (job.pending.kind !== 'runtime' || job.pending.runId !== runId) return 'next-launch';
-            return job.pending.mode === 'immediate' ? 'relaunching' : 'queued';
+        const running = backend.activeUpdate?.();
+        const isCurrentRun = running?.runId === runId && !!backend.status().task;
+        const existing = job.pending;
+        if (existing) {
+            if (existing.kind !== 'runtime' || existing.runId !== runId) return 'next-launch';
+            if (existing.mode === 'immediate') return isCurrentRun || existing.applying ? 'relaunching' : 'next-launch';
+            if (existing.applying || checkpointClosing(job) || isCurrentRun && mode === 'safe') return 'queued';
         }
+        if (!isCurrentRun) return 'next-launch';
         if (mode === 'safe' && (!running.supported || !backend.requestCheckpoint ||
             !backend.commitCheckpoint || !backend.safeForUpdate)) return 'next-launch';
         if (mode === 'immediate' && !backend.stopForRuntimeMove) return 'next-launch';
 
+        if (existing) cancelPending(job);
         const pending: PendingTransition = {
             kind: 'runtime', mode, stillAssigned, runId, index: job.plan.index, planRevision: job.plan.revision,
         };

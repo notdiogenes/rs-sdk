@@ -45,13 +45,17 @@ test('runtime group commands authenticate and affect only the selected account',
         expect((await call('First', {})).status).toBe(401);
         expect((await call('First', { ...signedIn, Origin: 'https://other.example' }, create)).status).toBe(401);
         expect((await call('Missing', bearer, create)).status).toBe(404);
-        expect(await (await call('First', signedIn)).json()).toMatchObject({ groups: [], groupId: null, pending: false });
+        expect(await (await call('First', signedIn)).json()).toMatchObject({
+            groups: [], groupId: null, pending: false, canApplyAssignment: false,
+        });
         const created = await call('First', signedIn, create);
         expect(created.status).toBe(201);
         const { created: group } = await created.json();
         expect(group).toMatchObject({ name: 'Thieving', mode: 'client-and-task' });
         expect((await call('First', bearer, { ...create, name: 'thieving' })).status).toBe(400);
         expect((await call('First', bearer, { action: 'assign', groupId: 'unknown' })).status).toBe(400);
+        expect((await call('First', signedIn, { action: 'assign', groupId: group.id, relaunch: 'safe' })).status).toBe(503);
+        expect(store.assignment('First')).toBeNull();
 
         const assigned = await call('First', bearer, { action: 'assign', groupId: group.id });
         expect(await assigned.json()).toMatchObject({ groupId: group.id, activeGroupId: null, online: true, pending: true });
@@ -104,6 +108,53 @@ async function groupApi() {
         await rm(directory, { recursive: true, force: true });
     } };
 }
+
+test('card assignment defaults to safe, retries a pending handoff and can move the run back to Dedicated', async () => {
+    const fixture = await groupApi();
+    const { store, runtime, calls, request } = fixture;
+    try {
+        const group = store.create('Questing', 'client');
+        const worker = runtime.runtimeGroups!;
+        let activeGroupId: string | null = null;
+        worker.state = async () => ({ online: true, activeGroupId });
+        const assign = (overrides: object = {}) => request({ action: 'assign', groupId: group.id, ...overrides });
+        expect(await (await request()).json()).toMatchObject({ canApplyAssignment: true, pending: false });
+        for (const overrides of [
+            { relaunch: 'invalid' }, { relaunch: null }, { groupId: 'missing' }, { groupId: 42 }, { groupId: undefined },
+        ]) {
+            expect((await assign(overrides)).status).toBe(400);
+        }
+        expect(store.assignment('First')).toBeNull();
+        expect(calls).toEqual([]);
+
+        const first = await assign();
+        expect(first.status).toBe(200);
+        expect(await first.json()).toMatchObject({
+            groupId: group.id, activeGroupId: null, pending: true, relaunches: [{ bot: 'First', status: 'queued' }],
+        });
+        // Retrying a pending assignment can change the operator's preferred timing.
+        expect((await assign({ relaunch: 'immediate' })).status).toBe(200);
+        expect(store.assignment('First')).toEqual(group);
+        activeGroupId = group.id;
+        expect((await assign({ groupId: null, relaunch: 'safe' })).status).toBe(200);
+        expect(calls).toEqual([
+            { bot: 'First', groupId: group.id, mode: 'safe' },
+            { bot: 'First', groupId: group.id, mode: 'immediate' },
+            { bot: 'First', groupId: null, mode: 'safe' },
+        ]);
+        expect(store.assignment('First')).toBeNull();
+        expect(store.assignment('Second')).toBeNull();
+
+        activeGroupId = null;
+        worker.relaunch = async () => { throw new Error('The run changed before the handoff.'); };
+        const failed = await assign({ relaunch: 'immediate' });
+        expect(failed.status).toBe(200);
+        expect(await failed.json()).toMatchObject({
+            groupId: group.id, relaunches: [{ bot: 'First', status: 'failed', message: 'The run changed before the handoff.' }],
+        });
+        expect(store.assignment('First')).toEqual(group);
+    } finally { await fixture.close(); }
+});
 
 test('pool creation validates the whole selection before assigning and relaunching accounts', async () => {
     const fixture = await groupApi();

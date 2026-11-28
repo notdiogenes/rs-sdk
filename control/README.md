@@ -333,8 +333,14 @@ Clear the checkbox to request an immediate relaunch. The dialog reports each
 bot's outcome. A failed handoff leaves its new assignment saved. Offline bots
 use the saved assignment on their next launch.
 
-Changing the group on a single bot's card still applies at the next task
-launch. For manual play, take the bot offline before logging in from your PC.
+To move one bot, select its group on its card and choose **Save assignment**.
+**Wait for a safe checkpoint** is checked by default. A supported script
+hands off at its next safe checkpoint, and Fleet Desk relaunches that
+activity in the selected group. If the card already shows a pending move,
+choose **Apply pending move** to request the handoff for the saved assignment.
+Clear the checkbox to request an immediate switch.
+
+For manual play, take the bot offline before logging in from your PC.
 Sign out on the PC before starting its Fleet Desk client again.
 
 Use `GET /bots/activity?view=runtime-groups&bot=NAME` with a dashboard
@@ -357,9 +363,13 @@ and the complete `bots` list. An empty list removes all members. A stale
 revision returns HTTP 409. Refresh the group before editing it again. A
 successful response includes `edited` and `relaunches`.
 
-Assign a single bot with `{"action":"assign","groupId":"<id>"}`, or
-set `groupId` to `null` for Dedicated. The response includes the selected
-`groupId`, the running client's `activeGroupId`, and `pending`. To pause and
+When `canApplyAssignment` is true, `{"action":"assign","groupId":"<id>"}`
+saves the assignment and requests a safe handoff. Set `relaunch` to
+`immediate` for an immediate switch. Resubmitting the saved group requests
+its pending move. Use `groupId: null` for Dedicated. The response includes
+the bot's `relaunches` result, selected `groupId`, running client's
+`activeGroupId`, and `pending`. Older workers support saving the assignment
+without a timing option for the next task launch. To pause and
 take only this account offline, POST `{"action":"offline"}`.
 
 ### VPS resource monitor
@@ -464,6 +474,10 @@ use **Restart Fleet Desk worker** during a maintenance window to activate the
 new worker. Selecting members and relaunching them during pool creation or
 editing requires this controlled restart when upgrading from the original
 runtime group worker. The control restarts `rs-sdk-fleet-workers.service`.
+Workers that already support group handoffs can apply single-bot assignments
+when the dashboard and API reload. Restarting the worker activates the updated
+handling of repeated requests, including escalating a queued plan handoff to
+immediate before its checkpoint commits.
 Fleet Desk restores saved running plans after the restart. Subsequent
 changes to the process supervisor, game client, or shared pathfinder still
 use a worker restart.
