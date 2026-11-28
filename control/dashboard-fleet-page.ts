@@ -422,7 +422,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
 <dialog id="plan-dialog" aria-labelledby="plan-title"><form class="dialog-body" id="plan-form">
   <div class="dialog-header plan-header"><h2 id="plan-title">Activity plan</h2><button type="button" id="plan-close" autofocus>Close</button></div>
   <div class="plan-content">
-    <label id="plan-name-field" hidden>Bot name <input id="plan-bot-name" maxlength="12" pattern="[A-Za-z0-9]{1,12}" placeholder="Random name" autocomplete="off"></label>
+    <label id="plan-name-field" hidden>Bot name <input id="plan-bot-name" maxlength="12" pattern="[A-Za-z0-9 ]{1,12}" placeholder="Random name" autocomplete="off"></label>
     <button type="button" id="register-bot-open" aria-haspopup="dialog" aria-controls="register-bot-dialog" hidden>Register existing bot</button>
     <p id="plan-error" role="status" aria-live="polite"></p>
     <p id="plan-edit-status" role="status" aria-live="polite" aria-atomic="true"></p>

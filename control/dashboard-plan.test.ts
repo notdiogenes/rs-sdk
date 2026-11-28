@@ -325,6 +325,55 @@ test('the plan API registers an existing bot only from a same-origin dashboard s
     }
 });
 
+test('the plan API creates and reopens a bot with spaces in its name', async () => {
+    const scratch = mkdtempSync(join(process.cwd(), '.plan-test-'));
+    try {
+        const roster = dashboardRoster(join(scratch, 'legacy'), scratch);
+        const starts: { bot: string; steps: ReturnType<typeof parseSteps> }[] = [];
+        const runtime = {
+            botRoster: { create: roster.create },
+            botProfile: async (bot: string) => (await roster.list()).find(profile => profile.name === bot) ?? null,
+            plans: {
+                start: (bot: string, steps: ReturnType<typeof parseSteps>) => {
+                    const plan = { bot, steps };
+                    starts.push(plan);
+                    return plan;
+                },
+                get: (bot: string) => starts.find(plan => plan.bot === bot),
+            },
+            sessions: { authenticate: async () => undefined },
+            demo: { allowed: async () => true, profile: async () => null },
+            invalidateSnapshot: () => {},
+        } as unknown as DashboardWorkerApiRuntime;
+        const url = 'https://fleet.test/bots/activity?view=plan';
+        const steps = [{ task: 'pickpocket-men', finish: { type: 'forever' } }];
+        const create = (name: string) => handleWorkerRequest(new Request(url, {
+            method: 'POST', body: JSON.stringify({ action: 'create', name, steps }),
+        }), runtime);
+
+        expect((await create('New Scout')).status).toBe(503);
+        runtime.botRoster = roster;
+        expect((await create('../New Scout')).status).toBe(400);
+        expect(await roster.list()).toEqual([]);
+
+        const response = await create(' New Scout ');
+        expect(response.status).toBe(202);
+        expect(await response.json()).toMatchObject({ bot: 'New Scout', plan: { bot: 'New Scout', steps: parseSteps(steps) } });
+        const [profile] = await roster.list();
+        const credentials = await botCredentials(profile!.name, profile!.directory);
+        expect(credentials).toEqual({ username: 'New Scout', password: expect.stringMatching(/^[a-f0-9]{12}$/) });
+        const plan = await handleWorkerRequest(new Request(`${url}&bot=New%20Scout`), runtime);
+        expect(plan.status).toBe(200);
+        expect(await plan.json()).toMatchObject({ plan: { bot: 'New Scout' } });
+
+        expect((await create('new scout')).status).toBe(400);
+        expect(starts).toHaveLength(1);
+        expect(await botCredentials(profile!.name, profile!.directory)).toEqual(credentials);
+    } finally {
+        rmSync(scratch, { recursive: true, force: true });
+    }
+});
+
 async function until(check: () => boolean, timeout = 9_000) {
     const end = Date.now() + timeout;
     while (!check()) {

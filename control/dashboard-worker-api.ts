@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { checkStepCompatibility, parseSteps, type Step } from './dashboard-plan';
 import { handleActivityUpdates, type ActivityUpdateSource, type StandaloneUpdates } from './dashboard-activity-updates';
 import { planCatalog, trainingSkills } from './dashboard-task-catalog';
@@ -11,6 +12,7 @@ import type { dashboardQuestPoints } from './dashboard-quests';
 import type { dashboardRoster } from './dashboard-roster';
 import type { dashboardSessions } from './dashboard-session';
 import type { ManagedProfile, Snapshot } from './dashboard-supervisor';
+import { hostedBotName } from './hosted-bot';
 import type { InventoryCommand, parseInventoryCommand } from '../sdk/inventory-command';
 
 type BotWorker = ReturnType<typeof dashboardDemo>;
@@ -182,9 +184,21 @@ async function handlePlan(request: Request, name: string | null, session: string
             }
         }
         if (body.action !== 'create') return reply({ error: 'Choose a bot to manage.' }, 400);
+        const requested = typeof body.name === 'string' ? body.name.trim() : '';
+        if (body.name !== undefined && (typeof body.name !== 'string' || (requested && !hostedBotName.test(requested)))) {
+            return reply({ error: 'Use up to 12 letters, digits, or spaces, or leave the name blank.' }, 400);
+        }
+        const spacedName = requested.includes(' ');
+        if (spacedName && !botRoster.register) {
+            return reply({ error: 'Restart the Fleet Desk worker from Updates to create a bot with spaces in its name.' }, 503);
+        }
         try {
             const steps = parseSteps(body.steps);
-            const profile = await botRoster.create(body.name, (await demo.profile())?.name);
+            const reservedName = (await demo.profile())?.name;
+            // The live worker already saves spaced names through registration.
+            const profile = spacedName && botRoster.register
+                ? await botRoster.register(requested, randomBytes(6).toString('hex'), reservedName)
+                : await botRoster.create(body.name, reservedName);
             const plan = plans.start(profile.name, steps);
             invalidateSnapshot();
             return reply({ bot: profile.name, plan, canRemoveCompleted }, 202);
