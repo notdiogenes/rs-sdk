@@ -4,6 +4,7 @@
 import { BotSDK } from './index';
 import { executionWait } from './execution-context';
 import { shortestNameMatch } from './action-quantity';
+import { isAlKharidTollTile, resolveAlKharidToll } from './al-kharid-toll';
 import type {
     NearbyLoc,
     NearbyNpc,
@@ -151,13 +152,14 @@ export class ActionHelpers {
      * Try to find and open a nearby blocking door/gate/fence.
      * Walks to the door using raw sendWalk (not walkTo) to avoid recursion.
      * @param maxDistance - Maximum distance to search for openable objects (default 15 tiles)
-     * @returns true if something was successfully opened
+     * @returns true if the obstacle was opened, crossed, or excluded from routing
      */
     async tryOpenBlockingDoor(maxDistance: number = 15): Promise<boolean> {
         // Look for any loc with an "Open" option - covers doors, gates, fences, pens, etc.
         const openables = this.sdk.getNearbyLocs()
             .filter(l => l.optionsWithIndex.some(o => /^open$/i.test(o.text)))
             .filter(l => l.distance <= maxDistance)
+            .filter(l => !isAlKharidTollTile(l.x, l.z) || !this.sdk.isDoorTemporarilyBlocked(0, l.x, l.z))
             .sort((a, b) => a.distance - b.distance);
 
         if (openables.length === 0) {
@@ -166,7 +168,7 @@ export class ActionHelpers {
 
         const door = openables[0]!;
         const result = await this.openDoorAt(door.x, door.z);
-        return result === 'opened' || result === 'already_open';
+        return result === 'opened' || result === 'already_open' || result === 'reroute';
     }
 
     /**
@@ -431,15 +433,18 @@ export class ActionHelpers {
      */
     /**
      * Try to open a door at the given coordinates.
-     * Returns: 'opened' | 'already_open' | 'locked' | 'cant_reach' | 'not_found'
+     * A toll crossing or bypass requires the caller to re-query its route.
      */
-    async openDoorAt(doorX: number, doorZ: number): Promise<'opened' | 'already_open' | 'locked' | 'cant_reach' | 'not_found'> {
+    async openDoorAt(doorX: number, doorZ: number): Promise<'opened' | 'already_open' | 'locked' | 'cant_reach' | 'not_found' | 'reroute'> {
         const locs = this.sdk.getNearbyLocs();
         const door = locs.find(l => l.x === doorX && l.z === doorZ);
         if (!door) return 'not_found';
 
         const openOpt = door.optionsWithIndex.find(o => /^open$/i.test(o.text));
         if (!openOpt) return 'already_open'; // Already open (has Close option instead)
+        if ((door.id === 2882 || door.id === 2883) && isAlKharidTollTile(doorX, doorZ)) {
+            return resolveAlKharidToll(this.sdk, door, openOpt.opIndex);
+        }
 
         // Helper: attempt interact and wait for result
         const tryInteract = async (): Promise<'opened' | 'locked' | 'cant_reach' | 'timeout'> => {
