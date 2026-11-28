@@ -1,6 +1,6 @@
 import { expect, spyOn, test } from 'bun:test';
 import type { ScriptContext } from '../sdk/runner';
-import type { BankItem, BotWorldState, InventoryItem } from '../sdk/types';
+import type { BankItem, BotWorldState, InventoryItem, NearbyNpc, ShopItem } from '../sdk/types';
 import { fishSharks } from './tasks/fish-sharks';
 
 const raw = 383, cooked = 385, burnt = 387, harpoon = 311;
@@ -58,9 +58,9 @@ function fixture(area: 'catherby' | 'guild', stock: BankItem[], inventory: Inven
                 log.deposits.push(id);
                 return success;
             },
-            withdrawItem: async ({ id }: BankItem) => {
+            withdrawItem: async ({ id }: BankItem, amount = 1) => {
                 const stack = stock.find(entry => entry.id === id)!;
-                stack.count--; state.inventory.push(item(id)); return success;
+                stack.count -= amount; state.inventory.push(item(id, amount)); return success;
             },
             useItemOnLoc: async (fish: InventoryItem) => {
                 const index = state.inventory.indexOf(fish);
@@ -114,6 +114,47 @@ test('travel from Al Kharid to Catherby gets a longer deadline than local walks'
     expect(walk).toHaveBeenCalledWith(3269, 3167, 3, { timeout: 120_000 });
     expect(walk).toHaveBeenCalledWith(2809, 3441, 3, { timeout: 480_000 });
     expect(f.stored(raw)).toBe(1);
+});
+
+test('a missed first trade with Harry refreshes the target and buys a lobster pot', async () => {
+    const f = fixture('catherby', [item(995, 202)]);
+    const fishing = f.state.skills.find(skill => skill.name === 'Fishing')!;
+    fishing.level = fishing.baseLevel = 40;
+    const harry = { id: 576, index: 1, x: 2834, z: 3443 } as NearbyNpc;
+    f.state.nearbyNpcs = [harry];
+    const pot = { id: 301, count: 2, baseCost: 20 } as ShopItem;
+    const success = { success: true, message: 'Observed' };
+    const tradePositions: number[] = [];
+    const walk = spyOn(f.ctx.bot, 'walkTo');
+    Object.assign(f.ctx.sdk, { waitForTicks: async () => f.state });
+    Object.assign(f.ctx.bot, {
+        openShop: async (target: NearbyNpc) => {
+            expect(f.state.player).toMatchObject({ worldX: 2835, worldZ: 3445 });
+            tradePositions.push(target.x);
+            if (tradePositions.length === 1) {
+                f.state.nearbyNpcs = [{ ...harry, x: 2836 }];
+                return { success: false, message: 'Timed out waiting for shop to open' };
+            }
+            Object.assign(f.state.shop, { isOpen: true, shopItems: [pot] });
+            return success;
+        },
+        closeShop: async () => { f.state.shop.isOpen = false; return success; },
+        buyFromShop: async (stock: ShopItem, count: number) => {
+            expect(f.state.shop.isOpen).toBe(true);
+            expect(stock.id).toBe(pot.id);
+            const payment = f.state.inventory.find(entry => entry.id === 995)!;
+            expect(payment.count).toBeGreaterThanOrEqual(pot.baseCost);
+            f.state.inventory.splice(f.state.inventory.indexOf(payment), 1, item(stock.id, count));
+            return success;
+        },
+    });
+    const endOfSetup = new Error('Finished preparing for the first lobster catch');
+
+    await expect(fishSharks(f.ctx, true, async () => { throw endOfSetup; }, 'catherby', 250)).rejects.toThrow(endOfSetup.message);
+
+    expect(walk).toHaveBeenCalledWith(2835, 3445, 0, { timeout: 120_000 });
+    expect(tradePositions).toEqual([2834, 2836, 2836]);
+    expect(f.state.inventory).toEqual([item(pot.id)]);
 });
 
 test('an invalid shark target fails before any game action', async () => {
