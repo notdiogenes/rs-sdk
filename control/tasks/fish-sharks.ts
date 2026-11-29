@@ -343,7 +343,7 @@ export async function fishSharks({ bot, sdk }: ScriptContext, cook = cookingActi
 
     async function fishBackpack(stage: Stage) {
         await walk(site.start, area === 'guild' ? 0 : 3, `Reach ${site.start.name}`);
-        let missed = 0;
+        let recasting = false;
         let searchStarted: number | undefined;
         const activityLabel = `Fishing for ${stage.label} at ${site.name}`;
         const catchCount = (state: BotWorldState) =>
@@ -352,10 +352,9 @@ export async function fishSharks({ bot, sdk }: ScriptContext, cook = cookingActi
             state.inventory.length >= capacity || (remaining !== Infinity && quantity(state, rawFish.shark.id) >= remaining)
             || selectFishingStage(state, cook, area) !== stage;
         function availableSpot(state: BotWorldState) {
-            const nearby = state.nearbyNpcs
+            return state.nearbyNpcs
                 .filter(npc => npc.id === stage.spot && npc.reachable !== false && npc.optionsWithIndex.some(option => stage.option.test(option.text)))
-                .sort((a, b) => a.distance - b.distance);
-            return nearby[missed % nearby.length];
+                .sort((a, b) => a.distance - b.distance)[0];
         }
         async function searchSpots() {
             const { player } = current();
@@ -409,7 +408,7 @@ export async function fishSharks({ bot, sdk }: ScriptContext, cook = cookingActi
             }
             const before = current();
             let caught = catchCount(before);
-            if (before.dialog.isOpen || missed) reportTaskActivity(`Recasting for ${stage.label} at ${site.name}`);
+            if (before.dialog.isOpen || recasting) reportTaskActivity(`Recasting for ${stage.label} at ${site.name}`);
             else reportTaskActivity(activityLabel);
             const stillHere = (state: BotWorldState) =>
                 state.nearbyNpcs.some(npc => npc.index === spot.index && npc.id === spot.id
@@ -419,9 +418,7 @@ export async function fishSharks({ bot, sdk }: ScriptContext, cook = cookingActi
             const action = await sdk.sendInteractNpc(spot.index, option.opIndex);
             let closingPreviousDialog = before.dialog.isOpen;
             let xp = skill(before, 'Fishing')?.experience ?? 0;
-            let failure = action.message;
             while (action.success) {
-                failure = closingPreviousDialog ? 'The dialog stayed open after recasting.' : 'No catch or Fishing XP was observed after casting.';
                 const state = await observe(state => batchComplete(state) || !stillHere(state)
                     || catchCount(state) > caught || (skill(state, 'Fishing')?.experience ?? 0) > xp
                     || (closingPreviousDialog ? state.tick > before.tick && !state.dialog.isOpen : state.dialog.isOpen),
@@ -432,7 +429,7 @@ export async function fishSharks({ bot, sdk }: ScriptContext, cook = cookingActi
                 const count = catchCount(state);
                 const progressed = count > caught || gained > xp;
                 if (progressed) {
-                    missed = 0;
+                    recasting = false;
                     xp = gained;
                     caught = count;
                     reportTaskActivity(activityLabel);
@@ -446,7 +443,7 @@ export async function fishSharks({ bot, sdk }: ScriptContext, cook = cookingActi
                 if (!stillHere(state) || (!closingPreviousDialog && state.dialog.isOpen)) continue cast;
             }
             if (batchComplete(current())) return;
-            if (++missed >= 6) throw new Error(`Could not sustain fishing for ${stage.label}: ${failure}`);
+            recasting = true;
             reportTaskActivity(`Waiting to recast for ${stage.label} at ${site.name}`);
             await sdk.waitForTicks(2);
         }
