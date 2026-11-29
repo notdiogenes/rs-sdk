@@ -221,23 +221,28 @@ async function makeTrout(ctx: QuestContext) {
 }
 
 async function prepareMapSupplies(ctx: QuestContext, stage: number) {
+    const rawTrout = count(ctx, items.rawTrout);
+    const missingTrout = Math.max(0, 10 - rawTrout - count(ctx, items.trout));
+    const missingBread = Math.max(0, 10 - count(ctx, items.bread));
     const withdraw = [
         { name: 'Coins', id: items.coins, count: 3500 },
         { name: 'Iron bar', id: items.iron, count: Number(!hasItem(ctx, items.spikedBoots)) },
-        { name: 'Trout', id: items.trout, count: 10 },
+        { name: 'Trout', id: items.trout, count: Math.max(0, 10 - rawTrout) },
         { name: 'Bread', id: items.bread, count: 10 },
         { name: 'Climbing boots', id: items.boots, count: Number(stage >= 2 && !hasItem(ctx, items.spikedBoots)) },
         { name: 'Certificate', id: items.certificate, count: Number(stage === 4) },
-        { name: 'Fly fishing rod', id: items.flyRod, count: Number(count(ctx, items.trout) < 10) },
-        { name: 'Feather', id: items.feather, count: count(ctx, items.trout) < 10 ? 60 : 0 },
+        { name: 'Fly fishing rod', id: items.flyRod, count: Number(missingTrout > 0) },
+        { name: 'Feather', id: items.feather, count: missingTrout > 0 ? 60 : 0 },
     ];
-    const missingFood = Math.max(0, 10 - count(ctx, items.bread)) + Math.max(0, 10 - count(ctx, items.trout));
+    const carriedSlots = ctx.sdk.getInventory().length;
     const hasCoreSupplies = hasItem(ctx, items.iron) && hasItem(ctx, items.coins);
-    const resumingTackle = stage === 0 && hasCoreSupplies && ctx.sdk.getInventory().length <= 4 &&
-        [gerrantShop, guildShop, chickenFarm].some(tile => nearTile(ctx, tile));
-    if (!resumingTackle) {
+    const resumingTackle = carriedSlots <= 4 && [gerrantShop, guildShop, chickenFarm].some(tile => nearTile(ctx, tile));
+    const readyToCook = rawTrout > 0 && missingTrout === 0 && 28 - carriedSlots >= missingBread + 4;
+    if (stage === 0 && hasCoreSupplies && (resumingTackle || readyToCook)) {
+        auditEvent('check', 'death-plateau-supply-resume', { rawTrout, missingTrout, missingBread, resumingTackle, readyToCook });
+    } else {
         await prepareQuestStep(ctx, { bank: catherbyBank, keep: questItems, withdraw, walkTimeout: null,
-            slots: Math.min(24, missingFood + 4 + Number(!hasItem(ctx, items.coins)) + Number(!hasItem(ctx, items.iron))) });
+            slots: Math.min(24, missingBread + missingTrout + 4 + Number(!hasItem(ctx, items.coins)) + Number(!hasItem(ctx, items.iron))) });
     }
     if (!hasItem(ctx, items.spikedBoots) && !hasItem(ctx, items.iron)) throw new Error('Dunstan needs an iron bar. Pack one or put one in the bank.');
     await makeTrout(ctx);
