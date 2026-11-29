@@ -9,7 +9,12 @@ import { alKharidTollGate, coalTrucks, fishingGuildBank, guildLadder, inMiningGu
     miningPathDistance, miningResources, miningSelection, miningSiteBanks, miningTravelDistance, miningTravelTimeout, miningTravelWaypoints,
     rankMiningSites, type MiningSite, type Tile } from '../mining-routes';
 
-const pickaxe = 1275;
+const runePickaxe = 1275;
+// Descending order matches the game's pickaxe selection.
+const essencePickaxes = [
+    { id: runePickaxe, level: 41 }, { id: 1271, level: 31 }, { id: 1273, level: 21 },
+    { id: 1269, level: 6 }, { id: 1267, level: 0 }, { id: 1265, level: 0 },
+];
 const capacity = 28;
 const siteRetryTicks = 100;
 const insideEssenceMine = (p: Tile) => Math.floor(p.x / 64) === 45 && Math.floor(p.z / 64) === 75;
@@ -19,7 +24,8 @@ const skill = (state: BotWorldState) => state.skills.find(entry => entry.name ==
 const miningLevelUp = (state: BotWorldState) => state.dialog?.isOpen &&
     /advanced a mining level|your mining level is now/i.test(state.dialog.text ?? '');
 const fishingLevel = (state: BotWorldState) => state.skills.find(entry => entry.name === 'Fishing')?.level ?? 0;
-const hasPick = (state: BotWorldState) => [...state.inventory, ...state.equipment].some(item => item.id === pickaxe);
+const carriesPickaxe = (state: BotWorldState, id: number) =>
+    state.inventory.some(item => item.id === id) || state.equipment.some(item => item.id === id);
 
 class MiningSuppliesError extends Error {}
 
@@ -42,10 +48,12 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         return state;
     }
 
-    const level = skill(current())?.baseLevel;
-    if (level === undefined || level < 41) throw new Error('Mining level 41 is required to use the rune pickaxe.');
     const { resource } = selection;
     const settings = miningResources[resource];
+    const level = skill(current())?.baseLevel;
+    if (resource !== 'essence' && (level === undefined || level < 41)) {
+        throw new Error('Mining level 41 is required to use the rune pickaxe.');
+    }
     const material = settings.label.toLowerCase();
     reportTaskActivity(`Preparing to mine ${material}`);
     const rockLabel = resource === 'gems' ? 'gem rock' : `${material} rock`;
@@ -53,7 +61,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
     const rockIds: readonly number[] = settings.rocks;
     const isProduct = (item: InventoryItem) => products.includes(item.id);
     const quantity = (state: BotWorldState) => state.inventory.filter(isProduct).reduce((sum, item) => sum + item.count, 0);
-    if (level < settings.level) throw new Error(`${settings.label} requires Mining level ${settings.level}.`);
+    if (level === undefined || level < settings.level) throw new Error(`${settings.label} requires Mining level ${settings.level}.`);
     if (resource === 'essence' && current().questJournal?.[7335] !== 'complete' && !insideEssenceMine(tile(current()))) {
         throw new Error('Rune Mysteries must be complete to access the rune essence mine.');
     }
@@ -61,6 +69,12 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         miningDistance(tile(current()), miningBanks.shilo) > 45) {
         throw new Error('Shilo Village must be complete to travel to its gem mine.');
     }
+
+    const availablePickaxes = (state: BotWorldState) => resource === 'essence'
+        ? essencePickaxes.filter(pick => pick.level <= (skill(state)?.level ?? level)).map(pick => pick.id)
+        : [runePickaxe];
+    const hasPick = (state: BotWorldState) => availablePickaxes(state).some(id => carriesPickaxe(state, id));
+    const pickaxeName = resource === 'essence' ? 'a usable pickaxe' : 'the rune pickaxe';
 
     const phase = (name: string, data: object = {}) => auditEvent('phase', name, {
         resource, mode: selection.mode, ...data, state: auditFrame(current()),
@@ -193,6 +207,22 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         }
     }
 
+    const bestPickaxe = (state: BotWorldState) => availablePickaxes(state)
+        .find(id => carriesPickaxe(state, id) || state.bank.items.some(item => item.id === id));
+
+    async function readyPickaxe(id: number | undefined) {
+        if (id === undefined) throw new MiningSuppliesError(`Could not find ${pickaxeName} in the backpack, equipment, or bank.`);
+        if (!carriesPickaxe(current(), id)) {
+            const stored = current().bank.items.find(item => item.id === id);
+            if (!stored) throw new MiningSuppliesError(`Could not find ${pickaxeName} in the bank.`);
+            reportTaskActivity(`Withdrawing ${stored.name} for mining`);
+            await act(id === runePickaxe ? 'mining-withdraw-rune-pickaxe' : 'mining-withdraw-pickaxe',
+                `Withdraw ${stored.name}`, { id }, () => bot.withdrawItem(stored, 1, { asNote: false }));
+        }
+        if (!carriesPickaxe(current(), id)) throw new MiningSuppliesError(`The game did not confirm possession of ${pickaxeName}.`);
+        return id;
+    }
+
     let remaining = Infinity;
     function checkStock() {
         if (bankTarget === undefined) return false;
@@ -206,25 +236,22 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
     }
 
     phase('mining-setup');
-    const keep = (item: InventoryItem) => item.id === pickaxe || canEat(item);
     const bag = current();
-    if (bankTarget !== undefined || bag.bank.isOpen || !hasPick(bag) || bag.inventory.some(item => !keep(item))) {
+    const bestEligible = availablePickaxes(bag)[0]!;
+    const keep = (item: InventoryItem) => item.id === bestEligible || canEat(item);
+    let pickaxe = bestEligible;
+    if (bankTarget !== undefined || bag.bank.isOpen || !carriesPickaxe(bag, bestEligible) || bag.inventory.some(item => !keep(item))) {
         await openSetupBank();
-        await bankItems(keep, 'Banking carried items before mining');
+        const preferred = bestPickaxe(current());
+        await bankItems(item => item.id === preferred || canEat(item), 'Banking carried items before mining');
         if (checkStock()) {
             await closeBank();
             return;
         }
-        if (!hasPick(current())) {
-            const stored = current().bank.items.find(item => item.id === pickaxe);
-            if (!stored) throw new Error('The rune pickaxe was not found in the backpack, equipment, or bank.');
-            reportTaskActivity('Withdrawing the rune pickaxe');
-            await act('mining-withdraw-rune-pickaxe', 'Withdraw the rune pickaxe', { id: pickaxe },
-                () => bot.withdrawItem(stored, 1, { asNote: false }));
-        }
+        pickaxe = await readyPickaxe(preferred);
         await closeBank();
     }
-    if (!hasPick(current())) throw new Error('The game did not confirm possession of the rune pickaxe.');
+    if (!hasPick(current())) throw new Error(`The game did not confirm possession of ${pickaxeName}.`);
     auditEvent('milestone', 'mining-pickaxe-ready', { id: pickaxe, level });
     await checkpoint?.();
 
@@ -320,6 +347,14 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
             await openFirstBank(miningSiteBanks(site, fishingLevel(current())), count);
             await bankItems(item => !isProduct(item), `Banking ${material}`);
             complete = checkStock();
+            if (resource === 'essence' && !complete) {
+                const preferred = bestPickaxe(current());
+                if (preferred !== pickaxe) {
+                    pickaxe = await readyPickaxe(preferred);
+                    await bankItems(item => item.id === pickaxe || !availablePickaxes(current()).includes(item.id),
+                        'Banking the previous pickaxe');
+                }
+            }
             await closeBank();
         } else {
             phase('mining-drop-haul', { quantity: count });
@@ -372,7 +407,8 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
                 let yieldedHere = false;
                 while (true) {
                     const state = current();
-                    if (!hasPick(state)) throw new Error('The rune pickaxe is no longer usable or present.');
+                    if (!hasPick(state)) throw new Error(resource === 'essence'
+                        ? 'No usable pickaxe is still available.' : 'The rune pickaxe is no longer usable or present.');
                     if (state.player!.hp <= Math.max(8, Math.floor(state.player!.maxHp / 3))) {
                         const food = state.inventory.find(canEat);
                         if (!food) throw new MiningSuppliesError('Low HP and no food in the backpack.');
