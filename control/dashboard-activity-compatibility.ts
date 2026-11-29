@@ -61,6 +61,7 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
         if (changed === 'quests/shared.ts') return script.startsWith('quests/');
         if (changed === 'quests/wizards-tower.ts') return ['quests/imp-catcher.ts', 'quests/rune-mysteries.ts', 'quests/demon-slayer.ts'].includes(script);
         if (changed === 'quests/death-plateau-progress.ts') return script === 'quests/death-plateau.ts';
+        if (changed === 'quests/troll-stronghold-pass.ts') return script === 'quests/troll-stronghold.ts';
         if (changed === 'gnome-stronghold.ts') return burthorpeQuests.includes(script) || script === 'train-agility-gnome.ts';
         if (changed === 'quests/burthorpe-quest.ts') return burthorpeQuests.includes(script) || script === 'train-agility-gnome.ts';
         if (changed === 'quests/toolkit-quest.ts') return toolkitQuestScripts.has(script);

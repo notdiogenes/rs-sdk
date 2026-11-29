@@ -5,6 +5,7 @@ import { crossAt, hasItem, leaveTenzingHut, openTenzingHut, position, reachDenul
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood, questSkill, withQuestProtection } from './quest-combat';
 import { continueDialog, prepareQuestStep, questPhase, readQuest, talk, waitForQuestJournal, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
+import { crossingPrayerPoints, crossThrowerTrolls, missilePrayerLevel, prayerPotion } from './troll-stronghold-pass';
 
 const journal = 191;
 const deathPlateau = 8438;
@@ -97,6 +98,7 @@ async function heal(ctx: QuestContext) {
 }
 
 async function pass(ctx: QuestContext, passage: Passage) {
+    if (passage === enterStronghold) await crossThrowerTrolls(ctx);
     await crossAt(ctx, passage.from, passage.loc, passage.id, () => region(ctx) === passage.to, {
         attempts: passage.heal ? 8 : 4, recovery: passage.heal ? () => heal(ctx) : undefined, choices: doneTalking,
     });
@@ -146,7 +148,7 @@ function prayerPoints(ctx: QuestContext) {
 
 function needsPrayerRefill(ctx: QuestContext) {
     const level = questSkill(ctx, 'Prayer');
-    return level >= 43 && prayerPoints(ctx) < Math.min(level, 35);
+    return level >= missilePrayerLevel && prayerPoints(ctx) < (level >= 43 ? 35 : crossingPrayerPoints);
 }
 
 async function restoreHitpoints(ctx: QuestContext) {
@@ -291,17 +293,20 @@ async function prepareDeparture(ctx: QuestContext) {
     const coins = sdk.getEquipment().some(item => item.id === boots) || hasItem(ctx, boots) ? 0 : 12;
     const foodNeeded = Math.max(0, 8 - sdk.countInventoryItems(questFood));
     const started = readQuest(ctx, journal) === 'in-progress';
+    const bankForPotion = (coins > 0 || foodNeeded > 0 || started) &&
+        questSkill(ctx, 'Prayer') >= missilePrayerLevel && !sdk.findInventoryItem(prayerPotion);
     await leaveTenzingHut(ctx);
     await leaveGnomeStronghold(ctx);
     await prepareQuestStep(ctx, {
-        bank: [2809, 3441], walkTimeout: null, slots: 4 + foodNeeded,
-        keep: /climbing boots|coins|key|rune|weapon|lobster|shark|swordfish|tuna|trout|salmon|cake/i,
+        bank: [2809, 3441], walkTimeout: null, slots: 4 + foodNeeded + Number(bankForPotion),
+        keep: /climbing boots|coins|key|rune|weapon|lobster|shark|swordfish|tuna|trout|salmon|cake|prayer potion/i,
         withdraw: [
             { name: 'Coins', id: 995, count: coins },
             { name: 'Climbing boots', id: boots, count: Number(coins > 0) },
             { name: 'Prison key', id: prisonKey, count: Number(started) },
             { name: 'Cell key 1', id: cellKey, count: Number(started) },
             { name: 'Shark', count: foodNeeded ? sdk.countInventoryItems(/^shark$/i) + foodNeeded : 0 },
+            { name: 'Prayer potion(3)', count: Number(bankForPotion) },
         ].filter(supply => supply.count > 0),
     });
     if (sdk.countInventoryItems(questFood) < 8) throw new Error('Bring at least eight pieces of suitable food before leaving Burthorpe.');
@@ -355,11 +360,7 @@ await runToolkitQuest('Troll Stronghold', journal, async ctx => {
         if (current === 'south' || current === 'plateau') await readyBoots(ctx, current === 'south');
         const next = climbRoute[current];
         if (!next) throw new Error('Could not place the character on the Troll Stronghold route (' + current + ').');
-        if (current === 'north' || current === 'mountain') {
-            await withQuestProtection(ctx, ['protect_from_missiles'], () => pass(ctx, next));
-        } else {
-            await pass(ctx, next);
-        }
+        await pass(ctx, next);
     }
 
     questPhase('troll-stronghold-return', 'Return to Dunstan');
