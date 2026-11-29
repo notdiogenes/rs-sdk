@@ -8,7 +8,7 @@ export type CourseStep = {
     locations: readonly { id: number; at: Tile }[];
 };
 
-// Placement and operation IDs come from m38_53.jm2 and gnome_gnomeCourse.rs2.
+// Placement and operation IDs come from m38_53.jm2 and gnome_course.rs2.
 export const gnomeCourse = {
     log: { name: 'log', activity: 'Balance across the Gnome Stronghold log', approach: [2474, 3436],
         locations: [{ id: 2295, at: [2474, 3435] }] },
