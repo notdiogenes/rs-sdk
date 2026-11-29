@@ -2,11 +2,12 @@ import { expect, test } from 'bun:test';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import type { BotWorldState } from '../sdk/types';
-import type { CommandRecord, FleetCommand } from './dashboard-commands';
-import { deferredDeposits, type DeferredDeposit } from './dashboard-deferred-deposits';
+import type { BankCommand, CommandRecord, FleetCommand } from './dashboard-commands';
+import { deferredDeposits } from './dashboard-deferred-deposits';
 import type { RuntimeCall } from './dashboard-runtime-transport';
 
-const deposit = { action: 'deposit', items: [{ item: 'Law rune', quantity: 10, noted: false }] } satisfies DeferredDeposit;
+const deposit = { action: 'deposit', items: [{ item: 'Law rune', quantity: 10, noted: false }] } satisfies BankCommand;
+const withdraw = { action: 'withdraw', items: [{ item: 'Shark', quantity: 500, noted: true }] } satisfies BankCommand;
 const booth = {
     level: 1, distance: 2, reachable: true, name: 'Bank booth', optionsWithIndex: [{ text: 'Bank', opIndex: 1 }],
 };
@@ -32,10 +33,14 @@ function fixture() {
             case 'findBot': return { name: bot, directory };
             case 'command': return current;
             case 'submitBankDeposit':
+            case 'submitBankWithdrawal':
                 if (!supportsBankHandoff) throw new Error('Incompatible Fleet Desk runtime operation.');
+                if ((command.action === 'withdraw') !== (operation === 'submitBankWithdrawal')) throw new Error('Wrong bank handoff.');
                 break;
             case 'submitCommand':
-                if (command.action === 'deposit') throw new Error('A bank-only deposit used the unrestricted command path.');
+                if (command.action === 'deposit' || command.action === 'withdraw') {
+                    throw new Error('A queued bank action used the unrestricted command path.');
+                }
                 break;
             default: throw new Error(operation);
         }
@@ -78,12 +83,12 @@ test('a deposit waits through supervisor replacement and submits once at a usabl
     } finally { run.close(); }
 });
 
-test('a lost bank handoff retries the same step at the next bank without advancing the sequence', async () => {
+test('a lost withdrawal handoff retries at the next bank without advancing the sequence', async () => {
     const run = fixture();
     try {
         const queue = run.open();
         const travel = { action: 'travel', x: 3086, y: 3245 } as const;
-        const entry = await queue.enqueueSequence('Scout', [{ command: deposit, waitForBank: true }, { command: travel }]);
+        const entry = await queue.enqueueSequence('Scout', [{ command: withdraw, waitForBank: true }, { command: travel }]);
         run.state.nearbyLocs = [booth];
         await queue.poll();
         const missed = run.current()!.command;
@@ -102,11 +107,32 @@ test('a lost bank handoff retries the same step at the next bank without advanci
         await queue.poll();
         expect(run.submits()).toBe(2);
         expect(run.current()?.command).not.toEqual(missed);
-        expect(run.current()?.command).toMatchObject(deposit);
+        expect(run.current()?.command).toMatchObject(withdraw);
         run.updateCurrent({ status: 'succeeded' });
         await queue.poll();
         await queue.poll();
         expect(run.current()?.command).toMatchObject(travel);
+    } finally { run.close(); }
+});
+
+test('a standalone withdrawal stays queued off-bank and can be cancelled before dispatch', async () => {
+    const run = fixture();
+    try {
+        const queue = run.open();
+        const entry = await queue.enqueue('Scout', withdraw);
+        await queue.poll();
+        expect(run.submits()).toBe(0);
+        expect(queue.latest('Scout', null)).toMatchObject({ id: entry.id, command: withdraw, waitingForBank: true });
+        expect(queue.cancel('Scout', entry.id).message).toBe('Queued withdrawal cancelled.');
+        run.state.nearbyLocs = [booth];
+        await queue.poll();
+        expect(run.submits()).toBe(0);
+        await queue.enqueue('Scout', withdraw);
+        await queue.poll();
+        expect(run.submits()).toBe(1);
+        expect(queue.latest('Scout', run.current())).toMatchObject({
+            command: withdraw, bankQueueLocked: true,
+        });
     } finally { run.close(); }
 });
 

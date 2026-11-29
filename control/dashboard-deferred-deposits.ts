@@ -3,10 +3,9 @@ import { join } from 'node:path';
 import { hostedBotState } from './hosted-bot';
 import { isSafeTaskUpdateState } from './task-update-safety';
 import { nearbyCommandBank } from './bank-locations';
-import type { CommandRecord, FleetCommand } from './dashboard-commands';
+import type { BankCommand, CommandRecord, FleetCommand } from './dashboard-commands';
 import type { RuntimeCall } from './dashboard-runtime-transport';
 
-export type DeferredDeposit = Extract<FleetCommand, { action: 'deposit' | 'withdraw' }> & { action: 'deposit' };
 export type CommandStep = { command: FleetCommand; waitForBank?: true };
 export const maxCommandSteps = 8;
 export type BankQueueRecord = CommandRecord & {
@@ -62,7 +61,7 @@ export function deferredDeposits(directory: string, call: RuntimeCall, observe =
         return record;
     }
 
-    function enqueue(bot: string, command: DeferredDeposit) {
+    function enqueue(bot: string, command: BankCommand) {
         return enqueueSteps(bot, [{ command, waitForBank: true }], false);
     }
 
@@ -74,7 +73,9 @@ export function deferredDeposits(directory: string, call: RuntimeCall, observe =
             [bot, id, Date.now() - submissionTimeout])).changes) {
             throw new Error('This command is no longer waiting.');
         }
-        return { ...publicRecord(record), status: 'failed', message: record.sequence ? 'Remaining actions cancelled.' : 'Queued deposit cancelled.' };
+        const action = record.command.action === 'withdraw' ? 'withdrawal' : 'deposit';
+        return { ...publicRecord(record), status: 'failed',
+            message: record.sequence ? 'Remaining actions cancelled.' : `Queued ${action} cancelled.` };
     }
 
     function merge(commands: Commands, rows = list()): Commands {
@@ -156,11 +157,13 @@ export function deferredDeposits(directory: string, call: RuntimeCall, observe =
                 // The runtime stores the submitted command payload with its generated run ID.
                 // The queue ID lets a replacement supervisor identify a submission it did not acknowledge.
                 const command = { ...record.command, deferredDepositId: keyFor(dispatch) };
-                await call(record.waitingForBank ? 'submitBankDeposit' : 'submitCommand', bot, command);
+                const operation = !record.waitingForBank ? 'submitCommand'
+                    : command.action === 'withdraw' ? 'submitBankWithdrawal' : 'submitBankDeposit';
+                await call(operation, bot, command);
             } catch (error) {
                 if (error instanceof Error && (error.name === 'PlanEditConflict' ||
                     (record.waitingForBank && error.message === 'Incompatible Fleet Desk runtime operation.'))) {
-                    // An older runtime rejects the bank-only operation without starting it.
+                    // An older runtime rejects an unsupported bank handoff without starting it.
                     replace({ data: JSON.stringify(dispatch), dispatching }, record);
                 }
             }

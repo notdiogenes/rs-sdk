@@ -7,9 +7,13 @@ import { hostedBotName } from './hosted-bot';
 
 export type CommandItem = { item: string; quantity: number; noted: boolean };
 export type TravelCommand = { action: 'travel'; x: number; y: number; bank?: true };
-export type FleetCommand = TravelCommand | ({ items: CommandItem[] } & (
-    { action: 'deposit' | 'withdraw' } | { action: 'trade'; partner: string }
-));
+export type BankCommand = { action: 'deposit' | 'withdraw'; items: CommandItem[] };
+export type FleetCommand = TravelCommand | BankCommand | { action: 'trade'; partner: string; items: CommandItem[] };
+
+export function isBankCommand(command: FleetCommand): command is BankCommand {
+    return command.action === 'deposit' || command.action === 'withdraw';
+}
+
 export type CommandOutcome = { status: 'succeeded' | 'failed' | 'uncertain'; message: string; retryAtBank?: true };
 export type CommandRecord = {
     id: string;
@@ -102,7 +106,7 @@ export function dashboardCommands(directory: string) {
         if (!entry || !entry.bots.some(name => name.toLowerCase() === bot.toLowerCase()) || entry.record.status !== 'waiting') {
             throw new Error('This command is no longer waiting.');
         }
-        if (entry.bankOnly) throw new Error('A queued deposit must wait for a bank.');
+        if (entry.bankOnly) throw new Error('A queued bank action must wait for a bank.');
         const { bots, record, force } = entry;
         if (!force.signal.aborted) {
             const updated = { ...record, immediate: true as const, message: 'Interrupting the current activities now.' };
