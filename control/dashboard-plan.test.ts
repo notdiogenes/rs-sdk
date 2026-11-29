@@ -100,6 +100,7 @@ test('rejects invalid plans and respects the game finish condition of one-time q
 test.each([
     ['imp-catcher', 7340], ['rune-mysteries', 7335], ['witchs-potion', 7348], ['demon-slayer', 7334],
     ['knights-sword', 7346], ['pirates-treasure', 7341], ['prince-ali-rescue', 7342], ['shield-of-arrav', 7345], ['plague-city', 7372],
+    ['death-plateau', 8438], ['troll-stronghold', 191],
 ] as const)(
     '%s is labeled as unverified and finishes only when its journal reports completion', (task, journal) => {
         expect(planCatalog.find(entry => entry.id === task)).toMatchObject({
@@ -108,6 +109,10 @@ test.each([
         const [step] = parseSteps([{ task, finish: { type: 'complete' } }]);
         const state = world(1, 10);
         state.skills.push({ name: 'Mining', baseLevel: 10, level: 10, experience: 1154 });
+        if (task === 'troll-stronghold') {
+            state.skills.push({ name: 'Agility', baseLevel: 15, level: 15, experience: 2411 });
+            state.questJournal![8438] = 'complete';
+        }
         state.questJournal![journal] = 'in-progress';
         const work = nextWork(step!, state);
         expect(work?.task).toBe(task);
@@ -117,6 +122,21 @@ test.each([
         expect(nextWork(step!, state)).toBeNull();
     },
 );
+
+test('Troll Stronghold queues Death Plateau first and requires 15 Agility', () => {
+    const [step] = parseSteps([{ task: 'troll-stronghold', finish: { type: 'complete' } }]);
+    const state = world(1, 10);
+    const agility = { name: 'Agility', baseLevel: 14, level: 14, experience: 2107 };
+    state.skills.push(agility);
+    state.questJournal![8438] = 'not-started';
+    state.questJournal![191] = 'not-started';
+    expect(nextWork(step!, state)).toMatchObject({ task: 'death-plateau', inserted: true });
+
+    state.questJournal![8438] = 'complete';
+    expect(() => nextWork(step!, state)).toThrow(/Agility/i);
+    agility.level = agility.baseLevel = 15;
+    expect(nextWork(step!, state)).toMatchObject({ task: 'troll-stronghold', inserted: false });
+});
 
 test('Shield of Arrav preserves a named partner and gang through plan parsing and worker launch', () => {
     const finish = { type: 'complete' };

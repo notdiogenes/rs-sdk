@@ -1,8 +1,8 @@
 import type { BotWorldState } from '../sdk/types';
 import { meleeGoalMet, parseMeleeGoal } from './melee-training';
 import { upgradeActivityOptions } from './dashboard-activity-compatibility';
-import { activity, activityIds, activityOptionsFor, finishModesFor, initialSettingsVersion, isActivity, inTutorialDestination, onTutorial, parseActivityOptions, trainingSkills,
-    type ActivityId, type ActivityOptions, type Finish, type Requirement, type TrainingSkill } from './dashboard-task-catalog';
+import { activity, activityIds, activityOptionsFor, finishModesFor, initialSettingsVersion, isActivity, inTutorialDestination, onTutorial, parseActivityOptions, requirementSkills, trainingSkills,
+    type ActivityId, type ActivityOptions, type Finish, type Requirement, type RequirementSkill, type TrainingSkill } from './dashboard-task-catalog';
 
 export type { Finish } from './dashboard-task-catalog';
 export type Step = { task: ActivityId; finish: Finish; requirements: Requirement[]; options?: ActivityOptions; configurationVersion?: number };
@@ -19,6 +19,8 @@ const isLevel = (value: unknown): value is number =>
     typeof value === 'number' && Number.isSafeInteger(value) && value >= 1 && value <= 99;
 const isSkill = (value: unknown): value is TrainingSkill =>
     trainingSkills.some(skill => skill === value);
+const isRequirementSkill = (value: unknown): value is RequirementSkill =>
+    requirementSkills.some(skill => skill === value);
 
 function fields(value: unknown): Record<string, unknown> {
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Expected a plan step or requirement.');
@@ -27,7 +29,7 @@ function fields(value: unknown): Record<string, unknown> {
 
 function parseRequirement(value: unknown): Requirement {
     const req = fields(value);
-    if (req.type === 'level' && isSkill(req.skill) && isLevel(req.level)) {
+    if (req.type === 'level' && isRequirementSkill(req.skill) && isLevel(req.level)) {
         return { type: 'level', skill: req.skill, level: req.level };
     }
     if (req.type === 'quest' && isActivity(req.task) && activity(req.task).journal) {
@@ -98,7 +100,7 @@ export function checkStepCompatibility(saved: Step): { status: 'compatible'; ste
     }
 }
 
-function skillLevel(state: BotWorldState, name: TrainingSkill) {
+function skillLevel(state: BotWorldState, name: RequirementSkill) {
     const result = state.skills.find(skill => skill.name === name)?.baseLevel;
     if (result === undefined || result < 1) throw new Error(`Waiting for ${name} game data.`);
     return result;
@@ -147,7 +149,9 @@ export function nextWork(saved: Step, state: BotWorldState, elapsedMs = 0): Work
                 task: req.task, finish: { type: 'complete' }, inserted: true, reason: `Requires ${meta.label}`,
             };
         }
-        const providers = activityIds.filter(id => !visited.has(id) && activity(id).trains?.includes(req.skill));
+        const { skill } = req;
+        if (!isSkill(skill)) throw new Error('No activity can train ' + skill + ' to ' + req.level + '.');
+        const providers = activityIds.filter(id => !visited.has(id) && activity(id).trains?.includes(skill));
         const threshold = (id: ActivityId) => activity(id).requirements?.reduce((max, entry) =>
             entry.type === 'level' && entry.skill === req.skill ? Math.max(max, entry.level) : max, 1) ?? 1;
         const candidates = providers.filter(id => threshold(id) < req.level).sort((a, b) => threshold(b) - threshold(a));
@@ -163,7 +167,7 @@ export function nextWork(saved: Step, state: BotWorldState, elapsedMs = 0): Work
             (activity(id).requirements ?? []).every(entry => entry.type === 'level' && entry.skill === req.skill || met(entry, state)))
             .map(threshold);
         const level = Math.min(req.level, ...unlocks);
-        return { task: best, finish: { type: 'level', skill: req.skill, level }, inserted: true, reason: `Requires ${req.skill} ${req.level}` };
+        return { task: best, finish: { type: 'level', skill, level }, inserted: true, reason: `Requires ${req.skill} ${req.level}` };
     }
 
     // Meet fixed requirements in catalog order, then any requirements added by the user.
