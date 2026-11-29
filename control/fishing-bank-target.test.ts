@@ -112,8 +112,9 @@ test('fishing keeps recasting at the nearest spot and banks a catch after seven 
     const pauses: number[] = [];
     Object.assign(f.ctx.sdk, { waitForTicks: async (ticks: number) => { pauses.push(ticks); return f.state; } });
     let dryCasts = 0;
-    spyOn(f.ctx.sdk, 'waitForCondition').mockImplementation(async (predicate, timeout) => {
+    spyOn(f.ctx.sdk, 'waitForCondition').mockImplementation(async (predicate, timeout, options) => {
         if (timeout === 35_000 && dryCasts < 7) {
+            expect(options?.expectedTimeout).toBe(true);
             dryCasts++;
             throw new Error('waitForCondition timed out');
         }

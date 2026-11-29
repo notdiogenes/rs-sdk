@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 import type { ScriptContext } from '../sdk/runner';
 import type { BankItem, BotWorldState, InventoryItem } from '../sdk/types';
 import { adventure } from './tasks/adventure';
@@ -166,8 +166,9 @@ test('waits for passive recovery when the backpack has no food', async () => {
 test('banks a batch of stackable loot and returns to Lumbridge', async () => {
     const a = account('Lumbridge', Array.from({ length: 8 }, (_, slot) => item(385, 'Shark', 1, slot)), [], 60, 100);
     await expect(adventure(a.ctx).pickpocket('men', true)).rejects.toThrow(finished);
-    expect(a.deposited).toEqual([385, 995]);
-    expect(a.withdrawn).toEqual([{ id: 385, amount: 8, asNote: false }]);
+    expect(a.deposited).toEqual([995]);
+    expect(a.withdrawn).toEqual([]);
+    expect(a.state.inventory.filter(entry => entry.id === 385)).toHaveLength(8);
     expect(a.walks).toEqual([[3092, 3243], [3222, 3222]]);
     expect(a.visits()).toBe(1);
 });
@@ -182,4 +183,33 @@ test('waits before trying again when food is out of stock and preserves the defa
     await expect(adventure(normal.ctx).pickpocket('heroes')).rejects.toThrow(finished);
     expect(normal.visits()).toBe(0);
     expect(normal.deposited).toEqual([]);
+});
+
+test('tops up the Hero food reserve before the first attempt and keeps carried food', async () => {
+    const a = account('Ardougne', Array.from({ length: 4 }, (_, slot) => item(385, 'Shark', 1, slot)),
+        [item(385, 'Shark', 0), item(379, 'Lobster', 10, 1)]);
+    await expect(adventure(a.ctx).pickpocket('heroes', true)).rejects.toThrow(finished);
+    expect(a.deposited).toEqual([]);
+    expect(a.slotsBeforeWithdrawal).toEqual([4]);
+    expect(a.withdrawn).toEqual([{ id: 379, amount: 4, asNote: false }]);
+    expect(a.visits()).toBe(1);
+});
+
+test('Hitpoints training exits when passive recovery stops making progress', async () => {
+    const a = account('Lumbridge', [], [], 3);
+    a.state.player!.combat = { inCombat: false } as NonNullable<BotWorldState['player']>['combat'];
+    let clock = 0;
+    let waits = 0;
+    const now = spyOn(performance, 'now').mockImplementation(() => clock);
+    a.ctx.sdk.waitForTicks = async () => {
+        clock += 60_000;
+        if (++waits === 1) a.state.player!.hp++;
+        return a.state;
+    };
+    try {
+        await expect(adventure(a.ctx).trainHitpoints(30)).rejects.toThrow('Hitpoints recovery stalled: out of food.');
+        expect(waits).toBe(3);
+    } finally {
+        now.mockRestore();
+    }
 });

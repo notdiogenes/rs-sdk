@@ -1995,23 +1995,30 @@ export class BotSDK {
      * Wait until the predicate passes on a state update and return that state.
      * THROWS `Error('waitForCondition timed out')` if the timeout expires -
      * wrap in try/catch (or `.catch(...)`) when a timeout is an expected
-     * outcome rather than a fatal one.
+     * outcome rather than a fatal one. Pass `expectedTimeout` when the caller
+     * records its own audit outcome for expiry.
      */
     async waitForCondition(
         predicate: (state: BotWorldState) => boolean,
-        timeout: number = 30000
+        timeout: number = 30000,
+        options?: { expectedTimeout?: boolean },
     ): Promise<BotWorldState> {
         if (this.state && predicate(this.state)) return this.state;
-        return this.waitForObservation(predicate, timeout, 'waitForCondition timed out');
+        return this.waitForObservation(predicate, timeout, 'waitForCondition timed out', options?.expectedTimeout);
     }
 
     private waitForObservation(
         predicate: (state: BotWorldState) => boolean,
         timeout: number,
         timeoutMessage: string,
+        expectedTimeout = false,
     ): Promise<BotWorldState> {
+        let deadline: Error | undefined;
         const waiting = executionWait<BotWorldState>((resolve, reject) => {
-            const timeoutId = setTimeout(() => reject(new Error(timeoutMessage)), timeout);
+            const timeoutId = setTimeout(() => {
+                deadline = new Error(timeoutMessage);
+                reject(deadline);
+            }, timeout);
             const unsubscribe = this.onStateUpdate(state => {
                 try {
                     if (predicate(state)) resolve(state);
@@ -2025,6 +2032,7 @@ export class BotSDK {
         const before = auditFrame(this.state);
         const began = performance.now();
         return waiting.catch(error => {
+            if (expectedTimeout && deadline && error === deadline) throw error;
             const elapsedMs = Math.round(performance.now() - began);
             auditEvent('check', 'state-observation', {
                 outcome: elapsedMs + 50 >= timeout ? 'timeout' : 'failed', elapsedMs, timeoutMs: timeout,

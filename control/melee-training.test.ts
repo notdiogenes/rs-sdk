@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { ScriptContext } from '../sdk/runner';
-import type { BotWorldState, CombatStyleState, SkillState } from '../sdk/types';
+import type { BotWorldState, CombatStyleState, GroundItem, SkillState } from '../sdk/types';
 import { nextWork, parseSteps } from './dashboard-plan';
 import { taskEnvironment } from './dashboard-worker-policy';
 import { meleeTargetSkills, meleeTrainingStyle, parseMeleeGoal } from './melee-training';
@@ -21,7 +21,9 @@ function combat(): CombatStyleState {
     ] };
 }
 function world(values: SkillState[]) {
-    return { inGame: true, skills: values, equipment: [], combatStyle: combat(),
+    return { inGame: true, tick: 1, skills: values, equipment: [], combatStyle: combat(),
+        nearbyNpcs: [{ id: 81, index: 1, name: 'Cow', x: 3254, z: 3258, distance: 1,
+            optionsWithIndex: [{ text: 'Attack', opIndex: 2 }] }],
         player: { worldX: 3254, worldZ: 3258, level: 0, hp: 40, maxHp: 60, combat: { inCombat: false } },
     } as unknown as BotWorldState;
 }
@@ -84,7 +86,7 @@ test('the cow script switches stances, keeps fighting at 50/50/50, and stops at 
             getSkill: (name: string) => game.skills.find(skill => skill.name === name),
             sendSetCombatStyle(index: number) { stance.currentStyle = index; return { success: true }; },
             waitForCondition(check: (state: BotWorldState) => boolean) { expect(check(game)).toBe(true); },
-            findNearbyNpc: () => ({ name: 'Cow', x: 3254, z: 3258 }), waitForTicks() {}, scanGroundItems: () => [],
+            waitForTicks() {}, getGroundItems: () => [],
         },
         bot: {
             attack() {
@@ -102,4 +104,49 @@ test('the cow script switches stances, keeps fighting at 50/50/50, and stops at 
     game.player!.hp = 1;
     await trainCows(ctx, undefined, goal);
     expect(rounds).toHaveLength(4);
+});
+
+test('cow training backs off a missing target and takes only three nearby confirmed drops', async () => {
+    const game = world(skills(49, 50, 50, 60));
+    game.combatStyle!.currentStyle = 1;
+    const first = game.nearbyNpcs[0]!;
+    game.nearbyNpcs.push({ ...first, index: 2, distance: 2 });
+    game.inventory = [];
+    const pile = (x: number, distance: number): GroundItem => ({ id: 995, name: 'Coins', count: 2, x, z: 3258, distance });
+    game.groundItems = [pile(3254, 0), pile(3255, 1), pile(3256, 2), pile(3257, 3), pile(3260, 6)];
+    const attacked: number[] = [];
+    const pickups: number[] = [];
+    const ctx = {
+        sdk: {
+            waitForReady() {}, getState: () => game, getStateAge: () => 0,
+            getInventory: () => game.inventory, getGroundItems: () => game.groundItems,
+            getSkill: (name: string) => game.skills.find(skill => skill.name === name),
+            waitForTicks(ticks: number) { game.tick += ticks; },
+            waitForCondition(check: (state: BotWorldState) => boolean) {
+                expect(check(game)).toBe(true);
+                return Promise.resolve(game);
+            },
+            sendPickup(x: number) {
+                pickups.push(x);
+                game.groundItems = game.groundItems.filter(item => item.x !== x);
+                const coins = game.inventory[0];
+                if (coins) coins.count += 2;
+                else game.inventory.push({ id: 995, name: 'Coins', count: 2, slot: 0, optionsWithIndex: [] });
+                return { success: true };
+            },
+        },
+        bot: {
+            attack(target: { index: number }) {
+                attacked.push(target.index);
+                if (target.index === first.index) return { success: false, reason: 'npc_not_found' };
+                game.skills = game.skills.map(skill => skill.name === 'Attack'
+                    ? { ...skill, baseLevel: skill.baseLevel + 1, experience: skill.experience + 1_000 } : skill);
+                return { success: true };
+            },
+        },
+    } as unknown as ScriptContext;
+    await trainCows(ctx, undefined, goal);
+    expect(attacked).toEqual([1, 2]);
+    expect(pickups).toEqual([3254, 3255, 3256]);
+    expect(game.inventory[0]?.count).toBe(6);
 });

@@ -1,4 +1,4 @@
-import { auditEvent } from '../../sdk/audit-trace';
+import { auditEvent, auditFrame } from '../../sdk/audit-trace';
 import { runScript, type ScriptContext } from '../../sdk/runner';
 import type { BotWorldState } from '../../sdk/types';
 import { reportTaskActivity } from '../dashboard-task-activity';
@@ -123,8 +123,8 @@ export async function fishSharks({ bot, sdk }: ScriptContext, cook = cookingActi
         return { ...state, player: state.player };
     }
 
-    function observe(predicate: (state: BotWorldState) => boolean, timeout: number) {
-        return sdk.waitForCondition(state => !state.inGame || !!state.player?.isDead || predicate(state), timeout).catch(error => {
+    function observe(predicate: (state: BotWorldState) => boolean, timeout: number, expectedTimeout = false) {
+        return sdk.waitForCondition(state => !state.inGame || !!state.player?.isDead || predicate(state), timeout, { expectedTimeout }).catch(error => {
             if (error instanceof Error && error.message === 'waitForCondition timed out') return null;
             throw error;
         });
@@ -189,7 +189,7 @@ export async function fishSharks({ bot, sdk }: ScriptContext, cook = cookingActi
         remaining = Math.max(0, bankTarget - banked);
         if (remaining) return false;
         await requireAction('Close the bank', bot.closeBank());
-        reportBankStockTarget(banked, bankTarget, { item: product });
+        reportBankStockTarget(banked, bankTarget, { item: product, activity: 'fishing', area });
         return true;
     }
 
@@ -344,6 +344,8 @@ export async function fishSharks({ bot, sdk }: ScriptContext, cook = cookingActi
     async function fishBackpack(stage: Stage) {
         await walk(site.start, area === 'guild' ? 0 : 3, `Reach ${site.start.name}`);
         let recasting = false;
+        let casts = 0;
+        let consecutiveDryCasts = 0;
         let searchStarted: number | undefined;
         const activityLabel = `Fishing for ${stage.label} at ${site.name}`;
         const catchCount = (state: BotWorldState) =>
@@ -402,12 +404,25 @@ export async function fishSharks({ bot, sdk }: ScriptContext, cook = cookingActi
             }
             if (searchStarted !== undefined) {
                 auditEvent('milestone', 'fishing-spot-reacquired', {
-                    fish: stage.label, x: spot.tileX ?? spot.x, z: spot.tileZ ?? spot.z,
+                    fish: stage.label, area, elapsedMs: Date.now() - searchStarted, x: spot.tileX ?? spot.x, z: spot.tileZ ?? spot.z,
                 });
                 searchStarted = undefined;
             }
             const before = current();
             let caught = catchCount(before);
+            const initialCatch = caught;
+            const initialXp = skill(before, 'Fishing')?.experience ?? 0;
+            const started = performance.now();
+            const castNumber = ++casts;
+            const recordCast = (outcome: string, state: BotWorldState, kind = 'result', extra: object = {}) => {
+                auditEvent(kind, 'fishing-' + outcome, {
+                    outcome, area, fish: stage.label, cast: castNumber, elapsedMs: Math.round(performance.now() - started),
+                    consecutiveDryCasts, catches: catchCount(state) - initialCatch,
+                    xpGained: (skill(state, 'Fishing')?.experience ?? 0) - initialXp,
+                    spot: { id: spot.id, index: spot.index, x: spot.tileX ?? spot.x, z: spot.tileZ ?? spot.z },
+                    option: option.text, before: auditFrame(before), after: auditFrame(state), ...extra,
+                });
+            };
             if (before.dialog.isOpen || recasting) reportTaskActivity(`Recasting for ${stage.label} at ${site.name}`);
             else reportTaskActivity(activityLabel);
             const stillHere = (state: BotWorldState) =>
@@ -417,30 +432,50 @@ export async function fishSharks({ bot, sdk }: ScriptContext, cook = cookingActi
             // new cast. The high-level interaction would click Continue first.
             const action = await sdk.sendInteractNpc(spot.index, option.opIndex);
             let closingPreviousDialog = before.dialog.isOpen;
-            let xp = skill(before, 'Fishing')?.experience ?? 0;
+            let xp = initialXp;
+            if (!action.success) recordCast('cast-dispatch-failed', current(), 'setback', { reason: action.reason, message: action.message });
             while (action.success) {
+                const timeoutMs = closingPreviousDialog ? 5_000 : 35_000;
                 const state = await observe(state => batchComplete(state) || !stillHere(state)
                     || catchCount(state) > caught || (skill(state, 'Fishing')?.experience ?? 0) > xp
                     || (closingPreviousDialog ? state.tick > before.tick && !state.dialog.isOpen : state.dialog.isOpen),
-                closingPreviousDialog ? 5_000 : 35_000);
-                if (!state) break;
+                timeoutMs, true);
+                if (!state) {
+                    const latest = current();
+                    if (closingPreviousDialog) recordCast('cast-dialog-unconfirmed', latest, 'setback', { timeoutMs });
+                    else if (catchCount(latest) > initialCatch || (skill(latest, 'Fishing')?.experience ?? 0) > initialXp) {
+                        consecutiveDryCasts = 0;
+                        recordCast('cast-inactive-after-progress', latest, 'result', { timeoutMs });
+                    } else {
+                        consecutiveDryCasts++;
+                        recordCast('dry-cast', latest, 'setback', { timeoutMs });
+                    }
+                    break;
+                }
                 current();
                 const gained = skill(state, 'Fishing')?.experience ?? 0;
                 const count = catchCount(state);
                 const progressed = count > caught || gained > xp;
                 if (progressed) {
+                    consecutiveDryCasts = 0;
                     recasting = false;
                     xp = gained;
                     caught = count;
                     reportTaskActivity(activityLabel);
                 }
-                if (batchComplete(state)) return;
+                if (batchComplete(state)) {
+                    recordCast('cast-batch-complete', state);
+                    return;
+                }
                 if (closingPreviousDialog && state.tick > before.tick && !state.dialog.isOpen) {
                     closingPreviousDialog = false;
                     auditEvent('milestone', 'fishing-recast-closed-dialog', { spot: spot.id, npcIndex: spot.index });
                     if (!progressed) reportTaskActivity(activityLabel);
                 }
-                if (!stillHere(state) || (!closingPreviousDialog && state.dialog.isOpen)) continue cast;
+                if (!stillHere(state) || (!closingPreviousDialog && state.dialog.isOpen)) {
+                    recordCast(stillHere(state) ? 'cast-dialog-opened' : 'cast-spot-moved', state);
+                    continue cast;
+                }
             }
             if (batchComplete(current())) return;
             recasting = true;

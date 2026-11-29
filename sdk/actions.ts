@@ -2977,18 +2977,25 @@ export class BotActions {
         }
 
         const startState = this.sdk.getState();
+        const liveTarget = startState?.nearbyNpcs.find(target => target.index === npc.index && target.id === npc.id);
+        const liveAttack = liveTarget?.optionsWithIndex.find(option => /attack/i.test(option.text));
+        if (!liveTarget || !liveAttack) {
+            return { success: false, message: `${npc.name} disappeared or lost its Attack option before dispatch`,
+                reason: 'npc_not_found', targetType };
+        }
         const startTick = startState?.tick || 0;
         const startRevision = startState?.revision ?? startTick;
         const startLifeId = startState?.player?.lifeId;
         const eventAfterStart = (event: { tick: number; observationId?: number }) =>
             (event.observationId ?? event.tick) > startRevision;
         const msgBaseline = this.helpers.getMessageTick();
-        const result = await this.sdk.sendInteractNpc(npc.index, attackOpt.opIndex);
+        const result = await this.sdk.sendInteractNpc(liveTarget.index, liveAttack.opIndex);
         if (!result.success) {
             return {
                 success: false,
                 message: result.message,
-                reason: result.reason === 'cant_reach' ? 'out_of_reach' : 'timeout',
+                reason: result.reason === 'target_not_found' ? 'npc_not_found'
+                    : result.reason === 'cant_reach' ? 'out_of_reach' : 'timeout',
                 targetType
             };
         }
