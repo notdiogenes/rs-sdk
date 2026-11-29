@@ -25,6 +25,8 @@ const checkpointScripts = new Set([
 ]);
 const questCombat = new Set(['quests/dragon-slayer.ts', 'quests/lost-city.ts']);
 const dragonScripts = new Set(['quests/dragon-slayer.ts', 'quests/dragon-maze-recovery.ts']);
+const toolkitQuestScripts = new Set(['quests/witchs-potion.ts', 'quests/demon-slayer.ts', 'quests/knights-sword.ts',
+    'quests/pirates-treasure.ts', 'quests/prince-ali-rescue.ts', 'quests/shield-of-arrav.ts']);
 
 export function activityAffected(task: ActivityId, paths: readonly string[]): boolean {
     if (!isActivity(task)) return true;
@@ -55,9 +57,9 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
         if (changed === 'mithril-smithing-training.ts') return script === 'smelt-mithril-falador.ts';
         if (changed === 'tutorial.ts') return script === 'pickpocket.ts' || script === 'skip-tutorial.ts';
         if (changed === 'quests/shared.ts') return script.startsWith('quests/');
-        if (changed === 'quests/wizards-tower.ts') return script === 'quests/imp-catcher.ts' || script === 'quests/rune-mysteries.ts';
-        if (changed === 'quests/toolkit-quest.ts') return script === 'quests/witchs-potion.ts';
-        if (changed === 'quests/quest-combat.ts') return questCombat.has(script) || dragonScripts.has(script);
+        if (changed === 'quests/wizards-tower.ts') return ['quests/imp-catcher.ts', 'quests/rune-mysteries.ts', 'quests/demon-slayer.ts'].includes(script);
+        if (changed === 'quests/toolkit-quest.ts') return toolkitQuestScripts.has(script);
+        if (changed === 'quests/quest-combat.ts') return questCombat.has(script) || dragonScripts.has(script) || toolkitQuestScripts.has(script);
         if (changed === 'quests/dragon-slayer-return.ts' || changed === 'quests/dragon-slayer-smithing.ts') {
             return dragonScripts.has(script);
         }

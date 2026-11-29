@@ -97,13 +97,17 @@ test('rejects invalid plans and respects the game finish condition of one-time q
     expect(nextWork(parseSteps([cook])[0]!, world(1, 10, true))).toBeNull();
 });
 
-test.each([['imp-catcher', 7340], ['rune-mysteries', 7335], ['witchs-potion', 7348]] as const)(
+test.each([
+    ['imp-catcher', 7340], ['rune-mysteries', 7335], ['witchs-potion', 7348], ['demon-slayer', 7334],
+    ['knights-sword', 7346], ['pirates-treasure', 7341], ['prince-ali-rescue', 7342], ['shield-of-arrav', 7345],
+] as const)(
     '%s is labeled as unverified and finishes only when its journal reports completion', (task, journal) => {
         expect(planCatalog.find(entry => entry.id === task)).toMatchObject({
             category: 'Quests', finishModes: ['complete'], journal, verification: 'unverified',
         });
         const [step] = parseSteps([{ task, finish: { type: 'complete' } }]);
         const state = world(1, 10);
+        state.skills.push({ name: 'Mining', baseLevel: 10, level: 10, experience: 1154 });
         state.questJournal![journal] = 'in-progress';
         const work = nextWork(step!, state);
         expect(work?.task).toBe(task);
@@ -113,6 +117,21 @@ test.each([['imp-catcher', 7340], ['rune-mysteries', 7335], ['witchs-potion', 73
         expect(nextWork(step!, state)).toBeNull();
     },
 );
+
+test('Shield of Arrav preserves a named partner and gang through plan parsing and worker launch', () => {
+    const finish = { type: 'complete' };
+    const task = 'shield-of-arrav';
+    const [step] = parseSteps([{ task, finish, options: { arravPartner: ' A Partner ', arravBlackArm: true } }]);
+    expect(step?.options).toEqual({ arravPartner: 'A Partner', arravBlackArm: true });
+    const state = world(1, 10);
+    state.questJournal![7345] = 'not-started';
+    const work = nextWork(step!, state);
+    expect(builtInPolicy.taskEnvironment(undefined, undefined, work?.options)).toMatchObject({
+        RS_ACTIVITY_ARRAV_PARTNER: 'A Partner', RS_ACTIVITY_ARRAV_BLACK_ARM: '1',
+    });
+    expect(() => parseSteps([{ task, finish, options: { arravPartner: '<anyone>' } }])).toThrow('valid option value');
+    expect(() => parseSteps([{ task: 'witchs-potion', finish, options: { arravPartner: 'A Partner' } }])).toThrow('unavailable');
+});
 
 test('accepts bank totals for mining in banking mode and requires a bar target for mithril smelting', () => {
     const finish = { type: 'bank-stock', quantity: 6000 } as const;

@@ -1,5 +1,7 @@
 import { runScript } from '../../../sdk/runner';
+import type { NearbyNpc } from '../../../sdk/types';
 import { itemNamed, journalText, prepareQuestStep, questLog, questPhase, readQuest, waitForQuestJournal, type QuestContext } from './shared';
+import { questFood } from './quest-combat';
 
 export async function runToolkitQuest(quest: string, journal: number, body: (ctx: QuestContext) => Promise<void>) {
     const result = await runScript(async ctx => {
@@ -46,4 +48,30 @@ export async function toolkitLoc(ctx: QuestContext, x: number, z: number, ids: r
         entry.level === level && ids.includes(entry.id));
     if (!loc) throw new Error(`Could not find quest location ${ids.join('/')} at ${x}, ${z}.`);
     return loc;
+}
+
+export async function toolkitFight(ctx: QuestContext, target: NearbyNpc, done: () => boolean = () => false) {
+    const { bot, sdk } = ctx;
+    const life = sdk.getState()?.player?.lifeId;
+    const end = Date.now() + 90_000;
+    while (Date.now() < end && !done()) {
+        const state = sdk.getState();
+        const player = state?.player;
+        if (!player || player.isDead || player.lifeId !== life) throw new Error(`Lost the fight with ${target.name}.`);
+        const npc = state?.nearbyNpcs.find(entry => entry.index === target.index && entry.id === target.id);
+        if (!npc || npc.hp === 0) return;
+        const food = sdk.findInventoryItem(questFood);
+        if (food && player.hp <= player.maxHp * 0.55) {
+            const eaten = await bot.eatFood(food);
+            if (!eaten.success) throw new Error(eaten.message);
+        } else if (player.hp <= 3) {
+            throw new Error(`Low health fighting ${target.name}. Bring food before resuming.`);
+        }
+        if (!player.combat.inCombat) {
+            const action = await bot.attack(npc);
+            if (!action.success && !done()) throw new Error(action.message);
+        }
+        await sdk.waitForTicks(2);
+    }
+    if (!done()) throw new Error(`Timed out fighting ${target.name}.`);
 }

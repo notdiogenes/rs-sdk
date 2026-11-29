@@ -2844,6 +2844,7 @@
     };
     const checkboxOptionsFor = (task, finish) => (metaFor(task)?.options ?? []).filter(option => option.type === 'checkbox' &&
         (option.id !== 'finishOnEssenceExhausted' || finish?.type !== 'essence-exhausted'));
+    const playerOptionsFor = task => (metaFor(task)?.options ?? []).filter(option => option.type === 'player');
     const questChoices = () => planCatalog.filter(entry => entry.category === 'Quests');
     const draftCurrentIndex = () => planEditBase.index - removedCompletedIndexes.length;
     const canEditCompletePlan = () => planCanRemoveCompleted && planState?.status === 'complete' && planState.steps.length > 0;
@@ -3117,6 +3118,23 @@
             field.append(input, option.label);
             panel.append(field);
         }
+        for (const option of playerOptionsFor(step.task)) {
+            const input = node('input');
+            input.type = 'text';
+            input.required = true;
+            input.maxLength = 12;
+            input.pattern = '[A-Za-z0-9][A-Za-z0-9 ]{0,11}';
+            input.value = step.options?.[option.id] ?? '';
+            input.addEventListener('input', () => {
+                const value = input.value.trim();
+                if (value) (step.options ??= {})[option.id] = value;
+                else if (step.options) {
+                    delete step.options[option.id];
+                    if (!Object.keys(step.options).length) step.options = undefined;
+                }
+            });
+            panel.append(planField(option.label, input));
+        }
         if (step.task === 'craft-body-runes' && step.finish.type !== 'essence-exhausted' && planCanFinishOnEssenceExhausted === false) {
             panel.append(node('p', 'Restart the Fleet Desk worker from Updates to enable the rune essence finish option.', 'plan-quantity-hint'));
         }
@@ -3235,7 +3253,8 @@
             return 'Saving this change may stop the current task and start a different activity.';
         }
         if (checkboxOptionsFor(nextStep.task).some(({ id }) => id !== 'finishOnEssenceExhausted' &&
-            (oldStep.options?.[id] === true) !== (nextStep.options?.[id] === true))) {
+            (oldStep.options?.[id] === true) !== (nextStep.options?.[id] === true)) ||
+            playerOptionsFor(nextStep.task).some(({ id }) => oldStep.options?.[id] !== nextStep.options?.[id])) {
             return 'Saving this change may restart the current activity with the new options.';
         }
         if (JSON.stringify(oldStep.requirements) !== JSON.stringify(nextStep.requirements) || planEditBase.work?.inserted) {
@@ -3315,6 +3334,9 @@
                 row.append(node('small', finishLabel(step.finish, bankItem(metaFor(step.task)))));
                 for (const option of checkboxOptionsFor(step.task, step.finish)) {
                     if (step.options?.[option.id] === true) row.append(node('small', option.label));
+                }
+                for (const option of playerOptionsFor(step.task)) {
+                    if (step.options?.[option.id]) row.append(node('small', `${option.label} · ${step.options[option.id]}`));
                 }
             }
             if (editing !== 'new') {
