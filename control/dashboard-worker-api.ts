@@ -28,7 +28,11 @@ export type DashboardWorkerApiRuntime = {
     botRoster: Pick<ReturnType<typeof dashboardRoster>, 'create'> & Partial<Pick<ReturnType<typeof dashboardRoster>, 'register'>>;
     plans: Pick<ReturnType<typeof createPlanManager>, 'get' | 'list' | 'pause' | 'resume' | 'start' | 'update' | 'queueMining' |
         'activeUpdate' | 'requestUpdate' | 'cancelUpdate'> &
-        Partial<Pick<ReturnType<typeof createPlanManager>, 'supportsCompletedRemoval' | 'supportsFinishOnEssenceExhausted'>>;
+        Partial<Pick<ReturnType<typeof createPlanManager>, 'clear' | 'supportsCompletedRemoval' | 'supportsFinishOnEssenceExhausted'>>;
+    manualControl?: {
+        enabled(bot: string): boolean;
+        set(profile: ManagedProfile, enabled: boolean): Promise<void>;
+    };
     updateSource?: ActivityUpdateSource;
     standaloneUpdates?: StandaloneUpdates;
     runtimeGroups?: {
@@ -170,7 +174,7 @@ async function handleRuntimeGroups(request: Request, bot: string | null, session
 }
 
 async function handlePlan(request: Request, name: string | null, session: string | undefined,
-    { demo, botProfile, botRoster, plans, invalidateSnapshot, isPlanEditConflict, updateSource, runtimeGroups }: DashboardWorkerApiRuntime) {
+    { demo, botProfile, botRoster, plans, invalidateSnapshot, isPlanEditConflict, updateSource, runtimeGroups, manualControl }: DashboardWorkerApiRuntime) {
     const headers = { 'Cache-Control': 'no-store', ...(session ? { 'Set-Cookie': session } : {}) };
     const reply = (body: object, status = 200) => Response.json(body, { status, headers });
     const canRemoveCompleted = plans.supportsCompletedRemoval === true;
@@ -183,7 +187,8 @@ async function handlePlan(request: Request, name: string | null, session: string
         const catalog = canFinishOnEssenceExhausted ? planCatalog : planCatalog.map(entry => entry.id === 'craft-body-runes'
             ? { ...entry, options: entry.options?.filter(option => option.id !== 'finishOnEssenceExhausted') } : entry);
         return reply({ catalog, skills: trainingSkills, plan: profile && plans.get(profile.name),
-            canRemoveCompleted, canRegisterExisting, canFinishOnEssenceExhausted,
+            canRemoveCompleted, canRegisterExisting, canFinishOnEssenceExhausted, canClearPlan: typeof plans.clear === 'function',
+            manualControl: profile ? manualControl?.enabled(profile.name) : undefined,
             runtimeGroups: name === null ? runtimeGroups?.store.list() : undefined });
     }
     if (request.method !== 'POST') return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET, POST' } });
@@ -246,10 +251,19 @@ async function handlePlan(request: Request, name: string | null, session: string
     if (!profile) return reply({ error: 'Bot profile not found.' }, 404);
     try {
         let plan;
+        if ((body.action === 'start' || body.action === 'resume') && manualControl?.enabled(profile.name)) {
+            return reply({ error: 'Turn off Manual control on the bot card before starting a plan.' }, 409);
+        }
         if (body.action === 'pause') plan = await plans.pause(profile.name);
         else if (body.action === 'resume') plan = plans.resume(profile.name);
         else if (body.action === 'start') plan = plans.start(profile.name, parseSteps(body.steps));
-        else if (body.action === 'update') {
+        else if (body.action === 'clear') {
+            if (!plans.clear) return reply({ error: 'Restart the Fleet Desk worker from Updates to clear plans.' }, 503);
+            if (typeof body.expectedRevision !== 'string' || !body.expectedRevision) {
+                return reply({ error: 'Reload the current plan before clearing it.' }, 400);
+            }
+            plan = await plans.clear(profile.name, body.expectedRevision);
+        } else if (body.action === 'update') {
             if (typeof body.expectedRevision !== 'string' || !body.expectedRevision) {
                 return reply({ error: 'Reload the current plan before saving changes.' }, 400);
             }
@@ -293,12 +307,39 @@ async function handlePlan(request: Request, name: string | null, session: string
                 plan = plans.update(profile.name, editSteps(body.steps, retained, allowEmpty), saved.revision, removed);
             }
         } else if (body.action === 'queue-mining') plan = plans.queueMining(profile.name, parseSteps([body.step])[0]!);
-        else return reply({ error: 'Choose start, update, pause, resume, or queue mining.' }, 400);
+        else return reply({ error: 'Choose start, update, pause, resume, clear, or queue mining.' }, 400);
         invalidateSnapshot();
-        return reply({ bot: profile.name, plan, canRemoveCompleted }, body.action === 'pause' || body.action === 'update' ? 200 : 202);
+        return reply({ bot: profile.name, plan, canRemoveCompleted }, ['pause', 'update', 'clear'].includes(body.action) ? 200 : 202);
     } catch (error) {
         return reply({ error: error instanceof Error ? error.message : 'Could not update the plan.' },
             isPlanEditConflict(error) ? 409 : 400);
+    }
+}
+
+async function handleManualControl(request: Request, bot: string | null, session: string | undefined,
+    { demo, botProfile, manualControl, isPlanEditConflict }: DashboardWorkerApiRuntime) {
+    const headers = { 'Cache-Control': 'no-store', ...(session ? { 'Set-Cookie': session } : {}) };
+    const reply = (body: object, status = 200) => Response.json(body, { status, headers });
+    if (!session && !await demo.allowed(request)) return reply({ error: 'Sign in to change Manual control.' }, 401);
+    if (request.method !== 'GET' && request.method !== 'POST') {
+        return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET, POST' } });
+    }
+    if (!manualControl) return reply({ error: 'Restart the Fleet Desk worker from Updates to use Manual control.' }, 503);
+    try {
+        const profile = bot && await botProfile(bot);
+        if (!profile) return reply({ error: 'Bot profile not found.' }, 404);
+        if (request.method === 'POST') {
+            if (request.headers.get('Content-Type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json') {
+                return reply({ error: 'Send the Manual control setting as JSON.' }, 415);
+            }
+            const body = await request.json().catch(() => null);
+            if (typeof body?.enabled !== 'boolean') return reply({ error: 'Choose whether to enable Manual control.' }, 400);
+            await manualControl.set(profile, body.enabled);
+        }
+        return reply({ bot: profile.name, manualControl: manualControl.enabled(profile.name) });
+    } catch (error) {
+        return isPlanEditConflict(error) && error instanceof Error ? reply({ error: error.message }, 409)
+            : reply({ error: 'Manual control is temporarily unavailable.' }, 503);
     }
 }
 
@@ -355,6 +396,7 @@ export async function handleWorkerRequest(request: Request, runtime: DashboardWo
         const session = await sessions.authenticate(request).catch(() => undefined);
         const view = searchParams.get('view');
         const bot = searchParams.get('bot');
+        if (view === 'manual-control') return handleManualControl(request, bot, session, runtime);
         if (view === 'runtime-groups') {
             try { return await handleRuntimeGroups(request, bot, session, runtime); }
             catch { return Response.json({ error: 'Runtime groups are temporarily unavailable.' },

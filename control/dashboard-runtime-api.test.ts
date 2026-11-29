@@ -2,9 +2,55 @@ import { expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { dashboardDemo } from './dashboard-demo';
+import { fleetPage } from './dashboard-fleet-page';
 import { dashboardRuntimeGroups } from './dashboard-runtime-groups';
 import { dashboardSessions } from './dashboard-session';
 import { handleWorkerRequest, type DashboardWorkerApiRuntime } from './dashboard-worker-api';
+
+test('Manual control excludes a failed bot from attention and blocks new plans for that bot', async () => {
+    const manual = new Set<string>();
+    const runtime = {
+        sessions: { authenticate: async () => undefined },
+        demo: { allowed: async (request: Request) => request.headers.get('Authorization') === 'Bearer fixture' },
+        botProfile: async (bot: string) => bot.toLowerCase() === 'scout' ? { name: 'Scout' } : null,
+        botRoster: {},
+        plans: { get: () => null },
+        manualControl: {
+            enabled: (bot: string) => manual.has(bot),
+            async set({ name }: { name: string }, enabled: boolean) {
+                if (enabled) manual.add(name);
+                else manual.delete(name);
+            },
+        },
+    } as unknown as DashboardWorkerApiRuntime;
+    const call = (view: string, bot: string, body?: object, signedIn = true) => handleWorkerRequest(
+        new Request(`https://fleet.test/bots/activity?view=${view}&bot=${bot}`, {
+            method: body ? 'POST' : 'GET',
+            headers: { 'Content-Type': 'application/json', ...(signedIn && { Authorization: 'Bearer fixture' }) },
+            body: body && JSON.stringify(body),
+        }), runtime);
+    const page = (manualControl: boolean) => fleetPage({
+        nonce: 'fixture', questCatalog: [], fleetStyle: '', controls: '', refreshSeconds: 15, displayTimeZone: 'America/New_York',
+        data: { checkedAt: new Date().toISOString(), supportsManualControl: true, bots: [{
+            name: 'Scout', status: 'Unknown', activity: 'Plan blocked', lastActivity: null,
+            manualControl: manualControl ? true : undefined, control: { bot: 'Scout', running: false, failed: true },
+        }] },
+    });
+    expect((await call('manual-control', 'Scout', { enabled: true }, false)).status).toBe(401);
+    expect((await call('manual-control', 'Missing', { enabled: true })).status).toBe(404);
+    expect((await call('manual-control', 'Scout', { enabled: 'true' })).status).toBe(400);
+    expect(await (await call('manual-control', 'scout', { enabled: true })).json()).toEqual({ bot: 'Scout', manualControl: true });
+    expect(await (await call('manual-control', 'Scout')).json()).toMatchObject({ manualControl: true });
+    expect(await (await call('plan', 'Scout')).json()).toMatchObject({ manualControl: true, plan: null });
+    expect((await call('plan', 'Scout', { action: 'resume' })).status).toBe(409);
+    expect((await call('plan', 'Scout', { action: 'start' })).status).toBe(409);
+    const offline = page(manual.has('Scout'));
+    expect(offline).toContain('data-name="Scout" data-status="offline"');
+    expect(offline).toContain('data-manual-bot="Scout" aria-pressed="true"');
+    expect(offline).not.toContain('data-group="attention"');
+    expect(await (await call('manual-control', 'Scout', { enabled: false })).json()).toMatchObject({ manualControl: false });
+    expect(page(manual.has('Scout'))).toContain('data-name="Scout" data-status="attention"');
+});
 
 test('runtime group commands authenticate and affect only the selected account', async () => {
     const directory = await mkdtemp(join(process.cwd(), '.runtime-api-test-'));

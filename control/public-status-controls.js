@@ -155,6 +155,11 @@
         for (const selector of ['.bot-status', '.card-task', '[data-plan-bot]']) {
             replaceChanged(card.querySelector(selector), incoming.querySelector(selector));
         }
+        const manual = card.querySelector('[data-manual-bot]');
+        const nextManual = incoming.querySelector('[data-manual-bot]');
+        if (manual && nextManual) manual.setAttribute('aria-pressed', nextManual.getAttribute('aria-pressed'));
+        else if (manual) manual.remove();
+        else if (nextManual) card.querySelector('.card-actions').append(nextManual);
         const activity = card.querySelector('.last-activity');
         const nextActivity = incoming.querySelector('.last-activity');
         setText(activity.querySelector('span'), nextActivity.querySelector('span').textContent);
@@ -1583,7 +1588,8 @@
 
     async function request(path, payload, signal) {
         const headers = { Accept: 'application/json' };
-        const timeout = AbortSignal.timeout(['stop', 'pause', 'offline'].includes(payload?.action) ? 45000 : 15000);
+        const waitForStop = ['stop', 'pause', 'offline', 'clear'].includes(payload?.action) || path.includes('view=manual-control');
+        const timeout = AbortSignal.timeout(waitForStop ? 45000 : 15000);
         const options = {
             headers, credentials: 'same-origin', cache: 'no-store', redirect: 'error',
             signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
@@ -2776,6 +2782,7 @@
     const planEdit = planDialog.querySelector('#plan-edit');
     const planNew = planDialog.querySelector('#plan-new');
     const planCancelEdit = planDialog.querySelector('#plan-cancel-edit');
+    const planClear = planDialog.querySelector('#plan-clear');
     const planEditStatus = planDialog.querySelector('#plan-edit-status');
     const planSave = planDialog.querySelector('#plan-save');
     const planClose = planDialog.querySelector('#plan-close');
@@ -2792,6 +2799,8 @@
     let planBot = null;
     let planState = null;
     let planCanRemoveCompleted = false;
+    let planCanClear = false;
+    let planManualControl = false;
     let planCanRegisterExisting;
     let newBotRuntimeGroups;
     let planCanFinishOnEssenceExhausted;
@@ -3204,6 +3213,7 @@
     }
 
     function planEditMessage() {
+        if (planManualControl && editing !== 'update') return 'Turn off Manual control on the bot card to start or resume a plan.';
         if (editing !== 'update') return planSaved ? 'Changes saved.' : '';
         if (planConflict) return 'Cancel edits to load the latest plan.';
         if (planReview) {
@@ -3211,6 +3221,7 @@
             return planReview.checkpoint === 'unsupported' ? 'Pause this activity before saving reviewed settings.'
                 : 'Saving applies the reviewed settings at a safe point.';
         }
+        if (planCanClear && !draft.length) return 'Clear plan removes all saved activities.';
         if (!planCanRemoveCompleted && planEditBase.index > 0 && !planDraftDirty()) {
             return 'Restart the Fleet Desk worker from Updates to remove completed activities.';
         }
@@ -3258,12 +3269,16 @@
         planNew.disabled = planSubmitting || planReloading;
         planCancelEdit.hidden = !editing || (!planState && editing === 'new');
         planCancelEdit.disabled = planSubmitting;
+        planClear.hidden = !planCanClear || !!editing || !planState;
+        planClear.disabled = planSubmitting || planReloading;
         planClose.disabled = planSubmitting;
         planSave.hidden = !editing && (!planState || planState.status === 'complete');
         const clearingCompletedPlan = planEditBase?.status === 'complete' && removedCompletedIndexes.length > 0;
-        planSave.disabled = planSubmitting || planReloading || (!!editing && !draft.length && !clearingCompletedPlan) ||
+        const clearingPlan = editing === 'update' && planCanClear && !draft.length;
+        planSave.disabled = planSubmitting || planReloading || (!!editing && !draft.length && !clearingCompletedPlan && !clearingPlan) ||
+            (planManualControl && (editing === 'new' || !editing && planState?.status !== 'running')) ||
             (editing === 'update' && ((!planDraftDirty() && !planReview) || planConflict));
-        planSave.textContent = editing === 'update' ? planReview ? 'Save reviewed settings' : 'Save changes' : editing ? planBot ? 'Start plan' : 'Create bot and start'
+        planSave.textContent = editing === 'update' ? planReview ? 'Save reviewed settings' : clearingPlan ? 'Clear plan' : 'Save changes' : editing ? planBot ? 'Start plan' : 'Create bot and start'
             : planState?.status === 'running' ? 'Pause plan' : 'Resume plan';
         setText(planEditStatus, planEditMessage());
         setHidden(planEditStatus, !planEditStatus.textContent);
@@ -3340,14 +3355,16 @@
             planSkills = data.skills;
             planState = data.plan;
             planCanRemoveCompleted = data.canRemoveCompleted === true;
+            planCanClear = data.canClearPlan === true;
+            planManualControl = data.manualControl === true;
             planCanRegisterExisting = data.canRegisterExisting === true;
             if (!planBot) setNewBotGroups(data.runtimeGroups);
             planCanFinishOnEssenceExhausted = data.canFinishOnEssenceExhausted;
             let reviewChanged = false;
-            if (initialLoad) {
+            if (initialLoad || !planState && !editing) {
                 editing = planState ? null : 'new';
-                draft = editing ? [defaultStep()] : [];
-                planError.textContent = '';
+                draft = editing && !planBot ? [defaultStep()] : [];
+                planError.textContent = planBot && !planState ? 'No saved plan.' : '';
                 if (planReview) {
                     if (planState?.revision === planReview.planRevision && planReview.index >= planState.index &&
                         planState.steps[planReview.index]) {
@@ -3380,6 +3397,7 @@
         planReviewBaseline = undefined;
         planState = null;
         planCanRemoveCompleted = false;
+        planCanClear = planManualControl = false;
         planCanRegisterExisting = undefined;
         planCanFinishOnEssenceExhausted = undefined;
         draft = [];
@@ -3423,6 +3441,29 @@
         await sessionReady;
         if (!signedIn) { openSignIn(button); return; }
         openPlan(button.dataset.planBot || null);
+    });
+
+    onButtonClick('[data-manual-bot]', async button => {
+        await sessionReady;
+        if (!signedIn) { openSignIn(button); return; }
+        if (button.disabled) return;
+        const bot = button.dataset.manualBot;
+        const enabled = button.getAttribute('aria-pressed') !== 'true';
+        button.disabled = true;
+        try {
+            await request('/bots/activity?view=manual-control&bot=' + encodeURIComponent(bot), { enabled });
+            await refreshFleet(true);
+        } catch (error) {
+            if (error.status === 401) {
+                setSignedIn(false);
+                openSignIn(button);
+            } else {
+                setText(refreshStatus, error.message);
+                refreshStatus.hidden = false;
+            }
+        } finally {
+            button.disabled = false;
+        }
     });
 
     registerBotOpen.addEventListener('click', () => {
@@ -3543,14 +3584,16 @@
     planForm.addEventListener('submit', async event => {
         event.preventDefault();
         if (planSave.disabled || planSave.hidden) return;
+        if (editing === 'update' && planCanClear && !draft.length) {
+            await clearPlan(planEditBase);
+            return;
+        }
         if (planReview && planReviewBaseline === JSON.stringify(draft[planReview.index]) &&
             !window.confirm(`Use the displayed settings for step ${planReview.index + 1} with the new release?`)) return;
         if (editing && draft.some((step, index) => step.finish.type === 'forever' && index !== draft.length - 1)) {
             planError.textContent = 'Move the indefinite grind to the end of the plan.';
             return;
         }
-        clearTimeout(planWatch);
-        const version = ++planVersion;
         const action = editing === 'update' ? 'update' : editing ? planBot ? 'start' : 'create'
             : planState.status === 'running' ? 'pause' : 'resume';
         const payload = action === 'update' ? { action, steps: draft, expectedRevision: planEditBase.revision,
@@ -3558,6 +3601,21 @@
             ...(planReview && { reviewedStep: planReview.index, reviewedRevision: planReview.revision }) }
             : editing ? { action, steps: draft, ...(!planBot ? { name: planName.value.trim(),
                 ...(planGroup.value && { groupId: planGroup.value }) } : {}) } : { action };
+        await submitPlan(payload);
+    });
+    planClear.addEventListener('click', () => {
+        if (!planClear.disabled && !planClear.hidden) void clearPlan(planState);
+    });
+
+    async function clearPlan(plan) {
+        const message = plan.status === 'running' ? 'Pause the running activity and clear this plan?' : 'Clear all activities from this plan?';
+        if (window.confirm(message)) await submitPlan({ action: 'clear', expectedRevision: plan.revision });
+    }
+
+    async function submitPlan(payload) {
+        const { action } = payload;
+        clearTimeout(planWatch);
+        const version = ++planVersion;
         planSubmitting = true;
         renderPlanActions();
         try {
@@ -3569,16 +3627,26 @@
             planChanged = true;
             planSaved = action === 'update';
             planTitle.textContent = `Activity plan · ${planBot}`;
-            editing = planEditBase = null;
+            editing = action === 'clear' ? 'new' : null;
+            planEditBase = null;
+            if (action === 'clear') draft = [];
             removedCompletedIndexes = [];
             planReview = undefined;
             planConflict = false;
             renderPlan();
+            if (action === 'clear') {
+                planError.textContent = 'Plan cleared.';
+                planAdd.focus();
+            }
             if (data.awaitingCheckpoint) planError.textContent = 'Waiting for a safe point to apply the reviewed settings.';
             if (planState?.status === 'running') planWatch = setTimeout(() => void refreshPlan(version), 1500);
         } catch (error) {
             if (version === planVersion) {
                 if (action === 'update' && error.status === 409) planConflict = true;
+                if (action === 'clear' && error.status === 409) {
+                    if (editing === 'update') planConflict = true;
+                    else await refreshPlan(version);
+                }
                 if (action === 'create' && error.createdBot) {
                     planChanged = true;
                     planBot = error.createdBot;
@@ -3605,7 +3673,7 @@
                 renderPlanActions();
             }
         }
-    });
+    }
 
     installFleet();
 })();

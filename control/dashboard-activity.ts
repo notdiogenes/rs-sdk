@@ -69,11 +69,12 @@ export function createDashboardActivity(transport: typeof controllerRequest) {
         signal.throwIfAborted();
     }
 
-    async function startActivity(job: Start, auth: string, state: ControllerStatus) {
+    async function startActivity(job: Start, auth: string, state: ControllerStatus, manualControlEnabled?: (bot: string) => boolean) {
         try {
             if (!state.client) await command('/v1/client/start', auth, {});
             await waitForClient(job, auth);
             job.cancel.signal.throwIfAborted();
+            if (manualControlEnabled?.(job.bot)) return;
             await command('/v1/task/start', auth, { task: job.name });
         } catch (failure) {
             if (!job.cancel.signal.aborted) {
@@ -92,7 +93,8 @@ export function createDashboardActivity(transport: typeof controllerRequest) {
         await job?.done;
     }
 
-    async function handleActivity(request: Request, token: string, session?: string, expectedBot?: string) {
+    async function handleActivity(request: Request, token: string, session?: string, expectedBot?: string,
+        manualControlEnabled?: (bot: string) => boolean) {
         const reply = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
         if (request.method !== 'GET' && request.method !== 'POST') {
             return new Response(null, { status: 405, headers: { Allow: 'GET, POST' } });
@@ -124,13 +126,16 @@ export function createDashboardActivity(transport: typeof controllerRequest) {
             if (body.action !== 'start' || typeof body.task !== 'string' || !state.tasks.includes(body.task)) {
                 return reply({ error: 'Choose a configured activity.' }, 400);
             }
+            if (manualControlEnabled?.(state.bot)) {
+                return reply({ error: 'Turn off Manual control on the bot card before starting an activity.' }, 409);
+            }
             if (state.task || starting || state.client?.stopping) {
                 return reply({ error: 'Another activity or client operation is in progress.' }, 409);
             }
             startError = undefined;
             const job: Start = { bot: state.bot, name: body.task, cancel: new AbortController(), done: Promise.resolve() };
             starting = job;
-            job.done = startActivity(job, serviceAuth, state);
+            job.done = startActivity(job, serviceAuth, state, manualControlEnabled);
             return reply({ phase: 'starting', task: job.name }, 202);
         } catch (failure) {
             return reply({ error: failure instanceof Error ? failure.message : 'The controller did not respond.' }, 503);

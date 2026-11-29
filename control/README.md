@@ -105,6 +105,16 @@ The Fleet desk groups bots by recent game activity and connection or task
 issues. **Running** means combat is in progress or movement, XP gain, or
 a combat change was observed in the last two minutes. A running managed task
 without an observed effect for five minutes appears under **Needs attention**.
+Use **Manual control** on a bot's card when you take over the account. Fleet
+Desk moves the card into **Offline**, pauses its running plan, and blocks new
+activity launches and plan resumes for that bot. The toggle leaves the game
+client connected. The setting persists across worker restarts. Turn it off to
+restore normal status reporting, then resume a paused plan when ready.
+
+Use `GET /bots/activity?view=manual-control&bot=NAME` to read `manualControl`,
+or POST `{ "enabled": true }` or `{ "enabled": false }` to set it. Use a
+dashboard session or a control Bearer credential. Per-bot diagnostics and the
+plan API also report `manualControl`.
 
 With a dashboard session, **Quests** shows one row per bot, total quest points
 below each bot's name, and one column per Quest Journal entry. The dashboard
@@ -270,6 +280,9 @@ Use **Remove** on a completed activity, then save to remove it from the plan.
 Removing completed activities preserves the current task and credited time.
 A change to the current activity can also keep its task running when it needs
 the same task and launch settings. Pausing leaves its managed client online.
+Choose **Clear plan** to remove the saved plan and all its steps. Fleet Desk
+pauses a running plan before clearing it. The bot can stay in the fleet with
+no saved plan and can start a new one later.
 
 Use `GET /bots/activity?view=plan` to fetch the catalog, or add `&bot=NAME` to
 read a saved plan. A signed-in session or control Bearer credential can POST
@@ -284,7 +297,11 @@ with the bot query and the plan's current `revision` from GET. A stale revision
 returns `409`. When `canRemoveCompleted` is true, include `removedCompletedIndexes`
 with the original zero-based indexes of completed entries omitted from `steps`.
 Existing plans also accept `pause` and `resume`. Each catalog entry has a stable
-task ID, its ordered `selectors`, and the `finishModes` accepted by the worker.
+task ID. When `canClearPlan` is true, POST
+`{ "action": "clear", "expectedRevision": "..." }` with the bot query and the
+current plan revision. A successful clear returns `plan: null`.
+Each catalog entry provides its ordered `selectors` and the
+`finishModes` accepted by the worker.
 Use `trains` for level targets and `bankStockItem` for the item counted by a
 bank-total target. A step still uses the task ID in its saved plan, for example:
 
