@@ -480,10 +480,10 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   </div>
   <form id="audit-filters" class="audit-toolbar">
     <nav id="audit-views" aria-label="Activity views">
-      <button type="button" data-audit-mode="diagnostics" aria-pressed="false">Diagnostics</button>
       <button type="button" data-audit-mode="insights" aria-pressed="true">Insights</button>
       <button type="button" data-audit-mode="runs" aria-pressed="false">Runs</button>
       <button type="button" data-audit-mode="summary" aria-pressed="false">Summary</button>
+      <button type="button" data-audit-mode="diagnostics" aria-pressed="false">Diagnostics</button>
     </nav>
     <label>Bot <input id="audit-bot" list="audit-bots" maxlength="12" placeholder="All bots" autocomplete="off"></label>
     <datalist id="audit-bots">${roster.map(({ bot }) => `<option value="${escape(bot.name)}"></option>`).join('')}</datalist>
@@ -513,11 +513,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   <p id="audit-status" role="status" aria-live="polite"></p>
   </div>
   <div id="audit-scroll">
-    <div id="audit-diagnostics" hidden>
-      <table aria-label="Current bot diagnostics"><tbody id="diagnostics-current"></tbody></table>
-      <h3>Recent events</h3>
-      <ul id="diagnostics-events"></ul>
-    </div>
+    <div id="audit-diagnostics" hidden></div>
     <div id="audit-content"></div>
     <button type="button" id="audit-older" hidden>Load older</button>
   </div>

@@ -9,10 +9,11 @@ instructions, the first evidence query for a named bot is
 with an authorized credential or session. Use the supplied dashboard link's
 origin if applicable and URL-encode the bot name. Use Fleet Desk's browser
 view when interactive sign-in is needed or the user asks to inspect the UI.
-On a bot card, open **Diagnostics and audit history**. It opens **Diagnostics**
-for that bot. Use **Runs**, **Summary**, or **Insights** in the same dialog
-for its audit history. The toolbar's **Audit history** opens fleet-wide
-**Insights**. Choose a bot in the **Bot** field to inspect its diagnostics.
+On a bot card, open **Diagnostics and audit history** to see **Insights** for
+that bot. Use **Runs** or **Summary** for other audit views and the last tab,
+**Diagnostics**, for current status and recent events. The toolbar's **Audit
+history** opens fleet-wide **Insights**. Choose a bot in the **Bot** field to
+inspect its diagnostics.
 Follow the [hosted audit workflow](#audit-hosted-activities-over-https).
 Use GitHub after collecting the runtime evidence if you need the code at the
 run's revision or a requested fix. Use run links for findings about bot behavior.
@@ -198,8 +199,8 @@ workflow.
    review, stay within that scope. If a bot is blocked and the audit has no
    corresponding run, query `view=diagnostics&bot=NAME` and read the saved plan
    when the request permits them. For browser diagnostics, open
-   **Diagnostics and audit history** on the bot's card or use
-   `/bots?audit=1&mode=diagnostics&bot=NAME`. A blocked plan, an interrupted run,
+   **Diagnostics and audit history** on the bot's card and choose **Diagnostics**,
+   or use `/bots?audit=1&mode=diagnostics&bot=NAME`. A blocked plan, an interrupted run,
    and a failed script are distinct findings.
 3. **Make the supported change when requested.** Identify the script that
    produced the trace using its task ID and recorded revision. Read that

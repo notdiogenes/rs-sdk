@@ -48,7 +48,8 @@ test('renders one bot activity control and hosts diagnostics inside the audit di
     });
     expect(html.match(/data-audit-bot="Scout"/g)).toHaveLength(1);
     expect(html).toContain('aria-label="Diagnostics and audit history"');
-    expect(html).toMatch(/<dialog id="audit-dialog"[\s\S]*data-audit-mode="diagnostics"[\s\S]*id="diagnostics-current"[\s\S]*<\/dialog>/);
+    expect([...html.matchAll(/data-audit-mode="([a-z]+)"/g)].map(match => match[1])).toEqual(['insights', 'runs', 'summary', 'diagnostics']);
+    expect(html).toMatch(/<dialog id="audit-dialog"[\s\S]*data-audit-mode="diagnostics"[\s\S]*id="audit-diagnostics"[\s\S]*<\/dialog>/);
     expect(html).not.toMatch(/data-detail=|data-diagnostics=|id="(?:fleet-details|dashboard-diagnostics)"/);
 });
 
