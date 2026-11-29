@@ -378,9 +378,15 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         await walk(site.mine, site.teleport ? 4 : 8);
         if (site.teleport) {
             reportTaskActivity(`Teleporting to the rune essence mine with ${site.teleport}`);
-            await act('mining-essence-teleport', `Teleport with ${site.teleport}`, { npc: site.teleport },
-                () => bot.interactNpc(site.teleport!, /^teleport$/i));
-            await observe(state => insideEssenceMine(tile(state)), 12_000);
+            const npc = sdk.findNearbyNpc(site.teleport);
+            const option = npc?.optionsWithIndex.find(option => /^teleport$/i.test(option.text));
+            if (!npc || !option) throw new Error(`Could not find the Teleport option for ${site.teleport}.`);
+            await act('mining-essence-teleport', `Teleport with ${site.teleport}`, { npc: site.teleport }, async () => {
+                const dispatched = await sdk.sendInteractNpc(npc.index, option.opIndex);
+                if (!dispatched.success) return dispatched;
+                await observe(state => insideEssenceMine(tile(state)), 12_000);
+                return { success: true, message: 'Arrival in the rune essence mine confirmed.' };
+            });
         }
         auditEvent('milestone', 'mining-site-reached', { site: site.mine.name });
     }
