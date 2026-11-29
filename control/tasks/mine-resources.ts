@@ -16,6 +16,8 @@ const insideEssenceMine = (p: Tile) => Math.floor(p.x / 64) === 45 && Math.floor
 const canEat = (item: InventoryItem) => item.optionsWithIndex.some(option => /^eat$/i.test(option.text));
 const tile = (state: BotWorldState) => ({ x: state.player!.worldX, z: state.player!.worldZ });
 const skill = (state: BotWorldState) => state.skills.find(entry => entry.name === 'Mining');
+const miningLevelUp = (state: BotWorldState) => state.dialog?.isOpen &&
+    /advanced a mining level|your mining level is now/i.test(state.dialog.text ?? '');
 const fishingLevel = (state: BotWorldState) => state.skills.find(entry => entry.name === 'Fishing')?.level ?? 0;
 const hasPick = (state: BotWorldState) => [...state.inventory, ...state.equipment].some(item => item.id === pickaxe);
 
@@ -253,6 +255,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
                 : 'The rock tile has no active ore on rescan.';
             return { outcome: 'unconfirmed', message: reason };
         }
+        if (resource === 'essence' && miningLevelUp(current())) await bot.dismissBlockingUI();
         const before = current();
         const xp = skill(before)?.experience ?? 0;
         const count = quantity(before);
@@ -264,7 +267,9 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
             message.tick > before.tick && message.type === 0 && pattern.test(message.text))?.text;
         const refusal = (state: BotWorldState) =>
             feedback(state, /no (ore|minerals)|need a (pickaxe|mining level)|inventory is too full|can't reach|cannot reach/i);
-        const earned = (state: BotWorldState) => quantity(state) > count && (skill(state)?.experience ?? 0) > xp;
+        const gained = (state: BotWorldState, priorCount: number, priorXp: number) =>
+            quantity(state) > priorCount && (skill(state)?.experience ?? 0) > priorXp;
+        const earned = (state: BotWorldState) => gained(state, count, xp);
         const finished = (state: BotWorldState) => earned(state) || !!refusal(state);
         const swung = (state: BotWorldState) => !!feedback(state, /you swing your pick at the rock/i);
         const startTimeout = 6_000;
@@ -272,9 +277,32 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         if (!finished(started) && !swung(started)) {
             return { outcome: 'unconfirmed', message: 'No mining swing was observed after dispatch.' };
         }
-        const after = finished(started) ? started : await observe(finished, timeout - startTimeout).catch(() => current());
+        let after = finished(started) ? started : await observe(finished, timeout - startTimeout).catch(() => current());
         if (!earned(after)) {
             return { outcome: 'unconfirmed', message: refusal(after) || 'The swing started but did not yield ore and XP.' };
+        }
+        // The essence rock queues more swings server-side after the first yield.
+        while (resource === 'essence') {
+            if (miningLevelUp(after)) {
+                reportTaskActivity('Clearing the Mining level-up dialogue');
+                await bot.dismissBlockingUI();
+                auditEvent('milestone', 'mining-essence-level-up', { level: skill(after)?.baseLevel });
+                break;
+            }
+            if (after.inventory.length >= capacity || quantity(after) >= remaining) break;
+            if (selection.mode === 'bank') await checkpoint?.();
+            const priorCount = quantity(after);
+            const priorXp = skill(after)!.experience;
+            const next = await observe(state => gained(state, priorCount, priorXp) || miningLevelUp(state) || !!refusal(state), startTimeout)
+                .catch(() => current());
+            if (gained(next, priorCount, priorXp) || miningLevelUp(next)) {
+                after = next;
+                continue;
+            }
+            auditEvent('result', 'mining-essence-interrupted', {
+                rock: live.id, quantity: priorCount - count, message: refusal(next) || 'No further essence and Mining XP observed.',
+            });
+            break;
         }
         auditEvent('milestone', 'mining-product-confirmed', {
             resource, rock: live.id, x: live.x, z: live.z, quantity: quantity(after) - count,

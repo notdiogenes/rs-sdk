@@ -47,6 +47,100 @@ test('the Al Kharid mine and bank are reachable from the Lumbridge swamp without
     expect(miningTravelWaypoints(miningBanks.kharid, mine)).toEqual([]);
 });
 
+for (const interruption of ['none', 'level-up', 'inactive'] as const) {
+    test(`a rune essence load uses one click per uninterrupted mining session (${interruption})`, async () => {
+        const ore = { id: 1436, name: 'Rune essence', count: 1, slot: 0, optionsWithIndex: [] };
+        const rock = { id: 2491, x: 2913, z: 4833, distance: 1, optionsWithIndex: [{ text: 'Mine', opIndex: 1 }] };
+        const portal = { id: 2492, x: 2911, z: 4833, distance: 1, optionsWithIndex: [{ text: 'Exit', opIndex: 1 }] };
+        const state = {
+            inGame: true, tick: 1,
+            player: { worldX: miningBanks.east.x, worldZ: miningBanks.east.z, level: 0, hp: 99, maxHp: 99, isDead: false },
+            skills: [{ name: 'Mining', baseLevel: 61, experience: 300000 }],
+            questJournal: { 7335: 'complete' },
+            inventory: [], equipment: [{ id: 1275, name: 'Rune pickaxe' }],
+            bank: { isOpen: true, items: [{ ...ore, count: 100 }] },
+            dialog: { isOpen: false, text: '', options: [] },
+            nearbyLocs: [], nearbyPlayers: [], gameMessages: [],
+        } as unknown as BotWorldState;
+        const success = { success: true, message: '' };
+        const actions: string[] = [];
+        let mining = false;
+        const context = {
+            sdk: {
+                getState: () => state,
+                getStateAge: () => 0,
+                scanNearbyLocs: async () => state.nearbyLocs,
+                sendInteractLoc: async (_x: number, _z: number, id: number) => {
+                    if (id === rock.id) {
+                        expect(state.dialog.isOpen).toBe(false);
+                        actions.push('mine');
+                        mining = true;
+                    } else {
+                        expect(id).toBe(portal.id);
+                        actions.push('exit');
+                        mining = false;
+                        state.player!.worldX = 3253;
+                        state.player!.worldZ = 3401;
+                    }
+                    return success;
+                },
+                waitForCondition: async (check: (value: BotWorldState) => boolean) => {
+                    if (!check(state) && mining) {
+                        state.tick++;
+                        state.inventory.push({ ...ore, slot: state.inventory.length });
+                        state.skills[0]!.experience += 5;
+                        if (interruption !== 'none' && state.inventory.length === 1) {
+                            mining = false;
+                            if (interruption === 'level-up') {
+                                state.dialog.isOpen = true;
+                                state.dialog.text = 'Congratulations, you just advanced a mining level.';
+                            }
+                        }
+                    }
+                    if (!check(state)) {
+                        actions.push('no progress');
+                        throw new Error('No observed effect');
+                    }
+                    return structuredClone(state);
+                },
+            },
+            bot: {
+                walkTo: async (x: number, z: number) => {
+                    state.player!.worldX = x;
+                    state.player!.worldZ = z;
+                    return success;
+                },
+                interactNpc: async (name: string) => {
+                    expect(name).toBe('Aubury');
+                    actions.push('teleport');
+                    state.player!.worldX = 2912;
+                    state.player!.worldZ = 4833;
+                    state.nearbyLocs = [rock, portal] as BotWorldState['nearbyLocs'];
+                    return success;
+                },
+                dismissBlockingUI: async () => {
+                    expect(state.dialog.isOpen).toBe(true);
+                    actions.push('dismiss level-up');
+                    state.dialog.isOpen = false;
+                    state.dialog.text = '';
+                },
+                openBank: async () => { state.bank.isOpen = true; return success; },
+                closeBank: async () => { state.bank.isOpen = false; return success; },
+                depositItem: async () => {
+                    actions.push('deposit');
+                    state.bank.items[0]!.count += state.inventory.length;
+                    state.inventory = [];
+                    return success;
+                },
+            },
+        } as unknown as ScriptContext;
+        await mineResources(context, 'mine-essence-bank', 103);
+        const recovery = interruption === 'none' ? [] : [interruption === 'level-up' ? 'dismiss level-up' : 'no progress', 'mine'];
+        expect(actions).toEqual(['teleport', 'mine', ...recovery, 'exit', 'deposit']);
+        expect(state.bank.items[0]!.count).toBe(103);
+    });
+}
+
 for (const firstBankFails of [false, true]) {
     test(`setup resumes west of the toll gate with a bank fallback = ${firstBankFails}`, async () => {
         const gate = { x: 3267, z: 3227 };
