@@ -16,6 +16,7 @@ import { isControlMode, type ControlMode } from './dashboard-control-mode';
 import { hostedBotName } from './hosted-bot';
 import type { InventoryCommand, parseInventoryCommand } from '../sdk/inventory-command';
 import { parseFleetCommand, type CommandRecord, type FleetCommand } from './dashboard-commands';
+import type { DeferredDeposit, BankQueueRecord } from './dashboard-deferred-deposits';
 
 type BotWorker = ReturnType<typeof dashboardDemo>;
 export type RelaunchMode = 'safe' | 'immediate';
@@ -43,11 +44,13 @@ export type DashboardWorkerApiRuntime = {
     updateSource?: ActivityUpdateSource;
     commands?: {
         supportsTravel?: true;
-        latest(bot: string): Awaitable<CommandRecord | null>;
+        latest(bot: string): Awaitable<BankQueueRecord | null>;
         busy(bot: string): Awaitable<boolean>;
-        list?(): Awaitable<{ bot: string; command: CommandRecord }[]>;
+        list?(): Awaitable<{ bot: string; command: BankQueueRecord }[]>;
         runNow?(bot: string, id: string): Awaitable<CommandRecord>;
         submit(profile: ManagedProfile, command: FleetCommand): Promise<CommandRecord>;
+        queueAtBank?(bot: string, command: DeferredDeposit): Promise<BankQueueRecord>;
+        cancelQueued?(bot: string, id: string): Awaitable<CommandRecord>;
     };
     standaloneUpdates?: StandaloneUpdates;
     runtimeGroups?: {
@@ -393,7 +396,7 @@ async function handleCommand(request: Request, bot: string | null, session: stri
     }
     if (!session && !await demo.allowed(request)) return reply({ error: 'Sign in to send temporary commands.' }, 401);
     if (!commands) return reply({ error: 'Restart the Fleet Desk worker from Updates to enable temporary commands.' }, 503);
-    const capabilities = { canRunNow: !!commands.runNow, canTravel: commands.supportsTravel === true };
+    const capabilities = { canRunNow: !!commands.runNow, canTravel: commands.supportsTravel === true, canQueueAtBank: !!commands.queueAtBank };
     if (request.method === 'GET' && bot === null) {
         return commands.list ? reply({ commands: await commands.list(), ...capabilities })
             : reply({ error: 'Restart the Fleet Desk worker from Updates to monitor commands.' }, 503);
@@ -405,6 +408,11 @@ async function handleCommand(request: Request, bot: string | null, session: stri
         return reply({ error: 'Send the temporary command as JSON.' }, 415);
     }
     const body = await request.json().catch(() => null);
+    if (body?.action === 'cancel-queued') {
+        if (!commands.cancelQueued || typeof body.commandId !== 'string') return reply({ error: 'Choose a queued deposit.' }, 400);
+        try { return reply({ command: await commands.cancelQueued(profile.name, body.commandId) }); }
+        catch (error) { return reply({ error: error instanceof Error ? error.message : 'Could not cancel the deposit.' }, 409); }
+    }
     if (body?.action === 'run-now') {
         if (!commands.runNow) return reply({ error: 'Restart the Fleet Desk worker from Updates to run commands immediately.' }, 503);
         if (typeof body.commandId !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(body.commandId)) {
@@ -419,7 +427,14 @@ async function handleCommand(request: Request, bot: string | null, session: stri
     if (command.action === 'travel' && !capabilities.canTravel) {
         return reply({ error: 'Restart the Fleet Desk worker from Updates to enable travel commands.' }, 503);
     }
-    try { return reply({ command: await commands.submit(profile, command) }, 202); }
+    try {
+        if (body.queueAtBank === true) {
+            if (command.action !== 'deposit') return reply({ error: 'Only deposits can wait for a bank.' }, 400);
+            if (!commands.queueAtBank) return reply({ error: 'Queued deposits are unavailable on this supervisor.' }, 503);
+            return reply({ command: await commands.queueAtBank(profile.name, { ...command, action: 'deposit' }) }, 202);
+        }
+        return reply({ command: await commands.submit(profile, command) }, 202);
+    }
     catch (error) { return reply({ error: error instanceof Error ? error.message : 'The command could not be queued.' }, 409); }
 }
 

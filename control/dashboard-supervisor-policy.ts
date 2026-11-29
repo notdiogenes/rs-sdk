@@ -1,12 +1,14 @@
 import { parseInventoryCommand } from '../sdk/inventory-command';
 import { dashboardQuestPoints } from './dashboard-quests';
 import { handleWorkerRequest, type DashboardWorkerApiRuntime } from './dashboard-worker-api';
+import { deferredDeposits } from './dashboard-deferred-deposits';
 import { decodeResponse, encodeRequest, fleetRuntimeProtocol, type RuntimeCall } from './dashboard-runtime-transport';
 
 export { fleetSupervisorPolicyVersion as supervisorPolicyVersion } from './dashboard-runtime-transport';
 export const runtimeProtocol = fleetRuntimeProtocol;
 
-export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNullable<DashboardWorkerApiRuntime['updateSource']>) {
+export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNullable<DashboardWorkerApiRuntime['updateSource']>, stateDir?: string) {
+    const deposits = stateDir ? deferredDeposits(stateDir, call) : undefined;
     const runtime = {
         botProfile: name => call('findBot', name),
         botRoster: {
@@ -37,11 +39,24 @@ export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNull
         },
         commands: {
             supportsTravel: true,
-            latest: bot => call('command', bot),
+            latest: async bot => {
+                const command = await call('command', bot);
+                return deposits ? deposits.latest(bot, command) : command;
+            },
             busy: bot => call('commandBusy', bot),
-            list: () => call('commands'),
+            list: async () => {
+                const commands = await call('commands');
+                return deposits ? deposits.merge(commands) : commands;
+            },
             runNow: (bot, id) => call('runCommandNow', bot, id),
-            submit: (profile, command) => call('submitCommand', profile.name, command),
+            submit: async (profile, command) => {
+                if (deposits?.latest(profile.name, null)?.waitingForBank) {
+                    throw new Error('Cancel the queued deposit before sending a new command.');
+                }
+                return call('submitCommand', profile.name, command);
+            },
+            queueAtBank: deposits?.enqueue,
+            cancelQueued: deposits?.cancel,
         },
         controlMode: {
             current: bot => call('controlMode', bot),
@@ -97,5 +112,5 @@ export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNull
             decodeResponse(await call('botActivity', await encodeRequest(request), bot, session)),
     } satisfies DashboardWorkerApiRuntime;
 
-    return (request: Request) => handleWorkerRequest(request, runtime);
+    return Object.assign((request: Request) => handleWorkerRequest(request, runtime), { poll: deposits?.poll });
 }

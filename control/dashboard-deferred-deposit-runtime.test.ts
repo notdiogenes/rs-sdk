@@ -1,0 +1,109 @@
+import { expect, test } from 'bun:test';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import type { BotWorldState } from '../sdk/types';
+import type { CommandRecord, FleetCommand } from './dashboard-commands';
+import { deferredDeposits, type DeferredDeposit } from './dashboard-deferred-deposits';
+import type { RuntimeCall } from './dashboard-runtime-transport';
+
+const deposit = { action: 'deposit', items: [{ item: 'Law rune', quantity: 10, noted: false }] } satisfies DeferredDeposit;
+const booth = {
+    level: 1, distance: 2, reachable: true, name: 'Bank booth', optionsWithIndex: [{ text: 'Bank', opIndex: 1 }],
+};
+
+function fixture() {
+    const directory = mkdtempSync(join(process.cwd(), '.bank-queue-test-'));
+    const state = {
+        tick: 40, inGame: true, modalOpen: false,
+        player: { level: 1, isDead: false, hp: 30, maxHp: 30, combat: { inCombat: false, lastDamageTick: -1 } },
+        interface: { isOpen: false }, bank: { isOpen: false }, shop: { isOpen: false }, dialog: { isOpen: false },
+        nearbyLocs: [] as (typeof booth)[], nearbyNpcs: [],
+    };
+    let current: CommandRecord | null = null;
+    let submits = 0;
+    let lostReply = false;
+    let conflict = false;
+    const call = ((operation: string, bot: string, command: FleetCommand) => {
+        switch (operation) {
+            case 'commandBusy': return false;
+            case 'controlMode': return 'managed';
+            case 'activeUpdate': return { running: { supported: true } };
+            case 'findBot': return { name: bot, directory };
+            case 'command': return current;
+            case 'submitCommand':
+                submits++;
+                if (conflict) throw Object.assign(new Error('Checkpoint changed.'), { name: 'PlanEditConflict' });
+                current = { id: 'runtime-id', bot, command, status: 'waiting', message: 'Waiting for a checkpoint.' };
+                if (lostReply) throw new Error('Connection lost.');
+                return current;
+            default: throw new Error(operation);
+        }
+    }) as unknown as RuntimeCall;
+    const open = () => deferredDeposits(directory, call, async () => ({
+        state: state as unknown as BotWorldState, stateAge: 20, botStatus: 'active',
+    }));
+    return {
+        open, state, setLostReply: () => { lostReply = true; }, setConflict: (value: boolean) => { conflict = value; },
+        submits: () => submits, current: () => current, close: () => rmSync(directory, { recursive: true, force: true }),
+    };
+}
+
+test('a deposit waits through supervisor replacement and submits once at a usable bank', async () => {
+    const run = fixture();
+    try {
+        const first = run.open();
+        const queued = await first.enqueue('Scout', deposit);
+        expect(first.merge([])).toMatchObject([{ command: { id: queued.id, waitingForBank: true } }]);
+        await first.poll();
+        expect(run.submits()).toBe(0);
+
+        const restarted = run.open();
+        expect(restarted.latest('Scout', null)?.id).toBe(queued.id);
+        run.state.nearbyLocs = [{ ...booth, name: 'Closed bank booth' }];
+        await restarted.poll();
+        run.state.nearbyLocs = [booth];
+        run.state.bank.isOpen = true;
+        await restarted.poll();
+        expect(run.submits()).toBe(0);
+
+        run.state.bank.isOpen = false;
+        await Promise.all([first.poll(), restarted.poll()]);
+        expect(run.submits()).toBe(1);
+        expect(restarted.latest('Scout', run.current())).toMatchObject({ id: 'runtime-id', command: deposit });
+    } finally { run.close(); }
+});
+
+test('a checkpoint conflict leaves the deposit queued, and a lost acceptance is not replayed', async () => {
+    const run = fixture();
+    try {
+        const queue = run.open();
+        const queued = await queue.enqueue('Scout', deposit);
+        run.state.nearbyLocs = [booth];
+        run.setConflict(true);
+        await queue.poll();
+        expect(queue.latest('Scout', null)).toMatchObject({ id: queued.id, waitingForBank: true });
+        run.setConflict(false);
+        run.setLostReply();
+        await queue.poll();
+        expect(run.submits()).toBe(2);
+        const restarted = run.open();
+        await restarted.poll();
+        await restarted.poll();
+        expect(restarted.latest('Scout', run.current())?.id).toBe('runtime-id');
+        expect(run.submits()).toBe(2);
+    } finally { run.close(); }
+});
+
+test('cancelling a queued deposit prevents a later bank visit from dispatching it', async () => {
+    const run = fixture();
+    try {
+        const queue = run.open();
+        const queued = await queue.enqueue('Scout', deposit);
+        await expect(queue.enqueue('scout', deposit)).rejects.toThrow('already has');
+        expect(queue.cancel('Scout', queued.id).message).toBe('Queued deposit cancelled.');
+        run.state.nearbyLocs = [booth];
+        await queue.poll();
+        expect(queue.merge([])).toEqual([]);
+        expect(run.submits()).toBe(0);
+    } finally { run.close(); }
+});

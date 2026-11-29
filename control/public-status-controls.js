@@ -3514,11 +3514,14 @@
     const commandAdd = commandDialog.querySelector('#command-add-item');
     const commandTemplate = commandDialog.querySelector('#command-item-template');
     const commandRunNow = commandDialog.querySelector('#command-run-now');
+    const commandQueueBank = commandDialog.querySelector('#command-queue-bank');
+    const commandCancelQueued = commandDialog.querySelector('#command-cancel-queued');
     const commandStatuses = { waiting: 'Waiting', running: 'Running', succeeded: 'Completed', failed: 'Failed', uncertain: 'Unconfirmed' };
     const latestCommands = new Map();
     let commandView, commandPoll, commandRead;
     let commandVersion = 0;
     let canRunCommandNow = false;
+    let canQueueAtBank = false;
     const commandIsActive = command => command?.status === 'waiting' || command?.status === 'running' || !!command?.resuming;
     const commandMessage = command => command ? command.message + (command.resuming ? ' Resuming the prior activity…' : '') : '';
 
@@ -3548,8 +3551,8 @@
             if (!visible) continue;
             monitor.dataset.status = record.status;
             setText(monitor.querySelector('[data-command-label]'), commandLabel(bot, record));
-            setText(monitor.querySelector('[data-command-state]'), record.status === 'waiting' && record.immediate
-                ? 'Interrupting' : commandStatuses[record.status]);
+            setText(monitor.querySelector('[data-command-state]'), record.waitingForBank ? 'Queued'
+                : record.status === 'waiting' && record.immediate ? 'Interrupting' : commandStatuses[record.status]);
             setText(monitor.querySelector('[data-command-detail]'), commandMessage(record));
         }
     }
@@ -3559,6 +3562,7 @@
         commandVersion++;
         latestCommands.clear();
         canRunCommandNow = false;
+        setBankQueueAvailability(false);
         setTravelAvailability(false);
         if (commandDialog.open) commandDialog.close();
         renderCommandCards();
@@ -3571,6 +3575,7 @@
         commandRead = request('/bots/activity?view=command').then(data => {
             if (!signedIn || version !== commandVersion || !Array.isArray(data.commands)) return;
             canRunCommandNow = data.canRunNow === true;
+            setBankQueueAvailability(data.canQueueAtBank === true);
             setTravelAvailability(data.canTravel === true);
             latestCommands.clear();
             for (const { bot, command } of data.commands) latestCommands.set(bot, command);
@@ -3619,6 +3624,13 @@
         commandItems.hidden = travel;
         commandAdd.hidden = travel;
         for (const input of commandItems.querySelectorAll('input')) input.disabled = travel;
+        commandQueueBank.hidden = !(canQueueAtBank && commandAction.value === 'deposit');
+        commandQueueBank.disabled = commandQueueBank.hidden || commandSubmit.disabled;
+    }
+
+    function setBankQueueAvailability(supported) {
+        canQueueAtBank = supported;
+        commandActionChanged();
     }
 
     function setTravelAvailability(supported) {
@@ -3634,7 +3646,10 @@
         if (view !== commandView || view.writing) return;
         view.command = command;
         commandSubmit.disabled = commandIsActive(command);
-        commandRunNow.hidden = !(canRunCommandNow && command?.status === 'waiting' && !command.immediate);
+        commandQueueBank.disabled = commandQueueBank.hidden || commandSubmit.disabled;
+        commandCancelQueued.hidden = !(command?.waitingForBank && command.status === 'waiting');
+        commandCancelQueued.disabled = !!command?.bankQueueLocked;
+        commandRunNow.hidden = !(canRunCommandNow && command?.status === 'waiting' && !command.immediate && !command.waitingForBank);
         commandRunNow.disabled = false;
         commandStatus.textContent = commandMessage(command);
     }
@@ -3656,6 +3671,8 @@
         commandDialog.querySelector('#command-bots').replaceChildren(...names);
         commandDialog.querySelector('#command-title').textContent = 'Temporary command · ' + bot;
         commandSubmit.disabled = true;
+        commandQueueBank.disabled = true;
+        commandCancelQueued.hidden = true;
         commandRunNow.hidden = true;
         commandStatus.textContent = 'Loading command status…';
         commandDialog.showModal();
@@ -3664,6 +3681,7 @@
             const data = await request(view.path);
             if (view !== commandView || version !== commandVersion) return;
             canRunCommandNow = data.canRunNow === true;
+            setBankQueueAvailability(data.canQueueAtBank === true);
             setTravelAvailability(data.canTravel === true);
             showCommand(view, data.command);
         } catch (error) {
@@ -3672,6 +3690,11 @@
     });
     commandDialog.querySelector('[data-close]').addEventListener('click', () => commandDialog.close());
     commandDialog.addEventListener('close', () => { commandView = undefined; });
+    commandCancelQueued.addEventListener('click', async () => {
+        const view = commandView;
+        if (!view?.command?.waitingForBank || view.writing || commandCancelQueued.disabled) return;
+        await writeCommand(view, { action: 'cancel-queued', commandId: view.command.id });
+    });
     commandRunNow.addEventListener('click', async () => {
         const view = commandView;
         const record = view?.command;
@@ -3683,6 +3706,8 @@
     async function writeCommand(view, payload) {
         view.writing = true;
         commandSubmit.disabled = true;
+        commandQueueBank.disabled = true;
+        commandCancelQueued.disabled = true;
         commandRunNow.disabled = true;
         try {
             const { command } = await request(view.path, payload);
@@ -3693,6 +3718,7 @@
             view.writing = false;
             if (view === commandView) {
                 commandSubmit.disabled = !error.status || commandIsActive(view.command);
+                commandQueueBank.disabled = commandQueueBank.hidden || commandSubmit.disabled;
                 commandRunNow.disabled = true;
                 commandStatus.textContent = error.message;
             }
@@ -3732,7 +3758,8 @@
             quantity: row.querySelector('[data-command-quantity]').valueAsNumber,
             noted: row.querySelector('[data-command-noted]').checked,
         }));
-        await writeCommand(view, { action, items, ...(action === 'trade' && { partner: commandPartner.value.trim() }) });
+        await writeCommand(view, { action, items, ...(action === 'trade' && { partner: commandPartner.value.trim() }),
+            ...(event.submitter === commandQueueBank && action === 'deposit' && { queueAtBank: true }) });
     });
 
     const agentActivityDialog = document.querySelector('#agent-activity-dialog');

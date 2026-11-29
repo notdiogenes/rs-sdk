@@ -463,7 +463,10 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   </div></template>
   <p id="command-status" role="status" aria-live="polite"></p>
   <div class="dialog-actions"><button type="button" id="command-add-item">Add item</button>
-    <button type="button" id="command-run-now" hidden>Run now</button><button type="submit" id="command-submit">Send command</button></div>
+    <button type="button" id="command-cancel-queued" hidden>Cancel queued deposit</button>
+    <button type="button" id="command-run-now" hidden>Run now</button>
+    <button type="submit" id="command-submit">Send command</button>
+    <button type="submit" id="command-queue-bank" hidden disabled>Queue until bank is available</button></div>
 </form></dialog>
 <dialog aria-labelledby="activity-title"><form class="dialog-body">
   <h2 id="activity-title"></h2>
