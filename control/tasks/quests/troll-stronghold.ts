@@ -151,27 +151,32 @@ function needsPrayerRefill(ctx: QuestContext) {
 
 async function restoreBeforeClimb(ctx: QuestContext) {
     const { sdk, bot } = ctx;
+    if (needsPrayerRefill(ctx)) {
+        questPhase('troll-stronghold-prayer', 'Recharge Prayer at the Burthorpe altar');
+        const [x, z] = [2932, 3513];
+        await travel(ctx, [x, z], 2);
+        const altar = await toolkitLoc(ctx, x, z, [411]);
+        const before = prayerPoints(ctx);
+        const action = await bot.interactLoc(altar, /^pray-at$/i);
+        const restored = await sdk.waitForCondition(() => prayerPoints(ctx) > before, 8000, { expectedTimeout: true })
+            .catch(() => null);
+        const after = prayerPoints(ctx);
+        auditEvent('check', 'troll-stronghold-prayer-restored', { before, after, outcome: restored ? 'complete' : 'failed', message: action.message });
+        if (!restored || needsPrayerRefill(ctx)) throw new Error('The Burthorpe altar did not replenish enough Prayer for the route.');
+    }
+
     const p = position(ctx);
     if (p && p.hp <= p.maxHp * 0.7) {
+        questPhase('troll-stronghold-heal', 'Restore hitpoints before climbing');
         while ((position(ctx)?.hp ?? 0) < p.maxHp * 0.9) {
+            // Normal food can only be eaten once its two-tick cooldown has passed.
+            await sdk.waitForTicks(3);
             const food = sdk.findInventoryItem(questFood);
             if (!food) break;
             const eaten = await bot.eatFood(food);
             if (!eaten.success) throw new Error(eaten.message);
         }
     }
-    if (!needsPrayerRefill(ctx)) return;
-    questPhase('troll-stronghold-prayer', 'Recharge Prayer at the Burthorpe altar');
-    const [x, z] = [2932, 3513];
-    await travel(ctx, [x, z], 2);
-    const altar = await toolkitLoc(ctx, x, z, [411]);
-    const before = prayerPoints(ctx);
-    const action = await bot.interactLoc(altar, /^pray-at$/i);
-    const restored = await sdk.waitForCondition(() => prayerPoints(ctx) > before, 8000, { expectedTimeout: true })
-        .catch(() => null);
-    const after = prayerPoints(ctx);
-    auditEvent('check', 'troll-stronghold-prayer-restored', { before, after, outcome: restored ? 'complete' : 'failed', message: action.message });
-    if (!restored || needsPrayerRefill(ctx)) throw new Error('The Burthorpe altar did not replenish enough Prayer for the route.');
 }
 
 async function returnSouthForSupplies(ctx: QuestContext) {
