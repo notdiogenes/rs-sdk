@@ -22,7 +22,14 @@ export async function crossAt(ctx: QuestContext, stand: Tile, tile: Tile, id: nu
         await options.recovery?.();
         if (sdk.getDialog()?.isOpen) await continueDialog(ctx, options.choices);
         if (landed()) return;
-        await travel(ctx, stand, 0);
+        try {
+            await travel(ctx, stand, 0);
+        } catch (error) {
+            if (landed()) return;
+            throw error;
+        }
+        // The walker can activate a door while approaching its interaction tile.
+        if (landed()) return;
         const loc = await toolkitLoc(ctx, ...tile, typeof id === 'number' ? [id] : id);
         const action = await sdk.sendInteractLoc(loc.x, loc.z, loc.id, 1);
         if (!action.success && action.reason !== 'cant_reach') throw new Error(action.message);

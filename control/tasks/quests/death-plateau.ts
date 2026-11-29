@@ -65,7 +65,7 @@ async function surface(ctx: QuestContext) {
     const p = position(ctx);
     if (p?.level === 1) {
         if (inHaroldRoom(ctx)) {
-            await crossAt(ctx, [2906, 3542], [2906, 3543], [3747, 1535], () => !inHaroldRoom(ctx));
+            await crossAt(ctx, [2905, 3541], [2906, 3543], [3747, 1535], () => !inHaroldRoom(ctx));
         }
         if (p.worldZ > 3555) {
             await travel(ctx, [2897, 3567], 2);
