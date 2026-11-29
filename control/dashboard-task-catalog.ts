@@ -167,6 +167,10 @@ export const activityCatalog = {
             { id: 'arravPartner', type: 'player', label: 'Partner bot' },
         ],
     },
+    'plague-city': {
+        label: 'Plague City', category: 'Quests', usage: 'once', script: 'quests/plague-city.ts', journal: 7372,
+        verification: 'unverified',
+    },
     'train-hitpoints': {
         label: 'Train Hitpoints', category: 'Combat', usage: 'repeatable', script: 'train-hitpoints.ts', trains: ['Hitpoints'],
     },

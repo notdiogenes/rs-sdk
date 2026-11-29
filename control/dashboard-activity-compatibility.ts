@@ -26,7 +26,7 @@ const checkpointScripts = new Set([
 const questCombat = new Set(['quests/dragon-slayer.ts', 'quests/lost-city.ts']);
 const dragonScripts = new Set(['quests/dragon-slayer.ts', 'quests/dragon-maze-recovery.ts']);
 const toolkitQuestScripts = new Set(['quests/witchs-potion.ts', 'quests/demon-slayer.ts', 'quests/knights-sword.ts',
-    'quests/pirates-treasure.ts', 'quests/prince-ali-rescue.ts', 'quests/shield-of-arrav.ts']);
+    'quests/pirates-treasure.ts', 'quests/prince-ali-rescue.ts', 'quests/shield-of-arrav.ts', 'quests/plague-city.ts']);
 
 export function activityAffected(task: ActivityId, paths: readonly string[]): boolean {
     if (!isActivity(task)) return true;
