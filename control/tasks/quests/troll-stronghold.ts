@@ -193,16 +193,21 @@ async function defeatDad(ctx: QuestContext, accepted: boolean) {
     const { sdk } = ctx;
     questPhase('troll-stronghold-dad', 'Defeat Dad in the arena');
     await travel(ctx, [2908, 3614]);
-    if (!accepted) {
-        const approached = await ctx.bot.talkTo(/^(dad|troll champion)$/i);
-        if (approached.success || sdk.getDialog()?.isOpen) {
-            await continueDialog(ctx, [/i accept your challenge/i, ...doneTalking]);
-        } else {
-            const current = sdk.getNearbyNpcs().find(npc => npc.id === dadId);
-            if (!current?.inCombat && !position(ctx)?.combat.inCombat) throw new Error(approached.message);
-        }
-    }
     await withQuestProtection(ctx, ['protect_from_melee'], async () => {
+        if (!accepted) {
+            const beforeTalk = sdk.getState()?.tick ?? 0;
+            const approached = await ctx.bot.talkTo(/^(dad|troll champion)$/i);
+            if (approached.success || sdk.getDialog()?.isOpen) {
+                await continueDialog(ctx, [/i accept your challenge/i, ...doneTalking]);
+            } else {
+                // The arena hint can hide the accepted challenge in the journal.
+                const refused = sdk.getState()?.gameMessages.some(message => message.tick >= beforeTalk &&
+                    /^he doesn.t seem interested in talking right now\.$/i.test(message.text));
+                const alreadyFighting = sdk.getNearbyNpcs().find(npc => npc.id === dadId)?.inCombat || position(ctx)?.combat.inCombat;
+                if (!refused && !alreadyFighting) throw new Error(approached.message);
+                auditEvent('check', 'troll-stronghold-dad-challenge', { outcome: 'resume', refused, alreadyFighting });
+            }
+        }
         const { threat, plan, stillProtected } = protectedFight(ctx, dadFight);
         const state = await sdk.waitForCondition(s => !!availableQuestTarget(s, dadId), 10_000);
         const target = availableQuestTarget(state, dadId)!;
