@@ -30,7 +30,7 @@ export function toolkitJournal(ctx: QuestContext, journal: number, title: RegExp
 type Supply = { name: string; count: number; id?: number; stackable?: boolean };
 
 export async function toolkitSupplies(ctx: QuestContext, supplies: readonly Supply[], options: {
-    keep?: RegExp; bank?: readonly [number, number]; beforeBank?: () => Promise<void>; spareSlots?: number;
+    keep?: RegExp; bank?: readonly [number, number]; beforeBank?: () => Promise<void>; spareSlots?: number; walkTimeout?: number | null;
 } = {}) {
     const missing = (supply: Supply) => Math.max(0, supply.count - ctx.sdk.getInventory()
         .filter(item => supply.id === undefined ? itemNamed(supply.name).test(item.name) : item.id === supply.id)

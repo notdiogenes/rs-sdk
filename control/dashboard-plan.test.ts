@@ -99,7 +99,7 @@ test('rejects invalid plans and respects the game finish condition of one-time q
 
 test.each([
     ['imp-catcher', 7340], ['rune-mysteries', 7335], ['witchs-potion', 7348], ['demon-slayer', 7334],
-    ['knights-sword', 7346], ['pirates-treasure', 7341], ['prince-ali-rescue', 7342], ['shield-of-arrav', 7345],
+    ['knights-sword', 7346], ['pirates-treasure', 7341], ['prince-ali-rescue', 7342], ['shield-of-arrav', 7345], ['plague-city', 7372],
 ] as const)(
     '%s is labeled as unverified and finishes only when its journal reports completion', (task, journal) => {
         expect(planCatalog.find(entry => entry.id === task)).toMatchObject({
