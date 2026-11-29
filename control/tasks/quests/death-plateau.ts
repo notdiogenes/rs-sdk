@@ -1,6 +1,6 @@
 import { enterGnomeStronghold, inGnomeStronghold, leaveGnomeStronghold } from '../gnome-stronghold';
 import { auditEvent } from '../../../sdk/audit-trace';
-import { crossAt, hasItem, inTenzingHut, leaveTenzingHut, openTenzingHut, position, travel, type Tile } from './burthorpe-quest';
+import { crossAt, hasItem, inTenzingHut, leaveTenzingHut, openTenzingHut, position, reachDenulth, travel, type Tile } from './burthorpe-quest';
 import { deathPlateauProgress } from './death-plateau-progress';
 import { questSkill } from './quest-combat';
 import { changeFloor, continueDialog, lootFromNpc, prepareQuestStep, questPhase, talk, type QuestContext } from './shared';
@@ -25,7 +25,8 @@ const count = ({ sdk }: QuestContext, id: number) =>
     sdk.getInventory().filter(item => item.id === id).reduce((sum, item) => sum + item.count, 0);
 
 async function speak(ctx: QuestContext, at: Tile, npc: RegExp, choices: RegExp[] = []) {
-    await travel(ctx, at);
+    if (npc === denulth) await reachDenulth(ctx);
+    else await travel(ctx, at);
     await talk(ctx, npc, [...choices, ...finishTalking], 35);
 }
 

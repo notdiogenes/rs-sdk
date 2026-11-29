@@ -83,3 +83,16 @@ export async function leaveTenzingHut(ctx: QuestContext) {
         await crossTenzingGate(ctx, false);
     }
 }
+
+
+export async function reachDenulth(ctx: QuestContext) {
+    const inTent = () => {
+        const p = position(ctx);
+        return !!p && p.level === 0 && p.worldX >= 2893 && p.worldX <= 2898 && p.worldZ >= 3527 && p.worldZ <= 3530;
+    };
+    if (!inTent()) {
+        await travel(ctx, [2896, 3531], 0);
+        await travel(ctx, [2896, 3530], 0);
+    }
+    await travel(ctx, [2897, 3529], 1);
+}
