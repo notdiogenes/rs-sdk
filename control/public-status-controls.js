@@ -44,7 +44,7 @@
     const updatesAll = document.querySelector('#updates-all');
     const updatesList = document.querySelector('#updates-list');
     const workerRestart = document.querySelector('#worker-restart');
-    const workerRestartButton = document.querySelector('#worker-restart-button');
+    const workerRestartButtons = [...workerRestart.querySelectorAll('[data-restart-target]')];
     const workerRestartStatus = document.querySelector('#worker-restart-status');
     const auto = document.querySelector('#auto');
     const banks = document.querySelector('#banks');
@@ -2052,11 +2052,12 @@
     const updatesUrl = '/bots/activity?view=updates';
     const workerRestartUrl = '/bots/activity?view=worker-restart';
     const updateLabels = { review: 'Review required', available: 'Update available', current: 'Current' };
+    const workerRestartLabels = { legacy: 'Fleet Desk worker', supervisor: 'Fleet Desk supervisor', runtime: 'bot runtime' };
     const workerRestartMessages = {
-        idle: '',
-        restarting: 'Restarting the Fleet Desk worker…',
-        restarted: 'Fleet Desk worker restarted.',
-        failed: 'Fleet Desk could not confirm that the worker restarted.',
+        idle: () => '',
+        restarting: name => `Restarting the ${name}…`,
+        restarted: name => `The ${name} restarted.`,
+        failed: name => `Fleet Desk could not confirm that the ${name} restarted.`,
     };
     const workerRestartReadError = 'Could not check the worker restart status.';
     let updatesData;
@@ -2251,21 +2252,32 @@
         return Boolean(workerRestartWrite) || workerRestartData?.state === 'restarting';
     }
 
+    function workerRestartAvailable(target) {
+        return target === 'legacy' ? !!workerRestartData?.available && !workerRestartData.targets?.length
+            : !!workerRestartData?.targets?.includes(target);
+    }
+
     function renderWorkerRestart() {
-        const available = signedIn && workerRestartData?.available;
+        const available = signedIn && workerRestartButtons.some(button => workerRestartAvailable(button.dataset.restartTarget));
         const state = workerRestartData?.state ?? 'idle';
-        const note = signedIn ? workerRestartError || (available ? workerRestartMessages[state]
+        const label = workerRestartLabels[workerRestartData?.target ?? 'legacy'];
+        const note = signedIn ? workerRestartError || (available ? workerRestartMessages[state](label)
             : workerActivationNeeded && workerRestartData
                 ? 'The restart button needs to be enabled on this host.' : '') : '';
         setHidden(workerRestart, !(available || note));
-        setHidden(workerRestartButton, !available);
-        workerRestartButton.disabled = workerRestartPending() || updatesBusy;
+        for (const button of workerRestartButtons) {
+            setHidden(button, !signedIn || !workerRestartAvailable(button.dataset.restartTarget));
+            button.disabled = workerRestartPending() || updatesBusy;
+        }
         workerRestartStatus.dataset.error = String(Boolean(workerRestartError) || state === 'failed');
         setText(workerRestartStatus, note);
     }
 
     function acceptWorkerRestartStatus(data) {
-        if (typeof data.available !== 'boolean' || !Object.hasOwn(workerRestartMessages, data.state)) {
+        if (typeof data.available !== 'boolean' || !Object.hasOwn(workerRestartMessages, data.state) ||
+            (data.target !== undefined && !Object.hasOwn(workerRestartLabels, data.target)) ||
+            (data.targets !== undefined && (!Array.isArray(data.targets) ||
+                data.targets.some(target => target !== 'supervisor' && target !== 'runtime')))) {
             throw new Error('Worker restart status is unavailable.');
         }
         const wasRestarting = workerRestartData?.state === 'restarting';
@@ -2308,9 +2320,12 @@
         }
     }
 
-    async function restartWorker() {
-        if (!signedIn || !workerRestartData?.available || workerRestartPending() || updatesBusy) return;
-        if (!window.confirm('Restart the Fleet Desk worker? Active bot tasks will be interrupted. Saved running plans resume after the worker starts.')) return;
+    async function restartWorker(target) {
+        if (!signedIn || !workerRestartAvailable(target) || workerRestartPending() || updatesBusy) return;
+        const label = workerRestartLabels[target];
+        const impact = target === 'supervisor' ? 'Bots keep running.'
+            : 'Active bot tasks will be interrupted. Saved running plans resume after startup.';
+        if (!window.confirm(`Restart the ${label}? ${impact}`)) return;
         clearTimeout(workerRestartPoll);
         workerRestartRead?.abort();
         workerRestartRead = undefined;
@@ -2321,9 +2336,9 @@
         workerRestartWrite = write;
         workerRestartError = '';
         renderUpdates();
-        setText(workerRestartStatus, 'Requesting a worker restart…');
+        setText(workerRestartStatus, `Requesting a restart of the ${label}…`);
         try {
-            const data = await request(workerRestartUrl, { action: 'restart' });
+            const data = await request(workerRestartUrl, { action: 'restart', ...(target !== 'legacy' && { target }) });
             if (workerRestartWrite === write && signedIn) acceptWorkerRestartStatus(data);
         } catch (error) {
             if (workerRestartWrite !== write || !signedIn) return;
@@ -2355,7 +2370,9 @@
         void loadWorkerRestart();
     });
     updatesAll.addEventListener('click', () => void submitActivityUpdate('compatible'));
-    workerRestartButton.addEventListener('click', () => void restartWorker());
+    for (const button of workerRestartButtons) {
+        button.addEventListener('click', () => void restartWorker(button.dataset.restartTarget));
+    }
     updatesDialog.querySelector('#updates-close').addEventListener('click', () => updatesDialog.close());
     updatesDialog.addEventListener('close', () => {
         clearTimeout(updatesPoll);

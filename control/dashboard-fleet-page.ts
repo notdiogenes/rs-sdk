@@ -327,7 +327,9 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   <p id="updates-status" role="status" aria-atomic="true"></p>
   <ul id="updates-list" aria-label="Running and queued activities"></ul>
   <div id="worker-restart" class="worker-restart" hidden>
-    <button type="button" id="worker-restart-button" hidden>Restart Fleet Desk worker</button>
+    <button type="button" id="worker-restart-button" data-restart-target="legacy" hidden>Restart Fleet Desk worker</button>
+    <button type="button" data-restart-target="supervisor" hidden>Restart supervisor</button>
+    <button type="button" data-restart-target="runtime" hidden>Restart bot runtime</button>
     <p id="worker-restart-status" role="status" aria-atomic="true"></p>
   </div>
 </div></dialog>

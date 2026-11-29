@@ -64,7 +64,7 @@ dialog{border:1px solid var(--line);border-radius:11px;padding:0;background:var(
 #updates-dialog button:disabled{opacity:.52;cursor:default}
 #updates-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .worker-restart{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
-#worker-restart-button{border-color:#85504b;color:#ffbdb4}
+.worker-restart :is([data-restart-target=legacy],[data-restart-target=runtime]){border-color:#85504b;color:#ffbdb4}
 #worker-restart-status{font-size:13px;color:var(--muted)}
 #worker-restart-status[data-error=true]{color:#ffbdb4}
 #worker-restart-status:empty{display:none}
