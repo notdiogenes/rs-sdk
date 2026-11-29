@@ -19,6 +19,10 @@ refresh=rs-sdk-public-status-refresh
 worker=rs-sdk-fleet-workers
 worker_refresh=rs-sdk-fleet-workers-refresh
 maintenance=rs-sdk-fleet-maintenance
+if [[ -e /etc/systemd/system/$worker.service.d/50-runtime-split.conf ]]; then
+    echo 'Fleet Desk already uses a separate bot runtime. See control/README.md for supervisor and HTTPS restart setup.' >&2
+    exit 1
+fi
 socket=/run/rs-sdk-fleet-workers/worker.sock
 site=/etc/nginx/sites-enabled/rs-sdk-control-hostname
 include_dir=/etc/nginx/rs-sdk-control/https

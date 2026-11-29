@@ -19,7 +19,7 @@ case "$role" in
         ;;
     worker)
         # ExecStartPost records the new stamp after the service starts.
-        worker_stamp_version='Fleet Desk worker restart inputs v14'
+        worker_stamp_version='Fleet Desk worker restart inputs v15'
         if [[ "$3" == changed ]]; then
             if [[ ! -r "$stamp" ]] || ! IFS= read -r installed_version < "$stamp" ||
                 [[ "$installed_version" != "$worker_stamp_version" ]]; then
@@ -30,7 +30,9 @@ case "$role" in
         # belong here. The worker reloads plan policy and starts task scripts
         # from the selected release on demand.
         files=(
-            "$source_dir/dashboard-worker.ts" "$source_dir/dashboard-pathfinder.ts" "$source_dir/dashboard-supervisor.ts" "$source_dir/dashboard-monitor.ts"
+            "$source_dir/dashboard-worker.ts" "$source_dir/dashboard-pathfinder.ts" "$source_dir/dashboard-runtime.ts" "$source_dir/dashboard-monitor.ts"
+            "$source_dir/dashboard-runtime-api.ts" "$source_dir/dashboard-runtime-transport.ts"
+            "$source_dir/dashboard-task-policy-contract.ts"
             "$source_dir/dashboard-task-activity.ts" "$source_dir/dashboard-revisions.ts"
             "$source_dir/dashboard-task-update.ts" "$source_dir/task-update-safety.ts"
             "$source_dir/dashboard-activity.ts" "$source_dir/dashboard-control-mode.ts" "$source_dir/dashboard-session.ts" "$source_dir/dashboard-inventory.ts"

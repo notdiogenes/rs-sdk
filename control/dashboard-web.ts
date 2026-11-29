@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { Database } from 'bun:sqlite';
-import type { Snapshot } from './dashboard-supervisor';
+import type { Snapshot } from './dashboard-runtime';
 import type { ControllerStatus } from './dashboard-activity';
 import type { Plan } from './dashboard-plan-runner';
 import type { BankSnapshot } from './dashboard-fleet-stats';

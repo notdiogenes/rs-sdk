@@ -45,7 +45,7 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
             return category === 'Mining' || category === 'Fishing' || category === 'Smithing';
         }
         if (path === 'control/task-update-safety.ts' || path === 'control/tasks/update-checkpoint.ts') return checkpointScripts.has(script);
-        if (path === 'control/dashboard-worker-policy.ts') return true;
+        if (path === 'control/dashboard-worker-policy.ts' || path === 'control/dashboard-task-policy.ts') return true;
         if (path === 'control/dashboard-task-catalog.ts') return usesAdventure(script);
         if (path.startsWith('wiki/items/')) return script === 'train-cows.ts';
         if (!path.startsWith(taskDirectory)) return /^control\/(?!dashboard-|public-status)[^/]+\.[cm]?[jt]s$/.test(path);

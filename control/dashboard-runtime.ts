@@ -15,8 +15,8 @@ import { dashboardQuestPoints } from './dashboard-quests';
 import { dashboardAudit } from './dashboard-audit';
 import { dashboardDemo, isBundledTask, type DashboardPathfinding } from './dashboard-demo';
 import { activity, isActivity, parseActivityOptions } from './dashboard-task-catalog';
-import { handleWorkerRequest, type DashboardWorkerApiRuntime, type RelaunchMode, type RuntimeRelaunchResult } from './dashboard-worker-api';
-import type { DashboardWorkerUpdates } from './dashboard-worker-policy';
+import type { DashboardWorkerApiRuntime, RelaunchMode, RuntimeRelaunchResult } from './dashboard-worker-api';
+import type { DashboardWorkerUpdates } from './dashboard-task-policy-contract';
 import { createPlanManager, PlanEditConflict, type Plan } from './dashboard-plan-runner';
 import { dashboardRuntimeGroups, type RuntimeGroup } from './dashboard-runtime-groups';
 import { createDashboardRuntimePools } from './dashboard-runtime-pools';
@@ -52,7 +52,7 @@ export type Snapshot = { bots: Bot[]; checkedAt: string; supportsManualControl?:
 export type ManagedProfile = BotProfile & { worker?: ReturnType<typeof dashboardDemo> };
 type PrimaryFleet = { status: ControllerStatus; frame?: FleetStateFrame };
 
-export async function createDashboardSupervisor(botsDir: string, configDir: string, pathfinding?: DashboardPathfinding,
+export async function createDashboardRuntime(botsDir: string, configDir: string, pathfinding?: DashboardPathfinding,
     updates?: DashboardWorkerUpdates) {
     const token = (await Bun.file(join(configDir, 'token')).text()).trim();
     if (!/^[a-f0-9]{64}$/.test(token)) throw new Error('Invalid control API token');
@@ -596,7 +596,7 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
         try { audit.prune(); } catch { console.error('Activity audit retention check failed'); }
     }, 15 * 60_000).unref();
 
-    const apiRuntime: DashboardWorkerApiRuntime = {
+    const apiRuntime = {
         runtimeGroups: {
             store: groupStore,
             members: runtimeMembers,
@@ -634,12 +634,7 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
             return snapshot(fresh && cached ? Date.parse(cached.checkedAt) : after);
         },
         handlePrimaryActivity: (request, session) => handleActivity(request, token, session, undefined, manualControlEnabled),
-    };
+    } satisfies DashboardWorkerApiRuntime;
 
-    async function handle(request: Request) {
-        const handler = updates ? (await updates.load()).value.handleWorkerRequest : handleWorkerRequest;
-        return handler(request, apiRuntime);
-    }
-
-    return { runtimeDir, handle };
+    return { runtimeDir, execution: apiRuntime };
 }
