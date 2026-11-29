@@ -145,11 +145,20 @@ async function interact(ctx: QuestContext, x: number, z: number, ids: readonly n
 
 async function cross(ctx: QuestContext, loc: readonly [number, number], ids: readonly number[], arrived: () => boolean,
     stand: readonly [number, number] = loc, choices: RegExp[] = []) {
+    const { bot, sdk } = ctx;
     if (arrived()) return;
     await walkPlague(ctx, ...stand, 1);
     for (let attempt = 0; attempt < 4 && !arrived(); attempt++) {
-        await interact(ctx, ...loc, ids, choices);
-        if (await ctx.sdk.waitForCondition(arrived, 4000).catch(() => null)) return;
+        if (!sdk.getDialog()?.isOpen) await bot.interactLoc(await toolkitLoc(ctx, ...loc, ids));
+        try {
+            await continueDialog(ctx, choices);
+        } catch (error) {
+            if (!await sdk.waitForCondition(arrived, 4000).catch(() => null)) throw error;
+            await bot.closeInterface();
+            return;
+        }
+        // Scripted doors can open a conversation after the first interaction settles.
+        await sdk.waitForCondition(() => arrived() || sdk.getDialog()?.isOpen, 4000).catch(() => null);
     }
     if (arrived()) return;
     throw new Error(`Could not cross the Plague City passage at ${loc.join(', ')}.`);
