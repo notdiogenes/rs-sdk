@@ -163,13 +163,15 @@ managed game client if needed, waits for live game state, and launches the
 task. You can close the dialog while it is starting. **Stop activity**
 cancels a pending start or ends the task and keeps the client logged in.
 
-Select **Diagnostics** on a bot's card after signing in to see that bot's
-managed client and task,
-the latest task exit code, startup errors, game-state freshness, and the
-last movement and XP gain observed. For scripts that report an HP recovery
-pause, the panel shows the current HP and the level needed to resume. The dashboard samples every 15 seconds
-and saves recent lifecycle events across dashboard restarts. The panel uses
-the existing session and is read-only.
+Select **Diagnostics and audit history** on a bot's card after signing in.
+The dialog opens **Diagnostics** for the selected bot and shows its managed
+client and task, the latest task exit code, startup errors, game-state freshness,
+and the last movement and XP gain observed. For scripts that report an HP
+recovery pause, the panel shows the current HP and the level needed to resume.
+The dashboard samples every 15 seconds and saves recent lifecycle events
+across dashboard restarts. Use **Refresh**
+for another reading or switch to **Runs**, **Summary**, or **Insights** for
+that bot's audit history. The panel uses the existing session and is read-only.
 
 ## Optional bot configuration
 
@@ -543,12 +545,14 @@ It does not import earlier dashboard events or cover standalone and primary
 control Bearer credential.
 
 In Fleet Desk, open **Audit history** from the toolbar to browse the fleet, or
-from a bot's card to filter to that bot. Choose **Runs** for the timeline and
-retained evidence, **Summary** for grouped totals, or **Insights** for phase
+open **Diagnostics and audit history** from a bot's card to start with that
+bot's current diagnostics. Both open the same dialog. Choose **Runs** for the
+timeline and retained evidence, **Summary** for grouped totals, or **Insights** for phase
 time, outcomes, throughput, setbacks, and daily trends. Chart labels and
 ranked issues can open a representative trace. API requests use
 `format=json` by default. Use `format=html` to open the matching Fleet Desk
-view in a browser and prompt for dashboard sign-in when needed.
+view in a browser and prompt for dashboard sign-in when needed. A browser link
+to current diagnostics uses `/bots?audit=1&mode=diagnostics&bot=NAME`.
 
 An agent with the dashboard password can POST to the same audit URL with
 `Content-Type: application/json` and a JSON body containing `password`.

@@ -9,13 +9,6 @@
     const dialog = document.querySelector('[aria-labelledby="activity-title"]');
     const form = dialog.querySelector('form');
     const account = document.querySelector('#dashboard-account');
-    let diagnosticsTrigger;
-    let diagnosticsVersion = 0;
-    const diagnosticsDialog = document.querySelector('#dashboard-diagnostics');
-    const diagnosticsStatus = diagnosticsDialog.querySelector('#diagnostics-status');
-    const diagnosticsCurrent = diagnosticsDialog.querySelector('#diagnostics-current');
-    const diagnosticsEvents = diagnosticsDialog.querySelector('#diagnostics-events');
-    const diagnosticsRefresh = diagnosticsDialog.querySelector('#diagnostics-refresh');
     const signIn = document.querySelector('#dashboard-sign-in');
     const signInForm = signIn.querySelector('form');
     const password = signInForm.querySelector('#dashboard-password');
@@ -62,7 +55,6 @@
     const bankDetail = document.querySelector('#bank-item-detail');
     const bankBack = document.querySelector('#bank-back');
     let bankVersion = 0;
-    const detailsDialog = document.querySelector('#fleet-details');
     const skillStatsDialog = document.querySelector('#skill-stats-dialog');
     const skillStatsTitle = document.querySelector('#skill-stats-title');
     const skillStatsStatus = document.querySelector('#skill-stats-status');
@@ -287,6 +279,11 @@
         return Math.max(1, Math.ceil(questCatalog.length / bandCount));
     }
 
+    function botActivityButton(name) {
+        return `<button type="button" class="button" data-audit-bot="${escape(name)}"
+            aria-haspopup="dialog" aria-controls="audit-dialog" title="Diagnostics and audit history">${escape(name)}</button>`;
+    }
+
     function renderQuestGrid(visible, columns) {
         const headers = questCatalog.map(({ name }) =>
             `<th scope="col" class="quest-heading"><span class="quest-column-name">${escape(name)}</span></th>`);
@@ -306,7 +303,7 @@
                     <span aria-hidden="true">${mark.symbol}</span></td>`;
             });
             const account = `<th scope="row" class="quest-account">
-                <button type="button" class="button" data-detail="${escape(name)}">${escape(name)}</button>
+                ${botActivityButton(name)}
                 <small class="quest-account-meta">
                     <a class="quest-points" href="${escape(hiscore)}" target="_blank" rel="noopener"
                         title="${scoreSource} · ${escape(labelTime(score?.checkedAt))}">${points} QP</a>
@@ -350,8 +347,6 @@
             panel.innerHTML = renderQuestGrid(visible, shownQuestColumns);
             return;
         }
-        const detail = ({ name }) =>
-            `<button type="button" class="button" data-detail="${escape(name)}">${escape(name)}</button>`;
         const columns = [['Account', 'Account'], ['QP', 'Quest points'], ['CB', 'Combat level'], ['TOT', 'Total level'],
             ...skills.map(([name, short]) => [short, name]), ['Last sampled', 'Last sampled']];
         const entries = visible.map(row => {
@@ -368,7 +363,7 @@
         });
         panel.innerHTML = table(columns.map(([short, long], index) => `<button type="button" data-sort="${index}"
             title="${long}">${short}${index === key ? (direction === 1 ? ' ↑' : ' ↓') : ''}</button>`),
-            entries.map(({ row, values }) => [detail(row), ...values.slice(1, -1).map(value => value === 99
+            entries.map(({ row, values }) => [botActivityButton(row.name), ...values.slice(1, -1).map(value => value === 99
                 ? '<strong class="points">99</strong>' : number(value)), escape(labelTime(values.at(-1)))]),
             'Scrollable skill levels') + '<p class="table-caption">Last observed base levels. Offline bots retain their latest snapshot.</p>';
         panel.querySelectorAll('thead th')[key].setAttribute('aria-sort', direction === 1 ? 'ascending' : 'descending');
@@ -763,28 +758,6 @@
         void loadInventory();
     }
 
-    function openDetails(name) {
-        const card = cards.find(element => element.dataset.name === name);
-        if (!card) return;
-        const row = stats.get(name);
-        const snapshot = row?.skills;
-        document.querySelector('#fleet-details-title').textContent = name;
-        const status = card.querySelector('.bot-status');
-        document.querySelector('#fleet-details-status').textContent = [status.textContent.trim(), status.title].filter(Boolean).join(' · ');
-        const report = document.querySelector('#fleet-details-content');
-        report.replaceChildren();
-        for (const element of card.querySelectorAll('.task-line, .last-activity, .facts, .location-line, .skills')) {
-            report.append(element.cloneNode(true));
-        }
-        const summary = document.createElement('p');
-        summary.className = 'table-caption';
-        summary.textContent = snapshot ? `Total level ${number(skillTotal(snapshot))} · Sampled ${labelTime(snapshot.at)}`
-            : 'No skill snapshot has been reported.';
-        report.append(summary);
-        clearTimeout(refresh);
-        detailsDialog.showModal();
-    }
-
     function showSkillStats(name) {
         const snapshot = stats.get(name)?.skills;
         skillStatsGrid.hidden = !snapshot;
@@ -856,7 +829,7 @@
                 selectTab(tabs[next], true);
             });
         }
-        for (const modal of [banksDialog, detailsDialog, inventoryDialog, skillStatsDialog]) {
+        for (const modal of [banksDialog, inventoryDialog, skillStatsDialog]) {
             modal.querySelector('[data-close]').addEventListener('click', () => modal.close());
             modal.addEventListener('close', scheduleRefresh);
         }
@@ -924,14 +897,10 @@
                 document.querySelector(`[data-sort="${key}"]`)?.focus();
                 return;
             }
-            if (button !== banks && !button.matches('[data-bank], [data-detail], [data-inventory], [data-skill-stats], [data-diagnostics], [data-unlock]')) return;
+            if (button !== banks && !button.matches('[data-bank], [data-inventory], [data-skill-stats], [data-unlock]')) return;
             await sessionReady;
             if (!signedIn) {
                 openSignIn(button.hasAttribute('data-unlock') ? undefined : button);
-                return;
-            }
-            if (button.dataset.diagnostics) {
-                openDiagnostics(button);
                 return;
             }
             if (button.dataset.inventory) {
@@ -942,12 +911,7 @@
                 void openSkillStats(button.dataset.skillStats);
                 return;
             }
-            if (!signedIn) return;
-            if (button.dataset.detail) {
-                await fleetDataReady;
-                if (!signedIn) return;
-                openDetails(button.dataset.detail);
-            } else if (button === banks || button.dataset.bank) {
+            if (button === banks || button.dataset.bank) {
                 openBanks(button.dataset.bank);
             }
         });
@@ -1051,7 +1015,7 @@
         signInSubmit.disabled = needsLink;
         password.disabled = needsLink;
         signInMessage.textContent = needsLink ? 'Open your one-time dashboard setup link.'
-            : auditPending || button?.matches('#audit-open,[data-audit-bot]') ? 'Sign in to open the audit history.'
+            : auditPending || button?.matches('#audit-open,[data-audit-bot]') ? 'Sign in to view diagnostics and audit history.'
             : button === monitorButton ? 'Sign in to open the resource monitor.'
             : button?.matches('[data-runtime-bot]') ? 'Sign in to manage this bot’s runtime group.'
             : button === updatesButton ? 'Sign in to review activity updates.' : '';
@@ -1084,8 +1048,13 @@
     const auditStatus = document.querySelector('#audit-status');
     const auditScroll = document.querySelector('#audit-scroll');
     const auditContent = document.querySelector('#audit-content');
+    const auditDiagnostics = document.querySelector('#audit-diagnostics');
+    const diagnosticsCurrent = auditDiagnostics.querySelector('#diagnostics-current');
+    const diagnosticsEvents = auditDiagnostics.querySelector('#diagnostics-events');
+    const auditApply = auditForm.querySelector('#audit-apply');
+    const auditHistoryFields = [...auditForm.querySelectorAll('[data-audit-history]')];
     const auditOlder = document.querySelector('#audit-older');
-    const auditLink = new URLSearchParams(location.search);
+    let auditLink = new URLSearchParams(location.search);
     let auditPending = auditLink.has('audit');
     let auditRun = '';
     let auditMode = 'insights';
@@ -1279,6 +1248,82 @@
         auditCopy.textContent = 'Copy link';
     }
 
+    async function loadDiagnostics() {
+        const version = ++auditVersion;
+        const bot = auditBot.value.trim();
+        const scope = new URLSearchParams({ mode: 'diagnostics', bot });
+        auditAppliedScope = undefined;
+        auditTitle.textContent = bot ? `Diagnostics · ${bot}` : 'Diagnostics';
+        auditScroll.scrollTop = 0;
+        auditOlder.hidden = true;
+        auditCopy.disabled = true;
+        if (!bot) {
+            auditStatus.textContent = 'Choose a bot to view diagnostics.';
+            return;
+        }
+        auditStatus.textContent = 'Loading diagnostics…';
+        try {
+            const { reading, history } = await request('/bots/activity?view=diagnostics&bot=' + encodeURIComponent(bot));
+            if (!auditDialog.open || version !== auditVersion) return;
+            const controller = reading?.controller;
+            const game = reading?.game;
+            const player = game?.player;
+            const exit = controller?.lastTask;
+            const rows = [
+                ['Bot', reading?.bot ?? bot],
+                ['Controller', controller ? 'Responding' : 'Unavailable'],
+                ['Managed client', controller?.client ? (controller.client.stopping ? 'Stopping' : 'Running since ' + labelTime(controller.client.startedAt)) : controller ? 'Stopped' : 'Unknown'],
+                ['Activity', controller?.task?.activity ?? controller?.task?.name ??
+                    (controller?.starting ? 'Starting ' + controller.starting : controller ? 'Idle' : 'Unknown')],
+                ['Waiting for', controller?.task?.recovery
+                    ? `HP recovery to ${controller.task.recovery.resumeAt} HP · since ${labelTime(controller.task.recovery.since)}` : '—'],
+                ['Activity started', labelTime(controller?.task?.startedAt)],
+                ['Last task exit', exit ? exit.name + ' · code ' + exit.exitCode + ' · ' + labelTime(exit.finishedAt) : '—'],
+                ['Last start error', controller?.startError ?? '—'],
+                ['Game state', game ? game.availability + (game.stateAgeMs == null ? '' : ' · ' + game.stateAgeMs + ' ms old at sample') : '—'],
+                ['Game tick', game?.tick ?? '—'],
+                ['Position', player ? 'X ' + player.x + ', Z ' + player.z + (player.plane == null ? '' : ' · Plane ' + player.plane) : '—'],
+                ['Health / combat', player ? player.hp + '/' + player.maxHp + (player.inCombat ? ' · In combat' : ' · Out of combat') : '—'],
+                ['Last movement observed', labelTime(reading?.movedAt)],
+                ['Last XP gain observed', labelTime(reading?.gainedXpAt)],
+            ];
+            diagnosticsCurrent.replaceChildren(...rows.map(([label, value]) => {
+                const row = document.createElement('tr');
+                const heading = document.createElement('th');
+                heading.scope = 'row';
+                heading.textContent = label;
+                row.append(heading);
+                row.insertCell().textContent = value;
+                return row;
+            }));
+            diagnosticsEvents.replaceChildren(...(history.length ? history : [{ message: 'No events recorded yet.' }]).map(({ at, message }) => {
+                const entry = document.createElement('li');
+                if (at) {
+                    const time = document.createElement('time');
+                    time.dateTime = at;
+                    time.textContent = labelTime(at) + ' · ';
+                    entry.append(time);
+                }
+                entry.append(message);
+                return entry;
+            }));
+            auditDiagnostics.hidden = false;
+            auditStatus.textContent = 'Sampled ' + labelTime(reading?.checkedAt);
+            updateAuditLink(scope, {});
+        } catch (error) {
+            if (!auditDialog.open || version !== auditVersion) return;
+            if (error.status === 401) {
+                auditLink = new URLSearchParams({ audit: '1', ...Object.fromEntries(scope) });
+                auditPending = true;
+                setSignedIn(false);
+                auditDialog.close();
+                openSignIn();
+            } else {
+                auditStatus.textContent = error.message;
+            }
+        }
+    }
+
     async function loadAudit(older = false, firstBefore, firstLimit) {
         const version = ++auditVersion;
         const scope = (auditRun || older) && auditAppliedScope ? auditAppliedScope : auditScopeParams();
@@ -1385,7 +1430,7 @@
         auditClearEvent.hidden = !auditEvent || Boolean(auditOperation);
     }
 
-    function showAuditRun({ run = '', phase = '', event = '', kind, operation = '', before, limit } = {}) {
+    function showAuditView({ run = '', phase = '', event = '', kind, operation = '', before, limit } = {}) {
         auditRun = run;
         auditEvent = event;
         auditOperation = operation;
@@ -1396,6 +1441,12 @@
         auditCursor = null;
         auditForm.hidden = Boolean(run);
         auditRunTools.hidden = !run;
+        auditContent.hidden = !run && auditMode === 'diagnostics';
+        auditDiagnostics.hidden = true;
+        if (auditContent.hidden) {
+            void loadDiagnostics();
+            return;
+        }
         auditBack.textContent = 'Back to ' + ({ insights: 'Insights', summary: 'Summary', runs: 'runs' })[auditMode];
         updateAuditRunTools();
         auditTitle.textContent = run ? 'Audit run' : 'Activity audit';
@@ -1409,34 +1460,42 @@
         auditBot.value = params.get('bot') || '';
         auditTask.value = params.get('task') || '';
         auditDays.value = params.get('days') || '35';
-        auditMode = ['summary', 'runs'].includes(params.get('mode')) ? params.get('mode') : 'insights';
+        const mode = params.get('mode');
+        auditMode = mode === 'diagnostics' && !params.has('run') ? mode
+            : ['summary', 'runs'].includes(mode) ? mode : 'insights';
         auditSummaryPhase.value = !params.has('run') || params.has('runPhase') ? params.get('phase') || '' : '';
         auditRevision.value = params.get('revision') || '';
         auditBaseline.value = params.get('baseline') || '';
         showAuditFilters();
         if (!auditDialog.open) auditDialog.showModal();
-        showAuditRun({ run: params.get('run') || '', phase: params.get('runPhase') ?? params.get('phase') ?? '',
+        showAuditView({ run: params.get('run') || '', phase: params.get('runPhase') ?? params.get('phase') ?? '',
             event: params.get('event') || '', kind: params.get('kind') ?? undefined, operation: params.get('operation') || '',
             before: params.get('before'), limit: params.get('limit') });
     }
 
-    auditForm.addEventListener('submit', event => { event.preventDefault(); showAuditRun(); });
+    auditForm.addEventListener('submit', event => { event.preventDefault(); showAuditView(); });
     function showAuditFilters() {
-        auditSummaryPhaseField.hidden = auditSummaryPhase.disabled = auditMode === 'runs';
+        const diagnostics = auditMode === 'diagnostics';
+        auditBot.placeholder = diagnostics ? 'Choose a bot' : 'All bots';
+        auditApply.textContent = diagnostics ? 'Refresh' : 'Apply';
+        for (const field of auditHistoryFields) {
+            field.hidden = field.querySelector('input').disabled = diagnostics;
+        }
+        auditSummaryPhaseField.hidden = auditSummaryPhase.disabled = diagnostics || auditMode === 'runs';
         auditBaseline.disabled = auditBaselineField.hidden = auditMode !== 'insights';
         for (const button of auditViewButtons) button.setAttribute('aria-pressed', String(button.dataset.auditMode === auditMode));
     }
     for (const button of auditViewButtons) button.addEventListener('click', () => {
         auditMode = button.dataset.auditMode;
         showAuditFilters();
-        if (auditForm.reportValidity()) showAuditRun();
+        if (auditForm.reportValidity()) showAuditView();
     });
     auditContent.addEventListener('click', event => {
         const button = event.target.closest('button');
         if (!button) return;
         const data = button.dataset;
         if (data.auditRun) {
-            showAuditRun({ run: data.auditRun, phase: data.auditPhase, event: data.auditEvent, kind: data.auditKind || undefined });
+            showAuditView({ run: data.auditRun, phase: data.auditPhase, event: data.auditEvent, kind: data.auditKind || undefined });
             auditBack.focus();
         } else if (data.auditOperation) {
             auditOperation = data.auditOperation;
@@ -1463,8 +1522,11 @@
     auditDialog.addEventListener('close', () => {
         auditVersion++;
         auditContent.replaceChildren();
+        diagnosticsCurrent.replaceChildren();
+        diagnosticsEvents.replaceChildren();
+        auditCopy.disabled = true;
         auditOlder.hidden = true;
-        if (new URLSearchParams(location.search).has('audit')) history.replaceState(null, '', '/bots');
+        if (!auditPending && new URLSearchParams(location.search).has('audit')) history.replaceState(null, '', '/bots');
         scheduleRefresh();
     });
     auditOlder.addEventListener('click', () => loadAudit(true));
@@ -1492,13 +1554,14 @@
             auditRevision.value = auditAppliedScope.get('revision') || '';
             auditBaseline.value = auditAppliedScope.get('baseline') || '';
         }
-        showAuditRun();
+        showAuditView();
         auditViewButtons.find(button => button.dataset.auditMode === auditMode)?.focus();
     });
     onButtonClick('#audit-open,[data-audit-bot]', async button => {
         await sessionReady;
         if (!signedIn) return openSignIn(button);
-        openAudit(new URLSearchParams(button.dataset.auditBot ? { bot: button.dataset.auditBot } : {}));
+        const bot = button.dataset.auditBot;
+        openAudit(new URLSearchParams(bot ? { bot, mode: 'diagnostics' } : {}));
     });
 
     const sessionReady = request('/bots/activity?session=status')
@@ -1538,7 +1601,7 @@
             auditPending = false;
             history.replaceState(null, '', '/bots');
         }
-        if (!dialog.open && !diagnosticsDialog.open) scheduleRefresh();
+        if (!dialog.open && !auditDialog.open) scheduleRefresh();
     });
     signInForm.addEventListener('submit', async event => {
         event.preventDefault();
@@ -2664,87 +2727,6 @@
         if (monitorDialog.open) monitorCopyTimer = setTimeout(() => setText(status, ''), 2500);
     });
     new ResizeObserver(drawMonitorChart).observe(monitorCanvas);
-
-    async function loadDiagnostics() {
-        const version = ++diagnosticsVersion;
-        const bot = diagnosticsTrigger.dataset.diagnostics;
-        diagnosticsRefresh.disabled = true;
-        diagnosticsStatus.textContent = 'Loading diagnostics…';
-        try {
-            const { reading, history } = await request('/bots/activity?view=diagnostics&bot=' + encodeURIComponent(bot));
-            if (!diagnosticsDialog.open || version !== diagnosticsVersion) return;
-            const controller = reading?.controller;
-            const game = reading?.game;
-            const player = game?.player;
-            const exit = controller?.lastTask;
-            const rows = [
-                ['Bot', reading?.bot ?? bot],
-                ['Controller', controller ? 'Responding' : 'Unavailable'],
-                ['Managed client', controller?.client ? (controller.client.stopping ? 'Stopping' : 'Running since ' + labelTime(controller.client.startedAt)) : controller ? 'Stopped' : 'Unknown'],
-                ['Activity', controller?.task?.activity ?? controller?.task?.name ??
-                    (controller?.starting ? 'Starting ' + controller.starting : controller ? 'Idle' : 'Unknown')],
-                ['Waiting for', controller?.task?.recovery
-                    ? `HP recovery to ${controller.task.recovery.resumeAt} HP · since ${labelTime(controller.task.recovery.since)}` : '—'],
-                ['Activity started', labelTime(controller?.task?.startedAt)],
-                ['Last task exit', exit ? exit.name + ' · code ' + exit.exitCode + ' · ' + labelTime(exit.finishedAt) : '—'],
-                ['Last start error', controller?.startError ?? '—'],
-                ['Game state', game ? game.availability + (game.stateAgeMs == null ? '' : ' · ' + game.stateAgeMs + ' ms old at sample') : '—'],
-                ['Game tick', game?.tick ?? '—'],
-                ['Position', player ? 'X ' + player.x + ', Z ' + player.z + (player.plane == null ? '' : ' · Plane ' + player.plane) : '—'],
-                ['Health / combat', player ? player.hp + '/' + player.maxHp + (player.inCombat ? ' · In combat' : ' · Out of combat') : '—'],
-                ['Last movement observed', labelTime(reading?.movedAt)],
-                ['Last XP gain observed', labelTime(reading?.gainedXpAt)],
-            ];
-            diagnosticsCurrent.replaceChildren(...rows.map(([label, value]) => {
-                const row = document.createElement('tr');
-                const heading = document.createElement('th');
-                heading.scope = 'row';
-                heading.textContent = label;
-                row.append(heading);
-                row.insertCell().textContent = value;
-                return row;
-            }));
-            diagnosticsEvents.replaceChildren(...(history.length ? history : [{ message: 'No events recorded yet.' }]).map(({ at, message }) => {
-                const entry = document.createElement('li');
-                if (at) {
-                    const time = document.createElement('time');
-                    time.dateTime = at;
-                    time.textContent = labelTime(at) + ' · ';
-                    entry.append(time);
-                }
-                entry.append(message);
-                return entry;
-            }));
-            diagnosticsStatus.textContent = 'Sampled ' + labelTime(reading?.checkedAt);
-        } catch (error) {
-            if (!diagnosticsDialog.open || version !== diagnosticsVersion) return;
-            if (error.status === 401) {
-                setSignedIn(false);
-                diagnosticsDialog.close();
-                openSignIn(diagnosticsTrigger);
-            } else {
-                diagnosticsStatus.textContent = error.message;
-            }
-        } finally {
-            if (version === diagnosticsVersion) diagnosticsRefresh.disabled = false;
-        }
-    }
-
-    function openDiagnostics(button) {
-        clearTimeout(refresh);
-        diagnosticsTrigger = button;
-        diagnosticsDialog.querySelector('#diagnostics-title').textContent = `Diagnostics · ${button.dataset.diagnostics}`;
-        diagnosticsDialog.showModal();
-        void loadDiagnostics();
-    }
-    diagnosticsDialog.querySelector('#diagnostics-close').addEventListener('click', () => diagnosticsDialog.close());
-    diagnosticsRefresh.addEventListener('click', loadDiagnostics);
-    diagnosticsDialog.addEventListener('close', () => {
-        diagnosticsVersion++;
-        diagnosticsCurrent.replaceChildren();
-        diagnosticsEvents.replaceChildren();
-        if (!signIn.open) scheduleRefresh();
-    });
 
     form.addEventListener('submit', async event => {
         event.preventDefault();
