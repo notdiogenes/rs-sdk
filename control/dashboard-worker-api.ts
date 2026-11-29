@@ -15,8 +15,8 @@ import type { ManagedProfile, Snapshot } from './dashboard-runtime';
 import { isControlMode, type ControlMode } from './dashboard-control-mode';
 import { hostedBotName } from './hosted-bot';
 import type { InventoryCommand, parseInventoryCommand } from '../sdk/inventory-command';
-import { parseFleetCommand, type CommandRecord, type FleetCommand } from './dashboard-commands';
-import { maxCommandSteps, type CommandStep, type DeferredDeposit, type BankQueueRecord } from './dashboard-deferred-deposits';
+import { isBankCommand, parseFleetCommand, type BankCommand, type CommandRecord, type FleetCommand } from './dashboard-commands';
+import { maxCommandSteps, type CommandStep, type BankQueueRecord } from './dashboard-deferred-deposits';
 
 type BotWorker = ReturnType<typeof dashboardDemo>;
 export type RelaunchMode = 'safe' | 'immediate';
@@ -49,7 +49,7 @@ export type DashboardWorkerApiRuntime = {
         list?(): Awaitable<{ bot: string; command: BankQueueRecord }[]>;
         runNow?(bot: string, id: string): Awaitable<CommandRecord>;
         submit(profile: ManagedProfile, command: FleetCommand): Promise<CommandRecord>;
-        queueAtBank?(bot: string, command: DeferredDeposit): Promise<BankQueueRecord>;
+        queueAtBank?(bot: string, command: BankCommand): Promise<BankQueueRecord>;
         queueSequence?(bot: string, steps: CommandStep[]): Promise<BankQueueRecord>;
         cancelQueued?(bot: string, id: string): Awaitable<CommandRecord>;
     };
@@ -418,7 +418,7 @@ async function handleCommand(request: Request, bot: string | null, session: stri
         const steps: CommandStep[] = [];
         for (const entry of body.steps) {
             const command = parseFleetCommand(entry);
-            if (!command || (entry.queueAtBank === true && command.action !== 'deposit')) {
+            if (!command || (entry.queueAtBank === true && !isBankCommand(command))) {
                 return reply({ error: `Check the settings for action ${steps.length + 1}.` }, 400);
             }
             if (command.action === 'trade' && (command.partner.toLowerCase() === profile.name.toLowerCase() || !await botProfile(command.partner))) {
@@ -450,9 +450,9 @@ async function handleCommand(request: Request, bot: string | null, session: stri
     }
     try {
         if (body.queueAtBank === true) {
-            if (command.action !== 'deposit') return reply({ error: 'Only deposits can wait for a bank.' }, 400);
-            if (!commands.queueAtBank) return reply({ error: 'Queued deposits are unavailable on this supervisor.' }, 503);
-            return reply({ command: await commands.queueAtBank(profile.name, { ...command, action: 'deposit' }) }, 202);
+            if (!isBankCommand(command)) return reply({ error: 'Only deposits and withdrawals can wait for a bank.' }, 400);
+            if (!commands.queueAtBank) return reply({ error: 'Queued bank actions are unavailable on this supervisor.' }, 503);
+            return reply({ command: await commands.queueAtBank(profile.name, command) }, 202);
         }
         return reply({ command: await commands.submit(profile, command) }, 202);
     }

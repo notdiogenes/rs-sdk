@@ -3693,6 +3693,10 @@
         commandRowsChanged();
     }
 
+    function commandCanWaitForBank(action) {
+        return canQueueAtBank && (action === 'deposit' || action === 'withdraw');
+    }
+
     function commandActionChanged() {
         const trade = commandAction.value === 'trade';
         const travel = commandAction.value === 'travel';
@@ -3704,7 +3708,7 @@
         commandItems.hidden = travel;
         commandAdd.hidden = travel;
         for (const input of commandItems.querySelectorAll('input')) input.disabled = travel;
-        commandWaitField.hidden = !(canQueueAtBank && commandAction.value === 'deposit');
+        commandWaitField.hidden = !commandCanWaitForBank(commandAction.value);
         commandWaitBank.disabled = commandWaitField.hidden || commandSubmit.disabled;
         updateActionButtons();
     }
@@ -3723,7 +3727,7 @@
             const label = document.createElement('span');
             label.textContent = commandLabel(view.bot, { bot: view.bot, command });
             row.append(label);
-            if (canQueueAtBank && command.action === 'deposit') {
+            if (commandCanWaitForBank(command.action)) {
                 const bank = document.createElement('label');
                 const wait = document.createElement('input');
                 wait.type = 'checkbox';
@@ -3770,7 +3774,7 @@
                 noted: row.querySelector('[data-command-noted]').checked };
         });
         return { action, items, ...(action === 'trade' && { partner: commandPartner.value.trim() }),
-            ...(action === 'deposit' && !commandWaitBank.disabled && commandWaitBank.checked && { queueAtBank: true }) };
+            ...(commandCanWaitForBank(action) && !commandWaitBank.disabled && commandWaitBank.checked && { queueAtBank: true }) };
     }
 
     function fillCommandItem(item, action) {
@@ -3814,7 +3818,8 @@
         commandWaitBank.disabled = commandWaitField.hidden || commandSubmit.disabled;
         const waitingSequence = command?.sequence?.id === command?.id && !!command?.sequence;
         commandCancelQueued.hidden = !((command?.waitingForBank || waitingSequence) && command.status === 'waiting');
-        commandCancelQueued.textContent = waitingSequence ? 'Cancel remaining actions' : 'Cancel queued deposit';
+        commandCancelQueued.textContent = waitingSequence ? 'Cancel remaining actions'
+            : command?.command.action === 'withdraw' ? 'Cancel queued withdrawal' : 'Cancel queued deposit';
         commandCancelQueued.disabled = !!command?.bankQueueLocked;
         commandRunNow.hidden = !(canRunCommandNow && command?.status === 'waiting' && !command.immediate &&
             !command.waitingForBank && !waitingSequence && !command.bankQueueLocked);

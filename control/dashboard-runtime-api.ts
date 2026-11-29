@@ -116,6 +116,10 @@ export function dashboardRuntimeOperations(runtime: Execution) {
             if (command.action !== 'deposit') throw new Error('Only a deposit can wait for a bank.');
             return commands.submit(await profile(bot), command, true);
         },
+        submitBankWithdrawal: async (bot: string, command: FleetCommand) => {
+            if (command.action !== 'withdraw') throw new Error('Only a withdrawal can use this bank handoff.');
+            return commands.submit(await profile(bot), command, true);
+        },
         controlMode: controlMode.current,
         setControlMode: async (bot: string, mode: Parameters<typeof controlMode.set>[1], expected: Parameters<typeof controlMode.set>[2]) =>
             controlMode.set(await profile(bot), mode, expected),
