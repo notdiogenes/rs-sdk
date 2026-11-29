@@ -17,7 +17,7 @@ test('the web restart route requires a same-origin dashboard session and reports
     const restart = dashboardWorkerRestart(sessions.authenticate, {
         available: async () => available,
         restart: () => { starts++; return new Promise(resolve => { finish = resolve; }); },
-    });
+    }, {});
     const notNeeded = () => { throw new Error('This route runs independently of the worker'); };
     const handle = dashboardWebHandler(notNeeded, notNeeded, notNeeded, [], undefined, restart);
     try {
@@ -55,4 +55,44 @@ test('the web restart route requires a same-origin dashboard session and reports
     } finally {
         await rm(directory, { recursive: true, force: true });
     }
+});
+
+test('named restarts use only installed targets and share the restart lock', async () => {
+    const starts: string[] = [];
+    let finish!: (value: boolean) => void;
+    let runtimeInstalled = false;
+    const target = (name: string, available: () => boolean) => ({
+        available: async () => available(),
+        restart: () => {
+            starts.push(name);
+            return new Promise<boolean>(resolve => { finish = resolve; });
+        },
+    });
+    const restart = dashboardWorkerRestart(async () => 'fixture-session', target('legacy', () => true), {
+        supervisor: target('supervisor', () => true),
+        runtime: target('runtime', () => runtimeInstalled),
+    });
+    const read = async () => (await restart(new Request('https://example.test/bots/activity'))).json();
+    const post = (body: object) => restart(new Request('https://example.test/bots/activity', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }));
+    expect(await read()).toEqual({ available: true, state: 'idle', targets: ['supervisor'] });
+    expect((await post({ action: 'restart', target: 'runtime' })).status).toBe(503);
+    expect((await post({ action: 'restart', target: 'nginx' })).status).toBe(400);
+    expect((await post({ action: 'restart', target: 'runtime', unit: 'nginx.service' })).status).toBe(400);
+    expect(starts).toEqual([]);
+
+    runtimeInstalled = true;
+    const accepted = await post({ action: 'restart', target: 'runtime' });
+    expect(accepted.status).toBe(202);
+    expect(await accepted.json()).toEqual({
+        available: true, state: 'restarting', targets: ['supervisor', 'runtime'], target: 'runtime',
+    });
+    expect((await post({ action: 'restart', target: 'supervisor' })).status).toBe(409);
+    expect((await post({ action: 'restart' })).status).toBe(409);
+    finish(true);
+    expect(await read()).toEqual({
+        available: true, state: 'restarted', targets: ['supervisor', 'runtime'], target: 'runtime',
+    });
+    expect(starts).toEqual(['runtime']);
 });

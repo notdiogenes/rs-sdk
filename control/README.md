@@ -608,34 +608,31 @@ bash control/install-fleet-runtime.sh
 The initial cutover stops the legacy worker once and resumes its saved plans
 in the new runtime. Run it between active bot commands or agent runs. The
 installer checks the new supervisor and web service and restores the legacy
-layout if the first cutover fails. It leaves the HTTPS maintenance unit for
-the host operator to update. After the split, the old worker unit refuses a
-manual start.
+layout if the first cutover fails. After the split, the old worker unit
+refuses a manual start.
 
-Edit the maintenance service template:
-
-```bash
-sudo systemctl edit rs-sdk-fleet-maintenance@.service
-```
-
-Add or replace this drop-in:
-
-```ini
-[Service]
-ExecStart=
-ExecStart=/bin/sh -c 'if /usr/bin/systemctl restart rs-sdk-fleet-supervisor.service >&2; then echo restarted; else echo failed; exit 1; fi'
-```
-
-Reload the unit definitions and check the new service PIDs:
+Enable the two HTTPS restart targets once as the Fleet Desk service user,
+from the synced checkout:
 
 ```bash
-sudo systemctl daemon-reload
-systemctl show -p Id -p MainPID rs-sdk-fleet-runtime.service rs-sdk-fleet-supervisor.service
+bash ~/rs-sdk-sync/control/install-fleet-restarts.sh
 ```
 
-Use **Updates → Restart Fleet Desk worker** over HTTPS, then repeat the PID
-check. The supervisor PID changes and the runtime PID stays the same. Use
-the local supervisor socket to check the active Git revision:
+The installer uses `sudo` to install two root-owned systemd maintenance units
+and private sockets for the service user. It restarts the dashboard web
+service so the new handler can see the sockets. Use **Updates → Restart supervisor**
+for request handling changes. Use **Updates → Restart bot runtime** to activate
+runtime changes. A runtime restart interrupts active bot tasks and restores
+saved running plans on startup.
+
+With a signed-in dashboard session, send
+`{ "action": "restart", "target": "supervisor" }` or
+`{ "action": "restart", "target": "runtime" }` over HTTPS to
+`POST /bots/activity?view=worker-restart`. The POST requires the dashboard
+origin. The corresponding GET returns available named `targets` and the
+current or most recent `target` when applicable. Requests without a target
+still use the legacy maintenance socket if it is installed.
+Check the active Git revision through the local supervisor socket:
 
 ```bash
 curl --unix-socket /run/rs-sdk-fleet-supervisor/worker.sock \
@@ -648,7 +645,10 @@ services, remove the two `50-runtime-split.conf` drop-ins installed for
 systemd, and enable and start `rs-sdk-fleet-workers.service` and
 `rs-sdk-fleet-workers-refresh.path`. Restart `rs-sdk-public-status.service`.
 If you changed the HTTPS maintenance command, restore its previous
-`rs-sdk-fleet-workers.service` target in the same drop-in.
+`rs-sdk-fleet-workers.service` target in the same drop-in. If you installed the
+named HTTPS targets, disable and stop the
+`rs-sdk-fleet-maintenance-supervisor.socket` and
+`rs-sdk-fleet-maintenance-runtime.socket` units.
 
 #### Web, activity and legacy worker updates
 
