@@ -1,5 +1,6 @@
 import { auditEvent } from '../../../sdk/audit-trace';
 import { crossAt, hasItem, inTenzingHut, leaveTenzingHut, openTenzingHut, position, travel, type Tile } from './burthorpe-quest';
+import { deathPlateauProgress } from './death-plateau-progress';
 import { questSkill } from './quest-combat';
 import { continueDialog, lootFromNpc, prepareQuestStep, questPhase, talk, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
@@ -27,18 +28,7 @@ async function speak(ctx: QuestContext, at: Tile, npc: RegExp, choices: RegExp[]
 }
 
 async function stages(ctx: QuestContext) {
-    const text = await toolkitJournal(ctx, journal, /^death plateau$/i);
-    const equipment = [/unlocked the door/i, /IOU was written on the back/i, /me an IOU/i,
-        /bought the guard a drink/i, /says to buy the guard a drink/i, /guard wouldn't talk to me/i,
-        /Eohric said that the equipment room guard/i, /find the combination/i];
-    const secretWay = [/found another way up Death Plateau for Denulth|safe for the Imperial Guard to use/i,
-        /given me a map of the secret way/i, /I gave Tenzing the ten loaves/i, /given Dunstan the certificate/i,
-        /Denulth gave me a certificate/i, /Dunstan will help me/i, /I found the sherpa's house/i, /Saba says that there is a sherpa/i];
-    const stageOf = (markers: RegExp[]) => {
-        const strongest = markers.findIndex(marker => marker.test(text));
-        return strongest === -1 ? 0 : markers.length - strongest;
-    };
-    return { equipment: stageOf(equipment), secretWay: stageOf(secretWay) };
+    return deathPlateauProgress(await toolkitJournal(ctx, journal, /^death plateau$/i));
 }
 
 const inCave = (ctx: QuestContext) => {
