@@ -111,6 +111,18 @@ function createHarness(frames: Frame[], opts: { hold?: number[] } = {}) {
 const logs = (count: number) => item(0, 1511, 'Logs', count);
 
 describe('bot.trade gift flow', () => {
+    test('offers the exact item ID when a banknote and its item share a name', async () => {
+        const shark = item(0, 385, 'Shark', 1);
+        const note = item(1, 386, 'Shark', 500);
+        const harness = createHarness([
+            { trade: { isOpen: true, screen: 'offer', partner: 'MuleBot' }, inventory: [shark, note] },
+            { trade: { isOpen: true, screen: 'offer', partner: 'MuleBot', myOffer: [note] }, inventory: [shark] },
+        ]);
+
+        expect((await harness.bot.offerTradeItems([{ item: note.id, amount: 500 }])).success).toBe(true);
+        expect(harness.dispatched).toEqual([{ call: 'sendOfferItem', args: [note.slot, 500] }]);
+    });
+
     test('offers, double-accepts, and reports the inventory delta', async () => {
         const inventoryBefore = [{ slot: 0, id: 1511, name: 'Logs', count: 1 }];
         const harness = createHarness([

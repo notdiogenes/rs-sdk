@@ -4,8 +4,9 @@
 
 import type { TradeItem, TradeItemSpec } from './types';
 
-/** Total count of items in an offer whose name matches the spec pattern. */
-export function countMatching(offer: TradeItem[], pattern: string | RegExp): number {
+/** Total count matching an exact item ID or a name pattern. */
+export function countMatching(offer: TradeItem[], pattern: TradeItemSpec['item']): number {
+    if (typeof pattern === 'number') return offer.reduce((sum, item) => sum + (item.id === pattern ? item.count : 0), 0);
     const regex = typeof pattern === 'string' ? new RegExp(escapeRegExp(pattern), 'i') : pattern;
     let total = 0;
     for (const item of offer) {

@@ -15,6 +15,7 @@ import type { ManagedProfile, Snapshot } from './dashboard-supervisor';
 import { isControlMode, type ControlMode } from './dashboard-control-mode';
 import { hostedBotName } from './hosted-bot';
 import type { InventoryCommand, parseInventoryCommand } from '../sdk/inventory-command';
+import { parseFleetCommand, type CommandRecord, type FleetCommand } from './dashboard-commands';
 
 type BotWorker = ReturnType<typeof dashboardDemo>;
 export type RelaunchMode = 'safe' | 'immediate';
@@ -36,6 +37,11 @@ export type DashboardWorkerApiRuntime = {
         activity(request: Request, profile: ManagedProfile, session?: string): Promise<Response>;
     };
     updateSource?: ActivityUpdateSource;
+    commands?: {
+        latest(bot: string): CommandRecord | null;
+        busy(bot: string): boolean;
+        submit(profile: ManagedProfile, command: FleetCommand): Promise<CommandRecord>;
+    };
     standaloneUpdates?: StandaloneUpdates;
     runtimeGroups?: {
         store: Pick<ReturnType<typeof dashboardRuntimeGroups>, 'list' | 'create' | 'assignment' | 'assign'> &
@@ -176,7 +182,7 @@ async function handleRuntimeGroups(request: Request, bot: string | null, session
 }
 
 async function handlePlan(request: Request, name: string | null, session: string | undefined,
-    { demo, botProfile, botRoster, plans, invalidateSnapshot, isPlanEditConflict, updateSource, runtimeGroups, controlMode }: DashboardWorkerApiRuntime) {
+    { demo, botProfile, botRoster, plans, invalidateSnapshot, isPlanEditConflict, updateSource, runtimeGroups, controlMode, commands }: DashboardWorkerApiRuntime) {
     const headers = { 'Cache-Control': 'no-store', ...(session ? { 'Set-Cookie': session } : {}) };
     const reply = (body: object, status = 200) => Response.json(body, { status, headers });
     const canRemoveCompleted = plans.supportsCompletedRemoval === true;
@@ -252,6 +258,7 @@ async function handlePlan(request: Request, name: string | null, session: string
     }
     const profile = await botProfile(name);
     if (!profile) return reply({ error: 'Bot profile not found.' }, 404);
+    if (commands?.busy(profile.name)) return reply({ error: 'A temporary command is active.' }, 409);
     try {
         let plan;
         const mode = controlMode?.current(profile.name) ?? 'managed';
@@ -369,6 +376,27 @@ function checkPlanOrder(steps: Step[]) {
     }
 }
 
+async function handleCommand(request: Request, bot: string | null, session: string | undefined,
+    { demo, botProfile, commands }: DashboardWorkerApiRuntime) {
+    const headers = { 'Cache-Control': 'no-store', ...(session ? { 'Set-Cookie': session } : {}) };
+    const reply = (body: object, status = 200) => Response.json(body, { status, headers });
+    if (request.method !== 'GET' && request.method !== 'POST') {
+        return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET, POST' } });
+    }
+    if (!session && !await demo.allowed(request)) return reply({ error: 'Sign in to send temporary commands.' }, 401);
+    if (!commands) return reply({ error: 'Restart the Fleet Desk worker from Updates to enable temporary commands.' }, 503);
+    const profile = bot && await botProfile(bot);
+    if (!profile) return reply({ error: 'Bot profile not found.' }, 404);
+    if (request.method === 'GET') return reply({ command: commands.latest(profile.name) });
+    if (request.headers.get('Content-Type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json') {
+        return reply({ error: 'Send the temporary command as JSON.' }, 415);
+    }
+    const command = parseFleetCommand(await request.json().catch(() => null));
+    if (!command) return reply({ error: 'Choose a command and enter valid item quantities.' }, 400);
+    try { return reply({ command: await commands.submit(profile, command) }, 202); }
+    catch (error) { return reply({ error: error instanceof Error ? error.message : 'The command could not be queued.' }, 409); }
+}
+
 function editSteps(value: unknown, saved: Step[], allowEmpty = false) {
     if (!Array.isArray(value) || (!allowEmpty && !value.length) || value.length > 12) throw new Error('Add between 1 and 12 activities.');
     const existing = new Map(saved.map(step => [JSON.stringify(step), step]));
@@ -407,6 +435,10 @@ export async function handleWorkerRequest(request: Request, runtime: DashboardWo
     if (pathname === '/bots/activity') {
         const demoRoute = searchParams.get('demo');
         if (demoRoute !== null) {
+            if (request.method === 'POST' && runtime.commands && await demo.allowed(request)) {
+                const profile = await demo.profile();
+                if (profile && runtime.commands.busy(profile.name)) return Response.json({ error: 'A temporary command is active.' }, { status: 409 });
+            }
             if (request.method === 'POST' && (demoRoute === 'task/stop' || demoRoute === 'client/stop') &&
                 await demo.allowed(request)) await demo.cancelStart();
             return demo.handle(request, demoRoute);
@@ -416,6 +448,7 @@ export async function handleWorkerRequest(request: Request, runtime: DashboardWo
         const session = await sessions.authenticate(request).catch(() => undefined);
         const view = searchParams.get('view');
         const bot = searchParams.get('bot');
+        if (view === 'command') return handleCommand(request, bot, session, runtime);
         if (view === 'manual-control' || view === 'control-mode' || view === 'agent-activity') {
             return handleControlMode(request, bot, session, view, runtime);
         }

@@ -1,6 +1,6 @@
-import { bankLocations as miningBanks, place, type NamedTile, type Tile } from './bank-locations';
+import { bankLocations as miningBanks, fishingGuildBank, place, type NamedTile, type Tile } from './bank-locations';
 
-export { miningBanks, type Tile };
+export { fishingGuildBank, miningBanks, type Tile };
 
 export const miningResources = {
     clay: { label: 'Clay', level: 1, items: [434], rocks: [2108, 2109, 2137, 2138, 4994, 4995, 4996], respawn: 4 },
@@ -28,7 +28,6 @@ export type MiningSite = {
     guild?: true;
 };
 
-export const fishingGuildBank = place('Fishing Guild Bank', 2586, 3420);
 export const coalTrucks: MiningSite = {
     mine: place('Coal Trucks', 2581, 3474), bank: miningBanks.seers, rocks: { coal: 18 },
 };

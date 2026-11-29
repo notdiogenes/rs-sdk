@@ -317,6 +317,11 @@ button:disabled{opacity:.6;cursor:default}
 .diagnostics-events time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 @media(max-width:520px){.diagnostics-events li{grid-template-columns:1fr}}
 dialog form{display:grid;gap:12px}dialog form label{display:grid;gap:4px}
+#command-items{display:grid;gap:10px}
+.command-item{display:grid;grid-template-columns:minmax(0,2fr) minmax(5rem,1fr) auto auto;align-items:end;gap:8px}
+.command-item input{min-width:0}
+.command-item .command-note{display:flex;align-items:center;min-height:35px;white-space:nowrap}
+@media(max-width:480px){.command-item{grid-template-columns:minmax(0,2fr) minmax(5rem,1fr)}.command-item button{justify-self:end}}
 dialog h3{margin-top:12px}
 #fleet-empty{margin-top:12px}
 

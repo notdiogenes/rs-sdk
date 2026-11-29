@@ -374,8 +374,8 @@ export const TRADE_REQUEST_CHAT_TYPE = 4;
 
 /** One item pattern a trade expects or gives. */
 export interface TradeItemSpec {
-    /** Item name pattern (string = case-insensitive substring, or RegExp). */
-    item: string | RegExp;
+    /** Exact item ID, or name pattern (case-insensitive substring or RegExp). */
+    item: number | string | RegExp;
     /** For `give`: -1 = all (default 1). For `want`: minimum count required (default 1). */
     amount?: number;
 }
@@ -701,6 +701,8 @@ export type SDKConnectionMode = 'control' | 'observe';
 
 export interface SDKConfig {
     botUsername: string;
+    /** Shared pathfinder socket, overriding RS_PATHFINDING_SOCKET. */
+    pathfindingSocket?: string;
     /** Password for gateway authentication */
     password?: string;
     /** Full WebSocket URL (e.g. wss://server.com/gateway). Overrides host/port if set. */

@@ -121,6 +121,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     let busy = false;
     let taskStopped = false;
     let startingPlanTask = false;
+    let commandInProgress = false;
     let standaloneUpdate: { runId: string; switching: boolean; cancelled: boolean; stillAssigned?: () => boolean } | undefined;
     let clientEpoch = 0;
     let offlining: Promise<void> | undefined;
@@ -515,7 +516,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             }
         }
         const stoppingRuntimeMove = standaloneUpdate?.stillAssigned && (route === 'client/stop' || route === 'task/stop');
-        if (busy || startingPlanTask || (standaloneUpdate?.switching && !stoppingRuntimeMove)) return json({ error: 'Another demo command is in progress' }, 409);
+        if (busy || commandInProgress || startingPlanTask || (standaloneUpdate?.switching && !stoppingRuntimeMove)) return json({ error: 'Another demo command is in progress' }, 409);
         busy = true;
         try {
             if (route === 'client/start') {
@@ -615,7 +616,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     async function requestStandaloneUpdate(runId: string, release: WorkerRelease, mode: 'safe' | 'now') {
         const running = task;
         const activeClient = client;
-        if (!running?.standalone || running.runId !== runId || !activeClient || busy || standaloneUpdate) {
+        if (!running?.standalone || running.runId !== runId || !activeClient || busy || commandInProgress || standaloneUpdate) {
             throw new Error('The running activity changed. Reload updates before retrying.');
         }
         const compatibility = release.value.checkStepCompatibility(running.standalone);
@@ -624,7 +625,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         if (mode === 'now' && !await safeForStandaloneUpdate(running)) {
             throw new Error('Wait for fresh game state outside combat with enough health and all game windows closed.');
         }
-        if (task !== running || client !== activeClient || busy || standaloneUpdate) throw new Error('The running activity changed.');
+        if (task !== running || client !== activeClient || busy || commandInProgress || standaloneUpdate) throw new Error('The running activity changed.');
         scheduleStandaloneSwitch(running, activeClient, mode, compatibility.step.options, release);
     }
 
@@ -634,8 +635,50 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             isSafeTaskUpdateState(sample?.state, sample?.stateAge ?? Infinity);
     }
 
+    function commandActivity(bot: string) {
+        if (!client || client.stopping || !task?.standalone || task.bot !== bot || task.stopping ||
+            !task.update.state().supported || busy || offlining || commandInProgress || standaloneUpdate) {
+            throw new Error(`${bot} needs a running activity with an available safe checkpoint.`);
+        }
+        return { running: task, activeClient: client, options: task.standalone.options };
+    }
+
+    async function runCommand(bot: string, signal: AbortSignal, run: () => Promise<void>) {
+        signal.throwIfAborted();
+        const { running, activeClient, options } = commandActivity(bot);
+        const id = randomUUID();
+        commandInProgress = true;
+        try {
+            while (task === running && client === activeClient) {
+                const checkpoint = running.update.state().checkpoint;
+                if (checkpoint?.phase !== 'committed' && checkpoint?.phase !== 'accepted') signal.throwIfAborted();
+                if (!checkpoint) running.update.request(id);
+                else if (checkpoint.id === id && checkpoint.phase === 'ready' && await safeForStandaloneUpdate(running).catch(() => false) &&
+                    !signal.aborted && task === running && client === activeClient && running.process.exitCode === null) {
+                    running.update.commit(id);
+                }
+                await Bun.sleep(500);
+            }
+            if (task || client !== activeClient || taskExit?.updateId !== id) {
+                throw new Error(`${bot}'s activity ended before it could yield to the command.`);
+            }
+            try {
+                signal.throwIfAborted();
+                await run();
+            } finally {
+                if (client !== activeClient || client.stopping || task || offlining) {
+                    throw new Error(`${bot}'s client changed before the prior activity could resume.`);
+                }
+                await startTask(bot, running.name, { options, skill: running.skill, bankTarget: running.bankTarget, release: running.release });
+            }
+        } finally {
+            running.update.cancel();
+            commandInProgress = false;
+        }
+    }
+
     function requestStandaloneRelaunch(runId: string, mode: 'safe' | 'immediate', stillAssigned: () => boolean): 'queued' | 'relaunching' | 'next-launch' {
-        if (busy || offlining || startingPlanTask || !stillAssigned()) return 'next-launch';
+        if (busy || offlining || commandInProgress || startingPlanTask || !stillAssigned()) return 'next-launch';
         const pending = standaloneUpdate;
         if (pending && (pending.runId !== runId || !pending.stillAssigned || pending.cancelled)) return 'next-launch';
         if (pending?.switching) return 'relaunching';
@@ -832,7 +875,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         runtimeTaskGroupId: () => task?.process.exitCode === null ? task.process.groupId ?? null : undefined,
         activeBackend: () => client?.process.backend ?? 'bun',
         activeGroupId: () => client?.process.exitCode === null ? client.process.groupId ?? null : null,
-        takeOffline, handoffToAgent,
+        takeOffline, handoffToAgent, runCommand, checkCommand: (bot: string) => { commandActivity(bot); },
         monitoredProcesses, monitorTimeline, standaloneActivity, requestStandaloneRelaunch, requestStandaloneUpdate, cancelStandaloneUpdate, ...actions,
     };
 }

@@ -46,6 +46,8 @@ type PendingTransition = {
     | { kind: 'release'; mode: 'safe' | 'now'; release: WorkerRelease; reviewed?: Step }
     | { kind: 'runtime'; mode: 'safe' | 'immediate'; stillAssigned: () => boolean;
         stopped?: Promise<{ ok: true } | { ok: false; error: unknown }> }
+    | { kind: 'command'; signal: AbortSignal; run: () => Promise<void>;
+        resolve: () => void; reject: (error: unknown) => void }
 );
 type PlanJob = {
     plan: Plan;
@@ -55,6 +57,7 @@ type PlanJob = {
     pending?: PendingTransition;
     updateMessage?: string;
     agentHandoff?: boolean;
+    commandActive?: boolean;
 };
 
 const initial = (bot: string, steps: Step[]): Plan => ({ bot, steps, revision: randomUUID(), index: 0, elapsedMs: 0, status: 'running' });
@@ -133,6 +136,9 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
 
     function cancelPending(job: PlanJob) {
         if (job.pending) job.backend?.cancelCheckpoint?.(job.pending.runId);
+        if (job.pending?.kind === 'command') {
+            job.pending.reject(job.pending.signal.reason ?? new Error('The activity changed before it could yield to the command.'));
+        }
         job.pending = undefined;
     }
 
@@ -160,6 +166,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         if (!job || job.plan.index !== index || job.plan.revision !== planRevision || job.cancel.signal.aborted || running?.runId !== runId) {
             throw new PlanEditConflict('The running activity changed. Reload updates before retrying.');
         }
+        if (job.pending?.kind === 'command') throw new PlanEditConflict('A temporary command is active.');
         if (job.pending) throw new PlanEditConflict(job.pending.kind === 'runtime'
             ? 'A runtime move is already waiting for this activity.'
             : 'An update is already waiting for this activity.');
@@ -174,6 +181,26 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         }
         job.pending = { kind: 'release', index, planRevision, runId, release, mode, reviewed };
         job.updateMessage = undefined;
+    }
+
+    function commandRun(bot: string) {
+        const job = jobs.get(bot.toLowerCase());
+        const running = job?.backend?.activeUpdate?.();
+        if (!job || job.pending || job.commandActive || job.cancel.signal.aborted || !running?.supported || !job.backend?.status().task) {
+            throw new PlanEditConflict(`${bot} needs a running activity with an available safe checkpoint.`);
+        }
+        return { job, running };
+    }
+
+    async function runCommand(bot: string, signal: AbortSignal, run: () => Promise<void>) {
+        signal.throwIfAborted();
+        const { job, running } = commandRun(bot);
+        const done = Promise.withResolvers<void>();
+        job.commandActive = true;
+        job.pending = { kind: 'command', runId: running.runId, index: job.plan.index, planRevision: job.plan.revision,
+            signal, run, resolve: done.resolve, reject: done.reject };
+        try { await done.promise; }
+        finally { job.commandActive = false; }
     }
 
     function requestRuntimeMove(bot: string, runId: string, mode: 'safe' | 'immediate',
@@ -241,6 +268,10 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         cancelSupersededRuntimeMove(job);
         const { plan, pending } = job;
         if (!pending) return;
+        if (pending.kind === 'command' && pending.signal.aborted && !checkpointClosing(job)) {
+            cancelPending(job);
+            return;
+        }
         if (pending.kind === 'runtime' && pending.stopped) {
             const result = await pending.stopped;
             job.cancel.signal.throwIfAborted();
@@ -359,6 +390,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                 let endedAt = 0;
                 let missingFinishSince = 0;
                 let missingEditSince = 0;
+                let command: Extract<PendingTransition, { kind: 'command' }> | undefined;
                 for (;;) {
                     signal.throwIfAborted();
                     await Bun.sleep(interval);
@@ -371,13 +403,17 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                     if (!revised) break;
                     if (!snapshot?.player) {
                         cancelSupersededRuntimeMove(job);
-                        const runtime = job.pending?.kind === 'runtime' ? job.pending : undefined;
-                        if (runtime && (runtime.stopped || !status.task && runtime.attempt &&
-                            status.lastTask?.updateId === runtime.attempt) &&
-                            await applyPending(job, backend, status)) {
-                            if (verifiedCompletion(work, backend.status())) advance(plan);
-                            else nextLaunch = { release: launchedRelease };
-                            break;
+                        const pending = job.pending;
+                        if (pending?.kind === 'command' && pending.signal.aborted && !checkpointClosing(job)) cancelPending(job);
+                        if ((pending?.kind === 'runtime' && pending.stopped || pending && pending.kind !== 'release' &&
+                            !status.task && pending.attempt && status.lastTask?.updateId === pending.attempt)) {
+                            const applied = await applyPending(job, backend, status);
+                            if (applied) {
+                                if (applied.kind === 'command') command = applied;
+                                if (verifiedCompletion(work, backend.status())) advance(plan);
+                                else nextLaunch = { release: launchedRelease };
+                                break;
+                            }
                         }
                         previous = now;
                         if (!status.client || now - lastLive > 25_000) throw new Error('The managed game client stopped publishing live state.');
@@ -438,7 +474,8 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                     }
                     const applied = await applyPending(job, backend, status);
                     if (applied) {
-                        if (applied.kind === 'runtime' && verifiedCompletion(work, backend.status())) advance(plan);
+                        if (applied.kind === 'command') command = applied;
+                        if (applied.kind !== 'release' && verifiedCompletion(work, backend.status())) advance(plan);
                         else nextLaunch = { release: applied.kind === 'release' ? applied.release : launchedRelease };
                         break;
                     }
@@ -464,6 +501,15 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                 cancelPending(job);
                 if (backend.status().task) await backend.stop();
                 owned = false;
+                if (command) {
+                    try {
+                        signal.throwIfAborted();
+                        command.signal.throwIfAborted();
+                        await command.run();
+                        command.resolve();
+                    } catch (error) { command.reject(error); }
+                    state = await backend.observe().catch(() => null) ?? state;
+                }
                 signal.throwIfAborted();
                 plan.work = undefined;
                 save(plan);
@@ -523,6 +569,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
     function update(bot: string, steps: Step[], expectedRevision: string, removedCompletedIndexes: readonly number[] = []) {
         const job = jobs.get(bot.toLowerCase());
         const plan = job?.plan ?? get(bot);
+        if (job?.commandActive) throw new PlanEditConflict('A temporary command is active.');
         if (!plan || plan.revision !== expectedRevision || job?.cancel.signal.aborted) {
             throw new PlanEditConflict('The saved plan changed. Reload it before saving your edits.');
         }
@@ -572,6 +619,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
     function queueMining(bot: string, next: Step) {
         const job = jobs.get(bot.toLowerCase());
         const plan = job?.plan;
+        if (job?.commandActive) throw new PlanEditConflict('A temporary command is active.');
         const step = plan?.steps[plan.index];
         if (!plan || plan.status !== 'running' || job?.cancel.signal.aborted ||
             plan.index !== plan.steps.length - 1 || step?.task !== 'craft-body-runes') {
@@ -642,5 +690,6 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
     }
 
     return { get, list, active, activeUpdate, requestUpdate, requestRuntimeMove, cancelUpdate, start, resume, update, pause, handoffToAgent, clear, queueMining, restore,
+        runCommand, checkCommand: (bot: string) => { commandRun(bot); },
         supportsCompletedRemoval: true as const, supportsFinishOnEssenceExhausted: true as const, close: () => db.close() };
 }

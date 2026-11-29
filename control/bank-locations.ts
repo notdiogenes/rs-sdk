@@ -2,6 +2,7 @@ export type Tile = { x: number; z: number };
 export type NamedTile = Tile & { name: string };
 
 export const place = (name: string, x: number, z: number): NamedTile => ({ name, x, z });
+export const fishingGuildBank = place('Fishing Guild Bank', 2586, 3420);
 export const bankLocations = {
     west: place('Varrock West Bank', 3185, 3436),
     east: place('Varrock East Bank', 3253, 3420),

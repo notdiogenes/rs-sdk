@@ -2294,7 +2294,8 @@ export class BotActions {
                 return { success: false, message: 'Trade offer screen is not open', reason: 'not_open' };
             }
 
-            const item = this.helpers.resolveInventoryItem(spec.item, /./);
+            const item = typeof spec.item === 'number' ? state.inventory.find(entry => entry.id === spec.item)
+                : this.helpers.resolveInventoryItem(spec.item, /./);
             if (!item) {
                 return { success: false, message: `Item not found in inventory: ${spec.item}`, reason: 'item_not_found' };
             }
