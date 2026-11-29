@@ -107,7 +107,9 @@ jobs:
           bun server/lite-rust/integration/pool-canary.ts rust 8 --rollback
 
       - name: Type-check, test, and verify generated docs
-        run: bun run check
+        run: |
+          bun run check
+          bun test control/tasks/quests/troll-stronghold-pass.test.ts
 
   pathfinder:
     runs-on: ubuntu-latest

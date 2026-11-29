@@ -79,3 +79,10 @@ test('the Burthorpe quest helper only affects Death Plateau and Troll Stronghold
     expect(activityAffected('troll-stronghold', release)).toBe(true);
     expect(activityAffected('plague-city', release)).toBe(false);
 });
+
+test('the Trollheim crossing helper only affects Troll Stronghold', () => {
+    const release = ['control/tasks/quests/troll-stronghold-pass.ts'];
+    expect(activityAffected('troll-stronghold', release)).toBe(true);
+    expect(activityAffected('death-plateau', release)).toBe(false);
+    expect(activityAffected('fish-sharks', release)).toBe(false);
+});
