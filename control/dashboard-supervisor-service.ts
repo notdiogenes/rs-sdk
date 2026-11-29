@@ -31,7 +31,7 @@ export async function createDashboardSupervisorHandler(source: string, stateDir:
         const candidate = module as Partial<typeof SupervisorPolicy> | null;
         if (candidate?.supervisorPolicyVersion !== fleetSupervisorPolicyVersion ||
             candidate.runtimeProtocol !== health.protocol || typeof candidate.createSupervisorHandler !== 'function') return false;
-        const handle = candidate.createSupervisorHandler(runtime.call, updates);
+        const handle = candidate.createSupervisorHandler(runtime.call, updates, stateDir);
         if (typeof handle !== 'function') return false;
         handlers.set(candidate, handle);
         return true;
@@ -41,6 +41,20 @@ export async function createDashboardSupervisorHandler(source: string, stateDir:
     });
 
     await load();
+    let polling = false;
+    const poll = setInterval(async () => {
+        if (polling) return;
+        polling = true;
+        try {
+            const release = await load();
+            await handlers.get(release.value)?.poll?.();
+        } catch (error) {
+            console.error('Could not check Fleet Desk queues.', error);
+        } finally {
+            polling = false;
+        }
+    }, 2500);
+    poll.unref();
     return async (request: Request) => {
         try {
             const release = await load();

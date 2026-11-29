@@ -139,6 +139,12 @@ the bot's current floor. Bank presets are on the ground floor. Fleet Desk
 verifies arrival at the exact tile before resuming the prior activity.
 For item commands, enter item names or IDs and exact quantities.
 Select **Noted** to withdraw banknotes or select a noted item from the backpack.
+For a deposit that can wait, select **Queue until bank is available**. The
+bot keeps running its activity while Fleet Desk checks for a nearby banker,
+booth, or chest. When the bot is at a bank and can yield, Fleet Desk submits
+the deposit through the usual safe checkpoint. The queue survives a supervisor
+restart and stays visible on the bot card. Select **Cancel queued deposit**
+in the command dialog to remove it before it is submitted.
 For a trade, choose a second managed bot. Fleet Desk uses items the sender is
 already carrying and withdraws any shortfall from the sender's nearest bank as
 part of the same command. Fleet Desk checks the recipient's backpack capacity,
