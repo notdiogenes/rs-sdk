@@ -350,6 +350,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         let backend: PlanBackend | undefined;
         let owned = false;
         let nextLaunch: { release?: WorkerRelease } | undefined;
+        let returningCommand: Extract<PendingTransition, { kind: 'command' }> | undefined;
         try {
             backend = await backendFor(plan.bot, signal);
             job.backend = backend;
@@ -393,6 +394,8 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                 await backend.start(work.task, workSkill(work), workBankTarget(work), work.options, release, workMeleeGoal(work));
                 nextLaunch = undefined;
                 owned = true;
+                returningCommand?.resolve();
+                returningCommand = undefined;
                 let lastLive = Date.now();
                 let previous = lastLive;
                 let endedAt = 0;
@@ -515,7 +518,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                         signal.throwIfAborted();
                         command.signal.throwIfAborted();
                         await command.run();
-                        command.resolve();
+                        returningCommand = command;
                     } catch (error) { command.reject(error); }
                     state = await backend.observe().catch(() => null) ?? state;
                 }
@@ -526,7 +529,9 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
             plan.status = 'complete';
             plan.message = undefined;
             saveRevision(plan);
+            returningCommand?.resolve();
         } catch (error) {
+            returningCommand?.reject(error);
             const moving = job.pending?.kind === 'runtime' && job.pending.stopped ? job.pending : undefined;
             if (moving?.stopped) {
                 // A concurrent pause must drain the exact stop already in

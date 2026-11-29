@@ -3514,7 +3514,8 @@
     let commandView, commandPoll, commandRead;
     let commandVersion = 0;
     let canRunCommandNow = false;
-    const commandIsActive = command => command?.status === 'waiting' || command?.status === 'running';
+    const commandIsActive = command => command?.status === 'waiting' || command?.status === 'running' || !!command?.resuming;
+    const commandMessage = command => command ? command.message + (command.resuming ? ' Resuming the prior activity…' : '') : '';
 
     function commandLabel(bot, record) {
         const { action, items, partner } = record.command;
@@ -3532,13 +3533,14 @@
             if (!monitor) continue;
             const bot = card.dataset.name;
             const record = latestCommands.get(bot);
-            setHidden(monitor, !record);
-            if (!record) continue;
+            const visible = commandIsActive(record) || !!record?.resumeFailed;
+            setHidden(monitor, !visible);
+            if (!visible) continue;
             monitor.dataset.status = record.status;
             setText(monitor.querySelector('[data-command-label]'), commandLabel(bot, record));
             setText(monitor.querySelector('[data-command-state]'), record.status === 'waiting' && record.immediate
                 ? 'Interrupting' : commandStatuses[record.status]);
-            setText(monitor.querySelector('[data-command-detail]'), record.message);
+            setText(monitor.querySelector('[data-command-detail]'), commandMessage(record));
         }
     }
 
@@ -3607,7 +3609,7 @@
         commandSubmit.disabled = commandIsActive(command);
         commandRunNow.hidden = !(canRunCommandNow && command?.status === 'waiting' && !command.immediate);
         commandRunNow.disabled = false;
-        commandStatus.textContent = command?.message ?? '';
+        commandStatus.textContent = commandMessage(command);
     }
 
     onButtonClick('[data-command-bot], [data-command-monitor]', async button => {

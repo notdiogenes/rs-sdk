@@ -135,9 +135,10 @@ handoffs are recorded in the audit.
 Open **Temporary command** on a managed bot's card. Choose a bank deposit,
 bank withdrawal, or trade. Enter item names or IDs and exact quantities.
 Select **Noted** to withdraw banknotes or select a noted item from the backpack.
-For a trade, choose a second managed bot and carry the items in the sender's
-backpack. Fleet Desk checks the recipient's backpack capacity, sends the
-recipient to their nearest bank, then sends the giver to meet them there.
+For a trade, choose a second managed bot. Fleet Desk uses items the sender is
+already carrying and withdraws any shortfall from the sender's nearest bank as
+part of the same command. Fleet Desk checks the recipient's backpack capacity,
+sends the recipient to their nearest bank, then sends the giver to meet them there.
 Both bots need a route to the same floor. Fleet Desk verifies reachability and
 rechecks capacity before the trade opens.
 
@@ -145,8 +146,9 @@ Both running activities must support safe checkpoints. Fleet Desk waits for
 the participating activities to yield, runs the command, and relaunches the
 prior activities. A plan keeps its step and credited time. Banking tries a
 visible bank first, then the closest known ground-floor banks. Each participating
-bot's card shows its latest command, progress, and outcome after the dialog
-closes. Open that status to see the command again. Select **Run now** on a
+bot's card shows command progress after the dialog closes and clears the result
+once that bot's activity resumes. The command dialog keeps the latest result.
+Select **Run now** on a
 waiting command to stop the participating activities immediately and attempt the
 command with fresh game state. An interrupted command is never replayed automatically.
 

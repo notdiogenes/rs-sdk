@@ -16,6 +16,8 @@ export type CommandRecord = {
     status: 'waiting' | 'running' | CommandOutcome['status'];
     message: string;
     immediate?: true;
+    resuming?: true;
+    resumeFailed?: true;
 };
 
 type Participant = {
@@ -56,9 +58,13 @@ export function dashboardCommands(directory: string) {
         const data = JSON.stringify(record);
         for (const bot of bots) write.run(bot, data);
     });
-    const running = new Set<string>();
+    const running = new Map<string, string>();
     const active = new Map<string, { bots: string[]; record: CommandRecord; force: AbortController }>();
     const busy = (bot: string) => running.has(bot.toLowerCase());
+    function releaseBot(bot: string, id: string) {
+        const key = bot.toLowerCase();
+        if (running.get(key) === id) running.delete(key);
+    }
 
     function readRecord(bot: string, data: string): CommandRecord {
         const record = JSON.parse(data) as CommandRecord;
@@ -66,6 +72,7 @@ export function dashboardCommands(directory: string) {
             message: 'The worker restarted during the command. Check both inventories or the bank before issuing it again.' };
         if (!busy(bot) && record.status === 'waiting') return { ...record, status: 'failed',
             message: 'The worker restarted before the command began.' };
+        if (!busy(bot) && record.resuming) return { ...record, resuming: undefined };
         return record;
     }
 
@@ -99,12 +106,12 @@ export function dashboardCommands(directory: string) {
         const record: CommandRecord = { id: randomUUID(), bot: participants[0].name, command, status: 'waiting',
             message: 'Waiting for the running activities to reach safe checkpoints.' };
         save(bots, record);
-        for (const bot of bots) running.add(bot.toLowerCase());
+        for (const bot of bots) running.set(bot.toLowerCase(), record.id);
         const force = new AbortController();
         active.set(record.id, { bots, record, force });
         void dispatch(bots, record, participants, force.signal, execute).finally(() => {
             active.delete(record.id);
-            for (const bot of bots) running.delete(bot.toLowerCase());
+            for (const bot of bots) releaseBot(bot, record.id);
         }).catch(() => console.error('Could not save the Fleet Desk command outcome.'));
         return record;
     }
@@ -142,20 +149,28 @@ export function dashboardCommands(directory: string) {
             report('Connecting to the game client.');
             started = true;
             outcome = await execute({ immediate: force.aborted, report });
-            report('Returning control to the prior activities.');
         } catch (error) {
             outcome = { status: started ? 'uncertain' : 'failed',
                 message: error instanceof Error ? error.message : 'The command stopped unexpectedly.' };
         } finally {
             clearTimeout(timeout);
             cancel.signal.removeEventListener('abort', fail);
+        }
+        const completed = { ...record, ...outcome };
+        record.status = outcome.status;
+        try { save(bots, { ...completed, resuming: true }); }
+        finally {
             release.resolve();
+            const results = await Promise.allSettled(holds.map(async (hold, index) => {
+                const failure = await hold;
+                const name = participants[index]!.name;
+                const result = failure ? { ...completed, resumeFailed: true, message: `${completed.message} Could not resume ${name}. ${failure}` }
+                    : completed;
+                save([name], result);
+                releaseBot(name, record.id);
+            }));
+            for (const result of results) if (result.status === 'rejected') throw result.reason;
         }
-        const resumeFailures = (await Promise.all(holds)).filter((message): message is string => !!message);
-        if (resumeFailures.length) {
-            outcome.message += ' Resume issue: ' + resumeFailures.join(' ');
-        }
-        save(bots, { ...record, ...outcome });
     }
 
     return { latest, list, busy, submit, runNow };

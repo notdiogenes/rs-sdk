@@ -13,6 +13,7 @@ type Profile = { name: string; directory: string };
 type Session = { name: string; sdk: BotSDK; bot: BotActions };
 type ResolvedItem = { id: number; name: string; quantity: number; carriedId: number };
 type ItemCatalog = { notes: Map<number, number>; stackable: Set<number> };
+class CommandStockError extends Error {}
 
 const banks = [place('Catherby Bank', 2809, 3441), fishingGuildBank, ...Object.values(bankLocations)];
 const distance = (x: number, z: number, to: { x: number; z: number }) => Math.max(Math.abs(x - to.x), Math.abs(z - to.z));
@@ -52,7 +53,7 @@ function commandItems() {
 }
 
 export function resolveCommandItems(source: (InventoryItem | BankItem)[], requested: CommandItem[], withdraw: boolean,
-    notes: ReadonlyMap<number, number>): ResolvedItem[] {
+    notes: ReadonlyMap<number, number>, sourceLabel = withdraw ? 'bank' : 'backpack'): ResolvedItem[] {
     const contents = countInventoryById(source);
     const notedIds = new Set(notes.values());
     const prepared = new Map<number, ResolvedItem>();
@@ -65,16 +66,14 @@ export function resolveCommandItems(source: (InventoryItem | BankItem)[], reques
         const exact = isId ? eligible.filter(([id]) => id === Number(name) ||
             !withdraw && order.noted && notes.get(Number(name)) === id) : byName(false);
         const matches = exact.length || isId ? exact : byName(true);
-        if (matches.length !== 1) {
-            throw new Error(matches.length ? `More than one item matches ${order.item}. Enter its item ID.`
-                : `Could not find ${order.noted ? 'noted ' : ''}${order.item} in the ${withdraw ? 'bank' : 'backpack'}.`);
-        }
+        if (!matches.length) throw new CommandStockError(`Could not find ${order.noted ? 'noted ' : ''}${order.item} in the ${sourceLabel}.`);
+        if (matches.length > 1) throw new Error(`More than one item matches ${order.item}. Enter its item ID.`);
         const [id, item] = matches[0]!;
         const carriedId = withdraw && order.noted ? notes.get(id) : id;
         if (carriedId === undefined) throw new Error(`${item.name} cannot be withdrawn as a banknote.`);
         if (prepared.has(id)) throw new Error(`Enter ${item.name} once per command.`);
         if (item.count < order.quantity) {
-            throw new Error(`Found ${item.count} × ${item.name}. The command requires ${order.quantity}.`);
+            throw new CommandStockError(`Found ${item.count} × ${item.name} in the ${sourceLabel}. The command requires ${order.quantity}.`);
         }
         prepared.set(id, { id, name: item.name, quantity: order.quantity, carriedId });
     }
@@ -146,7 +145,7 @@ export function exactTradeOffer(offer: TradeItem[], expected: readonly { id: num
 }
 
 export function tradeCapacityIssue(inventory: readonly Pick<InventoryItem, 'id' | 'count'>[],
-    items: readonly Pick<ResolvedItem, 'id' | 'name' | 'quantity'>[], stackable: ReadonlySet<number>) {
+    items: readonly Pick<ResolvedItem, 'id' | 'name' | 'quantity'>[], stackable: ReadonlySet<number>, purpose = 'for this trade') {
     const free = 28 - inventory.length;
     let needed = 0;
     for (const { id, name, quantity } of items) {
@@ -158,25 +157,87 @@ export function tradeCapacityIssue(inventory: readonly Pick<InventoryItem, 'id' 
         if (!existing) needed++;
         else if (existing.count + quantity > 2_147_483_647) return `cannot fit ${quantity} × ${name} in the existing stack.`;
     }
-    return needed > free ? `has ${free} free backpack ${free === 1 ? 'slot' : 'slots'} and needs ${needed} for this trade.` : undefined;
+    return needed > free ? `has ${free} free backpack ${free === 1 ? 'slot' : 'slots'} and needs ${needed} ${purpose}.` : undefined;
+}
+
+async function prepareTrade(giver: Session, items: CommandItem[], catalog: ItemCatalog, stackable: ReadonlySet<number>,
+    requireReceiverSpace: (prepared: ResolvedItem[]) => void, effects: () => void, report: CommandExecution['report']) {
+    const { sdk, bot } = giver;
+    const carried = sdk.getInventory();
+    const notes = catalog.notes;
+    try { return resolveCommandItems(carried, items, false, notes); }
+    catch (error) { if (!(error instanceof CommandStockError)) throw error; }
+
+    // Keep the exact variant already identified in the backpack when a bank
+    // also contains something with the same display name.
+    const orders = items.map(order => {
+        try {
+            const [match] = resolveCommandItems(carried, [{ ...order, quantity: 1 }], false, notes);
+            return { ...order, item: String(match!.id), noted: false };
+        } catch (error) {
+            if (!(error instanceof CommandStockError)) throw error;
+            return order;
+        }
+    });
+    const bankReport = (message: string) => report(`${giver.name} · ${message}`);
+    bankReport('Checking the bank for the remaining trade items.');
+    try {
+        await openNearestBank(giver, bankReport);
+        const bank = sdk.getState()!.bank.items;
+        const backpack = sdk.getInventory();
+        const available = [...backpack, ...bank.flatMap(item => {
+            const noteId = notes.get(item.id);
+            return noteId === undefined ? [item] : [item, { ...item, id: noteId }];
+        })];
+        const prepared = resolveCommandItems(available, orders, false, notes, 'backpack and bank');
+        const baseIds = new Map([...notes].map(([id, note]) => [note, id]));
+        const contents = countInventoryById(backpack);
+        const missing = prepared.map(item => ({ ...item, bankId: baseIds.get(item.id) ?? item.id,
+            quantity: Math.max(0, item.quantity - (contents.get(item.id)?.count ?? 0)) })).filter(item => item.quantity > 0);
+        const requiredByBankId = new Map<number, number>();
+        for (const { bankId, quantity } of missing) requiredByBankId.set(bankId, (requiredByBankId.get(bankId) ?? 0) + quantity);
+        for (const [id, quantity] of requiredByBankId) {
+            const stock = bank.find(item => item.id === id);
+            if (!stock || stock.count < quantity) throw new Error(`${giver.name} needs ${quantity} × ${stock?.name ?? id} from the bank and has ${stock?.count ?? 0}.`);
+        }
+        const space = tradeCapacityIssue(backpack, missing, stackable, 'to withdraw the remaining trade items');
+        if (space) throw new Error(`${giver.name} ${space}`);
+        requireReceiverSpace(prepared);
+
+        for (const { id, bankId, name, quantity } of missing) {
+            const stock = sdk.getState()?.bank.items.find(item => item.id === bankId);
+            if (!stock) throw new Error(`${name} is no longer available in the bank.`);
+            const before = countInventoryById(sdk.getInventory()).get(id)?.count ?? 0;
+            bankReport(`Withdrawing ${quantity} × ${bankId === id ? '' : 'noted '}${name} for the trade.`);
+            effects();
+            await bot.withdrawItem(stock, quantity, { asNote: bankId !== id });
+            const after = countInventoryById(sdk.getInventory()).get(id)?.count ?? 0;
+            if (after - before !== quantity) {
+                throw new Error(`${giver.name} could confirm only ${Math.max(0, after - before)} of ${quantity} × ${name} withdrawn. The trade stopped at withdrawal.`);
+            }
+        }
+        return prepared;
+    } finally {
+        if (sdk.getState()?.bank.isOpen && !(await bot.closeBank()).success) throw new Error(`${giver.name} could not close the bank to trade.`);
+    }
 }
 
 export async function runFleetTrade(giver: Session, receiver: Session, items: CommandItem[], catalog: ItemCatalog,
     effects: () => void, report: CommandExecution['report']): Promise<CommandOutcome> {
     const carried = giver.sdk.getInventory();
-    const prepared = resolveCommandItems(carried, items, false, catalog.notes);
     const stackable = new Set(catalog.stackable);
     for (const item of [...carried, ...receiver.sdk.getInventory()]) if (item.count > 1) stackable.add(item.id);
-    const receiverSpaceIssue = () => tradeCapacityIssue(receiver.sdk.getInventory(), prepared, stackable);
-    const requireReceiverSpace = () => {
-        const issue = receiverSpaceIssue();
+    const receiverSpaceIssue = (prepared: ResolvedItem[]) => tradeCapacityIssue(receiver.sdk.getInventory(), prepared, stackable);
+    const requireReceiverSpace = (prepared: ResolvedItem[]) => {
+        const issue = receiverSpaceIssue(prepared);
         if (issue) throw new Error(`${receiver.name} ${issue}`);
     };
-    requireReceiverSpace();
+    const prepared = await prepareTrade(giver, items, catalog, stackable, requireReceiverSpace, effects, report);
+    requireReceiverSpace(prepared);
     report(`${receiver.name} is going to their nearest bank.`);
     await openNearestBank(receiver, message => report(`${receiver.name} · ${message}`));
     if (!(await receiver.bot.closeBank()).success) throw new Error(`${receiver.name} could not close the bank to trade.`);
-    requireReceiverSpace();
+    requireReceiverSpace(prepared);
     const from = giver.sdk.getState()?.player;
     const to = receiver.sdk.getState()?.player;
     if (!from || !to || from.level !== to.level) throw new Error(`${giver.name} and ${receiver.name}'s bank are on different floors.`);
@@ -203,13 +264,13 @@ export async function runFleetTrade(giver: Session, receiver: Session, items: Co
         giver.sdk.waitForCondition(() => canTradeWith(giver, recipient), 10_000),
         receiver.sdk.waitForCondition(() => canTradeWith(receiver, sender), 10_000),
     ]).catch(() => { throw new Error('The bots could not reach each other at the bank.'); });
-    requireReceiverSpace();
+    requireReceiverSpace(prepared);
     effects();
     report('Opening, confirming, and verifying the trade.');
     const [give, receive] = await Promise.allSettled([
         giver.bot.trade(recipient, { give: prepared.map(({ id, quantity }) => ({ item: id, amount: quantity })),
             accept: offer => offer.length === 0 }),
-        receiver.bot.trade(sender, { accept: offer => exactTradeOffer(offer, prepared) && !receiverSpaceIssue() }),
+        receiver.bot.trade(sender, { accept: offer => exactTradeOffer(offer, prepared) && !receiverSpaceIssue(prepared) }),
     ]);
     if (give.status === 'fulfilled' && receive.status === 'fulfilled') {
         if (give.value.success && receive.value.success && exactTradeOffer(give.value.gave, prepared) &&
@@ -226,7 +287,7 @@ export async function runFleetTrade(giver: Session, receiver: Session, items: Co
 export async function executeFleetCommand(command: FleetCommand, profiles: [Profile, ...Profile[]],
     { immediate, report }: CommandExecution, pathfindingSocket?: string): Promise<CommandOutcome> {
     const sessions: Session[] = [];
-    const signal = AbortSignal.timeout(240_000);
+    const signal = AbortSignal.timeout(command.action === 'trade' ? 360_000 : 240_000);
     let effectsStarted = false;
     let controlling = false;
     const effects = () => { effectsStarted = true; };
