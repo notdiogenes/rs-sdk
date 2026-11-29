@@ -2,10 +2,8 @@ import { meleeStylePreferences, meleeTargetSkills, type MeleeGoal } from './mele
 import { miningResources, miningSelection, type MiningTask } from './mining-routes';
 import { hostedBotName } from './hosted-bot';
 
-export const trainingSkills = ['Hitpoints', 'Thieving', 'Attack', 'Strength', 'Defence', 'Runecraft', 'Mining', 'Fishing', 'Cooking'] as const;
+export const trainingSkills = ['Hitpoints', 'Thieving', 'Attack', 'Strength', 'Defence', 'Runecraft', 'Mining', 'Fishing', 'Cooking', 'Agility'] as const;
 export type TrainingSkill = typeof trainingSkills[number];
-export const requirementSkills = [...trainingSkills, 'Agility'] as const;
-export type RequirementSkill = typeof requirementSkills[number];
 export type Finish =
     | MeleeGoal
     | { type: 'complete' }
@@ -16,7 +14,7 @@ export type Finish =
     | { type: 'forever' };
 
 export type Requirement =
-    | { type: 'level'; skill: RequirementSkill; level: number }
+    | { type: 'level'; skill: TrainingSkill; level: number }
     | { type: 'quest'; task: string };
 
 type CheckboxOption = 'banking' | 'finishOnEssenceExhausted' | 'arravBlackArm';
@@ -37,7 +35,7 @@ const pickpocketOptions = [
 
 type Activity = ActivitySettingsContract & {
     label: string;
-    category: 'Quests' | 'Combat' | 'Thieving' | 'Runecraft' | 'Mining' | 'Fishing' | 'Smithing' | 'Setup' | 'Legacy';
+    category: 'Quests' | 'Combat' | 'Thieving' | 'Runecraft' | 'Mining' | 'Fishing' | 'Smithing' | 'Agility' | 'Setup' | 'Legacy';
     usage: 'once' | 'repeatable';
     script: string;
     selectors?: readonly { label: string; value: string }[];
@@ -50,7 +48,7 @@ type Activity = ActivitySettingsContract & {
     options?: readonly ActivityOption[];
 };
 
-const level = (skill: RequirementSkill, minimum: number): Requirement => ({ type: 'level', skill, level: minimum });
+const level = (skill: TrainingSkill, minimum: number): Requirement => ({ type: 'level', skill, level: minimum });
 
 function pickpocket(target: string, ...requirements: Requirement[]): Activity {
     return {
@@ -180,6 +178,10 @@ export const activityCatalog = {
     'troll-stronghold': {
         label: 'Troll Stronghold', category: 'Quests', usage: 'once', script: 'quests/troll-stronghold.ts', journal: 191,
         verification: 'unverified', requirements: [{ type: 'quest', task: 'death-plateau' }, level('Agility', 15)],
+    },
+    'train-agility-gnome': {
+        label: 'Train Agility at Gnome Stronghold', category: 'Agility', usage: 'repeatable', script: 'train-agility-gnome.ts',
+        trains: ['Agility'], finishModes: ['level'],
     },
     'train-hitpoints': {
         label: 'Train Hitpoints', category: 'Combat', usage: 'repeatable', script: 'train-hitpoints.ts', trains: ['Hitpoints'],

@@ -123,7 +123,7 @@ test.each([
     },
 );
 
-test('Troll Stronghold queues Death Plateau first and requires 15 Agility', () => {
+test('Troll Stronghold queues Death Plateau first and then trains up to 15 Agility', () => {
     const [step] = parseSteps([{ task: 'troll-stronghold', finish: { type: 'complete' } }]);
     const state = world(1, 10);
     const agility = { name: 'Agility', baseLevel: 14, level: 14, experience: 2107 };
@@ -133,8 +133,15 @@ test('Troll Stronghold queues Death Plateau first and requires 15 Agility', () =
     expect(nextWork(step!, state)).toMatchObject({ task: 'death-plateau', inserted: true });
 
     state.questJournal![8438] = 'complete';
-    expect(() => nextWork(step!, state)).toThrow(/Agility/i);
+    const training = nextWork(step!, state)!;
+    expect(training).toMatchObject({
+        task: 'train-agility-gnome', inserted: true, finish: { type: 'level', skill: 'Agility', level: 15 },
+    });
     agility.level = agility.baseLevel = 15;
+    Object.assign(state.player!, { worldX: 2485, worldZ: 3420, level: 2 });
+    expect(finished(training, state, 0)).toBe(false);
+    Object.assign(state.player!, { worldX: 2484, worldZ: 3435, level: 0 });
+    expect(finished(training, state, 0)).toBe(true);
     expect(nextWork(step!, state)).toMatchObject({ task: 'troll-stronghold', inserted: false });
 });
 

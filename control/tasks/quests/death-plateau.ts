@@ -1,3 +1,4 @@
+import { auditEvent } from '../../../sdk/audit-trace';
 import { crossAt, hasItem, inTenzingHut, leaveTenzingHut, openTenzingHut, position, travel, type Tile } from './burthorpe-quest';
 import { questSkill } from './quest-combat';
 import { continueDialog, prepareQuestStep, questPhase, talk, type QuestContext } from './shared';
@@ -95,7 +96,9 @@ async function surface(ctx: QuestContext) {
     await leaveTenzingHut(ctx);
 }
 
-async function buy(ctx: QuestContext, at: Tile, merchant: RegExp, supplies: readonly { id: number; count: number; max: number }[]) {
+type SupplyPurchase = { id: number; count: number; max: number; allowShort?: boolean };
+
+async function buy(ctx: QuestContext, at: Tile, merchant: RegExp, supplies: readonly SupplyPurchase[]) {
     const { bot, sdk } = ctx;
     const missing = supplies.filter(supply => count(ctx, supply.id) < supply.count);
     if (!missing.length) return;
@@ -104,17 +107,65 @@ async function buy(ctx: QuestContext, at: Tile, merchant: RegExp, supplies: read
     if (!opened.success) throw new Error(opened.message);
     try {
         for (const supply of missing) {
-            const listing = sdk.getState()?.shop.shopItems.find(item => item.id === supply.id);
-            const needed = supply.count - count(ctx, supply.id);
-            if (!listing || listing.count < needed || !(listing.buyPrice <= supply.max)) {
-                throw new Error('Shop needs ' + needed + ' of item ' + supply.id + '.');
+            let needed = supply.count - count(ctx, supply.id);
+            let waitedForRestock = false;
+            while (needed > 0) {
+                const listing = sdk.getState()?.shop.shopItems.find(item => item.id === supply.id);
+                const stock = listing?.count ?? 0;
+                const price = listing?.buyPrice;
+                auditEvent('check', 'death-plateau-shop-stock', { merchant: merchant.source, item: supply.id, needed, stock, price });
+                if (!listing || stock <= 0 || !(listing.buyPrice <= supply.max)) {
+                    if (supply.allowShort) break;
+                    if (listing && stock === 0 && !waitedForRestock) {
+                        waitedForRestock = true;
+                        await sdk.waitForCondition(state => state.shop.shopItems.some(item => item.id === supply.id && item.count > 0),
+                            75_000, { expectedTimeout: true }).catch(() => null);
+                        continue;
+                    }
+                    throw new Error('Shop cannot supply item ' + supply.id + ' (stock ' + stock + ', price ' + (price ?? 'unknown') + ').');
+                }
+                const amount = Math.min(stock, needed);
+                const purchased = await bot.buyFromShop(listing, amount);
+                const remaining = supply.count - count(ctx, supply.id);
+                if (remaining >= needed) {
+                    if (supply.allowShort) break;
+                    throw new Error(purchased.message);
+                }
+                if (supply.allowShort) break;
+                needed = remaining;
             }
-            const purchased = await bot.buyFromShop(listing, needed);
-            if (!purchased.success || count(ctx, supply.id) < supply.count) throw new Error(purchased.message);
         }
     } finally {
         await bot.closeShop();
     }
+}
+
+async function prepareFishingTackle(ctx: QuestContext, minimum: number) {
+    if (hasItem(ctx, items.flyRod) && count(ctx, items.feather) >= minimum) return;
+    const feathers = { id: items.feather, count: 60, max: 10, allowShort: true };
+    questPhase('death-plateau-fishing-tackle', 'Buy fly-fishing tackle in Port Sarim');
+    await buy(ctx, [3013, 3225], /^gerrant$/i, [
+        { id: items.flyRod, count: 1, max: 20 },
+        feathers,
+    ]);
+    if (count(ctx, items.feather) >= minimum) return;
+    if (questSkill(ctx, 'Fishing') >= 68) {
+        questPhase('death-plateau-fishing-guild-feathers', 'Restock feathers at the Fishing Guild shop');
+        const player = position(ctx);
+        if (!player || player.worldX < 2584 || player.worldX > 2619 || player.worldZ < 3394 || player.worldZ > 3426) {
+            await travel(ctx, [2611, 3393], 0);
+            const { sdk } = ctx;
+            const inside = () => (position(ctx)?.worldZ ?? 0) >= 3394;
+            for (let attempt = 0; attempt < 3 && !inside(); attempt++) {
+                const door = (await sdk.scanNearbyLocs(4)).find(loc => loc.id === 2025 && loc.x === 2611 && loc.z === 3394);
+                const action = door ? await sdk.sendInteractLoc(door.x, door.z, door.id, 1) : await sdk.sendWalk(2611, 3395);
+                if (action.success) await sdk.waitForCondition(inside, 4500, { expectedTimeout: true }).catch(() => null);
+            }
+            if (!inside()) throw new Error('Could not cross the Fishing Guild entrance for feather supplies.');
+        }
+        await buy(ctx, [2596, 3400], /^roachey$/i, [feathers]);
+    }
+    if (!hasItem(ctx, items.feather)) throw new Error('No feathers were available from the fishing shops. Restock feathers to resume.');
 }
 
 async function makeTrout(ctx: QuestContext) {
@@ -124,8 +175,8 @@ async function makeTrout(ctx: QuestContext) {
     const fish = async (target: number) => {
         if (count(ctx, items.rawTrout) >= target) return;
         if (questSkill(ctx, 'Fishing') < 20) throw new Error('Bring enough trout or reach 20 Fishing.');
-        const supplies = [{ id: items.flyRod, count: 1, max: 20 }, { id: items.feather, count: 60, max: 10 }];
-        await buy(ctx, [3013, 3225], /^gerrant$/i, supplies);
+        await prepareFishingTackle(ctx, target - count(ctx, items.rawTrout));
+        questPhase('death-plateau-fish-trout', 'Fly-fish for trout at Seers’ Village');
         await travel(ctx, [2716, 3531]);
         let castsWithoutTrout = 0;
         while (count(ctx, items.rawTrout) < target) {
@@ -148,7 +199,9 @@ async function makeTrout(ctx: QuestContext) {
                 if (!dropped.success) throw new Error(dropped.message);
             }
             if (!hasItem(ctx, items.feather) && count(ctx, items.rawTrout) < target) {
-                throw new Error('Ran out of feathers before catching enough trout.');
+                await prepareFishingTackle(ctx, target - count(ctx, items.rawTrout));
+                questPhase('death-plateau-fish-trout', 'Return to Seers’ Village to finish fishing trout');
+                await travel(ctx, [2716, 3531]);
             }
         }
     };
@@ -157,6 +210,7 @@ async function makeTrout(ctx: QuestContext) {
     while (count(ctx, items.trout) < 10) {
         const cooked = count(ctx, items.trout);
         await fish(10 - cooked);
+        questPhase('death-plateau-cook-trout', 'Cook trout at the Burthorpe campfire');
         await travel(ctx, [2893, 3531], 0);
         const fire = await toolkitLoc(ctx, 2893, 3532, [2732]);
         while (count(ctx, items.rawTrout) && count(ctx, items.trout) < 10) {
@@ -189,11 +243,20 @@ async function prepareMapSupplies(ctx: QuestContext, stage: number) {
         { name: 'Feather', id: items.feather, count: count(ctx, items.trout) < 10 ? 60 : 0 },
     ];
     const missingFood = Math.max(0, 10 - count(ctx, items.bread)) + Math.max(0, 10 - count(ctx, items.trout));
-    await prepareQuestStep(ctx, { bank: catherbyBank, keep: questItems, withdraw, walkTimeout: null,
-        slots: Math.min(24, missingFood + 4 + Number(!hasItem(ctx, items.coins)) + Number(!hasItem(ctx, items.iron))) });
+    const p = position(ctx);
+    const resumingAtTackleShop = stage === 0 && p?.level === 0 &&
+        Math.max(Math.abs(p.worldX - 3013), Math.abs(p.worldZ - 3225)) <= 8 &&
+        hasItem(ctx, items.iron) && hasItem(ctx, items.coins) && ctx.sdk.getInventory().length <= 4;
+    if (!resumingAtTackleShop) {
+        await prepareQuestStep(ctx, { bank: catherbyBank, keep: questItems, withdraw, walkTimeout: null,
+            slots: Math.min(24, missingFood + 4 + Number(!hasItem(ctx, items.coins)) + Number(!hasItem(ctx, items.iron))) });
+    }
     if (!hasItem(ctx, items.spikedBoots) && !hasItem(ctx, items.iron)) throw new Error('Dunstan needs an iron bar. Pack one or put one in the bank.');
     await makeTrout(ctx);
-    await buy(ctx, [2669, 3310], /^baker$/i, [{ id: items.bread, count: 10, max: 25 }]);
+    if (count(ctx, items.bread) < 10) {
+        questPhase('death-plateau-buy-bread', 'Buy bread from the Ardougne baker');
+        await buy(ctx, [2669, 3310], /^baker$/i, [{ id: items.bread, count: 10, max: 25 }]);
+    }
 }
 
 function onSecretPath(ctx: QuestContext) {
