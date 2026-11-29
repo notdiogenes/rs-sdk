@@ -1,5 +1,6 @@
 import { meleeStylePreferences, meleeTargetSkills, type MeleeGoal } from './melee-training';
 import { miningResources, miningSelection, type MiningTask } from './mining-routes';
+import { hostedBotName } from './hosted-bot';
 
 export const trainingSkills = ['Hitpoints', 'Thieving', 'Attack', 'Strength', 'Defence', 'Runecraft', 'Mining', 'Fishing', 'Cooking'] as const;
 export type TrainingSkill = typeof trainingSkills[number];
@@ -16,9 +17,10 @@ export type Requirement =
     | { type: 'level'; skill: TrainingSkill; level: number }
     | { type: 'quest'; task: string };
 
-type ActivityOptionId = 'banking' | 'finishOnEssenceExhausted';
-type ActivityOption = { id: ActivityOptionId; type: 'checkbox'; label: string };
-export type ActivityOptions = Partial<Record<ActivityOptionId, true>>;
+type CheckboxOption = 'banking' | 'finishOnEssenceExhausted' | 'arravBlackArm';
+type ActivityOption = { id: CheckboxOption; type: 'checkbox'; label: string }
+    | { id: 'arravPartner'; type: 'player'; label: string };
+export type ActivityOptions = Partial<Record<CheckboxOption, true>> & { arravPartner?: string };
 export type ActivitySettingsContract = {
     settingsVersion?: number;
     /** Each migration preserves behavior when moving from its key to the next settings version. */
@@ -141,6 +143,30 @@ export const activityCatalog = {
         label: 'Witch’s Potion', category: 'Quests', usage: 'once', script: 'quests/witchs-potion.ts', journal: 7348,
         verification: 'unverified',
     },
+    'demon-slayer': {
+        label: 'Demon Slayer', category: 'Quests', usage: 'once', script: 'quests/demon-slayer.ts', journal: 7334,
+        verification: 'unverified',
+    },
+    'knights-sword': {
+        label: 'The Knight’s Sword', category: 'Quests', usage: 'once', script: 'quests/knights-sword.ts', journal: 7346,
+        requirements: [level('Mining', 10)], verification: 'unverified',
+    },
+    'pirates-treasure': {
+        label: 'Pirate’s Treasure', category: 'Quests', usage: 'once', script: 'quests/pirates-treasure.ts', journal: 7341,
+        verification: 'unverified',
+    },
+    'prince-ali-rescue': {
+        label: 'Prince Ali Rescue', category: 'Quests', usage: 'once', script: 'quests/prince-ali-rescue.ts', journal: 7342,
+        verification: 'unverified',
+    },
+    'shield-of-arrav': {
+        label: 'Shield of Arrav', category: 'Quests', usage: 'once', script: 'quests/shield-of-arrav.ts', journal: 7345,
+        verification: 'unverified',
+        options: [
+            { id: 'arravBlackArm', type: 'checkbox', label: 'Join the Black Arm Gang' },
+            { id: 'arravPartner', type: 'player', label: 'Partner bot' },
+        ],
+    },
     'train-hitpoints': {
         label: 'Train Hitpoints', category: 'Combat', usage: 'repeatable', script: 'train-hitpoints.ts', trains: ['Hitpoints'],
     },
@@ -180,8 +206,13 @@ export const activity = (id: ActivityId): Activity => activityCatalog[id];
 export const activityIds = Object.keys(activityCatalog) as ActivityId[];
 
 export function activityOptionsFor(task: ActivityId, values?: Readonly<Record<string, unknown>>): ActivityOptions | undefined {
-    const enabled = activity(task).options?.filter(({ id }) => values?.[id] === true);
-    return enabled?.length ? Object.fromEntries(enabled.map(({ id }) => [id, true])) : undefined;
+    const enabled: ActivityOptions = {};
+    for (const option of activity(task).options ?? []) {
+        const value = values?.[option.id];
+        if (option.type === 'checkbox' && value === true) enabled[option.id] = true;
+        if (option.type === 'player' && typeof value === 'string' && hostedBotName.test(value.trim())) enabled[option.id] = value.trim();
+    }
+    return Object.keys(enabled).length ? enabled : undefined;
 }
 
 export function parseActivityOptions(task: ActivityId, value: unknown): ActivityOptions | undefined {
@@ -190,8 +221,11 @@ export function parseActivityOptions(task: ActivityId, value: unknown): Activity
     const values = value as Record<string, unknown>;
     const options = activity(task).options;
     for (const [id, enabled] of Object.entries(values)) {
-        if (!options?.some(option => option.id === id)) throw new Error(`Choose a valid option for this activity. "${id}" is unavailable.`);
-        if (typeof enabled !== 'boolean') throw new Error(`Choose a valid option value for "${id}".`);
+        const option = options?.find(entry => entry.id === id);
+        if (!option) throw new Error(`Choose a valid option for this activity. "${id}" is unavailable.`);
+        if (option.type === 'player' ? typeof enabled !== 'string' || !hostedBotName.test(enabled.trim()) : typeof enabled !== 'boolean') {
+            throw new Error(`Choose a valid option value for "${id}".`);
+        }
     }
     return activityOptionsFor(task, values);
 }
