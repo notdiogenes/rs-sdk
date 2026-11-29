@@ -413,11 +413,23 @@ async function gamble(ctx: QuestContext, purse: number | undefined) {
             : purse < 1000 ? purse + 1 : Math.min(1000, purse - 999);
         if (bet > coins) throw new Error('The next wager needs ' + bet + ' coins, but only ' + coins + ' remain.');
         const amount = await sdk.sendCountDialog(bet);
+        auditEvent('check', 'death-plateau-wager-submitted', { bet, outcome: amount.success ? 'complete' : 'failed', message: amount.message });
         if (!amount.success) throw new Error(amount.message);
-        await continueDialog(ctx);
         const roll = (state: NonNullable<ReturnType<typeof sdk.getState>>) =>
             state.interface.interfaceId === 6675 && state.interface.options.some(option => option.componentId === 8421);
-        await sdk.waitForCondition(roll, 12_000);
+        // Harold can open the post-stake chat after the count box has closed.
+        // Keep advancing it until the dice interface is ready.
+        let rollReady = false;
+        for (let page = 0; page < 6; page++) {
+            const state = await sdk.waitForCondition(s => roll(s) || s.dialog.isOpen, 12_000, { expectedTimeout: true }).catch(() => null);
+            if (!state) break;
+            if (roll(state)) {
+                rollReady = true;
+                break;
+            }
+            await continueDialog(ctx);
+        }
+        if (!rollReady) throw new Error('The wager was entered, but Harold did not show the Roll Dice button.');
         const clicked = await sdk.sendClickComponent(8421);
         if (!clicked.success) throw new Error(clicked.message);
         // The Roll Dice button disappears before the two 2-tick dice animations.
@@ -429,7 +441,9 @@ async function gamble(ctx: QuestContext, purse: number | undefined) {
             .catch(() => null);
         await continueDialog(ctx, [], 35);
         const after = count(ctx, items.coins);
-        if (after === coins && !hasItem(ctx, items.iou)) throw new Error('Harold’s wager did not resolve.');
+        const iou = hasItem(ctx, items.iou);
+        auditEvent('check', 'death-plateau-wager-result', { bet, coinsChanged: after - coins, iou });
+        if (after === coins && !iou) throw new Error('Harold’s wager did not resolve.');
         if (purse !== undefined) purse = Math.max(0, Math.min(10_000, purse + coins - after));
     }
     if (!hasItem(ctx, items.iou)) throw new Error('Harold did not issue the IOU after repeated wagers.');
