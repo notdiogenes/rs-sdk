@@ -274,7 +274,7 @@ await runToolkitQuest('Plague City', journal, async ctx => {
             await walkPlague(ctx, 2527, 3332, 2);
             await changeFloor(ctx, 'up', 2527, 3332, 2);
         }
-        await talk(ctx, /^milli(?: rehnison)?$/i, []);
+        await talkAt(ctx, 2531, 3330, /^milli rehnison$/i, [], 8_000);
         progress = await refresh();
     }
     if (inRehnisons(ctx) && sdk.getState()?.player?.level === 1) {
