@@ -907,3 +907,58 @@ test('the plan API clears the last row of a completed plan only on a worker that
         rmSync(directory, { recursive: true, force: true });
     }
 });
+
+test('clears a running plan after its task stops and leaves no saved plan after restart', async () => {
+    const directory = mkdtempSync(join(process.cwd(), '.plan-test-'));
+    const state = world(1, 10, true);
+    const status: ReturnType<PlanBackend['status']> = { bot: 'Bot', tasks: [], client: null, task: null };
+    let stopFails = true;
+    const backend: PlanBackend = {
+        status: () => status,
+        async prepare() { status.client = { startedAt: new Date().toISOString(), stopping: false }; },
+        async observe() { state.tick++; return state; },
+        async start(name) { status.task = { name, startedAt: new Date().toISOString(), stopping: false }; },
+        async stop() {
+            if (stopFails) throw new Error('Stop failed.');
+            status.task = null;
+        },
+    };
+    let manager = createPlanManager(directory, async () => backend);
+    const runtime = {
+        botProfile: async () => ({ name: 'Bot' }), botRoster: {}, plans: manager, invalidateSnapshot() {},
+        demo: { allowed: async () => true }, sessions: { authenticate: async () => undefined },
+        isPlanEditConflict: (error: unknown) => error instanceof PlanEditConflict,
+    } as unknown as DashboardWorkerApiRuntime;
+    const request = (body?: object) => handleWorkerRequest(new Request('https://fleet.test/bots/activity?view=plan&bot=bot',
+        body && { method: 'POST', body: JSON.stringify(body) }), runtime);
+    const steps = parseSteps([{ task: 'pickpocket-men', finish: { type: 'forever' } }]);
+    try {
+        expect(await (await request()).json()).toMatchObject({ canClearPlan: true, plan: null });
+        const plan = manager.start('Bot', steps);
+        await until(() => !!status.task);
+        expect((await request({ action: 'clear', expectedRevision: 'stale' })).status).toBe(409);
+        expect(status.task).not.toBeNull();
+        expect((await request({ action: 'clear', expectedRevision: plan.revision })).status).toBe(409);
+        expect(manager.get('Bot')).toMatchObject({ status: 'blocked', steps });
+
+        stopFails = false;
+        await backend.stop();
+        const resumed = manager.resume('Bot');
+        await until(() => !!status.task);
+        const cleared = await request({ action: 'clear', expectedRevision: resumed.revision });
+        expect(cleared.status).toBe(200);
+        expect(await cleared.json()).toMatchObject({ bot: 'Bot', plan: null });
+        expect(status.task).toBeNull();
+        expect(status.client).not.toBeNull();
+        manager.close();
+        manager = createPlanManager(directory, async () => backend);
+        manager.restore();
+        expect(manager.get('Bot')).toBeNull();
+        expect(manager.active('Bot')).toBe(false);
+    } finally {
+        stopFails = false;
+        await manager.pause('Bot');
+        manager.close();
+        rmSync(directory, { recursive: true, force: true });
+    }
+}, 20_000);

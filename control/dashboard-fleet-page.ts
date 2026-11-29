@@ -47,6 +47,7 @@ const activityClock = new Intl.DateTimeFormat('en-US', {
 
 function classify(bot: Bot, managed: ControlActivity | undefined, now: number,
     reportedActivity?: LastActivity): { category: Group; reason: string } {
+    if (bot.manualControl) return { category: 'offline', reason: 'Manual control' };
     if (managed?.failed) return { category: 'attention', reason: bot.activity };
     if (bot.status === 'Unknown') return { category: 'attention', reason: 'Game state is unavailable' };
     if (managed?.transitioning) return { category: 'idle', reason: bot.activity };
@@ -112,7 +113,7 @@ function cardAction(label: string, icon: FleetActionIcon, attributes: string) {
 }
 
 function card(bot: Bot, category: Group, reason: string, managed: ControlActivity | undefined, now: number,
-    reportedActivity?: LastActivity) {
+    reportedActivity: LastActivity | undefined, supportsManualControl: boolean) {
     const name = escape(bot.name);
     const waiting = category === 'idle' && (managed?.waiting === reason || passivePickpocketActivity(reason));
     let currentActivity: string | undefined;
@@ -136,17 +137,19 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
         if (signal !== 'Moved') return signal;
         return bot.location ? `Moved to ${bot.location}` : 'Position changed';
     }).join(' · ')) ?? 'No activity observed';
-    const watch = bot.status === 'Online'
+    const watch = !bot.manualControl && bot.status === 'Online'
         ? `<a class="card-action" href="https://maxbittker.github.io/rs-world/?follow=${encodeURIComponent(bot.name)}" target="_blank" rel="noopener"
             aria-label="Watch live" title="Watch live in a new tab">${fleetActionIcon('watch')}</a>` : '';
     const pausePlan = bot.plan?.status === 'running';
-    const activityButton = managed?.running
+    const activityButton = !bot.manualControl && managed?.running
         ? cardAction(pausePlan ? 'Pause plan' : 'Stop activity', pausePlan ? 'pause' : 'stop', `data-bot="${name}" data-action="stop"`) : '';
     const planButton = cardAction(bot.plan ? 'View plan' : 'Plan activities', 'plan', `data-plan-bot="${name}"`);
+    const manualButton = supportsManualControl ? cardAction('Manual control', 'manual',
+        `data-manual-bot="${name}" aria-pressed="${bot.manualControl === true}"`) : '';
     const showReason = category === 'attention' && reason !== bot.activity;
     return `<article class="bot" data-bot-row data-name="${name}" data-status="${category}">
     <div class="bot-header">
-      <div class="bot-identity"><h3>${name}</h3><span class="badge bot-status ${category}" title="${escape(describeActivity(reason))}">${groups[category]}</span></div>
+      <div class="bot-identity"><h3>${name}</h3><span class="badge bot-status ${category}" title="${escape(describeActivity(reason))}">${bot.manualControl ? 'Manual control' : groups[category]}</span></div>
       <span class="quest-count" data-card-levels hidden></span></div>
     <div class="card-task">
       ${bot.activity === '—' ? '' : `<p class="task-line" data-activity>${escape(bot.activity)}</p>`}
@@ -177,6 +180,7 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
         ${cardAction('Audit history', 'audit', `data-audit-bot="${name}"`)}
         ${cardAction('Bank', 'bank', `data-bank="${name}"`)}
         ${planButton}
+        ${manualButton}
       </div>
       ${activityButton || watch ? `<div class="card-actions card-primary-actions">${activityButton}${watch}</div>` : ''}
     </div>
@@ -207,7 +211,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
           <h2 class="${id}">${label}</h2><span class="count">${members.length}</span>
           ${id === 'attention' ? '<small>Review activity and connection status</small>' : ''}
           </div><div class="grid">${members.map(({ bot, category, reason, managed, reportedActivity }) =>
-            card(bot, category, reason, managed, now, reportedActivity)).join('')}</div></section>`;
+            card(bot, category, reason, managed, now, reportedActivity, data?.supportsManualControl === true)).join('')}</div></section>`;
     }).join('');
     const rowList = roster.map(({ bot, category }) => ({
         name: bot.name, category, hiscore: questHiscore(bot.name),
@@ -452,6 +456,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <button type="button" id="plan-add">Add activity</button>
     <div class="plan-toolbar-actions">
       <button type="button" id="plan-cancel-edit" hidden>Cancel edits</button>
+      <button type="button" id="plan-clear" hidden>Clear plan</button>
       <button type="button" id="plan-edit" hidden>Edit plan</button>
       <button type="button" id="plan-new" hidden>New plan</button>
       <button type="submit" id="plan-save">Start plan</button>

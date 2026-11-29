@@ -107,6 +107,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
     db.exec('CREATE TABLE IF NOT EXISTS activity_plan (bot TEXT PRIMARY KEY COLLATE NOCASE, data TEXT NOT NULL)');
     const read = db.query<{ data: string }, [string]>('SELECT data FROM activity_plan WHERE bot = ?');
     const write = db.query('INSERT OR REPLACE INTO activity_plan (bot, data) VALUES (?, ?)');
+    const remove = db.query('DELETE FROM activity_plan WHERE bot = ?');
     const jobs = new Map<string, PlanJob>();
     const list = () => db.query<{ data: string }, []>('SELECT data FROM activity_plan ORDER BY bot').all()
         .map(({ data }) => readPlan(data));
@@ -597,12 +598,37 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         return get(bot);
     }
 
-    function restore() {
+    async function clear(bot: string, expectedRevision: string) {
+        const key = bot.toLowerCase();
+        const job = jobs.get(key);
+        const plan = job?.plan ?? get(bot);
+        if (!plan || plan.revision !== expectedRevision || job?.cancel.signal.aborted) {
+            throw new PlanEditConflict('The saved plan changed. Reload it before clearing it.');
+        }
+        if (job) {
+            await pause(bot);
+            if (job.plan.status !== 'paused' && job.plan.status !== 'complete') {
+                throw new PlanEditConflict(job.plan.message ?? 'Could not stop the running plan.');
+            }
+            if (jobs.has(key) || get(bot)?.revision !== job.plan.revision) {
+                throw new PlanEditConflict('The saved plan changed. Reload it before clearing it.');
+            }
+        }
+        remove.run(bot);
+        return null;
+    }
+
+    function restore(manualControlEnabled?: (bot: string) => boolean) {
         for (const plan of list()) {
-            if (plan.status === 'running' && !jobs.has(plan.bot.toLowerCase())) launch(plan);
+            if (plan.status !== 'running' || jobs.has(plan.bot.toLowerCase())) continue;
+            if (manualControlEnabled?.(plan.bot)) {
+                plan.status = 'paused';
+                plan.message = undefined;
+                saveRevision(plan);
+            } else launch(plan);
         }
     }
 
-    return { get, list, active, activeUpdate, requestUpdate, requestRuntimeMove, cancelUpdate, start, resume, update, pause, queueMining, restore,
+    return { get, list, active, activeUpdate, requestUpdate, requestRuntimeMove, cancelUpdate, start, resume, update, pause, clear, queueMining, restore,
         supportsCompletedRemoval: true as const, supportsFinishOnEssenceExhausted: true as const, close: () => db.close() };
 }

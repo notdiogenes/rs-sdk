@@ -96,6 +96,7 @@ export type DashboardPathfinding = {
 export type DashboardRuntimePlacement = {
     pools: DashboardRuntimePools;
     assignment(bot: string): RuntimeGroup | null;
+    manualControlEnabled?(bot: string): boolean;
 };
 
 export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: string, token: string,
@@ -249,6 +250,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     }
 
     function startClient(bot: string, group = runtime?.assignment(bot) ?? null) {
+        if (runtime?.manualControlEnabled?.(bot)) throw new Error('This bot is under Manual control.');
         const inventory = inventoryControls();
         const feed = dashboardClientFeed((items, at) => recordBank(bot, items, at));
         const receive = (message: unknown) => {
@@ -315,6 +317,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
 
     async function clientForTask(bot: string, active: ManagedClient, group: RuntimeGroup | null, epoch: number,
         checkLaunch?: () => void, followAssignment = false) {
+        if (runtime?.manualControlEnabled?.(bot)) throw new Error('This bot is under Manual control.');
         requireCurrentClient(active, epoch);
         while (!matchesRuntime(active, group)) {
             if (task) throw new Error('The current activity has not stopped yet.');
@@ -382,6 +385,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 requireCurrentClient(placedClient, epoch);
                 if (followAssignment) group = runtime?.assignment(bot) ?? null;
             } while (!matchesRuntime(placedClient, group));
+            if (runtime?.manualControlEnabled?.(bot)) throw new Error('This bot is under Manual control.');
             auditId = audit?.begin(bot, name, launchRevision ?? null, scriptSha, [credentials.password, token]);
             const activityEnv = (selected?.value.taskEnvironment ?? taskEnvironment)(skill, bankTarget, options, meleeGoal);
             const env = {
@@ -511,6 +515,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 if (client || task || offlining) return json({ error: 'The demo client or task is already running' }, 409);
                 const epoch = clientEpoch;
                 const bot = await provisionBot();
+                if (runtime?.manualControlEnabled?.(bot)) return json({ error: 'This bot is under Manual control.' }, 409);
                 await botCredentials(bot, workingDir);
                 if (roster && (await state(bot, roster.created)).availability === 'live') {
                     return json({ error: 'This bot already has a live game client outside Fleet desk.' }, 409);
@@ -528,6 +533,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                     return json({ error: 'Unknown demo task' }, 400);
                 }
                 const bot = await storedBot();
+                if (bot && runtime?.manualControlEnabled?.(bot)) return json({ error: 'This bot is under Manual control.' }, 409);
                 const activeClient = client;
                 if (!bot || !activeClient || task || (await state(bot)).availability !== 'live' ||
                     client !== activeClient || activeClient.stopping || activeClient.process.exitCode !== null) {
