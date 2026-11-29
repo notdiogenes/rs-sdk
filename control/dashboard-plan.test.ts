@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ScriptContext } from '../sdk/runner';
 import type { BotWorldState } from '../sdk/types';
-import { checkStepCompatibility, nextWork, parseSteps, type Finish } from './dashboard-plan';
+import { checkStepCompatibility, finished, nextWork, parseSteps, type Finish } from './dashboard-plan';
 import { createPlanManager, PlanEditConflict, type PlanBackend } from './dashboard-plan-runner';
 import { dashboardRoster } from './dashboard-roster';
 import { dashboardRuntimeGroups } from './dashboard-runtime-groups';
@@ -96,6 +96,23 @@ test('rejects invalid plans and respects the game finish condition of one-time q
     expect(() => parseSteps([{ ...cook, requirements: [{ type: 'quest', task: 'cooks-assistant' }] }])).toThrow('itself');
     expect(nextWork(parseSteps([cook])[0]!, world(1, 10, true))).toBeNull();
 });
+
+test.each([['imp-catcher', 7340], ['rune-mysteries', 7335]] as const)(
+    '%s is labeled as unverified and finishes only when its journal reports completion', (task, journal) => {
+        expect(planCatalog.find(entry => entry.id === task)).toMatchObject({
+            category: 'Quests', finishModes: ['complete'], journal, verification: 'unverified',
+        });
+        const [step] = parseSteps([{ task, finish: { type: 'complete' } }]);
+        const state = world(1, 10);
+        state.questJournal![journal] = 'in-progress';
+        const work = nextWork(step!, state);
+        expect(work?.task).toBe(task);
+        expect(finished(work!, state, 0)).toBe(false);
+        state.questJournal![journal] = 'complete';
+        expect(finished(work!, state, 0)).toBe(true);
+        expect(nextWork(step!, state)).toBeNull();
+    },
+);
 
 test('accepts bank totals for mining in banking mode and requires a bar target for mithril smelting', () => {
     const finish = { type: 'bank-stock', quantity: 6000 } as const;

@@ -55,6 +55,7 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
         if (changed === 'mithril-smithing-training.ts') return script === 'smelt-mithril-falador.ts';
         if (changed === 'tutorial.ts') return script === 'pickpocket.ts' || script === 'skip-tutorial.ts';
         if (changed === 'quests/shared.ts') return script.startsWith('quests/');
+        if (changed === 'quests/wizards-tower.ts') return script === 'quests/imp-catcher.ts' || script === 'quests/rune-mysteries.ts';
         if (changed === 'quests/quest-combat.ts') return questCombat.has(script) || dragonScripts.has(script);
         if (changed === 'quests/dragon-slayer-return.ts' || changed === 'quests/dragon-slayer-smithing.ts') {
             return dragonScripts.has(script);

@@ -2837,7 +2837,11 @@
         }
     }
     const metaFor = id => planCatalog.find(entry => entry.id === id);
-    const labelFor = id => metaFor(id)?.label || (id === 'skip-tutorial' ? 'Skip Tutorial Island' : id);
+    const displayActivityLabel = entry => entry.verification === 'unverified' ? `${entry.label} · Unverified` : entry.label;
+    const labelFor = id => {
+        const entry = metaFor(id);
+        return entry ? displayActivityLabel(entry) : id === 'skip-tutorial' ? 'Skip Tutorial Island' : id;
+    };
     const checkboxOptionsFor = (task, finish) => (metaFor(task)?.options ?? []).filter(option => option.type === 'checkbox' &&
         (option.id !== 'finishOnEssenceExhausted' || finish?.type !== 'essence-exhausted'));
     const questChoices = () => planCatalog.filter(entry => entry.category === 'Quests');
@@ -2942,7 +2946,7 @@
         kind.dataset.focusKey = 'requirement-' + index;
         const field = item.type === 'quest'
             ? planField('Quest', planSelect(questChoices().filter(q => q.id !== step.task)
-                .map(q => [q.id, q.label]), item.task, task => { item.task = task; }))
+                .map(q => [q.id, displayActivityLabel(q)]), item.task, task => { item.task = task; }))
             : planField('Skill', planSelect(planSkills.map(skill => [skill, skill]), item.skill, skill => { item.skill = skill; }));
         row.append(planField('Requirement type', kind), field);
         if (item.type === 'level') row.append(planField('Minimum level', planNumber(item.level, 1, 99, value => { item.level = value; })));
@@ -3012,7 +3016,7 @@
         layout.append(nav, panel);
         if (!meta) {
             panel.setAttribute('aria-label', 'Unavailable activity');
-            const select = planSelect([['', 'Choose an activity'], ...planCatalog.map(entry => [entry.id, entry.label])], '',
+            const select = planSelect([['', 'Choose an activity'], ...planCatalog.map(entry => [entry.id, displayActivityLabel(entry)])], '',
                 task => choose(metaFor(task), 'family'));
             select.required = true;
             panel.append(planField('Replacement activity', select));
@@ -3027,9 +3031,12 @@
             selectors.forEach(({ label, value }, i) => {
                 const candidates = variants.filter(entry => selectors.slice(0, i).every((selector, j) =>
                     entry.selectors[j].value === selector.value));
-                const options = [...new Set(candidates.map(entry => entry.selectors[i].value))];
+                const options = new Map(candidates.map(entry => {
+                    const text = entry.selectors[i].value;
+                    return [text, category === 'Quests' ? displayActivityLabel(entry) : text];
+                }));
                 const key = 'selector-' + i;
-                const select = planSelect(options.map(text => [text, text]), value, selected => {
+                const select = planSelect([...options], value, selected => {
                     const matches = candidates.filter(entry => entry.selectors[i].value === selected);
                     const sameSuffix = matches.find(entry => selectors.slice(i + 1).every((selector, j) =>
                         entry.selectors[i + j + 1].value === selector.value));
@@ -3039,12 +3046,12 @@
                 fields.append(planField(label, select));
             });
         } else if (variants.length > 1) {
-            const select = planSelect(variants.map(entry => [entry.id, entry.label]), step.task,
+            const select = planSelect(variants.map(entry => [entry.id, displayActivityLabel(entry)]), step.task,
                 task => choose(metaFor(task), 'activity'));
             select.dataset.focusKey = 'activity';
             fields.append(planField('Activity', select));
         } else {
-            fields.append(node('p', meta.label, 'plan-fixed'));
+            fields.append(node('p', displayActivityLabel(meta), 'plan-fixed'));
         }
         panel.append(fields);
         if (category === 'Fishing') panel.append(node('p', 'Fish available at current levels, progressing to sharks.', 'plan-quantity-hint'));

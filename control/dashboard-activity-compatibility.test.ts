@@ -15,6 +15,10 @@ test('a mining route release changes mining tasks without flagging fishing', () 
     expect(activityAffected('fish-sharks', ['control/tasks/adventure.ts'])).toBe(false);
     expect(activityAffected('lost-city', ['control/tasks/quests/quest-combat.ts'])).toBe(true);
     expect(activityAffected('lost-city', ['control/tasks/quests/dragon-slayer.ts'])).toBe(false);
+    const tower = ['control/tasks/quests/wizards-tower.ts'];
+    expect(activityAffected('imp-catcher', tower)).toBe(true);
+    expect(activityAffected('rune-mysteries', tower)).toBe(true);
+    expect(activityAffected('cooks-assistant', tower)).toBe(false);
     expect(activityAffected('fish-sharks', ['control/tasks/new-shared-helper.ts'])).toBe(true);
     expect(activityAffected('fish-sharks', ['control/new-shared-helper.ts'])).toBe(true);
     expect(activityAffected('train-cows', ['control/tasks/update-checkpoint.ts'])).toBe(true);
