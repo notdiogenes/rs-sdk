@@ -60,6 +60,7 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
         if (changed === 'tutorial.ts') return script === 'pickpocket.ts' || script === 'skip-tutorial.ts';
         if (changed === 'quests/shared.ts') return script.startsWith('quests/');
         if (changed === 'quests/wizards-tower.ts') return ['quests/imp-catcher.ts', 'quests/rune-mysteries.ts', 'quests/demon-slayer.ts'].includes(script);
+        if (changed === 'quests/death-plateau-progress.ts') return script === 'quests/death-plateau.ts';
         if (changed === 'quests/burthorpe-quest.ts') return burthorpeQuests.includes(script);
         if (changed === 'quests/toolkit-quest.ts') return toolkitQuestScripts.has(script);
         if (changed === 'quests/quest-combat.ts') return questCombat.has(script) || dragonScripts.has(script) || toolkitQuestScripts.has(script);
