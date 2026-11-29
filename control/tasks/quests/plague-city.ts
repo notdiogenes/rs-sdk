@@ -324,8 +324,18 @@ await runToolkitQuest('Plague City', journal, async ctx => {
             }
             await cross(ctx, [2536, 3268], [2522], () => inBasement(ctx));
         }
-        await cross(ctx, elenaGate, [2526], () => (sdk.getState()?.player?.worldX ?? 0) >= 2540, [2538, 9672]);
-        await talkAt(ctx, 2541, 9672, /^elena$/i, []);
+        const inCell = () => (sdk.getState()?.player?.worldX ?? 0) >= 2540;
+        if (!inCell()) {
+            questPhase('plague-city-unlock-cell', 'Unlocking Elena’s gate with the cellar key');
+            await walkPlague(ctx, ...elenaGate, 0);
+            const key = sdk.findInventoryItem(/^a small key$/i);
+            if (!key) throw new Error('The small key from the plague house barrel is missing.');
+            const gate = await toolkitLoc(ctx, ...elenaGate, [2526]);
+            const used = await sdk.sendUseItemOnLoc(key.slot, gate.x, gate.z, gate.id);
+            if (!used.success) throw new Error(used.message);
+            await sdk.waitForCondition(inCell, 8_000);
+        }
+        await talkAt(ctx, 2541, 9672, /^elena$/i, [], 8_000);
         if (await refresh() < 28) throw new Error('The journal did not confirm that Elena was freed.');
     }
 
