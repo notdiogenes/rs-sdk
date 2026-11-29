@@ -172,12 +172,10 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
     </div>
     <div class="card-footer">
       <div class="card-actions">
-        ${cardAction('Details', 'details', `data-detail="${name}"`)}
         ${cardAction('Current inventory', 'inventory', `data-inventory="${name}"`)}
         ${cardAction('View skill stats', 'skills', `data-skill-stats="${name}" aria-haspopup="dialog"`)}
-        ${cardAction('Diagnostics', 'diagnostics', `data-diagnostics="${name}"`)}
         ${cardAction('Runtime group', 'runtime', `data-runtime-bot="${name}" aria-haspopup="dialog" aria-controls="runtime-dialog"`)}
-        ${cardAction('Audit history', 'audit', `data-audit-bot="${name}"`)}
+        ${cardAction('Diagnostics and audit history', 'audit', `data-audit-bot="${name}" aria-haspopup="dialog" aria-controls="audit-dialog"`)}
         ${cardAction('Bank', 'bank', `data-bank="${name}"`)}
         ${planButton}
         ${manualButton}
@@ -238,7 +236,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <button type="button" id="monitor-open" aria-haspopup="dialog">Monitor</button>
     <button type="button" id="new-bot">New bot</button>
     <button type="button" id="banks">Check banks</button>
-    <button type="button" id="audit-open">Audit history</button>
+    <button type="button" id="audit-open" aria-haspopup="dialog" aria-controls="audit-dialog">Audit history</button>
     <button type="button" id="refresh" aria-keyshortcuts="Control+R">Refresh</button>
     <button type="button" id="auto" aria-pressed="true">Auto</button>
     <button type="button" id="dashboard-account">Sign in</button>
@@ -368,11 +366,6 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     </section>
   </div>
 </div></dialog>
-<dialog id="fleet-details" aria-labelledby="fleet-details-title"><div class="dialog-body">
-  <div class="dialog-header"><h2 id="fleet-details-title"></h2><button type="button" data-close>Close</button></div>
-  <p id="fleet-details-status" role="status"></p>
-  <div id="fleet-details-content"></div>
-</div></dialog>
 <dialog id="skill-stats-dialog" aria-labelledby="skill-stats-title" aria-describedby="skill-stats-status"><div class="dialog-body">
   <div class="dialog-header"><h2 id="skill-stats-title">Skills</h2><button type="button" data-close autofocus>Close</button></div>
   <p id="skill-stats-status" role="status"></p>
@@ -480,36 +473,28 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   <p role="status" aria-live="polite"></p>
   <div><button type="submit">Sign in</button> <button type="button">Close</button></div>
 </form></dialog>
-<dialog id="dashboard-diagnostics" aria-labelledby="diagnostics-title"><div class="dialog-body">
-  <h2 id="diagnostics-title">Diagnostics</h2>
-  <p id="diagnostics-status" role="status" aria-live="polite"></p>
-  <table aria-label="Current bot diagnostics"><tbody id="diagnostics-current"></tbody></table>
-  <h3>Recent events</h3>
-  <ul id="diagnostics-events"></ul>
-  <button type="button" id="diagnostics-refresh">Refresh</button>
-  <button type="button" id="diagnostics-close">Close</button>
-</div></dialog>
 <dialog id="audit-dialog" aria-labelledby="audit-title"><div class="dialog-body">
   <div class="audit-chrome">
   <div class="dialog-header"><h2 id="audit-title">Activity audit</h2>
     <div class="audit-actions"><button type="button" id="audit-copy" disabled>Copy link</button><button type="button" data-close>Close</button></div>
   </div>
   <form id="audit-filters" class="audit-toolbar">
-    <nav id="audit-views" aria-label="Audit views">
+    <nav id="audit-views" aria-label="Activity views">
+      <button type="button" data-audit-mode="diagnostics" aria-pressed="false">Diagnostics</button>
       <button type="button" data-audit-mode="insights" aria-pressed="true">Insights</button>
       <button type="button" data-audit-mode="runs" aria-pressed="false">Runs</button>
       <button type="button" data-audit-mode="summary" aria-pressed="false">Summary</button>
     </nav>
     <label>Bot <input id="audit-bot" list="audit-bots" maxlength="12" placeholder="All bots" autocomplete="off"></label>
     <datalist id="audit-bots">${roster.map(({ bot }) => `<option value="${escape(bot.name)}"></option>`).join('')}</datalist>
-    <label>Task <input id="audit-task" list="audit-tasks" maxlength="64" placeholder="All tasks" autocomplete="off"></label>
+    <label data-audit-history>Task <input id="audit-task" list="audit-tasks" maxlength="64" placeholder="All tasks" autocomplete="off"></label>
     <datalist id="audit-tasks">${activityIds.map(id => `<option value="${escape(id)}">${escape(activity(id).label)}</option>`).join('')}</datalist>
-    <label>Days <input id="audit-days" type="number" min="1" max="35" value="35" required></label>
+    <label data-audit-history>Days <input id="audit-days" type="number" min="1" max="35" value="35" required></label>
     <label id="audit-summary-phase-field" hidden>Phase <input id="audit-summary-phase" maxlength="64" placeholder="All phases"></label>
-    <label id="audit-revision-field">Revision <input id="audit-revision" list="audit-revisions" maxlength="40" pattern="[0-9a-fA-F]{7,40}" placeholder="Any revision" autocomplete="off"></label>
+    <label data-audit-history>Revision <input id="audit-revision" list="audit-revisions" maxlength="40" pattern="[0-9a-fA-F]{7,40}" placeholder="Any revision" autocomplete="off"></label>
     <label id="audit-baseline-field">Baseline revision <input id="audit-baseline" list="audit-revisions" maxlength="40" pattern="[0-9a-fA-F]{7,40}" placeholder="Optional" autocomplete="off"></label>
     <datalist id="audit-revisions"></datalist>
-    <button type="submit">Apply</button>
+    <button id="audit-apply" type="submit">Apply</button>
   </form>
   <div id="audit-run-tools" class="audit-toolbar" hidden>
     <button type="button" id="audit-back">Back to runs</button>
@@ -528,6 +513,11 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   <p id="audit-status" role="status" aria-live="polite"></p>
   </div>
   <div id="audit-scroll">
+    <div id="audit-diagnostics" hidden>
+      <table aria-label="Current bot diagnostics"><tbody id="diagnostics-current"></tbody></table>
+      <h3>Recent events</h3>
+      <ul id="diagnostics-events"></ul>
+    </div>
     <div id="audit-content"></div>
     <button type="button" id="audit-older" hidden>Load older</button>
   </div>

@@ -41,6 +41,17 @@ function dashboardAudit(directory: string, clock = Date.now) {
     };
 }
 
+test('renders one bot activity control and hosts diagnostics inside the audit dialog', () => {
+    const html = fleetPage({
+        nonce: 'fixture', questCatalog: [], fleetStyle: '', controls: '', refreshSeconds: 15, displayTimeZone: 'America/New_York',
+        data: { checkedAt: new Date().toISOString(), bots: [{ name: 'Scout', status: 'Offline', activity: '—', lastActivity: null }] },
+    });
+    expect(html.match(/data-audit-bot="Scout"/g)).toHaveLength(1);
+    expect(html).toContain('aria-label="Diagnostics and audit history"');
+    expect(html).toMatch(/<dialog id="audit-dialog"[\s\S]*data-audit-mode="diagnostics"[\s\S]*id="diagnostics-current"[\s\S]*<\/dialog>/);
+    expect(html).not.toMatch(/data-detail=|data-diagnostics=|id="(?:fleet-details|dashboard-diagnostics)"/);
+});
+
 test('restarts the Fleet Desk web listener while the Unix supervisor keeps recording the same run', async () => {
     const directory = mkdtempSync(join(tmpdir(), 'fleet-web-'));
     const socket = join(directory, 'worker.sock');
