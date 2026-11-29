@@ -643,23 +643,33 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         return { running: task, activeClient: client, options: task.standalone.options };
     }
 
-    async function runCommand(bot: string, signal: AbortSignal, run: () => Promise<void>) {
+    async function runCommand(bot: string, signal: AbortSignal, run: () => Promise<void>, force?: AbortSignal) {
         signal.throwIfAborted();
         const { running, activeClient, options } = commandActivity(bot);
         const id = randomUUID();
         commandInProgress = true;
+        let interrupted = false;
         try {
             while (task === running && client === activeClient) {
                 const checkpoint = running.update.state().checkpoint;
-                if (checkpoint?.phase !== 'committed' && checkpoint?.phase !== 'accepted') signal.throwIfAborted();
+                if (checkpoint?.phase !== 'committed' && checkpoint?.phase !== 'accepted') {
+                    signal.throwIfAborted();
+                    if (force?.aborted) {
+                        running.update.cancel();
+                        if (!running.finishedScript && !running.completion) await stopTask();
+                        await running.settled;
+                        interrupted = !running.finishedScript && !running.completion;
+                        break;
+                    }
+                }
                 if (!checkpoint) running.update.request(id);
                 else if (checkpoint.id === id && checkpoint.phase === 'ready' && await safeForStandaloneUpdate(running).catch(() => false) &&
-                    !signal.aborted && task === running && client === activeClient && running.process.exitCode === null) {
+                    !signal.aborted && !force?.aborted && task === running && client === activeClient && running.process.exitCode === null) {
                     running.update.commit(id);
                 }
                 await Bun.sleep(500);
             }
-            if (task || client !== activeClient || taskExit?.updateId !== id) {
+            if (task || client !== activeClient || !interrupted && taskExit?.updateId !== id) {
                 throw new Error(`${bot}'s activity ended before it could yield to the command.`);
             }
             try {

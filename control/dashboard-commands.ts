@@ -15,12 +15,15 @@ export type CommandRecord = {
     command: FleetCommand;
     status: 'waiting' | 'running' | CommandOutcome['status'];
     message: string;
+    immediate?: true;
 };
 
 type Participant = {
     name: string;
-    hold(signal: AbortSignal, run: () => Promise<void>): Promise<void>;
+    hold(signal: AbortSignal, run: () => Promise<void>, force: AbortSignal): Promise<void>;
 };
+
+export type CommandExecution = { immediate: boolean; report(message: string): void };
 
 export function parseFleetCommand(value: unknown): FleetCommand | null {
     if (!value || typeof value !== 'object') return null;
@@ -47,18 +50,18 @@ export function dashboardCommands(directory: string) {
         bot TEXT PRIMARY KEY COLLATE NOCASE, data TEXT NOT NULL
     )`);
     const read = db.query<{ data: string }, [string]>('SELECT data FROM last_fleet_command WHERE bot = ?');
+    const readAll = db.query<{ bot: string; data: string }, []>('SELECT bot, data FROM last_fleet_command ORDER BY bot');
     const write = db.query('INSERT OR REPLACE INTO last_fleet_command (bot, data) VALUES (?, ?)');
     const save = db.transaction((bots: readonly string[], record: CommandRecord) => {
         const data = JSON.stringify(record);
         for (const bot of bots) write.run(bot, data);
     });
     const running = new Set<string>();
+    const active = new Map<string, { bots: string[]; record: CommandRecord; force: AbortController }>();
     const busy = (bot: string) => running.has(bot.toLowerCase());
 
-    function latest(bot: string): CommandRecord | null {
-        const row = read.get(bot);
-        if (!row) return null;
-        const record = JSON.parse(row.data) as CommandRecord;
+    function readRecord(bot: string, data: string): CommandRecord {
+        const record = JSON.parse(data) as CommandRecord;
         if (!busy(bot) && record.status === 'running') return { ...record, status: 'uncertain',
             message: 'The worker restarted during the command. Check both inventories or the bank before issuing it again.' };
         if (!busy(bot) && record.status === 'waiting') return { ...record, status: 'failed',
@@ -66,20 +69,48 @@ export function dashboardCommands(directory: string) {
         return record;
     }
 
-    function submit(command: FleetCommand, participants: [Participant, ...Participant[]], execute: () => Promise<CommandOutcome>) {
+    function latest(bot: string): CommandRecord | null {
+        const row = read.get(bot);
+        return row ? readRecord(bot, row.data) : null;
+    }
+
+    function list() {
+        return readAll.all().map(({ bot, data }) => ({ bot, command: readRecord(bot, data) }));
+    }
+
+    function runNow(bot: string, id: string) {
+        const entry = active.get(id);
+        if (!entry || !entry.bots.some(name => name.toLowerCase() === bot.toLowerCase()) || entry.record.status !== 'waiting') {
+            throw new Error('This command is no longer waiting.');
+        }
+        const { bots, record, force } = entry;
+        if (!force.signal.aborted) {
+            const updated = { ...record, immediate: true as const, message: 'Interrupting the current activities now.' };
+            save(bots, updated);
+            Object.assign(record, updated);
+            force.abort();
+        }
+        return record;
+    }
+
+    function submit(command: FleetCommand, participants: [Participant, ...Participant[]], execute: (execution: CommandExecution) => Promise<CommandOutcome>) {
         const bots = participants.map(({ name }) => name);
         if (bots.some(busy)) throw new Error('A participating bot already has a temporary command.');
         const record: CommandRecord = { id: randomUUID(), bot: participants[0].name, command, status: 'waiting',
             message: 'Waiting for the running activities to reach safe checkpoints.' };
         save(bots, record);
         for (const bot of bots) running.add(bot.toLowerCase());
-        void dispatch(bots, record, participants, execute).finally(() => {
+        const force = new AbortController();
+        active.set(record.id, { bots, record, force });
+        void dispatch(bots, record, participants, force.signal, execute).finally(() => {
+            active.delete(record.id);
             for (const bot of bots) running.delete(bot.toLowerCase());
         }).catch(() => console.error('Could not save the Fleet Desk command outcome.'));
         return record;
     }
 
-    async function dispatch(bots: string[], record: CommandRecord, participants: Participant[], execute: () => Promise<CommandOutcome>) {
+    async function dispatch(bots: string[], record: CommandRecord, participants: Participant[], force: AbortSignal,
+        execute: (execution: CommandExecution) => Promise<CommandOutcome>) {
         const ready = Promise.withResolvers<void>();
         const release = Promise.withResolvers<void>();
         const cancel = new AbortController();
@@ -97,7 +128,7 @@ export function dashboardCommands(directory: string) {
                     yielded = true;
                     if (++held === participants.length) ready.resolve();
                     await release.promise;
-                });
+                }, force);
             } catch (error) {
                 if (!yielded) cancel.abort(error);
                 else return error instanceof Error ? error.message : 'A prior activity could not resume.';
@@ -106,9 +137,12 @@ export function dashboardCommands(directory: string) {
         try {
             await ready.promise;
             clearTimeout(timeout);
-            save(bots, { ...record, status: 'running', message: 'Executing the temporary command.' });
+            const report = (message: string) => save(bots, { ...record, message });
+            record.status = 'running';
+            report('Connecting to the game client.');
             started = true;
-            outcome = await execute();
+            outcome = await execute({ immediate: force.aborted, report });
+            report('Returning control to the prior activities.');
         } catch (error) {
             outcome = { status: started ? 'uncertain' : 'failed',
                 message: error instanceof Error ? error.message : 'The command stopped unexpectedly.' };
@@ -124,5 +158,5 @@ export function dashboardCommands(directory: string) {
         save(bots, { ...record, ...outcome });
     }
 
-    return { latest, busy, submit };
+    return { latest, list, busy, submit, runNow };
 }

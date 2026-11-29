@@ -175,6 +175,11 @@
         });
         setText(card.querySelector('.location-line strong'), incoming.querySelector('.location-line strong').textContent);
 
+        const monitor = card.querySelector('[data-command-monitor]');
+        const nextMonitor = incoming.querySelector('[data-command-monitor]');
+        if (!monitor && nextMonitor) activity.after(nextMonitor);
+        else if (monitor && !nextMonitor) monitor.remove();
+
         const primary = card.querySelector('.card-primary-actions');
         const nextPrimary = incoming.querySelector('.card-primary-actions');
         if (primary && nextPrimary) replaceChanged(primary, nextPrimary);
@@ -223,6 +228,8 @@
         for (const card of previousCards.values()) card.remove();
         for (const group of previousGroups.values()) group.remove();
         roster = nextRoster;
+        renderCommandCards();
+        refreshCommands();
         setText(fleetEmpty, nextEmpty.textContent);
         renderView();
     }
@@ -983,8 +990,10 @@
         if (value) {
             fleetDataReady = loadFleetData();
             void loadActivityUpdates();
+            refreshCommands();
         } else {
             if (monitorDialog.open) monitorDialog.close();
+            clearCommandMonitor();
             if (updatesDialog.open) updatesDialog.close();
             if (runtimeDialog.open) runtimeDialog.close();
             clearTimeout(updatesPoll);
@@ -3499,7 +3508,79 @@
     const commandItems = commandDialog.querySelector('#command-items');
     const commandAdd = commandDialog.querySelector('#command-add-item');
     const commandTemplate = commandDialog.querySelector('#command-item-template');
-    let commandView, commandPoll;
+    const commandRunNow = commandDialog.querySelector('#command-run-now');
+    const commandStatuses = { waiting: 'Waiting', running: 'Running', succeeded: 'Completed', failed: 'Failed', uncertain: 'Unconfirmed' };
+    const latestCommands = new Map();
+    let commandView, commandPoll, commandRead;
+    let commandVersion = 0;
+    let canRunCommandNow = false;
+    const commandIsActive = command => command?.status === 'waiting' || command?.status === 'running';
+
+    function commandLabel(bot, record) {
+        const { action, items, partner } = record.command;
+        const first = items[0];
+        const item = first.quantity.toLocaleString() + ' × ' + (first.noted ? 'noted ' : '') + first.item;
+        const contents = item + (items.length > 1 ? ' + ' + (items.length - 1) + ' more' : '');
+        if (action === 'trade') return record.bot === bot
+            ? 'Trade ' + contents + ' to ' + partner : 'Receive ' + contents + ' from ' + record.bot;
+        return (action === 'deposit' ? 'Deposit ' : 'Withdraw ') + contents;
+    }
+
+    function renderCommandCards() {
+        for (const card of cards) {
+            const monitor = card.querySelector('[data-command-monitor]');
+            if (!monitor) continue;
+            const bot = card.dataset.name;
+            const record = latestCommands.get(bot);
+            setHidden(monitor, !record);
+            if (!record) continue;
+            monitor.dataset.status = record.status;
+            setText(monitor.querySelector('[data-command-label]'), commandLabel(bot, record));
+            setText(monitor.querySelector('[data-command-state]'), record.status === 'waiting' && record.immediate
+                ? 'Interrupting' : commandStatuses[record.status]);
+            setText(monitor.querySelector('[data-command-detail]'), record.message);
+        }
+    }
+
+    function clearCommandMonitor() {
+        clearTimeout(commandPoll);
+        commandVersion++;
+        latestCommands.clear();
+        canRunCommandNow = false;
+        if (commandDialog.open) commandDialog.close();
+        renderCommandCards();
+    }
+
+    function refreshCommands() {
+        clearTimeout(commandPoll);
+        if (commandRead || !signedIn || !document.querySelector('[data-command-monitor]')) return;
+        const version = commandVersion;
+        commandRead = request('/bots/activity?view=command').then(data => {
+            if (!signedIn || version !== commandVersion || !Array.isArray(data.commands)) return;
+            canRunCommandNow = data.canRunNow === true;
+            latestCommands.clear();
+            for (const { bot, command } of data.commands) latestCommands.set(bot, command);
+            renderCommandCards();
+            if (commandView && !commandView.writing) showCommand(commandView, latestCommands.get(commandView.bot));
+        }).catch(error => {
+            if (signedIn && version === commandVersion && error.status === 401) setSignedIn(false);
+        }).finally(() => {
+            commandRead = undefined;
+            if (signedIn) {
+                const delay = version !== commandVersion ? 0 : [...latestCommands.values()].some(commandIsActive) ? 2500 : refreshMs;
+                commandPoll = setTimeout(refreshCommands, delay);
+            }
+        });
+    }
+
+    function acceptCommand(record) {
+        if (!signedIn) return;
+        commandVersion++;
+        latestCommands.set(record.bot, record);
+        if (record.command.action === 'trade') latestCommands.set(record.command.partner, record);
+        renderCommandCards();
+        refreshCommands();
+    }
 
     function commandRowsChanged() {
         commandAdd.disabled = commandItems.children.length >= 28;
@@ -3521,31 +3602,19 @@
     }
 
     function showCommand(view, command) {
-        if (view !== commandView) return;
-        const active = command?.status === 'waiting' || command?.status === 'running';
-        commandSubmit.disabled = active;
+        if (view !== commandView || view.writing) return;
+        view.command = command;
+        commandSubmit.disabled = commandIsActive(command);
+        commandRunNow.hidden = !(canRunCommandNow && command?.status === 'waiting' && !command.immediate);
+        commandRunNow.disabled = false;
         commandStatus.textContent = command?.message ?? '';
-        clearTimeout(commandPoll);
-        if (active) commandPoll = setTimeout(() => refreshCommand(view), 2500);
     }
 
-    async function refreshCommand(view) {
-        try {
-            const { command } = await request(view.path);
-            showCommand(view, command);
-        } catch (error) {
-            if (view !== commandView) return;
-            commandStatus.textContent = error.message;
-            clearTimeout(commandPoll);
-            if (error.status !== 401) commandPoll = setTimeout(() => refreshCommand(view), 5000);
-        }
-    }
-
-    onButtonClick('[data-command-bot]', async button => {
+    onButtonClick('[data-command-bot], [data-command-monitor]', async button => {
         await sessionReady;
         if (!signedIn) return openSignIn(button);
-        const bot = button.dataset.commandBot;
-        const view = commandView = { path: '/bots/activity?view=command&bot=' + encodeURIComponent(bot) };
+        const bot = button.dataset.commandBot ?? button.dataset.commandMonitor;
+        const view = commandView = { bot, path: '/bots/activity?view=command&bot=' + encodeURIComponent(bot) };
         commandForm.reset();
         commandItems.replaceChildren();
         addCommandRow();
@@ -3558,15 +3627,48 @@
         commandDialog.querySelector('#command-bots').replaceChildren(...names);
         commandDialog.querySelector('#command-title').textContent = 'Temporary command · ' + bot;
         commandSubmit.disabled = true;
+        commandRunNow.hidden = true;
         commandStatus.textContent = 'Loading command status…';
         commandDialog.showModal();
-        void refreshCommand(view);
+        try {
+            const version = commandVersion;
+            const data = await request(view.path);
+            if (view !== commandView || version !== commandVersion) return;
+            canRunCommandNow = data.canRunNow === true;
+            showCommand(view, data.command);
+        } catch (error) {
+            if (view === commandView) commandStatus.textContent = error.message;
+        }
     });
     commandDialog.querySelector('[data-close]').addEventListener('click', () => commandDialog.close());
-    commandDialog.addEventListener('close', () => {
-        commandView = undefined;
-        clearTimeout(commandPoll);
+    commandDialog.addEventListener('close', () => { commandView = undefined; });
+    commandRunNow.addEventListener('click', async () => {
+        const view = commandView;
+        const record = view?.command;
+        if (view?.writing || record?.status !== 'waiting' || record.immediate) return;
+        if (!window.confirm('Interrupt the participating bots’ current activities and run this command now?')) return;
+        await writeCommand(view, { action: 'run-now', commandId: record.id });
     });
+
+    async function writeCommand(view, payload) {
+        view.writing = true;
+        commandSubmit.disabled = true;
+        commandRunNow.disabled = true;
+        try {
+            const { command } = await request(view.path, payload);
+            acceptCommand(command);
+            view.writing = false;
+            showCommand(view, command);
+        } catch (error) {
+            view.writing = false;
+            if (view === commandView) {
+                commandSubmit.disabled = !error.status || commandIsActive(view.command);
+                commandRunNow.disabled = true;
+                commandStatus.textContent = error.message;
+            }
+            refreshCommands();
+        }
+    }
     commandAction.addEventListener('change', commandActionChanged);
     commandAdd.addEventListener('click', addCommandRow);
     commandItems.addEventListener('click', event => {
@@ -3585,16 +3687,7 @@
             quantity: row.querySelector('[data-command-quantity]').valueAsNumber,
             noted: row.querySelector('[data-command-noted]').checked,
         }));
-        commandSubmit.disabled = true;
-        try {
-            const { command } = await request(view.path, { action, items, ...(action === 'trade' && { partner: commandPartner.value.trim() }) });
-            showCommand(view, command);
-        } catch (error) {
-            if (view !== commandView) return;
-            commandSubmit.disabled = !error.status;
-            commandStatus.textContent = error.message;
-            if (!error.status) commandPoll = setTimeout(() => refreshCommand(view), 2500);
-        }
+        await writeCommand(view, { action, items, ...(action === 'trade' && { partner: commandPartner.value.trim() }) });
     });
 
     const agentActivityDialog = document.querySelector('#agent-activity-dialog');

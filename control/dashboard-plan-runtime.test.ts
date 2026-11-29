@@ -301,3 +301,39 @@ test('a temporary command holds the plan at the accepted checkpoint and resumes 
         await run.close();
     }
 }, 22_000);
+
+test('Run now cancels the checkpoint request, drains the exact child, and relaunches the prior step', async () => {
+    const run = fixture();
+    const stopGate = Promise.withResolvers<void>();
+    const force = new AbortController();
+    let ran = false;
+    try {
+        run.manager.start(bot, parseSteps([{ task: 'pickpocket-men', finish: { type: 'minutes', minutes: 30 } }]));
+        await until(() => run.started.length === 1);
+        run.channel.receive({ type: 'fleet-update-supported' });
+        const command = run.manager.runCommand(bot, AbortSignal.timeout(20_000), async () => {
+            expect(run.status.task).toBeNull();
+            ran = true;
+        }, force.signal);
+        await until(() => run.messages.length === 1);
+        const id = run.messages[0]!.id;
+        run.channel.receive({ type: 'fleet-update-ready', id });
+        run.settings.fresh = false;
+        run.settings.stopGate = stopGate.promise;
+        run.settings.release = laterRelease;
+        force.abort();
+        await until(() => run.stopped() === 1);
+        expect(run.messages[1]).toEqual({ type: 'fleet-update-cancel', id });
+        expect(ran).toBe(false);
+        const elapsedMs = run.manager.get(bot)!.elapsedMs;
+        stopGate.resolve();
+        await command;
+        expect(ran).toBe(true);
+        await until(() => run.started.length === 2);
+        expect(run.started[1]).toMatchObject({ task: 'pickpocket-men', revision: originalRelease.revision, elapsedMs });
+        expect(run.manualStops()).toBe(0);
+    } finally {
+        stopGate.resolve();
+        await run.close();
+    }
+}, 22_000);
