@@ -1,4 +1,4 @@
-import { changeFloor, continueDialog, groundItem, prepareQuestStep, questPhase, talk, talkAt, useTogether, walk, type QuestContext } from './shared';
+import { buyQuestSupply, changeFloor, continueDialog, groundItem, itemNamed, prepareQuestStep, questPhase, talk, talkAt, useTogether, walk, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitJournal, toolkitLoc, toolkitSupplies } from './toolkit-quest';
 
 // Sewer and rescue route adapted from the Stun Toolkit's q-plague-city.ts.
@@ -9,9 +9,13 @@ const houseDoor = [2533, 3272] as const;
 const elenaGate = [2539, 9672] as const;
 const bravekDoor = [2530, 3314] as const;
 const bank = [2656, 3283] as const;
+const gnomeLadder = [2466, 3495] as const;
+const strongholdGate = [2459, 3383] as const;
+const grandTreeDoor = [2466, 3492] as const;
 const water = /^bucket of water$/i;
 const mask = /^gas mask$/i;
-const keep = /^(dwellberries|rope|spade|bucket of water|chocolaty milk|snape grass|hangover cure|gas mask|picture|book|a scruffy note|warrant|a small key|a magic scroll)$/i;
+const keep = /^(coins|dwellberries|rope|spade|bucket(?: of (?:water|milk))?|chocolate dust|chocolaty milk|snape grass|hangover cure|gas mask|picture|book|a scruffy note|warrant|a small key|a magic scroll)$/i;
+const supplies = { keep, bank, walkTimeout: null } as const;
 const getPage = (ctx: QuestContext) => toolkitJournal(ctx, journal, /^plague city$/i);
 const hasItem = ({ sdk }: QuestContext, id: number) => sdk.getInventory().some(item => item.id === id);
 
@@ -27,6 +31,97 @@ const inHouse = (ctx: QuestContext) => inArea(ctx, 2530, 2540, 3265, 3271);
 const inRehnisons = (ctx: QuestContext) => inArea(ctx, 2525, 2536, 3329, 3336);
 const inBravek = (ctx: QuestContext) => inArea(ctx, 2530, 2540, 3310, 3318);
 const walkPlague = (ctx: QuestContext, x: number, z: number, tolerance = 4) => walk(ctx, x, z, tolerance, null);
+const onGnomeFloor = (ctx: QuestContext) => ctx.sdk.getState()?.player?.level === 1 && inArea(ctx, 2444, 2485, 3485, 3520);
+const inStronghold = (ctx: QuestContext) => inArea(ctx, 2370, 2510, 3385, 3520);
+const inGrandTree = (ctx: QuestContext) => inArea(ctx, 2459, 2471, 3493, 3505);
+
+async function prepareSupplies(ctx: QuestContext, progress: number) {
+    const { bot, sdk } = ctx;
+    const held = (name: string) => sdk.countInventoryItems(itemNamed(name));
+    const needsInput = () => !held('Hangover cure') && !held('Chocolaty milk');
+    const berriesNeeded = progress < 2 ? 1 : 0;
+    const ropeNeeded = progress < 9 ? 1 : 0;
+    const waterNeeded = progress < 7 ? 4 : 0;
+    const requested = [
+        { name: 'Dwellberries', count: berriesNeeded },
+        { name: 'Rope', count: ropeNeeded },
+        { name: 'Spade', count: 1 },
+        { name: 'Bucket of water', count: waterNeeded },
+        { name: 'Chocolaty milk', count: Number(!held('Hangover cure')) },
+        { name: 'Snape grass', count: Number(!held('Hangover cure')) },
+    ].filter(item => item.count > 0);
+    const leaveStronghold = async () => {
+        if (onGnomeFloor(ctx)) {
+            await walkPlague(ctx, ...gnomeLadder, 1);
+            await changeFloor(ctx, 'down', ...gnomeLadder, 1);
+        }
+        if (inGrandTree(ctx)) await cross(ctx, grandTreeDoor, [1968], () => !inGrandTree(ctx), [2466, 3493]);
+        if (inStronghold(ctx)) await cross(ctx, strongholdGate, [190], () => !inStronghold(ctx), [2461, 3385]);
+    };
+    await leaveStronghold();
+    await prepareQuestStep(ctx, { ...supplies, slots: 2 + requested.reduce((n, item) => n + Math.max(0, item.count - held(item.name)), 0),
+        withdraw: requested });
+
+    const emptyBucketsNeeded = () => Math.max(0, waterNeeded - held('Bucket of water') - held('Bucket'));
+    const gnomeGoods = [
+        { name: 'Dwellberries', count: berriesNeeded },
+        { name: 'Bucket of milk', count: Number(needsInput()) },
+        { name: 'Chocolate dust', count: Number(needsInput()) },
+    ].filter(item => held(item.name) < item.count);
+    const ropeMissing = held('Rope') < ropeNeeded;
+    if (ropeMissing || emptyBucketsNeeded() || gnomeGoods.length) {
+        await prepareQuestStep(ctx, { ...supplies, withdraw: [{ name: 'Coins', count: 100 }] });
+        if (!held('Coins')) throw new Error('Coins are required to buy the missing Plague City supplies.');
+    }
+    if (!held('Hangover cure') && !held('Snape grass')) {
+        questPhase('plague-city-pick-snape-grass', 'Picking up Snape grass by the Crafting Guild');
+        await walkPlague(ctx, 2907, 3295, 4);
+        await groundItem(ctx, /^snape grass$/i, 2907, 3295);
+    }
+    if (ropeMissing || emptyBucketsNeeded()) {
+        questPhase('plague-city-shop-catherby', 'Buying rope and buckets from Arhein in Catherby');
+        await walkPlague(ctx, 2803, 3430, 3);
+        const arhein = /^arhein$/i;
+        if (ropeMissing) await buyQuestSupply(ctx, arhein, 'Rope', 50);
+        const buckets = emptyBucketsNeeded();
+        for (let i = 0; i < buckets; i++) await buyQuestSupply(ctx, arhein, 'Bucket', 10);
+    }
+    if (gnomeGoods.length) {
+        questPhase('plague-city-shop-gnome', 'Buying Dwellberries and hangover cure ingredients from Hudo');
+        await cross(ctx, strongholdGate, [190], () => inStronghold(ctx), [2461, 3381], [/sorry, i.m a bit busy/i]);
+        await cross(ctx, grandTreeDoor, [1968], () => inGrandTree(ctx), [2466, 3491]);
+        await walkPlague(ctx, ...gnomeLadder, 2);
+        await changeFloor(ctx, 'up', ...gnomeLadder, 1);
+        await walkPlague(ctx, 2450, 3509, 3);
+        for (const { name } of gnomeGoods) await buyQuestSupply(ctx, /^hudo$/i, name, 20);
+        await leaveStronghold();
+    }
+    if (held('Bucket of water') < waterNeeded) {
+        questPhase('plague-city-fill-buckets', 'Filling buckets at the Ardougne fountain');
+        await walkPlague(ctx, 2629, 3311, 2);
+        const fountain = await toolkitLoc(ctx, 2629, 3311, [879]);
+        const count = waterNeeded - held('Bucket of water');
+        for (let i = 0; i < count; i++) {
+            const before = held('Bucket of water');
+            await bot.useItemOnLoc(/^bucket$/i, fountain);
+            await sdk.waitForCondition(() => held('Bucket of water') > before, 8_000);
+        }
+    }
+    if (!held('Spade')) {
+        await walkPlague(ctx, 2574, 3331, 3);
+        await groundItem(ctx, /^spade$/i, 2574, 3331);
+    }
+    if (needsInput()) {
+        await useTogether(ctx, /^bucket of milk$/i, /^chocolate dust$/i);
+        await sdk.waitForCondition(() => held('Chocolaty milk') > 0, 8_000);
+        await bot.closeInterface();
+    }
+    if (!held('Hangover cure')) {
+        await useTogether(ctx, /^chocolaty milk$/i, /^snape grass$/i);
+        await sdk.waitForCondition(() => held('Hangover cure') > 0, 8_000);
+        await bot.closeInterface();
+    }
+}
 
 function stage(text: string) {
     const steps = [
@@ -49,11 +144,11 @@ async function interact(ctx: QuestContext, x: number, z: number, ids: readonly n
 }
 
 async function cross(ctx: QuestContext, loc: readonly [number, number], ids: readonly number[], arrived: () => boolean,
-    stand: readonly [number, number] = loc) {
+    stand: readonly [number, number] = loc, choices: RegExp[] = []) {
     if (arrived()) return;
     await walkPlague(ctx, ...stand, 1);
     for (let attempt = 0; attempt < 4 && !arrived(); attempt++) {
-        await interact(ctx, ...loc, ids);
+        await interact(ctx, ...loc, ids, choices);
         if (await ctx.sdk.waitForCondition(arrived, 4000).catch(() => null)) return;
     }
     if (arrived()) return;
@@ -92,7 +187,6 @@ async function accessBravek(ctx: QuestContext) {
 
 await runToolkitQuest('Plague City', journal, async ctx => {
     const { bot, sdk } = ctx;
-    const supplies = { keep, bank, walkTimeout: null } as const;
     const edmond = (choices: RegExp[] = []) => talkAt(ctx, 2568, 3334, /^edmond$/i, choices);
     const present = (id: number) => hasItem(ctx, id);
     const refresh = async () => stage(await getPage(ctx));
@@ -100,17 +194,7 @@ await runToolkitQuest('Plague City', journal, async ctx => {
 
     if (progress < 10 && !inWest(ctx) && !inSewer(ctx)) {
         questPhase('plague-city-supplies', 'Preparing the gas mask, tunnel supplies and hangover cure');
-        await toolkitSupplies(ctx, [
-            ...(progress < 2 ? [{ name: 'Dwellberries', count: 1 }] : []),
-            ...(progress < 9 ? [{ name: 'Rope', count: 1 }] : []),
-            { name: 'Spade', count: 1 },
-            ...(progress < 7 ? [{ name: 'Bucket of water', count: 4 }] : []),
-            ...(!present(1504) ? [{ name: 'Chocolaty milk', count: 1 }, { name: 'Snape grass', count: 1 }] : []),
-        ], { ...supplies, spareSlots: 2 });
-        if (!present(1504)) {
-            await useTogether(ctx, /^chocolaty milk$/i, /^snape grass$/i);
-            await sdk.waitForCondition(() => present(1504), 8_000);
-        }
+        await prepareSupplies(ctx, progress);
         if (!progress) {
             questPhase('plague-city-start', 'Speaking with Edmond about his missing daughter');
             await edmond([/what.s happened to her/i, /can i help find her/i]);
