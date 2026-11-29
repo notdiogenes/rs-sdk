@@ -1,25 +1,35 @@
 import { expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
+import { Database } from 'bun:sqlite';
+import { dashboardControlModes, type ControlMode } from './dashboard-control-mode';
+import { createDashboardActivity, type ControllerStatus } from './dashboard-activity';
 import { dashboardDemo } from './dashboard-demo';
 import { fleetPage } from './dashboard-fleet-page';
 import { dashboardRuntimeGroups } from './dashboard-runtime-groups';
 import { dashboardSessions } from './dashboard-session';
 import { handleWorkerRequest, type DashboardWorkerApiRuntime } from './dashboard-worker-api';
+import { createPlanManager, PlanEditConflict } from './dashboard-plan-runner';
+import type { BotWorldState } from '../sdk/types';
 
-test('Manual control excludes a failed bot from attention and blocks new plans for that bot', async () => {
-    const manual = new Set<string>();
+test('Manual and Agent control exclude the bot from fleet recovery and block ordinary plan starts', async () => {
+    let currentMode: ControlMode = 'managed';
     const runtime = {
         sessions: { authenticate: async () => undefined },
         demo: { allowed: async (request: Request) => request.headers.get('Authorization') === 'Bearer fixture' },
         botProfile: async (bot: string) => bot.toLowerCase() === 'scout' ? { name: 'Scout' } : null,
         botRoster: {},
         plans: { get: () => null },
-        manualControl: {
-            enabled: (bot: string) => manual.has(bot),
-            async set({ name }: { name: string }, enabled: boolean) {
-                if (enabled) manual.add(name);
-                else manual.delete(name);
+        isPlanEditConflict: (error: unknown) => error instanceof PlanEditConflict,
+        controlMode: {
+            current: () => currentMode,
+            async set(_profile: unknown, mode: ControlMode, expected: ControlMode) {
+                if (currentMode !== expected) throw new PlanEditConflict('The control mode changed.');
+                currentMode = mode;
+            },
+            async activity(request: Request) {
+                if (currentMode !== 'agent') return Response.json({}, { status: 409 });
+                return Response.json(await request.json(), { status: 202 });
             },
         },
     } as unknown as DashboardWorkerApiRuntime;
@@ -29,11 +39,12 @@ test('Manual control excludes a failed bot from attention and blocks new plans f
             headers: { 'Content-Type': 'application/json', ...(signedIn && { Authorization: 'Bearer fixture' }) },
             body: body && JSON.stringify(body),
         }), runtime);
-    const page = (manualControl: boolean) => fleetPage({
+    const page = (mode: ControlMode, running = false) => fleetPage({
         nonce: 'fixture', questCatalog: [], fleetStyle: '', controls: '', refreshSeconds: 15, displayTimeZone: 'America/New_York',
-        data: { checkedAt: new Date().toISOString(), supportsManualControl: true, bots: [{
-            name: 'Scout', status: 'Unknown', activity: 'Plan blocked', lastActivity: null,
-            manualControl: manualControl ? true : undefined, control: { bot: 'Scout', running: false, failed: true },
+        data: { checkedAt: new Date().toISOString(), supportsManualControl: true, supportsAgentControl: true, bots: [{
+            name: 'Scout', status: running ? 'Online' : 'Unknown', activity: running ? 'Train melee on cows' : 'Plan blocked', lastActivity: null,
+            controlMode: mode, manualControl: mode !== 'managed' ? true : undefined,
+            control: { bot: 'Scout', running, failed: !running },
         }] },
     });
     expect((await call('manual-control', 'Scout', { enabled: true }, false)).status).toBe(401);
@@ -44,13 +55,113 @@ test('Manual control excludes a failed bot from attention and blocks new plans f
     expect(await (await call('plan', 'Scout')).json()).toMatchObject({ manualControl: true, plan: null });
     expect((await call('plan', 'Scout', { action: 'resume' })).status).toBe(409);
     expect((await call('plan', 'Scout', { action: 'start' })).status).toBe(409);
-    const offline = page(manual.has('Scout'));
+    const offline = page(currentMode);
     expect(offline).toContain('data-name="Scout" data-status="offline"');
     expect(offline).toContain('data-manual-bot="Scout" aria-pressed="true"');
     expect(offline).not.toContain('data-group="attention"');
+    const start = { bot: 'Scout', action: 'start', task: 'train-cows' };
+    expect((await call('agent-activity', 'Scout', start)).status).toBe(409);
+    expect((await call('control-mode', 'Scout', { mode: 'agent', expectedMode: 'managed' })).status).toBe(409);
+    expect((await call('control-mode', 'Scout', { mode: 'agent', expectedMode: 'manual' }, false)).status).toBe(401);
+    expect(await (await call('control-mode', 'Scout', { mode: 'agent', expectedMode: 'manual' })).json()).toMatchObject({
+        manualControl: true, controlMode: 'agent',
+    });
+    expect(await (await call('plan', 'Scout')).json()).toMatchObject({ manualControl: true, controlMode: 'agent', plan: null });
+    expect((await call('plan', 'Scout', { action: 'resume' })).status).toBe(409);
+    expect((await call('manual-control', 'Scout', { enabled: false })).status).toBe(409);
+    expect((await call('agent-activity', 'Scout', start, false)).status).toBe(401);
+    expect((await call('agent-activity', 'Scout', start)).status).toBe(202);
+    for (const running of [true, false]) {
+        const agent = page(currentMode, running);
+        expect(agent).toContain('data-name="Scout" data-status="offline" data-control-mode="agent"');
+        expect(agent).toContain('data-agent-bot="Scout" aria-pressed="true"');
+        expect(agent).toContain('data-agent-activity="Scout"');
+        expect(agent).not.toContain('data-group="attention"');
+        expect(agent).not.toContain('data-group="active"');
+    }
+    await call('control-mode', 'Scout', { mode: 'manual', expectedMode: 'agent' });
     expect(await (await call('manual-control', 'Scout', { enabled: false })).json()).toMatchObject({ manualControl: false });
-    expect(page(manual.has('Scout'))).toContain('data-name="Scout" data-status="attention"');
+    expect(page(currentMode)).toContain('data-name="Scout" data-status="attention"');
 });
+
+test('control modes migrate and persist existing Manual control accounts', async () => {
+    const directory = await mkdtemp(join(process.cwd(), '.control-mode-test-'));
+    const path = join(directory, 'manual-control.sqlite');
+    const legacy = new Database(path);
+    legacy.exec("CREATE TABLE manual_control (bot TEXT PRIMARY KEY COLLATE NOCASE); INSERT INTO manual_control VALUES ('Scout')");
+    legacy.close();
+    try {
+        const modes = dashboardControlModes(path);
+        expect(modes.current('scout')).toBe('manual');
+        expect(modes.current('Other')).toBe('managed');
+        modes.set('scout', 'agent');
+        modes.close();
+        const reopened = dashboardControlModes(path);
+        try { expect(reopened.current('Scout')).toBe('agent'); }
+        finally { reopened.close(); }
+    } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test('the agent activity controller carries launch authority to the worker and stops an adopted activity', async () => {
+    const state: ControllerStatus = { bot: 'Scout', tasks: ['train-cows'], client: null, task: null };
+    const starts: Array<[string, boolean | undefined]> = [];
+    let tick = 0;
+    const controller = createDashboardActivity(async (path, _token, _payload, _signal, agentRun) => {
+        if (path === '/v1/status') return Response.json(state);
+        if (path === '/v1/state') return Response.json({ availability: 'live', tick: ++tick });
+        if (path === '/v1/client/start') state.client = { startedAt: '', stopping: false };
+        if (path === '/v1/task/start') state.task = { name: 'train-cows', startedAt: '', stopping: false, agentRun };
+        if (path === '/v1/task/stop') state.task = null;
+        if (path.endsWith('/start')) starts.push([path, agentRun]);
+        return Response.json({});
+    });
+    const command = (action: string, blocked: boolean, agent: boolean) => controller.handleActivity(
+        new Request('https://fleet.test/bots/activity', { method: 'POST', body: JSON.stringify({ bot: 'Scout', action, task: 'train-cows' }) }),
+        'fixture', 'session', 'Scout', () => blocked, agent);
+    expect((await command('start', true, false)).status).toBe(409);
+    expect((await command('start', true, true)).status).toBe(409);
+    expect((await command('start', false, true)).status).toBe(202);
+    for (let attempt = 0; !state.task && attempt < 30; attempt++) await Bun.sleep(100);
+    expect(starts).toEqual([['/v1/client/start', true], ['/v1/task/start', true]]);
+    expect((await command('stop', false, true)).status).toBe(200);
+    state.task = { name: 'train-cows', startedAt: '', stopping: false };
+    expect((await command('stop', false, true)).status).toBe(409);
+    state.task.agentRun = true;
+    expect((await command('stop', false, true)).status).toBe(200);
+});
+
+test('an agent handoff pauses a saved plan without stopping or advancing the running activity', async () => {
+    const directory = await mkdtemp(join(process.cwd(), '.control-handoff-test-'));
+    let tick = 0;
+    let stops = 0;
+    let started = false;
+    const state: ControllerStatus = { bot: 'Scout', tasks: ['train-cows'], client: { startedAt: '', stopping: false }, task: null };
+    const manager = createPlanManager(directory, async () => ({
+        status: () => state,
+        prepare: async () => {},
+        observe: async () => ({ tick: ++tick, player: { worldX: 3222, worldZ: 3222, level: 0 },
+            skills: [{ name: 'Hitpoints', baseLevel: 40 }] }) as unknown as BotWorldState,
+        async start() {
+            state.task = { name: 'train-cows', startedAt: '', stopping: false };
+            started = true;
+        },
+        async stop() { stops++; },
+    }));
+    try {
+        manager.start('Scout', [{ task: 'train-cows', finish: { type: 'forever' }, requirements: [] }]);
+        for (let attempt = 0; !started && attempt < 40; attempt++) await Bun.sleep(100);
+        expect(started).toBe(true);
+        await manager.handoffToAgent('Scout');
+        expect(stops).toBe(0);
+        expect(state.task?.name).toBe('train-cows');
+        expect(manager.get('Scout')).toMatchObject({ status: 'paused', index: 0 });
+        expect(manager.active('Scout')).toBe(false);
+    } finally {
+        await manager.pause('Scout');
+        manager.close();
+        await rm(directory, { recursive: true, force: true });
+    }
+}, 8_000);
 
 test('runtime group commands authenticate and affect only the selected account', async () => {
     const directory = await mkdtemp(join(process.cwd(), '.runtime-api-test-'));

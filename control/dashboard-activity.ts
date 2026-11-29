@@ -7,9 +7,10 @@ export type ControllerStatus = {
         startedAt: string;
         stopping: boolean;
         activity?: string;
+        agentRun?: boolean;
         recovery?: { since: string; resumeAt: number };
     } | null;
-    lastTask?: { name: string; exitCode: number; finishedAt: string; completion?: 'essence-exhausted' | 'bank-stock'; updateId?: string } | null;
+    lastTask?: { name: string; exitCode: number; finishedAt: string; completion?: 'essence-exhausted' | 'bank-stock'; updateId?: string; agentRun?: boolean } | null;
 };
 
 export function controllerRequest(path: string, authorization: string, payload?: object, signal?: AbortSignal) {
@@ -22,22 +23,24 @@ export function controllerRequest(path: string, authorization: string, payload?:
     });
 }
 
-export function createDashboardActivity(transport: typeof controllerRequest) {
-    type Start = { bot: string; name: string; cancel: AbortController; done: Promise<void> };
+export function createDashboardActivity(transport: (...args: [...Parameters<typeof controllerRequest>, agentRun?: boolean]) => Promise<Response>) {
+    type Start = { bot: string; name: string; cancel: AbortController; done: Promise<void>; agentRun: boolean; options?: unknown };
     let starting: Start | undefined;
     let stopping = false;
-    let startError: { bot: string; message: string } | undefined;
+    let startError: { bot: string; message: string; agentRun: boolean } | undefined;
 
     function dashboardActivity(state: ControllerStatus) {
         return {
             ...state,
             starting: starting?.bot === state.bot ? starting.name : null,
             startError: startError?.bot === state.bot ? startError.message : null,
+            startingAgentRun: starting?.bot === state.bot && starting.agentRun,
+            agentStartError: startError?.bot === state.bot && startError.agentRun,
         };
     }
 
-    async function command(path: string, auth: string, payload: object) {
-        const response = await transport(path, auth, payload);
+    async function command(path: string, auth: string, payload: object, agentRun?: boolean) {
+        const response = await transport(path, auth, payload, undefined, agentRun);
         if (!response.ok) {
             const body = await response.json().catch(() => ({}));
             throw new Error(typeof body.error === 'string' ? body.error : 'The controller rejected the request.');
@@ -69,18 +72,18 @@ export function createDashboardActivity(transport: typeof controllerRequest) {
         signal.throwIfAborted();
     }
 
-    async function startActivity(job: Start, auth: string, state: ControllerStatus, manualControlEnabled?: (bot: string) => boolean) {
+    async function startActivity(job: Start, auth: string, state: ControllerStatus, blocked?: (bot: string) => boolean) {
         try {
-            if (!state.client) await command('/v1/client/start', auth, {});
+            if (!state.client) await command('/v1/client/start', auth, {}, job.agentRun);
             await waitForClient(job, auth);
             job.cancel.signal.throwIfAborted();
-            if (manualControlEnabled?.(job.bot)) return;
-            await command('/v1/task/start', auth, { task: job.name });
+            if (blocked?.(job.bot)) return;
+            await command('/v1/task/start', auth, { task: job.name, options: job.options }, job.agentRun);
         } catch (failure) {
             if (!job.cancel.signal.aborted) {
                 const message = failure instanceof Error && failure.name === 'Error'
                     ? failure.message : 'The managed client did not become ready or the controller stopped responding.';
-                startError = { bot: job.bot, message };
+                startError = { bot: job.bot, message, agentRun: job.agentRun };
             }
         } finally {
             if (starting === job) starting = undefined;
@@ -94,7 +97,7 @@ export function createDashboardActivity(transport: typeof controllerRequest) {
     }
 
     async function handleActivity(request: Request, token: string, session?: string, expectedBot?: string,
-        manualControlEnabled?: (bot: string) => boolean) {
+        blocked?: (bot: string) => boolean, agentRun = false) {
         const reply = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
         if (request.method !== 'GET' && request.method !== 'POST') {
             return new Response(null, { status: 405, headers: { Allow: 'GET, POST' } });
@@ -110,9 +113,13 @@ export function createDashboardActivity(transport: typeof controllerRequest) {
             const body = await request.json().catch(() => null);
             if (!state.bot || state.bot !== body?.bot) return reply({ error: 'The configured bot changed.' }, 409);
             if (stopping) return reply({ error: 'The activity is stopping.' }, 409);
+            if (agentRun && blocked?.(state.bot)) return reply({ error: 'Enable Agent control before running an activity.' }, 409);
 
             const serviceAuth = `Bearer ${token}`;
             if (body.action === 'stop') {
+                if (agentRun && !state.task?.agentRun && !starting?.agentRun) {
+                    return reply({ error: 'No agent activity is running.' }, 409);
+                }
                 stopping = true;
                 try {
                     await cancelStart();
@@ -126,16 +133,17 @@ export function createDashboardActivity(transport: typeof controllerRequest) {
             if (body.action !== 'start' || typeof body.task !== 'string' || !state.tasks.includes(body.task)) {
                 return reply({ error: 'Choose a configured activity.' }, 400);
             }
-            if (manualControlEnabled?.(state.bot)) {
-                return reply({ error: 'Turn off Manual control on the bot card before starting an activity.' }, 409);
+            if (blocked?.(state.bot)) {
+                return reply({ error: 'Turn off the control mode on the bot card before starting an activity.' }, 409);
             }
             if (state.task || starting || state.client?.stopping) {
                 return reply({ error: 'Another activity or client operation is in progress.' }, 409);
             }
             startError = undefined;
-            const job: Start = { bot: state.bot, name: body.task, cancel: new AbortController(), done: Promise.resolve() };
+            const job: Start = { bot: state.bot, name: body.task, cancel: new AbortController(), done: Promise.resolve(), agentRun,
+                options: agentRun ? body.options : undefined };
             starting = job;
-            job.done = startActivity(job, serviceAuth, state, manualControlEnabled);
+            job.done = startActivity(job, serviceAuth, state, blocked);
             return reply({ phase: 'starting', task: job.name }, 202);
         } catch (failure) {
             return reply({ error: failure instanceof Error ? failure.message : 'The controller did not respond.' }, 503);

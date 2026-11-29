@@ -4,7 +4,7 @@ import { handleWorkerRequest } from './dashboard-worker-api';
 import type { MeleeGoal } from './melee-training';
 
 // Increment when the hot-loaded module needs a different supervisor contract.
-export const workerPolicyVersion = 3;
+export const workerPolicyVersion = 4;
 export { activity, activityIds, isActivity, checkStepCompatibility, finished, nextWork, handleWorkerRequest };
 
 export function taskEnvironment(skill?: string, bankTarget?: number, options?: ActivityOptions, meleeGoal?: MeleeGoal): Record<`RS_ACTIVITY_${string}`, string> {

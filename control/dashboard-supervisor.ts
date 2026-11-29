@@ -1,5 +1,4 @@
 import { dirname, join } from 'node:path';
-import { Database } from 'bun:sqlite';
 import { hostedBotName, hostedBotState, isFreshBotState } from './hosted-bot';
 import { controllerRequest, dashboardActivity, handleActivity, type ControllerStatus } from './dashboard-activity';
 import { dashboardSessions } from './dashboard-session';
@@ -15,13 +14,14 @@ import { dashboardFleetStats } from './dashboard-fleet-stats';
 import { dashboardQuestPoints } from './dashboard-quests';
 import { dashboardAudit } from './dashboard-audit';
 import { dashboardDemo, isBundledTask, type DashboardPathfinding } from './dashboard-demo';
-import { activity } from './dashboard-task-catalog';
+import { activity, isActivity, parseActivityOptions } from './dashboard-task-catalog';
 import { handleWorkerRequest, type DashboardWorkerApiRuntime, type RelaunchMode, type RuntimeRelaunchResult } from './dashboard-worker-api';
 import type { DashboardWorkerUpdates } from './dashboard-worker-policy';
 import { createPlanManager, PlanEditConflict, type Plan } from './dashboard-plan-runner';
 import { dashboardRuntimeGroups, type RuntimeGroup } from './dashboard-runtime-groups';
 import { createDashboardRuntimePools } from './dashboard-runtime-pools';
 import { dashboardRoster, type BotProfile } from './dashboard-roster';
+import { dashboardControlModes, type ControlMode } from './dashboard-control-mode';
 
 export type Bot = {
     name: string;
@@ -33,6 +33,7 @@ export type Bot = {
     heartbeat?: number;
     inCombat?: boolean;
     manualControl?: true;
+    controlMode?: ControlMode;
     control?: ControlActivity;
     plan?: Pick<Plan, 'index' | 'status' | 'message'> & { length: number; label?: string };
 };
@@ -45,7 +46,7 @@ export type ControlActivity = {
     failed?: boolean;
     waiting?: string;
 };
-export type Snapshot = { bots: Bot[]; checkedAt: string; supportsManualControl?: true };
+export type Snapshot = { bots: Bot[]; checkedAt: string; supportsManualControl?: true; supportsAgentControl?: true };
 export type ManagedProfile = BotProfile & { worker?: ReturnType<typeof dashboardDemo> };
 type PrimaryFleet = { status: ControllerStatus; frame?: FleetStateFrame };
 
@@ -60,17 +61,13 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
     const revision = git.success ? git.stdout.toString().trim() : undefined;
     const recordStats = dashboardFleetStats(runtimeDir);
     const groupStore = dashboardRuntimeGroups(runtimeDir);
-    const manualControlDb = new Database(join(runtimeDir, 'manual-control.sqlite'), { create: true });
-    manualControlDb.run('CREATE TABLE IF NOT EXISTS manual_control (bot TEXT PRIMARY KEY COLLATE NOCASE)');
-    const manualControlRead = manualControlDb.query('SELECT 1 FROM manual_control WHERE bot = ?');
-    const manualControlEnable = manualControlDb.query('INSERT OR IGNORE INTO manual_control (bot) VALUES (?)');
-    const manualControlDisable = manualControlDb.query('DELETE FROM manual_control WHERE bot = ?');
-    const manualControlEnabled = (bot: string) => manualControlRead.get(bot) !== null;
+    const controlModes = dashboardControlModes(join(runtimeDir, 'manual-control.sqlite'));
+    const manualControlEnabled = (bot: string) => controlModes.current(bot) !== 'managed';
     const pools = createDashboardRuntimePools({
         dependencies: join(dirname(botsDir), 'server/webclient/node_modules'),
         configDir, nativeCacheDir: join(runtimeDir, 'native-lite-cache'),
     });
-    const runtime = { pools, assignment: groupStore.assignment, manualControlEnabled };
+    const runtime = { pools, assignment: groupStore.assignment, controlMode: controlModes.current };
     const takingOffline = new Set<string>();
     const botCommands = new Map<string, Promise<void>>();
 
@@ -131,9 +128,10 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
         return readState(profile.name, profile.directory, frame);
     }
 
-    function controlActivity({ bot, task, starting, startError, lastTask }: ReturnType<typeof dashboardActivity>): ControlActivity | undefined {
+    function controlActivity({ bot, task, starting, startError, lastTask, startingAgentRun, agentStartError }:
+        ReturnType<typeof dashboardActivity>): ControlActivity | undefined {
         if (typeof bot !== 'string' || !hostedBotName.test(bot)) return;
-        if (typeof task?.name === 'string' && /^[a-z][a-z0-9-]{0,63}$/.test(task.name)) {
+        if (!task?.agentRun && typeof task?.name === 'string' && /^[a-z][a-z0-9-]{0,63}$/.test(task.name)) {
             const label = task.activity ?? task.name.replaceAll('-', ' ');
             return {
                 bot, label: task.stopping ? `Stopping ${label}` : label, running: true,
@@ -141,9 +139,9 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
                 waiting: task.recovery ? `Recovering HP · resumes at ${task.recovery.resumeAt} HP` : undefined,
             };
         }
-        if (starting) return { bot, label: `Starting ${starting.replaceAll('-', ' ')}`, running: true, transitioning: true };
-        if (startError) return { bot, label: 'Activity could not start', running: false, failed: true };
-        if (lastTask && lastTask.exitCode !== 0) {
+        if (starting && !startingAgentRun) return { bot, label: `Starting ${starting.replaceAll('-', ' ')}`, running: true, transitioning: true };
+        if (startError && !agentStartError) return { bot, label: 'Activity could not start', running: false, failed: true };
+        if (lastTask && !lastTask.agentRun && lastTask.exitCode !== 0) {
             return { bot, label: 'Last activity exited with an error', running: false, failed: true };
         }
         return { bot, running: false };
@@ -219,6 +217,9 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
             const profile = await botProfile(name);
             if (!profile) return reply({ error: 'Bot profile not found.' }, 404);
             const body = request.method === 'POST' ? await request.clone().json().catch(() => null) : null;
+            if (controlModes.current(profile.name) === 'agent' && request.method === 'POST') {
+                return reply({ error: 'Manage this activity through Agent control.' }, 409);
+            }
             if (body?.action === 'start' && manualControlEnabled(profile.name)) {
                 return reply({ error: 'Turn off Manual control on the bot card before starting an activity.' }, 409);
             }
@@ -264,6 +265,31 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
     function handleBotActivity(request: Request, name: string, session?: string) {
         const run = () => botActivityRequest(request, name, session);
         return request.method === 'POST' ? sequenceCommand(name, run) : run();
+    }
+
+    async function handleAgentActivity(request: Request, profile: ManagedProfile, session?: string) {
+        const run = async () => {
+            const reply = (error: string, status: number) => Response.json({ error }, { status, headers: { 'Cache-Control': 'no-store' } });
+            const blocked = (bot: string) => controlModes.current(bot) !== 'agent';
+            if (blocked(profile.name)) return reply('Enable Agent control on the bot card first.', 409);
+            const body = request.method === 'POST' ? await request.clone().json().catch(() => null) : null;
+            if (request.method === 'POST' && body?.action !== 'stop') {
+                const known = ((await updates?.load())?.value.isActivity ?? isBundledTask)(body?.task);
+                if (body?.action !== 'start' || !known) {
+                    return reply('Choose a configured activity.', 400);
+                }
+                if (body.options !== undefined) {
+                    if (!isActivity(body.task)) return reply('Activity options require a compatible Fleet Desk worker.', 409);
+                    try { parseActivityOptions(body.task, body.options); }
+                    catch (error) { return reply(error instanceof Error ? error.message : 'Invalid activity options.', 400); }
+                }
+                if (plans.active(profile.name)) return reply('Pause the saved plan before starting an agent activity.', 409);
+                await releaseIdlePrimary(profile, await primaryStatus().catch(() => null), request.signal);
+            }
+            const worker = profile.worker ?? getWorker(profile);
+            return worker.handleActivity(request, token, session, profile.name, blocked, true);
+        };
+        return request.method === 'POST' ? sequenceCommand(profile.name, run) : run();
     }
 
     async function runtimeMembers() {
@@ -343,24 +369,33 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
         } finally { takingOffline.delete(profile.name); }
     }
 
-    function setManualControl(profile: ManagedProfile, enabled: boolean) {
+    function setControlMode(profile: ManagedProfile, mode: ControlMode, expected: ControlMode) {
         const bot = profile.name;
         return sequenceCommand(bot, async () => {
-            if (!enabled) {
-                manualControlDisable.run(bot);
-                return;
+            const current = controlModes.current(bot);
+            if (current !== expected) throw new PlanEditConflict('The control mode changed. Refresh Fleet Desk and try again.');
+            if (mode === current) return;
+            const worker = profile.worker ?? rosterControllers.get(bot.toLowerCase());
+            const status = workerStatus(bot, worker);
+            if (current === 'agent' && (status?.startingAgentRun || status?.task?.agentRun)) {
+                throw new PlanEditConflict('Stop the agent activity before changing control mode.');
             }
-            if (manualControlEnabled(bot)) return;
-            manualControlEnable.run(bot);
+            if (mode === 'agent' && status?.starting && !status.task) {
+                throw new PlanEditConflict('Wait for the activity to start before taking agent control.');
+            }
+            controlModes.set(bot, mode);
             try {
-                if (plans.active(bot)) {
+                if (mode === 'agent') {
+                    if (current === 'managed') await plans.handoffToAgent(bot);
+                    worker?.handoffToAgent(bot);
+                } else if (current === 'managed' && mode === 'manual' && plans.active(bot)) {
                     const plan = await plans.pause(bot);
                     if (plan && plan.status !== 'paused' && plan.status !== 'complete') {
                         throw new PlanEditConflict(plan.message ?? 'Could not pause the running plan.');
                     }
                 }
             } catch (error) {
-                manualControlDisable.run(bot);
+                controlModes.set(bot, current);
                 throw error;
             }
         });
@@ -410,7 +445,7 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
         return {
             reading: {
                 bot: profile.name, checkedAt: new Date().toISOString(), controller,
-                manualControl: manualControlEnabled(profile.name),
+                manualControl: manualControlEnabled(profile.name), controlMode: controlModes.current(profile.name),
                 game: {
                     availability, stateAgeMs: Number.isFinite(result?.stateAge) ? result?.stateAge : null,
                     tick: state?.tick,
@@ -489,16 +524,19 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
         return { bots: readings.map(({ bot }) => bot), checkedAt: new Date().toISOString() };
     }
 
-    async function snapshot(after?: number) {
+    async function snapshot(after?: number): Promise<Snapshot> {
         const now = Date.now();
         // The dashboard clock shows whole seconds. A refresh must advance the displayed second.
         const minimum = after === undefined ? 0 : Math.floor(Math.min(now, after) / 1000) * 1000 + 1000;
         if (minimum > now) await Bun.sleep(minimum - now);
         const result = cached && Date.now() < expiresAt && Date.parse(cached.checkedAt) >= minimum ? cached : await refreshSnapshot();
-        return { ...result, supportsManualControl: true as const, bots: result.bots.map(bot => manualControlEnabled(bot.name) ? {
-            ...bot, manualControl: true as const, status: 'Offline' as const, activity: '—',
-            location: undefined, heartbeat: undefined, inCombat: undefined, control: undefined,
-        } : bot) };
+        return { ...result, supportsManualControl: true, supportsAgentControl: true, bots: result.bots.map((bot): Bot => {
+            const controlMode = controlModes.current(bot.name);
+            return controlMode === 'managed' ? bot : {
+                ...bot, controlMode, manualControl: true, status: 'Offline', activity: '—',
+                location: undefined, heartbeat: undefined, inCombat: undefined, control: undefined,
+            };
+        }) };
     }
 
     function refreshSnapshot() {
@@ -531,7 +569,7 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
             state: runtimeState,
             offline: profile => sequenceCommand(profile.name, () => takeOffline(profile)),
         },
-        manualControl: { enabled: manualControlEnabled, set: setManualControl },
+        controlMode: { current: controlModes.current, set: setControlMode, activity: handleAgentActivity },
         botProfile, botRoster, plans, demo, sessions, monitor, managedWorkers, inventory, inventoryController,
         parseInventoryCommand, recordStats, botDiagnostics, diagnostics, dashboardQuestPoints, handleBotActivity, updateSource: updates,
         standaloneUpdates: {

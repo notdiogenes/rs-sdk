@@ -201,7 +201,9 @@ workflow.
    when the request permits them. For browser diagnostics, open
    **Diagnostics and audit history** on the bot's card and choose **Diagnostics**,
    or use `/bots?audit=1&mode=diagnostics&bot=NAME`. A blocked plan, an interrupted run,
-   and a failed script are distinct findings.
+   and a failed script are distinct findings. Exclude bots under **Manual control**
+   or **Agent control** from fleet-wide recovery. Agent-controlled runs remain
+   visible in Audit history and Diagnostics for an explicitly assigned investigation.
 3. **Make the supported change when requested.** Identify the script that
    produced the trace using its task ID and recorded revision. Read that
    revision to explain the behavior, then check the current implementation

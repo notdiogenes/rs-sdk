@@ -12,6 +12,7 @@ import type { dashboardQuestPoints } from './dashboard-quests';
 import type { dashboardRoster } from './dashboard-roster';
 import type { dashboardSessions } from './dashboard-session';
 import type { ManagedProfile, Snapshot } from './dashboard-supervisor';
+import { isControlMode, type ControlMode } from './dashboard-control-mode';
 import { hostedBotName } from './hosted-bot';
 import type { InventoryCommand, parseInventoryCommand } from '../sdk/inventory-command';
 
@@ -29,9 +30,10 @@ export type DashboardWorkerApiRuntime = {
     plans: Pick<ReturnType<typeof createPlanManager>, 'get' | 'list' | 'pause' | 'resume' | 'start' | 'update' | 'queueMining' |
         'activeUpdate' | 'requestUpdate' | 'cancelUpdate'> &
         Partial<Pick<ReturnType<typeof createPlanManager>, 'clear' | 'supportsCompletedRemoval' | 'supportsFinishOnEssenceExhausted'>>;
-    manualControl?: {
-        enabled(bot: string): boolean;
-        set(profile: ManagedProfile, enabled: boolean): Promise<void>;
+    controlMode?: {
+        current(bot: string): ControlMode;
+        set(profile: ManagedProfile, mode: ControlMode, expected: ControlMode): Promise<void>;
+        activity(request: Request, profile: ManagedProfile, session?: string): Promise<Response>;
     };
     updateSource?: ActivityUpdateSource;
     standaloneUpdates?: StandaloneUpdates;
@@ -174,7 +176,7 @@ async function handleRuntimeGroups(request: Request, bot: string | null, session
 }
 
 async function handlePlan(request: Request, name: string | null, session: string | undefined,
-    { demo, botProfile, botRoster, plans, invalidateSnapshot, isPlanEditConflict, updateSource, runtimeGroups, manualControl }: DashboardWorkerApiRuntime) {
+    { demo, botProfile, botRoster, plans, invalidateSnapshot, isPlanEditConflict, updateSource, runtimeGroups, controlMode }: DashboardWorkerApiRuntime) {
     const headers = { 'Cache-Control': 'no-store', ...(session ? { 'Set-Cookie': session } : {}) };
     const reply = (body: object, status = 200) => Response.json(body, { status, headers });
     const canRemoveCompleted = plans.supportsCompletedRemoval === true;
@@ -186,9 +188,10 @@ async function handlePlan(request: Request, name: string | null, session: string
         if (name !== null && !profile) return reply({ error: 'Bot profile not found.' }, 404);
         const catalog = canFinishOnEssenceExhausted ? planCatalog : planCatalog.map(entry => entry.id === 'craft-body-runes'
             ? { ...entry, options: entry.options?.filter(option => option.id !== 'finishOnEssenceExhausted') } : entry);
+        const mode = profile && controlMode?.current(profile.name);
         return reply({ catalog, skills: trainingSkills, plan: profile && plans.get(profile.name),
             canRemoveCompleted, canRegisterExisting, canFinishOnEssenceExhausted, canClearPlan: typeof plans.clear === 'function',
-            manualControl: profile ? manualControl?.enabled(profile.name) : undefined,
+            manualControl: mode ? mode !== 'managed' : undefined, controlMode: mode ?? undefined,
             runtimeGroups: name === null ? runtimeGroups?.store.list() : undefined });
     }
     if (request.method !== 'POST') return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET, POST' } });
@@ -251,8 +254,9 @@ async function handlePlan(request: Request, name: string | null, session: string
     if (!profile) return reply({ error: 'Bot profile not found.' }, 404);
     try {
         let plan;
-        if ((body.action === 'start' || body.action === 'resume') && manualControl?.enabled(profile.name)) {
-            return reply({ error: 'Turn off Manual control on the bot card before starting a plan.' }, 409);
+        const mode = controlMode?.current(profile.name) ?? 'managed';
+        if ((body.action === 'start' || body.action === 'resume') && mode !== 'managed') {
+            return reply({ error: `Turn off ${mode === 'agent' ? 'Agent' : 'Manual'} control on the bot card before starting a plan.` }, 409);
         }
         if (body.action === 'pause') plan = await plans.pause(profile.name);
         else if (body.action === 'resume') plan = plans.resume(profile.name);
@@ -316,30 +320,46 @@ async function handlePlan(request: Request, name: string | null, session: string
     }
 }
 
-async function handleManualControl(request: Request, bot: string | null, session: string | undefined,
-    { demo, botProfile, manualControl, isPlanEditConflict }: DashboardWorkerApiRuntime) {
+async function handleControlMode(request: Request, bot: string | null, session: string | undefined, view: string,
+    { demo, botProfile, controlMode, isPlanEditConflict }: DashboardWorkerApiRuntime) {
     const headers = { 'Cache-Control': 'no-store', ...(session ? { 'Set-Cookie': session } : {}) };
     const reply = (body: object, status = 200) => Response.json(body, { status, headers });
-    if (!session && !await demo.allowed(request)) return reply({ error: 'Sign in to change Manual control.' }, 401);
+    if (!session && !await demo.allowed(request)) return reply({ error: 'Sign in to manage bot control.' }, 401);
     if (request.method !== 'GET' && request.method !== 'POST') {
         return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET, POST' } });
     }
-    if (!manualControl) return reply({ error: 'Restart the Fleet Desk worker from Updates to use Manual control.' }, 503);
+    if (!controlMode) return reply({ error: 'Restart the Fleet Desk worker from Updates to use bot control.' }, 503);
     try {
         const profile = bot && await botProfile(bot);
         if (!profile) return reply({ error: 'Bot profile not found.' }, 404);
+        if (view === 'agent-activity') {
+            const response = await controlMode.activity(request, profile, session);
+            if (session) response.headers.set('Set-Cookie', session);
+            return response;
+        }
+        const legacy = view === 'manual-control';
         if (request.method === 'POST') {
             if (request.headers.get('Content-Type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json') {
-                return reply({ error: 'Send the Manual control setting as JSON.' }, 415);
+                return reply({ error: 'Send the control mode setting as JSON.' }, 415);
             }
             const body = await request.json().catch(() => null);
-            if (typeof body?.enabled !== 'boolean') return reply({ error: 'Choose whether to enable Manual control.' }, 400);
-            await manualControl.set(profile, body.enabled);
+            if (legacy) {
+                if (typeof body?.enabled !== 'boolean') return reply({ error: 'Choose whether to enable Manual control.' }, 400);
+                const current = controlMode.current(profile.name);
+                if (current === 'agent') return reply({ error: 'Change Agent control on the bot card.' }, 409);
+                await controlMode.set(profile, body.enabled ? 'manual' : 'managed', current);
+            } else {
+                if (!isControlMode(body?.mode) || !isControlMode(body?.expectedMode)) {
+                    return reply({ error: 'Send a valid control mode and expected current mode.' }, 400);
+                }
+                await controlMode.set(profile, body.mode, body.expectedMode);
+            }
         }
-        return reply({ bot: profile.name, manualControl: manualControl.enabled(profile.name) });
+        const mode = controlMode.current(profile.name);
+        return reply({ bot: profile.name, manualControl: mode !== 'managed', ...(!legacy && { controlMode: mode }) });
     } catch (error) {
         return isPlanEditConflict(error) && error instanceof Error ? reply({ error: error.message }, 409)
-            : reply({ error: 'Manual control is temporarily unavailable.' }, 503);
+            : reply({ error: error instanceof Error && view === 'agent-activity' ? error.message : 'Bot control is temporarily unavailable.' }, 503);
     }
 }
 
@@ -396,7 +416,9 @@ export async function handleWorkerRequest(request: Request, runtime: DashboardWo
         const session = await sessions.authenticate(request).catch(() => undefined);
         const view = searchParams.get('view');
         const bot = searchParams.get('bot');
-        if (view === 'manual-control') return handleManualControl(request, bot, session, runtime);
+        if (view === 'manual-control' || view === 'control-mode' || view === 'agent-activity') {
+            return handleControlMode(request, bot, session, view, runtime);
+        }
         if (view === 'runtime-groups') {
             try { return await handleRuntimeGroups(request, bot, session, runtime); }
             catch { return Response.json({ error: 'Runtime groups are temporarily unavailable.' },

@@ -47,6 +47,7 @@ const activityClock = new Intl.DateTimeFormat('en-US', {
 
 function classify(bot: Bot, managed: ControlActivity | undefined, now: number,
     reportedActivity?: LastActivity): { category: Group; reason: string } {
+    if (bot.controlMode === 'agent') return { category: 'offline', reason: 'Agent control' };
     if (bot.manualControl) return { category: 'offline', reason: 'Manual control' };
     if (managed?.failed) return { category: 'attention', reason: bot.activity };
     if (bot.status === 'Unknown') return { category: 'attention', reason: 'Game state is unavailable' };
@@ -113,14 +114,15 @@ function cardAction(label: string, icon: FleetActionIcon, attributes: string) {
 }
 
 function card(bot: Bot, category: Group, reason: string, managed: ControlActivity | undefined, now: number,
-    reportedActivity: LastActivity | undefined, supportsManualControl: boolean) {
+    reportedActivity: LastActivity | undefined, supportsManualControl: boolean, supportsAgentControl: boolean) {
     const name = escape(bot.name);
+    const mode = bot.controlMode ?? (bot.manualControl ? 'manual' : 'managed');
     const waiting = category === 'idle' && (managed?.waiting === reason || passivePickpocketActivity(reason));
     let currentActivity: string | undefined;
     if (waiting) {
         currentActivity = reportedActivity && !activePickpocketActivity.has(reportedActivity.reason) ? reportedActivity.reason : reason;
         currentActivity = describeActivity(currentActivity);
-    } else if (bot.status === 'Online' && managed?.running) {
+    } else if (mode === 'managed' && bot.status === 'Online' && managed?.running) {
         if (managed.transitioning) {
             const label = managed.label ?? bot.activity;
             currentActivity = /^(Starting|Stopping) /.test(label) ? label : `Starting activity - ${label}`;
@@ -137,19 +139,23 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
         if (signal !== 'Moved') return signal;
         return bot.location ? `Moved to ${bot.location}` : 'Position changed';
     }).join(' · ')) ?? 'No activity observed';
-    const watch = !bot.manualControl && bot.status === 'Online'
+    const watch = mode === 'managed' && bot.status === 'Online'
         ? `<a class="card-action" href="https://maxbittker.github.io/rs-world/?follow=${encodeURIComponent(bot.name)}" target="_blank" rel="noopener"
             aria-label="Watch live" title="Watch live in a new tab">${fleetActionIcon('watch')}</a>` : '';
     const pausePlan = bot.plan?.status === 'running';
-    const activityButton = !bot.manualControl && managed?.running
+    const activityButton = mode === 'managed' && managed?.running
         ? cardAction(pausePlan ? 'Pause plan' : 'Stop activity', pausePlan ? 'pause' : 'stop', `data-bot="${name}" data-action="stop"`) : '';
     const planButton = cardAction(bot.plan ? 'View plan' : 'Plan activities', 'plan', `data-plan-bot="${name}"`);
     const manualButton = supportsManualControl ? cardAction('Manual control', 'manual',
-        `data-manual-bot="${name}" aria-pressed="${bot.manualControl === true}"`) : '';
+        `data-manual-bot="${name}" aria-pressed="${mode === 'manual'}"`) : '';
+    const agentButton = supportsAgentControl ? cardAction('Agent control', 'agent',
+        `data-agent-bot="${name}" aria-pressed="${mode === 'agent'}"`) : '';
+    const agentActivity = mode === 'agent' ? cardAction('Agent activity', 'plan',
+        `data-agent-activity="${name}" aria-haspopup="dialog" aria-controls="agent-activity-dialog"`) : '';
     const showReason = category === 'attention' && reason !== bot.activity;
-    return `<article class="bot" data-bot-row data-name="${name}" data-status="${category}">
+    return `<article class="bot" data-bot-row data-name="${name}" data-status="${category}" data-control-mode="${mode}">
     <div class="bot-header">
-      <div class="bot-identity"><h3>${name}</h3><span class="badge bot-status ${category}" title="${escape(describeActivity(reason))}">${bot.manualControl ? 'Manual control' : groups[category]}</span></div>
+      <div class="bot-identity"><h3>${name}</h3><span class="badge bot-status ${category}" title="${escape(describeActivity(reason))}">${mode === 'agent' ? 'Agent control' : mode === 'manual' ? 'Manual control' : groups[category]}</span></div>
       <span class="quest-count" data-card-levels hidden></span></div>
     <div class="card-task">
       ${bot.activity === '—' ? '' : `<p class="task-line" data-activity>${escape(bot.activity)}</p>`}
@@ -179,6 +185,8 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
         ${cardAction('Bank', 'bank', `data-bank="${name}"`)}
         ${planButton}
         ${manualButton}
+        ${agentButton}
+        ${agentActivity}
       </div>
       ${activityButton || watch ? `<div class="card-actions card-primary-actions">${activityButton}${watch}</div>` : ''}
     </div>
@@ -197,7 +205,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     });
     const counts = { attention: 0, active: 0, idle: 0, offline: 0 };
     for (const { category } of roster) counts[category]++;
-    const online = roster.filter(({ bot }) => bot.status === 'Online').length;
+    const online = roster.filter(({ bot }) => bot.status === 'Online' && !bot.manualControl && bot.controlMode !== 'agent').length;
     const metric = (label: string, value: number | string, detail: string, className = '', attributes = '') =>
         `<div class="metric"><span>${label}</span><strong class="${className}" ${attributes}>${value}</strong><small>${detail}</small></div>`;
     const tab = (id: string, label: string) => `<button type="button" id="${id}-tab" role="tab"
@@ -209,7 +217,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
           <h2 class="${id}">${label}</h2><span class="count">${members.length}</span>
           ${id === 'attention' ? '<small>Review activity and connection status</small>' : ''}
           </div><div class="grid">${members.map(({ bot, category, reason, managed, reportedActivity }) =>
-            card(bot, category, reason, managed, now, reportedActivity, data?.supportsManualControl === true)).join('')}</div></section>`;
+            card(bot, category, reason, managed, now, reportedActivity, data?.supportsManualControl === true, data?.supportsAgentControl === true)).join('')}</div></section>`;
     }).join('');
     const rowList = roster.map(({ bot, category }) => ({
         name: bot.name, category, hiscore: questHiscore(bot.name),
@@ -430,6 +438,14 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   <h2 id="activity-title"></h2>
   <p role="status" aria-live="polite"></p>
   <div><button type="submit"></button> <button type="button" id="activity-close">Close</button></div>
+</form></dialog>
+<dialog id="agent-activity-dialog" aria-labelledby="agent-activity-title"><form class="dialog-body" id="agent-activity-form">
+  <div class="dialog-header"><h2 id="agent-activity-title">Agent activity</h2><button type="button" id="agent-activity-close">Close</button></div>
+  <label>Activity <select id="agent-activity-task">${activityIds
+      .map(id => `<option value="${id}">${escape(activity(id).label)}</option>`).join('')}</select></label>
+  <p id="agent-activity-status" role="status"></p>
+  <div class="dialog-actions"><button type="submit" id="agent-activity-submit">Start activity</button>
+    <button type="button" id="agent-activity-audit">Audit history</button></div>
 </form></dialog>
 <dialog id="plan-dialog" aria-labelledby="plan-title"><form class="dialog-body" id="plan-form">
   <div class="dialog-header plan-header"><h2 id="plan-title">Activity plan</h2><button type="button" id="plan-close" autofocus>Close</button></div>
