@@ -318,6 +318,10 @@ button:disabled{opacity:.6;cursor:default}
 @media(max-width:520px){.diagnostics-events li{grid-template-columns:1fr}}
 dialog form{display:grid;gap:12px}dialog form label{display:grid;gap:4px}
 #command-items{display:grid;gap:10px}
+#command-staged-actions{margin:0 0 14px;padding-inline-start:28px}
+#command-staged-actions li{border-bottom:1px solid var(--line);padding:6px 0}
+#command-staged-actions li span{margin-inline-end:12px;overflow-wrap:anywhere}
+#command-staged-actions li label{display:inline-flex;align-items:center;margin-inline-end:8px}
 #command-travel-fields{display:grid;gap:12px}
 .command-coordinates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .command-coordinates input{min-width:0}

@@ -16,7 +16,7 @@ import { isControlMode, type ControlMode } from './dashboard-control-mode';
 import { hostedBotName } from './hosted-bot';
 import type { InventoryCommand, parseInventoryCommand } from '../sdk/inventory-command';
 import { parseFleetCommand, type CommandRecord, type FleetCommand } from './dashboard-commands';
-import type { DeferredDeposit, BankQueueRecord } from './dashboard-deferred-deposits';
+import { maxCommandSteps, type CommandStep, type DeferredDeposit, type BankQueueRecord } from './dashboard-deferred-deposits';
 
 type BotWorker = ReturnType<typeof dashboardDemo>;
 export type RelaunchMode = 'safe' | 'immediate';
@@ -50,6 +50,7 @@ export type DashboardWorkerApiRuntime = {
         runNow?(bot: string, id: string): Awaitable<CommandRecord>;
         submit(profile: ManagedProfile, command: FleetCommand): Promise<CommandRecord>;
         queueAtBank?(bot: string, command: DeferredDeposit): Promise<BankQueueRecord>;
+        queueSequence?(bot: string, steps: CommandStep[]): Promise<BankQueueRecord>;
         cancelQueued?(bot: string, id: string): Awaitable<CommandRecord>;
     };
     standaloneUpdates?: StandaloneUpdates;
@@ -396,7 +397,8 @@ async function handleCommand(request: Request, bot: string | null, session: stri
     }
     if (!session && !await demo.allowed(request)) return reply({ error: 'Sign in to send temporary commands.' }, 401);
     if (!commands) return reply({ error: 'Restart the Fleet Desk worker from Updates to enable temporary commands.' }, 503);
-    const capabilities = { canRunNow: !!commands.runNow, canTravel: commands.supportsTravel === true, canQueueAtBank: !!commands.queueAtBank };
+    const capabilities = { canRunNow: !!commands.runNow, canTravel: commands.supportsTravel === true, canQueueAtBank: !!commands.queueAtBank,
+        maxCommandSteps: commands.queueSequence ? maxCommandSteps : 0 };
     if (request.method === 'GET' && bot === null) {
         return commands.list ? reply({ commands: await commands.list(), ...capabilities })
             : reply({ error: 'Restart the Fleet Desk worker from Updates to monitor commands.' }, 503);
@@ -408,10 +410,29 @@ async function handleCommand(request: Request, bot: string | null, session: stri
         return reply({ error: 'Send the temporary command as JSON.' }, 415);
     }
     const body = await request.json().catch(() => null);
+    if (body?.action === 'sequence') {
+        if (!commands.queueSequence) return reply({ error: 'Action sequences are unavailable on this supervisor.' }, 503);
+        if (!Array.isArray(body.steps) || body.steps.length < 2 || body.steps.length > maxCommandSteps) {
+            return reply({ error: `Choose between 2 and ${maxCommandSteps} actions.` }, 400);
+        }
+        const steps: CommandStep[] = [];
+        for (const entry of body.steps) {
+            const command = parseFleetCommand(entry);
+            if (!command || (entry.queueAtBank === true && command.action !== 'deposit')) {
+                return reply({ error: `Check the settings for action ${steps.length + 1}.` }, 400);
+            }
+            if (command.action === 'trade' && (command.partner.toLowerCase() === profile.name.toLowerCase() || !await botProfile(command.partner))) {
+                return reply({ error: `Choose a different Fleet Desk bot for action ${steps.length + 1}.` }, 400);
+            }
+            steps.push({ command, ...(entry.queueAtBank === true && { waitForBank: true }) });
+        }
+        try { return reply({ command: await commands.queueSequence(profile.name, steps) }, 202); }
+        catch (error) { return reply({ error: error instanceof Error ? error.message : 'Could not queue the sequence.' }, 409); }
+    }
     if (body?.action === 'cancel-queued') {
-        if (!commands.cancelQueued || typeof body.commandId !== 'string') return reply({ error: 'Choose a queued deposit.' }, 400);
+        if (!commands.cancelQueued || typeof body.commandId !== 'string') return reply({ error: 'Choose a queued command.' }, 400);
         try { return reply({ command: await commands.cancelQueued(profile.name, body.commandId) }); }
-        catch (error) { return reply({ error: error instanceof Error ? error.message : 'Could not cancel the deposit.' }, 409); }
+        catch (error) { return reply({ error: error instanceof Error ? error.message : 'Could not cancel the command.' }, 409); }
     }
     if (body?.action === 'run-now') {
         if (!commands.runNow) return reply({ error: 'Restart the Fleet Desk worker from Updates to run commands immediately.' }, 503);

@@ -50,12 +50,13 @@ export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNull
             },
             runNow: (bot, id) => call('runCommandNow', bot, id),
             submit: async (profile, command) => {
-                if (deposits?.latest(profile.name, null)?.waitingForBank) {
-                    throw new Error('Cancel the queued deposit before sending a new command.');
+                if (deposits?.pending(profile.name)) {
+                    throw new Error('Cancel the queued actions before sending a new command.');
                 }
                 return call('submitCommand', profile.name, command);
             },
             queueAtBank: deposits?.enqueue,
+            queueSequence: deposits?.enqueueSequence,
             cancelQueued: deposits?.cancel,
         },
         controlMode: {

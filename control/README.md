@@ -145,6 +145,12 @@ booth, or chest. When the bot is at a bank and can yield, Fleet Desk submits
 the deposit through the usual safe checkpoint. The queue survives a supervisor
 restart and stays visible on the bot card. Select **Cancel queued deposit**
 in the command dialog to remove it before it is submitted.
+Use **Add action** to stage the action in the editor and open the fields for
+another. **Send actions** queues the sequence in the order shown. Each action
+uses the normal safe-checkpoint handoff, and Fleet Desk waits for success and
+resumption before submitting the next action. A failed or unconfirmed action
+stops the sequence. Select **Wait for bank** on a staged deposit to defer that
+step until a nearby bank is available.
 For a trade, choose a second managed bot. Fleet Desk uses items the sender is
 already carrying and withdraws any shortfall from the sender's nearest bank as
 part of the same command. Fleet Desk checks the recipient's backpack capacity,
@@ -172,6 +178,8 @@ Use a dashboard session or a control Bearer credential to POST JSON to
 Use `action: "deposit"` or `action: "withdraw"` with the same item format for
 banking. Use `{ "action": "travel", "x": 3092, "y": 3243 }` for travel.
 Include `"bank": true` when the coordinates are a ground-floor bank preset.
+To queue a sequence, POST `{ "action": "sequence", "steps": [...] }` with two
+to eight command bodies in order. A deposit step may include `"queueAtBank": true`.
 GET the same URL for the latest command, including `waiting`, `running`,
 `succeeded`, `failed`, or `uncertain` status.
 GET `/bots/activity?view=command` for the latest command per bot.
