@@ -10,7 +10,7 @@ export type TravelCommand = { action: 'travel'; x: number; y: number; bank?: tru
 export type FleetCommand = TravelCommand | ({ items: CommandItem[] } & (
     { action: 'deposit' | 'withdraw' } | { action: 'trade'; partner: string }
 ));
-export type CommandOutcome = { status: 'succeeded' | 'failed' | 'uncertain'; message: string };
+export type CommandOutcome = { status: 'succeeded' | 'failed' | 'uncertain'; message: string; retryAtBank?: true };
 export type CommandRecord = {
     id: string;
     bot: string;
@@ -20,6 +20,7 @@ export type CommandRecord = {
     immediate?: true;
     resuming?: true;
     resumeFailed?: true;
+    retryAtBank?: true;
 };
 
 type Participant = {
@@ -70,7 +71,7 @@ export function dashboardCommands(directory: string) {
         for (const bot of bots) write.run(bot, data);
     });
     const running = new Map<string, string>();
-    const active = new Map<string, { bots: string[]; record: CommandRecord; force: AbortController }>();
+    const active = new Map<string, { bots: string[]; record: CommandRecord; force: AbortController; bankOnly?: true }>();
     const busy = (bot: string) => running.has(bot.toLowerCase());
     function releaseBot(bot: string, id: string) {
         const key = bot.toLowerCase();
@@ -101,6 +102,7 @@ export function dashboardCommands(directory: string) {
         if (!entry || !entry.bots.some(name => name.toLowerCase() === bot.toLowerCase()) || entry.record.status !== 'waiting') {
             throw new Error('This command is no longer waiting.');
         }
+        if (entry.bankOnly) throw new Error('A queued deposit must wait for a bank.');
         const { bots, record, force } = entry;
         if (!force.signal.aborted) {
             const updated = { ...record, immediate: true as const, message: 'Interrupting the current activities now.' };
@@ -111,7 +113,8 @@ export function dashboardCommands(directory: string) {
         return record;
     }
 
-    function submit(command: FleetCommand, participants: [Participant, ...Participant[]], execute: (execution: CommandExecution) => Promise<CommandOutcome>) {
+    function submit(command: FleetCommand, participants: [Participant, ...Participant[]],
+        execute: (execution: CommandExecution) => Promise<CommandOutcome>, bankOnly?: true) {
         const bots = participants.map(({ name }) => name);
         if (bots.some(busy)) throw new Error('A participating bot already has a temporary command.');
         const record: CommandRecord = { id: randomUUID(), bot: participants[0].name, command, status: 'waiting',
@@ -119,8 +122,8 @@ export function dashboardCommands(directory: string) {
         save(bots, record);
         for (const bot of bots) running.set(bot.toLowerCase(), record.id);
         const force = new AbortController();
-        active.set(record.id, { bots, record, force });
-        void dispatch(bots, record, participants, force.signal, execute).finally(() => {
+        active.set(record.id, { bots, record, force, bankOnly });
+        void dispatch(bots, record, participants, force.signal, execute, bankOnly).finally(() => {
             active.delete(record.id);
             for (const bot of bots) releaseBot(bot, record.id);
         }).catch(() => console.error('Could not save the Fleet Desk command outcome.'));
@@ -128,11 +131,12 @@ export function dashboardCommands(directory: string) {
     }
 
     async function dispatch(bots: string[], record: CommandRecord, participants: Participant[], force: AbortSignal,
-        execute: (execution: CommandExecution) => Promise<CommandOutcome>) {
+        execute: (execution: CommandExecution) => Promise<CommandOutcome>, bankOnly?: true) {
         const ready = Promise.withResolvers<void>();
         const release = Promise.withResolvers<void>();
         const cancel = new AbortController();
-        const timeout = setTimeout(() => cancel.abort(new Error('The activities did not reach safe checkpoints in time.')), 90_000);
+        const checkpointTimeout = new Error('The activities did not reach safe checkpoints in time.');
+        const timeout = setTimeout(() => cancel.abort(checkpointTimeout), 90_000);
         const fail = () => ready.reject(cancel.signal.reason);
         cancel.signal.addEventListener('abort', fail, { once: true });
         let held = 0;
@@ -162,6 +166,7 @@ export function dashboardCommands(directory: string) {
             outcome = await execute({ immediate: force.aborted, report });
         } catch (error) {
             outcome = { status: started ? 'uncertain' : 'failed',
+                ...(bankOnly && !started && error === checkpointTimeout && { retryAtBank: true as const }),
                 message: error instanceof Error ? error.message : 'The command stopped unexpectedly.' };
         } finally {
             clearTimeout(timeout);
