@@ -47,18 +47,22 @@ test('the Al Kharid mine and bank are reachable from the Lumbridge swamp without
     expect(miningTravelWaypoints(miningBanks.kharid, mine)).toEqual([]);
 });
 
-for (const interruption of ['none', 'level-up', 'inactive'] as const) {
+for (const interruption of ['none', 'level-up', 'inactive', 'banked-upgrade'] as const) {
     test(`a rune essence load uses one click per uninterrupted mining session (${interruption})`, async () => {
         const ore = { id: 1436, name: 'Rune essence', count: 1, slot: 0, optionsWithIndex: [] };
         const rock = { id: 2491, x: 2913, z: 4833, distance: 1, optionsWithIndex: [{ text: 'Mine', opIndex: 1 }] };
         const portal = { id: 2492, x: 2911, z: 4833, distance: 1, optionsWithIndex: [{ text: 'Exit', opIndex: 1 }] };
+        const bankedTools = interruption === 'banked-upgrade' ? [
+            { ...ore, id: 1275, name: 'Rune pickaxe', slot: 1 },
+            { ...ore, id: 1267, name: 'Iron pickaxe', slot: 2 },
+        ] : [];
         const state = {
             inGame: true, tick: 1,
             player: { worldX: miningBanks.east.x, worldZ: miningBanks.east.z, level: 0, hp: 99, maxHp: 99, isDead: false },
-            skills: [{ name: 'Mining', baseLevel: 61, experience: 300000 }],
+            skills: [{ name: 'Mining', baseLevel: 1, level: 1, experience: 0 }],
             questJournal: { 7335: 'complete' },
-            inventory: [], equipment: [{ id: 1275, name: 'Rune pickaxe' }],
-            bank: { isOpen: true, items: [{ ...ore, count: 100 }] },
+            inventory: [], equipment: [{ id: 1265, name: 'Bronze pickaxe' }],
+            bank: { isOpen: true, items: [{ ...ore, count: 100 }, ...bankedTools] },
             dialog: { isOpen: false, text: '', options: [] },
             nearbyLocs: [], nearbyPlayers: [], gameMessages: [],
         } as unknown as BotWorldState;
@@ -89,7 +93,7 @@ for (const interruption of ['none', 'level-up', 'inactive'] as const) {
                         state.tick++;
                         state.inventory.push({ ...ore, slot: state.inventory.length });
                         state.skills[0]!.experience += 5;
-                        if (interruption !== 'none' && state.inventory.length === 1) {
+                        if ((interruption === 'level-up' || interruption === 'inactive') && state.inventory.length === 1) {
                             mining = false;
                             if (interruption === 'level-up') {
                                 state.dialog.isOpen = true;
@@ -126,17 +130,24 @@ for (const interruption of ['none', 'level-up', 'inactive'] as const) {
                 },
                 openBank: async () => { state.bank.isOpen = true; return success; },
                 closeBank: async () => { state.bank.isOpen = false; return success; },
-                depositItem: async () => {
+                withdrawItem: async (item: InventoryItem) => {
+                    actions.push(`withdraw ${item.name}`);
+                    state.inventory.push(item);
+                    state.bank.items = state.bank.items.filter(entry => entry.id !== item.id);
+                    return success;
+                },
+                depositItem: async (item: InventoryItem) => {
                     actions.push('deposit');
-                    state.bank.items[0]!.count += state.inventory.length;
-                    state.inventory = [];
+                    state.bank.items[0]!.count += state.inventory.filter(entry => entry.id === item.id).length;
+                    state.inventory = state.inventory.filter(entry => entry.id !== item.id);
                     return success;
                 },
             },
         } as unknown as ScriptContext;
         await mineResources(context, 'mine-essence-bank', 103);
-        const recovery = interruption === 'none' ? [] : [interruption === 'level-up' ? 'dismiss level-up' : 'no progress', 'mine'];
-        expect(actions).toEqual(['teleport', 'mine', ...recovery, 'exit', 'deposit']);
+        const recovery = interruption === 'level-up' ? ['dismiss level-up', 'mine'] : interruption === 'inactive' ? ['no progress', 'mine'] : [];
+        const setup = interruption === 'banked-upgrade' ? ['withdraw Iron pickaxe'] : [];
+        expect(actions).toEqual([...setup, 'teleport', 'mine', ...recovery, 'exit', 'deposit']);
         expect(state.bank.items[0]!.count).toBe(103);
     });
 }
