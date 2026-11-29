@@ -96,7 +96,7 @@ async function surface(ctx: QuestContext) {
     await leaveTenzingHut(ctx);
 }
 
-type SupplyPurchase = { id: number; count: number; max: number; allowShort?: boolean };
+type SupplyPurchase = { id: number; count: number; max: number };
 
 async function buy(ctx: QuestContext, at: Tile, merchant: RegExp, supplies: readonly SupplyPurchase[]) {
     const { bot, sdk } = ctx;
@@ -115,7 +115,6 @@ async function buy(ctx: QuestContext, at: Tile, merchant: RegExp, supplies: read
                 const price = listing?.buyPrice;
                 auditEvent('check', 'death-plateau-shop-stock', { merchant: merchant.source, item: supply.id, needed, stock, price });
                 if (!listing || stock <= 0 || !(listing.buyPrice <= supply.max)) {
-                    if (supply.allowShort) break;
                     if (listing && stock === 0 && !waitedForRestock) {
                         waitedForRestock = true;
                         await sdk.waitForCondition(state => state.shop.shopItems.some(item => item.id === supply.id && item.count > 0),
@@ -128,10 +127,8 @@ async function buy(ctx: QuestContext, at: Tile, merchant: RegExp, supplies: read
                 const purchased = await bot.buyFromShop(listing, amount);
                 const remaining = supply.count - count(ctx, supply.id);
                 if (remaining >= needed) {
-                    if (supply.allowShort) break;
                     throw new Error(purchased.message);
                 }
-                if (supply.allowShort) break;
                 needed = remaining;
             }
         }
@@ -150,31 +147,9 @@ function nearTile(ctx: QuestContext, [x, z]: Tile) {
 }
 
 async function prepareFishingTackle(ctx: QuestContext, minimum: number) {
-    if (hasItem(ctx, items.flyRod) && count(ctx, items.feather) >= minimum) return;
-    const feathers = { id: items.feather, count: 60, max: 10, allowShort: true };
-    if (!hasItem(ctx, items.flyRod) || nearTile(ctx, gerrantShop)) {
-        questPhase('death-plateau-fishing-tackle', 'Buy fly-fishing tackle in Port Sarim');
-        await buy(ctx, gerrantShop, /^gerrant$/i, [
-            { id: items.flyRod, count: 1, max: 20 },
-            feathers,
-        ]);
-    }
-    if (count(ctx, items.feather) >= minimum) return;
-    if (questSkill(ctx, 'Fishing') >= 68 && !nearTile(ctx, chickenFarm)) {
-        questPhase('death-plateau-fishing-guild-feathers', 'Restock feathers at the Fishing Guild shop');
-        const player = position(ctx);
-        if (!player || player.worldX < 2584 || player.worldX > 2619 || player.worldZ < 3394 || player.worldZ > 3426) {
-            await travel(ctx, [2611, 3393], 0);
-            const { sdk } = ctx;
-            const inside = () => (position(ctx)?.worldZ ?? 0) >= 3394;
-            for (let attempt = 0; attempt < 3 && !inside(); attempt++) {
-                const door = (await sdk.scanNearbyLocs(4)).find(loc => loc.id === 2025 && loc.x === 2611 && loc.z === 3394);
-                const action = door ? await sdk.sendInteractLoc(door.x, door.z, door.id, 1) : await sdk.sendWalk(2611, 3395);
-                if (action.success) await sdk.waitForCondition(inside, 4500, { expectedTimeout: true }).catch(() => null);
-            }
-            if (!inside()) throw new Error('Could not cross the Fishing Guild entrance for feather supplies.');
-        }
-        await buy(ctx, guildShop, /^roachey$/i, [feathers]);
+    if (!hasItem(ctx, items.flyRod)) {
+        questPhase('death-plateau-fishing-tackle', 'Buy a fly-fishing rod in Port Sarim');
+        await buy(ctx, gerrantShop, /^gerrant$/i, [{ id: items.flyRod, count: 1, max: 20 }]);
     }
     if (count(ctx, items.feather) < minimum) {
         questPhase('death-plateau-gather-feathers', 'Collect feathers from the chickens near Hemenster');
