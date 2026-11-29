@@ -5,6 +5,7 @@ import type { InventoryItem, NearbyNpc } from '../../sdk/types';
 import { pickpocketActiveLabels, pickpocketResting } from '../dashboard-pickpocket-activity';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { activity } from '../dashboard-task-catalog';
+import { taskUpdateMinimumHp } from '../task-update-safety';
 import type { TaskCheckpoint } from './update-checkpoint';
 
 const swords = [
@@ -222,7 +223,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
         return eaten.success;
     };
     const rest = async (minimum: number, resupply?: () => Promise<void>, auditing = false,
-        pickpocket?: { eating(): void; waiting(): void }) => {
+        pickpocket?: { eating(): void; waiting(): void; keepRecovering?(): boolean }) => {
         await waitAlive(auditing);
         const player = world()?.player;
         if (!player || player.hp >= minimum) return;
@@ -235,6 +236,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
         if (auditing) auditEvent('setback', 'low-hp', { minimum, before: auditFrame(world()) });
         for (;;) {
             await waitAlive(auditing);
+            if (pickpocket?.keepRecovering?.() === false) return;
             const current = world()?.player;
             if (!current) throw new Error('Player state unavailable during HP recovery');
             if (current.hp >= minimum) break;
@@ -488,7 +490,6 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
         let backpackReady = false;
         let successes = 0;
         let successesAtBank = 0;
-        let attemptSettled = true;
         let lastTarget = '';
         const auditing = auditEnabled;
         let currentPhase = '';
@@ -504,6 +505,25 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
                 auditEvent('phase', name, { strategy: focus === 'adaptive' ? 'adaptive-priority' : 'nearest-reachable', focus, state: auditFrame(sdk.getState()) });
             }
             describe(label);
+        };
+        const offerCheckpoint = async () => {
+            if (!checkpoint) return;
+            const state = world();
+            const player = state?.player;
+            if (checkpoint.isRequested?.() && state?.inGame && player?.isDead === false && player.combat?.inCombat === false &&
+                !state.modalOpen && !state.interface.isOpen && !state.dialog.isOpen && !state.bank.isOpen &&
+                !state.shop.isOpen && !state.trade?.isOpen && !state.ge?.isOpen) {
+                const minimum = taskUpdateMinimumHp(player.maxHp);
+                if (player.hp < minimum) {
+                    phase('thieving-checkpoint-recovery', pickpocketResting);
+                    await rest(minimum, undefined, auditing, {
+                        eating: () => phase('thieving-eating', pickpocketActiveLabels.eat),
+                        waiting: () => phase('thieving-checkpoint-recovery', pickpocketResting),
+                        keepRecovering: checkpoint.isRequested,
+                    });
+                }
+            }
+            await checkpoint();
         };
         let lastTargetIndex: number | undefined;
         const reportError = (name: string, error: unknown) => {
@@ -554,6 +574,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
             if (auditing) auditEvent('result', 'thieving-supply-trip', { outcome: banked ? 'banked' : 'retry-scheduled',
                 reason, foodReserve, foodBefore, foodAfter, elapsedMs: Math.round(performance.now() - began),
                 foodRetryMs: Math.max(0, nextFood - Date.now()), after: auditFrame(world()) });
+            if (banked) await offerCheckpoint();
             return banked;
         };
         const hasBankableItems = (items: InventoryItem[]) => banking
@@ -563,6 +584,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
             const respawnRequired = !!world()?.player?.isDead;
             if (respawnRequired) phase('thieving-respawn', 'Waiting to respawn');
             await waitAlive(auditing);
+            await offerCheckpoint();
             // A timed predecessor can stop halfway through an inventory load.
             if (!backpackReady) {
                 if ((world()?.bank.isOpen || hasBankableItems(sdk.getInventory())) && !await visitSupplyBank('starting-backpack')) {
@@ -625,7 +647,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
                 await goToArea();
             }
 
-            if (attemptSettled) await checkpoint?.();
+            await offerCheckpoint();
             if (sdk.getState()?.tick !== rejectedAtTick) rejectedTargets.clear();
             const thieving = level('Thieving');
             const adaptive = focus === 'adaptive';
@@ -765,7 +787,6 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
                     return { success, action, after, outcome, evidence };
                 }, result => ({ outcome: result.outcome, ...result.evidence }));
             if (success) successes++;
-            attemptSettled = success || action.reason === 'stunned' || isMissingPickpocketTarget(action.reason);
             log('pickpocket', { npc: target.name, success, reason: action.reason, successes, ...after });
             if (isMissingPickpocketTarget(action.reason)) continue;
             if (action.reason === 'stunned') phase('thieving-stun', 'Waiting for the stun to wear off');

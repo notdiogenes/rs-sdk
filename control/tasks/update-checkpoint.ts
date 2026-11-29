@@ -2,7 +2,7 @@ import { executionWait } from '../../sdk/execution-context';
 import type { ScriptContext, ScriptFunction } from '../../sdk/runner';
 import { classifyTaskUpdateSafety } from '../task-update-safety';
 
-export type TaskCheckpoint = () => Promise<void>;
+export type TaskCheckpoint = (() => Promise<void>) & { isRequested?(): boolean };
 type StateSource = Pick<ScriptContext['sdk'], 'getState' | 'getStateAge' | 'onStateUpdate'>;
 type Reply =
     | { type: 'fleet-update-supported' }
@@ -102,7 +102,7 @@ export function createTaskUpdateCheckpoint(sdk: StateSource, channel: Channel, h
         if (accepted) throw new TaskUpdateAccepted();
     }
 
-    return { atBoundary, close: unsubscribe };
+    return { atBoundary: Object.assign(atBoundary, { isRequested: () => pending !== undefined }), close: unsubscribe };
 }
 
 export function withTaskUpdateCheckpoints(script: (context: ScriptContext, checkpoint?: TaskCheckpoint) => Promise<unknown>): ScriptFunction {
