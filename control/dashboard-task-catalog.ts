@@ -42,6 +42,7 @@ type Activity = ActivitySettingsContract & {
     requirements?: Requirement[];
     trains?: readonly TrainingSkill[];
     journal?: number;
+    verification?: 'unverified';
     options?: readonly ActivityOption[];
 };
 
@@ -127,6 +128,14 @@ export const activityCatalog = {
     },
     'restless-ghost': {
         label: 'The Restless Ghost', category: 'Quests', usage: 'once', script: 'quests/restless-ghost.ts', journal: 7337,
+    },
+    'imp-catcher': {
+        label: 'Imp Catcher', category: 'Quests', usage: 'once', script: 'quests/imp-catcher.ts', journal: 7340,
+        verification: 'unverified',
+    },
+    'rune-mysteries': {
+        label: 'Rune Mysteries', category: 'Quests', usage: 'once', script: 'quests/rune-mysteries.ts', journal: 7335,
+        verification: 'unverified',
     },
     'train-hitpoints': {
         label: 'Train Hitpoints', category: 'Combat', usage: 'repeatable', script: 'train-hitpoints.ts', trains: ['Hitpoints'],

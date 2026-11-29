@@ -261,6 +261,9 @@ The corresponding finish object is `{"type":"melee-levels","levels":{"Attack":50
 Standalone cow training accepts the same JSON in `RS_ACTIVITY_MELEE_GOAL`.
 
 Plans are ordered. Quests finish when the live journal confirms completion.
+Toolkit quest ports carry an **Unverified** tag in the quest picker and on plan
+steps until they have been checked in a playthrough on this fork. Imp Catcher
+uses the four colored beads from the backpack or bank.
 Repeatable activities can run for a duration, until a supported skill reaches
 a target level, or indefinitely as the last step. Add quest or level
 prerequisites to any step. The controller evaluates built-in and added
