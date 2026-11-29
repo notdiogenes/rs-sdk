@@ -1,7 +1,7 @@
 import { auditEvent } from '../../../sdk/audit-trace';
 import { crossAt, hasItem, inTenzingHut, leaveTenzingHut, openTenzingHut, position, travel, type Tile } from './burthorpe-quest';
 import { questSkill } from './quest-combat';
-import { continueDialog, prepareQuestStep, questPhase, talk, type QuestContext } from './shared';
+import { continueDialog, lootFromNpc, prepareQuestStep, questPhase, talk, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 
 const journal = 8438;
@@ -140,16 +140,27 @@ async function buy(ctx: QuestContext, at: Tile, merchant: RegExp, supplies: read
     }
 }
 
+const gerrantShop: Tile = [3013, 3225];
+const guildShop: Tile = [2596, 3400];
+const chickenFarm: Tile = [2650, 3441];
+
+function nearTile(ctx: QuestContext, [x, z]: Tile) {
+    const player = position(ctx);
+    return !!player && player.level === 0 && Math.max(Math.abs(player.worldX - x), Math.abs(player.worldZ - z)) <= 8;
+}
+
 async function prepareFishingTackle(ctx: QuestContext, minimum: number) {
     if (hasItem(ctx, items.flyRod) && count(ctx, items.feather) >= minimum) return;
     const feathers = { id: items.feather, count: 60, max: 10, allowShort: true };
-    questPhase('death-plateau-fishing-tackle', 'Buy fly-fishing tackle in Port Sarim');
-    await buy(ctx, [3013, 3225], /^gerrant$/i, [
-        { id: items.flyRod, count: 1, max: 20 },
-        feathers,
-    ]);
+    if (!hasItem(ctx, items.flyRod) || nearTile(ctx, gerrantShop)) {
+        questPhase('death-plateau-fishing-tackle', 'Buy fly-fishing tackle in Port Sarim');
+        await buy(ctx, gerrantShop, /^gerrant$/i, [
+            { id: items.flyRod, count: 1, max: 20 },
+            feathers,
+        ]);
+    }
     if (count(ctx, items.feather) >= minimum) return;
-    if (questSkill(ctx, 'Fishing') >= 68) {
+    if (questSkill(ctx, 'Fishing') >= 68 && !nearTile(ctx, chickenFarm)) {
         questPhase('death-plateau-fishing-guild-feathers', 'Restock feathers at the Fishing Guild shop');
         const player = position(ctx);
         if (!player || player.worldX < 2584 || player.worldX > 2619 || player.worldZ < 3394 || player.worldZ > 3426) {
@@ -163,9 +174,12 @@ async function prepareFishingTackle(ctx: QuestContext, minimum: number) {
             }
             if (!inside()) throw new Error('Could not cross the Fishing Guild entrance for feather supplies.');
         }
-        await buy(ctx, [2596, 3400], /^roachey$/i, [feathers]);
+        await buy(ctx, guildShop, /^roachey$/i, [feathers]);
     }
-    if (!hasItem(ctx, items.feather)) throw new Error('No feathers were available from the fishing shops. Restock feathers to resume.');
+    if (count(ctx, items.feather) < minimum) {
+        questPhase('death-plateau-gather-feathers', 'Collect feathers from the chickens near Hemenster');
+        await lootFromNpc(ctx, /^feather$/i, /^chicken$/i, ...chickenFarm, 30);
+    }
 }
 
 async function makeTrout(ctx: QuestContext) {
@@ -243,11 +257,10 @@ async function prepareMapSupplies(ctx: QuestContext, stage: number) {
         { name: 'Feather', id: items.feather, count: count(ctx, items.trout) < 10 ? 60 : 0 },
     ];
     const missingFood = Math.max(0, 10 - count(ctx, items.bread)) + Math.max(0, 10 - count(ctx, items.trout));
-    const p = position(ctx);
-    const resumingAtTackleShop = stage === 0 && p?.level === 0 &&
-        Math.max(Math.abs(p.worldX - 3013), Math.abs(p.worldZ - 3225)) <= 8 &&
-        hasItem(ctx, items.iron) && hasItem(ctx, items.coins) && ctx.sdk.getInventory().length <= 4;
-    if (!resumingAtTackleShop) {
+    const hasCoreSupplies = hasItem(ctx, items.iron) && hasItem(ctx, items.coins);
+    const resumingTackle = stage === 0 && hasCoreSupplies && ctx.sdk.getInventory().length <= 4 &&
+        [gerrantShop, guildShop, chickenFarm].some(tile => nearTile(ctx, tile));
+    if (!resumingTackle) {
         await prepareQuestStep(ctx, { bank: catherbyBank, keep: questItems, withdraw, walkTimeout: null,
             slots: Math.min(24, missingFood + 4 + Number(!hasItem(ctx, items.coins)) + Number(!hasItem(ctx, items.iron))) });
     }
@@ -430,7 +443,7 @@ async function unlockEquipmentRoom(ctx: QuestContext) {
     }
 }
 
-async function findCombination(ctx: QuestContext, start: number, newlyStarted: boolean) {
+async function findCombination(ctx: QuestContext, start: number, knownStartingPurse: boolean) {
     const { sdk } = ctx;
     let stage = start;
     while (stage < 8) {
@@ -459,7 +472,7 @@ async function findCombination(ctx: QuestContext, start: number, newlyStarted: b
                 break;
             case 5:
                 await visitHarold(ctx);
-                await gamble(ctx, newlyStarted ? 100 : undefined);
+                await gamble(ctx, knownStartingPurse ? 100 : undefined);
                 break;
             case 6: {
                 if (!hasItem(ctx, items.iou)) {
@@ -519,7 +532,7 @@ await runToolkitQuest('Death Plateau', journal, async ctx => {
         await prepareQuestStep(ctx, { bank: catherbyBank, walkTimeout: null, slots: 3, keep: questItems,
             withdraw: [{ name: 'Coins', id: items.coins, count: 3500 }] });
     }
-    await findCombination(ctx, stage.equipment, newlyStarted);
+    await findCombination(ctx, stage.equipment, stage.equipment < 5);
     questPhase('death-plateau-report', 'Report to Denulth');
     await surface(ctx);
     await speak(ctx, [2896, 3528], denulth);
