@@ -39,6 +39,7 @@ dt{font-size:9px;color:var(--muted);font-weight:750;text-transform:uppercase}dd{
 .card-action svg{display:block;pointer-events:none}
 .card-action[data-action="stop"]{color:#f2ca97;--card-action-bg:#362d22}
 .card-action[data-manual-bot][aria-pressed="true"]{color:#f2ca97;--card-action-bg:#362d22;border-color:var(--gold)}
+.card-action[data-agent-bot][aria-pressed="true"]{color:#d4caef;--card-action-bg:#332b41;border-color:#ab9ccc}
 .card-primary-actions a{color:#c7f0aa;--card-action-bg:#2f432d}
 @media(pointer:coarse){.card-action{width:44px;height:44px}}
 .roster{font:10px ui-monospace,monospace;color:var(--muted);margin:8px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

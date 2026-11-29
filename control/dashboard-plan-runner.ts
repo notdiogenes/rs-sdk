@@ -54,6 +54,7 @@ type PlanJob = {
     backend?: PlanBackend;
     pending?: PendingTransition;
     updateMessage?: string;
+    agentHandoff?: boolean;
 };
 
 const initial = (bot: string, steps: Step[]): Plan => ({ bot, steps, revision: randomUUID(), index: 0, elapsedMs: 0, status: 'running' });
@@ -480,7 +481,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                     plan.work && backend && verifiedCompletion(plan.work, backend.status())) advance(plan);
             }
             cancelPending(job);
-            if (owned && backend?.status().task) {
+            if (!job.agentHandoff && owned && backend?.status().task) {
                 try { await backend.stop(); }
                 catch {
                     plan.status = 'blocked';
@@ -598,6 +599,17 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         return get(bot);
     }
 
+    async function handoffToAgent(bot: string) {
+        const job = jobs.get(bot.toLowerCase());
+        if (!job) return;
+        if (job.cancel.signal.aborted || job.pending?.applying || job.pending?.kind === 'runtime' && job.pending.stopped || checkpointClosing(job)) {
+            throw new PlanEditConflict('Wait for the current plan transition before taking agent control.');
+        }
+        job.agentHandoff = true;
+        job.cancel.abort();
+        await job.done;
+    }
+
     async function clear(bot: string, expectedRevision: string) {
         const key = bot.toLowerCase();
         const job = jobs.get(key);
@@ -629,6 +641,6 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         }
     }
 
-    return { get, list, active, activeUpdate, requestUpdate, requestRuntimeMove, cancelUpdate, start, resume, update, pause, clear, queueMining, restore,
+    return { get, list, active, activeUpdate, requestUpdate, requestRuntimeMove, cancelUpdate, start, resume, update, pause, handoffToAgent, clear, queueMining, restore,
         supportsCompletedRemoval: true as const, supportsFinishOnEssenceExhausted: true as const, close: () => db.close() };
 }

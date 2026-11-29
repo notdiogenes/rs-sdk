@@ -11,7 +11,7 @@ import { auditPrefix } from '../sdk/audit-trace';
 import type { DashboardAudit } from './dashboard-audit';
 import type { MonitorProcess } from './dashboard-monitor';
 import { taskActivityLabel } from './dashboard-task-activity';
-import { activity, activityIds, isActivity, type ActivityId, type ActivityOptions } from './dashboard-task-catalog';
+import { activity, activityIds, activityOptionsFor, isActivity, type ActivityId, type ActivityOptions } from './dashboard-task-catalog';
 import { taskEnvironment, type DashboardWorkerUpdates, type WorkerRelease } from './dashboard-worker-policy';
 import { taskUpdateChannel } from './dashboard-task-update';
 import { isSafeTaskUpdateState } from './task-update-safety';
@@ -20,6 +20,7 @@ import type { MeleeGoal } from './melee-training';
 import type { Step } from './dashboard-plan';
 import type { RuntimeGroup } from './dashboard-runtime-groups';
 import type { DashboardRuntimePools, RuntimeProcess, RuntimeTaskProcess } from './dashboard-runtime-pools';
+import type { ControlMode } from './dashboard-control-mode';
 
 const taskName = 'pickpocket-men';
 export const isBundledTask = isActivity;
@@ -48,6 +49,7 @@ type Event = { id: number; at: string; stage: string; [key: string]: unknown };
 type Exit = { at: string; exitCode: number };
 type Task = Process & {
     auditId?: string;
+    agentRun?: boolean;
     name: DemoTaskName;
     activity: string;
     recovery?: { since: string; resumeAt: number };
@@ -96,7 +98,7 @@ export type DashboardPathfinding = {
 export type DashboardRuntimePlacement = {
     pools: DashboardRuntimePools;
     assignment(bot: string): RuntimeGroup | null;
-    manualControlEnabled?(bot: string): boolean;
+    controlMode?(bot: string): ControlMode;
 };
 
 export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: string, token: string,
@@ -115,7 +117,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     let client: ManagedClient | undefined;
     let task: Task | undefined;
     let clientExit: Exit | null = null;
-    let taskExit: (Exit & { name: DemoTaskName; completion?: Task['completion']; updateId?: string }) | null = null;
+    let taskExit: (Exit & { name: DemoTaskName; completion?: Task['completion']; updateId?: string; agentRun?: boolean }) | null = null;
     let busy = false;
     let taskStopped = false;
     let startingPlanTask = false;
@@ -249,8 +251,12 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         await stopping.settled;
     }
 
-    function startClient(bot: string, group = runtime?.assignment(bot) ?? null) {
-        if (runtime?.manualControlEnabled?.(bot)) throw new Error('This bot is under Manual control.');
+    function canLaunch(bot: string, agentRun = false) {
+        return (runtime?.controlMode?.(bot) ?? 'managed') === (agentRun ? 'agent' : 'managed');
+    }
+
+    function startClient(bot: string, group = runtime?.assignment(bot) ?? null, agentRun = false) {
+        if (!canLaunch(bot, agentRun)) throw new Error('This bot’s control mode does not allow this launch.');
         const inventory = inventoryControls();
         const feed = dashboardClientFeed((items, at) => recordBank(bot, items, at));
         const receive = (message: unknown) => {
@@ -316,8 +322,8 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     }
 
     async function clientForTask(bot: string, active: ManagedClient, group: RuntimeGroup | null, epoch: number,
-        checkLaunch?: () => void, followAssignment = false) {
-        if (runtime?.manualControlEnabled?.(bot)) throw new Error('This bot is under Manual control.');
+        checkLaunch?: () => void, followAssignment = false, agentRun = false) {
+        if (!canLaunch(bot, agentRun)) throw new Error('This bot’s control mode does not allow this launch.');
         requireCurrentClient(active, epoch);
         while (!matchesRuntime(active, group)) {
             if (task) throw new Error('The current activity has not stopped yet.');
@@ -328,7 +334,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 throw new Error('The managed client changed while moving to its runtime group.');
             }
             if (followAssignment) group = runtime?.assignment(bot) ?? null;
-            active = startClient(bot, group);
+            active = startClient(bot, group, agentRun);
             const deadline = Date.now() + 75_000;
             let tick: number | undefined;
             for (;;) {
@@ -355,10 +361,10 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     }
 
     async function startTask(bot: string, name: DemoTaskName, {
-        planned = false, skill, bankTarget, meleeGoal, options, release, checkLaunch, followAssignment = false,
+        planned = false, skill, bankTarget, meleeGoal, options, release, checkLaunch, followAssignment = false, agentRun = false,
     }: {
         planned?: boolean; skill?: string; bankTarget?: number; meleeGoal?: MeleeGoal; options?: ActivityOptions;
-        release?: WorkerRelease; checkLaunch?: () => void; followAssignment?: boolean;
+        release?: WorkerRelease; checkLaunch?: () => void; followAssignment?: boolean; agentRun?: boolean;
     }) {
         const activeClient = client;
         const epoch = clientEpoch;
@@ -380,12 +386,12 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             requireCurrentClient(activeClient, epoch);
             let placedClient = activeClient;
             do {
-                placedClient = await clientForTask(bot, placedClient, group, epoch, checkLaunch, followAssignment);
+                placedClient = await clientForTask(bot, placedClient, group, epoch, checkLaunch, followAssignment, agentRun);
                 checkLaunch?.();
                 requireCurrentClient(placedClient, epoch);
                 if (followAssignment) group = runtime?.assignment(bot) ?? null;
             } while (!matchesRuntime(placedClient, group));
-            if (runtime?.manualControlEnabled?.(bot)) throw new Error('This bot is under Manual control.');
+            if (!canLaunch(bot, agentRun)) throw new Error('This bot’s control mode does not allow this launch.');
             auditId = audit?.begin(bot, name, launchRevision ?? null, scriptSha, [credentials.password, token]);
             const activityEnv = (selected?.value.taskEnvironment ?? taskEnvironment)(skill, bankTarget, options, meleeGoal);
             const env = {
@@ -412,8 +418,8 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         }
         const running: Task = {
             bot, auditId, process: child, startedAt: new Date().toISOString(), name, activity: definition.label, bankTarget, skill, release: selected,
-            runId: auditId ?? randomUUID(), revision: launchRevision, script: definition.script, update,
-            standalone: planned ? undefined : {
+            runId: auditId ?? randomUUID(), revision: launchRevision, script: definition.script, update, agentRun: agentRun || undefined,
+            standalone: planned || agentRun ? undefined : {
                 task: name, finish: { type: definition.usage === 'once' ? 'complete' : 'forever' },
                 requirements: [], options, configurationVersion: definition.settingsVersion ?? 1,
             },
@@ -423,7 +429,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         taskStopped = false;
         const launchDetails = { pid: child.pid, ...(pathfinding && { pathfinding: 'shared' }) };
         event('task-started', { task: name, ...launchDetails });
-        if (auditId) audit?.append(auditId, { kind: 'worker', name: 'task-started', ...launchDetails, planned, skill, options });
+        if (auditId) audit?.append(auditId, { kind: 'worker', name: 'task-started', ...launchDetails, planned, skill, options, agentRun: agentRun || undefined });
         const readEvents = consumeTaskEvents(child.stdout, running).catch(() => { event('task-event-reader-failed'); });
         const readErrors = child.stderr && consumeTaskErrors(child.stderr).catch(() => { event('task-error-reader-failed'); });
         running.settled = child.exited.then(async exitCode => {
@@ -431,7 +437,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             await readEvents;
             const checkpoint = running.update.state().checkpoint;
             const updateId = exitCode === 0 && checkpoint?.phase === 'accepted' ? checkpoint.id : undefined;
-            taskExit = { name, exitCode, at: new Date().toISOString(), completion: running.completion, updateId };
+            taskExit = { name, exitCode, at: new Date().toISOString(), completion: running.completion, updateId, agentRun: running.agentRun };
             if (task === running) task = undefined;
             event('task-exited', { exitCode });
             if (auditId) {
@@ -476,13 +482,14 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         return {
             bot, tasks: updates?.current().activityIds ?? activityIds,
             client: client ? { startedAt: client.startedAt, stopping: Boolean(client.stopping) } : null,
-            task: task ? { name: task.name, startedAt: task.startedAt, stopping: Boolean(task.stopping), activity: task.activity, recovery: task.recovery } : null,
+            task: task ? { name: task.name, startedAt: task.startedAt, stopping: Boolean(task.stopping), activity: task.activity, recovery: task.recovery,
+                agentRun: task.agentRun } : null,
             lastTask: taskExit && !taskStopped ? { name: taskExit.name, exitCode: taskExit.exitCode,
-                finishedAt: taskExit.at, completion: taskExit.completion, updateId: taskExit.updateId } : null,
+                finishedAt: taskExit.at, completion: taskExit.completion, updateId: taskExit.updateId, agentRun: taskExit.agentRun } : null,
         };
     }
 
-    async function handle(request: Request, route: string, forDashboard = false) {
+    async function handle(request: Request, route: string, forDashboard = false, agentRun = false) {
         const reading = route === 'status' || route === 'state' || route === 'events';
         if (!reading && !['client/start', 'client/stop', 'task/start', 'task/stop'].includes(route)) {
             return json({ error: 'Unknown demo route' }, 404);
@@ -515,14 +522,14 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 if (client || task || offlining) return json({ error: 'The demo client or task is already running' }, 409);
                 const epoch = clientEpoch;
                 const bot = await provisionBot();
-                if (runtime?.manualControlEnabled?.(bot)) return json({ error: 'This bot is under Manual control.' }, 409);
+                if (!canLaunch(bot, agentRun)) return json({ error: 'This bot’s control mode does not allow this launch.' }, 409);
                 await botCredentials(bot, workingDir);
                 if (roster && (await state(bot, roster.created)).availability === 'live') {
                     return json({ error: 'This bot already has a live game client outside Fleet desk.' }, 409);
                 }
                 await mkdir(writableDir, { recursive: true, mode: 0o700 });
                 if (offlining || epoch !== clientEpoch) return json({ error: 'The bot is being taken offline.' }, 409);
-                startClient(bot);
+                startClient(bot, undefined, agentRun);
                 return json({ bot, phase: 'starting' }, 202);
             }
             if (route === 'task/start') {
@@ -533,13 +540,14 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                     return json({ error: 'Unknown demo task' }, 400);
                 }
                 const bot = await storedBot();
-                if (bot && runtime?.manualControlEnabled?.(bot)) return json({ error: 'This bot is under Manual control.' }, 409);
+                if (bot && !canLaunch(bot, agentRun)) return json({ error: 'This bot’s control mode does not allow this launch.' }, 409);
                 const activeClient = client;
                 if (!bot || !activeClient || task || (await state(bot)).availability !== 'live' ||
                     client !== activeClient || activeClient.stopping || activeClient.process.exitCode !== null) {
                     return json({ error: 'Start the demo client and wait for live state before starting a task' }, 409);
                 }
-                await startTask(bot, name, { release });
+                const options = agentRun && body.options ? activityOptionsFor(name, body.options) : undefined;
+                await startTask(bot, name, { release, agentRun, options });
                 return json({ bot, task: name, phase: 'starting' }, 202);
             }
             if (route === 'client/stop') {
@@ -583,6 +591,18 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             bot: task.bot, step: task.standalone, running: taskUpdateInfo(task),
             waiting: standaloneUpdate?.runId === task.runId,
         };
+    }
+
+    function handoffToAgent(bot: string) {
+        if (standaloneUpdate?.switching) throw new Error('Wait for the current activity transition before taking agent control.');
+        if (task?.bot !== bot || task.agentRun) return;
+        if (standaloneUpdate) {
+            standaloneUpdate.cancelled = true;
+            task.update.cancel();
+        }
+        task.agentRun = true;
+        task.standalone = undefined;
+        if (task.auditId) audit?.append(task.auditId, { kind: 'worker', name: 'task-agent-control' });
     }
 
     function cancelStandaloneUpdate(runId: string) {
@@ -779,13 +799,13 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         });
     }
 
-    const actions = createDashboardActivity((path, authorization, payload, signal) =>
+    const actions = createDashboardActivity((path, authorization, payload, signal, agentRun) =>
         handle(new Request('http://127.0.0.1' + path, {
             headers: { Authorization: authorization },
             method: payload ? 'POST' : 'GET',
             body: payload && JSON.stringify(payload),
             signal,
-        }), path.slice('/v1/'.length), true));
+        }), path.slice('/v1/'.length), true, agentRun));
 
     function inventoryClient() {
         return client && !client.stopping && client.inventory.available() ? client : undefined;
@@ -812,7 +832,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         runtimeTaskGroupId: () => task?.process.exitCode === null ? task.process.groupId ?? null : undefined,
         activeBackend: () => client?.process.backend ?? 'bun',
         activeGroupId: () => client?.process.exitCode === null ? client.process.groupId ?? null : null,
-        takeOffline,
+        takeOffline, handoffToAgent,
         monitoredProcesses, monitorTimeline, standaloneActivity, requestStandaloneRelaunch, requestStandaloneUpdate, cancelStandaloneUpdate, ...actions,
     };
 }

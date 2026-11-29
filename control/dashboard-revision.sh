@@ -34,7 +34,7 @@ case "$role" in
             "$source_dir/dashboard-worker.ts" "$source_dir/dashboard-pathfinder.ts" "$source_dir/dashboard-supervisor.ts" "$source_dir/dashboard-monitor.ts"
             "$source_dir/dashboard-task-activity.ts" "$source_dir/dashboard-revisions.ts"
             "$source_dir/dashboard-task-update.ts" "$source_dir/task-update-safety.ts"
-            "$source_dir/dashboard-activity.ts" "$source_dir/dashboard-session.ts" "$source_dir/dashboard-inventory.ts"
+            "$source_dir/dashboard-activity.ts" "$source_dir/dashboard-control-mode.ts" "$source_dir/dashboard-session.ts" "$source_dir/dashboard-inventory.ts"
             "$source_dir/dashboard-diagnostics.ts" "$source_dir/dashboard-live-state.ts" "$source_dir/dashboard-audit.ts" "$source_dir/dashboard-audit-schema.ts"
             "$source_dir/dashboard-audit-insights.ts" "$source_dir/dashboard-last-activity.ts" "$source_dir/hosted-bot.ts"
             "$source_dir/dashboard-fleet-stats.ts" "$source_dir/dashboard-quests.ts"

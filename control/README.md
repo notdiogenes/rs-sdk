@@ -105,16 +105,30 @@ The Fleet desk groups bots by recent game activity and connection or task
 issues. **Running** means combat is in progress or movement, XP gain, or
 a combat change was observed in the last two minutes. A running managed task
 without an observed effect for five minutes appears under **Needs attention**.
-Use **Manual control** on a bot's card when you take over the account. Fleet
-Desk moves the card into **Offline**, pauses its running plan, and blocks new
-activity launches and plan resumes for that bot. The toggle leaves the game
-client connected. The setting persists across worker restarts. Turn it off to
-restore normal status reporting, then resume a paused plan when ready.
+Use **Manual control** when you take over the game client yourself. Use
+**Agent control** when an agent is running or monitoring a script. Both modes
+put the bot under **Offline** and exclude it from **Running** and
+**Needs attention**. Both settings persist across worker restarts.
+
+Manual control pauses the running plan and leaves the game client connected.
+Agent control pauses plan progression and keeps the current script running.
+Use **Agent activity** on the card to start or stop a configured activity.
+Use **Audit history** and **Diagnostics** to monitor the script and investigate
+failures while the card is offline. Once the activity ends, turn off Agent
+control to return the bot to Fleet Desk and resume its saved plan when ready.
 
 Use `GET /bots/activity?view=manual-control&bot=NAME` to read `manualControl`,
-or POST `{ "enabled": true }` or `{ "enabled": false }` to set it. Use a
-dashboard session or a control Bearer credential. Per-bot diagnostics and the
-plan API also report `manualControl`.
+or POST `{ "enabled": true }` or `{ "enabled": false }` to set Manual control.
+Both control modes report `manualControl: true` to existing clients.
+Use `view=control-mode` to read the current mode, or POST
+`{ "mode": "agent", "expectedMode": "manual" }` for a direct handoff from
+Manual control. Supported modes are `managed`, `manual`, and `agent`.
+Use `view=agent-activity` to read activity status, POST
+`{ "bot": "NAME", "action": "start", "task": "plague-city" }` to start an
+activity, or send `action: "stop"` to stop the current agent activity.
+Use a dashboard session or a control Bearer credential. Per-bot diagnostics
+and the plan API also report `controlMode`. Agent-run activity starts and
+handoffs are recorded in the audit.
 
 With a dashboard session, **Quests** shows one row per bot, total quest points
 below each bot's name, and one column per Quest Journal entry. The dashboard

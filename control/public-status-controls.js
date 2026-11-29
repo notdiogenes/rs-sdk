@@ -144,14 +144,17 @@
 
     function updateCardContent(card, incoming) {
         if (card.dataset.status !== incoming.dataset.status) card.dataset.status = incoming.dataset.status;
+        if (card.dataset.controlMode !== incoming.dataset.controlMode) card.dataset.controlMode = incoming.dataset.controlMode;
         for (const selector of ['.bot-status', '.card-task', '[data-plan-bot]']) {
             replaceChanged(card.querySelector(selector), incoming.querySelector(selector));
         }
-        const manual = card.querySelector('[data-manual-bot]');
-        const nextManual = incoming.querySelector('[data-manual-bot]');
-        if (manual && nextManual) manual.setAttribute('aria-pressed', nextManual.getAttribute('aria-pressed'));
-        else if (manual) manual.remove();
-        else if (nextManual) card.querySelector('.card-actions').append(nextManual);
+        for (const selector of ['[data-manual-bot]', '[data-agent-bot]', '[data-agent-activity]']) {
+            const current = card.querySelector(selector);
+            const next = incoming.querySelector(selector);
+            if (current && next?.hasAttribute('aria-pressed')) current.setAttribute('aria-pressed', next.getAttribute('aria-pressed'));
+            else if (current && !next) current.remove();
+            else if (!current && next) card.querySelector('.card-actions').append(next);
+        }
         const activity = card.querySelector('.last-activity');
         const nextActivity = incoming.querySelector('.last-activity');
         setText(activity.querySelector('span'), nextActivity.querySelector('span').textContent);
@@ -1247,7 +1250,7 @@
     }
 
     function renderDiagnostics(reading, history) {
-        const { controller, game, manualControl, movedAt, gainedXpAt } = reading ?? {};
+        const { controller, game, manualControl, controlMode, movedAt, gainedXpAt } = reading ?? {};
         const { client, task, starting, startError, lastTask } = controller ?? {};
         const { player } = game ?? {};
         const gameStates = { live: ['Live', 'active'], stale: ['Stale', 'attention'], offline: ['Offline', 'paused'] };
@@ -1270,7 +1273,7 @@
         const notices = [
             startError && notice('Last start error', startError, 'error'),
             recovery && notice('Recovering HP', `Resumes at ${recovery.resumeAt} HP · Since ${labelTime(recovery.since)}`),
-            manualControl && notice('Manual control', 'Fleet Desk lists this bot as offline.', 'manual'),
+            manualControl && notice(controlMode === 'agent' ? 'Agent control' : 'Manual control', 'Fleet Desk lists this bot as offline.', 'manual'),
         ].filter(Boolean);
 
         const facts = (title, rows) => auditPanel(title, '<dl class="diagnostics-facts">' + rows.map(([label, value]) =>
@@ -1653,7 +1656,7 @@
 
     async function request(path, payload, signal) {
         const headers = { Accept: 'application/json' };
-        const waitForStop = ['stop', 'pause', 'offline', 'clear'].includes(payload?.action) || path.includes('view=manual-control');
+        const waitForStop = ['stop', 'pause', 'offline', 'clear'].includes(payload?.action) || /view=(?:manual-control|control-mode)/.test(path);
         const timeout = AbortSignal.timeout(waitForStop ? 45000 : 15000);
         const options = {
             headers, credentials: 'same-origin', cache: 'no-store', redirect: 'error',
@@ -2784,7 +2787,7 @@
     let planState = null;
     let planCanRemoveCompleted = false;
     let planCanClear = false;
-    let planManualControl = false;
+    let planControlMode = '';
     let planCanRegisterExisting;
     let newBotRuntimeGroups;
     let planCanFinishOnEssenceExhausted;
@@ -3222,7 +3225,7 @@
     }
 
     function planEditMessage() {
-        if (planManualControl && editing !== 'update') return 'Turn off Manual control on the bot card to start or resume a plan.';
+        if (planControlMode && editing !== 'update') return 'Turn off ' + planControlMode + ' on the bot card to start or resume a plan.';
         if (editing !== 'update') return planSaved ? 'Changes saved.' : '';
         if (planConflict) return 'Cancel edits to load the latest plan.';
         if (planReview) {
@@ -3286,7 +3289,7 @@
         const clearingCompletedPlan = planEditBase?.status === 'complete' && removedCompletedIndexes.length > 0;
         const clearingPlan = editing === 'update' && planCanClear && !draft.length;
         planSave.disabled = planSubmitting || planReloading || (!!editing && !draft.length && !clearingCompletedPlan && !clearingPlan) ||
-            (planManualControl && (editing === 'new' || !editing && planState?.status !== 'running')) ||
+            (planControlMode && (editing === 'new' || !editing && planState?.status !== 'running')) ||
             (editing === 'update' && ((!planDraftDirty() && !planReview) || planConflict));
         planSave.textContent = editing === 'update' ? planReview ? 'Save reviewed settings' : clearingPlan ? 'Clear plan' : 'Save changes' : editing ? planBot ? 'Start plan' : 'Create bot and start'
             : planState?.status === 'running' ? 'Pause plan' : 'Resume plan';
@@ -3369,7 +3372,7 @@
             planState = data.plan;
             planCanRemoveCompleted = data.canRemoveCompleted === true;
             planCanClear = data.canClearPlan === true;
-            planManualControl = data.manualControl === true;
+            planControlMode = data.controlMode === 'agent' ? 'Agent control' : data.manualControl ? 'Manual control' : '';
             planCanRegisterExisting = data.canRegisterExisting === true;
             if (!planBot) setNewBotGroups(data.runtimeGroups);
             planCanFinishOnEssenceExhausted = data.canFinishOnEssenceExhausted;
@@ -3410,7 +3413,8 @@
         planReviewBaseline = undefined;
         planState = null;
         planCanRemoveCompleted = false;
-        planCanClear = planManualControl = false;
+        planCanClear = false;
+        planControlMode = '';
         planCanRegisterExisting = undefined;
         planCanFinishOnEssenceExhausted = undefined;
         draft = [];
@@ -3456,15 +3460,22 @@
         openPlan(button.dataset.planBot || null);
     });
 
-    onButtonClick('[data-manual-bot]', async button => {
+    onButtonClick('[data-manual-bot],[data-agent-bot]', async button => {
         await sessionReady;
         if (!signedIn) { openSignIn(button); return; }
         if (button.disabled) return;
-        const bot = button.dataset.manualBot;
+        const card = button.closest('[data-bot-row]');
+        const bot = card.dataset.name;
+        const selectedMode = button.hasAttribute('data-agent-bot') ? 'agent' : 'manual';
         const enabled = button.getAttribute('aria-pressed') !== 'true';
-        button.disabled = true;
+        const buttons = [...card.querySelectorAll('[data-manual-bot],[data-agent-bot]')];
+        buttons.forEach(control => { control.disabled = true; });
         try {
-            await request('/bots/activity?view=manual-control&bot=' + encodeURIComponent(bot), { enabled });
+            const supportsAgent = card.querySelector('[data-agent-bot]');
+            const view = supportsAgent ? 'control-mode' : 'manual-control';
+            await request('/bots/activity?view=' + view + '&bot=' + encodeURIComponent(bot), supportsAgent
+                ? { mode: enabled ? selectedMode : 'managed', expectedMode: card.dataset.controlMode }
+                : { enabled });
             await refreshFleet(true);
         } catch (error) {
             if (error.status === 401) {
@@ -3475,8 +3486,80 @@
                 refreshStatus.hidden = false;
             }
         } finally {
-            button.disabled = false;
+            buttons.forEach(control => { control.disabled = false; });
         }
+    });
+
+    const agentActivityDialog = document.querySelector('#agent-activity-dialog');
+    const agentActivityForm = document.querySelector('#agent-activity-form');
+    const agentActivityTask = document.querySelector('#agent-activity-task');
+    const agentActivityStatus = document.querySelector('#agent-activity-status');
+    const agentActivitySubmit = document.querySelector('#agent-activity-submit');
+    let agentActivityBot, agentActivityPoll, agentActivityRunning, agentActivityBusy;
+    const agentActivityPath = () => '/bots/activity?view=agent-activity&bot=' + encodeURIComponent(agentActivityBot);
+
+    async function refreshAgentActivity() {
+        const bot = agentActivityBot;
+        try {
+            const data = await request(agentActivityPath());
+            if (!agentActivityDialog.open || bot !== agentActivityBot || agentActivityBusy) return;
+            agentActivityRunning = Boolean(data.task?.agentRun || data.startingAgentRun);
+            const task = data.task?.agentRun ? data.task.name : data.startingAgentRun ? data.starting : data.lastTask?.agentRun ? data.lastTask.name : null;
+            if (task && agentActivityRunning) agentActivityTask.value = task;
+            const label = [...agentActivityTask.options].find(option => option.value === task)?.textContent ?? task;
+            agentActivitySubmit.textContent = agentActivityRunning ? 'Stop activity' : 'Start activity';
+            agentActivitySubmit.disabled = Boolean(data.task && !data.task.agentRun || data.starting && !data.startingAgentRun);
+            agentActivityTask.disabled = agentActivityRunning;
+            agentActivityStatus.textContent = data.agentStartError ? data.startError
+                : data.startingAgentRun ? 'Starting ' + label + '…'
+                    : data.task?.agentRun ? (data.task.stopping ? 'Stopping ' : 'Running ') + label
+                        : data.lastTask?.agentRun ? label + (data.lastTask.exitCode === 0 ? ' finished.' : ' failed. See Audit history.')
+                            : agentActivitySubmit.disabled ? 'Another activity is active on this bot.' : 'Choose an activity to run.';
+        } catch (error) {
+            if (bot === agentActivityBot && !agentActivityBusy) {
+                agentActivitySubmit.disabled = true;
+                agentActivityStatus.textContent = error.message;
+            }
+        } finally {
+            if (agentActivityDialog.open && bot === agentActivityBot && !agentActivityBusy) {
+                clearTimeout(agentActivityPoll);
+                agentActivityPoll = setTimeout(refreshAgentActivity, 3000);
+            }
+        }
+    }
+
+    onButtonClick('[data-agent-activity]', async button => {
+        await sessionReady;
+        if (!signedIn) return openSignIn(button);
+        agentActivityBot = button.dataset.agentActivity;
+        agentActivitySubmit.disabled = true;
+        document.querySelector('#agent-activity-title').textContent = 'Agent activity · ' + agentActivityBot;
+        agentActivityStatus.textContent = 'Loading activity status…';
+        agentActivityDialog.showModal();
+        void refreshAgentActivity();
+    });
+    document.querySelector('#agent-activity-close').addEventListener('click', () => agentActivityDialog.close());
+    agentActivityDialog.addEventListener('close', () => clearTimeout(agentActivityPoll));
+    document.querySelector('#agent-activity-audit').addEventListener('click', () => {
+        agentActivityDialog.close();
+        openAudit(new URLSearchParams({ mode: 'runs', bot: agentActivityBot }));
+    });
+    agentActivityForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (agentActivitySubmit.disabled || agentActivityBusy) return;
+        agentActivityBusy = true;
+        agentActivitySubmit.disabled = true;
+        clearTimeout(agentActivityPoll);
+        try {
+            await request(agentActivityPath(), { bot: agentActivityBot, action: agentActivityRunning ? 'stop' : 'start', task: agentActivityTask.value });
+        } catch (error) {
+            agentActivityStatus.textContent = error.message;
+            agentActivityBusy = false;
+            agentActivityPoll = setTimeout(refreshAgentActivity, 3000);
+            return;
+        }
+        agentActivityBusy = false;
+        if (agentActivityDialog.open) void refreshAgentActivity();
     });
 
     registerBotOpen.addEventListener('click', () => {
