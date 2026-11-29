@@ -158,7 +158,7 @@ async function cross(ctx: QuestContext, loc: readonly [number, number], ids: rea
             return;
         }
         // Scripted doors can open a conversation after the first interaction settles.
-        await sdk.waitForCondition(() => arrived() || sdk.getDialog()?.isOpen, 4000).catch(() => null);
+        await sdk.waitForCondition(() => arrived() || sdk.getDialog()?.isOpen === true, 4000).catch(() => null);
     }
     if (arrived()) return;
     throw new Error(`Could not cross the Plague City passage at ${loc.join(', ')}.`);
