@@ -149,7 +149,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                             if (entry.kind === 'milestone' && entry.name === 'script-finish' && entry.outcome === 'complete') {
                                 running.finishedScript = true;
                             }
-                            if (running.name === 'craft-body-runes' && entry.kind === 'milestone' &&
+                            if ((running.name === 'craft-body-runes' || running.name === 'craft-law-runes') && entry.kind === 'milestone' &&
                                 entry.name === 'runecraft-essence-exhausted' && entry.essence === 0 && entry.bankEssence === 0) {
                                 running.completion = 'essence-exhausted';
                             }

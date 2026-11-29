@@ -201,6 +201,10 @@ export const activityCatalog = {
         finishModes: ['minutes', 'level', 'essence-exhausted', 'forever'],
         options: [{ id: 'finishOnEssenceExhausted', type: 'checkbox', label: 'Also finish when rune essence runs out' }],
     },
+    'craft-law-runes': {
+        label: 'Craft Law runes on Entrana', category: 'Runecraft', usage: 'repeatable', script: 'craft-law-runes.ts',
+        requirements: [level('Runecraft', 54)], finishModes: ['essence-exhausted', 'forever'],
+    },
     ...miningActivities,
     'smelt-mithril-falador': {
         label: 'Smelt mithril bars in Falador', category: 'Smithing', usage: 'repeatable',
