@@ -72,7 +72,8 @@ async function surface(ctx: QuestContext) {
             await travel(ctx, [2897, 3567], 2);
             await changeFloor(ctx, 'down', 2897, 3567, 0);
         } else {
-            await travel(ctx, [2914, 3540], 2);
+            // This staircase only accepts the climb from its north face.
+            await travel(ctx, [2914, 3542], 0);
             await changeFloor(ctx, 'down', 2914, 3540, 0);
         }
     }
@@ -385,9 +386,12 @@ async function findSecretWay(ctx: QuestContext, start: number) {
 
 async function visitHarold(ctx: QuestContext) {
     if (inHaroldRoom(ctx)) return;
-    await surface(ctx);
-    await travel(ctx, [2914, 3539], 2);
-    await changeFloor(ctx, 'up', 2914, 3539, 0);
+    const p = position(ctx);
+    if (p?.level !== 1 || p.worldZ > 3555 || p.worldX < 2904 || p.worldX > 2918) {
+        await surface(ctx);
+        await travel(ctx, [2914, 3539], 2);
+        await changeFloor(ctx, 'up', 2914, 3539, 0);
+    }
     await crossAt(ctx, [2906, 3543], [2906, 3543], [3747, 1535], () => inHaroldRoom(ctx));
 }
 
@@ -563,8 +567,6 @@ await runToolkitQuest('Death Plateau', journal, async ctx => {
         questPhase('death-plateau-supplies', 'Prepare the supplies for Tenzing and Dunstan');
         await surface(ctx);
         await prepareMapSupplies(ctx, stage.secretWay);
-    } else if (stage.secretWay === 8) {
-        await surface(ctx);
     }
     await findSecretWay(ctx, stage.secretWay);
 

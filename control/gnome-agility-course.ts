@@ -28,8 +28,7 @@ export const gnomeCourse = {
 
 export function gnomeAgilityObstacle({ worldX: x, worldZ: z, level }: NonNullable<BotWorldState['player']>): CourseStep | undefined {
     if (x < 2469 || x > 2490 || z < 3416 || z > 3439) {
-        if (level !== 0) throw new Error('Start on ground level or inside the Gnome Stronghold gnomeCourse.');
-        return gnomeCourse.log;
+        return level === 0 ? gnomeCourse.log : undefined;
     }
     if (level === 2) return x >= 2483 ? gnomeCourse.down : gnomeCourse.rope;
     if (level === 1 && z <= 3426) return gnomeCourse.up;
