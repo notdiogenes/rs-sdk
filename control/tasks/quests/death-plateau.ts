@@ -1,3 +1,4 @@
+import { enterGnomeStronghold, inGnomeStronghold, leaveGnomeStronghold } from '../gnome-stronghold';
 import { auditEvent } from '../../../sdk/audit-trace';
 import { crossAt, hasItem, inTenzingHut, leaveTenzingHut, openTenzingHut, position, travel, type Tile } from './burthorpe-quest';
 import { deathPlateauProgress } from './death-plateau-progress';
@@ -10,9 +11,9 @@ const catherbyBank: Tile = [2809, 3441];
 const items = {
     coins: 995, bread: 2309, trout: 333, rawTrout: 335, rawSalmon: 331, burntFish: 343,
     flyRod: 309, feather: 314, iron: 2351, ale: 1905, certificate: 3114, boots: 3105,
-    spikedBoots: 3107, map: 3104, iou: 3103, combination: 3102,
+    spikedBoots: 3107, premadeSpecial: 2028, map: 3104, iou: 3103, combination: 3102,
 };
-const questItems = /coins|bread|trout|iron bar|asgarnian ale|blurberry special|climbing boots|spiked boots|map|certificate|combination|iou|fly fishing rod|feather/i;
+const questItems = /coins|bread|trout|iron bar|asgarnian ale|blurberry special|premade blurb|climbing boots|spiked boots|map|certificate|combination|iou|fly fishing rod|feather/i;
 const denulth = /^denulth$/i;
 const dunstan = /^dunstan$/i;
 const tenzing = /^tenzing$/i;
@@ -62,7 +63,28 @@ async function castleDoor(ctx: QuestContext, entering: boolean) {
     if (inCastle(ctx) !== entering) throw new Error('Could not cross the Burthorpe castle entrance.');
 }
 
+function inGrandTreeTrunk(ctx: QuestContext) {
+    const p = position(ctx);
+    return !!p && p.level === 0 && p.worldX >= 2463 && p.worldX <= 2468 && p.worldZ >= 3493 && p.worldZ <= 3498;
+}
+
+function upstairsAtGrandTree(ctx: QuestContext) {
+    const p = position(ctx);
+    return !!p && p.level === 1 && p.worldX >= 2460 && p.worldX <= 2490 && p.worldZ >= 3477 && p.worldZ <= 3508;
+}
+
+async function leaveGrandTree(ctx: QuestContext) {
+    if (upstairsAtGrandTree(ctx)) {
+        await travel(ctx, [2466, 3495], 2);
+        await changeFloor(ctx, 'down', 2466, 3495, 0);
+    }
+    if (inGrandTreeTrunk(ctx)) {
+        await crossAt(ctx, [2465, 3493], [2464, 3492], [1967, 1969], () => !inGrandTreeTrunk(ctx));
+    }
+}
+
 async function surface(ctx: QuestContext) {
+    if (upstairsAtGrandTree(ctx) || inGrandTreeTrunk(ctx)) await leaveGrandTree(ctx);
     const p = position(ctx);
     if (p?.level === 1) {
         if (inHaroldRoom(ctx)) {
@@ -395,16 +417,51 @@ async function visitHarold(ctx: QuestContext) {
     await crossAt(ctx, [2906, 3543], [2906, 3543], [3747, 1535], () => inHaroldRoom(ctx));
 }
 
+async function prepareHaroldWager(ctx: QuestContext) {
+    if (count(ctx, items.coins) < 1000) {
+        questPhase('death-plateau-gambling-coins', 'Withdraw coins for Harold’s dice game');
+        await surface(ctx);
+        await leaveGnomeStronghold(ctx);
+        await prepareQuestStep(ctx, {
+            bank: catherbyBank, walkTimeout: null, slots: 3, keep: questItems,
+            withdraw: [
+                { name: 'Coins', id: items.coins, count: 3500 },
+                { name: 'Premade blurb’ sp.', id: items.premadeSpecial, count: 1 },
+            ],
+        });
+        if (count(ctx, items.coins) < 101) throw new Error('Bring enough coins for the premade cocktail and Harold’s wager.');
+    }
+    const existing = ctx.sdk.getInventory().find(item => item.id === items.premadeSpecial);
+    if (!existing) {
+        questPhase('death-plateau-premade-special', 'Buy a premade Blurberry Special at the Grand Tree');
+        if (!upstairsAtGrandTree(ctx)) {
+            await surface(ctx);
+            await enterGnomeStronghold(ctx);
+            await crossAt(ctx, [2465, 3491], [2464, 3492], [1967, 1969], () => inGrandTreeTrunk(ctx));
+            await travel(ctx, [2466, 3495], 2);
+            await changeFloor(ctx, 'up', 2466, 3495, 0);
+        }
+        await buy(ctx, [2482, 3488], /^barman$/i, [{ id: items.premadeSpecial, count: 1, max: 50 }]);
+    }
+    if (inGnomeStronghold(ctx)) {
+        await leaveGrandTree(ctx);
+        await leaveGnomeStronghold(ctx);
+    }
+    questPhase('death-plateau-harold-special', 'Give Harold the premade Blurberry Special');
+    await visitHarold(ctx);
+    await talk(ctx, harold, [/can i buy you a drink/i], 35);
+    if (hasItem(ctx, items.premadeSpecial)) {
+        throw new Error('Harold did not take the premade Blurberry Special.');
+    }
+    await ctx.sdk.waitForTicks(9);
+    await continueDialog(ctx, [], 35);
+    auditEvent('milestone', 'death-plateau-premade-served', { item: items.premadeSpecial });
+}
+
 async function gamble(ctx: QuestContext, purse: number | undefined) {
     const { sdk, bot } = ctx;
-    const drink = sdk.getInventory().find(item => /blurberry special/i.test(item.name));
-    if (drink) {
-        await talk(ctx, harold, [/can i buy you a drink/i]);
-        if (count(ctx, drink.id) < drink.count) {
-            await sdk.waitForTicks(9);
-            await continueDialog(ctx);
-        }
-    }
+    await prepareHaroldWager(ctx);
+    questPhase('death-plateau-harold-dice', 'Roll dice with Harold for the IOU');
     for (let rounds = 0; rounds < 20 && !hasItem(ctx, items.iou); rounds++) {
         const coins = count(ctx, items.coins);
         if (coins < 1) throw new Error('Ran out of coins gambling with Harold.');
@@ -525,7 +582,6 @@ async function findCombination(ctx: QuestContext, start: number, knownStartingPu
                 }
                 break;
             case 5:
-                await visitHarold(ctx);
                 await gamble(ctx, knownStartingPurse ? 100 : undefined);
                 break;
             case 6: {
@@ -584,7 +640,7 @@ await runToolkitQuest('Death Plateau', journal, async ctx => {
     }
     await findSecretWay(ctx, stage.secretWay);
 
-    if (stage.equipment < 6 && count(ctx, items.coins) < 101) {
+    if (stage.equipment < 5 && count(ctx, items.coins) < 101) {
         await surface(ctx);
         await prepareQuestStep(ctx, { bank: catherbyBank, walkTimeout: null, slots: 3, keep: questItems,
             withdraw: [{ name: 'Coins', id: items.coins, count: 3500 }] });

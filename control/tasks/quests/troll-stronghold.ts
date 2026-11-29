@@ -1,3 +1,4 @@
+import { leaveGnomeStronghold } from '../gnome-stronghold';
 import { PRAYER_INDICES } from '../../../sdk/types';
 import { crossAt, hasItem, leaveTenzingHut, openTenzingHut, position, travel, type Tile } from './burthorpe-quest';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood, questSkill, withQuestProtection } from './quest-combat';
@@ -229,6 +230,7 @@ async function prepareDeparture(ctx: QuestContext) {
     const foodNeeded = Math.max(0, 8 - sdk.countInventoryItems(questFood));
     const started = readQuest(ctx, journal) === 'in-progress';
     await leaveTenzingHut(ctx);
+    await leaveGnomeStronghold(ctx);
     await prepareQuestStep(ctx, {
         bank: [2809, 3441], walkTimeout: null, slots: 4 + foodNeeded,
         keep: /climbing boots|coins|key|rune|weapon|lobster|shark|swordfish|tuna|trout|salmon|cake/i,
