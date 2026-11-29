@@ -441,8 +441,9 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   <p id="bank-item-detail" class="inventory-item-detail" aria-live="polite" hidden></p>
   <button type="button" id="bank-back" hidden>All bank snapshots</button>
 </div></dialog>
-<dialog id="command-dialog" aria-labelledby="command-title"><form class="dialog-body" id="command-form">
+<dialog id="command-dialog" aria-labelledby="command-title"><form class="dialog-body" id="command-form" novalidate>
   <div class="dialog-header"><h2 id="command-title">Temporary command</h2><button type="button" data-close>Close</button></div>
+  <ol id="command-staged-actions" aria-label="Actions to send" hidden></ol>
   <label>Action <select id="command-action"><option value="deposit">Deposit at bank</option><option value="withdraw">Withdraw from bank</option><option value="trade">Trade with a bot</option><option value="travel" id="command-travel-option" hidden disabled>Travel to</option></select></label>
   <div id="command-travel-fields" hidden>
     <label>Bank preset <select id="command-travel-bank" disabled><option value="">Custom coordinates</option>${[...fleetBanks]
@@ -463,6 +464,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   </div></template>
   <p id="command-status" role="status" aria-live="polite"></p>
   <div class="dialog-actions"><button type="button" id="command-add-item">Add item</button>
+    <button type="button" id="command-add-action" hidden>Add action</button>
     <button type="button" id="command-cancel-queued" hidden>Cancel queued deposit</button>
     <button type="button" id="command-run-now" hidden>Run now</button>
     <button type="submit" id="command-submit">Send command</button>

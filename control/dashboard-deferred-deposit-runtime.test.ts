@@ -45,6 +45,7 @@ function fixture() {
     return {
         open, state, setLostReply: () => { lostReply = true; }, setConflict: (value: boolean) => { conflict = value; },
         submits: () => submits, current: () => current, close: () => rmSync(directory, { recursive: true, force: true }),
+        updateCurrent(update: Partial<CommandRecord>) { current = { ...current!, ...update }; },
     };
 }
 
@@ -105,5 +106,40 @@ test('cancelling a queued deposit prevents a later bank visit from dispatching i
         await queue.poll();
         expect(queue.merge([])).toEqual([]);
         expect(run.submits()).toBe(0);
+    } finally { run.close(); }
+});
+
+test('a sequence waits for resumption, applies the next step’s bank gate, and stops after failure', async () => {
+    const run = fixture();
+    try {
+        const queue = run.open();
+        const travel = { action: 'travel', x: 3086, y: 3245 } as const;
+        const entry = await queue.enqueueSequence('Scout', [{ command: travel }, { command: deposit, waitForBank: true },
+            { command: travel }]);
+        expect(entry.sequence).toMatchObject({ position: 1, total: 3 });
+        await queue.poll();
+        expect(run.current()?.command).toMatchObject(travel);
+        expect(queue.latest('Scout', run.current())?.sequence?.position).toBe(1);
+        run.updateCurrent({ status: 'succeeded', resuming: true });
+        const restarted = run.open();
+        await restarted.poll();
+        expect(run.submits()).toBe(1);
+        run.updateCurrent({ resuming: undefined });
+        await restarted.poll();
+        expect(restarted.latest('Scout', run.current())).toMatchObject({ sequence: { position: 2 }, waitingForBank: true });
+        await restarted.poll();
+        expect(run.submits()).toBe(1);
+        run.state.nearbyLocs = [booth];
+        await Promise.all([queue.poll(), restarted.poll()]);
+        expect(run.submits()).toBe(2);
+        expect(run.current()?.command).toMatchObject(deposit);
+        run.updateCurrent({ status: 'failed', message: 'Item missing.' });
+        await restarted.poll();
+        await restarted.poll();
+        expect(run.submits()).toBe(2);
+        expect(restarted.latest('Scout', run.current())).toMatchObject({
+            status: 'failed', message: 'Item missing. Remaining actions skipped.', sequence: { position: 2 },
+        });
+        expect(restarted.pending('Scout')).toBe(false);
     } finally { run.close(); }
 });

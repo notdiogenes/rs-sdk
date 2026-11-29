@@ -3516,14 +3516,19 @@
     const commandRunNow = commandDialog.querySelector('#command-run-now');
     const commandQueueBank = commandDialog.querySelector('#command-queue-bank');
     const commandCancelQueued = commandDialog.querySelector('#command-cancel-queued');
+    const commandAddAction = commandDialog.querySelector('#command-add-action');
+    const commandStaged = commandDialog.querySelector('#command-staged-actions');
     const commandStatuses = { waiting: 'Waiting', running: 'Running', succeeded: 'Completed', failed: 'Failed', uncertain: 'Unconfirmed' };
     const latestCommands = new Map();
     let commandView, commandPoll, commandRead;
     let commandVersion = 0;
     let canRunCommandNow = false;
     let canQueueAtBank = false;
+    let maxCommandSteps = 0;
     const commandIsActive = command => command?.status === 'waiting' || command?.status === 'running' || !!command?.resuming;
-    const commandMessage = command => command ? command.message + (command.resuming ? ' Resuming the prior activity…' : '') : '';
+    const commandMessage = command => command ?
+        (command.sequence ? 'Action ' + command.sequence.position + ' of ' + command.sequence.total + ' · ' : '') +
+        command.message + (command.resuming ? ' Resuming the prior activity…' : '') : '';
 
     function commandLabel(bot, record) {
         if (record.command.action === 'travel') {
@@ -3546,7 +3551,8 @@
             if (!monitor) continue;
             const bot = card.dataset.name;
             const record = latestCommands.get(bot);
-            const visible = commandIsActive(record) || !!record?.resumeFailed;
+            const visible = commandIsActive(record) || !!record?.resumeFailed ||
+                !!record?.sequence && (record.status === 'failed' || record.status === 'uncertain');
             setHidden(monitor, !visible);
             if (!visible) continue;
             monitor.dataset.status = record.status;
@@ -3562,6 +3568,7 @@
         commandVersion++;
         latestCommands.clear();
         canRunCommandNow = false;
+        maxCommandSteps = 0;
         setBankQueueAvailability(false);
         setTravelAvailability(false);
         if (commandDialog.open) commandDialog.close();
@@ -3575,6 +3582,7 @@
         commandRead = request('/bots/activity?view=command').then(data => {
             if (!signedIn || version !== commandVersion || !Array.isArray(data.commands)) return;
             canRunCommandNow = data.canRunNow === true;
+            maxCommandSteps = data.maxCommandSteps || 0;
             setBankQueueAvailability(data.canQueueAtBank === true);
             setTravelAvailability(data.canTravel === true);
             latestCommands.clear();
@@ -3626,6 +3634,66 @@
         for (const input of commandItems.querySelectorAll('input')) input.disabled = travel;
         commandQueueBank.hidden = !(canQueueAtBank && commandAction.value === 'deposit');
         commandQueueBank.disabled = commandQueueBank.hidden || commandSubmit.disabled;
+        updateActionButtons();
+    }
+
+    function updateActionButtons() {
+        const count = commandView?.staged.length ?? 0;
+        commandAddAction.hidden = maxCommandSteps < 2;
+        commandAddAction.disabled = commandSubmit.disabled || count >= maxCommandSteps - 1;
+        commandSubmit.textContent = count ? 'Send actions' : 'Send command';
+    }
+
+    function renderStagedActions() {
+        const view = commandView;
+        const rows = view.staged.map((command, index) => {
+            const row = document.createElement('li');
+            const label = document.createElement('span');
+            label.textContent = commandLabel(view.bot, { bot: view.bot, command });
+            row.append(label);
+            if (canQueueAtBank && command.action === 'deposit') {
+                const bank = document.createElement('label');
+                const wait = document.createElement('input');
+                wait.type = 'checkbox';
+                wait.checked = command.queueAtBank === true;
+                wait.addEventListener('change', () => { command.queueAtBank = wait.checked; });
+                bank.append(wait, ' Wait for bank');
+                row.append(bank);
+            }
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.textContent = 'Remove';
+            remove.setAttribute('aria-label', 'Remove action ' + (index + 1));
+            remove.addEventListener('click', () => {
+                if (view.writing) return;
+                view.staged.splice(index, 1);
+                renderStagedActions();
+            });
+            row.append(remove);
+            return row;
+        });
+        commandStaged.replaceChildren(...rows);
+        commandStaged.hidden = !rows.length;
+        updateActionButtons();
+    }
+
+    function resetCommandDraft() {
+        commandForm.reset();
+        commandItems.replaceChildren();
+        addCommandRow();
+        commandActionChanged();
+    }
+
+    function readCommandDraft() {
+        const action = commandAction.value;
+        if (action === 'travel') return { action, x: commandTravelX.valueAsNumber, y: commandTravelY.valueAsNumber,
+            ...(commandTravelBank.value && { bank: true }) };
+        const items = Array.from(commandItems.children, row => ({
+            item: row.querySelector('[data-command-item]').value.trim(),
+            quantity: row.querySelector('[data-command-quantity]').valueAsNumber,
+            noted: row.querySelector('[data-command-noted]').checked,
+        }));
+        return { action, items, ...(action === 'trade' && { partner: commandPartner.value.trim() }) };
     }
 
     function setBankQueueAvailability(supported) {
@@ -3647,22 +3715,24 @@
         view.command = command;
         commandSubmit.disabled = commandIsActive(command);
         commandQueueBank.disabled = commandQueueBank.hidden || commandSubmit.disabled;
-        commandCancelQueued.hidden = !(command?.waitingForBank && command.status === 'waiting');
+        const waitingSequence = command?.sequence?.id === command?.id && !!command?.sequence;
+        commandCancelQueued.hidden = !((command?.waitingForBank || waitingSequence) && command.status === 'waiting');
+        commandCancelQueued.textContent = waitingSequence ? 'Cancel remaining actions' : 'Cancel queued deposit';
         commandCancelQueued.disabled = !!command?.bankQueueLocked;
-        commandRunNow.hidden = !(canRunCommandNow && command?.status === 'waiting' && !command.immediate && !command.waitingForBank);
+        commandRunNow.hidden = !(canRunCommandNow && command?.status === 'waiting' && !command.immediate &&
+            !command.waitingForBank && !waitingSequence && !command.bankQueueLocked);
         commandRunNow.disabled = false;
         commandStatus.textContent = commandMessage(command);
+        updateActionButtons();
     }
 
     onButtonClick('[data-command-bot], [data-command-monitor]', async button => {
         await sessionReady;
         if (!signedIn) return openSignIn(button);
         const bot = button.dataset.commandBot ?? button.dataset.commandMonitor;
-        const view = commandView = { bot, path: '/bots/activity?view=command&bot=' + encodeURIComponent(bot) };
-        commandForm.reset();
-        commandItems.replaceChildren();
-        addCommandRow();
-        commandActionChanged();
+        const view = commandView = { bot, path: '/bots/activity?view=command&bot=' + encodeURIComponent(bot), staged: [] };
+        resetCommandDraft();
+        renderStagedActions();
         const names = roster.filter(row => row.name !== bot && row.category === 'active').map(row => {
             const option = document.createElement('option');
             option.value = row.name;
@@ -3671,6 +3741,7 @@
         commandDialog.querySelector('#command-bots').replaceChildren(...names);
         commandDialog.querySelector('#command-title').textContent = 'Temporary command · ' + bot;
         commandSubmit.disabled = true;
+        updateActionButtons();
         commandQueueBank.disabled = true;
         commandCancelQueued.hidden = true;
         commandRunNow.hidden = true;
@@ -3681,6 +3752,7 @@
             const data = await request(view.path);
             if (view !== commandView || version !== commandVersion) return;
             canRunCommandNow = data.canRunNow === true;
+            maxCommandSteps = data.maxCommandSteps || 0;
             setBankQueueAvailability(data.canQueueAtBank === true);
             setTravelAvailability(data.canTravel === true);
             showCommand(view, data.command);
@@ -3692,7 +3764,7 @@
     commandDialog.addEventListener('close', () => { commandView = undefined; });
     commandCancelQueued.addEventListener('click', async () => {
         const view = commandView;
-        if (!view?.command?.waitingForBank || view.writing || commandCancelQueued.disabled) return;
+        if (!view?.command || view.writing || commandCancelQueued.hidden || commandCancelQueued.disabled) return;
         await writeCommand(view, { action: 'cancel-queued', commandId: view.command.id });
     });
     commandRunNow.addEventListener('click', async () => {
@@ -3706,6 +3778,7 @@
     async function writeCommand(view, payload) {
         view.writing = true;
         commandSubmit.disabled = true;
+        updateActionButtons();
         commandQueueBank.disabled = true;
         commandCancelQueued.disabled = true;
         commandRunNow.disabled = true;
@@ -3713,11 +3786,17 @@
             const { command } = await request(view.path, payload);
             acceptCommand(command);
             view.writing = false;
+            if (view === commandView && view.staged.length && (payload.action === 'sequence' || 'items' in payload || payload.action === 'travel')) {
+                view.staged = [];
+                resetCommandDraft();
+                renderStagedActions();
+            }
             showCommand(view, command);
         } catch (error) {
             view.writing = false;
             if (view === commandView) {
                 commandSubmit.disabled = !error.status || commandIsActive(view.command);
+                updateActionButtons();
                 commandQueueBank.disabled = commandQueueBank.hidden || commandSubmit.disabled;
                 commandRunNow.disabled = true;
                 commandStatus.textContent = error.message;
@@ -3737,6 +3816,13 @@
             commandTravelBank.value !== commandTravelX.valueAsNumber + ',' + commandTravelY.valueAsNumber) commandTravelBank.value = '';
     });
     commandAdd.addEventListener('click', addCommandRow);
+    commandAddAction.addEventListener('click', () => {
+        const view = commandView;
+        if (!view || view.writing || commandAddAction.disabled || !commandForm.reportValidity()) return;
+        view.staged.push(readCommandDraft());
+        resetCommandDraft();
+        renderStagedActions();
+    });
     commandItems.addEventListener('click', event => {
         const remove = event.target.closest('[data-remove-command-item]');
         if (!remove || commandItems.children.length < 2) return;
@@ -3747,19 +3833,14 @@
         event.preventDefault();
         if (!commandView || commandSubmit.disabled) return;
         const view = commandView;
-        const action = commandAction.value;
-        if (action === 'travel') {
-            await writeCommand(view, { action, x: commandTravelX.valueAsNumber, y: commandTravelY.valueAsNumber,
-                ...(commandTravelBank.value && { bank: true }) });
-            return;
-        }
-        const items = Array.from(commandItems.children, row => ({
-            item: row.querySelector('[data-command-item]').value.trim(),
-            quantity: row.querySelector('[data-command-quantity]').valueAsNumber,
-            noted: row.querySelector('[data-command-noted]').checked,
-        }));
-        await writeCommand(view, { action, items, ...(action === 'trade' && { partner: commandPartner.value.trim() }),
-            ...(event.submitter === commandQueueBank && action === 'deposit' && { queueAtBank: true }) });
+        const queueAtBank = event.submitter === commandQueueBank && commandAction.value === 'deposit';
+        const hasDraft = [...commandForm.querySelectorAll('input:not(:disabled)')].some(input =>
+            !commandStaged.contains(input) && (input.type === 'checkbox' ? input.checked : !!input.value.trim()));
+        const includeDraft = !view.staged.length || hasDraft || queueAtBank;
+        if (includeDraft && !commandForm.reportValidity()) return;
+        const steps = [...view.staged];
+        if (includeDraft) steps.push({ ...readCommandDraft(), ...(queueAtBank && { queueAtBank: true }) });
+        await writeCommand(view, steps.length > 1 ? { action: 'sequence', steps } : steps[0]);
     });
 
     const agentActivityDialog = document.querySelector('#agent-activity-dialog');
