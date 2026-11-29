@@ -471,7 +471,7 @@ test('compares two revisions in the same scope and retains links only to matchin
         const old = audit.begin('Scout', 'pickpocket-knights', 'abcdef0', null, []);
         audit.append(old, { kind: 'setback', name: 'pickpocket-attempt-timeout', elapsedMs: 1000 });
         now += 5000;
-        audit.finish(old, 0, false);
+        audit.finish(old, 1, false);
         const current = audit.begin('Scout', 'pickpocket-knights', '123abcd', null, []);
         audit.append(current, { kind: 'milestone', name: 'pickpocket-attempt-succeeded', elapsedMs: 100, xpGained: 50 });
         now += 5000;
@@ -485,6 +485,17 @@ test('compares two revisions in the same scope and retains links only to matchin
             revisions: [{ revision: '123abcd', runs: 1 }, { revision: 'abcdef0', runs: 1 }],
             baseline: { sample: { runs: 1 }, attempts: [{ name: 'pickpocket-attempt-timeout', trace_run_id: old }] },
         });
+        const scoped = 'task=pickpocket-knights&bot=Scout&revision=123ABCD';
+        expect(audit.read(new URLSearchParams('mode=runs&' + scoped))).toMatchObject({
+            runs: [{ id: current, revision: '123abcd' }], nextBefore: null,
+        });
+        const summary = audit.read(new URLSearchParams('mode=summary&' + scoped));
+        expect(summary).toMatchObject({
+            totals: [{ revision: '123abcd', runs: 1 }],
+            signals: [{ revision: '123abcd', name: 'pickpocket-attempt-succeeded' }],
+            breakpoints: [],
+        });
+        expect(() => audit.read(new URLSearchParams('mode=runs&revision=invalid'))).toThrow('Invalid revision');
         params.set('baseline', '123abcd0');
         expect(() => audit.read(params)).toThrow('Invalid baseline');
     } finally {

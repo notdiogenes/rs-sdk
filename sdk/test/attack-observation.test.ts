@@ -88,6 +88,23 @@ describe('BotActions.attack observation (npc)', () => {
         expect(result).toMatchObject({ success: false, reason: 'already_in_combat' });
     });
 
+    test('does not dispatch to an NPC slot reused during the walk', async () => {
+        const distant = { ...target, x: 3204, distance: 4 };
+        const initial = state(-1);
+        initial.nearbyNpcs = [distant];
+        let dispatches = 0;
+        const bot = new BotActions({
+            getState: () => initial,
+            sendInteractNpc: () => { dispatches++; throw new Error('Unexpected NPC dispatch'); },
+        } as any);
+        bot.walkTo = async () => {
+            initial.nearbyNpcs = [{ ...distant, id: distant.id + 1 }];
+            return { success: true, message: 'Arrived' } as Awaited<ReturnType<typeof bot.walkTo>>;
+        };
+        expect(await bot.attack(distant)).toMatchObject({ success: false, reason: 'npc_not_found' });
+        expect(dispatches).toBe(0);
+    });
+
     test('dismisses a safe modal before returning satisfied combat evidence', async () => {
         const harness = createBot(target.index, 0, true);
         const result = await harness.bot.attack(target);

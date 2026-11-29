@@ -1,8 +1,10 @@
-import { auditEnabled, auditEvent, auditFrame } from '../../sdk/audit-trace';
+import { auditEnabled, auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
+import { withExecutionDeadline } from '../../sdk/execution-context';
 import { runScript, type ScriptContext } from '../../sdk/runner';
 import { readFileSync } from 'node:fs';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { meleeGoalMet, meleeSkills as melee, meleeTargetSkills, meleeTrainingStyle, parseMeleeGoal, type MeleeGoal } from '../melee-training';
+import type { GroundItem, NearbyNpc } from '../../sdk/types';
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
 const planned = process.env.RS_PLANNED === '1';
@@ -12,6 +14,11 @@ const swords = ['Adamant longsword', 'Mithril longsword', 'Steel longsword'];
 const swordRequirements = [30, 20, 5] as const;
 const edible = /^(lobster|trout|salmon|kebab|bread|cooked meat|shrimp|cake)$/i;
 const stackable = new Map<string, boolean>();
+const lootRadius = 4;
+const lootAttemptLimit = 3;
+const lootBudgetMs = 6_000;
+const pickupConfirmationMs = 1_800;
+const targetRetryTicks = 8;
 
 function isStackable(name: string, count: number) {
     if (count > 1 || /^coins$/i.test(name)) return true;
@@ -113,6 +120,81 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
         return true;
     }
 
+    const samePile = (a: GroundItem, b: GroundItem) => a.id === b.id && a.x === b.x && a.z === b.z;
+    async function collectLoot() {
+        phase('combat-loot');
+        reportTaskActivity('Looking for nearby cow drops');
+        const started = performance.now();
+        await sdk.waitForTicks(1);
+        const candidates = sdk.getGroundItems().filter(item => item.distance <= lootRadius && item.reachable !== false
+            && (/bones$/i.test(item.name) || isStackable(item.name, item.count)));
+        let attempted = 0;
+        let picked = 0;
+        let stalePiles = 0;
+        let skippedForSpace = 0;
+        let stopped: string | undefined;
+        for (const item of candidates) {
+            if (attempted >= lootAttemptLimit || performance.now() - started >= lootBudgetMs) {
+                stopped = 'loot-budget';
+                break;
+            }
+            const state = sdk.getState();
+            if (!state?.player || state.player.isDead || state.player.combat.inCombat || state.dialog?.isOpen
+                || state.bank?.isOpen || state.shop?.isOpen || (state.modalInterface ?? -1) >= 0) {
+                stopped = 'player-busy';
+                break;
+            }
+            if (!sdk.getGroundItems().some(pile => samePile(pile, item) && pile.reachable !== false && pile.distance <= lootRadius)) {
+                stalePiles++;
+                continue;
+            }
+            const inventory = sdk.getInventory();
+            if (inventory.length >= 28 && !inventory.some(slot => slot.id === item.id && isStackable(slot.name, slot.count))) {
+                skippedForSpace++;
+                continue;
+            }
+            const count = (items: typeof inventory) => items.reduce((sum, slot) => sum + (slot.id === item.id ? slot.count : 0), 0);
+            const before = count(inventory);
+            attempted++;
+            reportTaskActivity(/bones$/i.test(item.name) ? 'Picking up bones' : 'Collecting nearby loot');
+            const evidence = { id: item.id, item: item.name, count: item.count, x: item.x, z: item.z };
+            const budgetLeft = Math.max(1, Math.floor(lootBudgetMs - (performance.now() - started)));
+            const outcome = await auditOperation('cow-pickup', 'Pick up a nearby pile and verify the inventory gain', evidence,
+                () => sdk.getState(), () => withExecutionDeadline<{ outcome: string; message?: string; gained?: number }>(
+                    budgetLeft, async () => {
+                        const sent = await sdk.sendPickup(item.x, item.z, item.id);
+                        if (!sent.success) return { outcome: 'dispatch-failed', message: sent.message };
+                        const remaining = Math.max(1, Math.min(pickupConfirmationMs, Math.floor(lootBudgetMs - (performance.now() - started))));
+                        const observed = await sdk.waitForCondition(next => count(next.inventory) > before
+                            || !next.groundItems.some(pile => samePile(pile, item)), remaining, { expectedTimeout: true })
+                            .catch(error => {
+                                if (error instanceof Error && error.message === 'waitForCondition timed out') return sdk.getState();
+                                throw error;
+                            });
+                        const gained = observed ? count(observed.inventory) - before : 0;
+                        if (gained > 0) return { outcome: 'picked', gained };
+                        return { outcome: observed?.groundItems.some(pile => samePile(pile, item)) ? 'unconfirmed' : 'pile-disappeared' };
+                    }, () => ({ outcome: 'loot-budget-expired' })), result => result);
+            if (outcome.outcome === 'picked') picked++;
+            auditEvent(outcome.outcome === 'picked' ? 'milestone' : 'setback',
+                outcome.outcome === 'picked' ? 'combat-loot-picked' : 'combat-loot-failed', { ...evidence, ...outcome });
+        }
+        if (candidates.length) auditEvent('result', 'combat-loot-pass', { outcome: stopped ?? 'finished',
+            candidateCount: candidates.length, attempted, picked, stalePiles, skippedForSpace, elapsedMs: Math.round(performance.now() - started) });
+    }
+
+    const blockedTargets = new Map<number, { id: number; until: number }>();
+    function availableCow() {
+        const state = sdk.getState();
+        if (!state) return;
+        for (const [index, blocked] of blockedTargets) {
+            if (blocked.until <= state.tick) blockedTargets.delete(index);
+        }
+        return state.nearbyNpcs.filter(npc => cow.test(npc.name) && npc.reachable !== false
+            && npc.optionsWithIndex.some(option => /^attack$/i.test(option.text))
+            && blockedTargets.get(npc.index)?.id !== npc.id).sort((a, b) => a.distance - b.distance)[0];
+    }
+
     let fights = 0;
     let misses = 0;
     for (;;) {
@@ -162,8 +244,9 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
         }
         await checkpoint?.();
         let roundStarted = performance.now();
+        let roundTarget: NearbyNpc | undefined;
         if (!sdk.getState()?.player?.combat.inCombat) {
-            let target = sdk.findNearbyNpc(cow, { reachable: true });
+            let target = availableCow();
             if (!target) {
                 phase('combat-search');
                 reportTaskActivity('Looking for cows in the Lumbridge pen');
@@ -172,9 +255,9 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
                 const walk = await bot.walkTo(x, z, 2);
                 console.log('Cow pen rescan', { x, z, success: walk.success, message: walk.message });
                 await sdk.waitForTicks(3);
-                target = sdk.findNearbyNpc(cow, { reachable: true });
+                target = availableCow();
                 if (!target) auditEvent('setback', 'combat-target-unavailable', { waypoint: { x, z },
-                    misses: misses + 1, walk: { success: walk.success, message: walk.message }, after: auditFrame(sdk.getState()) });
+                    misses: misses + 1, blockedTargets: blockedTargets.size, walk: { success: walk.success, message: walk.message }, after: auditFrame(sdk.getState()) });
                 if (!target && ++misses >= 20) throw new Error('No reachable cow after rescanning the Lumbridge pen');
                 if (!target) continue;
             }
@@ -183,11 +266,18 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
             roundStarted = performance.now();
             const animal = /^cow calf$/i.test(target.name) ? 'cow calf' : 'cow';
             reportTaskActivity(`Attacking a ${animal}`);
-            const attack = await bot.attack(target);
+            roundTarget = target;
+            const attack = await auditOperation('cow-attack', 'Engage the selected reachable cow',
+                { id: target.id, index: target.index, x: target.x, z: target.z }, () => sdk.getState(),
+                () => bot.attack(target), result => ({ outcome: result.success ? 'engaged' : 'unconfirmed',
+                    reason: result.reason, message: result.message }));
             auditEvent(attack.success ? 'milestone' : 'setback', attack.success ? 'combat-engaged' : 'combat-engage-failed',
                 { target: { id: target.id, index: target.index, x: target.x, z: target.z }, skill: training,
                     reason: attack.reason, message: attack.message, after: auditFrame(sdk.getState()) });
             if (!attack.success) {
+                if (attack.reason === 'npc_not_found' || attack.reason === 'already_in_combat') {
+                    blockedTargets.set(target.index, { id: target.id, until: (sdk.getState()?.tick ?? 0) + targetRetryTicks });
+                }
                 reportTaskActivity('Waiting to try another cow');
                 await sdk.waitForTicks(3);
                 if (++misses >= 12) throw new Error(`Could not engage a cow: ${attack.message}`);
@@ -205,7 +295,8 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
             gained: Math.max(0, (sdk.getSkill(s.name)?.experience ?? s.experience) - s.experience) }));
         const xpGained = experience.reduce((sum, s) => sum + s.gained, 0);
         auditEvent(xpGained ? 'milestone' : 'setback', xpGained ? 'combat-round-xp-gained' : 'combat-round-no-xp',
-            { xpGained, experience, elapsedMs: Math.round(performance.now() - roundStarted), after: auditFrame(sdk.getState()) });
+            { xpGained, experience, target: roundTarget && { id: roundTarget.id, index: roundTarget.index, x: roundTarget.x, z: roundTarget.z },
+                elapsedMs: Math.round(performance.now() - roundStarted), after: auditFrame(sdk.getState()) });
         if (sdk.getState()?.player?.isDead) {
             phase('combat-respawn');
             reportTaskActivity('Waiting to respawn after combat');
@@ -214,18 +305,7 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
             await sdk.waitForCondition(s => s.inGame && !!s.player && !s.player.isDead, 90000);
             auditEvent('milestone', 'activity-respawned', { after: auditFrame(sdk.getState()) });
         }
-        phase('combat-loot');
-        reportTaskActivity('Looking for cow drops');
-        await sdk.waitForTicks(1);
-        for (const item of await sdk.scanGroundItems(12)) {
-            if (item.reachable === false || (!/bones$/i.test(item.name) && !isStackable(item.name, item.count))) continue;
-            if (sdk.getInventory().length >= 28 && !sdk.getInventory().some(slot => slot.id === item.id && isStackable(slot.name, slot.count))) continue;
-            reportTaskActivity(/bones$/i.test(item.name) ? 'Picking up bones' : 'Collecting loot from the ground');
-            const picked = await bot.pickupItem(item);
-            auditEvent(picked.success ? 'milestone' : 'setback', picked.success ? 'combat-loot-picked' : 'combat-loot-failed',
-                { item: item.name, count: item.count, x: item.x, z: item.z, message: picked.message });
-            if (picked.success && /bones$/i.test(item.name)) await buryBones();
-        }
+        if (xpGained > 0 && !sdk.getState()?.player?.isDead) await collectLoot();
         const after = stats();
         if (after.some(now => before.some(previous => previous.name === now.name && now.experience > previous.experience))) fights++;
         console.log(JSON.stringify({ fightsWithXp: fights, tick: sdk.getState()?.tick, skills: after.map(s => [s.name, s.baseLevel, s.experience]) }));

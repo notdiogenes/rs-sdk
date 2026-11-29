@@ -17,7 +17,7 @@ export function readDashboardAudit(db: Database, now: number, params: URLSearchP
     const task = params.get('task');
     const id = params.get('run');
     const through = params.get('phase');
-    const revision = params.get('revision');
+    const revision = params.get('revision')?.toLowerCase() || null;
     const mode = params.get('mode') ?? 'runs';
     const bounded = (name: string, fallback: number, minimum: number, maximum: number) => {
         const n = params.has(name) ? Number(params.get(name)) : fallback;
@@ -75,18 +75,17 @@ export function readDashboardAudit(db: Database, now: number, params: URLSearchP
             events: detail.slice(0, limit).reverse().map(row => ({ ...row, data: JSON.parse(row.data) })) };
     }
     const since = now - days * auditDay;
+    if (revision && !/^[0-9a-f]{7,40}$/.test(revision)) throw new Error('Invalid revision');
     if (mode === 'insights') {
-        if (revision && !/^[0-9a-f]{7,40}$/i.test(revision)) throw new Error('Invalid revision');
         const baseline = params.get('baseline')?.toLowerCase();
-        const current = revision?.toLowerCase();
-        if (baseline && (!/^[0-9a-f]{7,40}$/.test(baseline) || !current ||
-            current.startsWith(baseline) || baseline.startsWith(current))) throw new Error('Invalid baseline');
-        const scope = { since, bot, task, phase: through, revision: revision || null };
+        if (baseline && (!/^[0-9a-f]{7,40}$/.test(baseline) || !revision ||
+            revision.startsWith(baseline) || baseline.startsWith(revision))) throw new Error('Invalid baseline');
+        const scope = { since, bot, task, phase: through, revision };
         const report = readDashboardAuditInsights(db, scope);
         return baseline ? { ...report, baseline: readDashboardAuditInsights(db, { ...scope, revision: baseline }) } : report;
     }
-    const scope = 'r.started_at >= ? AND (? IS NULL OR r.bot = ?) AND (? IS NULL OR r.task = ?)';
-    const filters = [since, bot, bot, task, task] as const;
+    const scope = 'r.started_at >= ? AND (? IS NULL OR r.bot = ?) AND (? IS NULL OR r.task = ?) AND (? IS NULL OR r.revision LIKE ?)';
+    const filters = [since, bot, bot, task, task, revision, revision && revision + '%'] as const;
     if (mode === 'summary') {
         const outcome = `CASE WHEN r.status = 'failed' AND r.failure_phase <> p.phase THEN 'before-failure'
             WHEN r.status = 'failed' THEN 'failure-phase' ELSE r.status END`;
@@ -119,7 +118,7 @@ export function readDashboardAudit(db: Database, now: number, params: URLSearchP
         return { since, totals, signals, breakpoints, retentionDays: auditRetentionDays };
     }
     if (mode !== 'runs') throw new Error('Unknown audit mode');
-    const runs = db.query<{ rowid: number; id: string }, [number, string | null, string | null, string | null, string | null, number, number]>(
+    const runs = db.query<{ rowid: number; id: string }, [...typeof filters, number, number]>(
         `SELECT r.rowid, r.id, r.bot, r.task, r.revision, r.script_sha, r.started_at, r.ended_at, r.status,
          r.exit_code, r.failure_phase, r.failure_step, r.failure_site, r.failure_message, r.detail_count
          FROM audit_runs r WHERE ${scope} AND r.rowid < ? ORDER BY r.rowid DESC LIMIT ?`)

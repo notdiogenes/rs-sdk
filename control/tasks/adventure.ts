@@ -26,6 +26,7 @@ const inventoryCapacity = 28;
 const bankAt = inventoryCapacity - 2;
 const lootBatch = 100;
 const foodRetryMs = 5 * 60_000;
+const hitpointsRecoveryTimeoutMs = 120_000;
 const attackable = /^attack$/i;
 const pocket = /^pickpocket$/i;
 const guards = /^guard$/i;
@@ -203,11 +204,11 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
             { timeoutMs: 90_000 }, world, wait, () => ({ outcome: 'respawn-observed' })) : wait());
         if (auditing) auditEvent('milestone', 'activity-respawned', { after: auditFrame(sdk.getState()) });
     };
-    const eat = async (auditing = false, pickpocketing = false, beforeEat?: () => void) => {
+    const eat = async (auditing = false, pickpocketing = false, beforeEat?: () => void, reportMissing = true) => {
         const food = pickpocketing ? sdk.getInventory().find(isPickpocketFood) : sdk.findInventoryItem(heal);
         if (!food) {
-            if (auditing) auditEvent('decision', 'eat-food', { intent: 'Restore HP before continuing', outcome: 'skipped', reason: 'no-matching-food' });
-            if (auditing) auditEvent('setback', 'out-of-food', { before: auditFrame(sdk.getState()) });
+            if (auditing && reportMissing) auditEvent('decision', 'eat-food', { intent: 'Restore HP before continuing', outcome: 'skipped', reason: 'no-matching-food' });
+            if (auditing && reportMissing) auditEvent('setback', 'out-of-food', { before: auditFrame(sdk.getState()) });
             return false;
         }
         beforeEat?.();
@@ -223,19 +224,50 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
     const rest = async (minimum: number, resupply?: () => Promise<void>, auditing = false,
         pickpocket?: { eating(): void; waiting(): void }) => {
         await waitAlive(auditing);
-        if (!sdk.getState()?.player || (sdk.getState()?.player?.hp ?? 0) >= minimum) return;
+        const player = world()?.player;
+        if (!player || player.hp >= minimum) return;
+        const started = performance.now();
+        let lastProgress = started;
+        let bestHp = player.hp;
+        let waits = 0;
+        let reportedMissingFood = false;
         log('recovering', { minimum, ...metrics() });
-        if (auditing) auditEvent('setback', 'low-hp', { minimum, before: auditFrame(sdk.getState()) });
-        while ((sdk.getState()?.player?.hp ?? 0) < minimum) {
+        if (auditing) auditEvent('setback', 'low-hp', { minimum, before: auditFrame(world()) });
+        for (;;) {
             await waitAlive(auditing);
-            if (!await eat(auditing, !!pickpocket, pickpocket?.eating)) {
+            const current = world()?.player;
+            if (!current) throw new Error('Player state unavailable during HP recovery');
+            if (current.hp >= minimum) break;
+            const now = performance.now();
+            if (current.hp > bestHp) {
+                bestHp = current.hp;
+                lastProgress = now;
+                if (auditing) auditEvent('decision', 'hp-recovery-progress', { hp: current.hp, minimum, waits,
+                    elapsedMs: Math.round(now - started) });
+            }
+            if (!pickpocket && now - lastProgress >= hitpointsRecoveryTimeoutMs) {
+                const foodAvailable = !!sdk.findInventoryItem(heal);
+                const reason = foodAvailable ? 'no-hp-progress' : 'out-of-food';
+                const evidence = { reason, minimum, hp: current.hp, bestHp, waits, foodAvailable,
+                    elapsedMs: Math.round(now - started), state: auditFrame(world()) };
+                log('hitpoints-recovery-blocked', evidence);
+                if (auditing) auditEvent('setback', 'hitpoints-recovery-blocked', evidence);
+                throw new Error(foodAvailable ? 'Hitpoints recovery stalled without gaining HP.'
+                    : 'Hitpoints recovery stalled: out of food.');
+            }
+            if (!await eat(auditing, !!pickpocket, pickpocket?.eating, !reportedMissingFood)) {
+                reportedMissingFood = true;
                 await resupply?.();
                 pickpocket?.waiting();
-                await waitTicks(12, 'Food did not restore HP. Wait for another recovery opportunity before checking HP again.', auditing);
+                waits++;
+                await waitTicks(12, 'Food did not restore HP. Wait for another recovery opportunity before checking HP again.', auditing && waits === 1);
+            } else {
+                reportedMissingFood = false;
             }
         }
-        log('recovered', metrics());
-        if (auditing) auditEvent('milestone', 'hp-recovered', { minimum, after: auditFrame(sdk.getState()) });
+        const recovery = { minimum, waits, elapsedMs: Math.round(performance.now() - started) };
+        log('recovered', { ...recovery, ...metrics() });
+        if (auditing) auditEvent('milestone', 'hp-recovered', { ...recovery, after: auditFrame(world()) });
     };
 
     async function trainHitpoints(goal: number, shop = false) {
@@ -390,7 +422,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
     const foodSlots = () => sdk.getInventory().filter(isPickpocketFood).length;
     const inventoryAmount = (id: number) => sdk.getInventory().filter(item => item.id === id).reduce((sum, item) => sum + item.count, 0);
     async function bankPickpocketSupplies(lumbridge: boolean, restockFromBank: boolean, auditing: boolean,
-        describe: (label: string) => void) {
+        describe: (label: string) => void, keepFood: boolean) {
         if (!world()?.bank.isOpen) {
             const [x, z] = lumbridge ? [3092, 3243] : [2656, 3283];
             if (distance(x, z) > 4) describe(lumbridge ? pickpocketActiveLabels.walkToDraynor : pickpocketActiveLabels.walkToArdougne);
@@ -408,7 +440,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
             const slotsBefore = sdk.getInventory().length;
             for (const id of itemIds) {
                 const item = sdk.getInventory().find(entry => entry.id === id);
-                if (!item || (!restockFromBank && isPickpocketSupply(item))) continue;
+                if (!item || (restockFromBank ? keepFood && isPickpocketFood(item) : isPickpocketSupply(item))) continue;
                 const deposited = await auditOperation('bank-deposit', 'Deposit the full stack of this item',
                     { id, item: item.name, amount: -1 }, world, () => bot.depositItem(item, -1),
                     result => ({ ...actionResult(result), amountDeposited: result.amountDeposited }));
@@ -421,10 +453,10 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
                 auditEvent('milestone', 'thieving-bank-freed-slots', { slotsBefore, slotsAfter, after: auditFrame(world()) });
             }
             if (!restockFromBank) return;
-            if (slotsAfter !== 0) throw new Error('The backpack was not empty after banking.');
             const before = foodSlots();
+            if (slotsAfter !== (keepFood ? before : 0)) throw new Error('Unexpected items remained in the backpack after banking.');
             for (const item of world()?.bank.items ?? []) {
-                if (!bankFood.has(item.id)) continue;
+                if (!bankFood.has(item.id) || item.count <= 0) continue;
                 const amount = Math.min(foodTarget - foodSlots(), bankAt - sdk.getInventory().length, item.count);
                 if (amount <= 0) break;
                 describe(pickpocketActiveLabels.restock);
@@ -496,12 +528,15 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
             phase('thieving-travel', 'Walking to Lumbridge');
             if (!await travel(3222, 3222, 5, 150_000, auditing, 'Reach Lumbridge to look for Men')) throw new Error('Could not verify Lumbridge arrival');
         };
-        const visitSupplyBank = async () => {
+        const foodReserve = focus === 'heroes' || focus === 'adaptive' ? 4 : 2;
+        const visitSupplyBank = async (reason: 'starting-backpack' | 'food-reserve' | 'inventory-space' | 'loot-batch' | 'recovery') => {
             if (Date.now() < nextBank) return false;
             phase('thieving-banking', banking ? pickpocketActiveLabels.bank : pickpocketActiveLabels.deposit);
             let banked = false;
+            const began = performance.now();
+            const foodBefore = foodSlots();
             try {
-                await bankPickpocketSupplies(lumbridge, banking, auditing, describe);
+                await bankPickpocketSupplies(lumbridge, banking, auditing, describe, reason !== 'starting-backpack');
                 successesAtBank = successes;
                 banked = true;
             } catch (error) {
@@ -510,7 +545,15 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
                 reportError('thieving-banking-error', error);
                 nextBank = Date.now() + 45_000;
             }
-            if (banking && foodSlots() <= 2) nextFood = Date.now() + foodRetryMs;
+            const foodAfter = foodSlots();
+            if (banking) nextFood = foodAfter <= foodReserve ? Date.now() + foodRetryMs : 0;
+            if (auditing && banking && banked && foodAfter <= foodReserve) {
+                auditEvent('setback', 'thieving-food-reserve-unfilled', { reason, foodReserve, foodBefore, foodAfter,
+                    retryAfterMs: foodRetryMs, after: auditFrame(world()) });
+            }
+            if (auditing) auditEvent('result', 'thieving-supply-trip', { outcome: banked ? 'banked' : 'retry-scheduled',
+                reason, foodReserve, foodBefore, foodAfter, elapsedMs: Math.round(performance.now() - began),
+                foodRetryMs: Math.max(0, nextFood - Date.now()), after: auditFrame(world()) });
             return banked;
         };
         const hasBankableItems = (items: InventoryItem[]) => banking
@@ -522,7 +565,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
             await waitAlive(auditing);
             // A timed predecessor can stop halfway through an inventory load.
             if (!backpackReady) {
-                if ((world()?.bank.isOpen || hasBankableItems(sdk.getInventory())) && !await visitSupplyBank()) {
+                if ((world()?.bank.isOpen || hasBankableItems(sdk.getInventory())) && !await visitSupplyBank('starting-backpack')) {
                     phase('thieving-bank-retry', 'Waiting to retry banking');
                     await waitTicks(12, 'Wait to retry banking the starting backpack', auditing);
                     continue;
@@ -531,7 +574,8 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
             }
             const inventory = sdk.getInventory();
             const slots = inventory.length;
-            const bankForFood = banking && foodSlots() <= 2 && Date.now() >= nextFood;
+            const availableFood = foodSlots();
+            const bankForFood = banking && availableFood <= foodReserve && Date.now() >= nextFood;
             const hasItemsToBank = hasBankableItems(inventory);
             const bankForSpace = slots >= bankAt && hasItemsToBank && (banking || !lumbridge);
             const bankForBatch = banking && hasItemsToBank && successes - successesAtBank >= lootBatch;
@@ -539,12 +583,14 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
                 auditEvent('decision', 'thieving-readiness', {
                     intent: 'Check whether the bot needs to respawn, travel, or bank before selecting a target',
                     outcome: 'evaluated', respawnRequired, slots, bankAt: banking || !lumbridge ? bankAt : null,
-                    bankThresholdMet: bankForSpace, bankForFood, bankForBatch, area: lumbridge ? 'Lumbridge' : 'East Ardougne',
+                    bankThresholdMet: bankForSpace, bankForFood, bankForBatch, foodSlots: availableFood, foodReserve, area: lumbridge ? 'Lumbridge' : 'East Ardougne',
                     travelRequired: lumbridge ? distance(3222, 3222) > 25 : distance(2662, 3305) > 50,
                 });
             }
             if (!banking) await goToArea();
-            if (bankForSpace || bankForFood || bankForBatch) await visitSupplyBank();
+            if (bankForSpace || bankForFood || bankForBatch) {
+                await visitSupplyBank(bankForFood ? 'food-reserve' : bankForSpace ? 'inventory-space' : 'loot-batch');
+            }
             const p = sdk.getState()?.player;
             if (!p) throw new Error('Player state unavailable in pickpocket phase');
             const low = lumbridge ? 3 : Math.max(8, Math.floor(p.maxHp / 3));
@@ -554,7 +600,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
                 const resumeAt = Math.min(p.maxHp, lumbridge ? 6 : Math.max(low + 4, Math.ceil(p.maxHp / 2)));
                 phase('thieving-recovery', pickpocketResting);
                 await rest(resumeAt, banking ? async () => {
-                    if (Date.now() >= nextFood) await visitSupplyBank();
+                    if (Date.now() >= nextFood) await visitSupplyBank('recovery');
                 } : lumbridge ? undefined : async () => {
                     if (Date.now() < nextFood) {
                         if (auditing) auditEvent('decision', 'food-resupply', { intent: 'Avoid repeating the shop trip before the resupply cooldown ends',

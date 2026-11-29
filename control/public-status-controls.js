@@ -1066,7 +1066,6 @@
     const auditSummaryPhase = document.querySelector('#audit-summary-phase');
     const auditSummaryPhaseField = document.querySelector('#audit-summary-phase-field');
     const auditRevision = document.querySelector('#audit-revision');
-    const auditRevisionField = document.querySelector('#audit-revision-field');
     const auditPhase = document.querySelector('#audit-phase');
     const auditBaseline = document.querySelector('#audit-baseline');
     const auditBaselineField = document.querySelector('#audit-baseline-field');
@@ -1097,7 +1096,8 @@
     const auditList = (title, rows, render) => rows?.length
         ? `<section><h3>${title}</h3><ul>${rows.map(render).join('')}</ul></section>` : '';
     const auditTime = at => auditEventClock.format(new Date(at));
-    const auditName = value => value.replaceAll('-', ' ');
+    const auditName = (value, task) => value === 'mining-bank-target-confirmed' && task?.startsWith('fish-sharks')
+        ? 'shark bank target confirmed' : value.replaceAll('-', ' ');
     const auditDuration = ms => {
         if (!Number.isFinite(ms)) return '—';
         if (ms > 0 && ms < 1000) return number(ms) + ' ms';
@@ -1113,7 +1113,7 @@
             data-audit-event="${escape(event)}" data-audit-kind="${escape(kind)}">${escape(label)}</button>`
         : escape(label);
 
-    const auditEventRow = ({ id, at, phase, kind, name, data }) => {
+    const auditEventRow = ({ id, at, phase, kind, name, data }, task) => {
         const operation = data.operationId ?? data.parentOperationId;
         const feedback = Array.isArray(data.feedback) ? data.feedback : [];
         const visibility = data.targetAtResult ?? (typeof data.targetVisible === 'boolean'
@@ -1121,7 +1121,7 @@
         return `<li class="audit-row audit-event" data-event-id="${id}" tabindex="-1">
             <small class="audit-event-meta"><time datetime="${new Date(at).toISOString()}" title="${escape(labelTime(at))}">${escape(auditTime(at))}</time>
                 <span>${escape(auditName(phase))}</span><span>${escape(auditName(kind))}</span></small>
-            <div class="audit-event-title"><strong>${escape(auditName(name))}</strong>
+            <div class="audit-event-title"><strong>${escape(auditName(name, task))}</strong>
                 ${data.outcome ? auditStatusLabel(data.outcome) : ''}${Number.isFinite(data.elapsedMs) ? '<small>' + auditDuration(data.elapsedMs) + '</small>' : ''}
                 ${operation ? (auditOperation ? '<small>Operation ' + number(operation) + '</small>'
                     : '<button type="button" class="audit-link" data-audit-operation="' + escape(operation) + '">Operation ' + number(operation) + '</button>') : ''}
@@ -1232,25 +1232,25 @@
     function renderAuditRun(report, rows) {
         const { run, phases, signals, failureEvidence } = report;
         const totalTime = phases.reduce((total, phase) => total + phase.duration_ms, 0);
-        const title = auditOperation ? 'Operation ' + number(Number(auditOperation)) : auditEvent ? auditName(auditEvent) : 'Timeline';
+        const title = auditOperation ? 'Operation ' + number(Number(auditOperation)) : auditEvent ? auditName(auditEvent, run.task) : 'Timeline';
         const phaseLinks = phases.map(phase => `<li class="audit-row"><button type="button" class="audit-link"
             data-run-phase="${escape(phase.phase)}">${escape(auditName(phase.phase))}</button>
             · ${auditDuration(phase.duration_ms)} · ${number(phase.actions)} actions · ${number(phase.setbacks)} setbacks</li>`).join('');
         const signalRows = signals.map(signal => `<li class="audit-row"><button type="button" class="audit-link"
-            data-run-event="${escape(signal.name)}" data-run-phase="${escape(signal.phase)}" data-run-kind="${escape(signal.kind)}">${escape(auditName(signal.name))}</button>
+            data-run-event="${escape(signal.name)}" data-run-phase="${escape(signal.phase)}" data-run-kind="${escape(signal.kind)}">${escape(auditName(signal.name, run.task))}</button>
             · ${number(signal.count)}${Number.isFinite(signal.elapsed_ms) ? ' · ' + auditDuration(signal.elapsed_ms) : ''}
             ${signal.evidence ? auditJson(signal.evidence) : ''}</li>`).join('');
         return `<div class="audit-run-meta">${auditStatusLabel(run.status)} <span>${escape(labelTime(run.started_at))}</span>
             <span>Revision ${auditRevisionLabel(run.revision)}</span><span>${auditDuration(totalTime)} recorded</span></div>
             ${run.failure_message ? '<p class="audit-failure">' + escape([run.failure_phase, run.failure_step, run.failure_message].filter(Boolean).join(' · ')) + '</p>' : ''}
             ${failureEvidence.length ? `<details class="audit-run-summary" ${run.status === 'failed' && !rows.length ? 'open' : ''}>
-                <summary>Retained failure evidence (${number(failureEvidence.length)})</summary><ul>${failureEvidence.map(auditEventRow).join('')}</ul></details>` : ''}
+                <summary>Retained failure evidence (${number(failureEvidence.length)})</summary><ul>${failureEvidence.map(row => auditEventRow(row, run.task)).join('')}</ul></details>` : ''}
             ${phases.length || signals.length ? `<details class="audit-run-summary"><summary>Phase totals and recorded outcomes</summary>
                 <div class="insight-grid">${phases.length ? auditPanel('Phase totals', '<ul>' + phaseLinks + '</ul>') : ''}
                 ${signals.length ? auditPanel('Recorded outcomes', '<ul>' + signalRows + '</ul>') : ''}</div></details>` : ''}
             <section><h3 id="audit-timeline-title">${escape(title)}</h3>
             ${auditOperation ? '<p class="insight-note">Events linked by operation ID, shown in sequence.</p>' : ''}
-            ${rows.length ? '<ul class="audit-timeline">' + rows.map(auditEventRow).join('') + '</ul>'
+            ${rows.length ? '<ul class="audit-timeline">' + rows.map(row => auditEventRow(row, run.task)).join('') + '</ul>'
                 : auditEmpty(run.details_available < run.detail_count
                     ? 'No matching events remain in the retained timeline. Run totals and saved failure evidence are still available when recorded.'
                     : 'No retained events match this view. Change the event type or phase to see more.')}</section>`;
@@ -1261,7 +1261,7 @@
         if (auditBot.value.trim()) params.set('bot', auditBot.value.trim());
         if (auditTask.value.trim()) params.set('task', auditTask.value.trim());
         if (auditMode !== 'runs' && auditSummaryPhase.value.trim()) params.set('phase', auditSummaryPhase.value.trim());
-        if (auditMode === 'insights' && auditRevision.value.trim()) params.set('revision', auditRevision.value.trim());
+        if (auditRevision.value.trim()) params.set('revision', auditRevision.value.trim());
         if (auditMode === 'insights' && auditBaseline.value.trim()) params.set('baseline', auditBaseline.value.trim());
         return params;
     }
@@ -1315,6 +1315,7 @@
             auditCursor = report.nextBefore;
             auditOlder.hidden = !auditCursor;
             auditOlder.textContent = auditRun ? 'Load older events' : 'Load older runs';
+            const revisionScope = scope.get('revision') ? ' · Revision ' + scope.get('revision') : '';
             if (auditRun) {
                 const { run } = report;
                 const currentPhase = auditPhase.value;
@@ -1336,19 +1337,19 @@
                 auditContent.innerHTML = renderInsights(report, report.baseline);
             } else if (scope.get('mode') === 'summary') {
                 auditStatus.textContent = report.breakpoints.length || report.totals.length || report.signals.length
-                    ? `Runs started within the last ${scope.get('days')} days` : 'No audit activity matches these filters.';
+                    ? `Runs started within the last ${scope.get('days')} days${revisionScope}` : 'No audit activity matches these filters.';
                 auditContent.innerHTML = auditList('Recurring failures', report.breakpoints, point => `<li class="audit-row">
                     <strong>${escape(point.task)}</strong> · ${escape([point.phase, point.step, point.site].filter(Boolean).join(' · '))}
                     <p>${number(point.runs)} runs · ${number(point.bots)} bots · ${escape(point.example_message ?? '')}</p>
                     <small>Revision ${auditRevisionLabel(point.revision)}</small></li>`) +
                 auditList('Phase totals', report.totals, phase => `<li class="audit-row">${escape([phase.task, phase.phase, phase.run_outcome].join(' · '))}
                     <p>${number(phase.runs)} runs · ${auditDuration(phase.duration_ms)} · ${number(phase.actions)} actions · ${number(phase.setbacks)} setbacks</p></li>`) +
-                auditList('Milestones and setbacks', report.signals, signal => `<li class="audit-row">${escape([signal.task, signal.phase, signal.name].join(' · '))}
+                auditList('Milestones and setbacks', report.signals, signal => `<li class="audit-row">${escape([signal.task, signal.phase, auditName(signal.name, signal.task)].join(' · '))}
                     <p>${number(signal.count)} occurrences · ${number(signal.before_later_failure)} before a later failure</p>
                     <small>Revision ${auditRevisionLabel(signal.revision)}</small>${auditJson(signal)}</li>`);
             } else {
                 auditRows = older ? [...auditRows, ...report.runs] : report.runs;
-                auditStatus.textContent = auditRows.length ? `${number(auditRows.length)} runs shown` : 'No runs match these filters.';
+                auditStatus.textContent = auditRows.length ? `${number(auditRows.length)} runs shown${revisionScope}` : 'No runs match these filters.';
                 auditContent.innerHTML = auditList('Runs', auditRows, auditRunRow);
             }
             if (!older) {
@@ -1417,7 +1418,6 @@
     auditForm.addEventListener('submit', event => { event.preventDefault(); showAuditRun(); });
     function showAuditFilters() {
         auditSummaryPhaseField.hidden = auditSummaryPhase.disabled = auditMode === 'runs';
-        auditRevision.disabled = auditRevisionField.hidden = auditMode !== 'insights';
         auditBaseline.disabled = auditBaselineField.hidden = auditMode !== 'insights';
         for (const button of auditViewButtons) button.setAttribute('aria-pressed', String(button.dataset.auditMode === auditMode));
     }
