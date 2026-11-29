@@ -187,12 +187,12 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
             const controller = plans.active(name) ? plans : worker;
             if (!controller) throw new PlanEditConflict(`${name} needs a running Fleet Desk activity.`);
             controller.checkCommand(name);
-            return { name, hold: (signal: AbortSignal, run: () => Promise<void>) => controller.runCommand(name, signal, run) };
+            return { name, hold: (signal: AbortSignal, run: () => Promise<void>, force: AbortSignal) => controller.runCommand(name, signal, run, force) };
         };
         const [first, ...others] = profiles;
-        return commands.submit(command, [participant(first), ...others.map(participant)], async () => {
+        return commands.submit(command, [participant(first), ...others.map(participant)], async execution => {
             await pathfinding?.ensureReady();
-            return executeFleetCommand(command, profiles, pathfinding?.socket);
+            return executeFleetCommand(command, profiles, execution, pathfinding?.socket);
         });
     }
 
@@ -606,7 +606,7 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
             offline: profile => sequenceCommand(profile.name, () => takeOffline(profile)),
         },
         controlMode: { current: controlModes.current, set: setControlMode, activity: handleAgentActivity },
-        commands: { latest: commands.latest, busy: commands.busy, submit: submitCommand },
+        commands: { latest: commands.latest, busy: commands.busy, list: commands.list, runNow: commands.runNow, submit: submitCommand },
         botProfile, botRoster, plans, demo, sessions, monitor, managedWorkers, inventory, inventoryController,
         parseInventoryCommand, recordStats, botDiagnostics, diagnostics, dashboardQuestPoints, handleBotActivity, updateSource: updates,
         standaloneUpdates: {

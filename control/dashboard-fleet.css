@@ -318,6 +318,12 @@ button:disabled{opacity:.6;cursor:default}
 @media(max-width:520px){.diagnostics-events li{grid-template-columns:1fr}}
 dialog form{display:grid;gap:12px}dialog form label{display:grid;gap:4px}
 #command-items{display:grid;gap:10px}
+.command-card-status{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;width:100%;text-align:left;font-size:12px;padding:8px 10px}
+.command-card-status [data-command-label]{font-weight:700;overflow-wrap:anywhere}
+.command-card-status [data-command-state]{font-size:11px;color:var(--gold)}
+.command-card-status [data-command-detail]{grid-column:1/-1;color:var(--muted);overflow-wrap:anywhere}
+.command-card-status[data-status=succeeded] [data-command-state]{color:#a7c99f}
+.command-card-status[data-status=failed] [data-command-state],.command-card-status[data-status=uncertain] [data-command-state]{color:#efab8e}
 .command-item{display:grid;grid-template-columns:minmax(0,2fr) minmax(5rem,1fr) auto auto;align-items:end;gap:8px}
 .command-item input{min-width:0}
 .command-item .command-note{display:flex;align-items:center;min-height:35px;white-space:nowrap}

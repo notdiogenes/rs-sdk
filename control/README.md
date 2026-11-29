@@ -136,14 +136,19 @@ Open **Temporary command** on a managed bot's card. Choose a bank deposit,
 bank withdrawal, or trade. Enter item names or IDs and exact quantities.
 Select **Noted** to withdraw banknotes or select a noted item from the backpack.
 For a trade, choose a second managed bot and carry the items in the sender's
-backpack. The sender walks to the recipient on the same floor.
+backpack. Fleet Desk checks the recipient's backpack capacity, sends the
+recipient to their nearest bank, then sends the giver to meet them there.
+Both bots need a route to the same floor. Fleet Desk verifies reachability and
+rechecks capacity before the trade opens.
 
 Both running activities must support safe checkpoints. Fleet Desk waits for
 the participating activities to yield, runs the command, and relaunches the
 prior activities. A plan keeps its step and credited time. Banking tries a
-visible bank first, then the closest known ground-floor banks. The dialog shows
-the last command and its outcome. An interrupted command is never replayed
-automatically.
+visible bank first, then the closest known ground-floor banks. Each participating
+bot's card shows its latest command, progress, and outcome after the dialog
+closes. Open that status to see the command again. Select **Run now** on a
+waiting command to stop the participating activities immediately and attempt the
+command with fresh game state. An interrupted command is never replayed automatically.
 
 Use a dashboard session or a control Bearer credential to POST JSON to
 `/bots/activity?view=command&bot=A%20Bohemian`. A trade body can be:
@@ -155,6 +160,9 @@ Use a dashboard session or a control Bearer credential to POST JSON to
 Use `action: "deposit"` or `action: "withdraw"` with the same item format for
 banking. GET the same URL for the latest command, including `waiting`, `running`,
 `succeeded`, `failed`, or `uncertain` status.
+GET `/bots/activity?view=command` for the latest command per bot.
+POST `{ "action": "run-now", "commandId": "ID" }` to the bot-specific URL to
+skip the checkpoint wait for that command.
 
 With a dashboard session, **Quests** shows one row per bot, total quest points
 below each bot's name, and one column per Quest Journal entry. The dashboard

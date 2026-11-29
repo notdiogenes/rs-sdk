@@ -46,7 +46,7 @@ type PendingTransition = {
     | { kind: 'release'; mode: 'safe' | 'now'; release: WorkerRelease; reviewed?: Step }
     | { kind: 'runtime'; mode: 'safe' | 'immediate'; stillAssigned: () => boolean;
         stopped?: Promise<{ ok: true } | { ok: false; error: unknown }> }
-    | { kind: 'command'; signal: AbortSignal; run: () => Promise<void>;
+    | { kind: 'command'; signal: AbortSignal; force?: AbortSignal; run: () => Promise<void>;
         resolve: () => void; reject: (error: unknown) => void }
 );
 type PlanJob = {
@@ -192,13 +192,13 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         return { job, running };
     }
 
-    async function runCommand(bot: string, signal: AbortSignal, run: () => Promise<void>) {
+    async function runCommand(bot: string, signal: AbortSignal, run: () => Promise<void>, force?: AbortSignal) {
         signal.throwIfAborted();
         const { job, running } = commandRun(bot);
         const done = Promise.withResolvers<void>();
         job.commandActive = true;
         job.pending = { kind: 'command', runId: running.runId, index: job.plan.index, planRevision: job.plan.revision,
-            signal, run, resolve: done.resolve, reject: done.reject };
+            signal, force, run, resolve: done.resolve, reject: done.reject };
         try { await done.promise; }
         finally { job.commandActive = false; }
     }
@@ -290,6 +290,14 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         } else if (running?.runId !== pending.runId) {
             cancelPending(job);
             return;
+        } else if (pending.kind === 'command' && pending.force?.aborted && !checkpointClosing(job)) {
+            backend.cancelCheckpoint?.(pending.runId);
+            pending.applying = true;
+            if (!await backend.stopForRuntimeMove?.(pending.runId)) {
+                cancelPending(job);
+                return;
+            }
+            job.cancel.signal.throwIfAborted();
         } else if (pending.kind === 'release' && pending.mode === 'now') {
             if (!backend.safeForUpdate?.()) {
                 job.updateMessage = 'The bot is busy or needs recovery. Try again at a safe point.';
@@ -405,7 +413,8 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                         cancelSupersededRuntimeMove(job);
                         const pending = job.pending;
                         if (pending?.kind === 'command' && pending.signal.aborted && !checkpointClosing(job)) cancelPending(job);
-                        if ((pending?.kind === 'runtime' && pending.stopped || pending && pending.kind !== 'release' &&
+                        if ((pending?.kind === 'runtime' && pending.stopped || pending?.kind === 'command' && pending.force?.aborted ||
+                            pending && pending.kind !== 'release' &&
                             !status.task && pending.attempt && status.lastTask?.updateId === pending.attempt)) {
                             const applied = await applyPending(job, backend, status);
                             if (applied) {

@@ -164,6 +164,9 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
     <div class="last-activity">
       <span>${currentActivity ? 'Current activity' : 'Last activity'}</span>${timestamp}<strong>${escape(activityDetail)}</strong>
     </div>
+    ${supportsTemporaryCommands ? `<button type="button" class="command-card-status" data-command-monitor="${name}" aria-haspopup="dialog" aria-controls="command-dialog" hidden>
+      <span data-command-label></span><strong data-command-state></strong><span data-command-detail></span>
+    </button>` : ''}
     <dl class="facts">
       ${fact('Heartbeat', timeAgo(now, bot.heartbeat))}
       ${fact('Elapsed', elapsedTime(now, managed?.startedAt), 'elapsed-value')}
@@ -450,7 +453,8 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <button type="button" data-remove-command-item>Remove</button>
   </div></template>
   <p id="command-status" role="status" aria-live="polite"></p>
-  <div class="dialog-actions"><button type="button" id="command-add-item">Add item</button><button type="submit" id="command-submit">Send command</button></div>
+  <div class="dialog-actions"><button type="button" id="command-add-item">Add item</button>
+    <button type="button" id="command-run-now" hidden>Run now</button><button type="submit" id="command-submit">Send command</button></div>
 </form></dialog>
 <dialog aria-labelledby="activity-title"><form class="dialog-body">
   <h2 id="activity-title"></h2>

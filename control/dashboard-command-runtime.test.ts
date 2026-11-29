@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { exactTradeOffer, resolveCommandItems } from './dashboard-command-actions';
+import { exactTradeOffer, resolveCommandItems, runFleetTrade, tradeCapacityIssue } from './dashboard-command-actions';
 import { dashboardCommands, parseFleetCommand } from './dashboard-commands';
 
 const trade = parseFleetCommand({ action: 'trade', partner: 'A Vagrant',
@@ -71,6 +71,38 @@ test('a failed handoff releases the other bot without starting the trade', async
     } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('Run now interrupts both participants of the exact waiting command and reports progress', async () => {
+    const dir = mkdtempSync(join(process.cwd(), '.fleet-command-test-'));
+    try {
+        const commands = dashboardCommands(dir);
+        const finish = Promise.withResolvers<void>();
+        const held: string[] = [];
+        const hold = (name: string) => ({ name, async hold(_signal: AbortSignal, run: () => Promise<void>, force: AbortSignal) {
+            await new Promise<void>(resolve => force.addEventListener('abort', () => resolve(), { once: true }));
+            held.push(name);
+            await run();
+        } });
+        const order = commands.submit(trade, [hold('A Bohemian'), hold('A Vagrant')], async ({ immediate, report }) => {
+            expect(immediate).toBe(true);
+            expect(held).toHaveLength(2);
+            report('Travelling to the recipient.');
+            await finish.promise;
+            return { status: 'succeeded', message: 'Traded the items.' };
+        });
+        expect(() => commands.runNow('A Pirate', order.id)).toThrow('no longer waiting');
+        expect(() => commands.runNow('A Bohemian', crypto.randomUUID())).toThrow('no longer waiting');
+        expect(commands.runNow('a vagrant', order.id)).toMatchObject({ id: order.id, immediate: true, status: 'waiting' });
+        await until(() => commands.latest('A Bohemian')?.status === 'running');
+        expect(commands.list()).toEqual(['A Bohemian', 'A Vagrant'].map(bot => ({
+            bot, command: expect.objectContaining({ id: order.id, status: 'running', message: 'Travelling to the recipient.' }),
+        })));
+        expect(() => commands.runNow('A Bohemian', order.id)).toThrow('no longer waiting');
+        finish.resolve();
+        await until(() => !commands.busy('A Bohemian'));
+        expect(commands.latest('A Vagrant')).toMatchObject({ status: 'succeeded', message: 'Traded the items.' });
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('command quantities are positive and noted transfers resolve and verify exact item IDs', () => {
     expect(parseFleetCommand({ action: 'deposit', items: [{ item: 'Shark', quantity: 0 }] })).toBeNull();
     expect(parseFleetCommand({ action: 'withdraw', items: [{ item: 'Shark', quantity: 1.5 }] })).toBeNull();
@@ -86,4 +118,60 @@ test('command quantities are positive and noted transfers resolve and verify exa
     expect(exactTradeOffer([{ ...note, count: note.count + 1 }], prepared)).toBe(false);
     expect(exactTradeOffer([note, shark], prepared)).toBe(false);
     expect(() => resolveCommandItems([shark], trade.items, false, notes)).toThrow('noted sharks');
+});
+
+test('recipient capacity accounts for separate items, new stacks, existing stacks and overflow', () => {
+    const fill = Array.from({ length: 27 }, (_, id) => ({ id, count: 1 }));
+    const note = { id: 386, name: 'Shark', quantity: 500 };
+    const shark = { id: 385, name: 'Shark', quantity: 2 };
+    const stackable = new Set([note.id]);
+    expect(tradeCapacityIssue(fill, [note], stackable)).toBeUndefined();
+    expect(tradeCapacityIssue(fill, [shark], stackable)).toBe('has 1 free backpack slot and needs 2 for this trade.');
+    expect(tradeCapacityIssue([...fill, { id: note.id, count: 1 }], [note], stackable)).toBeUndefined();
+    expect(tradeCapacityIssue([...fill, { id: shark.id, count: 1 }], [note], stackable)).toBe('has 0 free backpack slots and needs 1 for this trade.');
+    expect(tradeCapacityIssue([{ id: note.id, count: 2_147_483_646 }], [note], stackable))
+        .toBe('cannot fit 500 × Shark in the existing stack.');
+});
+
+test('the receiver reaches the bank before the sender travels and both verify the transfer', async () => {
+    const log: string[] = [];
+    const note = { id: 386, name: 'Shark', slot: 0, count: 500 };
+    const recipientInventory = Array.from({ length: 28 }, (_, id) => ({ id, count: 1 }));
+    const fixture = (name: string, sending: boolean, worldX: number) => {
+        const state = { player: { worldX, worldZ: 3300, level: 0 }, bank: { isOpen: false } };
+        return {
+            name,
+            sdk: {
+                getState: () => state,
+                getInventory: () => sending ? [note] : recipientInventory,
+                findNearbyPlayer: () => log.includes('sender reached the bank') ? { distance: 1 } : null,
+                async sendFindPath(x: number) {
+                    expect(x).toBe(3200);
+                    expect(log).toEqual(['receiver opened the bank', 'receiver closed the bank']);
+                    return { reachedDestination: true, waypoints: [] };
+                },
+                async waitForCondition(ready: (snapshot: typeof state) => boolean) { expect(ready(state)).toBe(true); },
+            },
+            bot: {
+                async openBank() { state.player.worldX = 3200; state.bank.isOpen = true; log.push('receiver opened the bank'); return { success: true }; },
+                async closeBank() { state.bank.isOpen = false; log.push('receiver closed the bank'); return { success: true }; },
+                async walkTo(x: number) { expect(x).toBe(3200); log.push('sender reached the bank'); return { success: true }; },
+                async trade(_partner: RegExp, options: { accept(offer: typeof note[]): boolean }) {
+                    expect(options.accept(sending ? [] : [note])).toBe(true);
+                    log.push(name + ' traded');
+                    return { success: true, gave: sending ? [note] : [], received: sending ? [] : [note] };
+                },
+            },
+        } as unknown as Parameters<typeof runFleetTrade>[0];
+    };
+    const giver = fixture('A Bohemian', true, 3100);
+    const receiver = fixture('A Vagrant', false, 3190);
+    const catalog = { notes: new Map([[385, 386]]), stackable: new Set([386]) };
+    const run = () => runFleetTrade(giver, receiver, trade.items, catalog, () => log.push('transfer started'), () => {});
+    await expect(run()).rejects.toThrow('A Vagrant has 0 free backpack slots and needs 1');
+    expect(log).toEqual([]);
+    recipientInventory.pop();
+    await expect(run()).resolves.toMatchObject({ status: 'succeeded' });
+    expect(log).toEqual(['receiver opened the bank', 'receiver closed the bank', 'sender reached the bank',
+        'transfer started', 'A Bohemian traded', 'A Vagrant traded']);
 });
