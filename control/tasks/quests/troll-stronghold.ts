@@ -149,6 +149,20 @@ function needsPrayerRefill(ctx: QuestContext) {
     return level >= 43 && prayerPoints(ctx) < Math.min(level, 35);
 }
 
+async function restoreHitpoints(ctx: QuestContext) {
+    const { sdk, bot } = ctx;
+    const player = position(ctx);
+    if (!player || player.hp > player.maxHp * 0.7) return;
+    while ((position(ctx)?.hp ?? 0) < player.maxHp * 0.9) {
+        // Normal food can only be eaten once its two-tick cooldown has passed.
+        await sdk.waitForTicks(3);
+        const food = sdk.findInventoryItem(questFood);
+        if (!food) break;
+        const eaten = await bot.eatFood(food);
+        if (!eaten.success) throw new Error(eaten.message);
+    }
+}
+
 async function restoreBeforeClimb(ctx: QuestContext) {
     const { sdk, bot } = ctx;
     if (needsPrayerRefill(ctx)) {
@@ -165,18 +179,8 @@ async function restoreBeforeClimb(ctx: QuestContext) {
         if (!restored || needsPrayerRefill(ctx)) throw new Error('The Burthorpe altar did not replenish enough Prayer for the route.');
     }
 
-    const p = position(ctx);
-    if (p && p.hp <= p.maxHp * 0.7) {
-        questPhase('troll-stronghold-heal', 'Restore hitpoints before climbing');
-        while ((position(ctx)?.hp ?? 0) < p.maxHp * 0.9) {
-            // Normal food can only be eaten once its two-tick cooldown has passed.
-            await sdk.waitForTicks(3);
-            const food = sdk.findInventoryItem(questFood);
-            if (!food) break;
-            const eaten = await bot.eatFood(food);
-            if (!eaten.success) throw new Error(eaten.message);
-        }
-    }
+    questPhase('troll-stronghold-heal', 'Restore hitpoints before climbing');
+    await restoreHitpoints(ctx);
 }
 
 async function returnSouthForSupplies(ctx: QuestContext) {
@@ -359,6 +363,7 @@ await runToolkitQuest('Troll Stronghold', journal, async ctx => {
     }
 
     questPhase('troll-stronghold-return', 'Return to Dunstan');
+    if (position(ctx)?.combat.inCombat === false) await restoreHitpoints(ctx);
     while ((current = region(ctx)) !== 'south') {
         const next = returnRoute[current] ?? climbRoute[current];
         if (!next) throw new Error('Could not find the return route from ' + current + '.');
