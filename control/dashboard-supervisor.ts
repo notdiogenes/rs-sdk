@@ -22,6 +22,8 @@ import { dashboardRuntimeGroups, type RuntimeGroup } from './dashboard-runtime-g
 import { createDashboardRuntimePools } from './dashboard-runtime-pools';
 import { dashboardRoster, type BotProfile } from './dashboard-roster';
 import { dashboardControlModes, type ControlMode } from './dashboard-control-mode';
+import { dashboardCommands, type FleetCommand } from './dashboard-commands';
+import { executeFleetCommand } from './dashboard-command-actions';
 
 export type Bot = {
     name: string;
@@ -46,7 +48,7 @@ export type ControlActivity = {
     failed?: boolean;
     waiting?: string;
 };
-export type Snapshot = { bots: Bot[]; checkedAt: string; supportsManualControl?: true; supportsAgentControl?: true };
+export type Snapshot = { bots: Bot[]; checkedAt: string; supportsManualControl?: true; supportsAgentControl?: true; supportsTemporaryCommands?: true };
 export type ManagedProfile = BotProfile & { worker?: ReturnType<typeof dashboardDemo> };
 type PrimaryFleet = { status: ControllerStatus; frame?: FleetStateFrame };
 
@@ -62,6 +64,7 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
     const recordStats = dashboardFleetStats(runtimeDir);
     const groupStore = dashboardRuntimeGroups(runtimeDir);
     const controlModes = dashboardControlModes(join(runtimeDir, 'manual-control.sqlite'));
+    const commands = dashboardCommands(runtimeDir);
     const manualControlEnabled = (bot: string) => controlModes.current(bot) !== 'managed';
     const pools = createDashboardRuntimePools({
         dependencies: join(dirname(botsDir), 'server/webclient/node_modules'),
@@ -167,6 +170,32 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
         return worker;
     }
 
+    async function submitCommand(profile: ManagedProfile, command: FleetCommand) {
+        const profiles: [ManagedProfile, ...ManagedProfile[]] = [profile];
+        if (command.action === 'trade') {
+            const partner = await botProfile(command.partner);
+            if (!partner || partner.name.toLowerCase() === profile.name.toLowerCase()) {
+                throw new PlanEditConflict('Choose a different Fleet Desk bot as the trade recipient.');
+            }
+            profiles.push(partner);
+            command = { ...command, partner: partner.name };
+        }
+        const participant = ({ name, worker }: ManagedProfile) => {
+            if (manualControlEnabled(name) || takingOffline.has(name) || commands.busy(name) || botCommands.has(name.toLowerCase())) {
+                throw new PlanEditConflict(`${name} is already under another command or control mode.`);
+            }
+            const controller = plans.active(name) ? plans : worker;
+            if (!controller) throw new PlanEditConflict(`${name} needs a running Fleet Desk activity.`);
+            controller.checkCommand(name);
+            return { name, hold: (signal: AbortSignal, run: () => Promise<void>) => controller.runCommand(name, signal, run) };
+        };
+        const [first, ...others] = profiles;
+        return commands.submit(command, [participant(first), ...others.map(participant)], async () => {
+            await pathfinding?.ensureReady();
+            return executeFleetCommand(command, profiles, pathfinding?.socket);
+        });
+    }
+
     async function releaseIdlePrimary(profile: BotProfile, primary: ControllerStatus | null, signal: AbortSignal) {
         signal.throwIfAborted();
         if (primary?.bot?.toLowerCase() === profile.name.toLowerCase()) {
@@ -217,6 +246,7 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
             const profile = await botProfile(name);
             if (!profile) return reply({ error: 'Bot profile not found.' }, 404);
             const body = request.method === 'POST' ? await request.clone().json().catch(() => null) : null;
+            if (request.method === 'POST' && commands.busy(profile.name)) return reply({ error: 'A temporary command is active.' }, 409);
             if (controlModes.current(profile.name) === 'agent' && request.method === 'POST') {
                 return reply({ error: 'Manage this activity through Agent control.' }, 409);
             }
@@ -308,6 +338,7 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
                     (current?.backend ?? 'bun') === (target?.backend ?? 'bun');
             };
             const worker = profile.worker ?? rosterControllers.get(bot.toLowerCase());
+            if (commands.busy(bot)) return { bot, status: 'assigned', message: 'Applies at the next launch after the temporary command.' };
             const planRun = plans.activeUpdate(bot).running;
             const run = planRun ?? worker?.standaloneActivity()?.running;
             if (manualControlEnabled(bot)) return { bot, status: 'assigned', message: 'Applies after Manual control is turned off and an activity starts.' };
@@ -342,6 +373,7 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
     }
 
     async function takeOffline(profile: ManagedProfile) {
+        if (commands.busy(profile.name)) throw new PlanEditConflict('A temporary command is active.');
         if (manualControlEnabled(profile.name)) throw new Error('This bot is under Manual control.');
         takingOffline.add(profile.name);
         try {
@@ -372,6 +404,7 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
     function setControlMode(profile: ManagedProfile, mode: ControlMode, expected: ControlMode) {
         const bot = profile.name;
         return sequenceCommand(bot, async () => {
+            if (commands.busy(bot)) throw new PlanEditConflict('A temporary command is active.');
             const current = controlModes.current(bot);
             if (current !== expected) throw new PlanEditConflict('The control mode changed. Refresh Fleet Desk and try again.');
             if (mode === current) return;
@@ -402,9 +435,12 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
     }
 
     async function inventoryController(profile: ManagedProfile, status?: ControllerStatus | null) {
+        if (commands.busy(profile.name)) return undefined;
         const local = profile.worker?.inventoryClient();
-        if (local) return async (command: InventoryCommand) =>
-            inventoryActionResponse(await local.inventory.send(local.process, command));
+        if (local) return (command: InventoryCommand) => sequenceCommand(profile.name, async () => {
+            if (commands.busy(profile.name)) return Response.json({ error: 'A temporary command is active.' }, { status: 409 });
+            return inventoryActionResponse(await local.inventory.send(local.process, command));
+        });
         const primary = status === undefined ? await primaryStatus().catch(() => null) : status;
         if (primary?.bot !== profile.name || !primary.client?.inventoryActions || primary.client.stopping) return undefined;
         return (command: InventoryCommand) =>
@@ -530,7 +566,7 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
         const minimum = after === undefined ? 0 : Math.floor(Math.min(now, after) / 1000) * 1000 + 1000;
         if (minimum > now) await Bun.sleep(minimum - now);
         const result = cached && Date.now() < expiresAt && Date.parse(cached.checkedAt) >= minimum ? cached : await refreshSnapshot();
-        return { ...result, supportsManualControl: true, supportsAgentControl: true, bots: result.bots.map((bot): Bot => {
+        return { ...result, supportsManualControl: true, supportsAgentControl: true, supportsTemporaryCommands: true, bots: result.bots.map((bot): Bot => {
             const controlMode = controlModes.current(bot.name);
             return controlMode === 'managed' ? bot : {
                 ...bot, controlMode, manualControl: true, status: 'Offline', activity: '—',
@@ -570,6 +606,7 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
             offline: profile => sequenceCommand(profile.name, () => takeOffline(profile)),
         },
         controlMode: { current: controlModes.current, set: setControlMode, activity: handleAgentActivity },
+        commands: { latest: commands.latest, busy: commands.busy, submit: submitCommand },
         botProfile, botRoster, plans, demo, sessions, monitor, managedWorkers, inventory, inventoryController,
         parseInventoryCommand, recordStats, botDiagnostics, diagnostics, dashboardQuestPoints, handleBotActivity, updateSource: updates,
         standaloneUpdates: {

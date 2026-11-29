@@ -114,7 +114,7 @@ function cardAction(label: string, icon: FleetActionIcon, attributes: string) {
 }
 
 function card(bot: Bot, category: Group, reason: string, managed: ControlActivity | undefined, now: number,
-    reportedActivity: LastActivity | undefined, supportsManualControl: boolean, supportsAgentControl: boolean) {
+    reportedActivity: LastActivity | undefined, supportsManualControl: boolean, supportsAgentControl: boolean, supportsTemporaryCommands: boolean) {
     const name = escape(bot.name);
     const mode = bot.controlMode ?? (bot.manualControl ? 'manual' : 'managed');
     const waiting = category === 'idle' && (managed?.waiting === reason || passivePickpocketActivity(reason));
@@ -183,6 +183,8 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
         ${cardAction('Runtime group', 'runtime', `data-runtime-bot="${name}" aria-haspopup="dialog" aria-controls="runtime-dialog"`)}
         ${cardAction('Diagnostics and audit history', 'audit', `data-audit-bot="${name}" aria-haspopup="dialog" aria-controls="audit-dialog"`)}
         ${cardAction('Bank', 'bank', `data-bank="${name}"`)}
+        ${supportsTemporaryCommands && mode === 'managed' ? cardAction('Temporary command', 'command',
+            `data-command-bot="${name}" aria-haspopup="dialog" aria-controls="command-dialog"`) : ''}
         ${planButton}
         ${manualButton}
         ${agentButton}
@@ -217,7 +219,8 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
           <h2 class="${id}">${label}</h2><span class="count">${members.length}</span>
           ${id === 'attention' ? '<small>Review activity and connection status</small>' : ''}
           </div><div class="grid">${members.map(({ bot, category, reason, managed, reportedActivity }) =>
-            card(bot, category, reason, managed, now, reportedActivity, data?.supportsManualControl === true, data?.supportsAgentControl === true)).join('')}</div></section>`;
+            card(bot, category, reason, managed, now, reportedActivity, data?.supportsManualControl === true,
+                data?.supportsAgentControl === true, data?.supportsTemporaryCommands === true)).join('')}</div></section>`;
     }).join('');
     const rowList = roster.map(({ bot, category }) => ({
         name: bot.name, category, hiscore: questHiscore(bot.name),
@@ -434,6 +437,21 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   <p id="bank-item-detail" class="inventory-item-detail" aria-live="polite" hidden></p>
   <button type="button" id="bank-back" hidden>All bank snapshots</button>
 </div></dialog>
+<dialog id="command-dialog" aria-labelledby="command-title"><form class="dialog-body" id="command-form">
+  <div class="dialog-header"><h2 id="command-title">Temporary command</h2><button type="button" data-close>Close</button></div>
+  <label>Action <select id="command-action"><option value="deposit">Deposit at bank</option><option value="withdraw">Withdraw from bank</option><option value="trade">Trade with a bot</option></select></label>
+  <label id="command-partner-field" hidden>Recipient <input id="command-partner" list="command-bots" maxlength="12" autocomplete="off" disabled></label>
+  <datalist id="command-bots"></datalist>
+  <div id="command-items"></div>
+  <template id="command-item-template"><div class="command-item">
+    <label>Item name or ID <input data-command-item maxlength="100" required></label>
+    <label>Quantity <input type="number" data-command-quantity min="1" max="2147483646" step="1" required></label>
+    <label class="command-note"><input type="checkbox" data-command-noted> Noted</label>
+    <button type="button" data-remove-command-item>Remove</button>
+  </div></template>
+  <p id="command-status" role="status" aria-live="polite"></p>
+  <div class="dialog-actions"><button type="button" id="command-add-item">Add item</button><button type="submit" id="command-submit">Send command</button></div>
+</form></dialog>
 <dialog aria-labelledby="activity-title"><form class="dialog-body">
   <h2 id="activity-title"></h2>
   <p role="status" aria-live="polite"></p>

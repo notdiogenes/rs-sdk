@@ -130,6 +130,32 @@ Use a dashboard session or a control Bearer credential. Per-bot diagnostics
 and the plan API also report `controlMode`. Agent-run activity starts and
 handoffs are recorded in the audit.
 
+### Temporary commands
+
+Open **Temporary command** on a managed bot's card. Choose a bank deposit,
+bank withdrawal, or trade. Enter item names or IDs and exact quantities.
+Select **Noted** to withdraw banknotes or select a noted item from the backpack.
+For a trade, choose a second managed bot and carry the items in the sender's
+backpack. The sender walks to the recipient on the same floor.
+
+Both running activities must support safe checkpoints. Fleet Desk waits for
+the participating activities to yield, runs the command, and relaunches the
+prior activities. A plan keeps its step and credited time. Banking tries a
+visible bank first, then the closest known ground-floor banks. The dialog shows
+the last command and its outcome. An interrupted command is never replayed
+automatically.
+
+Use a dashboard session or a control Bearer credential to POST JSON to
+`/bots/activity?view=command&bot=A%20Bohemian`. A trade body can be:
+
+```json
+{"action":"trade","partner":"A Vagrant","items":[{"item":"Shark","quantity":500,"noted":true}]}
+```
+
+Use `action: "deposit"` or `action: "withdraw"` with the same item format for
+banking. GET the same URL for the latest command, including `waiting`, `running`,
+`succeeded`, `failed`, or `uncertain` status.
+
 With a dashboard session, **Quests** shows one row per bot, total quest points
 below each bot's name, and one column per Quest Journal entry. The dashboard
 keeps each account's most recent observed journal,

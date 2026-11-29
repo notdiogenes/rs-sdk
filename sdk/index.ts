@@ -211,7 +211,6 @@ export class BotSDK {
     private connectPromise: Promise<void> | null = null;
     private sdkClientId: string;
     private temporaryDoorBlocks = new TemporaryDoorBlocklist();
-    private readonly pathfindingSocket = process.env.RS_PATHFINDING_SOCKET;
 
     /** True once the gateway has accepted our credentials (sdk_connected received). */
     private authenticated = false;
@@ -225,6 +224,7 @@ export class BotSDK {
     constructor(config: SDKConfig) {
         this.config = {
             botUsername: config.botUsername,
+            pathfindingSocket: config.pathfindingSocket ?? process.env.RS_PATHFINDING_SOCKET ?? '',
             password: config.password || '',
             gatewayUrl: config.gatewayUrl || '',
             host: config.host || 'localhost',
@@ -1808,7 +1808,7 @@ export class BotSDK {
 
     /** Find a route synchronously in standalone mode. Hosted tasks use sendFindPath(). */
     findPath(destX: number, destZ: number, maxWaypoints: number = 500): PathfindingResult {
-        if (this.pathfindingSocket) {
+        if (this.config.pathfindingSocket) {
             return { success: false, waypoints: [], error: 'Shared pathfinding requires sendFindPath()' };
         }
         const state = this.getState();
@@ -1878,7 +1878,7 @@ export class BotSDK {
      * Hosted tasks use sendBlockDoorTemporarily().
      */
     blockDoorTemporarily(level: number, x: number, z: number, ttlMs: number = 30_000): boolean {
-        if (this.pathfindingSocket) return false;
+        if (this.config.pathfindingSocket) return false;
         const door = localPathfinding().getDoorAt(level, x, z);
         if (!door) return false;
         this.temporaryDoorBlocks.block(door, ttlMs);
@@ -1892,8 +1892,8 @@ export class BotSDK {
 
     /** Temporarily exclude a known door from this bot's route requests. */
     async sendBlockDoorTemporarily(level: number, x: number, z: number, ttlMs: number = 30_000): Promise<boolean> {
-        if (!this.pathfindingSocket) return this.blockDoorTemporarily(level, x, z, ttlMs);
-        const { door } = await requestPathfinding(this.pathfindingSocket, { type: 'door', level, x, z });
+        if (!this.config.pathfindingSocket) return this.blockDoorTemporarily(level, x, z, ttlMs);
+        const { door } = await requestPathfinding(this.config.pathfindingSocket, { type: 'door', level, x, z });
         if (!door) return false;
         this.temporaryDoorBlocks.block(door, ttlMs);
         return true;
@@ -1904,7 +1904,7 @@ export class BotSDK {
         const player = this.getState()?.player;
         if (!player) return { success: false, waypoints: [], error: 'No player state available' };
 
-        if (!this.pathfindingSocket) {
+        if (!this.config.pathfindingSocket) {
             const result = this.findPath(destX, destZ, maxWaypoints);
             const pathfinding = localPathfinding();
             if (result.waypoints.length) result.doors = pathfinding.findDoorsAlongPath(result.waypoints);
@@ -1913,7 +1913,7 @@ export class BotSDK {
         }
 
         try {
-            const route = await requestPathfinding(this.pathfindingSocket, {
+            const route = await requestPathfinding(this.config.pathfindingSocket, {
                 type: 'route', level: player.level, srcX: player.worldX, srcZ: player.worldZ,
                 destX, destZ, maxWaypoints, blockedDoors: this.temporaryDoorBlocks.active(),
             });
@@ -1932,8 +1932,8 @@ export class BotSDK {
     async canRouteToTile(
         level: number, srcX: number, srcZ: number, destX: number, destZ: number, maxWaypoints: number
     ): Promise<boolean> {
-        if (this.pathfindingSocket) {
-            const route = await requestPathfinding(this.pathfindingSocket, {
+        if (this.config.pathfindingSocket) {
+            const route = await requestPathfinding(this.config.pathfindingSocket, {
                 type: 'route', level, srcX, srcZ, destX, destZ, maxWaypoints,
             });
             const end = route.waypoints.at(-1);

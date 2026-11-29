@@ -18,9 +18,8 @@ case "$role" in
         )
         ;;
     worker)
-        # Activate the new runtime handoff behavior with a controlled restart.
         # ExecStartPost records the new stamp after the service starts.
-        worker_stamp_version='Fleet Desk worker restart inputs v10'
+        worker_stamp_version='Fleet Desk worker restart inputs v11'
         if [[ "$3" == changed ]]; then
             if [[ ! -r "$stamp" ]] || ! IFS= read -r installed_version < "$stamp" ||
                 [[ "$installed_version" != "$worker_stamp_version" ]]; then
@@ -39,6 +38,9 @@ case "$role" in
             "$source_dir/dashboard-audit-insights.ts" "$source_dir/dashboard-last-activity.ts" "$source_dir/hosted-bot.ts"
             "$source_dir/dashboard-fleet-stats.ts" "$source_dir/dashboard-quests.ts"
             "$source_dir/dashboard-demo.ts" "$source_dir/dashboard-roster.ts" "$source_dir/dashboard-plan-runner.ts"
+            "$source_dir/dashboard-commands.ts" "$source_dir/dashboard-command-actions.ts" "$source_dir/bank-locations.ts"
+            "$source_dir/../sdk/actions.ts" "$source_dir/../sdk/index.ts" "$source_dir/../sdk/trade-helpers.ts"
+            "$source_dir/../server/content/pack/obj.pack"
             "$source_dir/dashboard-runtime-groups.ts" "$source_dir/dashboard-runtime-pools.ts"
             "$source_dir/runtime-task-host.ts" "$source_dir/runtime-task-worker.ts"
             "$source_dir/../sdk/audit-trace.ts"

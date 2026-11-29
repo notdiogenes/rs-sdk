@@ -264,3 +264,40 @@ test('pause drains the in-flight runtime stop without a second stop or replaying
         expect(run.started).toHaveLength(1);
     } finally { gate.resolve(); await run.close(); }
 }, 13_000);
+
+test('a temporary command holds the plan at the accepted checkpoint and resumes its credited time and release', async () => {
+    const run = fixture();
+    const finishCommand = Promise.withResolvers<void>();
+    let commandStarted = false;
+    try {
+        run.manager.start(bot, parseSteps([{ task: 'pickpocket-men', finish: { type: 'minutes', minutes: 30 } }]));
+        await until(() => run.started.length === 1);
+        run.channel.receive({ type: 'fleet-update-supported' });
+        run.settings.safe = true;
+        const command = run.manager.runCommand(bot, AbortSignal.timeout(20_000), async () => {
+            commandStarted = true;
+            await finishCommand.promise;
+        });
+        await until(() => run.messages.length === 1);
+        const id = run.messages[0]!.id;
+        run.channel.receive({ type: 'fleet-update-ready', id });
+        await until(() => run.messages.length === 2);
+        expect(commandStarted).toBe(false);
+        expect(run.messages[1]).toEqual({ type: 'fleet-update-commit', id });
+        run.channel.receive({ type: 'fleet-update-accepted', id });
+        const saved = run.manager.get(bot)!;
+        run.settings.release = laterRelease;
+        run.end({ updateId: id });
+        await until(() => commandStarted);
+        await Bun.sleep(2700);
+        expect(run.started).toHaveLength(1);
+        expect(run.manager.get(bot)).toMatchObject({ index: saved.index, revision: saved.revision, elapsedMs: saved.elapsedMs, status: 'running' });
+        finishCommand.resolve();
+        await command;
+        await until(() => run.started.length === 2);
+        expect(run.started[1]).toMatchObject({ task: 'pickpocket-men', revision: originalRelease.revision, elapsedMs: saved.elapsedMs });
+    } finally {
+        finishCommand.resolve();
+        await run.close();
+    }
+}, 22_000);
