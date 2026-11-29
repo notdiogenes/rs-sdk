@@ -132,21 +132,29 @@ handoffs are recorded in the audit.
 
 ### Temporary commands
 
-Open **Temporary command** on a managed bot's card. Choose a bank deposit,
-bank withdrawal, trade, or **Travel to**. For travel, enter X and Y (world Z)
+Open **Current inventory**, **Bank**, or **Temporary command** on a bot's card
+to use the shared inventory and bank window. Inventory and Bank open their
+respective tabs. On a managed bot, select an inventory item to fill a deposit
+draft or select a saved bank stack to fill a withdrawal draft. The command
+sequence stays in view when switching tabs. Inventory's immediate **Eat** and
+**Drop** controls remain in the selected item panel.
+
+Choose a bank deposit, bank withdrawal, trade, or **Travel to**.
+For travel, enter X and Y (world Z)
 or choose a bank preset to fill the coordinates. Custom coordinates are on
 the bot's current floor. Bank presets are on the ground floor. Fleet Desk
 verifies arrival at the exact tile before resuming the prior activity.
 For item commands, enter item names or IDs and exact quantities.
 Select **Noted** to withdraw banknotes or select a noted item from the backpack.
-For a deposit that can wait, select **Queue until bank is available**. The
+For a deposit that can wait, select **Wait for bank**. The
 bot keeps running its activity while Fleet Desk checks for a nearby banker,
 booth, or chest. When the bot is at a bank and can yield, Fleet Desk submits
 the deposit through the usual safe checkpoint. The queue survives a supervisor
 restart and stays visible on the bot card. Select **Cancel queued deposit**
 in the command dialog to remove it before it is submitted.
 Use **Add action** to stage the action in the editor and open the fields for
-another. **Send actions** queues the sequence in the order shown. Each action
+another. **Review & send** shows the items, quantities, and order before
+submitting. Each action
 uses the normal safe-checkpoint handoff, and Fleet Desk waits for success and
 resumption before submitting the next action. A failed or unconfirmed action
 stops the sequence. Select **Wait for bank** on a staged deposit to defer that
