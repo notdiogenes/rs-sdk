@@ -1,9 +1,10 @@
 import { leaveGnomeStronghold } from '../gnome-stronghold';
+import { auditEvent } from '../../../sdk/audit-trace';
 import { PRAYER_INDICES } from '../../../sdk/types';
 import { crossAt, hasItem, leaveTenzingHut, openTenzingHut, position, reachDenulth, travel, type Tile } from './burthorpe-quest';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood, questSkill, withQuestProtection } from './quest-combat';
 import { continueDialog, prepareQuestStep, questPhase, readQuest, talk, waitForQuestJournal, type QuestContext } from './shared';
-import { runToolkitQuest, toolkitJournal } from './toolkit-quest';
+import { runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 
 const journal = 191;
 const deathPlateau = 8438;
@@ -139,22 +140,65 @@ function protectedFight(ctx: QuestContext, fight: typeof dadFight) {
     return { threat, plan: planQuestFight(ctx, threat), stillProtected: () => !usingPrayer || meleePrayer() };
 }
 
+function prayerPoints(ctx: QuestContext) {
+    return ctx.sdk.getPrayerState()?.prayerPoints ?? 0;
+}
+
+function needsPrayerRefill(ctx: QuestContext) {
+    const level = questSkill(ctx, 'Prayer');
+    return level >= 43 && prayerPoints(ctx) < Math.min(level, 35);
+}
+
+async function restoreBeforeClimb(ctx: QuestContext) {
+    const { sdk, bot } = ctx;
+    const p = position(ctx);
+    if (p && p.hp <= p.maxHp * 0.7) {
+        while ((position(ctx)?.hp ?? 0) < p.maxHp * 0.9) {
+            const food = sdk.findInventoryItem(questFood);
+            if (!food) break;
+            const eaten = await bot.eatFood(food);
+            if (!eaten.success) throw new Error(eaten.message);
+        }
+    }
+    if (!needsPrayerRefill(ctx)) return;
+    questPhase('troll-stronghold-prayer', 'Recharge Prayer at the Burthorpe altar');
+    const [x, z] = [2932, 3513];
+    await travel(ctx, [x, z], 2);
+    const altar = await toolkitLoc(ctx, x, z, [411]);
+    const before = prayerPoints(ctx);
+    const action = await bot.interactLoc(altar, /^pray-at$/i);
+    const restored = await sdk.waitForCondition(() => prayerPoints(ctx) > before, 8000, { expectedTimeout: true })
+        .catch(() => null);
+    const after = prayerPoints(ctx);
+    auditEvent('check', 'troll-stronghold-prayer-restored', { before, after, outcome: restored ? 'complete' : 'failed', message: action.message });
+    if (!restored || needsPrayerRefill(ctx)) throw new Error('The Burthorpe altar did not replenish enough Prayer for the route.');
+}
+
+async function returnSouthForSupplies(ctx: QuestContext) {
+    while (region(ctx) !== 'south') {
+        const current = region(ctx);
+        const next = returnRoute[current];
+        if (!next) throw new Error('Could not return from ' + current + ' to replenish Prayer.');
+        if (current === 'plateau') await readyBoots(ctx, false);
+        await pass(ctx, next);
+    }
+}
+
 async function defeatDad(ctx: QuestContext, accepted: boolean) {
     const { sdk } = ctx;
     questPhase('troll-stronghold-dad', 'Defeat Dad in the arena');
-    await withQuestProtection(ctx, ['protect_from_melee'], async () => {
-        await travel(ctx, [2908, 3614]);
-        const { threat, plan, stillProtected } = protectedFight(ctx, dadFight);
-        if (!accepted) {
-            const approached = await ctx.bot.talkTo(/^(dad|troll champion)$/i);
-            if (approached.success || sdk.getDialog()?.isOpen) {
-                await continueDialog(ctx, [/i accept your challenge/i, ...doneTalking]);
-            } else {
-                // On a resumed fight Dad may already be aggressive and refuse to talk.
-                const current = sdk.getNearbyNpcs().find(npc => npc.id === dadId);
-                if (!current?.inCombat && !position(ctx)?.combat.inCombat) throw new Error(approached.message);
-            }
+    await travel(ctx, [2908, 3614]);
+    if (!accepted) {
+        const approached = await ctx.bot.talkTo(/^(dad|troll champion)$/i);
+        if (approached.success || sdk.getDialog()?.isOpen) {
+            await continueDialog(ctx, [/i accept your challenge/i, ...doneTalking]);
+        } else {
+            const current = sdk.getNearbyNpcs().find(npc => npc.id === dadId);
+            if (!current?.inCombat && !position(ctx)?.combat.inCombat) throw new Error(approached.message);
         }
+    }
+    await withQuestProtection(ctx, ['protect_from_melee'], async () => {
+        const { threat, plan, stillProtected } = protectedFight(ctx, dadFight);
         const state = await sdk.waitForCondition(s => !!availableQuestTarget(s, dadId), 10_000);
         const target = availableQuestTarget(state, dadId)!;
         // The journal flag is set when the surrender dialogue is queued.
@@ -262,7 +306,13 @@ await runToolkitQuest('Troll Stronghold', journal, async ctx => {
     let current = region(ctx);
     let stage = await journalState(ctx);
     if (!stage.godricFreed && questSkill(ctx, 'Agility') < 15) throw new Error('Troll Stronghold needs 15 Agility.');
+    if (!stage.dadDefeated && ['plateau', 'band', 'shortcut', 'mid', 'east', 'arena'].includes(current) && needsPrayerRefill(ctx)) {
+        questPhase('troll-stronghold-prayer-retreat', 'Return from the cliffs to replenish Prayer');
+        await returnSouthForSupplies(ctx);
+        current = region(ctx);
+    }
     if (current === 'south' && !stage.godricFreed) {
+        await restoreBeforeClimb(ctx);
         await prepareDeparture(ctx);
         if (readQuest(ctx, journal) === 'not-started') {
             await reachDenulth(ctx);
