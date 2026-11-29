@@ -29,6 +29,7 @@ export type CommandRecord = {
 
 type Participant = {
     name: string;
+    idle?: boolean;
     hold(signal: AbortSignal, run: () => Promise<void>, force: AbortSignal): Promise<void>;
 };
 
@@ -121,8 +122,11 @@ export function dashboardCommands(directory: string) {
         execute: (execution: CommandExecution) => Promise<CommandOutcome>, bankOnly?: true) {
         const bots = participants.map(({ name }) => name);
         if (bots.some(busy)) throw new Error('A participating bot already has a temporary command.');
-        const record: CommandRecord = { id: randomUUID(), bot: participants[0].name, command, status: 'waiting',
-            message: 'Waiting for the running activities to reach safe checkpoints.' };
+        const idle = participants.filter(participant => participant.idle).length;
+        const message = idle === participants.length ? 'Preparing the game clients.'
+            : idle ? 'Preparing game clients and waiting for safe checkpoints.'
+                : 'Waiting for the running activities to reach safe checkpoints.';
+        const record: CommandRecord = { id: randomUUID(), bot: participants[0].name, command, status: 'waiting', message };
         save(bots, record);
         for (const bot of bots) running.set(bot.toLowerCase(), record.id);
         const force = new AbortController();

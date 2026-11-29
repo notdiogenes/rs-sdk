@@ -3838,10 +3838,12 @@
         showInventoryAction();
         resetCommandDraft();
         renderStagedActions();
-        const names = roster.filter(row => row.name !== bot && row.category === 'active').map(row => {
+        const names = cards.flatMap(card => {
+            const name = card.querySelector('[data-command-bot]')?.dataset.commandBot;
+            if (!name || name === bot) return [];
             const option = document.createElement('option');
-            option.value = row.name;
-            return option;
+            option.value = name;
+            return [option];
         });
         commandDialog.querySelector('#command-bots').replaceChildren(...names);
         commandDialog.querySelector('#workspace-account').textContent = bot;

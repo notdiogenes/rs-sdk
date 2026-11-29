@@ -649,6 +649,57 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         return { running: task, activeClient: client, options: task.standalone.options };
     }
 
+    function checkIdleCommand(bot: string) {
+        if (!canLaunch(bot) || busy || offlining || commandInProgress || startingPlanTask || standaloneUpdate ||
+            task || (client && (client.stopping || client.process.exitCode !== null)) || actions.dashboardActivity(status(bot)).starting) {
+            throw new Error(`${bot} has an activity or client operation in progress.`);
+        }
+    }
+
+    async function runIdleCommand(bot: string, signal: AbortSignal, run: () => Promise<void>, primaryClient: boolean) {
+        signal.throwIfAborted();
+        checkIdleCommand(bot);
+        commandInProgress = true;
+        const epoch = clientEpoch;
+        let temporary: ManagedClient | undefined;
+        try {
+            if (!client && !primaryClient) {
+                const sample = await hostedBotState(bot, workingDir, !!roster?.created);
+                if (sample?.state?.inGame && sample.botStatus !== 'dead' && sample.botStatus !== 'stale' && isFreshBotState(sample.stateAge)) {
+                    throw new Error(`${bot} already has a live game client outside Fleet Desk.`);
+                }
+                await mkdir(writableDir, { recursive: true, mode: 0o700 });
+                signal.throwIfAborted();
+                if (offlining || epoch !== clientEpoch) throw new Error(`${bot} is being taken offline.`);
+                temporary = startClient(bot);
+            }
+            if (temporary) {
+                const deadline = Date.now() + 75_000;
+                let tick: number | undefined;
+                for (;;) {
+                    signal.throwIfAborted();
+                    requireCurrentClient(temporary, epoch);
+                    const frame = temporary.feed.state();
+                    if (frame?.state.inGame && frame.state.player && isFreshBotState(Date.now() - frame.at)) {
+                        if (tick !== undefined && frame.state.tick !== tick) break;
+                        tick = frame.state.tick;
+                    }
+                    if (Date.now() >= deadline) throw new Error(`${bot} did not finish logging in for the command.`);
+                    await Bun.sleep(250);
+                }
+            }
+            signal.throwIfAborted();
+            await run();
+        } finally {
+            try {
+                if (temporary) {
+                    await stopProcess(temporary, 'SIGINT');
+                    await temporary.settled;
+                }
+            } finally { commandInProgress = false; }
+        }
+    }
+
     async function runCommand(bot: string, signal: AbortSignal, run: () => Promise<void>, force?: AbortSignal, bankOnly?: true) {
         signal.throwIfAborted();
         const { running, activeClient, options } = commandActivity(bot);
@@ -903,6 +954,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         activeBackend: () => client?.process.backend ?? 'bun',
         activeGroupId: () => client?.process.exitCode === null ? client.process.groupId ?? null : null,
         takeOffline, handoffToAgent, runCommand, checkCommand: (bot: string) => { commandActivity(bot); },
+        checkIdleCommand, runIdleCommand,
         monitoredProcesses, monitorTimeline, standaloneActivity, requestStandaloneRelaunch, requestStandaloneUpdate, cancelStandaloneUpdate, ...actions,
     };
 }

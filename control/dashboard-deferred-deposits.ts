@@ -146,9 +146,6 @@ export function deferredDeposits(directory: string, call: RuntimeCall, observe =
             }
             if (await call('commandBusy', bot)) return;
             if (await call('controlMode', bot) !== 'managed') return;
-            const running = (await call('activeUpdate', bot)).running;
-            if (!running?.supported && !(await call('standaloneUpdates')).some(activity =>
-                activity.bot === bot && activity.running.supported)) return;
             if (record.waitingForBank && !await bankAvailable(bot)) return;
             const dispatching = Date.now();
             const dispatch = { ...record, dispatchKey: crypto.randomUUID() };
@@ -162,8 +159,9 @@ export function deferredDeposits(directory: string, call: RuntimeCall, observe =
                 await call(operation, bot, command);
             } catch (error) {
                 if (error instanceof Error && (error.name === 'PlanEditConflict' ||
+                    error.message.endsWith('needs a running activity with an available safe checkpoint.') ||
                     (record.waitingForBank && error.message === 'Incompatible Fleet Desk runtime operation.'))) {
-                    // An older runtime rejects an unsupported bank handoff without starting it.
+                    // These rejections, including those from older runtimes, happen before execution.
                     replace({ data: JSON.stringify(dispatch), dispatching }, record);
                 }
             }

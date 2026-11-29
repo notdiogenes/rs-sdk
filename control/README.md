@@ -168,9 +168,12 @@ sends the recipient to their nearest bank, then sends the giver to meet them the
 Both bots need a route to the same floor. Fleet Desk verifies reachability and
 rechecks capacity before the trade opens.
 
-Both running activities must support safe checkpoints. Fleet Desk waits for
-the participating activities to yield, runs the command, and relaunches the
-prior activities. A plan keeps its step and credited time. Banking tries a
+Participating bots can be running, idle, or logged out. Fleet Desk waits for
+running activities to yield at a safe checkpoint and relaunches them afterward.
+Idle bots use the client they already have. Fleet Desk logs in a logged-out bot
+for the action and logs it out afterward. A **Wait for bank** action remains
+queued until Fleet Desk observes a usable bank near the bot. A plan keeps its step
+and credited time. Banking tries a
 visible bank first, then the closest known ground-floor banks. Each participating
 bot's card shows command progress after the dialog closes and clears the result
 once that bot's activity resumes. The command dialog keeps the latest result.

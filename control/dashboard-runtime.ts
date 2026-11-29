@@ -180,15 +180,30 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
             profiles.push(partner);
             command = { ...command, partner: partner.name };
         }
-        const participant = ({ name, worker }: ManagedProfile) => {
+        const primary = await primaryStatus().catch(() => null);
+        const participant = (entry: ManagedProfile) => {
+            const { name } = entry;
             if (manualControlEnabled(name) || takingOffline.has(name) || commands.busy(name) || botCommands.has(name.toLowerCase())) {
                 throw new PlanEditConflict(`${name} is already under another command or control mode.`);
             }
-            const controller = plans.active(name) ? plans : worker;
-            if (!controller) throw new PlanEditConflict(`${name} needs a running Fleet Desk activity.`);
-            controller.checkCommand(name);
-            return { name, hold: (signal: AbortSignal, run: () => Promise<void>, force: AbortSignal) =>
-                controller.runCommand(name, signal, run, force, bankOnly) };
+            const worker = entry.worker ?? getWorker(entry);
+            const controller = plans.active(name) ? plans : worker.status(name).task ? worker : undefined;
+            try {
+                if (controller) {
+                    controller.checkCommand(name);
+                    return { name, hold: (signal: AbortSignal, run: () => Promise<void>, force: AbortSignal) =>
+                        controller.runCommand(name, signal, run, force, bankOnly) };
+                }
+                const remote = primary?.bot?.toLowerCase() === name.toLowerCase() ? dashboardActivity(primary) : undefined;
+                if (remote?.task || remote?.starting || remote?.client?.stopping) {
+                    throw new Error(`${name} has an activity or client operation in progress on the primary controller.`);
+                }
+                worker.checkIdleCommand(name);
+                return { name, idle: true, hold: (signal: AbortSignal, run: () => Promise<void>) =>
+                    worker.runIdleCommand(name, signal, run, !!remote?.client) };
+            } catch (error) {
+                throw new PlanEditConflict(error instanceof Error ? error.message : `${name} is not available for commands.`);
+            }
         };
         const [first, ...others] = profiles;
         return commands.submit(command, [participant(first), ...others.map(participant)], async execution => {
