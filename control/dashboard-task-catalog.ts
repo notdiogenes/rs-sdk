@@ -4,6 +4,8 @@ import { hostedBotName } from './hosted-bot';
 
 export const trainingSkills = ['Hitpoints', 'Thieving', 'Attack', 'Strength', 'Defence', 'Runecraft', 'Mining', 'Fishing', 'Cooking'] as const;
 export type TrainingSkill = typeof trainingSkills[number];
+export const requirementSkills = [...trainingSkills, 'Agility'] as const;
+export type RequirementSkill = typeof requirementSkills[number];
 export type Finish =
     | MeleeGoal
     | { type: 'complete' }
@@ -14,7 +16,7 @@ export type Finish =
     | { type: 'forever' };
 
 export type Requirement =
-    | { type: 'level'; skill: TrainingSkill; level: number }
+    | { type: 'level'; skill: RequirementSkill; level: number }
     | { type: 'quest'; task: string };
 
 type CheckboxOption = 'banking' | 'finishOnEssenceExhausted' | 'arravBlackArm';
@@ -48,7 +50,7 @@ type Activity = ActivitySettingsContract & {
     options?: readonly ActivityOption[];
 };
 
-const level = (skill: TrainingSkill, minimum: number): Requirement => ({ type: 'level', skill, level: minimum });
+const level = (skill: RequirementSkill, minimum: number): Requirement => ({ type: 'level', skill, level: minimum });
 
 function pickpocket(target: string, ...requirements: Requirement[]): Activity {
     return {
@@ -170,6 +172,14 @@ export const activityCatalog = {
     'plague-city': {
         label: 'Plague City', category: 'Quests', usage: 'once', script: 'quests/plague-city.ts', journal: 7372,
         verification: 'unverified',
+    },
+    'death-plateau': {
+        label: 'Death Plateau', category: 'Quests', usage: 'once', script: 'quests/death-plateau.ts', journal: 8438,
+        verification: 'unverified',
+    },
+    'troll-stronghold': {
+        label: 'Troll Stronghold', category: 'Quests', usage: 'once', script: 'quests/troll-stronghold.ts', journal: 191,
+        verification: 'unverified', requirements: [{ type: 'quest', task: 'death-plateau' }, level('Agility', 15)],
     },
     'train-hitpoints': {
         label: 'Train Hitpoints', category: 'Combat', usage: 'repeatable', script: 'train-hitpoints.ts', trains: ['Hitpoints'],

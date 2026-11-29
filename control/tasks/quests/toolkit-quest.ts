@@ -3,7 +3,8 @@ import type { NearbyNpc } from '../../../sdk/types';
 import { itemNamed, journalText, prepareQuestStep, questLog, questPhase, readQuest, waitForQuestJournal, type QuestContext } from './shared';
 import { questFood } from './quest-combat';
 
-export async function runToolkitQuest(quest: string, journal: number, body: (ctx: QuestContext) => Promise<void>) {
+export async function runToolkitQuest(quest: string, journal: number, body: (ctx: QuestContext) => Promise<void>,
+    timeout: number | null = 1_800_000) {
     const result = await runScript(async ctx => {
         await ctx.sdk.waitForReady();
         questPhase('quest-journal-preflight', 'Checking the quest journal');
@@ -16,7 +17,7 @@ export async function runToolkitQuest(quest: string, journal: number, body: (ctx
         await body(ctx);
         await waitForQuestJournal(ctx, journal, 'complete', 12_000);
         questLog('quest-complete', { quest, evidence: 'journal' });
-    }, { printState: false, timeout: 1_800_000 });
+    }, { printState: false, timeout: timeout ?? undefined });
     if (!result.success) {
         questLog('quest-failed', { quest, error: result.error?.message });
         process.exitCode = 1;

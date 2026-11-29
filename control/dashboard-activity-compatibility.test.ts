@@ -72,3 +72,10 @@ test('an explicit settings migration can preserve both parts of a split option',
     expect(() => upgradeActivityOptions('Pickpocketing', incomplete, 1, savedOptions)).toThrow('settings changed');
     expect(savedOptions).toEqual({ banking: true });
 });
+
+test('the Burthorpe quest helper only affects Death Plateau and Troll Stronghold', () => {
+    const release = ['control/tasks/quests/burthorpe-quest.ts'];
+    expect(activityAffected('death-plateau', release)).toBe(true);
+    expect(activityAffected('troll-stronghold', release)).toBe(true);
+    expect(activityAffected('plague-city', release)).toBe(false);
+});
