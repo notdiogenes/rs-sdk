@@ -1,6 +1,6 @@
 import { leaveGnomeStronghold } from '../gnome-stronghold';
 import { PRAYER_INDICES } from '../../../sdk/types';
-import { crossAt, hasItem, leaveTenzingHut, openTenzingHut, position, travel, type Tile } from './burthorpe-quest';
+import { crossAt, hasItem, leaveTenzingHut, openTenzingHut, position, reachDenulth, travel, type Tile } from './burthorpe-quest';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood, questSkill, withQuestProtection } from './quest-combat';
 import { continueDialog, prepareQuestStep, questPhase, readQuest, talk, waitForQuestJournal, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitJournal } from './toolkit-quest';
@@ -256,7 +256,7 @@ await runToolkitQuest('Troll Stronghold', journal, async ctx => {
     if (current === 'south' && !stage.godricFreed) {
         await prepareDeparture(ctx);
         if (readQuest(ctx, journal) === 'not-started') {
-            await travel(ctx, [2896, 3530]);
+            await reachDenulth(ctx);
             await talk(ctx, /^denulth$/i, [/how goes your fight with the trolls/i, /is there anything i can do to help/i, /i.ll get godric back/i, ...doneTalking]);
             if (readQuest(ctx, journal) !== 'in-progress') throw new Error('Denulth did not start Troll Stronghold.');
         }
