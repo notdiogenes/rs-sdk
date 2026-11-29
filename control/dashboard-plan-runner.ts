@@ -5,7 +5,7 @@ import type { BotWorldState } from '../sdk/types';
 import type { ControllerStatus } from './dashboard-activity';
 import { finished, nextWork, type Step, type Work } from './dashboard-plan';
 import { activity, type ActivityId, type ActivityOptions } from './dashboard-task-catalog';
-import type { DashboardWorkerUpdates, WorkerRelease } from './dashboard-worker-policy';
+import type { DashboardWorkerUpdates, WorkerRelease } from './dashboard-task-policy-contract';
 import type { ActiveTaskUpdate } from './dashboard-task-update';
 import type { MeleeGoal } from './melee-training';
 

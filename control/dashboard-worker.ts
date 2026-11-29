@@ -1,22 +1,27 @@
 import { lstatSync, unlinkSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { createDashboardSupervisor } from './dashboard-supervisor';
+import { createDashboardRuntime } from './dashboard-runtime';
 import { dashboardRevisions } from './dashboard-revisions';
-import * as builtInPolicy from './dashboard-worker-policy';
-import type { DashboardWorkerPolicy, DashboardWorkerUpdates } from './dashboard-worker-policy';
+import * as builtInPolicy from './dashboard-task-policy';
+import { isTaskPolicy, type DashboardTaskPolicy, type DashboardWorkerUpdates } from './dashboard-task-policy-contract';
 import type { MonitorProcess } from './dashboard-monitor';
 import { bunPathfinder, pathfinderHealthy, selectPathfinder } from './dashboard-pathfinder';
+import { dashboardRuntimeHandler, dashboardRuntimeOperations } from './dashboard-runtime-api';
 
-const [botsDir, configDir, socket] = process.argv.slice(2);
-if (!botsDir || !configDir || !socket) throw new Error('Expected the bot directory, control config directory, and private socket');
+const [botsDir, configDir, socket, mode] = process.argv.slice(2);
+if (!botsDir || !configDir || !socket || (mode !== undefined && mode !== '--runtime')) {
+    throw new Error('Expected the bot directory, control config directory, private socket, and optional --runtime');
+}
 const pathfindingSocket = join(dirname(socket), 'pathfinding.sock');
 const repo = dirname(import.meta.dir);
 const PATHFINDING_START_TIMEOUT = 60_000;
 let pathfindingReady = false;
 let monitoredPathfinder: MonitorProcess | null = null;
 const revisions = dashboardRevisions(import.meta.dir, dirname(socket));
-const reload = revisions.load<DashboardWorkerPolicy>('dashboard-worker-policy.ts', builtInPolicy.isWorkerPolicy, 'worker policy', builtInPolicy);
-let policy: DashboardWorkerPolicy = builtInPolicy;
+const legacy = mode === '--runtime' ? undefined : await import('./dashboard-worker-policy');
+const reloadLegacy = legacy && revisions.load('dashboard-worker-policy.ts', legacy.isWorkerPolicy, 'worker policy', legacy);
+const reload = reloadLegacy ?? revisions.load('dashboard-task-policy.ts', isTaskPolicy, 'task policy', builtInPolicy);
+let policy: DashboardTaskPolicy = builtInPolicy;
 const updates: DashboardWorkerUpdates = {
     async load() {
         const release = await reload();
@@ -99,14 +104,22 @@ async function waitForPathfinding() {
 }
 
 await updates.load();
-const supervisor = await createDashboardSupervisor(botsDir, configDir, {
+const runtime = await createDashboardRuntime(botsDir, configDir, {
     socket: pathfindingSocket,
     ensureReady: waitForPathfinding,
     monitoredProcess: () => monitoredPathfinder,
 }, updates);
+const handle = reloadLegacy ? async (request: Request) => {
+    const release = await reloadLegacy();
+    policy = release.value;
+    return release.value.handleWorkerRequest(request, runtime.execution);
+} : dashboardRuntimeHandler(dashboardRuntimeOperations(runtime.execution));
 Bun.serve({
     unix: socket,
-    maxRequestBodySize: 16_384,
-    fetch: supervisor.handle,
+    maxRequestBodySize: mode === '--runtime' ? 128 * 1024 : 16_384,
+    fetch(request, server) {
+        if (mode === '--runtime') server.timeout(request, 95);
+        return handle(request);
+    },
 });
 void supervisePathfinding();

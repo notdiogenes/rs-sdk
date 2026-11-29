@@ -64,6 +64,8 @@ test('a controlled upgrade leaves an unstamped or previous worker running', () =
         expect(worker('changed')).toBe(1);
         legacyWorker('Fleet Desk worker restart inputs v9');
         expect(worker('changed')).toBe(1);
+        legacyWorker('Fleet Desk worker restart inputs v14');
+        expect(worker('changed')).toBe(1);
         expect(worker('record')).toBe(0);
         expect(worker('changed')).toBe(1);
     });
@@ -76,6 +78,7 @@ test('only process-owner changes match the worker restart condition after activa
         for (const path of [
             'tasks/pickpocket.ts', 'tasks/quests/black-knights-fortress.ts', 'mining-routes.ts',
             'dashboard-plan.ts', 'dashboard-task-catalog.ts', 'dashboard-worker-policy.ts', 'dashboard-worker-api.ts',
+            'dashboard-task-policy.ts', 'dashboard-supervisor-policy.ts', 'dashboard-supervisor-service.ts',
             'dashboard-fleet.css', 'public-status-controls.js',
         ]) update(path);
         expect(worker('changed')).toBe(1);

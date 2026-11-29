@@ -1,0 +1,101 @@
+import { parseInventoryCommand } from '../sdk/inventory-command';
+import { dashboardQuestPoints } from './dashboard-quests';
+import { handleWorkerRequest, type DashboardWorkerApiRuntime } from './dashboard-worker-api';
+import { decodeResponse, encodeRequest, fleetRuntimeProtocol, type RuntimeCall } from './dashboard-runtime-transport';
+
+export { fleetSupervisorPolicyVersion as supervisorPolicyVersion } from './dashboard-runtime-transport';
+export const runtimeProtocol = fleetRuntimeProtocol;
+
+export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNullable<DashboardWorkerApiRuntime['updateSource']>) {
+    const runtime = {
+        botProfile: name => call('findBot', name),
+        botRoster: {
+            create: (name, reserved) => call('createBot', name, reserved),
+            register: (name, password, reserved) => call('registerBot', name, password, reserved),
+        },
+        plans: {
+            get: bot => call('plan', bot),
+            list: () => call('listPlans'),
+            start: (bot, steps) => call('startPlan', bot, steps),
+            pause: bot => call('pausePlan', bot),
+            resume: bot => call('resumePlan', bot),
+            clear: (bot, revision) => call('clearPlan', bot, revision),
+            update: (bot, steps, revision, removed) => call('updatePlan', bot, steps, revision, removed),
+            queueMining: (bot, step) => call('queueMining', bot, step),
+            activeUpdate: bot => call('activeUpdate', bot),
+            requestUpdate: (bot, index, planRevision, runId, release, mode, reviewed) =>
+                call('requestUpdate', bot, index, planRevision, runId, release.revision, mode, reviewed),
+            cancelUpdate: (bot, runId) => call('cancelUpdate', bot, runId),
+            supportsCompletedRemoval: true,
+            supportsFinishOnEssenceExhausted: true,
+        },
+        updateSource,
+        standaloneUpdates: {
+            list: () => call('standaloneUpdates'),
+            request: (runId, release, mode) => call('requestStandaloneUpdate', runId, release.revision, mode),
+            cancel: runId => call('cancelStandaloneUpdate', runId),
+        },
+        commands: {
+            supportsTravel: true,
+            latest: bot => call('command', bot),
+            busy: bot => call('commandBusy', bot),
+            list: () => call('commands'),
+            runNow: (bot, id) => call('runCommandNow', bot, id),
+            submit: (profile, command) => call('submitCommand', profile.name, command),
+        },
+        controlMode: {
+            current: bot => call('controlMode', bot),
+            set: (profile, mode, expected) => call('setControlMode', profile.name, mode, expected),
+            activity: async (request, profile, session) =>
+                decodeResponse(await call('agentActivity', await encodeRequest(request), profile.name, session)),
+        },
+        runtimeGroups: {
+            store: {
+                list: () => call('groups'),
+                listConfigured: () => call('configuredGroups'),
+                create: (name, mode, backend) => call('createGroup', name, mode, backend),
+                createWithMembers: (name, mode, members, backend) => call('createGroupWithMembers', name, mode, members, backend),
+                editWithMembers: (id, revision, name, mode, members, backend) =>
+                    call('editGroupWithMembers', id, revision, name, mode, members, backend),
+                assignment: bot => call('groupAssignment', bot),
+                assign: (bot, id) => call('assignGroup', bot, id),
+                supportsRustLite: true,
+            },
+            members: () => call('groupMembers'),
+            relaunch: (profile, target, mode) => call('relaunchForGroup', profile.name, target, mode),
+            refreshGroup: group => call('refreshGroup', group),
+            state: profile => call('groupState', profile.name),
+            offline: profile => call('offline', profile.name),
+        },
+        demo: {
+            allowed: async request => call('demoAllowed', await encodeRequest(request, false)),
+            profile: () => call('demoProfile'),
+            cancelStart: () => call('demoCancelStart'),
+            handle: async (request, route) => decodeResponse(await call('demoActivity', await encodeRequest(request), route)),
+        },
+        sessions: {
+            authenticate: async request => call('authenticate', await encodeRequest(request, false)),
+            handle: async (request, action, options) =>
+                decodeResponse(await call('session', await encodeRequest(request), action, options)),
+        },
+        invalidateSnapshot: () => call('invalidateSnapshot'),
+        isPlanEditConflict: error => error instanceof Error && error.name === 'PlanEditConflict',
+        snapshot: (after, fresh) => call('snapshot', after, fresh),
+        monitor: { read: seconds => call('monitor', seconds) },
+        managedWorkers: () => [{ monitorTimeline: since => call('monitorEvents', since) }],
+        inventory: profile => call('inventory', profile.name),
+        inventoryController: async profile => async command =>
+            decodeResponse(await call('inventoryAction', profile.name, command)),
+        parseInventoryCommand,
+        recordStats: Object.assign((bot: string) => call('bank', bot), { bankOverview: () => call('banks') }),
+        botDiagnostics: name => call('botDiagnostics', name),
+        diagnostics: { read: () => call('diagnostics') },
+        dashboardQuestPoints,
+        handlePrimaryActivity: async (request, session) =>
+            decodeResponse(await call('primaryActivity', await encodeRequest(request), session)),
+        handleBotActivity: async (request, bot, session) =>
+            decodeResponse(await call('botActivity', await encodeRequest(request), bot, session)),
+    } satisfies DashboardWorkerApiRuntime;
+
+    return (request: Request) => handleWorkerRequest(request, runtime);
+}

@@ -11,7 +11,7 @@ import type { createPlanManager } from './dashboard-plan-runner';
 import type { dashboardQuestPoints } from './dashboard-quests';
 import type { dashboardRoster } from './dashboard-roster';
 import type { dashboardSessions } from './dashboard-session';
-import type { ManagedProfile, Snapshot } from './dashboard-supervisor';
+import type { ManagedProfile, Snapshot } from './dashboard-runtime';
 import { isControlMode, type ControlMode } from './dashboard-control-mode';
 import { hostedBotName } from './hosted-bot';
 import type { InventoryCommand, parseInventoryCommand } from '../sdk/inventory-command';
@@ -25,49 +25,54 @@ export type RuntimeRelaunchResult = {
     message?: string;
 };
 
+type Awaitable<T> = T | Promise<T>;
+type RuntimeMethod<F> = F extends (...args: infer P) => infer R ? (...args: P) => Awaitable<Awaited<R>> : F;
+export type RuntimeMethods<T> = { [K in keyof T]: RuntimeMethod<T[K]> };
+
 export type DashboardWorkerApiRuntime = {
     botProfile(name: string): Promise<ManagedProfile | null>;
     botRoster: Pick<ReturnType<typeof dashboardRoster>, 'create'> & Partial<Pick<ReturnType<typeof dashboardRoster>, 'register'>>;
-    plans: Pick<ReturnType<typeof createPlanManager>, 'get' | 'list' | 'pause' | 'resume' | 'start' | 'update' | 'queueMining' |
+    plans: RuntimeMethods<Pick<ReturnType<typeof createPlanManager>, 'get' | 'list' | 'pause' | 'resume' | 'start' | 'update' | 'queueMining' |
         'activeUpdate' | 'requestUpdate' | 'cancelUpdate'> &
-        Partial<Pick<ReturnType<typeof createPlanManager>, 'clear' | 'supportsCompletedRemoval' | 'supportsFinishOnEssenceExhausted'>>;
+        Partial<Pick<ReturnType<typeof createPlanManager>, 'clear' | 'supportsCompletedRemoval' | 'supportsFinishOnEssenceExhausted'>>>;
     controlMode?: {
-        current(bot: string): ControlMode;
+        current(bot: string): Awaitable<ControlMode>;
         set(profile: ManagedProfile, mode: ControlMode, expected: ControlMode): Promise<void>;
         activity(request: Request, profile: ManagedProfile, session?: string): Promise<Response>;
     };
     updateSource?: ActivityUpdateSource;
     commands?: {
         supportsTravel?: true;
-        latest(bot: string): CommandRecord | null;
-        busy(bot: string): boolean;
-        list?(): { bot: string; command: CommandRecord }[];
-        runNow?(bot: string, id: string): CommandRecord;
+        latest(bot: string): Awaitable<CommandRecord | null>;
+        busy(bot: string): Awaitable<boolean>;
+        list?(): Awaitable<{ bot: string; command: CommandRecord }[]>;
+        runNow?(bot: string, id: string): Awaitable<CommandRecord>;
         submit(profile: ManagedProfile, command: FleetCommand): Promise<CommandRecord>;
     };
     standaloneUpdates?: StandaloneUpdates;
     runtimeGroups?: {
-        store: Pick<ReturnType<typeof dashboardRuntimeGroups>, 'list' | 'create' | 'assignment' | 'assign'> &
-            Partial<Pick<ReturnType<typeof dashboardRuntimeGroups>, 'listConfigured' | 'createWithMembers' | 'editWithMembers' | 'supportsRustLite'>>;
+        store: RuntimeMethods<Pick<ReturnType<typeof dashboardRuntimeGroups>, 'list' | 'create' | 'assignment' | 'assign'> &
+            Partial<Pick<ReturnType<typeof dashboardRuntimeGroups>, 'listConfigured' | 'createWithMembers' | 'editWithMembers' | 'supportsRustLite'>>>;
         members?(): Promise<ManagedProfile[]>;
         relaunch?(profile: ManagedProfile, target: RuntimeGroup | null, mode: RelaunchMode): Promise<RuntimeRelaunchResult>;
-        refreshGroup?(group: RuntimeGroup): void;
+        refreshGroup?(group: RuntimeGroup): Awaitable<void>;
         state(profile: ManagedProfile): Promise<{ online: boolean; activeGroupId: string | null; activeBackend?: 'bun' | 'rust'; activeTaskGroupId?: string | null }>;
         offline(profile: ManagedProfile): Promise<void>;
     };
-    invalidateSnapshot(): void;
+    invalidateSnapshot(): Awaitable<void>;
     isPlanEditConflict(error: unknown): boolean;
     demo: Pick<BotWorker, 'allowed' | 'cancelStart' | 'handle' | 'profile'>;
     sessions: ReturnType<typeof dashboardSessions>;
     snapshot(after?: number, fresh?: boolean): Promise<Snapshot>;
-    monitor: Pick<ReturnType<typeof createDashboardMonitor>, 'read'>;
-    managedWorkers(): Pick<BotWorker, 'monitorTimeline'>[];
+    monitor: RuntimeMethods<Pick<ReturnType<typeof createDashboardMonitor>, 'read'>>;
+    managedWorkers(): RuntimeMethods<Pick<BotWorker, 'monitorTimeline'>>[];
     inventory(profile: ManagedProfile): Promise<object>;
     inventoryController(profile: ManagedProfile): Promise<((command: InventoryCommand) => Promise<Response>) | undefined>;
     parseInventoryCommand: typeof parseInventoryCommand;
-    recordStats: ReturnType<typeof dashboardFleetStats>;
+    recordStats: ((bot: string) => Awaitable<Pick<ReturnType<ReturnType<typeof dashboardFleetStats>>, 'bank'>>) &
+        RuntimeMethods<Pick<ReturnType<typeof dashboardFleetStats>, 'bankOverview'>>;
     botDiagnostics(name: string): Promise<unknown>;
-    diagnostics: Pick<ReturnType<typeof dashboardDiagnostics>, 'read'>;
+    diagnostics: RuntimeMethods<Pick<ReturnType<typeof dashboardDiagnostics>, 'read'>>;
     dashboardQuestPoints: typeof dashboardQuestPoints;
     handlePrimaryActivity(request: Request, session?: string): Promise<Response>;
     handleBotActivity(request: Request, name: string, session?: string): Promise<Response>;
@@ -140,14 +145,14 @@ async function handleRuntimeGroups(request: Request, bot: string | null, session
             let affected: { bot: string; group: RuntimeGroup | null }[];
             try {
                 if (body.action === 'create') {
-                    const group = store.createWithMembers!(body.name, body.mode, [...names], body.backend);
+                    const group = await store.createWithMembers!(body.name, body.mode, [...names], body.backend);
                     created = group;
                     affected = [...names].map(bot => ({ bot, group }));
                 } else {
-                    const result = store.editWithMembers!(body.groupId, body.expectedRevision, body.name, body.mode, [...names], body.backend);
+                    const result = await store.editWithMembers!(body.groupId, body.expectedRevision, body.name, body.mode, [...names], body.backend);
                     edited = result.group;
                     affected = result.affected;
-                    runtimeGroups.refreshGroup?.(edited);
+                    await runtimeGroups.refreshGroup?.(edited);
                 }
             } catch (error) {
                 return reply({ error: error instanceof Error ? error.message : 'Could not save the group.' },
@@ -160,27 +165,27 @@ async function handleRuntimeGroups(request: Request, bot: string | null, session
             }));
         } else {
             try {
-                if (body?.action === 'create') created = store.create(body.name, body.mode, body.backend);
+                if (body?.action === 'create') created = await store.create(body.name, body.mode, body.backend);
                 else if (body?.action === 'assign') {
                     if (!canApplyAssignment && body.relaunch !== undefined) {
                         return reply({ error: 'Restart the Fleet Desk worker to switch a running bot to its assigned group.' }, 503);
                     }
-                    store.assign(profile.name, body.groupId);
-                    if (canApplyAssignment) relaunches = [await schedule(profile, store.assignment(profile.name))];
+                    await store.assign(profile.name, body.groupId);
+                    if (canApplyAssignment) relaunches = [await schedule(profile, await store.assignment(profile.name))];
                 }
                 else return reply({ error: 'Unknown runtime group command.' }, 400);
             } catch (error) {
                 return reply({ error: error instanceof Error ? error.message : 'Invalid runtime group.' }, 400);
             }
         }
-        invalidateSnapshot();
+        await invalidateSnapshot();
     }
-    const assignment = store.assignment(profile.name);
+    const assignment = await store.assignment(profile.name);
     const groupId = assignment?.id ?? null;
     const desiredTaskGroupId = assignment?.mode === 'client-and-task' ? groupId : null;
     const pending = state.online && (state.activeGroupId !== groupId || (state.activeBackend ?? 'bun') !== (assignment?.backend ?? 'bun') ||
         (state.activeTaskGroupId !== undefined && state.activeTaskGroupId !== desiredTaskGroupId));
-    return reply({ groups: canConfigureGroups ? store.listConfigured!() : store.list(), groupId, ...state, pending,
+    return reply({ groups: await (canConfigureGroups ? store.listConfigured!() : store.list()), groupId, ...state, pending,
         members: members.map(({ name }) => ({ name })), canConfigureGroups, canApplyAssignment, canSelectRustLite, created, edited, relaunches }, created ? 201 : 200);
 }
 
@@ -197,11 +202,11 @@ async function handlePlan(request: Request, name: string | null, session: string
         if (name !== null && !profile) return reply({ error: 'Bot profile not found.' }, 404);
         const catalog = canFinishOnEssenceExhausted ? planCatalog : planCatalog.map(entry => entry.id === 'craft-body-runes'
             ? { ...entry, options: entry.options?.filter(option => option.id !== 'finishOnEssenceExhausted') } : entry);
-        const mode = profile && controlMode?.current(profile.name);
-        return reply({ catalog, skills: trainingSkills, plan: profile && plans.get(profile.name),
+        const mode = profile && await controlMode?.current(profile.name);
+        return reply({ catalog, skills: trainingSkills, plan: profile && await plans.get(profile.name),
             canRemoveCompleted, canRegisterExisting, canFinishOnEssenceExhausted, canClearPlan: typeof plans.clear === 'function',
             manualControl: mode ? mode !== 'managed' : undefined, controlMode: mode ?? undefined,
-            runtimeGroups: name === null ? runtimeGroups?.store.list() : undefined });
+            runtimeGroups: name === null ? await runtimeGroups?.store.list() : undefined });
     }
     if (request.method !== 'POST') return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET, POST' } });
     const body = await request.json().catch(() => null);
@@ -220,7 +225,7 @@ async function handlePlan(request: Request, name: string | null, session: string
         const groupId = body.groupId ?? null;
         if (groupId !== null) {
             if (!runtimeGroups) return reply({ code: 'runtime-group-unavailable', error: 'This worker does not support runtime groups.' }, 503);
-            if (typeof groupId !== 'string' || !runtimeGroups.store.list().some(group => group.id === groupId)) {
+            if (typeof groupId !== 'string' || !(await runtimeGroups.store.list()).some(group => group.id === groupId)) {
                 return reply({ code: 'runtime-group-unavailable', error: 'Choose an available runtime group.' }, 400);
             }
         }
@@ -243,15 +248,15 @@ async function handlePlan(request: Request, name: string | null, session: string
             else profile = await botRoster.create(body.name, reservedName);
 
             // Persist placement before the first plan can acquire a client, including its tutorial step.
-            runtimeGroups?.store.assign(profile.name, groupId);
+            await runtimeGroups?.store.assign(profile.name, groupId);
             placementSaved = true;
-            const plan = steps && plans.start(profile.name, steps);
-            invalidateSnapshot();
+            const plan = steps && await plans.start(profile.name, steps);
+            await invalidateSnapshot();
             return registering ? reply({ bot: profile.name }, 201) : reply({ bot: profile.name, plan, canRemoveCompleted }, 202);
         } catch (error) {
             const message = error instanceof Error ? error.message : 'Could not complete the request.';
             if (profile) {
-                invalidateSnapshot();
+                await invalidateSnapshot();
                 const recovery = placementSaved ? 'Open its activity plan to start it.' : 'Open Runtime group on its card to assign it.';
                 return reply({ bot: profile.name, profileCreated: true,
                     error: `${profile.name} was added to the fleet. ${message} ${recovery}` }, 409);
@@ -261,16 +266,16 @@ async function handlePlan(request: Request, name: string | null, session: string
     }
     const profile = await botProfile(name);
     if (!profile) return reply({ error: 'Bot profile not found.' }, 404);
-    if (commands?.busy(profile.name)) return reply({ error: 'A temporary command is active.' }, 409);
+    if (await commands?.busy(profile.name)) return reply({ error: 'A temporary command is active.' }, 409);
     try {
         let plan;
-        const mode = controlMode?.current(profile.name) ?? 'managed';
+        const mode = await controlMode?.current(profile.name) ?? 'managed';
         if ((body.action === 'start' || body.action === 'resume') && mode !== 'managed') {
             return reply({ error: `Turn off ${mode === 'agent' ? 'Agent' : 'Manual'} control on the bot card before starting a plan.` }, 409);
         }
         if (body.action === 'pause') plan = await plans.pause(profile.name);
-        else if (body.action === 'resume') plan = plans.resume(profile.name);
-        else if (body.action === 'start') plan = plans.start(profile.name, parseSteps(body.steps));
+        else if (body.action === 'resume') plan = await plans.resume(profile.name);
+        else if (body.action === 'start') plan = await plans.start(profile.name, parseSteps(body.steps));
         else if (body.action === 'clear') {
             if (!plans.clear) return reply({ error: 'Restart the Fleet Desk worker from Updates to clear plans.' }, 503);
             if (typeof body.expectedRevision !== 'string' || !body.expectedRevision) {
@@ -281,7 +286,7 @@ async function handlePlan(request: Request, name: string | null, session: string
             if (typeof body.expectedRevision !== 'string' || !body.expectedRevision) {
                 return reply({ error: 'Reload the current plan before saving changes.' }, 400);
             }
-            const saved = plans.get(profile.name);
+            const saved = await plans.get(profile.name);
             if (!saved || saved.revision !== body.expectedRevision) {
                 return reply({ error: 'The saved plan changed. Reload it before saving your edits.' }, 409);
             }
@@ -300,13 +305,13 @@ async function handlePlan(request: Request, name: string | null, session: string
                 const reviewed = parseSteps([body.steps?.[index]])[0]!;
                 const steps = saved.steps.map((step, i) => i === index ? reviewed : step);
                 checkPlanOrder(steps);
-                const active = plans.activeUpdate(profile.name).running;
+                const active = (await plans.activeUpdate(profile.name)).running;
                 if (active && index === saved.index && saved.status === 'running') {
                     if (!release) return reply({ error: 'Activity updates are unavailable on this worker.' }, 503);
-                    plans.requestUpdate(profile.name, index, saved.revision, active.runId, release, 'safe', reviewed);
+                    await plans.requestUpdate(profile.name, index, saved.revision, active.runId, release, 'safe', reviewed);
                     return reply({ bot: profile.name, plan: saved, canRemoveCompleted, awaitingCheckpoint: true }, 202);
                 }
-                plan = plans.update(profile.name, steps, saved.revision);
+                plan = await plans.update(profile.name, steps, saved.revision);
             } else {
                 const removed = body.removedCompletedIndexes === undefined ? [] : body.removedCompletedIndexes;
                 if (!Array.isArray(removed) || removed.length > saved.index) {
@@ -318,11 +323,11 @@ async function handlePlan(request: Request, name: string | null, session: string
                 const indexes = new Set(removed);
                 const retained = saved.steps.filter((_, index) => !indexes.has(index));
                 const allowEmpty = saved.status === 'complete' && removed.length > 0;
-                plan = plans.update(profile.name, editSteps(body.steps, retained, allowEmpty), saved.revision, removed);
+                plan = await plans.update(profile.name, editSteps(body.steps, retained, allowEmpty), saved.revision, removed);
             }
-        } else if (body.action === 'queue-mining') plan = plans.queueMining(profile.name, parseSteps([body.step])[0]!);
+        } else if (body.action === 'queue-mining') plan = await plans.queueMining(profile.name, parseSteps([body.step])[0]!);
         else return reply({ error: 'Choose start, update, pause, resume, clear, or queue mining.' }, 400);
-        invalidateSnapshot();
+        await invalidateSnapshot();
         return reply({ bot: profile.name, plan, canRemoveCompleted }, ['pause', 'update', 'clear'].includes(body.action) ? 200 : 202);
     } catch (error) {
         return reply({ error: error instanceof Error ? error.message : 'Could not update the plan.' },
@@ -355,7 +360,7 @@ async function handleControlMode(request: Request, bot: string | null, session: 
             const body = await request.json().catch(() => null);
             if (legacy) {
                 if (typeof body?.enabled !== 'boolean') return reply({ error: 'Choose whether to enable Manual control.' }, 400);
-                const current = controlMode.current(profile.name);
+                const current = await controlMode.current(profile.name);
                 if (current === 'agent') return reply({ error: 'Change Agent control on the bot card.' }, 409);
                 await controlMode.set(profile, body.enabled ? 'manual' : 'managed', current);
             } else {
@@ -365,7 +370,7 @@ async function handleControlMode(request: Request, bot: string | null, session: 
                 await controlMode.set(profile, body.mode, body.expectedMode);
             }
         }
-        const mode = controlMode.current(profile.name);
+        const mode = await controlMode.current(profile.name);
         return reply({ bot: profile.name, manualControl: mode !== 'managed', ...(!legacy && { controlMode: mode }) });
     } catch (error) {
         return isPlanEditConflict(error) && error instanceof Error ? reply({ error: error.message }, 409)
@@ -390,12 +395,12 @@ async function handleCommand(request: Request, bot: string | null, session: stri
     if (!commands) return reply({ error: 'Restart the Fleet Desk worker from Updates to enable temporary commands.' }, 503);
     const capabilities = { canRunNow: !!commands.runNow, canTravel: commands.supportsTravel === true };
     if (request.method === 'GET' && bot === null) {
-        return commands.list ? reply({ commands: commands.list(), ...capabilities })
+        return commands.list ? reply({ commands: await commands.list(), ...capabilities })
             : reply({ error: 'Restart the Fleet Desk worker from Updates to monitor commands.' }, 503);
     }
     const profile = bot && await botProfile(bot);
     if (!profile) return reply({ error: 'Bot profile not found.' }, 404);
-    if (request.method === 'GET') return reply({ command: commands.latest(profile.name), ...capabilities });
+    if (request.method === 'GET') return reply({ command: await commands.latest(profile.name), ...capabilities });
     if (request.headers.get('Content-Type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json') {
         return reply({ error: 'Send the temporary command as JSON.' }, 415);
     }
@@ -405,7 +410,7 @@ async function handleCommand(request: Request, bot: string | null, session: stri
         if (typeof body.commandId !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(body.commandId)) {
             return reply({ error: 'Choose a waiting temporary command.' }, 400);
         }
-        try { return reply({ command: commands.runNow(profile.name, body.commandId) }, 202); }
+        try { return reply({ command: await commands.runNow(profile.name, body.commandId) }, 202); }
         catch (error) { return reply({ error: error instanceof Error ? error.message : 'The command could not be interrupted.' }, 409); }
     }
     const command = parseFleetCommand(body);
@@ -458,7 +463,7 @@ export async function handleWorkerRequest(request: Request, runtime: DashboardWo
         if (demoRoute !== null) {
             if (request.method === 'POST' && runtime.commands && await demo.allowed(request)) {
                 const profile = await demo.profile();
-                if (profile && runtime.commands.busy(profile.name)) return Response.json({ error: 'A temporary command is active.' }, { status: 409 });
+                if (profile && await runtime.commands.busy(profile.name)) return Response.json({ error: 'A temporary command is active.' }, { status: 409 });
             }
             if (request.method === 'POST' && (demoRoute === 'task/stop' || demoRoute === 'client/stop') &&
                 await demo.allowed(request)) await demo.cancelStart();
@@ -496,9 +501,9 @@ export async function handleWorkerRequest(request: Request, runtime: DashboardWo
                 return Response.json({ error: 'Use a window of 30, 300, or 3600 seconds.' }, { status: 400, headers });
             }
             const seconds = Number(requestedWindow);
-            const reading = monitor.read(seconds);
+            const reading = await monitor.read(seconds);
             const end = reading.sampledAt ?? Date.now();
-            const events = managedWorkers().flatMap(worker => worker.monitorTimeline(end - seconds * 1000))
+            const events = (await Promise.all(managedWorkers().map(worker => worker.monitorTimeline(end - seconds * 1000)))).flat()
                 .filter(event => event.at <= end)
                 .sort((a, b) => a.at - b.at);
             return Response.json({ ...reading, events }, { headers });
@@ -541,10 +546,10 @@ export async function handleWorkerRequest(request: Request, runtime: DashboardWo
             if (!session) return Response.json({ error: 'Sign in to view bank snapshots.' }, { status: 401, headers });
             const authenticated = { ...headers, 'Set-Cookie': session };
             try {
-                if (view === 'banks') return Response.json(recordStats.bankOverview(), { headers: authenticated });
+                if (view === 'banks') return Response.json(await recordStats.bankOverview(), { headers: authenticated });
                 const profile = bot && await botProfile(bot);
                 if (!profile) return Response.json({ error: 'Bot profile not found.' }, { status: 404, headers: authenticated });
-                const { bank } = recordStats(profile.name);
+                const { bank } = await recordStats(profile.name);
                 return Response.json({ bot: profile.name, bank }, { headers: authenticated });
             } catch {
                 return Response.json({ error: 'Bank snapshots are temporarily unavailable.' }, { status: 503, headers: authenticated });
@@ -571,7 +576,7 @@ export async function handleWorkerRequest(request: Request, runtime: DashboardWo
             if (!session) return Response.json({ error: 'Sign in to view this dashboard data.' }, { status: 401, headers });
             try {
                 const current = await snapshot();
-                const payload = view === 'diagnostics' ? diagnostics.read() : view === 'quests'
+                const payload = view === 'diagnostics' ? await diagnostics.read() : view === 'quests'
                     ? {
                         scores: await dashboardQuestPoints(current.bots.map(({ name, stats }) => ({ name, score: stats?.journal?.score }))),
                         journals: Object.fromEntries(current.bots.map(({ name, stats }) => [name, stats?.journal ?? null])),

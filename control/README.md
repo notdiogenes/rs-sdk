@@ -187,12 +187,12 @@ Checking the dashboard never opens a bank in-game. XP on a
 Fleet card is the gain between samples taken within the last hour. Timestamps
 on the dashboard use US Eastern time.
 
-Fleet Desk uses two systemd services from `~/rs-sdk-sync`. The web service
-serves the page and report responses. The worker supervisor owns bot clients,
-active tasks, saved plans, and audit recording. The services communicate over
-a private Unix socket. Restarting the web service keeps the supervisor and
-its active tasks running. The webhook has separate restart rules for web and
-worker source changes.
+Fleet Desk runs from `~/rs-sdk-sync`. The web service serves the page and report
+responses. Bot clients, active tasks, saved plans, and audit recording live in
+the worker service on the legacy layout, or in the independent bot runtime on
+hosts using the [runtime split](#independent-bot-runtime-and-supervisor).
+Restarting the web service keeps active tasks running. Services communicate
+over private Unix sockets.
 
 Run the installer above once between runs to move an existing installation
 to the separate services. The migration stops the old combined service before
@@ -544,6 +544,85 @@ curl --unix-socket /run/rs-sdk-fleet-workers/pathfinding.sock http://pathfinding
 ```
 
 ### Fleet Desk updates
+
+#### Independent bot runtime and supervisor
+
+On hosts using the runtime split, `rs-sdk-fleet-runtime.service` owns game
+clients, SDK tasks, pools, the shared pathfinder, and active plan execution.
+`rs-sdk-fleet-supervisor.service` serves the Fleet Desk API over a private
+socket and sends requests to the runtime. Active plan timers, checkpoints,
+and task completion stay in the runtime while the supervisor is offline.
+The web service reconnects to the supervisor on its next request.
+
+Push compatible supervisor changes through the existing GitHub sync. On the
+next request, the supervisor builds the revision, checks the runtime protocol
+and initializes the candidate handler. Requests already in progress keep their
+handler. A failed build or incompatible handler leaves the last compatible
+revision active, including across a supervisor process restart. To pin a known
+compatible commit while investigating a regression, set
+`RS_FLEET_SUPERVISOR_REVISION` in a supervisor service drop-in and restart
+`rs-sdk-fleet-supervisor.service`. Remove the setting to follow Git again.
+
+The SDK and task release workflow below still applies. Changes to the runtime
+process itself, such as its process ownership code or the client and pathfinder
+loaded by that service, require a separate runtime rollout. The supervisor
+restart only replaces dashboard request handling.
+
+#### Install the runtime split and retarget HTTPS restart
+
+On the Fleet Desk host, as its service user, run from the synced checkout:
+
+```bash
+cd ~/rs-sdk-sync
+bash control/install-fleet-runtime.sh
+```
+
+The initial cutover stops the legacy worker once and resumes its saved plans
+in the new runtime. Run it between active bot commands or agent runs. The
+installer checks the new supervisor and web service and restores the legacy
+layout if the first cutover fails. It leaves the HTTPS maintenance unit for
+the host operator to update. After the split, the old worker unit refuses a
+manual start.
+
+Edit the maintenance service template:
+
+```bash
+sudo systemctl edit rs-sdk-fleet-maintenance@.service
+```
+
+Add or replace this drop-in:
+
+```ini
+[Service]
+ExecStart=
+ExecStart=/bin/sh -c 'if /usr/bin/systemctl restart rs-sdk-fleet-supervisor.service >&2; then echo restarted; else echo failed; exit 1; fi'
+```
+
+Reload the unit definitions and check the new service PIDs:
+
+```bash
+sudo systemctl daemon-reload
+systemctl show -p Id -p MainPID rs-sdk-fleet-runtime.service rs-sdk-fleet-supervisor.service
+```
+
+Use **Updates → Restart Fleet Desk worker** over HTTPS, then repeat the PID
+check. The supervisor PID changes and the runtime PID stays the same. Use
+the local supervisor socket to check the active Git revision:
+
+```bash
+curl --unix-socket /run/rs-sdk-fleet-supervisor/worker.sock \
+  http://fleet-supervisor/internal/supervisor-health
+```
+
+For a manual rollback of the service layout, stop and disable the split
+services, remove the two `50-runtime-split.conf` drop-ins installed for
+`rs-sdk-fleet-workers.service` and `rs-sdk-public-status.service`, reload
+systemd, and enable and start `rs-sdk-fleet-workers.service` and
+`rs-sdk-fleet-workers-refresh.path`. Restart `rs-sdk-public-status.service`.
+If you changed the HTTPS maintenance command, restore its previous
+`rs-sdk-fleet-workers.service` target in the same drop-in.
+
+#### Web, activity and legacy worker updates
 
 Fleet Desk loads its page, browser assets, and read-only audit reports from one
 committed Git revision. A UI update takes effect on the next page load. If a

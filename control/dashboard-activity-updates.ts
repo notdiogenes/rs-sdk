@@ -1,17 +1,18 @@
 import { activityAffected } from './dashboard-activity-compatibility';
 import type { Step } from './dashboard-plan';
 import type { createPlanManager } from './dashboard-plan-runner';
-import type { DashboardWorkerUpdates, WorkerRelease } from './dashboard-worker-policy';
+import type { DashboardWorkerUpdates, WorkerRelease } from './dashboard-task-policy-contract';
 import type { dashboardDemo } from './dashboard-demo';
 import type { ActiveTaskUpdate } from './dashboard-task-update';
+import type { RuntimeMethods } from './dashboard-worker-api';
 
-type Plans = Pick<ReturnType<typeof createPlanManager>, 'list' | 'activeUpdate' | 'requestUpdate' | 'cancelUpdate'>;
+type Plans = RuntimeMethods<Pick<ReturnType<typeof createPlanManager>, 'list' | 'activeUpdate' | 'requestUpdate' | 'cancelUpdate'>>;
 export type ActivityUpdateSource = Pick<DashboardWorkerUpdates, 'load' | 'changedPaths'>;
 type StandaloneActivity = NonNullable<ReturnType<ReturnType<typeof dashboardDemo>['standaloneActivity']>>;
 export type StandaloneUpdates = {
-    list(): StandaloneActivity[];
+    list(): StandaloneActivity[] | Promise<StandaloneActivity[]>;
     request(runId: string, release: WorkerRelease, mode: 'safe' | 'now'): Promise<void>;
-    cancel(runId: string): void;
+    cancel(runId: string): void | Promise<void>;
 };
 type Row = {
     bot: string;
@@ -65,8 +66,8 @@ async function describeRow(row: Row, step: Step, running: ActiveTaskUpdate | und
 
 async function describe(plans: Plans, source: ActivityUpdateSource, release: WorkerRelease, standalone?: StandaloneUpdates): Promise<Row[]> {
     const policy = release.value;
-    const planRows = await Promise.all(plans.list().map(async plan => {
-        const activity = plans.activeUpdate(plan.bot);
+    const planRows = await Promise.all((await plans.list()).map(async plan => {
+        const activity = await plans.activeUpdate(plan.bot);
         const rows: Row[] = [];
         for (let index = plan.index; index < plan.steps.length; index++) {
             const step = plan.steps[index]!;
@@ -81,7 +82,7 @@ async function describe(plans: Plans, source: ActivityUpdateSource, release: Wor
         }
         return rows;
     }));
-    const standaloneRows = await Promise.all((standalone?.list() ?? []).map(({ bot, step, running, waiting }) => {
+    const standaloneRows = await Promise.all((await standalone?.list() ?? []).map(({ bot, step, running, waiting }) => {
         const { task, ...settings } = step;
         return describeRow({ bot, task, label: policy.activity(task)?.label ?? task, index: 0, state: 'running', status: 'current',
             planRevision: '', settings, standalone: true }, step, running, waiting, undefined, source, release);
@@ -111,7 +112,7 @@ export async function handleActivityUpdates(request: Request, plans: Plans, sour
     }
     async function schedule(row: Row & { runId: string }, mode: 'safe' | 'now') {
         if (row.standalone && standalone) await standalone.request(row.runId, release, mode);
-        else plans.requestUpdate(row.bot, row.index, row.planRevision, row.runId, release, mode);
+        else await plans.requestUpdate(row.bot, row.index, row.planRevision, row.runId, release, mode);
     }
     if (body.action === 'compatible') {
         let scheduled = 0;
@@ -129,8 +130,8 @@ export async function handleActivityUpdates(request: Request, plans: Plans, sour
     if (!row?.runId) return reply({ error: 'The saved plan or running activity changed. Open the updates list again.' }, 409);
     try {
         if (body.action === 'cancel') {
-            if (row.standalone && standalone) standalone.cancel(row.runId);
-            else plans.cancelUpdate(row.bot, row.runId);
+            if (row.standalone && standalone) await standalone.cancel(row.runId);
+            else await plans.cancelUpdate(row.bot, row.runId);
         }
         else {
             if (row.status !== 'available') return reply({ error: row.reason ?? 'There is no compatible update for this run.' }, 409);

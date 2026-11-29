@@ -1,11 +1,16 @@
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 type Loaded<T> = { revision: string | undefined; value: T };
 type TaskRelease = { revision: string | undefined; path: string; sha: string; release(): Promise<void> };
 type Snapshot = { directory: Promise<string>; references: number };
+type LoadOptions = {
+    resolveRevision?(): Promise<string | undefined>;
+    lastGoodPath?: string;
+};
+type PolicyBundle = { revision: string; code: string };
 
 const commitHash = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
 
@@ -53,7 +58,7 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
         catch (error) { comparisons.delete(key); throw error; }
     }
 
-    async function build<T>(entry: string, revision: string, valid: (module: unknown) => boolean, label: string): Promise<Loaded<T>> {
+    async function build(entry: string, revision: string, label: string): Promise<PolicyBundle> {
         // Read source inputs from one immutable commit, even while Git updates the checkout.
         const result = await Bun.build({
             entrypoints: [join(source, entry)],
@@ -74,11 +79,15 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
         });
         const output = result.outputs[0];
         if (!result.success || result.outputs.length !== 1 || !output) throw new Error(`Fleet Desk ${label} did not build as one module.`);
+        return { revision, code: await output.text() };
+    }
+
+    async function instantiate<T>({ revision, code }: PolicyBundle, valid: (module: unknown) => boolean, label: string): Promise<Loaded<T>> {
         const directory = await mkdtemp(join(runtimeDirectory, '.fleet-policy-'));
         try {
             const modulePath = join(directory, 'policy.mjs');
             await symlink(join(root, 'node_modules'), join(directory, 'node_modules'), 'dir');
-            await writeFile(modulePath, await output.text(), { mode: 0o600 });
+            await writeFile(modulePath, code, { mode: 0o600 });
             const value: unknown = await import(pathToFileURL(modulePath).href);
             if (!valid(value)) throw new Error(`Fleet Desk ${label} is incompatible with the running worker.`);
             return { revision, value: value as T };
@@ -87,7 +96,7 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
         }
     }
 
-    function load<T>(entry: string, valid: (module: unknown) => boolean, label: string, fallback?: T) {
+    function load<T>(entry: string, valid: (module: unknown) => boolean, label: string, fallback?: T, options: LoadOptions = {}) {
         let current: Loaded<T> | undefined;
         let failedRevision: string | undefined;
         let retryAfter = 0;
@@ -98,13 +107,34 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
             loading = (async () => {
                 let revision: string | undefined;
                 try {
-                    revision = await head();
-                    if (current?.revision === revision) return current;
+                    revision = options.resolveRevision ? await options.resolveRevision() : await head();
+                    if (current && current.revision === revision) return current;
+                    if (revision === undefined && fallback !== undefined) return { revision, value: fallback };
+                    if (!revision || !commitHash.test(revision)) throw new Error('Unknown Fleet Desk revision.');
                     if (current && revision === failedRevision && Date.now() < retryAfter) return current;
-                    current = await build<T>(entry, revision, valid, label);
+                    const bundle = await build(entry, revision, label);
+                    current = await instantiate<T>(bundle, valid, label);
                     failedRevision = undefined;
+                    if (options.lastGoodPath) {
+                        const path = options.lastGoodPath;
+                        const temporary = path + '.' + crypto.randomUUID();
+                        try {
+                            await writeFile(temporary, JSON.stringify(bundle) + '\n', { mode: 0o600, flag: 'wx' });
+                            await rename(temporary, path);
+                        } catch {
+                            await rm(temporary, { force: true }).catch(() => {});
+                            console.error(`Could not record the last compatible Fleet Desk ${label}.`);
+                        }
+                    }
                     return current;
                 } catch (error) {
+                    if (!current && options.lastGoodPath) {
+                        const previous = await readFile(options.lastGoodPath, 'utf8')
+                            .then((value): Partial<PolicyBundle> | null => JSON.parse(value)).catch(() => null);
+                        if (typeof previous?.revision === 'string' && commitHash.test(previous.revision) && typeof previous.code === 'string') {
+                            current = await instantiate<T>({ revision: previous.revision, code: previous.code }, valid, label);
+                        }
+                    }
                     if (!current) {
                         if (revision === undefined && fallback !== undefined) return { revision, value: fallback };
                         throw error;
