@@ -200,9 +200,22 @@ await runToolkitQuest('Plague City', journal, async ctx => {
             await edmond([/what.s happened to her/i, /can i help find her/i]);
             progress = await refresh();
         }
-        if (progress < 2) await talkAt(ctx, 2573, 3333, /^alrena$/i, []);
-        if (progress < 3) await edmond();
-        progress = await refresh();
+        if (progress < 2) {
+            questPhase('plague-city-gas-mask', 'Giving Alrena the Dwellberries and waiting for the gas mask');
+            await talkAt(ctx, 2573, 3333, /^alrena$/i, []);
+            await sdk.waitForCondition(state => state.inventory.some(item => item.id === 1506), 8_000);
+            await continueDialog(ctx);
+            progress = await refresh();
+            if (progress < 2) throw new Error('The journal did not confirm that Alrena supplied the gas mask.');
+        }
+        if (progress < 3) {
+            questPhase('plague-city-dig-instructions', 'Speaking to Edmond about softening the soil');
+            for (let attempt = 0; attempt < 2 && progress < 3; attempt++) {
+                await edmond();
+                progress = await refresh();
+            }
+            if (progress < 3) throw new Error('The journal still says to speak to Edmond before pouring water.');
+        }
         if (progress < 7) {
             questPhase('plague-city-water', 'Softening the mud in Edmond’s garden');
             await walkPlague(ctx, ...mud, 2);
