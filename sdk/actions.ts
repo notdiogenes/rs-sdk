@@ -1067,12 +1067,12 @@ export class BotActions {
         }
     }
 
-    /** Walk to coordinates using pathfinding, auto-opening doors. Bounds the whole route with options.timeout (default 120s), refuses stale state, and aborts on cancellation or death. */
-    async walkTo(x: number, z: number, tolerance: number = 3, options: { timeout?: number } = {}): Promise<ActionResult> {
-        const timeout = options.timeout ?? 120_000;
-        if (!Number.isFinite(timeout) || timeout <= 0 || !Number.isFinite(tolerance) || tolerance < 0) {
-            return { success: false, message: 'walkTo requires a positive finite timeout and a non-negative finite tolerance' };
+    /** Walk using pathfinding and auto-opening doors. The route deadline defaults to 120s. Pass timeout: null to rely on route progress, cancellation, stale state, and death checks. */
+    async walkTo(x: number, z: number, tolerance: number = 3, { timeout = 120_000 }: { timeout?: number | null } = {}): Promise<ActionResult> {
+        if ((timeout !== null && (!Number.isFinite(timeout) || timeout <= 0)) || !Number.isFinite(tolerance) || tolerance < 0) {
+            return { success: false, message: 'walkTo requires a positive finite timeout or null, and a non-negative finite tolerance' };
         }
+        if (timeout === null) return this._walkToRoute(x, z, tolerance);
         return withExecutionDeadline(timeout, () => this._walkToRoute(x, z, tolerance), () => {
             const player = this.sdk.getState()?.player;
             return { success: false, reason: 'timeout', message: `Walk timed out after ${timeout}ms: at (${player?.worldX}, ${player?.worldZ}), destination (${x}, ${z})` };

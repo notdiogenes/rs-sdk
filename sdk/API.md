@@ -73,7 +73,7 @@
 
 | Signature | Description |
 |---|---|
-| `async walkTo(x: number, z: number, tolerance: number = 3, options: { timeout?: number } = {}): Promise<ActionResult>` | Walk to coordinates using pathfinding, auto-opening doors. Bounds the whole route with options.timeout (default 120s), refuses stale state, and aborts on cancellation or death. |
+| `async walkTo(x: number, z: number, tolerance: number = 3, { timeout = 120_000 }: { timeout?: number \| null } = {}): Promise<ActionResult>` | Walk using pathfinding and auto-opening doors. The route deadline defaults to 120s. Pass timeout: null to rely on route progress, cancellation, stale state, and death checks. |
 
 ### Shopping
 

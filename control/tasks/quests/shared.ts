@@ -27,15 +27,15 @@ export async function waitForQuestJournal(ctx: QuestContext, component: number, 
     }
 }
 
-export async function walk({ bot, sdk }: QuestContext, x: number, z: number, tolerance = 4) {
+export async function walk({ bot, sdk }: QuestContext, x: number, z: number, tolerance = 4, timeout: number | null = 150_000) {
     const before = auditFrame(sdk.getState());
     const began = performance.now();
-    const result = await bot.walkTo(x, z, tolerance, { timeout: 150_000 });
+    const result = await bot.walkTo(x, z, tolerance, { timeout });
     const p = sdk.getState()?.player;
     const arrived = result.success || (!!p && Math.max(Math.abs(x - p.worldX), Math.abs(z - p.worldZ)) <= tolerance);
     auditEvent('check', 'quest-travel', {
         outcome: arrived ? 'complete' : 'failed', elapsedMs: Math.round(performance.now() - began),
-        destination: { x, z, tolerance }, before, after: auditFrame(sdk.getState()), message: result.message,
+        destination: { x, z, tolerance }, timeout, before, after: auditFrame(sdk.getState()), message: result.message,
     });
     if (!arrived) throw new Error(`Could not walk to ${x}, ${z}: ${result.message}`);
 }
@@ -153,10 +153,11 @@ type QuestStepSupplies = {
     withdraw?: readonly { name: string; count: number; id?: number }[];
     bank?: readonly [number, number];
     beforeBank?: () => Promise<void>;
+    walkTimeout?: number | null;
 };
 
 export async function prepareQuestStep(ctx: QuestContext, {
-    slots = 0, keep, withdraw = [], bank = [3092, 3243], beforeBank,
+    slots = 0, keep, withdraw = [], bank = [3092, 3243], beforeBank, walkTimeout,
 }: QuestStepSupplies) {
     const { bot, sdk } = ctx;
     const matches = (supply: (typeof withdraw)[number], item: { id: number; name: string }) =>
@@ -174,7 +175,7 @@ export async function prepareQuestStep(ctx: QuestContext, {
     auditEvent('check', 'quest-bank-loadout', { outcome: 'needed', bank, requiredSlots, missing });
     questLog('banking-quest-loadout');
     await beforeBank?.();
-    await walk(ctx, bank[0], bank[1], 4);
+    await walk(ctx, bank[0], bank[1], 4, walkTimeout);
     const opened = await bot.openBank();
     if (!opened.success) throw new Error(opened.message);
     try {
