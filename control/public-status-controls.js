@@ -1049,8 +1049,6 @@
     const auditScroll = document.querySelector('#audit-scroll');
     const auditContent = document.querySelector('#audit-content');
     const auditDiagnostics = document.querySelector('#audit-diagnostics');
-    const diagnosticsCurrent = auditDiagnostics.querySelector('#diagnostics-current');
-    const diagnosticsEvents = auditDiagnostics.querySelector('#diagnostics-events');
     const auditApply = auditForm.querySelector('#audit-apply');
     const auditHistoryFields = [...auditForm.querySelectorAll('[data-audit-history]')];
     const auditOlder = document.querySelector('#audit-older');
@@ -1248,6 +1246,51 @@
         auditCopy.textContent = 'Copy link';
     }
 
+    function renderDiagnostics(reading, history) {
+        const { controller, game, manualControl, movedAt, gainedXpAt } = reading ?? {};
+        const { client, task, starting, startError, lastTask } = controller ?? {};
+        const { player } = game ?? {};
+        const gameStates = { live: ['Live', 'active'], stale: ['Stale', 'attention'], offline: ['Offline', 'paused'] };
+        const [gameState, tone] = gameStates[game?.availability] ?? ['Unavailable', 'attention'];
+        const snapshotAge = Number.isFinite(game?.stateAgeMs) ? `${number(game.stateAgeMs)} ms old at sample` : '';
+        const clientState = client ? client.stopping ? 'Stopping' : 'Running' : controller ? 'Stopped' : 'Unknown';
+        const clientSince = client?.startedAt ? `Started ${labelTime(client.startedAt)}` : '';
+        const activityState = task?.activity ?? task?.name ?? starting ?? (controller ? 'Idle' : 'Unknown');
+        const activityDetail = [task?.stopping ? 'Stopping' : starting && !task ? 'Starting' : '',
+            task?.startedAt && `Started ${labelTime(task.startedAt)}`].filter(Boolean).join(' · ');
+        const metrics = `<dl class="audit-metrics diagnostics-metrics" aria-label="Current status">
+            ${auditMetric('Game state', `<span class="${tone}">${gameState}</span>`, snapshotAge)}
+            ${auditMetric('Managed client', clientState, clientSince)}
+            ${auditMetric('Current activity', escape(activityState), escape(activityDetail))}
+        </dl>`;
+
+        const notice = (title, message, severity = 'info') => `<div class="diagnostics-notice" data-severity="${severity}">
+            <strong>${title}</strong><p>${escape(message)}</p></div>`;
+        const recovery = task?.recovery;
+        const notices = [
+            startError && notice('Last start error', startError, 'error'),
+            recovery && notice('Recovering HP', `Resumes at ${recovery.resumeAt} HP · Since ${labelTime(recovery.since)}`),
+            manualControl && notice('Manual control', 'Fleet Desk lists this bot as offline.', 'manual'),
+        ].filter(Boolean);
+
+        const facts = (title, rows) => auditPanel(title, '<dl class="diagnostics-facts">' + rows.map(([label, value]) =>
+            `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('') + '</dl>');
+        const position = player ? `X ${player.x}, Z ${player.z}${player.plane == null ? '' : ` · Plane ${player.plane}`}` : '—';
+        const health = player ? `${player.hp}/${player.maxHp} HP` : '—';
+        const combat = typeof player?.inCombat === 'boolean' ? (player.inCombat ? 'In combat' : 'Out of combat') : '—';
+        const exit = lastTask ? `${lastTask.name} · Exit code ${lastTask.exitCode} · ${labelTime(lastTask.finishedAt)}` : '—';
+        const details = `<div class="insight-grid">
+            ${facts('Game snapshot', [['Game tick', number(game?.tick)], ['Position', position], ['Health', health], ['Combat', combat]])}
+            ${facts('Controller and activity', [['Controller', controller ? 'Responding' : 'Unavailable'], ['Last task exit', exit],
+                ['Last movement', labelTime(movedAt)], ['Last XP gain', labelTime(gainedXpAt)]])}
+        </div>`;
+        const events = history.length ? '<ol class="diagnostics-events">' + history.map(({ at, message }) =>
+            `<li>${at ? `<time datetime="${escape(at)}">${escape(labelTime(at))}</time>` : '<span aria-hidden="true"></span>'}
+                <span>${escape(message)}</span></li>`).join('') + '</ol>' : auditEmpty('No events recorded yet.');
+        return metrics + (notices.length ? `<div class="diagnostics-notices">${notices.join('')}</div>` : '') + details +
+            auditPanel('Recent events', events);
+    }
+
     async function loadDiagnostics() {
         const version = ++auditVersion;
         const bot = auditBot.value.trim();
@@ -1263,50 +1306,10 @@
         }
         auditStatus.textContent = 'Loading diagnostics…';
         try {
-            const { reading, history } = await request('/bots/activity?view=diagnostics&bot=' + encodeURIComponent(bot));
+            const { reading, history = [] } = await request('/bots/activity?view=diagnostics&bot=' + encodeURIComponent(bot));
             if (!auditDialog.open || version !== auditVersion) return;
-            const controller = reading?.controller;
-            const game = reading?.game;
-            const player = game?.player;
-            const exit = controller?.lastTask;
-            const rows = [
-                ['Bot', reading?.bot ?? bot],
-                ['Controller', controller ? 'Responding' : 'Unavailable'],
-                ['Managed client', controller?.client ? (controller.client.stopping ? 'Stopping' : 'Running since ' + labelTime(controller.client.startedAt)) : controller ? 'Stopped' : 'Unknown'],
-                ['Activity', controller?.task?.activity ?? controller?.task?.name ??
-                    (controller?.starting ? 'Starting ' + controller.starting : controller ? 'Idle' : 'Unknown')],
-                ['Waiting for', controller?.task?.recovery
-                    ? `HP recovery to ${controller.task.recovery.resumeAt} HP · since ${labelTime(controller.task.recovery.since)}` : '—'],
-                ['Activity started', labelTime(controller?.task?.startedAt)],
-                ['Last task exit', exit ? exit.name + ' · code ' + exit.exitCode + ' · ' + labelTime(exit.finishedAt) : '—'],
-                ['Last start error', controller?.startError ?? '—'],
-                ['Game state', game ? game.availability + (game.stateAgeMs == null ? '' : ' · ' + game.stateAgeMs + ' ms old at sample') : '—'],
-                ['Game tick', game?.tick ?? '—'],
-                ['Position', player ? 'X ' + player.x + ', Z ' + player.z + (player.plane == null ? '' : ' · Plane ' + player.plane) : '—'],
-                ['Health / combat', player ? player.hp + '/' + player.maxHp + (player.inCombat ? ' · In combat' : ' · Out of combat') : '—'],
-                ['Last movement observed', labelTime(reading?.movedAt)],
-                ['Last XP gain observed', labelTime(reading?.gainedXpAt)],
-            ];
-            diagnosticsCurrent.replaceChildren(...rows.map(([label, value]) => {
-                const row = document.createElement('tr');
-                const heading = document.createElement('th');
-                heading.scope = 'row';
-                heading.textContent = label;
-                row.append(heading);
-                row.insertCell().textContent = value;
-                return row;
-            }));
-            diagnosticsEvents.replaceChildren(...(history.length ? history : [{ message: 'No events recorded yet.' }]).map(({ at, message }) => {
-                const entry = document.createElement('li');
-                if (at) {
-                    const time = document.createElement('time');
-                    time.dateTime = at;
-                    time.textContent = labelTime(at) + ' · ';
-                    entry.append(time);
-                }
-                entry.append(message);
-                return entry;
-            }));
+            auditTitle.textContent = `Diagnostics · ${reading?.bot ?? bot}`;
+            auditDiagnostics.innerHTML = renderDiagnostics(reading, history);
             auditDiagnostics.hidden = false;
             auditStatus.textContent = 'Sampled ' + labelTime(reading?.checkedAt);
             updateAuditLink(scope, {});
@@ -1522,8 +1525,7 @@
     auditDialog.addEventListener('close', () => {
         auditVersion++;
         auditContent.replaceChildren();
-        diagnosticsCurrent.replaceChildren();
-        diagnosticsEvents.replaceChildren();
+        auditDiagnostics.replaceChildren();
         auditCopy.disabled = true;
         auditOlder.hidden = true;
         if (!auditPending && new URLSearchParams(location.search).has('audit')) history.replaceState(null, '', '/bots');
@@ -1561,7 +1563,7 @@
         await sessionReady;
         if (!signedIn) return openSignIn(button);
         const bot = button.dataset.auditBot;
-        openAudit(new URLSearchParams(bot ? { bot, mode: 'diagnostics' } : {}));
+        openAudit(new URLSearchParams(bot ? { bot } : {}));
     });
 
     const sessionReady = request('/bots/activity?session=status')

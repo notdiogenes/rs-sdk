@@ -244,7 +244,7 @@ button:disabled{opacity:.6;cursor:default}
 #audit-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 .audit-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
 #audit-title{font-size:clamp(19px,3vw,24px);overflow-wrap:anywhere}
-#audit-views{flex-basis:100%;align-self:start;margin-bottom:2px;background:transparent;padding:0;gap:4px}
+#audit-views{flex-basis:100%;align-self:start;margin-bottom:2px;background:transparent;padding:0;gap:4px;flex-wrap:wrap}
 #audit-views button{background:#2b2721}
 #audit-views button[aria-pressed=true]{background:#433626;color:#ffe0a5;box-shadow:inset 0 0 0 1px #655035;font-weight:700}
 .audit-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:8px 10px;margin:0 0 8px}
@@ -269,7 +269,7 @@ button:disabled{opacity:.6;cursor:default}
 .audit-metrics dt{font-size:11px;letter-spacing:.04em}.audit-metrics dd{font-size:24px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .audit-metrics p,.insight-note{font-size:12px}
 .insight-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
-#audit-content .insight-panel h3{margin:0 0 8px;font-size:15px}
+#audit-content .insight-panel h3,#audit-diagnostics .insight-panel h3{margin:0 0 8px;font-size:15px}
 .insight-outcome{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:baseline;gap:10px;font-size:13px}
 .insight-outcome>span{color:var(--muted)}
 .trace-unavailable{display:block;font-size:11px}
@@ -298,11 +298,23 @@ button:disabled{opacity:.6;cursor:default}
 .insight-note{margin:6px 0}
 @media(max-width:700px){.insight-grid{grid-template-columns:1fr}.audit-chrome{padding:12px}.audit-actions{gap:4px}
   #audit-content,#audit-diagnostics{padding:12px}.audit-actions button{font-size:12px;padding:5px 7px}#audit-older{margin-left:12px}}
-#audit-diagnostics table{width:auto;min-width:min(100%,440px)}
-#diagnostics-events{padding-left:1.4em}
-#diagnostics-current th,#diagnostics-current td{white-space:normal;overflow-wrap:anywhere}
-#diagnostics-events li{overflow-wrap:anywhere}
-#diagnostics-events time{color:var(--muted)}
+@media(max-width:420px){#audit-views button{font-size:13px;padding:6px 7px}}
+.diagnostics-metrics{margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}
+.diagnostics-metrics dd{font-size:clamp(17px,2.2vw,22px);line-height:1.2;margin:5px 0 0}
+.diagnostics-metrics p{margin-top:4px;overflow-wrap:anywhere}
+.diagnostics-notices{display:grid;gap:8px;margin:12px 0}
+.diagnostics-notice{padding:9px 12px;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:7px;background:var(--paper);overflow-wrap:anywhere}
+.diagnostics-notice[data-severity=error]{border-left-color:var(--amber);background:#30251f}
+.diagnostics-notice[data-severity=manual]{border-left-color:var(--blue)}
+.diagnostics-notice p{margin-top:2px;font-size:13px}
+.diagnostics-facts{display:grid;gap:0;margin:0}
+.diagnostics-facts>div{display:grid;grid-template-columns:minmax(90px,34%) minmax(0,1fr);gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
+.diagnostics-facts dt{font-size:12px;letter-spacing:0;text-transform:none}
+.diagnostics-facts dd{font-size:13px;margin:0;font-weight:500;font-variant-numeric:tabular-nums}
+.diagnostics-events{list-style:none;margin:0;padding:0}
+.diagnostics-events li{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:4px 12px;padding:8px 0;border-top:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}
+.diagnostics-events time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+@media(max-width:520px){.diagnostics-events li{grid-template-columns:1fr}}
 dialog form{display:grid;gap:12px}dialog form label{display:grid;gap:4px}
 dialog h3{margin-top:12px}
 #fleet-empty{margin-top:12px}
