@@ -17,6 +17,7 @@ const denulth = /^denulth$/i;
 const dunstan = /^dunstan$/i;
 const tenzing = /^tenzing$/i;
 const harold = /^harold$/i;
+const gambleChoice = /^would you like to gamble/i;
 const finishTalking = [/^nothing, thanks/i, /^that.s all, thanks/i, /^no, i.m just looking around/i];
 
 const count = ({ sdk }: QuestContext, id: number) =>
@@ -403,7 +404,7 @@ async function gamble(ctx: QuestContext, purse: number | undefined) {
     for (let rounds = 0; rounds < 20 && !hasItem(ctx, items.iou); rounds++) {
         const coins = count(ctx, items.coins);
         if (coins < 1) throw new Error('Ran out of coins gambling with Harold.');
-        await talk(ctx, harold, [/would you like to gamble/i], 35);
+        await talk(ctx, harold, [gambleChoice], 35);
         const bet = purse === undefined ? Math.min(coins, 1000)
             : purse < 1000 ? purse + 1 : Math.min(1000, purse - 999);
         if (bet > coins) throw new Error('The next wager needs ' + bet + ' coins, but only ' + coins + ' remain.');
@@ -496,9 +497,14 @@ async function findCombination(ctx: QuestContext, start: number, knownStartingPu
                     await buy(ctx, [2908, 3539], /^tostig$/i, [{ id: items.ale, count: 1, max: 10 }]);
                 }
                 await visitHarold(ctx);
-                await talk(ctx, harold, [/can i buy you a drink/i]);
+                await talk(ctx, harold, [/can i buy you a drink/i], 35, gambleChoice);
                 await sdk.waitForTicks(5);
-                await continueDialog(ctx);
+                await continueDialog(ctx, [], 24, gambleChoice);
+                if (sdk.getDialog()?.options.some(option => gambleChoice.test(option.text))) {
+                    const closed = await sdk.sendCloseModal();
+                    if (!closed.success) throw new Error(closed.message);
+                    await sdk.waitForCondition(state => !state.dialog.isOpen, 5000);
+                }
                 break;
             case 5:
                 await visitHarold(ctx);
@@ -540,6 +546,11 @@ async function findCombination(ctx: QuestContext, start: number, knownStartingPu
 }
 
 await runToolkitQuest('Death Plateau', journal, async ctx => {
+    if (ctx.sdk.getDialog()?.isOpen) {
+        const closed = await ctx.sdk.sendCloseModal();
+        if (!closed.success) throw new Error(closed.message);
+        await ctx.sdk.waitForCondition(state => !state.dialog.isOpen, 5000);
+    }
     let stage = await stages(ctx);
     const newlyStarted = stage.equipment === 0;
     if (newlyStarted) {
