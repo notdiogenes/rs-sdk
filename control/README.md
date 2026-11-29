@@ -133,7 +133,11 @@ handoffs are recorded in the audit.
 ### Temporary commands
 
 Open **Temporary command** on a managed bot's card. Choose a bank deposit,
-bank withdrawal, or trade. Enter item names or IDs and exact quantities.
+bank withdrawal, trade, or **Travel to**. For travel, enter X and Y (world Z)
+or choose a bank preset to fill the coordinates. Custom coordinates are on
+the bot's current floor. Bank presets are on the ground floor. Fleet Desk
+verifies arrival at the exact tile before resuming the prior activity.
+For item commands, enter item names or IDs and exact quantities.
 Select **Noted** to withdraw banknotes or select a noted item from the backpack.
 For a trade, choose a second managed bot. Fleet Desk uses items the sender is
 already carrying and withdraws any shortfall from the sender's nearest bank as
@@ -160,7 +164,9 @@ Use a dashboard session or a control Bearer credential to POST JSON to
 ```
 
 Use `action: "deposit"` or `action: "withdraw"` with the same item format for
-banking. GET the same URL for the latest command, including `waiting`, `running`,
+banking. Use `{ "action": "travel", "x": 3092, "y": 3243 }` for travel.
+Include `"bank": true` when the coordinates are a ground-floor bank preset.
+GET the same URL for the latest command, including `waiting`, `running`,
 `succeeded`, `failed`, or `uncertain` status.
 GET `/bots/activity?view=command` for the latest command per bot.
 POST `{ "action": "run-now", "commandId": "ID" }` to the bot-specific URL to

@@ -1,5 +1,6 @@
 export type Tile = { x: number; z: number };
 export type NamedTile = Tile & { name: string };
+export const maxTileCoordinate = 0x3fff;
 
 export const place = (name: string, x: number, z: number): NamedTile => ({ name, x, z });
 export const fishingGuildBank = place('Fishing Guild Bank', 2586, 3420);
@@ -14,3 +15,5 @@ export const bankLocations = {
     ardougne: place('Ardougne North Bank', 2615, 3332),
     shilo: place('Shilo Village Bank', 2852, 2954),
 };
+
+export const fleetBanks = [place('Catherby Bank', 2809, 3441), fishingGuildBank, ...Object.values(bankLocations)];

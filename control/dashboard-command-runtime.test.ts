@@ -1,11 +1,12 @@
 import { expect, test } from 'bun:test';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { exactTradeOffer, resolveCommandItems, runFleetTrade, tradeCapacityIssue } from './dashboard-command-actions';
+import { exactTradeOffer, resolveCommandItems, runFleetTrade, runFleetTravel, tradeCapacityIssue } from './dashboard-command-actions';
 import { dashboardCommands, parseFleetCommand } from './dashboard-commands';
 
 const trade = parseFleetCommand({ action: 'trade', partner: 'A Vagrant',
-    items: [{ item: 'sharks', quantity: 500, noted: true }] })!;
+    items: [{ item: 'sharks', quantity: 500, noted: true }] });
+if (trade?.action !== 'trade') throw new Error('Expected the trade fixture to parse.');
 
 async function until(check: () => boolean) {
     const deadline = Date.now() + 1000;
@@ -14,6 +15,46 @@ async function until(check: () => boolean) {
         await Bun.sleep(5);
     }
 }
+
+test('travel accepts whole-number X and Y coordinates and validates an exact bank preset', () => {
+    expect(parseFleetCommand({ action: 'travel', x: 3000, y: 3500 })).toEqual({ action: 'travel', x: 3000, y: 3500 });
+    expect(parseFleetCommand({ action: 'travel', x: 3092, y: 3243, bank: true }))
+        .toEqual({ action: 'travel', x: 3092, y: 3243, bank: true });
+    expect(parseFleetCommand({ action: 'travel', x: 3093, y: 3243, bank: true })).toBeNull();
+    for (const x of [-1, 16_384, 3000.5, '3000', null]) {
+        expect(parseFleetCommand({ action: 'travel', x, y: 3500 })).toBeNull();
+    }
+});
+
+test('travel verifies the exact destination tile on the intended floor', async () => {
+    const state = { inGame: true, player: { worldX: 3082, worldZ: 3250, level: 0, isDead: false } };
+    const progress: string[] = [];
+    const walks: number[][] = [];
+    let landOnTarget = false;
+    const session = {
+        sdk: { getState: () => state },
+        bot: { async walkTo(x: number, z: number, tolerance: number) {
+            walks.push([x, z, tolerance]);
+            state.player.worldX = x;
+            state.player.worldZ = landOnTarget ? z : z - 1;
+            return { success: true, message: 'Arrived' };
+        } },
+    } as Parameters<typeof runFleetTravel>[0];
+    const bank = { action: 'travel', x: 3092, y: 3243, bank: true } as const;
+    const report = (message: string) => progress.push(message);
+    await expect(runFleetTravel(session, bank, report)).rejects.toThrow('Could not confirm arrival at Draynor Bank');
+    landOnTarget = true;
+    await expect(runFleetTravel(session, bank, report)).resolves.toEqual({
+        status: 'succeeded', message: 'Arrived at Draynor Bank (3092, 3243) on floor 0.',
+    });
+    state.player.level = 1;
+    await expect(runFleetTravel(session, bank, report)).rejects.toThrow('ground-floor preset');
+    await expect(runFleetTravel(session, { action: 'travel', x: 3102, y: 3225 }, report)).resolves.toEqual({
+        status: 'succeeded', message: 'Arrived at (3102, 3225) on floor 1.',
+    });
+    expect(walks).toEqual([[3092, 3243, 0], [3092, 3243, 0], [3102, 3225, 0]]);
+    expect(progress).toContain('Travelling to Draynor Bank (3092, 3243).');
+});
 
 test('a trade holds both activities before execution and releases both after it', async () => {
     const dir = mkdtempSync(join(process.cwd(), '.fleet-command-test-'));

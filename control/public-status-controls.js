@@ -3502,6 +3502,11 @@
     const commandDialog = document.querySelector('#command-dialog');
     const commandForm = commandDialog.querySelector('#command-form');
     const commandAction = commandDialog.querySelector('#command-action');
+    const commandTravelOption = commandDialog.querySelector('#command-travel-option');
+    const commandTravelFields = commandDialog.querySelector('#command-travel-fields');
+    const commandTravelBank = commandDialog.querySelector('#command-travel-bank');
+    const commandTravelX = commandDialog.querySelector('#command-travel-x');
+    const commandTravelY = commandDialog.querySelector('#command-travel-y');
     const commandPartner = commandDialog.querySelector('#command-partner');
     const commandStatus = commandDialog.querySelector('#command-status');
     const commandSubmit = commandDialog.querySelector('#command-submit');
@@ -3518,6 +3523,11 @@
     const commandMessage = command => command ? command.message + (command.resuming ? ' Resuming the prior activity…' : '') : '';
 
     function commandLabel(bot, record) {
+        if (record.command.action === 'travel') {
+            const { x, y, bank } = record.command;
+            const preset = bank && Array.from(commandTravelBank.options).find(option => option.value === x + ',' + y);
+            return 'Travel to ' + (preset?.textContent || '(' + x + ', ' + y + ')');
+        }
         const { action, items, partner } = record.command;
         const first = items[0];
         const item = first.quantity.toLocaleString() + ' × ' + (first.noted ? 'noted ' : '') + first.item;
@@ -3549,6 +3559,7 @@
         commandVersion++;
         latestCommands.clear();
         canRunCommandNow = false;
+        setTravelAvailability(false);
         if (commandDialog.open) commandDialog.close();
         renderCommandCards();
     }
@@ -3560,6 +3571,7 @@
         commandRead = request('/bots/activity?view=command').then(data => {
             if (!signedIn || version !== commandVersion || !Array.isArray(data.commands)) return;
             canRunCommandNow = data.canRunNow === true;
+            setTravelAvailability(data.canTravel === true);
             latestCommands.clear();
             for (const { bot, command } of data.commands) latestCommands.set(bot, command);
             renderCommandCards();
@@ -3598,9 +3610,24 @@
 
     function commandActionChanged() {
         const trade = commandAction.value === 'trade';
+        const travel = commandAction.value === 'travel';
         commandDialog.querySelector('#command-partner-field').hidden = !trade;
         commandPartner.disabled = !trade;
         commandPartner.required = trade;
+        commandTravelFields.hidden = !travel;
+        for (const control of [commandTravelBank, commandTravelX, commandTravelY]) control.disabled = !travel;
+        commandItems.hidden = travel;
+        commandAdd.hidden = travel;
+        for (const input of commandItems.querySelectorAll('input')) input.disabled = travel;
+    }
+
+    function setTravelAvailability(supported) {
+        commandTravelOption.hidden = !supported;
+        commandTravelOption.disabled = !supported;
+        if (!supported && commandAction.value === 'travel') {
+            commandAction.value = 'deposit';
+            commandActionChanged();
+        }
     }
 
     function showCommand(view, command) {
@@ -3637,6 +3664,7 @@
             const data = await request(view.path);
             if (view !== commandView || version !== commandVersion) return;
             canRunCommandNow = data.canRunNow === true;
+            setTravelAvailability(data.canTravel === true);
             showCommand(view, data.command);
         } catch (error) {
             if (view === commandView) commandStatus.textContent = error.message;
@@ -3672,6 +3700,16 @@
         }
     }
     commandAction.addEventListener('change', commandActionChanged);
+    commandTravelBank.addEventListener('change', () => {
+        if (!commandTravelBank.value) return;
+        const [x, y] = commandTravelBank.value.split(',');
+        commandTravelX.value = x;
+        commandTravelY.value = y;
+    });
+    commandTravelFields.addEventListener('input', event => {
+        if ((event.target === commandTravelX || event.target === commandTravelY) &&
+            commandTravelBank.value !== commandTravelX.valueAsNumber + ',' + commandTravelY.valueAsNumber) commandTravelBank.value = '';
+    });
     commandAdd.addEventListener('click', addCommandRow);
     commandItems.addEventListener('click', event => {
         const remove = event.target.closest('[data-remove-command-item]');
@@ -3684,6 +3722,11 @@
         if (!commandView || commandSubmit.disabled) return;
         const view = commandView;
         const action = commandAction.value;
+        if (action === 'travel') {
+            await writeCommand(view, { action, x: commandTravelX.valueAsNumber, y: commandTravelY.valueAsNumber,
+                ...(commandTravelBank.value && { bank: true }) });
+            return;
+        }
         const items = Array.from(commandItems.children, row => ({
             item: row.querySelector('[data-command-item]').value.trim(),
             quantity: row.querySelector('[data-command-quantity]').valueAsNumber,

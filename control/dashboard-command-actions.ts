@@ -4,8 +4,8 @@ import { abortable, executionContext } from '../sdk/execution-context';
 import { BotSDK } from '../sdk/index';
 import { countInventoryById } from '../sdk/trade-helpers';
 import type { BankItem, InventoryItem, TradeItem } from '../sdk/types';
-import { bankLocations, fishingGuildBank, place } from './bank-locations';
-import type { CommandExecution, CommandItem, CommandOutcome, FleetCommand } from './dashboard-commands';
+import { fleetBanks } from './bank-locations';
+import type { CommandExecution, CommandItem, CommandOutcome, FleetCommand, TravelCommand } from './dashboard-commands';
 import { botCredentials } from './hosted-bot';
 import { isSafeTaskUpdateState } from './task-update-safety';
 
@@ -15,7 +15,6 @@ type ResolvedItem = { id: number; name: string; quantity: number; carriedId: num
 type ItemCatalog = { notes: Map<number, number>; stackable: Set<number> };
 class CommandStockError extends Error {}
 
-const banks = [place('Catherby Bank', 2809, 3441), fishingGuildBank, ...Object.values(bankLocations)];
 const distance = (x: number, z: number, to: { x: number; z: number }) => Math.max(Math.abs(x - to.x), Math.abs(z - to.z));
 const normalize = (name: string) => name.trim().toLowerCase();
 const namePattern = (name: string) => new RegExp('^' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i');
@@ -96,7 +95,7 @@ async function openNearestBank({ bot, sdk }: Session, report: CommandExecution['
     if (nearby.success) return;
     const player = sdk.getState()?.player;
     if (!player || player.level !== 0) throw new Error(nearby.message + '. No known bank route starts on this floor.');
-    const closest = [...banks].sort((a, b) => distance(player.worldX, player.worldZ, a) - distance(player.worldX, player.worldZ, b));
+    const closest = [...fleetBanks].sort((a, b) => distance(player.worldX, player.worldZ, a) - distance(player.worldX, player.worldZ, b));
     for (const target of closest.slice(0, 3)) {
         report(`Travelling to ${target.name}.`);
         const travelled = await bot.walkTo(target.x, target.z, 3, { timeout: 95_000 });
@@ -284,6 +283,25 @@ export async function runFleetTrade(giver: Session, receiver: Session, items: Co
     return { status: 'uncertain', message: 'Both bots could not verify the exact trade. Check their backpacks before issuing it again.' };
 }
 
+export async function runFleetTravel({ sdk, bot }: {
+    sdk: Pick<BotSDK, 'getState'>; bot: Pick<BotActions, 'walkTo'>;
+}, { x, y, bank }: TravelCommand, report: CommandExecution['report']): Promise<CommandOutcome> {
+    const target = bank && fleetBanks.find(tile => tile.x === x && tile.z === y);
+    const destination = target ? `${target.name} (${x}, ${y})` : `(${x}, ${y})`;
+    const level = sdk.getState()?.player?.level;
+    if (level === undefined) throw new Error('Could not read the bot’s starting position.');
+    if (target && level !== 0) throw new Error(`${target.name} is a ground-floor preset. The bot is on floor ${level}.`);
+    report(`Travelling to ${destination}.`);
+    const walked = await bot.walkTo(x, y, 0, { timeout: 180_000 });
+    if (!walked.success) throw new Error(walked.message);
+    const state = sdk.getState();
+    const player = state?.player;
+    if (!state?.inGame || !player || player.isDead || player.worldX !== x || player.worldZ !== y || player.level !== level) {
+        throw new Error(`Could not confirm arrival at ${destination} on floor ${level}.`);
+    }
+    return { status: 'succeeded', message: `Arrived at ${destination} on floor ${level}.` };
+}
+
 export async function executeFleetCommand(command: FleetCommand, profiles: [Profile, ...Profile[]],
     { immediate, report }: CommandExecution, pathfindingSocket?: string): Promise<CommandOutcome> {
     const sessions: Session[] = [];
@@ -292,7 +310,6 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
     let controlling = false;
     const effects = () => { effectsStarted = true; };
     try {
-        const catalog = await commandItems();
         for (const profile of profiles) {
             const { username, password } = await botCredentials(profile.name, profile.directory);
             const sdk = new BotSDK({ botUsername: username, password, gatewayUrl: 'wss://rs-sdk.maxbittker.com/gateway',
@@ -313,10 +330,15 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
             controlling = true;
             if (immediate) {
                 for (const { sdk, bot } of sessions) {
-                    if (command.action === 'trade' && sdk.getState()?.bank.isOpen) await bot.closeBank();
+                    if ((command.action === 'trade' || command.action === 'travel') && sdk.getState()?.bank.isOpen) {
+                        const result = await bot.closeBank();
+                        if (command.action === 'travel' && !result.success) throw new Error(result.message);
+                    }
                     await bot.dismissBlockingUI();
                 }
             }
+            if (command.action === 'travel') return runFleetTravel(sessions[0]!, command, report);
+            const catalog = await commandItems();
             return command.action === 'trade' ? runFleetTrade(sessions[0]!, sessions[1]!, command.items, catalog, effects, report)
                 : bank(sessions[0]!, command.action, command.items, catalog.notes, effects, report);
         });

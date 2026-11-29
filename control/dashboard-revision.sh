@@ -19,7 +19,7 @@ case "$role" in
         ;;
     worker)
         # ExecStartPost records the new stamp after the service starts.
-        worker_stamp_version='Fleet Desk worker restart inputs v13'
+        worker_stamp_version='Fleet Desk worker restart inputs v14'
         if [[ "$3" == changed ]]; then
             if [[ ! -r "$stamp" ]] || ! IFS= read -r installed_version < "$stamp" ||
                 [[ "$installed_version" != "$worker_stamp_version" ]]; then

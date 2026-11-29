@@ -3,6 +3,7 @@ import { fleetActionIcon, fleetSkillIcon, type FleetActionIcon } from './dashboa
 import { pickpocketActiveLabels, pickpocketResting } from './dashboard-pickpocket-activity';
 import { questHiscore, type QuestColumn } from './dashboard-quests';
 import { activity, activityIds } from './dashboard-task-catalog';
+import { fleetBanks, maxTileCoordinate } from './bank-locations';
 import type { Bot, ControlActivity, Snapshot } from './public-status';
 import type { LastActivity } from './dashboard-last-activity';
 
@@ -442,7 +443,15 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
 </div></dialog>
 <dialog id="command-dialog" aria-labelledby="command-title"><form class="dialog-body" id="command-form">
   <div class="dialog-header"><h2 id="command-title">Temporary command</h2><button type="button" data-close>Close</button></div>
-  <label>Action <select id="command-action"><option value="deposit">Deposit at bank</option><option value="withdraw">Withdraw from bank</option><option value="trade">Trade with a bot</option></select></label>
+  <label>Action <select id="command-action"><option value="deposit">Deposit at bank</option><option value="withdraw">Withdraw from bank</option><option value="trade">Trade with a bot</option><option value="travel" id="command-travel-option" hidden disabled>Travel to</option></select></label>
+  <div id="command-travel-fields" hidden>
+    <label>Bank preset <select id="command-travel-bank" disabled><option value="">Custom coordinates</option>${[...fleetBanks]
+        .sort((a, b) => a.name.localeCompare(b.name)).map(({ name, x, z }) => `<option value="${x},${z}">${escape(name)}</option>`).join('')}</select></label>
+    <div class="command-coordinates">
+      <label>X <input id="command-travel-x" type="number" min="0" max="${maxTileCoordinate}" step="1" required disabled></label>
+      <label>Y (world Z) <input id="command-travel-y" type="number" min="0" max="${maxTileCoordinate}" step="1" required disabled></label>
+    </div>
+  </div>
   <label id="command-partner-field" hidden>Recipient <input id="command-partner" list="command-bots" maxlength="12" autocomplete="off" disabled></label>
   <datalist id="command-bots"></datalist>
   <div id="command-items"></div>

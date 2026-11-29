@@ -318,6 +318,9 @@ button:disabled{opacity:.6;cursor:default}
 @media(max-width:520px){.diagnostics-events li{grid-template-columns:1fr}}
 dialog form{display:grid;gap:12px}dialog form label{display:grid;gap:4px}
 #command-items{display:grid;gap:10px}
+#command-travel-fields{display:grid;gap:12px}
+.command-coordinates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.command-coordinates input{min-width:0}
 .command-card-status{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;width:100%;text-align:left;font-size:12px;padding:8px 10px}
 .command-card-status [data-command-label]{font-weight:700;overflow-wrap:anywhere}
 .command-card-status [data-command-state]{font-size:11px;color:var(--gold)}
