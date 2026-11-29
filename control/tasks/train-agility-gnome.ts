@@ -2,6 +2,7 @@ import { auditEvent, auditFrame } from '../../sdk/audit-trace';
 import { runScript, type ScriptContext } from '../../sdk/runner';
 import { gnomeAgilityObstacle, gnomeCourse, type CourseStep } from '../gnome-agility-course';
 import { reportTaskActivity } from '../dashboard-task-activity';
+import { enterGnomeStronghold, leaveGnomeStronghold } from './gnome-stronghold';
 import { withTaskUpdateCheckpoints } from './update-checkpoint';
 
 async function attemptObstacle({ bot, sdk }: ScriptContext, step: CourseStep) {
@@ -44,6 +45,11 @@ const result = await runScript(withTaskUpdateCheckpoints(async (ctx, checkpoint)
     await sdk.waitForReady();
     // The plan manager handles its own configured level target.
     const targetLevel = process.env.RS_PLANNED === '1' ? Infinity : 15;
+    const start = sdk.getState()?.player;
+    if ((sdk.getSkill('Agility')?.baseLevel ?? 0) < targetLevel && start?.level === 0) {
+        reportTaskActivity('Travel to the Gnome Stronghold');
+        await enterGnomeStronghold(ctx);
+    }
     let lastStep: CourseStep | undefined;
     let failures = 0;
     while (true) {
@@ -66,6 +72,8 @@ const result = await runScript(withTaskUpdateCheckpoints(async (ctx, checkpoint)
             throw new Error('No verified progress on the Gnome Stronghold obstacle ' + step.name + ' after three attempts.');
         }
     }
+    reportTaskActivity('Leave Gnome Stronghold after the final lap');
+    await leaveGnomeStronghold(ctx);
     auditEvent('milestone', 'gnome-agility-target-reached', { level: sdk.getSkill('Agility')?.baseLevel, targetLevel });
 }), { printState: false });
 if (!result.success) process.exitCode = 1;
