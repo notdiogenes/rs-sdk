@@ -9,23 +9,23 @@ function upperFloor(ctx: QuestContext) {
         ? player.level : 0;
 }
 
-export async function leaveWizardsTower(ctx: QuestContext) {
+export async function leaveWizardsTower(ctx: QuestContext, walkTimeout?: number | null) {
     const player = ctx.sdk.getState()?.player;
     if (player && Math.max(Math.abs(player.worldX - 3103), Math.abs(player.worldZ - 9576)) <= 12) {
-        await walk(ctx, 3104, 9576, 3);
+        await walk(ctx, 3104, 9576, 3, walkTimeout);
         await changeFloor(ctx, 'up', 3103, 9576, 2);
         return;
     }
     for (let floor = upperFloor(ctx); floor > 0; floor--) {
-        await walk(ctx, ...stairs, 3);
+        await walk(ctx, ...stairs, 3, walkTimeout);
         await changeFloor(ctx, 'down', ...stairs, 2);
     }
 }
 
-export async function climbWizardsTower(ctx: QuestContext) {
+export async function climbWizardsTower(ctx: QuestContext, walkTimeout?: number | null) {
     const floor = upperFloor(ctx);
     for (let level = floor; level < 2; level++) {
-        await walk(ctx, ...stairs, 3);
+        await walk(ctx, ...stairs, 3, walkTimeout);
         await changeFloor(ctx, 'up', ...stairs, 2);
     }
 }
