@@ -16,6 +16,7 @@ import { taskEnvironment } from './dashboard-task-policy';
 import type { DashboardWorkerUpdates, WorkerRelease } from './dashboard-task-policy-contract';
 import { taskUpdateChannel } from './dashboard-task-update';
 import { isSafeTaskUpdateState } from './task-update-safety';
+import { nearbyCommandBank } from './bank-locations';
 import type { BotWorldState } from '../sdk/types';
 import type { MeleeGoal } from './melee-training';
 import type { Step } from './dashboard-plan';
@@ -630,10 +631,14 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         scheduleStandaloneSwitch(running, activeClient, mode, compatibility.step.options, release);
     }
 
-    async function safeForStandaloneUpdate(running: Task) {
+    async function standaloneUpdateSample(running: Task) {
         const sample = await hostedBotState(running.bot, workingDir);
-        return sample?.botStatus !== 'dead' && sample?.botStatus !== 'stale' &&
-            isSafeTaskUpdateState(sample?.state, sample?.stateAge ?? Infinity);
+        return sample?.botStatus !== 'dead' && sample?.botStatus !== 'stale' ? sample : undefined;
+    }
+
+    async function safeForStandaloneUpdate(running: Task) {
+        const sample = await standaloneUpdateSample(running);
+        return isSafeTaskUpdateState(sample?.state, sample?.stateAge ?? Infinity);
     }
 
     function commandActivity(bot: string) {
@@ -644,7 +649,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         return { running: task, activeClient: client, options: task.standalone.options };
     }
 
-    async function runCommand(bot: string, signal: AbortSignal, run: () => Promise<void>, force?: AbortSignal) {
+    async function runCommand(bot: string, signal: AbortSignal, run: () => Promise<void>, force?: AbortSignal, bankOnly?: true) {
         signal.throwIfAborted();
         const { running, activeClient, options } = commandActivity(bot);
         const id = randomUUID();
@@ -663,8 +668,18 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                         break;
                     }
                 }
-                if (!checkpoint) running.update.request(id);
-                else if (checkpoint.id === id && checkpoint.phase === 'ready' && await safeForStandaloneUpdate(running).catch(() => false) &&
+                // A ready checkpoint holds the activity still until we commit or cancel it.
+                if (bankOnly && checkpoint?.phase !== 'committed' && checkpoint?.phase !== 'accepted') {
+                    const sample = await standaloneUpdateSample(running).catch(() => undefined);
+                    if (!sample || !isFreshBotState(sample.stateAge) || !nearbyCommandBank(sample.state)) {
+                        if (checkpoint?.id === id) running.update.cancel();
+                        await Bun.sleep(500);
+                        continue;
+                    }
+                }
+                if (!checkpoint) {
+                    if (!signal.aborted && task === running && client === activeClient) running.update.request(id);
+                } else if (checkpoint.id === id && checkpoint.phase === 'ready' && await safeForStandaloneUpdate(running).catch(() => false) &&
                     !signal.aborted && !force?.aborted && task === running && client === activeClient && running.process.exitCode === null) {
                     running.update.commit(id);
                 }
@@ -811,6 +826,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             },
             activeUpdate: () => task && !task.stopping ? taskUpdateInfo(task) : undefined,
             safeForUpdate: () => observation ? isSafeTaskUpdateState(observation.state, Date.now() - observation.at) : false,
+            bankNearby: () => !!observation && isFreshBotState(Date.now() - observation.at) && !!nearbyCommandBank(observation.state),
             requestCheckpoint: (runId: string, id: string) => task?.runId === runId && task.update.request(id),
             commitCheckpoint: (runId: string, id: string) => { if (task?.runId === runId) task.update.commit(id); },
             cancelCheckpoint: (runId: string) => { if (task?.runId === runId) task.update.cancel(); },

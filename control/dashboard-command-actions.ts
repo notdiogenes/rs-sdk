@@ -4,7 +4,7 @@ import { abortable, executionContext } from '../sdk/execution-context';
 import { BotSDK } from '../sdk/index';
 import { countInventoryById } from '../sdk/trade-helpers';
 import type { BankItem, InventoryItem, TradeItem } from '../sdk/types';
-import { fleetBanks } from './bank-locations';
+import { fleetBanks, nearbyCommandBank } from './bank-locations';
 import type { CommandExecution, CommandItem, CommandOutcome, FleetCommand, TravelCommand } from './dashboard-commands';
 import { botCredentials } from './hosted-bot';
 import { isSafeTaskUpdateState } from './task-update-safety';
@@ -14,6 +14,7 @@ type Session = { name: string; sdk: BotSDK; bot: BotActions };
 type ResolvedItem = { id: number; name: string; quantity: number; carriedId: number };
 type ItemCatalog = { notes: Map<number, number>; stackable: Set<number> };
 class CommandStockError extends Error {}
+class BankHandoffLost extends Error {}
 
 const distance = (x: number, z: number, to: { x: number; z: number }) => Math.max(Math.abs(x - to.x), Math.abs(z - to.z));
 const normalize = (name: string) => name.trim().toLowerCase();
@@ -106,12 +107,21 @@ async function openNearestBank({ bot, sdk }: Session, report: CommandExecution['
 }
 
 async function bank(session: Session, action: 'deposit' | 'withdraw', items: CommandItem[], notes: Map<number, number>,
-    effects: () => void, report: CommandExecution['report']): Promise<CommandOutcome> {
+    effects: () => void, report: CommandExecution['report'], bankOnly?: true): Promise<CommandOutcome> {
     const { bot, sdk } = session;
     const withdraw = action === 'withdraw';
     const completed: string[] = [];
     try {
-        await openNearestBank(session, report);
+        if (bankOnly) {
+            const target = nearbyCommandBank(sdk.getState());
+            if (!target) throw new BankHandoffLost('The bot is no longer at a nearby bank.');
+            report('Opening the nearby bank.');
+            const sent = target.kind === 'loc'
+                ? await sdk.sendInteractLoc(target.loc.x, target.loc.z, target.loc.id, target.opIndex)
+                : await sdk.sendInteractNpc(target.npc.index, target.opIndex);
+            if (!sent.success) throw new Error(sent.message);
+            await sdk.waitForCondition(state => state.bank.isOpen, 10_000);
+        } else await openNearestBank(session, report);
         const prepared = resolveCommandItems(withdraw ? sdk.getState()!.bank.items : sdk.getInventory(), items, withdraw, notes);
         for (const { id, name, quantity, carriedId } of prepared) {
             const before = countInventoryById(sdk.getInventory()).get(carriedId)?.count ?? 0;
@@ -303,7 +313,7 @@ export async function runFleetTravel({ sdk, bot }: {
 }
 
 export async function executeFleetCommand(command: FleetCommand, profiles: [Profile, ...Profile[]],
-    { immediate, report }: CommandExecution, pathfindingSocket?: string): Promise<CommandOutcome> {
+    { immediate, report }: CommandExecution, pathfindingSocket?: string, bankOnly?: true): Promise<CommandOutcome> {
     const sessions: Session[] = [];
     const signal = AbortSignal.timeout(command.action === 'trade' ? 360_000 : 240_000);
     let effectsStarted = false;
@@ -323,6 +333,7 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
                 const tick = sdk.getState()?.tick;
                 const live = await sdk.waitForCondition(state => state.tick !== tick && !!state.player, 10_000);
                 if (!live.inGame || live.player?.isDead) throw new Error(`${name} is not ready in game.`);
+                if (bankOnly && !nearbyCommandBank(live)) throw new BankHandoffLost('The bot is no longer at a nearby bank.');
                 if (live.trade?.isOpen) throw new Error(`${name} already has an open trade.`);
                 if (!immediate && !isSafeTaskUpdateState(live, sdk.getStateAge())) throw new Error(`${name} is no longer at a safe point.`);
             }));
@@ -340,10 +351,11 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
             if (command.action === 'travel') return runFleetTravel(sessions[0]!, command, report);
             const catalog = await commandItems();
             return command.action === 'trade' ? runFleetTrade(sessions[0]!, sessions[1]!, command.items, catalog, effects, report)
-                : bank(sessions[0]!, command.action, command.items, catalog.notes, effects, report);
+                : bank(sessions[0]!, command.action, command.items, catalog.notes, effects, report, bankOnly);
         });
     } catch (error) {
         return { status: effectsStarted ? 'uncertain' : 'failed',
+            ...(error instanceof BankHandoffLost && !effectsStarted && { retryAtBank: true as const }),
             message: signal.aborted ? 'The temporary command timed out.' : error instanceof Error ? error.message : 'The command stopped unexpectedly.' };
     } finally {
         await Promise.allSettled(sessions.map(async ({ sdk, bot }) => {

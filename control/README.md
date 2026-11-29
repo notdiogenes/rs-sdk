@@ -148,9 +148,10 @@ For item commands, enter item names or IDs and exact quantities.
 Select **Noted** to withdraw banknotes or select a noted item from the backpack.
 For a deposit that can wait, select **Wait for bank**. The
 bot keeps running its activity while Fleet Desk checks for a nearby banker,
-booth, or chest. When the bot is at a bank and can yield, Fleet Desk submits
-the deposit through the usual safe checkpoint. The queue survives a supervisor
-restart and stays visible on the bot card. Select **Cancel queued deposit**
+booth, or chest. The activity yields at a safe checkpoint near that bank.
+If the bot leaves before the deposit can start or misses the checkpoint,
+the deposit returns to the queue and later actions keep waiting. The queue
+survives a supervisor restart and stays visible on the bot card. Select **Cancel queued deposit**
 in the command dialog to remove it before it is submitted.
 Use **Add action** to stage the action in the editor and open the fields for
 another. **Review & send** shows the items, quantities, and order before

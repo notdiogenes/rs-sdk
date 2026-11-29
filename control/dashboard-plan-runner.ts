@@ -29,6 +29,7 @@ export type PlanBackend = {
     stopForRuntimeMove?(runId: string): Promise<boolean>;
     activeUpdate?(): ActiveTaskUpdate | undefined;
     safeForUpdate?(): boolean;
+    bankNearby?(): boolean;
     requestCheckpoint?(runId: string, id: string): boolean;
     commitCheckpoint?(runId: string, id: string): void;
     cancelCheckpoint?(runId: string): void;
@@ -46,7 +47,7 @@ type PendingTransition = {
     | { kind: 'release'; mode: 'safe' | 'now'; release: WorkerRelease; reviewed?: Step }
     | { kind: 'runtime'; mode: 'safe' | 'immediate'; stillAssigned: () => boolean;
         stopped?: Promise<{ ok: true } | { ok: false; error: unknown }> }
-    | { kind: 'command'; signal: AbortSignal; force?: AbortSignal; run: () => Promise<void>;
+    | { kind: 'command'; signal: AbortSignal; force?: AbortSignal; bankOnly?: true; run: () => Promise<void>;
         resolve: () => void; reject: (error: unknown) => void }
 );
 type PlanJob = {
@@ -192,13 +193,13 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         return { job, running };
     }
 
-    async function runCommand(bot: string, signal: AbortSignal, run: () => Promise<void>, force?: AbortSignal) {
+    async function runCommand(bot: string, signal: AbortSignal, run: () => Promise<void>, force?: AbortSignal, bankOnly?: true) {
         signal.throwIfAborted();
         const { job, running } = commandRun(bot);
         const done = Promise.withResolvers<void>();
         job.commandActive = true;
         job.pending = { kind: 'command', runId: running.runId, index: job.plan.index, planRevision: job.plan.revision,
-            signal, force, run, resolve: done.resolve, reject: done.reject };
+            signal, force, bankOnly, run, resolve: done.resolve, reject: done.reject };
         try { await done.promise; }
         finally { job.commandActive = false; }
     }
@@ -310,6 +311,12 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
             if (job.pending !== pending || plan.revision !== pending.planRevision) return;
         } else {
             const checkpoint = running.checkpoint;
+            if (pending.kind === 'command' && pending.bankOnly && !backend.bankNearby?.()) {
+                if (checkpoint && checkpoint.id === pending.attempt && !checkpointClosing(job)) {
+                    backend.cancelCheckpoint?.(running.runId);
+                }
+                return;
+            }
             if (!checkpoint) {
                 const id = randomUUID();
                 if (backend.requestCheckpoint?.(running.runId, id)) pending.attempt = id;

@@ -170,7 +170,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         return worker;
     }
 
-    async function submitCommand(profile: ManagedProfile, command: FleetCommand) {
+    async function submitCommand(profile: ManagedProfile, command: FleetCommand, bankOnly?: true) {
         const profiles: [ManagedProfile, ...ManagedProfile[]] = [profile];
         if (command.action === 'trade') {
             const partner = await botProfile(command.partner);
@@ -187,13 +187,14 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
             const controller = plans.active(name) ? plans : worker;
             if (!controller) throw new PlanEditConflict(`${name} needs a running Fleet Desk activity.`);
             controller.checkCommand(name);
-            return { name, hold: (signal: AbortSignal, run: () => Promise<void>, force: AbortSignal) => controller.runCommand(name, signal, run, force) };
+            return { name, hold: (signal: AbortSignal, run: () => Promise<void>, force: AbortSignal) =>
+                controller.runCommand(name, signal, run, force, bankOnly) };
         };
         const [first, ...others] = profiles;
         return commands.submit(command, [participant(first), ...others.map(participant)], async execution => {
-            await pathfinding?.ensureReady();
-            return executeFleetCommand(command, profiles, execution, pathfinding?.socket);
-        });
+            if (!bankOnly) await pathfinding?.ensureReady();
+            return executeFleetCommand(command, profiles, execution, pathfinding?.socket, bankOnly);
+        }, bankOnly);
     }
 
     async function releaseIdlePrimary(profile: BotProfile, primary: ControllerStatus | null, signal: AbortSignal) {

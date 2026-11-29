@@ -2,6 +2,7 @@ import { Database } from 'bun:sqlite';
 import { join } from 'node:path';
 import { hostedBotState } from './hosted-bot';
 import { isSafeTaskUpdateState } from './task-update-safety';
+import { nearbyCommandBank } from './bank-locations';
 import type { CommandRecord, FleetCommand } from './dashboard-commands';
 import type { RuntimeCall } from './dashboard-runtime-transport';
 
@@ -13,7 +14,7 @@ export type BankQueueRecord = CommandRecord & {
     bankQueueLocked?: true;
     sequence?: { id: string; position: number; total: number };
 };
-type QueueEntry = BankQueueRecord & { steps?: CommandStep[] };
+type QueueEntry = BankQueueRecord & { steps?: CommandStep[]; dispatchKey?: string };
 type Row = { data: string; dispatching: number };
 type Commands = { bot: string; command: BankQueueRecord }[];
 const submissionTimeout = 120_000;
@@ -34,12 +35,13 @@ export function deferredDeposits(directory: string, call: RuntimeCall, observe =
         'UPDATE deferred_deposit SET data = ?, dispatching = ? WHERE bot = ? AND id = ? AND data = ? AND dispatching = ?',
         [JSON.stringify(record), dispatching, record.bot, record.id, row.data, row.dispatching])).changes;
     const active = (record?: CommandRecord | null) => record?.status === 'waiting' || record?.status === 'running' || record?.resuming;
-    const keyFor = (record: QueueEntry) => record.sequence ? `${record.id}:${record.sequence.position}` : record.id;
+    const keyFor = (record: QueueEntry) => record.dispatchKey ??
+        (record.sequence ? `${record.id}:${record.sequence.position}` : record.id);
     const matches = (record: QueueEntry, current?: CommandRecord | null) =>
         (current?.command as { deferredDepositId?: string } | undefined)?.deferredDepositId === keyFor(record);
 
     function queued(record: QueueEntry, step: CommandStep): QueueEntry {
-        return { ...record, command: step.command, status: 'waiting', waitingForBank: step.waitForBank,
+        return { ...record, dispatchKey: undefined, command: step.command, status: 'waiting', waitingForBank: step.waitForBank,
             message: step.waitForBank ? 'Queued until bank is available.' : 'Waiting to start the next action.' };
     }
 
@@ -56,7 +58,7 @@ export function deferredDeposits(directory: string, call: RuntimeCall, observe =
         return publicRecord(record);
     }
 
-    function publicRecord({ steps: _steps, ...record }: QueueEntry): BankQueueRecord {
+    function publicRecord({ steps: _steps, dispatchKey: _dispatchKey, ...record }: QueueEntry): BankQueueRecord {
         return record;
     }
 
@@ -82,11 +84,14 @@ export function deferredDeposits(directory: string, call: RuntimeCall, observe =
             const record = publicRecord(saved);
             const key = record.bot.toLowerCase();
             const current = byBot.get(key)?.command ?? null;
-            if (matches(saved, current) && current && active(saved)) {
-                if (record.sequence) {
+            if (row.dispatching && current && matches(saved, current) && active(saved)) {
+                if (current.retryAtBank && !current.resumeFailed) {
+                    byBot.set(key, { bot: record.bot, command: { ...record, bankQueueLocked: true } });
+                } else if (record.sequence || active(current) && record.waitingForBank) {
                     byBot.set(key, { bot: record.bot, command: { ...current, sequence: record.sequence,
-                        ...(active(current) ? {} : { status: 'waiting' as const, bankQueueLocked: true as const }) } });
-                } else remove(record.bot, record.id);
+                        ...(!active(current) && { status: 'waiting' as const }),
+                        ...((record.waitingForBank || !active(current)) && { bankQueueLocked: true as const }) } });
+                } else if (!active(current)) remove(record.bot, record.id);
                 continue;
             }
             if (active(current) || (!active(saved) && current && !matches(saved, current))) continue;
@@ -106,12 +111,10 @@ export function deferredDeposits(directory: string, call: RuntimeCall, observe =
         if (!profile) return false;
         const sample = await observe(bot, profile.directory);
         const state = sample?.state;
-        if (!state || sample.botStatus === 'dead' || sample.botStatus === 'stale' ||
-            !isSafeTaskUpdateState(state, sample.stateAge)) return false;
-        return state.nearbyLocs?.some(loc => loc.level === state.player?.level && loc.distance <= 4 && loc.reachable !== false &&
-            /bank booth|bank chest/i.test(loc.name) && !/^closed/i.test(loc.name) && loc.optionsWithIndex.some(option => /bank|use/i.test(option.text))) ||
-            state.nearbyNpcs?.some(npc => npc.distance <= 4 && npc.reachable !== false &&
-                /banker/i.test(npc.name) && npc.optionsWithIndex.some(option => /^bank$/i.test(option.text)));
+        if (!state?.inGame || !state.player || state.player.isDead || sample.botStatus === 'dead' || sample.botStatus === 'stale' ||
+            !Number.isFinite(sample.stateAge) || sample.stateAge < 0 || sample.stateAge > 2_000) return false;
+        // Arm the handoff while the script is banking so the post-bank checkpoint can pick it up.
+        return !!nearbyCommandBank(state) && (state.bank.isOpen || isSafeTaskUpdateState(state, sample.stateAge));
     }
 
     async function poll() {
@@ -122,8 +125,12 @@ export function deferredDeposits(directory: string, call: RuntimeCall, observe =
             if (row.dispatching) {
                 const current = await call('command', bot);
                 if (!current || !matches(record, current)) return;
-                if (!record.sequence) { remove(bot, id); return; }
                 if (active(current) || await call('commandBusy', bot)) return;
+                if (record.waitingForBank && current.retryAtBank && !current.resumeFailed) {
+                    replace(row, queued(record, { command: record.command, waitForBank: true }));
+                    return;
+                }
+                if (!record.sequence) { remove(bot, id); return; }
                 const { position, total } = record.sequence;
                 const succeeded = current.status === 'succeeded' && !current.resumeFailed;
                 const next = succeeded ? record.steps?.[position] : undefined;
@@ -143,16 +150,18 @@ export function deferredDeposits(directory: string, call: RuntimeCall, observe =
                 activity.bot === bot && activity.running.supported)) return;
             if (record.waitingForBank && !await bankAvailable(bot)) return;
             const dispatching = Date.now();
-            if (!replace(row, record, dispatching)) return;
+            const dispatch = { ...record, dispatchKey: crypto.randomUUID() };
+            if (!replace(row, dispatch, dispatching)) return;
             try {
                 // The runtime stores the submitted command payload with its generated run ID.
                 // The queue ID lets a replacement supervisor identify a submission it did not acknowledge.
-                const command = { ...record.command, deferredDepositId: keyFor(record) };
-                await call('submitCommand', bot, command);
-                if (!record.sequence) remove(bot, id);
+                const command = { ...record.command, deferredDepositId: keyFor(dispatch) };
+                await call(record.waitingForBank ? 'submitBankDeposit' : 'submitCommand', bot, command);
             } catch (error) {
-                if (error instanceof Error && error.name === 'PlanEditConflict') {
-                    replace({ ...row, dispatching }, record);
+                if (error instanceof Error && (error.name === 'PlanEditConflict' ||
+                    (record.waitingForBank && error.message === 'Incompatible Fleet Desk runtime operation.'))) {
+                    // An older runtime rejects the bank-only operation without starting it.
+                    replace({ data: JSON.stringify(dispatch), dispatching }, record);
                 }
             }
         }));
