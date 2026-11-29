@@ -29,7 +29,6 @@ function fixture() {
         switch (operation) {
             case 'commandBusy': return false;
             case 'controlMode': return 'managed';
-            case 'activeUpdate': return { running: { supported: true } };
             case 'findBot': return { name: bot, directory };
             case 'command': return current;
             case 'submitBankDeposit':
