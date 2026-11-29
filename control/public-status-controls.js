@@ -30,7 +30,7 @@
 
     const { rows: initialRoster, skills, questCatalog } = JSON.parse(document.querySelector('#fleet-roster').textContent);
     let roster = initialRoster;
-    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    const tabs = [...document.querySelectorAll('#fleet-tab, #stats-tab, #quests-tab')];
     const search = document.querySelector('#search');
     const filterFields = [search];
     const monitorButton = document.querySelector('#monitor-open');
@@ -49,19 +49,27 @@
     const auto = document.querySelector('#auto');
     const banks = document.querySelector('#banks');
     const banksDialog = document.querySelector('#banks-dialog');
+    const banksPanel = document.querySelector('#banks-panel');
+    const banksStatus = document.querySelector('#banks-status');
     const bankPanel = document.querySelector('#bank-panel');
     const bankStatus = document.querySelector('#bank-status');
     const bankTitle = document.querySelector('#bank-title');
     const bankDetail = document.querySelector('#bank-item-detail');
     const bankBack = document.querySelector('#bank-back');
     let bankVersion = 0;
+    let banksOverviewVersion = 0;
+    let bankItems = [];
+    let workspaceTab = 'inventory';
+    const workspaceTabs = [...document.querySelectorAll('.workspace-tabs [role="tab"]')];
+    const workspaceSearch = document.querySelector('#workspace-item-search');
+    const workspaceNoItems = document.querySelector('#workspace-no-items');
     const skillStatsDialog = document.querySelector('#skill-stats-dialog');
     const skillStatsTitle = document.querySelector('#skill-stats-title');
     const skillStatsStatus = document.querySelector('#skill-stats-status');
     const skillStatsGrid = document.querySelector('#skill-stats-grid');
     const skillStatsTotal = document.querySelector('#skill-stats-total');
     let skillStatsVersion = 0;
-    const inventoryDialog = document.querySelector('#inventory-dialog');
+    const commandDialog = document.querySelector('#command-dialog');
     const inventoryStatus = document.querySelector('#inventory-status');
     const inventoryLayout = document.querySelector('#inventory-layout');
     const inventoryItems = document.querySelector('#inventory-items');
@@ -444,27 +452,24 @@
     const bankRows = 72;
 
     async function showBankOverview() {
-        const version = ++bankVersion;
-        delete banksDialog.dataset.bankView;
+        const version = ++banksOverviewVersion;
         bankTitle.textContent = 'Bank snapshots';
-        bankStatus.textContent = 'Reading bank snapshots…';
-        bankDetail.hidden = true;
-        bankBack.hidden = true;
-        bankPanel.replaceChildren();
+        banksStatus.textContent = 'Reading bank snapshots…';
+        banksPanel.replaceChildren();
         try {
             const saved = await request('/bots/activity?view=banks');
-            if (!banksDialog.open || version !== bankVersion) return;
-            bankStatus.textContent = 'Last saved balances';
+            if (!banksDialog.open || version !== banksOverviewVersion) return;
+            banksStatus.textContent = 'Last saved balances';
             const snapshots = new Map(saved.map(snapshot => [snapshot.name, snapshot]));
             const visible = matchingRows();
-            bankPanel.innerHTML = visible.length ? table(['Account', 'Coins', 'Stacks', 'Last observed'], visible.map(row => {
+            banksPanel.innerHTML = visible.length ? table(['Account', 'Coins', 'Stacks', 'Last observed'], visible.map(row => {
                 const bank = snapshots.get(row.name);
                 const name = escape(row.name);
                 return [`<button type="button" class="bank-account" data-bank-account="${name}">${name}</button>`,
                     number(bank?.coins), number(bank?.stacks), escape(labelTime(bank?.at))];
             }), 'Last observed bank balances') : '<p class="empty">No bots match your filters.</p>';
         } catch (error) {
-            if (banksDialog.open && version === bankVersion) bankStatus.textContent = error.message;
+            if (banksDialog.open && version === banksOverviewVersion) banksStatus.textContent = error.message;
         }
     }
 
@@ -486,18 +491,46 @@
         return `<div class="bank-scroll"><ol class="bank-grid" style="--bank-columns:${bankColumns}" role="list" aria-label="Bank slots">${cells.join('')}</ol></div>`;
     }
 
-    async function showBank(name, fromOverview = false) {
+    function matchesWorkspaceSearch(item) {
+        const term = workspaceSearch.value.trim().toLowerCase();
+        return item && (item.name.toLowerCase().includes(term) || String(item.id) === term);
+    }
+
+    function filterWorkspaceStock() {
+        const filtering = !!workspaceSearch.value.trim();
+        if (workspaceTab === 'bank') {
+            const shown = filtering ? bankItems.filter(matchesWorkspaceSearch) : bankItems;
+            bankPanel.querySelector('.bank-scroll')?.remove();
+            if (bankItems.length && shown.length) bankPanel.innerHTML = bankGrid(shown);
+            if (!bankItems.length) return;
+            workspaceNoItems.hidden = !filtering || shown.length > 0;
+            bankDetail.hidden = true;
+            return;
+        }
+        for (const cell of inventoryItems.children) {
+            const slot = cell.firstElementChild?.dataset.inventorySlot;
+            cell.hidden = filtering && !matchesWorkspaceSearch(inventoryBySlot.get(Number(slot)));
+        }
+        if (filtering && inventoryBySlot.size) {
+            const visible = [...inventoryItems.querySelectorAll('li:not([hidden]) [data-inventory-slot]')];
+            workspaceNoItems.hidden = visible.length > 0;
+            const current = inventoryItems.querySelector('[tabindex="0"]');
+            if (!visible.includes(current)) setInventoryTabStop(visible[0]);
+        } else {
+            workspaceNoItems.hidden = true;
+            if (!inventoryItems.querySelector('[tabindex="0"]')) setInventoryTabStop(inventoryItems.querySelector('[data-inventory-slot]'));
+        }
+    }
+
+    async function showBank(name) {
         const version = ++bankVersion;
-        banksDialog.dataset.bankView = 'account';
-        bankTitle.textContent = 'Bank snapshot for ' + name;
         bankStatus.textContent = 'Reading bank snapshot…';
         bankDetail.hidden = true;
-        bankBack.hidden = !fromOverview;
+        bankItems = [];
         bankPanel.replaceChildren();
-        if (fromOverview) bankTitle.focus();
         try {
             const { bank = stats.get(name)?.bank } = await request('/bots/activity?view=bank&bot=' + encodeURIComponent(name));
-            if (!banksDialog.open || version !== bankVersion) return;
+            if (!commandDialog.open || version !== bankVersion) return;
             if (!bank) {
                 bankStatus.textContent = 'Fleet Desk has not observed this bank open yet.';
                 return;
@@ -507,17 +540,40 @@
                 bankPanel.innerHTML = '<p class="empty">Item slots will appear after Fleet Desk next observes this bank open.</p>';
                 return;
             }
-            bankPanel.innerHTML = bankGrid(bank.items);
+            bankItems = bank.items;
+            if (workspaceTab === 'bank') {
+                if (bankItems.length) filterWorkspaceStock();
+                else bankPanel.innerHTML = bankGrid([]);
+            }
         } catch (error) {
-            if (banksDialog.open && version === bankVersion) bankStatus.textContent = error.message;
+            if (commandDialog.open && version === bankVersion) bankStatus.textContent = error.message;
         }
     }
 
-    function openBanks(name) {
+    function showWorkspaceTab(tab, focus = false) {
+        workspaceTab = tab;
+        workspaceSearch.value = '';
+        workspaceNoItems.hidden = true;
+        for (const button of workspaceTabs) {
+            const chosen = button.id === 'workspace-' + tab + '-tab';
+            button.setAttribute('aria-selected', String(chosen));
+            button.tabIndex = chosen ? 0 : -1;
+            document.getElementById(button.getAttribute('aria-controls')).hidden = !chosen;
+            if (chosen && focus) button.focus();
+        }
+        inventoryRefresh.hidden = tab !== 'inventory';
+        dismissInventoryDrop();
+        if (tab === 'bank') void showBank(inventoryBot);
+        else {
+            filterWorkspaceStock();
+            if (!inventoryPending) void loadInventory();
+        }
+    }
+
+    function openBanks() {
         clearTimeout(refresh);
         banksDialog.showModal();
-        if (name) void showBank(name);
-        else void showBankOverview();
+        void showBankOverview();
     }
 
     const backpackSlots = 28;
@@ -616,7 +672,7 @@
         for (let next = slot + step; next >= 0 && next < backpackSlots; next += step) {
             if (Math.abs(step) === 1 && Math.floor(next / backpackColumns) !== row) break;
             const button = inventoryItems.querySelector(`[data-inventory-slot="${next}"]`);
-            if (!button) continue;
+            if (!button || button.closest('li').hidden) continue;
             setInventoryTabStop(button);
             button.focus();
             break;
@@ -682,6 +738,7 @@
 
     function showInventory(snapshot) {
         const used = renderInventory(snapshot.items);
+        if (workspaceTab === 'inventory') filterWorkspaceStock();
         inventoryCapturedAt = snapshot.capturedAt;
         delete inventoryStatus.dataset.state;
         inventoryStatus.textContent = `${used} of ${backpackSlots} slots used · Updated ${labelTime(inventoryCapturedAt)}`;
@@ -710,7 +767,7 @@
         inventoryItems.setAttribute('aria-busy', 'true');
         try {
             const snapshot = await request(inventoryPath());
-            if (version !== inventoryVersion || !inventoryDialog.open) return;
+            if (version !== inventoryVersion || !commandDialog.open) return;
             if (snapshot.availability !== 'live') {
                 showInventoryUnavailable(snapshot.availability === 'offline' ? 'Bot offline' : 'No recent inventory data');
                 return;
@@ -718,7 +775,7 @@
             inventoryCanAct = snapshot.controls === true;
             showInventory(snapshot);
         } catch (error) {
-            if (version === inventoryVersion && inventoryDialog.open) {
+            if (version === inventoryVersion && commandDialog.open) {
                 showInventoryUnavailable(error.status === 401 ? 'Sign in again to load inventory'
                     : hadSnapshot ? 'Couldn’t refresh' : 'Couldn’t load inventory. Try refreshing.');
             }
@@ -743,11 +800,11 @@
         showInventoryAction('pending', title, 'Waiting for game confirmation…');
         try {
             const { inventory } = await request(inventoryPath(), { action, slot: item.slot, id: item.id, count: item.count });
-            if (version !== inventoryVersion || !inventoryDialog.open) return;
+            if (version !== inventoryVersion || !commandDialog.open) return;
             showInventory(inventory);
             showInventoryAction('success', `${action === 'eat' ? 'Ate' : 'Dropped'} ${target}`);
         } catch (error) {
-            if (version !== inventoryVersion || !inventoryDialog.open) return;
+            if (version !== inventoryVersion || !commandDialog.open) return;
             const reason = error.status === 401 ? 'Sign in again before retrying.'
                 : error.message || 'Check the backpack before trying again.';
             showInventoryAction('error', title, reason);
@@ -756,16 +813,6 @@
             inventoryPending = false;
             updateInventoryActions();
         }
-    }
-
-    function openInventory(name) {
-        inventoryBot = name;
-        resetInventory();
-        showInventoryAction();
-        document.querySelector('#inventory-title').textContent = `Current inventory · ${name}`;
-        clearTimeout(refresh);
-        inventoryDialog.showModal();
-        void loadInventory();
     }
 
     function showSkillStats(name) {
@@ -839,7 +886,7 @@
                 selectTab(tabs[next], true);
             });
         }
-        for (const modal of [banksDialog, inventoryDialog, skillStatsDialog]) {
+        for (const modal of [banksDialog, commandDialog, skillStatsDialog]) {
             modal.querySelector('[data-close]').addEventListener('click', () => modal.close());
             modal.addEventListener('close', scheduleRefresh);
         }
@@ -858,33 +905,51 @@
             dismissInventoryDrop(true);
             void runInventoryAction('drop', item);
         });
-        inventoryDialog.addEventListener('cancel', event => {
+        commandDialog.addEventListener('cancel', event => {
             if (!inventoryDropItem) return;
             event.preventDefault();
             dismissInventoryDrop(true);
         });
-        inventoryDialog.addEventListener('close', () => {
+        commandDialog.addEventListener('close', () => {
             inventoryVersion++;
+            bankVersion++;
             dismissInventoryDrop();
         });
-        banksDialog.addEventListener('close', () => { bankVersion++; });
+        banksDialog.addEventListener('close', () => { banksOverviewVersion++; });
         bankBack.addEventListener('click', () => {
-            void showBankOverview();
+            commandDialog.close();
+            openBanks();
             bankTitle.focus();
         });
+        banksPanel.addEventListener('click', event => {
+            const account = event.target.closest('[data-bank-account]');
+            if (!account) return;
+            banksDialog.close();
+            void openCommandWorkspace(account.dataset.bankAccount, 'bank', true);
+        });
+        workspaceSearch.addEventListener('input', filterWorkspaceStock);
+        for (const tab of workspaceTabs) {
+            const name = tab.id === 'workspace-bank-tab' ? 'bank' : 'inventory';
+            tab.addEventListener('click', () => {
+                if (workspaceTab !== name) showWorkspaceTab(name);
+            });
+            tab.addEventListener('keydown', event => {
+                if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+                event.preventDefault();
+                const next = event.key === 'Home' ? 'inventory' : event.key === 'End' ? 'bank' : name === 'bank' ? 'inventory' : 'bank';
+                showWorkspaceTab(next, true);
+            });
+        }
         bankPanel.addEventListener('load', showLoadedSprite, true);
         bankPanel.addEventListener('click', event => {
-            const account = event.target.closest('[data-bank-account]');
-            if (account) {
-                void showBank(account.dataset.bankAccount, true);
-                return;
-            }
             const slot = event.target.closest('[data-bank-slot]');
             if (!slot) return;
             bankPanel.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
             slot.setAttribute('aria-pressed', 'true');
             bankDetail.textContent = slot.dataset.bankDescription;
             bankDetail.hidden = false;
+            const item = bankItems.find(item => item.slot === Number(slot.dataset.bankSlot));
+            if (item) fillCommandItem(item, 'withdraw');
         });
         inventoryItems.addEventListener('load', showLoadedSprite, true);
         inventoryPreview.addEventListener('load', showLoadedSprite, true);
@@ -894,6 +959,8 @@
             if (button && !inventoryPending) {
                 showInventoryAction();
                 selectInventoryItem(button);
+                const item = selectedInventoryItem();
+                if (item) fillCommandItem(item, 'deposit');
             }
         });
         document.addEventListener('click', async event => {
@@ -914,16 +981,15 @@
                 return;
             }
             if (button.dataset.inventory) {
-                openInventory(button.dataset.inventory);
+                void openCommandWorkspace(button.dataset.inventory);
                 return;
             }
             if (button.dataset.skillStats) {
                 void openSkillStats(button.dataset.skillStats);
                 return;
             }
-            if (button === banks || button.dataset.bank) {
-                openBanks(button.dataset.bank);
-            }
+            if (button === banks) openBanks();
+            else if (button.dataset.bank) void openCommandWorkspace(button.dataset.bank, 'bank');
         });
         scheduleRefresh();
     }
@@ -3499,7 +3565,6 @@
         }
     });
 
-    const commandDialog = document.querySelector('#command-dialog');
     const commandForm = commandDialog.querySelector('#command-form');
     const commandAction = commandDialog.querySelector('#command-action');
     const commandTravelOption = commandDialog.querySelector('#command-travel-option');
@@ -3514,7 +3579,12 @@
     const commandAdd = commandDialog.querySelector('#command-add-item');
     const commandTemplate = commandDialog.querySelector('#command-item-template');
     const commandRunNow = commandDialog.querySelector('#command-run-now');
-    const commandQueueBank = commandDialog.querySelector('#command-queue-bank');
+    const commandWaitBank = commandDialog.querySelector('#command-wait-bank');
+    const commandWaitField = commandDialog.querySelector('#command-wait-field');
+    const commandReview = document.querySelector('#command-review');
+    const commandReviewList = commandReview.querySelector('#command-review-actions');
+    const commandReviewSend = commandReview.querySelector('#command-review-send');
+    let reviewedCommand;
     const commandCancelQueued = commandDialog.querySelector('#command-cancel-queued');
     const commandAddAction = commandDialog.querySelector('#command-add-action');
     const commandStaged = commandDialog.querySelector('#command-staged-actions');
@@ -3530,16 +3600,17 @@
         (command.sequence ? 'Action ' + command.sequence.position + ' of ' + command.sequence.total + ' · ' : '') +
         command.message + (command.resuming ? ' Resuming the prior activity…' : '') : '';
 
-    function commandLabel(bot, record) {
+    function commandLabel(bot, record, allItems = false) {
         if (record.command.action === 'travel') {
             const { x, y, bank } = record.command;
             const preset = bank && Array.from(commandTravelBank.options).find(option => option.value === x + ',' + y);
             return 'Travel to ' + (preset?.textContent || '(' + x + ', ' + y + ')');
         }
         const { action, items, partner } = record.command;
-        const first = items[0];
-        const item = first.quantity.toLocaleString() + ' × ' + (first.noted ? 'noted ' : '') + first.item;
-        const contents = item + (items.length > 1 ? ' + ' + (items.length - 1) + ' more' : '');
+        const visibleItems = allItems ? items : items.slice(0, 1);
+        const contents = visibleItems.map(({ quantity, noted, item, label }) =>
+            quantity.toLocaleString() + ' × ' + (noted ? 'noted ' : '') + (label || item)).join(', ') +
+            (visibleItems.length < items.length ? ' + ' + (items.length - visibleItems.length) + ' more' : '');
         if (action === 'trade') return record.bot === bot
             ? 'Trade ' + contents + ' to ' + partner : 'Receive ' + contents + ' from ' + record.bot;
         return (action === 'deposit' ? 'Deposit ' : 'Withdraw ') + contents;
@@ -3571,6 +3642,7 @@
         maxCommandSteps = 0;
         setBankQueueAvailability(false);
         setTravelAvailability(false);
+        if (commandReview.open) commandReview.close();
         if (commandDialog.open) commandDialog.close();
         renderCommandCards();
     }
@@ -3632,8 +3704,8 @@
         commandItems.hidden = travel;
         commandAdd.hidden = travel;
         for (const input of commandItems.querySelectorAll('input')) input.disabled = travel;
-        commandQueueBank.hidden = !(canQueueAtBank && commandAction.value === 'deposit');
-        commandQueueBank.disabled = commandQueueBank.hidden || commandSubmit.disabled;
+        commandWaitField.hidden = !(canQueueAtBank && commandAction.value === 'deposit');
+        commandWaitBank.disabled = commandWaitField.hidden || commandSubmit.disabled;
         updateActionButtons();
     }
 
@@ -3641,7 +3713,7 @@
         const count = commandView?.staged.length ?? 0;
         commandAddAction.hidden = maxCommandSteps < 2;
         commandAddAction.disabled = commandSubmit.disabled || count >= maxCommandSteps - 1;
-        commandSubmit.textContent = count ? 'Send actions' : 'Send command';
+        commandDialog.querySelector('#command-staged-count').textContent = count ? count + ' staged' : '';
     }
 
     function renderStagedActions() {
@@ -3679,6 +3751,7 @@
 
     function resetCommandDraft() {
         commandForm.reset();
+        if (commandView) commandView.itemRow = undefined;
         commandItems.replaceChildren();
         addCommandRow();
         commandActionChanged();
@@ -3688,12 +3761,36 @@
         const action = commandAction.value;
         if (action === 'travel') return { action, x: commandTravelX.valueAsNumber, y: commandTravelY.valueAsNumber,
             ...(commandTravelBank.value && { bank: true }) };
-        const items = Array.from(commandItems.children, row => ({
-            item: row.querySelector('[data-command-item]').value.trim(),
-            quantity: row.querySelector('[data-command-quantity]').valueAsNumber,
-            noted: row.querySelector('[data-command-noted]').checked,
-        }));
-        return { action, items, ...(action === 'trade' && { partner: commandPartner.value.trim() }) };
+        const items = Array.from(commandItems.children, row => {
+            const item = row.querySelector('[data-command-item]');
+            const label = item.value.trim();
+            const selected = item.dataset.selectedName === label ? item.dataset.selectedId : undefined;
+            return { item: selected ?? label, ...(selected && { label }),
+                quantity: row.querySelector('[data-command-quantity]').valueAsNumber,
+                noted: row.querySelector('[data-command-noted]').checked };
+        });
+        return { action, items, ...(action === 'trade' && { partner: commandPartner.value.trim() }),
+            ...(action === 'deposit' && !commandWaitBank.disabled && commandWaitBank.checked && { queueAtBank: true }) };
+    }
+
+    function fillCommandItem(item, action) {
+        const view = commandView;
+        if (!view || commandForm.hidden || view.writing || commandSubmit.disabled) return;
+        if (commandAction.value !== action && commandAction.value !== 'trade') {
+            resetCommandDraft();
+            commandAction.value = action;
+            commandActionChanged();
+            renderStagedActions();
+        }
+        const empty = [...commandItems.children].find(row => !row.querySelector('[data-command-item]').value.trim());
+        const row = empty ?? (view.itemRow?.parentElement === commandItems ? view.itemRow : commandItems.lastElementChild);
+        const name = row.querySelector('[data-command-item]');
+        name.value = item.name;
+        name.dataset.selectedName = item.name;
+        name.dataset.selectedId = String(item.id);
+        row.querySelector('[data-command-quantity]').value = '1';
+        row.querySelector('[data-command-noted]').checked = false;
+        view.itemRow = row;
     }
 
     function setBankQueueAvailability(supported) {
@@ -3714,7 +3811,7 @@
         if (view !== commandView || view.writing) return;
         view.command = command;
         commandSubmit.disabled = commandIsActive(command);
-        commandQueueBank.disabled = commandQueueBank.hidden || commandSubmit.disabled;
+        commandWaitBank.disabled = commandWaitField.hidden || commandSubmit.disabled;
         const waitingSequence = command?.sequence?.id === command?.id && !!command?.sequence;
         commandCancelQueued.hidden = !((command?.waitingForBank || waitingSequence) && command.status === 'waiting');
         commandCancelQueued.textContent = waitingSequence ? 'Cancel remaining actions' : 'Cancel queued deposit';
@@ -3726,11 +3823,14 @@
         updateActionButtons();
     }
 
-    onButtonClick('[data-command-bot], [data-command-monitor]', async button => {
-        await sessionReady;
-        if (!signedIn) return openSignIn(button);
-        const bot = button.dataset.commandBot ?? button.dataset.commandMonitor;
+    async function openCommandWorkspace(bot, tab = 'inventory', fromOverview = false, showCommands = false) {
         const view = commandView = { bot, path: '/bots/activity?view=command&bot=' + encodeURIComponent(bot), staged: [] };
+        const card = cards.find(card => card.dataset.name === bot);
+        commandForm.hidden = !showCommands && !card?.querySelector('[data-command-bot]');
+        commandDialog.classList.toggle('items-only', commandForm.hidden);
+        inventoryBot = bot;
+        resetInventory();
+        showInventoryAction();
         resetCommandDraft();
         renderStagedActions();
         const names = roster.filter(row => row.name !== bot && row.category === 'active').map(row => {
@@ -3739,14 +3839,18 @@
             return option;
         });
         commandDialog.querySelector('#command-bots').replaceChildren(...names);
-        commandDialog.querySelector('#command-title').textContent = 'Temporary command · ' + bot;
+        commandDialog.querySelector('#workspace-account').textContent = bot;
+        bankBack.hidden = !fromOverview;
         commandSubmit.disabled = true;
         updateActionButtons();
-        commandQueueBank.disabled = true;
+        commandWaitBank.disabled = true;
         commandCancelQueued.hidden = true;
         commandRunNow.hidden = true;
         commandStatus.textContent = 'Loading command status…';
+        clearTimeout(refresh);
         commandDialog.showModal();
+        showWorkspaceTab(tab, true);
+        if (commandForm.hidden) return;
         try {
             const version = commandVersion;
             const data = await request(view.path);
@@ -3759,9 +3863,32 @@
         } catch (error) {
             if (view === commandView) commandStatus.textContent = error.message;
         }
+    }
+
+    onButtonClick('[data-command-bot], [data-command-monitor]', async button => {
+        await sessionReady;
+        if (!signedIn) return openSignIn(button);
+        await openCommandWorkspace(button.dataset.commandBot ?? button.dataset.commandMonitor, 'inventory', false, true);
     });
-    commandDialog.querySelector('[data-close]').addEventListener('click', () => commandDialog.close());
-    commandDialog.addEventListener('close', () => { commandView = undefined; });
+    commandDialog.addEventListener('close', () => {
+        if (commandReview.open) commandReview.close();
+        commandView = undefined;
+    });
+    commandReview.querySelector('#command-review-back').addEventListener('click', () => commandReview.close());
+    commandReview.addEventListener('close', () => { reviewedCommand = undefined; });
+    commandReviewSend.addEventListener('click', async () => {
+        const review = reviewedCommand;
+        commandReview.close();
+        if (!review || review.view !== commandView) return;
+        if (commandSubmit.disabled || review.view.writing) {
+            commandStatus.textContent = 'The bot already has a temporary command.';
+            return;
+        }
+        const steps = review.steps.map(step => step.action === 'travel' ? step : {
+            ...step, items: step.items.map(({ label: _label, ...item }) => item),
+        });
+        await writeCommand(review.view, steps.length > 1 ? { action: 'sequence', steps } : steps[0]);
+    });
     commandCancelQueued.addEventListener('click', async () => {
         const view = commandView;
         if (!view?.command || view.writing || commandCancelQueued.hidden || commandCancelQueued.disabled) return;
@@ -3779,7 +3906,7 @@
         view.writing = true;
         commandSubmit.disabled = true;
         updateActionButtons();
-        commandQueueBank.disabled = true;
+        commandWaitBank.disabled = true;
         commandCancelQueued.disabled = true;
         commandRunNow.disabled = true;
         try {
@@ -3797,7 +3924,7 @@
             if (view === commandView) {
                 commandSubmit.disabled = !error.status || commandIsActive(view.command);
                 updateActionButtons();
-                commandQueueBank.disabled = commandQueueBank.hidden || commandSubmit.disabled;
+                commandWaitBank.disabled = commandWaitField.hidden || commandSubmit.disabled;
                 commandRunNow.disabled = true;
                 commandStatus.textContent = error.message;
             }
@@ -3823,24 +3950,34 @@
         resetCommandDraft();
         renderStagedActions();
     });
+    commandItems.addEventListener('focusin', event => {
+        if (commandView) commandView.itemRow = event.target.closest('.command-item');
+    });
     commandItems.addEventListener('click', event => {
         const remove = event.target.closest('[data-remove-command-item]');
         if (!remove || commandItems.children.length < 2) return;
         remove.closest('.command-item').remove();
         commandRowsChanged();
     });
-    commandForm.addEventListener('submit', async event => {
+    commandForm.addEventListener('submit', event => {
         event.preventDefault();
         if (!commandView || commandSubmit.disabled) return;
         const view = commandView;
-        const queueAtBank = event.submitter === commandQueueBank && commandAction.value === 'deposit';
         const hasDraft = [...commandForm.querySelectorAll('input:not(:disabled)')].some(input =>
-            !commandStaged.contains(input) && (input.type === 'checkbox' ? input.checked : !!input.value.trim()));
-        const includeDraft = !view.staged.length || hasDraft || queueAtBank;
+            input !== commandWaitBank && !commandStaged.contains(input) && (input.type === 'checkbox' ? input.checked : !!input.value.trim()));
+        const includeDraft = !view.staged.length || hasDraft;
         if (includeDraft && !commandForm.reportValidity()) return;
         const steps = [...view.staged];
-        if (includeDraft) steps.push({ ...readCommandDraft(), ...(queueAtBank && { queueAtBank: true }) });
-        await writeCommand(view, steps.length > 1 ? { action: 'sequence', steps } : steps[0]);
+        if (includeDraft) steps.push(readCommandDraft());
+        reviewedCommand = { view, steps };
+        commandReview.querySelector('#command-review-bot').textContent = view.bot + ' · ' + steps.length + (steps.length === 1 ? ' action' : ' actions');
+        commandReviewList.replaceChildren(...steps.map(step => {
+            const row = document.createElement('li');
+            row.textContent = commandLabel(view.bot, { bot: view.bot, command: step }, true) + (step.queueAtBank ? ' · Wait for bank' : '');
+            return row;
+        }));
+        commandReviewSend.textContent = steps.length === 1 ? 'Send action' : 'Send actions';
+        commandReview.showModal();
     });
 
     const agentActivityDialog = document.querySelector('#agent-activity-dialog');

@@ -169,9 +169,6 @@ button:disabled{opacity:.6;cursor:default}
   .skill-stat{padding-inline:6px}
   .skill-stat dd{inset-inline-end:6px}
 }
-#inventory-dialog{max-width:min(680px,calc(100vw - 24px))}
-#inventory-dialog .dialog-header{align-items:center;margin-bottom:8px}
-#inventory-dialog h2{font-size:19px;overflow-wrap:anywhere}
 #inventory-status{min-height:1.35em;font-size:12px;margin-bottom:12px}
 #inventory-status[data-state=warning]{color:var(--amber)}
 .inventory-header-actions{display:flex;gap:6px;flex:none}
@@ -188,8 +185,8 @@ button:disabled{opacity:.6;cursor:default}
 .inventory-toolbar button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:40px;padding:5px 7px;font-size:13px}
 .inventory-destructive{color:var(--amber);border-color:#775141}
 .inventory-destructive:not([aria-disabled=true]):hover{background:#4b2f25;border-color:#a7654e}
-#inventory-dialog button[aria-disabled=true]{opacity:.55;cursor:default}
-#inventory-dialog button[aria-disabled=true]:hover{background:#26231e}
+#command-dialog button[aria-disabled=true]{opacity:.55;cursor:default}
+#command-dialog button[aria-disabled=true]:hover{background:#26231e}
 @media(prefers-reduced-motion:no-preference){
   #inventory-refresh[aria-busy=true] .inventory-action-icon{animation:inventory-spin .8s linear infinite}
 }
@@ -200,7 +197,6 @@ button:disabled{opacity:.6;cursor:default}
 .inventory-confirmation p:first-child{font-weight:700}
 .inventory-confirmation .inventory-toolbar{margin-top:8px}
 @media(max-width:570px){
-  #inventory-dialog .dialog-body{padding:12px}
   .inventory-layout{grid-template-columns:minmax(0,1fr)}
   .inventory-layout .inventory-cell{height:46px}
 }
@@ -230,9 +226,7 @@ button:disabled{opacity:.6;cursor:default}
 .inventory-action-status[data-outcome=error]{--inventory-feedback-color:var(--amber)}
 #inventory-action-title{color:var(--inventory-feedback-color);font-weight:700}
 #inventory-action-detail:not(:empty){margin-top:3px}
-#banks-dialog[data-bank-view=account]{max-width:min(747px,calc(100vw - 24px))}
-#bank-status{font-size:12px}
-#bank-back{margin-top:10px}
+#bank-status,#banks-status{font-size:12px}
 .bank-account{padding:3px 8px}
 .bank-scroll{max-height:min(366px,60dvh);margin-top:10px;overflow:auto;overscroll-behavior:contain;
   border:1px solid #6b4d32;border-radius:8px;background:#35271d}
@@ -317,6 +311,43 @@ button:disabled{opacity:.6;cursor:default}
 .diagnostics-events time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 @media(max-width:520px){.diagnostics-events li{grid-template-columns:1fr}}
 dialog form{display:grid;gap:12px}dialog form label{display:grid;gap:4px}
+#command-dialog{max-width:min(1112px,calc(100vw - 24px));max-height:min(90dvh,950px);overflow:auto}
+#command-dialog.items-only{max-width:min(735px,calc(100vw - 24px))}
+.workspace-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line);background:#24211c}
+.workspace-header h2{font-size:24px;line-height:1.2;letter-spacing:-.035em;overflow-wrap:anywhere}
+#workspace-account{font-size:12px;color:#d2c5b1;margin-bottom:4px}
+.workspace-layout{display:grid;grid-template-columns:minmax(0,1.31fr) minmax(0,1fr)}
+.items-only .workspace-layout{grid-template-columns:minmax(0,1fr)}
+.workspace-stock{padding:18px 22px 22px;min-width:0}
+.workspace-tabs{display:flex;gap:14px;border-bottom:1px solid var(--line);margin-bottom:13px}
+.workspace-tabs button{background:none;border:0;border-radius:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:7px 3px 10px;color:var(--muted);font-weight:650}
+.workspace-tabs button[aria-selected=true]{background:none;color:#f4d6a0;border-bottom-color:var(--gold)}
+.workspace-stock-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+.workspace-stock-controls input{width:min(100%,184px);font-size:12px}
+.workspace-stock-controls button{display:grid;place-items:center;min-height:34px}
+#command-dialog .workspace-builder{display:flex;flex-direction:column;gap:14px;min-width:0;padding:18px 20px 20px;border-left:1px solid var(--line);background:#1b1916}
+.workspace-builder-header,.workspace-composer-actions,.workspace-footer,.workspace-submit-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.workspace-builder-header h3{margin:0;font-size:16px}.workspace-builder-header p,.workspace-footer p{font-size:12px}
+.workspace-composer{display:grid;gap:10px;min-width:0;padding:12px;background:#24211c;border:1px solid var(--line);border-radius:9px}
+.workspace-composer label{min-width:0;font-size:12px}.workspace-composer label input,.workspace-composer label select{max-width:100%;font-size:13px}
+.workspace-composer label.command-wait{display:flex;align-items:center;gap:6px}.command-wait input{accent-color:var(--gold)}
+.workspace-composer-actions button,.workspace-submit-actions button{font-size:12px}
+.workspace-add{background:#34291c;border-color:#6a5536;color:#f0c783}
+.workspace-footer{border-top:1px solid var(--line);padding-top:12px;margin-top:auto}
+.workspace-primary{background:#d9ab63;border-color:#e7be80;color:#241a0d;font-weight:750}
+.workspace-primary:hover:not(:disabled){background:#edc685}
+#command-status:empty{display:none}
+#command-review-actions{display:grid;gap:8px;margin-top:12px;padding-inline-start:24px}
+#command-review-actions li{padding:6px 8px;background:#28231e;border:1px solid var(--line);border-radius:6px;overflow-wrap:anywhere}
+@media(max-width:950px){#command-dialog .inventory-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){
+  .workspace-layout{grid-template-columns:minmax(0,1fr)}
+  #command-dialog .workspace-builder{border-left:0;border-top:1px solid var(--line)}
+  .workspace-header,.workspace-stock,#command-dialog .workspace-builder{padding:14px}
+  #command-dialog .inventory-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+  #command-dialog .inventory-sprite{width:30px;height:30px}
+}
+@media(max-width:390px){#command-dialog .inventory-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #command-items{display:grid;gap:10px}
 #command-staged-actions{margin:0 0 14px;padding-inline-start:28px}
 #command-staged-actions li{border-bottom:1px solid var(--line);padding:6px 0}
