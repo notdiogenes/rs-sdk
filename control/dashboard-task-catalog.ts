@@ -137,6 +137,10 @@ export const activityCatalog = {
         label: 'Rune Mysteries', category: 'Quests', usage: 'once', script: 'quests/rune-mysteries.ts', journal: 7335,
         verification: 'unverified',
     },
+    'witchs-potion': {
+        label: 'Witch’s Potion', category: 'Quests', usage: 'once', script: 'quests/witchs-potion.ts', journal: 7348,
+        verification: 'unverified',
+    },
     'train-hitpoints': {
         label: 'Train Hitpoints', category: 'Combat', usage: 'repeatable', script: 'train-hitpoints.ts', trains: ['Hitpoints'],
     },

@@ -97,7 +97,7 @@ test('rejects invalid plans and respects the game finish condition of one-time q
     expect(nextWork(parseSteps([cook])[0]!, world(1, 10, true))).toBeNull();
 });
 
-test.each([['imp-catcher', 7340], ['rune-mysteries', 7335]] as const)(
+test.each([['imp-catcher', 7340], ['rune-mysteries', 7335], ['witchs-potion', 7348]] as const)(
     '%s is labeled as unverified and finishes only when its journal reports completion', (task, journal) => {
         expect(planCatalog.find(entry => entry.id === task)).toMatchObject({
             category: 'Quests', finishModes: ['complete'], journal, verification: 'unverified',
