@@ -13,12 +13,17 @@ async function attemptObstacle({ bot, sdk }: ScriptContext, step: CourseStep) {
     const approach = await bot.walkTo(x, z, 0, { timeout: null });
     if (!approach.success) throw new Error(step.activity + '. ' + approach.message);
     const targets = await sdk.scanNearbyLocs(6);
-    const target = targets.find(loc => loc.level === level && step.locations.some(({ id, at }) =>
-        loc.id === id && loc.x === at[0] && loc.z === at[1]));
-    if (!target) throw new Error('Could not find the Gnome Stronghold obstacle ' + step.name + ' on plane ' + level + '.');
+    const target = targets.find(loc => (loc.level === level || step === gnomeCourse.log) &&
+        step.locations.some(({ id, at }) => loc.id === id && loc.x === at[0] && loc.z === at[1]));
+    if (!target && step !== gnomeCourse.log) {
+        throw new Error('Could not find the Gnome Stronghold obstacle ' + step.name + ' on plane ' + level + '.');
+    }
+    // The map stores the balance log on its bridge plane. A ground-plane scan
+    // may omit it even though its live operation is reachable from below.
+    const loc = target ?? { id: 2295, x: 2474, z: 3435 };
 
     const xp = sdk.getSkill('Agility')?.experience ?? 0;
-    const action = await sdk.sendInteractLoc(target.x, target.z, target.id, 1);
+    const action = await sdk.sendInteractLoc(loc.x, loc.z, loc.id, 1);
     const landed = action.success ? await sdk.waitForCondition(s => {
         const player = s.player;
         const gained = s.skills.some(skill => skill.name === 'Agility' && skill.experience > xp);
@@ -33,7 +38,7 @@ async function attemptObstacle({ bot, sdk }: ScriptContext, step: CourseStep) {
     const gained = (sdk.getSkill('Agility')?.experience ?? 0) - xp;
     auditEvent('check', 'gnome-agility-obstacle', {
         obstacle: step.name, outcome: landed && gained > 0 ? 'complete' : 'unconfirmed', xp: gained,
-        target: { id: target.id, x: target.x, z: target.z }, dispatch: action.message,
+        target: { id: loc.id, x: loc.x, z: loc.z, observed: !!target }, dispatch: action.message,
         before: auditFrame(before), after: auditFrame(after),
     });
     return !!landed && gained > 0;
