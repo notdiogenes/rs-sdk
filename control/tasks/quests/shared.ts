@@ -100,14 +100,21 @@ export async function talk(ctx: QuestContext, npc: RegExp, choices: RegExp[], ma
 }
 
 export async function continueDialog({ sdk }: QuestContext, choices: RegExp[] = [], maxPages = 24, stopAt?: RegExp) {
-    for (let page = 0; page < maxPages; page++) {
-        const dialog = sdk.getDialog();
+    // Observe the result of the last allowed click before reporting exhaustion.
+    for (let page = 0; page <= maxPages; page++) {
+        let dialog = sdk.getDialog();
         if (!dialog?.isOpen) {
             await sdk.waitForTicks(2);
-            if (!sdk.getDialog()?.isOpen) return;
-            continue;
+            dialog = sdk.getDialog();
+            if (!dialog?.isOpen) return;
         }
         if (stopAt && dialog.options.some(option => stopAt.test(option.text))) return;
+        if (page === maxPages) {
+            auditEvent('check', 'quest-dialogue-finished', {
+                outcome: 'failed', pages: maxPages, offered: dialog.options.map(option => option.text),
+            });
+            throw new Error('Quest dialogue did not finish');
+        }
         if (dialog.options.length) {
             const match = [/^click here to continue$/i, ...choices]
                 .find(choice => dialog.options.some(option => choice.test(option.text)));
@@ -123,8 +130,6 @@ export async function continueDialog({ sdk }: QuestContext, choices: RegExp[] = 
         }
         await sdk.waitForTicks(2);
     }
-    auditEvent('check', 'quest-dialogue-finished', { outcome: 'failed', pages: maxPages });
-    throw new Error('Quest dialogue did not finish');
 }
 
 export async function groundItem(ctx: QuestContext, item: RegExp, x: number, z: number, count = 1) {
