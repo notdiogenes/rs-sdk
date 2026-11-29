@@ -84,7 +84,7 @@ export async function changeFloor(ctx: QuestContext, direction: 'up' | 'down', x
     throw new Error(`Could not climb ${direction} near ${x}, ${z} on plane ${before.level}`);
 }
 
-export async function talk(ctx: QuestContext, npc: RegExp, choices: RegExp[], maxPages = 24) {
+export async function talk(ctx: QuestContext, npc: RegExp, choices: RegExp[], maxPages = 24, stopAt?: RegExp) {
     const { bot, sdk } = ctx;
     auditEvent('milestone', 'quest-dialogue', { npc: npc.source });
     const target = sdk.findNearbyNpc(npc);
@@ -96,10 +96,10 @@ export async function talk(ctx: QuestContext, npc: RegExp, choices: RegExp[], ma
     if (!target) throw new Error(`Could not find ${npc}`);
     const conversation = await bot.talkTo(target);
     if (!conversation.success && !sdk.getDialog()?.isOpen) throw new Error(conversation.message);
-    await continueDialog(ctx, choices, maxPages);
+    await continueDialog(ctx, choices, maxPages, stopAt);
 }
 
-export async function continueDialog({ sdk }: QuestContext, choices: RegExp[] = [], maxPages = 24) {
+export async function continueDialog({ sdk }: QuestContext, choices: RegExp[] = [], maxPages = 24, stopAt?: RegExp) {
     for (let page = 0; page < maxPages; page++) {
         const dialog = sdk.getDialog();
         if (!dialog?.isOpen) {
@@ -107,6 +107,7 @@ export async function continueDialog({ sdk }: QuestContext, choices: RegExp[] = 
             if (!sdk.getDialog()?.isOpen) return;
             continue;
         }
+        if (stopAt && dialog.options.some(option => stopAt.test(option.text))) return;
         if (dialog.options.length) {
             const match = [/^click here to continue$/i, ...choices]
                 .find(choice => dialog.options.some(option => choice.test(option.text)));
