@@ -2,7 +2,7 @@ import { auditEvent } from '../../../sdk/audit-trace';
 import { crossAt, hasItem, inTenzingHut, leaveTenzingHut, openTenzingHut, position, travel, type Tile } from './burthorpe-quest';
 import { deathPlateauProgress } from './death-plateau-progress';
 import { questSkill } from './quest-combat';
-import { continueDialog, lootFromNpc, prepareQuestStep, questPhase, talk, type QuestContext } from './shared';
+import { changeFloor, continueDialog, lootFromNpc, prepareQuestStep, questPhase, talk, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 
 const journal = 8438;
@@ -68,9 +68,11 @@ async function surface(ctx: QuestContext) {
             await crossAt(ctx, [2906, 3542], [2906, 3543], [3747, 1535], () => !inHaroldRoom(ctx));
         }
         if (p.worldZ > 3555) {
-            await crossAt(ctx, [2897, 3567], [2897, 3567], 4625, () => position(ctx)?.level === 0);
+            await travel(ctx, [2897, 3567], 2);
+            await changeFloor(ctx, 'down', 2897, 3567, 0);
         } else {
-            await crossAt(ctx, [2914, 3540], [2914, 3540], 1723, () => position(ctx)?.level === 0);
+            await travel(ctx, [2914, 3540], 2);
+            await changeFloor(ctx, 'down', 2914, 3540, 0);
         }
     }
     if (inCastle(ctx)) await castleDoor(ctx, false);
@@ -383,7 +385,8 @@ async function findSecretWay(ctx: QuestContext, start: number) {
 async function visitHarold(ctx: QuestContext) {
     if (inHaroldRoom(ctx)) return;
     await surface(ctx);
-    await crossAt(ctx, [2914, 3539], [2914, 3539], 1722, () => position(ctx)?.level === 1);
+    await travel(ctx, [2914, 3539], 2);
+    await changeFloor(ctx, 'up', 2914, 3539, 0);
     await crossAt(ctx, [2906, 3543], [2906, 3543], [3747, 1535], () => inHaroldRoom(ctx));
 }
 
@@ -479,7 +482,8 @@ async function findCombination(ctx: QuestContext, start: number, knownStartingPu
             case 3:
                 await surface(ctx);
                 await castleDoor(ctx, true);
-                await crossAt(ctx, [2897, 3566], [2897, 3566], 4626, () => position(ctx)?.level === 1);
+                await travel(ctx, [2897, 3566], 2);
+                await changeFloor(ctx, 'up', 2897, 3566, 0);
                 await speak(ctx, [2902, 3565], /^eohric$/i, [/looking for the guard that was on last night/i, /where is the guard that was on last night/i]);
                 break;
             case 2:
