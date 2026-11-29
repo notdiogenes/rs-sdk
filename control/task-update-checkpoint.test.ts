@@ -93,10 +93,13 @@ test('revokes a held point when combat or movement resumes and ignores the old c
 
 test('a cancelled update lets the task continue', async () => {
     const run = fixture();
+    expect(run.checkpoint.atBoundary.isRequested()).toBe(false);
     run.parent('request');
+    expect(run.checkpoint.atBoundary.isRequested()).toBe(true);
     const cancelled = run.checkpoint.atBoundary();
     run.parent('cancel');
     await cancelled;
+    expect(run.checkpoint.atBoundary.isRequested()).toBe(false);
     expect(run.messages).toHaveLength(2);
     expect(run.stateListeners.size).toBe(0);
     run.checkpoint.close();
