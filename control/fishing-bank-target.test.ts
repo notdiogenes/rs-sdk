@@ -104,6 +104,30 @@ test('resuming with the last raw sharks in the backpack confirms their deposit b
     expect(f.log.deposits).toEqual([raw]);
 });
 
+test('fishing keeps recasting at the nearest spot and banks a catch after seven misses', async () => {
+    const f = fixture('catherby', [item(harpoon)]);
+    f.state.nearbyNpcs.unshift({ ...f.state.nearbyNpcs[0]!, index: 2, distance: 2 });
+    const cast = spyOn(f.ctx.sdk, 'sendInteractNpc');
+    const observe = f.ctx.sdk.waitForCondition.bind(f.ctx.sdk);
+    const pauses: number[] = [];
+    Object.assign(f.ctx.sdk, { waitForTicks: async (ticks: number) => { pauses.push(ticks); return f.state; } });
+    let dryCasts = 0;
+    spyOn(f.ctx.sdk, 'waitForCondition').mockImplementation(async (predicate, timeout) => {
+        if (timeout === 35_000 && dryCasts < 7) {
+            dryCasts++;
+            throw new Error('waitForCondition timed out');
+        }
+        return observe(predicate, timeout);
+    });
+
+    await fishSharks(f.ctx, false, undefined, 'catherby', 1);
+
+    expect(dryCasts).toBe(7);
+    expect(cast.mock.calls.map(([index]) => index)).toEqual(Array(8).fill(1));
+    expect(pauses).toEqual(Array(7).fill(2));
+    expect(f.stored(raw)).toBe(1);
+});
+
 test('travel from Al Kharid to Catherby gets a longer deadline than local walks', async () => {
     const f = fixture('catherby', [item(harpoon)]);
     Object.assign(f.state.player!, { worldX: 3269, worldZ: 3167 });
