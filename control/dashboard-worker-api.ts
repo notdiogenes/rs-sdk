@@ -38,6 +38,7 @@ export type DashboardWorkerApiRuntime = {
     };
     updateSource?: ActivityUpdateSource;
     commands?: {
+        supportsTravel?: true;
         latest(bot: string): CommandRecord | null;
         busy(bot: string): boolean;
         list?(): { bot: string; command: CommandRecord }[];
@@ -387,13 +388,14 @@ async function handleCommand(request: Request, bot: string | null, session: stri
     }
     if (!session && !await demo.allowed(request)) return reply({ error: 'Sign in to send temporary commands.' }, 401);
     if (!commands) return reply({ error: 'Restart the Fleet Desk worker from Updates to enable temporary commands.' }, 503);
+    const capabilities = { canRunNow: !!commands.runNow, canTravel: commands.supportsTravel === true };
     if (request.method === 'GET' && bot === null) {
-        return commands.list ? reply({ commands: commands.list(), canRunNow: !!commands.runNow })
+        return commands.list ? reply({ commands: commands.list(), ...capabilities })
             : reply({ error: 'Restart the Fleet Desk worker from Updates to monitor commands.' }, 503);
     }
     const profile = bot && await botProfile(bot);
     if (!profile) return reply({ error: 'Bot profile not found.' }, 404);
-    if (request.method === 'GET') return reply({ command: commands.latest(profile.name), canRunNow: !!commands.runNow });
+    if (request.method === 'GET') return reply({ command: commands.latest(profile.name), ...capabilities });
     if (request.headers.get('Content-Type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json') {
         return reply({ error: 'Send the temporary command as JSON.' }, 415);
     }
@@ -407,7 +409,11 @@ async function handleCommand(request: Request, bot: string | null, session: stri
         catch (error) { return reply({ error: error instanceof Error ? error.message : 'The command could not be interrupted.' }, 409); }
     }
     const command = parseFleetCommand(body);
-    if (!command) return reply({ error: 'Choose a command and enter valid item quantities.' }, 400);
+    if (!command) return reply({ error: body?.action === 'travel' ? 'Enter valid whole-number X and Y coordinates or choose a bank preset.'
+        : 'Choose a command and enter valid item quantities.' }, 400);
+    if (command.action === 'travel' && !capabilities.canTravel) {
+        return reply({ error: 'Restart the Fleet Desk worker from Updates to enable travel commands.' }, 503);
+    }
     try { return reply({ command: await commands.submit(profile, command) }, 202); }
     catch (error) { return reply({ error: error instanceof Error ? error.message : 'The command could not be queued.' }, 409); }
 }

@@ -606,7 +606,7 @@ export async function createDashboardSupervisor(botsDir: string, configDir: stri
             offline: profile => sequenceCommand(profile.name, () => takeOffline(profile)),
         },
         controlMode: { current: controlModes.current, set: setControlMode, activity: handleAgentActivity },
-        commands: { latest: commands.latest, busy: commands.busy, list: commands.list, runNow: commands.runNow, submit: submitCommand },
+        commands: { supportsTravel: true, latest: commands.latest, busy: commands.busy, list: commands.list, runNow: commands.runNow, submit: submitCommand },
         botProfile, botRoster, plans, demo, sessions, monitor, managedWorkers, inventory, inventoryController,
         parseInventoryCommand, recordStats, botDiagnostics, diagnostics, dashboardQuestPoints, handleBotActivity, updateSource: updates,
         standaloneUpdates: {

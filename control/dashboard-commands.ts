@@ -2,12 +2,14 @@ import { Database } from 'bun:sqlite';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { MAX_BANK_ACTION_QUANTITY } from '../sdk/action-quantity';
+import { fleetBanks, maxTileCoordinate } from './bank-locations';
 import { hostedBotName } from './hosted-bot';
 
 export type CommandItem = { item: string; quantity: number; noted: boolean };
-export type FleetCommand = { items: CommandItem[] } & (
+export type TravelCommand = { action: 'travel'; x: number; y: number; bank?: true };
+export type FleetCommand = TravelCommand | ({ items: CommandItem[] } & (
     { action: 'deposit' | 'withdraw' } | { action: 'trade'; partner: string }
-);
+));
 export type CommandOutcome = { status: 'succeeded' | 'failed' | 'uncertain'; message: string };
 export type CommandRecord = {
     id: string;
@@ -27,9 +29,18 @@ type Participant = {
 
 export type CommandExecution = { immediate: boolean; report(message: string): void };
 
+function isTileCoordinate(value: unknown): value is number {
+    return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= maxTileCoordinate;
+}
+
 export function parseFleetCommand(value: unknown): FleetCommand | null {
     if (!value || typeof value !== 'object') return null;
-    const { action, items, partner } = value as Record<string, unknown>;
+    const { action, items, partner, x, y, bank } = value as Record<string, unknown>;
+    if (action === 'travel') {
+        if (!isTileCoordinate(x) || !isTileCoordinate(y)) return null;
+        if (bank !== undefined && (bank !== true || !fleetBanks.some(tile => tile.x === x && tile.z === y))) return null;
+        return { action, x, y, ...(bank && { bank: true }) };
+    }
     if (action !== 'deposit' && action !== 'withdraw' && action !== 'trade') return null;
     if (!Array.isArray(items) || !items.length || items.length > 28) return null;
     const parsed: CommandItem[] = [];
