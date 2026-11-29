@@ -1,5 +1,5 @@
 import { buyQuestSupply, changeFloor, continueDialog, groundItem, itemNamed, prepareQuestStep, questPhase, talk, talkAt, useTogether, walk, type QuestContext } from './shared';
-import { runToolkitQuest, toolkitJournal, toolkitLoc, toolkitSupplies } from './toolkit-quest';
+import { runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 
 // Sewer and rescue route adapted from the Stun Toolkit's q-plague-city.ts.
 const journal = 7372;
@@ -34,6 +34,27 @@ const walkPlague = (ctx: QuestContext, x: number, z: number, tolerance = 4) => w
 const onGnomeFloor = (ctx: QuestContext) => ctx.sdk.getState()?.player?.level === 1 && inArea(ctx, 2444, 2485, 3485, 3520);
 const inStronghold = (ctx: QuestContext) => inArea(ctx, 2370, 2510, 3385, 3520);
 const inGrandTree = (ctx: QuestContext) => inArea(ctx, 2459, 2471, 3493, 3505);
+
+async function collectSpade(ctx: QuestContext) {
+    const spade = /^spade$/i;
+    if (ctx.sdk.findInventoryItem(spade)) return;
+    const spawns = [
+        { name: 'Alrena’s garden', x: 2574, z: 3331 },
+        { name: 'Falador', x: 2981, z: 3369 },
+        { name: 'Draynor Manor', x: 3120, z: 3359 },
+    ];
+    for (const { name, x, z } of spawns) {
+        questPhase('plague-city-find-spade', `Looking for a spade at ${name}`);
+        await walkPlague(ctx, x, z, 3);
+        try {
+            await groundItem(ctx, spade, x, z);
+            return;
+        } catch (error) {
+            if (!(error instanceof Error) || error.message !== `Could not find ${spade} near ${x}, ${z}`) throw error;
+        }
+    }
+    throw new Error('No spade was available in the bank or at the garden, Falador, and Draynor Manor spawns.');
+}
 
 async function prepareSupplies(ctx: QuestContext, progress: number) {
     const { bot, sdk } = ctx;
@@ -107,10 +128,7 @@ async function prepareSupplies(ctx: QuestContext, progress: number) {
             await sdk.waitForCondition(() => held('Bucket of water') > before, 8_000);
         }
     }
-    if (!held('Spade')) {
-        await walkPlague(ctx, 2574, 3331, 3);
-        await groundItem(ctx, /^spade$/i, 2574, 3331);
-    }
+    await collectSpade(ctx);
     if (needsInput()) {
         await useTogether(ctx, /^bucket of milk$/i, /^chocolate dust$/i);
         await sdk.waitForCondition(() => held('Chocolaty milk') > 0, 8_000);
@@ -241,7 +259,10 @@ await runToolkitQuest('Plague City', journal, async ctx => {
         if (!inSewer(ctx)) {
             if (progress < 20 && !present(1510)) await groundItem(ctx, /^picture$/i, 2576, 3334);
             questPhase('plague-city-dig', 'Digging into the sewer from Edmond’s garden');
-            await toolkitSupplies(ctx, [{ name: 'Spade', count: 1 }], supplies);
+            if (!present(952)) {
+                await prepareQuestStep(ctx, { ...supplies, withdraw: [{ name: 'Spade', id: 952, count: 1 }] });
+                await collectSpade(ctx);
+            }
             await walkPlague(ctx, ...mud, 2);
             await bot.useItemOnLoc(/^spade$/i, await toolkitLoc(ctx, ...mud, [2531, 2532]));
             await continueDialog(ctx);
