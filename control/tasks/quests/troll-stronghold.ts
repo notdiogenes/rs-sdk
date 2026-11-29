@@ -106,7 +106,11 @@ async function readyBoots(ctx: QuestContext, buy: boolean) {
     if (sdk.getEquipment().some(item => item.id === boots)) return;
     if (!hasItem(ctx, boots) && buy) {
         await openTenzingHut(ctx);
-        await talk(ctx, /^tenzing$/i, [/can i buy some climbing boots/i, /ok, sounds good/i, ...doneTalking]);
+        const shopMenu = /^can i buy some climbing boots/i;
+        await talk(ctx, /^tenzing$/i, [], 35, shopMenu);
+        const selected = await sdk.clickDialogByText(shopMenu);
+        if (!selected.success) throw new Error(selected.message);
+        await continueDialog(ctx, [/ok, sounds good/i, ...doneTalking], 35);
         await leaveTenzingHut(ctx);
     }
     const item = sdk.getInventory().find(entry => entry.id === boots);
@@ -247,6 +251,11 @@ async function prepareDeparture(ctx: QuestContext) {
 }
 
 await runToolkitQuest('Troll Stronghold', journal, async ctx => {
+    if (ctx.sdk.getDialog()?.isOpen) {
+        const closed = await ctx.sdk.sendCloseModal();
+        if (!closed.success) throw new Error(closed.message);
+        await ctx.sdk.waitForCondition(s => !s.dialog.isOpen, 5000);
+    }
     await waitForQuestJournal(ctx, deathPlateau, 'available', 12_000);
     if (readQuest(ctx, deathPlateau) !== 'complete') throw new Error('Complete Death Plateau before starting Troll Stronghold.');
 
