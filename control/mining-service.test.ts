@@ -47,12 +47,14 @@ test('the Al Kharid mine and bank are reachable from the Lumbridge swamp without
     expect(miningTravelWaypoints(miningBanks.kharid, mine)).toEqual([]);
 });
 
-for (const interruption of ['none', 'level-up', 'inactive', 'banked-upgrade'] as const) {
-    test(`a rune essence load uses one click per uninterrupted mining session (${interruption})`, async () => {
+for (const scenario of ['none', 'level-up', 'inactive', 'banked-upgrade', 'distant-rock'] as const) {
+    test(`a rune essence load uses one click per uninterrupted mining session (${scenario})`, async () => {
         const ore = { id: 1436, name: 'Rune essence', count: 1, slot: 0, optionsWithIndex: [] };
-        const rock = { id: 2491, x: 2913, z: 4833, distance: 1, optionsWithIndex: [{ text: 'Mine', opIndex: 1 }] };
+        const arrival = scenario === 'distant-rock' ? { x: 2907, z: 4835 } : { x: 2912, z: 4833 };
+        const rockTile = scenario === 'distant-rock' ? { x: 2891, z: 4847 } : { x: 2913, z: 4833 };
+        const rock = { id: 2491, ...rockTile, distance: miningDistance(rockTile, arrival), optionsWithIndex: [{ text: 'Mine', opIndex: 1 }] };
         const portal = { id: 2492, x: 2911, z: 4833, distance: 1, optionsWithIndex: [{ text: 'Exit', opIndex: 1 }] };
-        const bankedTools = interruption === 'banked-upgrade' ? [
+        const bankedTools = scenario === 'banked-upgrade' ? [
             { ...ore, id: 1275, name: 'Rune pickaxe', slot: 1 },
             { ...ore, id: 1267, name: 'Iron pickaxe', slot: 2 },
         ] : [];
@@ -74,7 +76,8 @@ for (const interruption of ['none', 'level-up', 'inactive', 'banked-upgrade'] as
             sdk: {
                 getState: () => state,
                 getStateAge: () => 0,
-                scanNearbyLocs: async () => state.nearbyLocs,
+                scanNearbyLocs: async (radius = 15) => [rock, portal].filter(loc => loc.distance <= radius),
+                waitForTicks: async () => { throw new Error('The essence run should find a mineable rock without waiting for sites.'); },
                 findNearbyNpc: (name: string) => {
                     expect(name).toBe('Aubury');
                     return { index: 11, optionsWithIndex: [{ opIndex: 4, text: 'Teleport' }] };
@@ -85,8 +88,9 @@ for (const interruption of ['none', 'level-up', 'inactive', 'banked-upgrade'] as
                     teleporting = true;
                     return success;
                 },
-                sendInteractLoc: async (_x: number, _z: number, id: number) => {
+                sendInteractLoc: async (x: number, z: number, id: number) => {
                     if (id === rock.id) {
+                        expect([x, z]).toEqual([rock.x, rock.z]);
                         expect(state.dialog.isOpen).toBe(false);
                         actions.push('mine');
                         mining = true;
@@ -103,17 +107,17 @@ for (const interruption of ['none', 'level-up', 'inactive', 'banked-upgrade'] as
                     if (teleporting) {
                         expect(check(state)).toBe(false);
                         teleporting = false;
-                        state.player!.worldX = 2912;
-                        state.player!.worldZ = 4833;
-                        state.nearbyLocs = [rock, portal] as BotWorldState['nearbyLocs'];
+                        state.player!.worldX = arrival.x;
+                        state.player!.worldZ = arrival.z;
+                        state.nearbyLocs = [rock, portal].filter(loc => loc.distance <= 15) as BotWorldState['nearbyLocs'];
                     }
                     if (!check(state) && mining) {
                         state.tick++;
                         state.inventory.push({ ...ore, slot: state.inventory.length });
                         state.skills[0]!.experience += 5;
-                        if ((interruption === 'level-up' || interruption === 'inactive') && state.inventory.length === 1) {
+                        if ((scenario === 'level-up' || scenario === 'inactive') && state.inventory.length === 1) {
                             mining = false;
-                            if (interruption === 'level-up') {
+                            if (scenario === 'level-up') {
                                 state.dialog.isOpen = true;
                                 state.dialog.text = 'Congratulations, you just advanced a mining level.';
                             }
@@ -155,8 +159,8 @@ for (const interruption of ['none', 'level-up', 'inactive', 'banked-upgrade'] as
             },
         } as unknown as ScriptContext;
         await mineResources(context, 'mine-essence-bank', 103);
-        const recovery = interruption === 'level-up' ? ['dismiss level-up', 'mine'] : interruption === 'inactive' ? ['no progress', 'mine'] : [];
-        const setup = interruption === 'banked-upgrade' ? ['withdraw Iron pickaxe'] : [];
+        const recovery = scenario === 'level-up' ? ['dismiss level-up', 'mine'] : scenario === 'inactive' ? ['no progress', 'mine'] : [];
+        const setup = scenario === 'banked-upgrade' ? ['withdraw Iron pickaxe'] : [];
         expect(actions).toEqual([...setup, 'teleport', 'mine', ...recovery, 'exit', 'deposit']);
         expect(state.bank.items[0]!.count).toBe(103);
     });

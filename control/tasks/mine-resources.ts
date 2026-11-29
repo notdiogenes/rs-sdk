@@ -17,6 +17,8 @@ const essencePickaxes = [
 ];
 const capacity = 28;
 const siteRetryTicks = 100;
+// Some essence teleports land beyond the client snapshot's 15-tile scan.
+const essenceRockScanRadius = 24;
 const insideEssenceMine = (p: Tile) => Math.floor(p.x / 64) === 45 && Math.floor(p.z / 64) === 75;
 const canEat = (item: InventoryItem) => item.optionsWithIndex.some(option => /^eat$/i.test(option.text));
 const tile = (state: BotWorldState) => ({ x: state.player!.worldX, z: state.player!.worldZ });
@@ -273,7 +275,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
             if (!side) return { outcome: 'unconfirmed', message: 'No reachable tile beside this rock.' };
             await walk({ ...side, name: 'the tile beside the rock' }, 0, `Moving to a new ${rockLabel}`);
         }
-        const atTile = (await sdk.scanNearbyLocs(resource === 'essence' ? 18 : 5))
+        const atTile = (await sdk.scanNearbyLocs(resource === 'essence' ? essenceRockScanRadius : 5))
             .filter(loc => loc.x === rock.x && loc.z === rock.z);
         const live = atTile.find(isRock);
         const option = live?.optionsWithIndex.find(entry => /^mine$/i.test(entry.text));
@@ -429,9 +431,14 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
                     }
                     const here = current();
                     const now = Date.now();
-                    const candidates = here.nearbyLocs.filter(loc => isRock(loc) &&
+                    const eligible = (loc: NearbyLoc) => isRock(loc) &&
                         (retryAfter.get(rockKey(loc)) ?? 0) <= now &&
-                        (site.teleport || miningDistance(loc, site.mine) <= 25)).sort((a, b) => a.distance - b.distance);
+                        (site.teleport || miningDistance(loc, site.mine) <= 25);
+                    let candidates = here.nearbyLocs.filter(eligible);
+                    if (resource === 'essence' && candidates.length === 0) {
+                        candidates = (await sdk.scanNearbyLocs(essenceRockScanRadius)).filter(eligible);
+                    }
+                    candidates.sort((a, b) => a.distance - b.distance);
                     const proven = candidates.find(loc => productiveRocks.has(rockKey(loc)) && !failedRocks.has(rockKey(loc)));
                     const tooManyMisses = failedRocks.size >= 3 || attemptsWithoutOre >= 6;
                     const rock = proven ?? (tooManyMisses ? undefined : candidates[0]);
@@ -444,7 +451,9 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
                         const nearbyPlayers = here.nearbyPlayers.filter(player => miningDistance(player, site.mine) <= 16).length;
                         const wait = nearbyPlayers && !yieldedHere ? 18_000 : Math.min(90_000, Math.max(24_000, settings.respawn * 1000));
                         if (Date.now() - emptySince >= wait) {
-                            auditEvent('setback', 'mining-patch-depleted', { site: site.mine.name, nearbyPlayers, yieldedHere, waitedMs: wait });
+                            auditEvent('setback', 'mining-patch-depleted', {
+                                site: site.mine.name, position: tile(here), nearbyPlayers, yieldedHere, waitedMs: wait,
+                            });
                             break;
                         }
                         await sdk.waitForTicks(3);
