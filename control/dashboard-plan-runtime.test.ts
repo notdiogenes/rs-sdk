@@ -26,6 +26,7 @@ function fixture() {
     const settings = {
         safe: false, group: 'dedicated', fresh: true, release: originalRelease,
         stopGate: undefined as Promise<void> | undefined,
+        beforeStart: undefined as (() => Promise<void>) | undefined,
         completion: undefined as NonNullable<typeof status.lastTask>['completion'],
     };
     const started: Array<{ task: string; group: string; revision?: string; elapsedMs: number }> = [];
@@ -63,6 +64,7 @@ function fixture() {
         async observe() { game.tick++; return settings.fresh ? game : null; },
         async start(task, _skill, _target, _options, release) {
             expect(status.task).toBeNull();
+            if (settings.beforeStart) await settings.beforeStart();
             started.push({ task, group: settings.group, revision: release?.revision, elapsedMs: manager.get(bot)!.elapsedMs });
             status.task = { name: task, startedAt: new Date().toISOString(), stopping: false };
             status.lastTask = null;
@@ -268,7 +270,10 @@ test('pause drains the in-flight runtime stop without a second stop or replaying
 test('a temporary command holds the plan at the accepted checkpoint and resumes its credited time and release', async () => {
     const run = fixture();
     const finishCommand = Promise.withResolvers<void>();
+    const restartEntered = Promise.withResolvers<void>();
+    const restartAllowed = Promise.withResolvers<void>();
     let commandStarted = false;
+    let commandSettled = false;
     try {
         run.manager.start(bot, parseSteps([{ task: 'pickpocket-men', finish: { type: 'minutes', minutes: 30 } }]));
         await until(() => run.started.length === 1);
@@ -277,7 +282,7 @@ test('a temporary command holds the plan at the accepted checkpoint and resumes 
         const command = run.manager.runCommand(bot, AbortSignal.timeout(20_000), async () => {
             commandStarted = true;
             await finishCommand.promise;
-        });
+        }).then(() => { commandSettled = true; });
         await until(() => run.messages.length === 1);
         const id = run.messages[0]!.id;
         run.channel.receive({ type: 'fleet-update-ready', id });
@@ -292,12 +297,20 @@ test('a temporary command holds the plan at the accepted checkpoint and resumes 
         await Bun.sleep(2700);
         expect(run.started).toHaveLength(1);
         expect(run.manager.get(bot)).toMatchObject({ index: saved.index, revision: saved.revision, elapsedMs: saved.elapsedMs, status: 'running' });
+        run.settings.beforeStart = () => {
+            restartEntered.resolve();
+            return restartAllowed.promise;
+        };
         finishCommand.resolve();
+        await restartEntered.promise;
+        expect(commandSettled).toBe(false);
+        restartAllowed.resolve();
         await command;
-        await until(() => run.started.length === 2);
+        expect(run.started).toHaveLength(2);
         expect(run.started[1]).toMatchObject({ task: 'pickpocket-men', revision: originalRelease.revision, elapsedMs: saved.elapsedMs });
     } finally {
         finishCommand.resolve();
+        restartAllowed.resolve();
         await run.close();
     }
 }, 22_000);

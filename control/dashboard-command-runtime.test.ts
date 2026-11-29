@@ -21,10 +21,23 @@ test('a trade holds both activities before execution and releases both after it'
         const commands = dashboardCommands(dir);
         const partnerReady = Promise.withResolvers<void>();
         const transfer = Promise.withResolvers<void>();
+        const senderResume = Promise.withResolvers<void>();
+        const recipientResume = Promise.withResolvers<void>();
         const log: string[] = [];
         const order = commands.submit(trade, [
-            { name: 'A Bohemian', async hold(_signal, run) { log.push('sender ready'); await run(); log.push('sender resumed'); } },
-            { name: 'A Vagrant', async hold(_signal, run) { await partnerReady.promise; log.push('recipient ready'); await run(); log.push('recipient resumed'); } },
+            { name: 'A Bohemian', async hold(_signal, run) {
+                log.push('sender ready');
+                await run();
+                await senderResume.promise;
+                log.push('sender resumed');
+            } },
+            { name: 'A Vagrant', async hold(_signal, run) {
+                await partnerReady.promise;
+                log.push('recipient ready');
+                await run();
+                await recipientResume.promise;
+                log.push('recipient resumed');
+            } },
         ], async () => {
             log.push('trade started');
             await transfer.promise;
@@ -43,6 +56,13 @@ test('a trade holds both activities before execution and releases both after it'
         expect(log).toEqual(['sender ready', 'recipient ready', 'trade started']);
 
         transfer.resolve();
+        await until(() => commands.latest('A Bohemian')?.resuming === true);
+        expect(commands.latest('A Vagrant')).toMatchObject({ id: order.id, status: 'succeeded', resuming: true });
+        senderResume.resolve();
+        await until(() => !commands.busy('A Bohemian'));
+        expect(commands.latest('A Bohemian')?.resuming).toBeUndefined();
+        expect(commands.latest('A Vagrant')?.resuming).toBe(true);
+        recipientResume.resolve();
         await until(() => !commands.busy('A Vagrant'));
         expect(commands.latest('A Vagrant')).toMatchObject({ id: order.id, status: 'succeeded' });
         expect(log.slice(3).sort()).toEqual(['recipient resumed', 'sender resumed']);
@@ -133,30 +153,44 @@ test('recipient capacity accounts for separate items, new stacks, existing stack
         .toBe('cannot fit 500 × Shark in the existing stack.');
 });
 
-test('the receiver reaches the bank before the sender travels and both verify the transfer', async () => {
+test.each([500, 175, 0])('the trade takes place at the receiver bank with %i noted sharks initially carried', async carried => {
     const log: string[] = [];
     const note = { id: 386, name: 'Shark', slot: 0, count: 500 };
+    const giverInventory = carried > 0 ? [{ ...note, count: carried }] : [];
+    const bankStock = { ...note, id: 385, count: 500 - carried };
     const recipientInventory = Array.from({ length: 28 }, (_, id) => ({ id, count: 1 }));
+    const bankVisit = carried < 500 ? ['sender opened the bank', 'sender closed the bank'] : [];
+    const withdrawal = carried < 500 ? ['sender opened the bank', `withdrew ${500 - carried} noted sharks`, 'sender closed the bank'] : [];
     const fixture = (name: string, sending: boolean, worldX: number) => {
-        const state = { player: { worldX, worldZ: 3300, level: 0 }, bank: { isOpen: false } };
+        const state = { player: { worldX, worldZ: 3300, level: 0 }, bank: { isOpen: false, items: sending ? [bankStock] : [] } };
+        const role = sending ? 'sender' : 'receiver';
         return {
             name,
             sdk: {
                 getState: () => state,
-                getInventory: () => sending ? [note] : recipientInventory,
+                getInventory: () => sending ? giverInventory : recipientInventory,
                 findNearbyPlayer: () => log.includes('sender reached the bank') ? { distance: 1 } : null,
                 async sendFindPath(x: number) {
                     expect(x).toBe(3200);
-                    expect(log).toEqual(['receiver opened the bank', 'receiver closed the bank']);
+                    expect(log).toEqual([...withdrawal, 'receiver opened the bank', 'receiver closed the bank']);
                     return { reachedDestination: true, waypoints: [] };
                 },
                 async waitForCondition(ready: (snapshot: typeof state) => boolean) { expect(ready(state)).toBe(true); },
             },
             bot: {
-                async openBank() { state.player.worldX = 3200; state.bank.isOpen = true; log.push('receiver opened the bank'); return { success: true }; },
-                async closeBank() { state.bank.isOpen = false; log.push('receiver closed the bank'); return { success: true }; },
+                async openBank() { state.player.worldX = sending ? 3103 : 3200; state.bank.isOpen = true; log.push(role + ' opened the bank'); return { success: true }; },
+                async closeBank() { state.bank.isOpen = false; log.push(role + ' closed the bank'); return { success: true }; },
+                async withdrawItem(item: typeof bankStock, quantity: number, options: { asNote: boolean }) {
+                    expect(item.id).toBe(bankStock.id);
+                    expect(options.asNote).toBe(true);
+                    expect(quantity).toBe(500 - carried);
+                    bankStock.count -= quantity;
+                    giverInventory.splice(0, giverInventory.length, { ...note, count: carried + quantity });
+                    log.push(`withdrew ${quantity} noted sharks`);
+                },
                 async walkTo(x: number) { expect(x).toBe(3200); log.push('sender reached the bank'); return { success: true }; },
                 async trade(_partner: RegExp, options: { accept(offer: typeof note[]): boolean }) {
+                    expect(giverInventory).toEqual([note]);
                     expect(options.accept(sending ? [] : [note])).toBe(true);
                     log.push(name + ' traded');
                     return { success: true, gave: sending ? [note] : [], received: sending ? [] : [note] };
@@ -167,11 +201,19 @@ test('the receiver reaches the bank before the sender travels and both verify th
     const giver = fixture('A Bohemian', true, 3100);
     const receiver = fixture('A Vagrant', false, 3190);
     const catalog = { notes: new Map([[385, 386]]), stackable: new Set([386]) };
-    const run = () => runFleetTrade(giver, receiver, trade.items, catalog, () => log.push('transfer started'), () => {});
+    const run = () => runFleetTrade(giver, receiver, trade.items, catalog, () => {}, () => {});
     await expect(run()).rejects.toThrow('A Vagrant has 0 free backpack slots and needs 1');
-    expect(log).toEqual([]);
+    expect(log).toEqual(bankVisit);
+    log.length = 0;
     recipientInventory.pop();
+    if (carried === 175) {
+        const mixedForms = [...trade.items, { item: 'Shark', noted: false, quantity: 1 }];
+        await expect(runFleetTrade(giver, receiver, mixedForms, catalog, () => {}, () => {}))
+            .rejects.toThrow('needs 326 × Shark from the bank and has 325');
+        expect(log).toEqual(bankVisit);
+        log.length = 0;
+    }
     await expect(run()).resolves.toMatchObject({ status: 'succeeded' });
-    expect(log).toEqual(['receiver opened the bank', 'receiver closed the bank', 'sender reached the bank',
-        'transfer started', 'A Bohemian traded', 'A Vagrant traded']);
+    expect(log).toEqual([...withdrawal, 'receiver opened the bank', 'receiver closed the bank', 'sender reached the bank',
+        'A Bohemian traded', 'A Vagrant traded']);
 });
