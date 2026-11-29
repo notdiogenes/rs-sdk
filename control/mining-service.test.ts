@@ -69,11 +69,22 @@ for (const interruption of ['none', 'level-up', 'inactive', 'banked-upgrade'] as
         const success = { success: true, message: '' };
         const actions: string[] = [];
         let mining = false;
+        let teleporting = false;
         const context = {
             sdk: {
                 getState: () => state,
                 getStateAge: () => 0,
                 scanNearbyLocs: async () => state.nearbyLocs,
+                findNearbyNpc: (name: string) => {
+                    expect(name).toBe('Aubury');
+                    return { index: 11, optionsWithIndex: [{ opIndex: 4, text: 'Teleport' }] };
+                },
+                sendInteractNpc: async (index: number, option: number) => {
+                    expect([index, option]).toEqual([11, 4]);
+                    actions.push('teleport');
+                    teleporting = true;
+                    return success;
+                },
                 sendInteractLoc: async (_x: number, _z: number, id: number) => {
                     if (id === rock.id) {
                         expect(state.dialog.isOpen).toBe(false);
@@ -89,6 +100,13 @@ for (const interruption of ['none', 'level-up', 'inactive', 'banked-upgrade'] as
                     return success;
                 },
                 waitForCondition: async (check: (value: BotWorldState) => boolean) => {
+                    if (teleporting) {
+                        expect(check(state)).toBe(false);
+                        teleporting = false;
+                        state.player!.worldX = 2912;
+                        state.player!.worldZ = 4833;
+                        state.nearbyLocs = [rock, portal] as BotWorldState['nearbyLocs'];
+                    }
                     if (!check(state) && mining) {
                         state.tick++;
                         state.inventory.push({ ...ore, slot: state.inventory.length });
@@ -112,14 +130,6 @@ for (const interruption of ['none', 'level-up', 'inactive', 'banked-upgrade'] as
                 walkTo: async (x: number, z: number) => {
                     state.player!.worldX = x;
                     state.player!.worldZ = z;
-                    return success;
-                },
-                interactNpc: async (name: string) => {
-                    expect(name).toBe('Aubury');
-                    actions.push('teleport');
-                    state.player!.worldX = 2912;
-                    state.player!.worldZ = 4833;
-                    state.nearbyLocs = [rock, portal] as BotWorldState['nearbyLocs'];
                     return success;
                 },
                 dismissBlockingUI: async () => {
