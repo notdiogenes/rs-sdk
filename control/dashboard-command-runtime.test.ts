@@ -1,6 +1,9 @@
 import { expect, test } from 'bun:test';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { BotActions } from '../sdk/actions';
+import type { BotSDK } from '../sdk';
+import type { BotWorldState } from '../sdk/types';
 import { exactTradeOffer, resolveCommandItems, runFleetTrade, runFleetTravel, tradeCapacityIssue } from './dashboard-command-actions';
 import { dashboardCommands, parseFleetCommand } from './dashboard-commands';
 
@@ -60,6 +63,43 @@ test('travel verifies the exact destination tile on the intended floor', async (
         .rejects.toThrow('on floor 2');
     expect(walks).toEqual([[3092, 3243, 0], [3092, 3243, 0], [3092, 3243, 0], [3102, 3225, 1], [3102, 3225, 2]]);
     expect(progress).toContain('Travelling to Draynor Bank (3092, 3243).');
+});
+
+test.each([true, false])('travel confirms an essence portal exit before routing to Draynor (exit confirmed: %s)', async exited => {
+    const state = { inGame: true, player: { worldX: 2900, worldZ: 4810, level: 0, lifeId: 1, isDead: false } };
+    const steps: string[] = [];
+    const sdk = {
+        getState: () => state,
+        async scanNearbyLocs(radius: number) {
+            expect(radius).toBe(36);
+            return [{ id: 2492, x: 2902, z: 4814, level: 0, distance: 4, optionsWithIndex: [{ opIndex: 1 }] }];
+        },
+        async sendInteractLoc(x: number, z: number, id: number, op: number) {
+            expect([x, z, id, op]).toEqual([2902, 4814, 2492, 1]);
+            steps.push('portal');
+            if (exited) Object.assign(state.player, { worldX: 3253, worldZ: 3401 });
+            return { success: true };
+        },
+        async waitForCondition(ready: (snapshot: BotWorldState) => boolean) {
+            if (!ready(state as BotWorldState)) throw new Error('waitForCondition timed out');
+            return state;
+        },
+    } as unknown as BotSDK;
+    const bot = new BotActions(sdk);
+    Object.assign(bot, { async _walkToRoute(x: number, z: number) {
+        expect([state.player.worldX, state.player.worldZ]).toEqual([3253, 3401]);
+        steps.push('surface route');
+        Object.assign(state.player, { worldX: x, worldZ: z });
+        return { success: true };
+    } });
+    const run = runFleetTravel({ sdk, bot }, { action: 'travel', x: 3092, y: 3243, bank: true }, () => {});
+    if (exited) {
+        await expect(run).resolves.toMatchObject({ status: 'succeeded' });
+        expect(steps).toEqual(['portal', 'surface route']);
+    } else {
+        await expect(run).rejects.toThrow('Could not confirm that the essence mine portal');
+        expect(steps).toEqual(['portal']);
+    }
 });
 
 test('a trade holds both activities before execution and releases both after it', async () => {
@@ -198,6 +238,54 @@ test('recipient capacity accounts for separate items, new stacks, existing stack
     expect(tradeCapacityIssue([...fill, { id: shark.id, count: 1 }], [note], stackable)).toBe('has 0 free backpack slots and needs 1 for this trade.');
     expect(tradeCapacityIssue([{ id: note.id, count: 2_147_483_646 }], [note], stackable))
         .toBe('cannot fit 500 × Shark in the existing stack.');
+});
+
+test.each([true, false])('opt-in trade makes verified room before opening (deposit succeeds: %s)', async deposited => {
+    const state = { player: { worldX: 3200, worldZ: 3300, level: 0 }, bank: { isOpen: false, items: [{ id: 1005 }] } };
+    const recipient = Array.from({ length: 28 }, (_, slot) => ({ id: 1000 + slot, count: 1, slot, name: `Item ${slot}` }));
+    const traded = [{ id: 386, name: 'Shark', count: 500, slot: 0 }];
+    const events: string[] = [];
+    const sdk = {
+        getState: () => state,
+        findNearbyPlayer: () => ({ distance: 1 }),
+        async waitForCondition(ready: (snapshot: typeof state) => boolean) { expect(ready(state)).toBe(true); },
+    };
+    const giver = {
+        name: 'A Bohemian', sdk: { ...sdk, getInventory: () => traded },
+        bot: { async trade() { events.push('sender trade'); return { success: true, gave: traded, received: [] }; } },
+    } as unknown as Parameters<typeof runFleetTrade>[0];
+    const receiver = {
+        name: 'A Vagrant', sdk: { ...sdk, getInventory: () => recipient },
+        bot: {
+            async openBank() { state.bank.isOpen = true; events.push('open bank'); return { success: true }; },
+            async closeBank() { state.bank.isOpen = false; events.push('close bank'); return { success: true }; },
+            async depositItem(item: typeof recipient[number], amount: number) {
+                expect(item.id).toBe(1005);
+                expect(amount).toBe(1);
+                events.push('deposit');
+                if (deposited) recipient.splice(5, 1);
+                return { success: deposited, message: deposited ? 'Deposited' : 'Bank is full.' };
+            },
+            async trade(_sender: RegExp, options: { accept(items: typeof traded): boolean }) {
+                expect(options.accept(traded)).toBe(true);
+                events.push('recipient trade');
+                return { success: true, gave: [], received: traded };
+            },
+        },
+    } as unknown as Parameters<typeof runFleetTrade>[1];
+    const command = parseFleetCommand({ ...trade, bankRecipientItems: true });
+    if (command?.action !== 'trade') throw new Error('Expected an opt-in trade.');
+    expect(command.bankRecipientItems).toBe(true);
+    const run = runFleetTrade(giver, receiver, command.items, { notes: new Map([[385, 386]]), stackable: new Set([386]) },
+        () => {}, () => {}, command.bankRecipientItems);
+    if (deposited) {
+        await expect(run).resolves.toMatchObject({ status: 'succeeded' });
+        expect(recipient).toHaveLength(27);
+        expect(events).toEqual(['open bank', 'deposit', 'close bank', 'sender trade', 'recipient trade']);
+    } else {
+        await expect(run).rejects.toThrow('Bank is full. The trade did not open.');
+        expect(events).toEqual(['open bank', 'deposit', 'close bank']);
+    }
 });
 
 test.each([500, 175, 0])('the trade takes place at the receiver bank with %i noted sharks initially carried', async carried => {

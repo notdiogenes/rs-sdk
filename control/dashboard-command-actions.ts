@@ -153,7 +153,7 @@ export function exactTradeOffer(offer: TradeItem[], expected: readonly { id: num
     return received.size === expected.length && expected.every(({ id, quantity }) => received.get(id)?.count === quantity);
 }
 
-export function tradeCapacityIssue(inventory: readonly Pick<InventoryItem, 'id' | 'count'>[],
+function tradeCapacity(inventory: readonly Pick<InventoryItem, 'id' | 'count'>[],
     items: readonly Pick<ResolvedItem, 'id' | 'name' | 'quantity'>[], stackable: ReadonlySet<number>, purpose = 'for this trade') {
     const free = 28 - inventory.length;
     let needed = 0;
@@ -164,13 +164,21 @@ export function tradeCapacityIssue(inventory: readonly Pick<InventoryItem, 'id' 
         }
         const existing = inventory.find(item => item.id === id);
         if (!existing) needed++;
-        else if (existing.count + quantity > 2_147_483_647) return `cannot fit ${quantity} × ${name} in the existing stack.`;
+        else if (existing.count + quantity > 2_147_483_647) {
+            return { missingSlots: 0, issue: `cannot fit ${quantity} × ${name} in the existing stack.` };
+        }
     }
-    return needed > free ? `has ${free} free backpack ${free === 1 ? 'slot' : 'slots'} and needs ${needed} ${purpose}.` : undefined;
+    return { missingSlots: Math.max(0, needed - free),
+        issue: needed > free ? `has ${free} free backpack ${free === 1 ? 'slot' : 'slots'} and needs ${needed} ${purpose}.` : undefined };
+}
+
+export function tradeCapacityIssue(inventory: readonly Pick<InventoryItem, 'id' | 'count'>[],
+    items: readonly Pick<ResolvedItem, 'id' | 'name' | 'quantity'>[], stackable: ReadonlySet<number>, purpose?: string) {
+    return tradeCapacity(inventory, items, stackable, purpose).issue;
 }
 
 async function prepareTrade(giver: Session, items: CommandItem[], catalog: ItemCatalog, stackable: ReadonlySet<number>,
-    requireReceiverSpace: (prepared: ResolvedItem[]) => void, effects: () => void, report: CommandExecution['report']) {
+    ensureReceiverSpace: (prepared: ResolvedItem[]) => Promise<void>, effects: () => void, report: CommandExecution['report']) {
     const { sdk, bot } = giver;
     const carried = sdk.getInventory();
     const notes = catalog.notes;
@@ -211,7 +219,7 @@ async function prepareTrade(giver: Session, items: CommandItem[], catalog: ItemC
         }
         const space = tradeCapacityIssue(backpack, missing, stackable, 'to withdraw the remaining trade items');
         if (space) throw new Error(`${giver.name} ${space}`);
-        requireReceiverSpace(prepared);
+        await ensureReceiverSpace(prepared);
 
         for (const { id, bankId, name, quantity } of missing) {
             const stock = sdk.getState()?.bank.items.find(item => item.id === bankId);
@@ -231,8 +239,40 @@ async function prepareTrade(giver: Session, items: CommandItem[], catalog: ItemC
     }
 }
 
+async function bankTradeBackpack(receiver: Session, prepared: ResolvedItem[], notes: ReadonlyMap<number, number>,
+    stackable: ReadonlySet<number>, effects: () => void, report: CommandExecution['report']) {
+    const { sdk, bot, name } = receiver;
+    const incomingStacks = new Set(prepared.filter(item => stackable.has(item.id)).map(item => item.id));
+    const baseIds = new Map([...notes].map(([id, note]) => [note, id]));
+    let freed = 0;
+    for (;;) {
+        const backpack = sdk.getInventory();
+        const { missingSlots, issue } = tradeCapacity(backpack, prepared, stackable);
+        if (!issue) return freed;
+        if (!missingSlots) throw new Error(`${name} ${issue}`);
+        const bankIds = new Set(sdk.getState()?.bank.items.map(item => item.id));
+        const alreadyBanked = (item: InventoryItem) => bankIds.has(baseIds.get(item.id) ?? item.id);
+        const candidates = backpack.filter(item => !incomingStacks.has(item.id))
+            .sort((a, b) => Number(alreadyBanked(b)) - Number(alreadyBanked(a)) || b.slot - a.slot);
+        if (candidates.length < missingSlots) throw new Error(`${name} could not free enough backpack slots while keeping the incoming stacks.`);
+        const item = candidates[0]!;
+        const beforeSlots = backpack.length;
+        const beforeCount = countInventoryById(backpack).get(item.id)?.count ?? 0;
+        report(`${name} is banking ${item.count} × ${item.name} to make room for the trade.`);
+        effects();
+        const result = await bot.depositItem(item, item.count);
+        const after = sdk.getInventory();
+        const remaining = countInventoryById(after).get(item.id)?.count ?? 0;
+        const cleared = beforeSlots - after.length;
+        if (cleared < 1 || beforeCount - remaining !== item.count) {
+            throw new Error(`${name} could not free a backpack slot by banking ${item.name}. ${result.message} The trade did not open.`);
+        }
+        freed += cleared;
+    }
+}
+
 export async function runFleetTrade(giver: Session, receiver: Session, items: CommandItem[], catalog: ItemCatalog,
-    effects: () => void, report: CommandExecution['report']): Promise<CommandOutcome> {
+    effects: () => void, report: CommandExecution['report'], bankRecipientItems = false): Promise<CommandOutcome> {
     const carried = giver.sdk.getInventory();
     const stackable = new Set(catalog.stackable);
     for (const item of [...carried, ...receiver.sdk.getInventory()]) if (item.count > 1) stackable.add(item.id);
@@ -241,11 +281,29 @@ export async function runFleetTrade(giver: Session, receiver: Session, items: Co
         const issue = receiverSpaceIssue(prepared);
         if (issue) throw new Error(`${receiver.name} ${issue}`);
     };
-    const prepared = await prepareTrade(giver, items, catalog, stackable, requireReceiverSpace, effects, report);
-    requireReceiverSpace(prepared);
-    report(`${receiver.name} is going to their nearest bank.`);
-    await openNearestBank(receiver, message => report(`${receiver.name} · ${message}`));
-    if (!(await receiver.bot.closeBank()).success) throw new Error(`${receiver.name} could not close the bank to trade.`);
+    let recipientBankVisited = false;
+    let freed = 0;
+    async function visitRecipientBank(prepared: ResolvedItem[], makeRoom: boolean) {
+        report(`${receiver.name} is going to their nearest bank.`);
+        try {
+            await openNearestBank(receiver, message => report(`${receiver.name} · ${message}`));
+            if (makeRoom) freed += await bankTradeBackpack(receiver, prepared, catalog.notes, stackable, effects, report);
+            recipientBankVisited = true;
+        } finally {
+            if (receiver.sdk.getState()?.bank.isOpen && !(await receiver.bot.closeBank()).success) {
+                throw new Error(`${receiver.name} could not close the bank to trade.`);
+            }
+        }
+    }
+    async function ensureReceiverSpace(prepared: ResolvedItem[]) {
+        const space = tradeCapacity(receiver.sdk.getInventory(), prepared, stackable);
+        if (!space.issue) return;
+        if (!bankRecipientItems || !space.missingSlots) throw new Error(`${receiver.name} ${space.issue}`);
+        await visitRecipientBank(prepared, true);
+    }
+    const prepared = await prepareTrade(giver, items, catalog, stackable, ensureReceiverSpace, effects, report);
+    await ensureReceiverSpace(prepared);
+    if (!recipientBankVisited) await visitRecipientBank(prepared, false);
     requireReceiverSpace(prepared);
     const from = giver.sdk.getState()?.player;
     const to = receiver.sdk.getState()?.player;
@@ -284,7 +342,8 @@ export async function runFleetTrade(giver: Session, receiver: Session, items: Co
     if (give.status === 'fulfilled' && receive.status === 'fulfilled') {
         if (give.value.success && receive.value.success && exactTradeOffer(give.value.gave, prepared) &&
             exactTradeOffer(receive.value.received, prepared)) {
-            return { status: 'succeeded', message: `Traded ${prepared.map(item => `${item.quantity} × ${item.name}`).join(', ')} to ${receiver.name}.` };
+            return { status: 'succeeded', message: `Traded ${prepared.map(item => `${item.quantity} × ${item.name}`).join(', ')} to ${receiver.name}.` +
+                (freed ? ` Freed ${freed} backpack ${freed === 1 ? 'slot' : 'slots'} before trading.` : '') };
         }
         if (!give.value.success && !receive.value.success && give.value.reason === 'declined' && receive.value.reason === 'declined') {
             return { status: 'failed', message: 'Both bots reported that the trade was declined.' };
@@ -350,7 +409,7 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
             }
             if (command.action === 'travel') return runFleetTravel(sessions[0]!, command, report);
             const catalog = await commandItems();
-            return command.action === 'trade' ? runFleetTrade(sessions[0]!, sessions[1]!, command.items, catalog, effects, report)
+            return command.action === 'trade' ? runFleetTrade(sessions[0]!, sessions[1]!, command.items, catalog, effects, report, command.bankRecipientItems)
                 : bank(sessions[0]!, command.action, command.items, catalog.notes, effects, report, bankOnly);
         });
     } catch (error) {

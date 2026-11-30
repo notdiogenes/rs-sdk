@@ -475,6 +475,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
           <label id="command-travel-floor-field">Floor <select id="command-travel-floor" disabled><option value="">Current floor</option><option value="0">0 (ground)</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
         </div>
         <label id="command-partner-field" hidden>Recipient <input id="command-partner" list="command-bots" maxlength="12" autocomplete="off" disabled></label>
+        <label class="command-wait" id="command-bank-recipient-field" hidden><input type="checkbox" id="command-bank-recipient" disabled> Bank recipient items if needed</label>
         <datalist id="command-bots"></datalist>
         <div id="command-items"></div>
         <template id="command-item-template"><div class="command-item">
