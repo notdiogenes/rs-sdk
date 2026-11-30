@@ -184,6 +184,11 @@ function gameFixture(keyInBank: boolean) {
     let trapdoorOpen = false;
     let attacked = false;
     let tick = 10;
+    let combatEndsAt = 0;
+    const advanceTick = () => {
+        tick++;
+        if (tick >= combatEndsAt) player.combat.inCombat = false;
+    };
     let loot: GroundItem[] = [];
     let buried = 0;
     const loc = (id: number, x: number, z: number) => ({ id, x, z, level: 0 }) as NearbyLoc;
@@ -201,11 +206,14 @@ function gameFixture(keyInBank: boolean) {
         findBankItem: (name: RegExp) => bank.find(item => name.test(item.name)),
         getGroundItems: () => loot,
         async waitForCondition(predicate: (next: BotWorldState) => boolean) {
-            const snapshot = state();
-            if (!predicate(snapshot)) throw new Error('Expected condition to be observed');
-            return snapshot;
+            for (let attempts = 0; attempts < 5; attempts++) {
+                const snapshot = state();
+                if (predicate(snapshot)) return snapshot;
+                advanceTick();
+            }
+            throw new Error('Expected condition to be observed');
         },
-        async waitForTicks() { tick++; return state(); },
+        async waitForTicks() { advanceTick(); return state(); },
         async sendUseItemOnLoc(itemSlot: number, x: number, z: number, id: number) {
             expect(inventory.find(item => item.slot === itemSlot)?.id).toBe(983);
             expect([x, z, id]).toEqual([3115, 3450, 1804]);
@@ -256,6 +264,8 @@ function gameFixture(keyInBank: boolean) {
         },
         async attack() {
             attacked = true;
+            player.combat = { inCombat: true, targetIndex: npc.index, targetType: 'npc', lastDamageTick: -1 };
+            combatEndsAt = tick + 3;
             move(3117, 9843);
             loot = [groundItem(532, 'Big bones'), groundItem(225, 'Limpwurt root'), groundItem(1623, 'Uncut sapphire'),
                 groundItem(1462, 'Nature talisman'), groundItem(561, 'Nature rune'), groundItem(884, 'Iron arrow'),
