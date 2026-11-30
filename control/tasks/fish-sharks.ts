@@ -13,7 +13,8 @@ const harrysShop = { name: 'Harry’s Fishing Shop', x: 2835, z: 3445 };
 const beach = { name: 'the Catherby fishing spots', x: 2845, z: 3433 };
 // Land tiles beside the four groups of NPC movement tiles on the beach.
 const shoreline = [{ x: 2837, z: 3432 }, beach, { x: 2853, z: 3425 }, { x: 2859, z: 3427 }];
-const guildApproach = { name: 'the Fishing Guild entrance', x: 2613, z: 3391 };
+// Keep long-distance recovery out of the entrance door's 15-tile scan range.
+const guildApproach = { name: 'the Fishing Guild entrance', x: 2613, z: 3376 };
 const guildEntrance = { x: 2611, z: 3393 };
 const guildDocks = { name: 'the Fishing Guild docks', x: 2611, z: 3414 };
 const guildToolSpawns: Partial<Record<number, Tile & { approachX?: number }>> = {
@@ -162,7 +163,10 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
         if (current().shop.isOpen) await requireAction('Close the shop', bot.closeShop());
         const atEntrance = ({ player }: BotWorldState) => player?.level === 0 &&
             player.worldX === guildEntrance.x && player.worldZ === guildEntrance.z;
-        if (!atEntrance(current())) await walk(guildApproach, 0, 'Reach the Fishing Guild entrance', true);
+        const { player } = current();
+        const onApproach = player.level === 0 && player.worldZ >= guildApproach.z && player.worldZ <= guildEntrance.z &&
+            Math.abs(player.worldX - guildEntrance.x) <= 4;
+        if (!onApproach) await walk(guildApproach, 0, 'Reach the Fishing Guild entrance', true);
         reportTaskActivity('Entering the Fishing Guild');
         for (let attempt = 0; attempt < 6; attempt++) {
             if (insideGuild(current())) return;
@@ -174,7 +178,7 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
                 if (crossed.success) await observe(insideGuild, 4_000);
             } else if (!atEntrance(current())) {
                 // Approach without the generic walker's door handling.
-                const step = await sdk.sendWalk(guildEntrance.x, guildEntrance.z, false);
+                const step = await sdk.sendWalk(guildEntrance.x, guildEntrance.z, true);
                 if (step.success) await observe(state => atEntrance(state) || insideGuild(state), 4_000);
             } else if (door) {
                 const action = await sdk.sendInteractLoc(door.x, door.z, door.id, 1);
