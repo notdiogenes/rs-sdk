@@ -76,6 +76,10 @@ export function dashboardRuntimeOperations(runtime: Execution) {
             checkPlanControl(bot, true);
             return plans.start(bot, steps);
         },
+        copyPlan: (bot: string, source: string, revision: string | null) => {
+            checkPlanControl(bot);
+            return plans.copy(bot, source, revision);
+        },
         resumePlan: (bot: string) => {
             checkPlanControl(bot, true);
             return plans.resume(bot);
@@ -148,7 +152,8 @@ export function dashboardRuntimeHandler(operations: RuntimeOperations) {
     return async (request: Request) => {
         const { pathname } = new URL(request.url);
         if (pathname === '/health' && request.method === 'GET') {
-            return Response.json({ protocol: fleetRuntimeProtocol, pid: process.pid });
+            return Response.json({ protocol: fleetRuntimeProtocol, pid: process.pid,
+                ...(typeof operations.copyPlan === 'function' && { canCopyPlan: true }) });
         }
         if (pathname !== '/rpc' || request.method !== 'POST') return new Response(null, { status: 404 });
         const call = await request.json().catch(() => null);

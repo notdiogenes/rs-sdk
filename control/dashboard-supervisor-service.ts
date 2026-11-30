@@ -31,7 +31,7 @@ export async function createDashboardSupervisorHandler(source: string, stateDir:
         const candidate = module as Partial<typeof SupervisorPolicy> | null;
         if (candidate?.supervisorPolicyVersion !== fleetSupervisorPolicyVersion ||
             candidate.runtimeProtocol !== health.protocol || typeof candidate.createSupervisorHandler !== 'function') return false;
-        const handle = candidate.createSupervisorHandler(runtime.call, updates, stateDir);
+        const handle = candidate.createSupervisorHandler(runtime.call, updates, stateDir, async () => (await runtime.health()).canCopyPlan === true);
         if (typeof handle !== 'function') return false;
         handlers.set(candidate, handle);
         return true;

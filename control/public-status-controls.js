@@ -2952,6 +2952,13 @@
     const planNew = planDialog.querySelector('#plan-new');
     const planCancelEdit = planDialog.querySelector('#plan-cancel-edit');
     const planClear = planDialog.querySelector('#plan-clear');
+    const planCopy = planDialog.querySelector('#plan-copy');
+    const planCopyDialog = document.querySelector('#plan-copy-dialog');
+    const planCopyForm = planCopyDialog.querySelector('form');
+    const planCopySource = planCopyDialog.querySelector('#plan-copy-source');
+    const planCopyDetail = planCopyDialog.querySelector('#plan-copy-detail');
+    const planCopyCancel = planCopyDialog.querySelector('#plan-copy-cancel');
+    const planCopySubmit = planCopyDialog.querySelector('#plan-copy-submit');
     const planEditStatus = planDialog.querySelector('#plan-edit-status');
     const planSave = planDialog.querySelector('#plan-save');
     const planClose = planDialog.querySelector('#plan-close');
@@ -2969,6 +2976,7 @@
     let planState = null;
     let planCanRemoveCompleted = false;
     let planCanClear = false;
+    let planCopySources = [];
     let planControlMode = '';
     let planCanRegisterExisting;
     let newBotRuntimeGroups;
@@ -3466,6 +3474,9 @@
         planCancelEdit.disabled = planSubmitting;
         planClear.hidden = !planCanClear || !!editing || !planState;
         planClear.disabled = planSubmitting || planReloading;
+        planCopy.hidden = !planBot || !planCopySources.length || planState?.status === 'running' ||
+            !!editing && (editing !== 'new' || !!planState || !!draft.length);
+        planCopy.disabled = planSubmitting || planReloading;
         planClose.disabled = planSubmitting;
         planSave.hidden = !editing && (!planState || planState.status === 'complete');
         const clearingCompletedPlan = planEditBase?.status === 'complete' && removedCompletedIndexes.length > 0;
@@ -3554,6 +3565,8 @@
             planState = data.plan;
             planCanRemoveCompleted = data.canRemoveCompleted === true;
             planCanClear = data.canClearPlan === true;
+            const names = new Set(roster.map(({ name }) => name.toLowerCase()));
+            planCopySources = (data.copySources ?? []).filter(name => names.has(name.toLowerCase()));
             planControlMode = data.controlMode === 'agent' ? 'Agent control' : data.manualControl ? 'Manual control' : '';
             planCanRegisterExisting = data.canRegisterExisting === true;
             if (!planBot) setNewBotGroups(data.runtimeGroups);
@@ -3596,6 +3609,7 @@
         planState = null;
         planCanRemoveCompleted = false;
         planCanClear = false;
+        planCopySources = [];
         planControlMode = '';
         planCanRegisterExisting = undefined;
         planCanFinishOnEssenceExhausted = undefined;
@@ -4319,6 +4333,24 @@
                 ...(planGroup.value && { groupId: planGroup.value }) } : {}) } : { action };
         await submitPlan(payload);
     });
+    planCopy.addEventListener('click', () => {
+        if (planCopy.disabled || planCopy.hidden) return;
+        planCopySource.replaceChildren(new Option('Choose a bot', ''),
+            ...planCopySources.map(name => new Option(name, name)));
+        planCopyDetail.textContent = planState
+            ? `This replaces ${planBot}’s saved plan with a paused copy starting at step one.`
+            : `This saves a paused copy for ${planBot} starting at step one.`;
+        planCopySubmit.textContent = planState ? 'Replace plan' : 'Copy plan';
+        planCopyDialog.showModal();
+    });
+    planCopyCancel.addEventListener('click', () => planCopyDialog.close());
+    planCopyForm.addEventListener('submit', event => {
+        event.preventDefault();
+        if (!planCopySource.value || planSubmitting) return;
+        planCopyDialog.close();
+        void submitPlan({ action: 'copy', source: planCopySource.value, expectedRevision: planState?.revision ?? null });
+    });
+
     planClear.addEventListener('click', () => {
         if (!planClear.disabled && !planClear.hidden) void clearPlan(planState);
     });
@@ -4333,6 +4365,7 @@
         clearTimeout(planWatch);
         const version = ++planVersion;
         planSubmitting = true;
+        let copied = false;
         renderPlanActions();
         try {
             const data = await request(planUrl(), payload);
@@ -4350,9 +4383,14 @@
             planReview = undefined;
             planConflict = false;
             renderPlan();
+            if (action === 'pause' || action === 'clear') await refreshPlan(version);
             if (action === 'clear') {
                 planError.textContent = 'Plan cleared.';
                 planAdd.focus();
+            }
+            if (action === 'copy') {
+                planError.textContent = `Copied the plan from ${payload.source}. Resume when ready.`;
+                copied = true;
             }
             if (data.awaitingCheckpoint) planError.textContent = 'Waiting for a safe point to apply the reviewed settings.';
             if (planState?.status === 'running') planWatch = setTimeout(() => void refreshPlan(version), 1500);
@@ -4363,6 +4401,7 @@
                     if (editing === 'update') planConflict = true;
                     else await refreshPlan(version);
                 }
+                if (action === 'copy' && error.status === 409) await refreshPlan(version, true);
                 if (action === 'create' && error.createdBot) {
                     planChanged = true;
                     planBot = error.createdBot;
@@ -4387,6 +4426,7 @@
             if (version === planVersion) {
                 planSubmitting = false;
                 renderPlanActions();
+                if (copied) planEdit.focus();
             }
         }
     }

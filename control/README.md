@@ -389,6 +389,10 @@ the same task and launch settings. Pausing leaves its managed client online.
 Choose **Clear plan** to remove the saved plan and all its steps. Fleet Desk
 pauses a running plan before clearing it. The bot can stay in the fleet with
 no saved plan and can start a new one later.
+To copy a saved plan, open **View plan** or **Plan activities** on the
+destination bot and choose **Copy from bot**. Pause a running destination
+plan first. Copying saves all the source's steps in order, including
+completed steps, as a paused plan starting at step one on the destination.
 
 Use `GET /bots/activity?view=plan` to fetch the catalog, or add `&bot=NAME` to
 read a saved plan. A signed-in session or control Bearer credential can POST
