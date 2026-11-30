@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { BotActions } from '../actions';
+import { executionWait } from '../execution-context';
 import { BotSDK } from '../index';
 import { executeToolkitRoute } from '../navgrid/travel-executor';
 import type { Leg } from '../navgrid/levels';
@@ -63,6 +64,64 @@ test('Zanaris entry is unavailable with a Dramen staff in the backpack only', as
     await expect(bot.travelTo(zanarisBank)).resolves.toMatchObject({ success: false, reason: 'no_path' });
     expect(state.player).toMatchObject({ worldX: start.x, worldZ: start.z });
 }, 18_000);
+
+test('travel abandons the shed approach when the walker opens the door and the teleport lands', async () => {
+    const { sdk, state, move } = travelFixture({ x: 3219, z: 3218, level: 0 });
+    const bot = new BotActions(sdk);
+    bot.dismissBlockingUI = async () => {};
+    state.equipment = [staff];
+    const door = { id: 2406, level: 0, x: 3202, z: 3169, reachable: true, distance: 12,
+        optionsWithIndex: [{ opIndex: 1, text: 'Open' }] } as BotWorldState['nearbyLocs'][number];
+    state.nearbyLocs = [door];
+    const listeners = new Set<(snapshot: BotWorldState) => void>();
+    let doorOpens = 0;
+    const groundTargetsAfterLanding: { x: number; z: number }[] = [];
+    const noteGroundTarget = (x: number, z: number) => {
+        if (state.player!.worldZ >= 6400 && z < 4000) groundTargetsAfterLanding.push({ x, z });
+    };
+    Object.assign(sdk, {
+        getStateAge: () => 0,
+        getNearbyLocs: () => state.nearbyLocs,
+        onStateUpdate(listener: (snapshot: BotWorldState) => void) {
+            listeners.add(listener);
+            return () => listeners.delete(listener);
+        },
+        async sendFindPath(x: number, z: number) {
+            noteGroundTarget(x, z);
+            return { success: true, reachedDestination: true, waypoints: [{ x, z, level: 0 }],
+                doors: x === 3201 && z === 3169 ? [door] : [] };
+        },
+        async sendInteractLoc(x: number, z: number, id: number, op: number) {
+            expect([x, z, id, op]).toEqual([3202, 3169, 2406, 1]);
+            doorOpens++;
+            state.nearbyLocs = [];
+            setTimeout(() => {
+                move({ x: 3220, z: 9592, level: 0 });
+                for (const listener of listeners) listener(state);
+            }, 5);
+            return { success: true, message: 'Opened.' };
+        },
+        waitForTicks: () => executionWait<void>(resolve => {
+            const timer = setTimeout(resolve, 30);
+            return () => clearTimeout(timer);
+        }),
+    });
+    const { helpers } = bot as unknown as { helpers: {
+        walkStepToward: (x: number, z: number) => Promise<{ status: string; pos: { x: number; z: number } }>;
+    } };
+    helpers.walkStepToward = async (x, z) => {
+        noteGroundTarget(x, z);
+        move({ x, z, level: 0 });
+        return { status: 'arrived', pos: { x, z } };
+    };
+    const diagnostics: string[] = [];
+    await expect(bot.travelTo(zanarisBank, { report: message => diagnostics.push(message) })).resolves.toMatchObject({ success: true });
+    expect(doorOpens).toBe(1);
+    expect(groundTargetsAfterLanding).toEqual([]);
+    expect(listeners.size).toBe(0);
+    expect(state.player).toMatchObject({ worldX: 3152, worldZ: 9578, level: 0 });
+    expect(diagnostics).toContain('Landed at (3220, 9592) on floor 0 while approaching the transition. Replanning from the landing.');
+}, 20_000);
 
 test.each(['walkTo', 'travelTo'] as const)('%s climbs the Zanaris entrance ladder to the shed', async method => {
     const entry = { x: 3220, z: 9592, level: 0 };
