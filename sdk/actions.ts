@@ -10,6 +10,7 @@ import type { GEOfferRequest, GEActionResult } from './ge-types';
 import { ActionHelpers, ALREADY_FIGHTING_REFUSALS, NO_RUNES_REFUSALS } from './actions-helpers';
 import { alKharidTollOnSegment, isAlKharidTollDialog, isAlKharidTollTile } from './al-kharid-toll';
 import { planTravelRoute, sameTravelTile, sameWalkingRegion, travelPortalKey, type TravelLeg, type TravelTile } from './travel-route';
+import { exitEssenceMine, insideEssenceMine } from './essence-mine';
 import type {
     ActionResult,
     BotWorldState,
@@ -1106,8 +1107,17 @@ export class BotActions {
             !state.player.isDead && (lifeId === undefined || state.player.lifeId === lifeId);
         const position = (player: typeof initial): TravelTile => ({ x: player.worldX, z: player.worldZ, level: player.level });
 
+        let start = position(initial);
+        if (insideEssenceMine(start) && !insideEssenceMine(destination)) {
+            report?.('Leaving the rune essence mine through the portal.');
+            const exit = await exitEssenceMine(this.sdk);
+            if (!exit.success) return exit;
+            const outside = this.sdk.getState();
+            if (!isActive(outside)) return { success: false, message: 'Player state changed during travel.' };
+            start = position(outside.player);
+        }
         let failure: ActionResult | undefined;
-        if (sameWalkingRegion(position(initial), destination)) {
+        if (sameWalkingRegion(start, destination)) {
             failure = await this._walkToRoute(destination.x, destination.z, 0, destination.level);
             if (failure.success || failure.reason !== 'no_path') return failure;
         }

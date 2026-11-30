@@ -3592,6 +3592,7 @@
     const commandTravelFloor = commandDialog.querySelector('#command-travel-floor');
     const commandTravelFloorField = commandDialog.querySelector('#command-travel-floor-field');
     const commandPartner = commandDialog.querySelector('#command-partner');
+    const commandBankRecipient = commandDialog.querySelector('#command-bank-recipient');
     const commandStatus = commandDialog.querySelector('#command-status');
     const commandSubmit = commandDialog.querySelector('#command-submit');
     const commandItems = commandDialog.querySelector('#command-items');
@@ -3722,6 +3723,8 @@
         commandDialog.querySelector('#command-partner-field').hidden = !trade;
         commandPartner.disabled = !trade;
         commandPartner.required = trade;
+        commandDialog.querySelector('#command-bank-recipient-field').hidden = !trade;
+        commandBankRecipient.disabled = !trade;
         commandTravelFields.hidden = !travel;
         for (const control of [commandTravelBank, commandTravelX, commandTravelY]) control.disabled = !travel;
         commandTravelFloorField.hidden = Boolean(commandTravelBank.value);
@@ -3795,7 +3798,8 @@
                 quantity: row.querySelector('[data-command-quantity]').valueAsNumber,
                 noted: row.querySelector('[data-command-noted]').checked };
         });
-        return { action, items, ...(action === 'trade' && { partner: commandPartner.value.trim() }),
+        return { action, items, ...(action === 'trade' && { partner: commandPartner.value.trim(),
+            ...(commandBankRecipient.checked && { bankRecipientItems: true }) }),
             ...(commandCanWaitForBank(action) && !commandWaitBank.disabled && commandWaitBank.checked && { queueAtBank: true }) };
     }
 
@@ -4007,7 +4011,9 @@
         commandReview.querySelector('#command-review-bot').textContent = view.bot + ' · ' + steps.length + (steps.length === 1 ? ' action' : ' actions');
         commandReviewList.replaceChildren(...steps.map(step => {
             const row = document.createElement('li');
-            row.textContent = commandLabel(view.bot, { bot: view.bot, command: step }, true) + (step.queueAtBank ? ' · Wait for bank' : '');
+            row.textContent = commandLabel(view.bot, { bot: view.bot, command: step }, true) +
+                (step.queueAtBank ? ' · Wait for bank' : '') +
+                (step.bankRecipientItems ? ' · Bank recipient items if needed' : '');
             return row;
         }));
         commandReviewSend.textContent = steps.length === 1 ? 'Send action' : 'Send actions';

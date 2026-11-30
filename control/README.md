@@ -142,8 +142,10 @@ sequence stays in view when switching tabs. Inventory's immediate **Eat** and
 Choose a bank deposit, bank withdrawal, trade, or **Travel to**.
 For travel, enter X and Y (world Z) and optionally choose a floor, or pick
 a ground-floor bank preset. Custom coordinates default to the bot's current
-floor. Fleet Desk can use known stairs, ladders, and portals and verifies
-arrival on the exact tile and floor before resuming the prior activity.
+floor. Fleet Desk can use known stairs, ladders, and portals. For a trip out
+of the rune essence mine, it finds a live exit portal and routes from the
+confirmed return location. It verifies arrival on the exact tile and floor
+before resuming the prior activity.
 For item commands, enter item names or IDs and exact quantities.
 Select **Noted** to withdraw banknotes or select a noted item from the backpack.
 For a deposit or withdrawal that can wait, select **Wait for bank**. The
@@ -166,7 +168,10 @@ already carrying and withdraws any shortfall from the sender's nearest bank as
 part of the same command. Fleet Desk checks the recipient's backpack capacity,
 sends the recipient to their nearest bank, then sends the giver to meet them there.
 Both bots need a route to the same floor. Fleet Desk verifies reachability and
-rechecks capacity before the trade opens.
+rechecks capacity before the trade opens. Select **Bank recipient items if needed**
+to clear the required backpack space at the recipient's bank. Items are left
+in the recipient's bank. The trade stops if the necessary space cannot be
+confirmed.
 
 Participating bots can be running, idle, or logged out. Fleet Desk waits for
 running activities to yield at a safe checkpoint and relaunches them afterward.
@@ -187,6 +192,9 @@ Use a dashboard session or a control Bearer credential to POST JSON to
 ```json
 {"action":"trade","partner":"A Vagrant","items":[{"item":"Shark","quantity":500,"noted":true}]}
 ```
+
+Set `"bankRecipientItems": true` on a trade to allow the recipient to bank
+items for backpack space.
 
 Use `action: "deposit"` or `action: "withdraw"` with the same item format for
 banking. Use `{ "action": "travel", "x": 3092, "y": 3243 }` for travel.

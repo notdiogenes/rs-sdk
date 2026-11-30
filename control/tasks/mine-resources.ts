@@ -1,5 +1,6 @@
 import { auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
+import { exitEssenceMine, insideEssenceMine } from '../../sdk/essence-mine';
 import type { ScriptContext } from '../../sdk/runner';
 import { TaskUpdateAccepted, withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 import type { BotWorldState, InventoryItem, NearbyLoc } from '../../sdk/types';
@@ -19,7 +20,6 @@ const capacity = 28;
 const siteRetryTicks = 100;
 // Some essence teleports land beyond the client snapshot's 15-tile scan.
 const essenceRockScanRadius = 24;
-const insideEssenceMine = (p: Tile) => Math.floor(p.x / 64) === 45 && Math.floor(p.z / 64) === 75;
 const canEat = (item: InventoryItem) => item.optionsWithIndex.some(option => /^eat$/i.test(option.text));
 const tile = (state: BotWorldState) => ({ x: state.player!.worldX, z: state.player!.worldZ });
 const skill = (state: BotWorldState) => state.skills.find(entry => entry.name === 'Mining');
@@ -126,18 +126,8 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         if (!insideEssenceMine(tile(current()))) return;
         phase('mining-essence-exit');
         reportTaskActivity('Leaving the rune essence mine through the portal');
-        const portals = (await sdk.scanNearbyLocs(36)).filter(loc => loc.id === 2492 && loc.reachable !== false)
-            .sort((a, b) => a.distance - b.distance);
-        for (const portal of portals) {
-            const option = portal.optionsWithIndex[0];
-            if (!option) continue;
-            const dispatch = await sdk.sendInteractLoc(portal.x, portal.z, portal.id, option.opIndex);
-            if (!dispatch.success) continue;
-            await observe(state => !insideEssenceMine(tile(state)), 12_000);
-            auditEvent('milestone', 'mining-essence-exited');
-            return;
-        }
-        throw new Error('No reachable exit portal was found in the essence mine.');
+        await act('mining-essence-portal', 'Leave the rune essence mine', {}, () => exitEssenceMine(sdk));
+        auditEvent('milestone', 'mining-essence-exited');
     }
 
     async function guildTransition(enter: boolean) {

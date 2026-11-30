@@ -8,7 +8,8 @@ import { hostedBotName } from './hosted-bot';
 export type CommandItem = { item: string; quantity: number; noted: boolean };
 export type TravelCommand = { action: 'travel'; x: number; y: number; bank?: true; level?: number };
 export type BankCommand = { action: 'deposit' | 'withdraw'; items: CommandItem[] };
-export type FleetCommand = TravelCommand | BankCommand | { action: 'trade'; partner: string; items: CommandItem[] };
+export type FleetCommand = TravelCommand | BankCommand |
+    { action: 'trade'; partner: string; items: CommandItem[]; bankRecipientItems?: true };
 
 export function isBankCommand(command: FleetCommand): command is BankCommand {
     return command.action === 'deposit' || command.action === 'withdraw';
@@ -41,7 +42,8 @@ function isTileCoordinate(value: unknown): value is number {
 
 export function parseFleetCommand(value: unknown): FleetCommand | null {
     if (!value || typeof value !== 'object') return null;
-    const { action, items, partner, x, y, bank, level } = value as Record<string, unknown>;
+    const { action, items, partner, x, y, bank, level, bankRecipientItems } = value as Record<string, unknown>;
+    if (bankRecipientItems !== undefined && (action !== 'trade' || typeof bankRecipientItems !== 'boolean')) return null;
     if (action === 'travel') {
         if (!isTileCoordinate(x) || !isTileCoordinate(y)) return null;
         if (bank !== undefined && (bank !== true || !fleetBanks.some(tile => tile.x === x && tile.z === y))) return null;
@@ -61,7 +63,7 @@ export function parseFleetCommand(value: unknown): FleetCommand | null {
     }
     if (action !== 'trade') return { action, items: parsed };
     if (typeof partner !== 'string' || !hostedBotName.test(partner.trim())) return null;
-    return { action, items: parsed, partner: partner.trim() };
+    return { action, items: parsed, partner: partner.trim(), ...(bankRecipientItems && { bankRecipientItems: true }) };
 }
 
 export function dashboardCommands(directory: string) {
