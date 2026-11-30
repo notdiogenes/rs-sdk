@@ -49,14 +49,15 @@ function snapeGrassFixture(magic = 1) {
     return { ctx, inventory, state, destinations, success };
 }
 
-test('Plague City allows a respawn after a late lost snape grass pickup', async () => {
+test('Plague City keeps searching past 12,000 ticks and retries after a contested pickup', async () => {
     const { ctx, inventory, state, destinations, success } = snapeGrassFixture();
     const pickups: number[][] = [];
     Object.assign(ctx.sdk, {
         async scanGroundItems(radius: number) {
             expect(radius).toBe(4);
-            if (state.tick === 298) return [{ id: 231, x: 2907, z: 3295, distance: 0 }];
-            if (state.tick === 328) return [{ id: 231, x: 2906, z: 3297, distance: 2 }];
+            if (state.tick === 12_000) return [{ id: 231, x: 2907, z: 3295, distance: 0 }];
+            if (state.tick === 12_030) return [{ id: 231, x: 2906, z: 3297, distance: 2 }];
+            if (state.tick > 12_030) throw new Error('The quest missed the test respawn');
             return [];
         },
     });
@@ -74,7 +75,7 @@ test('Plague City allows a respawn after a late lost snape grass pickup', async 
     await collectSnapeGrass(ctx);
     expect(destinations).toEqual([[2907, 3295, 0, 0]]);
     expect(pickups).toEqual([[2907, 3295], [2906, 3297]]);
-    expect(state.tick).toBe(328);
+    expect(state.tick).toBe(12_030);
 });
 
 test('Plague City can telegrab snape grass from the southern spawn after the northern search', async () => {
@@ -99,6 +100,40 @@ test('Plague City can telegrab snape grass from the southern spawn after the nor
     expect(state.tick).toBe(300);
     expect(destinations).toEqual([[2907, 3295, 0, 0], [2916, 3274, 0, 0]]);
     expect(casts).toEqual([[2917, 3274, 231, 1168]]);
+});
+
+test('Plague City returns north when the southern spawn stays empty', async () => {
+    const { ctx, inventory, state, destinations, success } = snapeGrassFixture(33);
+    Object.assign(ctx.sdk, {
+        async scanGroundItems() {
+            if (state.tick > 450) throw new Error('The quest missed the northern test respawn');
+            return state.tick === 450 && state.player.worldX === 2907
+                ? [{ id: 231, x: 2907, z: 3295, distance: 0 }] : [];
+        },
+    });
+    Object.assign(ctx.bot, {
+        async pickupItem() {
+            inventory.push({ id: 231, count: 1 });
+            return success;
+        },
+    });
+
+    await collectSnapeGrass(ctx);
+    expect(destinations).toEqual([[2907, 3295, 0, 0], [2916, 3274, 0, 0], [2907, 3295, 0, 0]]);
+    expect(state.tick).toBe(450);
+});
+
+test('Plague City stops the snape grass search when the player dies', async () => {
+    const { ctx, state } = snapeGrassFixture();
+    Object.assign(ctx.sdk, {
+        scanGroundItems: async () => [],
+        async waitForTicks() {
+            state.player.isDead = true;
+            return state;
+        },
+    });
+
+    await expect(collectSnapeGrass(ctx)).rejects.toThrow('Lost the active player while gathering snape grass.');
 });
 
 test('Plague City descends the Rehnison stairs from A Nomad’s stuck tile', async () => {

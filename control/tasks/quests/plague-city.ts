@@ -1,6 +1,7 @@
 import { auditEvent } from '../../../sdk/audit-trace';
 import { freeRunes, RUNE } from '../../../sdk/navgrid/teleports';
 import type { GroundItem } from '../../../sdk/types';
+import { reportTaskActivity } from '../../dashboard-task-activity';
 import { buyQuestSupply, changeFloor, continueDialog, groundItem, itemNamed, prepareQuestStep, questPhase, talk, talkAt, travel, useTogether, walk, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 
@@ -19,6 +20,7 @@ const grandTreeDoor = [2466, 3492] as const;
 const snapeGrass = 231;
 const snapeGrassRespawnTicks = 30;
 const snapeGrassScanTicks = 2;
+const snapeGrassReportTicks = 150;
 const northSnapeSpawns = [[2907, 3295], [2906, 3297]] as const;
 const southSnapeSpawn = [2917, 3274] as const;
 const southSnapeStand = [2916, 3274] as const;
@@ -80,49 +82,53 @@ export async function collectSnapeGrass(ctx: QuestContext) {
         }
         return state.tick;
     };
-    const search = async (spawns: readonly (readonly [number, number])[], cycles: number,
-        tryPickup: (item: GroundItem) => Promise<boolean>, canCollect = () => true) => {
+    const search = async (spawns: readonly (readonly [number, number])[], tryPickup: (item: GroundItem) => Promise<void>,
+        maxTicks = Infinity, canCollect = () => true) => {
         const start = currentTick();
-        const originalDeadline = start + cycles * snapeGrassRespawnTicks;
-        let deadline = originalDeadline;
-        while (canCollect()) {
+        let nextReport = start + snapeGrassReportTicks;
+        while (!acquired() && canCollect()) {
             const candidates = (await sdk.scanGroundItems(4))
                 .filter(item => item.id === snapeGrass && spawns.some(([x, z]) => item.x === x && item.z === z))
                 .sort((a, b) => a.distance - b.distance);
             const item = candidates[0];
-            const waitForRespawn = item && await tryPickup(item);
+            if (item) await tryPickup(item);
             if (acquired()) return true;
             const now = currentTick();
-            // Give a contested late pickup a full respawn cycle, with at most one extra cycle.
-            if (waitForRespawn) deadline = Math.min(originalDeadline + snapeGrassRespawnTicks,
-                Math.max(deadline, now + snapeGrassRespawnTicks + snapeGrassScanTicks));
-            if (now >= deadline) break;
-            await sdk.waitForTicks(Math.min(snapeGrassScanTicks, deadline - now));
+            if (now - start >= maxTicks) break;
+            if (now >= nextReport) {
+                reportTaskActivity('Waiting for snape grass to respawn');
+                auditEvent('check', 'plague-city-snape-search', { outcome: 'waiting', spawns, elapsedTicks: now - start });
+                nextReport = now + snapeGrassReportTicks;
+            }
+            await sdk.waitForTicks(snapeGrassScanTicks);
+            currentTick();
         }
-        auditEvent('check', 'plague-city-snape-search', { outcome: 'exhausted', spawns, elapsedTicks: currentTick() - start });
-        return false;
+        return acquired();
     };
 
-    questPhase('plague-city-pick-snape-grass', 'Gathering snape grass by the Crafting Guild');
-    await travel(ctx, ...northSnapeSpawns[0], 0);
-    if (await search(northSnapeSpawns, 10, async item => {
+    const pickUp = async (item: GroundItem) => {
         const picked = await bot.pickupItem(item);
         if (picked.reason === 'inventory_full') throw new Error(picked.message);
         auditEvent(picked.success ? 'milestone' : 'setback', picked.success ? 'quest-ground-item-picked' : 'quest-ground-item-failed',
             { id: item.id, item: item.name, x: item.x, z: item.z, message: picked.message, reason: picked.reason });
-        return picked.reason === 'taken_by_other';
-    })) return;
-
+    };
     const canCast = () => {
         const inventory = sdk.getInventory();
         return (sdk.getSkill('Magic')?.level ?? 0) >= 33 && inventory.some(item => item.id === RUNE.law && item.count > 0) &&
             (inventory.some(item => item.id === RUNE.air && item.count > 0) ||
                 freeRunes(sdk.getEquipment().map(item => item.id)).has(RUNE.air));
     };
+    questPhase('plague-city-pick-snape-grass', 'Gathering snape grass by the Crafting Guild');
+    await travel(ctx, ...northSnapeSpawns[0], 0);
+    if (await search(northSnapeSpawns, pickUp, canCast() ? 10 * snapeGrassRespawnTicks : Infinity)) return;
+
     if (canCast()) {
         questPhase('plague-city-telegrab-snape-grass', 'Checking the southern snape grass spawn with Telekinetic Grab');
-        await travel(ctx, ...southSnapeStand, 0);
-        if (await search([southSnapeSpawn], 3, async item => {
+        const [x, z] = southSnapeStand;
+        const approached = await bot.travelTo({ x, z, level: 0 }, { tolerance: 0 });
+        if (!approached.success) {
+            auditEvent('setback', 'plague-city-snape-south-approach', { x, z, message: approached.message, reason: approached.reason });
+        } else if (await search([southSnapeSpawn], async item => {
             const cast = await sdk.sendSpellOnGroundItem(item.x, item.z, item.id, telekineticGrab);
             if (cast.success) {
                 try {
@@ -131,10 +137,11 @@ export async function collectSnapeGrass(ctx: QuestContext) {
                     if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
                 }
             }
-            return cast.success;
-        }, canCast)) return;
+        }, 3 * snapeGrassRespawnTicks, canCast)) return;
+        questPhase('plague-city-pick-snape-grass', 'Returning to the northern snape grass spawns');
+        await travel(ctx, ...northSnapeSpawns[0], 0);
     }
-    throw new Error('Could not gather snape grass at the Crafting Guild after waiting through the spawn cycles.');
+    await search(northSnapeSpawns, pickUp);
 }
 
 async function makeHangoverCure(ctx: QuestContext) {
@@ -545,4 +552,4 @@ async function plagueCity(ctx: QuestContext) {
     await sdk.waitForCondition(state => !state.inventory.some(item => item.id === 1505), 10_000);
 }
 
-if (import.meta.main) await runToolkitQuest('Plague City', journal, plagueCity);
+if (import.meta.main) await runToolkitQuest('Plague City', journal, plagueCity, null);
