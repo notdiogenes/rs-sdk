@@ -427,6 +427,10 @@ unavailable. Use `GET /bots/activity?view=inventory&bot=NAME` with a dashboard
 session, or use `/bots/activity?bot=NAME` for bot-specific task controls.
 `GET /bots/activity?view=diagnostics&bot=NAME` accepts the dashboard session
 or control Bearer credential and reads the selected bot's diagnostics.
+The **Temporary command logs** panel in **Diagnostics** shows recent command
+events with timestamps, the acting bot, and the outcome. Trade participants
+can view the same timeline. The JSON response includes the newest 100 events
+in `commandEvents`, each with a command ID for grouping action history.
 Fleet Desk can take over from an idle primary controller client when starting a plan.
 
 ### Runtime groups

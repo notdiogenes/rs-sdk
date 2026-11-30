@@ -80,6 +80,7 @@ test.each([
     const portal = { x: varrock ? 2933 : 2889, z: varrock ? 4815 : 4813 };
     const bank = { x: varrock ? 3185 : 3092, z: varrock ? 3436 : 3243 };
     const steps: string[] = [];
+    const progress: string[] = [];
     const sdk = new BotSDK({ botUsername: 'essence-route-test' });
     const canRouteToTile = sdk.canRouteToTile.bind(sdk);
     Object.assign(sdk, {
@@ -120,17 +121,19 @@ test.each([
         Object.assign(state.player, { worldX: x, worldZ: z });
         return { success: true };
     } });
-    const run = runFleetTravel({ sdk, bot }, { action: 'travel', x: bank.x, y: bank.z, bank: true }, () => {});
+    const run = runFleetTravel({ sdk, bot }, { action: 'travel', x: bank.x, y: bank.z, bank: true }, message => progress.push(message));
     if (expectedSteps) {
         await expect(run).resolves.toMatchObject({ status: 'succeeded' });
         expect(steps).toEqual([...expectedSteps]);
+        expect(progress).toContain(`Landed at (${landing?.worldX}, ${landing?.worldZ}) on floor 0 after using the essence mine portal.`);
     } else {
         await expect(run).rejects.toThrow('Could not confirm a landing from the essence mine portal');
         expect(steps).toEqual(['portal']);
+        expect(progress.some(message => message.startsWith('Landed at'))).toBe(false);
     }
 });
 
-test('a trade holds both activities before execution and releases both after it', async () => {
+test('a trade holds both activities, records their command events, and releases both after it', async () => {
     const dir = mkdtempSync(join(process.cwd(), '.fleet-command-test-'));
     try {
         const commands = dashboardCommands(dir);
@@ -153,7 +156,9 @@ test('a trade holds both activities before execution and releases both after it'
                 await recipientResume.promise;
                 log.push('recipient resumed');
             } },
-        ], async () => {
+        ], async ({ report, log: diagnostic }) => {
+            report('Travelling to Varrock West Bank.', 'A Bohemian');
+            diagnostic('Trade meeting point at (3185, 3436) on floor 0.', 'A Vagrant');
             log.push('trade started');
             await transfer.promise;
             return { status: 'succeeded', message: 'Confirmed both inventories.' };
@@ -167,7 +172,7 @@ test('a trade holds both activities before execution and releases both after it'
 
         partnerReady.resolve();
         await until(() => log.includes('trade started'));
-        expect(commands.latest('A Bohemian')?.status).toBe('running');
+        expect(commands.latest('A Bohemian')).toMatchObject({ status: 'running', message: 'A Bohemian · Travelling to Varrock West Bank.' });
         expect(log).toEqual(['sender ready', 'recipient ready', 'trade started']);
 
         transfer.resolve();
@@ -181,7 +186,26 @@ test('a trade holds both activities before execution and releases both after it'
         await until(() => !commands.busy('A Vagrant'));
         expect(commands.latest('A Vagrant')).toMatchObject({ id: order.id, status: 'succeeded' });
         expect(log.slice(3).sort()).toEqual(['recipient resumed', 'sender resumed']);
-        expect(dashboardCommands(dir).latest('A Bohemian')).toMatchObject({ status: 'succeeded' });
+        const reopened = dashboardCommands(dir);
+        expect(reopened.latest('A Bohemian')).toMatchObject({ status: 'succeeded' });
+        const events = reopened.recentEvents('a bohemian');
+        expect(events).toEqual(reopened.recentEvents('A Vagrant'));
+        expect(events.map(({ actor, kind, message }) => [actor, kind, message])).toEqual([
+            [null, 'succeeded', 'Confirmed both inventories.'],
+            ['A Vagrant', 'diagnostic', 'Trade meeting point at (3185, 3436) on floor 0.'],
+            ['A Bohemian', 'progress', 'Travelling to Varrock West Bank.'],
+            [null, 'progress', 'Connecting to the game client.'],
+            ['A Vagrant', 'diagnostic', 'Released game control to the command.'],
+            ['A Bohemian', 'diagnostic', 'Released game control to the command.'],
+            [null, 'queued', 'Waiting for the running activities to reach safe checkpoints.'],
+        ]);
+        expect(events.every(event => event.commandId === order.id && event.action === 'trade' && Number.isFinite(Date.parse(event.at)))).toBe(true);
+        const next = reopened.submit({ action: 'travel', x: 3185, y: 3436 }, [
+            { name: 'A Bohemian', idle: true, hold: (_signal, run) => run() },
+        ], async () => ({ status: 'succeeded', message: 'Arrived.' }));
+        await until(() => !reopened.busy('A Bohemian'));
+        expect(reopened.latest('A Bohemian')?.id).toBe(next.id);
+        expect(reopened.recentEvents('A Bohemian').filter(event => event.commandId === order.id)).toEqual(events);
     } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -203,6 +227,7 @@ test('a failed handoff releases the other bot without starting the trade', async
         expect(resumed).toBe(true);
         expect(executed).toBe(false);
         expect(commands.latest('A Bohemian')).toMatchObject({ status: 'failed', message: 'Recipient activity ended.' });
+        expect(commands.recentEvents('A Bohemian')[0]).toMatchObject({ kind: 'failed', message: 'Recipient activity ended.' });
     } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -319,6 +344,7 @@ test.each([true, false])('opt-in trade makes verified room before opening (depos
 test.each([[500, 'surface'], [175, 'surface'], [0, 'surface'], [500, 'essence mine']] as const)(
     'the trade takes place at the receiver bank with %i noted sharks initially carried from the %s', async (carried, start) => {
     const log: string[] = [];
+    const diagnostics: { message: string; actor?: string }[] = [];
     const note = { id: 386, name: 'Shark', slot: 0, count: 500 };
     const giverInventory: (typeof note)[] = carried > 0 ? [{ ...note, count: carried }] : [];
     const bankStock = { ...note, id: 385, count: 500 - carried };
@@ -369,7 +395,8 @@ test.each([[500, 'surface'], [175, 'surface'], [0, 'surface'], [500, 'essence mi
     const giver = fixture('A Bohemian', true, 3100);
     const receiver = fixture('A Vagrant', false, 3190);
     const catalog = { notes: new Map([[385, 386]]), stackable: new Set([386]) };
-    const run = () => runFleetTrade(giver, receiver, trade.items, catalog, () => {}, () => {});
+    const run = () => runFleetTrade(giver, receiver, trade.items, catalog, () => {}, () => {}, false,
+        (message, actor) => diagnostics.push({ message, actor }));
     await expect(run()).rejects.toThrow('A Vagrant has 0 free backpack slots and needs 1');
     expect(log).toEqual(bankVisit);
     log.length = 0;
@@ -384,4 +411,5 @@ test.each([[500, 'surface'], [175, 'surface'], [0, 'surface'], [500, 'essence mi
     await expect(run()).resolves.toMatchObject({ status: 'succeeded' });
     expect(log).toEqual([...withdrawal, 'receiver opened the bank', 'receiver closed the bank', 'sender reached the bank',
         'A Bohemian traded', 'A Vagrant traded']);
+    expect(diagnostics).toContainEqual({ actor: 'A Vagrant', message: 'Trade meeting point at (3200, 3300) on floor 0.' });
 });

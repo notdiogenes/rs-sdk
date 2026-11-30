@@ -3,9 +3,9 @@ import { BotActions } from '../sdk/actions';
 import { abortable, executionContext } from '../sdk/execution-context';
 import { BotSDK } from '../sdk/index';
 import { countInventoryById } from '../sdk/trade-helpers';
-import type { BankItem, InventoryItem, TradeItem } from '../sdk/types';
+import type { BankItem, BotWorldState, InventoryItem, TradeItem } from '../sdk/types';
 import { fleetBanks, nearbyCommandBank } from './bank-locations';
-import type { CommandExecution, CommandItem, CommandOutcome, FleetCommand, TravelCommand } from './dashboard-commands';
+import type { CommandExecution, CommandItem, CommandOutcome, CommandReporter, FleetCommand, TravelCommand } from './dashboard-commands';
 import { botCredentials } from './hosted-bot';
 import { isSafeTaskUpdateState } from './task-update-safety';
 
@@ -19,6 +19,8 @@ class BankHandoffLost extends Error {}
 const distance = (x: number, z: number, to: { x: number; z: number }) => Math.max(Math.abs(x - to.x), Math.abs(z - to.z));
 const normalize = (name: string) => name.trim().toLowerCase();
 const namePattern = (name: string) => new RegExp('^' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i');
+const position = (player: BotWorldState['player'] | undefined) => player
+    ? `(${player.worldX}, ${player.worldZ}) on floor ${player.level}` : 'an unknown tile';
 const actionVerb = { deposit: 'Deposited', withdraw: 'Withdrew', trade: 'Traded' };
 let itemCatalog: Promise<ItemCatalog> | undefined;
 
@@ -80,34 +82,45 @@ export function resolveCommandItems(source: (InventoryItem | BankItem)[], reques
     return [...prepared.values()];
 }
 
-async function openNearestBank({ bot, sdk }: Session, report: CommandExecution['report']) {
-    if (sdk.getState()?.bank.isOpen) return;
+async function openNearestBank({ name, bot, sdk }: Session, report: CommandReporter, log: CommandReporter) {
+    if (sdk.getState()?.bank.isOpen) {
+        log(`Bank already open at ${position(sdk.getState()?.player)}.`, name);
+        return;
+    }
     const tryBank = async () => {
         const opened = await bot.openBank();
         if (opened.success) {
             await sdk.waitForCondition(state => state.bank.isOpen, 2500).catch(() => {
                 throw new Error('A game interface opened instead of the bank.');
             });
+            log(`Opened the bank at ${position(sdk.getState()?.player)}.`, name);
         }
         return opened;
     };
-    report('Looking for a nearby bank.');
+    report('Looking for a nearby bank.', name);
     const nearby = await tryBank();
     if (nearby.success) return;
     const player = sdk.getState()?.player;
     if (!player) throw new Error(nearby.message + '. Player location is unavailable.');
-    const closest = [...fleetBanks].sort((a, b) => distance(player.worldX, player.worldZ, a) - distance(player.worldX, player.worldZ, b));
-    for (const target of closest.slice(0, 3)) {
-        report(`Travelling to ${target.name}.`);
-        const travelled = await bot.travelTo({ x: target.x, z: target.z, level: 0 }, { timeout: 95_000, tolerance: 3, report });
-        if (!travelled.success) continue;
-        if ((await tryBank()).success) return;
+    const candidates = [...fleetBanks].sort((a, b) => distance(player.worldX, player.worldZ, a) - distance(player.worldX, player.worldZ, b)).slice(0, 3);
+    log(`${nearby.message} Bank candidates from ${position(player)}: ${candidates.map(bank => bank.name).join(', ')}.`, name);
+    for (const target of candidates) {
+        report(`Travelling to ${target.name}.`, name);
+        const travelled = await bot.travelTo({ x: target.x, z: target.z, level: 0 },
+            { timeout: 95_000, tolerance: 3, report: message => report(message, name) });
+        if (!travelled.success) {
+            log(`Travel to ${target.name} failed at ${position(sdk.getState()?.player)}. ${travelled.message}`, name);
+            continue;
+        }
+        const opened = await tryBank();
+        if (opened.success) return;
+        log(`Could not open ${target.name} at ${position(sdk.getState()?.player)}. ${opened.message}`, name);
     }
     throw new Error('Could not open a nearby bank or reach one of the closest known banks.');
 }
 
 async function bank(session: Session, action: 'deposit' | 'withdraw', items: CommandItem[], notes: Map<number, number>,
-    effects: () => void, report: CommandExecution['report'], bankOnly?: true): Promise<CommandOutcome> {
+    effects: () => void, { report, log }: CommandExecution, bankOnly?: true): Promise<CommandOutcome> {
     const { bot, sdk } = session;
     const withdraw = action === 'withdraw';
     const completed: string[] = [];
@@ -115,19 +128,20 @@ async function bank(session: Session, action: 'deposit' | 'withdraw', items: Com
         if (bankOnly) {
             const target = nearbyCommandBank(sdk.getState());
             if (!target) throw new BankHandoffLost('The bot is no longer at a nearby bank.');
-            report('Opening the nearby bank.');
+            report('Opening the nearby bank.', session.name);
             const sent = target.kind === 'loc'
                 ? await sdk.sendInteractLoc(target.loc.x, target.loc.z, target.loc.id, target.opIndex)
                 : await sdk.sendInteractNpc(target.npc.index, target.opIndex);
             if (!sent.success) throw new Error(sent.message);
             await sdk.waitForCondition(state => state.bank.isOpen, 10_000);
-        } else await openNearestBank(session, report);
+            log(`Opened the bank at ${position(sdk.getState()?.player)}.`, session.name);
+        } else await openNearestBank(session, report, log);
         const prepared = resolveCommandItems(withdraw ? sdk.getState()!.bank.items : sdk.getInventory(), items, withdraw, notes);
         for (const { id, name, quantity, carriedId } of prepared) {
             const before = countInventoryById(sdk.getInventory()).get(carriedId)?.count ?? 0;
             const entry = withdraw ? sdk.getState()?.bank.items.find(item => item.id === id) : sdk.getInventory().find(item => item.id === id);
             if (!entry) throw new Error(`${name} is no longer available.`);
-            report(`${withdraw ? 'Withdrawing' : 'Depositing'} ${quantity} × ${name}.`);
+            report(`${withdraw ? 'Withdrawing' : 'Depositing'} ${quantity} × ${name}.`, session.name);
             effects();
             const result = withdraw ? await bot.withdrawItem(entry, quantity, { asNote: id !== carriedId })
                 : await bot.depositItem(entry as InventoryItem, quantity);
@@ -178,11 +192,16 @@ export function tradeCapacityIssue(inventory: readonly Pick<InventoryItem, 'id' 
 }
 
 async function prepareTrade(giver: Session, items: CommandItem[], catalog: ItemCatalog, stackable: ReadonlySet<number>,
-    ensureReceiverSpace: (prepared: ResolvedItem[]) => Promise<void>, effects: () => void, report: CommandExecution['report']) {
+    ensureReceiverSpace: (prepared: ResolvedItem[]) => Promise<void>, effects: () => void,
+    report: CommandReporter, log: CommandReporter) {
     const { sdk, bot } = giver;
     const carried = sdk.getInventory();
     const notes = catalog.notes;
-    try { return resolveCommandItems(carried, items, false, notes); }
+    try {
+        const prepared = resolveCommandItems(carried, items, false, notes);
+        log('The backpack contains all requested trade items.', giver.name);
+        return prepared;
+    }
     catch (error) { if (!(error instanceof CommandStockError)) throw error; }
 
     // Keep the exact variant already identified in the backpack when a bank
@@ -196,10 +215,9 @@ async function prepareTrade(giver: Session, items: CommandItem[], catalog: ItemC
             return order;
         }
     });
-    const bankReport = (message: string) => report(`${giver.name} · ${message}`);
-    bankReport('Checking the bank for the remaining trade items.');
+    report('Checking the bank for the remaining trade items.', giver.name);
     try {
-        await openNearestBank(giver, bankReport);
+        await openNearestBank(giver, report, log);
         const bank = sdk.getState()!.bank.items;
         const backpack = sdk.getInventory();
         const available = [...backpack, ...bank.flatMap(item => {
@@ -225,7 +243,7 @@ async function prepareTrade(giver: Session, items: CommandItem[], catalog: ItemC
             const stock = sdk.getState()?.bank.items.find(item => item.id === bankId);
             if (!stock) throw new Error(`${name} is no longer available in the bank.`);
             const before = countInventoryById(sdk.getInventory()).get(id)?.count ?? 0;
-            bankReport(`Withdrawing ${quantity} × ${bankId === id ? '' : 'noted '}${name} for the trade.`);
+            report(`Withdrawing ${quantity} × ${bankId === id ? '' : 'noted '}${name} for the trade.`, giver.name);
             effects();
             await bot.withdrawItem(stock, quantity, { asNote: bankId !== id });
             const after = countInventoryById(sdk.getInventory()).get(id)?.count ?? 0;
@@ -258,7 +276,7 @@ async function bankTradeBackpack(receiver: Session, prepared: ResolvedItem[], no
         const item = candidates[0]!;
         const beforeSlots = backpack.length;
         const beforeCount = countInventoryById(backpack).get(item.id)?.count ?? 0;
-        report(`${name} is banking ${item.count} × ${item.name} to make room for the trade.`);
+        report(`Banking ${item.count} × ${item.name} to make room for the trade.`, name);
         effects();
         const result = await bot.depositItem(item, item.count);
         const after = sdk.getInventory();
@@ -272,7 +290,7 @@ async function bankTradeBackpack(receiver: Session, prepared: ResolvedItem[], no
 }
 
 export async function runFleetTrade(giver: Session, receiver: Session, items: CommandItem[], catalog: ItemCatalog,
-    effects: () => void, report: CommandExecution['report'], bankRecipientItems = false): Promise<CommandOutcome> {
+    effects: () => void, report: CommandReporter, bankRecipientItems = false, log: CommandReporter = () => {}): Promise<CommandOutcome> {
     const carried = giver.sdk.getInventory();
     const stackable = new Set(catalog.stackable);
     for (const item of [...carried, ...receiver.sdk.getInventory()]) if (item.count > 1) stackable.add(item.id);
@@ -284,9 +302,9 @@ export async function runFleetTrade(giver: Session, receiver: Session, items: Co
     let recipientBankVisited = false;
     let freed = 0;
     async function visitRecipientBank(prepared: ResolvedItem[], makeRoom: boolean) {
-        report(`${receiver.name} is going to their nearest bank.`);
+        report('Looking for a bank to meet for the trade.', receiver.name);
         try {
-            await openNearestBank(receiver, message => report(`${receiver.name} · ${message}`));
+            await openNearestBank(receiver, report, log);
             if (makeRoom) freed += await bankTradeBackpack(receiver, prepared, catalog.notes, stackable, effects, report);
             recipientBankVisited = true;
         } finally {
@@ -301,13 +319,14 @@ export async function runFleetTrade(giver: Session, receiver: Session, items: Co
         if (!bankRecipientItems || !space.missingSlots) throw new Error(`${receiver.name} ${space.issue}`);
         await visitRecipientBank(prepared, true);
     }
-    const prepared = await prepareTrade(giver, items, catalog, stackable, ensureReceiverSpace, effects, report);
+    const prepared = await prepareTrade(giver, items, catalog, stackable, ensureReceiverSpace, effects, report, log);
     await ensureReceiverSpace(prepared);
     if (!recipientBankVisited) await visitRecipientBank(prepared, false);
     requireReceiverSpace(prepared);
     const from = giver.sdk.getState()?.player;
     const to = receiver.sdk.getState()?.player;
     if (!from || !to) throw new Error(`Could not determine the player locations for ${giver.name} and ${receiver.name}.`);
+    log(`Trade meeting point at ${position(to)}.`, receiver.name);
     const recipient = namePattern(receiver.name);
     const sender = namePattern(giver.name);
     const canTradeWith = (session: Session, partner: RegExp) => {
@@ -317,7 +336,8 @@ export async function runFleetTrade(giver: Session, receiver: Session, items: Co
     if (from.level !== to.level || (distance(from.worldX, from.worldZ, { x: to.worldX, z: to.worldZ }) > 0 &&
         (!canTradeWith(giver, recipient) || !canTradeWith(receiver, sender)))) {
         report(`${receiver.name} is ready at the bank. ${giver.name} is on the way.`);
-        const travel = await giver.bot.travelTo({ x: to.worldX, z: to.worldZ, level: to.level }, { tolerance: 1, report });
+        const travel = await giver.bot.travelTo({ x: to.worldX, z: to.worldZ, level: to.level },
+            { tolerance: 1, report: message => report(message, giver.name) });
         if (!travel.success) throw new Error(`Could not reach ${receiver.name}'s bank: ${travel.message}`);
     }
     report('Confirming both bots can reach each other at the bank.');
@@ -348,7 +368,7 @@ export async function runFleetTrade(giver: Session, receiver: Session, items: Co
 
 export async function runFleetTravel({ sdk, bot }: {
     sdk: Pick<BotSDK, 'getState'>; bot: Pick<BotActions, 'travelTo'>;
-}, { x, y, bank, level }: TravelCommand, report: CommandExecution['report']): Promise<CommandOutcome> {
+}, { x, y, bank, level }: TravelCommand, report: CommandReporter): Promise<CommandOutcome> {
     const target = bank && fleetBanks.find(tile => tile.x === x && tile.z === y);
     const destination = target ? `${target.name} (${x}, ${y})` : `(${x}, ${y})`;
     const startLevel = sdk.getState()?.player?.level;
@@ -366,7 +386,8 @@ export async function runFleetTravel({ sdk, bot }: {
 }
 
 export async function executeFleetCommand(command: FleetCommand, profiles: [Profile, ...Profile[]],
-    { immediate, report }: CommandExecution, pathfindingSocket?: string, bankOnly?: true): Promise<CommandOutcome> {
+    execution: CommandExecution, pathfindingSocket?: string, bankOnly?: true): Promise<CommandOutcome> {
+    const { immediate, report, log } = execution;
     const sessions: Session[] = [];
     const signal = AbortSignal.timeout(command.action === 'trade' ? 360_000 : 240_000);
     let effectsStarted = false;
@@ -389,6 +410,7 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
                 if (bankOnly && !nearbyCommandBank(live)) throw new BankHandoffLost('The bot is no longer at a nearby bank.');
                 if (live.trade?.isOpen) throw new Error(`${name} already has an open trade.`);
                 if (!immediate && !isSafeTaskUpdateState(live, sdk.getStateAge())) throw new Error(`${name} is no longer at a safe point.`);
+                log(`Game client ready at ${position(live.player)}.`, name);
             }));
             for (const result of connected) if (result.status === 'rejected') throw result.reason;
             controlling = true;
@@ -401,10 +423,10 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
                     await bot.dismissBlockingUI();
                 }
             }
-            if (command.action === 'travel') return runFleetTravel(sessions[0]!, command, report);
+            if (command.action === 'travel') return runFleetTravel(sessions[0]!, command, message => report(message, sessions[0]!.name));
             const catalog = await commandItems();
-            return command.action === 'trade' ? runFleetTrade(sessions[0]!, sessions[1]!, command.items, catalog, effects, report, command.bankRecipientItems)
-                : bank(sessions[0]!, command.action, command.items, catalog.notes, effects, report, bankOnly);
+            return command.action === 'trade' ? runFleetTrade(sessions[0]!, sessions[1]!, command.items, catalog, effects, report, command.bankRecipientItems, log)
+                : bank(sessions[0]!, command.action, command.items, catalog.notes, effects, execution, bankOnly);
         });
     } catch (error) {
         return { status: effectsStarted ? 'uncertain' : 'failed',

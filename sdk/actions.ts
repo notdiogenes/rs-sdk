@@ -1142,6 +1142,11 @@ export class BotActions {
                 if (leg.portal.kind === 'observed') {
                     // The next iteration reads the actual position and routes
                     // from it to the original request, including any further portals.
+                    const landing = this.sdk.getState();
+                    if (isActive(landing)) {
+                        const { x, z, level } = position(landing.player);
+                        report?.(`Landed at (${x}, ${z}) on floor ${level} after using ${leg.portal.label}.`);
+                    }
                     unavailable.add(key);
                     failure = undefined;
                     tryDirect = true;

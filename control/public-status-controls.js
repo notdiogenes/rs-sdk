@@ -1324,7 +1324,30 @@
         auditCopy.textContent = 'Copy link';
     }
 
-    function renderDiagnostics(reading, history) {
+    function renderCommandEvents(events) {
+        if (!events.length) return auditEmpty('No temporary command events recorded yet.');
+        const groups = new Map();
+        for (const event of events) {
+            if (!groups.has(event.commandId)) groups.set(event.commandId, []);
+            groups.get(event.commandId).push(event);
+        }
+        const labels = { travel: 'Travel to', trade: 'Trade with', deposit: 'Deposit', withdraw: 'Withdraw' };
+        return Array.from(groups.values(), (entries, index) => {
+            const latest = entries[0];
+            const first = entries.at(-1);
+            const outcome = entries.find(({ kind }) => ['succeeded', 'failed', 'uncertain'].includes(kind));
+            const duration = Date.parse(latest.at) - Date.parse(first.at);
+            const events = entries.slice().reverse().map(({ at, actor, message }) =>
+                `<li><time datetime="${escape(at)}" title="${escape(labelTime(at))}">${escape(auditTime(at))}</time>
+                    <span>${actor ? `<strong>${escape(actor)} · </strong>` : ''}${escape(message)}</span></li>`).join('');
+            return `<details class="audit-run-summary" ${index === 0 ? 'open' : ''}>
+                <summary>${escape(labels[first.action] ?? first.action)} · ${escape(labelTime(first.at))}
+                    ${outcome ? auditStatusLabel(outcome.kind) : ''} · ${escape(auditDuration(duration))} recorded</summary>
+                <ol class="diagnostics-events">${events}</ol></details>`;
+        }).join('');
+    }
+
+    function renderDiagnostics(reading, history, commandEvents) {
         const { controller, game, manualControl, controlMode, movedAt, gainedXpAt } = reading ?? {};
         const { client, task, starting, startError, lastTask } = controller ?? {};
         const { player } = game ?? {};
@@ -1366,7 +1389,7 @@
             `<li>${at ? `<time datetime="${escape(at)}">${escape(labelTime(at))}</time>` : '<span aria-hidden="true"></span>'}
                 <span>${escape(message)}</span></li>`).join('') + '</ol>' : auditEmpty('No events recorded yet.');
         return metrics + (notices.length ? `<div class="diagnostics-notices">${notices.join('')}</div>` : '') + details +
-            auditPanel('Recent events', events);
+            auditPanel('Temporary command logs', renderCommandEvents(commandEvents)) + auditPanel('Recent events', events);
     }
 
     async function loadDiagnostics() {
@@ -1384,10 +1407,10 @@
         }
         auditStatus.textContent = 'Loading diagnostics…';
         try {
-            const { reading, history = [] } = await request('/bots/activity?view=diagnostics&bot=' + encodeURIComponent(bot));
+            const { reading, history = [], commandEvents = [] } = await request('/bots/activity?view=diagnostics&bot=' + encodeURIComponent(bot));
             if (!auditDialog.open || version !== auditVersion) return;
             auditTitle.textContent = `Diagnostics · ${reading?.bot ?? bot}`;
-            auditDiagnostics.innerHTML = renderDiagnostics(reading, history);
+            auditDiagnostics.innerHTML = renderDiagnostics(reading, history, commandEvents);
             auditDiagnostics.hidden = false;
             auditStatus.textContent = 'Sampled ' + labelTime(reading?.checkedAt);
             updateAuditLink(scope, {});
