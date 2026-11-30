@@ -27,7 +27,7 @@ export async function waitForQuestJournal(ctx: QuestContext, component: number, 
     }
 }
 
-export async function walk({ bot, sdk }: QuestContext, x: number, z: number, tolerance = 4, timeout: number | null = 150_000) {
+export async function walk({ bot, sdk }: QuestContext, x: number, z: number, tolerance = 4, timeout: number | null = null) {
     const before = auditFrame(sdk.getState());
     const began = performance.now();
     const result = await bot.walkTo(x, z, tolerance, { timeout });

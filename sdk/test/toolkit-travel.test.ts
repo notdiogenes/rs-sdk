@@ -1,8 +1,9 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 import { BotActions } from '../actions';
 import { executionWait } from '../execution-context';
 import { BotSDK } from '../index';
 import { executeToolkitRoute } from '../navgrid/travel-executor';
+import * as planner from '../navgrid/planner-client';
 import type { Leg } from '../navgrid/levels';
 import type { BotWorldState } from '../types';
 
@@ -35,6 +36,40 @@ function travelFixture(at = start) {
     Object.assign(bot, { _walkToRoute: (x: number, z: number, radius: number, level: number) => walk({ x, z, level }, radius) });
     return { sdk, bot, state, move, walk };
 }
+
+test('an exhausted shortcut search retries with broader toolkit bounds and falls back to walking', async () => {
+    const { bot, state } = travelFixture();
+    state.inventory = [{ ...staff, id: 995, name: 'Coins', count: 10 }];
+    const destination = { x: 2809, z: 3441, level: 0 };
+    const budgets: Array<number | undefined> = [];
+    const search = spyOn(planner, 'requestToolkitRoute').mockImplementation(async (_from, _to, opts) => {
+        budgets.push(opts.maxMs);
+        expect(opts.maxPortals).toBe(6);
+        return { id: 1, plan: null, reason: 'search_budget_exhausted', error: 'Search timed out.' };
+    });
+    try {
+        await expect(bot.travelTo(destination)).resolves.toMatchObject({ success: true });
+        expect(budgets).toEqual([8000, 16_000]);
+        expect(state.player).toMatchObject({ worldX: destination.x, worldZ: destination.z });
+    } finally {
+        search.mockRestore();
+    }
+});
+
+test('a cross-floor search uses the broader toolkit and distinguishes exhaustion from no route', async () => {
+    const { bot, sdk } = travelFixture();
+    Object.assign(sdk, { canRouteToTile: async () => false });
+    const search = spyOn(planner, 'requestToolkitRoute').mockImplementation(async () => ({
+        id: 1, plan: null, reason: 'search_budget_exhausted', error: 'Search timed out.',
+    }));
+    try {
+        const target = { x: 3208, z: 3220, level: 2 };
+        await expect(bot.travelTo(target)).resolves.toMatchObject({ success: false, reason: 'search_budget_exhausted' });
+        expect(search).toHaveBeenCalledTimes(2);
+    } finally {
+        search.mockRestore();
+    }
+});
 
 test('travel from the reported tile enters Zanaris with the staff worn and reaches the bank', async () => {
     const { sdk, bot, state, move } = travelFixture();

@@ -2,7 +2,7 @@ import { Worker } from 'node:worker_threads';
 import type { Coord, Leg, PlanOpts } from './levels';
 
 export type RouteRequest = { id: number; from: Coord; to: Coord; opts: PlanOpts };
-export type RouteReply = { id: number; plan: Leg[] | null; error?: string };
+export type RouteReply = { id: number; plan: Leg[] | null; error?: string; reason?: 'search_budget_exhausted' | 'route_search_unavailable' };
 
 let worker: Worker | undefined;
 let nextId = 0;
@@ -36,7 +36,8 @@ export function requestToolkitRoute(from: Coord, to: Coord, opts: PlanOpts, sign
             resolve(result);
         };
         const abort = () => finish({ id, plan: null });
-        const timeout = setTimeout(() => finish({ id, plan: null, error: 'Toolkit route search timed out.' }), 12_000);
+        const timeout = setTimeout(() => finish({ id, plan: null, reason: 'route_search_unavailable',
+            error: 'The toolkit planner did not reply within its request window.' }), (opts.maxMs ?? 8000) + 4000);
         signal?.addEventListener('abort', abort, { once: true });
         pending.set(id, finish);
         try { plannerWorker().postMessage({ id, from, to, opts } satisfies RouteRequest); }

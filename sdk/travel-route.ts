@@ -84,7 +84,7 @@ const canProbe = (from: TravelTile, to: TravelTile) => sameWalkingRegion(from, t
 /** Plan fixed transitions or stop at a transition whose landing must be observed before routing onward. */
 export async function planTravelRoute(
     from: TravelTile, to: TravelTile, canWalk: (from: TravelTile, to: TravelTile) => Promise<boolean>,
-    unavailable: ReadonlySet<string> = new Set(),
+    unavailable: ReadonlySet<string> = new Set(), onBudgetExhausted?: () => void,
 ): Promise<TravelLeg[] | null> {
     const walking = new Map<string, boolean>();
     let probes = 0;
@@ -171,5 +171,6 @@ export async function planTravelRoute(
         const legs = await search(from, to, depth);
         if (legs) return legs;
     }
+    if (probes >= maxWalkingProbes) onBudgetExhausted?.();
     return null;
 }

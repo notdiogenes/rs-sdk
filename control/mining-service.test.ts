@@ -4,7 +4,7 @@ import type { ScriptContext } from '../sdk/runner';
 import type { BotWorldState, InventoryItem } from '../sdk/types';
 import { activity, isActivity } from './dashboard-task-catalog';
 import { alKharidTollGate, coalTrucks, fishingGuildBank, miningBanks, miningDistance, miningPathDistance, miningResources, miningTravelDistance,
-    miningTravelTimeout, miningTravelWaypoints, rankMiningSites } from './mining-routes';
+    miningTravelWaypoints, rankMiningSites } from './mining-routes';
 import { mineResources } from './tasks/mine-resources';
 
 test('every supported resource has both modes and resource-specific routes', () => {
@@ -23,8 +23,6 @@ test('every supported resource has both modes and resource-specific routes', () 
     expect(rankMiningSites('coal', 'bank', from, 61)[0]?.mine.name).toBe('Mining Guild');
     expect(rankMiningSites('iron', 'bank', from, 61)[0]?.mine.name)
         .not.toBe(rankMiningSites('iron', 'power', from, 61)[0]?.mine.name);
-    expect(miningTravelTimeout(378)).toBeGreaterThan(150000);
-    expect(miningTravelTimeout(8)).toBeLessThan(150000);
 });
 
 test('the Al Kharid mine and bank are reachable from the Lumbridge swamp without the toll gate', () => {

@@ -7,7 +7,7 @@ import type { BotWorldState, InventoryItem, NearbyLoc } from '../../sdk/types';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { reportBankStockTarget } from './bank-stock';
 import { alKharidTollGate, coalTrucks, fishingGuildBank, guildLadder, inMiningGuild, miningBanks, miningDistance,
-    miningPathDistance, miningResources, miningSelection, miningSiteBanks, miningTravelDistance, miningTravelTimeout, miningTravelWaypoints,
+    miningPathDistance, miningResources, miningSelection, miningSiteBanks, miningTravelDistance, miningTravelWaypoints,
     rankMiningSites, type MiningSite, type Tile } from '../mining-routes';
 
 const runePickaxe = 1275;
@@ -98,10 +98,9 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         if (distance <= radius) return;
         const path = measureRoute ? await sdk.sendFindPath(target.x, target.z) : undefined;
         const routeDistance = path?.success ? miningPathDistance(from, path.waypoints) : distance;
-        const timeout = miningTravelTimeout(Math.max(distance, routeDistance));
         reportTaskActivity(label);
-        await act('mining-walk', `Reach ${target.name}`, { ...target, distance, routeDistance, timeout },
-            () => bot.walkTo(target.x, target.z, radius, { timeout }));
+        await act('mining-walk', `Reach ${target.name}`, { ...target, distance, routeDistance },
+            () => bot.walkTo(target.x, target.z, radius));
         if (miningDistance(tile(current()), target) > radius) throw new Error(`Arrival at ${target.name} was not confirmed.`);
     }
 

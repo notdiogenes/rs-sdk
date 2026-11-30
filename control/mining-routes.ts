@@ -61,7 +61,6 @@ const sites: MiningSite[] = [
 ];
 
 export const miningDistance = (a: Tile, b: Tile) => Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z));
-export const miningTravelTimeout = (distance: number) => Math.min(480_000, Math.max(35_000, 25_000 + distance * 950));
 
 export const alKharidTollGate = place('Al Kharid toll gate', 3268, 3227);
 const alKharidWestApproach = place('the west approach to the Al Kharid bypass', 3250, 3311);
