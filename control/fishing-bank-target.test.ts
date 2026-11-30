@@ -109,6 +109,43 @@ test('resuming with the last raw sharks in the backpack confirms their deposit b
     expect(f.log.deposits).toEqual([raw]);
 });
 
+test.each([false, true])('Fishing Guild entry rescans the entrance and crosses (already open: %s)', async open => {
+    const f = fixture('guild', [item(harpoon)]);
+    const { ctx, state } = f;
+    Object.assign(state.player!, { worldX: 2615, worldZ: 3332 });
+    const trips = spyOn(ctx.bot, 'travelTo');
+    const actions: unknown[][] = [];
+    let scans = 0;
+    Object.assign(ctx.sdk, {
+        async scanNearbyLocs() {
+            if (++scans === 1) return [];
+            return [{ id: open ? 1535 : 2025, level: 0, x: 2611, z: open ? 3393 : 3394 }];
+        },
+        async sendWalk(x: number, z: number, running: boolean) {
+            actions.push(['walk', x, z, running]);
+            Object.assign(state.player!, { worldX: x, worldZ: z });
+            return { success: true, message: 'Observed.' };
+        },
+        async sendInteractLoc(x: number, z: number, id: number, op: number) {
+            expect(state.player).toMatchObject({ worldX: 2611, worldZ: 3393 });
+            actions.push(['door', x, z, id, op]);
+            Object.assign(state.player!, { worldX: x, worldZ: z });
+            return { success: true, message: 'Observed.' };
+        },
+        waitForTicks: async () => state,
+    });
+
+    await fishSharks(ctx, false, undefined, 'guild', 1);
+
+    expect(trips.mock.calls.map(([target]) => target)).toContainEqual({ x: 2613, z: 3391, level: 0 });
+    expect(trips.mock.calls.map(([target]) => target)).not.toContainEqual({ x: 2611, z: 3393, level: 0 });
+    expect(actions).toEqual([
+        ['walk', 2611, 3393, false],
+        open ? ['walk', 2611, 3395, false] : ['door', 2611, 3394, 2025, 1],
+    ]);
+    expect(f.stored(raw)).toBe(1);
+});
+
 test('fishing keeps recasting at the nearest spot and banks a catch after seven misses', async () => {
     const f = fixture('catherby', [item(harpoon)]);
     f.state.nearbyNpcs.unshift({ ...f.state.nearbyNpcs[0]!, index: 2, distance: 2 });

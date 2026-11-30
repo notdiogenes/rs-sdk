@@ -13,7 +13,8 @@ const harrysShop = { name: 'Harry’s Fishing Shop', x: 2835, z: 3445 };
 const beach = { name: 'the Catherby fishing spots', x: 2845, z: 3433 };
 // Land tiles beside the four groups of NPC movement tiles on the beach.
 const shoreline = [{ x: 2837, z: 3432 }, beach, { x: 2853, z: 3425 }, { x: 2859, z: 3427 }];
-const guildEntrance = { name: 'the Fishing Guild entrance', x: 2611, z: 3393 };
+const guildApproach = { name: 'the Fishing Guild entrance', x: 2613, z: 3391 };
+const guildEntrance = { x: 2611, z: 3393 };
 const guildDocks = { name: 'the Fishing Guild docks', x: 2611, z: 3414 };
 const guildToolSpawns: Partial<Record<number, Tile & { approachX?: number }>> = {
     305: { x: 2605, z: 3395 },
@@ -159,14 +160,28 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
         if (insideGuild(current())) return;
         if (current().bank.isOpen) await requireAction('Close the bank', bot.closeBank());
         if (current().shop.isOpen) await requireAction('Close the shop', bot.closeShop());
-        await walk(guildEntrance, 0, 'Reach the Fishing Guild entrance', true);
+        const atEntrance = ({ player }: BotWorldState) => player?.level === 0 &&
+            player.worldX === guildEntrance.x && player.worldZ === guildEntrance.z;
+        if (!atEntrance(current())) await walk(guildApproach, 0, 'Reach the Fishing Guild entrance', true);
         reportTaskActivity('Entering the Fishing Guild');
-        for (let attempt = 0; attempt < 3; attempt++) {
-            const door = current().nearbyLocs.find(loc => loc.id === 2025 && loc.x === guildEntrance.x && loc.z === 3394);
-            const action = door ? await sdk.sendInteractLoc(door.x, door.z, door.id, 1)
-                : await sdk.sendWalk(guildEntrance.x, 3395);
-            if (action.success && await observe(insideGuild, 4_000) && insideGuild(current())) return;
+        for (let attempt = 0; attempt < 6; attempt++) {
             if (insideGuild(current())) return;
+            const locs = await sdk.scanNearbyLocs(8);
+            const door = locs.find(loc => loc.id === 2025 && loc.level === 0 && loc.x === guildEntrance.x && loc.z === 3394);
+            const open = locs.some(loc => loc.id === 1535 && loc.level === 0 && loc.x === guildEntrance.x && loc.z === guildEntrance.z);
+            if (open) {
+                const crossed = await sdk.sendWalk(guildEntrance.x, 3395, false);
+                if (crossed.success) await observe(insideGuild, 4_000);
+            } else if (!atEntrance(current())) {
+                // Approach without the generic walker's door handling.
+                const step = await sdk.sendWalk(guildEntrance.x, guildEntrance.z, false);
+                if (step.success) await observe(state => atEntrance(state) || insideGuild(state), 4_000);
+            } else if (door) {
+                const action = await sdk.sendInteractLoc(door.x, door.z, door.id, 1);
+                if (action.success) await observe(insideGuild, 4_000);
+            }
+            if (insideGuild(current())) return;
+            await sdk.waitForTicks(1);
         }
         throw new Error('Crossing the Fishing Guild entrance was not confirmed.');
     }
