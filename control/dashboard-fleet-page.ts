@@ -229,7 +229,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
                 data?.supportsAgentControl === true, data?.supportsTemporaryCommands === true)).join('')}</div></section>`;
     }).join('');
     const rowList = roster.map(({ bot, category }) => ({
-        name: bot.name, category, hiscore: questHiscore(bot.name),
+        name: bot.name, category, hiscore: questHiscore(bot.name), hasPlan: !!bot.plan?.length,
     }));
     // Bot names and skill names are allowlisted without markup characters.
     return `<!doctype html>
@@ -542,9 +542,9 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   </div>
   <div class="plan-toolbar">
     <button type="button" id="plan-add">Add activity</button>
+    <button type="button" id="plan-copy" aria-haspopup="dialog" aria-controls="plan-copy-dialog" hidden>Copy from bot</button>
     <div class="plan-toolbar-actions">
       <button type="button" id="plan-cancel-edit" hidden>Cancel edits</button>
-      <button type="button" id="plan-copy" aria-haspopup="dialog" aria-controls="plan-copy-dialog" hidden>Copy from bot</button>
       <button type="button" id="plan-clear" hidden>Clear plan</button>
       <button type="button" id="plan-edit" hidden>Edit plan</button>
       <button type="button" id="plan-new" hidden>New plan</button>
@@ -556,9 +556,10 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   <div class="dialog-header"><h2 id="plan-copy-title">Copy activity plan</h2></div>
   <label>Source bot <select id="plan-copy-source" required autofocus></select></label>
   <p id="plan-copy-detail"></p>
+  <p id="plan-copy-status" role="status"></p>
   <div class="dialog-actions">
     <button type="button" id="plan-copy-cancel">Cancel</button>
-    <button type="submit" id="plan-copy-submit">Copy plan</button>
+    <button type="submit" id="plan-copy-submit">Copy to draft</button>
   </div>
 </form></dialog>
 <dialog id="register-bot-dialog" aria-labelledby="register-bot-title"><form class="dialog-body" autocomplete="off">

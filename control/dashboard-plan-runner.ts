@@ -578,22 +578,6 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         return launch(plan);
     }
 
-    function copy(bot: string, source: string, expectedRevision: string | null) {
-        if (bot.toLowerCase() === source.toLowerCase()) throw new Error('Choose a different source bot.');
-        const destination = get(bot);
-        if ((destination?.revision ?? null) !== expectedRevision) {
-            throw new PlanEditConflict('The destination plan changed. Reload it before copying.');
-        }
-        if (jobs.has(bot.toLowerCase()) || destination?.status === 'running') {
-            throw new PlanEditConflict('Pause the destination plan before replacing it.');
-        }
-        const original = get(source);
-        if (!original?.steps.length) throw new PlanEditConflict('The source bot has no activities to copy.');
-        const plan: Plan = { ...initial(bot, original.steps), status: 'paused' };
-        save(plan);
-        return plan;
-    }
-
     function resume(bot: string) {
         const plan = get(bot);
         if (!plan || !['paused', 'blocked'].includes(plan.status) || active(bot)) throw new Error('There is no paused or blocked plan to resume.');
@@ -726,7 +710,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         }
     }
 
-    return { get, list, active, activeUpdate, requestUpdate, requestRuntimeMove, cancelUpdate, start, copy, resume, update, pause, handoffToAgent, clear, queueMining, restore,
+    return { get, list, active, activeUpdate, requestUpdate, requestRuntimeMove, cancelUpdate, start, resume, update, pause, handoffToAgent, clear, queueMining, restore,
         runCommand, checkCommand: (bot: string) => { commandRun(bot); },
         supportsCompletedRemoval: true as const, supportsFinishOnEssenceExhausted: true as const, close: () => db.close() };
 }

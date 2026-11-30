@@ -84,13 +84,11 @@ test('supervisor releases activate and recover without stopping clients or repla
         snapshot: () => snapshot,
         authenticate: () => 'test-session',
         demoAllowed: () => false,
-        findBot: (name: string) => [bot, 'Recruit'].includes(name) ? { name, directory } : null,
+        findBot: (name: string) => name === bot ? { name, directory } : null,
         commandBusy: () => false,
         controlMode: () => 'managed',
         startPlan: manager.start,
-        copyPlan: manager.copy,
         plan: manager.get,
-        listPlans: manager.list,
         activeUpdate: manager.activeUpdate,
         invalidateSnapshot: () => {},
     };
@@ -179,13 +177,6 @@ test('supervisor releases activate and recover without stopping clients or repla
         expect(resumed.status).toBe(200);
         expect(await resumed.json()).toMatchObject({ plan: { bot, index: 1, status: 'running' } });
         expect((await runtimeConnection.call('activeUpdate', bot)).running?.runId).toBe('run-2');
-        const copyPath = '/bots/activity?view=plan&bot=Recruit';
-        expect(await (await request(copyPath)).json()).toMatchObject({ copySources: [bot] });
-        const copied = await request(copyPath, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'copy', source: bot, expectedRevision: null }) });
-        expect(copied.status).toBe(200);
-        expect(await copied.json()).toMatchObject({ plan: { bot: 'Recruit', index: 0, status: 'paused',
-            steps: manager.get(bot)?.steps } });
         expect(tasks).toHaveLength(2);
         expect(tasks[1]).toMatchObject({ pid: successorPid, exitCode: null });
     } finally {

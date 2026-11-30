@@ -971,57 +971,6 @@ test('the plan API clears the last row of a completed plan only on a worker that
     }
 });
 
-test('copies all saved steps into a fresh paused plan and protects the destination revision', async () => {
-    const directory = mkdtempSync(join(process.cwd(), '.plan-test-'));
-    let launches = 0;
-    const manager = createPlanManager(directory, async () => {
-        launches++;
-        throw new Error('Copying a plan must not launch an activity.');
-    });
-    try {
-        const steps = parseSteps([
-            { task: 'craft-body-runes', finish: { type: 'minutes', minutes: 10 },
-                requirements: [{ type: 'quest', task: 'rune-mysteries' }], options: { finishOnEssenceExhausted: true } },
-            { task: 'pickpocket-men', finish: { type: 'forever' } },
-        ]);
-        const source = { bot: 'Source', steps, revision: 'source', index: 1, elapsedMs: 30000, status: 'running' as const };
-        const db = new Database(join(directory, 'activity-plans.sqlite'));
-        db.run('INSERT INTO activity_plan (bot, data) VALUES (?, ?)', [source.bot, JSON.stringify(source)]);
-        db.close();
-        const runtime = {
-            botProfile: async (name: string) => ['Source', 'Destination', 'Empty'].includes(name) ? { name } : null,
-            botRoster: {}, plans: manager, invalidateSnapshot: () => {},
-            demo: { allowed: async () => true }, sessions: { authenticate: async () => undefined },
-            isPlanEditConflict: (error: unknown) => error instanceof PlanEditConflict,
-        } as unknown as DashboardWorkerApiRuntime;
-        const request = (bot: string, body?: object) => handleWorkerRequest(
-            new Request('https://fleet.test/bots/activity?view=plan&bot=' + bot,
-                body && { method: 'POST', body: JSON.stringify(body) }), runtime);
-        const copy = { action: 'copy', source: 'Source', expectedRevision: null };
-        expect(await (await request('Destination')).json()).toMatchObject({ plan: null, copySources: ['Source'] });
-        expect((await request('Destination', { ...copy, source: 'Empty' })).status).toBe(409);
-        expect((await request('Source', { ...copy, source: 'Destination', expectedRevision: 'source' })).status).toBe(409);
-
-        const response = await request('Destination', copy);
-        expect(response.status).toBe(200);
-        const { plan } = await response.json();
-        expect(plan).toMatchObject({ bot: 'Destination', index: 0, elapsedMs: 0, steps, status: 'paused' });
-        expect(plan.revision).not.toBe('source');
-        expect((await request('Destination', copy)).status).toBe(409);
-        expect((await request('Destination', { ...copy, source: 'Destination', expectedRevision: plan.revision })).status).toBe(400);
-        expect(manager.get('Destination')).toEqual(plan);
-
-        const replaced = await request('Destination', { ...copy, expectedRevision: plan.revision });
-        expect(replaced.status).toBe(200);
-        expect(manager.get('Destination')?.revision).not.toBe(plan.revision);
-        expect(manager.get('Source')).toEqual(source);
-        expect(launches).toBe(0);
-    } finally {
-        manager.close();
-        rmSync(directory, { recursive: true, force: true });
-    }
-});
-
 test('clears a running plan after its task stops and leaves no saved plan after restart', async () => {
     const directory = mkdtempSync(join(process.cwd(), '.plan-test-'));
     const state = world(1, 10, true);

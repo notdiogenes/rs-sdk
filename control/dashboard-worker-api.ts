@@ -35,8 +35,7 @@ export type DashboardWorkerApiRuntime = {
     botRoster: Pick<ReturnType<typeof dashboardRoster>, 'create'> & Partial<Pick<ReturnType<typeof dashboardRoster>, 'register'>>;
     plans: RuntimeMethods<Pick<ReturnType<typeof createPlanManager>, 'get' | 'list' | 'pause' | 'resume' | 'start' | 'update' | 'queueMining' |
         'activeUpdate' | 'requestUpdate' | 'cancelUpdate'> &
-        Partial<Pick<ReturnType<typeof createPlanManager>, 'clear' | 'copy' | 'supportsCompletedRemoval' | 'supportsFinishOnEssenceExhausted'>>>;
-    canCopyPlan?(): Awaitable<boolean>;
+        Partial<Pick<ReturnType<typeof createPlanManager>, 'clear' | 'supportsCompletedRemoval' | 'supportsFinishOnEssenceExhausted'>>>;
     controlMode?: {
         current(bot: string): Awaitable<ControlMode>;
         set(profile: ManagedProfile, mode: ControlMode, expected: ControlMode): Promise<void>;
@@ -196,26 +195,20 @@ async function handleRuntimeGroups(request: Request, bot: string | null, session
 }
 
 async function handlePlan(request: Request, name: string | null, session: string | undefined,
-    { demo, botProfile, botRoster, plans, canCopyPlan, invalidateSnapshot, isPlanEditConflict, updateSource, runtimeGroups, controlMode, commands }: DashboardWorkerApiRuntime) {
+    { demo, botProfile, botRoster, plans, invalidateSnapshot, isPlanEditConflict, updateSource, runtimeGroups, controlMode, commands }: DashboardWorkerApiRuntime) {
     const headers = { 'Cache-Control': 'no-store', ...(session ? { 'Set-Cookie': session } : {}) };
     const reply = (body: object, status = 200) => Response.json(body, { status, headers });
     const canRemoveCompleted = plans.supportsCompletedRemoval === true;
     const canRegisterExisting = typeof botRoster.register === 'function';
     const canFinishOnEssenceExhausted = plans.supportsFinishOnEssenceExhausted === true;
     if (!session && !await demo.allowed(request)) return reply({ error: 'Sign in to manage activity plans.' }, 401);
-    const copySupported = async () => typeof plans.copy === 'function' && (await canCopyPlan?.() ?? true);
     if (request.method === 'GET') {
         const profile = name === null ? null : await botProfile(name);
         if (name !== null && !profile) return reply({ error: 'Bot profile not found.' }, 404);
         const catalog = canFinishOnEssenceExhausted ? planCatalog : planCatalog.map(entry => entry.id === 'craft-body-runes'
             ? { ...entry, options: entry.options?.filter(option => option.id !== 'finishOnEssenceExhausted') } : entry);
         const mode = profile && await controlMode?.current(profile.name);
-        const plan = profile && await plans.get(profile.name);
-        const copySources = profile && plan?.status !== 'running' && await copySupported()
-            ? (await plans.list()).filter(entry => entry.bot.toLowerCase() !== profile.name.toLowerCase() && entry.steps.length)
-                .map(entry => entry.bot)
-            : undefined;
-        return reply({ catalog, skills: trainingSkills, plan, copySources,
+        return reply({ catalog, skills: trainingSkills, plan: profile && await plans.get(profile.name),
             canRemoveCompleted, canRegisterExisting, canFinishOnEssenceExhausted, canClearPlan: typeof plans.clear === 'function',
             manualControl: mode ? mode !== 'managed' : undefined, controlMode: mode ?? undefined,
             runtimeGroups: name === null ? await runtimeGroups?.store.list() : undefined });
@@ -288,16 +281,7 @@ async function handlePlan(request: Request, name: string | null, session: string
         if (body.action === 'pause') plan = await plans.pause(profile.name);
         else if (body.action === 'resume') plan = await plans.resume(profile.name);
         else if (body.action === 'start') plan = await plans.start(profile.name, parseSteps(body.steps));
-        else if (body.action === 'copy') {
-            if (!await copySupported()) return reply({ error: 'Restart the Fleet Desk runtime from Updates to copy plans.' }, 503);
-            if (typeof body.source !== 'string' || !body.source.trim() ||
-                (body.expectedRevision !== null && (typeof body.expectedRevision !== 'string' || !body.expectedRevision))) {
-                return reply({ error: 'Choose a source bot and load the destination plan before copying.' }, 400);
-            }
-            const source = await botProfile(body.source.trim());
-            if (!source) return reply({ error: 'Source bot profile not found.' }, 404);
-            plan = await plans.copy!(profile.name, source.name, body.expectedRevision);
-        } else if (body.action === 'clear') {
+        else if (body.action === 'clear') {
             if (!plans.clear) return reply({ error: 'Restart the Fleet Desk worker from Updates to clear plans.' }, 503);
             if (typeof body.expectedRevision !== 'string' || !body.expectedRevision) {
                 return reply({ error: 'Reload the current plan before clearing it.' }, 400);
@@ -347,9 +331,9 @@ async function handlePlan(request: Request, name: string | null, session: string
                 plan = await plans.update(profile.name, editSteps(body.steps, retained, allowEmpty), saved.revision, removed);
             }
         } else if (body.action === 'queue-mining') plan = await plans.queueMining(profile.name, parseSteps([body.step])[0]!);
-        else return reply({ error: 'Choose start, copy, update, pause, resume, clear, or queue mining.' }, 400);
+        else return reply({ error: 'Choose start, update, pause, resume, clear, or queue mining.' }, 400);
         await invalidateSnapshot();
-        return reply({ bot: profile.name, plan, canRemoveCompleted }, ['pause', 'copy', 'update', 'clear'].includes(body.action) ? 200 : 202);
+        return reply({ bot: profile.name, plan, canRemoveCompleted }, ['pause', 'update', 'clear'].includes(body.action) ? 200 : 202);
     } catch (error) {
         return reply({ error: error instanceof Error ? error.message : 'Could not update the plan.' },
             isPlanEditConflict(error) ? 409 : 400);

@@ -7,8 +7,7 @@ import { decodeResponse, encodeRequest, fleetRuntimeProtocol, type RuntimeCall }
 export { fleetSupervisorPolicyVersion as supervisorPolicyVersion } from './dashboard-runtime-transport';
 export const runtimeProtocol = fleetRuntimeProtocol;
 
-export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNullable<DashboardWorkerApiRuntime['updateSource']>,
-    stateDir?: string, canCopyPlan?: DashboardWorkerApiRuntime['canCopyPlan']) {
+export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNullable<DashboardWorkerApiRuntime['updateSource']>, stateDir?: string) {
     const deposits = stateDir ? deferredDeposits(stateDir, call) : undefined;
     const runtime = {
         botProfile: name => call('findBot', name),
@@ -20,7 +19,6 @@ export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNull
             get: bot => call('plan', bot),
             list: () => call('listPlans'),
             start: (bot, steps) => call('startPlan', bot, steps),
-            copy: (bot, source, revision) => call('copyPlan', bot, source, revision),
             pause: bot => call('pausePlan', bot),
             resume: bot => call('resumePlan', bot),
             clear: (bot, revision) => call('clearPlan', bot, revision),
@@ -33,7 +31,6 @@ export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNull
             supportsCompletedRemoval: true,
             supportsFinishOnEssenceExhausted: true,
         },
-        canCopyPlan,
         updateSource,
         standaloneUpdates: {
             list: () => call('standaloneUpdates'),

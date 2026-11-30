@@ -42,7 +42,7 @@ export type RuntimeCall = <K extends keyof RuntimeOperations>(
     operation: K, ...args: Parameters<RuntimeOperations[K]>
 ) => Promise<Awaited<ReturnType<RuntimeOperations[K]>>>;
 
-export type RuntimeHealth = { protocol: number; pid: number; canCopyPlan?: true };
+export type RuntimeHealth = { protocol: number; pid: number };
 
 export function dashboardRuntimeClient(send: (path: string, options: RequestInit) => Promise<Response>) {
     async function health() {
