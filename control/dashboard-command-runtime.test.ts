@@ -23,6 +23,8 @@ test('travel accepts whole-number X and Y coordinates and validates an exact ban
     expect(parseFleetCommand({ action: 'travel', x: 3000, y: 3500 })).toEqual({ action: 'travel', x: 3000, y: 3500 });
     expect(parseFleetCommand({ action: 'travel', x: 3092, y: 3243, bank: true }))
         .toEqual({ action: 'travel', x: 3092, y: 3243, bank: true });
+    expect(parseFleetCommand({ action: 'travel', x: 3152, y: 9578, bank: true }))
+        .toEqual({ action: 'travel', x: 3152, y: 9578, bank: true });
     expect(parseFleetCommand({ action: 'travel', x: 3093, y: 3243, bank: true })).toBeNull();
     expect(parseFleetCommand({ action: 'travel', x: 3208, y: 3220, level: 2 }))
         .toEqual({ action: 'travel', x: 3208, y: 3220, level: 2 });

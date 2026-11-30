@@ -3,7 +3,7 @@ import { fleetActionIcon, fleetSkillIcon, type FleetActionIcon } from './dashboa
 import { pickpocketActiveLabels, pickpocketResting } from './dashboard-pickpocket-activity';
 import { questHiscore, type QuestColumn } from './dashboard-quests';
 import { activity, activityIds } from './dashboard-task-catalog';
-import { fleetBanks, maxTileCoordinate } from './bank-locations';
+import { maxTileCoordinate, travelBankPresets } from './bank-locations';
 import type { Bot, ControlActivity, Snapshot } from './public-status';
 import type { LastActivity } from './dashboard-last-activity';
 
@@ -466,7 +466,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
       <div class="workspace-composer">
         <label>Action <select id="command-action"><option value="deposit">Deposit at bank</option><option value="withdraw">Withdraw from bank</option><option value="trade">Trade with a bot</option><option value="travel" id="command-travel-option" hidden disabled>Travel to</option></select></label>
         <div id="command-travel-fields" hidden>
-          <label>Bank preset <select id="command-travel-bank" disabled><option value="">Custom coordinates</option>${[...fleetBanks]
+          <label>Bank preset <select id="command-travel-bank" disabled><option value="">Custom coordinates</option>${[...travelBankPresets]
               .sort((a, b) => a.name.localeCompare(b.name)).map(({ name, x, z }) => `<option value="${x},${z}">${escape(name)}</option>`).join('')}</select></label>
           <div class="command-coordinates">
             <label>X <input id="command-travel-x" type="number" min="0" max="${maxTileCoordinate}" step="1" required disabled></label>
