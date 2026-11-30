@@ -115,6 +115,35 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
         }
         if (inShed(currentPlayer())) await crossShedDoor(false);
     }
+    async function depositBackpack() {
+        for (const id of new Set(sdk.getInventory().map(item => item.id))) {
+            const amount = id === brassKey.id ? count(id) - 1 : -1;
+            if (amount === 0) continue;
+            requireSuccess(await bot.depositItem(sdk.getInventory().find(item => item.id === id)!, amount));
+        }
+    }
+    async function equipBankedGear() {
+        const attempted = new Set<number>();
+        for (;;) {
+            const candidates = equipment.bestBanked(sdk.getBankItems().filter(item => !attempted.has(item.id)));
+            if (!candidates.length) return;
+            phase('hill-giant-bank', 'Withdrawing better melee gear at Edgeville Bank');
+            let withdrewGear = false;
+            for (const item of candidates) {
+                attempted.add(item.id);
+                const before = count(item.id);
+                const result = await bot.withdrawItem(item, 1, { asNote: false });
+                withdrewGear ||= count(item.id) > before;
+                if (!result.success) auditEvent('setback', 'hill-giant-gear-withdrawal', { item: item.name, message: result.message });
+            }
+            if (!withdrewGear) continue;
+            requireSuccess(await bot.closeBank());
+            await equipBest();
+            phase('hill-giant-bank', 'Banking replaced gear at Edgeville Bank');
+            requireSuccess(await bot.openBank());
+            await depositBackpack();
+        }
+    }
     async function bank() {
         await leaveDungeon();
         phase('hill-giant-bank', 'Banking loot and restocking at Edgeville Bank');
@@ -124,11 +153,8 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
         const opened = await bot.openBank();
         requireSuccess(opened);
         try {
-            for (const id of new Set(sdk.getInventory().map(item => item.id))) {
-                const amount = id === brassKey.id ? count(id) - 1 : -1;
-                if (amount === 0) continue;
-                requireSuccess(await bot.depositItem(sdk.getInventory().find(item => item.id === id)!, amount));
-            }
+            await depositBackpack();
+            await equipBankedGear();
             if (!count(brassKey.id)) {
                 const key = sdk.findBankItem(/^brass key$/i);
                 if (key) requireSuccess(await bot.withdrawItem(key, 1));
