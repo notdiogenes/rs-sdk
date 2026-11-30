@@ -9,8 +9,8 @@ import { GEActions } from './ge-actions';
 import type { GEOfferRequest, GEActionResult } from './ge-types';
 import { ActionHelpers, ALREADY_FIGHTING_REFUSALS, NO_RUNES_REFUSALS } from './actions-helpers';
 import { alKharidTollOnSegment, isAlKharidTollDialog, isAlKharidTollTile } from './al-kharid-toll';
-import { planTravelRoute, sameTravelTile, sameWalkingRegion, travelPortalKey, type TravelLeg, type TravelTile } from './travel-route';
-import { exitEssenceMine, insideEssenceMine } from './essence-mine';
+import { exitEssenceMine } from './essence-mine';
+import { confirmsTravelLanding, planTravelRoute, sameTravelTile, sameWalkingRegion, travelPortalKey, type TravelLeg, type TravelTile } from './travel-route';
 import type {
     ActionResult,
     BotWorldState,
@@ -1107,54 +1107,62 @@ export class BotActions {
             !state.player.isDead && (lifeId === undefined || state.player.lifeId === lifeId);
         const position = (player: typeof initial): TravelTile => ({ x: player.worldX, z: player.worldZ, level: player.level });
 
-        let start = position(initial);
-        if (insideEssenceMine(start) && !insideEssenceMine(destination)) {
-            report?.('Leaving the rune essence mine through the portal.');
-            const exit = await exitEssenceMine(this.sdk);
-            if (!exit.success) return exit;
-            const outside = this.sdk.getState();
-            if (!isActive(outside)) return { success: false, message: 'Player state changed during travel.' };
-            start = position(outside.player);
-        }
-        let failure: ActionResult | undefined;
-        if (sameWalkingRegion(start, destination)) {
-            failure = await this._walkToRoute(destination.x, destination.z, 0, destination.level);
-            if (failure.success || failure.reason !== 'no_path') return failure;
-        }
         const unavailable = new Set<string>();
-
-        // Retry once when an approach or a portal is unavailable before dispatch.
-        // An unconfirmed interaction can still be in flight, so stop in that case.
-        for (let attempt = 0; attempt < 2; attempt++) {
+        let failure: ActionResult | undefined;
+        let tryDirect = true;
+        let canRetry = true;
+        route: while (true) {
             const state = this.sdk.getState();
             if (!isActive(state)) return { success: false, message: 'Player state changed during travel.' };
-            const start = position(state.player);
+            let start = position(state.player);
+            if (tryDirect && sameWalkingRegion(start, destination)) {
+                failure = await this._walkToRoute(destination.x, destination.z, 0, destination.level);
+                if (failure.success || failure.reason !== 'no_path') return failure;
+                const afterWalk = this.sdk.getState();
+                if (!isActive(afterWalk)) return { success: false, message: 'Player state changed during travel.' };
+                start = position(afterWalk.player);
+            }
+            tryDirect = false;
             const plan = await withExecutionDeadline(3000, () => planTravelRoute(start, destination, (from, to) =>
                 this.sdk.canRouteToTile(from.level, from.x, from.z, to.x, to.z, 500, { respectTemporaryDoorBlocks: true }), unavailable), () => null);
             if (!plan) return failure ?? { success: false, reason: 'no_path',
-                message: `No travel route to (${destination.x}, ${destination.z}) on floor ${destination.level} was found.` };
-            let blocked = false;
+                message: `No travel route from (${start.x}, ${start.z}) on floor ${start.level} to (${destination.x}, ${destination.z}) on floor ${destination.level} was found.` };
             for (const leg of plan) {
                 const result = await this.walkThroughPortal(leg, isActive, report);
-                if (result.success) continue;
-                if (result.reason !== 'no_path' && result.reason !== 'portal_unavailable') return result;
-                unavailable.add(travelPortalKey(leg.portal));
-                failure = result;
-                blocked = true;
-                break;
+                const key = travelPortalKey(leg.portal);
+                if (!result.success) {
+                    // A confirmed dispatch can still be in flight. Retry only a
+                    // failed approach or a missing portal before interaction.
+                    if (!canRetry || (result.reason !== 'no_path' && result.reason !== 'portal_unavailable')) return result;
+                    canRetry = false;
+                    unavailable.add(key);
+                    failure = result;
+                    continue route;
+                }
+                if (leg.portal.kind === 'observed') {
+                    // The next iteration reads the actual position and routes
+                    // from it to the original request, including any further portals.
+                    unavailable.add(key);
+                    failure = undefined;
+                    tryDirect = true;
+                    canRetry = true;
+                    continue route;
+                }
             }
-            if (!blocked) {
-                if (!isActive(this.sdk.getState())) return { success: false, message: 'Player state changed during travel.' };
-                return this._walkToRoute(destination.x, destination.z, 0, destination.level);
-            }
+            if (!isActive(this.sdk.getState())) return { success: false, message: 'Player state changed during travel.' };
+            return this._walkToRoute(destination.x, destination.z, 0, destination.level);
         }
-        return failure!;
     }
 
-    private async walkThroughPortal({ approach, portal }: TravelLeg,
+    private async walkThroughPortal(leg: TravelLeg,
         isActive: (state: BotWorldState | null | undefined) => boolean, report?: (message: string) => void): Promise<ActionResult> {
-        const { location, landing } = portal;
+        const { approach, portal } = leg;
+        const { location } = portal;
         if (!isActive(this.sdk.getState())) return { success: false, message: 'Player state changed during travel.' };
+        if (leg.liveApproach) {
+            report?.('Using a reachable essence mine portal from the live map.');
+            return exitEssenceMine(this.sdk, arrival => confirmsTravelLanding(leg, arrival));
+        }
         const walked = await this._walkToRoute(approach.x, approach.z, 0, approach.level);
         if (!walked.success) return walked;
         const inspect = async () => (await this.sdk.scanNearbyLocs(8)).filter(loc =>
@@ -1193,15 +1201,21 @@ export class BotActions {
         report?.(`${option.text} at (${location.x}, ${location.z}) on floor ${location.level}.`);
         const sent = await this.sdk.sendInteractLoc(location.x, location.z, loc.id, option.opIndex);
         if (!sent.success) return sent;
+        const landed = (state: BotWorldState) => state.player && confirmsTravelLanding(leg, {
+            level: state.player.level, x: state.player.worldX, z: state.player.worldZ,
+        });
         try {
-            const state = await this.sdk.waitForCondition(next => !isActive(next) || at(next, landing), 7500);
-            if (isActive(state) && at(state, landing)) return { success: true, message: 'Transition completed.' };
+            const timeout = portal.kind === 'observed' ? 12_000 : 7500;
+            const state = await this.sdk.waitForCondition(next => !isActive(next) || !!landed(next), timeout);
+            if (isActive(state) && landed(state)) return { success: true, message: 'Transition completed.' };
         } catch (error) {
             throwIfExecutionAborted();
             if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
         }
         return { success: false, reason: 'unconfirmed_transition',
-            message: `Could not confirm the landing at (${landing.x}, ${landing.z}) on floor ${landing.level}.` };
+            message: portal.kind === 'fixed'
+                ? `Could not confirm the landing at (${portal.landing.x}, ${portal.landing.z}) on floor ${portal.landing.level}.`
+                : `Could not confirm a landing from ${portal.label}.` };
     }
 
     private async _walkToRoute(x: number, z: number, tolerance: number, expectedLevel?: number): Promise<ActionResult> {

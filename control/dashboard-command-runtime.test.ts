@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { BotActions } from '../sdk/actions';
-import type { BotSDK } from '../sdk';
+import { BotSDK } from '../sdk';
 import type { BotWorldState } from '../sdk/types';
 import { exactTradeOffer, resolveCommandItems, runFleetTrade, runFleetTravel, tradeCapacityIssue } from './dashboard-command-actions';
 import { dashboardCommands, parseFleetCommand } from './dashboard-commands';
@@ -65,39 +65,61 @@ test('travel verifies the exact destination tile on the intended floor', async (
     expect(progress).toContain('Travelling to Draynor Bank (3092, 3243).');
 });
 
-test.each([true, false])('travel confirms an essence portal exit before routing to Draynor (exit confirmed: %s)', async exited => {
-    const state = { inGame: true, player: { worldX: 2900, worldZ: 4810, level: 0, lifeId: 1, isDead: false } };
+test.each([
+    ['Aubury scatter tile', false, { worldX: 3253, worldZ: 3403, level: 0 }, ['portal', 'bank from 3253,3403']],
+    ['Cromperty scatter tile', false, { worldX: 2686, worldZ: 3322, level: 0 }, ['portal', 'bank from 2686,3322']],
+    ['live mine approach', true, { worldX: 2685, worldZ: 3323, level: 0 }, ['portal', 'bank from 2685,3323']],
+    ['Sedridor basement', false, { worldX: 3106, worldZ: 9572, level: 0 }, ['portal', 'ladder', 'bank from 3105,3162']],
+    ['no movement', false, null, null],
+    ['wrong floor', false, { worldX: 2684, worldZ: 3322, level: 1 }, null],
+    ['outside every landing area', false, { worldX: 2687, worldZ: 3322, level: 0 }, null],
+] as const)('Fleet travel from the essence mine handles %s', async (_label, liveApproach, landing, expectedSteps) => {
+    const state = { inGame: true, player: { worldX: 2889, worldZ: 4815, level: 0, lifeId: 1, isDead: false } };
     const steps: string[] = [];
-    const sdk = {
+    const sdk = new BotSDK({ botUsername: 'essence-route-test' });
+    const canRouteToTile = sdk.canRouteToTile.bind(sdk);
+    Object.assign(sdk, {
         getState: () => state,
+        canRouteToTile: (...args: Parameters<BotSDK['canRouteToTile']>) =>
+            liveApproach ? Promise.resolve(false) : canRouteToTile(...args),
         async scanNearbyLocs(radius: number) {
-            expect(radius).toBe(36);
-            return [{ id: 2492, x: 2902, z: 4814, level: 0, distance: 4, optionsWithIndex: [{ opIndex: 1 }] }];
+            expect(radius).toBe(liveApproach ? 36 : 8);
+            if (state.player.worldZ > 6400) {
+                return [{ id: 2148, x: 3103, z: 9576, level: 0, reachable: true, optionsWithIndex: [{ text: 'Climb-up', opIndex: 1 }] }];
+            }
+            return [{ id: 2492, x: 2889, z: 4813, level: 0, distance: 2, reachable: true, optionsWithIndex: [{ text: 'Use', opIndex: 1 }] }];
         },
         async sendInteractLoc(x: number, z: number, id: number, op: number) {
-            expect([x, z, id, op]).toEqual([2902, 4814, 2492, 1]);
-            steps.push('portal');
-            if (exited) Object.assign(state.player, { worldX: 3253, worldZ: 3401 });
+            if (id === 2492) {
+                expect([x, z, op, state.player.worldX, state.player.worldZ]).toEqual([2889, 4813, 1, 2889, liveApproach ? 4815 : 4814]);
+                steps.push('portal');
+                if (landing) Object.assign(state.player, landing);
+            } else {
+                expect([x, z, id, op]).toEqual([3103, 9576, 2148, 1]);
+                expect(steps).toEqual(['portal']);
+                steps.push('ladder');
+                Object.assign(state.player, { worldX: 3105, worldZ: 3162 });
+            }
             return { success: true };
         },
         async waitForCondition(ready: (snapshot: BotWorldState) => boolean) {
             if (!ready(state as BotWorldState)) throw new Error('waitForCondition timed out');
             return state;
         },
-    } as unknown as BotSDK;
+    });
     const bot = new BotActions(sdk);
-    Object.assign(bot, { async _walkToRoute(x: number, z: number) {
-        expect([state.player.worldX, state.player.worldZ]).toEqual([3253, 3401]);
-        steps.push('surface route');
+    Object.assign(bot, { async _walkToRoute(x: number, z: number, _tolerance: number, level: number) {
+        expect(level).toBe(state.player.level);
+        if (x === 3092 && z === 3243) steps.push(`bank from ${state.player.worldX},${state.player.worldZ}`);
         Object.assign(state.player, { worldX: x, worldZ: z });
         return { success: true };
     } });
     const run = runFleetTravel({ sdk, bot }, { action: 'travel', x: 3092, y: 3243, bank: true }, () => {});
-    if (exited) {
+    if (expectedSteps) {
         await expect(run).resolves.toMatchObject({ status: 'succeeded' });
-        expect(steps).toEqual(['portal', 'surface route']);
+        expect(steps).toEqual([...expectedSteps]);
     } else {
-        await expect(run).rejects.toThrow('Could not confirm that the essence mine portal');
+        await expect(run).rejects.toThrow('Could not confirm a landing from the essence mine portal');
         expect(steps).toEqual(['portal']);
     }
 });
