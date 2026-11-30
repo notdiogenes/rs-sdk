@@ -2948,6 +2948,13 @@
     const planSteps = planDialog.querySelector('#plan-steps');
     const planReviewSettings = planDialog.querySelector('#plan-review-settings');
     const planAdd = planDialog.querySelector('#plan-add');
+    const planCopy = planDialog.querySelector('#plan-copy');
+    const planCopyDialog = document.querySelector('#plan-copy-dialog');
+    const planCopySource = planCopyDialog.querySelector('#plan-copy-source');
+    const planCopyDetail = planCopyDialog.querySelector('#plan-copy-detail');
+    const planCopyStatus = planCopyDialog.querySelector('#plan-copy-status');
+    const planCopyCancel = planCopyDialog.querySelector('#plan-copy-cancel');
+    const planCopySubmit = planCopyDialog.querySelector('#plan-copy-submit');
     const planEdit = planDialog.querySelector('#plan-edit');
     const planNew = planDialog.querySelector('#plan-new');
     const planCancelEdit = planDialog.querySelector('#plan-cancel-edit');
@@ -2991,7 +2998,8 @@
     let planReviewBaseline;
     let registeredBot = false;
 
-    const planUrl = () => '/bots/activity?view=plan' + (planBot ? '&bot=' + encodeURIComponent(planBot) : '');
+    const planUrl = (bot = planBot) => '/bots/activity?view=plan' + (bot ? '&bot=' + encodeURIComponent(bot) : '');
+    const planCopySources = () => roster.filter(({ name, hasPlan }) => hasPlan && name !== planBot);
     function setNewBotGroups(groups, reset = false) {
         newBotRuntimeGroups = Array.isArray(groups) ? groups : undefined;
         for (const select of [planGroup, registerGroup]) {
@@ -3457,6 +3465,8 @@
         planSteps.inert = planSubmitting;
         planAdd.hidden = !editing || !!planReview;
         planAdd.disabled = planSubmitting || draft.length >= 12;
+        planCopy.hidden = !planBot || !editing || !!planReview || !planCopySources().length;
+        planCopy.disabled = planSubmitting || planReloading || planConflict;
         planEdit.hidden = !!editing || !planState;
         planEdit.disabled = planSubmitting || planReloading;
         planEdit.textContent = planState?.status === 'complete' && !canEditCompletePlan() ? 'New plan' : 'Edit plan';
@@ -4253,6 +4263,42 @@
         const index = last >= min && draft[last]?.finish.type === 'forever' ? last : draft.length;
         draft.splice(index, 0, expandedPlanStep);
         renderPlan(index, 'family');
+    });
+    planCopy.addEventListener('click', () => {
+        planCopySource.replaceChildren(new Option('Choose a bot', ''),
+            ...planCopySources().map(({ name }) => new Option(name, name)));
+        const firstEditable = planEditBase ? draftCurrentIndex() : 0;
+        setText(planCopyDetail, draft.length > firstEditable ? 'This replaces the editable activities in your draft.' : '');
+        setHidden(planCopyDetail, !planCopyDetail.textContent);
+        setText(planCopyStatus, '');
+        planCopyDialog.showModal();
+    });
+    planCopyCancel.addEventListener('click', () => planCopyDialog.close());
+    planCopyDialog.addEventListener('cancel', event => {
+        if (planCopySubmit.disabled) event.preventDefault();
+    });
+    planCopyDialog.querySelector('form').addEventListener('submit', async event => {
+        event.preventDefault();
+        if (planCopySubmit.disabled || !planCopySource.value) return;
+        const source = planCopySource.value;
+        planCopySubmit.disabled = planCopyCancel.disabled = planCopySource.disabled = true;
+        setText(planCopyStatus, `Loading ${source}’s plan…`);
+        try {
+            const { plan } = await request(planUrl(source));
+            if (!plan?.steps.length) throw new Error(`${source} has no activities to copy.`);
+            const firstEditable = planEditBase ? draftCurrentIndex() : 0;
+            if (firstEditable + plan.steps.length > 12) {
+                throw new Error('The copied activities and completed activities exceed the 12-activity limit.');
+            }
+            draft = [...draft.slice(0, firstEditable), ...plan.steps];
+            planCopyDialog.close();
+            setText(planError, `Copied activities from ${source}. Review them before saving.`);
+            renderPlan(firstEditable, 'heading');
+        } catch (error) {
+            setText(planCopyStatus, error.message);
+        } finally {
+            planCopySubmit.disabled = planCopyCancel.disabled = planCopySource.disabled = false;
+        }
     });
     planSteps.addEventListener('invalid', event => {
         // Native validation must be able to focus an invalid input in a collapsed step.
