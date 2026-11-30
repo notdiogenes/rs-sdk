@@ -3,7 +3,7 @@ import { BotActions } from '../../../sdk/actions';
 import { BotSDK } from '../../../sdk/index';
 import type { BotWorldState } from '../../../sdk/types';
 import { returnFromCrandor } from './dragon-slayer-return';
-import { crossBravekDoor, crossElenaCell, leaveRehnisonUpperFloor } from './plague-city';
+import { collectSnapeGrass, crossBravekDoor, crossElenaCell, leaveRehnisonUpperFloor } from './plague-city';
 import { visitDuke } from './rune-mysteries';
 import { enterGnomeStronghold, leaveGnomeStronghold } from '../gnome-stronghold';
 import { continueDialog, talkAt, type QuestContext } from './shared';
@@ -21,6 +21,85 @@ function dialogue(pages: string[]) {
 }
 
 const continuePage = 'Click here to continue';
+
+function snapeGrassFixture(magic = 1) {
+    const state = { inGame: true, tick: 0, player: { isDead: false, lifeId: 1, worldX: 2656, worldZ: 3283, level: 0 } };
+    const inventory: { id: number; count: number }[] = magic >= 33 ? [{ id: 556, count: 1 }, { id: 563, count: 1 }] : [];
+    const destinations: number[][] = [];
+    const success = { success: true, message: 'Observed.' };
+    const ctx = {
+        bot: {
+            async travelTo({ x, z, level }: { x: number; z: number; level: number }, { tolerance }: { tolerance: number }) {
+                destinations.push([x, z, level, tolerance]);
+                Object.assign(state.player, { worldX: x, worldZ: z, level });
+                return success;
+            },
+        },
+        sdk: {
+            getState: () => state,
+            getSkill: () => ({ level: magic }),
+            getInventory: () => inventory,
+            async waitForTicks(ticks: number) {
+                expect(ticks).toBeLessThanOrEqual(2);
+                state.tick += ticks;
+                return state;
+            },
+        },
+    } as unknown as QuestContext;
+    return { ctx, inventory, state, destinations, success };
+}
+
+test('Plague City allows a respawn after a late lost snape grass pickup', async () => {
+    const { ctx, inventory, state, destinations, success } = snapeGrassFixture();
+    const pickups: number[][] = [];
+    Object.assign(ctx.sdk, {
+        async scanGroundItems(radius: number) {
+            expect(radius).toBe(4);
+            if (state.tick === 298) return [{ id: 231, x: 2907, z: 3295, distance: 0 }];
+            if (state.tick === 328) return [{ id: 231, x: 2906, z: 3297, distance: 2 }];
+            return [];
+        },
+    });
+    Object.assign(ctx.bot, {
+        async pickupItem(item: { x: number; z: number }) {
+            pickups.push([item.x, item.z]);
+            if (pickups.length === 1) {
+                return { success: false, reason: 'taken_by_other', message: 'Snape grass was taken by someone else' };
+            }
+            inventory.push({ id: 231, count: 1 });
+            return success;
+        },
+    });
+
+    await collectSnapeGrass(ctx);
+    expect(destinations).toEqual([[2907, 3295, 0, 0]]);
+    expect(pickups).toEqual([[2907, 3295], [2906, 3297]]);
+    expect(state.tick).toBe(328);
+});
+
+test('Plague City can telegrab snape grass from the southern spawn after the northern search', async () => {
+    const { ctx, inventory, state, destinations, success } = snapeGrassFixture(33);
+    const casts: number[][] = [];
+    Object.assign(ctx.sdk, {
+        async scanGroundItems() {
+            return state.player.worldX === 2916 ? [{ id: 231, x: 2917, z: 3274, distance: 1 }] : [];
+        },
+        async sendSpellOnGroundItem(...args: number[]) {
+            casts.push(args);
+            return success;
+        },
+        async waitForCondition(check: () => boolean) {
+            inventory.push({ id: 231, count: 1 });
+            expect(check()).toBe(true);
+            return state;
+        },
+    });
+
+    await collectSnapeGrass(ctx);
+    expect(state.tick).toBe(300);
+    expect(destinations).toEqual([[2907, 3295, 0, 0], [2916, 3274, 0, 0]]);
+    expect(casts).toEqual([[2917, 3274, 231, 1168]]);
+});
 
 test('Plague City descends the Rehnison stairs from A Nomad’s stuck tile', async () => {
     const sdk = new BotSDK({ botUsername: 'plague-city-stair-test' });
