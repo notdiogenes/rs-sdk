@@ -8,6 +8,7 @@ const pipe = [2530, 9701] as const;
 const houseDoor = [2533, 3272] as const;
 const elenaGate = [2539, 9672] as const;
 const bravekDoor = [2530, 3314] as const;
+const rehnisonStairLanding = [2527, 3331] as const;
 const bank = [2656, 3283] as const;
 const gnomeLadder = [2466, 3495] as const;
 const strongholdGate = [2459, 3383] as const;
@@ -29,7 +30,8 @@ const inBasement = (ctx: QuestContext) => inArea(ctx, 2528, 2550, 9660, 9689);
 const inWest = (ctx: QuestContext) => inArea(ctx, 2490, 2557, 3260, 3340);
 const inHouse = (ctx: QuestContext) => inArea(ctx, 2530, 2540, 3265, 3271);
 const inRehnisons = (ctx: QuestContext) => inArea(ctx, 2525, 2536, 3329, 3336);
-const inBravek = (ctx: QuestContext) => inArea(ctx, 2530, 2540, 3310, 3318);
+const inBravek = (ctx: QuestContext) =>
+    ctx.sdk.getState()?.player?.level === 0 && inArea(ctx, 2530, 2540, 3310, 3318);
 const onGnomeFloor = (ctx: QuestContext) => ctx.sdk.getState()?.player?.level === 1 && inArea(ctx, 2444, 2485, 3485, 3520);
 const inStronghold = (ctx: QuestContext) => inArea(ctx, 2370, 2510, 3385, 3520);
 const inGrandTree = (ctx: QuestContext) => inArea(ctx, 2459, 2471, 3493, 3505);
@@ -182,7 +184,51 @@ async function cross(ctx: QuestContext, loc: readonly [number, number], ids: rea
     throw new Error(`Could not cross the Plague City passage at ${loc.join(', ')}.`);
 }
 
+export async function leaveRehnisonUpperFloor(ctx: QuestContext) {
+    if (inRehnisons(ctx) && ctx.sdk.getState()?.player?.level === 1) {
+        await travel(ctx, ...rehnisonStairLanding, 0);
+    }
+}
+
+export async function crossBravekDoor(ctx: QuestContext, entering: boolean) {
+    const { bot, sdk } = ctx;
+    const [inside, z] = bravekDoor;
+    const outside = inside - 1;
+    const arrived = () => {
+        const p = sdk.getState()?.player;
+        if (!p || p.isDead || p.level !== 0) return false;
+        return entering ? inBravek(ctx) : p.worldX === outside && p.worldZ === z;
+    };
+    if (arrived()) return true;
+    await walk(ctx, entering ? outside : inside, z, 0);
+    for (let attempt = 0; attempt < 4 && !arrived(); attempt++) {
+        const locs = await sdk.scanNearbyLocs(12);
+        if (arrived()) return true;
+        // The west-facing door shifts one tile west for three ticks while open.
+        const door = locs.find(loc => loc.level === 0 && loc.z === z && loc.id === 2528 && loc.x === inside);
+        const open = locs.some(loc => loc.level === 0 && loc.z === z && loc.id === 2529 && loc.x === outside);
+        if (open) {
+            await bot.walkTo(entering ? inside : outside, z, 0);
+        } else if (door) {
+            await bot.interactLoc(door, /^open$/i);
+            try {
+                await sdk.waitForCondition(() => arrived() || sdk.getDialog()?.isOpen === true, 4000);
+            } catch (error) {
+                if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
+            }
+            if (arrived()) return true;
+            if (sdk.getDialog()?.isOpen) {
+                await continueDialog(ctx);
+                return arrived();
+            }
+        }
+        if (!arrived()) await sdk.waitForTicks(1);
+    }
+    return arrived();
+}
+
 async function accessBravek(ctx: QuestContext) {
+    if (inBravek(ctx)) return;
     const { bot, sdk } = ctx;
     const clerkChoices = [/^i need permission to enter a plague house\.$/i, /^this is urgent though!$/i];
     await walk(ctx, 2529, 3317, 0);
@@ -204,15 +250,13 @@ async function accessBravek(ctx: QuestContext) {
             }
             await sdk.waitForTicks(2);
         }
-        await walk(ctx, 2529, 3314, 0);
-        await interact(ctx, ...bravekDoor, [2528]);
-        if (inBravek(ctx)) return;
+        if (await crossBravekDoor(ctx, true)) return;
         await walk(ctx, 2529, 3317, 0);
     }
     if (!inBravek(ctx)) throw new Error('The clerk did not admit the bot to Bravek’s office.');
 }
 
-await runToolkitQuest('Plague City', journal, async ctx => {
+async function plagueCity(ctx: QuestContext) {
     const { bot, sdk } = ctx;
     const edmond = (choices: RegExp[] = []) => talkAt(ctx, 2568, 3334, /^edmond$/i, choices);
     const present = (id: number) => hasItem(ctx, id);
@@ -300,17 +344,11 @@ await runToolkitQuest('Plague City', journal, async ctx => {
     if (progress === 22) {
         questPhase('plague-city-milli', 'Asking Milli upstairs where Elena was taken');
         if (!inRehnisons(ctx)) await cross(ctx, [2531, 3328], [2537], () => inRehnisons(ctx), [2531, 3327]);
-        if (sdk.getState()?.player?.level === 0) {
-            await walk(ctx, 2527, 3332, 2);
-            await changeFloor(ctx, 'up', 2527, 3332, 2);
-        }
+        if (sdk.getState()?.player?.level === 0) await travel(ctx, ...rehnisonStairLanding, 0, 1);
         await talkAt(ctx, 2531, 3330, /^milli rehnison$/i, [], 8_000);
         progress = await refresh();
     }
-    if (inRehnisons(ctx) && sdk.getState()?.player?.level === 1) {
-        await walk(ctx, 2527, 3332, 2);
-        await changeFloor(ctx, 'down', 2527, 3332, 2);
-    }
+    await leaveRehnisonUpperFloor(ctx);
     if (progress === 23) {
         questPhase('plague-city-mourner', 'Asking the mourner about permission to enter the plague house');
         await walk(ctx, 2533, 3273, 0);
@@ -320,7 +358,7 @@ await runToolkitQuest('Plague City', journal, async ctx => {
     if (progress < 27 || (progress === 27 && !inBasement(ctx) && !present(1503))) {
         questPhase('plague-city-warrant', 'Getting the plague house warrant from Bravek');
         if (progress < 26) await accessBravek(ctx);
-        else await cross(ctx, bravekDoor, [2528], () => inBravek(ctx), [2529, 3314]);
+        else if (!await crossBravekDoor(ctx, true)) throw new Error('Could not enter Bravek’s office through its door.');
         if (progress < 26) await talkAt(ctx, 2536, 3314, /^bravek$/i, [/this is really important though/i, /do you know what is in the cure/i]);
         if (progress < 27 && !present(1504) && sdk.findInventoryItem(/^chocolaty milk$/i) && sdk.findInventoryItem(/^snape grass$/i)) {
             await useTogether(ctx, /^chocolaty milk$/i, /^snape grass$/i);
@@ -331,7 +369,7 @@ await runToolkitQuest('Plague City', journal, async ctx => {
         await sdk.waitForCondition(() => present(1503), 8_000);
         progress = await refresh();
     }
-    if (inBravek(ctx)) await cross(ctx, bravekDoor, [2528], () => !inBravek(ctx));
+    if (inBravek(ctx) && !await crossBravekDoor(ctx, false)) throw new Error('Could not leave Bravek’s office through its door.');
 
     if (progress < 28) {
         questPhase('plague-city-rescue', 'Finding the cellar key and freeing Elena');
@@ -378,4 +416,6 @@ await runToolkitQuest('Plague City', journal, async ctx => {
     if (!read.success) throw new Error(read.message);
     await continueDialog(ctx);
     await sdk.waitForCondition(state => !state.inventory.some(item => item.id === 1505), 10_000);
-});
+}
+
+if (import.meta.main) await runToolkitQuest('Plague City', journal, plagueCity);
