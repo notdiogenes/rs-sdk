@@ -3,6 +3,7 @@ import { BotActions } from '../../../sdk/actions';
 import { BotSDK } from '../../../sdk/index';
 import type { BotWorldState } from '../../../sdk/types';
 import { returnFromCrandor } from './dragon-slayer-return';
+import { crossBravekDoor, leaveRehnisonUpperFloor } from './plague-city';
 import { visitDuke } from './rune-mysteries';
 import { enterGnomeStronghold, leaveGnomeStronghold } from '../gnome-stronghold';
 import { continueDialog, talkAt, type QuestContext } from './shared';
@@ -20,6 +21,100 @@ function dialogue(pages: string[]) {
 }
 
 const continuePage = 'Click here to continue';
+
+test('Plague City descends the Rehnison stairs from A Nomad’s stuck tile', async () => {
+    const sdk = new BotSDK({ botUsername: 'plague-city-stair-test' });
+    const bot = new BotActions(sdk);
+    const player = { worldX: 2530, worldZ: 3332, level: 1, lifeId: 1, isDead: false };
+    const state = { inGame: true, tick: 1, player } as BotWorldState;
+    const success = { success: true, message: 'Observed.' };
+    Object.assign(sdk, {
+        getState: () => state,
+        scanNearbyLocs: async () => [{ id: 2540, x: 2527, z: 3332, level: 1, reachable: true,
+            optionsWithIndex: [{ text: 'Climb-down', opIndex: 1 }] }],
+        async sendInteractLoc(x: number, z: number, id: number, op: number) {
+            expect([x, z, id, op]).toEqual([2527, 3332, 2540, 1]);
+            expect(player).toMatchObject({ worldX: 2527, worldZ: 3331, level: 1 });
+            Object.assign(player, { worldX: 2527, worldZ: 3331, level: 0 });
+            return success;
+        },
+        async waitForCondition(check: (value: BotWorldState) => boolean) {
+            expect(check(state)).toBe(true);
+            return state;
+        },
+    });
+    Object.assign(bot, {
+        async _walkToRoute(worldX: number, worldZ: number, tolerance: number, level: number) {
+            expect([worldX, worldZ, tolerance, level]).toEqual([2527, 3331, 0, player.level]);
+            Object.assign(player, { worldX, worldZ });
+            return success;
+        },
+    });
+
+    await leaveRehnisonUpperFloor({ bot, sdk });
+    expect(player).toMatchObject({ worldX: 2527, worldZ: 3331, level: 0 });
+}, 20_000);
+
+test.each([true, false])('Bravek’s door crosses a temporary opening (entering: %s)', async entering => {
+    const startX = entering ? 2529 : 2530;
+    const endX = entering ? 2530 : 2529;
+    const player = { worldX: startX, worldZ: 3314, level: 0, isDead: false };
+    const success = { success: true, message: 'Observed.' };
+    let scans = 0;
+    const walks: number[] = [];
+    const ctx = {
+        bot: {
+            async walkTo(x: number, z: number, tolerance: number) {
+                expect([z, tolerance]).toEqual([3314, 0]);
+                walks.push(x);
+                player.worldX = x;
+                return success;
+            },
+            async interactLoc() {
+                throw new Error('The open door has no interaction option');
+            },
+        },
+        sdk: {
+            getState: () => ({ player }),
+            scanNearbyLocs: async () => ++scans === 1 ? [] : [{ id: 2529, x: 2529, z: 3314, level: 0 }],
+            waitForTicks: async () => {},
+        },
+    } as unknown as QuestContext;
+
+    expect(await crossBravekDoor(ctx, entering)).toBe(true);
+    expect(walks).toEqual([startX, endX]);
+    expect(scans).toBe(2);
+});
+
+test('Bravek’s closed door waits for the server’s crossing before returning', async () => {
+    const player = { worldX: 2529, worldZ: 3314, level: 0, isDead: false };
+    const door = { id: 2528, x: 2530, z: 3314, level: 0 };
+    const success = { success: true, message: 'Observed.' };
+    const ctx = {
+        bot: {
+            walkTo: async () => success,
+            async interactLoc(target: typeof door, option: RegExp) {
+                expect(target).toBe(door);
+                expect(option.test('Open')).toBe(true);
+                expect(player.worldX).toBe(2529);
+                return success;
+            },
+        },
+        sdk: {
+            getState: () => ({ player }),
+            getDialog: () => undefined,
+            scanNearbyLocs: async () => [door],
+            async waitForCondition(check: () => boolean) {
+                expect(check()).toBe(false);
+                player.worldX = 2530;
+                expect(check()).toBe(true);
+                return { player };
+            },
+        },
+    } as unknown as QuestContext;
+
+    expect(await crossBravekDoor(ctx, true)).toBe(true);
+});
 
 test('accepts a dialogue that closes after exactly 24 clicks', async () => {
     const { ctx, clicked } = dialogue(Array(24).fill(continuePage));
