@@ -169,8 +169,8 @@ button:disabled{opacity:.6;cursor:default}
   .skill-stat{padding-inline:6px}
   .skill-stat dd{inset-inline-end:6px}
 }
-#inventory-status{min-height:1.35em;font-size:12px;margin-bottom:12px}
-#inventory-status[data-state=warning]{color:var(--amber)}
+#inventory-status,#equipment-status{min-height:1.35em;font-size:12px;margin-bottom:12px}
+#inventory-status[data-state=warning],#equipment-status[data-state=warning]{color:var(--amber)}
 .inventory-header-actions{display:flex;gap:6px;flex:none}
 .inventory-header-actions button{display:inline-grid;place-items:center;min-width:38px;min-height:38px}
 .inventory-action-icon{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
@@ -188,7 +188,7 @@ button:disabled{opacity:.6;cursor:default}
 #command-dialog button[aria-disabled=true]{opacity:.55;cursor:default}
 #command-dialog button[aria-disabled=true]:hover{background:#26231e}
 @media(prefers-reduced-motion:no-preference){
-  #inventory-refresh[aria-busy=true] .inventory-action-icon{animation:inventory-spin .8s linear infinite}
+  .workspace-stock-controls button[aria-busy=true] .inventory-action-icon{animation:inventory-spin .8s linear infinite}
 }
 @keyframes inventory-spin{to{transform:rotate(360deg)}}
 .inventory-read-only{margin-top:8px}
@@ -233,6 +233,10 @@ button:disabled{opacity:.6;cursor:default}
 .bank-grid{display:grid;grid-template-columns:repeat(var(--bank-columns),minmax(46px,1fr));gap:4px;
   margin:0;padding:8px;list-style:none}
 .bank-grid .inventory-quantity{top:2px;left:2px}
+.equipment-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:6px;margin:0;padding:0;list-style:none}
+.equipment-grid li{display:flex;align-items:center;gap:9px;min-width:0;padding:6px;background:#28231e;border:1px solid #493a2c;border-radius:6px}
+.equipment-grid strong{display:block;color:#efeae0;font-size:13px;overflow-wrap:anywhere}
+.equipment-slot-label{display:block;color:var(--muted);font-size:12px}
 #audit-dialog{max-width:min(1140px,calc(100vw - 24px));height:91dvh;max-height:91dvh;overflow:hidden;background:#1b1b18}
 #audit-dialog .dialog-body{display:flex;flex-direction:column;height:100%;padding:0}
 .audit-chrome{flex:none;max-height:65%;overflow:auto;background:#24231f;border-bottom:1px solid var(--line);padding:16px 22px 11px}

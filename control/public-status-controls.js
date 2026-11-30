@@ -59,6 +59,11 @@
     let bankVersion = 0;
     let banksOverviewVersion = 0;
     let bankItems = [];
+    const equipmentStatus = document.querySelector('#equipment-status');
+    const equipmentItems = document.querySelector('#equipment-items');
+    const equipmentRefresh = document.querySelector('#equipment-refresh');
+    let equipmentVersion = 0;
+    let wornItems = [];
     let workspaceTab = 'inventory';
     const workspaceTabs = [...document.querySelectorAll('.workspace-tabs [role="tab"]')];
     const workspaceSearch = document.querySelector('#workspace-item-search');
@@ -450,6 +455,11 @@
     // The game bank_main:inv component uses 8 columns and 72 scrollable rows.
     const bankColumns = 8;
     const bankRows = 72;
+    // Worn inventory slots from the game's equip constants.
+    const equipmentSlots = {
+        0: 'Head', 1: 'Cape', 2: 'Neck', 3: 'Weapon', 4: 'Body', 5: 'Shield',
+        7: 'Legs', 9: 'Hands', 10: 'Feet', 12: 'Ring', 13: 'Ammo',
+    };
 
     async function showBankOverview() {
         const version = ++banksOverviewVersion;
@@ -507,6 +517,17 @@
             bankDetail.hidden = true;
             return;
         }
+        if (workspaceTab === 'equipment') {
+            const shown = filtering ? wornItems.filter(matchesWorkspaceSearch) : wornItems;
+            equipmentItems.innerHTML = shown.map(item => `<li>
+                <span class="inventory-preview" aria-hidden="true">${itemSprite(item)}</span>
+                <div><span class="equipment-slot-label">${equipmentSlots[item.slot] ?? `Slot ${item.slot + 1}`}</span>
+                <strong>${escape(item.name)}${item.count > 1 ? ` × ${number(item.count)}` : ''}</strong></div>
+            </li>`).join('');
+            equipmentItems.hidden = !shown.length;
+            workspaceNoItems.hidden = !filtering || !wornItems.length || shown.length > 0;
+            return;
+        }
         for (const cell of inventoryItems.children) {
             const slot = cell.firstElementChild?.dataset.inventorySlot;
             cell.hidden = filtering && !matchesWorkspaceSearch(inventoryBySlot.get(Number(slot)));
@@ -550,6 +571,41 @@
         }
     }
 
+    async function showEquipment(name) {
+        const version = ++equipmentVersion;
+        wornItems = [];
+        equipmentItems.replaceChildren();
+        equipmentItems.hidden = true;
+        workspaceNoItems.hidden = true;
+        delete equipmentStatus.dataset.state;
+        equipmentStatus.textContent = 'Loading worn equipment…';
+        equipmentRefresh.setAttribute('aria-busy', 'true');
+        equipmentRefresh.setAttribute('aria-disabled', 'true');
+        try {
+            const snapshot = await request('/bots/activity?view=equipment&bot=' + encodeURIComponent(name));
+            if (!commandDialog.open || version !== equipmentVersion) return;
+            if (snapshot.availability !== 'live') {
+                equipmentStatus.dataset.state = 'warning';
+                equipmentStatus.textContent = snapshot.availability === 'offline' ? 'Bot offline'
+                    : snapshot.availability === 'stale' ? 'No recent equipment data' : 'Worn equipment is unavailable';
+                return;
+            }
+            wornItems = snapshot.items.sort((a, b) => a.slot - b.slot);
+            equipmentStatus.textContent = wornItems.length ? `Updated ${labelTime(snapshot.capturedAt)}` : 'No equipment worn.';
+            if (workspaceTab === 'equipment') filterWorkspaceStock();
+        } catch (error) {
+            if (!commandDialog.open || version !== equipmentVersion) return;
+            equipmentStatus.dataset.state = 'warning';
+            equipmentStatus.textContent = error.status === 401 ? 'Sign in again to view worn equipment'
+                : 'Couldn’t load worn equipment. Try refreshing.';
+        } finally {
+            if (version === equipmentVersion) {
+                equipmentRefresh.removeAttribute('aria-busy');
+                equipmentRefresh.removeAttribute('aria-disabled');
+            }
+        }
+    }
+
     function showWorkspaceTab(tab, focus = false) {
         workspaceTab = tab;
         workspaceSearch.value = '';
@@ -562,8 +618,10 @@
             if (chosen && focus) button.focus();
         }
         inventoryRefresh.hidden = tab !== 'inventory';
+        equipmentRefresh.hidden = tab !== 'equipment';
         dismissInventoryDrop();
         if (tab === 'bank') void showBank(inventoryBot);
+        else if (tab === 'equipment') void showEquipment(inventoryBot);
         else {
             filterWorkspaceStock();
             if (!inventoryPending) void loadInventory();
@@ -896,6 +954,9 @@
             showInventoryAction();
             void loadInventory();
         });
+        equipmentRefresh.addEventListener('click', () => {
+            if (equipmentRefresh.getAttribute('aria-disabled') !== 'true') void showEquipment(inventoryBot);
+        });
         inventoryEat.addEventListener('click', () => void runInventoryAction('eat'));
         inventoryDrop.addEventListener('click', stageInventoryDrop);
         inventoryDropCancel.addEventListener('click', () => dismissInventoryDrop(true));
@@ -913,6 +974,7 @@
         commandDialog.addEventListener('close', () => {
             inventoryVersion++;
             bankVersion++;
+            equipmentVersion++;
             dismissInventoryDrop();
         });
         banksDialog.addEventListener('close', () => { banksOverviewVersion++; });
@@ -928,19 +990,23 @@
             void openCommandWorkspace(account.dataset.bankAccount, 'bank', true);
         });
         workspaceSearch.addEventListener('input', filterWorkspaceStock);
-        for (const tab of workspaceTabs) {
-            const name = tab.id === 'workspace-bank-tab' ? 'bank' : 'inventory';
+        const tabNames = workspaceTabs.map(tab => tab.getAttribute('aria-controls').slice('workspace-'.length));
+        for (const [index, tab] of workspaceTabs.entries()) {
+            const name = tabNames[index];
             tab.addEventListener('click', () => {
                 if (workspaceTab !== name) showWorkspaceTab(name);
             });
             tab.addEventListener('keydown', event => {
                 if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
                 event.preventDefault();
-                const next = event.key === 'Home' ? 'inventory' : event.key === 'End' ? 'bank' : name === 'bank' ? 'inventory' : 'bank';
-                showWorkspaceTab(next, true);
+                const offset = event.key === 'ArrowLeft' ? -1 : 1;
+                const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabNames.length - 1
+                    : (index + offset + tabNames.length) % tabNames.length;
+                showWorkspaceTab(tabNames[next], true);
             });
         }
         bankPanel.addEventListener('load', showLoadedSprite, true);
+        equipmentItems.addEventListener('load', showLoadedSprite, true);
         bankPanel.addEventListener('click', event => {
             const slot = event.target.closest('[data-bank-slot]');
             if (!slot) return;
@@ -974,7 +1040,7 @@
                 document.querySelector(`[data-sort="${key}"]`)?.focus();
                 return;
             }
-            if (button !== banks && !button.matches('[data-bank], [data-inventory], [data-skill-stats], [data-unlock]')) return;
+            if (button !== banks && !button.matches('[data-bank], [data-inventory], [data-equipment], [data-skill-stats], [data-unlock]')) return;
             await sessionReady;
             if (!signedIn) {
                 openSignIn(button.hasAttribute('data-unlock') ? undefined : button);
@@ -990,6 +1056,7 @@
             }
             if (button === banks) openBanks();
             else if (button.dataset.bank) void openCommandWorkspace(button.dataset.bank, 'bank');
+            else if (button.dataset.equipment) void openCommandWorkspace(button.dataset.equipment, 'equipment');
         });
         scheduleRefresh();
     }

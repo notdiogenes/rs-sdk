@@ -71,6 +71,7 @@ export type DashboardWorkerApiRuntime = {
     monitor: RuntimeMethods<Pick<ReturnType<typeof createDashboardMonitor>, 'read'>>;
     managedWorkers(): RuntimeMethods<Pick<BotWorker, 'monitorTimeline'>>[];
     inventory(profile: ManagedProfile): Promise<object>;
+    equipment(profile: ManagedProfile): Promise<object>;
     inventoryController(profile: ManagedProfile): Promise<((command: InventoryCommand) => Promise<Response>) | undefined>;
     parseInventoryCommand: typeof parseInventoryCommand;
     recordStats: ((bot: string) => Awaitable<Pick<ReturnType<ReturnType<typeof dashboardFleetStats>>, 'bank'>>) &
@@ -476,7 +477,7 @@ function editSteps(value: unknown, saved: Step[], allowEmpty = false) {
 }
 
 export async function handleWorkerRequest(request: Request, runtime: DashboardWorkerApiRuntime) {
-    const { botProfile, demo, sessions, snapshot, monitor, managedWorkers, inventory, inventoryController,
+    const { botProfile, demo, sessions, snapshot, monitor, managedWorkers, inventory, inventoryController, equipment,
         botDiagnostics, diagnostics, dashboardQuestPoints, recordStats, parseInventoryCommand,
         handlePrimaryActivity, handleBotActivity } = runtime;
     const { pathname, searchParams } = new URL(request.url);
@@ -574,6 +575,19 @@ export async function handleWorkerRequest(request: Request, runtime: DashboardWo
                 return reply({ error: request.method === 'POST'
                     ? 'The inventory action could not be confirmed. Check the inventory before retrying.'
                     : 'Current inventory is temporarily unavailable.' }, 503);
+            }
+        }
+        if (view === 'equipment') {
+            const headers = { 'Cache-Control': 'no-store' };
+            if (request.method !== 'GET') return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET' } });
+            if (!session) return Response.json({ error: 'Sign in to view worn equipment.' }, { status: 401, headers });
+            const authenticated = { ...headers, 'Set-Cookie': session };
+            try {
+                const profile = bot && await botProfile(bot);
+                if (!profile) return Response.json({ error: 'Bot profile not found.' }, { status: 404, headers: authenticated });
+                return Response.json(await equipment(profile), { headers: authenticated });
+            } catch {
+                return Response.json({ error: 'Worn equipment is temporarily unavailable.' }, { status: 503, headers: authenticated });
             }
         }
         if (view === 'bank' || view === 'banks') {
