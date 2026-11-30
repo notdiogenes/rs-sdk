@@ -28,7 +28,7 @@ const defaultGoal: MeleeGoal = { type: 'melee-levels', levels: { Attack: 99, Str
 type Player = NonNullable<BotWorldState['player']>;
 const near = (tile: { x: number; z: number }, x: number, z: number, tolerance: number) =>
     Math.max(Math.abs(tile.x - x), Math.abs(tile.z - z)) <= tolerance;
-const underground = (p: Player) => p.level === 0 && p.worldX >= 3072 && p.worldX <= 3140 && p.worldZ >= 9800 && p.worldZ <= 9900;
+const underground = (p: Player) => p.level === 0 && p.worldX >= 3072 && p.worldX <= 3155 && p.worldZ >= 9800 && p.worldZ <= 9919;
 const inShed = (p: Player) => p.level === 0 && p.worldX >= 3115 && p.worldX <= 3117 && p.worldZ >= 3450 && p.worldZ <= 3453;
 const samePile = (a: GroundItem, b: Pick<GroundItem, 'id' | 'x' | 'z'>) => a.id === b.id && a.x === b.x && a.z === b.z;
 
@@ -119,6 +119,7 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
         phase('hill-giant-bank', 'Banking loot and restocking at Edgeville Bank');
         await travel(edgevilleBank, 2);
         await equipBest();
+        phase('hill-giant-bank', 'Depositing loot and withdrawing food at Edgeville Bank');
         const opened = await bot.openBank();
         requireSuccess(opened);
         try {
@@ -313,7 +314,13 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
         auditEvent(killed ? 'milestone' : 'result', killed ? 'hill-giant-killed' : 'hill-giant-fight-ended', {
             index: target.index, elapsedMs: Math.round(performance.now() - started), after: auditFrame(after),
         });
-        if (killed) await loot(lastTarget);
+        if (killed) {
+            // A dead target can disappear before the client's combat flag clears.
+            await sdk.waitForCondition(next => !!next.player &&
+                (next.player.isDead || next.player.lifeId !== lifeId || !next.player.combat.inCombat), 10_000);
+            currentPlayer();
+            await loot(lastTarget);
+        }
     }
 }
 
