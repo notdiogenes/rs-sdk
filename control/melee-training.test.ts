@@ -3,7 +3,7 @@ import type { ScriptContext } from '../sdk/runner';
 import type { BankItem, BotWorldState, CombatStyleState, GroundItem, InventoryItem, NearbyLoc, NearbyNpc, SkillState } from '../sdk/types';
 import { nextWork, parseSteps } from './dashboard-plan';
 import { taskEnvironment } from './dashboard-worker-policy';
-import { meleeWeaponScore, stackableLoot } from './melee-equipment';
+import { meleeEquipmentUpgrades, meleeWeaponScore, stackableLoot } from './melee-equipment';
 import { trainHillGiants } from './tasks/train-hill-giants';
 import { meleeTargetSkills, meleeTrainingStyle, parseMeleeGoal } from './melee-training';
 import { trainCows } from './tasks/train-cows';
@@ -172,14 +172,15 @@ const groundItem = (id: number, name: string, x = 3117, z = 9843): GroundItem =>
 const npc = { id: 117, index: 6, x: 3117, z: 9843, tileX: 3117, tileZ: 9843, distance: 1,
     hp: 35, inCombat: false, reachable: true } as NearbyNpc;
 
-function gameFixture(keyInBank: boolean) {
+function gameFixture(keyInBank: boolean, sharkNotes = 0) {
     const calls: (string | number)[] = [];
     const player = { worldX: 3258, worldZ: 3261, level: 0, lifeId: 1, hp: 92, maxHp: 92, isDead: false,
         combat: { inCombat: false, targetIndex: -1, targetType: 'none', lastDamageTick: -1 } } as NonNullable<BotWorldState['player']>;
     const skills = ['Attack', 'Strength', 'Defence', 'Hitpoints'].map(name => ({ name, baseLevel: 92, level: 92, experience: 4000 }));
     const inventory: InventoryItem[] = [];
-    const equipment = [backpackItem(3, 1277, 'Bronze sword')];
-    const bank: BankItem[] = [{ slot: 0, id: 385, name: 'Shark', count: 10 }];
+    const equipment = [backpackItem(3, 1277, 'Bronze sword'), backpackItem(0, 1139, 'Bronze med helm'),
+        backpackItem(5, 1171, 'Wooden shield')];
+    const bank: BankItem[] = sharkNotes ? [] : [{ slot: 0, id: 385, name: 'Shark', count: 10 }];
     if (keyInBank) bank.push({ slot: 1, id: 983, name: 'Brass key', count: 1 });
     let trapdoorOpen = false;
     let attacked = false;
@@ -192,14 +193,21 @@ function gameFixture(keyInBank: boolean) {
     let loot: GroundItem[] = [];
     let buried = 0;
     const loc = (id: number, x: number, z: number) => ({ id, x, z, level: 0 }) as NearbyLoc;
-    const locs = () => [loc(trapdoorOpen ? 1570 : 1568, 3097, 3468), loc(1804, 3115, 3450), loc(1754, 3116, 3452)];
+    const locs = () => [loc(trapdoorOpen ? 1570 : 1568, 3097, 3468), loc(1804, 3115, 3450),
+        loc(1754, 3116, 3452), loc(1755, 3116, 9852)];
     const state = () => ({
-        inGame: true, tick, player, inventory, equipment, skills, groundItems: loot, nearbyLocs: locs(),
+        inGame: true, tick, player, inventory, equipment, skills, bank: { items: bank }, groundItems: loot, nearbyLocs: locs(),
         nearbyNpcs: player.worldZ >= 9800 && !attacked ? [npc] : [], combatEvents: [],
         combatStyle: { currentStyle: 0, styles: [{ index: 0, type: 'Accurate', trainsSkills: ['Attack'] }] },
     }) as unknown as BotWorldState;
     let slot = 0;
     const move = (x: number, z: number) => Object.assign(player, { worldX: x, worldZ: z });
+    if (sharkNotes) {
+        // Fully stocked with fallback food and spare slots, so only the notes should trigger this bank trip.
+        move(3116, 9851);
+        inventory.push({ ...backpackItem(slot++, 386, 'Shark', 'Use'), count: sharkNotes }, backpackItem(slot++, 983, 'Brass key', 'Use'));
+        for (let i = 0; i < 4; i++) inventory.push(backpackItem(slot++, 2309, 'Bread', 'Eat'));
+    }
     const sdk = {
         waitForReady() {}, getState: state, getStateAge: () => 0, getInventory: () => inventory, getEquipment: () => equipment,
         getSkill: (name: string) => skills.find(skill => skill.name === name), getBankItems: () => bank,
@@ -217,9 +225,11 @@ function gameFixture(keyInBank: boolean) {
         async sendUseItemOnLoc(itemSlot: number, x: number, z: number, id: number) {
             expect(inventory.find(item => item.slot === itemSlot)?.id).toBe(983);
             expect([x, z, id]).toEqual([3115, 3450, 1804]);
-            expect([player.worldX, player.worldZ]).toEqual([3115, 3449]);
-            calls.push('unlock shed');
-            move(x, z);
+            expect(player.worldX).toBe(3115);
+            const entering = player.worldZ === 3449;
+            expect(player.worldZ).toBe(entering ? 3449 : 3450);
+            calls.push(entering ? 'unlock shed' : 'leave shed');
+            move(x, entering ? z : z - 1);
             return success;
         },
         async sendUseItem(itemSlot: number) {
@@ -239,8 +249,22 @@ function gameFixture(keyInBank: boolean) {
         },
         async openBank() { return success; },
         async closeBank() { return success; },
-        async withdrawItem(item: BankItem, amount: number) {
+        async depositItem(item: InventoryItem, amount: number) {
+            const matching = inventory.filter(entry => entry.id === item.id);
+            const deposited = matching.reduce((sum, entry) => sum + entry.count, 0);
+            expect(amount).toBe(-1);
+            calls.push('deposit ' + item.id, deposited);
+            for (const entry of matching) inventory.splice(inventory.indexOf(entry), 1);
+            const id = item.id === 386 ? 385 : item.id;
+            const stored = bank.find(entry => entry.id === id);
+            if (stored) stored.count += deposited;
+            else bank.push({ id, name: item.name, count: deposited, slot: bank.length });
+            return success;
+        },
+        async withdrawItem(item: BankItem, amount: number, options?: { asNote: boolean }) {
             calls.push(item.name, amount);
+            if (item.id === 385) expect(options).toEqual({ asNote: false });
+            item.count -= amount;
             for (let i = 0; i < amount; i++) inventory.push(backpackItem(slot++, item.id, item.name, item.id === 385 ? 'Eat' : 'Use'));
             return success;
         },
@@ -249,6 +273,7 @@ function gameFixture(keyInBank: boolean) {
             calls.push(target.id);
             if (target.id === 1568) trapdoorOpen = true;
             if (target.id === 1570 || target.id === 1754) move(target.x, target.z + 6400);
+            if (target.id === 1755) move(target.x, target.z - 6400);
             return success;
         },
         async pickupItem(item: GroundItem) {
@@ -258,8 +283,10 @@ function gameFixture(keyInBank: boolean) {
             return success;
         },
         async equipItem(item: InventoryItem) {
-            inventory.splice(inventory.indexOf(item), 1, { ...equipment[0]!, slot: item.slot });
-            equipment[0] = { ...item, slot: 3 };
+            const equipmentSlot = item.id === 1153 ? 0 : item.id === 1191 ? 5 : 3;
+            const previous = equipment.findIndex(entry => entry.slot === equipmentSlot);
+            inventory.splice(inventory.indexOf(item), 1, { ...equipment[previous]!, slot: item.slot });
+            equipment[previous] = { ...item, slot: equipmentSlot };
             return success;
         },
         async attack() {
@@ -270,12 +297,12 @@ function gameFixture(keyInBank: boolean) {
             loot = [groundItem(532, 'Big bones'), groundItem(225, 'Limpwurt root'), groundItem(1623, 'Uncut sapphire'),
                 groundItem(1462, 'Nature talisman'), groundItem(561, 'Nature rune'), groundItem(884, 'Iron arrow'),
                 groundItem(995, 'Coins'), groundItem(1295, 'Steel longsword'), groundItem(1917, 'Beer'),
-                groundItem(199, 'Unidentified herb')];
+                groundItem(199, 'Unidentified herb'), groundItem(1153, 'Iron full helm'), groundItem(1191, 'Iron kiteshield')];
             skills[0]!.baseLevel++;
             return success;
         },
     };
-    return { context: { sdk, bot } as unknown as ScriptContext, calls, inventory, equipment, buried: () => buried };
+    return { context: { sdk, bot } as unknown as ScriptContext, calls, inventory, equipment, bank, buried: () => buried };
 }
 
 for (const keyInBank of [false, true]) {
@@ -287,9 +314,32 @@ for (const keyInBank of [false, true]) {
             : ['Shark', 4, 1568, 1570, 'Brass key']);
         expect(buried()).toBe(1);
         expect(inventory.map(item => item.name).sort()).toEqual([
-            'Brass key', 'Bronze sword', 'Coins', 'Iron arrow', 'Limpwurt root', 'Nature rune', 'Nature talisman',
-            'Shark', 'Shark', 'Shark', 'Shark', 'Uncut sapphire', 'Unidentified herb',
+            'Brass key', 'Bronze med helm', 'Bronze sword', 'Coins', 'Iron arrow', 'Limpwurt root', 'Nature rune', 'Nature talisman',
+            'Shark', 'Shark', 'Shark', 'Shark', 'Uncut sapphire', 'Unidentified herb', 'Wooden shield',
         ]);
-        expect(equipment[0]?.name).toBe('Steel longsword');
+        expect(equipment.map(item => item.name)).toEqual(['Steel longsword', 'Iron full helm', 'Iron kiteshield']);
     });
 }
+
+
+test('a traded stack triggers banking from the dungeon and replenishes four unnoted sharks', async () => {
+    const { context, calls, inventory, bank } = gameFixture(false, 1500);
+    await trainHillGiants(context, undefined, { type: 'melee-levels', levels: { Attack: 93 }, style: 'Balanced' });
+    expect(calls.slice(0, 10)).toEqual([1755, 'leave shed', 'deposit 386', 1500, 'deposit 2309', 4, 'Shark', 4, 'unlock shed', 1754]);
+    expect(bank.find(item => item.id === 385)?.count).toBe(1496);
+    expect(inventory.filter(item => item.id === 385)).toHaveLength(4);
+    expect(inventory.filter(item => item.id === 983)).toHaveLength(1);
+    expect(inventory.some(item => item.id === 386 || item.id === 2309)).toBe(false);
+});
+
+test('armour comparisons preserve better worn gear and respect Defence and two-handed weapons', () => {
+    const context = {
+        sdk: { getSkill: () => ({ baseLevel: 20 }),
+            getEquipment: () => [backpackItem(0, 1157, 'Steel full helm'), backpackItem(3, 1319, 'Rune 2h sword')] },
+    } as unknown as ScriptContext;
+    const gear = meleeEquipmentUpgrades(context);
+    expect(gear.upgrade({ id: 1153, name: 'Iron full helm' })).toBeUndefined();
+    expect(gear.upgrade({ id: 1163, name: 'Rune full helm' })).toBeUndefined();
+    expect(gear.upgrade({ id: 1191, name: 'Iron kiteshield' })).toBeUndefined();
+    expect(gear.upgrade({ id: 1119, name: 'Steel platebody' })?.slot).toBe(4);
+});

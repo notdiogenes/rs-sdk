@@ -23,9 +23,11 @@ export function stackableLoot({ name, count }: { name: string; count: number }) 
     return count > 1 || /\*\*Stackable\*\*\s*\|\s*Yes/i.test(itemPage(name));
 }
 
-const attackRequirements: Record<string, number> = {
+const metalRequirements: Record<string, number> = {
     bronze: 1, iron: 1, steel: 5, black: 10, mithril: 20, adamant: 30, rune: 40, granite: 50, dragon: 60,
 };
+
+const metalLevel = (name: string) => metalRequirements[name.toLowerCase().split(' ')[0]!] ?? 1;
 
 function stat(page: string, name: string) {
     return Number(new RegExp(`^\\| ${name} \\| ([+-]?\\d+) \\|`, 'm').exec(page)?.[1] ?? 0);
@@ -36,42 +38,84 @@ export function meleeWeaponScore(name: string, attackLevel: number): number | un
     if (!/\*\*Equipable\*\*\s*\|\s*Yes — Weapon/.test(page)) return;
     const strength = stat(page, 'Strength Bonus');
     const accuracy = Math.max(stat(page, 'Stab Attack'), stat(page, 'Slash Attack'), stat(page, 'Crush Attack'));
-    if (strength <= 0 || accuracy <= 0 || attackLevel < (attackRequirements[name.toLowerCase().split(' ')[0]!] ?? 1)) return;
+    if (strength <= 0 || accuracy <= 0 || attackLevel < metalLevel(name)) return;
     // Compare offensive bonuses and attack speed without assuming a particular opponent's defence.
     return (64 + strength) * (64 + accuracy) / (stat(page, 'Attack Speed') || 4);
 }
 
-export function meleeWeaponUpgrades({ sdk, bot }: ScriptContext) {
-    const rejectedAtLevel = new Map<number, number>();
-    const wielded = () => sdk.getEquipment().find(item => item.slot === 3);
-    const attack = () => sdk.getSkill('Attack')?.baseLevel ?? 0;
-    const score = (item: { id: number; name: string }, level: number) =>
-        rejectedAtLevel.get(item.id) === level ? undefined : meleeWeaponScore(item.name, level);
-    function upgradeScore(item: { id: number; name: string }) {
-        const level = attack();
-        const current = wielded();
-        // An equipped weapon with an unknown rating is preserved until it can be compared.
-        const currentScore = current ? meleeWeaponScore(current.name, 99) : 0;
-        const candidate = score(item, level);
-        return currentScore !== undefined && candidate !== undefined && candidate > currentScore ? candidate : 0;
+const weaponSlot = 3;
+const shieldSlot = 5;
+const armourSlots: Readonly<Record<string, number>> = { Head: 0, Back: 1, Body: 4, Shield: shieldSlot, Legs: 7, Hands: 9, Feet: 10 };
+const twoHanded = /\b(?:2h sword|halberd|spear|claws|longbow|shortbow|ogre bow|greataxe|scythe|sled|banner)\b/i;
+const equipmentOption = /^(?:wear|wield|equip)$/i;
+
+function armourRating(name: string) {
+    const page = itemPage(name);
+    if (!/\*\*Type\*\*\s*\|\s*Armour\s*\|/.test(page)) return;
+    const wearSlot = /\*\*Equipable\*\*\s*\|\s*Yes — (\w+)\s*\|/.exec(page)?.[1];
+    const slot = wearSlot === undefined ? undefined : armourSlots[wearSlot];
+    if (slot === undefined) return;
+    // Prioritize protection against melee. Use Strength as a tiebreaker.
+    const defence = stat(page, 'Stab Defence') + stat(page, 'Slash Defence') + stat(page, 'Crush Defence');
+    return { slot, score: defence * 100 + stat(page, 'Strength Bonus') };
+}
+
+export function meleeEquipmentUpgrades({ sdk, bot }: ScriptContext) {
+    const rejected = new Map<number, string>();
+    const level = (skill: string) => sdk.getSkill(skill)?.baseLevel ?? 0;
+    const eligibility = () => ['Attack', 'Defence', 'Ranged', 'Magic'].map(level).join(':');
+
+    function upgrade(item: { id: number; name: string }) {
+        if (rejected.get(item.id) === eligibility()) return;
+        const weapons = meleeWeaponScore(item.name, level('Attack'));
+        const armour = weapons === undefined ? armourRating(item.name) : undefined;
+        if (armour && level('Defence') < metalLevel(item.name)) return;
+        const rating = weapons === undefined ? armour : { slot: weaponSlot, score: weapons };
+        if (!rating) return;
+        const equipment = sdk.getEquipment();
+        if (rating.slot === shieldSlot && equipment.some(entry => entry.slot === weaponSlot && twoHanded.test(entry.name))) return;
+        const previous = equipment.find(entry => entry.slot === rating.slot);
+        const previousScore = previous ? rating.slot === weaponSlot
+            ? meleeWeaponScore(previous.name, 99)
+            : armourRating(previous.name)?.score : 0;
+        // Preserve equipment whose melee stats are unknown.
+        if (previousScore === undefined || rating.score <= previousScore) return;
+        return { ...rating, previous };
     }
+
     function bestCarried() {
-        return sdk.getInventory().filter(item => upgradeScore(item) > 0)
-            .sort((a, b) => upgradeScore(b) - upgradeScore(a))[0];
+        return sdk.getInventory().flatMap(item => {
+            if (!item.optionsWithIndex.some(option => equipmentOption.test(option.text))) return [];
+            const rating = upgrade(item);
+            if (!rating) return [];
+            // Equipping a two-handed weapon can return both the weapon and shield to the backpack.
+            if (rating.slot === weaponSlot && twoHanded.test(item.name) && rating.previous &&
+                sdk.getInventory().length >= 28 && sdk.getEquipment().some(entry => entry.slot === shieldSlot)) return [];
+            return [{ item, ...rating }];
+        }).sort((a, b) => Number(b.slot === weaponSlot) - Number(a.slot === weaponSlot) || b.score - a.score)[0];
     }
-    async function equipBest() {
-        const item = bestCarried();
-        if (!item || sdk.getInventory().length >= 28) return;
-        const previous = wielded();
-        const previousCount = previous ? countItems(sdk.getInventory(), previous.id) : 0;
-        const result = await bot.equipItem(item);
-        const equipped = wielded()?.id === item.id;
-        if (!equipped) {
-            rejectedAtLevel.set(item.id, attack());
-        } else if (previous) {
-            await sdk.waitForCondition(state => countItems(state.inventory, previous.id) > previousCount, 4000);
+
+    async function equipAvailable(report: (result: {
+        equipped: boolean; slot: number; item: string; previous?: string; message: string;
+    }) => void) {
+        for (let candidate = bestCarried(); candidate; candidate = bestCarried()) {
+            const { item, slot, previous } = candidate;
+            const before = sdk.getEquipment().map(entry => ({
+                ...entry, returnedCount: entry.count + countItems(sdk.getInventory(), entry.id),
+            }));
+            const result = await bot.equipItem(item);
+            const after = sdk.getEquipment();
+            const equipped = after.some(entry => entry.slot === slot && entry.id === item.id);
+            if (equipped) {
+                const displaced = before.filter(old => !after.some(entry => entry.slot === old.slot && entry.id === old.id));
+                if (displaced.length) await sdk.waitForCondition(state =>
+                    displaced.every(old => countItems(state.inventory, old.id) >= old.returnedCount), 4000);
+            } else {
+                rejected.set(item.id, eligibility());
+            }
+            report({ equipped, slot, item: item.name, previous: previous?.name, message: result.message });
         }
-        return { equipped, item: item.name, previous: previous?.name, message: result.message };
     }
-    return { upgradeScore, bestCarried, equipBest };
+
+    return { upgrade, bestCarried, equipAvailable };
 }
