@@ -95,11 +95,11 @@ async function openNearestBank({ bot, sdk }: Session, report: CommandExecution['
     const nearby = await tryBank();
     if (nearby.success) return;
     const player = sdk.getState()?.player;
-    if (!player || player.level !== 0) throw new Error(nearby.message + '. No known bank route starts on this floor.');
+    if (!player) throw new Error(nearby.message + '. Player location is unavailable.');
     const closest = [...fleetBanks].sort((a, b) => distance(player.worldX, player.worldZ, a) - distance(player.worldX, player.worldZ, b));
     for (const target of closest.slice(0, 3)) {
         report(`Travelling to ${target.name}.`);
-        const travelled = await bot.walkTo(target.x, target.z, 3, { timeout: 95_000 });
+        const travelled = await bot.travelTo({ x: target.x, z: target.z, level: 0 }, { timeout: 95_000, tolerance: 3, report });
         if (!travelled.success) continue;
         if ((await tryBank()).success) return;
     }
@@ -307,24 +307,18 @@ export async function runFleetTrade(giver: Session, receiver: Session, items: Co
     requireReceiverSpace(prepared);
     const from = giver.sdk.getState()?.player;
     const to = receiver.sdk.getState()?.player;
-    if (!from || !to || from.level !== to.level) throw new Error(`${giver.name} and ${receiver.name}'s bank are on different floors.`);
+    if (!from || !to) throw new Error(`Could not determine the player locations for ${giver.name} and ${receiver.name}.`);
     const recipient = namePattern(receiver.name);
     const sender = namePattern(giver.name);
     const canTradeWith = (session: Session, partner: RegExp) => {
         const player = session.sdk.findNearbyPlayer(partner, { reachable: true });
         return !!player && player.distance <= 2;
     };
-    if (distance(from.worldX, from.worldZ, { x: to.worldX, z: to.worldZ }) > 0 &&
-        (!canTradeWith(giver, recipient) || !canTradeWith(receiver, sender))) {
-        report(`Checking a route for ${giver.name} to ${receiver.name}'s bank.`);
-        const path = await giver.sdk.sendFindPath(to.worldX, to.worldZ);
-        const end = path.waypoints.at(-1);
-        if (!path.reachedDestination && (!end || distance(to.worldX, to.worldZ, end) > 1)) {
-            throw new Error(`Could not find a route for ${giver.name} to ${receiver.name}'s bank.`);
-        }
+    if (from.level !== to.level || (distance(from.worldX, from.worldZ, { x: to.worldX, z: to.worldZ }) > 0 &&
+        (!canTradeWith(giver, recipient) || !canTradeWith(receiver, sender)))) {
         report(`${receiver.name} is ready at the bank. ${giver.name} is on the way.`);
-        const walk = await giver.bot.walkTo(to.worldX, to.worldZ, 1);
-        if (!walk.success) throw new Error(`Could not reach ${receiver.name}'s bank: ${walk.message}`);
+        const travel = await giver.bot.travelTo({ x: to.worldX, z: to.worldZ, level: to.level }, { tolerance: 1, report });
+        if (!travel.success) throw new Error(`Could not reach ${receiver.name}'s bank: ${travel.message}`);
     }
     report('Confirming both bots can reach each other at the bank.');
     await Promise.all([
