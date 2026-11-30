@@ -4,7 +4,7 @@ import { abortable, executionContext } from '../sdk/execution-context';
 import { BotSDK } from '../sdk/index';
 import { countInventoryById } from '../sdk/trade-helpers';
 import type { BankItem, BotWorldState, InventoryItem, TradeItem } from '../sdk/types';
-import { fleetBanks, nearbyCommandBank } from './bank-locations';
+import { fleetBanks, nearbyCommandBank, travelBankPresets } from './bank-locations';
 import type { CommandExecution, CommandItem, CommandOutcome, CommandReporter, FleetCommand, TravelCommand } from './dashboard-commands';
 import { botCredentials } from './hosted-bot';
 import { isSafeTaskUpdateState } from './task-update-safety';
@@ -369,7 +369,7 @@ export async function runFleetTrade(giver: Session, receiver: Session, items: Co
 export async function runFleetTravel({ sdk, bot }: {
     sdk: Pick<BotSDK, 'getState'>; bot: Pick<BotActions, 'travelTo'>;
 }, { x, y, bank, level }: TravelCommand, report: CommandReporter): Promise<CommandOutcome> {
-    const target = bank && fleetBanks.find(tile => tile.x === x && tile.z === y);
+    const target = bank && travelBankPresets.find(tile => tile.x === x && tile.z === y);
     const destination = target ? `${target.name} (${x}, ${y})` : `(${x}, ${y})`;
     const startLevel = sdk.getState()?.player?.level;
     if (startLevel === undefined) throw new Error('Could not read the bot’s starting position.');

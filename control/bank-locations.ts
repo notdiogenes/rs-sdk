@@ -19,6 +19,7 @@ export const bankLocations = {
 };
 
 export const fleetBanks = [place('Catherby Bank', 2809, 3441), fishingGuildBank, ...Object.values(bankLocations)];
+export const travelBankPresets = [...fleetBanks, place('Zanaris Bank', 3152, 9578)];
 
 export function nearbyCommandBank(state?: BotWorldState | null) {
     if (!state?.player) return;

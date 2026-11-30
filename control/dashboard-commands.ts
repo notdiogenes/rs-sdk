@@ -2,7 +2,7 @@ import { Database } from 'bun:sqlite';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { MAX_BANK_ACTION_QUANTITY } from '../sdk/action-quantity';
-import { fleetBanks, maxTileCoordinate } from './bank-locations';
+import { maxTileCoordinate, travelBankPresets } from './bank-locations';
 import { hostedBotName } from './hosted-bot';
 
 export type CommandItem = { item: string; quantity: number; noted: boolean };
@@ -56,7 +56,7 @@ export function parseFleetCommand(value: unknown): FleetCommand | null {
     if (bankRecipientItems !== undefined && (action !== 'trade' || typeof bankRecipientItems !== 'boolean')) return null;
     if (action === 'travel') {
         if (!isTileCoordinate(x) || !isTileCoordinate(y)) return null;
-        if (bank !== undefined && (bank !== true || !fleetBanks.some(tile => tile.x === x && tile.z === y))) return null;
+        if (bank !== undefined && (bank !== true || !travelBankPresets.some(tile => tile.x === x && tile.z === y))) return null;
         if (level !== undefined && (!isTileCoordinate(level) || level > 3 || (bank === true && level !== 0))) return null;
         return { action, x, y, ...(bank && { bank: true }), ...(level !== undefined && { level }) };
     }
