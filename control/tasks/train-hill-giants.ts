@@ -1,0 +1,324 @@
+import { countItems } from '../../sdk/action-quantity';
+import { auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
+import { withExecutionDeadline } from '../../sdk/execution-context';
+import { runScript, type ScriptContext } from '../../sdk/runner';
+import type { BotWorldState, GroundItem, NearbyNpc } from '../../sdk/types';
+import { reportTaskActivity } from '../dashboard-task-activity';
+import { meleeWeaponUpgrades, stackableLoot } from '../melee-equipment';
+import { meleeGoalMet, meleeSkills, meleeTrainingStyle, parseMeleeGoal, type MeleeGoal } from '../melee-training';
+import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
+
+const edgevilleBank = { x: 3094, z: 3491, level: 0 };
+const edgevilleTrapdoor = { x: 3097, z: 3468, level: 0 };
+const edgevilleLadder = { x: 3096, z: 9867 };
+const shedDoor = { x: 3115, z: 3450 };
+const shedLadder = { x: 3116, z: 3452 };
+const dungeonLadder = { x: 3116, z: 9852 };
+const brassKey = { id: 983, x: 3131, z: 9862 };
+const bigBones = 532;
+const giant = 117;
+const huntingSpots = [[3117, 9843], [3106, 9827], [3122, 9844]] as const;
+const food = ['Shark', 'Manta ray', 'Sea turtle', 'Swordfish', 'Lobster', 'Salmon', 'Tuna', 'Trout',
+    'Cake', '2/3 cake', 'Slice of cake', 'Cooked meat', 'Cooked chicken', 'Shrimps', 'Shrimp', 'Bread'];
+const ingredients = /^(?:unidentified herb|(?:grimy )?(?:guam(?: leaf)?|marrentill|tarromin|harralander|ranarr(?: weed)?|irit(?: leaf)?|avantoe|kwuarm|cadantine|lantadyme|dwarf weed|torstol)|limpwurt root|red spiders' eggs|white berries|snape grass|unicorn horn(?: dust)?|blue dragon scale(?: dust)?|chocolate dust|wine of zamorak|eye of newt|potato cactus|jangerberries|crushed nest|vial of water)$/i;
+const gems = /^(?:uncut )?(?:opal|jade|red topaz|sapphire|emerald|ruby|diamond|dragonstone|onyx)$/i;
+const natureTalisman = 1462;
+const defaultGoal: MeleeGoal = { type: 'melee-levels', levels: { Attack: 99, Strength: 99, Defence: 99 }, style: 'Balanced' };
+
+type Player = NonNullable<BotWorldState['player']>;
+const near = (tile: { x: number; z: number }, x: number, z: number, tolerance: number) =>
+    Math.max(Math.abs(tile.x - x), Math.abs(tile.z - z)) <= tolerance;
+const underground = (p: Player) => p.level === 0 && p.worldX >= 3072 && p.worldX <= 3140 && p.worldZ >= 9800 && p.worldZ <= 9900;
+const inShed = (p: Player) => p.level === 0 && p.worldX >= 3115 && p.worldX <= 3117 && p.worldZ >= 3450 && p.worldZ <= 3453;
+const samePile = (a: GroundItem, b: Pick<GroundItem, 'id' | 'x' | 'z'>) => a.id === b.id && a.x === b.x && a.z === b.z;
+
+export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: TaskCheckpoint,
+    goal = process.env.RS_ACTIVITY_MELEE_GOAL ? parseMeleeGoal(JSON.parse(process.env.RS_ACTIVITY_MELEE_GOAL)) : undefined) {
+    await sdk.waitForReady();
+    const weapons = meleeWeaponUpgrades({ sdk, bot });
+    const count = (id: number) => countItems(sdk.getInventory(), id);
+    const supplies = () => sdk.getInventory().filter(item =>
+        food.some(name => name.toLowerCase() === item.name.toLowerCase()) &&
+        item.optionsWithIndex.some(option => /^eat$/i.test(option.text)));
+    const player = () => {
+        const state = sdk.getState();
+        if (!state?.inGame || !state.player || sdk.getStateAge() > 10_000) throw new Error('Waiting for fresh game state');
+        if (state.player.isDead) throw new Error('Died while training on Hill Giants');
+        return state.player;
+    };
+    const lifeId = player().lifeId;
+    const currentPlayer = () => {
+        const p = player();
+        if (p.lifeId !== lifeId) throw new Error('Respawned while training on Hill Giants');
+        return p;
+    };
+    const foodTarget = (sdk.getSkill('Defence')?.baseLevel ?? 0) >= 40 ? 4 : 6;
+    let activePhase = '';
+    function phase(name: string, label: string) {
+        reportTaskActivity(label);
+        if (activePhase === name) return;
+        activePhase = name;
+        auditEvent('phase', name, { state: auditFrame(sdk.getState()) });
+    }
+    function requireSuccess(result: { success: boolean; message: string }) {
+        if (!result.success) throw new Error(result.message);
+    }
+    async function equipBest() {
+        if (!weapons.bestCarried()) return;
+        phase('hill-giant-equipment', 'Equipping a stronger melee weapon');
+        const result = await weapons.equipBest();
+        if (result) auditEvent(result.equipped ? 'milestone' : 'setback', 'hill-giant-weapon', result);
+    }
+    async function travel(tile: { x: number; z: number; level: number }, tolerance: number) {
+        requireSuccess(await bot.travelTo(tile, { tolerance }));
+    }
+    async function walk(x: number, z: number, tolerance: number) {
+        requireSuccess(await bot.walkTo(x, z, tolerance, { timeout: 45_000 }));
+    }
+    async function observedLoc(tile: { x: number; z: number }, ids: number[]) {
+        const matches = (loc: { x: number; z: number; level: number; id: number }) =>
+            loc.x === tile.x && loc.z === tile.z && loc.level === 0 && ids.includes(loc.id);
+        return sdk.getState()?.nearbyLocs.find(matches) ?? (await sdk.scanNearbyLocs(10)).find(matches);
+    }
+    async function transition(tile: { x: number; z: number }, id: number, down: boolean) {
+        const loc = await observedLoc(tile, [id]);
+        if (!loc) throw new Error(`Dungeon ladder or trapdoor ${id} was not observed at (${tile.x}, ${tile.z})`);
+        const result = await bot.interactLoc(loc, 1);
+        if (!result.success && underground(currentPlayer()) !== down) throw new Error(result.message);
+        const state = await sdk.waitForCondition(next => !!next.player && !next.player.isDead &&
+            next.player.lifeId === lifeId && underground(next.player) === down, 8000);
+        auditEvent('milestone', down ? 'hill-giant-entered' : 'hill-giant-exited', { loc: { ...tile, id }, after: auditFrame(state) });
+    }
+    async function crossShedDoor(inside: boolean) {
+        if (inShed(currentPlayer()) === inside) return;
+        const key = sdk.getInventory().find(item => item.id === brassKey.id);
+        if (!key) throw new Error('The Brass key is required to cross the shed door');
+        await bot.dismissBlockingUI();
+        // The door script moves the player relative to the side they interact from.
+        await walk(shedDoor.x, inside ? shedDoor.z - 1 : shedDoor.z, 0);
+        const loc = await sdk.waitForCondition(state =>
+            state.nearbyLocs.some(loc => loc.id === 1804 && loc.x === shedDoor.x && loc.z === shedDoor.z), 5000);
+        const result = await sdk.sendUseItemOnLoc(key.slot, shedDoor.x, shedDoor.z, 1804);
+        requireSuccess(result);
+        const arrived = await sdk.waitForCondition(state => !!state.player && !state.player.isDead &&
+            state.player.lifeId === lifeId && inShed(state.player) === inside, 8000);
+        auditEvent('milestone', 'hill-giant-shed-door-crossed', { inside, before: auditFrame(loc), after: auditFrame(arrived) });
+    }
+    async function leaveDungeon() {
+        if (underground(currentPlayer())) {
+            const withKey = count(brassKey.id) > 0;
+            const ladder = withKey ? dungeonLadder : edgevilleLadder;
+            phase('hill-giant-exit', withKey ? 'Leaving through the west Varrock shed' : 'Leaving through the Edgeville ruins');
+            await walk(ladder.x, ladder.z, 1);
+            await transition(ladder, 1755, false);
+        }
+        if (inShed(currentPlayer())) await crossShedDoor(false);
+    }
+    async function bank() {
+        await leaveDungeon();
+        phase('hill-giant-bank', 'Banking loot and restocking at Edgeville Bank');
+        await travel(edgevilleBank, 2);
+        await equipBest();
+        const opened = await bot.openBank();
+        requireSuccess(opened);
+        try {
+            const candidate = weapons.bestCarried();
+            const keep = new Map<number, number>();
+            if (count(brassKey.id)) keep.set(brassKey.id, 1);
+            if (candidate) keep.set(candidate.id, 1);
+            // Make room for sharks first. Keep the best available fallback food if the bank has fewer sharks.
+            let remaining = foodTarget - Math.min(foodTarget, sdk.findBankItem(/^shark$/i)?.count ?? 0);
+            const carriedFood = supplies();
+            for (const name of food) {
+                for (const item of carriedFood.filter(item => item.name.toLowerCase() === name.toLowerCase()).slice(0, remaining)) {
+                    keep.set(item.id, (keep.get(item.id) ?? 0) + 1);
+                    remaining--;
+                }
+            }
+            for (const id of new Set(sdk.getInventory().map(item => item.id))) {
+                const amount = count(id) - (keep.get(id) ?? 0);
+                if (amount > 0) requireSuccess(await bot.depositItem(sdk.getInventory().find(item => item.id === id)!, amount));
+            }
+            if (!count(brassKey.id)) {
+                const key = sdk.findBankItem(/^brass key$/i);
+                if (key) requireSuccess(await bot.withdrawItem(key, 1));
+            }
+            for (const name of food) {
+                const remaining = foodTarget - supplies().length;
+                if (remaining <= 0) break;
+                const item = sdk.getBankItems().find(item => item.name.toLowerCase() === name.toLowerCase());
+                if (item) requireSuccess(await bot.withdrawItem(item, Math.min(item.count, remaining)));
+            }
+        } finally {
+            requireSuccess(await bot.closeBank());
+        }
+        await equipBest();
+        auditEvent('milestone', 'hill-giant-supplies', {
+            food: supplies().map(item => item.name), hasBrassKey: !!count(brassKey.id), usedSlots: sdk.getInventory().length,
+        });
+        if (!supplies().length) throw new Error('Edgeville Bank has no usable food for Hill Giants');
+    }
+    async function enterDungeon() {
+        if (underground(currentPlayer())) return;
+        if (count(brassKey.id)) {
+            phase('hill-giant-shed-entry', 'Using the Brass key at the west Varrock shed');
+            if (!inShed(currentPlayer())) await travel({ ...shedDoor, z: shedDoor.z - 1, level: 0 }, 0);
+            await crossShedDoor(true);
+            await transition(shedLadder, 1754, true);
+            return;
+        }
+        phase('hill-giant-edgeville-entry', 'Entering the dungeon through the Edgeville ruins');
+        await travel(edgevilleTrapdoor, 1);
+        const closed = await observedLoc(edgevilleTrapdoor, [1568]);
+        if (closed) {
+            const result = await bot.interactLoc(closed, 1);
+            if (!result.success && !await observedLoc(edgevilleTrapdoor, [1570])) throw new Error(result.message);
+        }
+        await transition(edgevilleTrapdoor, 1570, true);
+    }
+    async function acquireKey() {
+        if (count(brassKey.id)) return;
+        phase('hill-giant-key', 'Picking up the Brass key for future shed trips');
+        await walk(brassKey.x, brassKey.z, 1);
+        const find = (items: GroundItem[]) => items.find(item => samePile(item, brassKey) && item.reachable !== false);
+        const state = await sdk.waitForCondition(next => !!find(next.groundItems), 35_000);
+        requireSuccess(await bot.pickupItem(find(state.groundItems)!));
+        if (!count(brassKey.id)) throw new Error('Brass key pickup was not confirmed in the backpack');
+        auditEvent('milestone', 'hill-giant-key-acquired', brassKey);
+    }
+    async function buryBones() {
+        for (const item of sdk.getInventory().filter(item => item.id === bigBones)) {
+            phase('hill-giant-prayer', 'Burying big bones');
+            await bot.dismissBlockingUI();
+            const bone = sdk.getInventory().find(entry => entry.slot === item.slot && entry.id === bigBones);
+            if (!bone) continue;
+            const before = count(bigBones);
+            requireSuccess(await sdk.sendUseItem(bone.slot, bone.optionsWithIndex.find(option => /^bury$/i.test(option.text))?.opIndex ?? 1));
+            const after = await sdk.waitForCondition(state => countItems(state.inventory, bigBones) < before, 4000);
+            auditEvent('milestone', 'hill-giant-bones-buried', { before, after: countItems(after.inventory, bigBones) });
+        }
+    }
+    async function recoverHealth() {
+        const p = currentPlayer();
+        const threshold = Math.min(p.maxHp - 1, Math.max(10, Math.ceil(p.maxHp / 2)));
+        if (p.hp > threshold) return true;
+        const heldFood = supplies();
+        const item = heldFood.find(entry => entry.id === 385) ?? heldFood[0];
+        if (!item) return false;
+        phase('hill-giant-recovery', 'Eating to recover Hitpoints');
+        const result = await bot.eatFood(item);
+        auditEvent(result.success ? 'milestone' : 'setback', 'hill-giant-food', { item: item.name, hpBefore: p.hp, ...result });
+        requireSuccess(result);
+        return true;
+    }
+    async function loot(target: NearbyNpc) {
+        phase('hill-giant-loot', 'Collecting Hill Giant drops');
+        const location = { x: target.tileX ?? target.x, z: target.tileZ ?? target.z };
+        const candidates = sdk.getGroundItems().filter(item => item.distance <= 7 && item.reachable !== false &&
+            (near(item, location.x, location.z, 3) || item.distance <= 2) &&
+            (item.id === bigBones || item.id === natureTalisman || ingredients.test(item.name) || gems.test(item.name)
+                || stackableLoot(item) || weapons.upgradeScore(item) > 0))
+            .sort((a, b) => Number(b.id === bigBones) - Number(a.id === bigBones) || a.distance - b.distance);
+        for (const item of candidates) {
+            if (currentPlayer().combat.inCombat || !await recoverHealth()) break;
+            const current = sdk.getGroundItems().find(pile => samePile(pile, item) && pile.reachable !== false);
+            if (!current || (sdk.getInventory().length >= 28 && !(stackableLoot(item) && count(item.id)))) continue;
+            const result = await withExecutionDeadline(5000, () => bot.pickupItem(current),
+                () => ({ success: false, message: 'Pickup timed out' }));
+            auditEvent(result.success ? 'milestone' : 'setback', 'hill-giant-loot-pickup', { ...item, ...result });
+            if (result.success && item.id === bigBones) await buryBones();
+            if (result.success && weapons.upgradeScore(item)) await equipBest();
+        }
+    }
+
+    const finishGoal = goal ?? (process.env.RS_PLANNED === '1' ? undefined : defaultGoal);
+    const metGoal = () => finishGoal && meleeGoalMet(finishGoal, sdk.getState()?.skills ?? []);
+    if (metGoal()) return;
+    await buryBones();
+    if (!underground(currentPlayer()) || !supplies().length || sdk.getInventory().length >= 27) await bank();
+    await enterDungeon();
+    await acquireKey();
+    let misses = 0;
+    const unavailable = new Map<number, number>();
+    while (true) {
+        await buryBones();
+        if (metGoal()) return;
+        const healthy = await recoverHealth();
+        if (!healthy || sdk.getInventory().length >= 27) {
+            await bank();
+            await recoverHealth();
+            await enterDungeon();
+            await acquireKey();
+        }
+        const state = sdk.getState()!;
+        if (!currentPlayer().combat.inCombat) {
+            const focus = meleeSkills.find(skill => skill === process.env.RS_ACTIVITY_SKILL);
+            const style = meleeTrainingStyle(goal ?? (focus ? { ...defaultGoal, levels: { [focus]: 99 } } : defaultGoal),
+                state.skills, state.combatStyle);
+            if (style.index !== state.combatStyle?.currentStyle) {
+                phase('hill-giant-style', `Selecting the ${style.type.toLowerCase()} melee style`);
+                requireSuccess(await sdk.sendSetCombatStyle(style.index));
+                await sdk.waitForCondition(next => next.combatStyle?.currentStyle === style.index, 6000);
+            }
+            await checkpoint?.();
+        }
+
+        const game = sdk.getState()!;
+        const combat = currentPlayer().combat;
+        const giants = game.nearbyNpcs.filter(npc => npc.id === giant && npc.hp !== 0);
+        const target = combat.inCombat ? giants.find(npc => npc.index === combat.targetIndex && combat.targetType === 'npc')
+            : giants.filter(npc => !npc.inCombat && npc.reachable !== false && (unavailable.get(npc.index) ?? 0) <= game.tick)
+                .sort((a, b) => a.distance - b.distance)[0];
+        if (!target) {
+            phase('hill-giant-search', 'Looking for Hill Giants in Edgeville Dungeon');
+            if (combat.inCombat) {
+                await sdk.waitForTicks(1);
+                continue;
+            }
+            const [x, z] = huntingSpots[misses % huntingSpots.length]!;
+            const result = await bot.walkTo(x, z, 2, { timeout: 15_000 });
+            await sdk.waitForTicks(2);
+            auditEvent('setback', 'hill-giant-target-unavailable', { x, z, message: result.message, misses: ++misses });
+            if (misses >= 18) throw new Error('No reachable Hill Giant after searching the dungeon');
+            continue;
+        }
+
+        phase('hill-giant-fight', 'Fighting a Hill Giant');
+        if (!combat.inCombat) {
+            const engaged = await auditOperation('hill-giant-attack', 'Engage the selected Hill Giant',
+                { id: target.id, index: target.index, x: target.x, z: target.z }, () => sdk.getState(),
+                () => bot.attack(target), result => ({ outcome: result.success ? 'engaged' : 'failed', ...result }));
+            if (!engaged.success) {
+                unavailable.set(target.index, (sdk.getState()?.tick ?? 0) + 8);
+                await sdk.waitForTicks(1);
+                if (++misses >= 18) throw new Error(`Could not engage a Hill Giant: ${engaged.message}`);
+                continue;
+            }
+        }
+        misses = 0;
+        const started = performance.now();
+        let lastTarget = target;
+        while (currentPlayer().combat.inCombat) {
+            if (!await recoverHealth()) break;
+            const found = sdk.getState()?.nearbyNpcs.find(npc => npc.id === giant && npc.index === target.index);
+            if (!found || found.hp === 0) break;
+            lastTarget = found;
+            if (performance.now() - started > 60_000) throw new Error('Hill Giant fight did not finish within one minute');
+            await sdk.waitForTicks(1);
+        }
+        const after = await sdk.waitForTicks(1);
+        const killed = after.combatEvents.some(event => event.type === 'kill' && event.targetType === 'npc' &&
+            event.targetIndex === target.index && (event.observationId ?? event.tick) > (game.revision ?? game.tick)) ||
+            !after.nearbyNpcs.some(npc => npc.id === giant && npc.index === target.index && npc.hp !== 0);
+        auditEvent(killed ? 'milestone' : 'result', killed ? 'hill-giant-killed' : 'hill-giant-fight-ended', {
+            index: target.index, elapsedMs: Math.round(performance.now() - started), after: auditFrame(after),
+        });
+        if (killed) await loot(lastTarget);
+    }
+}
+
+if (import.meta.main) {
+    reportTaskActivity('Connecting to train melee on Hill Giants');
+    const result = await runScript(withTaskUpdateCheckpoints(trainHillGiants), { printState: false });
+    if (!result.success) process.exitCode = 1;
+}
