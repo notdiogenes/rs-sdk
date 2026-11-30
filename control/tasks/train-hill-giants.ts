@@ -3,12 +3,13 @@ import { auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
 import { withExecutionDeadline } from '../../sdk/execution-context';
 import { runScript, type ScriptContext } from '../../sdk/runner';
 import type { BotWorldState, GroundItem, NearbyNpc } from '../../sdk/types';
+import { bankLocations } from '../bank-locations';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { meleeEquipmentUpgrades, stackableLoot } from '../melee-equipment';
 import { meleeGoalMet, meleeSkills, meleeTrainingStyle, parseMeleeGoal, type MeleeGoal } from '../melee-training';
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
-const edgevilleBank = { x: 3094, z: 3491, level: 0 };
+const trainingBank = { ...bankLocations.west, level: 0 };
 const edgevilleTrapdoor = { x: 3097, z: 3468, level: 0 };
 const edgevilleLadder = { x: 3096, z: 9867 };
 const shedDoor = { x: 3115, z: 3450 };
@@ -127,7 +128,7 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
         for (;;) {
             const candidates = equipment.bestBanked(sdk.getBankItems().filter(item => !attempted.has(item.id)));
             if (!candidates.length) return;
-            phase('hill-giant-bank', 'Withdrawing better melee gear at Edgeville Bank');
+            phase('hill-giant-bank', `Withdrawing better melee gear at ${trainingBank.name}`);
             let withdrewGear = false;
             for (const item of candidates) {
                 attempted.add(item.id);
@@ -139,17 +140,17 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
             if (!withdrewGear) continue;
             requireSuccess(await bot.closeBank());
             await equipBest();
-            phase('hill-giant-bank', 'Banking replaced gear at Edgeville Bank');
+            phase('hill-giant-bank', `Banking replaced gear at ${trainingBank.name}`);
             requireSuccess(await bot.openBank());
             await depositBackpack();
         }
     }
     async function bank() {
         await leaveDungeon();
-        phase('hill-giant-bank', 'Banking loot and restocking at Edgeville Bank');
-        await travel(edgevilleBank, 2);
+        phase('hill-giant-bank', `Banking loot and restocking at ${trainingBank.name}`);
+        await travel(trainingBank, 2);
         await equipBest();
-        phase('hill-giant-bank', 'Depositing loot and withdrawing food at Edgeville Bank');
+        phase('hill-giant-bank', `Depositing loot and withdrawing food at ${trainingBank.name}`);
         const opened = await bot.openBank();
         requireSuccess(opened);
         try {
@@ -169,9 +170,9 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
             requireSuccess(await bot.closeBank());
         }
         auditEvent('milestone', 'hill-giant-supplies', {
-            food: supplies().map(item => item.name), hasBrassKey: !!count(brassKey.id), usedSlots: sdk.getInventory().length,
+            bank: trainingBank.name, food: supplies().map(item => item.name), hasBrassKey: !!count(brassKey.id), usedSlots: sdk.getInventory().length,
         });
-        if (!supplies().length) throw new Error('Edgeville Bank has no usable food for Hill Giants');
+        if (!supplies().length) throw new Error(`${trainingBank.name} has no usable food for Hill Giants`);
     }
     async function enterDungeon() {
         if (underground(currentPlayer())) return;

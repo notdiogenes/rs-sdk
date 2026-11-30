@@ -43,7 +43,7 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
         if (path === 'control/dashboard-task-activity.ts') return true;
         if (path === 'control/dashboard-pickpocket-activity.ts') return usesAdventure(script);
         if (path === 'control/bank-locations.ts') {
-            return category === 'Mining' || category === 'Fishing' || category === 'Smithing';
+            return category === 'Mining' || category === 'Fishing' || category === 'Smithing' || script === 'train-hill-giants.ts';
         }
         if (path === 'control/task-update-safety.ts' || path === 'control/tasks/update-checkpoint.ts') return checkpointScripts.has(script);
         if (path === 'control/dashboard-worker-policy.ts' || path === 'control/dashboard-task-policy.ts') return true;
