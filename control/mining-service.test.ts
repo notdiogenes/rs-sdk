@@ -53,7 +53,9 @@ for (const scenario of ['none', 'level-up', 'inactive', 'banked-upgrade', 'dista
         const arrival = scenario === 'distant-rock' ? { x: 2907, z: 4835 } : { x: 2912, z: 4833 };
         const rockTile = scenario === 'distant-rock' ? { x: 2891, z: 4847 } : { x: 2913, z: 4833 };
         const rock = { id: 2491, ...rockTile, distance: miningDistance(rockTile, arrival), optionsWithIndex: [{ text: 'Mine', opIndex: 1 }] };
-        const portal = { id: 2492, x: 2911, z: 4833, distance: 1, optionsWithIndex: [{ text: 'Exit', opIndex: 1 }] };
+        const portalTile = { x: 2889, z: 4813 };
+        const portal = { id: 2492, ...portalTile, level: 0, distance: miningDistance(portalTile, arrival),
+            optionsWithIndex: [{ text: 'Use', opIndex: 1 }] };
         const bankedTools = scenario === 'banked-upgrade' ? [
             { ...ore, id: 1275, name: 'Rune pickaxe', slot: 1 },
             { ...ore, id: 1267, name: 'Iron pickaxe', slot: 2 },

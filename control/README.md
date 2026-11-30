@@ -143,8 +143,9 @@ Choose a bank deposit, bank withdrawal, trade, or **Travel to**.
 For travel, enter X and Y (world Z) and optionally choose a floor, or pick
 a ground-floor bank preset. Custom coordinates default to the bot's current
 floor. Fleet Desk can use known stairs, ladders, and portals. For a trip out
-of the rune essence mine, it finds a live exit portal and routes from the
-confirmed return location. It verifies arrival on the exact tile and floor
+of the rune essence mine, the planner routes to a reachable portal, confirms
+one of the five return areas, and replans from the observed tile. Fleet Desk
+verifies arrival on the exact tile and floor
 before resuming the prior activity.
 For item commands, enter item names or IDs and exact quantities.
 Select **Noted** to withdraw banknotes or select a noted item from the backpack.

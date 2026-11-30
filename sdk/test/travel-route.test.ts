@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { BotSDK } from '../index';
 import { BotActions } from '../actions';
-import { planTravelRoute, type TravelTile } from '../travel-route';
+import { confirmsTravelLanding, planTravelRoute, type TravelTile } from '../travel-route';
 import type { BotWorldState, NearbyLoc } from '../types';
 
 const tile = (level: number, x: number, z: number): TravelTile => ({ level, x, z });
@@ -12,7 +12,7 @@ const walker = (sdk: BotSDK) => (from: TravelTile, to: TravelTile) => sdk.canRou
 test('routes through a staircase and a second flight using collision-valid walking legs', async () => {
     const sdk = new BotSDK({ botUsername: 'route-test' });
     const route = await planTravelRoute(lumbridge, tile(2, 3208, 3220), walker(sdk));
-    expect(route?.map(leg => [leg.approach.level, leg.portal.landing.level])).toEqual([[0, 1], [1, 2]]);
+    expect(route?.map(leg => [leg.approach.level, leg.portal.kind === 'fixed' && leg.portal.landing.level])).toEqual([[0, 1], [1, 2]]);
 });
 
 test('uses the Dwarven annex endpoints that correspond to the selected approach', async () => {
@@ -26,8 +26,35 @@ test('uses the Dwarven annex endpoints that correspond to the selected approach'
         expect(route).toHaveLength(1);
         const { portal, approach } = route![0]!;
         expect(portal.locId).toBe(locId);
-        expect(portal.landing).toEqual(tile(0, approach.x, approach.z + delta));
+        expect(portal).toMatchObject({ kind: 'fixed', landing: tile(0, approach.x, approach.z + delta) });
     }
+});
+
+test('plans only to the mine exit before observing an onward starting tile', async () => {
+    const sdk = new BotSDK({ botUsername: 'route-test' });
+    const from = tile(0, 2912, 4833);
+    const route = await planTravelRoute(from, tile(2, 3208, 3220), async (start, end) => {
+        expect(start).toEqual(from);
+        expect(end.z).toBeGreaterThan(4800);
+        return walker(sdk)(start, end);
+    });
+    expect(route).toHaveLength(1);
+    const leg = route![0]!;
+    expect(leg.portal).toMatchObject({ kind: 'observed', locId: 2492 });
+    for (const [x, z] of [[3255, 3403], [3104, 9570], [2589, 3088], [2392, 9812], [2686, 3324]] as const) {
+        expect(confirmsTravelLanding(leg, tile(0, x, z))).toBe(true);
+    }
+    expect(confirmsTravelLanding(leg, leg.approach)).toBe(false);
+    expect(confirmsTravelLanding(leg, tile(0, 2687, 3322))).toBe(false);
+    expect(confirmsTravelLanding(leg, tile(1, 2684, 3322))).toBe(false);
+});
+
+test('routes from Brimstail through the cave ladder and outbound Stronghold gate', async () => {
+    const sdk = new BotSDK({ botUsername: 'route-test' });
+    const route = await planTravelRoute(tile(0, 2390, 9810), tile(0, 3092, 3243), walker(sdk));
+    expect(route?.map(leg => leg.portal.locId)).toEqual([195, 190]);
+    expect(route?.[1]?.approach).toEqual(tile(0, 2461, 3385));
+    expect(route?.[1]?.portal).toMatchObject({ kind: 'fixed', landing: tile(0, 2461, 3382) });
 });
 
 function travelFixture(lands: boolean) {
