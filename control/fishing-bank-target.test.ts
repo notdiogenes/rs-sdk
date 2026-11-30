@@ -137,10 +137,10 @@ test.each([false, true])('Fishing Guild entry rescans the entrance and crosses (
 
     await fishSharks(ctx, false, undefined, 'guild', 1);
 
-    expect(trips.mock.calls.map(([target]) => target)).toContainEqual({ x: 2613, z: 3391, level: 0 });
+    expect(trips.mock.calls.map(([target]) => target)).toContainEqual({ x: 2613, z: 3376, level: 0 });
     expect(trips.mock.calls.map(([target]) => target)).not.toContainEqual({ x: 2611, z: 3393, level: 0 });
     expect(actions).toEqual([
-        ['walk', 2611, 3393, false],
+        ['walk', 2611, 3393, true],
         open ? ['walk', 2611, 3395, false] : ['door', 2611, 3394, 2025, 1],
     ]);
     expect(f.stored(raw)).toBe(1);
