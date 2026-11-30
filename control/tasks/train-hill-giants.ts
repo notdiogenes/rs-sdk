@@ -4,7 +4,7 @@ import { withExecutionDeadline } from '../../sdk/execution-context';
 import { runScript, type ScriptContext } from '../../sdk/runner';
 import type { BotWorldState, GroundItem, NearbyNpc } from '../../sdk/types';
 import { reportTaskActivity } from '../dashboard-task-activity';
-import { meleeWeaponUpgrades, stackableLoot } from '../melee-equipment';
+import { meleeEquipmentUpgrades, stackableLoot } from '../melee-equipment';
 import { meleeGoalMet, meleeSkills, meleeTrainingStyle, parseMeleeGoal, type MeleeGoal } from '../melee-training';
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
@@ -16,6 +16,8 @@ const shedLadder = { x: 3116, z: 3452 };
 const dungeonLadder = { x: 3116, z: 9852 };
 const brassKey = { id: 983, x: 3131, z: 9862 };
 const bigBones = 532;
+const shark = 385;
+const notedShark = 386;
 const giant = 117;
 const huntingSpots = [[3117, 9843], [3106, 9827], [3122, 9844]] as const;
 const food = ['Shark', 'Manta ray', 'Sea turtle', 'Swordfish', 'Lobster', 'Salmon', 'Tuna', 'Trout',
@@ -35,7 +37,7 @@ const samePile = (a: GroundItem, b: Pick<GroundItem, 'id' | 'x' | 'z'>) => a.id 
 export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: TaskCheckpoint,
     goal = process.env.RS_ACTIVITY_MELEE_GOAL ? parseMeleeGoal(JSON.parse(process.env.RS_ACTIVITY_MELEE_GOAL)) : undefined) {
     await sdk.waitForReady();
-    const weapons = meleeWeaponUpgrades({ sdk, bot });
+    const equipment = meleeEquipmentUpgrades({ sdk, bot });
     const count = (id: number) => countItems(sdk.getInventory(), id);
     const supplies = () => sdk.getInventory().filter(item =>
         food.some(name => name.toLowerCase() === item.name.toLowerCase()) &&
@@ -64,10 +66,10 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
         if (!result.success) throw new Error(result.message);
     }
     async function equipBest() {
-        if (!weapons.bestCarried()) return;
-        phase('hill-giant-equipment', 'Equipping a stronger melee weapon');
-        const result = await weapons.equipBest();
-        if (result) auditEvent(result.equipped ? 'milestone' : 'setback', 'hill-giant-weapon', result);
+        if (currentPlayer().combat.inCombat || !equipment.bestCarried()) return;
+        phase('hill-giant-equipment', 'Equipping better melee gear');
+        await equipment.equipAvailable(result =>
+            auditEvent(result.equipped ? 'milestone' : 'setback', 'hill-giant-equipment-upgrade', result));
     }
     async function travel(tile: { x: number; z: number; level: number }, tolerance: number) {
         requireSuccess(await bot.travelTo(tile, { tolerance }));
@@ -123,22 +125,16 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
         const opened = await bot.openBank();
         requireSuccess(opened);
         try {
-            const candidate = weapons.bestCarried();
-            const keep = new Map<number, number>();
-            if (count(brassKey.id)) keep.set(brassKey.id, 1);
-            if (candidate) keep.set(candidate.id, 1);
-            // Make room for sharks first. Keep the best available fallback food if the bank has fewer sharks.
-            let remaining = foodTarget - Math.min(foodTarget, sdk.findBankItem(/^shark$/i)?.count ?? 0);
-            const carriedFood = supplies();
-            for (const name of food) {
-                for (const item of carriedFood.filter(item => item.name.toLowerCase() === name.toLowerCase()).slice(0, remaining)) {
-                    keep.set(item.id, (keep.get(item.id) ?? 0) + 1);
-                    remaining--;
-                }
-            }
+            const notes = count(notedShark);
+            const expectedSharks = (sdk.getBankItems().find(item => item.id === shark)?.count ?? 0) + count(shark) + notes;
             for (const id of new Set(sdk.getInventory().map(item => item.id))) {
-                const amount = count(id) - (keep.get(id) ?? 0);
-                if (amount > 0) requireSuccess(await bot.depositItem(sdk.getInventory().find(item => item.id === id)!, amount));
+                const amount = id === brassKey.id ? count(id) - 1 : -1;
+                if (amount === 0) continue;
+                requireSuccess(await bot.depositItem(sdk.getInventory().find(item => item.id === id)!, amount));
+            }
+            if (notes) {
+                await sdk.waitForCondition(state => state.bank.items.some(item => item.id === shark && item.count >= expectedSharks), 5000);
+                auditEvent('milestone', 'hill-giant-shark-notes-banked', { quantity: notes, bankedSharks: expectedSharks });
             }
             if (!count(brassKey.id)) {
                 const key = sdk.findBankItem(/^brass key$/i);
@@ -148,12 +144,11 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
                 const remaining = foodTarget - supplies().length;
                 if (remaining <= 0) break;
                 const item = sdk.getBankItems().find(item => item.name.toLowerCase() === name.toLowerCase());
-                if (item) requireSuccess(await bot.withdrawItem(item, Math.min(item.count, remaining)));
+                if (item) requireSuccess(await bot.withdrawItem(item, Math.min(item.count, remaining), { asNote: false }));
             }
         } finally {
             requireSuccess(await bot.closeBank());
         }
-        await equipBest();
         auditEvent('milestone', 'hill-giant-supplies', {
             food: supplies().map(item => item.name), hasBrassKey: !!count(brassKey.id), usedSlots: sdk.getInventory().length,
         });
@@ -204,7 +199,7 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
         const threshold = Math.min(p.maxHp - 1, Math.max(10, Math.ceil(p.maxHp / 2)));
         if (p.hp > threshold) return true;
         const heldFood = supplies();
-        const item = heldFood.find(entry => entry.id === 385) ?? heldFood[0];
+        const item = heldFood.find(entry => entry.id === shark) ?? heldFood[0];
         if (!item) return false;
         phase('hill-giant-recovery', 'Eating to recover Hitpoints');
         const result = await bot.eatFood(item);
@@ -218,7 +213,7 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
         const candidates = sdk.getGroundItems().filter(item => item.distance <= 7 && item.reachable !== false &&
             (near(item, location.x, location.z, 3) || item.distance <= 2) &&
             (item.id === bigBones || item.id === natureTalisman || ingredients.test(item.name) || gems.test(item.name)
-                || stackableLoot(item) || weapons.upgradeScore(item) > 0))
+                || stackableLoot(item) || equipment.upgrade(item)))
             .sort((a, b) => Number(b.id === bigBones) - Number(a.id === bigBones) || a.distance - b.distance);
         for (const item of candidates) {
             if (currentPlayer().combat.inCombat || !await recoverHealth()) break;
@@ -228,15 +223,15 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
                 () => ({ success: false, message: 'Pickup timed out' }));
             auditEvent(result.success ? 'milestone' : 'setback', 'hill-giant-loot-pickup', { ...item, ...result });
             if (result.success && item.id === bigBones) await buryBones();
-            if (result.success && weapons.upgradeScore(item)) await equipBest();
         }
+        await equipBest();
     }
 
     const finishGoal = goal ?? (process.env.RS_PLANNED === '1' ? undefined : defaultGoal);
     const metGoal = () => finishGoal && meleeGoalMet(finishGoal, sdk.getState()?.skills ?? []);
     if (metGoal()) return;
     await buryBones();
-    if (!underground(currentPlayer()) || !supplies().length || sdk.getInventory().length >= 27) await bank();
+    if (!underground(currentPlayer()) || count(notedShark) || supplies().length < foodTarget || sdk.getInventory().length >= 27) await bank();
     await enterDungeon();
     await acquireKey();
     let misses = 0;
@@ -245,14 +240,15 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
         await buryBones();
         if (metGoal()) return;
         const healthy = await recoverHealth();
-        if (!healthy || sdk.getInventory().length >= 27) {
+        if (count(notedShark) || !healthy || sdk.getInventory().length >= 27) {
             await bank();
             await recoverHealth();
             await enterDungeon();
             await acquireKey();
         }
-        const state = sdk.getState()!;
         if (!currentPlayer().combat.inCombat) {
+            await equipBest();
+            const state = sdk.getState()!;
             const focus = meleeSkills.find(skill => skill === process.env.RS_ACTIVITY_SKILL);
             const style = meleeTrainingStyle(goal ?? (focus ? { ...defaultGoal, levels: { [focus]: 99 } } : defaultGoal),
                 state.skills, state.combatStyle);
