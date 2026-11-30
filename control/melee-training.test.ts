@@ -243,7 +243,10 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
             if (x === 3131 && z === 9862) loot = [groundItem(983, 'Brass key', x, z)];
             return success;
         },
-        async openBank() { return success; },
+        async openBank() {
+            expect([player.worldX, player.worldZ]).toEqual([3185, 3436]);
+            return success;
+        },
         async closeBank() { return success; },
         async depositItem(item: InventoryItem, amount: number) {
             const matching = inventory.filter(entry => entry.id === item.id);
