@@ -49,8 +49,8 @@ test('the toolkit routes to the Gnome Stronghold gate with or without Ardougne t
 
     const walking = planMultiLevel(from, gate, options);
     expect(walking).toHaveLength(1);
-    expect(walking?.[0].teleport).toBeUndefined();
-    expect(walking?.[0].waypoints.at(-1)).toMatchObject({ x: gate.x, z: gate.z });
+    expect(walking?.[0]?.teleport).toBeUndefined();
+    expect(walking?.[0]?.waypoints.at(-1)).toMatchObject({ x: gate.x, z: gate.z });
 }, 20_000);
 
 test('the toolkit reaches and leaves the Wizards’ Tower basement from other regions', () => {
