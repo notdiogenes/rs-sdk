@@ -4,6 +4,7 @@ import type { BotWorldState } from '../../sdk/types';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { reportBankStockTarget } from './bank-stock';
 import { bankLocations, type Tile } from '../bank-locations';
+import { inGnomeStronghold, leaveGnomeStronghold } from './gnome-stronghold';
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
 const catherbyBank = { name: 'Catherby Bank', x: 2809, z: 3441 };
@@ -103,12 +104,13 @@ const activity = process.env.RS_ACTIVITY;
 const cookingActivity = activity === 'fish-sharks-cook' || activity === 'fish-sharks-guild-cook';
 const guildActivity = activity === 'fish-sharks-guild' || activity === 'fish-sharks-guild-cook';
 
-export async function fishSharks({ bot, sdk }: ScriptContext, cook = cookingActivity,
+export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
     checkpoint?: TaskCheckpoint, area: FishingArea = guildActivity ? 'guild' : 'catherby',
     bankTarget = process.env.RS_ACTIVITY_BANK_TARGET ? Number(process.env.RS_ACTIVITY_BANK_TARGET) : undefined) {
     if (bankTarget !== undefined && (!Number.isSafeInteger(bankTarget) || bankTarget < 1 || bankTarget > 100_000)) {
         throw new Error('Choose a bank target between 1 and 100,000 sharks.');
     }
+    const { bot, sdk } = ctx;
     const product = cook ? cookedShark : rawFish.shark.id;
     let remaining = Infinity;
     const site = locations[area];
@@ -484,8 +486,13 @@ export async function fishSharks({ bot, sdk }: ScriptContext, cook = cookingActi
         }
     }
 
+    if (current().player.level !== 0) throw new Error('Start this activity on the surface.');
+    if (inGnomeStronghold(ctx)) {
+        auditEvent('phase', 'fishing-leave-gnome-stronghold');
+        reportTaskActivity('Leaving the Gnome Stronghold through its gate');
+        await leaveGnomeStronghold(ctx);
+    }
     const { player } = current();
-    if (player.level !== 0) throw new Error('Start this activity on the surface.');
     const nearbyBank = bankTarget !== undefined && insideGuild(current()) ? locations.guild.bank : banks.reduce((nearest, candidate) =>
         Math.max(Math.abs(candidate.x - player.worldX), Math.abs(candidate.z - player.worldZ)) <
         Math.max(Math.abs(nearest.x - player.worldX), Math.abs(nearest.z - player.worldZ)) ? candidate : nearest);

@@ -4,6 +4,7 @@ import type { BotWorldState, InventoryItem } from '../../sdk/types';
 import { bankLocations, type Tile } from '../bank-locations';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { continueDialog, talkAt, walk } from './quests/shared';
+import { inGnomeStronghold, leaveGnomeStronghold } from './gnome-stronghold';
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
 const essenceId = 1436;
@@ -203,6 +204,10 @@ export async function craftLawRunes(ctx: ScriptContext, checkpoint?: TaskCheckpo
     }
 
     await closeBank();
+    if (current().player.level === 0 && inGnomeStronghold(ctx)) {
+        phase('runecraft-leave-gnome-stronghold', 'Leaving the Gnome Stronghold through its gate');
+        await leaveGnomeStronghold(ctx);
+    }
     for (;;) {
         await returnToMainland();
         if (!await restock()) return;
