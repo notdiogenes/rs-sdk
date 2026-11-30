@@ -472,6 +472,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
             <label>X <input id="command-travel-x" type="number" min="0" max="${maxTileCoordinate}" step="1" required disabled></label>
             <label>Y (world Z) <input id="command-travel-y" type="number" min="0" max="${maxTileCoordinate}" step="1" required disabled></label>
           </div>
+          <label id="command-travel-floor-field">Floor <select id="command-travel-floor" disabled><option value="">Current floor</option><option value="0">0 (ground)</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
         </div>
         <label id="command-partner-field" hidden>Recipient <input id="command-partner" list="command-bots" maxlength="12" autocomplete="off" disabled></label>
         <datalist id="command-bots"></datalist>

@@ -9,6 +9,7 @@ import { GEActions } from './ge-actions';
 import type { GEOfferRequest, GEActionResult } from './ge-types';
 import { ActionHelpers, ALREADY_FIGHTING_REFUSALS, NO_RUNES_REFUSALS } from './actions-helpers';
 import { alKharidTollOnSegment, isAlKharidTollDialog, isAlKharidTollTile } from './al-kharid-toll';
+import { planTravelRoute, sameTravelTile, sameWalkingRegion, travelPortalKey, type TravelLeg, type TravelTile } from './travel-route';
 import type {
     ActionResult,
     BotWorldState,
@@ -1079,7 +1080,121 @@ export class BotActions {
         });
     }
 
-    private async _walkToRoute(x: number, z: number, tolerance: number): Promise<ActionResult> {
+    /** Travel to a specified floor, walking between known stairs, ladders, and portals. */
+    async travelTo(destination: TravelTile, { timeout = 120_000, report }: {
+        timeout?: number; report?: (message: string) => void;
+    } = {}): Promise<ActionResult> {
+        const { x, z, level } = destination;
+        if (![x, z, level].every(Number.isInteger) || x < 0 || x > 0x3fff || z < 0 || z > 0x3fff ||
+            level < 0 || level > 3 || !Number.isFinite(timeout) || timeout <= 0) {
+            return { success: false, message: 'Travel requires valid tile coordinates, a floor from 0 to 3, and a positive timeout.' };
+        }
+        return withExecutionDeadline(timeout, () => this.runTravel(destination, report), () => ({
+            success: false, reason: 'timeout', message: `Travel timed out on the way to (${x}, ${z}) on floor ${level}.`,
+        }));
+    }
+
+    private async runTravel(destination: TravelTile, report?: (message: string) => void): Promise<ActionResult> {
+        const initialState = this.sdk.getState();
+        const initial = initialState?.player;
+        if (!initial || initialState?.inGame === false || initial.isDead) {
+            return { success: false, message: 'No active player state for travel.' };
+        }
+        const lifeId = initial.lifeId;
+        const isActive = (state: BotWorldState | null | undefined): state is BotWorldState & { player: typeof initial } =>
+            state?.inGame !== false && !!state?.player &&
+            !state.player.isDead && (lifeId === undefined || state.player.lifeId === lifeId);
+        const position = (player: typeof initial): TravelTile => ({ x: player.worldX, z: player.worldZ, level: player.level });
+
+        let failure: ActionResult | undefined;
+        if (sameWalkingRegion(position(initial), destination)) {
+            failure = await this._walkToRoute(destination.x, destination.z, 0, destination.level);
+            if (failure.success || failure.reason !== 'no_path') return failure;
+        }
+        const unavailable = new Set<string>();
+
+        // Retry once when an approach or a portal is unavailable before dispatch.
+        // An unconfirmed interaction can still be in flight, so stop in that case.
+        for (let attempt = 0; attempt < 2; attempt++) {
+            const state = this.sdk.getState();
+            if (!isActive(state)) return { success: false, message: 'Player state changed during travel.' };
+            const start = position(state.player);
+            const plan = await withExecutionDeadline(3000, () => planTravelRoute(start, destination, (from, to) =>
+                this.sdk.canRouteToTile(from.level, from.x, from.z, to.x, to.z, 500, { respectTemporaryDoorBlocks: true }), unavailable), () => null);
+            if (!plan) return failure ?? { success: false, reason: 'no_path',
+                message: `No travel route to (${destination.x}, ${destination.z}) on floor ${destination.level} was found.` };
+            let blocked = false;
+            for (const leg of plan) {
+                const result = await this.walkThroughPortal(leg, isActive, report);
+                if (result.success) continue;
+                if (result.reason !== 'no_path' && result.reason !== 'portal_unavailable') return result;
+                unavailable.add(travelPortalKey(leg.portal));
+                failure = result;
+                blocked = true;
+                break;
+            }
+            if (!blocked) {
+                if (!isActive(this.sdk.getState())) return { success: false, message: 'Player state changed during travel.' };
+                return this._walkToRoute(destination.x, destination.z, 0, destination.level);
+            }
+        }
+        return failure!;
+    }
+
+    private async walkThroughPortal({ approach, portal }: TravelLeg,
+        isActive: (state: BotWorldState | null | undefined) => boolean, report?: (message: string) => void): Promise<ActionResult> {
+        const { location, landing } = portal;
+        if (!isActive(this.sdk.getState())) return { success: false, message: 'Player state changed during travel.' };
+        const walked = await this._walkToRoute(approach.x, approach.z, 0, approach.level);
+        if (!walked.success) return walked;
+        const inspect = async () => (await this.sdk.scanNearbyLocs(8)).filter(loc =>
+            loc.level === location.level && loc.x === location.x && loc.z === location.z && loc.reachable !== false);
+        const at = (state: BotWorldState | null | undefined, tile: TravelTile) => !!state?.player &&
+            sameTravelTile({ level: state.player.level, x: state.player.worldX, z: state.player.worldZ }, tile);
+        const canInteract = () => {
+            const state = this.sdk.getState();
+            return isActive(state) && at(state, approach);
+        };
+        const unavailable = { success: false, reason: 'portal_unavailable',
+            message: `No usable transition at (${location.x}, ${location.z}) on floor ${location.level}.` };
+        let locs = await inspect();
+        if (!canInteract()) return { success: false, message: 'Player moved away from the transition approach.' };
+        let loc = locs.find(candidate => candidate.id === portal.locId);
+        if (!loc && portal.closedLocId !== undefined) {
+            const closed = locs.find(candidate => candidate.id === portal.closedLocId);
+            const open = closed?.optionsWithIndex.find(option => /^open$/i.test(option.text));
+            if (!closed || !open) return unavailable;
+            const opened = await this.sdk.sendInteractLoc(location.x, location.z, closed.id, open.opIndex);
+            if (!opened.success) return opened;
+            try {
+                await this.sdk.waitForCondition(next => !isActive(next) || !at(next, approach) || next.nearbyLocs.some(candidate =>
+                    candidate.id === portal.locId && candidate.level === location.level &&
+                    candidate.x === location.x && candidate.z === location.z), 5000);
+            } catch (error) {
+                throwIfExecutionAborted();
+                if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
+            }
+            locs = await inspect();
+            loc = locs.find(candidate => candidate.id === portal.locId);
+        }
+        if (!canInteract()) return { success: false, message: 'Player moved away from the transition approach.' };
+        const option = loc?.optionsWithIndex.find(candidate => candidate.opIndex === portal.op);
+        if (!loc || !option) return unavailable;
+        report?.(`${option.text} at (${location.x}, ${location.z}) on floor ${location.level}.`);
+        const sent = await this.sdk.sendInteractLoc(location.x, location.z, loc.id, option.opIndex);
+        if (!sent.success) return sent;
+        try {
+            const state = await this.sdk.waitForCondition(next => !isActive(next) || at(next, landing), 7500);
+            if (isActive(state) && at(state, landing)) return { success: true, message: 'Transition completed.' };
+        } catch (error) {
+            throwIfExecutionAborted();
+            if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
+        }
+        return { success: false, reason: 'unconfirmed_transition',
+            message: `Could not confirm the landing at (${landing.x}, ${landing.z}) on floor ${landing.level}.` };
+    }
+
+    private async _walkToRoute(x: number, z: number, tolerance: number, expectedLevel?: number): Promise<ActionResult> {
         if (!Number.isFinite(x) || !Number.isFinite(z)) {
             // walkTo(undefined, undefined) used to be accepted and marched the
             // bot across the map (players expose coordinates as .x/.z).
@@ -1110,14 +1225,25 @@ export class BotActions {
         // Death mid-walk: an orphaned walkTo that keeps marching after a
         // respawn re-enters the danger zone that killed it. Abort instead.
         const startLifeId = state.player.lifeId;
-        const diedEnRoute = (): ActionResult | null => {
-            const p = this.sdk.getState()?.player;
+        const walkingInterrupted = (): ActionResult | null => {
+            const current = this.sdk.getState();
+            const p = current?.player;
+            if (expectedLevel !== undefined && (!p || current?.inGame === false)) {
+                return { success: false, message: 'No active player state for this walking leg.' };
+            }
             if (!p) return null;
             if (p.isDead || (startLifeId !== undefined && p.lifeId !== undefined && p.lifeId !== startLifeId)) {
                 return { success: false, message: `Walk aborted: player died en route to (${x}, ${z})${p.isDead ? '' : ' (respawned)'}` };
             }
+            if (expectedLevel !== undefined && p.level !== expectedLevel) {
+                return { success: false, message: `The player is on floor ${p.level}, expected floor ${expectedLevel} for this walking leg.` };
+            }
             return null;
         };
+        if (expectedLevel !== undefined) {
+            const invalid = walkingInterrupted();
+            if (invalid) return invalid;
+        }
 
         const distTo = (pos: { x: number; z: number }) => this.helpers.distance(pos.x, pos.z, x, z);
         let pos = { x: state.player.worldX, z: state.player.worldZ };
@@ -1171,8 +1297,8 @@ export class BotActions {
         route: for (let i = 0; i < MAX_ITERATIONS; i++) {
             const stale = await ensureFreshState();
             if (stale) return stale;
-            const dead = diedEnRoute();
-            if (dead) return dead;
+            const interruption = walkingInterrupted();
+            if (interruption) return interruption;
             const current = this.sdk.getState();
             if (current?.player) pos = { x: current.player.worldX, z: current.player.worldZ };
             if (distTo(pos) <= tolerance) return { success: true, message: 'Arrived' };
@@ -1190,7 +1316,7 @@ export class BotActions {
                     const reason = path.error
                         ?? (path.destinationWalkable === false ? 'destination tile is blocked' : 'no waypoints');
                     console.error(`[walkTo] PATHFINDING FAILED: ${reason} - from (${pos.x}, ${pos.z}) to (${x}, ${z})`);
-                    return { success: false, message: `No path to (${x}, ${z}) from (${pos.x}, ${pos.z}): ${reason}` };
+                    return { success: false, reason: 'no_path', message: `No path to (${x}, ${z}) from (${pos.x}, ${pos.z}): ${reason}` };
                 }
             }
 
@@ -1219,7 +1345,7 @@ export class BotActions {
                 if (!await tryOpenDoor()) {
                     const short = Math.round(this.helpers.distance(endWp.x, endWp.z, x, z));
                     return {
-                        success: false,
+                        success: false, reason: 'no_path',
                         message: `Path to (${x}, ${z}) stops ${short} tiles short at (${endWp.x}, ${endWp.z}) - the rest is unroutable from here (locked door or separate room?)`
                     };
                 }
@@ -1312,8 +1438,8 @@ export class BotActions {
                 const wpTolerance = isFinalWp ? Math.min(2, tolerance) : 2;
                 const result = await this.helpers.walkStepToward(wp.x, wp.z, wpTolerance, pos);
                 pos = result.pos;
-                const deadMidStep = diedEnRoute();
-                if (deadMidStep) return deadMidStep;
+                const interruptedMidStep = walkingInterrupted();
+                if (interruptedMidStep) return interruptedMidStep;
                 if (distTo(result.pos) <= tolerance) return { success: true, message: 'Arrived' };
 
                 if (result.status === 'stuck') {
@@ -1335,13 +1461,13 @@ export class BotActions {
                 poorProgressCount = 0;
             } else if (++poorProgressCount >= 3) {
                 if (!await tryOpenDoor()) {
-                    return { success: false, message: `Stuck at (${pos.x}, ${pos.z})` };
+                    return { success: false, reason: 'no_path', message: `Stuck at (${pos.x}, ${pos.z})` };
                 }
                 poorProgressCount = 0;
             }
         }
 
-        return { success: false, message: `Could not reach (${x}, ${z}) - stopped at (${pos.x}, ${pos.z})` };
+        return { success: false, reason: 'no_path', message: `Could not reach (${x}, ${z}) - stopped at (${pos.x}, ${pos.z})` };
     }
 
     // ============ Porcelain: Shop Actions ============

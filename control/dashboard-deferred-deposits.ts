@@ -111,7 +111,8 @@ export function deferredDeposits(directory: string, call: RuntimeCall, observe =
         const profile = await call('findBot', bot);
         if (!profile) return false;
         const sample = await observe(bot, profile.directory);
-        const state = sample?.state;
+        if (!sample) return false;
+        const state = sample.state;
         if (!state?.inGame || !state.player || state.player.isDead || sample.botStatus === 'dead' || sample.botStatus === 'stale' ||
             !Number.isFinite(sample.stateAge) || sample.stateAge < 0 || sample.stateAge > 2_000) return false;
         // Arm the handoff while the script is banking so the post-bank checkpoint can pick it up.

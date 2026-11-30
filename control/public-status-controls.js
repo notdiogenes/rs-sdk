@@ -3589,6 +3589,8 @@
     const commandTravelBank = commandDialog.querySelector('#command-travel-bank');
     const commandTravelX = commandDialog.querySelector('#command-travel-x');
     const commandTravelY = commandDialog.querySelector('#command-travel-y');
+    const commandTravelFloor = commandDialog.querySelector('#command-travel-floor');
+    const commandTravelFloorField = commandDialog.querySelector('#command-travel-floor-field');
     const commandPartner = commandDialog.querySelector('#command-partner');
     const commandStatus = commandDialog.querySelector('#command-status');
     const commandSubmit = commandDialog.querySelector('#command-submit');
@@ -3619,9 +3621,9 @@
 
     function commandLabel(bot, record, allItems = false) {
         if (record.command.action === 'travel') {
-            const { x, y, bank } = record.command;
+            const { x, y, bank, level } = record.command;
             const preset = bank && Array.from(commandTravelBank.options).find(option => option.value === x + ',' + y);
-            return 'Travel to ' + (preset?.textContent || '(' + x + ', ' + y + ')');
+            return 'Travel to ' + (preset?.textContent || '(' + x + ', ' + y + ')' + (level === undefined ? '' : ' on floor ' + level));
         }
         const { action, items, partner } = record.command;
         const visibleItems = allItems ? items : items.slice(0, 1);
@@ -3722,6 +3724,8 @@
         commandPartner.required = trade;
         commandTravelFields.hidden = !travel;
         for (const control of [commandTravelBank, commandTravelX, commandTravelY]) control.disabled = !travel;
+        commandTravelFloorField.hidden = Boolean(commandTravelBank.value);
+        commandTravelFloor.disabled = !travel || commandTravelFloorField.hidden;
         commandItems.hidden = travel;
         commandAdd.hidden = travel;
         for (const input of commandItems.querySelectorAll('input')) input.disabled = travel;
@@ -3781,7 +3785,8 @@
     function readCommandDraft() {
         const action = commandAction.value;
         if (action === 'travel') return { action, x: commandTravelX.valueAsNumber, y: commandTravelY.valueAsNumber,
-            ...(commandTravelBank.value && { bank: true }) };
+            ...(commandTravelBank.value ? { bank: true } :
+                commandTravelFloor.value !== '' ? { level: Number(commandTravelFloor.value) } : {}) };
         const items = Array.from(commandItems.children, row => {
             const item = row.querySelector('[data-command-item]');
             const label = item.value.trim();
@@ -3957,14 +3962,19 @@
     }
     commandAction.addEventListener('change', commandActionChanged);
     commandTravelBank.addEventListener('change', () => {
-        if (!commandTravelBank.value) return;
-        const [x, y] = commandTravelBank.value.split(',');
-        commandTravelX.value = x;
-        commandTravelY.value = y;
+        if (commandTravelBank.value) {
+            const [x, y] = commandTravelBank.value.split(',');
+            commandTravelX.value = x;
+            commandTravelY.value = y;
+        }
+        commandActionChanged();
     });
     commandTravelFields.addEventListener('input', event => {
         if ((event.target === commandTravelX || event.target === commandTravelY) &&
-            commandTravelBank.value !== commandTravelX.valueAsNumber + ',' + commandTravelY.valueAsNumber) commandTravelBank.value = '';
+            commandTravelBank.value && commandTravelBank.value !== commandTravelX.valueAsNumber + ',' + commandTravelY.valueAsNumber) {
+            commandTravelBank.value = '';
+            commandActionChanged();
+        }
     });
     commandAdd.addEventListener('click', addCommandRow);
     commandAddAction.addEventListener('click', () => {

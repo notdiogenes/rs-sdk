@@ -45,6 +45,7 @@
 | `async useItemOnLoc(item: InventoryItem \| string \| RegExp, loc: NearbyLoc \| string \| RegExp, options: { timeout?: number } = {}): Promise<UseItemOnLocResult>` | Use an inventory item on a nearby location (e.g., fish on range, ore on furnace). Walks to the location first (handling doors), then uses the item. |
 | `async useItemOnNpc(item: InventoryItem \| string \| RegExp, npc: NearbyNpc \| string \| RegExp, options: { timeout?: number } = {}): Promise<UseItemOnNpcResult>` | Use an inventory item on a nearby NPC (e.g., bones on altar keeper, item on NPC). Walks to the NPC first (handling doors), then uses the item. |
 | `async dropItem(target: InventoryItem \| string \| RegExp, amount: number \| 'all' = 'all'): Promise<DropItemResult>` | Drop inventory items by name, waiting for each drop to land before sending the next. `sendDropItem` on a slot the server has already emptied silently no-ops, so slot loops built on stale state lose most of their sends; this re-resolves the slot from fresh state every time. `amount` counts inventory slots (a whole stack drops as one). Pass `'all'` or `-1` to drop every matching slot. |
+| `async travelTo(destination: TravelTile, { timeout = 120_000, report }: { timeout?: number; report?: (message: string) => void; } = {}): Promise<ActionResult>` | Travel to a specified floor, walking between known stairs, ladders, and portals. |
 | `async closeInterface(timeout: number = 5000): Promise<ActionResult>` | Close any open modal interface (bank, book, quest scroll, etc.). |
 
 ### Woodcutting & Firemaking
@@ -220,7 +221,7 @@
 | `async clickInterfaceOption(selector: InterfaceOptionSelector): Promise<ActionResult>` | Click exactly one interface option, selected by its state object or by visible text (substring for strings, match for regexes). This dispatches the option's `componentId` and never interprets `InterfaceOption.index` as an array position. |
 | `async dm(targetName: string, text: string, opts: { maxLen?: number; delayTicks?: number } = {}): Promise<ActionResult[]>` | Send a private message of any length, auto-split into chunks like {@link say}. Returns one ActionResult per chunk. |
 | `blockDoorTemporarily(level: number, x: number, z: number, ttlMs: number = 30_000): boolean` | Temporarily exclude a known door in standalone mode. Hosted tasks use sendBlockDoorTemporarily(). |
-| `async canRouteToTile(level: number, srcX: number, srcZ: number, destX: number, destZ: number, maxWaypoints: number): Promise<boolean>` | Check whether a walkable destination can be reached from the given tile. |
+| `async canRouteToTile(level: number, srcX: number, srcZ: number, destX: number, destZ: number, maxWaypoints: number, { respectTemporaryDoorBlocks = false }: { respectTemporaryDoorBlocks?: boolean } = {}): Promise<boolean>` | Check whether a walkable destination can be reached from the given tile. |
 
 ### Condition Waiting
 

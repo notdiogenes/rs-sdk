@@ -95,6 +95,14 @@ test('walkTo resumes an open toll choice and routes around both leaves without t
     expect(trip.walks.some(point => point.z > 3300)).toBe(true);
 });
 
+test('travel uses the toll detour on a same-floor route when the player cannot pay', async () => {
+    const trip = atGate(9, choice);
+    expect(await trip.bot.travelTo({ x: 3269, z: 3167, level: 0 })).toMatchObject({ success: true });
+    expect(trip.state.inventory[0]!.count).toBe(9);
+    expect(trip.blocked.map(door => door.z)).toEqual([3227, 3228]);
+    expect(trip.walks.some(point => point.z > 3300)).toBe(true);
+});
+
 test('walkTo recognizes a free crossing, including a route with no gate waypoint', async () => {
     const trip = atGate(0, closed, true, true);
     expect(await trip.bot.walkTo(3263, 3228, 0)).toMatchObject({ success: true });

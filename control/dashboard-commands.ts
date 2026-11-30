@@ -6,7 +6,7 @@ import { fleetBanks, maxTileCoordinate } from './bank-locations';
 import { hostedBotName } from './hosted-bot';
 
 export type CommandItem = { item: string; quantity: number; noted: boolean };
-export type TravelCommand = { action: 'travel'; x: number; y: number; bank?: true };
+export type TravelCommand = { action: 'travel'; x: number; y: number; bank?: true; level?: number };
 export type BankCommand = { action: 'deposit' | 'withdraw'; items: CommandItem[] };
 export type FleetCommand = TravelCommand | BankCommand | { action: 'trade'; partner: string; items: CommandItem[] };
 
@@ -41,11 +41,12 @@ function isTileCoordinate(value: unknown): value is number {
 
 export function parseFleetCommand(value: unknown): FleetCommand | null {
     if (!value || typeof value !== 'object') return null;
-    const { action, items, partner, x, y, bank } = value as Record<string, unknown>;
+    const { action, items, partner, x, y, bank, level } = value as Record<string, unknown>;
     if (action === 'travel') {
         if (!isTileCoordinate(x) || !isTileCoordinate(y)) return null;
         if (bank !== undefined && (bank !== true || !fleetBanks.some(tile => tile.x === x && tile.z === y))) return null;
-        return { action, x, y, ...(bank && { bank: true }) };
+        if (level !== undefined && (!isTileCoordinate(level) || level > 3 || (bank === true && level !== 0))) return null;
+        return { action, x, y, ...(bank && { bank: true }), ...(level !== undefined && { level }) };
     }
     if (action !== 'deposit' && action !== 'withdraw' && action !== 'trade') return null;
     if (!Array.isArray(items) || !items.length || items.length > 28) return null;
