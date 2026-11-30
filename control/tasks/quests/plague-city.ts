@@ -1,3 +1,6 @@
+import { auditEvent } from '../../../sdk/audit-trace';
+import { freeRunes, RUNE } from '../../../sdk/navgrid/teleports';
+import type { GroundItem } from '../../../sdk/types';
 import { buyQuestSupply, changeFloor, continueDialog, groundItem, itemNamed, prepareQuestStep, questPhase, talk, talkAt, travel, useTogether, walk, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 
@@ -13,6 +16,13 @@ const bank = [2656, 3283] as const;
 const gnomeLadder = [2466, 3495] as const;
 const strongholdGate = [2459, 3383] as const;
 const grandTreeDoor = [2466, 3492] as const;
+const snapeGrass = 231;
+const snapeGrassRespawnTicks = 30;
+const snapeGrassScanTicks = 2;
+const northSnapeSpawns = [[2907, 3295], [2906, 3297]] as const;
+const southSnapeSpawn = [2917, 3274] as const;
+const southSnapeStand = [2916, 3274] as const;
+const telekineticGrab = 1168;
 const water = /^bucket of water$/i;
 const mask = /^gas mask$/i;
 const keep = /^(coins|dwellberries|rope|spade|bucket(?: of (?:water|milk))?|chocolate dust|chocolaty milk|snape grass|hangover cure|gas mask|picture|book|a scruffy note|warrant|a small key|a magic scroll)$/i;
@@ -57,6 +67,86 @@ async function collectSpade(ctx: QuestContext) {
     throw new Error('No spade was available in the bank or at the garden, Falador, and Draynor Manor spawns.');
 }
 
+export async function collectSnapeGrass(ctx: QuestContext) {
+    const { bot, sdk } = ctx;
+    const acquired = () => hasItem(ctx, snapeGrass);
+    if (acquired()) return;
+
+    const lifeId = sdk.getState()?.player?.lifeId;
+    const currentTick = () => {
+        const state = sdk.getState();
+        if (!state?.inGame || !state.player || state.player.isDead || state.player.lifeId !== lifeId) {
+            throw new Error('Lost the active player while gathering snape grass.');
+        }
+        return state.tick;
+    };
+    const search = async (spawns: readonly (readonly [number, number])[], cycles: number,
+        tryPickup: (item: GroundItem) => Promise<boolean>, canCollect = () => true) => {
+        const start = currentTick();
+        const originalDeadline = start + cycles * snapeGrassRespawnTicks;
+        let deadline = originalDeadline;
+        while (canCollect()) {
+            const candidates = (await sdk.scanGroundItems(4))
+                .filter(item => item.id === snapeGrass && spawns.some(([x, z]) => item.x === x && item.z === z))
+                .sort((a, b) => a.distance - b.distance);
+            const item = candidates[0];
+            const waitForRespawn = item && await tryPickup(item);
+            if (acquired()) return true;
+            const now = currentTick();
+            // Give a contested late pickup a full respawn cycle, with at most one extra cycle.
+            if (waitForRespawn) deadline = Math.min(originalDeadline + snapeGrassRespawnTicks,
+                Math.max(deadline, now + snapeGrassRespawnTicks + snapeGrassScanTicks));
+            if (now >= deadline) break;
+            await sdk.waitForTicks(Math.min(snapeGrassScanTicks, deadline - now));
+        }
+        auditEvent('check', 'plague-city-snape-search', { outcome: 'exhausted', spawns, elapsedTicks: currentTick() - start });
+        return false;
+    };
+
+    questPhase('plague-city-pick-snape-grass', 'Gathering snape grass by the Crafting Guild');
+    await travel(ctx, ...northSnapeSpawns[0], 0);
+    if (await search(northSnapeSpawns, 10, async item => {
+        const picked = await bot.pickupItem(item);
+        if (picked.reason === 'inventory_full') throw new Error(picked.message);
+        auditEvent(picked.success ? 'milestone' : 'setback', picked.success ? 'quest-ground-item-picked' : 'quest-ground-item-failed',
+            { id: item.id, item: item.name, x: item.x, z: item.z, message: picked.message, reason: picked.reason });
+        return picked.reason === 'taken_by_other';
+    })) return;
+
+    const canCast = () => {
+        const inventory = sdk.getInventory();
+        return (sdk.getSkill('Magic')?.level ?? 0) >= 33 && inventory.some(item => item.id === RUNE.law && item.count > 0) &&
+            (inventory.some(item => item.id === RUNE.air && item.count > 0) ||
+                freeRunes(sdk.getEquipment().map(item => item.id)).has(RUNE.air));
+    };
+    if (canCast()) {
+        questPhase('plague-city-telegrab-snape-grass', 'Checking the southern snape grass spawn with Telekinetic Grab');
+        await travel(ctx, ...southSnapeStand, 0);
+        if (await search([southSnapeSpawn], 3, async item => {
+            const cast = await sdk.sendSpellOnGroundItem(item.x, item.z, item.id, telekineticGrab);
+            if (cast.success) {
+                try {
+                    await sdk.waitForCondition(acquired, 5_000, { expectedTimeout: true });
+                } catch (error) {
+                    if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
+                }
+            }
+            return cast.success;
+        }, canCast)) return;
+    }
+    throw new Error('Could not gather snape grass at the Crafting Guild after waiting through the spawn cycles.');
+}
+
+async function makeHangoverCure(ctx: QuestContext) {
+    const { sdk } = ctx;
+    const milk = sdk.findInventoryItem(/^chocolaty milk$/i);
+    const grass = sdk.getInventory().find(item => item.id === snapeGrass);
+    if (!milk || !grass) throw new Error('Chocolaty milk and unnoted snape grass are required for the Hangover cure.');
+    const mixed = await sdk.sendUseItemOnItem(milk.slot, grass.slot);
+    if (!mixed.success) throw new Error(mixed.message);
+    await sdk.waitForCondition(() => hasItem(ctx, 1504), 8_000);
+}
+
 async function prepareSupplies(ctx: QuestContext, progress: number) {
     const { bot, sdk } = ctx;
     const held = (name: string) => sdk.countInventoryItems(itemNamed(name));
@@ -70,7 +160,7 @@ async function prepareSupplies(ctx: QuestContext, progress: number) {
         { name: 'Spade', count: 1 },
         { name: 'Bucket of water', count: waterNeeded },
         { name: 'Chocolaty milk', count: Number(!held('Hangover cure')) },
-        { name: 'Snape grass', count: Number(!held('Hangover cure')) },
+        { name: 'Snape grass', id: snapeGrass, count: Number(!held('Hangover cure')) },
     ].filter(item => item.count > 0);
     const leaveStronghold = async () => {
         if (onGnomeFloor(ctx)) {
@@ -95,11 +185,7 @@ async function prepareSupplies(ctx: QuestContext, progress: number) {
         await prepareQuestStep(ctx, { ...supplies, withdraw: [{ name: 'Coins', count: 100 }] });
         if (!held('Coins')) throw new Error('Coins are required to buy the missing Plague City supplies.');
     }
-    if (!held('Hangover cure') && !held('Snape grass')) {
-        questPhase('plague-city-pick-snape-grass', 'Picking up Snape grass by the Crafting Guild');
-        await travel(ctx, 2907, 3295, 4);
-        await groundItem(ctx, /^snape grass$/i, 2907, 3295);
-    }
+    if (!held('Hangover cure') && !hasItem(ctx, snapeGrass)) await collectSnapeGrass(ctx);
     if (ropeMissing || emptyBucketsNeeded()) {
         questPhase('plague-city-shop-catherby', 'Buying rope and buckets from Arhein in Catherby');
         await travel(ctx, 2803, 3430, 3);
@@ -137,8 +223,7 @@ async function prepareSupplies(ctx: QuestContext, progress: number) {
         await bot.closeInterface();
     }
     if (!held('Hangover cure')) {
-        await useTogether(ctx, /^chocolaty milk$/i, /^snape grass$/i);
-        await sdk.waitForCondition(() => held('Hangover cure') > 0, 8_000);
+        await makeHangoverCure(ctx);
         await bot.closeInterface();
     }
 }
@@ -412,9 +497,8 @@ async function plagueCity(ctx: QuestContext) {
         if (progress < 26) await accessBravek(ctx);
         else if (!await crossBravekDoor(ctx, true)) throw new Error('Could not enter Bravek’s office through its door.');
         if (progress < 26) await talkAt(ctx, 2536, 3314, /^bravek$/i, [/this is really important though/i, /do you know what is in the cure/i]);
-        if (progress < 27 && !present(1504) && sdk.findInventoryItem(/^chocolaty milk$/i) && sdk.findInventoryItem(/^snape grass$/i)) {
-            await useTogether(ctx, /^chocolaty milk$/i, /^snape grass$/i);
-            await sdk.waitForCondition(() => present(1504), 8_000);
+        if (progress < 27 && !present(1504) && sdk.findInventoryItem(/^chocolaty milk$/i) && present(snapeGrass)) {
+            await makeHangoverCure(ctx);
         }
         if (progress < 27 && !present(1504) && !present(1503)) throw new Error('Bring a Hangover cure made from Chocolaty milk and Snape grass for Bravek.');
         if (!present(1503)) await talkAt(ctx, 2536, 3314, /^bravek$/i, [/they won.t listen to me/i]);
