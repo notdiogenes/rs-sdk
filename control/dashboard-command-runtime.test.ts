@@ -21,6 +21,10 @@ test('travel accepts whole-number X and Y coordinates and validates an exact ban
     expect(parseFleetCommand({ action: 'travel', x: 3092, y: 3243, bank: true }))
         .toEqual({ action: 'travel', x: 3092, y: 3243, bank: true });
     expect(parseFleetCommand({ action: 'travel', x: 3093, y: 3243, bank: true })).toBeNull();
+    expect(parseFleetCommand({ action: 'travel', x: 3208, y: 3220, level: 2 }))
+        .toEqual({ action: 'travel', x: 3208, y: 3220, level: 2 });
+    expect(parseFleetCommand({ action: 'travel', x: 3092, y: 3243, bank: true, level: 1 })).toBeNull();
+    expect(parseFleetCommand({ action: 'travel', x: 3000, y: 3500, level: 4 })).toBeNull();
     for (const x of [-1, 16_384, 3000.5, '3000', null]) {
         expect(parseFleetCommand({ action: 'travel', x, y: 3500 })).toBeNull();
     }
@@ -33,8 +37,8 @@ test('travel verifies the exact destination tile on the intended floor', async (
     let landOnTarget = false;
     const session = {
         sdk: { getState: () => state },
-        bot: { async walkTo(x: number, z: number, tolerance: number) {
-            walks.push([x, z, tolerance]);
+        bot: { async travelTo({ x, z, level }: { x: number; z: number; level: number }) {
+            walks.push([x, z, level]);
             state.player.worldX = x;
             state.player.worldZ = landOnTarget ? z : z - 1;
             return { success: true, message: 'Arrived' };
@@ -48,11 +52,13 @@ test('travel verifies the exact destination tile on the intended floor', async (
         status: 'succeeded', message: 'Arrived at Draynor Bank (3092, 3243) on floor 0.',
     });
     state.player.level = 1;
-    await expect(runFleetTravel(session, bank, report)).rejects.toThrow('ground-floor preset');
+    await expect(runFleetTravel(session, bank, report)).rejects.toThrow('on floor 0');
     await expect(runFleetTravel(session, { action: 'travel', x: 3102, y: 3225 }, report)).resolves.toEqual({
         status: 'succeeded', message: 'Arrived at (3102, 3225) on floor 1.',
     });
-    expect(walks).toEqual([[3092, 3243, 0], [3092, 3243, 0], [3102, 3225, 0]]);
+    await expect(runFleetTravel(session, { action: 'travel', x: 3102, y: 3225, level: 2 }, report))
+        .rejects.toThrow('on floor 2');
+    expect(walks).toEqual([[3092, 3243, 0], [3092, 3243, 0], [3092, 3243, 0], [3102, 3225, 1], [3102, 3225, 2]]);
     expect(progress).toContain('Travelling to Draynor Bank (3092, 3243).');
 });
 

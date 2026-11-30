@@ -294,22 +294,22 @@ export async function runFleetTrade(giver: Session, receiver: Session, items: Co
 }
 
 export async function runFleetTravel({ sdk, bot }: {
-    sdk: Pick<BotSDK, 'getState'>; bot: Pick<BotActions, 'walkTo'>;
-}, { x, y, bank }: TravelCommand, report: CommandExecution['report']): Promise<CommandOutcome> {
+    sdk: Pick<BotSDK, 'getState'>; bot: Pick<BotActions, 'travelTo'>;
+}, { x, y, bank, level }: TravelCommand, report: CommandExecution['report']): Promise<CommandOutcome> {
     const target = bank && fleetBanks.find(tile => tile.x === x && tile.z === y);
     const destination = target ? `${target.name} (${x}, ${y})` : `(${x}, ${y})`;
-    const level = sdk.getState()?.player?.level;
-    if (level === undefined) throw new Error('Could not read the bot’s starting position.');
-    if (target && level !== 0) throw new Error(`${target.name} is a ground-floor preset. The bot is on floor ${level}.`);
+    const startLevel = sdk.getState()?.player?.level;
+    if (startLevel === undefined) throw new Error('Could not read the bot’s starting position.');
+    const destinationLevel = target ? 0 : (level ?? startLevel);
     report(`Travelling to ${destination}.`);
-    const walked = await bot.walkTo(x, y, 0, { timeout: 180_000 });
+    const walked = await bot.travelTo({ x, z: y, level: destinationLevel }, { timeout: 180_000, report });
     if (!walked.success) throw new Error(walked.message);
     const state = sdk.getState();
     const player = state?.player;
-    if (!state?.inGame || !player || player.isDead || player.worldX !== x || player.worldZ !== y || player.level !== level) {
-        throw new Error(`Could not confirm arrival at ${destination} on floor ${level}.`);
+    if (!state?.inGame || !player || player.isDead || player.worldX !== x || player.worldZ !== y || player.level !== destinationLevel) {
+        throw new Error(`Could not confirm arrival at ${destination} on floor ${destinationLevel}.`);
     }
-    return { status: 'succeeded', message: `Arrived at ${destination} on floor ${level}.` };
+    return { status: 'succeeded', message: `Arrived at ${destination} on floor ${destinationLevel}.` };
 }
 
 export async function executeFleetCommand(command: FleetCommand, profiles: [Profile, ...Profile[]],

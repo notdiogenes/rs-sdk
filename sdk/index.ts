@@ -1930,11 +1930,14 @@ export class BotSDK {
 
     /** Check whether a walkable destination can be reached from the given tile. */
     async canRouteToTile(
-        level: number, srcX: number, srcZ: number, destX: number, destZ: number, maxWaypoints: number
+        level: number, srcX: number, srcZ: number, destX: number, destZ: number, maxWaypoints: number,
+        { respectTemporaryDoorBlocks = false }: { respectTemporaryDoorBlocks?: boolean } = {},
     ): Promise<boolean> {
+        throwIfExecutionAborted();
+        const blockedDoors = respectTemporaryDoorBlocks ? this.temporaryDoorBlocks.active() : undefined;
         if (this.config.pathfindingSocket) {
             const route = await requestPathfinding(this.config.pathfindingSocket, {
-                type: 'route', level, srcX, srcZ, destX, destZ, maxWaypoints,
+                type: 'route', level, srcX, srcZ, destX, destZ, maxWaypoints, blockedDoors,
             });
             const end = route.waypoints.at(-1);
             return route.destinationWalkable && end?.x === destX && end.z === destZ;
@@ -1942,7 +1945,7 @@ export class BotSDK {
 
         const pathfinding = localPathfinding();
         if (!pathfinding.isTileWalkable(level, destX, destZ)) return false;
-        const end = pathfinding.findLongPath(level, srcX, srcZ, destX, destZ, maxWaypoints).at(-1);
+        const end = pathfinding.findLongPath(level, srcX, srcZ, destX, destZ, maxWaypoints, blockedDoors).at(-1);
         return end?.x === destX && end.z === destZ;
     }
 
