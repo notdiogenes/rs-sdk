@@ -109,6 +109,9 @@ for (const scenario of ['none', 'level-up', 'inactive', 'banked-upgrade', 'dista
                 },
             },
             bot: {
+                travelTo({ x, z }: { x: number; z: number }, { tolerance = 0 } = {}) {
+                    return this.walkTo(x, z);
+                },
                 walkTo: async (x: number, z: number) => {
                     state.player!.worldX = x;
                     state.player!.worldZ = z;
@@ -163,6 +166,9 @@ for (const firstBankFails of [false, true]) {
                 getStateAge: () => 0,
             },
             bot: {
+                travelTo({ x, z }: { x: number; z: number }, { tolerance = 0 } = {}) {
+                    return this.walkTo(x, z, tolerance);
+                },
                 walkTo: async (x: number, z: number, tolerance: number) => {
                     walks.push([x, z, tolerance]);
                     if (firstBankFails && walks.length === 1) return { success: false, message: 'Path blocked' };
@@ -226,6 +232,9 @@ for (const { name, fishing, guildUnavailable, expected } of [
                 },
             },
             bot: {
+                travelTo({ x, z }: { x: number; z: number }, { tolerance = 0 } = {}) {
+                    return this.walkTo(x, z);
+                },
                 walkTo: async (x: number, z: number) => {
                     const atMine = x === coalTrucks.mine.x && z === coalTrucks.mine.z;
                     const atRock = x === approach.x && z === approach.z;
@@ -326,6 +335,9 @@ for (const scenario of ['bank', 'power', 'partial-bank', 'stock-target'] as cons
                 },
                 closeBank: async () => { state.bank.isOpen = false; return success; },
                 openBank: async () => { state.bank.isOpen = true; return success; },
+                travelTo({ x, z }: { x: number; z: number }, { tolerance = 0 } = {}) {
+                    return this.walkTo(x, z);
+                },
                 walkTo: async (x: number, z: number) => {
                     state.player!.worldX = x;
                     state.player!.worldZ = z;
@@ -404,6 +416,9 @@ test('mining rechecks exhausted sites and reaches its bank target on a later pas
             },
         },
         bot: {
+            travelTo({ x, z }: { x: number; z: number }, { tolerance = 0 } = {}) {
+                return this.walkTo(x, z);
+            },
             walkTo: async (x: number, z: number) => {
                 if (waits.length < 3) {
                     blockedWalks.push({ x, z });

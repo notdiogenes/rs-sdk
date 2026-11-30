@@ -65,22 +65,24 @@ export async function smeltMithrilFalador(ctx: ScriptContext, checkpoint?: TaskC
         if (!result.success) throw new Error(`${label}: ${result.message}`);
     }
 
-    async function walk(tile: NamedTile, tolerance: number) {
+    async function walk(tile: NamedTile, tolerance: number, destination = false) {
         if (distance(tile) <= tolerance) return;
         reportTaskActivity(`Walking to ${tile.name}`);
-        await requireAction(`Reach ${tile.name}`, bot.walkTo(tile.x, tile.z, tolerance));
+        await requireAction(`Reach ${tile.name}`, destination
+            ? bot.travelTo({ x: tile.x, z: tile.z, level: 0 }, { tolerance })
+            : bot.walkTo(tile.x, tile.z, tolerance));
     }
 
     async function closeBank() {
         if (current().bank.isOpen) await requireAction('Close the bank', bot.closeBank());
     }
 
-    async function openBank(tile: NamedTile) {
+    async function openBank(tile: NamedTile, destination = false) {
         if (current().bank.isOpen && distance(tile) <= 3) return;
         await closeBank();
         if (current().shop.isOpen) await requireAction('Close the shop', bot.closeShop());
         if (current().interface.isOpen) await requireAction('Close the open interface', bot.closeInterface());
-        await walk(tile, 3);
+        await walk(tile, 3, destination);
         await bot.dismissBlockingUI();
         reportTaskActivity(`Opening ${tile.name}`);
         await requireAction(`Open ${tile.name}`, bot.openBank());
@@ -107,7 +109,7 @@ export async function smeltMithrilFalador(ctx: ScriptContext, checkpoint?: TaskC
     }
 
     async function bankStartingItems(tile: NamedTile) {
-        await openBank(tile);
+        await openBank(tile, true);
         reportTaskActivity(`Banking carried items at ${tile.name}`);
         await depositAll();
         const equipped = current().equipment;
@@ -177,8 +179,6 @@ export async function smeltMithrilFalador(ctx: ScriptContext, checkpoint?: TaskC
         }
     }
 
-    const { player } = current();
-    if (player.level !== 0) throw new Error('Start mithril smelting on the surface.');
     const banks = [catherbyBank, fishingGuildBank, ...Object.values(bankLocations)];
     const startingBank = inFalador() ? faladorBank : banks.reduce((nearest, candidate) =>
         distance(candidate) < distance(nearest) ? candidate : nearest);

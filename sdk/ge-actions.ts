@@ -195,14 +195,14 @@ export class GEActions {
             // target is in reach yet.
             const inReach = await this.openNearby(Date.now() + timeout);
             if (inReach?.success) return inReach;
-            const walk = await this.bot.walkTo(GE_STAND.x, GE_STAND.z, GE_APPROACH_TOLERANCE);
+            const travel = await this.bot.travelTo({ ...GE_STAND, level: 0 }, { tolerance: GE_APPROACH_TOLERANCE });
             const arrived = await this.openNearby(Date.now() + timeout);
             if (arrived) return arrived;
             throw new GEFailure(
-                walk.success
+                travel.success
                     ? 'No reachable Grand Exchange table or teller at Varrock west bank. Check the server content version.'
-                    : `Could not walk to the Grand Exchange: ${walk.message}`,
-                walk.success ? 'no_target' : 'cant_reach',
+                    : `Could not reach the Grand Exchange: ${travel.message}`,
+                travel.success ? 'no_target' : 'cant_reach',
             );
         });
     }

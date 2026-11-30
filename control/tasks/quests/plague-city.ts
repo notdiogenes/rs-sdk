@@ -1,4 +1,4 @@
-import { buyQuestSupply, changeFloor, continueDialog, groundItem, itemNamed, prepareQuestStep, questPhase, talk, talkAt, useTogether, walk, type QuestContext } from './shared';
+import { buyQuestSupply, changeFloor, continueDialog, groundItem, itemNamed, prepareQuestStep, questPhase, talk, talkAt, travel, useTogether, walk, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 
 // Sewer and rescue route adapted from the Stun Toolkit's q-plague-city.ts.
@@ -44,7 +44,7 @@ async function collectSpade(ctx: QuestContext) {
     ];
     for (const { name, x, z } of spawns) {
         questPhase('plague-city-find-spade', `Looking for a spade at ${name}`);
-        await walk(ctx, x, z, 3);
+        await travel(ctx, x, z, 3);
         try {
             await groundItem(ctx, spade, x, z);
             return;
@@ -95,12 +95,12 @@ async function prepareSupplies(ctx: QuestContext, progress: number) {
     }
     if (!held('Hangover cure') && !held('Snape grass')) {
         questPhase('plague-city-pick-snape-grass', 'Picking up Snape grass by the Crafting Guild');
-        await walk(ctx, 2907, 3295, 4);
+        await travel(ctx, 2907, 3295, 4);
         await groundItem(ctx, /^snape grass$/i, 2907, 3295);
     }
     if (ropeMissing || emptyBucketsNeeded()) {
         questPhase('plague-city-shop-catherby', 'Buying rope and buckets from Arhein in Catherby');
-        await walk(ctx, 2803, 3430, 3);
+        await travel(ctx, 2803, 3430, 3);
         const arhein = /^arhein$/i;
         if (ropeMissing) await buyQuestSupply(ctx, arhein, 'Rope', 50);
         const buckets = emptyBucketsNeeded();
@@ -108,6 +108,7 @@ async function prepareSupplies(ctx: QuestContext, progress: number) {
     }
     if (gnomeGoods.length) {
         questPhase('plague-city-shop-gnome', 'Buying Dwellberries and hangover cure ingredients from Hudo');
+        if (!inStronghold(ctx)) await travel(ctx, 2461, 3381);
         await cross(ctx, strongholdGate, [190], () => inStronghold(ctx), [2461, 3381], [/sorry, i.m a bit busy/i]);
         await cross(ctx, grandTreeDoor, [1968], () => inGrandTree(ctx), [2466, 3491]);
         await walk(ctx, ...gnomeLadder, 2);
@@ -118,7 +119,7 @@ async function prepareSupplies(ctx: QuestContext, progress: number) {
     }
     if (held('Bucket of water') < waterNeeded) {
         questPhase('plague-city-fill-buckets', 'Filling buckets at the Ardougne fountain');
-        await walk(ctx, 2629, 3311, 2);
+        await travel(ctx, 2629, 3311, 2);
         const fountain = await toolkitLoc(ctx, 2629, 3311, [879]);
         const count = waterNeeded - held('Bucket of water');
         for (let i = 0; i < count; i++) {

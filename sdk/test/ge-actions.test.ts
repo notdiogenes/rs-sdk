@@ -128,7 +128,7 @@ test('disabled GE actions explain unavailability before walking or dispatching',
     const { sdk, bot, sent } = setup(null);
     sdk.getGEAvailability = async () => ({ enabled: false });
     let walks = 0;
-    bot.walkTo = async () => { walks++; throw new Error('Must not walk'); };
+    bot.travelTo = async () => { walks++; throw new Error('Must not walk'); };
     for (const action of [
         () => bot.openGE(),
         () => bot.searchGE('logs'),
@@ -152,7 +152,7 @@ const teller = { id: 2, name: 'Grand Exchange teller', x: 3181, z: 3445 } as any
 test('open() tries every reachable target and skips travel when one is already in reach', async () => {
     const { sdk, world, bot } = setup(null);
     let walks = 0;
-    bot.walkTo = async () => {
+    bot.travelTo = async () => {
         walks++;
         return { success: true, message: 'Arrived' };
     };
@@ -180,7 +180,7 @@ test('a contested stand tile does not fail open()', async () => {
     let walked = false;
     // The exact-tile walk open() used to depend on: it fails whenever another player
     // stands on the stand tile, even though the bot lands beside the table anyway.
-    bot.walkTo = async () => {
+    bot.travelTo = async () => {
         walked = true;
         return { success: false, message: 'Stuck at (3182, 3438)' };
     };
@@ -204,7 +204,7 @@ test('open() reports why it could not reach the exchange', async () => {
     const { sdk, bot } = setup(null);
     sdk.findNearbyLoc = (() => null) as any;
     sdk.findNearbyNpc = (() => null) as any;
-    bot.walkTo = async () => ({ success: false, message: 'Stuck at (3191, 3436)' });
+    bot.travelTo = async () => ({ success: false, message: 'Stuck at (3191, 3436)' });
     const result = await bot.openGE();
     expect(result.success).toBe(false);
     expect(result.reason).toBe('cant_reach');
@@ -214,7 +214,7 @@ test('open() reports why it could not reach the exchange', async () => {
 test('other actions reopen a closed exchange from a target in reach, but never travel for it', async () => {
     const { sdk, world, bot, sent } = setup(null);
     let walks = 0;
-    bot.walkTo = async () => {
+    bot.travelTo = async () => {
         walks++;
         throw new Error('Must not travel to reopen');
     };

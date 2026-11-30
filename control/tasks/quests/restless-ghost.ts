@@ -1,6 +1,6 @@
 import { runScript } from '../../../sdk/runner';
 import { reportTaskActivity } from '../../dashboard-task-activity';
-import { prepareQuestStep, changeFloor, continueDialog, groundItem, journalText, questLog, questPhase, waitForQuestJournal, readQuest, talk, walk } from './shared';
+import { prepareQuestStep, continueDialog, groundItem, journalText, questLog, questPhase, waitForQuestJournal, readQuest, talk, travel } from './shared';
 
 // Route cross-checked against LostHQ's 2004 guide and the rs2b0t
 // restlessghost and runemysteries modules (for the tower ladder).
@@ -10,12 +10,6 @@ const skull = /^(?:skull|ghost.s skull)$/i;
 const amulet = /^ghostspeak amulet$/i;
 const keep = /^(?:ghostspeak amulet|skull|ghost.s skull)$/i;
 const grave = { x: 3250, z: 3193 };
-const leaveTower = async (ctx: Parameters<typeof changeFloor>[0]) => {
-    if ((ctx.sdk.getState()?.player?.worldZ ?? 0) < 9000) return;
-    await walk(ctx, 3104, 9576, 4);
-    await changeFloor(ctx, 'up', 3104, 9576);
-};
-
 const result = await runScript(async ctx => {
     const { bot, sdk } = ctx;
     await sdk.waitForReady();
@@ -26,9 +20,9 @@ const result = await runScript(async ctx => {
         questLog('quest-already-complete', { quest });
         return;
     }
-    const prepare = (slots: number) => prepareQuestStep(ctx, { slots, keep, beforeBank: () => leaveTower(ctx) });
+    const prepare = (slots: number) => prepareQuestStep(ctx, { slots, keep });
     const openCoffin = async () => {
-        await walk(ctx, grave.x, grave.z, 4);
+        await travel(ctx, grave.x, grave.z, 4);
         const coffin = sdk.getNearbyLocs().find(loc => /^coffin$/i.test(loc.name) &&
             loc.optionsWithIndex.some(option => /^open$/i.test(option.text)));
         if (coffin) {
@@ -38,20 +32,18 @@ const result = await runScript(async ctx => {
     };
     questPhase('ghost-start', 'Speaking to Father Aereck in Lumbridge');
     if (readQuest(ctx, journal) === 'not-started') {
-        await leaveTower(ctx);
         questLog('quest-start', { quest });
-        await walk(ctx, 3244, 3206, 4);
+        await travel(ctx, 3244, 3206, 4);
         await talk(ctx, /^father aereck$/i, [/looking for a quest/i]);
         await sdk.waitForCondition(s => s.questJournal?.[journal] === 'in-progress', 8000);
     }
     const text = await journalText(ctx, journal, /^(?:the )?restless ghost$/i);
     const returningSkull = /take the skull back to the ghost/i.test(text);
     if (!sdk.findInventoryItem(skull) && !returningSkull && !/evil wizard had stolen his skull/i.test(text)) {
-        await leaveTower(ctx);
         questPhase('ghost-obtain-amulet', 'Asking Father Urhney for a ghostspeak amulet');
         if (!sdk.findInventoryItem(amulet) && !sdk.findEquipmentItem(amulet)) {
             await prepare(1);
-            await walk(ctx, 3235, 3154, 4);
+            await travel(ctx, 3235, 3154, 4);
             await talk(ctx, /^father urhney$/i, [/father aereck sent/i, /ghost haunting/i, /lost the amulet/i]);
             if (!sdk.findInventoryItem(amulet) && !sdk.findEquipmentItem(amulet)) throw new Error('Urhney did not give the amulet');
             questLog('quest-ingredient', { quest, item: 'Ghostspeak amulet' });
@@ -69,7 +61,7 @@ const result = await runScript(async ctx => {
         questPhase('ghost-recover-skull', "Recovering the ghost's skull");
         if (returningSkull) {
             await prepareQuestStep(ctx, {
-                slots: 1, keep, beforeBank: () => leaveTower(ctx),
+                slots: 1, keep,
                 withdraw: [{ name: "Ghost's skull", count: 1 }],
             });
         }
@@ -77,15 +69,11 @@ const result = await runScript(async ctx => {
     if (!sdk.findInventoryItem(skull)) {
         reportTaskActivity("Retrieving the ghost's skull from the Wizards' Tower");
         await prepare(1);
-        if ((sdk.getState()?.player?.worldZ ?? 0) < 9000) {
-            await walk(ctx, 3108, 3162, 3);
-            await changeFloor(ctx, 'down', 3105, 3162);
-        }
+        await travel(ctx, 3120, 9565);
         await groundItem(ctx, skull, 3120, 9565);
         questLog('quest-ingredient', { quest, item: 'Skull' });
     }
     questPhase('ghost-return-skull', "Returning the skull to the ghost's coffin");
-    await leaveTower(ctx);
     await openCoffin();
     const coffin = sdk.findNearbyLoc(/^coffin$/i);
     if (!coffin) throw new Error('Could not find the ghost’s coffin');

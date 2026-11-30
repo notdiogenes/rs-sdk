@@ -92,17 +92,20 @@ async function earnFare(ctx: QuestContext) {
         }, held => ({ outcome: 'complete', held }));
 }
 
-export async function returnToOziach(ctx: QuestContext) {
+export async function returnFromCrandor(ctx: QuestContext) {
     const { bot, sdk } = ctx;
     const position = () => {
         const player = sdk.getState()?.player;
         if (!player) throw new Error('No live position for the return from Crandor');
         return player;
     };
+    const start = position();
+    const onCrandor = start.worldX >= 2820 && start.worldX <= 2870 && start.worldZ >= 3210 && start.worldZ <= 3270;
+    const onKaramja = (p: typeof start) => p.worldX >= 2825 && p.worldX <= 2960 && p.worldZ >= 3125 && p.worldZ <= 3200;
+    if (!onCrandor && !inCrandorCaves(start) && !onKaramja(start) && !onPortSarimFerry(start)) return false;
     await bot.closeInterface();
     await continueDialog(ctx);
-    const start = position();
-    if (start.worldX >= 2820 && start.worldX <= 2870 && start.worldZ >= 3210 && start.worldZ <= 3270) {
+    if (onCrandor) {
         questPhase('dragon-slayer-return-crandor-entrance', 'Entering the passage beneath Crandor');
         await walk(ctx, 2833, 3255, 2);
         await travelThrough(ctx, 'dragon-slayer-return-rock-opening', 'Descend into Crandor’s passage',
@@ -119,8 +122,7 @@ export async function returnToOziach(ctx: QuestContext) {
         await travelThrough(ctx, 'dragon-slayer-return-volcano-rope', 'Climb the rope to the Karamja volcano rim',
             { id: 1764, x: 2856, z: 9569 }, player => !!player && player.worldZ < 3200);
     }
-    const surface = position();
-    if (surface.worldX >= 2825 && surface.worldX <= 2960 && surface.worldZ >= 3125 && surface.worldZ <= 3200) {
+    if (onKaramja(position())) {
         await earnFare(ctx);
         questPhase('dragon-slayer-return-to-port-sarim', { fare }, 'Taking the ferry from Karamja to Port Sarim');
         await auditOperation('dragon-slayer-return-ferry', 'Pay the Customs officer to reach the mainland',
@@ -136,11 +138,22 @@ export async function returnToOziach(ctx: QuestContext) {
         await travelThrough(ctx, 'dragon-slayer-return-disembark', 'Cross the gangplank onto the Port Sarim dock',
             { id: 2084, x: 3031, z: 3217 }, player => !!player && player.level === 0);
     }
+    return true;
+}
+
+export async function returnToOziach(ctx: QuestContext) {
+    const { bot, sdk } = ctx;
+    if (!await returnFromCrandor(ctx)) {
+        await bot.closeInterface();
+        await continueDialog(ctx);
+    }
     questPhase('dragon-slayer-return-oziach-house', arrival, "Walking to Oziach's house in Edgeville");
     await auditOperation('dragon-slayer-return-oziach-house', 'Reach Oziach’s front door for the final conversation', arrival,
         () => sdk.getState(), async () => {
             await walk(ctx, arrival.x, arrival.z, 0);
-            return position();
+            const player = sdk.getState()?.player;
+            if (!player) throw new Error('No live position at Oziach’s house.');
+            return player;
         }, player => ({ outcome: 'complete', x: player.worldX, z: player.worldZ, plane: player.level }));
 
     questPhase('dragon-slayer-final-oziach-dialogue', "Reporting Elvarg's defeat to Oziach");

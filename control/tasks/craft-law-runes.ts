@@ -3,7 +3,7 @@ import type { ScriptContext } from '../../sdk/runner';
 import type { BotWorldState, InventoryItem } from '../../sdk/types';
 import { bankLocations, type Tile } from '../bank-locations';
 import { reportTaskActivity } from '../dashboard-task-activity';
-import { continueDialog, talkAt, walk } from './quests/shared';
+import { continueDialog, talkAt, travel, walk } from './quests/shared';
 import { inGnomeStronghold, leaveGnomeStronghold } from './gnome-stronghold';
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
@@ -93,10 +93,21 @@ export async function craftLawRunes(ctx: ScriptContext, checkpoint?: TaskCheckpo
         phase('runecraft-law-ferry', `Taking the ferry from ${from.name} to ${to.name}`);
         await auditOperation('runecraft-law-sail', `Sail to ${to.name}`, { from: from.name, to: to.name }, () => sdk.getState(),
             async () => {
-                await talkAt(ctx, from.monk.x, from.monk.z, /^monk of entrana$/i, [/^yes.*ready to go/i], 10_000);
-                const arrived = await observe(state => !!state.player && near(state.player, to.plank, 12), 20_000);
-                await continueDialog(ctx);
-                return arrived;
+                const atDestination = (state: BotWorldState) => !!state.player && near(state.player, to.plank, 12);
+                // If the guarded dialogue changed during crossing, the fresh
+                // landing still tells us whether to disembark or retry.
+                const observeArrival = () => observe(atDestination, 20_000);
+                try {
+                    await talkAt(ctx, from.monk.x, from.monk.z, /^monk of entrana$/i, [/^yes.*ready to go/i], 10_000);
+                    const arrived = await observeArrival();
+                    await continueDialog(ctx);
+                    return arrived;
+                } catch (error) {
+                    if (!(error instanceof Error) || error.message !== 'Dialogue changed before the click; read fresh state and choose again') throw error;
+                    const arrived = await observeArrival();
+                    auditEvent('milestone', 'runecraft-law-ferry-dialogue-recovered', { dock: to.name, state: auditFrame(arrived) });
+                    return arrived;
+                }
             }, state => ({ outcome: 'complete', state: auditFrame(state) }));
         await disembark(to);
     }
@@ -154,7 +165,7 @@ export async function craftLawRunes(ctx: ScriptContext, checkpoint?: TaskCheckpo
         phase('runecraft-bank', 'Banking equipment and supplies at Draynor Bank');
         if (current().player.level !== 0 || !near(current().player, bank, 4)) {
             await closeBank();
-            await walk(ctx, bank.x, bank.z, 4);
+            await travel(ctx, bank.x, bank.z);
         }
         if (current().player.level !== 0 || !near(current().player, bank, 4)) throw new Error('Draynor Bank arrival was not confirmed.');
         await openBank();

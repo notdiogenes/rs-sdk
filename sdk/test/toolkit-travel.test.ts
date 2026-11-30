@@ -4,7 +4,7 @@ import { executionWait } from '../execution-context';
 import { BotSDK } from '../index';
 import { executeToolkitRoute } from '../navgrid/travel-executor';
 import * as planner from '../navgrid/planner-client';
-import type { Leg } from '../navgrid/levels';
+import { planMultiLevel, type Leg } from '../navgrid/levels';
 import type { BotWorldState } from '../types';
 
 const start = { x: 3166, z: 3222, level: 0 };
@@ -36,6 +36,34 @@ function travelFixture(at = start) {
     Object.assign(bot, { _walkToRoute: (x: number, z: number, radius: number, level: number) => walk({ x, z, level }, radius) });
     return { sdk, bot, state, move, walk };
 }
+
+test('the toolkit routes to the Gnome Stronghold gate with or without Ardougne teleport', () => {
+    const from = { x: 3253, z: 3420, level: 0 };
+    const gate = { x: 2461, z: 3382, level: 0 };
+    const options = { graph: 'v3' as const, maxPortals: 6, maxMs: 8000, transports: {} };
+    const teleport = planMultiLevel(from, gate, {
+        ...options, teleports: { magicLevel: 60, inv: { 555: 2, 563: 2 }, quests: { plague_city: true } },
+    });
+    expect(teleport?.[0]?.teleport?.id).toBe('ardougne');
+    expect(teleport?.at(-1)?.waypoints.at(-1)).toMatchObject({ x: gate.x, z: gate.z });
+
+    const walking = planMultiLevel(from, gate, options);
+    expect(walking).toHaveLength(1);
+    expect(walking?.[0].teleport).toBeUndefined();
+    expect(walking?.[0].waypoints.at(-1)).toMatchObject({ x: gate.x, z: gate.z });
+}, 20_000);
+
+test('the toolkit reaches and leaves the Wizards’ Tower basement from other regions', () => {
+    const edgevilleDungeon = { x: 3109, z: 9827, level: 0 };
+    const skull = { x: 3120, z: 9565, level: 0 };
+    const grave = { x: 3250, z: 3193, level: 0 };
+    const options = { graph: 'v3' as const, maxPortals: 6, maxMs: 8000, transports: {} };
+    const entry = planMultiLevel(edgevilleDungeon, skull, options);
+    expect(entry?.flatMap(leg => leg.portal?.locId ?? [])).toEqual([1755, 2147]);
+
+    const exit = planMultiLevel(skull, grave, options);
+    expect(exit?.flatMap(leg => leg.portal?.locId ?? [])).toEqual([2148]);
+}, 20_000);
 
 test('an exhausted shortcut search retries with broader toolkit bounds and falls back to walking', async () => {
     const { bot, state } = travelFixture();

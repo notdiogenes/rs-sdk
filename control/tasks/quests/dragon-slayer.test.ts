@@ -18,6 +18,7 @@ test('restores each exact map piece when the pieces share a bank display name', 
         },
         bot: {
             walkTo: async () => ({ success: true }),
+            travelTo: async () => ({ success: true }),
             openBank: async () => { bankOpen = true; return { success: true }; },
             closeBank: async () => { bankOpen = false; },
             withdrawItem: async (entry: typeof bank[number], count: number) => {
