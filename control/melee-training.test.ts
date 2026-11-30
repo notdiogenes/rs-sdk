@@ -261,7 +261,10 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
             calls.push(item.name, amount);
             if (item.id === 385) expect(options).toEqual({ asNote: false });
             item.count -= amount;
-            for (let i = 0; i < amount; i++) inventory.push(backpackItem(slot++, item.id, item.name, item.id === 385 ? 'Eat' : 'Use'));
+            for (let i = 0; i < amount; i++) {
+                const option = item.id === 385 ? 'Eat' : item.id === 983 ? 'Use' : 'Wield';
+                inventory.push(backpackItem(slot++, item.id, item.name, option));
+            }
             return success;
         },
         async dismissBlockingUI() {},
@@ -278,7 +281,8 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
             return success;
         },
         async equipItem(item: InventoryItem) {
-            const equipmentSlot = item.id === 1153 ? 0 : item.id === 1191 ? 5 : 3;
+            if (item.id === 1163) return { success: false, message: 'Cannot equip rune full helm' };
+            const equipmentSlot = [1153, 1159].includes(item.id) ? 0 : item.id === 1191 ? 5 : 3;
             const previous = equipment.findIndex(entry => entry.slot === equipmentSlot);
             inventory.splice(inventory.indexOf(item), 1, { ...equipment[previous]!, slot: item.slot });
             equipment[previous] = { ...item, slot: equipmentSlot };
@@ -343,4 +347,26 @@ test('armour comparisons preserve better worn gear and respect Defence and two-h
     expect(gear.upgrade({ id: 1163, name: 'Rune full helm' })).toBeUndefined();
     expect(gear.upgrade({ id: 1191, name: 'Iron kiteshield' })).toBeUndefined();
     expect(gear.upgrade({ id: 1119, name: 'Steel platebody' })?.slot).toBe(4);
+});
+
+
+test('Hill Giants equips the strongest available banked gear and banks the previous gear', async () => {
+    const { context, calls, equipment, bank } = gameFixture(false);
+    equipment[0] = backpackItem(3, 1203, 'Iron dagger');
+    const bankedGear = [
+        { id: 1295, name: 'Steel longsword' },
+        { id: 1301, name: 'Adamant longsword' },
+        { id: 1163, name: 'Rune full helm' },
+        { id: 1159, name: 'Mithril full helm' },
+    ];
+    for (const item of bankedGear) bank.push({ ...item, slot: bank.length, count: 1 });
+    await trainHillGiants(context, undefined, { type: 'melee-levels', levels: { Attack: 93 }, style: 'Balanced' });
+    expect(calls.slice(0, 14)).toEqual([
+        'Adamant longsword', 1, 'Rune full helm', 1, 'deposit 1203', 1, 'deposit 1163', 1,
+        'Mithril full helm', 1, 'deposit 1139', 1, 'Shark', 4,
+    ]);
+    expect(equipment.map(item => item.name)).toEqual(['Adamant longsword', 'Mithril full helm', 'Iron kiteshield']);
+    expect(bank.filter(item => [1203, 1139, 1163].includes(item.id)).map(item => [item.name, item.count])).toEqual([
+        ['Rune full helm', 1], ['Iron dagger', 1], ['Bronze med helm', 1],
+    ]);
 });

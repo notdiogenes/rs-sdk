@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { countItems } from '../sdk/action-quantity';
 import type { ScriptContext } from '../sdk/runner';
+import type { BankItem } from '../sdk/types';
 
 const itemPages = new Map<string, string>();
 
@@ -95,6 +96,19 @@ export function meleeEquipmentUpgrades({ sdk, bot }: ScriptContext) {
         }).sort((a, b) => Number(b.slot === weaponSlot) - Number(a.slot === weaponSlot) || b.score - a.score)[0];
     }
 
+    function bestBanked(items: readonly BankItem[]) {
+        const best = new Map<number, { item: BankItem; score: number }>();
+        for (const item of items) {
+            if (item.count <= 0) continue;
+            const rating = upgrade(item);
+            if (rating && rating.score > (best.get(rating.slot)?.score ?? 0)) {
+                best.set(rating.slot, { item, score: rating.score });
+            }
+        }
+        if (twoHanded.test(best.get(weaponSlot)?.item.name ?? '')) best.delete(shieldSlot);
+        return [...best.values()].map(({ item }) => item);
+    }
+
     async function equipAvailable(report: (result: {
         equipped: boolean; slot: number; item: string; previous?: string; message: string;
     }) => void) {
@@ -117,5 +131,5 @@ export function meleeEquipmentUpgrades({ sdk, bot }: ScriptContext) {
         }
     }
 
-    return { upgrade, bestCarried, equipAvailable };
+    return { upgrade, bestCarried, bestBanked, equipAvailable };
 }
