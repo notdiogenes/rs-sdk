@@ -256,6 +256,58 @@ async function accessBravek(ctx: QuestContext) {
     if (!inBravek(ctx)) throw new Error('The clerk did not admit the bot to Bravek’s office.');
 }
 
+export async function crossElenaCell(ctx: QuestContext, entering: boolean) {
+    const { sdk } = ctx;
+    const [outside, z] = elenaGate;
+    const inside = outside + 1;
+    const stand = entering ? outside : inside;
+    const to = entering ? inside : outside;
+    const player = () => sdk.getState()?.player;
+    const atStand = () => {
+        const p = player();
+        return !!p && !p.isDead && p.level === 0 && p.worldX === stand && p.worldZ === z;
+    };
+    const arrived = () => {
+        const p = player();
+        return !!p && !p.isDead && p.level === 0 && inBasement(ctx) && (p.worldX >= inside) === entering;
+    };
+    const confirm = async (predicate: () => boolean) => {
+        try {
+            await sdk.waitForCondition(predicate, 4000);
+            return true;
+        } catch (error) {
+            if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
+            return false;
+        }
+    };
+    for (let attempt = 0; attempt < 4; attempt++) {
+        if (arrived()) return;
+        if (!atStand()) {
+            // Both approach tiles are adjacent to the gate. The generic walker
+            // tries to open it before reaching the stand, so use local movement.
+            const step = await sdk.sendWalk(stand, z, false);
+            if (!step.success || !await confirm(atStand)) continue;
+        }
+        const locs = await sdk.scanNearbyLocs(12);
+        const open = locs.some(loc => loc.id === 2527 && loc.level === 0 && loc.x === inside && loc.z === z);
+        const shut = locs.some(loc => loc.id === 2526 && loc.level === 0 && loc.x === outside && loc.z === z);
+        if (open) {
+            await sdk.sendWalk(to, z, false);
+        } else if (shut && entering) {
+            const key = sdk.findInventoryItem(/^a small key$/i);
+            if (!key) throw new Error('The small key from the plague house barrel is missing.');
+            await sdk.sendUseItemOnLoc(key.slot, outside, z, 2526);
+        } else if (shut) {
+            await sdk.sendInteractLoc(outside, z, 2526, 1);
+        } else {
+            await sdk.waitForTicks(1);
+            continue;
+        }
+        if (await confirm(arrived)) return;
+    }
+    throw new Error(entering ? 'Could not unlock and enter Elena’s cell.' : 'Could not leave Elena’s cell.');
+}
+
 async function plagueCity(ctx: QuestContext) {
     const { bot, sdk } = ctx;
     const edmond = (choices: RegExp[] = []) => talkAt(ctx, 2568, 3334, /^edmond$/i, choices);
@@ -383,24 +435,15 @@ async function plagueCity(ctx: QuestContext) {
             }
             await cross(ctx, [2536, 3268], [2522], () => inBasement(ctx));
         }
-        const inCell = () => (sdk.getState()?.player?.worldX ?? 0) >= 2540;
-        if (!inCell()) {
-            questPhase('plague-city-unlock-cell', 'Unlocking Elena’s gate with the cellar key');
-            await walk(ctx, ...elenaGate, 0);
-            const key = sdk.findInventoryItem(/^a small key$/i);
-            if (!key) throw new Error('The small key from the plague house barrel is missing.');
-            const gate = await toolkitLoc(ctx, ...elenaGate, [2526]);
-            const used = await sdk.sendUseItemOnLoc(key.slot, gate.x, gate.z, gate.id);
-            if (!used.success) throw new Error(used.message);
-            await sdk.waitForCondition(inCell, 8_000);
-        }
+        questPhase('plague-city-unlock-cell', 'Unlocking Elena’s gate with the cellar key');
+        await crossElenaCell(ctx, true);
         await talkAt(ctx, 2541, 9672, /^elena$/i, [], 8_000);
         if (await refresh() < 28) throw new Error('The journal did not confirm that Elena was freed.');
     }
 
     questPhase('plague-city-return', 'Returning through the sewer to report Elena’s escape to Edmond');
     if (inBasement(ctx)) {
-        await cross(ctx, elenaGate, [2526], () => (sdk.getState()?.player?.worldX ?? 0) <= 2539, [2540, 9672]);
+        await crossElenaCell(ctx, false);
         await cross(ctx, [2536, 9671], [2523], () => !inBasement(ctx));
     }
     if (inHouse(ctx)) await cross(ctx, houseDoor, [2535], () => !inHouse(ctx), [2533, 3271]);
