@@ -16,6 +16,7 @@ const shedDoor = { x: 3115, z: 3450 };
 const shedLadder = { x: 3116, z: 3452 };
 const dungeonLadder = { x: 3116, z: 9852 };
 const brassKey = { id: 983, x: 3131, z: 9862 };
+const brassKeyWaitMs = 5 * 60_000;
 const bigBones = 532;
 const shark = 385;
 const giant = 117;
@@ -107,8 +108,12 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
         auditEvent('milestone', 'hill-giant-shed-door-crossed', { inside, before: auditFrame(loc), after: auditFrame(arrived) });
     }
     async function leaveDungeon() {
+        const withKey = count(brassKey.id) > 0;
+        if (!withKey && inShed(currentPlayer())) {
+            phase('hill-giant-exit', 'Returning underground to exit through the Edgeville ruins');
+            await transition(shedLadder, 1754, true);
+        }
         if (underground(currentPlayer())) {
-            const withKey = count(brassKey.id) > 0;
             const ladder = withKey ? dungeonLadder : edgevilleLadder;
             phase('hill-giant-exit', withKey ? 'Leaving through the west Varrock shed' : 'Leaving through the Edgeville ruins');
             await walk(ladder.x, ladder.z, 1);
@@ -191,16 +196,51 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
             if (!result.success && !await observedLoc(edgevilleTrapdoor, [1570])) throw new Error(result.message);
         }
         await transition(edgevilleTrapdoor, 1570, true);
+        await acquireKey();
     }
     async function acquireKey() {
         if (count(brassKey.id)) return;
-        phase('hill-giant-key', 'Picking up the Brass key for future shed trips');
-        await walk(brassKey.x, brassKey.z, 1);
+        phase('hill-giant-key', 'Checking the Brass key spawn');
+        const walked = await bot.walkTo(brassKey.x, brassKey.z, 1, { timeout: 45_000 });
+        currentPlayer();
+        if (!walked.success) {
+            auditEvent('result', 'hill-giant-key-unavailable', { reason: 'spawn-unreachable', message: walked.message });
+            return;
+        }
+
+        reportTaskActivity('Waiting for the Brass key to spawn');
+        const deadline = Date.now() + brassKeyWaitMs;
         const find = (items: GroundItem[]) => items.find(item => samePile(item, brassKey) && item.reachable !== false);
-        const state = await sdk.waitForCondition(next => !!find(next.groundItems), 35_000);
-        requireSuccess(await bot.pickupItem(find(state.groundItems)!));
-        if (!count(brassKey.id)) throw new Error('Brass key pickup was not confirmed in the backpack');
-        auditEvent('milestone', 'hill-giant-key-acquired', brassKey);
+        for (;;) {
+            await checkpoint?.();
+            const remaining = deadline - Date.now();
+            if (remaining <= 0) break;
+            // Checkpoint-enabled runs can yield while waiting for the spawn.
+            const state = await sdk.waitForCondition(next => !next.inGame || !next.player || next.player.isDead ||
+                next.player.lifeId !== lifeId || !!find(next.groundItems), checkpoint ? Math.min(remaining, 5000) : remaining,
+                { expectedTimeout: true }).catch(error => {
+                if (error instanceof Error && error.message === 'waitForCondition timed out') return null;
+                throw error;
+            });
+            currentPlayer();
+            if (!state) {
+                if (!checkpoint) break;
+                continue;
+            }
+
+            const key = find(state.groundItems);
+            const pickupBudget = deadline - Date.now();
+            if (!key || pickupBudget <= 0) break;
+            const result = await withExecutionDeadline(pickupBudget, () => bot.pickupItem(key),
+                () => ({ success: false, message: 'Brass key search time elapsed' }));
+            if (count(brassKey.id)) {
+                auditEvent('milestone', 'hill-giant-key-acquired', brassKey);
+                return;
+            }
+            auditEvent('setback', 'hill-giant-key-pickup-unconfirmed', { message: result.message });
+            if (Date.now() < deadline) await sdk.waitForTicks(1);
+        }
+        auditEvent('result', 'hill-giant-key-unavailable', { reason: 'wait-expired', waitMs: brassKeyWaitMs });
     }
     async function buryBones() {
         for (const item of sdk.getInventory().filter(item => item.id === bigBones)) {
@@ -253,7 +293,6 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
     await buryBones();
     if (!underground(currentPlayer()) || supplies().length < foodTarget || sdk.getInventory().length >= 27) await bank();
     await enterDungeon();
-    await acquireKey();
     let misses = 0;
     const unavailable = new Map<number, number>();
     while (true) {
@@ -264,7 +303,6 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
             await bank();
             await recoverHealth();
             await enterDungeon();
-            await acquireKey();
         }
         if (!currentPlayer().combat.inCombat) {
             await equipBest();

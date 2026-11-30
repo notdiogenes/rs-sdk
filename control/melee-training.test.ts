@@ -183,6 +183,7 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
     const bank: BankItem[] = sharkNotes ? [] : [{ slot: 0, id: 385, name: 'Shark', count: 10 }];
     if (keyInBank) bank.push({ slot: 1, id: 983, name: 'Brass key', count: 1 });
     let trapdoorOpen = false;
+    let keySpawns = true;
     let attacked = false;
     let tick = 10;
     let combatEndsAt = 0;
@@ -193,7 +194,8 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
     let loot: GroundItem[] = [];
     let buried = 0;
     const loc = (id: number, x: number, z: number) => ({ id, x, z, level: 0 }) as NearbyLoc;
-    const locs = () => [loc(trapdoorOpen ? 1570 : 1568, 3097, 3468), loc(1804, 3115, 3450), loc(1754, 3116, 3452)];
+    const locs = () => [loc(trapdoorOpen ? 1570 : 1568, 3097, 3468), loc(1804, 3115, 3450),
+        loc(1754, 3116, 3452), loc(1755, 3096, 9867)];
     const state = () => ({
         inGame: true, tick, player, inventory, equipment, skills, bank: { items: bank }, groundItems: loot, nearbyLocs: locs(),
         nearbyNpcs: player.worldZ >= 9800 && !attacked ? [npc] : [], combatEvents: [],
@@ -210,8 +212,13 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
         waitForReady() {}, getState: state, getStateAge: () => 0, getInventory: () => inventory, getEquipment: () => equipment,
         getSkill: (name: string) => skills.find(skill => skill.name === name), getBankItems: () => bank,
         findBankItem: (name: RegExp) => bank.find(item => name.test(item.name)),
-        getGroundItems: () => loot,
-        async waitForCondition(predicate: (next: BotWorldState) => boolean) {
+        getGroundItems: () => loot, scanNearbyLocs: async () => locs(),
+        async waitForCondition(predicate: (next: BotWorldState) => boolean, timeout?: number) {
+            if (typeof timeout === 'number' && timeout >= 299_000) {
+                calls.push('wait for key');
+                expect(timeout).toBeLessThanOrEqual(300_000);
+                if (!keySpawns) throw new Error('waitForCondition timed out');
+            }
             for (let attempts = 0; attempts < 5; attempts++) {
                 const snapshot = state();
                 if (predicate(snapshot)) return snapshot;
@@ -240,7 +247,7 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
         async travelTo({ x, z }: { x: number; z: number }) { move(x, z); return success; },
         async walkTo(x: number, z: number) {
             move(x, z);
-            if (x === 3131 && z === 9862) loot = [groundItem(983, 'Brass key', x, z)];
+            if (x === 3131 && z === 9862) loot = keySpawns ? [groundItem(983, 'Brass key', x, z)] : [];
             return success;
         },
         async openBank() {
@@ -274,7 +281,11 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
         async interactLoc(target: NearbyLoc) {
             calls.push(target.id);
             if (target.id === 1568) trapdoorOpen = true;
-            if (target.id === 1570 || target.id === 1754) move(target.x, target.z + 6400);
+            if (target.id === 1570 || target.id === 1754) {
+                attacked = false;
+                move(target.x, target.z + 6400);
+            }
+            if (target.id === 1755) move(target.x, target.z - 6400);
             return success;
         },
         async pickupItem(item: GroundItem) {
@@ -304,16 +315,16 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
             return success;
         },
     };
-    return { context: { sdk, bot } as unknown as ScriptContext, calls, inventory, equipment, bank, buried: () => buried };
+    return { context: { sdk, bot } as unknown as ScriptContext, calls, inventory, equipment, bank, buried: () => buried, disableKeySpawn: () => { keySpawns = false; } };
 }
 
 for (const keyInBank of [false, true]) {
     test(`uses the ${keyInBank ? 'shed with a banked key' : 'Edgeville ruins to collect the key'} and handles kill loot`, async () => {
         const { context, calls, inventory, equipment, buried } = gameFixture(keyInBank);
         await trainHillGiants(context, undefined, { type: 'melee-levels', levels: { Attack: 93 }, style: 'Balanced' });
-        expect(calls.slice(0, keyInBank ? 6 : 5)).toEqual(keyInBank
+        expect(calls.slice(0, 6)).toEqual(keyInBank
             ? ['Brass key', 1, 'Shark', 4, 'unlock shed', 1754]
-            : ['Shark', 4, 1568, 1570, 'Brass key']);
+            : ['Shark', 4, 1568, 1570, 'wait for key', 'Brass key']);
         expect(buried()).toBe(1);
         expect(inventory.map(item => item.name).sort()).toEqual([
             'Brass key', 'Bronze med helm', 'Bronze sword', 'Coins', 'Iron arrow', 'Limpwurt root', 'Nature rune', 'Nature talisman',
@@ -372,4 +383,24 @@ test('Hill Giants equips the strongest available banked gear and banks the previ
     expect(bank.filter(item => [1203, 1139, 1163].includes(item.id)).map(item => [item.name, item.count])).toEqual([
         ['Rune full helm', 1], ['Iron dagger', 1], ['Bronze med helm', 1],
     ]);
+});
+
+
+test('Hill Giants trains without a Brass key and retries the spawn on its next keyless visit', async () => {
+    const { context, calls, inventory, disableKeySpawn } = gameFixture(false);
+    disableKeySpawn();
+    const attack = context.bot.attack.bind(context.bot);
+    let fights = 0;
+    context.bot.attack = async (...args) => {
+        const result = await attack(...args);
+        if (++fights === 1) {
+            for (let i = 0; inventory.length < 27; i++) inventory.push(backpackItem(50 + i, 1925, 'Bucket', 'Use'));
+        }
+        return result;
+    };
+    await trainHillGiants(context, undefined, { type: 'melee-levels', levels: { Attack: 94 }, style: 'Balanced' });
+    expect(fights).toBe(2);
+    expect(calls.filter(call => ['wait for key', 'unlock shed', 1570, 1754, 1755].includes(call)))
+        .toEqual([1570, 'wait for key', 1755, 1570, 'wait for key']);
+    expect(inventory.some(item => item.id === 983)).toBe(false);
 });
