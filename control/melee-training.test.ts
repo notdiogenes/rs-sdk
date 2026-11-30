@@ -172,7 +172,7 @@ const groundItem = (id: number, name: string, x = 3117, z = 9843): GroundItem =>
 const npc = { id: 117, index: 6, x: 3117, z: 9843, tileX: 3117, tileZ: 9843, distance: 1,
     hp: 35, inCombat: false, reachable: true } as NearbyNpc;
 
-function gameFixture(keyInBank: boolean, sharkNotes = 0) {
+function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = false) {
     const calls: (string | number)[] = [];
     const player = { worldX: 3258, worldZ: 3261, level: 0, lifeId: 1, hp: 92, maxHp: 92, isDead: false,
         combat: { inCombat: false, targetIndex: -1, targetType: 'none', lastDamageTick: -1 } } as NonNullable<BotWorldState['player']>;
@@ -193,8 +193,7 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0) {
     let loot: GroundItem[] = [];
     let buried = 0;
     const loc = (id: number, x: number, z: number) => ({ id, x, z, level: 0 }) as NearbyLoc;
-    const locs = () => [loc(trapdoorOpen ? 1570 : 1568, 3097, 3468), loc(1804, 3115, 3450),
-        loc(1754, 3116, 3452), loc(1755, 3116, 9852)];
+    const locs = () => [loc(trapdoorOpen ? 1570 : 1568, 3097, 3468), loc(1804, 3115, 3450), loc(1754, 3116, 3452)];
     const state = () => ({
         inGame: true, tick, player, inventory, equipment, skills, bank: { items: bank }, groundItems: loot, nearbyLocs: locs(),
         nearbyNpcs: player.worldZ >= 9800 && !attacked ? [npc] : [], combatEvents: [],
@@ -203,8 +202,7 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0) {
     let slot = 0;
     const move = (x: number, z: number) => Object.assign(player, { worldX: x, worldZ: z });
     if (sharkNotes) {
-        // Fully stocked with fallback food and spare slots, so only the notes should trigger this bank trip.
-        move(3116, 9851);
+        if (startUnderground) move(3116, 9851);
         inventory.push({ ...backpackItem(slot++, 386, 'Shark', 'Use'), count: sharkNotes }, backpackItem(slot++, 983, 'Brass key', 'Use'));
         for (let i = 0; i < 4; i++) inventory.push(backpackItem(slot++, 2309, 'Bread', 'Eat'));
     }
@@ -225,11 +223,9 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0) {
         async sendUseItemOnLoc(itemSlot: number, x: number, z: number, id: number) {
             expect(inventory.find(item => item.slot === itemSlot)?.id).toBe(983);
             expect([x, z, id]).toEqual([3115, 3450, 1804]);
-            expect(player.worldX).toBe(3115);
-            const entering = player.worldZ === 3449;
-            expect(player.worldZ).toBe(entering ? 3449 : 3450);
-            calls.push(entering ? 'unlock shed' : 'leave shed');
-            move(x, entering ? z : z - 1);
+            expect([player.worldX, player.worldZ]).toEqual([3115, 3449]);
+            calls.push('unlock shed');
+            move(x, z);
             return success;
         },
         async sendUseItem(itemSlot: number) {
@@ -273,7 +269,6 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0) {
             calls.push(target.id);
             if (target.id === 1568) trapdoorOpen = true;
             if (target.id === 1570 || target.id === 1754) move(target.x, target.z + 6400);
-            if (target.id === 1755) move(target.x, target.z - 6400);
             return success;
         },
         async pickupItem(item: GroundItem) {
@@ -322,10 +317,16 @@ for (const keyInBank of [false, true]) {
 }
 
 
-test('a traded stack triggers banking from the dungeon and replenishes four unnoted sharks', async () => {
+test('shark notes follow the regular banking schedule and are deposited with the backpack', async () => {
+    const goal = { type: 'melee-levels', levels: { Attack: 93 }, style: 'Balanced' } as const;
+    const inDungeon = gameFixture(false, 1500, true);
+    await trainHillGiants(inDungeon.context, undefined, goal);
+    expect(inDungeon.calls).not.toContain('deposit 386');
+    expect(inDungeon.inventory.find(item => item.id === 386)?.count).toBe(1500);
+
     const { context, calls, inventory, bank } = gameFixture(false, 1500);
-    await trainHillGiants(context, undefined, { type: 'melee-levels', levels: { Attack: 93 }, style: 'Balanced' });
-    expect(calls.slice(0, 10)).toEqual([1755, 'leave shed', 'deposit 386', 1500, 'deposit 2309', 4, 'Shark', 4, 'unlock shed', 1754]);
+    await trainHillGiants(context, undefined, goal);
+    expect(calls.slice(0, 8)).toEqual(['deposit 386', 1500, 'deposit 2309', 4, 'Shark', 4, 'unlock shed', 1754]);
     expect(bank.find(item => item.id === 385)?.count).toBe(1496);
     expect(inventory.filter(item => item.id === 385)).toHaveLength(4);
     expect(inventory.filter(item => item.id === 983)).toHaveLength(1);
