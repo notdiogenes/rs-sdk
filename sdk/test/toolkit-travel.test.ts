@@ -64,6 +64,35 @@ test('Zanaris entry is unavailable with a Dramen staff in the backpack only', as
     expect(state.player).toMatchObject({ worldX: start.x, worldZ: start.z });
 }, 18_000);
 
+test.each(['walkTo', 'travelTo'] as const)('%s climbs the Zanaris entrance ladder to the shed', async method => {
+    const entry = { x: 3220, z: 9592, level: 0 };
+    const shed = { x: 3201, z: 3169, level: 0 };
+    const { sdk, bot, state, move } = travelFixture(entry);
+    const interactions: number[][] = [];
+    Object.assign(bot, { async _walkToRoute(x: number, z: number, tolerance: number, level: number) {
+        expect(tolerance).toBe(0);
+        expect((state.player!.worldZ >= 6400)).toBe(z >= 6400);
+        move({ x, z, level });
+        return { success: true, message: 'Arrived.' };
+    } });
+    Object.assign(sdk, {
+        async scanNearbyLocs() {
+            return [{ id: 1755, level: 0, x: 3222, z: 9588, reachable: true,
+                optionsWithIndex: [{ opIndex: 1, text: 'Climb-up' }] }];
+        },
+        async sendInteractLoc(x: number, z: number, id: number, op: number) {
+            expect([state.player?.worldX, state.player?.worldZ]).toEqual([3222, 9589]);
+            interactions.push([x, z, id, op]);
+            move(shed);
+            return { success: true, message: 'Climbed.' };
+        },
+    });
+    const result = method === 'walkTo' ? await bot.walkTo(shed.x, shed.z, 0) : await bot.travelTo(shed);
+    expect(result).toMatchObject({ success: true });
+    expect(interactions).toEqual([[3222, 9588, 1755, 1]]);
+    expect(state.player).toMatchObject({ worldX: shed.x, worldZ: shed.z, level: 0 });
+});
+
 test('a spellbook teleport confirms a scattered landing and returns its position for replanning', async () => {
     const { sdk, state, move, walk } = travelFixture();
     state.skills = [{ name: 'Magic', level: 25, baseLevel: 25, experience: 0 }];
