@@ -21,7 +21,7 @@ const scripts = new Set(activityIds.map(task => activity(task).script));
 const usesAdventure = (script: string) => ['pickpocket.ts', 'train-hitpoints.ts', 'train-hp-pickpocket.ts'].includes(script);
 const checkpointScripts = new Set([
     'craft-body-runes.ts', 'fish-sharks.ts', 'mine-resources.ts', 'pickpocket.ts', 'smelt-mithril-falador.ts',
-    'train-agility-gnome.ts', 'train-cows.ts', 'train-hitpoints.ts', 'train-hp-pickpocket.ts',
+    'train-agility-gnome.ts', 'train-cows.ts', 'train-hill-giants.ts', 'train-hitpoints.ts', 'train-hp-pickpocket.ts',
 ]);
 const questCombat = new Set(['quests/dragon-slayer.ts', 'quests/lost-city.ts']);
 const dragonScripts = new Set(['quests/dragon-slayer.ts', 'quests/dragon-maze-recovery.ts']);
@@ -37,7 +37,8 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
         if (path.startsWith('sdk/') || path.startsWith('server/vendor/rsmod-pathfinder/')) return true;
         if (['package.json', 'bun.lock', 'bun.lockb'].includes(path)) return true;
         if (path === 'control/gnome-agility-course.ts') return script === 'train-agility-gnome.ts';
-        if (path === 'control/melee-training.ts') return script === 'train-cows.ts';
+        if (path === 'control/melee-training.ts') return ['train-cows.ts', 'train-hill-giants.ts'].includes(script);
+        if (path === 'control/melee-equipment.ts') return script === 'train-hill-giants.ts';
         if (path === 'control/mining-routes.ts') return category === 'Mining' || script === 'smelt-mithril-falador.ts';
         if (path === 'control/dashboard-task-activity.ts') return true;
         if (path === 'control/dashboard-pickpocket-activity.ts') return usesAdventure(script);
@@ -47,7 +48,7 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
         if (path === 'control/task-update-safety.ts' || path === 'control/tasks/update-checkpoint.ts') return checkpointScripts.has(script);
         if (path === 'control/dashboard-worker-policy.ts' || path === 'control/dashboard-task-policy.ts') return true;
         if (path === 'control/dashboard-task-catalog.ts') return usesAdventure(script);
-        if (path.startsWith('wiki/items/')) return script === 'train-cows.ts';
+        if (path.startsWith('wiki/items/')) return ['train-cows.ts', 'train-hill-giants.ts'].includes(script);
         if (!path.startsWith(taskDirectory)) return /^control\/(?!dashboard-|public-status)[^/]+\.[cm]?[jt]s$/.test(path);
 
         const changed = path.slice(taskDirectory.length);

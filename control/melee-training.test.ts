@@ -1,8 +1,10 @@
 import { expect, test } from 'bun:test';
 import type { ScriptContext } from '../sdk/runner';
-import type { BotWorldState, CombatStyleState, GroundItem, SkillState } from '../sdk/types';
+import type { BankItem, BotWorldState, CombatStyleState, GroundItem, InventoryItem, NearbyLoc, NearbyNpc, SkillState } from '../sdk/types';
 import { nextWork, parseSteps } from './dashboard-plan';
 import { taskEnvironment } from './dashboard-worker-policy';
+import { meleeWeaponScore, stackableLoot } from './melee-equipment';
+import { trainHillGiants } from './tasks/train-hill-giants';
 import { meleeTargetSkills, meleeTrainingStyle, parseMeleeGoal } from './melee-training';
 import { trainCows } from './tasks/train-cows';
 
@@ -150,3 +152,134 @@ test('cow training backs off a missing target and takes only three nearby confir
     expect(pickups).toEqual([3254, 3255, 3256]);
     expect(game.inventory[0]?.count).toBe(6);
 });
+
+test('weapon upgrades weigh speed and offensive stats and respect Attack requirements', () => {
+    const steel = meleeWeaponScore('Steel longsword', 5)!;
+    expect(steel).toBeGreaterThan(meleeWeaponScore('Bronze sword', 5)!);
+    expect(meleeWeaponScore('Steel longsword', 4)).toBeUndefined();
+    expect(meleeWeaponScore('Rune scimitar', 40)).toBeGreaterThan(steel);
+    expect(meleeWeaponScore('Iron kiteshield', 40)).toBeUndefined();
+    expect(stackableLoot({ name: 'Nature rune', count: 1 })).toBe(true);
+    expect(stackableLoot({ name: 'Steel arrow', count: 1 })).toBe(true);
+    expect(stackableLoot({ name: 'Limpwurt root', count: 1 })).toBe(false);
+});
+
+const success = { success: true, message: 'OK' };
+const backpackItem = (slot: number, id: number, name: string, option = 'Wield'): InventoryItem =>
+    ({ slot, id, name, count: 1, optionsWithIndex: [{ text: option, opIndex: 1 }] });
+const groundItem = (id: number, name: string, x = 3117, z = 9843): GroundItem =>
+    ({ id, name, count: 1, x, z, distance: 1, reachable: true });
+const npc = { id: 117, index: 6, x: 3117, z: 9843, tileX: 3117, tileZ: 9843, distance: 1,
+    hp: 35, inCombat: false, reachable: true } as NearbyNpc;
+
+function gameFixture(keyInBank: boolean) {
+    const calls: (string | number)[] = [];
+    const player = { worldX: 3258, worldZ: 3261, level: 0, lifeId: 1, hp: 92, maxHp: 92, isDead: false,
+        combat: { inCombat: false, targetIndex: -1, targetType: 'none', lastDamageTick: -1 } } as NonNullable<BotWorldState['player']>;
+    const skills = ['Attack', 'Strength', 'Defence', 'Hitpoints'].map(name => ({ name, baseLevel: 92, level: 92, experience: 4000 }));
+    const inventory: InventoryItem[] = [];
+    const equipment = [backpackItem(3, 1277, 'Bronze sword')];
+    const bank: BankItem[] = [{ slot: 0, id: 385, name: 'Shark', count: 10 }];
+    if (keyInBank) bank.push({ slot: 1, id: 983, name: 'Brass key', count: 1 });
+    let trapdoorOpen = false;
+    let attacked = false;
+    let tick = 10;
+    let loot: GroundItem[] = [];
+    let buried = 0;
+    const loc = (id: number, x: number, z: number) => ({ id, x, z, level: 0 }) as NearbyLoc;
+    const locs = () => [loc(trapdoorOpen ? 1570 : 1568, 3097, 3468), loc(1804, 3115, 3450), loc(1754, 3116, 3452)];
+    const state = () => ({
+        inGame: true, tick, player, inventory, equipment, skills, groundItems: loot, nearbyLocs: locs(),
+        nearbyNpcs: player.worldZ >= 9800 && !attacked ? [npc] : [], combatEvents: [],
+        combatStyle: { currentStyle: 0, styles: [{ index: 0, type: 'Accurate', trainsSkills: ['Attack'] }] },
+    }) as unknown as BotWorldState;
+    let slot = 0;
+    const move = (x: number, z: number) => Object.assign(player, { worldX: x, worldZ: z });
+    const sdk = {
+        waitForReady() {}, getState: state, getStateAge: () => 0, getInventory: () => inventory, getEquipment: () => equipment,
+        getSkill: (name: string) => skills.find(skill => skill.name === name), getBankItems: () => bank,
+        findBankItem: (name: RegExp) => bank.find(item => name.test(item.name)),
+        getGroundItems: () => loot,
+        async waitForCondition(predicate: (next: BotWorldState) => boolean) {
+            const snapshot = state();
+            if (!predicate(snapshot)) throw new Error('Expected condition to be observed');
+            return snapshot;
+        },
+        async waitForTicks() { tick++; return state(); },
+        async sendUseItemOnLoc(itemSlot: number, x: number, z: number, id: number) {
+            expect(inventory.find(item => item.slot === itemSlot)?.id).toBe(983);
+            expect([x, z, id]).toEqual([3115, 3450, 1804]);
+            expect([player.worldX, player.worldZ]).toEqual([3115, 3449]);
+            calls.push('unlock shed');
+            move(x, z);
+            return success;
+        },
+        async sendUseItem(itemSlot: number) {
+            const index = inventory.findIndex(item => item.slot === itemSlot);
+            expect(inventory[index]?.id).toBe(532);
+            inventory.splice(index, 1);
+            buried++;
+            return success;
+        },
+    };
+    const bot = {
+        async travelTo({ x, z }: { x: number; z: number }) { move(x, z); return success; },
+        async walkTo(x: number, z: number) {
+            move(x, z);
+            if (x === 3131 && z === 9862) loot = [groundItem(983, 'Brass key', x, z)];
+            return success;
+        },
+        async openBank() { return success; },
+        async closeBank() { return success; },
+        async withdrawItem(item: BankItem, amount: number) {
+            calls.push(item.name, amount);
+            for (let i = 0; i < amount; i++) inventory.push(backpackItem(slot++, item.id, item.name, item.id === 385 ? 'Eat' : 'Use'));
+            return success;
+        },
+        async dismissBlockingUI() {},
+        async interactLoc(target: NearbyLoc) {
+            calls.push(target.id);
+            if (target.id === 1568) trapdoorOpen = true;
+            if (target.id === 1570 || target.id === 1754) move(target.x, target.z + 6400);
+            return success;
+        },
+        async pickupItem(item: GroundItem) {
+            calls.push(item.name);
+            inventory.push(backpackItem(slot++, item.id, item.name, item.id === 532 ? 'Bury' : 'Wield'));
+            loot = loot.filter(pile => pile !== item);
+            return success;
+        },
+        async equipItem(item: InventoryItem) {
+            inventory.splice(inventory.indexOf(item), 1, { ...equipment[0]!, slot: item.slot });
+            equipment[0] = { ...item, slot: 3 };
+            return success;
+        },
+        async attack() {
+            attacked = true;
+            move(3117, 9843);
+            loot = [groundItem(532, 'Big bones'), groundItem(225, 'Limpwurt root'), groundItem(1623, 'Uncut sapphire'),
+                groundItem(1462, 'Nature talisman'), groundItem(561, 'Nature rune'), groundItem(884, 'Iron arrow'),
+                groundItem(995, 'Coins'), groundItem(1295, 'Steel longsword'), groundItem(1917, 'Beer'),
+                groundItem(199, 'Unidentified herb')];
+            skills[0]!.baseLevel++;
+            return success;
+        },
+    };
+    return { context: { sdk, bot } as unknown as ScriptContext, calls, inventory, equipment, buried: () => buried };
+}
+
+for (const keyInBank of [false, true]) {
+    test(`uses the ${keyInBank ? 'shed with a banked key' : 'Edgeville ruins to collect the key'} and handles kill loot`, async () => {
+        const { context, calls, inventory, equipment, buried } = gameFixture(keyInBank);
+        await trainHillGiants(context, undefined, { type: 'melee-levels', levels: { Attack: 93 }, style: 'Balanced' });
+        expect(calls.slice(0, keyInBank ? 6 : 5)).toEqual(keyInBank
+            ? ['Brass key', 1, 'Shark', 4, 'unlock shed', 1754]
+            : ['Shark', 4, 1568, 1570, 'Brass key']);
+        expect(buried()).toBe(1);
+        expect(inventory.map(item => item.name).sort()).toEqual([
+            'Brass key', 'Bronze sword', 'Coins', 'Iron arrow', 'Limpwurt root', 'Nature rune', 'Nature talisman',
+            'Shark', 'Shark', 'Shark', 'Shark', 'Uncut sapphire', 'Unidentified herb',
+        ]);
+        expect(equipment[0]?.name).toBe('Steel longsword');
+    });
+}

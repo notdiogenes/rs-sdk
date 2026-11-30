@@ -191,6 +191,11 @@ export const activityCatalog = {
         finishModes: ['minutes', 'level', 'melee-levels', 'forever'],
         requirements: [level('Hitpoints', 15)], trains: ['Attack', 'Strength', 'Defence'],
     },
+    'train-hill-giants': {
+        label: 'Train melee on Hill Giants', category: 'Combat', usage: 'repeatable', script: 'train-hill-giants.ts',
+        finishModes: ['minutes', 'level', 'melee-levels', 'forever'],
+        requirements: [level('Hitpoints', 15)], trains: ['Attack', 'Strength', 'Defence'],
+    },
     'pickpocket-men': pickpocket('Men'),
     'pickpocket-guards': pickpocket('Guards', level('Thieving', 40)),
     'pickpocket-knights': pickpocket('Ardougne Knights', level('Thieving', 55)),
