@@ -1,6 +1,11 @@
 import { expect, test } from 'bun:test';
-import { enterGnomeStronghold } from '../gnome-stronghold';
-import { continueDialog, type QuestContext } from './shared';
+import { BotActions } from '../../../sdk/actions';
+import { BotSDK } from '../../../sdk/index';
+import type { BotWorldState } from '../../../sdk/types';
+import { returnFromCrandor } from './dragon-slayer-return';
+import { visitDuke } from './rune-mysteries';
+import { enterGnomeStronghold, leaveGnomeStronghold } from '../gnome-stronghold';
+import { continueDialog, talkAt, type QuestContext } from './shared';
 
 function dialogue(pages: string[]) {
     let clicks = 0;
@@ -73,4 +78,161 @@ test('travel to Gnome Stronghold uses the shared route planner before the exact 
         ['walk', 2461, 3382, 0],
         ['gate', 2459, 3383, 190, 1],
     ]);
+});
+
+test.each([
+    { x: 3109, z: 9827, exits: [1755, 1738] },
+    { x: 3204, z: 3205, exits: [1738] },
+])('Rune Mysteries routes from the reported start to Duke Horacio at $x,$z', async ({ x, z, exits }) => {
+    const sdk = new BotSDK({ botUsername: 'rune-mysteries-route-test' });
+    const bot = new BotActions(sdk);
+    const player = { worldX: x, worldZ: z, level: 0, lifeId: 1, isDead: false };
+    const state = { inGame: true, player, tick: 1, inventory: [], equipment: [], skills: [], gameMessages: [],
+        dialog: { isOpen: false }, nearbyLocs: [] } as unknown as BotWorldState;
+    const actions: number[] = [];
+    const success = { success: true, message: 'Observed.' };
+    const duke = { name: 'Duke Horacio' };
+    const move = (worldX: number, worldZ: number, level: number) => {
+        Object.assign(player, { worldX, worldZ, level });
+        return success;
+    };
+    Object.assign(sdk, {
+        getState: () => state,
+        getDialog: () => undefined,
+        findNearbyNpc: () => duke,
+        waitForTicks: async () => state,
+        async scanNearbyLocs() {
+            return [
+                { id: 1755, x: 3096, z: 9867, level: 0, reachable: true, optionsWithIndex: [{ text: 'Climb-up', opIndex: 1 }] },
+                { id: 1738, x: 3204, z: 3207, level: 0, reachable: true, optionsWithIndex: [{ text: 'Climb-up', opIndex: 1 }] },
+            ];
+        },
+        async sendInteractLoc(_x: number, _z: number, id: number) {
+            actions.push(id);
+            if (id === 1755) {
+                expect(player).toMatchObject({ worldX: 3096, worldZ: 9868, level: 0 });
+                return move(3096, 3468, 0);
+            }
+            expect(id).toBe(1738);
+            expect(player.level).toBe(0);
+            expect([[3205, 3209], [3206, 3208]]).toContainEqual([player.worldX, player.worldZ]);
+            return move(3205, 3209, 1);
+        },
+        async waitForCondition(check: (value: BotWorldState) => boolean) {
+            expect(check(state)).toBe(true);
+            return state;
+        },
+    });
+    Object.assign(bot, {
+        async _walkToRoute(targetX: number, targetZ: number, _tolerance: number, level: number) {
+            expect(level).toBe(player.level);
+            return move(targetX, targetZ, level);
+        },
+        async walkTo(targetX: number, targetZ: number) {
+            expect(player.level).toBe(1);
+            return move(targetX, targetZ, 1);
+        },
+        async talkTo(target: typeof duke) {
+            expect(target).toBe(duke);
+            expect(player).toMatchObject({ worldX: 3210, worldZ: 3220, level: 1 });
+            actions.push(1);
+            return success;
+        },
+    });
+
+    await visitDuke({ bot, sdk });
+    expect(actions).toEqual([...exits, 1]);
+}, 20_000);
+
+test('a quest NPC approach from a different map region uses destination travel', async () => {
+    const player = { worldX: 2846, worldZ: 9636, level: 0 };
+    const steps: string[] = [];
+    const success = { success: true, message: 'Observed.' };
+    const npc = { name: 'Fred the Farmer' };
+    const ctx = {
+        bot: {
+            async travelTo(tile: { x: number; z: number; level: number }, options: { tolerance: number }) {
+                expect(tile).toEqual({ x: 3189, z: 3273, level: 0 });
+                expect(options).toEqual({ tolerance: 4 });
+                Object.assign(player, { worldX: tile.x, worldZ: tile.z });
+                steps.push('travel');
+                return success;
+            },
+            async talkTo(target: typeof npc) {
+                expect(target).toBe(npc);
+                steps.push('talk');
+                return success;
+            },
+        },
+        sdk: { getState: () => ({ player }), getDialog: () => undefined,
+            findNearbyNpc: () => npc, waitForTicks: async () => {} },
+    } as unknown as QuestContext;
+    await talkAt(ctx, 3189, 3273, /Fred/);
+    expect(steps).toEqual(['travel', 'talk']);
+});
+
+test('Stronghold exit rescans after one missing gate frame', async () => {
+    const player = { worldX: 2461, worldZ: 3385, level: 0 };
+    let scans = 0;
+    const success = { success: true, message: 'Observed.' };
+    const ctx = {
+        bot: { walkTo: async () => success },
+        sdk: {
+            getState: () => ({ player }),
+            getDialog: () => undefined,
+            scanNearbyLocs: async () => ++scans === 1 ? [] : [{ id: 191, x: 2459, z: 3383, level: 0 }],
+            async sendInteractLoc(_x: number, _z: number, id: number) {
+                expect(id).toBe(191);
+                player.worldZ = 3382;
+                return success;
+            },
+            waitForTicks: async () => {},
+            waitForCondition: async (check: () => boolean) => { expect(check()).toBe(true); return { player }; },
+        },
+    } as unknown as QuestContext;
+    await leaveGnomeStronghold(ctx);
+    expect(scans).toBe(2);
+});
+
+test('a bot abandoned in the Crandor passage takes the secret door, rope, ferry, and gangplank', async () => {
+    const player = { worldX: 2846, worldZ: 9636, level: 0 };
+    const state = { player, nearbyNpcs: [{ name: 'Customs officer' }] };
+    const transitions: number[] = [];
+    const success = { success: true, message: 'Observed.' };
+    let ferryDialog = false;
+    const move = (worldX: number, worldZ: number, level = 0) => Object.assign(player, { worldX, worldZ, level });
+    const ctx = {
+        bot: {
+            closeInterface: async () => success,
+            walkTo: async (x: number, z: number) => { move(x, z, player.level); return success; },
+            talkTo: async () => { ferryDialog = true; return success; },
+        },
+        sdk: {
+            getState: () => state,
+            getDialog: () => ferryDialog ? { isOpen: true, options: [{ text: 'Can I journey on this ship?' }] } : null,
+            findNearbyNpc: () => state.nearbyNpcs[0],
+            countInventoryItems: () => 30,
+            waitForTicks: async () => state,
+            clickDialogByText: async (choice: RegExp) => {
+                expect(choice.test('Can I journey on this ship?')).toBe(true);
+                ferryDialog = false;
+                move(3032, 3217, 1);
+                return success;
+            },
+            async sendInteractLoc(_x: number, _z: number, id: number) {
+                transitions.push(id);
+                if (id === 2606) move(2836, 9599);
+                if (id === 1764) move(2855, 3169);
+                if (id === 2084) move(3029, 3217);
+                return success;
+            },
+            async waitForCondition(check: (value: typeof state) => boolean) {
+                expect(check(state)).toBe(true);
+                return state;
+            },
+        },
+    } as unknown as QuestContext;
+    await returnFromCrandor(ctx);
+    expect(transitions).toEqual([2606, 1764, 2084]);
+    expect(player).toEqual({ worldX: 3029, worldZ: 3217, level: 0 });
 });

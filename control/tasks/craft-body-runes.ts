@@ -65,11 +65,11 @@ export async function craftBodyRunes({ bot, sdk }: ScriptContext, checkpoint?: T
         return result;
     };
 
-    async function walk(target: { x: number; z: number }, radius: number, name: string) {
+    async function travel(target: { x: number; z: number }, radius: number, name: string) {
         if (near(current(), target, radius)) return;
         reportTaskActivity(`Walking to ${name}`);
         await act('walk-to-runecraft-waypoint', `Reach ${name}`, target,
-            () => bot.walkTo(target.x, target.z, radius));
+            () => bot.travelTo({ ...target, level: 0 }, { tolerance: radius }));
         if (!near(current(), target, radius)) throw new Error(`Arrival at ${name} was not verified.`);
     }
 
@@ -110,7 +110,7 @@ export async function craftBodyRunes({ bot, sdk }: ScriptContext, checkpoint?: T
         if (!current().bank.isOpen) {
             const useDraynor = rune === air && near(current(), air.outside, 25);
             const bankName = useDraynor ? 'Draynor Bank' : 'Varrock West Bank';
-            await walk(useDraynor ? airBank : bank, 4, bankName);
+            await travel(useDraynor ? airBank : bank, 4, bankName);
             reportTaskActivity(`Opening ${bankName}`);
             await act('open-runecraft-bank', `Open ${bankName}`, {}, () => bot.openBank());
         }
@@ -193,7 +193,7 @@ export async function craftBodyRunes({ bot, sdk }: ScriptContext, checkpoint?: T
             // The backpack is ready and the bank is closed before travel.
             await checkpoint?.();
             phase('runecraft-enter', rune);
-            await walk(rune.outside, 4, `the ${rune.name} ruins`);
+            await travel(rune.outside, 4, `the ${rune.name} ruins`);
             reportTaskActivity(`Entering the ${rune.name} temple with the ${rune.name} talisman`);
             const ruins = await location(rune.ruins, `${rune.name} ruins`);
             const talisman = current().inventory.find(item => item.id === rune.talisman);

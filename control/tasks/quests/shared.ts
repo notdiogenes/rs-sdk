@@ -1,4 +1,5 @@
 import { auditEnabled, auditEvent, auditFeedback, auditFrame } from '../../../sdk/audit-trace';
+import { sameWalkingRegion } from '../../../sdk/travel-route';
 import type { ScriptContext } from '../../../sdk/runner';
 import { reportTaskActivity } from '../../dashboard-task-activity';
 
@@ -28,16 +29,36 @@ export async function waitForQuestJournal(ctx: QuestContext, component: number, 
 }
 
 export async function walk({ bot, sdk }: QuestContext, x: number, z: number, tolerance = 4) {
+    const start = sdk.getState()?.player;
+    const destination = { x, z, level: start?.level ?? 0 };
+    if (start && !sameWalkingRegion({ x: start.worldX, z: start.worldZ, level: start.level }, destination)) {
+        // Existing quest coordinates across map regions refer to ground-level destinations.
+        return travel({ bot, sdk }, x, z, tolerance);
+    }
     const before = auditFrame(sdk.getState());
     const began = performance.now();
     const result = await bot.walkTo(x, z, tolerance);
     const p = sdk.getState()?.player;
-    const arrived = result.success || (!!p && Math.max(Math.abs(x - p.worldX), Math.abs(z - p.worldZ)) <= tolerance);
+    const arrived = result.success || (!!p && p.level === destination.level && !p.isDead &&
+        Math.max(Math.abs(x - p.worldX), Math.abs(z - p.worldZ)) <= tolerance);
     auditEvent('check', 'quest-travel', {
         outcome: arrived ? 'complete' : 'failed', elapsedMs: Math.round(performance.now() - began),
-        destination: { x, z, tolerance }, before, after: auditFrame(sdk.getState()), message: result.message,
+        destination: { ...destination, tolerance }, before, after: auditFrame(sdk.getState()), message: result.message,
     });
     if (!arrived) throw new Error(`Could not walk to ${x}, ${z}: ${result.message}`);
+}
+
+export async function travel({ bot, sdk }: QuestContext, x: number, z: number, tolerance = 4, level = 0) {
+    const before = auditFrame(sdk.getState());
+    const began = performance.now();
+    const destination = { x, z, level };
+    const result = await bot.travelTo(destination, { tolerance });
+    auditEvent('check', 'quest-travel', {
+        outcome: result.success ? 'complete' : 'failed', elapsedMs: Math.round(performance.now() - began),
+        destination: { ...destination, tolerance }, before, after: auditFrame(sdk.getState()), message: result.message,
+        reason: result.reason,
+    });
+    if (!result.success) throw new Error(`Could not travel to ${x}, ${z} on floor ${level}: ${result.message}`);
 }
 
 export async function changeFloor(ctx: QuestContext, direction: 'up' | 'down', x: number, z: number, radius = 7,
@@ -180,7 +201,7 @@ export async function prepareQuestStep(ctx: QuestContext, {
     auditEvent('check', 'quest-bank-loadout', { outcome: 'needed', bank, requiredSlots, missing });
     questLog('banking-quest-loadout');
     await beforeBank?.();
-    await walk(ctx, bank[0], bank[1], 4);
+    await travel(ctx, bank[0], bank[1]);
     const opened = await bot.openBank();
     if (!opened.success) throw new Error(opened.message);
     try {

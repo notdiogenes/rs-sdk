@@ -3,7 +3,7 @@ import { auditEvent } from '../../../sdk/audit-trace';
 import { PRAYER_INDICES } from '../../../sdk/types';
 import { crossAt, hasItem, leaveTenzingHut, openTenzingHut, position, reachDenulth, travel, type Tile } from './burthorpe-quest';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood, questSkill, withQuestProtection } from './quest-combat';
-import { continueDialog, prepareQuestStep, questPhase, readQuest, talk, waitForQuestJournal, type QuestContext } from './shared';
+import { continueDialog, prepareQuestStep, questPhase, readQuest, talk, travel as travelToDestination, waitForQuestJournal, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 import { crossingPrayerPoints, crossThrowerTrolls, missilePrayerLevel, prayerPotion } from './troll-stronghold-pass';
 
@@ -324,6 +324,10 @@ await runToolkitQuest('Troll Stronghold', journal, async ctx => {
 
     let current = region(ctx);
     let stage = await journalState(ctx);
+    if (current === 'unknown') {
+        await travelToDestination(ctx, 2896, 3531, 0);
+        current = region(ctx);
+    }
     if (!stage.godricFreed && questSkill(ctx, 'Agility') < 15) throw new Error('Troll Stronghold needs 15 Agility.');
     if (!stage.dadDefeated && ['plateau', 'band', 'shortcut', 'mid', 'east', 'arena'].includes(current) && needsPrayerRefill(ctx)) {
         questPhase('troll-stronghold-prayer-retreat', 'Return from the cliffs to replenish Prayer');

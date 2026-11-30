@@ -1,9 +1,10 @@
 import { auditEvent, auditOperation } from '../../../sdk/audit-trace';
 import { runScript } from '../../../sdk/runner';
+import { returnFromCrandor } from './dragon-slayer-return';
 import { reportTaskActivity } from '../../dashboard-task-activity';
 import {
-    buyQuestSupply, changeFloor, journalText, prepareQuestStep, questLoc, questLog, questPhase,
-    readQuest, talkAt, waitForQuestJournal, walk,
+    buyQuestSupply, journalText, prepareQuestStep, questLoc, questLog, questPhase,
+    readQuest, talkAt, travel, waitForQuestJournal, walk,
 } from './shared';
 
 const quest = 'Sheep Shearer';
@@ -21,8 +22,10 @@ const result = await runScript(async ctx => {
     await sdk.waitForReady();
     await waitForQuestJournal(ctx, journal, 'available', 15000);
     if (readQuest(ctx, journal) === 'complete') return;
+    await returnFromCrandor(ctx);
     if (readQuest(ctx, journal) === 'not-started') {
         questPhase('sheep-shearer-start', 'Speaking to Fred the Farmer');
+        await travel(ctx, 3189, 3273);
         await talkAt(ctx, 3189, 3273, fred, [/looking for a quest/i, /yes okay.*can do that/i], 10000);
     }
     const page = await journalText(ctx, journal, /^sheep shearer$/i);
@@ -60,8 +63,7 @@ const result = await runScript(async ctx => {
     }
     if (balls() < remaining) {
         questPhase('sheep-shearer-spin-wool', 'Spinning wool at Lumbridge Castle');
-        await walk(ctx, 3204, 3207, 2);
-        await changeFloor(ctx, 'up', 3204, 3207, 1);
+        await travel(ctx, 3205, 3209, 0, 1);
         await walk(ctx, 3209, 3212, 2);
         const wheel = await questLoc(ctx, /^spinning wheel$/i);
         while (balls() < remaining) {
@@ -73,10 +75,9 @@ const result = await runScript(async ctx => {
             auditEvent('check', 'sheep-shearer-spun-wool', { outcome: balls() > before ? 'complete' : 'failed', before, after: balls(), message: spun.message });
             if (balls() <= before) throw new Error(`The spinning wheel did not produce wool: ${spun.message}`);
         }
-        await walk(ctx, 3204, 3207, 2);
-        await changeFloor(ctx, 'down', 3204, 3207, 1);
     }
     questPhase('sheep-shearer-return-to-fred', { held: balls(), remaining }, 'Bringing the balls of wool to Fred');
+    await travel(ctx, 3189, 3273);
     await talkAt(ctx, 3189, 3273, fred, [], 10000);
     await waitForQuestJournal(ctx, journal, 'complete', 30000);
     questLog('quest-complete', { quest, evidence: 'journal', questPoints: sdk.getState()?.questPoints });

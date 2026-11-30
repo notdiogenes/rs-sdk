@@ -44,7 +44,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         if (!state?.inGame || !state.player || state.player.isDead || sdk.getStateAge() > 10_000) {
             throw new Error('Mining requires a fresh game state and a living player.');
         }
-        if (state.player.level !== 0 || (state.player.worldZ >= 3520 && !insideEssenceMine(tile(state)) && !inMiningGuild(tile(state)))) {
+        if (state.player.worldZ >= 3520 && state.player.worldZ < 4000) {
             throw new Error('Mining requires a supported location outside the Wilderness.');
         }
         return state;
@@ -92,13 +92,14 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         return result;
     }
 
-    async function walk(target: Tile & { name: string }, radius: number, label = `Walking to ${target.name}`) {
-        const from = tile(current());
-        const distance = miningDistance(from, target);
-        if (distance <= radius) return;
+    async function walk(target: Tile & { name: string }, radius: number, label = `Walking to ${target.name}`, destination = false) {
+        const state = current();
+        const distance = miningDistance(tile(state), target);
+        if (distance <= radius && (!destination || state.player?.level === 0)) return;
         reportTaskActivity(label);
         await act('mining-walk', `Reach ${target.name}`, { ...target, distance },
-            () => bot.walkTo(target.x, target.z, radius));
+            () => destination ? bot.travelTo({ x: target.x, z: target.z, level: 0 }, { tolerance: radius })
+                : bot.walkTo(target.x, target.z, radius));
         if (miningDistance(tile(current()), target) > radius) throw new Error(`Arrival at ${target.name} was not confirmed.`);
     }
 
@@ -127,7 +128,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         if (current().bank.isOpen) return;
         await leaveEssenceMine();
         if (inMiningGuild(tile(current()))) await guildTransition(false);
-        await walk(bank, bank === fishingGuildBank ? 1 : 4);
+        await walk(bank, bank === fishingGuildBank ? 1 : 4, undefined, true);
         reportTaskActivity(`Opening ${bank.name}`);
         await act('mining-open-bank', `Open ${bank.name}`, bank, () => bot.openBank());
         if (!current().bank.isOpen) throw new Error('The game did not confirm bank access.');
@@ -346,8 +347,11 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         await leaveEssenceMine();
         phase('mining-travel', { site: site.mine.name });
         const underground = inMiningGuild(tile(current()));
-        if (Boolean(site.guild) !== underground) await guildTransition(Boolean(site.guild));
-        await walk(site.mine, site.teleport ? 4 : 8);
+        if (site.guild && !underground) {
+            await walk(guildLadder, 4, undefined, true);
+            await guildTransition(true);
+        } else if (!site.guild && underground) await guildTransition(false);
+        await walk(site.mine, site.teleport ? 4 : 8, undefined, !site.guild);
         if (site.teleport) {
             reportTaskActivity(`Teleporting to the rune essence mine with ${site.teleport}`);
             const npc = sdk.findNearbyNpc(site.teleport);

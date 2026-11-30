@@ -476,7 +476,16 @@ export function teleportLeg(t: TeleportDef): TeleportLeg {
 }
 
 export function planMultiLevel(from: Coord, to: Coord, opts: PlanOpts = {}, onBudgetExhausted?: () => void): Leg[] | null {
-    const run = () => (isV3(opts) ? withV3Cuts(() => v3Face(from, to, opts, planMultiLevelInner(from, to, opts))) : planMultiLevelInner(from, to, opts));
+    const intoShed = to.level === 0 && to.x >= 3115 && to.x <= 3117 && to.z >= 3450 && to.z <= 3453;
+    // The generic ladder makes the shed look like a world exit, but walking
+    // cannot operate its Brass key door. Use the Edgeville ruins for onward trips.
+    const routeOptions = isV3(opts) && !intoShed ? { ...opts, deniedPortals: [
+        ...opts.deniedPortals ?? [],
+        ...genericLadders().filter(portal => portal.level === 0 && portal.x === 3116 && portal.z === 9852).map(toolkitPortalKey),
+    ] } : opts;
+    const run = () => (isV3(routeOptions)
+        ? withV3Cuts(() => v3Face(from, to, routeOptions, planMultiLevelInner(from, to, routeOptions)))
+        : planMultiLevelInner(from, to, routeOptions));
     if (!opts.maxMs || DEADLINE !== Infinity) return run();
     const t0 = Date.now();
     DEADLINE = t0 + opts.maxMs; capHit = false;

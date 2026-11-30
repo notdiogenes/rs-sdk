@@ -47,6 +47,11 @@ function fixture(area: 'catherby' | 'guild', stock: BankItem[], inventory: Inven
                 fishing = false;
                 return success;
             },
+            travelTo: async ({ x, z, level }: { x: number; z: number; level: number }) => {
+                Object.assign(state.player!, { worldX: x, worldZ: z, level });
+                fishing = false;
+                return success;
+            },
             dismissBlockingUI: async () => {},
             openBank: async () => { log.bankOpens++; state.bank.isOpen = true; return success; },
             closeBank: async () => { flushBankUpdate(); state.bank.isOpen = false; return success; },
@@ -129,15 +134,15 @@ test('fishing keeps recasting at the nearest spot and banks a catch after seven 
     expect(f.stored(raw)).toBe(1);
 });
 
-test('travel from Al Kharid to Catherby uses progress-based walking for both legs', async () => {
+test('travel from Al Kharid to Catherby uses destination travel for both legs', async () => {
     const f = fixture('catherby', [item(harpoon)]);
     Object.assign(f.state.player!, { worldX: 3269, worldZ: 3167 });
-    const walk = spyOn(f.ctx.bot, 'walkTo');
+    const travel = spyOn(f.ctx.bot, 'travelTo');
 
     await fishSharks(f.ctx, false, undefined, 'catherby', 1);
 
-    expect(walk).toHaveBeenCalledWith(3269, 3167, 3);
-    expect(walk).toHaveBeenCalledWith(2809, 3441, 3);
+    expect(travel).toHaveBeenCalledWith({ x: 3269, z: 3167, level: 0 }, { tolerance: 3 });
+    expect(travel).toHaveBeenCalledWith({ x: 2809, z: 3441, level: 0 }, { tolerance: 3 });
     expect(f.stored(raw)).toBe(1);
 });
 

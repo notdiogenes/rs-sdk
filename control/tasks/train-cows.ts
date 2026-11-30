@@ -46,6 +46,11 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
     phase('combat-requirements');
     reportTaskActivity('Preparing to train melee on cows');
     await sdk.waitForReady();
+    const player = sdk.getState()?.player;
+    if (player && (player.level !== 0 || player.worldZ >= 4000)) {
+        const arrived = await bot.travelTo({ x: 3254, z: 3258, level: 0 }, { tolerance: 2 });
+        if (!arrived.success) throw new Error(arrived.message);
+    }
     const trackedSkills = goal?.levels.Hitpoints !== undefined ? meleeTargetSkills : melee;
     const stats = () => trackedSkills.map(name => {
         const skill = sdk.getSkill(name);
@@ -87,7 +92,7 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
         const slotsBefore = sdk.getInventory().length;
         const coinsBefore = sdk.findInventoryItem(/^coins$/i)?.count ?? 0;
         reportTaskActivity('Walking to Al Kharid Bank');
-        const walked = await bot.walkTo(3269, 3167, 3);
+        const walked = await bot.travelTo({ x: 3269, z: 3167, level: 0 }, { tolerance: 3 });
         if (!walked.success) throw new Error(walked.message);
         reportTaskActivity('Opening Al Kharid Bank');
         const bank = await bot.openBank();

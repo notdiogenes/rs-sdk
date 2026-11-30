@@ -137,14 +137,16 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
         if (!result.success) throw new Error(`${label}: ${result.message}`);
     }
 
-    async function walk(target: Tile & { name: string }, tolerance: number, label: string) {
+    async function walk(target: Tile & { name: string }, tolerance: number, label: string, destination = false) {
         const { player } = current();
         const distance = Math.max(Math.abs(player.worldX - target.x), Math.abs(player.worldZ - target.z));
         if (distance > tolerance) {
             reportTaskActivity(`Walking to ${target.name}`);
             auditEvent('decision', 'fishing-walk', { target, distance });
         }
-        await requireAction(label, bot.walkTo(target.x, target.z, tolerance));
+        await requireAction(label, destination
+            ? bot.travelTo({ x: target.x, z: target.z, level: 0 }, { tolerance })
+            : bot.walkTo(target.x, target.z, tolerance));
     }
 
     function insideGuild(state: BotWorldState) {
@@ -157,7 +159,7 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
         if (insideGuild(current())) return;
         if (current().bank.isOpen) await requireAction('Close the bank', bot.closeBank());
         if (current().shop.isOpen) await requireAction('Close the shop', bot.closeShop());
-        await walk(guildEntrance, 0, 'Reach the Fishing Guild entrance');
+        await walk(guildEntrance, 0, 'Reach the Fishing Guild entrance', true);
         reportTaskActivity('Entering the Fishing Guild');
         for (let attempt = 0; attempt < 3; attempt++) {
             const door = current().nearbyLocs.find(loc => loc.id === 2025 && loc.x === guildEntrance.x && loc.z === 3394);
@@ -169,9 +171,9 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
         throw new Error('Crossing the Fishing Guild entrance was not confirmed.');
     }
 
-    async function openBank(target: (typeof banks)[number]) {
+    async function openBank(target: (typeof banks)[number], destination = false) {
         if (current().bank.isOpen) return;
-        await walk(target, 3, 'Reach the bank');
+        await walk(target, 3, 'Reach the bank', destination);
         await bot.dismissBlockingUI();
         if (current().interface?.isOpen) await requireAction('Close the open interface', bot.closeInterface());
         reportTaskActivity(`Opening ${target.name}`);
@@ -485,8 +487,7 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
         }
     }
 
-    if (current().player.level !== 0) throw new Error('Start this activity on the surface.');
-    if (inGnomeStronghold(ctx)) {
+    if (current().player.level === 0 && inGnomeStronghold(ctx)) {
         auditEvent('phase', 'fishing-leave-gnome-stronghold');
         reportTaskActivity('Leaving the Gnome Stronghold through its gate');
         await leaveGnomeStronghold(ctx);
@@ -496,7 +497,7 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
         Math.max(Math.abs(candidate.x - player.worldX), Math.abs(candidate.z - player.worldZ)) <
         Math.max(Math.abs(nearest.x - player.worldX), Math.abs(nearest.z - player.worldZ)) ? candidate : nearest);
     if (bankTarget !== undefined) {
-        await openBank(nearbyBank);
+        await openBank(nearbyBank, true);
         if (await finishAtBank()) return;
         if (quantity(current(), product)) {
             reportTaskActivity(cook ? 'Banking cooked sharks' : 'Banking raw sharks');
@@ -519,7 +520,7 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
     }
     const nearestBank = area === 'guild' ? site.bank : nearbyBank;
     auditEvent('phase', 'fishing-bank-starting-items', { area });
-    await openBank(nearestBank);
+    await openBank(nearestBank, true);
     await bankBackpack(nearestBank, 'Banking starting items');
     if (await finishAtBank()) return;
     const worn = current().equipment;
@@ -535,7 +536,7 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
     auditEvent('milestone', 'fishing-starting-items-banked', { area });
     if (area === 'catherby') {
         auditEvent('phase', 'fishing-travel-to-catherby');
-        await walk(catherbyBank, 3, 'Reach Catherby');
+        await walk(catherbyBank, 3, 'Reach Catherby', true);
     }
 
     let previousStage: Stage | undefined;

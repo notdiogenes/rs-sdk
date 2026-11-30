@@ -1,5 +1,4 @@
-import { continueDialog, walk, type QuestContext } from './shared';
-import { toolkitLoc } from './toolkit-quest';
+import { continueDialog, travel as travelToDestination, walk, type QuestContext } from './shared';
 
 export type Tile = readonly [x: number, z: number];
 
@@ -30,7 +29,14 @@ export async function crossAt(ctx: QuestContext, stand: Tile, tile: Tile, id: nu
         }
         // The walker can activate a door while approaching its interaction tile.
         if (landed()) return;
-        const loc = await toolkitLoc(ctx, ...tile, typeof id === 'number' ? [id] : id);
+        const ids = typeof id === 'number' ? [id] : id;
+        const level = position(ctx)?.level;
+        const loc = (await sdk.scanNearbyLocs(12)).find(entry =>
+            entry.x === tile[0] && entry.z === tile[1] && entry.level === level && ids.includes(entry.id));
+        if (!loc) {
+            await sdk.waitForTicks(1);
+            continue;
+        }
         const action = await sdk.sendInteractLoc(loc.x, loc.z, loc.id, 1);
         if (!action.success && action.reason !== 'cant_reach') throw new Error(action.message);
         if (await sdk.waitForCondition(() => landed() || sdk.getDialog()?.isOpen === true, 5000).catch(() => null)) {
@@ -91,7 +97,7 @@ export async function reachDenulth(ctx: QuestContext) {
         return !!p && p.level === 0 && p.worldX >= 2893 && p.worldX <= 2898 && p.worldZ >= 3527 && p.worldZ <= 3530;
     };
     if (!inTent()) {
-        await travel(ctx, [2896, 3531], 0);
+        await travelToDestination(ctx, 2896, 3531, 0);
         await travel(ctx, [2896, 3530], 0);
     }
     await travel(ctx, [2897, 3529], 1);

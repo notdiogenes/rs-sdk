@@ -3,7 +3,7 @@ import type { ScriptContext } from '../sdk/runner';
 import type { BotWorldState, InventoryItem } from '../sdk/types';
 import { craftLawRunes } from './tasks/craft-law-runes';
 
-test('clears worn gear from a full load, sails with supplies only, and banks crafted Law runes in Draynor', async () => {
+test.each([false, true])('banks crafted Law runes after both ferries (dialogue changed: %s)', async dialogueChanged => {
     const item = (id: number, name: string, slot = 0, count = 1) => ({ id, name, slot, count, optionsWithIndex: [] });
     const essence = item(1436, 'Rune essence');
     const talisman = item(1458, 'Law talisman', 27);
@@ -29,6 +29,7 @@ test('clears worn gear from a full load, sails with supplies only, and banks cra
     const ctx = {
         bot: {
             walkTo: async (x: number, z: number) => move(x, z),
+            travelTo: async ({ x, z, level }: { x: number; z: number; level: number }) => move(x, z, level),
             dismissBlockingUI: async () => {},
             openBank: async () => {
                 expect(state.player).toMatchObject({ worldX: 3092, worldZ: 3243, level: 0 });
@@ -84,7 +85,8 @@ test('clears worn gear from a full load, sails with supplies only, and banks cra
                     return move(2834, 3331, 1);
                 }
                 actions.push('sail to Port Sarim');
-                return move(3048, 3231, 1);
+                move(3048, 3231, 1);
+                return dialogueChanged ? { success: false, message: 'Dialogue changed before the click; read fresh state and choose again' } : success;
             },
             sendUseItemOnLoc: async (slot: number, x: number, z: number, id: number) => {
                 expect([slot, x, z, id]).toEqual([talisman.slot, 2858, 3380, 2459]);
