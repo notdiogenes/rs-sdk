@@ -74,7 +74,7 @@
 
 | Signature | Description |
 |---|---|
-| `async walkTo(x: number, z: number, tolerance: number = 3, { timeout = 120_000 }: { timeout?: number \| null } = {}): Promise<ActionResult>` | Walk using pathfinding and auto-opening doors. The route deadline defaults to 120s. Pass timeout: null to rely on route progress, cancellation, stale state, and death checks. |
+| `async walkTo(x: number, z: number, tolerance: number = 3, { timeout = 120_000 }: { timeout?: number \| null } = {}): Promise<ActionResult>` | Walk using pathfinding and auto-opening doors. Surface walks from Zanaris use its entrance-room ladder. The route deadline defaults to 120s. Pass timeout: null to rely on route progress, cancellation, stale state, and death checks. |
 
 ### Shopping
 

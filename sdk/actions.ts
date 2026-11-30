@@ -14,7 +14,7 @@ import { requestToolkitRoute } from './navgrid/planner-client';
 import { executeToolkitRoute } from './navgrid/travel-executor';
 import { travelCapabilities } from './navgrid/travel-capabilities';
 import { usableTeleports } from './navgrid/teleports';
-import { confirmsTravelLanding, planTravelRoute, sameTravelTile, sameWalkingRegion, travelPortalKey, type TravelLeg, type TravelTile } from './travel-route';
+import { confirmsTravelLanding, isZanarisToSurface, planTravelRoute, sameTravelTile, sameWalkingRegion, travelPortalKey, type TravelLeg, type TravelTile } from './travel-route';
 import type {
     ActionResult,
     BotWorldState,
@@ -1073,13 +1073,21 @@ export class BotActions {
         }
     }
 
-    /** Walk using pathfinding and auto-opening doors. The route deadline defaults to 120s. Pass timeout: null to rely on route progress, cancellation, stale state, and death checks. */
+    /** Walk using pathfinding and auto-opening doors. Surface walks from Zanaris use its entrance-room ladder. The route deadline defaults to 120s. Pass timeout: null to rely on route progress, cancellation, stale state, and death checks. */
     async walkTo(x: number, z: number, tolerance: number = 3, { timeout = 120_000 }: { timeout?: number | null } = {}): Promise<ActionResult> {
         if ((timeout !== null && (!Number.isFinite(timeout) || timeout <= 0)) || !Number.isFinite(tolerance) || tolerance < 0) {
             return { success: false, message: 'walkTo requires a positive finite timeout or null, and a non-negative finite tolerance' };
         }
-        if (timeout === null) return this._walkToRoute(x, z, tolerance);
-        return withExecutionDeadline(timeout, () => this._walkToRoute(x, z, tolerance), () => {
+        const walk = () => {
+            const player = this.sdk.getState()?.player;
+            if (player && Number.isInteger(x) && Number.isInteger(z) && x >= 0 && x <= 0x3fff && z >= 0 &&
+                isZanarisToSurface({ x: player.worldX, z: player.worldZ, level: player.level }, { x, z, level: player.level })) {
+                return this.runTravel({ x, z, level: player.level }, tolerance, undefined, false);
+            }
+            return this._walkToRoute(x, z, tolerance);
+        };
+        if (timeout === null) return walk();
+        return withExecutionDeadline(timeout, walk, () => {
             const player = this.sdk.getState()?.player;
             return { success: false, reason: 'timeout', message: `Walk timed out after ${timeout}ms: at (${player?.worldX}, ${player?.worldZ}), destination (${x}, ${z})` };
         });
@@ -1099,7 +1107,8 @@ export class BotActions {
         }));
     }
 
-    private async runTravel(destination: TravelTile, tolerance: number, report?: (message: string) => void): Promise<ActionResult> {
+    private async runTravel(destination: TravelTile, tolerance: number, report?: (message: string) => void,
+        allowToolkit = true): Promise<ActionResult> {
         const initialState = this.sdk.getState();
         const initial = initialState?.player;
         if (!initial || initialState?.inGame === false || initial.isDead) {
@@ -1115,7 +1124,7 @@ export class BotActions {
         let failure: ActionResult | undefined;
         let tryDirect = true;
         let canRetry = true;
-        let canTryToolkit = true;
+        let canTryToolkit = allowToolkit;
         let toolkitLandings = 0;
         const usedTeleports = new Set<string>();
         const tryToolkit = async (start: TravelTile, state: BotWorldState, shortcutOnly = false): Promise<ActionResult | undefined> => {

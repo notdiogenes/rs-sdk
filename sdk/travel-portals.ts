@@ -33,6 +33,8 @@ type PortalRow = readonly [level: number, x: number, z: number, locId: number, o
     arrivalLevel: number, arrivalX: number, arrivalZ: number, approaches: readonly (readonly [x: number, z: number])[], closedLocId?: number];
 
 export const portalRows: readonly PortalRow[] = [
+    // The entrance-room ladder uses the Zanaris override in ladders.rs2.
+    [0, 3222, 9588, 1755, 1, 0, 3201, 3169, [[3221, 9588], [3222, 9587], [3222, 9589], [3223, 9588]]],
     [0, 2207, 4935, 4622, 1, 1, 2207, 4934, [[2207, 4938], [2208, 4938]]],
     [0, 2212, 4941, 4622, 1, 1, 2212, 4944, [[2212, 4940], [2213, 4940]]],
     [0, 2268, 4750, 3736, 1, 0, 2858, 3577, [[2267, 4751], [2268, 4752], [2269, 4752], [2270, 4752], [2271, 4751]]],

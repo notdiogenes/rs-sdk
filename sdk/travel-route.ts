@@ -59,6 +59,11 @@ const planeRegion = (z: number) => z >= 6400 ? 2 : z >= 4000 ? 1 : 0;
 /** Surface, instanced interiors, and the z+6400 underground use separate map coordinates. */
 export const sameWalkingRegion = (a: TravelTile, b: TravelTile) => a.level === b.level &&
     planeRegion(a.z) === planeRegion(b.z) && insideEssenceMine(a) === insideEssenceMine(b);
+
+/** The Zanaris zone is defined by zanaris_nw and zanaris_se in runecraft.constant. */
+export const isZanarisToSurface = (from: TravelTile, to: TravelTile) =>
+    from.level === 0 && from.x >= 3136 && from.x < 3264 && from.z >= 9472 && from.z < 9600 &&
+    to.level === 0 && planeRegion(to.z) === 0;
 const distance = (a: TravelTile, b: TravelTile) => Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z));
 export function confirmsTravelLanding({ portal, approach }: TravelLeg, arrival: TravelTile): boolean {
     if (portal.kind === 'fixed') return sameTravelTile(portal.landing, arrival);
