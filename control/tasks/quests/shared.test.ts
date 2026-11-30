@@ -3,7 +3,7 @@ import { BotActions } from '../../../sdk/actions';
 import { BotSDK } from '../../../sdk/index';
 import type { BotWorldState } from '../../../sdk/types';
 import { returnFromCrandor } from './dragon-slayer-return';
-import { crossBravekDoor, leaveRehnisonUpperFloor } from './plague-city';
+import { crossBravekDoor, crossElenaCell, leaveRehnisonUpperFloor } from './plague-city';
 import { visitDuke } from './rune-mysteries';
 import { enterGnomeStronghold, leaveGnomeStronghold } from '../gnome-stronghold';
 import { continueDialog, talkAt, type QuestContext } from './shared';
@@ -114,6 +114,56 @@ test('Bravek’s closed door waits for the server’s crossing before returning'
     } as unknown as QuestContext;
 
     expect(await crossBravekDoor(ctx, true)).toBe(true);
+});
+
+test.each([
+    { entering: true, open: false, from: 2539, stand: 2539, to: 2540, crossing: ['key', 7, 2539, 9672, 2526] },
+    { entering: false, open: false, from: 2541, stand: 2540, to: 2539, crossing: ['open', 2539, 9672, 2526, 1] },
+    { entering: true, open: true, from: 2539, stand: 2539, to: 2540, crossing: ['walk', 2540, 9672, false] },
+])('Elena’s gate crosses from the local stand (entering: $entering, open: $open)', async ({ entering, open, from, stand, to, crossing }) => {
+    const player = { worldX: from, worldZ: 9671, level: 0, isDead: false };
+    const success = { success: true, message: 'Observed.' };
+    const actions: unknown[][] = [];
+    let scans = 0;
+    const ctx = {
+        bot: {
+            async walkTo() { throw new Error('Generic walking can try to open the gate while approaching it'); },
+        },
+        sdk: {
+            getState: () => ({ player }),
+            findInventoryItem: () => ({ slot: 7 }),
+            async scanNearbyLocs() {
+                if (++scans === 1) return [];
+                return [{ id: open ? 2527 : 2526, x: open ? 2540 : 2539, z: 9672, level: 0 }];
+            },
+            async sendWalk(x: number, z: number, running: boolean) {
+                actions.push(['walk', x, z, running]);
+                Object.assign(player, { worldX: x, worldZ: z });
+                return success;
+            },
+            async sendUseItemOnLoc(slot: number, x: number, z: number, id: number) {
+                expect([player.worldX, player.worldZ]).toEqual([stand, z]);
+                actions.push(['key', slot, x, z, id]);
+                player.worldX = to;
+                return success;
+            },
+            async sendInteractLoc(x: number, z: number, id: number, op: number) {
+                expect([player.worldX, player.worldZ]).toEqual([stand, z]);
+                actions.push(['open', x, z, id, op]);
+                player.worldX = to;
+                return success;
+            },
+            async waitForCondition(check: () => boolean) {
+                expect(check()).toBe(true);
+                return { player };
+            },
+            waitForTicks: async () => {},
+        },
+    } as unknown as QuestContext;
+
+    await crossElenaCell(ctx, entering);
+    expect(actions).toEqual([['walk', stand, 9672, false], crossing]);
+    expect(player).toMatchObject({ worldX: to, worldZ: 9672, level: 0 });
 });
 
 test('accepts a dialogue that closes after exactly 24 clicks', async () => {
