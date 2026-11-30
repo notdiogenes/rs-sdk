@@ -73,8 +73,12 @@ test.each([
     ['no movement', false, null, null],
     ['wrong floor', false, { worldX: 2684, worldZ: 3322, level: 1 }, null],
     ['outside every landing area', false, { worldX: 2687, worldZ: 3322, level: 0 }, null],
-] as const)('Fleet travel from the essence mine handles %s', async (_label, liveApproach, landing, expectedSteps) => {
-    const state = { inGame: true, player: { worldX: 2889, worldZ: 4815, level: 0, lifeId: 1, isDead: false } };
+    ['the reported route to Varrock West Bank', false, { worldX: 3253, worldZ: 3403, level: 0 }, ['portal', 'bank from 3253,3403']],
+] as const)('Fleet travel from the essence mine handles %s', async (label, liveApproach, landing, expectedSteps) => {
+    const varrock = label === 'the reported route to Varrock West Bank';
+    const state = { inGame: true, player: { worldX: varrock ? 2926 : 2889, worldZ: varrock ? 4818 : 4815, level: 0, lifeId: 1, isDead: false } };
+    const portal = { x: varrock ? 2933 : 2889, z: varrock ? 4815 : 4813 };
+    const bank = { x: varrock ? 3185 : 3092, z: varrock ? 3436 : 3243 };
     const steps: string[] = [];
     const sdk = new BotSDK({ botUsername: 'essence-route-test' });
     const canRouteToTile = sdk.canRouteToTile.bind(sdk);
@@ -87,11 +91,12 @@ test.each([
             if (state.player.worldZ > 6400) {
                 return [{ id: 2148, x: 3103, z: 9576, level: 0, reachable: true, optionsWithIndex: [{ text: 'Climb-up', opIndex: 1 }] }];
             }
-            return [{ id: 2492, x: 2889, z: 4813, level: 0, distance: 2, reachable: true, optionsWithIndex: [{ text: 'Use', opIndex: 1 }] }];
+            return [{ id: 2492, ...portal, level: 0, distance: 2, reachable: true, optionsWithIndex: [{ text: 'Use', opIndex: 1 }] }];
         },
         async sendInteractLoc(x: number, z: number, id: number, op: number) {
             if (id === 2492) {
-                expect([x, z, op, state.player.worldX, state.player.worldZ]).toEqual([2889, 4813, 1, 2889, liveApproach ? 4815 : 4814]);
+                expect([x, z, op]).toEqual([portal.x, portal.z, 1]);
+                expect([state.player.worldX, state.player.worldZ]).toEqual(varrock ? [2932, 4815] : [2889, liveApproach ? 4815 : 4814]);
                 steps.push('portal');
                 if (landing) Object.assign(state.player, landing);
             } else {
@@ -108,13 +113,14 @@ test.each([
         },
     });
     const bot = new BotActions(sdk);
-    Object.assign(bot, { async _walkToRoute(x: number, z: number, _tolerance: number, level: number) {
+    Object.assign(bot, { async _walkToRoute(x: number, z: number, tolerance: number, level: number) {
         expect(level).toBe(state.player.level);
-        if (x === 3092 && z === 3243) steps.push(`bank from ${state.player.worldX},${state.player.worldZ}`);
+        expect(tolerance).toBe(0);
+        if (x === bank.x && z === bank.z) steps.push(`bank from ${state.player.worldX},${state.player.worldZ}`);
         Object.assign(state.player, { worldX: x, worldZ: z });
         return { success: true };
     } });
-    const run = runFleetTravel({ sdk, bot }, { action: 'travel', x: 3092, y: 3243, bank: true }, () => {});
+    const run = runFleetTravel({ sdk, bot }, { action: 'travel', x: bank.x, y: bank.z, bank: true }, () => {});
     if (expectedSteps) {
         await expect(run).resolves.toMatchObject({ status: 'succeeded' });
         expect(steps).toEqual([...expectedSteps]);
@@ -310,16 +316,19 @@ test.each([true, false])('opt-in trade makes verified room before opening (depos
     }
 });
 
-test.each([500, 175, 0])('the trade takes place at the receiver bank with %i noted sharks initially carried', async carried => {
+test.each([[500, 'surface'], [175, 'surface'], [0, 'surface'], [500, 'essence mine']] as const)(
+    'the trade takes place at the receiver bank with %i noted sharks initially carried from the %s', async (carried, start) => {
     const log: string[] = [];
     const note = { id: 386, name: 'Shark', slot: 0, count: 500 };
-    const giverInventory = carried > 0 ? [{ ...note, count: carried }] : [];
+    const giverInventory: (typeof note)[] = carried > 0 ? [{ ...note, count: carried }] : [];
     const bankStock = { ...note, id: 385, count: 500 - carried };
     const recipientInventory = Array.from({ length: 28 }, (_, id) => ({ id, count: 1 }));
     const bankVisit = carried < 500 ? ['sender opened the bank', 'sender closed the bank'] : [];
     const withdrawal = carried < 500 ? ['sender opened the bank', `withdrew ${500 - carried} noted sharks`, 'sender closed the bank'] : [];
     const fixture = (name: string, sending: boolean, worldX: number) => {
-        const state = { player: { worldX, worldZ: 3300, level: 0 }, bank: { isOpen: false, items: sending ? [bankStock] : [] } };
+        const underground = sending && start === 'essence mine';
+        const state = { player: { worldX: underground ? 2926 : worldX, worldZ: underground ? 4818 : 3300, level: 0 },
+            bank: { isOpen: false, items: sending ? [bankStock] : [] } };
         const role = sending ? 'sender' : 'receiver';
         return {
             name,
@@ -327,11 +336,6 @@ test.each([500, 175, 0])('the trade takes place at the receiver bank with %i not
                 getState: () => state,
                 getInventory: () => sending ? giverInventory : recipientInventory,
                 findNearbyPlayer: () => log.includes('sender reached the bank') ? { distance: 1 } : null,
-                async sendFindPath(x: number) {
-                    expect(x).toBe(3200);
-                    expect(log).toEqual([...withdrawal, 'receiver opened the bank', 'receiver closed the bank']);
-                    return { reachedDestination: true, waypoints: [] };
-                },
                 async waitForCondition(ready: (snapshot: typeof state) => boolean) { expect(ready(state)).toBe(true); },
             },
             bot: {
@@ -345,7 +349,14 @@ test.each([500, 175, 0])('the trade takes place at the receiver bank with %i not
                     giverInventory.splice(0, giverInventory.length, { ...note, count: carried + quantity });
                     log.push(`withdrew ${quantity} noted sharks`);
                 },
-                async walkTo(x: number) { expect(x).toBe(3200); log.push('sender reached the bank'); return { success: true }; },
+                async travelTo(destination: { x: number; z: number; level: number }, options: { tolerance: number }) {
+                    expect(destination).toEqual({ x: 3200, z: 3300, level: 0 });
+                    expect(options.tolerance).toBe(1);
+                    expect(log).toEqual([...withdrawal, 'receiver opened the bank', 'receiver closed the bank']);
+                    if (underground) expect(state.player).toEqual({ worldX: 2926, worldZ: 4818, level: 0 });
+                    log.push('sender reached the bank');
+                    return { success: true };
+                },
                 async trade(_partner: RegExp, options: { accept(offer: typeof note[]): boolean }) {
                     expect(giverInventory).toEqual([note]);
                     expect(options.accept(sending ? [] : [note])).toBe(true);

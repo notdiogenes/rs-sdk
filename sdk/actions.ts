@@ -1081,21 +1081,21 @@ export class BotActions {
         });
     }
 
-    /** Travel to a specified floor, walking between known stairs, ladders, and portals. */
-    async travelTo(destination: TravelTile, { timeout = 120_000, report }: {
-        timeout?: number; report?: (message: string) => void;
+    /** Travel to a specified floor via known transitions. Tolerance applies to the final destination and defaults to zero. */
+    async travelTo(destination: TravelTile, { timeout = 120_000, tolerance = 0, report }: {
+        timeout?: number; tolerance?: number; report?: (message: string) => void;
     } = {}): Promise<ActionResult> {
         const { x, z, level } = destination;
         if (![x, z, level].every(Number.isInteger) || x < 0 || x > 0x3fff || z < 0 || z > 0x3fff ||
-            level < 0 || level > 3 || !Number.isFinite(timeout) || timeout <= 0) {
-            return { success: false, message: 'Travel requires valid tile coordinates, a floor from 0 to 3, and a positive timeout.' };
+            level < 0 || level > 3 || !Number.isFinite(timeout) || timeout <= 0 || !Number.isFinite(tolerance) || tolerance < 0) {
+            return { success: false, message: 'Travel requires valid tile coordinates, a floor from 0 to 3, a positive timeout, and a non-negative finite tolerance.' };
         }
-        return withExecutionDeadline(timeout, () => this.runTravel(destination, report), () => ({
+        return withExecutionDeadline(timeout, () => this.runTravel(destination, tolerance, report), () => ({
             success: false, reason: 'timeout', message: `Travel timed out on the way to (${x}, ${z}) on floor ${level}.`,
         }));
     }
 
-    private async runTravel(destination: TravelTile, report?: (message: string) => void): Promise<ActionResult> {
+    private async runTravel(destination: TravelTile, tolerance: number, report?: (message: string) => void): Promise<ActionResult> {
         const initialState = this.sdk.getState();
         const initial = initialState?.player;
         if (!initial || initialState?.inGame === false || initial.isDead) {
@@ -1116,7 +1116,7 @@ export class BotActions {
             if (!isActive(state)) return { success: false, message: 'Player state changed during travel.' };
             let start = position(state.player);
             if (tryDirect && sameWalkingRegion(start, destination)) {
-                failure = await this._walkToRoute(destination.x, destination.z, 0, destination.level);
+                failure = await this._walkToRoute(destination.x, destination.z, tolerance, destination.level);
                 if (failure.success || failure.reason !== 'no_path') return failure;
                 const afterWalk = this.sdk.getState();
                 if (!isActive(afterWalk)) return { success: false, message: 'Player state changed during travel.' };
@@ -1150,7 +1150,7 @@ export class BotActions {
                 }
             }
             if (!isActive(this.sdk.getState())) return { success: false, message: 'Player state changed during travel.' };
-            return this._walkToRoute(destination.x, destination.z, 0, destination.level);
+            return this._walkToRoute(destination.x, destination.z, tolerance, destination.level);
         }
     }
 
