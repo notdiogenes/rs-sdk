@@ -9,6 +9,7 @@ import type { LastActivity } from './dashboard-last-activity';
 
 const escape = (value: string) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+const refreshItemIcon = '<svg class="inventory-action-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.8 5.6a6 6 0 1 0 .1 4.5M13.8 1.9v3.7h-3.7"/></svg>';
 const groups = { attention: 'Needs attention', active: 'Running', idle: 'Idle', offline: 'Offline' } as const;
 const recentActivityMs = 2 * 60_000;
 const activePickpocketActivity = new Set<string>(Object.values(pickpocketActiveLabels));
@@ -187,6 +188,7 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
         ${cardAction('Runtime group', 'runtime', `data-runtime-bot="${name}" aria-haspopup="dialog" aria-controls="runtime-dialog"`)}
         ${cardAction('Diagnostics and audit history', 'audit', `data-audit-bot="${name}" aria-haspopup="dialog" aria-controls="audit-dialog"`)}
         ${cardAction('Bank', 'bank', `data-bank="${name}" aria-haspopup="dialog" aria-controls="command-dialog"`)}
+        ${cardAction('Equipment', 'equipment', `data-equipment="${name}" aria-haspopup="dialog" aria-controls="command-dialog"`)}
         ${supportsTemporaryCommands && mode === 'managed' ? cardAction('Temporary command', 'command',
             `data-command-bot="${name}" aria-haspopup="dialog" aria-controls="command-dialog"`) : ''}
         ${planButton}
@@ -400,7 +402,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
 </div></dialog>
 <dialog id="command-dialog" aria-labelledby="command-title">
   <div class="workspace-header">
-    <div><p id="workspace-account"></p><h2 id="command-title">Inventory &amp; bank</h2></div>
+    <div><p id="workspace-account"></p><h2 id="command-title">Items</h2></div>
     <div class="inventory-header-actions">
       <button type="button" id="bank-back" hidden>All bank snapshots</button>
       <button type="button" data-close>Close</button>
@@ -411,12 +413,12 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
       <div class="workspace-tabs" role="tablist" aria-label="Item source">
         <button type="button" role="tab" id="workspace-inventory-tab" aria-controls="workspace-inventory" aria-selected="true">Current inventory</button>
         <button type="button" role="tab" id="workspace-bank-tab" aria-controls="workspace-bank" aria-selected="false" tabindex="-1">Bank</button>
+        <button type="button" role="tab" id="workspace-equipment-tab" aria-controls="workspace-equipment" aria-selected="false" tabindex="-1">Equipment</button>
       </div>
       <div class="workspace-stock-controls">
         <input type="search" id="workspace-item-search" placeholder="Find an item" aria-label="Find an item">
-        <button type="button" id="inventory-refresh" aria-label="Refresh inventory" title="Refresh inventory">
-          <svg class="inventory-action-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.8 5.6a6 6 0 1 0 .1 4.5M13.8 1.9v3.7h-3.7"/></svg>
-        </button>
+        <button type="button" id="inventory-refresh" aria-label="Refresh inventory" title="Refresh inventory">${refreshItemIcon}</button>
+        <button type="button" id="equipment-refresh" aria-label="Refresh equipment" title="Refresh equipment" hidden>${refreshItemIcon}</button>
       </div>
       <section id="workspace-inventory" role="tabpanel" aria-labelledby="workspace-inventory-tab" tabindex="0">
         <p id="inventory-status" role="status"></p>
@@ -457,6 +459,10 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
         <p id="bank-status" role="status"></p>
         <div id="bank-panel"></div>
         <p id="bank-item-detail" class="inventory-item-detail" aria-live="polite" hidden></p>
+      </section>
+      <section id="workspace-equipment" role="tabpanel" aria-labelledby="workspace-equipment-tab" tabindex="0" hidden>
+        <p id="equipment-status" role="status"></p>
+        <ul id="equipment-items" class="equipment-grid" role="list" aria-label="Worn equipment" hidden></ul>
       </section>
       <p id="workspace-no-items" class="empty" hidden>No items match this search.</p>
     </section>

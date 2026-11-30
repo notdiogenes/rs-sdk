@@ -18,6 +18,7 @@ for await (const line of createInterface({input:process.stdin})) {
         if (q.username === 'slow') continue;
         const state = {tick:1,inGame:true, player:{name:q.username,combat:{inCombat:false}}, nearbyNpcs:[],
             modalOpen:false, dialog:{isOpen:false},shop:{isOpen:false},bank:{isOpen:false},
+            equipment:[{slot:3,id:1277,name:'Bronze sword',count:1}],
             inventory:[{slot:0,id:100,name:'Fixture item',count:1,optionsWithIndex:[]}], skills:[]};
         accounts.set(q.account,state);
         print({event:'tick',account:q.account,state});
@@ -133,7 +134,9 @@ test('gateway action replies, fleet bank state and observed inventory changes us
         await until(() => gateway.some(m => m.type === 'connected'));
         expect(gateway.find(m => m.type === 'connected')).toMatchObject({username:'gatewaytest',password:'fixture-only',maxMessageLength:400});
         expect(fleet.some(m => m.type === 'fleet-bank' && m.items[0].name === 'gatewaytest')).toBe(true);
-        expect(fleet.some(m => m.type === 'fleet-state' && m.state.tick === 1)).toBe(true);
+        expect(fleet.find(m => m.type === 'fleet-state' && m.state.tick === 1)).toMatchObject({
+            state: { equipment: [{ slot: 3, id: 1277, name: 'Bronze sword', count: 1 }] },
+        });
         socket!.send(JSON.stringify({type:'action',actionId:'wait',action:wait}));
         await until(() => gateway.some(m => m.actionId === 'wait'));
         expect(gateway.find(m => m.actionId === 'wait').result.message).toBe('Wait complete');

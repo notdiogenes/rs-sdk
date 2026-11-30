@@ -52,6 +52,7 @@ export function dashboardRuntimeOperations(runtime: Execution) {
         bank: (bot: string) => ({ bank: recordStats(bot).bank }),
         banks: recordStats.bankOverview,
         inventory: async (bot: string) => runtime.inventory(await profile(bot)),
+        equipment: async (bot: string) => runtime.equipment(await profile(bot)),
         inventoryAction: async (bot: string, command: InventoryCommand) => {
             const apply = await runtime.inventoryController(await profile(bot));
             return encodeResponse(apply ? await apply(command) : Response.json({

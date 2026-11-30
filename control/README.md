@@ -132,10 +132,11 @@ handoffs are recorded in the audit.
 
 ### Temporary commands
 
-Open **Current inventory**, **Bank**, or **Temporary command** on a bot's card
-to use the shared inventory and bank window. Inventory and Bank open their
-respective tabs. On a managed bot, select an inventory item to fill a deposit
-draft or select a saved bank stack to fill a withdrawal draft. The command
+Open **Current inventory**, **Bank**, **Equipment**, or **Temporary command** on
+a bot's card to use the shared Items window. The Equipment tab shows the bot's
+worn items by slot and includes a refresh button. On a managed bot, select an
+inventory item to fill a deposit draft or a saved bank stack to fill a
+withdrawal draft. The command
 sequence stays in view when switching tabs. Inventory's immediate **Eat** and
 **Drop** controls remain in the selected item panel.
 
@@ -425,6 +426,8 @@ The inventory dialog reads the selected bot's fresh backpack contents from
 game state. It reports offline or stale state when a current snapshot is
 unavailable. Use `GET /bots/activity?view=inventory&bot=NAME` with a dashboard
 session, or use `/bots/activity?bot=NAME` for bot-specific task controls.
+`GET /bots/activity?view=equipment&bot=NAME` uses the same dashboard session
+and returns the bot's currently worn items and snapshot availability.
 `GET /bots/activity?view=diagnostics&bot=NAME` accepts the dashboard session
 or control Bearer credential and reads the selected bot's diagnostics.
 The **Temporary command logs** panel in **Diagnostics** shows recent command

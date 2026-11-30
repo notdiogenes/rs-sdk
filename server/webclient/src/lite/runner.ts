@@ -476,11 +476,11 @@ export class LiteGatewayRunner {
         const state = this.client.collectBotState(this.serverTick);
         if (!state) return;
         if (publishLocally) {
-            const { tick, inGame, player, skills, inventory, questPoints, questJournal } = state;
+            const { tick, inGame, player, skills, inventory, equipment, questPoints, questJournal } = state;
             this.publish?.({
                 type: 'fleet-state', at: Date.now(),
                 state: {
-                    tick, inGame, skills, inventory, questPoints, questJournal,
+                    tick, inGame, skills, inventory, equipment, questPoints, questJournal,
                     player: player && {
                         worldX: player.worldX, worldZ: player.worldZ, level: player.level,
                         hp: player.hp, maxHp: player.maxHp, combatLevel: player.combatLevel,

@@ -21,8 +21,8 @@ const displayTimeZone = 'America/New_York';
 const refreshSeconds = 15;
 const noStore = { 'Cache-Control': 'no-store' };
 
-function withItemSprites(inventory: { items: Item[] }) {
-    return { ...inventory, items: inventory.items.map(item => ({
+function withItemSprites(snapshot: { items: Item[] }) {
+    return { ...snapshot, items: snapshot.items.map(item => ({
         ...item,
         spriteUrl: Number.isInteger(item.id) && item.id >= 0 && item.id <= 999_999
             ? `${itemSpriteBase}${item.id}.png` : null,
@@ -126,9 +126,9 @@ export function dashboardWebHandler(worker: CallSupervisor, presentation: LoadPr
                         ...report, bank: bank?.items ? { ...bank, ...withItemSprites({ items: bank.items }) } : bank,
                     }, { status: response.status, headers });
                 }
-                if (view !== 'inventory') return response;
-                type Inventory = { items: Item[] };
-                const data = await response.json() as Inventory | { message: string; inventory: Inventory };
+                if (view !== 'inventory' && view !== 'equipment') return response;
+                type ItemSnapshot = { items: Item[] };
+                const data = await response.json() as ItemSnapshot | { message: string; inventory: ItemSnapshot };
                 const { status } = response;
                 const headers = new Headers(response.headers);
                 headers.delete('Content-Length');

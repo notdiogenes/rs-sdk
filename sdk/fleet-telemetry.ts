@@ -1,6 +1,7 @@
 import type { BankItem, BotWorldState, PlayerState } from './types';
 
 export type FleetViewState = Pick<BotWorldState, 'tick' | 'inGame' | 'skills' | 'inventory' | 'questPoints' | 'questJournal'> & {
+    equipment?: BotWorldState['equipment'];
     player: Pick<PlayerState, 'worldX' | 'worldZ' | 'level' | 'hp' | 'maxHp' | 'combatLevel'> & {
         combat: Pick<PlayerState['combat'], 'inCombat'>;
     } | null;

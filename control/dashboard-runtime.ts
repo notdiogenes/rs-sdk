@@ -480,6 +480,27 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         };
     }
 
+    async function equipment(profile: ManagedProfile) {
+        const local = profile.worker?.fleetState();
+        const primary = local ? null : await primaryFleet();
+        let reading = await readBotState(profile, primary, local);
+        const frame = local ?? (primary?.status.bot === profile.name ? primary.frame : undefined);
+        if (frame && fleetAvailability(reading) === 'live' && !Array.isArray(reading?.state?.equipment)) {
+            // Clients started before equipment was added to fleet telemetry may still publish full gateway state.
+            const gateway = await readState(profile.name, profile.directory).catch(() => null);
+            if (fleetAvailability(gateway) === 'live') reading = gateway;
+        }
+        const availability = fleetAvailability(reading);
+        if (availability !== 'live') return { bot: profile.name, availability, items: [] };
+        if (!reading || !Array.isArray(reading.state?.equipment)) {
+            return { bot: profile.name, availability: 'unavailable', items: [] };
+        }
+        return {
+            bot: profile.name, availability, capturedAt: Date.now() - reading.stateAge,
+            items: reading.state.equipment.map(({ id, slot, name, count }) => ({ id, slot, name, count })),
+        };
+    }
+
     async function botDiagnostics(name: string) {
         const profile = await botProfile(name);
         if (!profile) return null;
@@ -627,7 +648,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         },
         controlMode: { current: controlModes.current, set: setControlMode, activity: handleAgentActivity },
         commands: { supportsTravel: true, latest: commands.latest, busy: commands.busy, list: commands.list, runNow: commands.runNow, submit: submitCommand },
-        botProfile, botRoster, plans, demo, sessions, monitor, managedWorkers, inventory, inventoryController,
+        botProfile, botRoster, plans, demo, sessions, monitor, managedWorkers, inventory, inventoryController, equipment,
         parseInventoryCommand, recordStats, botDiagnostics, diagnostics, dashboardQuestPoints, handleBotActivity, updateSource: updates,
         standaloneUpdates: {
             list: () => managedWorkers().flatMap(worker => {

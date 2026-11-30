@@ -100,6 +100,7 @@ export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNull
         monitor: { read: seconds => call('monitor', seconds) },
         managedWorkers: () => [{ monitorTimeline: since => call('monitorEvents', since) }],
         inventory: profile => call('inventory', profile.name),
+        equipment: profile => call('equipment', profile.name),
         inventoryController: async profile => async command =>
             decodeResponse(await call('inventoryAction', profile.name, command)),
         parseInventoryCommand,
