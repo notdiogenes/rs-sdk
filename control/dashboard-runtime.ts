@@ -207,7 +207,10 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         };
         const [first, ...others] = profiles;
         return commands.submit(command, [participant(first), ...others.map(participant)], async execution => {
-            if (!bankOnly) await pathfinding?.ensureReady();
+            if (!bankOnly && pathfinding) {
+                execution.log('Checking that the shared pathfinder is ready.');
+                await pathfinding.ensureReady();
+            }
             return executeFleetCommand(command, profiles, execution, pathfinding?.socket, bankOnly);
         }, bankOnly);
     }
@@ -511,6 +514,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
                 gainedXpAt: gainedXpAt ?? primaryHistory?.reading?.gainedXpAt ?? null,
             },
             history: primaryHistory?.history ?? worker?.recentEvents() ?? [],
+            commandEvents: commands.recentEvents(profile.name),
         };
     }
 

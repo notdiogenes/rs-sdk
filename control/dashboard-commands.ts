@@ -34,7 +34,17 @@ type Participant = {
     hold(signal: AbortSignal, run: () => Promise<void>, force: AbortSignal): Promise<void>;
 };
 
-export type CommandExecution = { immediate: boolean; report(message: string): void };
+export type CommandReporter = (message: string, actor?: string) => void;
+export type CommandExecution = { immediate: boolean; report: CommandReporter; log: CommandReporter };
+type CommandEvent = {
+    at: string;
+    commandId: string;
+    action: FleetCommand['action'];
+    kind: 'queued' | 'progress' | 'diagnostic' | CommandOutcome['status'];
+    actor: string | null;
+    message: string;
+};
+type EventInput = Pick<CommandEvent, 'kind' | 'message'> & { actor?: string };
 
 function isTileCoordinate(value: unknown): value is number {
     return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= maxTileCoordinate;
@@ -70,13 +80,32 @@ export function dashboardCommands(directory: string) {
     const db = new Database(join(directory, 'fleet-commands.sqlite'), { create: true });
     db.exec(`CREATE TABLE IF NOT EXISTS last_fleet_command (
         bot TEXT PRIMARY KEY COLLATE NOCASE, data TEXT NOT NULL
-    )`);
+    );
+    CREATE TABLE IF NOT EXISTS fleet_command_events (
+        id INTEGER PRIMARY KEY, bot TEXT NOT NULL COLLATE NOCASE, at TEXT NOT NULL,
+        commandId TEXT NOT NULL, action TEXT NOT NULL, kind TEXT NOT NULL, actor TEXT, message TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS fleet_command_events_bot_id ON fleet_command_events (bot, id DESC);`);
     const read = db.query<{ data: string }, [string]>('SELECT data FROM last_fleet_command WHERE bot = ?');
     const readAll = db.query<{ bot: string; data: string }, []>('SELECT bot, data FROM last_fleet_command ORDER BY bot');
     const write = db.query('INSERT OR REPLACE INTO last_fleet_command (bot, data) VALUES (?, ?)');
-    const save = db.transaction((bots: readonly string[], record: CommandRecord) => {
+    const writeEvent = db.query(`INSERT INTO fleet_command_events (bot, at, commandId, action, kind, actor, message)
+        VALUES (?, ?, ?, ?, ?, ?, ?)`);
+    const readEvents = db.query<CommandEvent, [string]>(`SELECT at, commandId, action, kind, actor, message
+        FROM fleet_command_events WHERE bot = ? ORDER BY id DESC LIMIT 100`);
+    const pruneEvents = db.query(`DELETE FROM fleet_command_events WHERE bot = ? AND id <= (
+        SELECT id FROM fleet_command_events WHERE bot = ? ORDER BY id DESC LIMIT 1 OFFSET 249
+    )`);
+    const appendEvent = db.transaction((bots: readonly string[], record: CommandRecord, event: EventInput) => {
+        const at = new Date().toISOString();
+        for (const bot of bots) {
+            writeEvent.run(bot, at, record.id, record.command.action, event.kind, event.actor ?? null, event.message);
+        }
+    });
+    const save = db.transaction((bots: readonly string[], record: CommandRecord, event?: EventInput) => {
         const data = JSON.stringify(record);
         for (const bot of bots) write.run(bot, data);
+        if (event) appendEvent(bots, record, event);
     });
     const running = new Map<string, string>();
     const active = new Map<string, { bots: string[]; record: CommandRecord; force: AbortController; bankOnly?: true }>();
@@ -114,7 +143,7 @@ export function dashboardCommands(directory: string) {
         const { bots, record, force } = entry;
         if (!force.signal.aborted) {
             const updated = { ...record, immediate: true as const, message: 'Interrupting the current activities now.' };
-            save(bots, updated);
+            save(bots, updated, { kind: 'progress', message: updated.message, actor: bot });
             Object.assign(record, updated);
             force.abort();
         }
@@ -130,7 +159,8 @@ export function dashboardCommands(directory: string) {
             : idle ? 'Preparing game clients and waiting for safe checkpoints.'
                 : 'Waiting for the running activities to reach safe checkpoints.';
         const record: CommandRecord = { id: randomUUID(), bot: participants[0].name, command, status: 'waiting', message };
-        save(bots, record);
+        for (const bot of bots) pruneEvents.run(bot, bot);
+        save(bots, record, { kind: 'queued', message });
         for (const bot of bots) running.set(bot.toLowerCase(), record.id);
         const force = new AbortController();
         active.set(record.id, { bots, record, force, bankOnly });
@@ -158,6 +188,7 @@ export function dashboardCommands(directory: string) {
             try {
                 await participant.hold(cancel.signal, async () => {
                     cancel.signal.throwIfAborted();
+                    appendEvent(bots, record, { kind: 'diagnostic', actor: participant.name, message: 'Released game control to the command.' });
                     yielded = true;
                     if (++held === participants.length) ready.resolve();
                     await release.promise;
@@ -170,11 +201,13 @@ export function dashboardCommands(directory: string) {
         try {
             await ready.promise;
             clearTimeout(timeout);
-            const report = (message: string) => save(bots, { ...record, message });
+            const report: CommandReporter = (message, actor) => save(bots,
+                { ...record, message: actor ? `${actor} · ${message}` : message }, { kind: 'progress', message, actor });
+            const log: CommandReporter = (message, actor) => appendEvent(bots, record, { kind: 'diagnostic', message, actor });
             record.status = 'running';
             report('Connecting to the game client.');
             started = true;
-            outcome = await execute({ immediate: force.aborted, report });
+            outcome = await execute({ immediate: force.aborted, report, log });
         } catch (error) {
             outcome = { status: started ? 'uncertain' : 'failed',
                 ...(bankOnly && !started && error === checkpointTimeout && { retryAtBank: true as const }),
@@ -185,7 +218,7 @@ export function dashboardCommands(directory: string) {
         }
         const completed = { ...record, ...outcome };
         record.status = outcome.status;
-        try { save(bots, { ...completed, resuming: true }); }
+        try { save(bots, { ...completed, resuming: true }, { kind: outcome.status, message: outcome.message }); }
         finally {
             release.resolve();
             const results = await Promise.allSettled(holds.map(async (hold, index) => {
@@ -194,11 +227,12 @@ export function dashboardCommands(directory: string) {
                 const result = failure ? { ...completed, resumeFailed: true, message: `${completed.message} Could not resume ${name}. ${failure}` }
                     : completed;
                 save([name], result);
+                if (failure) appendEvent(bots, record, { kind: 'diagnostic', message: `Could not resume the activity. ${failure}`, actor: name });
                 releaseBot(name, record.id);
             }));
             for (const result of results) if (result.status === 'rejected') throw result.reason;
         }
     }
 
-    return { latest, list, busy, submit, runNow };
+    return { latest, list, busy, submit, runNow, recentEvents: (bot: string) => readEvents.all(bot) };
 }
