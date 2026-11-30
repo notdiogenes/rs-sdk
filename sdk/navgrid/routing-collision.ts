@@ -1,0 +1,39 @@
+import * as rsmod from '../../server/vendor/rsmod-pathfinder';
+import { getDoorAt, init, planRoute, toVias, type DoorInfo } from './index';
+
+export { getDoorAt, init as initPathfinding, type DoorInfo };
+
+function unpack(raw: Uint32Array) {
+    return Array.from(raw, packed => ({ x: (packed >>> 14) & 0x3fff, z: packed & 0x3fff, level: packed >>> 28 }));
+}
+
+export function findLongPath(level: number, fromX: number, fromZ: number, x: number, z: number, maxWaypoints = 500) {
+    init();
+    return unpack(rsmod.findLongPath(level, fromX, fromZ, x, z, 1, 1, 1, 0, -1, true, 0, maxWaypoints, rsmod.CollisionType.NORMAL));
+}
+
+export function findGridPath(level: number, fromX: number, fromZ: number, x: number, z: number, arrive: number) {
+    const route = planRoute(fromX, fromZ, x, z, { level, arrive, maxExpansions: 100_000 });
+    return route && toVias(route);
+}
+
+export function findPathToLoc(level: number, fromX: number, fromZ: number, x: number, z: number,
+    width: number, height: number, angle: number, shape: number, maxWaypoints = 500, force = 0) {
+    init();
+    return unpack(rsmod.findLongPath(level, fromX, fromZ, x, z, 1, width, height, angle, shape, true, force, maxWaypoints, rsmod.CollisionType.NORMAL));
+}
+
+export function reachedLoc(level: number, fromX: number, fromZ: number, x: number, z: number,
+    width: number, height: number, angle: number, shape: number, force = 0): boolean {
+    init();
+    return rsmod.reached(level, fromX, fromZ, x, z, width, height, 1, angle, shape, force);
+}
+
+export function isTileWalkable(level: number, x: number, z: number): boolean {
+    return !isFlagged(x, z, level, rsmod.CollisionFlag.WALK_BLOCKED);
+}
+
+export function isFlagged(x: number, z: number, level: number, flags: number): boolean {
+    init();
+    return rsmod.isFlagged(x, z, level, flags);
+}

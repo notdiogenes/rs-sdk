@@ -4,12 +4,16 @@
 
 import { BotSDK } from './index';
 import { auditEnabled, auditEvent } from './audit-trace';
-import { throwIfExecutionAborted, withExecutionDeadline } from './execution-context';
+import { executionContext, throwIfExecutionAborted, withExecutionDeadline } from './execution-context';
 import { GEActions } from './ge-actions';
 import type { GEOfferRequest, GEActionResult } from './ge-types';
 import { ActionHelpers, ALREADY_FIGHTING_REFUSALS, NO_RUNES_REFUSALS } from './actions-helpers';
 import { alKharidTollOnSegment, isAlKharidTollDialog, isAlKharidTollTile } from './al-kharid-toll';
-import { exitEssenceMine } from './essence-mine';
+import { exitEssenceMine, insideEssenceMine } from './essence-mine';
+import { requestToolkitRoute } from './navgrid/planner-client';
+import { executeToolkitRoute } from './navgrid/travel-executor';
+import { travelCapabilities } from './navgrid/travel-capabilities';
+import { usableTeleports } from './navgrid/teleports';
 import { confirmsTravelLanding, planTravelRoute, sameTravelTile, sameWalkingRegion, travelPortalKey, type TravelLeg, type TravelTile } from './travel-route';
 import type {
     ActionResult,
@@ -1111,10 +1115,47 @@ export class BotActions {
         let failure: ActionResult | undefined;
         let tryDirect = true;
         let canRetry = true;
+        let canTryToolkit = true;
+        let toolkitLandings = 0;
+        const usedTeleports = new Set<string>();
+        const tryToolkit = async (start: TravelTile, state: BotWorldState, shortcutOnly = false): Promise<ActionResult | undefined> => {
+            canTryToolkit = false;
+            const caps = travelCapabilities(state);
+            caps.teleports.deny = [...usedTeleports];
+            const result = await requestToolkitRoute(start, destination, { graph: 'v3', maxPortals: 6, maxMs: 8000, ...caps },
+                executionContext.getStore()?.signal);
+            throwIfExecutionAborted();
+            if (result.error) report?.(`Additional route search could not finish. ${result.error}`);
+            if (!result.plan?.length || (shortcutOnly && !result.plan.some(leg => leg.portal || leg.teleport))) return;
+            const current = this.sdk.getState();
+            if (!isActive(current) || !sameTravelTile(start, position(current.player))) {
+                return { success: false, message: 'Player moved while the additional route was being planned.' };
+            }
+            const outcome = await executeToolkitRoute(this.sdk, initial, result.plan, destination, tolerance,
+                (tile, radius) => this._walkToRoute(tile.x, tile.z, radius, tile.level), report);
+            if (outcome.reason === 'replan_landing') {
+                for (const leg of result.plan) if (leg.teleport) usedTeleports.add(leg.teleport.id);
+                canTryToolkit = ++toolkitLandings < 3;
+                tryDirect = true;
+            }
+            return outcome;
+        };
         route: while (true) {
             const state = this.sdk.getState();
             if (!isActive(state)) return { success: false, message: 'Player state changed during travel.' };
             let start = position(state.player);
+            if (tryDirect && canTryToolkit && toolkitLandings === 0 && sameWalkingRegion(start, destination) && !insideEssenceMine(start) &&
+                Math.max(Math.abs(start.x - destination.x), Math.abs(start.z - destination.z)) >= 128) {
+                const caps = travelCapabilities(state);
+                if ((caps.transports.coins ?? 0) >= 10 || caps.transports.quests?.length || usableTeleports(caps.teleports, start).length) {
+                    const shortcut = await tryToolkit(start, state, true);
+                    if (shortcut?.reason === 'replan_landing') continue;
+                    if (shortcut && shortcut.reason !== 'portal_unavailable' && shortcut.reason !== 'no_path') return shortcut;
+                    const afterShortcut = this.sdk.getState();
+                    if (!isActive(afterShortcut)) return { success: false, message: 'Player state changed during travel.' };
+                    start = position(afterShortcut.player);
+                }
+            }
             if (tryDirect && sameWalkingRegion(start, destination)) {
                 failure = await this._walkToRoute(destination.x, destination.z, tolerance, destination.level);
                 if (failure.success || failure.reason !== 'no_path') return failure;
@@ -1125,8 +1166,16 @@ export class BotActions {
             tryDirect = false;
             const plan = await withExecutionDeadline(3000, () => planTravelRoute(start, destination, (from, to) =>
                 this.sdk.canRouteToTile(from.level, from.x, from.z, to.x, to.z, 500, { respectTemporaryDoorBlocks: true }), unavailable), () => null);
-            if (!plan) return failure ?? { success: false, reason: 'no_path',
-                message: `No travel route from (${start.x}, ${start.z}) on floor ${start.level} to (${destination.x}, ${destination.z}) on floor ${destination.level} was found.` };
+            if (!plan) {
+                const current = this.sdk.getState();
+                if (canTryToolkit && !insideEssenceMine(start) && isActive(current) && sameTravelTile(start, position(current.player))) {
+                    const extra = await tryToolkit(start, current);
+                    if (extra?.reason === 'replan_landing') continue;
+                    if (extra) return extra;
+                }
+                return failure ?? { success: false, reason: 'no_path',
+                    message: `No travel route from (${start.x}, ${start.z}) on floor ${start.level} to (${destination.x}, ${destination.z}) on floor ${destination.level} was found.` };
+            }
             for (const leg of plan) {
                 const result = await this.walkThroughPortal(leg, isActive, report);
                 const key = travelPortalKey(leg.portal);

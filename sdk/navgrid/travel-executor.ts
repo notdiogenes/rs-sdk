@@ -1,0 +1,237 @@
+import { throwIfExecutionAborted } from '../execution-context';
+import type { BotSDK } from '../index';
+import type { ActionResult, BotWorldState, NearbyLoc, NearbyNpc } from '../types';
+import type { Coord, Leg, Portal, PortalAction, TeleportLeg } from './levels';
+import { teleportById, teleportUsable } from './teleports';
+import { travelCapabilities } from './travel-capabilities';
+import rawDoorStates from './door-states.json';
+import scriptedDoors from './scripted-door-ids.json';
+import { objTables, transportUsable } from './requirements';
+
+type Position = { lifeId?: number };
+type Walk = (tile: Coord, tolerance: number) => Promise<ActionResult>;
+type Report = (message: string) => void;
+type DoorState = { state: 'closed' | 'open'; pair?: number | null; op?: number };
+const doorStates: Partial<Record<number, DoorState>> = rawDoorStates as Partial<Record<number, DoorState>>;
+const scripted = new Set(scriptedDoors);
+const slashWeapons = objTables().slash;
+
+const distance = (a: Coord, b: Coord) => Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z));
+const matches = (from: Coord, to: Coord, radius = 0) => from.level === to.level && distance(from, to) <= radius;
+const tile = (state?: BotWorldState | null): Coord | undefined => state?.player
+    ? { x: state.player.worldX, z: state.player.worldZ, level: state.player.level } : undefined;
+const place = ({ x, z, level }: Coord) => `(${x}, ${z}) on floor ${level}`;
+const fail = (message: string, reason = 'unconfirmed_transition'): ActionResult => ({ success: false, reason, message });
+const done: ActionResult = { success: true, message: 'Transition confirmed.' };
+
+class ToolkitRouteExecution {
+    constructor(private sdk: BotSDK, private initial: Position, private walk: Walk, private report?: Report) {}
+
+    private active(state?: BotWorldState | null): state is BotWorldState {
+        return !!state?.player && state.inGame !== false && !state.player.isDead &&
+            (this.initial.lifeId === undefined || state.player.lifeId === this.initial.lifeId);
+    }
+
+    private async observe(ready: (state: BotWorldState) => boolean, timeout: number): Promise<BotWorldState | undefined> {
+        try {
+            const state = await this.sdk.waitForCondition(s => !this.active(s) || ready(s), timeout, { expectedTimeout: true });
+            return this.active(state) ? state : undefined;
+        } catch (error) {
+            throwIfExecutionAborted();
+            if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
+        }
+    }
+
+    async execute(legs: readonly Leg[], destination: Coord, tolerance: number): Promise<ActionResult> {
+        for (const leg of legs) {
+            const before = this.sdk.getState();
+            const start = tile(before);
+            if (!this.active(before) || !start) return fail('Player state changed during toolkit travel.');
+            // The first waypoint is the planner's source. Remaining waypoints keep the walker
+            // on the chosen side of closed gates and wall crossings.
+            const waypoints = leg.waypoints.slice(1);
+            for (const point of waypoints) {
+                const walked = await this.walk({ ...point, level: start.level }, 0);
+                if (!walked.success) return walked;
+            }
+            if (!leg.portal && !leg.teleport) continue;
+            const current = this.sdk.getState();
+            const approach = tile(current);
+            const intended = leg.waypoints.at(-1);
+            if (!this.active(current) || !approach || !intended || !matches(approach, { ...intended, level: start.level })) {
+                return fail('Player moved away from the planned transition approach.');
+            }
+            const result = leg.portal ? await this.portal(leg.portal, current, approach)
+                : await this.teleport(leg.teleport!, current, approach);
+            if (!result.success) return result;
+            const landed = tile(this.sdk.getState());
+            if (landed) this.report?.(`Landed at ${place(landed)}.`);
+            if (!landed || leg.teleport && !matches(landed, leg.teleport.dest) ||
+                leg.portal && !matches(landed, leg.portal.dest)) {
+                return { success: true, reason: 'replan_landing', message: 'Continue from the observed landing.' };
+            }
+        }
+        return this.walk(destination, tolerance);
+    }
+
+    private async lookup(level: number, x: number, z: number, locIds: readonly number[]): Promise<NearbyLoc | undefined> {
+        const state = this.sdk.getState();
+        const at = tile(state);
+        if (!this.active(state) || !at || level !== at.level) return;
+        const radius = Math.min(36, Math.max(8, distance(at, { level, x, z }) + 2));
+        const objects = await this.sdk.scanNearbyLocs(radius);
+        const current = this.sdk.getState();
+        const currentTile = tile(current);
+        if (!this.active(current) || !currentTile || !matches(at, currentTile)) return;
+        return objects.find(loc => loc.level === level && loc.x === x && loc.z === z &&
+            loc.reachable !== false && (locIds.length ? locIds.includes(loc.id) : loc.optionsWithIndex.some(op => /climb/i.test(op.text))));
+    }
+
+    private async objectOp(portal: Portal, item?: number): Promise<ActionResult> {
+        const ids = [portal.locId, portal.altLocId].filter((id): id is number => id !== undefined);
+        let loc = await this.lookup(portal.level, portal.x, portal.z, ids);
+        if (!loc) return fail(`No usable transition object at ${place(portal)}.`, 'portal_unavailable');
+        if (item !== undefined) {
+            const pack = this.sdk.getInventory().find(i => i.id === item);
+            return pack ? this.sdk.sendUseItemOnLoc(pack.slot, loc.x, loc.z, loc.id)
+                : fail(`Required travel item ${item} is missing from the backpack.`, 'portal_unavailable');
+        }
+        if (portal.altLocId && loc.id !== portal.altLocId) {
+            const open = loc.optionsWithIndex.find(option => /^open$/i.test(option.text));
+            const knownDoor = doorStates[loc.id];
+            if (open && (!knownDoor || scripted.has(loc.id))) {
+                const sent = await this.sdk.sendInteractLoc(loc.x, loc.z, loc.id, open.opIndex);
+                if (!sent.success) return sent;
+                const openId = portal.altLocId;
+                const revealed = await this.observe(s => s.nearbyLocs.some(o =>
+                    o.id === openId && o.x === portal.x && o.z === portal.z && o.level === portal.level), 6000);
+                if (!revealed) return fail('Could not confirm the transition opened.');
+                loc = await this.lookup(portal.level, portal.x, portal.z, [openId]);
+            }
+        }
+        const op = portal.op ?? 1;
+        if (!loc?.optionsWithIndex.some(entry => entry.opIndex === op)) {
+            return fail(`Transition action unavailable at ${place(portal)}.`, 'portal_unavailable');
+        }
+        return this.sdk.sendInteractLoc(loc.x, loc.z, loc.id, op);
+    }
+
+    private async drive(ready: (state: BotWorldState) => boolean,
+        options: { choices?: readonly string[]; defaultChoice?: boolean; modal?: number; button?: number; timeout?: number } = {}):
+        Promise<BotWorldState | undefined> {
+        const patterns = options.choices?.map(text => new RegExp(text, 'i')) ?? [];
+        const deadline = Date.now() + (options.timeout ?? 12_000);
+        const clicked = new Set<string>();
+        for (;;) {
+            const action = (state: BotWorldState) => {
+                if (options.modal !== undefined && options.button !== undefined &&
+                    state.interface.isOpen && state.interface.interfaceId === options.modal && !clicked.has('interface')) {
+                    return { key: 'interface', button: options.button };
+                }
+                const dialog = state.dialog;
+                if (!dialog.isOpen) return;
+                const key = dialog.pageId ?? JSON.stringify([dialog.text, dialog.options.map(o => o.text)]);
+                if (clicked.has(key)) return;
+                const choices = dialog.options.filter(o => o.index > 0);
+                const match = choices.find(o => patterns.some(p => p.test(o.text))) ??
+                    (options.defaultChoice ? choices[0] : undefined);
+                if (match || choices.length === 0 && dialog.isWaiting) return { key, option: match?.index ?? 0 };
+            };
+            const left = deadline - Date.now();
+            if (left <= 0) return;
+            const state = await this.observe(s => ready(s) || !!action(s), left);
+            if (!state || ready(state)) return state;
+            const next = action(state);
+            if (!next) return;
+            clicked.add(next.key);
+            const sent = next.button !== undefined ? await this.sdk.sendClickComponent(next.button)
+                : await this.sdk.sendClickDialog(next.option);
+            if (!sent.success) return;
+        }
+    }
+
+    private landed(state: BotWorldState, from: Coord, dest: Coord, radius = 0): boolean {
+        const current = tile(state);
+        return !!current && !matches(current, from) && matches(current, dest, radius);
+    }
+
+    private async npcOp(action: Extract<PortalAction, { kind: 'npc' }>): Promise<ActionResult> {
+        const find = (state: BotWorldState): NearbyNpc | undefined => state.nearbyNpcs
+            .filter(n => n.id === action.npc && n.optionsWithIndex.some(o => o.opIndex === action.npcOp))
+            .sort((a, b) => a.distance - b.distance)[0];
+        const observed = await this.observe(s => !!find(s), 3000);
+        const npc = observed && find(observed);
+        return npc ? this.sdk.sendInteractNpc(npc.index, action.npcOp)
+            : fail(`Required travel NPC ${action.npc} is unavailable.`, 'portal_unavailable');
+    }
+
+    private async portal(portal: Portal, state: BotWorldState, from: Coord): Promise<ActionResult> {
+        const label = portal.label ?? `transition at ${place(portal)}`;
+        const caps = travelCapabilities(state).transports;
+        if (!transportUsable(portal, caps)) return fail(`Requirements changed for ${label}.`, 'portal_unavailable');
+        this.report?.(`Using ${label} from ${place(from)}.`);
+        const action = portal.action;
+        const radius = portal.trust === 'estimate' && distance(from, portal.dest) > 2 ? 2 : 0;
+        const landed = (s: BotWorldState) => this.landed(s, from, portal.dest, radius);
+        const unconfirmed = () => fail(`Could not confirm ${label} landed at ${place(portal.dest)}.`);
+        const messages = (s: BotWorldState, fragments: readonly string[]) => s.gameMessages.some(message =>
+            message.type === 0 && (message.observationId !== undefined && state.revision !== undefined
+                ? message.observationId > state.revision : message.tick >= state.tick && !state.gameMessages.includes(message)) &&
+            fragments.some(fragment => message.text.toLowerCase().includes(fragment.toLowerCase())));
+        if (action?.kind === 'chain') {
+            for (const [index, step] of action.steps.entries()) {
+                const stand = { ...step.from, level: portal.level };
+                const current = tile(this.sdk.getState());
+                if (!current || !matches(current, stand)) return unconfirmed();
+                const next = action.steps[index + 1];
+                const expect = next ? { ...next.from, level: portal.level } : portal.dest;
+                const sent = await this.objectOp({ ...portal, x: step.x, z: step.z, locId: step.locId, op: step.op,
+                    altLocId: undefined });
+                if (!sent.success) return sent;
+                if (!await this.drive(s => this.landed(s, stand, expect), { choices: action.choose })) return unconfirmed();
+            }
+            return done;
+        }
+        const sent = action?.kind === 'npc' ? await this.npcOp(action) : await this.objectOp(portal,
+            action?.kind === 'useitem' ? action.obj : action?.kind === 'walkafter' &&
+                !caps.worn?.some(id => slashWeapons.has(id)) ? action.knife : undefined);
+        if (!sent.success) return sent;
+        if (action?.kind === 'npc') {
+            const options = { choices: action.choose, defaultChoice: !action.choose?.length,
+                modal: action.ifModal, button: action.ifButton, timeout: 30_000 };
+            if (action.then === 'land') return await this.drive(landed, options) ? done : unconfirmed();
+            const ready = (resolved: BotWorldState) => landed(resolved) || !!(action.doneItem && resolved.inventory.some(item => item.id === action.doneItem)) ||
+                messages(resolved, action.doneMsgs ?? []);
+            const observed = await this.drive(ready, options);
+            if (!observed) return unconfirmed();
+            if (landed(observed)) return done;
+            const operated = await this.objectOp(portal);
+            if (!operated.success) return operated;
+        } else if (action?.kind === 'walkafter') {
+            const cleared = await this.observe(s => landed(s) || messages(s, action.doneMsgs), 8000);
+            if (!cleared) return unconfirmed();
+            return landed(cleared) ? done : this.walk(portal.dest, 0);
+        }
+        return await this.drive(landed, { choices: action?.kind === 'oploc' ? action.choose : undefined }) ? done : unconfirmed();
+    }
+
+    private async teleport(leg: TeleportLeg, state: BotWorldState, from: Coord): Promise<ActionResult> {
+        const definition = teleportById(leg.id);
+        if (!definition || !teleportUsable(definition, travelCapabilities(state).teleports, from).ok) {
+            return fail(`Requirements changed for ${leg.label}.`, 'portal_unavailable');
+        }
+        this.report?.(`Using ${leg.label} toward ${place(leg.dest)}.`);
+        const item = state.inventory.find(i => leg.items?.includes(i.id));
+        const sent = leg.kind === 'spell' && leg.spellCom !== undefined ? await this.sdk.sendClickComponent(leg.spellCom)
+            : item ? await this.sdk.sendUseItem(item.slot, leg.itemOp ?? 4) : fail('Teleport action unavailable.', 'portal_unavailable');
+        if (!sent.success) return sent;
+        const landed = await this.drive(s => this.landed(s, from, leg.dest, leg.scatter + 2),
+            { choices: leg.choice ? [`^${leg.choice.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`] : undefined });
+        return landed ? done : fail(`Could not confirm ${leg.label} landed near ${place(leg.dest)}.`);
+    }
+}
+
+export function executeToolkitRoute(sdk: BotSDK, initial: Position, legs: readonly Leg[], destination: Coord,
+    tolerance: number, walk: Walk, report?: Report): Promise<ActionResult> {
+    return new ToolkitRouteExecution(sdk, initial, walk, report).execute(legs, destination, tolerance);
+}
