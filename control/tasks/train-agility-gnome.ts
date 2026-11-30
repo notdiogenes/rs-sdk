@@ -5,16 +5,32 @@ import { reportTaskActivity } from '../dashboard-task-activity';
 import { enterGnomeStronghold, leaveGnomeStronghold } from './gnome-stronghold';
 import { withTaskUpdateCheckpoints } from './update-checkpoint';
 
-async function attemptObstacle({ bot, sdk }: ScriptContext, step: CourseStep) {
-    const [x, z] = step.approach;
+// The east pipe has its own server-side occupancy check.
+const alternatePipe: Pick<CourseStep, 'approach' | 'locations'> = {
+    approach: [2487, 3430],
+    locations: [{ id: 4058, at: [2487, 3431] }],
+};
+
+async function attemptObstacle({ bot, sdk }: ScriptContext, step: CourseStep, route: Pick<CourseStep, 'approach' | 'locations'> = step) {
+    const [x, z] = route.approach;
     const before = sdk.getState();
     if (!before?.player) throw new Error('No player state at the Gnome Stronghold course.');
     const { level, lifeId } = before.player;
     const approach = await bot.walkTo(x, z, 0, { timeout: null });
-    if (!approach.success) throw new Error(step.activity + '. ' + approach.message);
+    if (!approach.success) {
+        if (route === alternatePipe) {
+            auditEvent('check', 'gnome-agility-obstacle', { obstacle: step.name, outcome: 'alternate-unreachable', message: approach.message });
+            return undefined;
+        }
+        throw new Error(step.activity + '. ' + approach.message);
+    }
     const targets = await sdk.scanNearbyLocs(6);
     const target = targets.find(loc => (loc.level === level || step === gnomeCourse.log) &&
-        step.locations.some(({ id, at }) => loc.id === id && loc.x === at[0] && loc.z === at[1]));
+        route.locations.some(({ id, at }) => loc.id === id && loc.x === at[0] && loc.z === at[1]));
+    if (!target && route === alternatePipe) {
+        auditEvent('check', 'gnome-agility-obstacle', { obstacle: step.name, outcome: 'alternate-not-observed' });
+        return undefined;
+    }
     if (!target && step !== gnomeCourse.log) {
         throw new Error('Could not find the Gnome Stronghold obstacle ' + step.name + ' on plane ' + level + '.');
     }
@@ -70,7 +86,9 @@ const result = await runScript(withTaskUpdateCheckpoints(async (ctx, checkpoint)
             failures = 0;
         }
         await bot.dismissBlockingUI();
-        if (await attemptObstacle(ctx, step)) {
+        const alternate = step === gnomeCourse.pipe && failures === 1
+            ? await attemptObstacle(ctx, step, alternatePipe) : undefined;
+        if (alternate ?? await attemptObstacle(ctx, step)) {
             failures = 0;
             await checkpoint?.();
         } else if (++failures >= 3) {
