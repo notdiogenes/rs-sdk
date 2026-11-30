@@ -17,7 +17,6 @@ const dungeonLadder = { x: 3116, z: 9852 };
 const brassKey = { id: 983, x: 3131, z: 9862 };
 const bigBones = 532;
 const shark = 385;
-const notedShark = 386;
 const giant = 117;
 const huntingSpots = [[3117, 9843], [3106, 9827], [3122, 9844]] as const;
 const food = ['Shark', 'Manta ray', 'Sea turtle', 'Swordfish', 'Lobster', 'Salmon', 'Tuna', 'Trout',
@@ -125,16 +124,10 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
         const opened = await bot.openBank();
         requireSuccess(opened);
         try {
-            const notes = count(notedShark);
-            const expectedSharks = (sdk.getBankItems().find(item => item.id === shark)?.count ?? 0) + count(shark) + notes;
             for (const id of new Set(sdk.getInventory().map(item => item.id))) {
                 const amount = id === brassKey.id ? count(id) - 1 : -1;
                 if (amount === 0) continue;
                 requireSuccess(await bot.depositItem(sdk.getInventory().find(item => item.id === id)!, amount));
-            }
-            if (notes) {
-                await sdk.waitForCondition(state => state.bank.items.some(item => item.id === shark && item.count >= expectedSharks), 5000);
-                auditEvent('milestone', 'hill-giant-shark-notes-banked', { quantity: notes, bankedSharks: expectedSharks });
             }
             if (!count(brassKey.id)) {
                 const key = sdk.findBankItem(/^brass key$/i);
@@ -231,7 +224,7 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
     const metGoal = () => finishGoal && meleeGoalMet(finishGoal, sdk.getState()?.skills ?? []);
     if (metGoal()) return;
     await buryBones();
-    if (!underground(currentPlayer()) || count(notedShark) || supplies().length < foodTarget || sdk.getInventory().length >= 27) await bank();
+    if (!underground(currentPlayer()) || supplies().length < foodTarget || sdk.getInventory().length >= 27) await bank();
     await enterDungeon();
     await acquireKey();
     let misses = 0;
@@ -240,7 +233,7 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
         await buryBones();
         if (metGoal()) return;
         const healthy = await recoverHealth();
-        if (count(notedShark) || !healthy || sdk.getInventory().length >= 27) {
+        if (!healthy || sdk.getInventory().length >= 27) {
             await bank();
             await recoverHealth();
             await enterDungeon();
