@@ -62,34 +62,6 @@ const sites: MiningSite[] = [
 
 export const miningDistance = (a: Tile, b: Tile) => Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z));
 
-export const alKharidTollGate = place('Al Kharid toll gate', 3268, 3227);
-const alKharidWestApproach = place('the west approach to the Al Kharid bypass', 3250, 3311);
-const alKharidEastApproach = place('the east approach to the Al Kharid bypass', 3275, 3306);
-
-export function miningTravelWaypoints(from: Tile, to: Tile): readonly NamedTile[] {
-    const [west, east] = from.x < to.x ? [from, to] : [to, from];
-    if (west.x < alKharidTollGate.x && west.z < 3300 &&
-        east.x >= alKharidTollGate.x && east.x <= 3335 && east.z >= 3130 && east.z < alKharidEastApproach.z) {
-        // A single waypoint across the border can still route through the toll gate.
-        return from === west ? [alKharidWestApproach, alKharidEastApproach] : [alKharidEastApproach, alKharidWestApproach];
-    }
-    return [];
-}
-
-export function miningPathDistance(from: Tile, points: readonly Tile[]) {
-    let distance = 0;
-    let previous = from;
-    for (const point of points) {
-        distance += miningDistance(previous, point);
-        previous = point;
-    }
-    return distance;
-}
-
-export function miningTravelDistance(from: Tile, to: Tile) {
-    return miningPathDistance(from, [...miningTravelWaypoints(from, to), to]);
-}
-
 export const guildLadder = place('Mining Guild ladders', 3019, 3339);
 export function inMiningGuild(p: Tile) {
     return p.x >= 3010 && p.x <= 3060 && p.z >= 9722 && p.z <= 9755;
@@ -103,8 +75,8 @@ export function rankMiningSites(resource: MiningResource, mode: MiningMode, from
         const origin = inMiningGuild(from) ? guildLadder : from;
         const ladder = site.guild ? 25 : 0;
         const bank = miningSiteBanks(site, fishingLevel)[0];
-        const banking = mode === 'bank' ? 2 * (miningTravelDistance(start, bank) + ladder) / 27 : 0;
-        return Math.max(0, respawn / stock - 2) + banking + (miningTravelDistance(origin, start) + ladder) / 55;
+        const banking = mode === 'bank' ? 2 * (miningDistance(start, bank) + ladder) / 27 : 0;
+        return Math.max(0, respawn / stock - 2) + banking + (miningDistance(origin, start) + ladder) / 55;
     };
     return sites.filter(site => site.rocks[resource] && (!site.guild || level >= 60)).sort((a, b) => score(a) - score(b));
 }

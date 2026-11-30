@@ -4,7 +4,7 @@ import { toolkitLoc } from './toolkit-quest';
 export type Tile = readonly [x: number, z: number];
 
 export const position = ({ sdk }: QuestContext) => sdk.getState()?.player;
-export const travel = (ctx: QuestContext, [x, z]: Tile, near = 4) => walk(ctx, x, z, near, null);
+export const travel = (ctx: QuestContext, [x, z]: Tile, near = 4) => walk(ctx, x, z, near);
 export const hasItem = ({ sdk }: QuestContext, id: number) => sdk.getInventory().some(item => item.id === id);
 export const inTenzingHut = (ctx: QuestContext) => {
     const p = position(ctx);

@@ -15,7 +15,7 @@ const grandTreeDoor = [2466, 3492] as const;
 const water = /^bucket of water$/i;
 const mask = /^gas mask$/i;
 const keep = /^(coins|dwellberries|rope|spade|bucket(?: of (?:water|milk))?|chocolate dust|chocolaty milk|snape grass|hangover cure|gas mask|picture|book|a scruffy note|warrant|a small key|a magic scroll)$/i;
-const supplies = { keep, bank, walkTimeout: null } as const;
+const supplies = { keep, bank } as const;
 const getPage = (ctx: QuestContext) => toolkitJournal(ctx, journal, /^plague city$/i);
 const hasItem = ({ sdk }: QuestContext, id: number) => sdk.getInventory().some(item => item.id === id);
 
@@ -30,7 +30,6 @@ const inWest = (ctx: QuestContext) => inArea(ctx, 2490, 2557, 3260, 3340);
 const inHouse = (ctx: QuestContext) => inArea(ctx, 2530, 2540, 3265, 3271);
 const inRehnisons = (ctx: QuestContext) => inArea(ctx, 2525, 2536, 3329, 3336);
 const inBravek = (ctx: QuestContext) => inArea(ctx, 2530, 2540, 3310, 3318);
-const walkPlague = (ctx: QuestContext, x: number, z: number, tolerance = 4) => walk(ctx, x, z, tolerance, null);
 const onGnomeFloor = (ctx: QuestContext) => ctx.sdk.getState()?.player?.level === 1 && inArea(ctx, 2444, 2485, 3485, 3520);
 const inStronghold = (ctx: QuestContext) => inArea(ctx, 2370, 2510, 3385, 3520);
 const inGrandTree = (ctx: QuestContext) => inArea(ctx, 2459, 2471, 3493, 3505);
@@ -45,7 +44,7 @@ async function collectSpade(ctx: QuestContext) {
     ];
     for (const { name, x, z } of spawns) {
         questPhase('plague-city-find-spade', `Looking for a spade at ${name}`);
-        await walkPlague(ctx, x, z, 3);
+        await walk(ctx, x, z, 3);
         try {
             await groundItem(ctx, spade, x, z);
             return;
@@ -73,7 +72,7 @@ async function prepareSupplies(ctx: QuestContext, progress: number) {
     ].filter(item => item.count > 0);
     const leaveStronghold = async () => {
         if (onGnomeFloor(ctx)) {
-            await walkPlague(ctx, ...gnomeLadder, 1);
+            await walk(ctx, ...gnomeLadder, 1);
             await changeFloor(ctx, 'down', ...gnomeLadder, 1);
         }
         if (inGrandTree(ctx)) await cross(ctx, grandTreeDoor, [1968], () => !inGrandTree(ctx), [2466, 3493]);
@@ -96,12 +95,12 @@ async function prepareSupplies(ctx: QuestContext, progress: number) {
     }
     if (!held('Hangover cure') && !held('Snape grass')) {
         questPhase('plague-city-pick-snape-grass', 'Picking up Snape grass by the Crafting Guild');
-        await walkPlague(ctx, 2907, 3295, 4);
+        await walk(ctx, 2907, 3295, 4);
         await groundItem(ctx, /^snape grass$/i, 2907, 3295);
     }
     if (ropeMissing || emptyBucketsNeeded()) {
         questPhase('plague-city-shop-catherby', 'Buying rope and buckets from Arhein in Catherby');
-        await walkPlague(ctx, 2803, 3430, 3);
+        await walk(ctx, 2803, 3430, 3);
         const arhein = /^arhein$/i;
         if (ropeMissing) await buyQuestSupply(ctx, arhein, 'Rope', 50);
         const buckets = emptyBucketsNeeded();
@@ -111,15 +110,15 @@ async function prepareSupplies(ctx: QuestContext, progress: number) {
         questPhase('plague-city-shop-gnome', 'Buying Dwellberries and hangover cure ingredients from Hudo');
         await cross(ctx, strongholdGate, [190], () => inStronghold(ctx), [2461, 3381], [/sorry, i.m a bit busy/i]);
         await cross(ctx, grandTreeDoor, [1968], () => inGrandTree(ctx), [2466, 3491]);
-        await walkPlague(ctx, ...gnomeLadder, 2);
+        await walk(ctx, ...gnomeLadder, 2);
         await changeFloor(ctx, 'up', ...gnomeLadder, 1);
-        await walkPlague(ctx, 2450, 3509, 3);
+        await walk(ctx, 2450, 3509, 3);
         for (const { name } of gnomeGoods) await buyQuestSupply(ctx, /^hudo$/i, name, 20);
         await leaveStronghold();
     }
     if (held('Bucket of water') < waterNeeded) {
         questPhase('plague-city-fill-buckets', 'Filling buckets at the Ardougne fountain');
-        await walkPlague(ctx, 2629, 3311, 2);
+        await walk(ctx, 2629, 3311, 2);
         const fountain = await toolkitLoc(ctx, 2629, 3311, [879]);
         const count = waterNeeded - held('Bucket of water');
         for (let i = 0; i < count; i++) {
@@ -165,7 +164,7 @@ async function cross(ctx: QuestContext, loc: readonly [number, number], ids: rea
     stand: readonly [number, number] = loc, choices: RegExp[] = []) {
     const { bot, sdk } = ctx;
     if (arrived()) return;
-    await walkPlague(ctx, ...stand, 1);
+    await walk(ctx, ...stand, 1);
     for (let attempt = 0; attempt < 4 && !arrived(); attempt++) {
         if (!sdk.getDialog()?.isOpen) await bot.interactLoc(await toolkitLoc(ctx, ...loc, ids));
         try {
@@ -185,7 +184,7 @@ async function cross(ctx: QuestContext, loc: readonly [number, number], ids: rea
 async function accessBravek(ctx: QuestContext) {
     const { bot, sdk } = ctx;
     const clerkChoices = [/^i need permission to enter a plague house\.$/i, /^this is urgent though!$/i];
-    await walkPlague(ctx, 2529, 3317, 0);
+    await walk(ctx, 2529, 3317, 0);
     for (let attempt = 0; attempt < 3 && !inBravek(ctx); attempt++) {
         const opened = await bot.talkTo(/^clerk$/i);
         if (!opened.success && !sdk.getDialog()?.isOpen) throw new Error(opened.message);
@@ -204,10 +203,10 @@ async function accessBravek(ctx: QuestContext) {
             }
             await sdk.waitForTicks(2);
         }
-        await walkPlague(ctx, 2529, 3314, 0);
+        await walk(ctx, 2529, 3314, 0);
         await interact(ctx, ...bravekDoor, [2528]);
         if (inBravek(ctx)) return;
-        await walkPlague(ctx, 2529, 3317, 0);
+        await walk(ctx, 2529, 3317, 0);
     }
     if (!inBravek(ctx)) throw new Error('The clerk did not admit the bot to Bravek’s office.');
 }
@@ -245,7 +244,7 @@ await runToolkitQuest('Plague City', journal, async ctx => {
         }
         if (progress < 7) {
             questPhase('plague-city-water', 'Softening the mud in Edmond’s garden');
-            await walkPlague(ctx, ...mud, 2);
+            await walk(ctx, ...mud, 2);
             for (let attempt = 0; attempt < 4 && progress < 7; attempt++) {
                 await bot.useItemOnLoc(water, await toolkitLoc(ctx, ...mud, [2531, 2532]));
                 await continueDialog(ctx);
@@ -263,7 +262,7 @@ await runToolkitQuest('Plague City', journal, async ctx => {
                 await prepareQuestStep(ctx, { ...supplies, withdraw: [{ name: 'Spade', id: 952, count: 1 }] });
                 await collectSpade(ctx);
             }
-            await walkPlague(ctx, ...mud, 2);
+            await walk(ctx, ...mud, 2);
             await bot.useItemOnLoc(/^spade$/i, await toolkitLoc(ctx, ...mud, [2531, 2532]));
             await continueDialog(ctx);
             await sdk.waitForCondition(() => inSewer(ctx), 10_000);
@@ -271,7 +270,7 @@ await runToolkitQuest('Plague City', journal, async ctx => {
         progress = await refresh();
         if (progress < 9) {
             questPhase('plague-city-rope', 'Tying the rope to the sewer grill');
-            await walkPlague(ctx, ...pipe, 2);
+            await walk(ctx, ...pipe, 2);
             await bot.useItemOnLoc(/^rope$/i, await toolkitLoc(ctx, ...pipe, [2541]));
             await continueDialog(ctx);
             progress = await refresh();
@@ -301,19 +300,19 @@ await runToolkitQuest('Plague City', journal, async ctx => {
         questPhase('plague-city-milli', 'Asking Milli upstairs where Elena was taken');
         if (!inRehnisons(ctx)) await cross(ctx, [2531, 3328], [2537], () => inRehnisons(ctx), [2531, 3327]);
         if (sdk.getState()?.player?.level === 0) {
-            await walkPlague(ctx, 2527, 3332, 2);
+            await walk(ctx, 2527, 3332, 2);
             await changeFloor(ctx, 'up', 2527, 3332, 2);
         }
         await talkAt(ctx, 2531, 3330, /^milli rehnison$/i, [], 8_000);
         progress = await refresh();
     }
     if (inRehnisons(ctx) && sdk.getState()?.player?.level === 1) {
-        await walkPlague(ctx, 2527, 3332, 2);
+        await walk(ctx, 2527, 3332, 2);
         await changeFloor(ctx, 'down', 2527, 3332, 2);
     }
     if (progress === 23) {
         questPhase('plague-city-mourner', 'Asking the mourner about permission to enter the plague house');
-        await walkPlague(ctx, 2533, 3273, 0);
+        await walk(ctx, 2533, 3273, 0);
         await interact(ctx, ...houseDoor, [2535], [/i fear not a mere plague/i]);
         progress = await refresh();
     }
@@ -339,7 +338,7 @@ await runToolkitQuest('Plague City', journal, async ctx => {
             if (!present(1503)) throw new Error('Bravek’s warrant is missing.');
             await cross(ctx, houseDoor, [2535], () => inHouse(ctx), [2533, 3273]);
             if (!present(1507)) {
-                await walkPlague(ctx, 2534, 3268, 1);
+                await walk(ctx, 2534, 3268, 1);
                 await interact(ctx, 2534, 3268, [2530]);
                 await sdk.waitForCondition(() => present(1507), 8_000);
             }
@@ -348,7 +347,7 @@ await runToolkitQuest('Plague City', journal, async ctx => {
         const inCell = () => (sdk.getState()?.player?.worldX ?? 0) >= 2540;
         if (!inCell()) {
             questPhase('plague-city-unlock-cell', 'Unlocking Elena’s gate with the cellar key');
-            await walkPlague(ctx, ...elenaGate, 0);
+            await walk(ctx, ...elenaGate, 0);
             const key = sdk.findInventoryItem(/^a small key$/i);
             if (!key) throw new Error('The small key from the plague house barrel is missing.');
             const gate = await toolkitLoc(ctx, ...elenaGate, [2526]);

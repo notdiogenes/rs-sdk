@@ -26,6 +26,7 @@ function account(town: 'Lumbridge' | 'Ardougne', inventory: InventoryItem[], sto
     const slotsBeforeWithdrawal: number[] = [];
     const eaten: number[] = [];
     const walks: number[][] = [];
+    const trips: Array<{ x: number; z: number; level: number }> = [];
     let visits = 0;
     let remaining = attempts;
     const result = { success: true, message: 'Observed' };
@@ -43,6 +44,12 @@ function account(town: 'Lumbridge' | 'Ardougne', inventory: InventoryItem[], sto
             walkTo: async (worldX: number, worldZ: number) => {
                 walks.push([worldX, worldZ]);
                 Object.assign(state.player!, { worldX, worldZ });
+                return result;
+            },
+            travelTo: async (destination: { x: number; z: number; level: number }) => {
+                const { x: worldX, z: worldZ, level } = destination;
+                trips.push(destination);
+                Object.assign(state.player!, { worldX, worldZ, level });
                 return result;
             },
             openBank: async () => { state.bank.isOpen = true; visits++; return result; },
@@ -86,7 +93,7 @@ function account(town: 'Lumbridge' | 'Ardougne', inventory: InventoryItem[], sto
             },
         },
     } as unknown as ScriptContext;
-    return { ctx, state, deposited, withdrawn, slotsBeforeWithdrawal, eaten, walks, visits: () => visits };
+    return { ctx, state, deposited, withdrawn, slotsBeforeWithdrawal, eaten, walks, trips, visits: () => visits };
 }
 
 test('banks carried items, withdraws unnoted food, and uses it to recover before pickpocketing', async () => {
@@ -94,7 +101,10 @@ test('banks carried items, withdraws unnoted food, and uses it to recover before
         item(995, 'Coins', 1000), item(560, 'Death rune', 2, 1), item(565, 'Blood rune', 1, 2),
         item(590, 'Tinderbox', 1, 3), item(1935, 'Jug', 1, 4),
     ], [item(383, 'Raw shark', 40), item(386, 'Shark', 40, 1), item(385, 'Shark', 10, 2)], 20);
+    const walk = spyOn(a.ctx.bot, 'walkTo');
     await expect(adventure(a.ctx).pickpocket('heroes', true)).rejects.toThrow(finished);
+    expect(walk).toHaveBeenCalledWith(2656, 3283, 4);
+    expect(a.trips).toEqual([]);
     expect(a.deposited).toEqual([995, 560, 565, 590, 1935]);
     expect(a.withdrawn).toEqual([{ id: 385, amount: 8, asNote: false }]);
     expect(a.eaten).toEqual([385]);
@@ -115,7 +125,8 @@ for (const banking of [true, false]) {
         expect(a.deposited).toEqual(banking ? [311, 383, 995, 386, 385] : [311, 383, 2310]);
         expect(a.state.inventory.map(entry => entry.id)).toEqual(banking ? Array(4).fill(385) : [995, 2309, 2309, 2309, 2309]);
         expect(a.withdrawn).toEqual(banking ? [{ id: 385, amount: 4, asNote: false }] : []);
-        expect(a.walks).toEqual([[2656, 3283]]);
+        expect(a.walks).toEqual([]);
+        expect(a.trips).toEqual([{ x: 2656, z: 3283, level: 0 }]);
     });
 }
 
@@ -169,7 +180,8 @@ test('banks a batch of stackable loot and returns to Lumbridge', async () => {
     expect(a.deposited).toEqual([995]);
     expect(a.withdrawn).toEqual([]);
     expect(a.state.inventory.filter(entry => entry.id === 385)).toHaveLength(8);
-    expect(a.walks).toEqual([[3092, 3243], [3222, 3222]]);
+    expect(a.walks).toEqual([[3092, 3243]]);
+    expect(a.trips).toEqual([{ x: 3222, z: 3222, level: 0 }]);
     expect(a.visits()).toBe(1);
 });
 

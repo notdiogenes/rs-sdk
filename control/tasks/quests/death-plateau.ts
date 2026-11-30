@@ -313,7 +313,7 @@ async function prepareMapSupplies(ctx: QuestContext, stage: number) {
     if (stage === 0 && hasCoreSupplies && (resumingTackle || readyForFood)) {
         auditEvent('check', 'death-plateau-supply-resume', { rawTrout, missingTrout, missingBread, resumingTackle, readyForFood });
     } else {
-        await prepareQuestStep(ctx, { bank: catherbyBank, keep: questItems, withdraw, walkTimeout: null,
+        await prepareQuestStep(ctx, { bank: catherbyBank, keep: questItems, withdraw,
             slots: Math.min(24, missingBread + missingTrout + 4 + Number(!hasItem(ctx, items.coins)) + Number(!hasItem(ctx, items.iron))) });
     }
     if (!hasItem(ctx, items.spikedBoots) && !hasItem(ctx, items.iron)) throw new Error('Dunstan needs an iron bar. Pack one or put one in the bank.');
@@ -424,7 +424,7 @@ async function prepareHaroldWager(ctx: QuestContext) {
         await surface(ctx);
         await leaveGnomeStronghold(ctx);
         await prepareQuestStep(ctx, {
-            bank: catherbyBank, walkTimeout: null, slots: 3, keep: questItems,
+            bank: catherbyBank, slots: 3, keep: questItems,
             withdraw: [
                 { name: 'Coins', id: items.coins, count: 3500 },
                 { name: 'Premade blurb’ sp.', id: items.premadeSpecial, count: 1 },
@@ -588,7 +588,7 @@ async function findCombination(ctx: QuestContext, start: number, knownStartingPu
             case 6: {
                 if (!hasItem(ctx, items.iou)) {
                     await surface(ctx);
-                    await prepareQuestStep(ctx, { bank: catherbyBank, walkTimeout: null, slots: 1, keep: questItems,
+                    await prepareQuestStep(ctx, { bank: catherbyBank, slots: 1, keep: questItems,
                         withdraw: [{ name: 'IOU', id: items.iou, count: 1 }] });
                     if (!hasItem(ctx, items.iou)) {
                         await visitHarold(ctx);
@@ -605,7 +605,7 @@ async function findCombination(ctx: QuestContext, start: number, knownStartingPu
             case 7:
                 if (!hasItem(ctx, items.combination)) {
                     await surface(ctx);
-                    await prepareQuestStep(ctx, { bank: catherbyBank, walkTimeout: null, slots: 1, keep: questItems,
+                    await prepareQuestStep(ctx, { bank: catherbyBank, slots: 1, keep: questItems,
                         withdraw: [{ name: 'Combination', id: items.combination, count: 1 }] });
                 }
                 if (!hasItem(ctx, items.combination)) throw new Error('The equipment room combination is missing.');
@@ -643,7 +643,7 @@ await runToolkitQuest('Death Plateau', journal, async ctx => {
 
     if (stage.equipment < 5 && count(ctx, items.coins) < 101) {
         await surface(ctx);
-        await prepareQuestStep(ctx, { bank: catherbyBank, walkTimeout: null, slots: 3, keep: questItems,
+        await prepareQuestStep(ctx, { bank: catherbyBank, slots: 3, keep: questItems,
             withdraw: [{ name: 'Coins', id: items.coins, count: 3500 }] });
     }
     await findCombination(ctx, stage.equipment, stage.equipment < 5);

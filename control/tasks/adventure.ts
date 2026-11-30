@@ -94,6 +94,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
         const p = sdk.getState()?.player;
         return p && p.level === 0 ? Math.max(Math.abs(p.worldX - x), Math.abs(p.worldZ - z)) : Infinity;
     };
+    const inPickpocketArea = (lumbridge: boolean) => lumbridge ? distance(3222, 3222) <= 25 : distance(2662, 3305) <= 50;
     const metrics = () => {
         const state = sdk.getState();
         const p = state?.player;
@@ -109,22 +110,24 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
         sdk.getState()?.nearbyNpcs.filter(npc => name.test(npc.name) && npc.reachable !== false &&
             npc.optionsWithIndex.some(entry => option.test(entry.text)) && (!combat || !npc.inCombat) && (!eligible || eligible(npc)))
             .sort((a, b) => a.distance - b.distance)[0];
-    const travel = async (x: number, z: number, tolerance: number, timeout: number, auditing = false, intent = 'Reach the next activity waypoint') => {
+    const reach = async (x: number, z: number, tolerance: number, {
+        auditing = false, intent = 'Reach the next activity waypoint', level,
+    }: { auditing?: boolean; intent?: string; level?: number } = {}) => {
         if (distance(x, z) <= tolerance) {
             if (auditing) auditEvent('decision', 'walk-to', { intent, outcome: 'skipped', reason: 'already-within-tolerance', x, z, tolerance });
             return true;
         }
         const before = auditing ? auditFrame(sdk.getState()) : undefined;
         const began = auditing ? performance.now() : 0;
-        const walk = () => bot.walkTo(x, z, tolerance, { timeout });
-        const destination = { x, z, tolerance, timeout };
+        const walk = () => level === undefined ? bot.walkTo(x, z, tolerance) : bot.travelTo({ x, z, level }, { tolerance });
+        const destination = { x, z, tolerance, level };
         const walked = await (auditing ? auditOperation('walk-to', intent, destination, world, walk, result => ({
             outcome: distance(x, z) <= tolerance ? 'arrived' : 'arrival-unconfirmed',
             distance: distance(x, z), sdk: actionResult(result).sdk,
         })) : walk());
         const arrived = distance(x, z) <= tolerance;
         if (auditing) auditEvent('check', 'activity-travel', {
-            outcome: arrived ? 'complete' : 'failed', destination: { x, z, tolerance, timeout },
+            outcome: arrived ? 'complete' : 'failed', destination,
             elapsedMs: Math.round(performance.now() - began), before, after: auditFrame(sdk.getState()),
             sdk: { success: walked.success, reason: walked.reason, message: walked.message },
         });
@@ -140,7 +143,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
     const buySwords = async () => {
         if (swords.every(([, name]) => sdk.findInventoryItem(name) || sdk.getState()?.equipment.some(item => item.name === name))) return;
         if (distance(3203, 3397) > 3) reportCombatActivity('Walking to the Varrock sword shop');
-        if (!await travel(3203, 3397, 3, 110_000)) return;
+        if (!await reach(3203, 3397, 3, { level: 0 })) return;
         const keeper = closest(/^shop (?:keeper|assistant)$/i, /trade/i);
         if (!keeper) return;
         reportCombatActivity('Opening the Varrock sword shop');
@@ -322,6 +325,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
                         !await eat(auditEnabled, false, () => reportCombatActivity('Eating to recover Hitpoints'))) {
                         phase('combat-retreat');
                         reportCombatActivity('Retreating to recover Hitpoints');
+                        // Reassess health and combat promptly after an emergency move.
                         const walked = await bot.walkTo(player.worldX, player.worldZ + 12, 2, { timeout: 10_000 });
                         auditEvent('setback', 'combat-emergency-retreat', { hp: player.hp, success: walked.success, message: walked.message, after: auditFrame(sdk.getState()) });
                     }
@@ -345,7 +349,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
                     auditEvent('setback', 'combat-target-unavailable', { npc: targetName.source, waypoint: spot, misses, state: auditFrame(sdk.getState()) });
                     if (distance(spot[0], spot[1]) > 5) {
                         reportCombatActivity(stronger ? 'Walking to the cow pens near Barbarian Village' : 'Walking to a chicken farm');
-                        await travel(spot[0], spot[1], 4, 80_000, auditEnabled);
+                        await reach(spot[0], spot[1], 4, { auditing: auditEnabled, level: 0 });
                     }
                     reportCombatActivity(stronger ? 'Looking for cows' : 'Looking for chickens');
                     misses++;
@@ -376,16 +380,14 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
     }
 
     const goToArdougne = async (auditing = false) => {
-        if (distance(2662, 3305) <= 50) return;
+        if (inPickpocketArea(false)) return;
         log('travelling-to-ardougne', metrics());
-        for (let attempt = 0; attempt < 4; attempt++) {
-            if (await travel(2662, 3305, 8, 210_000, auditing, 'Reach East Ardougne, where the selected pickpocket targets are located')) return;
-            await waitAlive(auditing);
+        if (!await reach(2662, 3305, 8, { auditing, level: 0, intent: 'Reach the pickpocketing area in East Ardougne' })) {
+            throw new Error('Could not verify East Ardougne arrival');
         }
-        throw new Error('Could not verify East Ardougne arrival');
     };
     const buyFood = async (auditing = false) => {
-        if (!await travel(2654, 3311, 4, 35_000, auditing, 'Reach the baker to buy food for HP recovery')) return;
+        if (!await reach(2654, 3311, 4, { auditing, intent: 'Reach the baker to buy food for HP recovery' })) return;
         const baker = closest(/^baker$/i, /trade/i);
         const opened = baker && await auditOperation('open-food-shop', 'Inspect the baker’s stock for food within the recovery supplies list',
             { target: npcEvidence(baker, /trade/i) }, world, () => bot.openShop(baker), actionResult);
@@ -428,8 +430,8 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
         if (!world()?.bank.isOpen) {
             const [x, z] = lumbridge ? [3092, 3243] : [2656, 3283];
             if (distance(x, z) > 4) describe(lumbridge ? pickpocketActiveLabels.walkToDraynor : pickpocketActiveLabels.walkToArdougne);
-            const timeout = Math.min(480_000, Math.max(40_000, 25_000 + distance(x, z) * 1000));
-            if (!await travel(x, z, 4, timeout, auditing, 'Reach the bank to clear backpack space')) {
+            const bankLevel = inPickpocketArea(lumbridge) ? undefined : 0;
+            if (!await reach(x, z, 4, { auditing, intent: 'Reach the bank to clear backpack space', level: bankLevel })) {
                 throw new Error('Could not reach the pickpocket supply bank.');
             }
             const opened = await auditOperation('open-bank', 'Open the bank to deposit spare items', {}, world,
@@ -541,12 +543,14 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
         if (level('Thieving') < required) throw new Error(`This activity needs at least ${required} Thieving`);
         const goToArea = async () => {
             if (!lumbridge) {
-                if (distance(2662, 3305) > 50) phase('thieving-travel', 'Walking to East Ardougne');
+                if (!inPickpocketArea(false)) phase('thieving-travel', 'Walking to East Ardougne');
                 return goToArdougne(auditing);
             }
-            if (distance(3222, 3222) <= 25) return;
+            if (inPickpocketArea(true)) return;
             phase('thieving-travel', 'Walking to Lumbridge');
-            if (!await travel(3222, 3222, 5, 150_000, auditing, 'Reach Lumbridge to look for Men')) throw new Error('Could not verify Lumbridge arrival');
+            if (!await reach(3222, 3222, 5, { auditing, level: 0, intent: 'Reach Lumbridge to look for Men' })) {
+                throw new Error('Could not verify Lumbridge arrival');
+            }
         };
         const foodReserve = focus === 'heroes' || focus === 'adaptive' ? 4 : 2;
         const visitSupplyBank = async (reason: 'starting-backpack' | 'food-reserve' | 'inventory-space' | 'loot-batch' | 'recovery') => {
@@ -606,7 +610,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
                     intent: 'Check whether the bot needs to respawn, travel, or bank before selecting a target',
                     outcome: 'evaluated', respawnRequired, slots, bankAt: banking || !lumbridge ? bankAt : null,
                     bankThresholdMet: bankForSpace, bankForFood, bankForBatch, foodSlots: availableFood, foodReserve, area: lumbridge ? 'Lumbridge' : 'East Ardougne',
-                    travelRequired: lumbridge ? distance(3222, 3222) > 25 : distance(2662, 3305) > 50,
+                    travelRequired: !inPickpocketArea(lumbridge),
                 });
             }
             if (!banking) await goToArea();
@@ -691,10 +695,11 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
                 }
                 if (adaptive && thieving >= 80 && knight && !hero && distance(2630, 3288) > 8) {
                     phase('thieving-search', 'Looking for Heroes in East Ardougne');
-                    await travel(2630, 3288, 6, 35_000, auditing, 'Look for a Hero while an eligible lower-tier target is available');
+                    await reach(2630, 3288, 6, { auditing, intent: 'Look for a Hero while an eligible lower-tier target is available' });
                 } else if (searchKnights) {
                     const [x, z] = spot;
                     const tolerance = 3;
+                    // Give the NPC scan another turn before committing to the whole waypoint.
                     const timeout = 2_500;
                     const before = distance(x, z);
                     let progressed = false;
@@ -722,7 +727,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
                     if (!progressed) await waitTicks(3, 'Refresh nearby NPCs before continuing the knight search', auditing);
                     continue;
                 } else if (!target) {
-                    await travel(spot[0], spot[1], 3, 30_000, auditing, 'Check the next search waypoint for a reachable pickpocket target');
+                    await reach(spot[0], spot[1], 3, { auditing, intent: 'Check the next search waypoint for a reachable pickpocket target' });
                 }
                 if (!target || (knight && !hero && distance(knight.x, knight.z) > 12)) {
                     await waitTicks(3, 'Give nearby NPC positions time to refresh before searching again', auditing);

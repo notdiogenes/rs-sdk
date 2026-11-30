@@ -245,7 +245,7 @@ const result = await runScript(async ctx => {
                 const tool = sdk.findInventoryItem(axe);
                 for (const [dx, dz] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
                     const x = tree.x + dx!, z = tree.z + dz!;
-                    const approach = await bot.walkTo(x, z, 0, { timeout: 9000 });
+                    const approach = await bot.walkTo(x, z, 0);
                     if (!approach.success || player()?.worldX !== x || player()?.worldZ !== z) continue;
                     const tick = sdk.getState()?.tick ?? 0;
                     const sent = tool ? await sdk.sendUseItemOnLoc(tool.slot, tree.x, tree.z, tree.id)
