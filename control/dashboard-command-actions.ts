@@ -102,14 +102,18 @@ async function openNearestBank({ name, bot, sdk }: Session, report: CommandRepor
     if (nearby.success) return;
     const player = sdk.getState()?.player;
     if (!player) throw new Error(nearby.message + '. Player location is unavailable.');
-    const candidates = [...fleetBanks].sort((a, b) => distance(player.worldX, player.worldZ, a) - distance(player.worldX, player.worldZ, b)).slice(0, 3);
+    const candidates = [...fleetBanks].sort((a, b) => distance(player.worldX, player.worldZ, a) - distance(player.worldX, player.worldZ, b));
     log(`${nearby.message} Bank candidates from ${position(player)}: ${candidates.map(bank => bank.name).join(', ')}.`, name);
     for (const target of candidates) {
         report(`Travelling to ${target.name}.`, name);
         const travelled = await bot.travelTo({ x: target.x, z: target.z, level: 0 },
-            { timeout: 95_000, tolerance: 3, report: message => report(message, name) });
+            { tolerance: 3, report: message => report(message, name) });
         if (!travelled.success) {
             log(`Travel to ${target.name} failed at ${position(sdk.getState()?.player)}. ${travelled.message}`, name);
+            const current = sdk.getState();
+            if (!current?.inGame || !current.player || current.player.isDead || travelled.reason === 'stale_state') {
+                throw new Error(travelled.message);
+            }
             continue;
         }
         const opened = await tryBank();
@@ -375,7 +379,7 @@ export async function runFleetTravel({ sdk, bot }: {
     if (startLevel === undefined) throw new Error('Could not read the bot’s starting position.');
     const destinationLevel = target ? 0 : (level ?? startLevel);
     report(`Travelling to ${destination}.`);
-    const walked = await bot.travelTo({ x, z: y, level: destinationLevel }, { timeout: 180_000, report });
+    const walked = await bot.travelTo({ x, z: y, level: destinationLevel }, { report });
     if (!walked.success) throw new Error(walked.message);
     const state = sdk.getState();
     const player = state?.player;
@@ -389,7 +393,7 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
     execution: CommandExecution, pathfindingSocket?: string, bankOnly?: true): Promise<CommandOutcome> {
     const { immediate, report, log } = execution;
     const sessions: Session[] = [];
-    const signal = AbortSignal.timeout(command.action === 'trade' ? 360_000 : 240_000);
+    const signal = executionContext.getStore()?.signal ?? new AbortController().signal;
     let effectsStarted = false;
     let controlling = false;
     const effects = () => { effectsStarted = true; };
@@ -431,7 +435,7 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
     } catch (error) {
         return { status: effectsStarted ? 'uncertain' : 'failed',
             ...(error instanceof BankHandoffLost && !effectsStarted && { retryAtBank: true as const }),
-            message: signal.aborted ? 'The temporary command timed out.' : error instanceof Error ? error.message : 'The command stopped unexpectedly.' };
+            message: error instanceof Error ? error.message : 'The command stopped unexpectedly.' };
     } finally {
         await Promise.allSettled(sessions.map(async ({ sdk, bot }) => {
             try {

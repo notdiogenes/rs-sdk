@@ -298,12 +298,8 @@ export class ActionHelpers {
         targetZ: number,
         tolerance: number = 3
     ): Promise<{ arrived: boolean; stoppedMoving: boolean; x: number; z: number }> {
-        // All logic is tick-based so it scales with any server tick rate.
-        // Running = 2 tiles/tick. Walking = 1 tile/tick.
-        const TILES_PER_TICK = 2;
-        const STUCK_TICKS = 2;       // 2 ticks of no movement = stuck
-        const MIN_TICKS = 3;         // minimum ticks to wait
-        const SAFETY_MS = 15_000;    // hard ms failsafe if state updates stop entirely
+        const STUCK_TICKS = 3;
+        const STATE_SILENCE_MS = 15_000;
 
         const startState = this.sdk.getState();
         if (!startState?.player) {
@@ -314,10 +310,8 @@ export class ActionHelpers {
         const startZ = startState.player.worldZ;
         const startTick = startState.tick;
 
-        const distance = this.distance(startX, startZ, targetX, targetZ);
-        const expectedTicks = Math.ceil(distance / TILES_PER_TICK);
-        const maxTicks = Math.max(MIN_TICKS, Math.ceil(expectedTicks * 1.5));
-
+        const visited = new Set([`${startX},${startZ}`]);
+        let lastTick = startTick;
         let lastX = startX;
         let lastZ = startZ;
         let lastMoveTick = startTick;
@@ -330,21 +324,24 @@ export class ActionHelpers {
                 resolve(result);
             };
 
-            // Hard ms failsafe in case state updates stop arriving
-            const safetyTimer = setTimeout(() => {
-                const s = this.sdk.getState()?.player;
-                const fx = s?.worldX ?? lastX;
-                const fz = s?.worldZ ?? lastZ;
-                const fd = this.distance(fx, fz, targetX, targetZ);
-                done({ arrived: fd <= tolerance, stoppedMoving: true, x: fx, z: fz });
-            }, SAFETY_MS);
+            const onSilence = () => done({ arrived: false, stoppedMoving: true, x: lastX, z: lastZ });
+            let safetyTimer = setTimeout(onSilence, STATE_SILENCE_MS);
 
             const unsub = this.sdk.onStateUpdate((state) => {
-                if (!state?.player) return;
+                if (!state?.player || state.inGame === false || state.player.isDead ||
+                    state.player.lifeId !== startState.player?.lifeId || state.player.level !== startState.player?.level) {
+                    done({ arrived: false, stoppedMoving: true, x: lastX, z: lastZ });
+                    return;
+                }
 
                 const currentX = state.player.worldX;
                 const currentZ = state.player.worldZ;
                 const currentTick = state.tick;
+                if (currentTick !== lastTick) {
+                    lastTick = currentTick;
+                    clearTimeout(safetyTimer);
+                    safetyTimer = setTimeout(onSilence, STATE_SILENCE_MS);
+                }
 
                 // Check arrival
                 const distToTarget = this.distance(currentX, currentZ, targetX, targetZ);
@@ -355,6 +352,12 @@ export class ActionHelpers {
 
                 // Track movement by tick
                 if (currentX !== lastX || currentZ !== lastZ) {
+                    const key = `${currentX},${currentZ}`;
+                    if (visited.has(key)) {
+                        done({ arrived: false, stoppedMoving: true, x: currentX, z: currentZ });
+                        return;
+                    }
+                    visited.add(key);
                     lastMoveTick = currentTick;
                     lastX = currentX;
                     lastZ = currentZ;
@@ -363,12 +366,6 @@ export class ActionHelpers {
                 // Stuck: no movement for STUCK_TICKS
                 if (currentTick - lastMoveTick >= STUCK_TICKS) {
                     done({ arrived: false, stoppedMoving: true, x: currentX, z: currentZ });
-                    return;
-                }
-
-                // Tick budget exceeded
-                if (currentTick - startTick >= maxTicks) {
-                    done({ arrived: distToTarget <= tolerance, stoppedMoving: true, x: currentX, z: currentZ });
                 }
             });
             return () => { clearTimeout(safetyTimer); unsub(); };
@@ -404,15 +401,7 @@ export class ActionHelpers {
             return { status: 'arrived', pos: currentPos };
         }
 
-        // Check if stuck (didn't move much and stopped)
-        const moved = Math.sqrt(
-            Math.pow(currentPos.x - lastPos.x, 2) + Math.pow(currentPos.z - lastPos.z, 2)
-        );
-        if (moved < 2 && moveResult.stoppedMoving) {
-            return { status: 'stuck', pos: currentPos };
-        }
-
-        return { status: 'progress', pos: currentPos };
+        return { status: moveResult.stoppedMoving ? 'stuck' : 'progress', pos: currentPos };
     }
 
     /**

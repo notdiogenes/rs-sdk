@@ -45,7 +45,7 @@
 | `async useItemOnLoc(item: InventoryItem \| string \| RegExp, loc: NearbyLoc \| string \| RegExp, options: { timeout?: number } = {}): Promise<UseItemOnLocResult>` | Use an inventory item on a nearby location (e.g., fish on range, ore on furnace). Walks to the location first (handling doors), then uses the item. |
 | `async useItemOnNpc(item: InventoryItem \| string \| RegExp, npc: NearbyNpc \| string \| RegExp, options: { timeout?: number } = {}): Promise<UseItemOnNpcResult>` | Use an inventory item on a nearby NPC (e.g., bones on altar keeper, item on NPC). Walks to the NPC first (handling doors), then uses the item. |
 | `async dropItem(target: InventoryItem \| string \| RegExp, amount: number \| 'all' = 'all'): Promise<DropItemResult>` | Drop inventory items by name, waiting for each drop to land before sending the next. `sendDropItem` on a slot the server has already emptied silently no-ops, so slot loops built on stale state lose most of their sends; this re-resolves the slot from fresh state every time. `amount` counts inventory slots (a whole stack drops as one). Pass `'all'` or `-1` to drop every matching slot. |
-| `async travelTo(destination: TravelTile, { timeout = 120_000, tolerance = 0, report }: { timeout?: number; tolerance?: number; report?: (message: string) => void; } = {}): Promise<ActionResult>` | Travel to a specified floor via known transitions. Tolerance applies to the final destination and defaults to zero. |
+| `async travelTo(destination: TravelTile, { timeout = null, tolerance = 0, report }: { timeout?: number \| null; tolerance?: number; report?: (message: string) => void; } = {}): Promise<ActionResult>` | Travel via known transitions until arrival or a route failure. An optional timeout limits the whole trip. |
 | `async closeInterface(timeout: number = 5000): Promise<ActionResult>` | Close any open modal interface (bank, book, quest scroll, etc.). |
 
 ### Woodcutting & Firemaking
@@ -74,7 +74,7 @@
 
 | Signature | Description |
 |---|---|
-| `async walkTo(x: number, z: number, tolerance: number = 3, { timeout = 120_000 }: { timeout?: number \| null } = {}): Promise<ActionResult>` | Walk using pathfinding and auto-opening doors. Surface walks from Zanaris use its entrance-room ladder. The route deadline defaults to 120s. Pass timeout: null to rely on route progress, cancellation, stale state, and death checks. |
+| `async walkTo(x: number, z: number, tolerance: number = 3, { timeout = null }: { timeout?: number \| null } = {}): Promise<ActionResult>` | Walk using pathfinding and auto-opening doors. Surface walks from Zanaris use its entrance-room ladder. Stops on arrival or a stalled route. Pass a timeout to limit the whole walk. |
 
 ### Shopping
 
@@ -950,6 +950,7 @@ interface PathfindingResult {
   waypoints: Array<{ x: number; z: number; level: number }>;
   reachedDestination?: boolean;
   error?: string;
+  reason?: 'route_search_unavailable';
   doors?: DoorInfo[];
   destinationWalkable?: boolean;
 }

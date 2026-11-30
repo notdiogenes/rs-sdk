@@ -1020,6 +1020,7 @@ export interface PathfindingResult {
     waypoints: Array<{ x: number; z: number; level: number }>;
     reachedDestination?: boolean;
     error?: string;
+    reason?: 'route_search_unavailable';
     doors?: DoorInfo[];
     destinationWalkable?: boolean;
 }

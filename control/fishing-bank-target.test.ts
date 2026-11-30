@@ -129,15 +129,15 @@ test('fishing keeps recasting at the nearest spot and banks a catch after seven 
     expect(f.stored(raw)).toBe(1);
 });
 
-test('travel from Al Kharid to Catherby gets a longer deadline than local walks', async () => {
+test('travel from Al Kharid to Catherby uses progress-based walking for both legs', async () => {
     const f = fixture('catherby', [item(harpoon)]);
     Object.assign(f.state.player!, { worldX: 3269, worldZ: 3167 });
     const walk = spyOn(f.ctx.bot, 'walkTo');
 
     await fishSharks(f.ctx, false, undefined, 'catherby', 1);
 
-    expect(walk).toHaveBeenCalledWith(3269, 3167, 3, { timeout: 120_000 });
-    expect(walk).toHaveBeenCalledWith(2809, 3441, 3, { timeout: 480_000 });
+    expect(walk).toHaveBeenCalledWith(3269, 3167, 3);
+    expect(walk).toHaveBeenCalledWith(2809, 3441, 3);
     expect(f.stored(raw)).toBe(1);
 });
 
@@ -177,7 +177,7 @@ test('a missed first trade with Harry refreshes the target and buys a lobster po
 
     await expect(fishSharks(f.ctx, true, async () => { throw endOfSetup; }, 'catherby', 250)).rejects.toThrow(endOfSetup.message);
 
-    expect(walk).toHaveBeenCalledWith(2835, 3445, 0, { timeout: 120_000 });
+    expect(walk).toHaveBeenCalledWith(2835, 3445, 0);
     expect(tradePositions).toEqual([2834, 2836, 2836]);
     expect(f.state.inventory).toEqual([item(pot.id)]);
 });

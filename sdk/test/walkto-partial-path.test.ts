@@ -107,6 +107,28 @@ describe('walkTo() partial paths', () => {
         expect(result.success).toBe(true);
     });
 
+    test('follows more than 50 progressing replans around a detour away from the destination', async () => {
+        const destination = { x: 3185, z: 3436, level: 0 };
+        const { bot, queries } = makeBot(pos => {
+            const detour = pos.x > 3095;
+            const waypoint = detour ? { x: pos.x - 1, z: pos.z, level: 0 } : destination;
+            return { success: true, reachedDestination: !detour, waypoints: [waypoint] };
+        });
+
+        await expect(bot.walkTo(destination.x, destination.z, 0)).resolves.toMatchObject({ success: true });
+        expect(queries()).toBe(59);
+    });
+
+    test('stops when the same route from the same position keeps oscillating', async () => {
+        const { bot, queries } = makeBot(pos => ({
+            success: true,
+            reachedDestination: false,
+            waypoints: [{ x: pos.x === 3153 ? 3152 : 3153, z: pos.z, level: 0 }],
+        }));
+        await expect(bot.walkTo(3185, 3436, 0)).resolves.toMatchObject({ success: false, reason: 'no_path' });
+        expect(queries()).toBe(3);
+    });
+
     test('rejects non-numeric coordinates instead of walking', async () => {
         // walkTo(p.worldX, p.worldZ) with a NearbyPlayer (which only has .x/.z)
         // used to become walkTo(undefined, undefined) and march across the map.

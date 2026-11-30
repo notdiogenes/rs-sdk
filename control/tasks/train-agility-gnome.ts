@@ -16,7 +16,7 @@ async function attemptObstacle({ bot, sdk }: ScriptContext, step: CourseStep, ro
     const before = sdk.getState();
     if (!before?.player) throw new Error('No player state at the Gnome Stronghold course.');
     const { level, lifeId } = before.player;
-    const approach = await bot.walkTo(x, z, 0, { timeout: null });
+    const approach = await bot.walkTo(x, z, 0);
     if (!approach.success) {
         if (route === alternatePipe) {
             auditEvent('check', 'gnome-agility-obstacle', { obstacle: step.name, outcome: 'alternate-unreachable', message: approach.message });

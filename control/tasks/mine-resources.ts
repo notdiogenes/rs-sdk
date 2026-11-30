@@ -6,8 +6,8 @@ import { TaskUpdateAccepted, withTaskUpdateCheckpoints, type TaskCheckpoint } fr
 import type { BotWorldState, InventoryItem, NearbyLoc } from '../../sdk/types';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { reportBankStockTarget } from './bank-stock';
-import { alKharidTollGate, coalTrucks, fishingGuildBank, guildLadder, inMiningGuild, miningBanks, miningDistance,
-    miningPathDistance, miningResources, miningSelection, miningSiteBanks, miningTravelDistance, miningTravelTimeout, miningTravelWaypoints,
+import { coalTrucks, fishingGuildBank, guildLadder, inMiningGuild, miningBanks, miningDistance,
+    miningResources, miningSelection, miningSiteBanks,
     rankMiningSites, type MiningSite, type Tile } from '../mining-routes';
 
 const runePickaxe = 1275;
@@ -92,34 +92,14 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         return result;
     }
 
-    async function walkLeg(target: Tile & { name: string }, radius: number, label = `Walking to ${target.name}`, measureRoute = false) {
+    async function walk(target: Tile & { name: string }, radius: number, label = `Walking to ${target.name}`) {
         const from = tile(current());
         const distance = miningDistance(from, target);
         if (distance <= radius) return;
-        const path = measureRoute ? await sdk.sendFindPath(target.x, target.z) : undefined;
-        const routeDistance = path?.success ? miningPathDistance(from, path.waypoints) : distance;
-        const timeout = miningTravelTimeout(Math.max(distance, routeDistance));
         reportTaskActivity(label);
-        await act('mining-walk', `Reach ${target.name}`, { ...target, distance, routeDistance, timeout },
-            () => bot.walkTo(target.x, target.z, radius, { timeout }));
+        await act('mining-walk', `Reach ${target.name}`, { ...target, distance },
+            () => bot.walkTo(target.x, target.z, radius));
         if (miningDistance(tile(current()), target) > radius) throw new Error(`Arrival at ${target.name} was not confirmed.`);
-    }
-
-    async function dismissTollDialogue() {
-        const state = current();
-        if (!state.dialog?.isOpen || miningDistance(tile(state), alKharidTollGate) > 2) return;
-        const text = [state.dialog.text, ...state.dialog.options.map(option => option.text),
-            ...(state.dialog.allComponents ?? []).map(component => component.text)].join(' ');
-        if (!/come through this gate|pay a toll|walk around|you may pass for free/i.test(text)) return;
-        await act('mining-dismiss-toll', 'Close the Al Kharid toll dialogue', {}, () => sdk.sendCloseModal());
-        await observe(next => !next.dialog.isOpen, 5_000);
-    }
-
-    async function walk(target: Tile & { name: string }, radius: number, label?: string) {
-        const waypoints = miningTravelWaypoints(tile(current()), target);
-        await dismissTollDialogue();
-        for (const waypoint of waypoints) await walkLeg(waypoint, 0, undefined, true);
-        await walkLeg(target, radius, label, waypoints.length > 0);
     }
 
     async function leaveEssenceMine() {
@@ -180,8 +160,8 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         const preferred = resource === 'coal' && selection.mode === 'bank' && miningDistance(start, coalTrucks.mine) <= 25
             ? miningSiteBanks(coalTrucks, fishingLevel(state)) : [];
         const nearby = Object.values(miningBanks).filter(bank => bank !== miningBanks.shilo || miningDistance(start, bank) < 75)
-            .sort((a, b) => miningTravelDistance(start, a) - miningTravelDistance(start, b));
-        await openFirstBank([...new Set([...preferred, ...nearby])].slice(0, 3));
+            .sort((a, b) => miningDistance(start, a) - miningDistance(start, b));
+        await openFirstBank([...new Set([...preferred, ...nearby])]);
     }
 
     async function closeBank() {

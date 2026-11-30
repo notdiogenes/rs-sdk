@@ -69,7 +69,7 @@ export async function craftBodyRunes({ bot, sdk }: ScriptContext, checkpoint?: T
         if (near(current(), target, radius)) return;
         reportTaskActivity(`Walking to ${name}`);
         await act('walk-to-runecraft-waypoint', `Reach ${name}`, target,
-            () => bot.walkTo(target.x, target.z, radius, { timeout: 180_000 }));
+            () => bot.walkTo(target.x, target.z, radius));
         if (!near(current(), target, radius)) throw new Error(`Arrival at ${name} was not verified.`);
     }
 

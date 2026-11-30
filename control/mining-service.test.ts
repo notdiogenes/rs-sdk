@@ -1,10 +1,8 @@
 import { expect, test } from 'bun:test';
-import { findDoorsAlongPath, findLongPath } from '../sdk/pathfinding';
 import type { ScriptContext } from '../sdk/runner';
 import type { BotWorldState, InventoryItem } from '../sdk/types';
 import { activity, isActivity } from './dashboard-task-catalog';
-import { alKharidTollGate, coalTrucks, fishingGuildBank, miningBanks, miningDistance, miningPathDistance, miningResources, miningTravelDistance,
-    miningTravelTimeout, miningTravelWaypoints, rankMiningSites } from './mining-routes';
+import { coalTrucks, fishingGuildBank, miningBanks, miningDistance, miningResources, rankMiningSites } from './mining-routes';
 import { mineResources } from './tasks/mine-resources';
 
 test('every supported resource has both modes and resource-specific routes', () => {
@@ -23,28 +21,6 @@ test('every supported resource has both modes and resource-specific routes', () 
     expect(rankMiningSites('coal', 'bank', from, 61)[0]?.mine.name).toBe('Mining Guild');
     expect(rankMiningSites('iron', 'bank', from, 61)[0]?.mine.name)
         .not.toBe(rankMiningSites('iron', 'power', from, 61)[0]?.mine.name);
-    expect(miningTravelTimeout(378)).toBeGreaterThan(150000);
-    expect(miningTravelTimeout(8)).toBeLessThan(150000);
-});
-
-test('the Al Kharid mine and bank are reachable from the Lumbridge swamp without the toll gate', () => {
-    const swamp = { x: 3232, z: 3163 };
-    const mine = { x: 3300, z: 3301 };
-    for (const [from, to] of [[swamp, mine], [mine, swamp], [swamp, miningBanks.kharid], [miningBanks.kharid, swamp]] as const) {
-        const waypoints = miningTravelWaypoints(from, to);
-        expect(waypoints).toHaveLength(2);
-        let previous = from;
-        for (const point of [...waypoints, to]) {
-            const path = findLongPath(0, previous.x, previous.z, point.x, point.z);
-            expect(path.at(-1)).toMatchObject({ x: point.x, z: point.z });
-            expect(findDoorsAlongPath(path).some(door => miningDistance(door, alKharidTollGate) <= 1)).toBe(false);
-            previous = point;
-        }
-    }
-    const first = miningTravelWaypoints(swamp, mine)[0]!;
-    const path = findLongPath(0, swamp.x, swamp.z, first.x, first.z);
-    expect(miningPathDistance(swamp, path)).toBeGreaterThan(miningDistance(swamp, first));
-    expect(miningTravelWaypoints(miningBanks.kharid, mine)).toEqual([]);
 });
 
 for (const scenario of ['none', 'level-up', 'inactive', 'banked-upgrade', 'distant-rock'] as const) {
@@ -169,12 +145,8 @@ for (const scenario of ['none', 'level-up', 'inactive', 'banked-upgrade', 'dista
 }
 
 for (const firstBankFails of [false, true]) {
-    test(`setup resumes west of the toll gate with a bank fallback = ${firstBankFails}`, async () => {
+    test(`setup delegates toll routing to the SDK and tries another bank on failure = ${firstBankFails}`, async () => {
         const gate = { x: 3267, z: 3227 };
-        const road = [{ x: 3250, z: 3311 }, { x: 3275, z: 3306 }];
-        expect(miningTravelWaypoints(gate, miningBanks.kharid)).toMatchObject(road);
-        expect(miningTravelWaypoints(miningBanks.kharid, gate)).toMatchObject([...road].reverse());
-        expect(miningTravelDistance(gate, miningBanks.draynor)).toBeLessThan(miningTravelDistance(gate, miningBanks.kharid));
         const state = {
             inGame: true,
             player: { worldX: gate.x, worldZ: gate.z, level: 0, hp: 99, maxHp: 99, isDead: false },
@@ -185,26 +157,17 @@ for (const firstBankFails of [false, true]) {
         } as unknown as BotWorldState;
         const success = { success: true, message: '' };
         const walks: number[][] = [];
-        let dialoguesClosed = 0;
         const context = {
             sdk: {
                 getState: () => state,
                 getStateAge: () => 0,
-                sendCloseModal: async () => {
-                    dialoguesClosed++;
-                    state.dialog.isOpen = false;
-                    return success;
-                },
-                waitForCondition: async (check: (value: BotWorldState) => boolean) => {
-                    expect(check(state)).toBe(true);
-                    return state;
-                },
             },
             bot: {
-                walkTo: async (x: number, z: number) => {
-                    expect(state.dialog.isOpen).toBe(false);
-                    walks.push([x, z]);
+                walkTo: async (x: number, z: number, tolerance: number) => {
+                    walks.push([x, z, tolerance]);
                     if (firstBankFails && walks.length === 1) return { success: false, message: 'Path blocked' };
+                    expect(state.dialog.isOpen).toBe(true);
+                    state.dialog.isOpen = false;
                     state.player!.worldX = x;
                     state.player!.worldZ = z;
                     return success;
@@ -214,8 +177,8 @@ for (const firstBankFails of [false, true]) {
             },
         } as unknown as ScriptContext;
         await mineResources(context, 'mine-coal-bank', 6000);
-        expect(walks).toEqual(firstBankFails ? [[3092, 3243], [3253, 3420]] : [[3092, 3243]]);
-        expect(dialoguesClosed).toBe(1);
+        const { kharid, draynor } = miningBanks;
+        expect(walks).toEqual(firstBankFails ? [[kharid.x, kharid.z, 4], [draynor.x, draynor.z, 4]] : [[kharid.x, kharid.z, 4]]);
         expect(state.bank.isOpen).toBe(false);
     });
 }

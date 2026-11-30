@@ -1811,6 +1811,10 @@ export class BotSDK {
         if (this.config.pathfindingSocket) {
             return { success: false, waypoints: [], error: 'Shared pathfinding requires sendFindPath()' };
         }
+        return this.findLocalPath(destX, destZ, maxWaypoints);
+    }
+
+    private findLocalPath(destX: number, destZ: number, maxWaypoints: number): PathfindingResult {
         const state = this.getState();
         if (!state?.player) {
             return { success: false, waypoints: [], error: 'No player state available' };
@@ -1858,18 +1862,6 @@ export class BotSDK {
             lastWaypoint.x === destX &&
             lastWaypoint.z === destZ;
 
-        // Detect unreachable destinations: if the pathfinder couldn't reach the
-        // destination and the remaining distance is still very large, the target
-        // is likely on a different plane (underground areas share level 0 but use
-        // Z offsets of +6400, making them allocated but disconnected from the surface).
-        // The "just past a gate" case has a remaining distance of ~10-20 tiles, not hundreds.
-        if (!reachedDestination && waypoints.length > 0) {
-            const remainDist = Math.abs(lastWaypoint!.x - destX) + Math.abs(lastWaypoint!.z - destZ);
-            if (remainDist > 100) {
-                return { success: false, waypoints: [], error: `Destination (${destX}, ${destZ}) is unreachable — path ends ${remainDist} tiles away at (${lastWaypoint!.x}, ${lastWaypoint!.z}). The target may be underground or on a different plane that requires a ladder/stairs to access.` };
-            }
-        }
-
         return { success: true, waypoints, reachedDestination };
     }
 
@@ -1904,13 +1896,7 @@ export class BotSDK {
         const player = this.getState()?.player;
         if (!player) return { success: false, waypoints: [], error: 'No player state available' };
 
-        if (!this.config.pathfindingSocket) {
-            const result = this.findPath(destX, destZ, maxWaypoints);
-            const pathfinding = localPathfinding();
-            if (result.waypoints.length) result.doors = pathfinding.findDoorsAlongPath(result.waypoints);
-            else if (!result.error) result.destinationWalkable = pathfinding.isTileWalkable(player.level, destX, destZ);
-            return result;
-        }
+        if (!this.config.pathfindingSocket) return this.findLocalRoute(destX, destZ, maxWaypoints);
 
         try {
             const route = await requestPathfinding(this.config.pathfindingSocket, {
@@ -1924,8 +1910,21 @@ export class BotSDK {
             return { ...result, doors: route.doors, destinationWalkable: route.destinationWalkable };
         } catch (error) {
             if (!(error instanceof PathfindingServiceError)) throw error;
-            return { success: false, waypoints: [], error: error.message };
+            const fallback = this.findLocalRoute(destX, destZ, maxWaypoints);
+            if (fallback.waypoints.length || fallback.destinationWalkable === false) return fallback;
+            return { success: false, waypoints: [], error: error.message, reason: 'route_search_unavailable' };
         }
+    }
+
+    private findLocalRoute(destX: number, destZ: number, maxWaypoints: number): PathfindingResult {
+        const result = this.findLocalPath(destX, destZ, maxWaypoints);
+        const pathfinding = localPathfinding();
+        if (result.waypoints.length) result.doors = pathfinding.findDoorsAlongPath(result.waypoints);
+        else if (!result.error) {
+            const level = this.getState()?.player?.level;
+            if (level !== undefined) result.destinationWalkable = pathfinding.isTileWalkable(level, destX, destZ);
+        }
+        return result;
     }
 
     /** Check whether a walkable destination can be reached from the given tile. */
@@ -1936,11 +1935,15 @@ export class BotSDK {
         throwIfExecutionAborted();
         const blockedDoors = respectTemporaryDoorBlocks ? this.temporaryDoorBlocks.active() : undefined;
         if (this.config.pathfindingSocket) {
-            const route = await requestPathfinding(this.config.pathfindingSocket, {
-                type: 'route', level, srcX, srcZ, destX, destZ, maxWaypoints, blockedDoors,
-            });
-            const end = route.waypoints.at(-1);
-            return route.destinationWalkable && end?.x === destX && end.z === destZ;
+            try {
+                const route = await requestPathfinding(this.config.pathfindingSocket, {
+                    type: 'route', level, srcX, srcZ, destX, destZ, maxWaypoints, blockedDoors,
+                });
+                const end = route.waypoints.at(-1);
+                return route.destinationWalkable && end?.x === destX && end.z === destZ;
+            } catch (error) {
+                if (!(error instanceof PathfindingServiceError)) throw error;
+            }
         }
 
         const pathfinding = localPathfinding();

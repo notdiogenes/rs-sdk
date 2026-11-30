@@ -438,7 +438,7 @@ export interface PlanOpts {
     // synchronous in the packet loop: live, one bot spent 24,046 ms on an 8-tile (2929,2954)->(2925,2947) hop at the
     // Karamja stepping stones (the river splits the plane, so every portal within maxWalk got a failed search), twice, and the
     // bot sat frozen while the server ticked on. Past the cap the search stops and returns null (no route), which the
-    // caller already handles (mlDrive degrades to the single-level traveller). The null is cached like any no-route result.
+    // caller can retry with a broader budget or fall back to the shared walker.
     maxMs?: number;
     travel?: boolean;               // TRAVEL NETWORK: false = never weigh phase-4 `travel` rows against the plan (env NAV_TRAVEL=0)
 }
@@ -475,15 +475,18 @@ export function teleportLeg(t: TeleportDef): TeleportLeg {
     return { id: t.id, label: t.label, kind: t.kind, dest: { ...t.landing }, scatter: t.scatter, spellCom: t.spellCom, items: t.items ? [...t.items] : undefined, choice: t.choice, ...(t.itemOp !== undefined ? { itemOp: t.itemOp } : {}) };
 }
 
-export function planMultiLevel(from: Coord, to: Coord, opts: PlanOpts = {}): Leg[] | null {
+export function planMultiLevel(from: Coord, to: Coord, opts: PlanOpts = {}, onBudgetExhausted?: () => void): Leg[] | null {
     const run = () => (isV3(opts) ? withV3Cuts(() => v3Face(from, to, opts, planMultiLevelInner(from, to, opts))) : planMultiLevelInner(from, to, opts));
     if (!opts.maxMs || DEADLINE !== Infinity) return run();
     const t0 = Date.now();
     DEADLINE = t0 + opts.maxMs; capHit = false;
     try {
         const r = run();
-        if (capHit && capLogged++ < 20) console.log(`[navgrid] planMultiLevel (${from.level},${from.x},${from.z})->(${to.level},${to.x},${to.z}) capped at ${Date.now() - t0} ms (maxMs ${opts.maxMs}): no route`);
-        return capHit ? null : r;
+        if (overDeadline() && !r) {
+            onBudgetExhausted?.();
+            if (capLogged++ < 20) console.log(`[navgrid] planMultiLevel (${from.level},${from.x},${from.z})->(${to.level},${to.x},${to.z}) capped at ${Date.now() - t0} ms (maxMs ${opts.maxMs}): no route`);
+        }
+        return r;
     } finally { DEADLINE = Infinity; capHit = false; }
 }
 // NAV PHASE 3 (graph 'v3' only): a BLOCKED goal tile (a crate, a bookcase: "search" targets) is "arrived" within 1,
@@ -555,7 +558,7 @@ function planTravel(from: Coord, to: Coord, opts: PlanOpts, best: Leg[] | null):
         const c = planCost(pre) + (p.cost ?? TRAVEL_COST_TILES) - PORTAL_COST_TILES + planCost(rest);   // planCost(pre) counts the row as a portal
         if (c < bound) { bound = c; out = [...pre, ...rest]; }
     }
-    if (useCache && planCache.size < CACHE_MAX) planCache.set(k, out);
+    if (useCache && !overDeadline() && planCache.size < CACHE_MAX) planCache.set(k, out);
     return out;
 }
 // The legs from `from` to operating `p` (the last leg carries p as its portal): a direct same-plane approach, else the portal
@@ -603,7 +606,7 @@ function planMultiLevelBase(from: Coord, to: Coord, opts: PlanOpts): Leg[] | nul
         const c = tCost + planCost(rest);
         if (c < bound) { bound = c; best = [{ waypoints: [{ x: from.x, z: from.z }], teleport: teleportLeg(t) }, ...rest]; }
     }
-    if (useCache && planCache.size < CACHE_MAX) planCache.set(k, best);
+    if (useCache && !overDeadline() && planCache.size < CACHE_MAX) planCache.set(k, best);
     return best;
 }
 
@@ -632,7 +635,7 @@ function teleSubPlan(landing: Coord, to: Coord, opts: PlanOpts): Leg[] | null {
     } else {
         r = planWalk(landing, to, { ...opts, maxPortals: 1, cache: false });
     }
-    if (teleSubCache.size < CACHE_MAX) teleSubCache.set(k, r);
+    if (!overDeadline() && teleSubCache.size < CACHE_MAX) teleSubCache.set(k, r);
     return r;
 }
 
@@ -647,7 +650,7 @@ function planWalk(from: Coord, to: Coord, opts: PlanOpts): Leg[] | null {
     let minDepth = 1;
     if (ctx.gate) {
         const mp = minPortals(from, to, ctx.portals, opts.maxPortals ?? 3);
-        if (mp === null) { if (useCache && planCache.size < CACHE_MAX) planCache.set(k, null); return null; }
+        if (mp === null) { if (useCache && !overDeadline() && planCache.size < CACHE_MAX) planCache.set(k, null); return null; }
         minDepth = Math.max(1, mp);
     }
     const cheb = (ax: number, az: number, bx: number, bz: number) => Math.max(Math.abs(ax - bx), Math.abs(az - bz));
@@ -659,7 +662,7 @@ function planWalk(from: Coord, to: Coord, opts: PlanOpts): Leg[] | null {
     for (let depth = minDepth; depth <= (opts.maxPortals ?? 3) && !result && !overDeadline(); depth++) {
         result = plan(from, to, depth, opts.maxWalk ?? 700, new Set(), cheb, undefined, ctx);
     }
-    if (useCache && planCache.size < CACHE_MAX) planCache.set(k, result);
+    if (useCache && !overDeadline() && planCache.size < CACHE_MAX) planCache.set(k, result);
     return result;
 }
 

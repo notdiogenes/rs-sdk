@@ -140,12 +140,11 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
     async function walk(target: Tile & { name: string }, tolerance: number, label: string) {
         const { player } = current();
         const distance = Math.max(Math.abs(player.worldX - target.x), Math.abs(player.worldZ - target.z));
-        const timeout = Math.min(480_000, Math.max(120_000, 25_000 + distance * 1000));
         if (distance > tolerance) {
             reportTaskActivity(`Walking to ${target.name}`);
-            auditEvent('decision', 'fishing-walk', { target, distance, timeout });
+            auditEvent('decision', 'fishing-walk', { target, distance });
         }
-        await requireAction(label, bot.walkTo(target.x, target.z, tolerance, { timeout }));
+        await requireAction(label, bot.walkTo(target.x, target.z, tolerance));
     }
 
     function insideGuild(state: BotWorldState) {

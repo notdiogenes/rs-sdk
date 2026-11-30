@@ -76,7 +76,7 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
         requireSuccess(await bot.travelTo(tile, { tolerance }));
     }
     async function walk(x: number, z: number, tolerance: number) {
-        requireSuccess(await bot.walkTo(x, z, tolerance, { timeout: 45_000 }));
+        requireSuccess(await bot.walkTo(x, z, tolerance));
     }
     async function observedLoc(tile: { x: number; z: number }, ids: number[]) {
         const matches = (loc: { x: number; z: number; level: number; id: number }) =>
@@ -201,7 +201,7 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
     async function acquireKey() {
         if (count(brassKey.id)) return;
         phase('hill-giant-key', 'Checking the Brass key spawn');
-        const walked = await bot.walkTo(brassKey.x, brassKey.z, 1, { timeout: 45_000 });
+        const walked = await bot.walkTo(brassKey.x, brassKey.z, 1);
         currentPlayer();
         if (!walked.success) {
             auditEvent('result', 'hill-giant-key-unavailable', { reason: 'spawn-unreachable', message: walked.message });
@@ -331,7 +331,7 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
                 continue;
             }
             const [x, z] = huntingSpots[misses % huntingSpots.length]!;
-            const result = await bot.walkTo(x, z, 2, { timeout: 15_000 });
+            const result = await bot.walkTo(x, z, 2);
             await sdk.waitForTicks(2);
             auditEvent('setback', 'hill-giant-target-unavailable', { x, z, message: result.message, misses: ++misses });
             if (misses >= 18) throw new Error('No reachable Hill Giant after searching the dungeon');

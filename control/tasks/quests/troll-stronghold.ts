@@ -298,7 +298,7 @@ async function prepareDeparture(ctx: QuestContext) {
     await leaveTenzingHut(ctx);
     await leaveGnomeStronghold(ctx);
     await prepareQuestStep(ctx, {
-        bank: [2809, 3441], walkTimeout: null, slots: 4 + foodNeeded + Number(bankForPotion),
+        bank: [2809, 3441], slots: 4 + foodNeeded + Number(bankForPotion),
         keep: /climbing boots|coins|key|rune|weapon|lobster|shark|swordfish|tuna|trout|salmon|cake|prayer potion/i,
         withdraw: [
             { name: 'Coins', id: 995, count: coins },

@@ -17,15 +17,15 @@ const result = await runScript(async ctx => {
 
     await bot.closeInterface();
     questPhase('imp-prepare-beads', 'Checking for all four colored beads');
-    await prepareQuestStep(ctx, { withdraw: beads, walkTimeout: null, beforeBank: () => leaveWizardsTower(ctx, null) });
+    await prepareQuestStep(ctx, { withdraw: beads, beforeBank: () => leaveWizardsTower(ctx) });
     const missing = beads.filter(({ name }) => !sdk.findInventoryItem(itemNamed(name))).map(({ name }) => name);
     if (missing.length) throw new Error(`Imp Catcher needs one of each bead. Missing ${missing.join(', ')}.`);
 
     // The cellar is on plane zero too, but on a separate map.
-    if ((sdk.getState()?.player?.worldZ ?? 0) > 9000) await leaveWizardsTower(ctx, null);
+    if ((sdk.getState()?.player?.worldZ ?? 0) > 9000) await leaveWizardsTower(ctx);
     questPhase('imp-climb-tower', 'Climbing the Wizards’ Tower to Wizard Mizgog');
-    await climbWizardsTower(ctx, null);
-    await walk(ctx, 3104, 3162, 2, null);
+    await climbWizardsTower(ctx);
+    await walk(ctx, 3104, 3162, 2);
     if (readQuest(ctx, journal) === 'not-started') {
         questPhase('imp-start', 'Asking Wizard Mizgog about his lost beads');
         await talk(ctx, mizgog, [/^give me a quest!$/i, /^give me a quest please\.$/i]);
@@ -38,7 +38,7 @@ const result = await runScript(async ctx => {
     questLog('quest-complete', { quest, evidence: 'journal' });
     questPhase('imp-leave-tower', 'Returning to the ground floor of the Wizards’ Tower');
     await bot.closeInterface();
-    await leaveWizardsTower(ctx, null);
+    await leaveWizardsTower(ctx);
 }, { printState: false, timeout: 900_000 });
 
 if (!result.success) {
