@@ -1,5 +1,6 @@
-import { throwIfExecutionAborted } from '../execution-context';
+import { abortable, executionContext, throwIfExecutionAborted } from '../execution-context';
 import type { BotSDK } from '../index';
+import { sameWalkingRegion } from '../travel-route';
 import type { ActionResult, BotWorldState, NearbyLoc, NearbyNpc } from '../types';
 import type { Coord, Leg, Portal, PortalAction, TeleportLeg } from './levels';
 import { teleportById, teleportUsable } from './teleports';
@@ -47,15 +48,12 @@ class ToolkitRouteExecution {
             const before = this.sdk.getState();
             const start = tile(before);
             if (!this.active(before) || !start) return fail('Player state changed during toolkit travel.');
-            // The first waypoint is the planner's source. Remaining waypoints keep the walker
-            // on the chosen side of closed gates and wall crossings.
-            const waypoints = leg.waypoints.slice(1);
-            for (const point of waypoints) {
-                const walked = await this.walk({ ...point, level: start.level }, 0);
-                if (!walked.success) return walked;
-            }
+            const walked = await this.walkApproach(leg, start);
+            if (!walked.success || walked.reason === 'replan_landing') return walked;
             if (!leg.portal && !leg.teleport) continue;
             const current = this.sdk.getState();
+            const earlyLanding = this.approachLanding(leg.portal, start, current);
+            if (earlyLanding) return this.resumeFromApproachLanding(earlyLanding);
             const approach = tile(current);
             const intended = leg.waypoints.at(-1);
             if (!this.active(current) || !approach || !intended || !matches(approach, { ...intended, level: start.level })) {
@@ -63,7 +61,10 @@ class ToolkitRouteExecution {
             }
             const result = leg.portal ? await this.portal(leg.portal, current, approach)
                 : await this.teleport(leg.teleport!, current, approach);
-            if (!result.success) return result;
+            if (!result.success) {
+                const landed = this.approachLanding(leg.portal, start, this.sdk.getState());
+                return landed ? this.resumeFromApproachLanding(landed) : result;
+            }
             const landed = tile(this.sdk.getState());
             if (landed) this.report?.(`Landed at ${place(landed)}.`);
             if (!landed || leg.teleport && !matches(landed, leg.teleport.dest) ||
@@ -72,6 +73,60 @@ class ToolkitRouteExecution {
             }
         }
         return this.walk(destination, tolerance);
+    }
+
+    private approachLanding(portal: Portal | undefined, start: Coord, state: BotWorldState | null): Coord | undefined {
+        // Auto-opening an ordinary-looking door can trigger a portal before the
+        // planned interaction. Only recognise cross-region landings here.
+        if (!portal || sameWalkingRegion(start, portal.dest) || !this.active(state)) return;
+        const current = tile(state);
+        if (current && matches(current, portal.dest)) return current;
+    }
+
+    private resumeFromApproachLanding(landing: Coord): ActionResult {
+        this.report?.(`Landed at ${place(landing)} while approaching the transition. Replanning from the landing.`);
+        return { success: true, reason: 'replan_landing', message: 'Continue from the observed landing.' };
+    }
+
+    private async walkApproach(leg: Leg, start: Coord): Promise<ActionResult> {
+        const walk = async () => {
+            // Later waypoints keep the walker on the chosen side of closed gates.
+            for (const point of leg.waypoints.slice(1)) {
+                const result = await this.walk({ ...point, level: start.level }, 0);
+                if (!result.success) return result;
+            }
+            return done;
+        };
+        if (!leg.portal || sameWalkingRegion(start, leg.portal.dest)) return walk();
+
+        const parent = executionContext.getStore();
+        const landingReached = new AbortController();
+        const reason = new Error('Reached the portal landing during the approach.');
+        let landing: Coord | undefined;
+        const observe = (state: BotWorldState | null) => {
+            const arrived = this.approachLanding(leg.portal, start, state);
+            if (!arrived) return;
+            landing = arrived;
+            landingReached.abort(reason);
+        };
+        const unsubscribe = this.sdk.onStateUpdate(observe);
+        const signal = parent ? AbortSignal.any([parent.signal, landingReached.signal]) : landingReached.signal;
+        try {
+            observe(this.sdk.getState());
+            const result = await executionContext.run({ ...parent, signal }, () => {
+                throwIfExecutionAborted();
+                return abortable(walk());
+            });
+            throwIfExecutionAborted();
+            const landed = landing ?? this.approachLanding(leg.portal, start, this.sdk.getState());
+            return landed ? this.resumeFromApproachLanding(landed) : result;
+        } catch (error) {
+            throwIfExecutionAborted();
+            if (error !== reason || !landing) throw error;
+            return this.resumeFromApproachLanding(landing);
+        } finally {
+            unsubscribe();
+        }
     }
 
     private async lookup(level: number, x: number, z: number, locIds: readonly number[]): Promise<NearbyLoc | undefined> {
