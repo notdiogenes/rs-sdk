@@ -1,0 +1,83 @@
+import { expect, test } from 'bun:test';
+import { BotActions } from '../actions';
+import { BotSDK } from '../index';
+import { executeToolkitRoute } from '../navgrid/travel-executor';
+import type { Leg } from '../navgrid/levels';
+import type { BotWorldState } from '../types';
+
+const start = { x: 3166, z: 3222, level: 0 };
+const zanarisBank = { x: 3152, z: 9578, level: 0 };
+const staff = { id: 772, name: 'Dramen staff', slot: 0, count: 1, optionsWithIndex: [] };
+
+function travelFixture(at = start) {
+    const sdk = new BotSDK({ botUsername: 'toolkit-route-test' });
+    const state = {
+        inGame: true, tick: 100, gameMessages: [], inventory: [], equipment: [], skills: [], nearbyNpcs: [], nearbyLocs: [],
+        dialog: { isOpen: false, isWaiting: false, options: [] }, interface: { isOpen: false, interfaceId: 0, options: [] },
+        player: { worldX: at.x, worldZ: at.z, level: at.level, lifeId: 1, isDead: false },
+    } as unknown as BotWorldState;
+    const move = (to: typeof start) => {
+        Object.assign(state.player!, { worldX: to.x, worldZ: to.z, level: to.level });
+    };
+    Object.assign(sdk, {
+        getState: () => state,
+        async waitForCondition(ready: (s: BotWorldState) => boolean) {
+            if (!ready(state)) throw new Error('waitForCondition timed out');
+            return state;
+        },
+    });
+    const bot = new BotActions(sdk);
+    const walk = async (to: typeof start, _tolerance: number) => {
+        move(to);
+        return { success: true, message: 'Arrived.' };
+    };
+    Object.assign(bot, { _walkToRoute: (x: number, z: number, radius: number, level: number) => walk({ x, z, level }, radius) });
+    return { sdk, bot, state, move, walk };
+}
+
+test('travel from the reported tile enters Zanaris with the staff worn and reaches the bank', async () => {
+    const { sdk, bot, state, move } = travelFixture();
+    const opened: number[][] = [];
+    state.equipment = [staff];
+    Object.assign(sdk, {
+        async scanNearbyLocs() {
+            return [{ id: 2406, level: 0, x: 3202, z: 3169, reachable: true, optionsWithIndex: [{ opIndex: 1, text: 'Open' }] }];
+        },
+        async sendInteractLoc(x: number, z: number, id: number, op: number) {
+            expect([state.player?.worldX, state.player?.worldZ]).toEqual([3201, 3169]);
+            opened.push([x, z, id, op]);
+            move({ x: 3220, z: 9592, level: 0 });
+            return { success: true, message: 'Opened.' };
+        },
+    });
+    const diagnostics: string[] = [];
+    await expect(bot.travelTo(zanarisBank, { report: m => diagnostics.push(m) })).resolves.toMatchObject({ success: true });
+    expect(opened).toEqual([[3202, 3169, 2406, 1]]);
+    expect(state.player).toMatchObject({ worldX: 3152, worldZ: 9578, level: 0 });
+    expect(diagnostics).toContain('Landed at (3220, 9592) on floor 0.');
+}, 20_000);
+
+test('Zanaris entry is unavailable with a Dramen staff in the backpack only', async () => {
+    const { bot, state } = travelFixture();
+    state.inventory = [staff];
+    await expect(bot.travelTo(zanarisBank)).resolves.toMatchObject({ success: false, reason: 'no_path' });
+    expect(state.player).toMatchObject({ worldX: start.x, worldZ: start.z });
+}, 18_000);
+
+test('a spellbook teleport confirms a scattered landing and returns its position for replanning', async () => {
+    const { sdk, state, move, walk } = travelFixture();
+    state.skills = [{ name: 'Magic', level: 25, baseLevel: 25, experience: 0 }];
+    state.inventory = [554, 556, 563].map((id, slot) => ({ ...staff, id, slot, count: id === 556 ? 3 : 1 }));
+    const planned = { x: 3212, z: 3424, level: 0 };
+    const observed = { ...planned, x: planned.x + 3 };
+    Object.assign(sdk, { async sendClickComponent(id: number) {
+        expect(id).toBe(1164);
+        move(observed);
+        return { success: true, message: 'Cast.' };
+    } });
+    const legs: Leg[] = [{ waypoints: [start], teleport: { id: 'varrock', label: 'Varrock teleport', kind: 'spell',
+        dest: planned, scatter: 2, spellCom: 1164 } }];
+    await expect(executeToolkitRoute(sdk, state.player!, legs, zanarisBank, 0, walk))
+        .resolves.toMatchObject({ success: true, reason: 'replan_landing' });
+    expect(state.player).toMatchObject({ worldX: observed.x, worldZ: observed.z, level: observed.level });
+});

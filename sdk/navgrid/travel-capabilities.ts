@@ -1,0 +1,37 @@
+import type { BotWorldState } from '../types';
+import type { TransportCaps } from './levels';
+import type { TeleportCaps } from './teleports';
+
+// Quest keys used by the toolkit map to the game's quest journal components.
+const JOURNAL_COMPONENTS = {
+    biohazard: 7352, dragon: 7383, druidspirit: 8137, grandtree: 7361,
+    itwatchtower: 7349, legends: 7366, priestperil: 8115, regicide: 8576,
+    seaslug: 7374, tree: 7380, troll: 191, viking: 10115, waterfall: 7350,
+    zombiequeen: 7376, plague_city: 7372, watchtower: 7349, eadgars_ruse: 8679,
+};
+
+export function travelCapabilities(state: BotWorldState): { transports: TransportCaps; teleports: TeleportCaps } {
+    const backpack = state.inventory ?? [];
+    const equipment = state.equipment ?? [];
+    const counts: Record<number, number> = {};
+    for (const { id, count } of backpack) counts[id] = (counts[id] ?? 0) + count;
+    const items = [...new Set([...backpack, ...equipment].map(item => item.id))];
+    const worn = equipment.map(item => item.id);
+    const stats = Object.fromEntries((state.skills ?? []).map(skill => [skill.name.toLowerCase(), skill.level]));
+    const quests: string[] = [];
+    const questsStarted: string[] = [];
+    for (const [key, component] of Object.entries(JOURNAL_COMPONENTS)) {
+        const progress = state.questJournal?.[component];
+        if (progress === 'complete') quests.push(key);
+        else if (progress === 'in-progress') questsStarted.push(key);
+    }
+    const hasAxe = [...backpack, ...equipment].some(item => /\baxe$/i.test(item.name) && !/pickaxe$/i.test(item.name));
+    return {
+        transports: { items, worn, stats, coins: counts[995] ?? 0, hasAxe, quests, questsStarted },
+        teleports: {
+            magicLevel: stats.magic, worn, inv: counts,
+            quests: { plague_city: quests.includes('plague_city'), watchtower: quests.includes('watchtower'),
+                eadgars_ruse: quests.includes('eadgars_ruse') },
+        },
+    };
+}
