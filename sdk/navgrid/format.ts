@@ -14,7 +14,19 @@
 //
 // A cell is one byte: surface class in the low nibble, wall clearance in the high (unchanged from v1).
 // Runtime cell ids are `slot * 4096 + lz * 64 + lx`, i.e. offsets into the cell region.
-import { Surface } from './surface.js';
+export const enum Surface {
+    VOID = 0,  // no land at all - ocean, off-map
+    LAND = 1,  // ordinary walkable terrain (grass, floors)
+    PATH = 2,  // dirt track / city street - mildly preferred
+    ROAD = 3,  // real road surface - strongly preferred
+    WATER = 4, // water or lava - never walk
+    /**
+     * Standable (per collision) but no surface data: underground (z+6400) tiles without an
+     * underlay, and every standable tile on levels 1-3 (the worldmap only records level 0).
+     * Costs exactly like LAND/VOID; it only says "real floor, not void".
+     */
+    FLOOR = 5,
+}
 
 /** Mapsquare-aligned extent of sdk/collision-data.json (mx 28..56, mz 20..161), every level. */
 export const MIN_X = 1792;

@@ -28,9 +28,8 @@ import { BLOCKED_EDGES } from './blocked-tiles.js';
 import liveAccepted from './live-accepted-edges.json';
 import { addDirectedBlocks, reapplyDirectedBlocks } from './edge-blocks.js';
 import { sweepLiveLeaves } from './live-leaves.js';   // live open-door leaf walls (zone stream) expire here too
-import { Surface } from './surface.js';
 import {
-    NAVGRID_PATH, LEVELS, MX0, MZ0, MSQ_W, MSQ_H, CHUNK_SHIFT, CHUNK, UNDERGROUND_Z,
+    Surface, NAVGRID_PATH, LEVELS, MX0, MZ0, MSQ_W, MSQ_H, CHUNK_SHIFT, CHUNK, UNDERGROUND_Z,
     cellSurface, cellClearance, inBounds, squareKey, decodeNavgrid,
 } from './format.js';
 

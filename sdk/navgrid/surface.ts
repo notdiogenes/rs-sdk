@@ -4,6 +4,9 @@
 // grass, void). Collision tells us where we can step; surface tells us where we
 // *want* to step, and which zones are real land vs open ocean.
 import BZip2 from '../../server/engine/src/io/BZip2.js';
+import { Surface } from './format.js';
+
+export { Surface } from './format.js';
 
 // Floor type ids, from server/content/pack/flo.pack.
 export const ROAD_OVERLAYS = new Set([
@@ -73,20 +76,6 @@ function realMz(rawMz: number): { mz: number; overworld: boolean } {
     if (rawMz >= 144) return { mz: rawMz - 82, overworld: false };
     if (rawMz >= 70 && rawMz <= 76) return { mz: rawMz + 10, overworld: false };
     return { mz: rawMz, overworld: true };
-}
-
-export const enum Surface {
-    VOID = 0,  // no land at all - ocean, off-map
-    LAND = 1,  // ordinary walkable terrain (grass, floors)
-    PATH = 2,  // dirt track / city street - mildly preferred
-    ROAD = 3,  // real road surface - strongly preferred
-    WATER = 4, // water or lava - never walk
-    /**
-     * Standable (per collision) but no surface data: underground (z+6400) tiles without an
-     * underlay, and every standable tile on levels 1-3 (the worldmap only records level 0).
-     * Costs exactly like LAND/VOID; it only says "real floor, not void".
-     */
-    FLOOR = 5,
 }
 
 export interface SurfaceMap {
