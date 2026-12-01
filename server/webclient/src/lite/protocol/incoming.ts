@@ -353,6 +353,7 @@ export function dispatch(c: LiteClient, opcode: number, buf: Packet, psize: numb
         // ------------------------------------------------------------ entities
         case ServerProt.NPC_INFO: {
             getNpcPos(c, buf, psize);
+            c.notifyNpcUpdate();
             return;
         }
         case ServerProt.PLAYER_INFO: {

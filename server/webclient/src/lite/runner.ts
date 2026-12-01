@@ -48,6 +48,9 @@ type RunnerClient = Pick<LiteClient, 'getCredentials' | 'getMaxMessageLength' | 
     'findNpcIndexByExactName' | 'setOnBankUpdateCallback'> & {
     setOnGameTickCallback(cb: ((tick?: number) => void) | null): void;
     collectBotState(tick: number): BotWorldState | null;
+    setOnNpcUpdateCallback?: LiteClient['setOnNpcUpdateCallback'];
+    collectNpcAppearanceFrame?: LiteClient['collectNpcAppearanceFrame'];
+    flush?: LiteClient['flush'];
     interactNpc(index: number, option: number): ClientActionResult | Promise<ClientActionResult>;
 };
 
@@ -74,6 +77,7 @@ export class LiteGatewayRunner {
         expiresAt: number;
         checks: number;
         sending: boolean;
+        visibleAt?: number;
     };
     private lastScriptDispatchTick = -1;
     private inventoryCommand?: {
@@ -144,6 +148,9 @@ export class LiteGatewayRunner {
             this.sendState(true);
         });
 
+        this.client.setOnNpcUpdateCallback?.(() => {
+            this.tickNpcAppearance('npc-update');
+        });
         if (!this.session.asynchronousActions) this.ensureActionTimer();
     }
 
@@ -443,20 +450,34 @@ export class LiteGatewayRunner {
         this.tickNpcAppearance();
     }
 
-    private tickNpcAppearance(): void {
-        const watch = this.npcAppearance!;
-        if (watch.sending) return;
-        const finish = (result: ActionResult, tick = this.serverTick) => {
+    private tickNpcAppearance(trigger: 'npc-update' | 'game-frame' | 'client-timer' = 'client-timer'): void {
+        const now = performance.now();
+        const watch = this.npcAppearance;
+        if (!watch || watch.sending || !this.wsConnected || this.preventReconnect) return;
+        const finish = (result: ActionResult, tick = this.serverTick, visibilityToDispatchMs?: number) => {
             if (this.npcAppearance !== watch) return;
             this.npcAppearance = undefined;
-            this.finishAction(watch.entry, { ...result, data: { checks: watch.checks, tick } });
+            this.finishAction(watch.entry, { ...result, data: { checks: watch.checks, tick, trigger, visibilityToDispatchMs } },
+                trigger !== 'game-frame');
         };
-        const now = performance.now();
         if (now >= watch.expiresAt) {
             finish({ success: false, message: 'NPC did not become eligible during the attack window.', reason: 'window_elapsed' });
             return;
         }
-        const decision = npcAppearanceDecision(watch.action, watch.armed, this.lastState);
+        let frame;
+        try {
+            frame = this.client.collectNpcAppearanceFrame ?
+                this.client.collectNpcAppearanceFrame(watch.action.npcId, this.lastState) : this.lastState;
+        } catch {
+            finish({ success: false, message: 'Could not inspect the NPC scene.', reason: 'scene_unavailable' });
+            return;
+        }
+        if (frame?.nearbyNpcs.some(npc => npc.index === watch.action.npcIndex && npc.id === watch.action.npcId)) {
+            watch.visibleAt ??= now;
+        } else {
+            watch.visibleAt = undefined;
+        }
+        const decision = npcAppearanceDecision(watch.action, watch.armed, frame);
         if (decision.type === 'cancel') {
             finish({ success: false, message: 'NPC attack window was interrupted by a scene change or another target.', reason: 'interrupted' });
             return;
@@ -468,19 +489,27 @@ export class LiteGatewayRunner {
         watch.sending = true;
         const dispatchTick = this.serverTick;
         this.lastScriptDispatchTick = dispatchTick;
-        const result = this.client.interactNpc(watch.action.npcIndex, decision.option);
+        let result: ReturnType<RunnerClient['interactNpc']>;
+        try {
+            result = this.client.interactNpc(watch.action.npcIndex, decision.option);
+            if (!(result instanceof Promise) && result.success) this.client.flush?.();
+        } catch {
+            finish({ success: false, message: 'The client could not dispatch the attack.', reason: 'dispatch_failed' });
+            return;
+        }
+        const visibilityToDispatchMs = performance.now() - (watch.visibleAt ?? now);
         const acknowledge = (ack: ClientActionResult) => {
             watch.sending = false;
             if (canRetryNpcAppearance(ack)) return;
             finish(ack.success ? { success: true, message: 'Attack dispatched on NPC appearance.', phase: 'dispatch' }
-                : { success: false, message: 'The client rejected the attack.', reason: ack.reason }, dispatchTick);
+                : { success: false, message: 'The client rejected the attack.', reason: ack.reason }, dispatchTick, ack.success ? visibilityToDispatchMs : undefined);
         };
         if (result instanceof Promise) {
             void result.then(acknowledge, () => finish({ success: false, message: 'The client could not dispatch the attack.', reason: 'dispatch_failed' }));
         } else acknowledge(result);
     }
 
-    private finishAction(entry: QueuedBotAction, result: ActionResult): void {
+    private finishAction(entry: QueuedBotAction, result: ActionResult, publishState = true): void {
         if (this.actionQueue.active !== entry) return;
 
         const publishResult = this.actionQueue.isCurrentGeneration(entry);
@@ -490,7 +519,7 @@ export class LiteGatewayRunner {
         if (entry.actionId) {
             this.sendActionResult(entry.actionId, result);
         }
-        this.sendState();
+        if (publishState) this.sendState();
     }
 
     private sendActionResult(actionId: string, result: ActionResult): void {
@@ -564,6 +593,7 @@ export class LiteGatewayRunner {
         const state = this.client.collectBotState(this.serverTick);
         this.lastState = state;
         if (!state) return;
+        if (gameTick && this.session.asynchronousActions) this.tickNpcAppearance('game-frame');
         if (publishLocally) {
             const { tick, inGame, player, skills, inventory, equipment, questPoints, questJournal } = state;
             this.publish?.({

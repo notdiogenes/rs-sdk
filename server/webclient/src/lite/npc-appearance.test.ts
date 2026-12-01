@@ -1,7 +1,13 @@
+import './dom-shim.js';
 import { expect, test } from 'bun:test';
+import Packet from '#/io/Packet.js';
+import { ServerProt } from '#/io/ServerProt.js';
 import type { BotWorldState } from '#/bot/types.js';
 import type { BotActionQueue } from '#/bot/ActionQueue.js';
 import type { NpcAppearanceAttack } from '../../../../sdk/types';
+import { LiteClient } from './LiteClient.js';
+import { dispatch } from './protocol/incoming.js';
+import { npcAppearanceDecision, prepareNpcAppearanceAttack } from './npc-appearance.js';
 import { LiteGatewayRunner, type RunnerSession } from './runner.js';
 
 const action: NpcAppearanceAttack = {
@@ -13,15 +19,17 @@ const druid = {
     reachable: true, optionsWithIndex: [{ text: 'Attack', opIndex: 2 }],
 };
 
-function fixture() {
+function fixture(useNpcUpdate = false) {
     let frame = {
         tick: 100, inGame: true, nearbyNpcs: [],
         player: { worldX: 2562, worldZ: 3355, level: 0, lifeId: 1, combat: { inCombat: false } },
     } as unknown as BotWorldState;
     let onGameTick: ((tick?: number) => void) | null = null;
+    let onNpcUpdate: (() => void) | null = null;
     const attacks: number[][] = [];
+    const order: string[] = [];
     const session: RunnerSession = {
-        asynchronousActions: true,
+        asynchronousActions: !useNpcUpdate,
         stopped: new Promise(() => {}),
         stop() {},
         client: {
@@ -31,15 +39,27 @@ function fixture() {
             executeBotAction: () => { throw new Error('The watch should run locally'); },
             setOnBankUpdateCallback() {},
             setOnGameTickCallback(callback) { onGameTick = callback; },
-            collectBotState: () => frame,
+            collectBotState: () => {
+                order.push('collect full state');
+                return frame;
+            },
+            ...(useNpcUpdate ? {
+                setOnNpcUpdateCallback(callback: (() => void) | null) { onNpcUpdate = callback; },
+                collectNpcAppearanceFrame() {
+                    order.push('read decoded NPCs');
+                    return frame;
+                },
+                flush() { order.push('flush Attack'); },
+            } : {}),
             interactNpc(index: number, option: number) {
+                order.push('queue Attack');
                 attacks.push([index, option]);
                 return { success: true };
             },
         },
     };
     const runner = new LiteGatewayRunner(session, 'ws://localhost');
-    const messages: { type: string; result?: { success: boolean; reason?: string; data?: { checks: number; tick: number } } }[] = [];
+    const messages: { type: string; result?: { success: boolean; reason?: string; data?: { checks: number; tick: number; trigger: string; visibilityToDispatchMs?: number } } }[] = [];
     const internal = runner as unknown as {
         wsConnected: boolean;
         send(message: (typeof messages)[number]): void;
@@ -59,8 +79,13 @@ function fixture() {
     const watch = internal.npcAppearance!;
     const window = watch.expiresAt - watch.startsAt;
     watch.startsAt = 0;
+    const publishNpcs = (nearbyNpcs: BotWorldState['nearbyNpcs']) => {
+        frame = { ...frame, nearbyNpcs };
+        onNpcUpdate?.();
+    };
+    order.length = 0;
 
-    return { attacks, internal, messages, publish, window, frame };
+    return { attacks, internal, messages, publish, publishNpcs, window, frame, order, stop: () => runner.stop() };
 }
 
 test('the client checks each cycle but sends only once when the armed druid is visible', () => {
@@ -74,7 +99,7 @@ test('the client checks each cycle but sends only once when the armed druid is v
     internal.tick();
     expect(attacks).toEqual([[41, 2]]);
     expect(messages.find(message => message.type === 'actionResult')?.result).toMatchObject({
-        success: true, data: { checks: 51, tick: 103 },
+        success: true, data: { checks: 51, tick: 103, trigger: 'game-frame' },
     });
 });
 
@@ -96,4 +121,58 @@ test('the client yields the watch when another druid appears, the player moves, 
     expired.internal.tick();
     expect(expired.attacks).toEqual([]);
     expect(expired.messages.find(message => message.type === 'actionResult')?.result?.reason).toBe('window_elapsed');
+});
+
+
+test('the Bun NPC update sends and flushes Attack before collecting a full state or waiting for the timer', () => {
+    const run = fixture(true);
+    try {
+        run.publish({ tick: 103 });
+        expect(run.attacks).toEqual([]);
+        run.order.length = 0;
+        run.publishNpcs([druid] as BotWorldState['nearbyNpcs']);
+        expect(run.attacks).toEqual([[41, 2]]);
+        expect(run.order).toEqual(['read decoded NPCs', 'queue Attack', 'flush Attack', 'collect full state']);
+        const result = run.messages.find(message => message.type === 'actionResult')?.result;
+        expect(result).toMatchObject({ success: true, data: { tick: 103, trigger: 'npc-update' } });
+        expect(result?.data?.visibilityToDispatchMs).toBeGreaterThanOrEqual(0);
+        run.internal.tick();
+        expect(run.attacks).toEqual([[41, 2]]);
+    } finally {
+        run.stop();
+    }
+});
+
+test('the raw scene uses the decoded route tile and the current collision check', () => {
+    const { frame } = fixture();
+    const local = { routeX: [12], routeZ: [5], combatCycle: -1 };
+    const npc = { type: { id: 181, size: 1, op: [null, 'Attack'] }, routeX: [11], routeZ: [5],
+        combatCycle: -1, faceEntity: -1 };
+    let canReach = false;
+    const lite = {
+        localPlayer: local, loopCycle: 1, minusedlevel: 0, mapBuildBaseX: 2550, mapBuildBaseZ: 3350,
+        npcCount: 1, npcIds: [41], npc: { 41: npc },
+        statBaseLevel: [0, 0, 0, 99], statEffectiveLevel: [0, 0, 0, 99],
+        isInGame: () => true, isViewportInterfaceOpen: () => false, chatModalId: -1,
+        activate() {}, ensureCollision() {}, collision: [{ testLoc: () => canReach }],
+    } as unknown as LiteClient;
+    const raw = () => LiteClient.prototype.collectNpcAppearanceFrame.call(lite, action.npcId, frame);
+    const armed = prepareNpcAppearanceAttack(action, frame)!;
+    expect(npcAppearanceDecision(action, armed, raw())).toEqual({ type: 'wait' });
+    canReach = true;
+    expect(npcAppearanceDecision(action, armed, raw())).toEqual({ type: 'attack', option: 2 });
+    local.routeX[0] = 13;
+    expect(npcAppearanceDecision(action, armed, raw())).toEqual({ type: 'cancel' });
+});
+
+
+test('the NPC packet callback observes a slot only after its removal has been decoded', () => {
+    const scene = {
+        npcCount: 1, npcIds: [41], npc: { 41: { cycle: 1, type: {} } }, cycle: { value: 2 },
+        entityRemovalIds: [], entityUpdateIds: [], activate() {},
+        notifyNpcUpdate() { expect(this.npc[41]).toBeNull(); },
+    };
+    const packet = new Packet(Uint8Array.of(0));
+    dispatch(scene as unknown as LiteClient, ServerProt.NPC_INFO, packet, 1);
+    expect(scene.npcCount).toBe(0);
 });
