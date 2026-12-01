@@ -737,6 +737,15 @@ It does not import earlier dashboard events or cover standalone and primary
 `/v1` scripts. Requests are read-only and accept a dashboard session or a
 control Bearer credential.
 
+The shared SDK records positive hit observations (`combat-hit-observed`),
+visible defeats of recent targets (`combat-defeat-observed`), and Hitpoints XP
+gains (`combat-xp-gained`). The observations come from the client and may include
+damage by another player attacking the same target. Worlds running the bundled
+engine can set `COMBAT_AUDIT_MESSAGES=1` to send private combat credit messages.
+Those produce `combat-hit` for positive damage credited by the engine and
+`combat-kill` for the credited player at death. NPC kill credit follows the
+engine's highest-damage rule. The `damage` field on a kill is the credited total.
+
 In Fleet Desk, open **Audit history** from the toolbar to browse the fleet, or
 open **Diagnostics and audit history** from a bot's card to filter to that bot.
 Both open **Insights** for phase time, outcomes, throughput, setbacks, and daily

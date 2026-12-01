@@ -13,6 +13,7 @@ import { NpcIteratorType } from '#/engine/entity/NpcIteratorType.js';
 import { NpcMode } from '#/engine/entity/NpcMode.js';
 import { NpcStat } from '#/engine/entity/NpcStat.js';
 import Obj from '#/engine/entity/Obj.js';
+import { combatAuditEnabled, sendCombatOutcome } from '#/engine/entity/tracking/CombatAudit.js';
 import { recordKill } from '#/engine/entity/tracking/KillLedger.js';
 import { NpcHuntAllCommandIterator, NpcIterator } from '#/engine/script/ScriptIterators.js';
 import { ScriptOpcode } from '#/engine/script/ScriptOpcode.js';
@@ -98,7 +99,9 @@ const NpcOps: CommandHandlers = {
         // scripted despawn. heroPoints is still intact here — it's only
         // cleared on respawn — so the loot-credit rule (findHero) and the
         // full damage split are recordable at this chokepoint.
-        if (npc.levels[NpcStat.HITPOINTS] === 0) {
+        if (npc.isActive && npc.levels[NpcStat.HITPOINTS] === 0) {
+            const heroHash = npc.heroPoints.findHero();
+            const hero = heroHash === -1n ? undefined : World.getPlayerByHash64(heroHash);
             const contributors = [...npc.heroPoints]
                 .filter(h => h && h.hash64 !== -1n && h.points > 0)
                 .sort((a, b) => b.points - a.points)
@@ -107,12 +110,14 @@ const NpcOps: CommandHandlers = {
                 tick: World.currentTick,
                 npcId: type.id,
                 npcName: type.debugname ?? type.name,
-                killer: contributors[0]?.username ?? null,
+                killer: hero?.username ?? null,
                 contributors,
                 x: npc.x,
                 z: npc.z,
                 level: npc.level
             });
+            if (hero) sendCombatOutcome(hero, World.currentTick, 'kill', 'npc', npc, npc.nid, type.id,
+                type.name ?? type.debugname ?? '', npc.heroPoints.find(entry => entry.hash64 === heroHash)?.points ?? 0);
         }
         World.removeNpc(npc, type.respawnrate);
     },
@@ -514,7 +519,14 @@ const NpcOps: CommandHandlers = {
 
     // https://x.com/JagexAsh/status/1704492467226091853
     [ScriptOpcode.NPC_HEROPOINTS]: state => {
-        state.activeNpc.heroPoints.addHero(state.activePlayer.hash64, check(state.popInt(), NumberNotNull));
+        const player = state.activePlayer;
+        const npc = state.activeNpc;
+        const damage = check(state.popInt(), NumberNotNull);
+        npc.heroPoints.addHero(player.hash64, damage);
+        if (combatAuditEnabled && damage > 0) {
+            const type = NpcType.get(npc.type);
+            sendCombatOutcome(player, World.currentTick, 'hit', 'npc', npc, npc.nid, npc.type, type.name ?? type.debugname ?? '', damage);
+        }
     },
 
     // https://x.com/JagexAsh/status/1780932943038345562

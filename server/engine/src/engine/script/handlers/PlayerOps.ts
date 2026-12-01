@@ -11,6 +11,7 @@ import { Interaction } from '#/engine/entity/Interaction.js';
 import Player from '#/engine/entity/Player.js';
 import { PlayerQueueType, ScriptArgument } from '#/engine/entity/PlayerQueueRequest.js';
 import { PlayerStat } from '#/engine/entity/PlayerStat.js';
+import { combatAuditEnabled, sendCombatOutcome } from '#/engine/entity/tracking/CombatAudit.js';
 import { findPath } from '#/engine/GameMap.js';
 import { PlayerHuntAllCommandIterator } from '#/engine/script/ScriptIterators.js';
 import { ScriptOpcode } from '#/engine/script/ScriptOpcode.js';
@@ -827,7 +828,14 @@ const PlayerOps: CommandHandlers = {
             return;
         }
 
+        const wasAlive = player.levels[PlayerStat.HITPOINTS] > 0;
         player.applyDamage(amount, type);
+        if (combatAuditEnabled && wasAlive && player.levels[PlayerStat.HITPOINTS] === 0) {
+            const heroHash = player.heroPoints.findHero();
+            const hero = heroHash === -1n ? undefined : World.getPlayerByHash64(heroHash);
+            if (hero && hero !== player) sendCombatOutcome(hero, World.currentTick, 'kill', 'player', player, player.slot, null,
+                player.username, player.heroPoints.find(entry => entry.hash64 === heroHash)?.points ?? 0);
+        }
     },
 
     [ScriptOpcode.IF_ADDRESUMEBUTTON]: state => {
@@ -1232,6 +1240,7 @@ const PlayerOps: CommandHandlers = {
         }
 
         toPlayer.heroPoints.addHero(fromPlayer.hash64, damage);
+        sendCombatOutcome(fromPlayer, World.currentTick, 'hit', 'player', toPlayer, toPlayer.slot, null, toPlayer.username, damage);
     },
 
     // https://x.com/JagexAsh/status/1806246992797921391

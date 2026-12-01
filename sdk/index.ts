@@ -1,4 +1,5 @@
 import { auditAction, auditDispatch, auditEnabled, auditEvent, auditFeedback, auditFrame } from './audit-trace';
+import { createCombatAudit } from './combat-audit';
 import type { GEState } from './ge-types';
 export type { GEState, GEOffer, GEOfferRequest, GEActionResult } from './ge-types';
 import { MarketClient, type GEAvailability, type MarketItems, type MarketQuote, type MarketHistory, type MarketItemsOptions, type MarketItemOptions, type MarketHistoryOptions } from './market';
@@ -245,6 +246,7 @@ export class BotSDK {
             showChat: config.showChat ?? true
         };
         this.sdkClientId = `sdk-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        if (auditEnabled) this.onStateUpdate(createCombatAudit());
     }
 
     // ============ Connection ============
