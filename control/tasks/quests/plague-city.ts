@@ -1,4 +1,4 @@
-import { auditEvent } from '../../../sdk/audit-trace';
+import { auditEvent, auditFrame } from '../../../sdk/audit-trace';
 import { freeRunes, RUNE } from '../../../sdk/navgrid/teleports';
 import type { GroundItem } from '../../../sdk/types';
 import { reportTaskActivity } from '../../dashboard-task-activity';
@@ -8,6 +8,9 @@ import { runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 // Sewer and rescue route adapted from the Stun Toolkit's q-plague-city.ts.
 const journal = 7372;
 const mud = [2566, 3331] as const;
+const edmondGarden = [2568, 3334] as const;
+const edmondHouseInterior = [2571, 3333] as const;
+const edmond = /^edmond$/i;
 const pipe = [2530, 9701] as const;
 const houseDoor = [2533, 3272] as const;
 const elenaGate = [2539, 9672] as const;
@@ -400,9 +403,35 @@ export async function crossElenaCell(ctx: QuestContext, entering: boolean) {
     throw new Error(entering ? 'Could not unlock and enter Elena’s cell.' : 'Could not leave Elena’s cell.');
 }
 
+export async function talkToSurfaceEdmond(ctx: QuestContext, choices: RegExp[] = []) {
+    const { bot, sdk } = ctx;
+    let message = 'Edmond was not observed';
+    // The house is reachable through the door at (2570, 3333). An exact interior
+    // destination lets travel open that door even when Edmond is close across a wall.
+    for (const [x, z] of [edmondGarden, edmondHouseInterior, edmondGarden]) {
+        await travel(ctx, x, z, 0);
+        const target = sdk.findNearbyNpc(edmond);
+        if (target && target.reachable !== false) {
+            const conversation = await bot.talkTo(target);
+            if (conversation.success || sdk.getDialog()?.isOpen) {
+                auditEvent('milestone', 'quest-dialogue', { npc: edmond.source });
+                await continueDialog(ctx, choices);
+                return;
+            }
+            message = conversation.message;
+        } else {
+            message = target ? 'Edmond was visible but unreachable from the approach tile' : 'Edmond was not observed';
+        }
+        auditEvent('setback', 'plague-city-edmond-approach', {
+            approach: { x, z }, message, state: auditFrame(sdk.getState()),
+            target: target && { index: target.index, x: target.x, z: target.z, reachable: target.reachable },
+        });
+    }
+    throw new Error(`Could not talk to Edmond after checking the garden and house: ${message}`);
+}
+
 async function plagueCity(ctx: QuestContext) {
     const { bot, sdk } = ctx;
-    const edmond = (choices: RegExp[] = []) => talkAt(ctx, 2568, 3334, /^edmond$/i, choices);
     const present = (id: number) => hasItem(ctx, id);
     const refresh = async () => stage(await getPage(ctx));
     let progress = await refresh();
@@ -412,7 +441,7 @@ async function plagueCity(ctx: QuestContext) {
         await prepareSupplies(ctx, progress);
         if (!progress) {
             questPhase('plague-city-start', 'Speaking with Edmond about his missing daughter');
-            await edmond([/what.s happened to her/i, /can i help find her/i]);
+            await talkToSurfaceEdmond(ctx, [/what.s happened to her/i, /can i help find her/i]);
             progress = await refresh();
         }
         if (progress < 2) {
@@ -426,7 +455,7 @@ async function plagueCity(ctx: QuestContext) {
         if (progress < 3) {
             questPhase('plague-city-dig-instructions', 'Speaking to Edmond about softening the soil');
             for (let attempt = 0; attempt < 2 && progress < 3; attempt++) {
-                await edmond();
+                await talkToSurfaceEdmond(ctx);
                 progress = await refresh();
             }
             if (progress < 3) throw new Error('The journal still says to speak to Edmond before pouring water.');
@@ -467,7 +496,7 @@ async function plagueCity(ctx: QuestContext) {
         }
         if (progress === 9) {
             questPhase('plague-city-open-grill', 'Getting Edmond to pull the grill off the sewer pipe');
-            await talkAt(ctx, 2535, 9719, /^edmond$/i, []);
+            await talkAt(ctx, 2535, 9719, edmond);
         }
         if (!sdk.findEquipmentItem(mask)) {
             const equipped = await bot.equipItem(mask);
@@ -541,7 +570,7 @@ async function plagueCity(ctx: QuestContext) {
     if (inWest(ctx)) await cross(ctx, [2529, 3303], [2543, 2544], () => inSewer(ctx), [2530, 3303]);
     if (inSewer(ctx)) await cross(ctx, [2561, 9738], [2533], () => !inSewer(ctx));
     await prepareQuestStep(ctx, { ...supplies, slots: 1 });
-    await edmond();
+    await talkToSurfaceEdmond(ctx);
     const reward = await sdk.waitForCondition(state => state.inventory.some(item => item.id === 1505), 10_000);
     const scroll = reward.inventory.find(item => item.id === 1505)!;
     questPhase('plague-city-scroll', 'Reading Edmond’s scroll to learn Ardougne Teleport');
