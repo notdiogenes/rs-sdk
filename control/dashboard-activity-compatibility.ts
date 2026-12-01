@@ -56,6 +56,7 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
         if (changed === script) return true;
         if (changed === 'quests/dragon-slayer.ts') return dragonScripts.has(script);
         if (scripts.has(changed)) return false;
+        if (changed === 'chaos-druid-respawns.ts') return script === 'kill-chaos-druids.ts';
         if (changed === 'bank-stock.ts') return ['mine-resources.ts', 'fish-sharks.ts', 'smelt-mithril-falador.ts'].includes(script);
         if (changed === 'adventure.ts') return usesAdventure(script);
         if (changed === 'mithril-smithing-training.ts') return script === 'smelt-mithril-falador.ts';
