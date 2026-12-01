@@ -109,7 +109,7 @@ jobs:
       - name: Type-check, test, and verify generated docs
         run: |
           bun run check
-          bun test control/tasks/quests/shared.test.ts control/tasks/quests/troll-stronghold-pass.test.ts
+          bun test control/tasks/quests/shared.test.ts control/tasks/quests/troll-stronghold-pass.test.ts control/tasks/quests/plague-city-edmond.test.ts
 
   pathfinder:
     runs-on: ubuntu-latest
