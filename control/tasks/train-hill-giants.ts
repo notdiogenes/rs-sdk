@@ -1,8 +1,8 @@
 import { countItems } from '../../sdk/action-quantity';
 import { auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
-import { withExecutionDeadline } from '../../sdk/execution-context';
+import { throwIfExecutionAborted, withExecutionDeadline } from '../../sdk/execution-context';
 import { runScript, type ScriptContext } from '../../sdk/runner';
-import type { BotWorldState, GroundItem, NearbyNpc } from '../../sdk/types';
+import type { BotWorldState, GroundItem, NearbyLoc, NearbyNpc } from '../../sdk/types';
 import { bankLocations } from '../bank-locations';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { meleeEquipmentUpgrades, stackableLoot } from '../melee-equipment';
@@ -11,6 +11,10 @@ import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpo
 
 const trainingBank = { ...bankLocations.west, level: 0 };
 const edgevilleTrapdoor = { x: 3097, z: 3468, level: 0 };
+// The wall on the south edge makes the tile immediately south of the trapdoor unusable.
+const edgevilleApproach = { x: 3096, z: 3468, level: 0 };
+const closedTrapdoor = 1568;
+const openTrapdoor = 1570;
 const edgevilleLadder = { x: 3096, z: 9867 };
 const shedDoor = { x: 3115, z: 3450 };
 const shedLadder = { x: 3116, z: 3452 };
@@ -179,6 +183,87 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
         });
         if (!supplies().length) throw new Error(`${trainingBank.name} has no usable food for Hill Giants`);
     }
+    async function enterEdgevilleDungeon() {
+        const atApproach = (p: Player) => p.level === edgevilleApproach.level &&
+            p.worldX === edgevilleApproach.x && p.worldZ === edgevilleApproach.z;
+        const landed = (state: BotWorldState) => !!state.player && underground(state.player);
+        const trapdoorIn = (state: BotWorldState | null | undefined) => state?.nearbyLocs.find(loc =>
+            loc.level === edgevilleTrapdoor.level && loc.x === edgevilleTrapdoor.x && loc.z === edgevilleTrapdoor.z &&
+            (loc.id === closedTrapdoor || loc.id === openTrapdoor));
+        async function observe(predicate: (state: BotWorldState) => boolean, timeout: number) {
+            const state = await sdk.waitForCondition(next => !next.inGame || !next.player || next.player.isDead ||
+                next.player.lifeId !== lifeId || predicate(next), timeout, { expectedTimeout: true }).catch(error => {
+                throwIfExecutionAborted();
+                if (error instanceof Error && error.message === 'waitForCondition timed out') return null;
+                throw error;
+            });
+            currentPlayer();
+            return state;
+        }
+        async function settleAtApproach() {
+            const walked = await bot.travelTo(edgevilleApproach, { tolerance: 0 });
+            if (!walked.success) return walked.message;
+            const p = currentPlayer();
+            if (!atApproach(p)) return 'Travel ended away from the west approach tile';
+            // Arrival can be reported while the last walk command is still in flight.
+            const tick = sdk.getState()!.tick;
+            const settled = await observe(next => !atApproach(next.player!) || next.tick >= tick + 2, 5000);
+            if (!settled) return 'Could not verify the west approach tile over two game ticks';
+            if (!atApproach(currentPlayer())) return 'Moved off the west approach tile while settling';
+        }
+        async function operate(loc: NearbyLoc, option: RegExp, confirmed: (state: BotWorldState) => boolean,
+            timeout: number, missingEffect: string): Promise<BotWorldState | string> {
+            const op = loc.optionsWithIndex.find(candidate => option.test(candidate.text));
+            if (!op) return `Trapdoor ${loc.id} did not offer ${option.source}`;
+            if (!atApproach(currentPlayer())) return 'Moved off the west approach tile before interacting';
+            const before = sdk.getState()!;
+            const cursor = before.gameMessages.reduce((last, msg) => Math.max(last, msg.observationId ?? msg.tick), -1);
+            const reachError = (state: BotWorldState) => state.gameMessages.find(msg => msg.type === 0 && !msg.sender &&
+                (msg.observationId ?? msg.tick) > cursor && /can't reach|cannot reach/i.test(msg.text));
+            const sent = await sdk.sendInteractLoc(loc.x, loc.z, loc.id, op.opIndex);
+            if (!sent.success) return sent.message;
+            const state = await observe(next => confirmed(next) || !!reachError(next), timeout);
+            if (state && confirmed(state)) return state;
+            return (state && reachError(state)?.text) || missingEffect;
+        }
+        async function attempt(): Promise<BotWorldState | string> {
+            await bot.dismissBlockingUI();
+            if (underground(currentPlayer())) return sdk.getState()!;
+            const approachError = await settleAtApproach();
+            if (approachError) return approachError;
+            let trapdoor = trapdoorIn(sdk.getState()) ?? await observedLoc(edgevilleTrapdoor, [closedTrapdoor, openTrapdoor]);
+            if (trapdoor?.id === closedTrapdoor) {
+                const opened = await operate(trapdoor, /^open$/i, next => trapdoorIn(next)?.id === openTrapdoor,
+                    5000, 'Open was dispatched but the open trapdoor was not observed');
+                if (typeof opened === 'string') return opened;
+                const climbApproachError = await settleAtApproach();
+                if (climbApproachError) return climbApproachError;
+                trapdoor = trapdoorIn(sdk.getState()) ?? await observedLoc(edgevilleTrapdoor, [openTrapdoor]);
+            }
+            if (trapdoor?.id !== openTrapdoor) return 'The open trapdoor was not observed';
+            return operate(trapdoor, /^climb-down$/i, landed, 8000, 'Climb-down was dispatched but no underground landing was observed');
+        }
+
+        let failure = '';
+        for (let attemptNumber = 1; attemptNumber <= 2; attemptNumber++) {
+            const result = await attempt();
+            const p = currentPlayer();
+            if (underground(p)) {
+                auditEvent('milestone', 'hill-giant-entered', {
+                    loc: { ...edgevilleTrapdoor, id: openTrapdoor }, after: auditFrame(sdk.getState()),
+                });
+                return;
+            }
+            const state = sdk.getState();
+            const trapdoor = trapdoorIn(state);
+            const message = typeof result === 'string' ? result : 'The player returned to the surface after the landing check';
+            failure = `${message} (last tile ${p.worldX}, ${p.worldZ}, floor ${p.level}; trapdoor ${trapdoor?.id ?? 'not observed'})`;
+            auditEvent('setback', 'hill-giant-edgeville-approach-failed', {
+                attempt: attemptNumber, message, locId: trapdoor?.id, after: auditFrame(state),
+            });
+        }
+        throw new Error(`Could not enter Edgeville Dungeon after retrying the west approach: ${failure}`);
+    }
     async function enterDungeon() {
         if (underground(currentPlayer())) return;
         if (count(brassKey.id)) {
@@ -189,13 +274,7 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
             return;
         }
         phase('hill-giant-edgeville-entry', 'Entering the dungeon through the Edgeville ruins');
-        await travel(edgevilleTrapdoor, 1);
-        const closed = await observedLoc(edgevilleTrapdoor, [1568]);
-        if (closed) {
-            const result = await bot.interactLoc(closed, 1);
-            if (!result.success && !await observedLoc(edgevilleTrapdoor, [1570])) throw new Error(result.message);
-        }
-        await transition(edgevilleTrapdoor, 1570, true);
+        await enterEdgevilleDungeon();
         await acquireKey();
     }
     async function acquireKey() {
