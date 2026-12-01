@@ -116,6 +116,10 @@ export const activityCatalog = {
     'druidic-ritual': {
         label: 'Druidic Ritual', category: 'Quests', usage: 'once', script: 'quests/druidic-ritual.ts', journal: 7355,
     },
+    'dwarf-cannon': {
+        label: 'Dwarf Cannon', category: 'Quests', usage: 'once', script: 'quests/dwarf-cannon.ts', journal: 7356,
+        verification: 'unverified',
+    },
     'witchs-house': {
         label: 'Witch’s House', category: 'Quests', usage: 'once', script: 'quests/witchs-house.ts', journal: 7351,
     },

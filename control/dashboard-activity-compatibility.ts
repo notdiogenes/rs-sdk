@@ -28,7 +28,8 @@ const questCombat = new Set(['quests/dragon-slayer.ts', 'quests/lost-city.ts']);
 const dragonScripts = new Set(['quests/dragon-slayer.ts', 'quests/dragon-maze-recovery.ts']);
 const burthorpeQuests = ['quests/death-plateau.ts', 'quests/troll-stronghold.ts'];
 const toolkitQuestScripts = new Set(['quests/witchs-potion.ts', 'quests/demon-slayer.ts', 'quests/knights-sword.ts',
-    'quests/pirates-treasure.ts', 'quests/prince-ali-rescue.ts', 'quests/shield-of-arrav.ts', 'quests/plague-city.ts', ...burthorpeQuests]);
+    'quests/pirates-treasure.ts', 'quests/prince-ali-rescue.ts', 'quests/shield-of-arrav.ts', 'quests/plague-city.ts',
+    'quests/dwarf-cannon.ts', ...burthorpeQuests]);
 
 export function activityAffected(task: ActivityId, paths: readonly string[]): boolean {
     if (!isActivity(task)) return true;
@@ -44,7 +45,8 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
         if (path === 'control/dashboard-task-activity.ts') return true;
         if (path === 'control/dashboard-pickpocket-activity.ts') return usesAdventure(script);
         if (path === 'control/bank-locations.ts') {
-            return category === 'Mining' || category === 'Fishing' || category === 'Smithing' || usesMeleeEquipment(script);
+            return category === 'Mining' || category === 'Fishing' || category === 'Smithing' ||
+                usesMeleeEquipment(script) || script === 'quests/dwarf-cannon.ts';
         }
         if (path === 'control/task-update-safety.ts' || path === 'control/tasks/update-checkpoint.ts') return checkpointScripts.has(script);
         if (path === 'control/dashboard-worker-policy.ts' || path === 'control/dashboard-task-policy.ts') return true;
