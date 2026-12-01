@@ -624,7 +624,17 @@ export interface BotWorldState {
 
 // ============ Action Types ============
 
+export type NpcAppearanceAttack = {
+    type: 'attackNpcOnAppearance';
+    npcIndex: number;
+    npcId: number;
+    spawn: { x: number; z: number; level: number };
+    expectedTick: number;
+    reason: string;
+};
+
 export type BotAction =
+    | NpcAppearanceAttack
     | { type: 'none'; reason: string }
     | { type: 'wait'; reason: string; ticks?: number }
     | { type: 'talkToNpc'; npcIndex: number; reason: string }

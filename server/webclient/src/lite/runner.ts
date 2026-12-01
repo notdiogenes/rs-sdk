@@ -12,6 +12,8 @@
 
 import { fileURLToPath } from 'node:url';
 
+import { canRetryNpcAppearance, npcAppearanceDecision, prepareNpcAppearanceAttack } from './npc-appearance.js';
+import type { NpcAppearanceAttack } from '../../../../sdk/types';
 import { OutdatedClientError } from './net/login-config.js';
 import type { SessionEnd, SessionOptions } from './session.js';
 import type { ActionResult } from '#/bot/ActionExecutor.js';
@@ -31,6 +33,7 @@ import {
 
 const TICK_MS = 20; // matches the browser draw loop that drives BotOverlay.tick()
 const RECONNECT_MS = 3000;
+const NPC_APPEARANCE_WINDOW_MS = 1000;
 const INVENTORY_TIMEOUT_MS = 4500;
 
 export type LiteRunnerMessage = FleetBankFrame | FleetStateFrame | InventoryReply | { type: 'inventory-ready' };
@@ -61,6 +64,17 @@ export class LiteGatewayRunner {
     private waitTicks = 0;
     private serverTick = 0;
     private lastGameTickAt = -Infinity;
+    private gameTickMs = 400;
+    private lastState: BotWorldState | null = null;
+    private npcAppearance?: {
+        action: NpcAppearanceAttack;
+        entry: QueuedBotAction;
+        armed: NonNullable<ReturnType<typeof prepareNpcAppearanceAttack>>;
+        startsAt: number;
+        expiresAt: number;
+        checks: number;
+        sending: boolean;
+    };
     private lastScriptDispatchTick = -1;
     private inventoryCommand?: {
         request: InventoryRequest;
@@ -102,8 +116,14 @@ export class LiteGatewayRunner {
         // State collection and action execution go through the client, which
         // activates this bot's interface table first - see LiteClient.activate.
         this.client.setOnGameTickCallback(tick => {
-            this.serverTick = tick ?? this.serverTick + 1;
-            this.lastGameTickAt = performance.now();
+            const now = performance.now();
+            const nextTick = tick ?? this.serverTick + 1;
+            const elapsed = now - this.lastGameTickAt;
+            if (nextTick === this.serverTick + 1 && elapsed >= 15 && elapsed <= 1200) {
+                this.gameTickMs = this.gameTickMs * 0.8 + elapsed * 0.2;
+            }
+            this.serverTick = nextTick;
+            this.lastGameTickAt = now;
             // Reuse the previous authoritative one-item policy snapshot and
             // probe the newly decoded raw NPC table before full state
             // collection. This puts KBD op2 ahead of reachability, nearby
@@ -185,6 +205,11 @@ export class LiteGatewayRunner {
             if (this.ws !== socket) return;
             this.wsConnected = false;
             this.ws = null;
+            if (this.npcAppearance) {
+                this.actionQueue.complete(this.npcAppearance.entry);
+                this.npcAppearance = undefined;
+            }
+            this.lastState = null;
             this.scheduleReconnect();
         };
         socket.onerror = () => { /* onclose follows */ };
@@ -336,6 +361,7 @@ export class LiteGatewayRunner {
 
         const activeExpired = this.actionQueue.expireActive();
         if (activeExpired) {
+            if (this.npcAppearance?.entry === activeExpired) this.npcAppearance = undefined;
             // `expireActive` releases the queue first, so bypass finishAction's
             // identity guard and report a bounded failure to the controller.
             if (this.actionQueue.isCurrentGeneration(activeExpired) && activeExpired.actionId) {
@@ -350,6 +376,10 @@ export class LiteGatewayRunner {
         }
 
         if (this.tickInventory()) return;
+        if (this.npcAppearance) {
+            this.tickNpcAppearance();
+            return;
+        }
 
         if (this.waitTicks > 0) {
             this.waitTicks--;
@@ -374,6 +404,10 @@ export class LiteGatewayRunner {
         }
 
         const action = queued.action;
+        if (action.type === 'attackNpcOnAppearance') {
+            this.armNpcAppearance(queued, action);
+            return;
+        }
         this.lastScriptDispatchTick = this.serverTick;
         const resultOrPromise = this.client.executeBotAction(action);
 
@@ -390,6 +424,60 @@ export class LiteGatewayRunner {
                 success: false, message: 'Action execution failed', phase: 'completion', reason: 'execution_error'
             }));
         } else complete(resultOrPromise);
+    }
+
+    private armNpcAppearance(entry: QueuedBotAction, action: NpcAppearanceAttack): void {
+        const now = performance.now();
+        const ticksAway = action.expectedTick - this.serverTick;
+        const armed = prepareNpcAppearanceAttack(action, this.lastState);
+        if (!armed || !Number.isSafeInteger(action.npcIndex) || action.npcIndex < 0 ||
+            !Number.isSafeInteger(action.npcId) || action.npcId < 0 || !Number.isSafeInteger(ticksAway) ||
+            ticksAway < 0 || ticksAway > 3 || now - this.lastGameTickAt > 1200) {
+            this.finishAction(entry, { success: false, message: 'NPC attack window is no longer eligible.', reason: 'not_eligible' });
+            return;
+        }
+        const predictedAt = this.lastGameTickAt + ticksAway * this.gameTickMs;
+        const startsAt = Math.max(now, predictedAt - NPC_APPEARANCE_WINDOW_MS);
+        this.npcAppearance = { action, entry, armed, startsAt,
+            expiresAt: startsAt + NPC_APPEARANCE_WINDOW_MS + TICK_MS, checks: 0, sending: false };
+        this.tickNpcAppearance();
+    }
+
+    private tickNpcAppearance(): void {
+        const watch = this.npcAppearance!;
+        if (watch.sending) return;
+        const finish = (result: ActionResult, tick = this.serverTick) => {
+            if (this.npcAppearance !== watch) return;
+            this.npcAppearance = undefined;
+            this.finishAction(watch.entry, { ...result, data: { checks: watch.checks, tick } });
+        };
+        const now = performance.now();
+        if (now >= watch.expiresAt) {
+            finish({ success: false, message: 'NPC did not become eligible during the attack window.', reason: 'window_elapsed' });
+            return;
+        }
+        const decision = npcAppearanceDecision(watch.action, watch.armed, this.lastState);
+        if (decision.type === 'cancel') {
+            finish({ success: false, message: 'NPC attack window was interrupted by a scene change or another target.', reason: 'interrupted' });
+            return;
+        }
+        if (now < watch.startsAt) return;
+        watch.checks++;
+        if (decision.type === 'wait') return;
+
+        watch.sending = true;
+        const dispatchTick = this.serverTick;
+        this.lastScriptDispatchTick = dispatchTick;
+        const result = this.client.interactNpc(watch.action.npcIndex, decision.option);
+        const acknowledge = (ack: ClientActionResult) => {
+            watch.sending = false;
+            if (canRetryNpcAppearance(ack)) return;
+            finish(ack.success ? { success: true, message: 'Attack dispatched on NPC appearance.', phase: 'dispatch' }
+                : { success: false, message: 'The client rejected the attack.', reason: ack.reason }, dispatchTick);
+        };
+        if (result instanceof Promise) {
+            void result.then(acknowledge, () => finish({ success: false, message: 'The client could not dispatch the attack.', reason: 'dispatch_failed' }));
+        } else acknowledge(result);
     }
 
     private finishAction(entry: QueuedBotAction, result: ActionResult): void {
@@ -474,6 +562,7 @@ export class LiteGatewayRunner {
         const publishLocally = gameTick && this.publish !== undefined;
         if (!this.wsConnected && !publishLocally) return;
         const state = this.client.collectBotState(this.serverTick);
+        this.lastState = state;
         if (!state) return;
         if (publishLocally) {
             const { tick, inGame, player, skills, inventory, equipment, questPoints, questJournal } = state;
