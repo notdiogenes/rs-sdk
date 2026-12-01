@@ -4,6 +4,8 @@ import type { BankItem, BotWorldState, CombatStyleState, GroundItem, InventoryIt
 import { nextWork, parseSteps } from './dashboard-plan';
 import { taskEnvironment } from './dashboard-worker-policy';
 import { meleeEquipmentUpgrades, meleeWeaponScore, stackableLoot } from './melee-equipment';
+import { trackChaosDruidRespawns, type DruidRespawn } from './tasks/chaos-druid-respawns';
+import { killChaosDruids } from './tasks/kill-chaos-druids';
 import { trainHillGiants } from './tasks/train-hill-giants';
 import { meleeTargetSkills, meleeTrainingStyle, parseMeleeGoal } from './melee-training';
 import { trainCows } from './tasks/train-cows';
@@ -498,4 +500,86 @@ test('Hill Giants trains without a Brass key and retries the spawn on its next k
     expect(calls.filter(call => ['wait for key', 'unlock shed', 1570, 1754, 1755].includes(call)))
         .toEqual([1570, 'wait for key', 1755, 1570, 'wait for key']);
     expect(inventory.some(item => item.id === 983)).toBe(false);
+});
+
+test('Chaos druid spawn times use each observed removal and ignore breaks in tower visibility', () => {
+    const observations: DruidRespawn[] = [];
+    const tracker = trackChaosDruidRespawns(observation => observations.push(observation));
+    const west = { index: 3, x: 2561, z: 3355 };
+    const east = { index: 4, x: 2563, z: 3358 };
+    tracker.observe(100, [{ ...west, z: 3357 }, east]);
+    for (let tick = 101; tick <= 149; tick++) {
+        tracker.observe(tick, [
+            ...(tick >= 140 ? [west] : []),
+            ...(tick < 114 || tick >= 149 ? [east] : []),
+        ]);
+    }
+    expect(observations).toEqual([
+        { ...west, tick: 140, respawnTicks: 39 },
+        { ...east, tick: 149, respawnTicks: 35 },
+    ]);
+    tracker.observe(150, [west]);
+    tracker.observe(151, []);
+    expect(tracker.next(179)).toBeUndefined();
+    expect(tracker.next(180)).toMatchObject({
+        index: east.index, expectedAt: 185, spawn: { stand: { x: 2563, z: 3357 } },
+    });
+    tracker.observe(152);
+    tracker.observe(188, [east]);
+    expect(tracker.next(189)).toBeUndefined();
+    expect(observations).toHaveLength(2);
+});
+
+test('Chaos druid farming stands beside the spawn and attacks on its first visible publication', async () => {
+    let game = world(skills(50, 50, 50, 60));
+    game.player!.worldX = 2564;
+    game.player!.worldZ = 3358;
+    const npc = { id: 181, index: 41, x: 2561, z: 3355, distance: 1, hp: 20, inCombat: true } as NearbyNpc;
+    game.tick = 100;
+    game.nearbyNpcs = [npc];
+    let listener: ((frame: BotWorldState) => void) | undefined;
+    let publicationsAtSpawn = 0;
+    const actions: string[] = [];
+    const finished = new Error('Observed first attack');
+    const context = {
+        sdk: {
+            waitForReady() {}, getState: () => game, getStateAge: () => 0,
+            getSkill: () => ({ baseLevel: 60 }), getInventory: () => [], getGroundItems: () => [],
+            onStateUpdate(callback: typeof listener) {
+                listener = callback;
+                return () => { listener = undefined; };
+            },
+            waitForCondition(check: (frame: BotWorldState) => boolean) {
+                for (let attempts = 0; attempts < 100; attempts++) {
+                    if (check(game)) return game;
+                    if (game.tick === 178) {
+                        publicationsAtSpawn++;
+                        game = { ...game, nearbyNpcs: [{ ...npc, inCombat: false }] };
+                    } else {
+                        const tick = game.tick + 1;
+                        game = { ...game, tick, nearbyNpcs: tick === 139 ? [npc] : [] };
+                    }
+                    listener?.(game);
+                }
+                throw new Error('Did not observe requested state');
+            },
+        },
+        bot: {
+            walkTo(x: number, z: number, tolerance: number) {
+                actions.push(`walk ${x},${z} tolerance ${tolerance} at ${game.tick}`);
+                game.player!.worldX = x;
+                game.player!.worldZ = z;
+                return { success: true };
+            },
+            attack(target: NearbyNpc) {
+                actions.push(`attack ${target.index} at ${game.tick}`);
+                expect(game.nearbyNpcs).toContain(target);
+                throw finished;
+            },
+        },
+    } as unknown as ScriptContext;
+    await expect(killChaosDruids(context)).rejects.toBe(finished);
+    expect(actions).toEqual(['walk 2561,3356 tolerance 0 at 173', 'attack 41 at 178']);
+    expect(publicationsAtSpawn).toBe(1);
+    expect(listener).toBeUndefined();
 });
