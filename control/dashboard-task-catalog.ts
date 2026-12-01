@@ -196,6 +196,10 @@ export const activityCatalog = {
         finishModes: ['minutes', 'level', 'melee-levels', 'forever'],
         requirements: [level('Hitpoints', 15)], trains: ['Attack', 'Strength', 'Defence'],
     },
+    'kill-chaos-druids': {
+        label: 'Kill Chaos druids in Ardougne', category: 'Combat', usage: 'repeatable', script: 'kill-chaos-druids.ts',
+        finishModes: ['minutes', 'forever'], requirements: [level('Thieving', 46)], trains: ['Attack', 'Strength', 'Defence'],
+    },
     'pickpocket-men': pickpocket('Men'),
     'pickpocket-guards': pickpocket('Guards', level('Thieving', 40)),
     'pickpocket-knights': pickpocket('Ardougne Knights', level('Thieving', 55)),
