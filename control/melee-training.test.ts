@@ -4,7 +4,7 @@ import type { BankItem, BotWorldState, CombatStyleState, GroundItem, InventoryIt
 import { nextWork, parseSteps } from './dashboard-plan';
 import { taskEnvironment } from './dashboard-worker-policy';
 import { meleeEquipmentUpgrades, meleeWeaponScore, stackableLoot } from './melee-equipment';
-import { trackChaosDruidRespawns, type DruidRespawn } from './tasks/chaos-druid-respawns';
+import { planDruidSpawn, trackChaosDruidRespawns, type DruidRespawn } from './tasks/chaos-druid-respawns';
 import { tileDistance, towerFloor, towerRoute } from './tasks/chaos-druid-tower';
 import { killChaosDruids } from './tasks/kill-chaos-druids';
 import { trainHillGiants } from './tasks/train-hill-giants';
@@ -521,14 +521,36 @@ test('Chaos druid spawn times use each observed removal and ignore breaks in tow
     ]);
     tracker.observe(150, [west]);
     tracker.observe(151, []);
-    expect(tracker.upcoming(179)).toEqual([]);
-    expect(tracker.upcoming(180)[0]).toMatchObject({
-        index: east.index, expectedAt: 185, spawn: { stand: { x: 2563, z: 3357 } },
+    expect(tracker.upcoming(151).find(prediction => prediction.index === east.index)).toMatchObject({
+        index: east.index, expectedAt: 185, earliestAt: 183, latestAt: 187, spawn: { stand: { x: 2563, z: 3357 } },
     });
+    expect(tracker.upcoming(188).some(prediction => prediction.index === east.index)).toBe(false);
     tracker.observe(152);
     tracker.observe(188, [east]);
     expect(tracker.upcoming(189)).toEqual([]);
     expect(observations).toHaveLength(2);
+});
+
+test('druid spawn predictions use recent intervals from each slot', () => {
+    const tracker = trackChaosDruidRespawns(() => {});
+    const west = { index: 3, x: 2561, z: 3355 };
+    const returns = new Set([100, 135, 171, 209]);
+    for (let tick = 100; tick <= 210; tick++) tracker.observe(tick, returns.has(tick) ? [west] : []);
+    expect(tracker.upcoming(210)[0]).toMatchObject({ expectedAt: 245, earliestAt: 243, latestAt: 248 });
+    expect(tracker.upcoming(249)).toHaveLength(0);
+});
+
+test('druid planning budgets the logged staging cadence and keeps a viable commitment', () => {
+    const from = { x: 2561, z: 3356 };
+    const east = { index: 6061, expectedAt: 10186, earliestAt: 10184, latestAt: 10188,
+        spawn: { x: 2563, z: 3358, stand: { x: 2563, z: 3357 } } };
+    const west = { index: 6055, expectedAt: 10185, earliestAt: 10183, latestAt: 10187,
+        spawn: { x: 2561, z: 3355, stand: from } };
+    expect(planDruidSpawn(from, 10176, [east])).toBeUndefined();
+    const plan = planDruidSpawn(from, 10177, [east]);
+    expect(plan).toMatchObject({ index: east.index, arrivesAt: 10183, route: [{ x: 2561, z: 3357 }, { x: 2562, z: 3357 }, east.spawn.stand] });
+    expect(planDruidSpawn(from, 10182, [east, west], plan)?.index).toBe(east.index);
+    expect(planDruidSpawn(from, 10183, [east, west], plan)?.index).toBe(west.index);
 });
 
 test('the tower attack route for the incident stays inside and ends next to the druid', () => {
@@ -545,7 +567,7 @@ test('the tower attack route for the incident stays inside and ends next to the 
     expect(towerRoute(start, { x: 2562, z: 3356 })).toBeUndefined();
 });
 
-function towerFixture(spawnDuringWalk = false) {
+function towerFixture(spawnDuringWalk?: 'adjacent' | 'distant') {
     let game = world(skills(50, 50, 50, 60));
     game.player!.worldX = 2564;
     game.player!.worldZ = 3355;
@@ -592,9 +614,9 @@ function towerFixture(spawnDuringWalk = false) {
                 expect(towerFloor(x, z)).toBe(true);
                 expect(running).toBe(false);
                 actions.push(`walk ${x},${z} at ${game.tick}`);
-                game = { ...game, tick: game.tick + 1,
+                game = { ...game, tick: game.tick + 2,
                     player: { ...game.player!, worldX: x, worldZ: z },
-                    nearbyNpcs: spawnDuringWalk ? occupants : [] };
+                    nearbyNpcs: spawnDuringWalk === 'adjacent' ? occupants : spawnDuringWalk === 'distant' ? occupants.slice(1) : [] };
                 listener?.(game);
                 return { success: true };
             },
@@ -614,7 +636,7 @@ function towerFixture(spawnDuringWalk = false) {
 test('Chaos druid farming stands beside the spawn and attacks on its first visible publication', async () => {
     const fixture = towerFixture();
     await expect(killChaosDruids(fixture.context)).rejects.toBe(fixture.finished);
-    expect(fixture.actions).toEqual(['walk 2563,3355 at 173', 'walk 2562,3355 at 174', 'attack 41 at 178']);
+    expect(fixture.actions).toEqual(['walk 2563,3355 at 171', 'walk 2562,3355 at 173', 'attack 41 at 178']);
     expect(fixture.publications()).toBe(1);
     expect(fixture.listener()).toBeUndefined();
 });
@@ -642,15 +664,15 @@ test('Chaos druid farming picks up herbs with different item IDs', async () => {
     expect(ground.map(item => item.name)).toEqual(['Bronze longsword']);
 });
 
-test('Chaos druid farming stops staging when two other druids appear and attacks the nearer one', async () => {
-    const fixture = towerFixture(true);
+test('Chaos druid farming yields staging to an already adjacent target', async () => {
+    const fixture = towerFixture('adjacent');
     await expect(killChaosDruids(fixture.context)).rejects.toBe(fixture.finished);
-    expect(fixture.actions).toEqual(['walk 2563,3355 at 173', 'attack 42 at 174']);
+    expect(fixture.actions).toEqual(['walk 2563,3355 at 171', 'attack 42 at 173']);
     expect(fixture.listener()).toBeUndefined();
 });
 
 test('the tower script arms the adjacent druid before its predicted return', async () => {
-    const fixture = towerFixture();
+    const fixture = towerFixture('distant');
     const armed: unknown[][] = [];
     fixture.context.sdk.sendAttackNpcOnAppearance = async (...parameters) => {
         armed.push(parameters);
@@ -658,6 +680,6 @@ test('the tower script arms the adjacent druid before its predicted return', asy
         throw fixture.finished;
     };
     await expect(killChaosDruids(fixture.context)).rejects.toBe(fixture.finished);
-    expect(armed).toEqual([[41, 181, { x: 2561, z: 3355, level: 0 }, 178]]);
-    expect(fixture.actions).toEqual(['walk 2563,3355 at 173', 'walk 2562,3355 at 174']);
+    expect(armed).toEqual([[41, 181, { x: 2561, z: 3355, level: 0 }, 178, { startTick: 175, throughTick: 180 }]]);
+    expect(fixture.actions).toEqual(['walk 2563,3355 at 171', 'walk 2562,3355 at 173']);
 });

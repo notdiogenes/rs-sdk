@@ -1,3 +1,5 @@
+import { tileDistance, towerRoute, type TowerTile } from './chaos-druid-tower';
+
 // Ground-floor Ardougne spawns in m40_52.jm2. Each waiting tile is one cardinal step away.
 const spawns = [
     { x: 2561, z: 3355, stand: { x: 2561, z: 3356 } },
@@ -6,8 +8,8 @@ const spawns = [
     { x: 2563, z: 3358, stand: { x: 2563, z: 3357 } },
 ];
 
-const preparationTicks = 5;
-const lateTicks = 3;
+const sampleSize = 5;
+const stagingTicksPerStep = 2;
 
 type Spawn = (typeof spawns)[number];
 type DruidTile = { index: number; x: number; z: number };
@@ -16,7 +18,7 @@ type Observation = {
     removedAt?: number;
     returnedAt?: number;
     spawn?: Spawn;
-    respawnTicks?: number;
+    intervals?: number[];
 };
 
 export type DruidRespawn = {
@@ -26,6 +28,32 @@ export type DruidRespawn = {
     tick: number;
     respawnTicks: number;
 };
+
+export type DruidPrediction = {
+    index: number;
+    spawn: Spawn;
+    expectedAt: number;
+    earliestAt: number;
+    latestAt: number;
+};
+
+export function planDruidSpawn(from: TowerTile, tick: number, predictions: readonly DruidPrediction[], committed?: DruidPrediction) {
+    const reachable = predictions.flatMap(prediction => {
+        const { spawn } = prediction;
+        const route = tileDistance(from, spawn) === 0 ? towerRoute(from, spawn.stand) : towerRoute(from, spawn, 1);
+        if (!route) return [];
+        const travelTicks = route.length * stagingTicksPerStep;
+        const arrivesAt = tick + travelTicks;
+        if (arrivesAt > prediction.latestAt) return [];
+        return [{ ...prediction, route, arrivesAt, departAt: prediction.earliestAt - travelTicks - 1 }];
+    });
+    const retained = reachable.find(plan => plan.index === committed?.index && plan.expectedAt === committed.expectedAt);
+    if (retained) return retained;
+    const next = reachable.sort((a, b) =>
+        Number(a.arrivesAt > a.expectedAt) - Number(b.arrivesAt > b.expectedAt) ||
+        a.expectedAt - b.expectedAt || a.route.length - b.route.length)[0];
+    return next && next.departAt <= tick ? next : undefined;
+}
 
 export function trackChaosDruidRespawns(onRespawn: (observation: DruidRespawn) => void) {
     const druids = new Map<number, Observation>();
@@ -73,18 +101,20 @@ export function trackChaosDruidRespawns(onRespawn: (observation: DruidRespawn) =
             druid.returnedAt = tick;
             if (!spawn) continue;
             druid.spawn = spawn;
-            druid.respawnTicks = elapsed;
+            druid.intervals = [...(druid.intervals ?? []).slice(1 - sampleSize), elapsed];
             onRespawn({ index: npc.index, x: spawn.x, z: spawn.z, tick, respawnTicks: elapsed });
         }
     }
 
     function upcoming(tick: number) {
-        const upcoming = [];
+        const upcoming: DruidPrediction[] = [];
         for (const [index, druid] of druids) {
-            if (!druid.spawn || druid.removedAt === undefined || druid.respawnTicks === undefined) continue;
-            const expectedAt = druid.removedAt + druid.respawnTicks;
-            if (expectedAt - tick > preparationTicks || tick - expectedAt > lateTicks) continue;
-            upcoming.push({ index, spawn: druid.spawn, expectedAt });
+            if (!druid.spawn || druid.removedAt === undefined || !druid.intervals?.length) continue;
+            const sorted = druid.intervals.toSorted((a, b) => a - b);
+            const median = sorted[Math.floor(sorted.length / 2)]!;
+            const earliestAt = druid.removedAt + Math.min(median - 2, sorted[0]! - 1);
+            const latestAt = druid.removedAt + Math.max(median + 2, sorted.at(-1)! + 1);
+            if (tick <= latestAt) upcoming.push({ index, spawn: druid.spawn, expectedAt: druid.removedAt + median, earliestAt, latestAt });
         }
         return upcoming;
     }

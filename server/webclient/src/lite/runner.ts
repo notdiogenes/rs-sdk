@@ -34,6 +34,8 @@ import {
 const TICK_MS = 20; // matches the browser draw loop that drives BotOverlay.tick()
 const RECONNECT_MS = 3000;
 const NPC_APPEARANCE_WINDOW_MS = 1000;
+const NPC_APPEARANCE_MAX_TICKS = 32;
+const NPC_APPEARANCE_STALE_MS = 1200;
 const INVENTORY_TIMEOUT_MS = 4500;
 
 export type LiteRunnerMessage = FleetBankFrame | FleetStateFrame | InventoryReply | { type: 'inventory-ready' };
@@ -73,8 +75,7 @@ export class LiteGatewayRunner {
         action: NpcAppearanceAttack;
         entry: QueuedBotAction;
         armed: NonNullable<ReturnType<typeof prepareNpcAppearanceAttack>>;
-        startsAt: number;
-        expiresAt: number;
+        timing: { startsAt: number; expiresAt: number } | { throughTick: number };
         checks: number;
         sending: boolean;
         visibleAt?: number;
@@ -436,17 +437,24 @@ export class LiteGatewayRunner {
     private armNpcAppearance(entry: QueuedBotAction, action: NpcAppearanceAttack): void {
         const now = performance.now();
         const ticksAway = action.expectedTick - this.serverTick;
+        const window = action.window;
+        const withinWindow = window ?
+            Number.isSafeInteger(window.startTick) && Number.isSafeInteger(window.throughTick) &&
+            window.startTick <= this.serverTick && this.serverTick <= window.throughTick &&
+            window.startTick <= action.expectedTick && action.expectedTick <= window.throughTick &&
+            window.throughTick - window.startTick <= NPC_APPEARANCE_MAX_TICKS : ticksAway >= 0 && ticksAway <= 3;
         const armed = prepareNpcAppearanceAttack(action, this.lastState);
         if (!armed || !Number.isSafeInteger(action.npcIndex) || action.npcIndex < 0 ||
             !Number.isSafeInteger(action.npcId) || action.npcId < 0 || !Number.isSafeInteger(ticksAway) ||
-            ticksAway < 0 || ticksAway > 3 || now - this.lastGameTickAt > 1200) {
+            !withinWindow || now - this.lastGameTickAt > NPC_APPEARANCE_STALE_MS) {
             this.finishAction(entry, { success: false, message: 'NPC attack window is no longer eligible.', reason: 'not_eligible' });
             return;
         }
         const predictedAt = this.lastGameTickAt + ticksAway * this.gameTickMs;
         const startsAt = Math.max(now, predictedAt - NPC_APPEARANCE_WINDOW_MS);
-        this.npcAppearance = { action, entry, armed, startsAt,
-            expiresAt: startsAt + NPC_APPEARANCE_WINDOW_MS + TICK_MS, checks: 0, sending: false };
+        const timing = window ? { throughTick: window.throughTick } :
+            { startsAt, expiresAt: startsAt + NPC_APPEARANCE_WINDOW_MS + TICK_MS };
+        this.npcAppearance = { action, entry, armed, timing, checks: 0, sending: false };
         this.tickNpcAppearance();
     }
 
@@ -460,7 +468,12 @@ export class LiteGatewayRunner {
             this.finishAction(watch.entry, { ...result, data: { checks: watch.checks, tick, trigger, visibilityToDispatchMs } },
                 trigger !== 'game-frame');
         };
-        if (now >= watch.expiresAt) {
+        const timing = watch.timing;
+        if ('throughTick' in timing && now - this.lastGameTickAt > NPC_APPEARANCE_STALE_MS) {
+            finish({ success: false, message: 'Game updates stopped during the attack window.', reason: 'scene_unavailable' });
+            return;
+        }
+        if ('throughTick' in timing ? this.serverTick > timing.throughTick : now >= timing.expiresAt) {
             finish({ success: false, message: 'NPC did not become eligible during the attack window.', reason: 'window_elapsed' });
             return;
         }
@@ -482,7 +495,7 @@ export class LiteGatewayRunner {
             finish({ success: false, message: 'NPC attack window was interrupted by a scene change or another target.', reason: 'interrupted' });
             return;
         }
-        if (now < watch.startsAt) return;
+        if ('startsAt' in timing && now < timing.startsAt) return;
         watch.checks++;
         if (decision.type === 'wait') return;
 
