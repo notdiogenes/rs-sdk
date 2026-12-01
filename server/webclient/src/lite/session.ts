@@ -1,9 +1,7 @@
-// One bot session: bootstrap the cache, log in, and pump packets on a timer.
+// One bot session: bootstrap the cache, log in, and pump game packets.
 //
-// The loop is deliberately dumb compared to GameShell.run(): there is no redraw
-// to pace against, so we just drain the socket every LOOP_MS. The 274 server
-// ticks at 300-600ms, so 20ms polling is far below the noise floor while costing
-// almost nothing.
+// The 20ms client clock drives animations, keepalives, and idle detection.
+// Sessions can also wake their packet decoder as soon as socket data arrives.
 //
 // Death policy. A session that ends never resumes itself - reconnecting is the
 // caller's call, because it owns whatever state was mid-flight. What this file
@@ -49,6 +47,8 @@ export interface SessionOptions {
     shareLocIndex?: boolean;
     /** Keep static cache tables in place while another session is using them. */
     preserveCache?: boolean;
+    /** Wake the Bun packet decoder when game socket data arrives. */
+    socketWakeup?: boolean;
     /** Abort a login or stop it before it opens a game connection. */
     signal?: AbortSignal;
     quiet?: boolean;
@@ -181,6 +181,15 @@ export async function startSession(opts: SessionOptions): Promise<LiteSession> {
         profanityFilter: opts.profanityFilter,
     });
 
+    return { client, ...startLitePacketLoop(client, connection, opts) };
+}
+
+type PacketLoopClient = Pick<LiteClient,
+    'isLoggedOut' | 'isInGame' | 'pumpPackets' | 'writeOpcode' | 'flush' | 'tickCycle' | 'packetsReceived'>;
+type PacketLoopConnection = { stream: Pick<GameConnection['stream'], 'setOnReadable'>; close(): void };
+
+export function startLitePacketLoop(client: PacketLoopClient, connection: PacketLoopConnection,
+    { username, onEnd, socketWakeup }: Pick<SessionOptions, 'username' | 'onEnd' | 'socketWakeup'>): Pick<LiteSession, 'stop' | 'stopped'> {
     let running = true;
     let cycles = 0;
     let idle = 0;
@@ -190,8 +199,18 @@ export async function startSession(opts: SessionOptions): Promise<LiteSession> {
         resolveStopped = resolve;
     });
 
+    let dataReady = false;
+    let resumeLoop: (() => void) | undefined;
+    if (socketWakeup) {
+        connection.stream.setOnReadable(() => {
+            dataReady = true;
+            resumeLoop?.();
+        });
+    }
+
     const loop = async (): Promise<void> => {
         let end: SessionEnd = { reason: 'stopped' };
+        let nextCycleAt = performance.now();
 
         while (running) {
             if (client.isLoggedOut()) {
@@ -203,14 +222,22 @@ export async function startSession(opts: SessionOptions): Promise<LiteSession> {
                 break;
             }
 
+            const runCycle = !socketWakeup || performance.now() >= nextCycleAt;
             try {
+                dataReady = false;
+                // Both the timer and the socket only wake this loop. A split
+                // packet keeps its framing and cipher state between drains.
                 await client.pumpPackets();
+                if (!running) break;
 
-                if (++cycles % KEEPALIVE_CYCLES === 0) {
-                    client.writeOpcode(ClientProt.NO_TIMEOUT);
+                if (runCycle) {
+                    if (++cycles % KEEPALIVE_CYCLES === 0) {
+                        client.writeOpcode(ClientProt.NO_TIMEOUT);
+                    }
+                    client.flush();
+                    client.tickCycle();
+                    nextCycleAt = performance.now() + LOOP_MS;
                 }
-                client.flush();
-                client.tickCycle();
             } catch (err) {
                 if (!running) {
                     break;
@@ -224,23 +251,36 @@ export async function startSession(opts: SessionOptions): Promise<LiteSession> {
             if (client.packetsReceived !== seenPackets) {
                 seenPackets = client.packetsReceived;
                 idle = 0;
-            } else if (++idle > IDLE_CYCLES) {
+            } else if (runCycle && ++idle > IDLE_CYCLES) {
                 end = { reason: 'idle' };
                 break;
             }
 
-            await Bun.sleep(LOOP_MS);
+            if (!socketWakeup) {
+                await Bun.sleep(LOOP_MS);
+            } else if (!dataReady) {
+                await new Promise<void>(resolve => {
+                    const resume = () => {
+                        clearTimeout(timer);
+                        resumeLoop = undefined;
+                        resolve();
+                    };
+                    const timer = setTimeout(resume, Math.max(0, Math.ceil(nextCycleAt - performance.now())));
+                    resumeLoop = resume;
+                });
+            }
         }
 
+        if (socketWakeup) connection.stream.setOnReadable(null);
         connection.close();
         // Say so on the way out: a bot that dies quietly in a fleet just looks idle.
         if (end.reason !== 'stopped') {
-            console.error(`[lite] ${opts.username}: session ended (${end.reason})`, end.error ?? '');
+            console.error(`[lite] ${username}: session ended (${end.reason})`, end.error ?? '');
         }
         try {
-            opts.onEnd?.(end);
+            onEnd?.(end);
         } catch (err) {
-            console.error(`[lite] ${opts.username}: onEnd handler threw:`, err);
+            console.error(`[lite] ${username}: onEnd handler threw:`, err);
         }
         resolveStopped(end);
     };
@@ -248,9 +288,9 @@ export async function startSession(opts: SessionOptions): Promise<LiteSession> {
     void loop();
 
     return {
-        client,
         stop(): void {
             running = false;
+            resumeLoop?.();
             connection.close();
         },
         stopped

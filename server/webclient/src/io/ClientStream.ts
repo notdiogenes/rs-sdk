@@ -56,6 +56,11 @@ export default class ClientStream {
         return this.wsin.available;
     }
 
+    /** Notify the reader's owner after game bytes become available. */
+    setOnReadable(listener: (() => void) | null): void {
+        this.wsin.onReadable = listener;
+    }
+
     // note: Java throws IOException on failure
     write(src: Uint8Array, len: number): void {
         if (this.dummy) {
@@ -202,6 +207,7 @@ class WebSocketEvent {
 
 class WebSocketReader {
     private readonly timeoutMs: number;
+    onReadable: (() => void) | null = null;
 
     private queue: WebSocketEvent[] = [];
     private queueRead: number = 0;
@@ -241,6 +247,7 @@ class WebSocketReader {
         } else {
             this.queue.push(event);
         }
+        this.onReadable?.();
     };
 
     async read(): Promise<number> {
@@ -281,11 +288,7 @@ class WebSocketReader {
     }
 
     close(): void {
-        this.closed = true;
-        this.callback = null;
-        this.clearTimeout();
-        this.rejectRead?.();
-        this.rejectRead = null;
+        this.fail();
         this.event = null;
         this.queue = [];
         this.queueRead = 0;
@@ -293,6 +296,7 @@ class WebSocketReader {
 
     fail(): void {
         this.closed = true;
+        this.onReadable = null;
         this.callback = null;
         this.clearTimeout();
         this.rejectRead?.();

@@ -734,6 +734,7 @@ export async function readLiteRunnerOptions(envPath: string, cacheDir?: string,
     return {
         host, cacheDir, username: env.BOT_USERNAME, password: env.PASSWORD,
         profanityFilter: !['false', '0', 'off', 'no'].includes(profanityRaw), quiet: true,
+        socketWakeup: env.LITE_SOCKET_WAKEUP?.toLowerCase() === 'true',
         gatewayUrl: env.GATEWAY_URL || process.env.GATEWAY_URL || deriveGatewayUrl(host), gatewayDirect,
     };
 }
@@ -753,6 +754,7 @@ export async function startLiteRunner(options: LiteRunnerOptions, publish?: (mes
         throw new Error('Invalid RS_LITE_BACKEND; expected bun or rust');
     }
     console.log(`[lite-runner] '${options.username}' logged into ${options.host}`);
+    if (backend === 'bun' && options.socketWakeup) console.log(`[lite-runner] Socket wakeup enabled for '${options.username}'`);
     const fastKbdAttackEnabled = runtimeMode === FAST_KBD_RUNTIME_MODE;
     if (fastKbdAttackEnabled) console.log('[lite-runner] in-process KBD op2 enabled');
     const runner = new LiteGatewayRunner(session, options.gatewayUrl, fastKbdAttackEnabled, publish, options.gatewayDirect);
