@@ -39,7 +39,12 @@ export function npcAppearanceDecision(
     if (npc && distance(current.stand, { x: npc.tileX ?? npc.x, z: npc.tileZ ?? npc.z, level: current.stand.level }) <= 1) {
         return { type: 'attack', option: npc.optionsWithIndex.find(option => /^attack$/i.test(option.text))!.opIndex } as const;
     }
-    if (eligible.length) return { type: 'cancel' } as const;
+    if (action.window) {
+        const targetVisible = frame!.nearbyNpcs.some(npc => npc.index === action.npcIndex && npc.id === action.npcId);
+        const adjacentOption = eligible.some(npc => distance(current.stand,
+            { x: npc.tileX ?? npc.x, z: npc.tileZ ?? npc.z, level: current.stand.level }) <= 1);
+        if (targetVisible || adjacentOption) return { type: 'cancel' } as const;
+    } else if (eligible.length) return { type: 'cancel' } as const;
     return { type: 'wait' } as const;
 }
 

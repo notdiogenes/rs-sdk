@@ -19,7 +19,7 @@ const druid = {
     reachable: true, optionsWithIndex: [{ text: 'Attack', opIndex: 2 }],
 };
 
-function fixture(useNpcUpdate = false) {
+function fixture(useNpcUpdate = false, watchAction = action) {
     let frame = {
         tick: 100, inGame: true, nearbyNpcs: [],
         player: { worldX: 2562, worldZ: 3355, level: 0, lifeId: 1, combat: { inCombat: false } },
@@ -64,7 +64,8 @@ function fixture(useNpcUpdate = false) {
         wsConnected: boolean;
         send(message: (typeof messages)[number]): void;
         actionQueue: BotActionQueue;
-        npcAppearance?: { checks: number; startsAt: number; expiresAt: number };
+        npcAppearance?: { checks: number; timing: { startsAt: number; expiresAt: number } | { throughTick: number } };
+        lastGameTickAt: number;
         tick(): void;
     };
     internal.wsConnected = true;
@@ -74,18 +75,19 @@ function fixture(useNpcUpdate = false) {
         onGameTick?.(frame.tick);
     };
     publish({});
-    internal.actionQueue.enqueue({ action, actionId: 'watch' });
+    internal.actionQueue.enqueue({ action: watchAction, actionId: 'watch' });
     internal.tick();
-    const watch = internal.npcAppearance!;
-    const window = watch.expiresAt - watch.startsAt;
-    watch.startsAt = 0;
+    const timing = internal.npcAppearance!.timing;
+    const wallTiming = 'startsAt' in timing ? timing : undefined;
+    const window = wallTiming ? wallTiming.expiresAt - wallTiming.startsAt : undefined;
+    if (wallTiming) wallTiming.startsAt = 0;
     const publishNpcs = (nearbyNpcs: BotWorldState['nearbyNpcs']) => {
         frame = { ...frame, nearbyNpcs };
         onNpcUpdate?.();
     };
     order.length = 0;
 
-    return { attacks, internal, messages, publish, publishNpcs, window, frame, order, stop: () => runner.stop() };
+    return { attacks, internal, messages, publish, publishNpcs, window, wallTiming, frame, order, stop: () => runner.stop() };
 }
 
 test('the client checks each cycle but sends only once when the armed druid is visible', () => {
@@ -117,10 +119,46 @@ test('the client yields the watch when another druid appears, the player moves, 
     expect(moved.messages.find(message => message.type === 'actionResult')?.result?.reason).toBe('interrupted');
 
     const expired = fixture();
-    expired.internal.npcAppearance!.expiresAt = 0;
+    expired.wallTiming!.expiresAt = 0;
     expired.internal.tick();
     expect(expired.attacks).toEqual([]);
     expect(expired.messages.find(message => message.type === 'actionResult')?.result?.reason).toBe('window_elapsed');
+});
+
+test('a tick window ignores a distant druid and dispatches on the last included NPC update', () => {
+    const run = fixture(true, { ...action, window: { startTick: 100, throughTick: 105 } });
+    try {
+        run.publish({ tick: 103 });
+        run.publishNpcs([{ ...druid, index: 42, tileX: 2564 }] as BotWorldState['nearbyNpcs']);
+        expect(run.internal.npcAppearance).toBeDefined();
+        expect(run.attacks).toEqual([]);
+        run.publish({ tick: 105 });
+        run.publishNpcs([druid] as BotWorldState['nearbyNpcs']);
+        expect(run.attacks).toEqual([[41, 2]]);
+        expect(run.messages.find(message => message.type === 'actionResult')?.result).toMatchObject({
+            success: true, data: { tick: 105, trigger: 'npc-update' },
+        });
+    } finally {
+        run.stop();
+    }
+});
+
+test('a tick window releases the action after its last tick or a stalled feed', () => {
+    const watchAction = { ...action, window: { startTick: 100, throughTick: 105 } };
+    const expired = fixture(true, watchAction);
+    const stalled = fixture(true, watchAction);
+    try {
+        expired.publish({ tick: 106 });
+        expired.publishNpcs([druid] as BotWorldState['nearbyNpcs']);
+        expect(expired.attacks).toEqual([]);
+        expect(expired.messages.find(message => message.type === 'actionResult')?.result?.reason).toBe('window_elapsed');
+        stalled.internal.lastGameTickAt = -Infinity;
+        stalled.internal.tick();
+        expect(stalled.messages.find(message => message.type === 'actionResult')?.result?.reason).toBe('scene_unavailable');
+    } finally {
+        expired.stop();
+        stalled.stop();
+    }
 });
 
 

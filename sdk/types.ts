@@ -630,6 +630,7 @@ export type NpcAppearanceAttack = {
     npcId: number;
     spawn: { x: number; z: number; level: number };
     expectedTick: number;
+    window?: { startTick: number; throughTick: number };
     reason: string;
 };
 

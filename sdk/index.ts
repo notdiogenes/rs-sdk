@@ -12,6 +12,7 @@ export type { GEAvailability, MarketItems, MarketQuote, MarketHistory, MarketSor
 import type {
     BotWorldState,
     BotAction,
+    NpcAppearanceAttack,
     ActionResult,
     SkillState,
     InventoryItem,
@@ -1169,10 +1170,10 @@ export class BotSDK {
         return this.sendAction({ type: 'interactNpc', npcIndex, optionIndex: option, reason: 'SDK' });
     }
 
-    /** On supported headless clients, check an adjacent NPC slot every client cycle for one second before a predicted spawn. */
+    /** On supported headless clients, watch an adjacent NPC slot for its predicted appearance. */
     async sendAttackNpcOnAppearance(npcIndex: number, npcId: number, spawn: { x: number; z: number; level: number },
-        expectedTick: number): Promise<ActionResult> {
-        return this.sendAction({ type: 'attackNpcOnAppearance', npcIndex, npcId, spawn, expectedTick, reason: 'SDK' });
+        expectedTick: number, window?: NpcAppearanceAttack['window']): Promise<ActionResult> {
+        return this.sendAction({ type: 'attackNpcOnAppearance', npcIndex, npcId, spawn, expectedTick, window, reason: 'SDK' });
     }
 
     /** Interact with a player by index and option (1-5). Option 2 = Attack (wilderness), 3 = Follow, 4 = Trade. */
