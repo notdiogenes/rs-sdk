@@ -1,7 +1,7 @@
 import { countItems } from '../../sdk/action-quantity';
 import { auditEnabled, auditEvent, auditFeedback, auditFrame } from '../../sdk/audit-trace';
 import { runScript, type ScriptContext } from '../../sdk/runner';
-import type { BotWorldState, GroundItem, NearbyNpc } from '../../sdk/types';
+import type { ActionResult, BotWorldState, GroundItem, NearbyNpc } from '../../sdk/types';
 import { bankLocations } from '../bank-locations';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { meleeEquipmentUpgrades } from '../melee-equipment';
@@ -31,6 +31,8 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
     const count = (id: number) => countItems(sdk.getInventory(), id);
     let lastPhase = '';
     const retryAt = new Map<number, number>();
+    const armedRespawns = new Map<number, number>();
+    let supportsClientAttackWindow = true;
     const lootRetryAt = new Map<string, number>();
     const respawns = trackChaosDruidRespawns(observation =>
         auditEvent('milestone', 'chaos-druid-respawn-observed', observation));
@@ -296,6 +298,11 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
             index, tile: target.tile, before: auditFrame(before),
         });
         const sent = await sdk.sendInteractNpc(index, target.opIndex);
+        await observeAttack(before, index, sent);
+    }
+
+    async function observeAttack(before: BotWorldState, index: number, sent: ActionResult) {
+        const dispatchedTick = typeof sent.data?.tick === 'number' ? sent.data.tick : before.tick;
         const ownEvents = (state: BotWorldState) => state.combatEvents.filter(event => event.targetType === 'npc' &&
             event.targetIndex === index && (event.observationId !== undefined
                 ? event.observationId > (before.revision ?? before.tick) : event.tick > before.tick));
@@ -303,7 +310,7 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
             state.player.combat.targetType === 'npc' && state.player.combat.targetIndex === index;
         const after = sent.success ? await sdk.waitForCondition(state => !insideTower(state) || fighting(state) ||
             ownEvents(state).some(event => event.type === 'kill' || event.type === 'damage_dealt') ||
-            state.tick >= before.tick + 3, 6000) : sdk.getState()!;
+            state.tick >= dispatchedTick + 3, 6000) : sdk.getState()!;
         const events = ownEvents(after);
         if (events.some(event => event.type === 'kill')) {
             auditEvent('milestone', 'chaos-druid-killed', { index, after: auditFrame(after) });
@@ -352,6 +359,23 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
                 const { index, expectedAt, spawn, route } = upcoming;
                 phase('chaos-druid-respawn', 'Waiting beside the next Chaos druid spawn');
                 const step = route[0];
+                const ticksAway = expectedAt - before.tick;
+                if (!step && supportsClientAttackWindow && ticksAway >= 0 && ticksAway <= 3 &&
+                    armedRespawns.get(index) !== expectedAt && typeof sdk.sendAttackNpcOnAppearance === 'function') {
+                    armedRespawns.set(index, expectedAt);
+                    const result = await sdk.sendAttackNpcOnAppearance(index, druid, { x: spawn.x, z: spawn.z, level: door.level }, expectedAt);
+                    auditEvent('result', 'chaos-druid-client-attack-window', {
+                        index, spawn, expectedAt, success: result.success, reason: result.reason,
+                        checks: result.data?.checks, dispatchTick: result.success ? result.data?.tick : undefined,
+                        before: auditFrame(before), after: auditFrame(sdk.getState()),
+                    });
+                    if (result.success) {
+                        await observeAttack(before, index, result);
+                    } else if (/unknown action|unsupported/i.test(result.message)) {
+                        supportsClientAttackWindow = false;
+                    }
+                    continue;
+                }
                 if (step) {
                     auditEvent('intent', 'chaos-druid-stage', {
                         index, expectedAt, spawn, step, before: auditFrame(before),

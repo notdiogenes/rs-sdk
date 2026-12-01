@@ -1,4 +1,4 @@
-import type { QuestJournal } from '../../../../sdk/types.js';
+import type { NpcAppearanceAttack, QuestJournal } from '../../../../sdk/types.js';
 import type { GEState } from '../../../../sdk/ge-types.js';
 // types.ts - Bot SDK Type Definitions
 // All interfaces, constants, and type definitions for the Bot SDK
@@ -498,6 +498,7 @@ export interface PacketLogEntry {
 // SDK action types - pure primitives that map to game protocol
 // Domain logic lives in BotActions (sdk/actions.ts), not here
 export type BotAction =
+    | NpcAppearanceAttack
     | { type: 'none'; reason: string }
     | { type: 'wait'; reason: string; ticks?: number }
     | { type: 'talkToNpc'; npcIndex: number; reason: string }

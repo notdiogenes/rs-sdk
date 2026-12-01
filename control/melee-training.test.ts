@@ -625,3 +625,16 @@ test('Chaos druid farming stops staging when two other druids appear and attacks
     expect(fixture.actions).toEqual(['walk 2563,3355 at 173', 'attack 42 at 174']);
     expect(fixture.listener()).toBeUndefined();
 });
+
+test('the tower script arms the adjacent druid before its predicted return', async () => {
+    const fixture = towerFixture();
+    const armed: unknown[][] = [];
+    fixture.context.sdk.sendAttackNpcOnAppearance = async (...parameters) => {
+        armed.push(parameters);
+        expect(fixture.context.sdk.getState()!.tick).toBe(175);
+        throw fixture.finished;
+    };
+    await expect(killChaosDruids(fixture.context)).rejects.toBe(fixture.finished);
+    expect(armed).toEqual([[41, 181, { x: 2561, z: 3355, level: 0 }, 178]]);
+    expect(fixture.actions).toEqual(['walk 2563,3355 at 173', 'walk 2562,3355 at 174']);
+});
