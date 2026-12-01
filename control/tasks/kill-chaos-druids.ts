@@ -21,6 +21,12 @@ const snapeGrass = 231;
 const rune = /\brune$/i;
 const herb = /^(?:unidentified )?herb$/i;
 
+class FreshPlayerStateError extends Error {
+    constructor() {
+        super('Waiting for fresh game state');
+    }
+}
+
 const isStackableLoot = (item: GroundItem) => item.id === coin || rune.test(item.name);
 const isLoot = (item: GroundItem) => isStackableLoot(item) || item.id === vialOfWater || item.id === snapeGrass || herb.test(item.name);
 
@@ -131,7 +137,7 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
 
     function player() {
         const state = sdk.getState();
-        if (!hasFreshPlayer(state)) throw new Error('Waiting for fresh game state');
+        if (!hasFreshPlayer(state)) throw new FreshPlayerStateError();
         if (state.player.isDead || state.player.lifeId !== lifeId) throw new Error('Died while killing Chaos druids');
         return state.player;
     }
@@ -396,15 +402,6 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
                         socketToDispatchMs: result.data?.socketToDispatchMs,
                         before: auditFrame(before), after: auditFrame(sdk.getState()),
                     });
-                    const after = sdk.getState();
-                    if (!hasFreshPlayer(after)) {
-                        auditEvent('setback', 'chaos-druid-respawn-state-gap', {
-                            index, ageMs: sdk.getStateAge(), inGame: after?.inGame ?? false, hasPlayer: !!after?.player,
-                        });
-                        await sdk.waitForCondition(hasFreshPlayer, maxStateAgeMs);
-                        player();
-                        auditEvent('result', 'chaos-druid-respawn-state-recovered', { index, state: auditFrame(sdk.getState()) });
-                    }
                     if (result.success) {
                         await observeAttack(before, index, result);
                     } else if (/unknown action|unsupported/i.test(result.message)) {
@@ -436,7 +433,23 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
     observeRespawns(sdk.getState()!);
     const stopObserving = sdk.onStateUpdate(observeRespawns);
     try {
-        await hunt();
+        for (;;) {
+            try {
+                await hunt();
+                return;
+            } catch (error) {
+                if (!(error instanceof FreshPlayerStateError)) throw error;
+                const last = sdk.getState();
+                auditEvent('setback', 'chaos-druid-player-state-gap', {
+                    ageMs: sdk.getStateAge(), inGame: last?.inGame ?? false, hasPlayer: !!last?.player,
+                    state: auditFrame(last),
+                });
+                await sdk.waitForCondition(hasFreshPlayer, maxStateAgeMs);
+                player();
+                staging = undefined;
+                auditEvent('result', 'chaos-druid-player-state-recovered', { state: auditFrame(sdk.getState()) });
+            }
+        }
     } finally {
         stopObserving();
     }
