@@ -9,7 +9,7 @@ const spawns = [
 ];
 
 const sampleSize = 5;
-const stagingTicksPerStep = 2;
+const armLeadTicks = 1;
 
 type Spawn = (typeof spawns)[number];
 type DruidTile = { index: number; x: number; z: number };
@@ -35,24 +35,34 @@ export type DruidPrediction = {
     expectedAt: number;
     earliestAt: number;
     latestAt: number;
+    stable?: boolean;
 };
 
-export function planDruidSpawn(from: TowerTile, tick: number, predictions: readonly DruidPrediction[], committed?: DruidPrediction) {
+export function towerTravelTicks(steps: number, running: boolean) {
+    return running ? Math.ceil(steps / 2) : steps;
+}
+
+export function druidStandRoute(from: TowerTile, spawn: Spawn) {
+    return tileDistance(from, spawn) === 0 ? towerRoute(from, spawn.stand) : towerRoute(from, spawn, 1);
+}
+
+export function planDruidSpawn(from: TowerTile, tick: number, predictions: readonly DruidPrediction[],
+    committed?: DruidPrediction, running = true) {
     const reachable = predictions.flatMap(prediction => {
-        const { spawn } = prediction;
-        const route = tileDistance(from, spawn) === 0 ? towerRoute(from, spawn.stand) : towerRoute(from, spawn, 1);
+        const route = druidStandRoute(from, prediction.spawn);
         if (!route) return [];
-        const travelTicks = route.length * stagingTicksPerStep;
+        const travelTicks = towerTravelTicks(route.length, running);
         const arrivesAt = tick + travelTicks;
         if (arrivesAt > prediction.latestAt) return [];
-        return [{ ...prediction, route, arrivesAt, departAt: prediction.earliestAt - travelTicks - 1 }];
+        const armAt = (prediction.stable ? prediction.expectedAt : prediction.earliestAt) - armLeadTicks;
+        return [{ ...prediction, route, armAt, arrivesAt, departAt: armAt - travelTicks }];
     });
     const retained = reachable.find(plan => plan.index === committed?.index && plan.expectedAt === committed.expectedAt);
-    if (retained) return retained;
-    const next = reachable.sort((a, b) =>
+    if (retained && retained.arrivesAt <= retained.armAt) return retained;
+    return reachable.sort((a, b) =>
+        Number(a.arrivesAt > a.armAt) - Number(b.arrivesAt > b.armAt) ||
         Number(a.arrivesAt > a.expectedAt) - Number(b.arrivesAt > b.expectedAt) ||
-        a.expectedAt - b.expectedAt || a.route.length - b.route.length)[0];
-    return next && next.departAt <= tick ? next : undefined;
+        a.armAt - b.armAt || a.expectedAt - b.expectedAt || a.route.length - b.route.length)[0];
 }
 
 export function trackChaosDruidRespawns(onRespawn: (observation: DruidRespawn) => void) {
@@ -114,7 +124,8 @@ export function trackChaosDruidRespawns(onRespawn: (observation: DruidRespawn) =
             const median = sorted[Math.floor(sorted.length / 2)]!;
             const earliestAt = druid.removedAt + Math.min(median - 2, sorted[0]! - 1);
             const latestAt = druid.removedAt + Math.max(median + 2, sorted.at(-1)! + 1);
-            if (tick <= latestAt) upcoming.push({ index, spawn: druid.spawn, expectedAt: druid.removedAt + median, earliestAt, latestAt });
+            const stable = sorted.length === sampleSize && sorted.at(-1)! - sorted[0]! <= 1;
+            if (tick <= latestAt) upcoming.push({ index, spawn: druid.spawn, expectedAt: druid.removedAt + median, earliestAt, latestAt, stable });
         }
         return upcoming;
     }

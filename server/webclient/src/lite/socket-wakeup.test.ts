@@ -1,9 +1,11 @@
 import './dom-shim.js';
 import { expect, test } from 'bun:test';
 import ClientStream from '#/io/ClientStream.js';
+import ClientPlayer from '#/dash3d/ClientPlayer.js';
 import Packet from '#/io/Packet.js';
 import { ServerProt } from '#/io/ServerProt.js';
 import { LiteClient } from './LiteClient.js';
+import { dispatch } from './protocol/incoming.js';
 import { startLitePacketLoop } from './session.js';
 
 class GameSocket {
@@ -14,6 +16,21 @@ class GameSocket {
         this.onmessage?.(new MessageEvent('message', { data: Uint8Array.from(bytes).buffer }));
     }
 }
+
+test('PLAYER_INFO publishes the decoded local tile before the packet drain ends', () => {
+    const player = new ClientPlayer();
+    player.teleport(true, 12, 7);
+    const client: LiteClient = Object.assign(Object.create(LiteClient.prototype), {
+        localPlayer: player, mapBuildBaseX: 2550, mapBuildBaseZ: 3350,
+        playerCount: 0, entityRemovalIds: [], entityUpdateIds: [], activate() {},
+    });
+    const positions: number[][] = [];
+    client.setOnGameTickCallback(() => positions.push([player.x >> 7, player.z >> 7]));
+    // Local player changed, walked east, no extended block, no other players.
+    const payload = Uint8Array.of(0b10110000, 0);
+    dispatch(client, ServerProt.PLAYER_INFO, new Packet(payload), payload.length);
+    expect(positions).toEqual([[13, 7]]);
+});
 
 test('socket wakeup resumes a split NPC packet without waiting for another client cycle', async () => {
     const socket = new GameSocket();

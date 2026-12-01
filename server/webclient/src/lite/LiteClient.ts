@@ -56,6 +56,11 @@ import { handlePacket } from './protocol/incoming.js';
 import { findPathToTile, tryMoveTo } from './movement.js';
 import * as A from './actions.js';
 
+function snapToRouteTile(entity: ClientPlayer | ClientNpc): void {
+    entity.x = entity.routeX[0] * 128 + entity.size * 64;
+    entity.z = entity.routeZ[0] * 128 + entity.size * 64;
+}
+
 export const MAX_PLAYER_COUNT = 2048;
 export const LOCAL_PLAYER_INDEX = 2047;
 
@@ -286,24 +291,19 @@ export class LiteClient {
      * more accurate than interpolating.
      */
     private snapEntities(): void {
-        const snap = (e: ClientPlayer | ClientNpc): void => {
-            e.x = e.routeX[0] * 128 + e.size * 64;
-            e.z = e.routeZ[0] * 128 + e.size * 64;
-        };
-
         if (this.localPlayer) {
-            snap(this.localPlayer);
+            snapToRouteTile(this.localPlayer);
         }
         for (let i = 0; i < this.playerCount; i++) {
             const p = this.players[this.playerIds[i]];
             if (p) {
-                snap(p);
+                snapToRouteTile(p);
             }
         }
         for (let i = 0; i < this.npcCount; i++) {
             const n = this.npc[this.npcIds[i]];
             if (n) {
-                snap(n);
+                snapToRouteTile(n);
             }
         }
     }
@@ -474,6 +474,9 @@ export class LiteClient {
         }
         this.lastTickTime = now;
 
+        // PLAYER_INFO already decoded the latest route tile. The SDK can arm a
+        // watch on this tick, before the rest of the packet drain snaps entities.
+        if (this.localPlayer) snapToRouteTile(this.localPlayer);
         this.onGameTickCallback?.();
     }
 
