@@ -11,6 +11,8 @@ const mud = [2566, 3331] as const;
 const edmondGarden = [2568, 3334] as const;
 const edmondHouseInterior = [2571, 3333] as const;
 const edmond = /^edmond$/i;
+const alrenaWest = [2573, 3333] as const;
+const alrenaEast = [2575, 3333] as const;
 const pipe = [2530, 9701] as const;
 const houseDoor = [2533, 3272] as const;
 const elenaGate = [2539, 9672] as const;
@@ -403,31 +405,44 @@ export async function crossElenaCell(ctx: QuestContext, entering: boolean) {
     throw new Error(entering ? 'Could not unlock and enter Elena’s cell.' : 'Could not leave Elena’s cell.');
 }
 
-export async function talkToSurfaceEdmond(ctx: QuestContext, choices: RegExp[] = []) {
+async function talkToSurfaceResident(ctx: QuestContext, name: string, first: readonly [number, number],
+    alternate: readonly [number, number], choices: RegExp[] = []) {
     const { bot, sdk } = ctx;
-    let message = 'Edmond was not observed';
-    // The house is reachable through the door at (2570, 3333). An exact interior
-    // destination lets travel open that door even when Edmond is close across a wall.
-    for (const [x, z] of [edmondGarden, edmondHouseInterior, edmondGarden]) {
+    const npc = itemNamed(name);
+    let message = `${name} was not observed`;
+    // Exact destinations let travel route through the door when the resident
+    // is close across a wall. Check the first side again if they moved.
+    for (const [x, z] of [first, alternate, first]) {
         await travel(ctx, x, z, 0);
-        const target = sdk.findNearbyNpc(edmond);
+        const target = sdk.findNearbyNpc(npc);
         if (target && target.reachable !== false) {
             const conversation = await bot.talkTo(target);
             if (conversation.success || sdk.getDialog()?.isOpen) {
-                auditEvent('milestone', 'quest-dialogue', { npc: edmond.source });
+                auditEvent('milestone', 'quest-dialogue', { npc: npc.source });
                 await continueDialog(ctx, choices);
                 return;
             }
             message = conversation.message;
         } else {
-            message = target ? 'Edmond was visible but unreachable from the approach tile' : 'Edmond was not observed';
+            message = target ? `${name} was visible but unreachable from the approach tile` : `${name} was not observed`;
         }
-        auditEvent('setback', 'plague-city-edmond-approach', {
+        auditEvent('setback', `plague-city-${name.toLowerCase()}-approach`, {
             approach: { x, z }, message, state: auditFrame(sdk.getState()),
             target: target && { index: target.index, x: target.x, z: target.z, reachable: target.reachable },
         });
     }
-    throw new Error(`Could not talk to Edmond after checking the garden and house: ${message}`);
+    throw new Error(`Could not talk to ${name} after checking both approaches: ${message}`);
+}
+
+export function talkToSurfaceEdmond(ctx: QuestContext, choices: RegExp[] = []) {
+    return talkToSurfaceResident(ctx, 'Edmond', edmondGarden, edmondHouseInterior, choices);
+}
+
+export async function collectAlrenaGasMask(ctx: QuestContext) {
+    // Door (2574, 3333) leads between these two rooms.
+    await talkToSurfaceResident(ctx, 'Alrena', alrenaWest, alrenaEast);
+    await ctx.sdk.waitForCondition(state => state.inventory.some(item => item.id === 1506), 8_000);
+    await continueDialog(ctx);
 }
 
 async function plagueCity(ctx: QuestContext) {
@@ -446,9 +461,7 @@ async function plagueCity(ctx: QuestContext) {
         }
         if (progress < 2) {
             questPhase('plague-city-gas-mask', 'Giving Alrena the Dwellberries and waiting for the gas mask');
-            await talkAt(ctx, 2573, 3333, /^alrena$/i, []);
-            await sdk.waitForCondition(state => state.inventory.some(item => item.id === 1506), 8_000);
-            await continueDialog(ctx);
+            await collectAlrenaGasMask(ctx);
             progress = await refresh();
             if (progress < 2) throw new Error('The journal did not confirm that Alrena supplied the gas mask.');
         }
