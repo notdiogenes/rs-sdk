@@ -619,6 +619,29 @@ test('Chaos druid farming stands beside the spawn and attacks on its first visib
     expect(fixture.listener()).toBeUndefined();
 });
 
+test('Chaos druid farming picks up herbs with different item IDs', async () => {
+    const fixture = towerFixture();
+    const state = fixture.context.sdk.getState()!;
+    const tile = { x: state.player!.worldX, z: state.player!.worldZ };
+    const herbs = [199, 2485].map(id => ({ ...tile, id, name: 'Herb', count: 1, distance: 0, reachable: true }));
+    let ground: GroundItem[] = [...herbs, { ...tile, id: 1291, name: 'Bronze longsword', count: 1, distance: 0, reachable: true }];
+    const inventory: InventoryItem[] = [];
+    fixture.context.sdk.getGroundItems = () => ground;
+    fixture.context.sdk.getInventory = () => inventory;
+    state.inventory = inventory;
+    fixture.context.sdk.sendPickup = async (x, z, id) => {
+        const item = ground.find(loot => loot.id === id)!;
+        expect({ x, z }).toEqual(tile);
+        inventory.push({ id, name: item.name, count: 1, slot: inventory.length, optionsWithIndex: [] });
+        ground = ground.filter(loot => loot !== item);
+        return { success: true, message: 'Picked up loot' };
+    };
+
+    await expect(killChaosDruids(fixture.context)).rejects.toBe(fixture.finished);
+    expect(inventory.map(item => item.id)).toEqual(herbs.map(item => item.id));
+    expect(ground.map(item => item.name)).toEqual(['Bronze longsword']);
+});
+
 test('Chaos druid farming stops staging when two other druids appear and attacks the nearer one', async () => {
     const fixture = towerFixture(true);
     await expect(killChaosDruids(fixture.context)).rejects.toBe(fixture.finished);

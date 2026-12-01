@@ -18,9 +18,10 @@ const coin = 995;
 const vialOfWater = 227;
 const snapeGrass = 231;
 const rune = /\brune$/i;
+const herb = /^(?:unidentified )?herb$/i;
 
 const isStackableLoot = (item: GroundItem) => item.id === coin || rune.test(item.name);
-const isLoot = (item: GroundItem) => isStackableLoot(item) || item.id === vialOfWater || item.id === snapeGrass;
+const isLoot = (item: GroundItem) => isStackableLoot(item) || item.id === vialOfWater || item.id === snapeGrass || herb.test(item.name);
 
 export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskCheckpoint) {
     const { sdk, bot } = context;
