@@ -6,6 +6,7 @@ import type { BotWorldState, GroundItem, NearbyLoc, NearbyNpc } from '../../sdk/
 import { bankLocations } from '../bank-locations';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { meleeEquipmentUpgrades, stackableLoot } from '../melee-equipment';
+import { meleeFood } from '../melee-food';
 import { meleeGoalMet, meleeSkills, meleeTrainingStyle, parseMeleeGoal, type MeleeGoal } from '../melee-training';
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
@@ -22,11 +23,8 @@ const dungeonLadder = { x: 3116, z: 9852 };
 const brassKey = { id: 983, x: 3131, z: 9862 };
 const brassKeyWaitMs = 5 * 60_000;
 const bigBones = 532;
-const shark = 385;
 const giant = 117;
 const huntingSpots = [[3117, 9843], [3106, 9827], [3122, 9844]] as const;
-const food = ['Shark', 'Manta ray', 'Sea turtle', 'Swordfish', 'Lobster', 'Salmon', 'Tuna', 'Trout',
-    'Cake', '2/3 cake', 'Slice of cake', 'Cooked meat', 'Cooked chicken', 'Shrimps', 'Shrimp', 'Bread'];
 const ingredients = /^(?:unidentified herb|(?:grimy )?(?:guam(?: leaf)?|marrentill|tarromin|harralander|ranarr(?: weed)?|irit(?: leaf)?|avantoe|kwuarm|cadantine|lantadyme|dwarf weed|torstol)|limpwurt root|red spiders' eggs|white berries|snape grass|unicorn horn(?: dust)?|blue dragon scale(?: dust)?|chocolate dust|wine of zamorak|eye of newt|potato cactus|jangerberries|crushed nest|vial of water)$/i;
 const gems = /^(?:uncut )?(?:opal|jade|red topaz|sapphire|emerald|ruby|diamond|dragonstone|onyx)$/i;
 const natureTalisman = 1462;
@@ -39,14 +37,13 @@ const underground = (p: Player) => p.level === 0 && p.worldX >= 3072 && p.worldX
 const inShed = (p: Player) => p.level === 0 && p.worldX >= 3115 && p.worldX <= 3117 && p.worldZ >= 3450 && p.worldZ <= 3453;
 const samePile = (a: GroundItem, b: Pick<GroundItem, 'id' | 'x' | 'z'>) => a.id === b.id && a.x === b.x && a.z === b.z;
 
-export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: TaskCheckpoint,
+export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskCheckpoint,
     goal = process.env.RS_ACTIVITY_MELEE_GOAL ? parseMeleeGoal(JSON.parse(process.env.RS_ACTIVITY_MELEE_GOAL)) : undefined) {
+    const { sdk, bot } = context;
     await sdk.waitForReady();
-    const equipment = meleeEquipmentUpgrades({ sdk, bot });
+    const equipment = meleeEquipmentUpgrades(context);
+    const food = meleeFood(context);
     const count = (id: number) => countItems(sdk.getInventory(), id);
-    const supplies = () => sdk.getInventory().filter(item =>
-        food.some(name => name.toLowerCase() === item.name.toLowerCase()) &&
-        item.optionsWithIndex.some(option => /^eat$/i.test(option.text)));
     const player = () => {
         const state = sdk.getState();
         if (!state?.inGame || !state.player || sdk.getStateAge() > 10_000) throw new Error('Waiting for fresh game state');
@@ -59,7 +56,6 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
         if (p.lifeId !== lifeId) throw new Error('Respawned while training on Hill Giants');
         return p;
     };
-    const foodTarget = (sdk.getSkill('Defence')?.baseLevel ?? 0) >= 40 ? 4 : 6;
     let activePhase = '';
     function phase(name: string, label: string) {
         reportTaskActivity(label);
@@ -169,19 +165,14 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
                 const key = sdk.findBankItem(/^brass key$/i);
                 if (key) requireSuccess(await bot.withdrawItem(key, 1));
             }
-            for (const name of food) {
-                const remaining = foodTarget - supplies().length;
-                if (remaining <= 0) break;
-                const item = sdk.getBankItems().find(item => item.name.toLowerCase() === name.toLowerCase());
-                if (item) requireSuccess(await bot.withdrawItem(item, Math.min(item.count, remaining), { asNote: false }));
-            }
+            await food.withdraw();
         } finally {
             requireSuccess(await bot.closeBank());
         }
         auditEvent('milestone', 'hill-giant-supplies', {
-            bank: trainingBank.name, food: supplies().map(item => item.name), hasBrassKey: !!count(brassKey.id), usedSlots: sdk.getInventory().length,
+            bank: trainingBank.name, food: food.carried().map(item => item.name), hasBrassKey: !!count(brassKey.id), usedSlots: sdk.getInventory().length,
         });
-        if (!supplies().length) throw new Error(`${trainingBank.name} has no usable food for Hill Giants`);
+        if (!food.carried().length) throw new Error(`${trainingBank.name} has no usable food for Hill Giants`);
     }
     async function enterEdgevilleDungeon() {
         const atApproach = (p: Player) => p.level === edgevilleApproach.level &&
@@ -335,10 +326,8 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
     }
     async function recoverHealth() {
         const p = currentPlayer();
-        const threshold = Math.min(p.maxHp - 1, Math.max(10, Math.ceil(p.maxHp / 2)));
-        if (p.hp > threshold) return true;
-        const heldFood = supplies();
-        const item = heldFood.find(entry => entry.id === shark) ?? heldFood[0];
+        if (!food.needsHealing(p)) return true;
+        const item = food.next();
         if (!item) return false;
         phase('hill-giant-recovery', 'Eating to recover Hitpoints');
         const result = await bot.eatFood(item);
@@ -370,7 +359,7 @@ export async function trainHillGiants({ sdk, bot }: ScriptContext, checkpoint?: 
     const metGoal = () => finishGoal && meleeGoalMet(finishGoal, sdk.getState()?.skills ?? []);
     if (metGoal()) return;
     await buryBones();
-    if (!underground(currentPlayer()) || supplies().length < foodTarget || sdk.getInventory().length >= 27) await bank();
+    if (!underground(currentPlayer()) || food.carried().length < food.target || sdk.getInventory().length >= 27) await bank();
     await enterDungeon();
     let misses = 0;
     const unavailable = new Map<number, number>();

@@ -20,9 +20,10 @@ const taskDirectory = 'control/tasks/';
 const scripts = new Set(activityIds.map(task => activity(task).script));
 const usesAdventure = (script: string) => ['pickpocket.ts', 'train-hitpoints.ts', 'train-hp-pickpocket.ts'].includes(script);
 const checkpointScripts = new Set([
-    'craft-body-runes.ts', 'fish-sharks.ts', 'mine-resources.ts', 'pickpocket.ts', 'smelt-mithril-falador.ts',
+    'craft-body-runes.ts', 'fish-sharks.ts', 'kill-chaos-druids.ts', 'mine-resources.ts', 'pickpocket.ts', 'smelt-mithril-falador.ts',
     'train-agility-gnome.ts', 'train-cows.ts', 'train-hill-giants.ts', 'train-hitpoints.ts', 'train-hp-pickpocket.ts',
 ]);
+const usesMeleeEquipment = (script: string) => ['train-hill-giants.ts', 'kill-chaos-druids.ts'].includes(script);
 const questCombat = new Set(['quests/dragon-slayer.ts', 'quests/lost-city.ts']);
 const dragonScripts = new Set(['quests/dragon-slayer.ts', 'quests/dragon-maze-recovery.ts']);
 const burthorpeQuests = ['quests/death-plateau.ts', 'quests/troll-stronghold.ts'];
@@ -38,17 +39,17 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
         if (['package.json', 'bun.lock', 'bun.lockb'].includes(path)) return true;
         if (path === 'control/gnome-agility-course.ts') return script === 'train-agility-gnome.ts';
         if (path === 'control/melee-training.ts') return ['train-cows.ts', 'train-hill-giants.ts'].includes(script);
-        if (path === 'control/melee-equipment.ts') return script === 'train-hill-giants.ts';
+        if (path === 'control/melee-equipment.ts' || path === 'control/melee-food.ts') return usesMeleeEquipment(script);
         if (path === 'control/mining-routes.ts') return category === 'Mining' || script === 'smelt-mithril-falador.ts';
         if (path === 'control/dashboard-task-activity.ts') return true;
         if (path === 'control/dashboard-pickpocket-activity.ts') return usesAdventure(script);
         if (path === 'control/bank-locations.ts') {
-            return category === 'Mining' || category === 'Fishing' || category === 'Smithing' || script === 'train-hill-giants.ts';
+            return category === 'Mining' || category === 'Fishing' || category === 'Smithing' || usesMeleeEquipment(script);
         }
         if (path === 'control/task-update-safety.ts' || path === 'control/tasks/update-checkpoint.ts') return checkpointScripts.has(script);
         if (path === 'control/dashboard-worker-policy.ts' || path === 'control/dashboard-task-policy.ts') return true;
         if (path === 'control/dashboard-task-catalog.ts') return usesAdventure(script);
-        if (path.startsWith('wiki/items/')) return ['train-cows.ts', 'train-hill-giants.ts'].includes(script);
+        if (path.startsWith('wiki/items/')) return script === 'train-cows.ts' || usesMeleeEquipment(script);
         if (!path.startsWith(taskDirectory)) return /^control\/(?!dashboard-|public-status)[^/]+\.[cm]?[jt]s$/.test(path);
 
         const changed = path.slice(taskDirectory.length);
