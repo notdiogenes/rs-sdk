@@ -714,3 +714,28 @@ test('the tower script waits for a fresh snapshot after an interrupted NPC watch
     expect(fixture.actions.at(-1)).toBe('attack 41 at 178');
     expect(fixture.listener()).toBeUndefined();
 });
+
+test('Hill Giants continues the plan when combat stays active after a kill', async () => {
+    const fixture = gameFixture(true);
+    const { sdk } = fixture.context;
+    const wait = sdk.waitForCondition;
+    let waitedAfterKill = false;
+    sdk.waitForCondition = async (predicate, timeout, options) => {
+        if (timeout !== 2_000 || !options?.expectedTimeout) return wait(predicate, timeout, options);
+        const state = sdk.getState()!;
+        const combat = state.player!.combat;
+        combat.inCombat = true;
+        combat.targetIndex = npc.index;
+        expect(predicate(state)).toBe(false);
+        combat.targetIndex = npc.index + 1;
+        expect(predicate(state)).toBe(true);
+        combat.targetIndex = npc.index;
+        waitedAfterKill = true;
+        throw new Error('waitForCondition timed out');
+    };
+
+    await trainHillGiants(fixture.context, undefined, hillGiantGoal);
+    expect(waitedAfterKill).toBe(true);
+    expect(fixture.calls).not.toContain('Big bones');
+    expect(sdk.getSkill('Attack')?.baseLevel).toBe(93);
+});

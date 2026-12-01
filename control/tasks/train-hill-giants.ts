@@ -437,10 +437,21 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
             index: target.index, elapsedMs: Math.round(performance.now() - started), after: auditFrame(after),
         });
         if (killed) {
-            // A dead target can disappear before the client's combat flag clears.
-            await sdk.waitForCondition(next => !!next.player &&
-                (next.player.isDead || next.player.lifeId !== lifeId || !next.player.combat.inCombat), 10_000);
-            currentPlayer();
+            // The combat flag can outlive a defeated target, or another giant can engage.
+            await sdk.waitForCondition(next => {
+                const p = next.player;
+                return !!p && (p.isDead || p.lifeId !== lifeId || !p.combat.inCombat ||
+                    p.combat.targetType !== 'npc' || p.combat.targetIndex !== target.index);
+            }, 2_000, { expectedTimeout: true }).catch(error => {
+                throwIfExecutionAborted();
+                if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
+            });
+            if (currentPlayer().combat.inCombat) {
+                auditEvent('result', 'hill-giant-loot-deferred', {
+                    index: target.index, reason: 'combat-active', state: auditFrame(sdk.getState()),
+                });
+                continue;
+            }
             await loot(lastTarget);
         }
     }
