@@ -78,7 +78,7 @@ export function trackChaosDruidRespawns(onRespawn: (observation: DruidRespawn) =
         }
     }
 
-    function next(tick: number) {
+    function upcoming(tick: number) {
         const upcoming = [];
         for (const [index, druid] of druids) {
             if (!druid.spawn || druid.removedAt === undefined || druid.respawnTicks === undefined) continue;
@@ -86,7 +86,7 @@ export function trackChaosDruidRespawns(onRespawn: (observation: DruidRespawn) =
             if (expectedAt - tick > preparationTicks || tick - expectedAt > lateTicks) continue;
             upcoming.push({ index, spawn: druid.spawn, expectedAt });
         }
-        return upcoming.sort((a, b) => a.expectedAt - b.expectedAt)[0];
+        return upcoming;
     }
 
     function justRespawned(index: number, tick: number) {
@@ -94,5 +94,5 @@ export function trackChaosDruidRespawns(onRespawn: (observation: DruidRespawn) =
         return returnedAt !== undefined && tick - returnedAt <= 1;
     }
 
-    return { observe, next, justRespawned };
+    return { observe, upcoming, justRespawned };
 }
