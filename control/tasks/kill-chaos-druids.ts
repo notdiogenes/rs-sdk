@@ -70,6 +70,11 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
             lastRoster = undefined;
             return;
         }
+        for (const appearance of state.adjacentNpcAppearances ?? []) {
+            if (appearance.id === druid && appearance.level === door.level && towerFloor(appearance.x, appearance.z)) {
+                auditEvent('milestone', 'chaos-druid-adjacent-appearance', { ...appearance });
+            }
+        }
         const druids = nearby.map(npc => ({
             index: npc.index, tile: npcTile(npc), rendered: { x: npc.x, z: npc.z },
             hp: npc.hp, inCombat: npc.inCombat, targetIndex: npc.targetIndex, reachable: npc.reachable,
@@ -383,6 +388,7 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
                         index, spawn, expectedAt, earliestAt, latestAt, success: result.success, reason: result.reason,
                         checks: result.data?.checks, dispatchTick: result.success ? result.data?.tick : undefined,
                         trigger: result.data?.trigger, visibilityToDispatchMs: result.data?.visibilityToDispatchMs,
+                        socketToDispatchMs: result.data?.socketToDispatchMs,
                         before: auditFrame(before), after: auditFrame(sdk.getState()),
                     });
                     if (result.success) {

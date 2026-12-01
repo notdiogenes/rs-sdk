@@ -9,6 +9,16 @@ packet loop immediately. The existing 20 ms clock still drives animations,
 keepalives, and idle detection. Remove the setting or set it to `false`, then
 relaunch the client to return to timer-based packet reads.
 
+Scripts choose when to arm a tick-based watch with `sendAttackNpcOnAppearance`.
+While such a watch is armed, Bun Lite refreshes the player's guard state before
+checking the NPC update and builds the full snapshot afterward. If the NPC
+update is incomplete, Lite publishes at the end of the current packet drain.
+
+Bun Lite states report adjacent NPC appearances, whether a matching watch was
+armed, whether collision was dirty, and whether the snapshot was deferred. For
+an attack sent on an NPC update, the action result includes time from the
+WebSocket message containing the final NPC packet byte to dispatch.
+
 ## Why
 
 Today each bot is a Chromium tab running the full 3D client: software

@@ -50,7 +50,8 @@ import { InterfaceTable } from './interfaces.js';
 import { LocIndex } from './world/LocIndex.js';
 import { SceneLite } from './world/SceneLite.js';
 import { buildCollision } from './world/CollisionBuilder.js';
-import type { NpcAppearanceFrame } from './npc-appearance.js';
+import type { NpcAppearanceFrame, NpcAppearanceGuard } from './npc-appearance.js';
+import type { AdjacentNpcAppearance } from '../../../../sdk/types.js';
 import { handlePacket } from './protocol/incoming.js';
 import { findPathToTile, tryMoveTo } from './movement.js';
 import * as A from './actions.js';
@@ -210,7 +211,8 @@ export class LiteClient {
     private readonly loginPass: string;
     private readonly maxMessageLength: number;
     private onGameTickCallback: (() => void) | null = null;
-    private onNpcUpdateCallback: (() => void) | null = null;
+    private onNpcUpdateCallback: ((firstNewNpc: number) => void) | null = null;
+    private afterPacketDrainCallback: (() => void) | null = null;
     private onBankUpdate?: (items: ReturnType<typeof A.getBankItems>) => void;
     private bankSynchronized = false;
     private loggedOut = false;
@@ -269,6 +271,7 @@ export class LiteClient {
             }
         }
         this.snapEntities();
+        this.afterPacketDrainCallback?.();
     }
 
     /**
@@ -430,12 +433,20 @@ export class LiteClient {
         this.onGameTickCallback = cb;
     }
 
-    setOnNpcUpdateCallback(cb: (() => void) | null): void {
+    setOnNpcUpdateCallback(cb: ((firstNewNpc: number) => void) | null): void {
         this.onNpcUpdateCallback = cb;
     }
 
-    notifyNpcUpdate(): void {
-        this.onNpcUpdateCallback?.();
+    notifyNpcUpdate(firstNewNpc: number): void {
+        this.onNpcUpdateCallback?.(firstNewNpc);
+    }
+
+    setAfterPacketDrainCallback(cb: (() => void) | null): void {
+        this.afterPacketDrainCallback = cb;
+    }
+
+    get npcPacketReceivedAt(): number | undefined {
+        return this.conn.stream.lastReadReceivedAt;
     }
 
     setOnBankUpdateCallback(callback: (items: ReturnType<typeof A.getBankItems>) => void): void {
@@ -765,11 +776,19 @@ export class LiteClient {
         return A.interactNpc(this, npcIndex, optionIndex);
     }
 
+    collectNpcAppearanceGuard(serverTick: number): NpcAppearanceGuard {
+        this.activate();
+        return {
+            player: this.bridge().collector.collectPlayerState(serverTick, this.loopCycle),
+            modalOpen: this.isModalOpen(),
+        };
+    }
+
     /** Inspect the just-decoded NPC table without building a full bot snapshot. */
-    collectNpcAppearanceFrame(npcId: number, previous: BotWorldState | null): NpcAppearanceFrame | null {
+    collectNpcAppearanceFrame(npcId: number, previous: BotWorldState | null, guard: NpcAppearanceGuard | null = previous): NpcAppearanceFrame | null {
         const player = this.localPlayer;
-        const lastPlayer = previous?.player;
-        if (!player || !lastPlayer || !this.isInGame()) return null;
+        const lastPlayer = guard?.player;
+        if (!player || !lastPlayer || !previous || !this.isInGame()) return null;
         const sx = player.routeX[0];
         const sz = player.routeZ[0];
         const level = this.minusedlevel;
@@ -800,7 +819,7 @@ export class LiteClient {
             });
         }
         return {
-            inGame: true, modalOpen: previous.modalOpen || this.isViewportInterfaceOpen(), dialog: { isOpen: this.chatModalId !== -1 },
+            inGame: true, modalOpen: guard.modalOpen || this.isViewportInterfaceOpen(), dialog: { isOpen: this.chatModalId !== -1 },
             player: {
                 worldX: this.mapBuildBaseX + sx, worldZ: this.mapBuildBaseZ + sz, level, lifeId: lastPlayer.lifeId,
                 isDead: lastPlayer.isDead || (this.statBaseLevel[3] > 0 && this.statEffectiveLevel[3] === 0),
@@ -808,6 +827,30 @@ export class LiteClient {
             },
             nearbyNpcs,
         };
+    }
+
+    collectAdjacentNpcAppearances(firstNewNpc: number): Pick<AdjacentNpcAppearance, 'index' | 'id' | 'x' | 'z' | 'level'>[] | undefined {
+        const player = this.localPlayer;
+        if (!player || firstNewNpc >= this.npcCount) return;
+        const appearances: NonNullable<ReturnType<LiteClient['collectAdjacentNpcAppearances']>> = [];
+        for (let i = firstNewNpc; i < this.npcCount; i++) {
+            const index = this.npcIds[i];
+            const npc = this.npc[index];
+            if (!npc?.type) continue;
+            const x = npc.routeX[0];
+            const z = npc.routeZ[0];
+            const distance = Math.abs(player.routeX[0] - x) + Math.abs(player.routeZ[0] - z);
+            if (distance === 1 && npc.type.op?.some(option => /^attack$/i.test(option ?? ''))) {
+                appearances.push({
+                    index, id: npc.type.id, x: this.mapBuildBaseX + x, z: this.mapBuildBaseZ + z, level: this.minusedlevel,
+                });
+            }
+        }
+        return appearances;
+    }
+
+    get collisionDirty(): boolean {
+        return this.world.collisionDirty;
     }
 
     /** Exact raw-table lookup for latency-critical, policy-gated hooks. */

@@ -569,7 +569,22 @@ export type QuestProgress = 'not-started' | 'in-progress' | 'complete';
 /** Observed progress indexed by Quest Journal component ID. Missing entries are unreported. */
 export type QuestJournal = Partial<Record<number, QuestProgress>>;
 
+/** An attackable NPC newly visible one tile from the player in the game packet. */
+export type AdjacentNpcAppearance = {
+    tick: number;
+    index: number;
+    id: number;
+    x: number;
+    z: number;
+    level: number;
+    armedAtAppearance: boolean;
+    collisionDirty: boolean;
+    stateDeferred: boolean;
+};
+
 export interface BotWorldState {
+    /** Adjacent NPCs first seen in packets since the last Bun Lite publication. */
+    adjacentNpcAppearances?: AdjacentNpcAppearance[];
     tick: number;
     /** Version of nearby-player combat-target telemetry emitted by the Lite client. */
     combatTargetTelemetryVersion?: number;

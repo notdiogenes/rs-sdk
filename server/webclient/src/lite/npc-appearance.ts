@@ -12,6 +12,7 @@ export type NpcAppearanceFrame = {
     player: Pick<ScenePlayer, 'worldX' | 'worldZ' | 'level' | 'lifeId' | 'isDead' | 'combat'> | null;
     nearbyNpcs: Pick<SceneNpc, 'index' | 'id' | 'x' | 'z' | 'tileX' | 'tileZ' | 'hp' | 'inCombat' | 'reachable' | 'optionsWithIndex'>[];
 };
+export type NpcAppearanceGuard = Pick<BotWorldState, 'player' | 'modalOpen'>;
 
 type Position = { x: number; z: number; level: number };
 type Result = ReturnType<LiteClient['interactNpc']>;

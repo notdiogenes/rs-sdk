@@ -172,6 +172,7 @@ export async function startSession(opts: SessionOptions): Promise<LiteSession> {
         opts.signal.throwIfAborted();
     }
 
+    connection.stream.enableReceiveTiming();
     const client = new LiteClient({
         connection,
         locIndex,
