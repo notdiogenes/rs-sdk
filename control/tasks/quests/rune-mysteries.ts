@@ -1,3 +1,4 @@
+import { auditEvent, auditFrame } from '../../../sdk/audit-trace';
 import { runScript } from '../../../sdk/runner';
 import { continueDialog, journalText, prepareQuestStep, questLog, questPhase, readQuest, talk, talkAt, travel, waitForQuestJournal, type QuestContext } from './shared';
 import { leaveWizardsTower } from './wizards-tower';
@@ -15,6 +16,7 @@ const keep = /^(air talisman|research package|notes)$/i;
 const duke = /^duke horacio$/i;
 const aubury = /^aubury$/i;
 const sedridor = /^sedridor$/i;
+const sedridorChoices = [/^i.m looking for the head wizard\.$/i, /^ok, here you are\.$/i, /^yes, certainly\.$/i];
 
 enum Stage { Start, Talisman, Sedridor, Package, Aubury, Notes }
 
@@ -24,6 +26,22 @@ export async function visitDuke(ctx: QuestContext) {
         player.worldZ >= 3207 && player.worldZ <= 3226;
     if (!onDukeFloor) await travel(ctx, ...dukeLanding, 0, 1);
     await talkAt(ctx, 3210, 3220, duke, [/^have you any quests for me\?$/i, /^sure, no problem\.$/i]);
+}
+
+export async function collectSedridorPackage(ctx: QuestContext) {
+    const { sdk } = ctx;
+    const hasPackage = () => sdk.getInventory().some(item => item.id === researchPackage.id);
+    if (hasPackage()) return;
+
+    await talk(ctx, sedridor, sedridorChoices);
+    if (hasPackage()) return;
+
+    // Sedridor resumes from the talisman handoff recorded by the quest.
+    auditEvent('setback', 'rune-mysteries-sedridor-dialogue-retry', {
+        reason: 'dialogue-ended-without-package', state: auditFrame(sdk.getState()),
+    });
+    await talk(ctx, sedridor, sedridorChoices);
+    if (!hasPackage()) throw new Error('Sedridor did not give a research package after reopening the dialogue.');
 }
 
 async function findStage(ctx: QuestContext) {
@@ -71,8 +89,7 @@ async function runeMysteries(ctx: QuestContext) {
             questPhase('rune-mysteries-sedridor', 'Collecting Sedridor’s research package in the Wizards’ Tower cellar');
             if (!has(talisman) || stage >= Stage.Sedridor) await prepare([], 1);
             await visitSedridor();
-            await talk(ctx, sedridor, [/^i.m looking for the head wizard\.$/i, /^ok, here you are\.$/i, /^yes, certainly\.$/i]);
-            if (!has(researchPackage)) throw new Error('Sedridor did not give a research package.');
+            await collectSedridorPackage(ctx);
         }
         questPhase('rune-mysteries-package', 'Delivering the research package to Aubury in Varrock');
         await visitAubury([/^i have been sent here with a package for you\.$/i]);

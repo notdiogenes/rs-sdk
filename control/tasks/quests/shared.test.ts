@@ -4,7 +4,7 @@ import { BotSDK } from '../../../sdk/index';
 import type { BotWorldState } from '../../../sdk/types';
 import { returnFromCrandor } from './dragon-slayer-return';
 import { collectSnapeGrass, crossBravekDoor, crossElenaCell, leaveRehnisonUpperFloor } from './plague-city';
-import { visitDuke } from './rune-mysteries';
+import { collectSedridorPackage, visitDuke } from './rune-mysteries';
 import { enterGnomeStronghold, leaveGnomeStronghold } from '../gnome-stronghold';
 import { continueDialog, talkAt, type QuestContext } from './shared';
 
@@ -21,6 +21,7 @@ function dialogue(pages: string[]) {
 }
 
 const continuePage = 'Click here to continue';
+const staleDialog = { success: false, reason: 'stale_dialog', message: 'Dialogue changed before the click; read fresh state and choose again' };
 
 function snapeGrassFixture(magic = 1) {
     const state = { inGame: true, tick: 0, player: { isDead: false, lifeId: 1, worldX: 2656, worldZ: 3283, level: 0 } };
@@ -297,6 +298,89 @@ test('still fails an open dialogue at the limit without another click', async ()
     await expect(continueDialog(ctx, [], 1)).rejects.toThrow('Quest dialogue did not finish');
     expect(clicked()).toBe(1);
 });
+
+test('reselects the fresh dialogue option after a stale click without using up a page', async () => {
+    const pages = [[continuePage], [], ["No, I'm busy.", 'Yes, certainly.'], null];
+    let page = 0;
+    const clicks: string[] = [];
+    const waits: number[] = [];
+    const ctx = { sdk: {
+        getDialog: () => ({ isOpen: pages[page] !== null, pageId: String(page),
+            isWaiting: page === 1, options: (pages[page] ?? []).map(text => ({ text })) }),
+        async clickDialogByText(pattern: RegExp) {
+            const option = pages[page]?.find(text => pattern.test(text));
+            expect(option).toBeDefined();
+            clicks.push(option!);
+            return page === 0 ? staleDialog : { success: true };
+        },
+        async sendClickDialog() { throw new Error('Stale recovery sent an unguarded click'); },
+        async waitForTicks(ticks: number) { waits.push(ticks); page = Math.min(page + 1, pages.length - 1); },
+    } } as unknown as QuestContext;
+
+    await continueDialog(ctx, [/^yes, certainly\.$/i], 1);
+    expect(clicks).toEqual([continuePage, 'Yes, certainly.']);
+    expect(waits).toEqual([1, 1, 2, 2]);
+});
+
+test('reports a dialogue that still rejects clicks after the stale retry budget', async () => {
+    const { ctx } = dialogue([continuePage]);
+    let attempts = 0;
+    Object.assign(ctx.sdk, { async clickDialogByText() { attempts++; return staleDialog; } });
+
+    await expect(continueDialog(ctx, [], 1)).rejects.toThrow(staleDialog.message);
+    expect(attempts).toBe(4);
+});
+
+for (const deliversPackage of [true, false]) {
+    test(`Rune Mysteries ${deliversPackage ? 'resumes the talisman handoff' : 'reports the missing package'} after Sedridor’s dialogue closes`, async () => {
+        const npc = { name: 'Sedridor' };
+        const inventory = [{ id: 1438 }];
+        let conversations = 0;
+        let option: string | undefined;
+        const clicks: string[] = [];
+        const ctx = {
+            bot: {
+                async talkTo(target: typeof npc) {
+                    expect(target).toBe(npc);
+                    if (++conversations === 1) option = 'Ok, here you are.';
+                    else {
+                        expect(inventory).toEqual([]);
+                        option = 'Yes, certainly.';
+                    }
+                    return { success: true };
+                },
+            },
+            sdk: {
+                getInventory: () => inventory,
+                getState: () => null,
+                findNearbyNpc: (pattern: RegExp) => pattern.test(npc.name) ? npc : null,
+                getDialog: () => ({ isOpen: !!option, options: option ? [{ text: option }] : [] }),
+                async clickDialogByText(pattern: RegExp) {
+                    expect(option).toMatch(pattern);
+                    clicks.push(option!);
+                    if (option === 'Ok, here you are.') {
+                        inventory.pop();
+                        option = continuePage;
+                        return { success: true };
+                    }
+                    const interrupted = option === continuePage;
+                    option = undefined;
+                    if (interrupted) return staleDialog;
+                    if (deliversPackage) inventory.push({ id: 290 });
+                    return { success: true };
+                },
+                async waitForTicks() {},
+            },
+        } as unknown as QuestContext;
+
+        const collect = collectSedridorPackage(ctx);
+        if (deliversPackage) await collect;
+        else await expect(collect).rejects.toThrow('Sedridor did not give a research package after reopening the dialogue.');
+        expect(inventory).toEqual(deliversPackage ? [{ id: 290 }] : []);
+        expect(clicks).toEqual(['Ok, here you are.', continuePage, 'Yes, certainly.']);
+        expect(conversations).toBe(2);
+    });
+}
 
 test('travel to Gnome Stronghold uses the shared route planner before the exact gate approach', async () => {
     const player = { worldX: 3200, worldZ: 3200, level: 0 };

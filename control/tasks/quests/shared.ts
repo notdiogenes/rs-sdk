@@ -121,8 +121,11 @@ export async function talk(ctx: QuestContext, npc: RegExp, choices: RegExp[], ma
 }
 
 export async function continueDialog({ sdk }: QuestContext, choices: RegExp[] = [], maxPages = 24, stopAt?: RegExp) {
+    const maxStaleRetries = 3;
+    let stale: { message: string } | undefined;
+    let staleRetries = 0;
     // Observe the result of the last allowed click before reporting exhaustion.
-    for (let page = 0; page <= maxPages; page++) {
+    for (let page = 0; page <= maxPages;) {
         let dialog = sdk.getDialog();
         if (!dialog?.isOpen) {
             await sdk.waitForTicks(2);
@@ -136,7 +139,8 @@ export async function continueDialog({ sdk }: QuestContext, choices: RegExp[] = 
             });
             throw new Error('Quest dialogue did not finish');
         }
-        if (dialog.options.length) {
+        // During stale recovery, a pending or empty page needs another observation.
+        if (dialog.options.length && (!stale || !dialog.isWaiting)) {
             const match = [/^click here to continue$/i, ...choices]
                 .find(choice => dialog.options.some(option => choice.test(option.text)));
             if (auditEnabled) auditEvent('check', 'quest-dialogue-choice', {
@@ -145,10 +149,22 @@ export async function continueDialog({ sdk }: QuestContext, choices: RegExp[] = 
             });
             if (!match) throw new Error('Unexpected quest choices: ' + dialog.options.map(option => option.text).join(' | '));
             const chosen = await sdk.clickDialogByText(match);
-            if (!chosen.success) throw new Error(chosen.message);
-        } else {
+            if (!chosen.success && chosen.reason !== 'stale_dialog') throw new Error(chosen.message);
+            stale = chosen.success ? undefined : chosen;
+        } else if (!stale) {
             await sdk.sendClickDialog(0);
         }
+        if (stale) {
+            if (staleRetries === maxStaleRetries) throw new Error(stale.message);
+            staleRetries++;
+            auditEvent('setback', 'quest-dialogue-stale', {
+                page, retry: staleRetries, pageId: dialog.pageId, message: stale.message,
+            });
+            await sdk.waitForTicks(1);
+            continue;
+        }
+        staleRetries = 0;
+        page++;
         await sdk.waitForTicks(2);
     }
 }
