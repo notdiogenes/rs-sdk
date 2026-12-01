@@ -683,3 +683,34 @@ test('the tower script arms the adjacent druid before its predicted return', asy
     expect(armed).toEqual([[41, 181, { x: 2561, z: 3355, level: 0 }, 178, { startTick: 175, throughTick: 180 }]]);
     expect(fixture.actions).toEqual(['walk 2563,3355 at 171', 'walk 2562,3355 at 173']);
 });
+
+test('the tower script waits for a fresh snapshot after an interrupted NPC watch', async () => {
+    const fixture = towerFixture('distant');
+    const { sdk } = fixture.context;
+    const wait = sdk.waitForCondition;
+    let stale = false;
+    let recovered = false;
+    sdk.getStateAge = () => stale ? 10_001 : 0;
+    sdk.sendAttackNpcOnAppearance = async () => {
+        stale = true;
+        return { success: false, reason: 'interrupted', message: 'NPC watch interrupted' };
+    };
+    sdk.waitForCondition = async (predicate, timeout, options) => {
+        if (stale) {
+            expect(timeout).toBe(10_000);
+            expect(predicate(sdk.getState()!)).toBe(false);
+            return wait(state => {
+                if (!state.nearbyNpcs.some(npc => npc.index === 41 && !npc.inCombat)) return false;
+                stale = false;
+                recovered = true;
+                return predicate(state);
+            }, timeout, options);
+        }
+        return wait(predicate, timeout, options);
+    };
+
+    await expect(killChaosDruids(fixture.context)).rejects.toBe(fixture.finished);
+    expect(recovered).toBe(true);
+    expect(fixture.actions.at(-1)).toBe('attack 41 at 178');
+    expect(fixture.listener()).toBeUndefined();
+});

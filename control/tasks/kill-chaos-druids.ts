@@ -14,6 +14,7 @@ const bank = { ...bankLocations.ardougne, level: 0 };
 const door = { id: 2554, x: 2565, z: 3356, level: 0 };
 const insideDoor = { x: door.x - 1, z: door.z, level: door.level };
 const druid = 181;
+const maxStateAgeMs = 10_000;
 const coin = 995;
 const vialOfWater = 227;
 const snapeGrass = 231;
@@ -124,9 +125,13 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
         return arrived;
     }
 
+    function hasFreshPlayer(state: BotWorldState | null): state is BotWorldState & { player: NonNullable<BotWorldState['player']> } {
+        return !!(state?.inGame && state.player && sdk.getStateAge() <= maxStateAgeMs);
+    }
+
     function player() {
         const state = sdk.getState();
-        if (!state?.inGame || !state.player || sdk.getStateAge() > 10_000) throw new Error('Waiting for fresh game state');
+        if (!hasFreshPlayer(state)) throw new Error('Waiting for fresh game state');
         if (state.player.isDead || state.player.lifeId !== lifeId) throw new Error('Died while killing Chaos druids');
         return state.player;
     }
@@ -391,6 +396,15 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
                         socketToDispatchMs: result.data?.socketToDispatchMs,
                         before: auditFrame(before), after: auditFrame(sdk.getState()),
                     });
+                    const after = sdk.getState();
+                    if (!hasFreshPlayer(after)) {
+                        auditEvent('setback', 'chaos-druid-respawn-state-gap', {
+                            index, ageMs: sdk.getStateAge(), inGame: after?.inGame ?? false, hasPlayer: !!after?.player,
+                        });
+                        await sdk.waitForCondition(hasFreshPlayer, maxStateAgeMs);
+                        player();
+                        auditEvent('result', 'chaos-druid-respawn-state-recovered', { index, state: auditFrame(sdk.getState()) });
+                    }
                     if (result.success) {
                         await observeAttack(before, index, result);
                     } else if (/unknown action|unsupported/i.test(result.message)) {
