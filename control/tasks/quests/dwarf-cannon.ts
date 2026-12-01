@@ -424,7 +424,10 @@ export async function dwarfCannon(ctx: QuestContext) {
         const stage = dwarfCannonStage(status, text);
         if (stage === 'complete') {
             questLog(previous ? 'quest-complete' : 'quest-already-complete', { quest, evidence: 'journal' });
-            if (previous) await bot.closeInterface();
+            if (previous) {
+                await bot.closeInterface();
+                await bot.dismissBlockingUI();
+            }
             return;
         }
         if (stage !== previous) {
