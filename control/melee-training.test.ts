@@ -601,6 +601,7 @@ function towerFixture(opportunity?: 'early' | 'late') {
     function publish(frame: BotWorldState) {
         game = frame;
         listener?.(game);
+        return frame;
     }
     const context = {
         sdk: {
@@ -717,7 +718,7 @@ test('the tower finishes an engaged fight that runs past the departure deadline'
         const before = sdk.getState()!;
         expect(fixture.actions).toEqual(['attack 42 at 150']);
         const inCombat = before.tick < 175;
-        fixture.publish({ ...before, tick: before.tick + 1, player: {
+        return fixture.publish({ ...before, tick: before.tick + 1, player: {
             ...before.player!, combat: { ...before.player!.combat, inCombat },
         } });
     };
