@@ -7,7 +7,7 @@ import type { BotActionQueue } from '#/bot/ActionQueue.js';
 import type { NpcAppearanceAttack } from '../../../../sdk/types';
 import { LiteClient } from './LiteClient.js';
 import { dispatch } from './protocol/incoming.js';
-import { npcAppearanceDecision, prepareNpcAppearanceAttack } from './npc-appearance.js';
+import { npcAppearanceDecision, prepareNpcAppearanceAttack, type NpcAppearanceGuard } from './npc-appearance.js';
 import { LiteGatewayRunner, type RunnerSession } from './runner.js';
 
 const action: NpcAppearanceAttack = {
@@ -19,13 +19,14 @@ const druid = {
     reachable: true, optionsWithIndex: [{ text: 'Attack', opIndex: 2 }],
 };
 
-function fixture(useNpcUpdate = false, watchAction = action) {
+function fixture(useNpcUpdate = false, watchAction = action, options?: { deferArmedNpcState?: boolean; npcAppearanceTiming?: boolean }) {
     let frame = {
         tick: 100, inGame: true, nearbyNpcs: [],
         player: { worldX: 2562, worldZ: 3355, level: 0, lifeId: 1, combat: { inCombat: false } },
     } as unknown as BotWorldState;
     let onGameTick: ((tick?: number) => void) | null = null;
-    let onNpcUpdate: (() => void) | null = null;
+    let onNpcUpdate: ((firstNewNpc: number) => void) | null = null;
+    let onPacketDrain: (() => void) | null = null;
     const attacks: number[][] = [];
     const order: string[] = [];
     const session: RunnerSession = {
@@ -41,14 +42,24 @@ function fixture(useNpcUpdate = false, watchAction = action) {
             setOnGameTickCallback(callback) { onGameTick = callback; },
             collectBotState: () => {
                 order.push('collect full state');
-                return frame;
+                return { ...frame };
             },
             ...(useNpcUpdate ? {
-                setOnNpcUpdateCallback(callback: (() => void) | null) { onNpcUpdate = callback; },
-                collectNpcAppearanceFrame() {
-                    order.push('read decoded NPCs');
-                    return frame;
+                setOnNpcUpdateCallback(callback: ((firstNewNpc: number) => void) | null) { onNpcUpdate = callback; },
+                setAfterPacketDrainCallback(callback: (() => void) | null) { onPacketDrain = callback; },
+                collectNpcAppearanceGuard() {
+                    order.push('collect player guard');
+                    return { player: frame.player, modalOpen: frame.modalOpen };
                 },
+                collectNpcAppearanceFrame(_id: number, _previous: BotWorldState | null, guard?: NpcAppearanceGuard | null) {
+                    order.push('read decoded NPCs');
+                    return { ...frame, ...guard };
+                },
+                collectAdjacentNpcAppearances: () => frame.nearbyNpcs.map(npc => ({
+                    index: npc.index, id: npc.id, x: npc.tileX ?? npc.x, z: npc.tileZ ?? npc.z, level: 0,
+                })),
+                get npcPacketReceivedAt() { return performance.now() - 1; },
+                collisionDirty: true,
                 flush() { order.push('flush Attack'); },
             } : {}),
             interactNpc(index: number, option: number) {
@@ -58,8 +69,12 @@ function fixture(useNpcUpdate = false, watchAction = action) {
             },
         },
     };
-    const runner = new LiteGatewayRunner(session, 'ws://localhost');
-    const messages: { type: string; result?: { success: boolean; reason?: string; data?: { checks: number; tick: number; trigger: string; visibilityToDispatchMs?: number } } }[] = [];
+    const runner = new LiteGatewayRunner(session, 'ws://localhost', false, undefined, true, options);
+    const messages: { type: string; state?: BotWorldState; result?: {
+        success: boolean; reason?: string; data?: {
+            checks: number; tick: number; trigger: string; visibilityToDispatchMs?: number; socketToDispatchMs?: number;
+        };
+    } }[] = [];
     const internal = runner as unknown as {
         wsConnected: boolean;
         send(message: (typeof messages)[number]): void;
@@ -83,11 +98,12 @@ function fixture(useNpcUpdate = false, watchAction = action) {
     if (wallTiming) wallTiming.startsAt = 0;
     const publishNpcs = (nearbyNpcs: BotWorldState['nearbyNpcs']) => {
         frame = { ...frame, nearbyNpcs };
-        onNpcUpdate?.();
+        onNpcUpdate?.(0);
     };
     order.length = 0;
 
-    return { attacks, internal, messages, publish, publishNpcs, window, wallTiming, frame, order, stop: () => runner.stop() };
+    return { attacks, internal, messages, publish, publishNpcs, window, wallTiming, frame, order,
+        drain: () => onPacketDrain?.(), stop: () => runner.stop() };
 }
 
 test('the client checks each cycle but sends only once when the armed druid is visible', () => {
@@ -176,6 +192,52 @@ test('the Bun NPC update sends and flushes Attack before collecting a full state
         expect(result?.data?.visibilityToDispatchMs).toBeGreaterThanOrEqual(0);
         run.internal.tick();
         expect(run.attacks).toEqual([[41, 2]]);
+    } finally {
+        run.stop();
+    }
+});
+
+test('an opted-in tick watch refreshes the player, flushes Attack, then publishes one snapshot with timing', () => {
+    const run = fixture(true, { ...action, window: { startTick: 100, throughTick: 105 } },
+        { deferArmedNpcState: true, npcAppearanceTiming: true });
+    try {
+        run.messages.length = 0;
+        run.publish({ tick: 103 });
+        expect(run.order).toEqual(['collect player guard']);
+        run.publishNpcs([druid] as BotWorldState['nearbyNpcs']);
+        run.drain();
+        expect(run.order).toEqual(['collect player guard', 'read decoded NPCs', 'queue Attack', 'flush Attack', 'collect full state']);
+        const states = run.messages.filter(message => message.type === 'state');
+        expect(states).toHaveLength(1);
+        expect(states[0].state?.adjacentNpcAppearances).toEqual([
+            { index: 41, id: 181, x: 2561, z: 3355, level: 0, tick: 103, armedAtAppearance: true,
+                collisionDirty: true, deferArmedNpcState: true },
+        ]);
+        const result = run.messages.find(message => message.type === 'actionResult')?.result;
+        expect(result?.data?.socketToDispatchMs).toBeGreaterThan(result!.data!.visibilityToDispatchMs!);
+        run.publish({ tick: 104 });
+        expect(run.messages.at(-1)?.state?.adjacentNpcAppearances).toBeUndefined();
+        run.publishNpcs([{ ...druid, index: 42 }] as BotWorldState['nearbyNpcs']);
+        run.publish({ tick: 105 });
+        expect(run.messages.at(-1)?.state?.adjacentNpcAppearances).toMatchObject([{ index: 42, armedAtAppearance: false }]);
+    } finally {
+        run.stop();
+    }
+});
+
+test('a split update publishes at the packet drain and new combat facing still cancels the watch', () => {
+    const run = fixture(true, { ...action, window: { startTick: 100, throughTick: 105 } }, { deferArmedNpcState: true });
+    try {
+        run.publish({ tick: 102 });
+        run.drain();
+        expect(run.order).toEqual(['collect player guard', 'collect full state']);
+        expect(run.internal.npcAppearance).toBeDefined();
+        run.order.length = 0;
+        run.publish({ tick: 103, player: { ...run.frame.player!, combat: { ...run.frame.player!.combat, inCombat: true } } });
+        run.publishNpcs([druid] as BotWorldState['nearbyNpcs']);
+        expect(run.attacks).toEqual([]);
+        expect(run.order).toEqual(['collect player guard', 'read decoded NPCs', 'collect full state']);
+        expect(run.messages.find(message => message.type === 'actionResult')?.result?.reason).toBe('interrupted');
     } finally {
         run.stop();
     }

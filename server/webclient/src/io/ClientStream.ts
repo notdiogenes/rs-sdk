@@ -61,6 +61,15 @@ export default class ClientStream {
         this.wsin.onReadable = listener;
     }
 
+    enableReceiveTiming(): void {
+        this.wsin.trackReceivedAt = true;
+    }
+
+    /** Arrival time of the message containing the last byte read. */
+    get lastReadReceivedAt(): number | undefined {
+        return this.wsin.lastReadReceivedAt;
+    }
+
     // note: Java throws IOException on failure
     write(src: Uint8Array, len: number): void {
         if (this.dummy) {
@@ -180,7 +189,7 @@ class WebSocketEvent {
     private readonly bytes: Uint8Array;
     private position: number;
 
-    constructor(bytes: Uint8Array) {
+    constructor(bytes: Uint8Array, readonly receivedAt?: number) {
         this.bytes = bytes;
         this.position = 0;
     }
@@ -208,6 +217,8 @@ class WebSocketEvent {
 class WebSocketReader {
     private readonly timeoutMs: number;
     onReadable: (() => void) | null = null;
+    trackReceivedAt = false;
+    lastReadReceivedAt?: number;
 
     private queue: WebSocketEvent[] = [];
     private queueRead: number = 0;
@@ -236,7 +247,7 @@ class WebSocketReader {
             return;
         }
 
-        const event: WebSocketEvent = new WebSocketEvent(new Uint8Array(e.data));
+        const event = new WebSocketEvent(new Uint8Array(e.data), this.trackReceivedAt ? performance.now() : undefined);
 
         this.total += event.available;
 
@@ -261,6 +272,7 @@ class WebSocketReader {
         }
 
         this.total--;
+        this.lastReadReceivedAt = event.receivedAt;
         return event.read;
     }
 
@@ -279,6 +291,7 @@ class WebSocketReader {
             }
 
             const count = event.readBytes(dst, dstPos, remaining);
+            this.lastReadReceivedAt = event.receivedAt;
             this.total -= count;
             dstPos += count;
             remaining -= count;

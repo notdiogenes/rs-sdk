@@ -18,6 +18,7 @@ class GameSocket {
 test('socket wakeup resumes a split NPC packet without waiting for another client cycle', async () => {
     const socket = new GameSocket();
     const stream = new ClientStream(socket as unknown as WebSocket);
+    stream.enableReceiveTiming();
     const connection = {
         stream, in: Packet.alloc(1), out: Packet.alloc(1), randomIn: { nextInt: 0 },
         get isClosed() { return stream.isClosed; },
@@ -35,6 +36,7 @@ test('socket wakeup resumes a split NPC packet without waiting for another clien
     let cycles = 0;
     let updates = 0;
     let readers = 0;
+    const receivedAt: (number | undefined)[] = [];
     const pumpPackets = client.pumpPackets.bind(client);
     client.pumpPackets = async () => {
         expect(++readers).toBe(1);
@@ -50,6 +52,7 @@ test('socket wakeup resumes a split NPC packet without waiting for another clien
         firstCycle.resolve();
     };
     client.setOnNpcUpdateCallback(() => {
+        receivedAt.push(client.npcPacketReceivedAt);
         if (++updates === 2) npcUpdates.resolve();
     });
     const session = startLitePacketLoop(client, connection, { username: 'wake-test', socketWakeup: true });
@@ -59,10 +62,15 @@ test('socket wakeup resumes a split NPC packet without waiting for another clien
         await firstFragment.promise;
         expect(updates).toBe(0);
         socket.receive(1);
+        const beforePayload = performance.now();
         socket.receive(0, ServerProt.NPC_INFO, 0, 1, 0);
+        const afterPayload = performance.now();
         await npcUpdates.promise;
         expect(cycles).toBe(1);
         expect(client.packetsReceived).toBe(2);
+        expect(receivedAt[0]).toBeGreaterThanOrEqual(beforePayload);
+        expect(receivedAt[0]).toBeLessThanOrEqual(afterPayload);
+        expect(receivedAt[1]).toBe(receivedAt[0]);
     } finally {
         session.stop();
         await session.stopped;

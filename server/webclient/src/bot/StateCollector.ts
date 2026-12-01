@@ -559,7 +559,7 @@ export class BotStateCollector implements ScanProvider {
         }
     }
 
-    private collectPlayerState(currentTick: number, clientCycle: number): PlayerState | null {
+    collectPlayerState(currentTick: number, clientCycle: number): PlayerState | null {
         const c = this.client as any;
         const player = c.localPlayer;
 

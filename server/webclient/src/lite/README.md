@@ -9,6 +9,17 @@ packet loop immediately. The existing 20 ms clock still drives animations,
 keepalives, and idle detection. Remove the setting or set it to `false`, then
 relaunch the client to return to timer-based packet reads.
 
+For an armed NPC attack trial, set `LITE_DEFER_ARMED_NPC_STATE=true` in the
+Bun bot's `bot.env` and relaunch its Lite client. While a tick-based watch is
+armed, Lite refreshes the player's guard state before checking the NPC update
+and builds the full snapshot afterward. If the NPC update is incomplete, Lite
+publishes at the end of the current packet drain.
+
+Set `LITE_NPC_APPEARANCE_TIMING=true` with either mode to log adjacent NPC
+appearances, whether a matching watch was armed, and whether collision was
+dirty. For an attack sent on an NPC update, the action result includes time
+from the WebSocket message containing the final NPC packet byte to dispatch.
+
 ## Why
 
 Today each bot is a Chromium tab running the full 3D client: software

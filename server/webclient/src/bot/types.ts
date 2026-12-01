@@ -1,4 +1,4 @@
-import type { NpcAppearanceAttack, QuestJournal } from '../../../../sdk/types.js';
+import type { AdjacentNpcAppearance, NpcAppearanceAttack, QuestJournal } from '../../../../sdk/types.js';
 import type { GEState } from '../../../../sdk/ge-types.js';
 // types.ts - Bot SDK Type Definitions
 // All interfaces, constants, and type definitions for the Bot SDK
@@ -472,6 +472,7 @@ export interface BotState {
 
 // Extended world state interface for agent (includes extra debug info)
 export interface BotWorldState extends BotState {
+    adjacentNpcAppearances?: AdjacentNpcAppearance[];
     /** Tick on which a policy-gated Lite runner already emitted KBD op2. */
     fastKbdAttackTick?: number;
     /** Prayer-on packets emitted in-process immediately before first-spawn KBD op2. */

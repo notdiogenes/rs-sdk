@@ -353,11 +353,12 @@ function decodePlayerExtended(c: LiteClient, player: ClientPlayer, index: number
 
 // ================================================================= npcs
 
-export function getNpcPos(c: LiteClient, buf: Packet, size: number): void {
+export function getNpcPos(c: LiteClient, buf: Packet, size: number): number {
     c.entityRemovalCount = 0;
     c.entityUpdateCount = 0;
 
     getNpcPosOldVis(c, buf);
+    const firstNewNpc = c.npcCount;
     getNpcPosNewVis(c, buf, size);
     getNpcPosExtended(c, buf);
 
@@ -373,6 +374,7 @@ export function getNpcPos(c: LiteClient, buf: Packet, size: number): void {
     if (buf.pos !== size) {
         throw new Error(`lite: NPC_INFO size mismatch pos:${buf.pos} psize:${size}`);
     }
+    return firstNewNpc;
 }
 
 function getNpcPosOldVis(c: LiteClient, buf: Packet): void {

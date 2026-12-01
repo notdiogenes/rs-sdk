@@ -352,8 +352,8 @@ export function dispatch(c: LiteClient, opcode: number, buf: Packet, psize: numb
 
         // ------------------------------------------------------------ entities
         case ServerProt.NPC_INFO: {
-            getNpcPos(c, buf, psize);
-            c.notifyNpcUpdate();
+            const firstNewNpc = getNpcPos(c, buf, psize);
+            c.notifyNpcUpdate(firstNewNpc);
             return;
         }
         case ServerProt.PLAYER_INFO: {

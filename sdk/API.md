@@ -264,7 +264,7 @@
 | `async sendWalk(x: number, z: number, running: boolean = true): Promise<ActionResult>` | Send walk command to coordinates. |
 | `async sendInteractLoc(x: number, z: number, locId: number, option: number = 1): Promise<ActionResult>` | Interact with a location (tree, rock, door, etc). |
 | `async sendInteractNpc(npcIndex: number, option: number = 1): Promise<ActionResult>` | Interact with an NPC by index and option. |
-| `async sendAttackNpcOnAppearance(npcIndex: number, npcId: number, spawn: { x: number; z: number; level: number }, expectedTick: number): Promise<ActionResult>` | On supported headless clients, check an adjacent NPC slot every client cycle for one second before a predicted spawn. |
+| `async sendAttackNpcOnAppearance(npcIndex: number, npcId: number, spawn: { x: number; z: number; level: number }, expectedTick: number, window?: NpcAppearanceAttack['window']): Promise<ActionResult>` | On supported headless clients, watch an adjacent NPC slot for its predicted appearance. |
 | `async sendInteractPlayer(playerIndex: number, option: number = 2, options: { approach?: boolean } = {}): Promise<ActionResult>` | Interact with a player by index and option (1-5). Option 2 = Attack (wilderness), 3 = Follow, 4 = Trade. |
 | `async sendTalkToNpc(npcIndex: number): Promise<ActionResult>` | Talk to an NPC by index. |
 | `async sendPickup(x: number, z: number, itemId: number): Promise<ActionResult>` | Pick up a ground item. |
@@ -539,6 +539,8 @@ interface OpFeedbackState {
 
 ```typescript
 interface BotWorldState {
+  /** Adjacent NPCs first seen in packets since the last publication, with timing diagnostics enabled. */
+  adjacentNpcAppearances?: AdjacentNpcAppearance[];
   tick: number;
   /** Version of nearby-player combat-target telemetry emitted by the Lite client. */
   combatTargetTelemetryVersion?: number;

@@ -12,8 +12,8 @@
 
 import { fileURLToPath } from 'node:url';
 
-import { canRetryNpcAppearance, npcAppearanceDecision, prepareNpcAppearanceAttack } from './npc-appearance.js';
-import type { NpcAppearanceAttack } from '../../../../sdk/types';
+import { canRetryNpcAppearance, npcAppearanceDecision, prepareNpcAppearanceAttack, type NpcAppearanceGuard } from './npc-appearance.js';
+import type { AdjacentNpcAppearance, NpcAppearanceAttack } from '../../../../sdk/types';
 import { OutdatedClientError } from './net/login-config.js';
 import type { SessionEnd, SessionOptions } from './session.js';
 import type { ActionResult } from '#/bot/ActionExecutor.js';
@@ -36,6 +36,7 @@ const RECONNECT_MS = 3000;
 const NPC_APPEARANCE_WINDOW_MS = 1000;
 const NPC_APPEARANCE_MAX_TICKS = 32;
 const NPC_APPEARANCE_STALE_MS = 1200;
+const MAX_ADJACENT_NPC_APPEARANCES = 32;
 const INVENTORY_TIMEOUT_MS = 4500;
 
 export type LiteRunnerMessage = FleetBankFrame | FleetStateFrame | InventoryReply | { type: 'inventory-ready' };
@@ -51,7 +52,12 @@ type RunnerClient = Pick<LiteClient, 'getCredentials' | 'getMaxMessageLength' | 
     setOnGameTickCallback(cb: ((tick?: number) => void) | null): void;
     collectBotState(tick: number): BotWorldState | null;
     setOnNpcUpdateCallback?: LiteClient['setOnNpcUpdateCallback'];
+    setAfterPacketDrainCallback?: LiteClient['setAfterPacketDrainCallback'];
     collectNpcAppearanceFrame?: LiteClient['collectNpcAppearanceFrame'];
+    collectNpcAppearanceGuard?: LiteClient['collectNpcAppearanceGuard'];
+    collectAdjacentNpcAppearances?: LiteClient['collectAdjacentNpcAppearances'];
+    readonly npcPacketReceivedAt?: number;
+    readonly collisionDirty?: boolean;
     flush?: LiteClient['flush'];
     interactNpc(index: number, option: number): ClientActionResult | Promise<ClientActionResult>;
 };
@@ -63,6 +69,8 @@ export interface RunnerSession {
     stop(): void;
 }
 
+type NpcAppearanceOptions = { deferArmedNpcState?: boolean; npcAppearanceTiming?: boolean };
+
 export class LiteGatewayRunner {
     private client: RunnerClient;
     private actionQueue = new BotActionQueue();
@@ -71,6 +79,8 @@ export class LiteGatewayRunner {
     private lastGameTickAt = -Infinity;
     private gameTickMs = 400;
     private lastState: BotWorldState | null = null;
+    private pendingGameState?: NpcAppearanceGuard;
+    private adjacentNpcAppearances: AdjacentNpcAppearance[] = [];
     private npcAppearance?: {
         action: NpcAppearanceAttack;
         entry: QueuedBotAction;
@@ -113,6 +123,7 @@ export class LiteGatewayRunner {
         private fastKbdAttackEnabled = false,
         private publish?: (message: LiteRunnerMessage) => void,
         private gatewayDirect = true,
+        private appearanceOptions: NpcAppearanceOptions = {},
     ) {
         this.client = session.client;
         if (this.publish) this.client.setOnBankUpdateCallback(items => {
@@ -121,6 +132,7 @@ export class LiteGatewayRunner {
         // State collection and action execution go through the client, which
         // activates this bot's interface table first - see LiteClient.activate.
         this.client.setOnGameTickCallback(tick => {
+            this.publishPendingGameState();
             const now = performance.now();
             const nextTick = tick ?? this.serverTick + 1;
             const elapsed = now - this.lastGameTickAt;
@@ -146,13 +158,46 @@ export class LiteGatewayRunner {
                 }
                 this.fastKbdRawWasVisible = targetIndex !== undefined;
             }
+            if (this.appearanceOptions.deferArmedNpcState && !this.session.asynchronousActions &&
+                !this.fastKbdPolicyEligible && this.npcAppearance?.action.window && this.lastState &&
+                this.client.setAfterPacketDrainCallback && this.client.collectNpcAppearanceGuard) {
+                this.pendingGameState = this.client.collectNpcAppearanceGuard(this.serverTick);
+                return;
+            }
             this.sendState(true);
         });
 
-        this.client.setOnNpcUpdateCallback?.(() => {
-            this.tickNpcAppearance('npc-update');
-        });
+        if (this.appearanceOptions.deferArmedNpcState) {
+            this.client.setAfterPacketDrainCallback?.(() => this.publishPendingGameState());
+        }
+        this.client.setOnNpcUpdateCallback?.(firstNewNpc => this.onNpcUpdate(firstNewNpc));
         if (!this.session.asynchronousActions) this.ensureActionTimer();
+    }
+
+    private onNpcUpdate(firstNewNpc: number): void {
+        const watch = this.npcAppearance;
+        const track = this.appearanceOptions.npcAppearanceTiming === true && this.wsConnected;
+        const collisionDirty = track && this.client.collisionDirty === true;
+        this.tickNpcAppearance('npc-update', track ? this.client.npcPacketReceivedAt : undefined);
+        if (track) {
+            for (const appearance of this.client.collectAdjacentNpcAppearances?.(firstNewNpc) ?? []) {
+                this.adjacentNpcAppearances.push({
+                    ...appearance, tick: this.serverTick,
+                    armedAtAppearance: watch?.action.npcIndex === appearance.index && watch.action.npcId === appearance.id,
+                    collisionDirty, deferArmedNpcState: this.appearanceOptions.deferArmedNpcState === true,
+                });
+            }
+            if (this.adjacentNpcAppearances.length > MAX_ADJACENT_NPC_APPEARANCES) {
+                this.adjacentNpcAppearances = this.adjacentNpcAppearances.slice(-MAX_ADJACENT_NPC_APPEARANCES);
+            }
+        }
+        this.publishPendingGameState();
+    }
+
+    private publishPendingGameState(): void {
+        if (!this.pendingGameState) return;
+        this.pendingGameState = undefined;
+        this.sendState(true);
     }
 
     private ensureActionTimer(): void {
@@ -218,6 +263,7 @@ export class LiteGatewayRunner {
                 this.npcAppearance = undefined;
             }
             this.lastState = null;
+            this.adjacentNpcAppearances = [];
             this.scheduleReconnect();
         };
         socket.onerror = () => { /* onclose follows */ };
@@ -458,15 +504,15 @@ export class LiteGatewayRunner {
         this.tickNpcAppearance();
     }
 
-    private tickNpcAppearance(trigger: 'npc-update' | 'game-frame' | 'client-timer' = 'client-timer'): void {
+    private tickNpcAppearance(trigger: 'npc-update' | 'game-frame' | 'client-timer' = 'client-timer', receivedAt?: number): void {
         const now = performance.now();
         const watch = this.npcAppearance;
         if (!watch || watch.sending || !this.wsConnected || this.preventReconnect) return;
-        const finish = (result: ActionResult, tick = this.serverTick, visibilityToDispatchMs?: number) => {
+        const finish = (result: ActionResult, tick = this.serverTick, visibilityToDispatchMs?: number, socketToDispatchMs?: number) => {
             if (this.npcAppearance !== watch) return;
             this.npcAppearance = undefined;
-            this.finishAction(watch.entry, { ...result, data: { checks: watch.checks, tick, trigger, visibilityToDispatchMs } },
-                trigger !== 'game-frame');
+            this.finishAction(watch.entry, { ...result, data: { checks: watch.checks, tick, trigger, visibilityToDispatchMs, socketToDispatchMs } },
+                trigger !== 'game-frame' && !this.pendingGameState);
         };
         const timing = watch.timing;
         if ('throughTick' in timing && now - this.lastGameTickAt > NPC_APPEARANCE_STALE_MS) {
@@ -480,7 +526,7 @@ export class LiteGatewayRunner {
         let frame;
         try {
             frame = this.client.collectNpcAppearanceFrame ?
-                this.client.collectNpcAppearanceFrame(watch.action.npcId, this.lastState) : this.lastState;
+                this.client.collectNpcAppearanceFrame(watch.action.npcId, this.lastState, this.pendingGameState) : this.lastState;
         } catch {
             finish({ success: false, message: 'Could not inspect the NPC scene.', reason: 'scene_unavailable' });
             return;
@@ -510,12 +556,15 @@ export class LiteGatewayRunner {
             finish({ success: false, message: 'The client could not dispatch the attack.', reason: 'dispatch_failed' });
             return;
         }
-        const visibilityToDispatchMs = performance.now() - (watch.visibleAt ?? now);
+        const dispatchedAt = performance.now();
+        const visibilityToDispatchMs = dispatchedAt - (watch.visibleAt ?? now);
         const acknowledge = (ack: ClientActionResult) => {
             watch.sending = false;
             if (canRetryNpcAppearance(ack)) return;
             finish(ack.success ? { success: true, message: 'Attack dispatched on NPC appearance.', phase: 'dispatch' }
-                : { success: false, message: 'The client rejected the attack.', reason: ack.reason }, dispatchTick, ack.success ? visibilityToDispatchMs : undefined);
+                : { success: false, message: 'The client rejected the attack.', reason: ack.reason }, dispatchTick,
+                ack.success ? visibilityToDispatchMs : undefined,
+                ack.success && receivedAt !== undefined ? dispatchedAt - receivedAt : undefined);
         };
         if (result instanceof Promise) {
             void result.then(acknowledge, () => finish({ success: false, message: 'The client could not dispatch the attack.', reason: 'dispatch_failed' }));
@@ -685,6 +734,10 @@ export class LiteGatewayRunner {
             this.fastKbdRawWasVisible = fastKbdVisible;
             this.fastKbdLastState = state;
         }
+        if (this.adjacentNpcAppearances.length > 0) {
+            state.adjacentNpcAppearances = this.adjacentNpcAppearances;
+            this.adjacentNpcAppearances = [];
+        }
         this.send({ type: 'state', state });
     }
 }
@@ -721,7 +774,7 @@ const repoRoot = fileURLToPath(new URL('../../../../', import.meta.url));
 // Older bot.env files use the demo server's former host.
 const LEGACY_SERVER_HOSTS: Record<string, string> = { 'rs-sdk-demo.fly.dev': 'rs-sdk.maxbittker.com' };
 
-type LiteRunnerOptions = SessionOptions & { gatewayUrl: string; gatewayDirect: boolean };
+type LiteRunnerOptions = SessionOptions & NpcAppearanceOptions & { gatewayUrl: string; gatewayDirect: boolean };
 
 export async function readLiteRunnerOptions(envPath: string, cacheDir?: string,
     gatewayDirect = process.env.GATEWAY_DIRECT !== 'false'): Promise<LiteRunnerOptions> {
@@ -735,6 +788,8 @@ export async function readLiteRunnerOptions(envPath: string, cacheDir?: string,
         host, cacheDir, username: env.BOT_USERNAME, password: env.PASSWORD,
         profanityFilter: !['false', '0', 'off', 'no'].includes(profanityRaw), quiet: true,
         socketWakeup: env.LITE_SOCKET_WAKEUP?.toLowerCase() === 'true',
+        deferArmedNpcState: env.LITE_DEFER_ARMED_NPC_STATE?.toLowerCase() === 'true',
+        npcAppearanceTiming: env.LITE_NPC_APPEARANCE_TIMING?.toLowerCase() === 'true',
         gatewayUrl: env.GATEWAY_URL || process.env.GATEWAY_URL || deriveGatewayUrl(host), gatewayDirect,
     };
 }
@@ -757,7 +812,11 @@ export async function startLiteRunner(options: LiteRunnerOptions, publish?: (mes
     if (backend === 'bun' && options.socketWakeup) console.log(`[lite-runner] Socket wakeup enabled for '${options.username}'`);
     const fastKbdAttackEnabled = runtimeMode === FAST_KBD_RUNTIME_MODE;
     if (fastKbdAttackEnabled) console.log('[lite-runner] in-process KBD op2 enabled');
-    const runner = new LiteGatewayRunner(session, options.gatewayUrl, fastKbdAttackEnabled, publish, options.gatewayDirect);
+    const appearanceOptions = backend === 'bun' ? {
+        deferArmedNpcState: options.deferArmedNpcState,
+        npcAppearanceTiming: options.npcAppearanceTiming,
+    } : {};
+    const runner = new LiteGatewayRunner(session, options.gatewayUrl, fastKbdAttackEnabled, publish, options.gatewayDirect, appearanceOptions);
     runner.connect();
     return runner;
 }
