@@ -367,6 +367,7 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
                     auditEvent('result', 'chaos-druid-client-attack-window', {
                         index, spawn, expectedAt, success: result.success, reason: result.reason,
                         checks: result.data?.checks, dispatchTick: result.success ? result.data?.tick : undefined,
+                        trigger: result.data?.trigger, visibilityToDispatchMs: result.data?.visibilityToDispatchMs,
                         before: auditFrame(before), after: auditFrame(sdk.getState()),
                     });
                     if (result.success) {

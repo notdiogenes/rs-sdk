@@ -50,6 +50,7 @@ import { InterfaceTable } from './interfaces.js';
 import { LocIndex } from './world/LocIndex.js';
 import { SceneLite } from './world/SceneLite.js';
 import { buildCollision } from './world/CollisionBuilder.js';
+import type { NpcAppearanceFrame } from './npc-appearance.js';
 import { handlePacket } from './protocol/incoming.js';
 import { findPathToTile, tryMoveTo } from './movement.js';
 import * as A from './actions.js';
@@ -209,6 +210,7 @@ export class LiteClient {
     private readonly loginPass: string;
     private readonly maxMessageLength: number;
     private onGameTickCallback: (() => void) | null = null;
+    private onNpcUpdateCallback: (() => void) | null = null;
     private onBankUpdate?: (items: ReturnType<typeof A.getBankItems>) => void;
     private bankSynchronized = false;
     private loggedOut = false;
@@ -426,6 +428,14 @@ export class LiteClient {
 
     setOnGameTickCallback(cb: (() => void) | null): void {
         this.onGameTickCallback = cb;
+    }
+
+    setOnNpcUpdateCallback(cb: (() => void) | null): void {
+        this.onNpcUpdateCallback = cb;
+    }
+
+    notifyNpcUpdate(): void {
+        this.onNpcUpdateCallback?.();
     }
 
     setOnBankUpdateCallback(callback: (items: ReturnType<typeof A.getBankItems>) => void): void {
@@ -753,6 +763,51 @@ export class LiteClient {
     }
     interactNpc(npcIndex: number, optionIndex: number): ClientActionResult {
         return A.interactNpc(this, npcIndex, optionIndex);
+    }
+
+    /** Inspect the just-decoded NPC table without building a full bot snapshot. */
+    collectNpcAppearanceFrame(npcId: number, previous: BotWorldState | null): NpcAppearanceFrame | null {
+        const player = this.localPlayer;
+        const lastPlayer = previous?.player;
+        if (!player || !lastPlayer || !this.isInGame()) return null;
+        const sx = player.routeX[0];
+        const sz = player.routeZ[0];
+        const level = this.minusedlevel;
+        const cycle = this.loopCycle;
+        const nearbyNpcs: NpcAppearanceFrame['nearbyNpcs'] = [];
+        for (let i = 0; i < this.npcCount; i++) {
+            const index = this.npcIds[i];
+            const npc = this.npc[index];
+            if (!npc?.type || npc.type.id !== npcId) continue;
+            const dx = npc.routeX[0];
+            const dz = npc.routeZ[0];
+            const x = this.mapBuildBaseX + dx;
+            const z = this.mapBuildBaseZ + dz;
+            const attack = npc.type.op?.findIndex(option => /^attack$/i.test(option ?? '')) ?? -1;
+            const activeHitbar = npc.combatCycle > cycle;
+            const inCombat = npc.faceEntity !== -1 || activeHitbar;
+            let reachable = previous.nearbyNpcs.find(entry => entry.index === index &&
+                (entry.tileX ?? entry.x) === x && (entry.tileZ ?? entry.z) === z)?.reachable;
+            if (attack >= 0 && !inCombat && Math.abs(sx - dx) + Math.abs(sz - dz) <= 1) {
+                this.ensureCollision();
+                const size = npc.type.size;
+                reachable = (sx === dx && sz === dz) ||
+                    this.collision[level]?.testLoc(sx, sz, dx, dz, size, size, 0) === true;
+            }
+            nearbyNpcs.push({
+                id: npcId, index, x, z, tileX: x, tileZ: z, hp: activeHitbar && npc.totalHealth > 0 ? npc.health : null, inCombat, reachable,
+                optionsWithIndex: attack >= 0 ? [{ text: 'Attack', opIndex: attack + 1 }] : [],
+            });
+        }
+        return {
+            inGame: true, modalOpen: previous.modalOpen || this.isViewportInterfaceOpen(), dialog: { isOpen: this.chatModalId !== -1 },
+            player: {
+                worldX: this.mapBuildBaseX + sx, worldZ: this.mapBuildBaseZ + sz, level, lifeId: lastPlayer.lifeId,
+                isDead: lastPlayer.isDead || (this.statBaseLevel[3] > 0 && this.statEffectiveLevel[3] === 0),
+                combat: { ...lastPlayer.combat, inCombat: lastPlayer.combat.inCombat || player.combatCycle > cycle },
+            },
+            nearbyNpcs,
+        };
     }
 
     /** Exact raw-table lookup for latency-critical, policy-gated hooks. */

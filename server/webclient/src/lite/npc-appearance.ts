@@ -2,12 +2,23 @@ import type { LiteClient } from './LiteClient.js';
 import type { BotWorldState } from '#/bot/types.js';
 import type { NpcAppearanceAttack } from '../../../../sdk/types';
 
+type SceneNpc = BotWorldState['nearbyNpcs'][number];
+type ScenePlayer = NonNullable<BotWorldState['player']>;
+
+export type NpcAppearanceFrame = {
+    inGame: boolean;
+    modalOpen: boolean;
+    dialog: { isOpen: boolean } | null;
+    player: Pick<ScenePlayer, 'worldX' | 'worldZ' | 'level' | 'lifeId' | 'isDead' | 'combat'> | null;
+    nearbyNpcs: Pick<SceneNpc, 'index' | 'id' | 'x' | 'z' | 'tileX' | 'tileZ' | 'hp' | 'inCombat' | 'reachable' | 'optionsWithIndex'>[];
+};
+
 type Position = { x: number; z: number; level: number };
 type Result = ReturnType<LiteClient['interactNpc']>;
 
 const distance = (a: Position, b: Position) => Math.abs(a.x - b.x) + Math.abs(a.z - b.z);
 
-export function prepareNpcAppearanceAttack(action: NpcAppearanceAttack, frame: BotWorldState | null) {
+export function prepareNpcAppearanceAttack(action: NpcAppearanceAttack, frame: NpcAppearanceFrame | null) {
     const player = frame?.player;
     if (!player || !frame.inGame || player.isDead || player.combat.inCombat ||
         frame.dialog?.isOpen || frame.modalOpen || !action.spawn) return;
@@ -17,7 +28,7 @@ export function prepareNpcAppearanceAttack(action: NpcAppearanceAttack, frame: B
 }
 
 export function npcAppearanceDecision(
-    action: NpcAppearanceAttack, armed: NonNullable<ReturnType<typeof prepareNpcAppearanceAttack>>, frame: BotWorldState | null,
+    action: NpcAppearanceAttack, armed: NonNullable<ReturnType<typeof prepareNpcAppearanceAttack>>, frame: NpcAppearanceFrame | null,
 ) {
     const current = prepareNpcAppearanceAttack(action, frame);
     if (!current || current.lifeId !== armed.lifeId || distance(current.stand, armed.stand) !== 0) return { type: 'cancel' } as const;
