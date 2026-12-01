@@ -3,6 +3,12 @@
 A headless RS289 client. Same protocol, same game state, no browser and no
 rendering — built so many bots fit on one machine.
 
+To trial socket wakeup on a Bun Lite bot, set `LITE_SOCKET_WAKEUP=true` in
+its `bot.env` and relaunch its Lite client. Incoming WebSocket data wakes the
+packet loop immediately. The existing 20 ms clock still drives animations,
+keepalives, and idle detection. Remove the setting or set it to `false`, then
+relaunch the client to return to timer-based packet reads.
+
 ## Why
 
 Today each bot is a Chromium tab running the full 3D client: software
