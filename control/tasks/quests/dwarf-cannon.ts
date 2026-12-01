@@ -20,6 +20,9 @@ const remains = 0;
 const toolkit = 1;
 const notes = 3;
 const mould = 4;
+// Allow for the 100-tick respawn, a polling interval, and the pickup.
+const remainsWaitTicks = 120;
+const maxRemainsWaitTicks = 3 * remainsWaitTicks;
 const railings = [
     { id: 20, x: 2572, z: 3460 }, { id: 19, x: 2564, z: 3460 }, { id: 18, x: 2559, z: 3462 },
     { id: 17, x: 2557, z: 3464 }, { id: 16, x: 2558, z: 3472 }, { id: 15, x: 2556, z: 3475 },
@@ -140,12 +143,14 @@ async function towerFloor(ctx: QuestContext, destination: number) {
     if (playerState(ctx).player.level !== destination) throw new Error('Could not reach the watchtower floor.');
 }
 
-async function interactAt(ctx: QuestContext, target: Target, option: string) {
+async function interactAt(ctx: QuestContext, target: Target, option: string, life?: number) {
     await ctx.bot.dismissBlockingUI();
     const loc = await toolkitLoc(ctx, target.x, target.z, [target.id]);
     const op = loc.optionsWithIndex.find(entry => entry.text.toLowerCase() === option.toLowerCase());
     if (!op) throw new Error(`${loc.name} (${loc.id}) does not offer ${option}.`);
-    return ctx.sdk.sendInteractLoc(loc.x, loc.z, loc.id, op.opIndex);
+    const before = playerState(ctx, life);
+    const action = await ctx.sdk.sendInteractLoc(loc.x, loc.z, loc.id, op.opIndex);
+    return { action, before };
 }
 
 async function crossCave(ctx: QuestContext, entering: boolean) {
@@ -153,7 +158,7 @@ async function crossCave(ctx: QuestContext, entering: boolean) {
     const target = entering ? { id: 2, x: 2622, z: 3392 } : { id: 13, x: 2621, z: 9796 };
     if (entering) await travel(ctx, 2623, 3391, 1);
     else await travel(ctx, 2620, 9797, 1);
-    const action = await interactAt(ctx, target, entering ? 'Enter' : 'Climb-over');
+    const { action } = await interactAt(ctx, target, entering ? 'Enter' : 'Climb-over');
     const arrived = await observe(ctx, state => {
         const p = state.player;
         return !!p && state.inGame && !p.isDead && p.level === 0 &&
@@ -280,9 +285,8 @@ async function fixRailings(ctx: QuestContext, life: number) {
         for (let attempt = 0; attempt < 36 && !fixed; attempt++) {
             await travel(ctx, target.x, target.z, 2);
             if (count(playerState(ctx, life), railing) > 0) await safeToRepair(ctx, life);
-            const before = playerState(ctx, life);
+            const { action, before } = await interactAt(ctx, target, 'Inspect', life);
             const cursor = messageCursor(before);
-            const action = await interactAt(ctx, target, 'Inspect');
             const inspected = await observe(ctx, state => state.dialog.isOpen ||
                 !!recentMessage(state, cursor, /You have already fixed this railing\./i));
             if (recentMessage(inspected ?? playerState(ctx, life), cursor, /You have already fixed this railing\./i)) {
@@ -315,13 +319,16 @@ async function fixRailings(ctx: QuestContext, life: number) {
     }
 }
 
-async function collectRemains(ctx: QuestContext, life: number) {
+export async function collectRemains(ctx: QuestContext, life: number) {
     if (count(playerState(ctx), remains) > 0) return;
     await makeRoom(ctx, 1);
     const position = playerState(ctx, life);
     if (position.player.level === 0 || !atWatchtower(position)) await travel(ctx, 2570, 3440, 1);
     await towerFloor(ctx, 2);
-    for (let attempt = 0; attempt < 24; attempt++) {
+    const start = playerState(ctx, life).tick;
+    const limit = start + maxRemainsWaitTicks;
+    let deadline = start + remainsWaitTicks;
+    while (playerState(ctx, life).tick < deadline) {
         const pile = (await ctx.sdk.scanGroundItems(10)).find(item => item.id === remains && item.x === 2567 && item.z === 3444);
         if (pile) {
             const picked = await ctx.bot.pickupItem(pile);
@@ -330,6 +337,12 @@ async function collectRemains(ctx: QuestContext, life: number) {
                 itemId: remains, message: picked.message, after: auditFrame(after),
             });
             if (count(after, remains) > 0) return;
+            if (picked.reason === 'taken_by_other') {
+                deadline = Math.min(limit, after.tick + remainsWaitTicks);
+                auditEvent('milestone', 'dwarf-cannon-watchtower-wait-renewed', {
+                    tick: after.tick, deadline, remainingTicks: deadline - after.tick,
+                });
+            }
         }
         await ctx.sdk.waitForTicks(5);
     }
@@ -343,14 +356,14 @@ async function rescue(ctx: QuestContext) {
         await talkTo(ctx, child);
         return;
     }
-    const action = await interactAt(ctx, { id: 1, x: 2571, z: 9850 }, 'Search');
+    const { action } = await interactAt(ctx, { id: 1, x: 2571, z: 9850 }, 'Search');
     const found = await observe(ctx, state => state.dialog.isOpen || state.nearbyNpcs.some(npc => npc.id === child.id));
     if (!found) throw new Error(`Could not find the dwarf child: ${action.message}`);
     if (found.dialog.isOpen || (await observe(ctx, state => state.dialog.isOpen, 2000))) await conversation(ctx);
     else await talkTo(ctx, child);
 }
 
-async function fixCannon(ctx: QuestContext, life: number) {
+export async function fixCannon(ctx: QuestContext, life: number) {
     if (!count(playerState(ctx), toolkit)) {
         await makeRoom(ctx, 1);
         await visit(ctx, commander);
@@ -360,26 +373,30 @@ async function fixCannon(ctx: QuestContext, life: number) {
     await travel(ctx, 2576, 3462, 0);
     const target = { id: 5, x: 2577, z: 3461 };
     const checked = new Set<string>();
-    let silentInspections = 0;
+    let unconfirmedInspections = 0;
     for (let attempt = 0; attempt < 80; attempt++) {
-        const before = playerState(ctx, life);
+        const { action, before } = await interactAt(ctx, target, 'Inspect', life);
         const cursor = messageCursor(before);
-        const action = await interactAt(ctx, target, 'Inspect');
+        const rejectionCount = before.opFeedback?.opRejectedCount;
+        const rejected = (state: BotWorldState) => rejectionCount !== undefined &&
+            (state.opFeedback?.opRejectedCount ?? rejectionCount) > rejectionCount;
+        const problemNotFound = (state: BotWorldState) => recentMessage(state, cursor, /can.t quite find the problem/i);
         const inspected = await observe(ctx, state => state.dialog.isOpen ||
-            !!recentMessage(state, cursor, /can.t quite find the problem/i));
+            !!problemNotFound(state) || rejected(state));
         const dialog = inspected?.dialog;
         if (!dialog?.isOpen) {
             const after = playerState(ctx, life);
+            const outcome = problemNotFound(after) ? 'problem-not-found' : rejected(after) ? 'rejected' : 'timeout';
             auditEvent('setback', 'dwarf-cannon-inspect', {
-                attempt: attempt + 1, message: action.message, after: auditFrame(after),
+                attempt: attempt + 1, outcome, message: action.message, after: auditFrame(after),
                 feedback: auditFeedback(after, before.tick),
             });
-            silentInspections = inspected ? 0 : silentInspections + 1;
-            if (silentInspections >= 3) throw new Error(`Could not inspect the broken multicannon: ${action.message}`);
-            await ctx.sdk.waitForTicks(2);
+            unconfirmedInspections = outcome === 'problem-not-found' ? 0 : unconfirmedInspections + 1;
+            if (unconfirmedInspections >= 3) throw new Error(`Could not inspect the broken multicannon: ${action.message}`);
+            await ctx.sdk.waitForTicks(outcome === 'rejected' ? 1 : 2);
             continue;
         }
-        silentInspections = 0;
+        unconfirmedInspections = 0;
         const part = cannonParts.find(name => !checked.has(name) && dialog.options.some(option => option.text === name));
         if (!part) {
             if (dialog.options.some(option => cannonParts.includes(option.text))) {
@@ -401,7 +418,7 @@ async function fixCannon(ctx: QuestContext, life: number) {
         auditEvent(fixed ? 'milestone' : 'setback', 'dwarf-cannon-part-repair', {
             part, attempt: attempt + 1, feedback, after: auditFrame(after),
         });
-        await ctx.sdk.waitForTicks(2);
+        await ctx.sdk.waitForTicks(fixed ? 3 : 2);
     }
     throw new Error('The multicannon did not reach working order within 80 inspections.');
 }
