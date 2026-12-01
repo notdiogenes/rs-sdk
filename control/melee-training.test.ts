@@ -5,6 +5,7 @@ import { nextWork, parseSteps } from './dashboard-plan';
 import { taskEnvironment } from './dashboard-worker-policy';
 import { meleeEquipmentUpgrades, meleeWeaponScore, stackableLoot } from './melee-equipment';
 import { trackChaosDruidRespawns, type DruidRespawn } from './tasks/chaos-druid-respawns';
+import { tileDistance, towerFloor, towerRoute } from './tasks/chaos-druid-tower';
 import { killChaosDruids } from './tasks/kill-chaos-druids';
 import { trainHillGiants } from './tasks/train-hill-giants';
 import { meleeTargetSkills, meleeTrainingStyle, parseMeleeGoal } from './melee-training';
@@ -520,23 +521,45 @@ test('Chaos druid spawn times use each observed removal and ignore breaks in tow
     ]);
     tracker.observe(150, [west]);
     tracker.observe(151, []);
-    expect(tracker.next(179)).toBeUndefined();
-    expect(tracker.next(180)).toMatchObject({
+    expect(tracker.upcoming(179)).toEqual([]);
+    expect(tracker.upcoming(180)[0]).toMatchObject({
         index: east.index, expectedAt: 185, spawn: { stand: { x: 2563, z: 3357 } },
     });
     tracker.observe(152);
     tracker.observe(188, [east]);
-    expect(tracker.next(189)).toBeUndefined();
+    expect(tracker.upcoming(189)).toEqual([]);
     expect(observations).toHaveLength(2);
 });
 
-test('Chaos druid farming stands beside the spawn and attacks on its first visible publication', async () => {
+test('the tower attack route for the incident stays inside and ends next to the druid', () => {
+    const start = { x: 2564, z: 3355 };
+    const npc = { x: 2561, z: 3357 };
+    const route = towerRoute(start, npc, 1)!;
+    expect(route.length).toBeGreaterThan(1);
+    expect(tileDistance(route.at(-1)!, npc)).toBe(1);
+    for (const [i, step] of route.entries()) {
+        expect(towerFloor(step.x, step.z)).toBe(true);
+        expect(tileDistance(i === 0 ? start : route[i - 1]!, step)).toBe(1);
+    }
+    expect(towerRoute(start, { x: 2565, z: 3356 })).toBeUndefined();
+    expect(towerRoute(start, { x: 2562, z: 3356 })).toBeUndefined();
+});
+
+function towerFixture(spawnDuringWalk = false) {
     let game = world(skills(50, 50, 50, 60));
     game.player!.worldX = 2564;
-    game.player!.worldZ = 3358;
-    const npc = { id: 181, index: 41, x: 2561, z: 3355, distance: 1, hp: 20, inCombat: true } as NearbyNpc;
+    game.player!.worldZ = 3355;
+    const npc = {
+        id: 181, index: 41, x: 2561, z: 3355, distance: 1, hp: 20, inCombat: true,
+        optionsWithIndex: [{ text: 'Attack', opIndex: 2 }],
+    } as NearbyNpc;
     game.tick = 100;
     game.nearbyNpcs = [npc];
+    game.inventory = [];
+    const occupants = [
+        { ...npc, index: 42, x: 2564, z: 3355, inCombat: false },
+        { ...npc, index: 43, x: 2564, z: 3357, inCombat: false },
+    ];
     let listener: ((frame: BotWorldState) => void) | undefined;
     let publicationsAtSpawn = 0;
     const actions: string[] = [];
@@ -563,23 +586,42 @@ test('Chaos druid farming stands beside the spawn and attacks on its first visib
                 }
                 throw new Error('Did not observe requested state');
             },
-        },
-        bot: {
-            walkTo(x: number, z: number, tolerance: number) {
-                actions.push(`walk ${x},${z} tolerance ${tolerance} at ${game.tick}`);
-                game.player!.worldX = x;
-                game.player!.worldZ = z;
+            sendWalk(x: number, z: number, running: boolean) {
+                const from = { x: game.player!.worldX, z: game.player!.worldZ };
+                expect(tileDistance(from, { x, z })).toBe(1);
+                expect(towerFloor(x, z)).toBe(true);
+                expect(running).toBe(false);
+                actions.push(`walk ${x},${z} at ${game.tick}`);
+                game = { ...game, tick: game.tick + 1,
+                    player: { ...game.player!, worldX: x, worldZ: z },
+                    nearbyNpcs: spawnDuringWalk ? occupants : [] };
+                listener?.(game);
                 return { success: true };
             },
-            attack(target: NearbyNpc) {
-                actions.push(`attack ${target.index} at ${game.tick}`);
-                expect(game.nearbyNpcs).toContain(target);
+            sendInteractNpc(index: number, option: number) {
+                actions.push(`attack ${index} at ${game.tick}`);
+                const target = game.nearbyNpcs.find(n => n.index === index)!;
+                expect(target.optionsWithIndex[0]!.opIndex).toBe(option);
+                expect(tileDistance({ x: game.player!.worldX, z: game.player!.worldZ }, target)).toBeLessThanOrEqual(1);
                 throw finished;
             },
         },
+        bot: { dismissBlockingUI() {} },
     } as unknown as ScriptContext;
-    await expect(killChaosDruids(context)).rejects.toBe(finished);
-    expect(actions).toEqual(['walk 2561,3356 tolerance 0 at 173', 'attack 41 at 178']);
-    expect(publicationsAtSpawn).toBe(1);
-    expect(listener).toBeUndefined();
+    return { context, actions, finished, publications: () => publicationsAtSpawn, listener: () => listener };
+}
+
+test('Chaos druid farming stands beside the spawn and attacks on its first visible publication', async () => {
+    const fixture = towerFixture();
+    await expect(killChaosDruids(fixture.context)).rejects.toBe(fixture.finished);
+    expect(fixture.actions).toEqual(['walk 2563,3355 at 173', 'walk 2562,3355 at 174', 'attack 41 at 178']);
+    expect(fixture.publications()).toBe(1);
+    expect(fixture.listener()).toBeUndefined();
+});
+
+test('Chaos druid farming stops staging when two other druids appear and attacks the nearer one', async () => {
+    const fixture = towerFixture(true);
+    await expect(killChaosDruids(fixture.context)).rejects.toBe(fixture.finished);
+    expect(fixture.actions).toEqual(['walk 2563,3355 at 173', 'attack 42 at 174']);
+    expect(fixture.listener()).toBeUndefined();
 });
