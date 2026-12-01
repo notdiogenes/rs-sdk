@@ -204,7 +204,7 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
             (retryAt.get(npc.index) ?? 0) <= before.tick).sort((a, b) => a.distance - b.distance)[0];
         if (!target) {
             phase('chaos-druid-search', 'Waiting for an available Chaos druid in the tower');
-            await sdk.waitForTicks(3);
+            await sdk.waitForTicks(1);
             continue;
         }
 
