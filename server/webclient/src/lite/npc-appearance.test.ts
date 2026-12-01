@@ -19,7 +19,7 @@ const druid = {
     reachable: true, optionsWithIndex: [{ text: 'Attack', opIndex: 2 }],
 };
 
-function fixture(useNpcUpdate = false, watchAction = action, options?: { deferArmedNpcState?: boolean; npcAppearanceTiming?: boolean }) {
+function fixture(useNpcUpdate = false, watchAction = action) {
     let frame = {
         tick: 100, inGame: true, nearbyNpcs: [],
         player: { worldX: 2562, worldZ: 3355, level: 0, lifeId: 1, combat: { inCombat: false } },
@@ -69,7 +69,7 @@ function fixture(useNpcUpdate = false, watchAction = action, options?: { deferAr
             },
         },
     };
-    const runner = new LiteGatewayRunner(session, 'ws://localhost', false, undefined, true, options);
+    const runner = new LiteGatewayRunner(session, 'ws://localhost');
     const messages: { type: string; state?: BotWorldState; result?: {
         success: boolean; reason?: string; data?: {
             checks: number; tick: number; trigger: string; visibilityToDispatchMs?: number; socketToDispatchMs?: number;
@@ -197,9 +197,8 @@ test('the Bun NPC update sends and flushes Attack before collecting a full state
     }
 });
 
-test('an opted-in tick watch refreshes the player, flushes Attack, then publishes one snapshot with timing', () => {
-    const run = fixture(true, { ...action, window: { startTick: 100, throughTick: 105 } },
-        { deferArmedNpcState: true, npcAppearanceTiming: true });
+test('a script-armed tick watch refreshes the player, flushes Attack, then publishes one snapshot with timing', () => {
+    const run = fixture(true, { ...action, window: { startTick: 100, throughTick: 105 } });
     try {
         run.messages.length = 0;
         run.publish({ tick: 103 });
@@ -211,7 +210,7 @@ test('an opted-in tick watch refreshes the player, flushes Attack, then publishe
         expect(states).toHaveLength(1);
         expect(states[0].state?.adjacentNpcAppearances).toEqual([
             { index: 41, id: 181, x: 2561, z: 3355, level: 0, tick: 103, armedAtAppearance: true,
-                collisionDirty: true, deferArmedNpcState: true },
+                collisionDirty: true, stateDeferred: true },
         ]);
         const result = run.messages.find(message => message.type === 'actionResult')?.result;
         expect(result?.data?.socketToDispatchMs).toBeGreaterThan(result!.data!.visibilityToDispatchMs!);
@@ -219,14 +218,16 @@ test('an opted-in tick watch refreshes the player, flushes Attack, then publishe
         expect(run.messages.at(-1)?.state?.adjacentNpcAppearances).toBeUndefined();
         run.publishNpcs([{ ...druid, index: 42 }] as BotWorldState['nearbyNpcs']);
         run.publish({ tick: 105 });
-        expect(run.messages.at(-1)?.state?.adjacentNpcAppearances).toMatchObject([{ index: 42, armedAtAppearance: false }]);
+        expect(run.messages.at(-1)?.state?.adjacentNpcAppearances).toMatchObject([
+            { index: 42, armedAtAppearance: false, stateDeferred: false },
+        ]);
     } finally {
         run.stop();
     }
 });
 
 test('a split update publishes at the packet drain and new combat facing still cancels the watch', () => {
-    const run = fixture(true, { ...action, window: { startTick: 100, throughTick: 105 } }, { deferArmedNpcState: true });
+    const run = fixture(true, { ...action, window: { startTick: 100, throughTick: 105 } });
     try {
         run.publish({ tick: 102 });
         run.drain();

@@ -829,10 +829,10 @@ export class LiteClient {
         };
     }
 
-    collectAdjacentNpcAppearances(firstNewNpc: number): Pick<AdjacentNpcAppearance, 'index' | 'id' | 'x' | 'z' | 'level'>[] {
+    collectAdjacentNpcAppearances(firstNewNpc: number): Pick<AdjacentNpcAppearance, 'index' | 'id' | 'x' | 'z' | 'level'>[] | undefined {
         const player = this.localPlayer;
-        const appearances: ReturnType<LiteClient['collectAdjacentNpcAppearances']> = [];
-        if (!player) return appearances;
+        if (!player || firstNewNpc >= this.npcCount) return;
+        const appearances: NonNullable<ReturnType<LiteClient['collectAdjacentNpcAppearances']>> = [];
         for (let i = firstNewNpc; i < this.npcCount; i++) {
             const index = this.npcIds[i];
             const npc = this.npc[index];

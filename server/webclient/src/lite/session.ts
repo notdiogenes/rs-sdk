@@ -49,8 +49,6 @@ export interface SessionOptions {
     preserveCache?: boolean;
     /** Wake the Bun packet decoder when game socket data arrives. */
     socketWakeup?: boolean;
-    /** Timestamp game WebSocket messages for NPC appearance diagnostics. */
-    npcAppearanceTiming?: boolean;
     /** Abort a login or stop it before it opens a game connection. */
     signal?: AbortSignal;
     quiet?: boolean;
@@ -174,7 +172,7 @@ export async function startSession(opts: SessionOptions): Promise<LiteSession> {
         opts.signal.throwIfAborted();
     }
 
-    if (opts.npcAppearanceTiming) connection.stream.enableReceiveTiming();
+    connection.stream.enableReceiveTiming();
     const client = new LiteClient({
         connection,
         locIndex,

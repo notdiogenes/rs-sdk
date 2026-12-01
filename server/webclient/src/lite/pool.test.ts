@@ -44,8 +44,6 @@ test('a Lite host isolates per-session inventory, end events, and game clients',
         expect(options.shareLocIndex).toBe(true);
         expect(options.preserveCache).toBe(running.size > 0);
         expect(options.socketWakeup).toBe(options.username === 'BotOne');
-        expect(options.deferArmedNpcState).toBe(options.username === 'BotOne');
-        expect(options.npcAppearanceTiming).toBe(options.username === 'BotOne');
         const received: unknown[] = [];
         const { promise, resolve: end } = Promise.withResolvers<SessionEnd>();
         running.set(options.username, { publish, received, end });
@@ -58,9 +56,8 @@ test('a Lite host isolates per-session inventory, end events, and game clients',
     try {
         for (const [sessionId, bot] of [['a', 'BotOne'], ['b', 'BotTwo']] as const) {
             const envFile = join(dir, `${bot}.env`);
-            const trialOptions = bot === 'BotOne' ?
-                'LITE_SOCKET_WAKEUP=true\nLITE_DEFER_ARMED_NPC_STATE=true\nLITE_NPC_APPEARANCE_TIMING=true\n' : '';
-            await Bun.write(envFile, `BOT_USERNAME=${bot}\nPASSWORD=test\nSERVER=localhost\n${trialOptions}`);
+            const socketWakeup = bot === 'BotOne' ? 'LITE_SOCKET_WAKEUP=true\n' : '';
+            await Bun.write(envFile, `BOT_USERNAME=${bot}\nPASSWORD=test\nSERVER=localhost\n${socketWakeup}`);
             pool.accept({ type: 'lite-start', sessionId, bot, envFile });
         }
         await until(() => outputs.filter(output => output.type === 'lite-started').length === 2);

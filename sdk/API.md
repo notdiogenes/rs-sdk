@@ -539,7 +539,7 @@ interface OpFeedbackState {
 
 ```typescript
 interface BotWorldState {
-  /** Adjacent NPCs first seen in packets since the last publication, with timing diagnostics enabled. */
+  /** Adjacent NPCs first seen in packets since the last Bun Lite publication. */
   adjacentNpcAppearances?: AdjacentNpcAppearance[];
   tick: number;
   /** Version of nearby-player combat-target telemetry emitted by the Lite client. */

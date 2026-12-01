@@ -69,8 +69,6 @@ export interface RunnerSession {
     stop(): void;
 }
 
-type NpcAppearanceOptions = { deferArmedNpcState?: boolean; npcAppearanceTiming?: boolean };
-
 export class LiteGatewayRunner {
     private client: RunnerClient;
     private actionQueue = new BotActionQueue();
@@ -123,7 +121,6 @@ export class LiteGatewayRunner {
         private fastKbdAttackEnabled = false,
         private publish?: (message: LiteRunnerMessage) => void,
         private gatewayDirect = true,
-        private appearanceOptions: NpcAppearanceOptions = {},
     ) {
         this.client = session.client;
         if (this.publish) this.client.setOnBankUpdateCallback(items => {
@@ -158,8 +155,8 @@ export class LiteGatewayRunner {
                 }
                 this.fastKbdRawWasVisible = targetIndex !== undefined;
             }
-            if (this.appearanceOptions.deferArmedNpcState && !this.session.asynchronousActions &&
-                !this.fastKbdPolicyEligible && this.npcAppearance?.action.window && this.lastState &&
+            if (!this.session.asynchronousActions && !this.fastKbdPolicyEligible &&
+                this.npcAppearance?.action.window && this.lastState &&
                 this.client.setAfterPacketDrainCallback && this.client.collectNpcAppearanceGuard) {
                 this.pendingGameState = this.client.collectNpcAppearanceGuard(this.serverTick);
                 return;
@@ -167,24 +164,22 @@ export class LiteGatewayRunner {
             this.sendState(true);
         });
 
-        if (this.appearanceOptions.deferArmedNpcState) {
-            this.client.setAfterPacketDrainCallback?.(() => this.publishPendingGameState());
-        }
+        this.client.setAfterPacketDrainCallback?.(() => this.publishPendingGameState());
         this.client.setOnNpcUpdateCallback?.(firstNewNpc => this.onNpcUpdate(firstNewNpc));
         if (!this.session.asynchronousActions) this.ensureActionTimer();
     }
 
     private onNpcUpdate(firstNewNpc: number): void {
         const watch = this.npcAppearance;
-        const track = this.appearanceOptions.npcAppearanceTiming === true && this.wsConnected;
-        const collisionDirty = track && this.client.collisionDirty === true;
-        this.tickNpcAppearance('npc-update', track ? this.client.npcPacketReceivedAt : undefined);
-        if (track) {
+        const stateDeferred = this.pendingGameState !== undefined;
+        const collisionDirty = this.client.collisionDirty === true;
+        this.tickNpcAppearance('npc-update', this.client.npcPacketReceivedAt);
+        if (this.wsConnected) {
             for (const appearance of this.client.collectAdjacentNpcAppearances?.(firstNewNpc) ?? []) {
                 this.adjacentNpcAppearances.push({
                     ...appearance, tick: this.serverTick,
                     armedAtAppearance: watch?.action.npcIndex === appearance.index && watch.action.npcId === appearance.id,
-                    collisionDirty, deferArmedNpcState: this.appearanceOptions.deferArmedNpcState === true,
+                    collisionDirty, stateDeferred,
                 });
             }
             if (this.adjacentNpcAppearances.length > MAX_ADJACENT_NPC_APPEARANCES) {
@@ -774,7 +769,7 @@ const repoRoot = fileURLToPath(new URL('../../../../', import.meta.url));
 // Older bot.env files use the demo server's former host.
 const LEGACY_SERVER_HOSTS: Record<string, string> = { 'rs-sdk-demo.fly.dev': 'rs-sdk.maxbittker.com' };
 
-type LiteRunnerOptions = SessionOptions & NpcAppearanceOptions & { gatewayUrl: string; gatewayDirect: boolean };
+type LiteRunnerOptions = SessionOptions & { gatewayUrl: string; gatewayDirect: boolean };
 
 export async function readLiteRunnerOptions(envPath: string, cacheDir?: string,
     gatewayDirect = process.env.GATEWAY_DIRECT !== 'false'): Promise<LiteRunnerOptions> {
@@ -788,8 +783,6 @@ export async function readLiteRunnerOptions(envPath: string, cacheDir?: string,
         host, cacheDir, username: env.BOT_USERNAME, password: env.PASSWORD,
         profanityFilter: !['false', '0', 'off', 'no'].includes(profanityRaw), quiet: true,
         socketWakeup: env.LITE_SOCKET_WAKEUP?.toLowerCase() === 'true',
-        deferArmedNpcState: env.LITE_DEFER_ARMED_NPC_STATE?.toLowerCase() === 'true',
-        npcAppearanceTiming: env.LITE_NPC_APPEARANCE_TIMING?.toLowerCase() === 'true',
         gatewayUrl: env.GATEWAY_URL || process.env.GATEWAY_URL || deriveGatewayUrl(host), gatewayDirect,
     };
 }
@@ -812,11 +805,7 @@ export async function startLiteRunner(options: LiteRunnerOptions, publish?: (mes
     if (backend === 'bun' && options.socketWakeup) console.log(`[lite-runner] Socket wakeup enabled for '${options.username}'`);
     const fastKbdAttackEnabled = runtimeMode === FAST_KBD_RUNTIME_MODE;
     if (fastKbdAttackEnabled) console.log('[lite-runner] in-process KBD op2 enabled');
-    const appearanceOptions = backend === 'bun' ? {
-        deferArmedNpcState: options.deferArmedNpcState,
-        npcAppearanceTiming: options.npcAppearanceTiming,
-    } : {};
-    const runner = new LiteGatewayRunner(session, options.gatewayUrl, fastKbdAttackEnabled, publish, options.gatewayDirect, appearanceOptions);
+    const runner = new LiteGatewayRunner(session, options.gatewayUrl, fastKbdAttackEnabled, publish, options.gatewayDirect);
     runner.connect();
     return runner;
 }
