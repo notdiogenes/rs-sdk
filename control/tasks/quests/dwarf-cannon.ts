@@ -185,7 +185,7 @@ async function stockMountainFood(ctx: QuestContext, eastbound: boolean) {
         const supply = sdk.getBankItems().find(item => food.test(item.name));
         if (!supply) return;
         const before = count(playerState(ctx), supply.id);
-        const withdrawn = await bot.withdrawItem(supply, Math.min(6 - carried, supply.count, slots));
+        const withdrawn = await bot.withdrawItem(supply, Math.min(10 - carried, supply.count, slots));
         const after = playerState(ctx);
         const confirmed = count(after, supply.id) > before;
         auditEvent(confirmed ? 'milestone' : 'setback', 'dwarf-cannon-mountain-bank', {
@@ -223,16 +223,18 @@ async function travelToDwarf(ctx: QuestContext, npc: typeof commander) {
         for (const next of route) {
             distance += Math.max(Math.abs(next.x - from.x), Math.abs(next.z - from.z));
             from = next;
-            if (distance < 9 && next !== last) continue;
+            if (distance < 5 && next !== last) continue;
             const current = playerState(ctx, player.lifeId).player;
             const carriedFood = sdk.findInventoryItem(food);
-            if (carriedFood && current.hp <= current.maxHp * 0.65) {
+            if (carriedFood && current.hp <= current.maxHp * 0.8) {
                 const eaten = await bot.eatFood(carriedFood);
+                playerState(ctx, player.lifeId);
                 if (!eaten.success) auditEvent('setback', 'dwarf-cannon-mountain-food', { message: eaten.message, after: auditFrame(sdk.getState()) });
             }
             await travel(ctx, next.x, next.z, 0);
             distance = 0;
         }
+        playerState(ctx, player.lifeId);
     }
     await travel(ctx, npc.x, npc.z, eastbound ? 0 : 2);
 }
