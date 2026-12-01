@@ -172,7 +172,12 @@ const groundItem = (id: number, name: string, x = 3117, z = 9843): GroundItem =>
 const npc = { id: 117, index: 6, x: 3117, z: 9843, tileX: 3117, tileZ: 9843, distance: 1,
     hp: 35, inCombat: false, reachable: true } as NearbyNpc;
 
-function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = false) {
+function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = false, edgeville: {
+    startsOpen?: boolean;
+    driftOnOpen?: boolean;
+    pendingWalk?: boolean;
+    failedClimbs?: ('reach-error' | 'timeout')[];
+} = {}) {
     const calls: (string | number)[] = [];
     const player = { worldX: 3258, worldZ: 3261, level: 0, lifeId: 1, hp: 92, maxHp: 92, isDead: false,
         combat: { inCombat: false, targetIndex: -1, targetType: 'none', lastDamageTick: -1 } } as NonNullable<BotWorldState['player']>;
@@ -182,22 +187,33 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
         backpackItem(5, 1171, 'Wooden shield')];
     const bank: BankItem[] = sharkNotes ? [] : [{ slot: 0, id: 385, name: 'Shark', count: 10 }];
     if (keyInBank) bank.push({ slot: 1, id: 983, name: 'Brass key', count: 1 });
-    let trapdoorOpen = false;
+    let trapdoorOpen = edgeville.startsOpen ?? false;
+    let pendingWalk = edgeville.pendingWalk ?? false;
+    const failedClimbs = [...(edgeville.failedClimbs ?? [])];
+    const startSouth = edgeville.startsOpen !== undefined;
+    const entrySteps: (string | number)[] = [];
+    const gameMessages: BotWorldState['gameMessages'] = [];
+    let nextTick: (() => void) | undefined;
     let keySpawns = true;
     let attacked = false;
     let tick = 10;
     let combatEndsAt = 0;
     const advanceTick = () => {
         tick++;
+        const update = nextTick;
+        nextTick = undefined;
+        update?.();
         if (tick >= combatEndsAt) player.combat.inCombat = false;
     };
     let loot: GroundItem[] = [];
     let buried = 0;
-    const loc = (id: number, x: number, z: number) => ({ id, x, z, level: 0 }) as NearbyLoc;
+    const loc = (id: number, x: number, z: number) => ({ id, x, z, level: 0,
+        optionsWithIndex: [{ text: id === 1568 ? 'Open' : 'Climb-down', opIndex: 1 }],
+    }) as NearbyLoc;
     const locs = () => [loc(trapdoorOpen ? 1570 : 1568, 3097, 3468), loc(1804, 3115, 3450),
         loc(1754, 3116, 3452), loc(1755, 3096, 9867)];
     const state = () => ({
-        inGame: true, tick, player, inventory, equipment, skills, bank: { items: bank }, groundItems: loot, nearbyLocs: locs(),
+        inGame: true, tick, player, inventory, equipment, skills, bank: { items: bank }, groundItems: loot, nearbyLocs: locs(), gameMessages,
         nearbyNpcs: player.worldZ >= 9800 && !attacked ? [npc] : [], combatEvents: [],
         combatStyle: { currentStyle: 0, styles: [{ index: 0, type: 'Accurate', trainsSkills: ['Attack'] }] },
     }) as unknown as BotWorldState;
@@ -213,7 +229,7 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
         getSkill: (name: string) => skills.find(skill => skill.name === name), getBankItems: () => bank,
         findBankItem: (name: RegExp) => bank.find(item => name.test(item.name)),
         getGroundItems: () => loot, scanNearbyLocs: async () => locs(),
-        async waitForCondition(predicate: (next: BotWorldState) => boolean, timeout?: number) {
+        async waitForCondition(predicate: (next: BotWorldState) => boolean, timeout?: number, options?: { expectedTimeout?: boolean }) {
             if (typeof timeout === 'number' && timeout >= 299_000) {
                 calls.push('wait for key');
                 expect(timeout).toBeLessThanOrEqual(300_000);
@@ -224,9 +240,33 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
                 if (predicate(snapshot)) return snapshot;
                 advanceTick();
             }
-            throw new Error('Expected condition to be observed');
+            throw new Error(options?.expectedTimeout ? 'waitForCondition timed out' : 'Expected condition to be observed');
         },
         async waitForTicks() { advanceTick(); return state(); },
+        async sendInteractLoc(x: number, z: number, id: number, option: number) {
+            expect([x, z, id, option]).toEqual([3097, 3468, trapdoorOpen ? 1570 : 1568, 1]);
+            expect([player.worldX, player.worldZ]).toEqual([3096, 3468]);
+            entrySteps.push(id);
+            calls.push(id);
+            if (id === 1568) {
+                nextTick = () => {
+                    trapdoorOpen = true;
+                    if (edgeville.driftOnOpen) move(3097, 3467);
+                };
+            } else {
+                const failure = failedClimbs.shift();
+                nextTick = () => {
+                    if (failure) {
+                        move(3097, 3467);
+                        if (failure === 'reach-error') gameMessages.push({ type: 0, text: "I can't reach that!", sender: '', tick, fromSelf: false });
+                    } else {
+                        attacked = false;
+                        move(3096, 9868);
+                    }
+                };
+            }
+            return success;
+        },
         async sendUseItemOnLoc(itemSlot: number, x: number, z: number, id: number) {
             expect(inventory.find(item => item.slot === itemSlot)?.id).toBe(983);
             expect([x, z, id]).toEqual([3115, 3450, 1804]);
@@ -244,7 +284,21 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
         },
     };
     const bot = {
-        async travelTo({ x, z }: { x: number; z: number }) { move(x, z); return success; },
+        async travelTo({ x, z }: { x: number; z: number }, options: { tolerance: number }) {
+            if (x === 3096 && z === 3468) {
+                expect(options.tolerance).toBe(0);
+                if (startSouth && entrySteps.length === 0) {
+                    expect([player.worldX, player.worldZ]).toEqual([3097, 3467]);
+                }
+                entrySteps.push('west tile');
+                if (pendingWalk) {
+                    pendingWalk = false;
+                    nextTick = () => move(3097, 3467);
+                }
+            }
+            move(x, z);
+            return success;
+        },
         async walkTo(x: number, z: number) {
             move(x, z);
             if (x === 3131 && z === 9862) loot = keySpawns ? [groundItem(983, 'Brass key', x, z)] : [];
@@ -254,7 +308,11 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
             expect([player.worldX, player.worldZ]).toEqual([3185, 3436]);
             return success;
         },
-        async closeBank() { return success; },
+        async closeBank() {
+            // Start the next Edgeville approach at the blocked tile from the audit.
+            if (startSouth) move(3097, 3467);
+            return success;
+        },
         async depositItem(item: InventoryItem, amount: number) {
             const matching = inventory.filter(entry => entry.id === item.id);
             const deposited = matching.reduce((sum, entry) => sum + entry.count, 0);
@@ -280,8 +338,7 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
         async dismissBlockingUI() {},
         async interactLoc(target: NearbyLoc) {
             calls.push(target.id);
-            if (target.id === 1568) trapdoorOpen = true;
-            if (target.id === 1570 || target.id === 1754) {
+            if (target.id === 1754) {
                 attacked = false;
                 move(target.x, target.z + 6400);
             }
@@ -315,7 +372,8 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
             return success;
         },
     };
-    return { context: { sdk, bot } as unknown as ScriptContext, calls, inventory, equipment, bank, buried: () => buried, disableKeySpawn: () => { keySpawns = false; } };
+    return { context: { sdk, bot } as unknown as ScriptContext, calls, entrySteps, inventory, equipment, bank,
+        buried: () => buried, disableKeySpawn: () => { keySpawns = false; } };
 }
 
 for (const keyInBank of [false, true]) {
@@ -334,6 +392,43 @@ for (const keyInBank of [false, true]) {
     });
 }
 
+
+const hillGiantGoal = { type: 'melee-levels', levels: { Attack: 93 }, style: 'Balanced' } as const;
+
+for (const startsOpen of [false, true]) {
+    test(`Hill Giants approaches the ${startsOpen ? 'open' : 'closed'} Edgeville trapdoor from the west`, async () => {
+        const { context, entrySteps, inventory } = gameFixture(false, 0, false, { startsOpen, driftOnOpen: true });
+        await trainHillGiants(context, undefined, hillGiantGoal);
+        expect(entrySteps).toEqual(startsOpen ? ['west tile', 1570] : ['west tile', 1568, 'west tile', 1570]);
+        expect(inventory.some(item => item.id === 983)).toBe(true);
+    });
+}
+
+test('Hill Giants re-approaches if the last walk moves it off the approach tile', async () => {
+    const { context, entrySteps } = gameFixture(false, 0, false, { startsOpen: true, pendingWalk: true });
+    await trainHillGiants(context, undefined, hillGiantGoal);
+    expect(entrySteps).toEqual(['west tile', 'west tile', 1570]);
+});
+
+for (const failure of ['reach-error', 'timeout'] as const) {
+    test(`Hill Giants retries an Edgeville climb after a ${failure}`, async () => {
+        const { context, entrySteps, inventory } = gameFixture(false, 0, false, { startsOpen: true, failedClimbs: [failure] });
+        await trainHillGiants(context, undefined, hillGiantGoal);
+        expect(entrySteps).toEqual(['west tile', 1570, 'west tile', 1570]);
+        expect(inventory.some(item => item.id === 983)).toBe(true);
+    });
+}
+
+test('Hill Giants reports the trapdoor, last tile and reach feedback after recovery fails', async () => {
+    const { context, calls, entrySteps } = gameFixture(false, 0, false, {
+        startsOpen: true, failedClimbs: ['reach-error', 'reach-error'],
+    });
+    await expect(trainHillGiants(context, undefined, hillGiantGoal)).rejects.toThrow(
+        "I can't reach that! (last tile 3097, 3467, floor 0; trapdoor 1570)",
+    );
+    expect(entrySteps).toEqual(['west tile', 1570, 'west tile', 1570]);
+    expect(calls).not.toContain('wait for key');
+});
 
 test('shark notes follow the regular banking schedule and are deposited with the backpack', async () => {
     const goal = { type: 'melee-levels', levels: { Attack: 93 }, style: 'Balanced' } as const;
