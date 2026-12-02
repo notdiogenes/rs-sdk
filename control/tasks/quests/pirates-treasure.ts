@@ -249,9 +249,11 @@ await runToolkitQuest("Pirate's Treasure", journal, async ctx => {
         questPhase('pirates-treasure-spade', 'Picking up a spade near Falador Park');
         const spade = /^spade$/i;
         try {
+            await travel(ctx, 2982, 3369, 0);
             await groundItem(ctx, spade, 2981, 3369);
         } catch (error) {
-            if (!(error instanceof Error) || error.message !== `Could not find ${spade} near 2981, 3369`) throw error;
+            if (!(error instanceof Error) || (!error.message.startsWith('Could not travel to 2982, 3369') &&
+                error.message !== `Could not find ${spade} near 2981, 3369`)) throw error;
             await groundItem(ctx, spade, 3120, 3359);
         }
     }
