@@ -30,6 +30,8 @@ async function touristTrap(ctx: QuestContext) {
     const underground = () => z() >= 9408 && z() < 9472 && x() >= 3264 && x() < 3328;
     const inside = () => x() > 3273 && x() <= 3305 && z() >= 3011 && z() <= 3042;
     const surfaceJail = () => x() >= 3284 && x() <= 3287 && z() >= 3032 && z() <= 3035 && level() === 0;
+    const jailLedge = () => level() === 0 && x() >= 3274 && x() <= 3283 && z() >= 3032 && z() <= 3040
+        && (x() === 3283 || z() >= 3037);
     const lowerJail = () => underground() && x() >= 3284 && x() < 3292 && z() >= 9430 && z() <= 9447;
     const desert = () => x() >= 3130 && x() < 3392 && z() >= 2920 && z() <= 3116;
     const near = (tx: number, tz: number, radius: number) => Math.max(Math.abs(tx - x()), Math.abs(tz - z())) <= radius;
@@ -120,7 +122,7 @@ async function touristTrap(ctx: QuestContext) {
                 throwIfExecutionAborted();
                 requireLife();
                 if (attempt >= 2) throw error;
-                if (surfaceJail() || lowerJail()) await escapeJail();
+                if (surfaceJail() || jailLedge() || lowerJail()) await escapeJail();
                 else if (sdk.getDialog()?.isOpen) await dialog([/^Agility\.?$/i]);
                 else if (player()?.combat.inCombat && inside() && !underground()) await disengage(3283, 3017);
                 else throw error;
@@ -160,6 +162,27 @@ async function touristTrap(ctx: QuestContext) {
                 throw new Error('Could not leave the surface cell after bending the bars.');
             }
         }
+        if (jailLedge()) {
+            phase('escape-climb-down', 'Climbing the rocks below the mining camp cell');
+            const rocks = [[3280, 3038, 2694], [3278, 3039, 2695], [3276, 3040, 2696], [3274, 3039, 2697]] as const;
+            for (let n = 0; n < 16 && jailLedge(); n++) {
+                const next = rocks.find(([tx]) => x() >= tx);
+                if (!next) break;
+                const [tx, tz, id] = next;
+                const hp = player()?.hp ?? 0;
+                if (hp <= 9) {
+                    const meal = sdk.findInventoryItem(questFood);
+                    if (meal) await bot.eatFood(meal);
+                    else if (!await wait(() => (player()?.hp ?? 0) > 9, 65_000)) break;
+                }
+                const before = x();
+                await sdk.sendInteractLoc(tx, tz, id, 2);
+                await dialog([/Yes, I'll give it a try/i]);
+                await wait(() => x() !== before, 5000);
+            }
+            if (jailLedge()) throw new Error('Could not climb down from the mining camp cell ledge.');
+            questLog('tourist-cell-escape-landed', { x: x(), z: z() });
+        }
         if (lowerJail()) {
             phase('escape-underground-cell', 'Mining punishment rocks to leave the underground cell');
             await supplies.getPickaxe(true);
@@ -182,12 +205,14 @@ async function touristTrap(ctx: QuestContext) {
     async function approachSlave(choices: RegExp[]) {
         // The south side avoids the Rowdy Guard's patrol across the east side of the camp.
         await escapeJail();
+        await enterCamp();
         try {
             await local(3283, 3017, 2);
         } catch (error) {
             throwIfExecutionAborted();
-            if (!surfaceJail()) throw error;
+            if (!surfaceJail() && !jailLedge()) throw error;
             await escapeJail();
+            await enterCamp();
             await local(3283, 3017, 2);
         }
         await disengage(3283, 3017);
