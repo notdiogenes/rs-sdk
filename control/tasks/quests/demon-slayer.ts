@@ -119,12 +119,17 @@ await runToolkitQuest('Demon Slayer', journal, async ctx => {
             await leaveWizardsTower(ctx);
             questPhase('demon-slayer-rovin-key', 'Getting Captain Rovin’s key upstairs in Varrock Palace');
             await prepareQuestStep(ctx, { keep, slots: 1, beforeBank: surface });
+            if (palaceFloor(ctx) === 0) {
+                const player = sdk.getState()?.player;
+                if (player && player.worldZ < 3463) await travel(ctx, 3212, 3463, 0);
+                await travel(ctx, 3203, 3495, 0);
+            }
             for (let floor = palaceFloor(ctx); floor < 2; floor++) {
                 await walk(ctx, ...palaceStairs, 3);
                 await changeFloor(ctx, 'up', ...palaceStairs, 2);
             }
             await talkAt(ctx, 3204, 3496, /^captain rovin$/i, [/yes i know, but this is important/i, /there.s a demon who wants to invade/i], 10_000);
-            if (!has(2400)) throw new Error('Captain Rovin did not give the second key.');
+            await sdk.waitForCondition(() => has(2400), 8_000);
         }
         if (!has(2399)) {
             await leavePalace(ctx);
@@ -133,7 +138,8 @@ await runToolkitQuest('Demon Slayer', journal, async ctx => {
             if (bonesNeeded > 0) {
                 const bones = /^bones$/i;
                 const held = () => sdk.countInventoryItems(bones);
-                await prepareQuestStep(ctx, { keep, slots: Math.max(0, bonesNeeded - held()),
+                await prepareQuestStep(ctx, { keep: /^(?:key|silverlight|bones|.* sword|.* longsword)$/i,
+                    slots: Math.max(0, bonesNeeded - held()),
                     beforeBank: surface, withdraw: [{ name: 'Bones', count: bonesNeeded }] });
                 if (held() < bonesNeeded) {
                     questPhase('demon-slayer-collect-bones', 'Collecting chicken bones for Wizard Traiborn');
