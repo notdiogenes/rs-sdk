@@ -199,7 +199,7 @@ export async function groundItem(ctx: QuestContext, item: RegExp, x: number, z: 
     throw new Error(`Could not find ${item} near ${x}, ${z}`);
 }
 
-type QuestStepSupplies = {
+export type QuestStepSupplies = {
     slots?: number;
     keep?: RegExp;
     withdraw?: readonly { name: string; count: number; id?: number }[];

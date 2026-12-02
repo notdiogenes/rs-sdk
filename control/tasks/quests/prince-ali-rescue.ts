@@ -1,4 +1,5 @@
 import { continueDialog, groundItem, prepareQuestStep, questPhase, talk, talkAt, travel, walk, type QuestContext } from './shared';
+import { collectPasteIngredients } from './prince-ali-paste';
 import { runToolkitQuest, toolkitFight, toolkitJournal, toolkitLoc, toolkitSupplies } from './toolkit-quest';
 import { collectWool, spinWool } from './wool';
 
@@ -7,9 +8,7 @@ const journal = 7342;
 const supplies = {
     clay: { name: 'Soft clay', count: 1 }, bar: { name: 'Bronze bar', count: 1 },
     wool: { name: 'Ball of wool', count: 3 }, dye: { name: 'Yellow dye', count: 1 },
-    skirt: { name: 'Pink skirt', count: 1 }, berries: { name: 'Redberries', count: 1 },
-    flour: { name: 'Pot of flour', count: 1 }, water: { name: 'Bucket of water', count: 1 },
-    ashes: { name: 'Ashes', count: 1 }, beer: { name: 'Beer', count: 3 }, rope: { name: 'Rope', count: 1 },
+    skirt: { name: 'Pink skirt', count: 1 }, beer: { name: 'Beer', count: 3 }, rope: { name: 'Rope', count: 1 },
     coins: { name: 'Coins', count: 15, stackable: true },
 };
 const print = { name: 'Key print', id: 2423, count: 1 };
@@ -17,7 +16,7 @@ const key = { name: 'Bronze key', id: 2418, count: 1 };
 const wig = { name: 'Wig', id: 2421, count: 1 };
 const blondWig = { name: 'Wig', id: 2419, count: 1 };
 const paste = { name: 'Paste', id: 2424, count: 1 };
-const keep = /^(soft clay|bronze bar|ball of wool|wool|shears|onion|yellow dye|pink skirt|redberries|pot of flour|bucket of water|ashes|beer|rope|coins|key print|bronze key|wig|paste|lobster|swordfish|shark|salmon|trout|cooked meat|cake|tuna)$/i;
+const keep = /^(soft clay|bronze bar|ball of wool|wool|shears|onion|yellow dye|pink skirt|redberries|pot of flour|pot|grain|bucket|jug|bucket of water|jug of water|ashes|tinderbox|logs|bronze axe|beer|rope|coins|key print|bronze key|wig|paste|lobster|swordfish|shark|salmon|trout|cooked meat|cake|tuna)$/i;
 
 const inJail = (x: number, z: number) => x >= 3121 && x <= 3130 && z >= 3240 && z <= 3246;
 const inCell = ({ sdk }: QuestContext) => {
@@ -133,7 +132,8 @@ await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
             await sdk.waitForCondition(() => !!got(blondWig.id), 8_000);
         }
         if (!got(paste.id)) {
-            await toolkitSupplies(ctx, [supplies.berries, supplies.flour, supplies.water, supplies.ashes], bank);
+            await collectPasteIngredients(ctx, bank);
+            questPhase('prince-ali-mix-paste', 'Bringing the skin paste ingredients to Aggie');
             await talkAt(ctx, 3086, 3259, /^aggie$/i, [/could you think of a way to make skin paste/i, /yes please.*mix me some skin paste/i]);
             if (!got(paste.id)) throw new Error('Aggie did not give the skin paste.');
         }
