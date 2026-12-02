@@ -92,8 +92,8 @@ async function retryJailConversation(ctx: QuestContext) {
     const player = ctx.sdk.getState()?.player;
     if (!player?.combat.inCombat) return;
     questPhase('prince-ali-jail-reset', 'Breaking off from the jail guards before trying the conversation again');
-    await travel(ctx, 3130, 3254, 0);
-    await ctx.sdk.waitForCondition(state => !state.player?.combat.inCombat, 12_000);
+    await travel(ctx, 3110, 3264, 2);
+    await ctx.sdk.waitForCondition(state => !!state.player && !state.player.combat.inCombat && !state.player.isDead, 12_000);
     await recoverNearJail(ctx, true);
 }
 
@@ -258,7 +258,10 @@ await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
         if (drinkNeeded) {
             questPhase('prince-ali-joe', 'Distracting Joe with three beers');
             for (let attempt = 0; attempt < 3 && !guardDrunk.test(text); attempt++) {
-                if (attempt > 0) await retryJailConversation(ctx);
+                if (attempt > 0) {
+                    await retryJailConversation(ctx);
+                    await collectPrinceSupply(ctx, 'beer', bank);
+                }
                 await secureJail(ctx);
                 await talk(ctx, /^joe$/i, [/i have some beer here, fancy one/i]);
                 text = await journalPage();
