@@ -130,6 +130,7 @@ export const activityCatalog = {
     },
     'dorics-quest': {
         label: 'Doric’s Quest', category: 'Quests', usage: 'once', script: 'quests/dorics-quest.ts', journal: 7336,
+        verification: 'verified',
     },
     'cooks-assistant': {
         label: 'Cook’s Assistant', category: 'Quests', usage: 'once', script: 'quests/cooks-assistant.ts', journal: 7333,
