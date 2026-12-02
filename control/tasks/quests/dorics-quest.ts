@@ -1,6 +1,6 @@
 import { runScript } from '../../../sdk/runner';
 import { reportTaskActivity } from '../../dashboard-task-activity';
-import { prepareQuestStep, groundItem, itemNamed, questLog, questPhase, waitForQuestJournal, readQuest, talkAt, walk } from './shared';
+import { prepareQuestStep, groundItem, itemNamed, questLog, questPhase, waitForQuestJournal, readQuest, talkAt, travel, walk } from './shared';
 
 const quest = "Doric's Quest";
 const journal = 7336;
@@ -14,7 +14,10 @@ const result = await runScript(async ctx => {
     await waitForQuestJournal(ctx, journal, 'available', 15_000);
     questPhase('quest-prepare', "Preparing for Doric's Quest");
     if (readQuest(ctx, journal) === 'complete') { questLog('quest-already-complete', { quest }); return; }
-    const visit = () => talkAt(ctx, 2952, 3451, /^doric$/i, [/wanted to use your anvils/i, /yes,? i will get you materials/i]);
+    const visit = async () => {
+        await travel(ctx, 2952, 3451, 0);
+        await talkAt(ctx, 2952, 3451, /^doric$/i, [/wanted to use your anvils/i, /yes,? i will get you materials/i], 10_000);
+    };
     questPhase('doric-start', 'Asking Doric about his anvils');
     if (readQuest(ctx, journal) === 'not-started') { questLog('quest-start', { quest }); await visit(); }
     const held = (name: string) => sdk.countInventoryItems(itemNamed(name));
@@ -35,14 +38,22 @@ const result = await runScript(async ctx => {
         if (held(name) >= count) continue;
         reportTaskActivity(`Mining ${name.toLowerCase()} for Doric`);
         await walk(ctx, x, z, 3);
-        for (let attempt = 0; attempt < 36 && held(name) < count; attempt++) {
+        let lastOreTick = sdk.getState()!.tick;
+        let feedback = 'No mineable rock was visible';
+        while (held(name) < count) {
+            if (sdk.getState()!.tick - lastOreTick > 150) throw new Error(`Could not mine the required ${name}: ${feedback}`);
             const rocks = (await sdk.scanNearbyLocs(12)).filter(loc => ids.some(id => id === loc.id) &&
                 loc.optionsWithIndex.some(o => /^mine$/i.test(o.text)) && loc.reachable !== false);
             const rock = rocks.sort((a, b) => a.distance - b.distance)[0];
-            if (rock) await bot.mineRock(rock, { timeout: 8500 });
-            else await sdk.waitForTicks(4);
+            const before = held(name);
+            if (rock) {
+                const mined = await bot.mineRock(rock, { timeout: 8500 });
+                feedback = mined.message;
+            }
+            const gainedOre = held(name) > before;
+            if (gainedOre) lastOreTick = sdk.getState()!.tick;
+            if (held(name) < count) await sdk.waitForTicks(gainedOre ? 3 : 5);
         }
-        if (held(name) < count) throw new Error(`Could not mine the required ${name}`);
         questLog('quest-ingredient', { quest, item: `${count} × ${name}` });
     }
     questPhase('doric-deliver', 'Bringing the clay and ore to Doric');

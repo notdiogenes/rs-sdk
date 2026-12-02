@@ -107,7 +107,7 @@ const result = await runScript(async ctx => {
     questPhase('sheep-shearer-return-to-fred', { held: balls(), remaining }, 'Bringing the balls of wool to Fred');
     await speakToFred();
     // Fred closes the dialogue while taking the wool and reopens it for the reward.
-    await sdk.waitForCondition(state => state.questJournal?.[journal] === 'complete' || sdk.getDialog()?.isOpen, 25_000);
+    await sdk.waitForCondition(state => state.questJournal?.[journal] === 'complete' || sdk.getDialog()?.isOpen === true, 25_000);
     if (readQuest(ctx, journal) !== 'complete') await continueDialog(ctx);
     await waitForQuestJournal(ctx, journal, 'complete', 30000);
     questLog('quest-complete', { quest, evidence: 'journal', questPoints: sdk.getState()?.questPoints });
