@@ -1,10 +1,10 @@
+import { princeAliMinHitpoints } from '../../dashboard-task-catalog';
 import { continueDialog, groundItem, prepareQuestStep, questPhase, talk, talkAt, travel, walk, type QuestContext } from './shared';
 import { collectPasteIngredients } from './prince-ali-paste';
 import { collectPrinceSupply } from './prince-ali-supplies';
 import { ensureQuestCoins } from './quest-world-supplies';
 import { runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 import { collectWool, spinWool } from './wool';
-import { princeAliMinHitpoints } from './prince-ali-requirements';
 
 // Disguise, key and jail sequence adapted from the Stun Toolkit's q-prince-ali-rescue.ts.
 const journal = 7342;
@@ -77,11 +77,24 @@ async function secureJail(ctx: QuestContext) {
     const { bot, sdk } = ctx;
     await recoverNearJail(ctx, !insideJail(ctx));
     if (insideJail(ctx)) return;
+    const player = sdk.getState()?.player;
+    if (player && (player.worldX < 3120 || player.worldZ < 3255)) await travel(ctx, 3120, 3260, 1);
+    await travel(ctx, 3130, 3255, 0);
+    await walk(ctx, 3128, 3248, 0);
     await walk(ctx, 3128, 3245, 0);
     const door = (await sdk.scanNearbyLocs(8)).find(loc => loc.x === 3128 && loc.z === 3247 &&
         loc.optionsWithIndex.some(option => /^close$/i.test(option.text)));
     if (door) await bot.interactLoc(door, /^close$/i);
     await walk(ctx, 3125, 3246, 0);
+}
+
+async function retryJailConversation(ctx: QuestContext) {
+    const player = ctx.sdk.getState()?.player;
+    if (!player?.combat.inCombat) return;
+    questPhase('prince-ali-jail-reset', 'Breaking off from the jail guards before trying the conversation again');
+    await travel(ctx, 3130, 3255, 0);
+    await ctx.sdk.waitForCondition(state => !state.player?.combat.inCombat, 12_000);
+    await recoverNearJail(ctx, true);
 }
 
 async function reachKeli(ctx: QuestContext) {
@@ -212,6 +225,7 @@ await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
                     await collectPrinceSupply(ctx, 'clay', bank);
                     await gatherJailFood(ctx);
                     for (let attempt = 0; attempt < 3 && !got(print.id); attempt++) {
+                        if (attempt > 0) await retryJailConversation(ctx);
                         await secureJail(ctx);
                         await reachKeli(ctx);
                         await talk(ctx, /^lady keli$/i, [/you are famous in runescape/i, /what is your latest plan/i,
@@ -243,11 +257,12 @@ await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
         }
         if (drinkNeeded) {
             questPhase('prince-ali-joe', 'Distracting Joe with three beers');
-            await walk(ctx, 3128, 3248, 1);
-            const joe = sdk.findNearbyNpc(/^joe$/i);
-            if (!joe || inJail(joe.x, joe.z)) await secureJail(ctx);
-            await talk(ctx, /^joe$/i, [/i have some beer here, fancy one/i]);
-            text = await journalPage();
+            for (let attempt = 0; attempt < 3 && !guardDrunk.test(text); attempt++) {
+                if (attempt > 0) await retryJailConversation(ctx);
+                await secureJail(ctx);
+                await talk(ctx, /^joe$/i, [/i have some beer here, fancy one/i]);
+                text = await journalPage();
+            }
             if (!guardDrunk.test(text)) throw new Error('Joe did not finish all three beers.');
         }
 

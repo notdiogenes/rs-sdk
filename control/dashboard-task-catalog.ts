@@ -1,7 +1,6 @@
 import { meleeStylePreferences, meleeTargetSkills, type MeleeGoal } from './melee-training';
 import { miningResources, miningSelection, type MiningTask } from './mining-routes';
 import { hostedBotName } from './hosted-bot';
-import { princeAliMinHitpoints } from './tasks/quests/prince-ali-requirements';
 
 export const trainingSkills = ['Hitpoints', 'Thieving', 'Attack', 'Strength', 'Defence', 'Runecraft', 'Mining', 'Fishing', 'Cooking', 'Agility'] as const;
 export type TrainingSkill = typeof trainingSkills[number];
@@ -29,6 +28,7 @@ export type ActivitySettingsContract = {
 };
 
 export const initialSettingsVersion = 1;
+export const princeAliMinHitpoints = 20;
 
 const pickpocketOptions = [
     { id: 'banking', type: 'checkbox', label: 'Bank loot and restock food' },
