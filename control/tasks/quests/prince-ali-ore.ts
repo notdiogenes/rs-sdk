@@ -9,7 +9,7 @@ const deposits = {
     tin: { name: 'Tin ore', id: 438, rocks: [2094, 2095], sites: [[2984, 3237], [3285, 3365], [3174, 3365]] },
 } as const;
 
-export async function tryBuyPrinceBronzeBar(ctx: QuestContext, bank: QuestStepSupplies): Promise<boolean> {
+async function tryBuyPrinceBronzeBar(ctx: QuestContext, bank: QuestStepSupplies): Promise<boolean> {
     const { sdk } = ctx;
     const held = () => sdk.getInventory().some(item => item.id === 2349);
     if (held()) return true;
@@ -32,7 +32,7 @@ export async function tryBuyPrinceBronzeBar(ctx: QuestContext, bank: QuestStepSu
     return held();
 }
 
-export async function preparePrinceMining(ctx: QuestContext, bank: QuestStepSupplies, oreSlots: number) {
+async function preparePrinceMining(ctx: QuestContext, bank: QuestStepSupplies, oreSlots: number) {
     const { sdk } = ctx;
     const tiers = [['bronze', 1], ['iron', 1], ['steel', 6], ['mithril', 21], ['adamant', 31], ['rune', 41]] as const;
     const hasPickaxe = () => tiers.some(([metal, level]) => {
@@ -75,27 +75,28 @@ export async function minePrinceOre(ctx: QuestContext, ore: keyof typeof deposit
         }
 
         const siteDeadline = (sdk.getState()?.tick ?? 0) + 120;
-        let previous = '';
+        const attempted = new Map<string, number>();
+        const key = (rock: { x: number; z: number }) => `${rock.x},${rock.z}`;
         while (!held() && (sdk.getState()?.tick ?? siteDeadline) < siteDeadline) {
             const player = sdk.getState()?.player;
             if (!player || player.isDead || player.lifeId !== life) throw new Error(`Lost player while looking for ${name}.`);
-            const key = (rock: { x: number; z: number }) => `${rock.x},${rock.z}`;
             const candidates = (await sdk.scanNearbyLocs(10)).filter(rock => rockIds.includes(rock.id) && rock.reachable !== false)
-                .sort((a, b) => Number(key(a) === previous) - Number(key(b) === previous) || a.distance - b.distance);
+                .sort((a, b) => (attempted.get(key(a)) ?? -1) - (attempted.get(key(b)) ?? -1) || a.distance - b.distance);
             const rock = candidates[0];
             if (rock) {
-                previous = key(rock);
+                const tile = key(rock);
+                attempted.set(tile, sdk.getState()?.tick ?? siteDeadline);
                 const sides: [number, number][] = [[rock.x + 1, rock.z], [rock.x - 1, rock.z], [rock.x, rock.z + 1], [rock.x, rock.z - 1]];
                 const distance = ([sx, sz]: [number, number]) => Math.abs(sx - player.worldX) + Math.abs(sz - player.worldZ);
                 for (const [sx, sz] of sides.sort((a, b) => distance(a) - distance(b))) {
                     if (distance([sx, sz]) && (!await sdk.canRouteToTile(player.level, player.worldX, player.worldZ, sx, sz, 50) ||
                         !(await bot.walkTo(sx, sz, 0, { timeout: 5_000 })).success)) continue;
-                    const live = (await sdk.scanNearbyLocs(5)).find(candidate => key(candidate) === previous && rockIds.includes(candidate.id));
+                    const live = (await sdk.scanNearbyLocs(5)).find(candidate => key(candidate) === tile && rockIds.includes(candidate.id));
                     if (!live) {
-                        feedback = `Rock (${previous}) was depleted before the mining action`;
+                        feedback = `Rock (${tile}) was depleted before the mining action`;
                     } else {
                         const mined = await bot.mineRock(live, { timeout: 9_000 });
-                        feedback = `${mined.message} at rock (${previous})`;
+                        feedback = `${mined.message} at rock (${tile})`;
                     }
                     break;
                 }
@@ -111,7 +112,7 @@ export async function minePrinceOre(ctx: QuestContext, ore: keyof typeof deposit
     throw new Error(`Could not gather ${name} at the mapped sites. Last mining outcome: ${feedback}.`);
 }
 
-export async function collectPrinceOreDrop(ctx: QuestContext, resource: 'clay' | 'bar') {
+async function collectPrinceOreDrop(ctx: QuestContext, resource: 'clay' | 'bar') {
     const clay = resource === 'clay';
     const name = clay ? 'Clay' : 'Bronze bar';
     const npc = clay ? 'Imp' : 'Dwarf';
