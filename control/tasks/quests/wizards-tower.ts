@@ -1,4 +1,4 @@
-import { changeFloor, walk, type QuestContext } from './shared';
+import { changeFloor, travel, walk, type QuestContext } from './shared';
 
 const stairs = [3103, 3159] as const;
 export const towerHatch = [3104, 3162] as const;
@@ -25,7 +25,8 @@ export async function leaveWizardsTower(ctx: QuestContext) {
 export async function climbWizardsTower(ctx: QuestContext) {
     const floor = upperFloor(ctx);
     for (let level = floor; level < 2; level++) {
-        await walk(ctx, ...stairs, 3);
+        if (level === 0) await travel(ctx, 3107, 3162, 0);
+        else await walk(ctx, ...stairs, 3);
         await changeFloor(ctx, 'up', ...stairs, 2);
     }
 }
