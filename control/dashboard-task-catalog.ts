@@ -120,7 +120,7 @@ export const activityCatalog = {
     },
     'dwarf-cannon': {
         label: 'Dwarf Cannon', category: 'Quests', usage: 'once', script: 'quests/dwarf-cannon.ts', journal: 7356,
-        verification: 'verified',
+        verification: 'unverified',
     },
     'witchs-house': {
         label: 'Witch’s House', category: 'Quests', usage: 'once', script: 'quests/witchs-house.ts', journal: 7351,

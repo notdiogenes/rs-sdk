@@ -175,9 +175,10 @@ async function surface(ctx: QuestContext) {
 
 async function stockMountainFood(ctx: QuestContext, eastbound: boolean) {
     const { bot, sdk } = ctx;
-    const slots = 28 - sdk.getInventory().length - (eastbound ? 2 : 6);
-    const carried = sdk.countInventoryItems(food);
-    if (slots < 1 || carried >= 3) return;
+    const freeSlots = () => 28 - sdk.getInventory().length - (eastbound ? 2 : 6);
+    const carried = () => sdk.countInventoryItems(food);
+    const reserve = playerState(ctx).player.maxHp <= 12 ? 6 : 3;
+    if (freeSlots() < 1 || carried() >= reserve) return;
     // The nearest banks to the two approaches are in Catherby and west Falador.
     const bank: readonly [number, number] = eastbound ? [2809, 3441] : [2946, 3368];
     await travel(ctx, ...bank);
@@ -187,15 +188,17 @@ async function stockMountainFood(ctx: QuestContext, eastbound: boolean) {
         return;
     }
     try {
-        const supply = sdk.getBankItems().find(item => food.test(item.name));
-        if (!supply) return;
-        const before = count(playerState(ctx), supply.id);
-        const withdrawn = await bot.withdrawItem(supply, Math.min(10 - carried, supply.count, slots));
-        const after = playerState(ctx);
-        const confirmed = count(after, supply.id) > before;
-        auditEvent(confirmed ? 'milestone' : 'setback', 'dwarf-cannon-mountain-bank', {
-            itemId: supply.id, before, afterCount: count(after, supply.id), message: withdrawn.message, after: auditFrame(after),
-        });
+        for (const supply of sdk.getBankItems().filter(item => food.test(item.name))) {
+            const amount = Math.min(10 - carried(), supply.count, freeSlots());
+            if (amount <= 0) break;
+            const before = count(playerState(ctx), supply.id);
+            const withdrawn = await bot.withdrawItem(supply, amount);
+            const after = playerState(ctx);
+            const confirmed = count(after, supply.id) > before;
+            auditEvent(confirmed ? 'milestone' : 'setback', 'dwarf-cannon-mountain-bank', {
+                itemId: supply.id, before, afterCount: count(after, supply.id), message: withdrawn.message, after: auditFrame(after),
+            });
+        }
     } finally {
         await bot.closeBank();
     }
@@ -427,6 +430,7 @@ export async function dwarfCannon(ctx: QuestContext) {
     const { bot, sdk } = ctx;
     let previous: ReturnType<typeof dwarfCannonStage> | undefined;
     let attempts = 0;
+    let deaths = 0;
     let failure: unknown;
     questPhase('quest-journal-preflight', 'Checking the Dwarf Cannon quest journal');
     await sdk.waitForReady();
@@ -449,6 +453,7 @@ export async function dwarfCannon(ctx: QuestContext) {
         }
         if (stage !== previous) {
             attempts = 0;
+            deaths = 0;
             failure = undefined;
             previous = stage;
         }
@@ -510,6 +515,9 @@ export async function dwarfCannon(ctx: QuestContext) {
                 stage, attempt: attempts, message: error instanceof Error ? error.message : String(error),
                 after: auditFrame(after), feedback: auditFeedback(after, before.tick),
             });
+            if (after?.player && (after.player.isDead || after.player.lifeId !== life) && ++deaths >= 2) {
+                throw new Error(`Dwarf Cannon paused after two deaths during ${stage}. Restock food before resuming from the quest journal.`, { cause: error });
+            }
         }
     }
 }
