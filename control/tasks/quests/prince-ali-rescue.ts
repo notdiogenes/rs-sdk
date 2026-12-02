@@ -1,5 +1,6 @@
-import { continueDialog, prepareQuestStep, questPhase, talk, talkAt, walk, type QuestContext } from './shared';
+import { continueDialog, groundItem, prepareQuestStep, questPhase, talk, talkAt, travel, walk, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitFight, toolkitJournal, toolkitLoc, toolkitSupplies } from './toolkit-quest';
+import { collectWool, spinWool } from './wool';
 
 // Disguise, key and jail sequence adapted from the Stun Toolkit's q-prince-ali-rescue.ts.
 const journal = 7342;
@@ -16,7 +17,7 @@ const key = { name: 'Bronze key', id: 2418, count: 1 };
 const wig = { name: 'Wig', id: 2421, count: 1 };
 const blondWig = { name: 'Wig', id: 2419, count: 1 };
 const paste = { name: 'Paste', id: 2424, count: 1 };
-const keep = /^(soft clay|bronze bar|ball of wool|yellow dye|pink skirt|redberries|pot of flour|bucket of water|ashes|beer|rope|coins|key print|bronze key|wig|paste|lobster|swordfish|shark|salmon|trout|cooked meat|cake|tuna)$/i;
+const keep = /^(soft clay|bronze bar|ball of wool|wool|shears|onion|yellow dye|pink skirt|redberries|pot of flour|bucket of water|ashes|beer|rope|coins|key print|bronze key|wig|paste|lobster|swordfish|shark|salmon|trout|cooked meat|cake|tuna)$/i;
 
 const inJail = (x: number, z: number) => x >= 3121 && x <= 3130 && z >= 3240 && z <= 3246;
 const inCell = ({ sdk }: QuestContext) => {
@@ -72,15 +73,61 @@ await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
         questPhase('prince-ali-disguise', 'Preparing the wig, skirt and skin paste for Prince Ali');
         await prepareQuestStep(ctx, { ...bank, withdraw: [blondWig, paste, key, print] });
         if (!got(blondWig.id)) {
-            if (!got(wig.id)) await prepareQuestStep(ctx, { ...bank, withdraw: [wig] });
+            await prepareQuestStep(ctx, { ...bank, withdraw: [wig, supplies.dye] });
             if (!got(wig.id)) {
-                await toolkitSupplies(ctx, [supplies.wool, supplies.dye], bank);
-                await talkAt(ctx, 3100, 3258, /^ned$/i, [/could you make other things from wool/i,
+                const balls = () => sdk.countInventoryItems(/^ball of wool$/i);
+                const raw = () => sdk.countInventoryItems(/^wool$/i);
+                const shears = /^shears$/i;
+                const count = supplies.wool.count;
+                await prepareQuestStep(ctx, { ...bank, slots: Math.max(0, count - balls()), withdraw: [supplies.wool] });
+                if (balls() + raw() < count) {
+                    questPhase('prince-ali-shear-wool', 'Gathering wool for Ned’s wig');
+                    await prepareQuestStep(ctx, {
+                        ...bank, slots: count - balls() - raw() + Number(!sdk.findInventoryItem(shears)),
+                        withdraw: [{ name: 'Wool', count: count - balls() }, { name: 'Shears', count: 1 }],
+                    });
+                    if (balls() + raw() < count) {
+                        if (!sdk.findInventoryItem(shears)) await groundItem(ctx, shears, 3152, 3306);
+                        await collectWool(ctx, count);
+                    }
+                }
+                if (balls() < count) {
+                    questPhase('prince-ali-spin-wool', 'Spinning wool for Ned’s wig');
+                    await spinWool(ctx, count);
+                }
+                questPhase('prince-ali-make-wig', 'Bringing three balls of wool to Ned');
+                // The spinning wheel is upstairs. Route to ground level and through Ned’s door.
+                await travel(ctx, 3101, 3258, 0);
+                await talk(ctx, /^ned$/i, [/could you make other things from wool/i,
                     /how about some sort of wig/i, /please, make me a wig/i]);
-            } else await toolkitSupplies(ctx, [supplies.dye], bank);
+                if (!got(wig.id)) throw new Error('Ned did not give the plain wig.');
+            }
+            if (!sdk.findInventoryItem(/^yellow dye$/i)) {
+                questPhase('prince-ali-yellow-dye', 'Collecting onions and making yellow dye with Aggie');
+                const onions = () => sdk.countInventoryItems(/^onion$/i);
+                const coins = () => sdk.countInventoryItems(/^coins$/i);
+                await prepareQuestStep(ctx, {
+                    ...bank, slots: Math.max(0, 2 - onions()) + Number(!coins()),
+                    withdraw: [{ name: 'Onion', count: 2 }, { name: 'Coins', count: 5 }],
+                });
+                if (coins() < 5) throw new Error('Aggie needs 5 coins to make yellow dye.');
+                if (onions() < 2) {
+                    await walk(ctx, 3188, 3267);
+                    for (let attempt = 0; attempt < 12 && onions() < 2; attempt++) {
+                        const plant = (await sdk.scanNearbyLocs(10)).find(loc => /^onion$/i.test(loc.name) &&
+                            loc.optionsWithIndex.some(option => /^pick$/i.test(option.text)));
+                        if (plant) await bot.interactLoc(plant, /^pick$/i);
+                        await sdk.waitForTicks(3);
+                    }
+                    if (onions() < 2) throw new Error('Could not collect two onions for Aggie.');
+                }
+                await talkAt(ctx, 3086, 3259, /^aggie$/i, [/can you make dyes/i, /what do you need to make yellow dye/i,
+                    /make me some yellow dye/i], 10_000);
+            }
             const plain = got(wig.id);
             const dye = sdk.findInventoryItem(/^yellow dye$/i);
-            if (!plain || !dye) throw new Error('Ned’s plain wig and yellow dye are needed for the disguise.');
+            if (!plain) throw new Error('Ned’s plain wig is missing.');
+            if (!dye) throw new Error('Aggie did not give the yellow dye.');
             const used = await sdk.sendUseItemOnItem(dye.slot, plain.slot);
             if (!used.success) throw new Error(used.message);
             await sdk.waitForCondition(() => !!got(blondWig.id), 8_000);
