@@ -18,6 +18,7 @@ const paste = { name: 'Paste', id: 2424, count: 1 };
 const keep = /^(soft clay|clay|copper ore|tin ore|bronze bar|.* pickaxe|.* sword|.* longsword|ball of wool|wool|shears|onion|yellow dye|pink skirt|redberries|pot of flour|pot|grain|bucket|jug|bucket of water|jug of water|ashes|tinderbox|logs|bronze axe|beer|rope|coins|key print|bronze key|wig|paste|lobster|swordfish|shark|salmon|trout|cooked meat|cooked chicken|cake|2\/3 cake|slice of cake|bread|tuna)$/i;
 
 const inJail = (x: number, z: number) => x >= 3121 && x <= 3130 && z >= 3240 && z <= 3246;
+const canFightJailGuard = ({ sdk }: QuestContext) => (sdk.getState()?.player?.combatLevel ?? 0) >= 26;
 const inCell = ({ sdk }: QuestContext) => {
     const p = sdk.getState()?.player;
     return !!p && inJail(p.worldX, p.worldZ) && p.worldX <= 3125 && p.worldZ <= 3243;
@@ -44,6 +45,7 @@ async function secureJail(ctx: QuestContext) {
         await bot.interactLoc(door);
         await sdk.waitForTicks(2);
     }
+    if (!canFightJailGuard(ctx)) return;
     for (let attempt = 0; attempt < 4; attempt++) {
         const guard = sdk.getNearbyNpcs().find(npc => npc.id === 917 && npc.hp !== 0 && inJail(npc.x, npc.z) && npc.reachable !== false);
         if (!guard) return;
@@ -198,7 +200,7 @@ await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
             if (!joe || inJail(joe.x, joe.z)) await secureJail(ctx);
             else {
                 const guard = sdk.getNearbyNpcs().find(npc => npc.id === 917 && npc.reachable !== false && npc.distance <= 4);
-                if (guard) await toolkitFight(ctx, guard);
+                if (guard && canFightJailGuard(ctx)) await toolkitFight(ctx, guard);
             }
             await talk(ctx, /^joe$/i, [/i have some beer here, fancy one/i]);
             text = await journalPage();
