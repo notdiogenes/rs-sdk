@@ -28,6 +28,7 @@ export type ActivitySettingsContract = {
 };
 
 export const initialSettingsVersion = 1;
+export const princeAliMinHitpoints = 20;
 
 const pickpocketOptions = [
     { id: 'banking', type: 'checkbox', label: 'Bank loot and restock food' },
@@ -168,7 +169,7 @@ export const activityCatalog = {
     },
     'prince-ali-rescue': {
         label: 'Prince Ali Rescue', category: 'Quests', usage: 'once', script: 'quests/prince-ali-rescue.ts', journal: 7342,
-        verification: 'unverified',
+        requirements: [level('Hitpoints', princeAliMinHitpoints)], verification: 'unverified',
     },
     'shield-of-arrav': {
         label: 'Shield of Arrav', category: 'Quests', usage: 'once', script: 'quests/shield-of-arrav.ts', journal: 7345,
