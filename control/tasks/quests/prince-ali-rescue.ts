@@ -1,22 +1,21 @@
 import { continueDialog, groundItem, prepareQuestStep, questPhase, talk, talkAt, travel, walk, type QuestContext } from './shared';
 import { collectPasteIngredients } from './prince-ali-paste';
-import { runToolkitQuest, toolkitFight, toolkitJournal, toolkitLoc, toolkitSupplies } from './toolkit-quest';
+import { collectPrinceSupply } from './prince-ali-supplies';
+import { ensureQuestCoins } from './quest-world-supplies';
+import { runToolkitQuest, toolkitFight, toolkitJournal, toolkitLoc } from './toolkit-quest';
 import { collectWool, spinWool } from './wool';
 
 // Disguise, key and jail sequence adapted from the Stun Toolkit's q-prince-ali-rescue.ts.
 const journal = 7342;
 const supplies = {
-    clay: { name: 'Soft clay', count: 1 }, bar: { name: 'Bronze bar', count: 1 },
     wool: { name: 'Ball of wool', count: 3 }, dye: { name: 'Yellow dye', count: 1 },
-    skirt: { name: 'Pink skirt', count: 1 }, beer: { name: 'Beer', count: 3 }, rope: { name: 'Rope', count: 1 },
-    coins: { name: 'Coins', count: 15, stackable: true },
 };
 const print = { name: 'Key print', id: 2423, count: 1 };
 const key = { name: 'Bronze key', id: 2418, count: 1 };
 const wig = { name: 'Wig', id: 2421, count: 1 };
 const blondWig = { name: 'Wig', id: 2419, count: 1 };
 const paste = { name: 'Paste', id: 2424, count: 1 };
-const keep = /^(soft clay|bronze bar|ball of wool|wool|shears|onion|yellow dye|pink skirt|redberries|pot of flour|pot|grain|bucket|jug|bucket of water|jug of water|ashes|tinderbox|logs|bronze axe|beer|rope|coins|key print|bronze key|wig|paste|lobster|swordfish|shark|salmon|trout|cooked meat|cake|tuna)$/i;
+const keep = /^(soft clay|clay|copper ore|tin ore|bronze bar|.* pickaxe|.* sword|.* longsword|ball of wool|wool|shears|onion|yellow dye|pink skirt|redberries|pot of flour|pot|grain|bucket|jug|bucket of water|jug of water|ashes|tinderbox|logs|bronze axe|beer|rope|coins|key print|bronze key|wig|paste|lobster|swordfish|shark|salmon|trout|cooked meat|cooked chicken|cake|2\/3 cake|slice of cake|bread|tuna)$/i;
 
 const inJail = (x: number, z: number) => x >= 3121 && x <= 3130 && z >= 3240 && z <= 3246;
 const inCell = ({ sdk }: QuestContext) => {
@@ -36,6 +35,8 @@ async function leaveCell(ctx: QuestContext) {
 
 async function secureJail(ctx: QuestContext) {
     const { bot, sdk } = ctx;
+    const weapon = sdk.findInventoryItem(/^(?:adamant longsword|bronze sword|bronze axe)$/i);
+    if (weapon && !sdk.findEquipmentItem(/sword|axe|scimitar|mace|dagger/i)) await bot.equipItem(weapon);
     await walk(ctx, 3128, 3245, 0);
     for (let attempt = 0; attempt < 3; attempt++) {
         const door = (await sdk.scanNearbyLocs(8)).find(loc => loc.id === 1537 && loc.x === 3128 && loc.z === 3247);
@@ -48,6 +49,20 @@ async function secureJail(ctx: QuestContext) {
         if (!guard) return;
         await toolkitFight(ctx, guard);
     }
+}
+
+async function reachKeli(ctx: QuestContext) {
+    const { bot, sdk } = ctx;
+    for (let attempt = 0; attempt < 4; attempt++) {
+        const target = sdk.findNearbyNpc(/^lady keli$/i);
+        if (target?.reachable) return;
+        const door = (await sdk.scanNearbyLocs(8)).find(loc => loc.x === 3128 && loc.z === 3247 &&
+            loc.optionsWithIndex.some(option => /^open$/i.test(option.text)));
+        if (door) await bot.interactLoc(door, /^open$/i);
+        else if (target) await walk(ctx, 3128, inJail(target.x, target.z) ? 3245 : 3248, 0);
+        await sdk.waitForTicks(3);
+    }
+    throw new Error('Could not reach Lady Keli through the jail entrance.');
 }
 
 await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
@@ -109,7 +124,7 @@ await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
                     ...bank, slots: Math.max(0, 2 - onions()) + Number(!coins()),
                     withdraw: [{ name: 'Onion', count: 2 }, { name: 'Coins', count: 5 }],
                 });
-                if (coins() < 5) throw new Error('Aggie needs 5 coins to make yellow dye.');
+                await ensureQuestCoins(ctx, 5, bank);
                 if (onions() < 2) {
                     await walk(ctx, 3188, 3267);
                     for (let attempt = 0; attempt < 12 && onions() < 2; attempt++) {
@@ -142,24 +157,26 @@ await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
             const action = await bot.unequipItem(/^pink skirt$/i);
             if (!action.success) throw new Error(action.message);
         }
-        await toolkitSupplies(ctx, [supplies.skirt], bank);
+        await collectPrinceSupply(ctx, 'skirt', bank);
 
         if (!got(key.id)) {
             questPhase('prince-ali-copy-key', 'Checking with Leela for the prince’s cell key');
-            await toolkitSupplies(ctx, [supplies.coins], { ...bank, spareSlots: 1 });
+            await ensureQuestCoins(ctx, 15, bank);
+            await prepareQuestStep(ctx, { ...bank, slots: 1 });
             await leela(ctx);
             if (!got(key.id)) {
                 if (!got(print.id)) {
                     questPhase('prince-ali-key-imprint', 'Taking an impression of Lady Keli’s key');
-                    await toolkitSupplies(ctx, [supplies.clay], bank);
+                    await collectPrinceSupply(ctx, 'clay', bank);
                     for (let attempt = 0; attempt < 3 && !got(print.id); attempt++) {
                         await secureJail(ctx);
+                        await reachKeli(ctx);
                         await talk(ctx, /^lady keli$/i, [/you are famous in runescape/i, /what is your latest plan/i,
                             /can you be sure they will not try/i, /could i see the key please/i, /could i touch the key/i], 32);
                     }
                     if (!got(print.id)) throw new Error('Lady Keli did not give a chance to take the key impression.');
                 }
-                await toolkitSupplies(ctx, [supplies.bar], bank);
+                await collectPrinceSupply(ctx, 'bar', bank);
                 questPhase('prince-ali-cast-key', 'Having Osman make the key from the impression');
                 await talkAt(ctx, 3286, 3180, /^osman$/i, [/thank you\. i will try to find the other items/i]);
                 if (got(print.id)) throw new Error('Osman did not take the key impression.');
@@ -175,7 +192,7 @@ await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
 
         if (!guardDrunk.test(text)) {
             questPhase('prince-ali-joe', 'Distracting Joe with three beers');
-            await toolkitSupplies(ctx, [supplies.beer], bank);
+            await collectPrinceSupply(ctx, 'beer', bank);
             await walk(ctx, 3128, 3248, 1);
             const joe = sdk.findNearbyNpc(/^joe$/i);
             if (!joe || inJail(joe.x, joe.z)) await secureJail(ctx);
@@ -185,7 +202,7 @@ await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
             }
             await talk(ctx, /^joe$/i, [/i have some beer here, fancy one/i]);
             text = await journalPage();
-            if (!guardDrunk.test(text)) throw new Error('Joe did not finish all three beers. Restock from the bank before retrying.');
+            if (!guardDrunk.test(text)) throw new Error('Joe did not finish all three beers.');
         }
 
         const keli = /^lady keli$/i;
@@ -193,9 +210,10 @@ await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
             await secureJail(ctx);
             if (!/I can now free Prince Ali/i.test(text) || sdk.findNearbyNpc(keli)) {
                 questPhase('prince-ali-tie-keli', 'Tying up Lady Keli before opening the cell');
-                await toolkitSupplies(ctx, [supplies.rope], bank);
+                await collectPrinceSupply(ctx, 'rope', bank);
                 await secureJail(ctx);
                 await sdk.waitForCondition(state => state.nearbyNpcs.some(npc => keli.test(npc.name)), 30_000);
+                await reachKeli(ctx);
                 const tied = await bot.useItemOnNpc(/^rope$/i, keli);
                 if (!tied.success && !sdk.getDialog()?.isOpen) throw new Error(tied.message);
                 await continueDialog(ctx);
@@ -217,4 +235,4 @@ await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
     await leaveCell(ctx);
     questPhase('prince-ali-reward', 'Reporting Prince Ali’s escape to Hassan');
     await hassan(ctx);
-});
+}, 2_700_000);
