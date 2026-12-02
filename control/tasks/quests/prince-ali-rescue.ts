@@ -4,6 +4,7 @@ import { collectPrinceSupply } from './prince-ali-supplies';
 import { ensureQuestCoins } from './quest-world-supplies';
 import { runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 import { collectWool, spinWool } from './wool';
+import { princeAliMinHitpoints } from './prince-ali-requirements';
 
 // Disguise, key and jail sequence adapted from the Stun Toolkit's q-prince-ali-rescue.ts.
 const journal = 7342;
@@ -44,7 +45,7 @@ async function recoverNearJail(ctx: QuestContext, beforeEntry = false) {
     const player = sdk.getState()?.player;
     if (!player || inCell(ctx)) return;
     if (!beforeEntry && Math.max(Math.abs(player.worldX - 3128), Math.abs(player.worldZ - 3245)) > 16) return;
-    const reserve = Math.min(player.maxHp, beforeEntry ? 12 : 8);
+    const reserve = Math.min(player.maxHp, beforeEntry ? 16 : 8);
     for (let attempt = 0; attempt < 12 && (sdk.getState()?.player?.hp ?? 0) < reserve; attempt++) {
         const food = sdk.getInventory().find(jailFood);
         if (!food || !(await bot.eatFood(food)).success) break;
@@ -99,6 +100,12 @@ async function reachKeli(ctx: QuestContext) {
 
 await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
     const { bot, sdk } = ctx;
+    const player = sdk.getState()?.player;
+    if (!player || player.maxHp < princeAliMinHitpoints) {
+        const label = `Prince Ali Rescue requires ${princeAliMinHitpoints} base Hitpoints for the jail guards`;
+        questPhase('prince-ali-hitpoints-required', { required: princeAliMinHitpoints, actual: player?.maxHp }, label);
+        throw new Error(`${label} (current base level: ${player?.maxHp ?? 'unknown'}).`);
+    }
     const journalPage = () => toolkitJournal(ctx, journal, /^(?:prince ali rescue|the rescue of prince ali)$/i);
     const saved = /return to Hassan to claim my reward/i;
     const guardDrunk = /deal with Lady Keli|I can now free Prince Ali/i;

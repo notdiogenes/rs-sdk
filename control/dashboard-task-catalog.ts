@@ -1,6 +1,7 @@
 import { meleeStylePreferences, meleeTargetSkills, type MeleeGoal } from './melee-training';
 import { miningResources, miningSelection, type MiningTask } from './mining-routes';
 import { hostedBotName } from './hosted-bot';
+import { princeAliMinHitpoints } from './tasks/quests/prince-ali-requirements';
 
 export const trainingSkills = ['Hitpoints', 'Thieving', 'Attack', 'Strength', 'Defence', 'Runecraft', 'Mining', 'Fishing', 'Cooking', 'Agility'] as const;
 export type TrainingSkill = typeof trainingSkills[number];
@@ -168,7 +169,7 @@ export const activityCatalog = {
     },
     'prince-ali-rescue': {
         label: 'Prince Ali Rescue', category: 'Quests', usage: 'once', script: 'quests/prince-ali-rescue.ts', journal: 7342,
-        verification: 'unverified',
+        requirements: [level('Hitpoints', princeAliMinHitpoints)], verification: 'unverified',
     },
     'shield-of-arrav': {
         label: 'Shield of Arrav', category: 'Quests', usage: 'once', script: 'quests/shield-of-arrav.ts', journal: 7345,
