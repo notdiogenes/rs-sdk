@@ -181,7 +181,15 @@ async function touristTrap(ctx: QuestContext) {
 
     async function approachSlave(choices: RegExp[]) {
         // The south side avoids the Rowdy Guard's patrol across the east side of the camp.
-        await local(3283, 3017, 2);
+        await escapeJail();
+        try {
+            await local(3283, 3017, 2);
+        } catch (error) {
+            throwIfExecutionAborted();
+            if (!surfaceJail()) throw error;
+            await escapeJail();
+            await local(3283, 3017, 2);
+        }
         await disengage(3283, 3017);
         await speak(825, ...southSlave, choices);
     }
@@ -383,7 +391,6 @@ async function touristTrap(ctx: QuestContext) {
                     }
                     if (!await wait(inTent)) throw new Error('The Bedabin guard did not admit the player to the work tent.');
                 }
-                await local(3171, 3047, 0);
                 await useLoc(plans.id, 3171, 3048, [2672], [/Yes, I'd like to try/i]);
                 await wait(() => holding(dartTip.id), 12_000);
             }
@@ -625,7 +632,9 @@ async function touristTrap(ctx: QuestContext) {
         }
         const next = await stage();
         if (next !== progress) stalled = 0;
-        else if (++stalled >= 3) throw new Error('Tourist Trap made no journal progress after three attempts at stage ' + progress + '.');
+        else if (++stalled >= (progress === 6 ? 8 : 3)) {
+            throw new Error('Tourist Trap made no journal progress after ' + stalled + ' attempts at stage ' + progress + '.');
+        }
         progress = next;
     }
     if (progress < 30) throw new Error('Tourist Trap exhausted its quest stage budget.');
