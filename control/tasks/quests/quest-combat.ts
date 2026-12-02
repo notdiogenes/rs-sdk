@@ -36,12 +36,15 @@ function minimumCasts(hitpoints: number, spell: Spell) {
     return Math.ceil(hitpoints * 4 / spell.maxHit) + 5;
 }
 
+export function questSpellLoadouts(ctx: QuestContext, hitpoints: number) {
+    return combatSpells.filter(spell => spell.magic <= questSkill(ctx, 'Magic')).map(spell =>
+        Object.entries(spell.runes).map(([name, each]) => ({ name, count: each * minimumCasts(hitpoints, spell) })));
+}
+
 export function questSpellSupplies(ctx: QuestContext, hitpoints: number) {
     const counts = new Map<string, number>();
-    for (const spell of combatSpells.filter(entry => entry.magic <= questSkill(ctx, 'Magic'))) {
-        for (const [name, each] of Object.entries(spell.runes)) {
-            counts.set(name, Math.max(counts.get(name) ?? 0, each * minimumCasts(hitpoints, spell)));
-        }
+    for (const loadout of questSpellLoadouts(ctx, hitpoints)) {
+        for (const { name, count } of loadout) counts.set(name, Math.max(counts.get(name) ?? 0, count));
     }
     return [...counts].map(([name, count]) => ({ name, count }));
 }

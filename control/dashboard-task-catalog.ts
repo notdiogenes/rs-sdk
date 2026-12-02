@@ -2,7 +2,7 @@ import { meleeStylePreferences, meleeTargetSkills, type MeleeGoal } from './mele
 import { miningResources, miningSelection, type MiningTask } from './mining-routes';
 import { hostedBotName } from './hosted-bot';
 
-export const trainingSkills = ['Hitpoints', 'Thieving', 'Attack', 'Strength', 'Defence', 'Runecraft', 'Mining', 'Fishing', 'Cooking', 'Agility'] as const;
+export const trainingSkills = ['Hitpoints', 'Thieving', 'Attack', 'Strength', 'Defence', 'Runecraft', 'Mining', 'Fishing', 'Cooking', 'Agility', 'Fletching', 'Smithing'] as const;
 export type TrainingSkill = typeof trainingSkills[number];
 export type Finish =
     | MeleeGoal
@@ -185,6 +185,10 @@ export const activityCatalog = {
     'death-plateau': {
         label: 'Death Plateau', category: 'Quests', usage: 'once', script: 'quests/death-plateau.ts', journal: 8438,
         verification: 'unverified',
+    },
+    'tourist-trap': {
+        label: 'Tourist Trap', category: 'Quests', usage: 'once', script: 'quests/tourist-trap.ts', journal: 7379,
+        verification: 'unverified', requirements: [level('Fletching', 10), level('Smithing', 20)],
     },
     'troll-stronghold': {
         label: 'Troll Stronghold', category: 'Quests', usage: 'once', script: 'quests/troll-stronghold.ts', journal: 191,
