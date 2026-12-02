@@ -1,8 +1,10 @@
+import { auditEvent } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood, questSkill, withQuestProtection } from './quest-combat';
 import { changeFloor, continueDialog, questLog, questPhase, readQuest, travel, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitJournal } from './toolkit-quest';
 import { travelToTouristTrapCamp } from './tourist-trap-camp-route';
+import { captainDefeatedSince, captainDuelActive, mercenaryCaptainId } from './tourist-trap-captain';
 import { touristTrapStage } from './tourist-trap-progress';
 import { captainFight, desertClothes, slaveClothes, touristSupplies } from './tourist-trap-supplies';
 
@@ -10,6 +12,10 @@ const journal = 7379;
 const passTile = [3302, 3116] as const;
 const irenaTile = [3303, 3113] as const;
 const campGate = [3273, 3029] as const;
+const captainTile = [3270, 3029] as const;
+const captainRetreat = [3256, 3029] as const;
+const captainChallenge = [/^Wow! A real captain/i, /love to work for a tough guy/i,
+    /do something for a strong Captain/i, /Sorry Sir, I don't think I can do that/i, /can't fight his own battles/i];
 const shabim = [3171, 3025] as const;
 const southSlave = [3287, 3016] as const;
 const metal = { id: 1839, name: 'Metal key' };
@@ -313,6 +319,8 @@ async function touristTrap(ctx: QuestContext) {
     }
 
     async function captain(first: boolean) {
+        const hadKey = holding(metal.id);
+        if (!first && hadKey) return;
         phase('captain', 'Preparing to defeat the Mercenary Captain');
         const magicOnly = await supplies.combat();
         const plan = planQuestFight(ctx, captainFight, { magicOnly });
@@ -322,29 +330,61 @@ async function touristTrap(ctx: QuestContext) {
             if (!food) break;
             await bot.eatFood(food);
         }
-        await enterDesert();
-        await travelToTouristTrapCamp(ctx, 3270, 3029, 2);
-        phase('captain', 'Confronting the Mercenary Captain');
-        if (first && !player()?.combat.inCombat) {
-            await speak(830, 3270, 3029, [/^Wow! A real captain/i, /love to work for a tough guy/i,
-                /do something for a strong Captain/i, /Sorry Sir, I don't think I can do that/i, /can't fight his own battles/i]);
-        }
-        let target = availableQuestTarget(sdk.getState()!, 830);
-        if (!target) {
-            await wait(() => !!availableQuestTarget(sdk.getState()!, 830), 30_000);
-            target = availableQuestTarget(sdk.getState()!, 830);
-        }
-        if (!target) throw new Error('The Mercenary Captain did not become available.');
-        await withQuestProtection(ctx, ['protect_from_melee'], async () => {
-            await fightQuestNpc(ctx, target!, captainFight, plan, {
-                retreat: async () => { await bot.walkTo(3264, 3043, 2); },
-                won: () => holding(metal.id),
+        const inCampApproach = () => level() === 0 && near(...captainTile, 22);
+        const target = () => {
+            const state = sdk.getState();
+            return state && availableQuestTarget(state, mercenaryCaptainId);
+        };
+        for (let attempt = 1; attempt <= 3; attempt++) {
+            requireLife();
+            if (!sdk.getInventory().some(entry => /^Waterskin\([1-4]\)$/i.test(entry.name))) await supplies.kit(false, false);
+            await enterDesert();
+            await travelToTouristTrapCamp(ctx, ...captainTile, 2);
+            const tick = sdk.getState()?.tick ?? 0;
+            const defeated = () => captainDefeatedSince(sdk.getState(), tick);
+            const hasOutcome = () => defeated() || (!hadKey && holding(metal.id));
+            try {
+                await withQuestProtection(ctx, ['protect_from_melee'], async () => {
+                    if (first && !captainDuelActive(sdk.getState())) {
+                        phase('captain', 'Challenging the Mercenary Captain to a duel');
+                        if (player()?.combat.inCombat) auditEvent('setback', 'tourist-trap-captain-unrelated-combat', {
+                            targetIndex: player()?.combat.targetIndex, position: { x: x(), z: z(), level: level() },
+                        });
+                        await disengage(...captainRetreat);
+                        await local(...captainTile);
+                        if (!await wait(() => !!target(), 30_000)) return;
+                        await speak(mercenaryCaptainId, ...captainTile, captainChallenge);
+                        await wait(() => hasOutcome() || !inCampApproach() || captainDuelActive(sdk.getState()));
+                        if (!hasOutcome() && !captainDuelActive(sdk.getState())) return;
+                    }
+                    if (hasOutcome() || !inCampApproach()) return;
+                    await wait(() => !!target(), 30_000);
+                    const npc = target();
+                    if (!npc) return;
+                    phase('captain', 'Fighting the Mercenary Captain');
+                    await fightQuestNpc(ctx, npc, captainFight, plan, {
+                        retreat: async () => { await bot.walkTo(...captainRetreat, 2); },
+                        won: () => hasOutcome() || !inCampApproach(),
+                    });
+                });
+            } catch (error) {
+                throwIfExecutionAborted();
+                requireLife();
+                if (inCampApproach()) throw error;
+            }
+            if (inCampApproach()) await dialog();
+            if (await wait(hasOutcome, 4000)) {
+                if (!await wait(() => holding(metal.id), 2000)) await supplies.restore(metal);
+                if (!holding(metal.id)) throw new Error('The Captain was defeated, but the metal key was missing from the backpack and bank.');
+                auditEvent('check', 'tourist-trap-metal-key', { outcome: 'complete', defeatConfirmed: defeated() });
+                if (inCampApproach()) await disengage(...captainRetreat);
+                return;
+            }
+            auditEvent('setback', 'tourist-trap-captain-retry', {
+                attempt, reason: inCampApproach() ? 'duel_unconfirmed' : 'displaced', position: { x: x(), z: z(), level: level() },
             });
-        });
-        await dialog();
-        if (!await wait(() => holding(metal.id), 4000)) await supplies.restore(metal);
-        if (!holding(metal.id)) throw new Error('Defeating the Mercenary Captain did not yield the metal key.');
-        await disengage(3265, 3049);
+        }
+        throw new Error('Could not confirm the Mercenary Captain’s defeat after three attempts to obtain the metal key.');
     }
 
     async function bribeRequest(giving: boolean) {
