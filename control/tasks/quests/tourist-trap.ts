@@ -267,16 +267,57 @@ async function touristTrap(ctx: QuestContext) {
         if (!holding(metal.id)) throw new Error('The metal key is missing. Check the captain or the upstairs desk.');
     }
 
+    async function crossCampGate(direction: 'enter' | 'exit') {
+        const entering = direction === 'enter';
+        const gateX = campGate[0];
+        const approachX = entering ? gateX : gateX + 1;
+        const crossed = () => level() === 0 && near(...campGate, 4) && (entering ? x() > gateX : x() <= gateX);
+        // The server selects the crossing direction from the player's x at the gate.
+        // Walk within the current side before dispatching a single gate interaction.
+        let gateUsed: number | undefined;
+        for (const [id, gateZ] of [[2673, 3029], [2674, 3028]] as const) {
+            requireLife();
+            if (crossed()) break;
+            const aligned = () => level() === 0 && x() === approachX && z() === gateZ;
+            if (!aligned()) await sdk.sendWalk(approachX, gateZ);
+            if (!await wait(() => aligned() || crossed(), 4000)) continue;
+            if (crossed()) break;
+            const findGate = async () => (await sdk.scanNearbyLocs(4)).find(entry =>
+                entry.id === id && entry.level === 0 && entry.x === gateX && entry.z === gateZ);
+            let gate = await findGate();
+            if (!gate) {
+                await sdk.waitForTicks(4);
+                gate = await findGate();
+            }
+            if (crossed()) break;
+            if (!gate || !aligned()) continue;
+            const open = gate.optionsWithIndex.find(option => /^open$/i.test(option.text));
+            if (!open) continue;
+            const dispatch = await sdk.sendInteractLoc(gate.x, gate.z, gate.id, open.opIndex);
+            if (!dispatch.success) continue;
+            gateUsed = id;
+            if (await wait(crossed, 5000)) break;
+        }
+        if (!crossed()) {
+            const action = entering ? 'enter' : 'leave';
+            throw new Error(`Could not ${action} through the mining camp gate with the metal key from (${x()}, ${z()}).`);
+        }
+        auditEvent('check', 'tourist-trap-camp-gate', {
+            outcome: 'complete', direction, gate: gateUsed, position: { x: x(), z: z(), level: level() },
+        });
+        await dialog();
+    }
+
     async function leaveCamp() {
         await leaveMine();
         await escapeJail();
         if (!inside()) return;
         if (level() === 1) await changeFloor(ctx, 'down', 3287, 3034, 6);
         await campKey();
+        phase('camp-exit', 'Leaving through the mining camp gate');
         await clearCampGear(true);
-        await bot.interactLoc(await loc(3273, 3029, [2673, 2674]), 'Open');
-        await dialog();
-        if (!await wait(() => !inside())) throw new Error('Could not leave through the mining camp gate.');
+        if (!near(...campGate, 4)) await local(3279, 3029, 2);
+        await crossCampGate('exit');
     }
 
     async function leaveDesert() {
@@ -305,33 +346,7 @@ async function touristTrap(ctx: QuestContext) {
         if (!near(...campGate, 4)) await travelToTouristTrapCamp(ctx, 3271, 3029, 1);
         if (inside()) return;
         phase('camp-entry', 'Opening the mining camp gate');
-        // The gate script moves through the wall only when the player is
-        // already aligned on the gate's x-axis. A click from the west can
-        // stop on the gate tile, even though it used the key successfully.
-        for (const [id, gateZ] of [[2673, 3029], [2674, 3028]] as const) {
-            requireLife();
-            if (inside()) return;
-            const aligned = () => level() === 0 && x() === campGate[0] && z() === gateZ;
-            if (!aligned()) await sdk.sendWalk(campGate[0], gateZ);
-            if (!await wait(aligned, 4000)) continue;
-            const findGate = async () => (await sdk.scanNearbyLocs(4)).find(entry =>
-                entry.id === id && entry.level === 0 && entry.x === campGate[0] && entry.z === gateZ);
-            let gate = await findGate();
-            if (!gate) {
-                await sdk.waitForTicks(4);
-                gate = await findGate();
-            }
-            if (!gate || !aligned()) continue;
-            const open = gate.optionsWithIndex.find(option => /^open$/i.test(option.text));
-            if (!open) continue;
-            await sdk.sendInteractLoc(gate.x, gate.z, gate.id, open.opIndex);
-            if (await wait(inside, 5000)) {
-                await dialog();
-                auditEvent('check', 'tourist-trap-camp-gate', { outcome: 'complete', gate: id, position: { x: x(), z: z(), level: level() } });
-                return;
-            }
-        }
-        throw new Error(`Could not cross the mining camp gate with the metal key from (${x()}, ${z()}).`);
+        await crossCampGate('enter');
     }
 
     async function disengage(tx: number, tz: number) {
