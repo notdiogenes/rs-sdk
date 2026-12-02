@@ -228,6 +228,10 @@ const result = await runScript(async ctx => {
     }
     if (!inside() && !onIsland() && !has(771) && !has(772)) {
         if (readQuest(ctx, journal) === 'not-started') {
+            const reserve = spiritFight.incomingHit * 2 + 2;
+            if ((player()?.maxHp ?? 0) <= reserve) {
+                throw new Error(`The Lost City Tree Spirit route needs more than ${reserve} maximum Hitpoints.`);
+            }
             questPhase('lost-city-adventurers', 'Talking to the adventurers in Lumbridge Swamp');
             await talkAt(ctx, 3145, 3202, /^warrior$/i, [/what are you camped/i, /what makes you think/i, /if it.s hidden/i, /looks like you don.t know/i]);
             await sdk.waitForCondition(s => s.questJournal?.[journal] === 'in-progress', 8000);

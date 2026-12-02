@@ -63,7 +63,14 @@ async function tradeQuestItems(ctx: QuestContext, partner: RegExp, to: readonly 
         return { item: itemNamed(item.name), amount: spec.count };
     });
     await walk(ctx, ...to, 1);
-    await sdk.waitForCondition(state => state.nearbyPlayers.some(player => partner.test(player.name)), 220_000);
+    questPhase('arrav-wait-for-partner', { partner: playerLabel, x: to[0], z: to[1] }, `Waiting for ${playerLabel} at the trade meeting point`);
+    try {
+        await sdk.waitForCondition(state => state.nearbyPlayers.some(player => partner.test(player.name)), 360_000);
+    } catch (error) {
+        if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
+        throw new Error(`${playerLabel} did not arrive at the Shield of Arrav trade meeting point. Resume both partners to continue.`, { cause: error });
+    }
+    questPhase('arrav-trade', { partner: playerLabel }, `Trading quest items with ${playerLabel}`);
     const result = await bot.trade(partner, {
         give: itemsToGive,
         accept: offer => offer.every(item => want.some(expected => item.id === expected.id)) &&

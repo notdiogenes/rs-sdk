@@ -20,10 +20,13 @@ const result = await runScript(async ctx => {
         await talkAt(ctx, 3045, 3257, /^bartender$/i, [/not very busy in here today/i]);
     }
     const count = (name: string) => sdk.countInventoryItems(itemNamed(name));
-    const prepare = (slots: number, coins = 0) => prepareQuestStep(ctx, {
-        slots: slots + Number(coins > 0 && !count('Coins')),
-        keep: /^(?:coins|adamant longsword|(?:orange |blue )?goblin mail|(?:red|yellow|blue|orange) dye|redberries|onion|woad leaf)$/i,
-        withdraw: coins ? [{ name: 'Coins', count: coins }] : [],
+    const prepare = (slots: number, coins = 0, bankedMail = 0) => prepareQuestStep(ctx, {
+        slots: Math.max(slots, bankedMail) + Number(coins > 0 && !count('Coins')),
+        keep: /^(?:coins|bronze sword|adamant longsword|(?:orange |blue )?goblin mail|(?:red|yellow|blue|orange) dye|redberries|onion|woad leaf)$/i,
+        withdraw: [
+            ...(coins ? [{ name: 'Coins', count: coins }] : []),
+            ...(bankedMail ? [{ name: armor, count: bankedMail }] : []),
+        ],
     });
     const dye = async (color: string, input: string, amount: number, gather: () => Promise<void>, extraCoins = 0) => {
         if (count(color + ' dye')) return;
@@ -59,9 +62,15 @@ const result = await runScript(async ctx => {
                 [/looking for woad leaves/i, /20 coins/i]), 20);
             if (!count(armor)) {
                 questPhase('goblin-gather-armour', 'Collecting goblin mail');
-                await prepare(1);
-                await equipQuestSword(ctx);
-                await lootFromNpc(ctx, itemNamed(armor), /^goblin$/i, 2958, 3507);
+                await prepare(1, 0, requested === orange ? 3 : requested === blue ? 2 : 1);
+                if (!count(armor)) {
+                    await equipQuestSword(ctx);
+                    const novice = (sdk.getSkill('Attack')?.baseLevel ?? 1) < 10;
+                    const bronze = novice && !sdk.findEquipmentItem(/sword$/i) && sdk.findInventoryItem(/^bronze sword$/i);
+                    if (bronze) await bot.equipItem(bronze);
+                    if (novice) await lootFromNpc(ctx, itemNamed(armor), /^goblin$/i, 3246, 3245);
+                    else await lootFromNpc(ctx, itemNamed(armor), /^goblin$/i, 2958, 3507);
+                }
             }
             if (requested !== armor) {
                 questPhase('goblin-dye-armour', requested === orange ? 'Dyeing goblin mail orange' : 'Dyeing goblin mail blue');

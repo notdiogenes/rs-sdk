@@ -349,20 +349,33 @@ export async function lootFromNpc(ctx: QuestContext, item: RegExp, npc: RegExp, 
     const held = () => sdk.countInventoryItems(item);
     if (held() >= count) return;
     await walk(ctx, x, z);
-    for (let attempt = 0; attempt < 35 && held() < count; attempt++) {
+    const life = sdk.getState()?.player?.lifeId;
+    const takeDrop = async () => {
         const drop = (await sdk.scanGroundItems(10)).find(i => item.test(i.name) && i.reachable !== false);
-        if (drop) {
-            await bot.pickupItem(drop);
+        if (drop) await bot.pickupItem(drop);
+        return !!drop;
+    };
+    for (let attempt = 0; attempt < 35 && held() < count; attempt++) {
+        const state = sdk.getState();
+        if (state?.player && (state.player.isDead || (life !== undefined && state.player.lifeId !== life))) {
+            throw new Error(`Player died while looking for ${item}`);
+        }
+        if (await takeDrop()) {
+            if (held() < count) await sdk.waitForTicks(2);
             continue;
         }
         const target = sdk.getNearbyNpcs().filter(i => npc.test(i.name) && i.reachable !== false &&
-            !i.inCombat && i.optionsWithIndex.some(o => /^attack$/i.test(o.text))).sort((a, b) => a.distance - b.distance)[0];
-        if (target && !sdk.getState()?.player?.combat.inCombat) {
-            await bot.attack(target);
-            await sdk.waitForCondition(state => !!state.player && !state.player.combat.inCombat, 40_000).catch(() => null);
+            i.hp !== 0 && !i.inCombat && i.optionsWithIndex.some(o => /^attack$/i.test(o.text))).sort((a, b) => a.distance - b.distance)[0];
+        const fighting = state?.player?.combat.inCombat;
+        if (target && !fighting) await bot.attack(target);
+        if (target || fighting) {
+            const approachTick = state?.tick ?? 0;
+            await sdk.waitForCondition(next => !!next.player && (next.player.isDead || (life !== undefined && next.player.lifeId !== life) ||
+                (next.tick >= approachTick + 2 && !next.player.combat.inCombat)), 40_000).catch(() => null);
         }
-        await sdk.waitForTicks(3);
+        await sdk.waitForTicks(5);
     }
+    if (held() < count) await takeDrop();
     if (held() < count) throw new Error(`Could not obtain ${count} × ${item} near ${x}, ${z}`);
 }
 

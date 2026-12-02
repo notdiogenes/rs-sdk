@@ -6,7 +6,7 @@ import { returnFromCrandor } from './dragon-slayer-return';
 import { collectSnapeGrass, crossBravekDoor, crossElenaCell, leaveRehnisonUpperFloor } from './plague-city';
 import { visitDuke } from './rune-mysteries';
 import { enterGnomeStronghold, leaveGnomeStronghold } from '../gnome-stronghold';
-import { continueDialog, groundItem, talk, talkAt, type QuestContext } from './shared';
+import { continueDialog, groundItem, lootFromNpc, talk, talkAt, type QuestContext } from './shared';
 
 function dialogue(pages: string[]) {
     let clicks = 0;
@@ -91,6 +91,28 @@ test('a late contested quest pickup leaves time for the item to respawn', async 
     } as unknown as QuestContext;
     await groundItem(ctx, /^shears$/i, spawn.x, spawn.z);
     expect(attempts).toEqual([215, 315]);
+});
+
+test('quest combat checks for a drop after the last wait', async () => {
+    let tick = 0;
+    let held = 0;
+    const player = { worldX: 3223, worldZ: 3395, level: 0, lifeId: 1, combat: { inCombat: false } };
+    const report = { name: 'Intelligence report', id: 761, x: 3223, z: 3395, reachable: true };
+    const ctx = {
+        sdk: {
+            countInventoryItems: () => held,
+            getState: () => ({ tick, player }),
+            getNearbyNpcs: () => [],
+            scanGroundItems: async () => tick === 175 ? [report] : [],
+            waitForTicks: async (ticks: number) => { tick += ticks; },
+        },
+        bot: {
+            walkTo: async () => ({ success: true }),
+            pickupItem: async () => { held = 1; return { success: true }; },
+        },
+    } as unknown as QuestContext;
+    await lootFromNpc(ctx, /^intelligence report$/i, /^jonny the beard$/i, 3223, 3395);
+    expect(held).toBe(1);
 });
 
 function snapeGrassFixture(magic = 1) {
