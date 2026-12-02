@@ -6,7 +6,7 @@ import { returnFromCrandor } from './dragon-slayer-return';
 import { collectSnapeGrass, crossBravekDoor, crossElenaCell, leaveRehnisonUpperFloor } from './plague-city';
 import { visitDuke } from './rune-mysteries';
 import { enterGnomeStronghold, leaveGnomeStronghold } from '../gnome-stronghold';
-import { continueDialog, talkAt, type QuestContext } from './shared';
+import { continueDialog, groundItem, talk, talkAt, type QuestContext } from './shared';
 
 function dialogue(pages: string[]) {
     let clicks = 0;
@@ -21,6 +21,77 @@ function dialogue(pages: string[]) {
 }
 
 const continuePage = 'Click here to continue';
+
+test('quest dialogue reacquires the NPC after an interaction fails to open', async () => {
+    let lookups = 0;
+    let opened = false;
+    const dispatched: number[] = [];
+    const ctx = {
+        sdk: {
+            findNearbyNpc: () => ({ index: ++lookups }),
+            getState: () => null,
+            getDialog: () => ({ isOpen: opened, options: [{ text: continuePage }] }),
+            clickDialogByText: async () => { opened = false; return { success: true }; },
+            waitForTicks: async () => {},
+        },
+        bot: {
+            talkTo: async ({ index }: { index: number }) => {
+                dispatched.push(index);
+                opened = index === 2;
+                return { success: opened, message: opened ? 'Talking to the NPC' : 'Dialog did not open' };
+            },
+        },
+    } as unknown as QuestContext;
+    await talk(ctx, /^father aereck$/i, []);
+    expect(dispatched).toEqual([1, 2]);
+});
+
+test('quest dialogue rereads a stale page without spending a click', async () => {
+    let page = 0;
+    const responses = [
+        { success: false, reason: 'stale_dialog', message: 'Dialogue changed before the click' },
+        { success: true },
+    ];
+    const targets: string[] = [];
+    const ctx = {
+        sdk: {
+            getDialog: () => ({ isOpen: page < 2, options: [{ text: [continuePage, 'Accept the request'][page] }] }),
+            clickDialogByText: async (target: RegExp) => {
+                targets.push(target.source);
+                return responses[page++];
+            },
+            waitForTicks: async () => {},
+        },
+    } as unknown as QuestContext;
+    await continueDialog(ctx, [/^Accept the request$/], 1);
+    expect(targets).toEqual(['^click here to continue$', '^Accept the request$']);
+});
+
+test('a late contested quest pickup leaves time for the item to respawn', async () => {
+    let tick = 0;
+    let held = 0;
+    const attempts: number[] = [];
+    const spawn = { name: 'Shears', x: 3152, z: 3306, distance: 0, reachable: true };
+    const ctx = {
+        sdk: {
+            countInventoryItems: () => held,
+            getState: () => ({ tick, player: { worldX: spawn.x, worldZ: spawn.z, level: 0 } }),
+            scanGroundItems: async () => tick === 215 || tick === 315 ? [spawn] : [],
+            waitForTicks: async (ticks: number) => { tick += ticks; },
+        },
+        bot: {
+            walkTo: async () => ({ success: true }),
+            pickupItem: async () => {
+                attempts.push(tick);
+                if (tick === 215) return { success: false, reason: 'taken_by_other' };
+                held = 1;
+                return { success: true };
+            },
+        },
+    } as unknown as QuestContext;
+    await groundItem(ctx, /^shears$/i, spawn.x, spawn.z);
+    expect(attempts).toEqual([215, 315]);
+});
 
 function snapeGrassFixture(magic = 1) {
     const state = { inGame: true, tick: 0, player: { isDead: false, lifeId: 1, worldX: 2656, worldZ: 3283, level: 0 } };

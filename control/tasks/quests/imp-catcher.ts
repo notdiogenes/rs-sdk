@@ -1,5 +1,5 @@
 import { runScript } from '../../../sdk/runner';
-import { itemNamed, prepareQuestStep, questLog, questPhase, readQuest, talk, waitForQuestJournal, walk } from './shared';
+import { itemNamed, prepareQuestStep, questLog, questPhase, readQuest, talkAt, waitForQuestJournal } from './shared';
 import { climbWizardsTower, leaveWizardsTower } from './wizards-tower';
 
 // Route and hand-in adapted from TestingPurposes/rs-stun-toolkit's q-imp.ts.
@@ -25,15 +25,14 @@ const result = await runScript(async ctx => {
     if ((sdk.getState()?.player?.worldZ ?? 0) > 9000) await leaveWizardsTower(ctx);
     questPhase('imp-climb-tower', 'Climbing the Wizards’ Tower to Wizard Mizgog');
     await climbWizardsTower(ctx);
-    await walk(ctx, 3104, 3162, 2);
     if (readQuest(ctx, journal) === 'not-started') {
         questPhase('imp-start', 'Asking Wizard Mizgog about his lost beads');
-        await talk(ctx, mizgog, [/^give me a quest!$/i, /^give me a quest please\.$/i]);
+        await talkAt(ctx, 3104, 3162, mizgog, [/^give me a quest!$/i, /^give me a quest please\.$/i], 10_000);
         await sdk.waitForCondition(state => state.questJournal?.[journal] === 'in-progress', 8_000);
     }
 
     questPhase('imp-deliver-beads', 'Giving the four beads to Wizard Mizgog');
-    await talk(ctx, mizgog, []);
+    await talkAt(ctx, 3104, 3162, mizgog, [], 10_000);
     await waitForQuestJournal(ctx, journal, 'complete', 12_000);
     questLog('quest-complete', { quest, evidence: 'journal' });
     questPhase('imp-leave-tower', 'Returning to the ground floor of the Wizards’ Tower');

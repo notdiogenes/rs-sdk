@@ -98,13 +98,16 @@ test('rejects invalid plans and respects the game finish condition of one-time q
 });
 
 test.each([
-    ['imp-catcher', 7340], ['rune-mysteries', 7335], ['witchs-potion', 7348], ['demon-slayer', 7334],
-    ['knights-sword', 7346], ['pirates-treasure', 7341], ['prince-ali-rescue', 7342], ['shield-of-arrav', 7345], ['plague-city', 7372],
-    ['death-plateau', 8438], ['troll-stronghold', 191], ['dwarf-cannon', 7356],
+    ['cooks-assistant', 7333, 'verified'], ['romeo-and-juliet', 7343, 'verified'], ['restless-ghost', 7337, 'verified'],
+    ['sheep-shearer', 7344, 'verified'],
+    ['imp-catcher', 7340, 'verified'], ['rune-mysteries', 7335, 'verified'], ['witchs-potion', 7348, 'verified'],
+    ['dwarf-cannon', 7356, 'verified'], ['demon-slayer', 7334, 'unverified'], ['knights-sword', 7346, 'unverified'],
+    ['pirates-treasure', 7341, 'unverified'], ['prince-ali-rescue', 7342, 'unverified'], ['shield-of-arrav', 7345, 'unverified'],
+    ['plague-city', 7372, 'unverified'], ['death-plateau', 8438, 'unverified'], ['troll-stronghold', 191, 'unverified'],
 ] as const)(
-    '%s is labeled as unverified and finishes only when its journal reports completion', (task, journal) => {
+    '%s uses journal %i for completion with a %s label', (task, journal, verification) => {
         expect(planCatalog.find(entry => entry.id === task)).toMatchObject({
-            category: 'Quests', finishModes: ['complete'], journal, verification: 'unverified',
+            category: 'Quests', finishModes: ['complete'], journal, verification,
         });
         const [step] = parseSteps([{ task, finish: { type: 'complete' } }]);
         const state = world(1, 10);

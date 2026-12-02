@@ -108,20 +108,31 @@ export async function changeFloor(ctx: QuestContext, direction: 'up' | 'down', x
 export async function talk(ctx: QuestContext, npc: RegExp, choices: RegExp[], maxPages = 24, stopAt?: RegExp) {
     const { bot, sdk } = ctx;
     auditEvent('milestone', 'quest-dialogue', { npc: npc.source });
-    const target = sdk.findNearbyNpc(npc);
-    if (auditEnabled) auditEvent('check', 'quest-dialogue-target', {
-        outcome: target ? 'complete' : 'failed', npc: npc.source,
-        target: target && { id: target.id, index: target.index, x: target.x, z: target.z, reachable: target.reachable },
-        before: auditFrame(sdk.getState()),
-    });
-    if (!target) throw new Error(`Could not find ${npc}`);
-    const conversation = await bot.talkTo(target);
-    if (!conversation.success && !sdk.getDialog()?.isOpen) throw new Error(conversation.message);
+    for (let attempt = 1; ; attempt++) {
+        const target = sdk.findNearbyNpc(npc);
+        if (auditEnabled) auditEvent('check', 'quest-dialogue-target', {
+            outcome: target ? 'complete' : 'failed', npc: npc.source, attempt,
+            target: target && { id: target.id, index: target.index, x: target.x, z: target.z, reachable: target.reachable },
+            before: auditFrame(sdk.getState()),
+        });
+        if (!target) throw new Error(`Could not find ${npc}`);
+        const conversation = await bot.talkTo(target);
+        if (conversation.success || sdk.getDialog()?.isOpen) break;
+        if (attempt === 3 || !/^(?:Dialog did not open|Timed out waiting for dialog)$/.test(conversation.message)) {
+            throw new Error(conversation.message);
+        }
+        auditEvent('setback', 'quest-dialogue-open-retry', {
+            npc: npc.source, attempt, message: conversation.message, after: auditFrame(sdk.getState()),
+        });
+        await sdk.waitForTicks(5);
+        if (sdk.getDialog()?.isOpen) break;
+    }
     await continueDialog(ctx, choices, maxPages, stopAt);
 }
 
 export async function continueDialog({ sdk }: QuestContext, choices: RegExp[] = [], maxPages = 24, stopAt?: RegExp) {
     // Observe the result of the last allowed click before reporting exhaustion.
+    let staleClicks = 0;
     for (let page = 0; page <= maxPages; page++) {
         let dialog = sdk.getDialog();
         if (!dialog?.isOpen) {
@@ -145,7 +156,14 @@ export async function continueDialog({ sdk }: QuestContext, choices: RegExp[] = 
             });
             if (!match) throw new Error('Unexpected quest choices: ' + dialog.options.map(option => option.text).join(' | '));
             const chosen = await sdk.clickDialogByText(match);
+            if (!chosen.success && chosen.reason === 'stale_dialog' && ++staleClicks <= 3) {
+                auditEvent('setback', 'quest-dialogue-stale', { retry: staleClicks, message: chosen.message });
+                await sdk.waitForTicks(1);
+                page--;
+                continue;
+            }
             if (!chosen.success) throw new Error(chosen.message);
+            staleClicks = 0;
         } else {
             await sdk.sendClickDialog(0);
         }
@@ -157,16 +175,23 @@ export async function groundItem(ctx: QuestContext, item: RegExp, x: number, z: 
     const { bot, sdk } = ctx;
     if (sdk.countInventoryItems(item) >= count) return;
     await walk(ctx, x, z, 4);
-    for (let attempt = 0; attempt < (count > 1 ? 25 : 9); attempt++) {
+    // A contested pickup or a depleted tile can need the full 100-tick respawn.
+    const respawnPolls = 23;
+    const maxPolls = (count + 2) * respawnPolls;
+    let deadline = 2 * respawnPolls;
+    for (let attempt = 1; attempt <= deadline; attempt++) {
         const next = (await sdk.scanGroundItems(12))
             .filter(entry => item.test(entry.name) && Math.max(Math.abs(entry.x - x), Math.abs(entry.z - z)) <= 10)
             .sort((a, b) => Number(b.reachable) - Number(a.reachable) || a.distance - b.distance)[0];
         if (next) {
+            const before = sdk.countInventoryItems(item);
             const picked = await bot.pickupItem(next);
             auditEvent(picked.success ? 'milestone' : 'setback', picked.success ? 'quest-ground-item-picked' : 'quest-ground-item-failed', {
-                item: next.name, id: next.id, x: next.x, z: next.z, attempt: attempt + 1, message: picked.message,
+                item: next.name, id: next.id, x: next.x, z: next.z, attempt, message: picked.message,
             });
-            if (sdk.countInventoryItems(item) >= count) return;
+            const held = sdk.countInventoryItems(item);
+            if (held >= count) return;
+            if (held > before || picked.reason === 'taken_by_other') deadline = Math.min(maxPolls, attempt + respawnPolls);
         }
         await sdk.waitForTicks(5);
     }

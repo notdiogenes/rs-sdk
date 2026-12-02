@@ -62,8 +62,9 @@ const result = await runScript(async ctx => {
     const leaveFloors = async () => {
         if (top() === 2) await changeFloor(ctx, 'down', 3105, 3363);
         if (top() === 1) {
-            await walk(ctx, 3108, 3364, 2);
-            await changeFloor(ctx, 'down', 3108, 3364);
+            // The two-tile staircase is operated from its approach, not its map anchor.
+            await walk(ctx, 3108, 3364, 3);
+            await changeFloor(ctx, 'down', 3108, 3364, 1);
         }
     };
     const enterMidFloor = async () => {
