@@ -185,6 +185,17 @@ test('renders named task activity with its own timestamp and ignores reports fro
         expect(await render()).toContain('<span>Current activity</span><strong>Waiting for activity details</strong>');
         recording.append(cowsRun, { kind: 'task-event', name: 'fleet-activity', label: 'Fighting a cow' });
         expect(await render()).toContain('<strong>Fighting a cow</strong>');
+
+        now += 1000;
+        const dwarfCannonRun = recording.begin('Scout', 'dwarf-cannon', null, null, []);
+        bot.activity = 'Dwarf Cannon';
+        bot.control = { bot: bot.name, label: bot.activity, running: true, startedAt: new Date(now).toISOString() };
+        recording.append(dwarfCannonRun, { kind: 'task-event', name: 'fleet-activity', label: 'Checking the Dwarf Cannon quest journal' });
+        expect(await render()).toContain('<strong>Checking the Dwarf Cannon quest journal</strong>');
+        recording.append(dwarfCannonRun, { kind: 'task-event', name: 'fleet-activity', label: 'Dwarf Cannon — repair cannon' });
+        const repairing = await render();
+        expect(repairing).toContain('<strong>Dwarf Cannon — repair cannon</strong>');
+        expect(repairing).not.toContain('<strong>Waiting for activity details</strong>');
     } finally {
         reports.close();
         recording.close();
