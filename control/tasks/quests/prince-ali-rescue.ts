@@ -1,12 +1,12 @@
 import { buyQuestSupply, continueDialog, groundItem, prepareQuestStep, questPhase, talk, talkAt, travel, walk, type QuestContext } from './shared';
-import { collectPasteIngredients } from './prince-ali-paste';
+import { collectPasteIngredients, collectSoftClay } from './prince-ali-paste';
 import { runToolkitQuest, toolkitFight, toolkitJournal, toolkitLoc, toolkitSupplies } from './toolkit-quest';
 import { collectWool, spinWool } from './wool';
 
 // Disguise, key and jail sequence adapted from the Stun Toolkit's q-prince-ali-rescue.ts.
 const journal = 7342;
 const supplies = {
-    clay: { name: 'Soft clay', count: 1 }, bar: { name: 'Bronze bar', count: 1 },
+    bar: { name: 'Bronze bar', count: 1 },
     wool: { name: 'Ball of wool', count: 3 }, dye: { name: 'Yellow dye', count: 1 },
     skirt: { name: 'Pink skirt', count: 1 }, beer: { name: 'Beer', count: 3 }, rope: { name: 'Rope', count: 1 },
     coins: { name: 'Coins', count: 15, stackable: true },
@@ -16,7 +16,7 @@ const key = { name: 'Bronze key', id: 2418, count: 1 };
 const wig = { name: 'Wig', id: 2421, count: 1 };
 const blondWig = { name: 'Wig', id: 2419, count: 1 };
 const paste = { name: 'Paste', id: 2424, count: 1 };
-const keep = /^(soft clay|bronze bar|ball of wool|wool|shears|onion|yellow dye|pink skirt|redberries|pot of flour|pot|grain|bucket|jug|bucket of water|jug of water|ashes|tinderbox|logs|bronze axe|beer|rope|coins|key print|bronze key|wig|paste|lobster|swordfish|shark|salmon|trout|cooked meat|cake|tuna)$/i;
+const keep = /^(soft clay|clay|bronze pickaxe|bronze bar|ball of wool|wool|shears|onion|yellow dye|pink skirt|redberries|pot of flour|pot|grain|bucket|jug|bucket of water|jug of water|ashes|tinderbox|logs|bronze axe|beer|rope|coins|key print|bronze key|wig|paste|lobster|swordfish|shark|salmon|trout|cooked meat|cake|tuna)$/i;
 
 const inJail = (x: number, z: number) => x >= 3121 && x <= 3130 && z >= 3240 && z <= 3246;
 const inCell = ({ sdk }: QuestContext) => {
@@ -169,7 +169,7 @@ await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
             if (!got(key.id)) {
                 if (!got(print.id)) {
                     questPhase('prince-ali-key-imprint', 'Taking an impression of Lady Keli’s key');
-                    await toolkitSupplies(ctx, [supplies.clay], bank);
+                    await collectSoftClay(ctx, bank);
                     for (let attempt = 0; attempt < 3 && !got(print.id); attempt++) {
                         await secureJail(ctx);
                         await talk(ctx, /^lady keli$/i, [/you are famous in runescape/i, /what is your latest plan/i,

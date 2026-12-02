@@ -95,8 +95,64 @@ async function collectAshes(ctx: QuestContext, bank: QuestStepSupplies) {
     throw new Error('Could not collect ashes from the Lumbridge fires.');
 }
 
-export async function collectPasteIngredients(ctx: QuestContext, bank: QuestStepSupplies) {
+async function fillWaterContainer(ctx: QuestContext) {
     const { bot, sdk } = ctx;
+    await getWaterContainer(ctx);
+    await travel(ctx, 3221, 3226, 4);
+    await bot.useItemOnLoc(container, await toolkitLoc(ctx, 3221, 3226, [879]));
+    await sdk.waitForCondition(() => !!sdk.findInventoryItem(water), 8_000);
+}
+
+export async function collectSoftClay(ctx: QuestContext, bank: QuestStepSupplies) {
+    const { bot, sdk } = ctx;
+    const softClay = /^soft clay$/i;
+    const clay = /^clay$/i;
+    const pickaxe = /^bronze pickaxe$/i;
+    await prepareQuestStep(ctx, { ...bank, withdraw: [{ name: 'Soft clay', count: 1 }] });
+    if (sdk.findInventoryItem(softClay)) return;
+
+    questPhase('prince-ali-soft-clay', 'Gathering clay and water for the key impression');
+    await prepareQuestStep(ctx, { ...bank, withdraw: [{ name: 'Clay', count: 1 }] });
+    if (!sdk.findInventoryItem(clay)) {
+        const hasPickaxe = () => !!(sdk.findInventoryItem(pickaxe) || sdk.findEquipmentItem(pickaxe));
+        await prepareQuestStep(ctx, {
+            ...bank,
+            slots: hasPickaxe() ? 1 : 2,
+            withdraw: hasPickaxe() ? [] : [{ name: 'Bronze pickaxe', count: 1 }],
+        });
+        if (!hasPickaxe()) await groundItem(ctx, pickaxe, 2963, 3216);
+        await travel(ctx, 2986, 3239, 2);
+        const rocks = (await sdk.scanNearbyLocs(8))
+            .filter(rock => (rock.id === 2108 || rock.id === 2109) && rock.reachable !== false);
+        let message = 'No reachable clay rock was found at the Rimmington mine.';
+        for (const rock of rocks) {
+            if (sdk.findInventoryItem(clay)) break;
+            const mined = await bot.mineRock(rock);
+            if (!mined.success) message = mined.message;
+        }
+        if (!sdk.findInventoryItem(clay)) throw new Error(message);
+    }
+
+    if (!sdk.findInventoryItem(water)) {
+        await prepareQuestStep(ctx, { ...bank, withdraw: [
+            { name: 'Bucket of water', count: 1 }, { name: 'Jug of water', count: 1 },
+        ] });
+    }
+    if (!sdk.findInventoryItem(water)) {
+        await prepareQuestStep(ctx, { ...bank, withdraw: [{ name: 'Bucket', count: 1 }, { name: 'Jug', count: 1 }] });
+        await fillWaterContainer(ctx);
+    }
+    await bot.closeInterface();
+    const waterItem = sdk.findInventoryItem(water);
+    const clayItem = sdk.findInventoryItem(clay);
+    if (!waterItem || !clayItem) throw new Error('Need clay and a container of water to make soft clay.');
+    const mixed = await sdk.sendUseItemOnItem(waterItem.slot, clayItem.slot);
+    if (!mixed.success) throw new Error(mixed.message);
+    await sdk.waitForCondition(() => !!sdk.findInventoryItem(softClay), 8_000);
+}
+
+export async function collectPasteIngredients(ctx: QuestContext, bank: QuestStepSupplies) {
+    const { sdk } = ctx;
     const held = (item: RegExp) => !!sdk.findInventoryItem(item);
     const withdraw = ['Redberries', 'Pot of flour', 'Ashes'].map(name => ({ name, count: 1 }));
     if (!held(water)) withdraw.push({ name: 'Bucket of water', count: 1 }, { name: 'Jug of water', count: 1 });
@@ -108,10 +164,7 @@ export async function collectPasteIngredients(ctx: QuestContext, bank: QuestStep
     }
     if (!held(water)) {
         questPhase('prince-ali-paste-water', 'Filling a container at the Lumbridge fountain');
-        await getWaterContainer(ctx);
-        await travel(ctx, 3221, 3226, 4);
-        await bot.useItemOnLoc(container, await toolkitLoc(ctx, 3221, 3226, [879]));
-        await sdk.waitForCondition(() => held(water), 8_000);
+        await fillWaterContainer(ctx);
     }
     if (!held(berries)) {
         questPhase('prince-ali-paste-berries', 'Picking up redberries south of Varrock');
