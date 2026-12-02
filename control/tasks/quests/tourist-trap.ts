@@ -245,11 +245,7 @@ async function touristTrap(ctx: QuestContext) {
     async function leaveMine() {
         if (!underground()) return;
         await escapeJail();
-        if (x() >= 3283) {
-            await bot.interactLoc(await loc(3283, 9415, [2698, 2699], 1), 'Open');
-            await dialog();
-            if (!await wait(() => x() < 3281)) throw new Error('Could not return through the mining cave.');
-        }
+        if (x() >= 3283) await crossDeeperCave('return');
         phase('mine-exit', 'Returning to the surface through the mine door');
         await crossTouristTrapMineDoor(ctx, 'exit');
         await dialog();
@@ -591,10 +587,15 @@ async function touristTrap(ctx: QuestContext) {
     async function reachCartZone() {
         await enterMine();
         await escapeJail();
-        const crossed = () => level() === 0 && underground() && x() >= 3283;
+        await crossDeeperCave('enter');
+    }
+
+    async function crossDeeperCave(direction: 'enter' | 'return') {
+        const entering = direction === 'enter';
+        const crossed = () => level() === 0 && underground() && (entering ? x() >= 3283 : x() < 3281);
         if (crossed()) return;
 
-        const gate = await loc(3281, 9415, [2698, 2699], 1);
+        const gate = await loc(entering ? 3281 : 3283, 9415, [2698, 2699], 1);
         if (crossed()) return;
         requireLife();
 
@@ -603,10 +604,12 @@ async function touristTrap(ctx: QuestContext) {
         if (!action.success) throw new Error('Could not interact with the deeper Tourist Trap cave: ' + action.message);
         await wait(() => crossed() || sdk.getDialog()?.isOpen === true, 5000);
         if (!crossed() && sdk.getDialog()?.isOpen) await dialog();
-        if (!await wait(crossed, 5000)) throw new Error('Could not enter the deeper cave beyond the mercenary.');
+        if (!await wait(crossed, 5000)) {
+            throw new Error(entering ? 'Could not enter the deeper cave beyond the mercenary.' : 'Could not return through the mining cave.');
+        }
 
         auditEvent('check', 'tourist-trap-cave-crossing', {
-            outcome: 'complete', position: { x: x(), z: z(), level: level() },
+            outcome: 'complete', direction, position: { x: x(), z: z(), level: level() },
         });
     }
 
@@ -673,6 +676,10 @@ async function touristTrap(ctx: QuestContext) {
     async function rescue(progress: number) {
         phase('rescue', 'Rescuing Ana from the mining camp');
         if (!underground() && !inside() && holding(barrel.id)) return;
+        // After sending Ana up the lift, a stopped run can be beside the return gate.
+        if (progress === 19 && underground() && x() >= 3283 && near(3283, 9415, 1) && !holding(barrel.id)) {
+            await leaveMine();
+        }
         if (progress === 19 && !underground() && !inside()) {
             await enterCamp();
             if (await supplies.attempt('resume surface cart after returning to camp', () => !inside(), surfaceCart)) return;
