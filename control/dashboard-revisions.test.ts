@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { dashboardRevisions } from './dashboard-revisions';
 
@@ -81,6 +81,9 @@ test('pins task source and assets until the last task using that revision is rel
         repo.put('control/dashboard-enrollment.json', '{}');
         repo.put('sdk/input.ts', "export const version = 'first';");
         repo.put('server/vendor/rsmod-pathfinder/file.js', '');
+        repo.put('server/content/pack/loc.pack', '7=test_stairs\n');
+        repo.put('server/content/scripts/area/config/test.loc', '[test_stairs]\nwidth=2\nforceapproach=north\n');
+        repo.put('server/content/scripts/area/config/unrelated.rs2', 'unused');
         repo.put('wiki/items/item.md', 'old asset');
         const first = repo.commit('First');
         const old = await repo.revisions.pinTask(first, 'work.ts');
@@ -109,6 +112,32 @@ test('pins task source and assets until the last task using that revision is rel
         expect(await Bun.file(next.path).exists()).toBe(true);
         await next.release();
         expect(await Bun.file(next.path).exists()).toBe(false);
+    } finally {
+        repo.close();
+    }
+});
+
+test('reads door and stairs metadata inside an extracted task snapshot', async () => {
+    const repo = fixture();
+    try {
+        repo.git('init', '-q');
+        repo.put('control/tasks/route.ts', `import { locDims, locForceApproach } from '../../sdk/navgrid/locmeta';
+console.log(JSON.stringify([locDims(7), locForceApproach(7)]));`);
+        repo.put('sdk/navgrid/locmeta.ts', readFileSync(new URL('../sdk/navgrid/locmeta.ts', import.meta.url), 'utf8'));
+        repo.put('server/vendor/rsmod-pathfinder/file.js', '');
+        repo.put('server/content/pack/loc.pack', '7=test_stairs\n');
+        repo.put('server/content/scripts/area/config/test.loc', '[test_stairs]\nwidth=2\nforceapproach=north\n');
+        repo.put('server/content/scripts/area/config/unrelated.rs2', 'unused');
+        repo.put('wiki/items/file.md', '');
+        const pin = await repo.revisions.pinTask(repo.commit('Navigation assets'), 'route.ts');
+        try {
+            const result = Bun.spawnSync([process.execPath, '--no-env-file', pin.path], { cwd: repo.root, stderr: 'pipe' });
+            if (!result.success) throw new Error(result.stderr.toString());
+            expect(JSON.parse(result.stdout.toString())).toEqual([{ w: 2, l: 1 }, 14]);
+            expect(await Bun.file(join(dirname(pin.path), '../../server/content/scripts/area/config/unrelated.rs2')).exists()).toBe(false);
+        } finally {
+            await pin.release();
+        }
     } finally {
         repo.close();
     }

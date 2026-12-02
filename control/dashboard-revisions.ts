@@ -155,9 +155,10 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
         const directory = await mkdtemp(join(runtimeDirectory, '.fleet-tasks-'));
         try {
             // Include script imports and runtime assets such as gear wiki pages and the
-            // local pathfinder. The archive excludes profiles, credentials, and Git metadata.
+            // local pathfinder and its location metadata. Exclude profiles, credentials, and Git metadata.
             const archive = Bun.spawn(['git', 'archive', '--format=tar', revision, '--',
-                'control', 'sdk', 'server/vendor/rsmod-pathfinder', 'wiki/items', ':(exclude)control/dashboard-enrollment.json'], {
+                'control', 'sdk', 'server/vendor/rsmod-pathfinder', 'wiki/items', 'server/content/pack/loc.pack',
+                ':(glob)server/content/scripts/**/*.loc', ':(exclude)control/dashboard-enrollment.json'], {
                 cwd: root, stdout: 'pipe', stderr: 'pipe',
             });
             try {
