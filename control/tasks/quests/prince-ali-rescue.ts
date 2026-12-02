@@ -1,5 +1,6 @@
 import { buyQuestSupply, continueDialog, groundItem, prepareQuestStep, questPhase, talk, talkAt, travel, walk, type QuestContext } from './shared';
-import { collectBronzeBar, collectPasteIngredients, collectSoftClay } from './prince-ali-paste';
+import { collectBronzeBar, collectSoftClay } from './prince-ali-ore';
+import { collectPasteIngredients } from './prince-ali-paste';
 import { runToolkitQuest, toolkitFight, toolkitJournal, toolkitLoc, toolkitSupplies } from './toolkit-quest';
 import { collectWool, spinWool } from './wool';
 
