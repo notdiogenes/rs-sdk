@@ -154,10 +154,12 @@ await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
             await talkAt(ctx, 3086, 3259, /^aggie$/i, [/could you think of a way to make skin paste/i, /yes please.*mix me some skin paste/i]);
             if (!got(paste.id)) throw new Error('Aggie did not give the skin paste.');
         }
-        if (sdk.findEquipmentItem(/^pink skirt$/i) && !sdk.findInventoryItem(/^pink skirt$/i)) {
+        const pinkSkirt = /^pink skirt$/i;
+        if (sdk.findEquipmentItem(pinkSkirt) && !sdk.findInventoryItem(pinkSkirt)) {
             await prepareQuestStep(ctx, { ...bank, slots: 1 });
-            const action = await bot.unequipItem(/^pink skirt$/i);
+            const action = await bot.unequipItem(pinkSkirt);
             if (!action.success) throw new Error(action.message);
+            await sdk.waitForCondition(() => !!sdk.findInventoryItem(pinkSkirt), 8_000);
         }
         await collectPrinceSupply(ctx, 'skirt', bank);
 

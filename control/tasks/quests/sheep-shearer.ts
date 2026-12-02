@@ -14,6 +14,7 @@ const fred = /^fred the farmer$/i;
 const wool = /^wool$/i;
 const ball = /^ball of wool$/i;
 const shears = /^shears$/i;
+const keep = /^(?:wool|ball of wool|shears|coins)$/i;
 
 const result = await runScript(async ctx => {
     const { bot, sdk } = ctx;
@@ -41,18 +42,24 @@ const result = await runScript(async ctx => {
     if (raw() + balls() < remaining) {
         questPhase('sheep-shearer-supplies', { remaining }, 'Getting shears and wool for Fred');
         await prepareQuestStep(ctx, {
-            slots: remaining - raw() - balls() + 1, keep: /^(?:wool|ball of wool|shears|coins)$/i,
-            withdraw: [{ name: 'Ball of wool', count: remaining }, { name: 'Shears', count: 1 }, { name: 'Coins', count: 10 }],
+            slots: Math.max(0, remaining - raw() - balls()), keep,
+            withdraw: [{ name: 'Ball of wool', count: remaining - raw() }],
+        });
+    }
+    if (raw() + balls() < remaining) {
+        await prepareQuestStep(ctx, {
+            slots: remaining - raw() - balls() + Number(!sdk.findInventoryItem(shears)), keep,
+            withdraw: [{ name: 'Wool', count: remaining - balls() }, { name: 'Shears', count: 1 }],
         });
     }
     if (raw() + balls() < remaining) {
         if (!sdk.findInventoryItem(shears)) {
-            if (sdk.countInventoryItems(/^coins$/i)) {
+            if (sdk.countInventoryItems(/^coins$/i) >= 6) {
                 await walk(ctx, 3211, 3246);
                 try {
                     await buyQuestSupply(ctx, /^shop (?:keeper|assistant)$/i, 'Shears', 6);
                 } catch (error) {
-                    if (!(error instanceof Error) || !/^Shears is unavailable from the NPC shop/i.test(error.message)) throw error;
+                    if (!(error instanceof Error)) throw error;
                     auditEvent('setback', 'sheep-shearer-shop-stock', { message: error.message });
                 }
             }
