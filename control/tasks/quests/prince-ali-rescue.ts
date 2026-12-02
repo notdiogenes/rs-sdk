@@ -1,6 +1,7 @@
 import { princeAliMinHitpoints } from '../../dashboard-task-catalog';
 import { continueDialog, groundItem, prepareQuestStep, questPhase, talk, talkAt, travel, walk, type QuestContext } from './shared';
 import { collectPasteIngredients } from './prince-ali-paste';
+import { collectBronzeBar, collectSoftClay } from './prince-ali-ore';
 import { collectPrinceSupply } from './prince-ali-supplies';
 import { ensureQuestCoins } from './quest-world-supplies';
 import { runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
@@ -222,7 +223,7 @@ await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
             if (!got(key.id)) {
                 if (!got(print.id)) {
                     questPhase('prince-ali-key-imprint', 'Taking an impression of Lady Keli’s key');
-                    await collectPrinceSupply(ctx, 'clay', bank);
+                    await collectSoftClay(ctx, bank);
                     await gatherJailFood(ctx);
                     for (let attempt = 0; attempt < 3 && !got(print.id); attempt++) {
                         if (attempt > 0) await retryJailConversation(ctx);
@@ -233,7 +234,7 @@ await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
                     }
                     if (!got(print.id)) throw new Error('Lady Keli did not give a chance to take the key impression.');
                 }
-                await collectPrinceSupply(ctx, 'bar', bank);
+                await collectBronzeBar(ctx, bank);
                 questPhase('prince-ali-cast-key', 'Having Osman make the key from the impression');
                 await talkAt(ctx, 3286, 3180, /^osman$/i, [/thank you\. i will try to find the other items/i]);
                 if (got(print.id)) throw new Error('Osman did not take the key impression.');

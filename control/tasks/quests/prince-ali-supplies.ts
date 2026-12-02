@@ -1,11 +1,9 @@
 import { auditEvent } from '../../../sdk/audit-trace';
-import { ensureQuestCoins, ensureQuestPickaxe, fillQuestWater, mineQuestOre } from './quest-world-supplies';
-import { buyQuestSupply, groundItem, itemNamed, prepareQuestStep, questPhase, talk, talkAt, travel, useTogether, type QuestContext, type QuestStepSupplies } from './shared';
-import { toolkitLoc } from './toolkit-quest';
+import { ensureQuestCoins } from './quest-world-supplies';
+import { buyQuestSupply, groundItem, itemNamed, prepareQuestStep, questPhase, talk, talkAt, travel, type QuestContext, type QuestStepSupplies } from './shared';
 
 const supplies = {
-    skirt: { name: 'Pink skirt', id: 1013, count: 1 }, clay: { name: 'Soft clay', id: 1761, count: 1 },
-    bar: { name: 'Bronze bar', id: 2349, count: 1 }, beer: { name: 'Beer', id: 1917, count: 3 },
+    skirt: { name: 'Pink skirt', id: 1013, count: 1 }, beer: { name: 'Beer', id: 1917, count: 3 },
     rope: { name: 'Rope', id: 954, count: 1 },
 };
 type Supply = keyof typeof supplies;
@@ -36,31 +34,6 @@ export async function collectPrinceSupply(ctx: QuestContext, item: Supply, bank:
                 }
                 if (!held() && cycle === 0) await sdk.waitForTicks(100);
             }
-            break;
-        }
-        case 'clay': {
-            questPhase('prince-ali-soften-clay', 'Mining and wetting clay for the key impression');
-            await prepareQuestStep(ctx, { ...bank, slots: 3, withdraw: [{ name: 'Clay', count: 1 }] });
-            if (!sdk.findInventoryItem(/^clay$/i)) {
-                await ensureQuestPickaxe(ctx, bank);
-                await mineQuestOre(ctx, 'Clay', 1, 2986, 3240, [2108, 2109]);
-            }
-            const water = /^(?:bucket|jug) of water$/i;
-            await prepareQuestStep(ctx, { ...bank, withdraw: [{ name: 'Bucket of water', count: 1 }] });
-            if (!sdk.findInventoryItem(water)) await fillQuestWater(ctx);
-            await useTogether(ctx, /^clay$/i, water);
-            await sdk.waitForCondition(() => held() >= 1, 8_000);
-            break;
-        }
-        case 'bar': {
-            questPhase('prince-ali-smelt-bronze', 'Mining copper and tin and smelting a bronze bar');
-            await prepareQuestStep(ctx, { ...bank, slots: 3, withdraw: [{ name: 'Copper ore', count: 1 }, { name: 'Tin ore', count: 1 }] });
-            if (!sdk.findInventoryItem(/^copper ore$/i) || !sdk.findInventoryItem(/^tin ore$/i)) await ensureQuestPickaxe(ctx, bank);
-            await mineQuestOre(ctx, 'Copper ore', 1, 2978, 3247, [2090, 2091]);
-            await mineQuestOre(ctx, 'Tin ore', 1, 2985, 3236, [2094, 2095]);
-            await travel(ctx, 2975, 3368, 2);
-            await bot.useItemOnLoc(/^copper ore$/i, await toolkitLoc(ctx, 2975, 3368, [2781]));
-            await sdk.waitForCondition(() => held() >= 1, 9_000);
             break;
         }
         case 'beer': {

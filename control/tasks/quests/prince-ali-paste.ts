@@ -33,7 +33,7 @@ async function collectAshes(ctx: QuestContext, bank: QuestStepSupplies) {
         const purchaseCost = (needsAxe && !hasAxe() ? 25 : 0) + (!held(tinderbox) ? 5 : 0);
         if (purchaseCost) await ensureQuestCoins(ctx, purchaseCost, bank);
         if (needsAxe && !hasAxe()) {
-            await walk(ctx, 3231, 3203, 2);
+            await travel(ctx, 3231, 3203, 4);
             await buyQuestSupply(ctx, /^bob$/i, 'Bronze axe', 25);
         }
         if (!held(tinderbox)) {

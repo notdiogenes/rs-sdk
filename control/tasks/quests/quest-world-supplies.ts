@@ -1,6 +1,6 @@
 import { auditEvent } from '../../../sdk/audit-trace';
 import { questFood } from './quest-combat';
-import { buyQuestSupply, groundItem, itemNamed, prepareQuestStep, questPhase, travel, walk, type QuestContext, type QuestStepSupplies } from './shared';
+import { buyQuestSupply, groundItem, prepareQuestStep, questPhase, travel, walk, type QuestContext, type QuestStepSupplies } from './shared';
 import { toolkitLoc } from './toolkit-quest';
 
 export async function ensureQuestCoins(ctx: QuestContext, target: number, bank: QuestStepSupplies = {}) {
@@ -55,46 +55,6 @@ export async function ensureQuestCoins(ctx: QuestContext, target: number, bank: 
         }
     }
     throw new Error(`Still need ${target - held()} quest coins. Last pickpocket outcome: ${last}`);
-}
-
-export async function ensureQuestPickaxe(ctx: QuestContext, bank: QuestStepSupplies = {}) {
-    const pickaxe = /pickaxe$/i;
-    if (ctx.sdk.findInventoryItem(pickaxe) || ctx.sdk.findEquipmentItem(pickaxe)) return;
-    await prepareQuestStep(ctx, { ...bank, withdraw: [{ name: 'Bronze pickaxe', count: 1 }] });
-    if (ctx.sdk.findInventoryItem(pickaxe)) return;
-    const bronze = /^bronze pickaxe$/i;
-    try {
-        await groundItem(ctx, bronze, 2963, 3216);
-    } catch (error) {
-        if (!(error instanceof Error) || error.message !== `Could not find ${bronze} near 2963, 3216`) throw error;
-        await ensureQuestCoins(ctx, 12, bank);
-        await travel(ctx, 3231, 3203, 2);
-        await buyQuestSupply(ctx, /^bob$/i, 'Bronze pickaxe', 12);
-    }
-}
-
-export async function mineQuestOre(ctx: QuestContext, name: string, count: number, x: number, z: number, ids: readonly number[]) {
-    const { bot, sdk } = ctx;
-    const held = () => sdk.countInventoryItems(itemNamed(name));
-    if (held() >= count) return;
-    await travel(ctx, x, z, 3);
-    let misses = 0;
-    let previous = '';
-    let feedback = 'No mineable rocks nearby';
-    while (held() < count && misses < 14) {
-        const key = (loc: { x: number; z: number }) => `${loc.x},${loc.z}`;
-        const rock = (await sdk.scanNearbyLocs(10)).filter(loc => ids.includes(loc.id) && loc.reachable !== false)
-            .sort((a, b) => Number(key(a) === previous) - Number(key(b) === previous) || a.distance - b.distance)[0];
-        const before = held();
-        if (rock) {
-            previous = key(rock);
-            feedback = (await bot.mineRock(rock, { timeout: 8_500 })).message;
-        }
-        misses = held() > before ? 0 : misses + 1;
-        if (held() < count) await sdk.waitForTicks(5);
-    }
-    if (held() < count) throw new Error(`Still need ${count - held()} ${name}. Last mining outcome: ${feedback}`);
-    auditEvent('milestone', 'quest-ore-mined', { name, count, carried: held() });
 }
 
 async function getWaterContainer(ctx: QuestContext, container: RegExp) {
