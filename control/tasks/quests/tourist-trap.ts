@@ -120,7 +120,8 @@ async function touristTrap(ctx: QuestContext) {
                 throwIfExecutionAborted();
                 requireLife();
                 if (attempt >= 2) throw error;
-                if (sdk.getDialog()?.isOpen) await dialog([/^Agility\.?$/i]);
+                if (surfaceJail() || lowerJail()) await escapeJail();
+                else if (sdk.getDialog()?.isOpen) await dialog([/^Agility\.?$/i]);
                 else if (player()?.combat.inCombat && inside() && !underground()) await disengage(3283, 3017);
                 else throw error;
             }
@@ -346,8 +347,10 @@ async function touristTrap(ctx: QuestContext) {
         await changeFloor(ctx, 'down', 3287, 3034, 6);
     }
 
+    const inTent = () => x() >= 3168 && x() <= 3172 && z() >= 3046 && z() <= 3050;
+
     async function leaveTent() {
-        if (near(3171, 3048, 4) && z() >= 3046) {
+        if (inTent()) {
             await bot.interactLoc(await loc(3169, 3046, [2700, 2701], 1), 1);
             await dialog();
             if (!await wait(() => z() < 3046, 4500)) throw new Error('Could not exit the Bedabin work tent.');
@@ -367,10 +370,20 @@ async function touristTrap(ctx: QuestContext) {
                     await supplies.kit(false, true);
                 }
                 await enterDesert();
-                if (!near(3171, 3048, 3) || z() < 3046) {
-                    await travel(ctx, 3169, 3045, 1);
-                    await useNpc(plans.id, 834, 3169, 3045);
+                if (!inTent()) {
+                    await travel(ctx, 3169, 3045, 0);
+                    await speak(834, 3169, 3045, []);
+                    if (!await wait(inTent, 2200)) {
+                        await local(3169, 3045, 0);
+                        const guard = await npc(834, 3169, 3045);
+                        const document = inventory(plans.id);
+                        if (!document) throw new Error('Missing the technical plans for the Bedabin guard.');
+                        await sdk.sendUseItemOnNpc(document.slot, guard.index);
+                        await dialog();
+                    }
+                    if (!await wait(inTent)) throw new Error('The Bedabin guard did not admit the player to the work tent.');
                 }
+                await local(3171, 3047, 0);
                 await useLoc(plans.id, 3171, 3048, [2672], [/Yes, I'd like to try/i]);
                 await wait(() => holding(dartTip.id), 12_000);
             }
@@ -565,6 +578,9 @@ async function touristTrap(ctx: QuestContext) {
                 await enterCamp();
                 await approachSlave([/just arrived/i, /sounds interesting/i, /what's that then/i, /try to undo them/i,
                     /funny you should say that/i, /give it (?:a|another) go/i, /Yes, I'll trade/i]);
+                // A failed lock attempt can put the player in the surface cell after the dialogue closes.
+                await sdk.waitForTicks(3);
+                await escapeJail();
                 break;
             case 8:
                 await enterMine();
