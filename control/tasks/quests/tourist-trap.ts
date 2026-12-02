@@ -591,11 +591,41 @@ async function touristTrap(ctx: QuestContext) {
     async function reachCartZone() {
         await enterMine();
         await escapeJail();
-        if (x() < 3282) {
-            await bot.interactLoc(await loc(3281, 9415, [2698, 2699], 1), 'Open');
-            await dialog();
-            if (!await wait(() => x() >= 3283)) throw new Error('Could not enter the deeper cave beyond the mercenary.');
+        const crossed = () => level() === 0 && underground() && x() >= 3283;
+        if (crossed()) return;
+
+        await local(3281, 9415, 1);
+        // A gate leaf can be visible without offering a crossing action.
+        // Dispatch the advertised action on a freshly scanned leaf.
+        for (const id of [2698, 2699]) {
+            requireLife();
+            if (crossed()) break;
+            const gate = (await sdk.scanNearbyLocs(4)).find(entry =>
+                entry.id === id && entry.level === 0 &&
+                Math.abs(entry.x - 3282) <= 1 && Math.abs(entry.z - 9415) <= 1);
+            const action = gate?.optionsWithIndex.find(option => /^(?:open|enter|go[- ]through)$/i.test(option.text));
+            if (!gate || !action || crossed()) continue;
+            const dispatched = await sdk.sendInteractLoc(gate.x, gate.z, gate.id, action.opIndex);
+            auditEvent('result', 'tourist-trap-cave-gate', { id, option: action.text, dispatched: dispatched.success });
+            if (!dispatched.success) continue;
+            await wait(() => crossed() || sdk.getDialog()?.isOpen === true, 3000);
+            if (!crossed() && sdk.getDialog()?.isOpen) {
+                await dialog();
+                await wait(crossed, 3000);
+            }
         }
+
+        if (!crossed()) {
+            requireLife();
+            // The open side may be traversable without a second interaction.
+            const walk = await bot.walkTo(3283, 9415, 0);
+            if (!await wait(crossed, 3000)) {
+                throw new Error('Could not enter the deeper cave beyond the mercenary: ' + walk.message);
+            }
+        }
+        auditEvent('check', 'tourist-trap-cave-crossing', {
+            outcome: 'complete', position: { x: x(), z: z(), level: level() },
+        });
     }
 
     async function undergroundBarrel() {
