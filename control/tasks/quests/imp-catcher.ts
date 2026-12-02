@@ -21,13 +21,14 @@ const impSites = [
 ] as const;
 const huntNoProgressMs = 5 * 60_000;
 const targetRetryTicks = 75;
+const routeRetryTicks = 75;
 
 async function visitImpTile(ctx: QuestContext, [x, z]: readonly [number, number]) {
     try {
         await travel(ctx, x, z, 3);
         return true;
     } catch (error) {
-        if (!(error instanceof Error) || !/same route made no lasting progress|no path|unreachable|walk timed out/i.test(error.message)) throw error;
+        if (!(error instanceof Error) || !/same route made no lasting progress|no path|no route|unreachable|walk timed out|route search reached its budget/i.test(error.message)) throw error;
         auditEvent('setback', 'imp-site-unreachable', { x, z, message: error.message });
         return false;
     }
@@ -90,19 +91,9 @@ export async function collectBeads(ctx: QuestContext) {
         if (carried) await bot.equipItem(carried);
     }
     const life = sdk.getState()!.player!.lifeId;
-    let lastProgress = Date.now();
-    let latestBeads = beads.length - missing().length;
-    const checkHunt = () => {
-        const state = sdk.getState();
-        const player = state?.player;
+    const activePlayer = () => {
+        const player = sdk.getState()?.player;
         if (!player || player.isDead || player.lifeId !== life) throw new Error('Lost the active player while gathering beads.');
-        const remaining = missing();
-        const held = beads.length - remaining.length;
-        if (held > latestBeads) lastProgress = Date.now();
-        latestBeads = held;
-        if (remaining.length && Date.now() - lastProgress >= huntNoProgressMs) {
-            throw new Error(`No imp defeats or bead pickups for 5 minutes. Still missing ${remaining.map(item => item.name).join(', ')}.`);
-        }
         return player;
     };
     const collectDrop = async () => {
@@ -114,16 +105,30 @@ export async function collectBeads(ctx: QuestContext) {
     };
     const retryAfter = new Map<number, number>();
     while (missing().length) {
+        let visitedArea = false;
         for (const site of impSites) {
-            checkHunt();
-            if (!await visitImpTile(ctx, site[0])) continue;
-            let idle = 0;
+            activePlayer();
+            const remainingBeads = missing().map(item => item.name);
+            questPhase('imp-relocate', { destination: site[0], missing: remainingBeads }, 'Relocating to another imp hunting area');
             let spot = 0;
+            while (spot < site.length && !await visitImpTile(ctx, site[spot]!)) spot++;
+            if (spot === site.length) continue;
+            visitedArea = true;
+            let lastProgress = Date.now();
+            let previousMissing = remainingBeads.length;
+            let idle = 0;
             let lastMissing = '';
             for (let attempt = 0; attempt < 110 && missing().length && idle < 18; attempt++) {
+                const player = activePlayer();
                 await collectDrop();
-                if (!missing().length) return;
-                const player = checkHunt();
+                const remaining = missing().map(item => item.name);
+                if (!remaining.length) return;
+                if (remaining.length < previousMissing) lastProgress = Date.now();
+                previousMissing = remaining.length;
+                if (Date.now() - lastProgress >= huntNoProgressMs) {
+                    auditEvent('setback', 'imp-area-no-progress', { area: site[0], missing: remaining });
+                    break;
+                }
                 if (player.hp <= 4) {
                     const food = sdk.findInventoryItem(questFood);
                     if (food) await bot.eatFood(food);
@@ -133,7 +138,6 @@ export async function collectBeads(ctx: QuestContext) {
                         lastMissing = '';
                     }
                 }
-                const remaining = missing().map(item => item.name);
                 const needs = remaining.join(', ');
                 if (needs !== lastMissing) {
                     questPhase('imp-hunt', { missing: remaining }, `Hunting imps for ${needs.toLowerCase()}`);
@@ -161,7 +165,8 @@ export async function collectBeads(ctx: QuestContext) {
             }
             if (!missing().length) return;
         }
-        await sdk.waitForTicks(7);
+        if (!visitedArea) questPhase('imp-route-retry', 'Waiting briefly before retrying routes to the imp hunting areas');
+        await sdk.waitForTicks(visitedArea ? 7 : routeRetryTicks);
     }
 }
 

@@ -3,16 +3,25 @@ import type { BotWorldState, NearbyNpc } from '../../../sdk/types';
 import { collectBeads } from './imp-catcher';
 import type { QuestContext } from './shared';
 
-function huntFixture({ defeatCount = 1, defeatDelay = 0, noTargets = false, diesOnApproach = false } = {}) {
+type Tile = { x: number; z: number };
+
+function huntFixture({ defeatCount = 1, defeatDelay = 0, idleDelay = 7 * 400, diesOnApproach = false,
+    findImps, canTravel }: {
+    defeatCount?: number; defeatDelay?: number; idleDelay?: number; diesOnApproach?: boolean;
+    findImps?: (tile: Tile, visits: readonly Tile[]) => boolean;
+    canTravel?: (tile: Tile, visits: readonly Tile[]) => boolean;
+} = {}) {
     const unreachable = { id: 708, index: 1, name: 'Imp', x: 2996, z: 3340, hp: 8, distance: 1 } as NearbyNpc;
     const available = { id: 708, index: 2, name: 'Imp', x: 2997, z: 3341, hp: 8, distance: 2 } as NearbyNpc;
     const state = {
         tick: 1, player: { lifeId: 1, hp: 20, maxHp: 20, isDead: false, combat: { inCombat: false } },
-        nearbyNpcs: noTargets ? [] : [unreachable, available], combatEvents: [],
+        nearbyNpcs: findImps ? [] : [unreachable, available], combatEvents: [],
     } as unknown as BotWorldState;
     const inventory = [1470, 1472, 1476].map(id => ({ id }));
     const listeners = new Set<(updated: BotWorldState) => void>();
     const attacks: number[] = [];
+    const visits: Tile[] = [];
+    const waits: number[] = [];
     let now = 0;
     let defeats = 0;
     const clock = spyOn(Date, 'now').mockImplementation(() => now);
@@ -25,8 +34,9 @@ function huntFixture({ defeatCount = 1, defeatDelay = 0, noTargets = false, dies
             getNearbyNpcs: () => state.nearbyNpcs,
             getState: () => state,
             waitForTicks: async (ticks: number) => {
+                waits.push(ticks);
                 state.tick += ticks;
-                now += ticks === 3 ? defeatDelay : ticks * 400;
+                now += ticks === 3 ? defeatDelay : ticks === 7 ? idleDelay : ticks * 400;
                 available.hp = 8;
             },
             onStateUpdate: (observe: (updated: BotWorldState) => void) => {
@@ -35,7 +45,14 @@ function huntFixture({ defeatCount = 1, defeatDelay = 0, noTargets = false, dies
             },
         },
         bot: {
-            travelTo: async () => ({ success: true }),
+            travelTo: async ({ x, z }: Tile) => {
+                const tile = { x, z };
+                visits.push(tile);
+                if (visits.length > 60) throw new Error('Fixture did not reach the next populated area.');
+                if (canTravel && !canTravel(tile, visits)) return { success: false, message: 'No path to the waypoint' };
+                if (findImps) state.nearbyNpcs = findImps(tile, visits) ? [available] : [];
+                return { success: true };
+            },
             pickupItem: async (item: { id: number }) => { inventory.push(item); },
             attack: async (npc: NearbyNpc) => {
                 attacks.push(npc.index);
@@ -53,7 +70,7 @@ function huntFixture({ defeatCount = 1, defeatDelay = 0, noTargets = false, dies
             },
         },
     } as unknown as QuestContext;
-    return { ctx, attacks, elapsed: () => now, close: () => clock.mockRestore() };
+    return { ctx, attacks, visits, waits, inventory, elapsed: () => now, close: () => clock.mockRestore() };
 }
 
 test('skips the unreachable imp and gathers the missing bead from another target', async () => {
@@ -76,10 +93,29 @@ test('continues past 45 minutes when observed defeats keep the hunt active', asy
     }
 });
 
-test('ends a stalled hunt with the exact missing bead', async () => {
-    const run = huntFixture({ noTargets: true });
+test('leaves an inactive area after five minutes and collects the missing bead elsewhere', async () => {
+    const run = huntFixture({ idleDelay: 60_000, findImps: tile => tile.x === 2949 && tile.z === 3350 });
     try {
-        await expect(collectBeads(run.ctx)).rejects.toThrow('No imp defeats or bead pickups for 5 minutes. Still missing Black bead.');
+        await collectBeads(run.ctx);
+        expect(run.visits).toEqual([{ x: 3011, z: 3310 }, { x: 3010, z: 3326 }, { x: 2949, z: 3350 }]);
+        expect(run.elapsed()).toBeGreaterThanOrEqual(5 * 60_000);
+        expect(run.inventory.map(item => item.id)).toContain(1474);
+    } finally {
+        run.close();
+    }
+});
+
+test('tries other entry points and retries the circuit after all routes are blocked', async () => {
+    const run = huntFixture({
+        canTravel: (_tile, visits) => visits.length > 10,
+        findImps: tile => tile.x === 3010 && tile.z === 3326,
+    });
+    try {
+        await collectBeads(run.ctx);
+        expect(run.waits).toContain(75);
+        expect(run.visits).toHaveLength(11);
+        expect(run.visits.at(-1)).toEqual({ x: 3010, z: 3326 });
+        expect(run.inventory.map(item => item.id)).toContain(1474);
     } finally {
         run.close();
     }
