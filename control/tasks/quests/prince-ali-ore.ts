@@ -154,11 +154,30 @@ export async function collectBronzeBar(ctx: QuestContext, bank: QuestStepSupplie
         }
     }
 
-    await travel(ctx, 3272, 3185, 2);
-    const furnace = await toolkitLoc(ctx, 3272, 3185, [2781]);
-    const action = await bot.useItemOnLoc(copperOre, furnace);
-    if (!action.success) throw new Error(action.message);
-    await sdk.waitForCondition(() => !!sdk.findInventoryItem(bronzeBar), 12_000);
+    const player = sdk.getState()?.player;
+    if (!player || player.isDead) throw new Error('No active player to smelt a bronze bar.');
+    const furnaces = [[3226, 3255], [3272, 3185], [2975, 3368]] as const;
+    const distance = ([x, z]: readonly [number, number]) => Math.max(Math.abs(player.worldX - x), Math.abs(player.worldZ - z));
+    let feedback = 'No furnace available';
+    for (const [x, z] of [...furnaces].sort((a, b) => distance(a) - distance(b))) {
+        try {
+            questPhase('prince-ali-smelt-bronze', { x, z }, 'Smelting copper and tin into a bronze bar for Osman');
+            await travel(ctx, x, z, 2);
+            const action = await bot.useItemOnLoc(copperOre, await toolkitLoc(ctx, x, z, [2781]));
+            if (!action.success) throw new Error(action.message);
+            await sdk.waitForCondition(() => !!sdk.findInventoryItem(bronzeBar), 12_000);
+            auditEvent('milestone', 'prince-ali-bronze-smelted', { id: 2349, x, z });
+            return;
+        } catch (error) {
+            if (sdk.findInventoryItem(bronzeBar)) return;
+            const current = sdk.getState()?.player;
+            if (!(error instanceof Error) || !current || current.isDead || current.lifeId !== player.lifeId ||
+                !sdk.findInventoryItem(copperOre) || !sdk.findInventoryItem(tinOre)) throw error;
+            feedback = error.message;
+            auditEvent('setback', 'prince-ali-furnace-unavailable', { x, z, message: feedback });
+        }
+    }
+    throw new Error(`Could not smelt a bronze bar. Last furnace outcome: ${feedback}.`);
 }
 
 export async function collectSoftClay(ctx: QuestContext, bank: QuestStepSupplies) {
