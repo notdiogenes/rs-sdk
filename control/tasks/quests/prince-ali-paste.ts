@@ -103,34 +103,78 @@ async function fillWaterContainer(ctx: QuestContext) {
     await sdk.waitForCondition(() => !!sdk.findInventoryItem(water), 8_000);
 }
 
+async function prepareMiningTools(ctx: QuestContext, bank: QuestStepSupplies, oreSlots: number) {
+    const { sdk } = ctx;
+    const pickaxe = /^bronze pickaxe$/i;
+    const hasPickaxe = () => !!(sdk.findInventoryItem(pickaxe) || sdk.findEquipmentItem(pickaxe));
+    const missingPickaxe = !hasPickaxe();
+    await prepareQuestStep(ctx, {
+        ...bank,
+        slots: oreSlots + Number(missingPickaxe),
+        withdraw: missingPickaxe ? [{ name: 'Bronze pickaxe', count: 1 }] : [],
+    });
+    if (!hasPickaxe()) await groundItem(ctx, pickaxe, 2963, 3216);
+}
+
+async function mineQuestOre(ctx: QuestContext, ore: RegExp, rockIds: readonly number[]) {
+    const { bot, sdk } = ctx;
+    if (sdk.findInventoryItem(ore)) return;
+    const rocks = (await sdk.scanNearbyLocs(8))
+        .filter(rock => rockIds.includes(rock.id) && rock.reachable !== false);
+    let message = `No reachable rock for ${ore} was found at the Rimmington mine.`;
+    for (const rock of rocks) {
+        const mined = await bot.mineRock(rock);
+        if (sdk.findInventoryItem(ore)) return;
+        if (!mined.success) message = mined.message;
+    }
+    throw new Error(message);
+}
+
+export async function collectBronzeBar(ctx: QuestContext, bank: QuestStepSupplies) {
+    const { bot, sdk } = ctx;
+    const bronzeBar = /^bronze bar$/i;
+    const copperOre = /^copper ore$/i;
+    const tinOre = /^tin ore$/i;
+    await prepareQuestStep(ctx, { ...bank, withdraw: [{ name: 'Bronze bar', count: 1 }] });
+    if (sdk.findInventoryItem(bronzeBar)) return;
+
+    questPhase('prince-ali-smelt-bronze', 'Making a bronze bar for Osman');
+    await prepareQuestStep(ctx, { ...bank, withdraw: [
+        { name: 'Copper ore', count: 1 }, { name: 'Tin ore', count: 1 },
+    ] });
+    const missingOre = Number(!sdk.findInventoryItem(copperOre)) + Number(!sdk.findInventoryItem(tinOre));
+    if (missingOre) {
+        await prepareMiningTools(ctx, bank, missingOre);
+        if (!sdk.findInventoryItem(copperOre)) {
+            await travel(ctx, 2978, 3246, 2);
+            await mineQuestOre(ctx, copperOre, [2090, 2091]);
+        }
+        if (!sdk.findInventoryItem(tinOre)) {
+            await travel(ctx, 2984, 3237, 2);
+            await mineQuestOre(ctx, tinOre, [2094, 2095]);
+        }
+    }
+
+    await travel(ctx, 3272, 3185, 2);
+    const furnace = await toolkitLoc(ctx, 3272, 3185, [2781]);
+    const action = await bot.useItemOnLoc(copperOre, furnace);
+    if (!action.success) throw new Error(action.message);
+    await sdk.waitForCondition(() => !!sdk.findInventoryItem(bronzeBar), 12_000);
+}
+
 export async function collectSoftClay(ctx: QuestContext, bank: QuestStepSupplies) {
     const { bot, sdk } = ctx;
     const softClay = /^soft clay$/i;
     const clay = /^clay$/i;
-    const pickaxe = /^bronze pickaxe$/i;
     await prepareQuestStep(ctx, { ...bank, withdraw: [{ name: 'Soft clay', count: 1 }] });
     if (sdk.findInventoryItem(softClay)) return;
 
     questPhase('prince-ali-soft-clay', 'Gathering clay and water for the key impression');
     await prepareQuestStep(ctx, { ...bank, withdraw: [{ name: 'Clay', count: 1 }] });
     if (!sdk.findInventoryItem(clay)) {
-        const hasPickaxe = () => !!(sdk.findInventoryItem(pickaxe) || sdk.findEquipmentItem(pickaxe));
-        await prepareQuestStep(ctx, {
-            ...bank,
-            slots: hasPickaxe() ? 1 : 2,
-            withdraw: hasPickaxe() ? [] : [{ name: 'Bronze pickaxe', count: 1 }],
-        });
-        if (!hasPickaxe()) await groundItem(ctx, pickaxe, 2963, 3216);
+        await prepareMiningTools(ctx, bank, 1);
         await travel(ctx, 2986, 3239, 2);
-        const rocks = (await sdk.scanNearbyLocs(8))
-            .filter(rock => (rock.id === 2108 || rock.id === 2109) && rock.reachable !== false);
-        let message = 'No reachable clay rock was found at the Rimmington mine.';
-        for (const rock of rocks) {
-            if (sdk.findInventoryItem(clay)) break;
-            const mined = await bot.mineRock(rock);
-            if (!mined.success) message = mined.message;
-        }
-        if (!sdk.findInventoryItem(clay)) throw new Error(message);
+        await mineQuestOre(ctx, clay, [2108, 2109]);
     }
 
     if (!sdk.findInventoryItem(water)) {
