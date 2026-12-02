@@ -163,12 +163,18 @@ async function touristTrap(ctx: QuestContext) {
     async function escapeJail() {
         if (surfaceJail()) {
             phase('escape-surface-cell', 'Bending the bars to escape the mining camp cell');
-            const window = await loc(3284, 3032, [2683]);
-            await bot.interactLoc(window, /Search/i);
-            await dialog([/Yes.*bend the bar/i]);
-            if (!await wait(() => !surfaceJail())) {
-                throw new Error('Could not leave the surface cell after bending the bars.');
+            // The west wall has a window on each side. Search the inside face
+            // directly so the walker never tries opening the locked cell door.
+            const window = (await sdk.scanNearbyLocs(6)).find(target =>
+                target.id === 2683 && target.level === 0 && target.x === 3284 && target.z === 3032);
+            const search = window?.optionsWithIndex.find(option => /^search$/i.test(option.text));
+            if (!window || !search) throw new Error('Could not find the mining camp cell window from inside.');
+            const action = await sdk.sendInteractLoc(window.x, window.z, window.id, search.opIndex);
+            if (!action.success || !await wait(() => sdk.getDialog()?.isOpen === true)) {
+                throw new Error('Could not search the mining camp cell window.');
             }
+            await dialog([/Yes.*bend the bar/i]);
+            if (!await wait(() => !surfaceJail())) throw new Error('Could not leave the surface cell after bending the bars.');
         }
         if (jailLedge()) {
             phase('escape-climb-down', 'Climbing the rocks below the mining camp cell');
@@ -210,6 +216,24 @@ async function touristTrap(ctx: QuestContext) {
         }
     }
 
+    async function withCampCellRecovery<T>(action: () => Promise<T>) {
+        for (let attempt = 1; attempt <= 3; attempt++) {
+            if (surfaceJail() || jailLedge()) await escapeJail();
+            try {
+                const result = await action();
+                if (!surfaceJail() && !jailLedge()) return result;
+            } catch (error) {
+                throwIfExecutionAborted();
+                requireLife();
+                if (!surfaceJail() && !jailLedge()) throw error;
+            }
+            auditEvent('setback', 'tourist-trap-camp-cell-retry', {
+                attempt, position: { x: x(), z: z(), level: level() },
+            });
+        }
+        throw new Error('Mining camp guards repeatedly interrupted the route by jailing the player.');
+    }
+
     async function approachSlave(choices: RegExp[]) {
         // The south side avoids the Rowdy Guard's patrol across the east side of the camp.
         await escapeJail();
@@ -229,17 +253,20 @@ async function touristTrap(ctx: QuestContext) {
 
     async function enterMine() {
         if (underground()) return;
-        await enterCamp();
-        if (!slaveClothes.every(entry => holding(entry.id))) {
-            // The male slave offers a replacement trade when the original robes were lost.
-            await supplies.kit(true, false);
+        await withCampCellRecovery(async () => {
             await enterCamp();
-            await approachSlave([/Yes, I'll trade/i]);
-        }
-        await equip(slaveClothes);
-        phase('mine-entrance', 'Entering the mining camp tunnels');
-        await crossTouristTrapMineDoor(ctx, 'enter');
-        await dialog();
+            if (!slaveClothes.every(entry => holding(entry.id))) {
+                // The male slave offers a replacement trade when the original robes were lost.
+                await supplies.kit(true, false);
+                await enterCamp();
+                await approachSlave([/Yes, I'll trade/i]);
+            }
+            await clearCampGear(false);
+            await equip(slaveClothes);
+            phase('mine-entrance', 'Entering the mining camp tunnels');
+            await crossTouristTrapMineDoor(ctx, 'enter');
+            await dialog();
+        });
     }
 
     async function leaveMine() {
@@ -647,12 +674,30 @@ async function touristTrap(ctx: QuestContext) {
     }
 
     async function surfaceBarrel() {
-        await local(3279, 3017, 2);
-        await bot.interactLoc(await loc(3279, 3017, [2667], 1), 2);
-        await dialog();
-        await bot.interactLoc(await loc(3278, 3017, [2680], 0), 'Search');
-        await dialog();
-        await wait(() => holding(barrel.id), 4500);
+        await withCampCellRecovery(async () => {
+            if (holding(barrel.id)) return;
+            await enterCamp();
+            phase('rescue-lift', 'Bringing Ana up through the mining camp lift');
+            await local(3282, 3018, 2);
+            const targets = await sdk.scanNearbyLocs(8);
+            const winch = targets.find(target => target.id === 2667 && target.level === 0 && target.x === 3279 && target.z === 3017);
+            const crate = targets.find(target => target.id === 2680 && target.level === 0 && target.x === 3278 && target.z === 3017);
+            if (!winch || !crate) throw new Error('Could not find the mining camp lift and its surface barrel.');
+            // Route the interactions directly. The door-aware walker can
+            // click the main gate from here, which gets a disguised player jailed.
+            const dialogOpen = () => sdk.getDialog()?.isOpen === true;
+            const tick = sdk.getState()?.tick ?? 0;
+            const pulled = await sdk.sendInteractLoc(winch.x, winch.z, winch.id, 2);
+            if (!pulled.success) throw new Error('Could not operate the mining camp lift: ' + pulled.message);
+            await wait(() => dialogOpen() || surfaceJail() || !!sdk.getState()?.gameMessages.some(message =>
+                message.tick >= tick && /heavy barrel filled with stone/i.test(message.text)));
+            if (surfaceJail()) return;
+            if (dialogOpen()) await dialog();
+            const searched = await sdk.sendInteractLoc(crate.x, crate.z, crate.id, 2);
+            if (!searched.success) throw new Error('Could not search the mining camp lift barrel: ' + searched.message);
+            if (await wait(() => dialogOpen() || surfaceJail(), 4500) && dialogOpen()) await dialog();
+            if (holding(barrel.id)) auditEvent('check', 'tourist-trap-surface-barrel', { outcome: 'complete' });
+        });
     }
 
     async function surfaceCart() {
