@@ -594,35 +594,17 @@ async function touristTrap(ctx: QuestContext) {
         const crossed = () => level() === 0 && underground() && x() >= 3283;
         if (crossed()) return;
 
-        await local(3281, 9415, 1);
-        // A gate leaf can be visible without offering a crossing action.
-        // Dispatch the advertised action on a freshly scanned leaf.
-        for (const id of [2698, 2699]) {
-            requireLife();
-            if (crossed()) break;
-            const gate = (await sdk.scanNearbyLocs(4)).find(entry =>
-                entry.id === id && entry.level === 0 &&
-                Math.abs(entry.x - 3282) <= 1 && Math.abs(entry.z - 9415) <= 1);
-            const action = gate?.optionsWithIndex.find(option => /^(?:open|enter|go[- ]through)$/i.test(option.text));
-            if (!gate || !action || crossed()) continue;
-            const dispatched = await sdk.sendInteractLoc(gate.x, gate.z, gate.id, action.opIndex);
-            auditEvent('result', 'tourist-trap-cave-gate', { id, option: action.text, dispatched: dispatched.success });
-            if (!dispatched.success) continue;
-            await wait(() => crossed() || sdk.getDialog()?.isOpen === true, 3000);
-            if (!crossed() && sdk.getDialog()?.isOpen) {
-                await dialog();
-                await wait(crossed, 3000);
-            }
-        }
+        const gate = await loc(3281, 9415, [2698, 2699], 1);
+        if (crossed()) return;
+        requireLife();
 
-        if (!crossed()) {
-            requireLife();
-            // The open side may be traversable without a second interaction.
-            const walk = await bot.walkTo(3283, 9415, 0);
-            if (!await wait(crossed, 3000)) {
-                throw new Error('Could not enter the deeper cave beyond the mercenary: ' + walk.message);
-            }
-        }
+        // Both cave leaves cross via oploc1 even when the client has no named Open option.
+        const action = await sdk.sendInteractLoc(gate.x, gate.z, gate.id, 1);
+        if (!action.success) throw new Error('Could not interact with the deeper Tourist Trap cave: ' + action.message);
+        await wait(() => crossed() || sdk.getDialog()?.isOpen === true, 5000);
+        if (!crossed() && sdk.getDialog()?.isOpen) await dialog();
+        if (!await wait(crossed, 5000)) throw new Error('Could not enter the deeper cave beyond the mercenary.');
+
         auditEvent('check', 'tourist-trap-cave-crossing', {
             outcome: 'complete', position: { x: x(), z: z(), level: level() },
         });
