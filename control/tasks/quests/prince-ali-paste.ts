@@ -1,3 +1,4 @@
+import { auditEvent } from '../../../sdk/audit-trace';
 import { collectFlour } from './flour';
 import { buyQuestSupply, groundItem, prepareQuestStep, questPhase, travel, walk, type QuestContext, type QuestStepSupplies } from './shared';
 import { toolkitLoc } from './toolkit-quest';
@@ -6,10 +7,34 @@ const berries = /^redberries$/i;
 const flour = /^pot of flour$/i;
 const water = /^(?:bucket|jug) of water$/i;
 const container = /^(?:bucket|jug)$/i;
+const bucket = /^bucket$/i;
 const ashes = /^ashes$/i;
 const axe = /^(?:bronze|iron|steel|black|mithril|adamant|rune) axe$/i;
 const tinderbox = /^tinderbox$/i;
 const logs = /^logs$/i;
+const generalStore = /^shop (?:keeper|assistant)$/i;
+
+async function getWaterContainer(ctx: QuestContext) {
+    const { sdk } = ctx;
+    if (sdk.findInventoryItem(container)) return;
+    const maxPrice = 10;
+    if (sdk.countInventoryItems(/^coins$/i) >= maxPrice) {
+        await walk(ctx, 3211, 3246);
+        try {
+            await buyQuestSupply(ctx, generalStore, 'Bucket', maxPrice);
+        } catch (error) {
+            if (!(error instanceof Error)) throw error;
+            auditEvent('setback', 'prince-ali-bucket-shop', { message: error.message });
+        }
+    }
+    if (sdk.findInventoryItem(container)) return;
+    try {
+        await groundItem(ctx, bucket, 3225, 3294);
+    } catch (error) {
+        if (!(error instanceof Error) || error.message !== `Could not find ${bucket} near 3225, 3294`) throw error;
+        await groundItem(ctx, bucket, 3307, 3195);
+    }
+}
 
 async function collectAshes(ctx: QuestContext, bank: QuestStepSupplies) {
     const { bot, sdk } = ctx;
@@ -18,6 +43,7 @@ async function collectAshes(ctx: QuestContext, bank: QuestStepSupplies) {
     const needsAxe = !held(logs) && !hasAxe();
     const needsTinderbox = !held(tinderbox);
     if (needsAxe || needsTinderbox) {
+        questPhase('prince-ali-ash-tools', 'Getting an axe and tinderbox for ashes');
         const budget = (needsAxe ? 25 : 0) + (needsTinderbox ? 5 : 0);
         await prepareQuestStep(ctx, {
             ...bank,
@@ -34,7 +60,7 @@ async function collectAshes(ctx: QuestContext, bank: QuestStepSupplies) {
         }
         if (!held(tinderbox)) {
             await walk(ctx, 3211, 3246);
-            await buyQuestSupply(ctx, /^shop (?:keeper|assistant)$/i, 'Tinderbox', 5);
+            await buyQuestSupply(ctx, generalStore, 'Tinderbox', 5);
         }
     }
 
@@ -53,7 +79,10 @@ async function collectAshes(ctx: QuestContext, bank: QuestStepSupplies) {
             if (!held(logs)) throw new Error('Could not chop a log for the ashes near Lumbridge.');
             await travel(ctx, x, 3237, 0);
             const lit = await bot.burnLogs(logs);
-            if (!lit.success) continue;
+            if (!lit.success) {
+                auditEvent('setback', 'prince-ali-fire-not-lit', { x, z: 3237, message: lit.message });
+                continue;
+            }
         }
         questPhase('prince-ali-wait-ashes', 'Waiting for the Lumbridge fire to burn down');
         try {
@@ -79,7 +108,7 @@ export async function collectPasteIngredients(ctx: QuestContext, bank: QuestStep
     }
     if (!held(water)) {
         questPhase('prince-ali-paste-water', 'Filling a container at the Lumbridge fountain');
-        if (!held(container)) await groundItem(ctx, /^bucket$/i, 3225, 3294);
+        await getWaterContainer(ctx);
         await travel(ctx, 3221, 3226, 4);
         await bot.useItemOnLoc(container, await toolkitLoc(ctx, 3221, 3226, [879]));
         await sdk.waitForCondition(() => held(water), 8_000);
