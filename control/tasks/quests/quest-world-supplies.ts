@@ -112,9 +112,12 @@ async function getWaterContainer(ctx: QuestContext, container: RegExp) {
     }
     if (sdk.findInventoryItem(container)) return;
     try {
+        await travel(ctx, 3225, 3293, 0);
         await groundItem(ctx, /^bucket$/i, 3225, 3294);
     } catch (error) {
-        if (!(error instanceof Error) || error.message !== 'Could not find /^bucket$/i near 3225, 3294') throw error;
+        if (!(error instanceof Error) || (!error.message.startsWith('Could not travel to 3225, 3293') &&
+            error.message !== 'Could not find /^bucket$/i near 3225, 3294')) throw error;
+        auditEvent('setback', 'quest-bucket-spawn-unavailable', { x: 3225, z: 3294, message: error.message });
         await groundItem(ctx, /^bucket$/i, 3307, 3195);
     }
 }
