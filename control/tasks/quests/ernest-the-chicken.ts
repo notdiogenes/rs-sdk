@@ -1,9 +1,11 @@
 import { runScript } from '../../../sdk/runner';
+import { questFood } from './quest-combat';
 import { prepareQuestStep, changeFloor, continueDialog, groundItem, itemNamed, journalText, questLoc, questLog, questPhase, waitForQuestJournal, readQuest, talkAt, useTogether, walk, type QuestContext } from './shared';
 
 const quest = 'Ernest the Chicken';
 const journal = 7339;
-const keep = /^(?:spade|poison|fish food|poisoned fish food|key|rubber tube|pressure gauge|oil can)$/i;
+const food = new RegExp(`${questFood.source}|^shrimps$`, 'i');
+const keep = new RegExp(`^(?:spade|poison|fish food|poisoned fish food|key|rubber tube|pressure gauge|oil can)$|${food.source}`, 'i');
 const levers = { A: [3108, 9745], B: [3118, 9752], C: [3112, 9760], D: [3108, 9767], E: [3097, 9767], F: [3096, 9765] } as const;
 type Tile = readonly [number, number];
 type Move = { lever: keyof typeof levers; down: boolean } | { from: Tile; to: Tile };
@@ -50,22 +52,40 @@ async function move(ctx: QuestContext, step: Move) {
     await walk(ctx, x, z, 0);
 }
 
-const result = await runScript(async ctx => {
+async function completeErnest(ctx: QuestContext) {
     const { bot, sdk } = ctx;
-    await sdk.waitForReady();
     questPhase('quest-journal-preflight', 'Checking the quest journal');
     await waitForQuestJournal(ctx, journal, 'available', 15_000);
     questPhase('quest-prepare', 'Preparing for Ernest the Chicken');
-    if (readQuest(ctx, journal) === 'complete') { questLog('quest-already-complete', { quest }); return; }
     const has = (name: string) => !!sdk.findInventoryItem(itemNamed(name));
     const top = () => sdk.getState()?.player?.level ?? 0;
+    const heal = async () => {
+        const player = sdk.getState()?.player;
+        if (player && !player.isDead && player.hp < Math.min(player.maxHp, 8) && sdk.findInventoryItem(food)) {
+            await bot.eatFood(food);
+        }
+    };
     const leaveFloors = async () => {
         if (top() === 2) await changeFloor(ctx, 'down', 3105, 3363);
         if (top() === 1) {
-            await walk(ctx, 3108, 3364, 2);
-            await changeFloor(ctx, 'down', 3108, 3364);
+            // The two-tile staircase is operated from its approach, not its map anchor.
+            await walk(ctx, 3108, 3364, 3);
+            await changeFloor(ctx, 'down', 3108, 3364, 1);
         }
     };
+    const player = sdk.getState()?.player;
+    const professorChoices = [/looking for a guy called ernest/i, /change him back this instant/i];
+    const resumedProfessorDialogue = player?.level === 2 && Math.max(Math.abs(player.worldX - 3110), Math.abs(player.worldZ - 3367)) <= 5 &&
+        sdk.getDialog()?.isOpen === true;
+    if (resumedProfessorDialogue) await continueDialog(ctx, professorChoices);
+    if (readQuest(ctx, journal) === 'complete') {
+        if (resumedProfessorDialogue) {
+            await bot.closeInterface();
+            await leaveFloors();
+        }
+        questLog('quest-already-complete', { quest });
+        return;
+    }
     const enterMidFloor = async () => {
         await walk(ctx, 3108, 3363, 2);
         await changeFloor(ctx, 'up', 3108, 3363);
@@ -76,8 +96,7 @@ const result = await runScript(async ctx => {
             await walk(ctx, 3104, 3362, 2);
             await changeFloor(ctx, 'up', 3104, 3362, 1);
         }
-        await talkAt(ctx, 3110, 3367, /^professor oddenstein$/i, [/looking for a guy called ernest/i, /change him back this instant/i]);
-        await leaveFloors();
+        await talkAt(ctx, 3110, 3367, /^professor oddenstein$/i, professorChoices);
     };
     const prepare = (slots: number) => prepareQuestStep(ctx, { slots, keep, beforeBank: leaveFloors });
     questPhase('ernest-start', 'Looking for Ernest at Draynor Manor');
@@ -88,14 +107,20 @@ const result = await runScript(async ctx => {
     }
     const text = await journalText(ctx, journal, /^ernest the chicken$/i);
     if (!/oil can|pressure gauge/i.test(text)) await professor();
-    else if (top() > 0) await leaveFloors();
+    if (top() > 0) await leaveFloors();
     questPhase('ernest-pressure-gauge', 'Retrieving the pressure gauge from the manor fountain');
     if (!has('Pressure gauge')) {
         if (!has('Poisoned fish food')) await prepare(1);
         await walk(ctx, 3087, 3336, 3);
         const search = async () => {
-            await bot.interactLoc(await questLoc(ctx, /^fountain$/i, /^search$/i), /^search$/i);
-            await continueDialog(ctx);
+            for (let attempt = 0; attempt < 3; attempt++) {
+                await bot.interactLoc(await questLoc(ctx, /^fountain$/i, /^search$/i), /^search$/i);
+                const observed = await sdk.waitForCondition(state => has('Pressure gauge') || state.dialog.isOpen, 5_000).catch(() => null);
+                if (!observed) continue;
+                await continueDialog(ctx);
+                return;
+            }
+            throw new Error('The manor fountain did not respond to Search');
         };
         await search();
         if (!has('Pressure gauge')) {
@@ -111,8 +136,12 @@ const result = await runScript(async ctx => {
                 await sdk.waitForCondition(() => has('Poisoned fish food'), 8000);
             }
             await walk(ctx, 3087, 3336, 3);
-            await bot.useItemOnLoc(/^poisoned fish food$/i, await questLoc(ctx, /^fountain$/i));
-            await sdk.waitForTicks(5);
+            for (let attempt = 0; attempt < 3 && has('Poisoned fish food'); attempt++) {
+                await bot.useItemOnLoc(/^poisoned fish food$/i, await questLoc(ctx, /^fountain$/i));
+                await sdk.waitForCondition(() => !has('Poisoned fish food'), 5_000).catch(() => null);
+            }
+            if (has('Poisoned fish food')) throw new Error('Could not pour the poisoned fish food into the fountain');
+            await sdk.waitForTicks(6);
             await search();
             if (!has('Pressure gauge')) throw new Error('The fountain did not yield the pressure gauge');
         }
@@ -130,8 +159,10 @@ const result = await runScript(async ctx => {
         await walk(ctx, 3107, 3367, 2);
         const closet = (await sdk.scanNearbyLocs(7)).find(loc => loc.id === 131);
         if (!closet) throw new Error('Could not find the manor closet door');
+        await heal();
         await bot.useItemOnLoc(/^key$/i, closet);
         await groundItem(ctx, /^rubber tube$/i, 3111, 3367);
+        await heal();
         await walk(ctx, 3108, 3367, 0);
         const inside = (await sdk.scanNearbyLocs(5)).find(loc => loc.id === 131);
         if (inside) await bot.useItemOnLoc(/^key$/i, inside);
@@ -168,10 +199,33 @@ const result = await runScript(async ctx => {
     }
     questPhase('ernest-deliver', 'Bringing the machine parts to Professor Oddenstein');
     await professor();
+    for (let attempt = 0; attempt < 3 && readQuest(ctx, journal) !== 'complete'; attempt++) {
+        const handoff = await sdk.waitForCondition(state => state.questJournal?.[journal] === 'complete' || state.dialog.isOpen,
+            5_000).catch(() => null);
+        if (handoff?.dialog.isOpen) await continueDialog(ctx);
+    }
     await waitForQuestJournal(ctx, journal, 'complete', 12_000);
+    await continueDialog(ctx);
+    await bot.closeInterface();
+    await leaveFloors();
     const exit = (await sdk.scanNearbyLocs(20)).find(loc => loc.id === 136);
     if (exit) await bot.interactLoc(exit, /^open$/i);
     questLog('quest-complete', { quest, evidence: 'journal', questPoints: sdk.getState()?.questPoints });
+}
+
+const result = await runScript(async ctx => {
+    const { sdk } = ctx;
+    await sdk.waitForReady();
+    const originalLife = sdk.getState()?.player?.lifeId;
+    try {
+        await completeErnest(ctx);
+    } catch (error) {
+        const player = sdk.getState()?.player;
+        if (originalLife === undefined || !player || (!player.isDead && player.lifeId === originalLife)) throw error;
+        questPhase('ernest-recover-after-death', 'Recovering from the respawn and checking which parts are missing');
+        await sdk.waitForCondition(s => !!s.player && !s.player.isDead && s.player.lifeId !== originalLife, 18_000);
+        await completeErnest(ctx);
+    }
 }, { printState: false, timeout: 1_200_000 });
 
 if (!result.success) {

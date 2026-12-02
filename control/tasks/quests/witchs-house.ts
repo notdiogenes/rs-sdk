@@ -24,8 +24,20 @@ const result = await runScript(async ctx => {
     const has = (id: number) => sdk.getInventory().find(item => item.id === id);
     const boy = () => talkAt(ctx, 2928, 3456, /^boy$/i, [/what.s the matter/i, /i.ll see what i can do/i]);
     const descendDiary = async () => { if ((sdk.getState()?.player?.level ?? 0) === 1) await changeFloor(ctx, 'down', 2906, 3470); };
+    const openCellarGate = async () => {
+        const gate = (await sdk.scanNearbyLocs(6)).find(loc => (loc.id === 2865 || loc.id === 2866)
+            && loc.optionsWithIndex.some(option => /^open$/i.test(option.text)));
+        if (gate) {
+            await bot.interactLoc(gate, /^open$/i);
+            await sdk.waitForTicks(3);
+        }
+    };
     const exitCellar = async () => {
         if ((sdk.getState()?.player?.worldZ ?? 0) >= 9800) {
+            if ((sdk.getState()?.player?.worldX ?? 0) < 2903) {
+                await walk(ctx, 2901, 9873, 0);
+                await openCellarGate();
+            }
             await walk(ctx, 2907, 9876, 2); await changeFloor(ctx, 'up', 2907, 9876);
         }
     };
@@ -92,19 +104,17 @@ const result = await runScript(async ctx => {
                 await walk(ctx, 2907, 3476, 2);
                 await changeFloor(ctx, 'down', 2907, 3476);
                 await walk(ctx, 2903, 9873, 0);
-                const gate = await locById(ctx, 2866);
-                await bot.interactLoc(gate, /^open$/i);
+                await openCellarGate();
                 await walk(ctx, 2899, 9873, 1);
-                const closed = (await sdk.scanNearbyLocs(6)).find(loc => loc.id === 2868);
-                if (closed) await bot.interactLoc(closed, /^open$/i);
-                const open = await locById(ctx, 2869);
-                await bot.interactLoc(open, /^search$/i);
-                await continueDialog(ctx);
+                for (let attempt = 0; attempt < 6 && !has(2410); attempt++) {
+                    const cupboard = (await sdk.scanNearbyLocs(6)).find(loc => loc.id === 2868 || loc.id === 2869);
+                    if (cupboard) {
+                        await bot.interactLoc(cupboard, cupboard.id === 2868 ? /^open$/i : /^search$/i);
+                        if (cupboard.id === 2869) await continueDialog(ctx);
+                    }
+                    await sdk.waitForTicks(3);
+                }
                 if (!has(2410)) throw new Error('The cupboard did not yield a magnet');
-                await walk(ctx, 2901, 9873, 0);
-                const insideGate = (await sdk.scanNearbyLocs(4)).find(loc => (loc.id === 2865 || loc.id === 2866)
-                    && loc.optionsWithIndex.some(o => /^open$/i.test(o.text)));
-                if (insideGate) await bot.interactLoc(insideGate, /^open$/i);
                 await exitCellar();
             }
             questPhase('witch-unlock-garden', 'Using the mouse to unlock the garden door');

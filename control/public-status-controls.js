@@ -3030,7 +3030,8 @@
         }
     }
     const metaFor = id => planCatalog.find(entry => entry.id === id);
-    const displayActivityLabel = entry => entry.verification === 'unverified' ? `${entry.label} · Unverified` : entry.label;
+    const displayActivityLabel = entry => entry.verification === 'verified' ? `${entry.label} · Verified`
+        : entry.verification === 'unverified' ? `${entry.label} · Unverified` : entry.label;
     const labelFor = id => {
         const entry = metaFor(id);
         return entry ? displayActivityLabel(entry) : id === 'skip-tutorial' ? 'Skip Tutorial Island' : id;

@@ -74,19 +74,36 @@ const result = await runScript(async ctx => {
             }
             await walk(ctx, mill.x, mill.z, 4);
             while ((sdk.getState()?.player?.level ?? 0) < 2) await changeFloor(ctx, 'up', mill.x, mill.z);
-            const hopper = sdk.findNearbyLoc(/^hopper$/i);
-            if (!hopper) throw new Error('The upstairs hopper was not found');
-            await bot.useItemOnLoc(grain, hopper);
-            const controls = (await sdk.scanNearbyLocs(8)).find(loc => /^hopper controls?$/i.test(loc.name) &&
-                loc.optionsWithIndex.some(option => /^operate$/i.test(option.text)));
-            if (!controls) throw new Error('The hopper controls were not found');
-            const startTick = sdk.getState()?.tick ?? 0;
-            const operated = await bot.interactLoc(controls, /^operate$/i);
-            const milled = await sdk.waitForCondition(s => s.gameMessages.some(m => m.tick >= startTick &&
-                /grain slides down the chute|flour bin downstairs is full/i.test(m.text)), 4500).catch(() => null);
+            let loaded = false;
+            for (let attempt = 0; attempt < 3 && !loaded; attempt++) {
+                const hopper = sdk.findNearbyLoc(/^hopper$/i);
+                if (!hopper) throw new Error('The upstairs hopper was not found');
+                const before = sdk.countInventoryItems(grain);
+                const startTick = sdk.getState()?.tick ?? 0;
+                if (!before) break;
+                await bot.useItemOnLoc(grain, hopper, { timeout: 4000 });
+                loaded = !!(await sdk.waitForCondition(s => sdk.countInventoryItems(grain) < before ||
+                    s.gameMessages.some(m => m.tick >= startTick && /already grain in the hopper/i.test(m.text)), 3500).catch(() => null));
+                if (!loaded) await sdk.waitForTicks(2);
+            }
+            if (!loaded) throw new Error('The mill did not confirm receiving the grain.');
+            await sdk.waitForTicks(2);
+            let milled = false;
+            let operated = 'Hopper controls unavailable';
+            for (let attempt = 0; attempt < 4 && !milled; attempt++) {
+                const controls = (await sdk.scanNearbyLocs(8)).find(loc => /^hopper controls?$/i.test(loc.name) &&
+                    loc.optionsWithIndex.some(option => /^operate$/i.test(option.text)));
+                if (controls) {
+                    const startTick = sdk.getState()?.tick ?? 0;
+                    operated = (await bot.interactLoc(controls, /^operate$/i)).message;
+                    milled = !!(await sdk.waitForCondition(s => s.gameMessages.some(m => m.tick >= startTick &&
+                        /grain slides down the chute|flour bin downstairs is full/i.test(m.text)), 4500).catch(() => null));
+                }
+                if (!milled) await sdk.waitForTicks(3);
+            }
             while ((sdk.getState()?.player?.level ?? 0) > 0) await changeFloor(ctx, 'down', mill.x, mill.z);
             const collected = await takeFlour();
-            if (!got(flour)) throw new Error(`No flour collected. Hopper ${milled ? 'confirmed' : operated.message}. ` +
+            if (!got(flour)) throw new Error(`No flour collected. Hopper ${milled ? 'confirmed' : operated}. ` +
                 `Bin ${collected}. Game messages ${millMessages()}`);
         }
         questLog('quest-ingredient', { item: 'Pot of flour' });

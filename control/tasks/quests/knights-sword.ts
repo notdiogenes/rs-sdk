@@ -1,4 +1,4 @@
-import { changeFloor, continueDialog, prepareQuestStep, questPhase, talkAt, walk, type QuestContext } from './shared';
+import { changeFloor, continueDialog, prepareQuestStep, questPhase, talkAt, talkToReldo, walk, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitJournal, toolkitLoc, toolkitSupplies } from './toolkit-quest';
 
 // Route and portrait recovery adapted from the Stun Toolkit's q-knights-sword.ts.
@@ -94,7 +94,7 @@ await runToolkitQuest("The Knight's Sword", journal, async ctx => {
             }
             if (!page || /suggests I speak to Reldo/i.test(page)) {
                 questPhase('knights-sword-reldo', 'Asking Reldo about Imcando dwarves');
-                await talkAt(ctx, 3209, 3495, /^reldo$/i, [/what do you know about the imcando dwarves/i]);
+                await talkToReldo(ctx, [/what do you know about the imcando dwarves/i]);
             }
             if (!page || /suggests I speak to Reldo|love redberry pies/i.test(page)) {
                 questPhase('knights-sword-pie', 'Bringing a redberry pie to Thurgo');

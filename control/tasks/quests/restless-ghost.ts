@@ -10,6 +10,9 @@ const skull = /^(?:skull|ghost.s skull)$/i;
 const amulet = /^ghostspeak amulet$/i;
 const keep = /^(?:ghostspeak amulet|skull|ghost.s skull)$/i;
 const grave = { x: 3250, z: 3193 };
+const ghost = /^restless ghost$/i;
+const open = /^open$/i;
+const search = /^search$/i;
 const result = await runScript(async ctx => {
     const { bot, sdk } = ctx;
     await sdk.waitForReady();
@@ -21,15 +24,9 @@ const result = await runScript(async ctx => {
         return;
     }
     const prepare = (slots: number) => prepareQuestStep(ctx, { slots, keep });
-    const openCoffin = async () => {
-        await travel(ctx, grave.x, grave.z, 4);
-        const coffin = sdk.getNearbyLocs().find(loc => /^coffin$/i.test(loc.name) &&
-            loc.optionsWithIndex.some(option => /^open$/i.test(option.text)));
-        if (coffin) {
-            await bot.interactLoc(coffin, /^open$/i);
-            await sdk.waitForTicks(3);
-        }
-    };
+    const findCoffin = () => sdk.findNearbyLoc(/^coffin$/i);
+    const hasOption = (coffin: NonNullable<ReturnType<typeof findCoffin>>, option: RegExp) =>
+        coffin.optionsWithIndex.some(entry => option.test(entry.text));
     questPhase('ghost-start', 'Speaking to Father Aereck in Lumbridge');
     if (readQuest(ctx, journal) === 'not-started') {
         questLog('quest-start', { quest });
@@ -53,9 +50,16 @@ const result = await runScript(async ctx => {
             if (!worn.success) throw new Error(worn.message);
         }
         questPhase('ghost-speak-to-ghost', 'Speaking to the ghost at its coffin');
-        await openCoffin();
-        await sdk.waitForCondition(s => s.nearbyNpcs.some(npc => /^restless ghost$/i.test(npc.name)), 6500).catch(() => null);
-        await talk(ctx, /^restless ghost$/i, [/tell me what the problem is/i]);
+        await travel(ctx, grave.x, grave.z, 2);
+        for (let attempt = 0; attempt < 4 && !sdk.findNearbyNpc(ghost); attempt++) {
+            const coffin = findCoffin();
+            if (coffin) {
+                await bot.interactLoc(coffin, hasOption(coffin, open) ? open : search);
+                await continueDialog(ctx);
+            }
+            await sdk.waitForTicks(3);
+        }
+        await talk(ctx, ghost, [/tell me what the problem is/i]);
     }
     if (!sdk.findInventoryItem(skull)) {
         questPhase('ghost-recover-skull', "Recovering the ghost's skull");
@@ -74,11 +78,17 @@ const result = await runScript(async ctx => {
         questLog('quest-ingredient', { quest, item: 'Skull' });
     }
     questPhase('ghost-return-skull', "Returning the skull to the ghost's coffin");
-    await openCoffin();
-    const coffin = sdk.findNearbyLoc(/^coffin$/i);
-    if (!coffin) throw new Error('Could not find the ghost’s coffin');
-    await bot.useItemOnLoc(skull, coffin);
-    await continueDialog(ctx);
+    await travel(ctx, grave.x, grave.z, 2);
+    for (let attempt = 0; attempt < 5 && sdk.findInventoryItem(skull); attempt++) {
+        const coffin = findCoffin();
+        if (coffin) {
+            if (hasOption(coffin, open)) await bot.interactLoc(coffin, open);
+            else if (hasOption(coffin, search)) await bot.useItemOnLoc(skull, coffin);
+            await continueDialog(ctx);
+        }
+        await sdk.waitForTicks(3);
+    }
+    if (sdk.findInventoryItem(skull)) throw new Error('Could not place the skull in the ghost’s coffin');
     await waitForQuestJournal(ctx, journal, 'complete', 12_000);
     questLog('quest-complete', { quest, evidence: 'journal' });
 }, { printState: false, timeout: 900_000 });

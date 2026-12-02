@@ -52,7 +52,7 @@ async function secureJail(ctx: QuestContext) {
 
 await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
     const { bot, sdk } = ctx;
-    const journalPage = () => toolkitJournal(ctx, journal, /^prince ali rescue$/i);
+    const journalPage = () => toolkitJournal(ctx, journal, /^(?:prince ali rescue|the rescue of prince ali)$/i);
     const saved = /return to Hassan to claim my reward/i;
     const guardDrunk = /deal with Lady Keli|I can now free Prince Ali/i;
     const ready = /deal with the Guard/i;

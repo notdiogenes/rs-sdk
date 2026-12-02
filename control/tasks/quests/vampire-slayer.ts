@@ -1,11 +1,15 @@
 import { runScript } from '../../../sdk/runner';
-import { prepareQuestStep, buyQuestSupply, changeFloor, equipQuestSword, questLoc, questLog, questPhase, waitForQuestJournal, readQuest, talkAt, walk } from './shared';
+import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood, questFoodSupplies, questSkill } from './quest-combat';
+import { prepareQuestStep, buyQuestSupply, changeFloor, equipQuestSword, questLoc, questLog, questPhase, waitForQuestJournal, readQuest, talkAt, travel, walk } from './shared';
 
 const quest = 'Vampire Slayer';
 const journal = 7347;
 const stake = /^stake$/i;
 const hammer = /^hammer$/i;
 const beer = /^beer$/i;
+const garlic = /^garlic$/i;
+const keep = new RegExp(`^(?:stake|hammer|beer|coins|garlic|.* sword|.* longsword)$|${questFood.source}`, 'i');
+const countDraynor = { name: 'Count Draynor', hitpoints: 25, incomingHit: 3, meleeLevel: 1, minimumFood: 2 };
 
 const result = await runScript(async ctx => {
     const { sdk, bot } = ctx;
@@ -34,7 +38,7 @@ const result = await runScript(async ctx => {
         questPhase('vampire-gather-gear', 'Gathering a stake and hammer');
         await prepareQuestStep(ctx, {
             slots: Number(!has(hammer)) + Number(!has(stake) && !has(beer)) + Number(coinsNeeded > 0 && !has(/^coins$/i)),
-            keep: /^(?:stake|hammer|beer|coins|garlic|adamant longsword)$/i,
+            keep,
             withdraw: coinsNeeded ? [{ name: 'Coins', count: coinsNeeded }] : [],
         });
         if (!has(hammer)) {
@@ -53,6 +57,31 @@ const result = await runScript(async ctx => {
         }
     }
     await equipQuestSword(ctx);
+    const sword = !sdk.findEquipmentItem(/sword$/i) && sdk.findInventoryItem(/^bronze sword$/i);
+    if (sword) await bot.equipItem(sword);
+    if (!has(garlic)) {
+        await leaveCrypt();
+        questPhase('vampire-gather-garlic', 'Collecting garlic from Morgan’s cupboard');
+        await prepareQuestStep(ctx, { slots: 1, keep });
+        await travel(ctx, 3097, 3268, 0, 1);
+        for (let attempt = 0; attempt < 4 && !has(garlic); attempt++) {
+            const cupboard = (await sdk.scanNearbyLocs(5)).find(loc => loc.id === 2612 || loc.id === 2613);
+            if (cupboard) await bot.interactLoc(cupboard, cupboard.id === 2612 ? /^open$/i : /^search$/i);
+            await sdk.waitForTicks(3);
+        }
+        if (!has(garlic)) throw new Error('Could not collect garlic from Morgan’s cupboard');
+        await changeFloor(ctx, 'down', 3100, 3266, 1);
+    }
+    const defence = questSkill(ctx, 'Defence');
+    const foodNeeded = countDraynor.minimumFood + (defence < 35 ? 4 : defence < 60 ? 2 : 0);
+    if (sdk.countInventoryItems(questFood) < foodNeeded) {
+        await leaveCrypt();
+        await prepareQuestStep(ctx, {
+            keep, slots: foodNeeded - sdk.countInventoryItems(questFood),
+            withdraw: questFoodSupplies.map(({ name }) => ({ name, count: foodNeeded })),
+        });
+    }
+    const plan = planQuestFight(ctx, countDraynor);
     if (!inCrypt()) {
         questPhase('vampire-enter-crypt', "Entering Count Draynor's crypt");
         await walk(ctx, 3115, 3357, 2);
@@ -61,23 +90,22 @@ const result = await runScript(async ctx => {
     }
     questPhase('vampire-fight', 'Fighting Count Draynor');
     for (let attempt = 0; attempt < 10 && readQuest(ctx, journal) !== 'complete'; attempt++) {
-        const count = sdk.findNearbyNpc(/^count draynor$/i);
-        const player = sdk.getState()?.player;
-        if (player?.isDead || (player?.hp ?? 0) < 20) throw new Error('A Pirate became too low on Hitpoints in the crypt');
+        const state = sdk.getState();
+        const count = state && availableQuestTarget(state, 757);
         if (count) {
-            // A combat flag can mean the vampire is hitting us while
-            // auto-retaliation is off. Explicitly attack the quest target.
-            const attack = await bot.attack(count);
-            if (!attack.success && attempt % 3 === 0) questLog('quest-retry', { quest, reason: attack.message });
-        }
-        else if (!count) {
+            await fightQuestNpc(ctx, count, countDraynor, plan, {
+                retreat: leaveCrypt, won: () => readQuest(ctx, journal) === 'complete',
+            });
+            await sdk.waitForCondition(s => s.questJournal?.[journal] === 'complete', 4000).catch(() => null);
+        } else {
             const closed = await questLoc(ctx, /coffin/i, /^open$/i).catch(() => null);
             if (closed) await bot.interactLoc(closed, /^open$/i);
+            await sdk.waitForTicks(5);
         }
-        await sdk.waitForCondition(s => s.questJournal?.[journal] === 'complete', 8000).catch(() => null);
     }
     await waitForQuestJournal(ctx, journal, 'complete', 6000);
     questPhase('vampire-exit', "Leaving Count Draynor's crypt");
+    await bot.closeInterface();
     await leaveCrypt();
     questLog('quest-complete', { quest, evidence: 'journal', questPoints: sdk.getState()?.questPoints });
 }, { printState: false, timeout: 1_200_000 });

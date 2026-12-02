@@ -44,7 +44,7 @@ type Activity = ActivitySettingsContract & {
     requirements?: Requirement[];
     trains?: readonly TrainingSkill[];
     journal?: number;
-    verification?: 'unverified';
+    verification?: 'unverified' | 'verified';
     options?: readonly ActivityOption[];
 };
 
@@ -100,21 +100,25 @@ export const activityCatalog = {
     },
     'sheep-shearer': {
         label: 'Sheep Shearer', category: 'Quests', usage: 'once', script: 'quests/sheep-shearer.ts', journal: 7344,
+        verification: 'verified',
     },
     'romeo-and-juliet': {
         label: 'Romeo & Juliet', category: 'Quests', usage: 'once', script: 'quests/romeo-and-juliet.ts', journal: 7343,
+        verification: 'verified',
     },
     'vampire-slayer': {
         label: 'Vampire Slayer', category: 'Quests', usage: 'once', script: 'quests/vampire-slayer.ts', journal: 7347,
     },
     'ernest-the-chicken': {
         label: 'Ernest the Chicken', category: 'Quests', usage: 'once', script: 'quests/ernest-the-chicken.ts', journal: 7339,
+        verification: 'verified',
     },
     'goblin-diplomacy': {
         label: 'Goblin Diplomacy', category: 'Quests', usage: 'once', script: 'quests/goblin-diplomacy.ts', journal: 7338,
     },
     'druidic-ritual': {
         label: 'Druidic Ritual', category: 'Quests', usage: 'once', script: 'quests/druidic-ritual.ts', journal: 7355,
+        verification: 'verified',
     },
     'dwarf-cannon': {
         label: 'Dwarf Cannon', category: 'Quests', usage: 'once', script: 'quests/dwarf-cannon.ts', journal: 7356,
@@ -128,24 +132,27 @@ export const activityCatalog = {
     },
     'dorics-quest': {
         label: 'Doric’s Quest', category: 'Quests', usage: 'once', script: 'quests/dorics-quest.ts', journal: 7336,
+        verification: 'verified',
     },
     'cooks-assistant': {
         label: 'Cook’s Assistant', category: 'Quests', usage: 'once', script: 'quests/cooks-assistant.ts', journal: 7333,
+        verification: 'verified',
     },
     'restless-ghost': {
         label: 'The Restless Ghost', category: 'Quests', usage: 'once', script: 'quests/restless-ghost.ts', journal: 7337,
+        verification: 'verified',
     },
     'imp-catcher': {
         label: 'Imp Catcher', category: 'Quests', usage: 'once', script: 'quests/imp-catcher.ts', journal: 7340,
-        verification: 'unverified',
+        verification: 'verified',
     },
     'rune-mysteries': {
         label: 'Rune Mysteries', category: 'Quests', usage: 'once', script: 'quests/rune-mysteries.ts', journal: 7335,
-        verification: 'unverified',
+        verification: 'verified',
     },
     'witchs-potion': {
         label: 'Witch’s Potion', category: 'Quests', usage: 'once', script: 'quests/witchs-potion.ts', journal: 7348,
-        verification: 'unverified',
+        verification: 'verified',
     },
     'demon-slayer': {
         label: 'Demon Slayer', category: 'Quests', usage: 'once', script: 'quests/demon-slayer.ts', journal: 7334,
