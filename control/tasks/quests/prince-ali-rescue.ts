@@ -78,8 +78,8 @@ async function secureJail(ctx: QuestContext) {
     await recoverNearJail(ctx, !insideJail(ctx));
     if (insideJail(ctx)) return;
     const player = sdk.getState()?.player;
-    if (player && (player.worldX < 3120 || player.worldZ < 3255)) await travel(ctx, 3120, 3260, 1);
-    await travel(ctx, 3130, 3255, 0);
+    if (player && (player.worldX < 3120 || player.worldZ < 3254)) await travel(ctx, 3120, 3260, 1);
+    await travel(ctx, 3130, 3254, 0);
     await walk(ctx, 3128, 3248, 0);
     await walk(ctx, 3128, 3245, 0);
     const door = (await sdk.scanNearbyLocs(8)).find(loc => loc.x === 3128 && loc.z === 3247 &&
@@ -92,7 +92,7 @@ async function retryJailConversation(ctx: QuestContext) {
     const player = ctx.sdk.getState()?.player;
     if (!player?.combat.inCombat) return;
     questPhase('prince-ali-jail-reset', 'Breaking off from the jail guards before trying the conversation again');
-    await travel(ctx, 3130, 3255, 0);
+    await travel(ctx, 3130, 3254, 0);
     await ctx.sdk.waitForCondition(state => !state.player?.combat.inCombat, 12_000);
     await recoverNearJail(ctx, true);
 }
