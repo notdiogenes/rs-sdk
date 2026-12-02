@@ -335,16 +335,17 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
         requireSuccess(result);
         return true;
     }
-    async function loot(target: NearbyNpc) {
+    async function loot(locations: Iterable<{ x: number; z: number }>) {
         phase('hill-giant-loot', 'Collecting Hill Giant drops');
-        const location = { x: target.tileX ?? target.x, z: target.tileZ ?? target.z };
+        const dropTiles = [...locations];
         const candidates = sdk.getGroundItems().filter(item => item.distance <= 7 && item.reachable !== false &&
-            (near(item, location.x, location.z, 3) || item.distance <= 2) &&
+            (item.distance <= 2 || dropTiles.some(tile => near(item, tile.x, tile.z, 3))) &&
             (item.id === bigBones || item.id === natureTalisman || ingredients.test(item.name) || gems.test(item.name)
                 || stackableLoot(item) || equipment.upgrade(item)))
             .sort((a, b) => Number(b.id === bigBones) - Number(a.id === bigBones) || a.distance - b.distance);
         for (const item of candidates) {
-            if (currentPlayer().combat.inCombat || !await recoverHealth()) break;
+            if (currentPlayer().combat.inCombat) return false;
+            if (!await recoverHealth()) break;
             const current = sdk.getGroundItems().find(pile => samePile(pile, item) && pile.reachable !== false);
             if (!current || (sdk.getInventory().length >= 28 && !(stackableLoot(item) && count(item.id)))) continue;
             const result = await withExecutionDeadline(5000, () => bot.pickupItem(current),
@@ -353,6 +354,7 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
             if (result.success && item.id === bigBones) await buryBones();
         }
         await equipBest();
+        return true;
     }
 
     const finishGoal = goal ?? (process.env.RS_PLANNED === '1' ? undefined : defaultGoal);
@@ -363,11 +365,25 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
     await enterDungeon();
     let misses = 0;
     const unavailable = new Map<number, number>();
+    const pendingLoot = new Map<string, { x: number; z: number }>();
     while (true) {
         await buryBones();
+        if (pendingLoot.size) {
+            const combat = currentPlayer().combat;
+            if (!combat.inCombat) {
+                if (await loot(pendingLoot.values())) pendingLoot.clear();
+            } else if ((combat.targetType === 'none' || (combat.targetType === 'npc' &&
+                !sdk.getState()?.nearbyNpcs.some(npc => npc.index === combat.targetIndex && npc.hp !== 0))) &&
+                await recoverHealth()) {
+                // The client can still flag recent damage as combat after the target dies.
+                await sdk.waitForTicks(1);
+                continue;
+            }
+        }
         if (metGoal()) return;
         const healthy = await recoverHealth();
         if (!healthy || sdk.getInventory().length >= 27) {
+            pendingLoot.clear();
             await bank();
             await recoverHealth();
             await enterDungeon();
@@ -437,22 +453,14 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
             index: target.index, elapsedMs: Math.round(performance.now() - started), after: auditFrame(after),
         });
         if (killed) {
-            // The combat flag can outlive a defeated target, or another giant can engage.
-            await sdk.waitForCondition(next => {
-                const p = next.player;
-                return !!p && (p.isDead || p.lifeId !== lifeId || !p.combat.inCombat ||
-                    p.combat.targetType !== 'npc' || p.combat.targetIndex !== target.index);
-            }, 2_000, { expectedTimeout: true }).catch(error => {
-                throwIfExecutionAborted();
-                if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
-            });
+            const x = lastTarget.tileX ?? lastTarget.x;
+            const z = lastTarget.tileZ ?? lastTarget.z;
+            pendingLoot.set(`${x},${z}`, { x, z });
             if (currentPlayer().combat.inCombat) {
                 auditEvent('result', 'hill-giant-loot-deferred', {
-                    index: target.index, reason: 'combat-active', state: auditFrame(sdk.getState()),
+                    index: target.index, reason: 'combat-active', x, z, state: auditFrame(sdk.getState()),
                 });
-                continue;
             }
-            await loot(lastTarget);
         }
     }
 }

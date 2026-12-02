@@ -201,6 +201,7 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
     let attacked = false;
     let tick = 10;
     let combatEndsAt = 0;
+    let combatTicks = 3;
     const advanceTick = () => {
         tick++;
         const update = nextTick;
@@ -349,6 +350,7 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
             return success;
         },
         async pickupItem(item: GroundItem) {
+            expect(player.combat.inCombat).toBe(false);
             calls.push(item.name);
             inventory.push(backpackItem(slot++, item.id, item.name, item.id === 532 ? 'Bury' : 'Wield'));
             loot = loot.filter(pile => pile !== item);
@@ -365,7 +367,7 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
         async attack() {
             attacked = true;
             player.combat = { inCombat: true, targetIndex: npc.index, targetType: 'npc', lastDamageTick: -1 };
-            combatEndsAt = tick + 3;
+            combatEndsAt = tick + combatTicks;
             move(3117, 9843);
             loot = [groundItem(532, 'Big bones'), groundItem(225, 'Limpwurt root'), groundItem(1623, 'Uncut sapphire'),
                 groundItem(1462, 'Nature talisman'), groundItem(561, 'Nature rune'), groundItem(884, 'Iron arrow'),
@@ -376,7 +378,7 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
         },
     };
     return { context: { sdk, bot } as unknown as ScriptContext, calls, entrySteps, inventory, equipment, bank,
-        buried: () => buried, disableKeySpawn: () => { keySpawns = false; } };
+        buried: () => buried, setCombatTicks: (duration: number) => { combatTicks = duration; }, disableKeySpawn: () => { keySpawns = false; } };
 }
 
 for (const keyInBank of [false, true]) {
@@ -719,27 +721,13 @@ test('the tower script recovers when the snapshot expires after an interrupted N
     expect(fixture.listener()).toBeUndefined();
 });
 
-test('Hill Giants continues the plan when combat stays active after a kill', async () => {
+test('Hill Giants picks up and buries Big Bones after the post-kill combat flag clears', async () => {
     const fixture = gameFixture(true);
-    const { sdk } = fixture.context;
-    const wait = sdk.waitForCondition;
-    let waitedAfterKill = false;
-    sdk.waitForCondition = async (predicate, timeout, options) => {
-        if (timeout !== 2_000 || !options?.expectedTimeout) return wait(predicate, timeout, options);
-        const state = sdk.getState()!;
-        const combat = state.player!.combat;
-        combat.inCombat = true;
-        combat.targetIndex = npc.index;
-        expect(predicate(state)).toBe(false);
-        combat.targetIndex = npc.index + 1;
-        expect(predicate(state)).toBe(true);
-        combat.targetIndex = npc.index;
-        waitedAfterKill = true;
-        throw new Error('waitForCondition timed out');
-    };
+    fixture.setCombatTicks(18);
 
     await trainHillGiants(fixture.context, undefined, hillGiantGoal);
-    expect(waitedAfterKill).toBe(true);
-    expect(fixture.calls).not.toContain('Big bones');
-    expect(sdk.getSkill('Attack')?.baseLevel).toBe(93);
+
+    expect(fixture.calls).toContain('Big bones');
+    expect(fixture.buried()).toBe(1);
+    expect(fixture.context.sdk.getSkill('Attack')?.baseLevel).toBe(93);
 });
