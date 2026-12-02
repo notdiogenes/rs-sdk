@@ -123,9 +123,29 @@ async function mineQuestOre(ctx: QuestContext, ore: RegExp, rockIds: readonly nu
         .filter(rock => rockIds.includes(rock.id) && rock.reachable !== false);
     let message = `No reachable rock for ${ore} was found at the Rimmington mine.`;
     for (const rock of rocks) {
-        const mined = await bot.mineRock(rock);
-        if (sdk.findInventoryItem(ore)) return;
-        if (!mined.success) message = mined.message;
+        const player = sdk.getState()?.player;
+        if (!player) throw new Error('No live player position for the Rimmington mine.');
+        const sides = [
+            { x: rock.x + 1, z: rock.z }, { x: rock.x - 1, z: rock.z },
+            { x: rock.x, z: rock.z + 1 }, { x: rock.x, z: rock.z - 1 },
+        ];
+        const distance = (tile: { x: number; z: number }) =>
+            Math.abs(tile.x - player.worldX) + Math.abs(tile.z - player.worldZ);
+        for (const side of sides.sort((first, second) => distance(first) - distance(second))) {
+            if (distance(side) > 0) {
+                if (!await sdk.canRouteToTile(player.level, player.worldX, player.worldZ, side.x, side.z, 50)) continue;
+                const approached = await bot.walkTo(side.x, side.z, 0);
+                if (!approached.success) continue;
+            }
+            const live = (await sdk.scanNearbyLocs(5)).find(candidate =>
+                candidate.x === rock.x && candidate.z === rock.z && rockIds.includes(candidate.id)
+                && candidate.reachable !== false);
+            if (!live) break;
+            const mined = await bot.mineRock(live);
+            if (sdk.findInventoryItem(ore)) return;
+            if (!mined.success) message = `${mined.message} at rock (${live.x}, ${live.z}).`;
+            break;
+        }
     }
     throw new Error(message);
 }
