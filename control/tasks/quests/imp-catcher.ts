@@ -3,7 +3,8 @@ import { questFood } from './quest-combat';
 import { ensureQuestCoins } from './quest-world-supplies';
 import { toolkitFight } from './toolkit-quest';
 import { runScript } from '../../../sdk/runner';
-import { buyQuestSupply, itemNamed, prepareQuestStep, questLog, questPhase, readQuest, talkAt, travel, waitForQuestJournal, type QuestContext } from './shared';
+import type { BotWorldState, NearbyNpc } from '../../../sdk/types';
+import { buyQuestSupply, prepareQuestStep, questLog, questPhase, readQuest, talkAt, travel, waitForQuestJournal, type QuestContext } from './shared';
 import { climbWizardsTower, leaveWizardsTower } from './wizards-tower';
 
 // Route and hand-in adapted from TestingPurposes/rs-stun-toolkit's q-imp.ts.
@@ -18,21 +19,57 @@ const impSites = [
     [[2949, 3350], [2949, 3330], [2953, 3363]],
     [[3222, 3292], [3240, 3307], [3214, 3281]],
 ] as const;
+const huntNoProgressMs = 5 * 60_000;
+const targetRetryTicks = 75;
 
 async function visitImpTile(ctx: QuestContext, [x, z]: readonly [number, number]) {
     try {
         await travel(ctx, x, z, 3);
         return true;
     } catch (error) {
-        if (!(error instanceof Error) || !/same route made no lasting progress|no path|unreachable/i.test(error.message)) throw error;
+        if (!(error instanceof Error) || !/same route made no lasting progress|no path|unreachable|walk timed out/i.test(error.message)) throw error;
         auditEvent('setback', 'imp-site-unreachable', { x, z, message: error.message });
         return false;
     }
 }
 
-async function collectBeads(ctx: QuestContext) {
+async function huntImp(ctx: QuestContext, imp: NearbyNpc) {
+    const { sdk } = ctx;
+    const start = sdk.getState();
+    const startTick = start?.tick ?? 0;
+    const startRevision = start?.revision ?? startTick;
+    const life = start?.player?.lifeId;
+    let engaged = false;
+    let defeated = false;
+    const observe = (state: BotWorldState) => {
+        if (!state.player || state.player.isDead || state.player.lifeId !== life) return;
+        const fresh = state.combatEvents.filter(event => event.sourceType === 'player' && event.targetType === 'npc' &&
+            event.targetIndex === imp.index && (event.observationId === undefined ? event.tick > startTick :
+                event.observationId > startRevision));
+        const combat = state.player.combat;
+        engaged ||= (combat.inCombat && combat.targetType === 'npc' && combat.targetIndex === imp.index) ||
+            fresh.some(event => event.type === 'damage_dealt' && event.damage > 0);
+        defeated ||= fresh.some(event => event.type === 'kill') ||
+            (engaged && state.nearbyNpcs.some(npc => npc.index === imp.index && npc.id === imp.id && npc.hp === 0));
+    };
+    const unsubscribe = sdk.onStateUpdate(observe);
+    try {
+        await toolkitFight(ctx, imp, () => defeated);
+        return defeated;
+    } catch (error) {
+        if (!(error instanceof Error) || !/^(?:Cannot reach Imp(?::|$)|Imp (?:disappeared|no longer visible)|Timed out fighting Imp\.$)/i.test(error.message)) throw error;
+        const player = sdk.getState()?.player;
+        if (!player || player.isDead || player.lifeId !== life) throw error;
+        auditEvent('setback', 'imp-target-unavailable', { index: imp.index, x: imp.x, z: imp.z, message: error.message });
+        return false;
+    } finally {
+        unsubscribe();
+    }
+}
+
+export async function collectBeads(ctx: QuestContext) {
     const { bot, sdk } = ctx;
-    const missing = () => beads.filter(({ name }) => !sdk.findInventoryItem(itemNamed(name)));
+    const missing = () => beads.filter(({ id }) => !sdk.getInventory().some(item => item.id === id));
     if (!missing().length) return;
     const weapon = /(?:sword|axe|scimitar|mace|dagger)$/i;
     const keep = /^(?:.* bead|.* sword|.* axe|.* dagger|coins|bread|cooked meat)$/i;
@@ -53,15 +90,32 @@ async function collectBeads(ctx: QuestContext) {
         if (carried) await bot.equipItem(carried);
     }
     const life = sdk.getState()!.player!.lifeId;
+    let lastProgress = Date.now();
+    let latestBeads = beads.length - missing().length;
+    const checkHunt = () => {
+        const state = sdk.getState();
+        const player = state?.player;
+        if (!player || player.isDead || player.lifeId !== life) throw new Error('Lost the active player while gathering beads.');
+        const remaining = missing();
+        const held = beads.length - remaining.length;
+        if (held > latestBeads) lastProgress = Date.now();
+        latestBeads = held;
+        if (remaining.length && Date.now() - lastProgress >= huntNoProgressMs) {
+            throw new Error(`No imp defeats or bead pickups for 5 minutes. Still missing ${remaining.map(item => item.name).join(', ')}.`);
+        }
+        return player;
+    };
     const collectDrop = async () => {
         const ids = missing().map(item => item.id);
         const drop = (await sdk.scanGroundItems(11)).find(item => ids.includes(item.id) && item.reachable !== false);
         if (!drop) return;
         await bot.pickupItem(drop);
-        if (sdk.findInventoryItem(itemNamed(drop.name))) auditEvent('milestone', 'imp-bead-acquired', { id: drop.id, name: drop.name });
+        if (sdk.getInventory().some(item => item.id === drop.id)) auditEvent('milestone', 'imp-bead-acquired', { id: drop.id, name: drop.name });
     };
-    for (let pass = 0; pass < 6 && missing().length; pass++) {
+    const retryAfter = new Map<number, number>();
+    while (missing().length) {
         for (const site of impSites) {
+            checkHunt();
             if (!await visitImpTile(ctx, site[0])) continue;
             let idle = 0;
             let spot = 0;
@@ -69,9 +123,7 @@ async function collectBeads(ctx: QuestContext) {
             for (let attempt = 0; attempt < 110 && missing().length && idle < 18; attempt++) {
                 await collectDrop();
                 if (!missing().length) return;
-                const state = sdk.getState();
-                const player = state?.player;
-                if (!player || player.isDead || player.lifeId !== life) throw new Error('Lost the active player while gathering beads.');
+                const player = checkHunt();
                 if (player.hp <= 4) {
                     const food = sdk.findInventoryItem(questFood);
                     if (food) await bot.eatFood(food);
@@ -87,19 +139,18 @@ async function collectBeads(ctx: QuestContext) {
                     questPhase('imp-hunt', { missing: remaining }, `Hunting imps for ${needs.toLowerCase()}`);
                     lastMissing = needs;
                 }
-                const imp = sdk.getNearbyNpcs().filter(npc => npc.id === 708 && npc.hp !== 0 && !npc.inCombat && npc.reachable !== false)
+                const tick = sdk.getState()?.tick ?? 0;
+                const imp = sdk.getNearbyNpcs().filter(npc => npc.id === 708 && npc.hp !== 0 && !npc.inCombat && npc.reachable !== false &&
+                    (retryAfter.get(npc.index) ?? 0) <= tick)
                     .sort((a, b) => a.distance - b.distance)[0];
-                if (imp) {
-                    try {
-                        await toolkitFight(ctx, imp);
-                    } catch (error) {
-                        if (!(error instanceof Error) || !/^Imp (?:disappeared|no longer visible)/i.test(error.message)) throw error;
-                        auditEvent('setback', 'imp-target-disappeared', { index: imp.index, x: imp.x, z: imp.z, message: error.message });
-                    }
+                if (imp && await huntImp(ctx, imp)) {
+                    lastProgress = Date.now();
+                    retryAfter.delete(imp.index);
                     await sdk.waitForTicks(3);
                     await collectDrop();
                     idle = 0;
                 } else {
+                    if (imp) retryAfter.set(imp.index, (sdk.getState()?.tick ?? tick) + targetRetryTicks);
                     idle++;
                     if (idle % 4 === 0) {
                         spot = (spot + 1) % site.length;
@@ -110,11 +161,11 @@ async function collectBeads(ctx: QuestContext) {
             }
             if (!missing().length) return;
         }
+        await sdk.waitForTicks(7);
     }
-    throw new Error(`Still missing ${missing().map(item => item.name).join(', ')} after hunting at the mapped imp sites.`);
 }
 
-const result = await runScript(async ctx => {
+async function impCatcher(ctx: QuestContext) {
     const { bot, sdk } = ctx;
     await sdk.waitForReady();
     questPhase('quest-journal-preflight', 'Checking the quest journal');
@@ -143,9 +194,12 @@ const result = await runScript(async ctx => {
     questPhase('imp-leave-tower', 'Returning to the ground floor of the Wizards’ Tower');
     await bot.closeInterface();
     await leaveWizardsTower(ctx);
-}, { printState: false, timeout: 2_700_000 });
+}
 
-if (!result.success) {
-    questLog('quest-failed', { quest, error: result.error?.message });
-    process.exitCode = 1;
+if (import.meta.main) {
+    const result = await runScript(impCatcher, { printState: false });
+    if (!result.success) {
+        questLog('quest-failed', { quest, error: result.error?.message });
+        process.exitCode = 1;
+    }
 }
