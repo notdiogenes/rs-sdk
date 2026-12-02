@@ -2,7 +2,7 @@ import { continueDialog, groundItem, prepareQuestStep, questPhase, talk, talkAt,
 import { collectPasteIngredients } from './prince-ali-paste';
 import { collectPrinceSupply } from './prince-ali-supplies';
 import { ensureQuestCoins } from './quest-world-supplies';
-import { runToolkitQuest, toolkitFight, toolkitJournal, toolkitLoc } from './toolkit-quest';
+import { runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 import { collectWool, spinWool } from './wool';
 
 // Disguise, key and jail sequence adapted from the Stun Toolkit's q-prince-ali-rescue.ts.
@@ -15,10 +15,15 @@ const key = { name: 'Bronze key', id: 2418, count: 1 };
 const wig = { name: 'Wig', id: 2421, count: 1 };
 const blondWig = { name: 'Wig', id: 2419, count: 1 };
 const paste = { name: 'Paste', id: 2424, count: 1 };
-const keep = /^(soft clay|clay|copper ore|tin ore|bronze bar|.* pickaxe|.* sword|.* longsword|ball of wool|wool|shears|onion|yellow dye|pink skirt|redberries|pot of flour|pot|grain|bucket|jug|bucket of water|jug of water|ashes|tinderbox|logs|bronze axe|beer|rope|coins|key print|bronze key|wig|paste|lobster|swordfish|shark|salmon|trout|cooked meat|cooked chicken|cake|2\/3 cake|slice of cake|bread|tuna)$/i;
+const keep = /^(soft clay|clay|copper ore|tin ore|bronze bar|.* pickaxe|.* sword|.* longsword|ball of wool|wool|shears|onion|yellow dye|pink skirt|redberries|pot of flour|pot|grain|bucket|jug|bucket of water|jug of water|ashes|tinderbox|logs|bronze axe|beer|rope|coins|key print|bronze key|wig|paste|lobster|swordfish|shark|salmon|trout|cooked meat|cooked chicken|cake|2\/3 cake|slice of cake|bread|tuna|cabbage)$/i;
 
 const inJail = (x: number, z: number) => x >= 3121 && x <= 3130 && z >= 3240 && z <= 3246;
-const canFightJailGuard = ({ sdk }: QuestContext) => (sdk.getState()?.player?.combatLevel ?? 0) >= 26;
+const insideJail = ({ sdk }: QuestContext) => {
+    const p = sdk.getState()?.player;
+    return !!p && inJail(p.worldX, p.worldZ);
+};
+const jailFood = (item: ReturnType<QuestContext['sdk']['getInventory']>[number]) =>
+    item.optionsWithIndex.some(option => /^eat$/i.test(option.text));
 const inCell = ({ sdk }: QuestContext) => {
     const p = sdk.getState()?.player;
     return !!p && inJail(p.worldX, p.worldZ) && p.worldX <= 3125 && p.worldZ <= 3243;
@@ -34,29 +39,48 @@ async function leaveCell(ctx: QuestContext) {
     await ctx.sdk.waitForCondition(() => !inCell(ctx), 8_000);
 }
 
-async function secureJail(ctx: QuestContext) {
+async function recoverNearJail(ctx: QuestContext, beforeEntry = false) {
     const { bot, sdk } = ctx;
     const player = sdk.getState()?.player;
-    if (!canFightJailGuard(ctx) && player && player.hp < Math.min(player.maxHp, 7)) {
-        questPhase('prince-ali-jail-recover', 'Retreating from the jail guards to recover health');
-        await travel(ctx, 3109, 3261, 2);
-        await sdk.waitForCondition(state => (state.player?.hp ?? 0) >= Math.min(player.maxHp, 7), 250_000);
+    if (!player || inCell(ctx)) return;
+    if (!beforeEntry && Math.max(Math.abs(player.worldX - 3128), Math.abs(player.worldZ - 3245)) > 16) return;
+    const reserve = Math.min(player.maxHp, beforeEntry ? 12 : 8);
+    for (let attempt = 0; attempt < 12 && (sdk.getState()?.player?.hp ?? 0) < reserve; attempt++) {
+        const food = sdk.getInventory().find(jailFood);
+        if (!food || !(await bot.eatFood(food)).success) break;
     }
-    const weapon = sdk.findInventoryItem(/^(?:adamant longsword|bronze sword|bronze axe)$/i);
-    if (weapon && !sdk.findEquipmentItem(/sword|axe|scimitar|mace|dagger/i)) await bot.equipItem(weapon);
-    await walk(ctx, 3128, 3245, 0);
-    for (let attempt = 0; attempt < 3; attempt++) {
-        const door = (await sdk.scanNearbyLocs(8)).find(loc => loc.id === 1537 && loc.x === 3128 && loc.z === 3247);
-        if (!door) break;
-        await bot.interactLoc(door);
+    if ((sdk.getState()?.player?.hp ?? 0) >= reserve) return;
+    questPhase('prince-ali-jail-recover', 'Retreating from the jail guards to recover health');
+    await travel(ctx, 3110, 3264, 2);
+    await sdk.waitForCondition(state => (state.player?.hp ?? 0) >= reserve, 480_000);
+}
+
+async function gatherJailFood(ctx: QuestContext) {
+    const { bot, sdk } = ctx;
+    const carried = () => sdk.getInventory().filter(jailFood).length;
+    const reserve = 8;
+    if (carried() >= reserve) return;
+    questPhase('prince-ali-jail-food', 'Picking cabbages for the jail approach');
+    await prepareQuestStep(ctx, { keep, slots: reserve - carried() });
+    await travel(ctx, 3053, 3295, 2);
+    for (let attempt = 0; attempt < 36 && carried() < reserve; attempt++) {
+        const cabbage = (await sdk.scanNearbyLocs(12)).filter(loc => loc.id === 1161 && loc.reachable !== false)
+            .sort((a, b) => a.distance - b.distance)[0];
+        if (cabbage) await bot.interactLoc(cabbage, /^pick$/i);
         await sdk.waitForTicks(2);
     }
-    if (!canFightJailGuard(ctx)) return;
-    for (let attempt = 0; attempt < 4; attempt++) {
-        const guard = sdk.getNearbyNpcs().find(npc => npc.id === 917 && npc.hp !== 0 && inJail(npc.x, npc.z) && npc.reachable !== false);
-        if (!guard) return;
-        await toolkitFight(ctx, guard);
-    }
+    if (carried() < reserve) throw new Error('Could not gather enough food for the jail approach.');
+}
+
+async function secureJail(ctx: QuestContext) {
+    const { bot, sdk } = ctx;
+    await recoverNearJail(ctx, !insideJail(ctx));
+    if (insideJail(ctx)) return;
+    await walk(ctx, 3128, 3245, 0);
+    const door = (await sdk.scanNearbyLocs(8)).find(loc => loc.x === 3128 && loc.z === 3247 &&
+        loc.optionsWithIndex.some(option => /^close$/i.test(option.text)));
+    if (door) await bot.interactLoc(door, /^close$/i);
+    await walk(ctx, 3125, 3246, 0);
 }
 
 async function reachKeli(ctx: QuestContext) {
@@ -81,6 +105,7 @@ await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
     const ready = /deal with the Guard/i;
     const got = (id: number) => sdk.getInventory().find(item => item.id === id);
     const bank = { keep, beforeBank: () => leaveCell(ctx) };
+    await recoverNearJail(ctx);
     let text = await journalPage();
     if (!saved.test(text)) {
         if (!text) {
@@ -178,6 +203,7 @@ await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
                 if (!got(print.id)) {
                     questPhase('prince-ali-key-imprint', 'Taking an impression of Lady Keli’s key');
                     await collectPrinceSupply(ctx, 'clay', bank);
+                    await gatherJailFood(ctx);
                     for (let attempt = 0; attempt < 3 && !got(print.id); attempt++) {
                         await secureJail(ctx);
                         await reachKeli(ctx);
@@ -200,28 +226,28 @@ await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
             text = await journalPage();
         }
 
-        if (!guardDrunk.test(text)) {
+        const keli = /^lady keli$/i;
+        const drinkNeeded = !guardDrunk.test(text);
+        if (!inCell(ctx)) {
+            if (drinkNeeded) await collectPrinceSupply(ctx, 'beer', bank);
+            await collectPrinceSupply(ctx, 'rope', bank);
+            await gatherJailFood(ctx);
+            await recoverNearJail(ctx, !insideJail(ctx));
+        }
+        if (drinkNeeded) {
             questPhase('prince-ali-joe', 'Distracting Joe with three beers');
-            await collectPrinceSupply(ctx, 'beer', bank);
             await walk(ctx, 3128, 3248, 1);
             const joe = sdk.findNearbyNpc(/^joe$/i);
             if (!joe || inJail(joe.x, joe.z)) await secureJail(ctx);
-            else {
-                const guard = sdk.getNearbyNpcs().find(npc => npc.id === 917 && npc.reachable !== false && npc.distance <= 4);
-                if (guard && canFightJailGuard(ctx)) await toolkitFight(ctx, guard);
-            }
             await talk(ctx, /^joe$/i, [/i have some beer here, fancy one/i]);
             text = await journalPage();
             if (!guardDrunk.test(text)) throw new Error('Joe did not finish all three beers.');
         }
 
-        const keli = /^lady keli$/i;
         if (!inCell(ctx)) {
             await secureJail(ctx);
             if (!/I can now free Prince Ali/i.test(text) || sdk.findNearbyNpc(keli)) {
                 questPhase('prince-ali-tie-keli', 'Tying up Lady Keli before opening the cell');
-                await collectPrinceSupply(ctx, 'rope', bank);
-                await secureJail(ctx);
                 await sdk.waitForCondition(state => state.nearbyNpcs.some(npc => keli.test(npc.name)), 30_000);
                 await reachKeli(ctx);
                 const tied = await bot.useItemOnNpc(/^rope$/i, keli);
@@ -231,6 +257,7 @@ await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
         }
         questPhase('prince-ali-free', 'Unlocking the cell and giving Prince Ali his disguise');
         if (!inCell(ctx)) {
+            await secureJail(ctx);
             await walk(ctx, 3123, 3244, 0);
             const carried = got(key.id);
             if (!carried) throw new Error('The key to Prince Ali’s cell is missing.');
