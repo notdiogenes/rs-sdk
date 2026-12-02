@@ -302,12 +302,36 @@ async function touristTrap(ctx: QuestContext) {
         if (!holding(metal.id)) await captain(false);
         await enterDesert();
         await clearCampGear(false);
-        await travelToTouristTrapCamp(ctx, 3271, 3029, 1);
+        if (!near(...campGate, 4)) await travelToTouristTrapCamp(ctx, 3271, 3029, 1);
         if (inside()) return;
         phase('camp-entry', 'Opening the mining camp gate');
-        await bot.interactLoc(await loc(...campGate, [2673, 2674]), 'Open');
-        await dialog();
-        if (!await wait(inside)) throw new Error('The metal key did not take the player into the mining camp.');
+        // The gate script moves through the wall only when the player is
+        // already aligned on the gate's x-axis. A click from the west can
+        // stop on the gate tile, even though it used the key successfully.
+        for (const [id, gateZ] of [[2673, 3029], [2674, 3028]] as const) {
+            requireLife();
+            if (inside()) return;
+            const aligned = () => level() === 0 && x() === campGate[0] && z() === gateZ;
+            if (!aligned()) await sdk.sendWalk(campGate[0], gateZ);
+            if (!await wait(aligned, 4000)) continue;
+            const findGate = async () => (await sdk.scanNearbyLocs(4)).find(entry =>
+                entry.id === id && entry.level === 0 && entry.x === campGate[0] && entry.z === gateZ);
+            let gate = await findGate();
+            if (!gate) {
+                await sdk.waitForTicks(4);
+                gate = await findGate();
+            }
+            if (!gate || !aligned()) continue;
+            const open = gate.optionsWithIndex.find(option => /^open$/i.test(option.text));
+            if (!open) continue;
+            await sdk.sendInteractLoc(gate.x, gate.z, gate.id, open.opIndex);
+            if (await wait(inside, 5000)) {
+                await dialog();
+                auditEvent('check', 'tourist-trap-camp-gate', { outcome: 'complete', gate: id, position: { x: x(), z: z(), level: level() } });
+                return;
+            }
+        }
+        throw new Error(`Could not cross the mining camp gate with the metal key from (${x()}, ${z()}).`);
     }
 
     async function disengage(tx: number, tz: number) {
