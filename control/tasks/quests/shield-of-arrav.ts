@@ -1,5 +1,5 @@
 import { hostedBotName } from '../../hosted-bot';
-import { changeFloor, continueDialog, itemNamed, lootFromNpc, prepareQuestStep, questPhase, talkAt, walk, type QuestContext } from './shared';
+import { changeFloor, continueDialog, itemNamed, lootFromNpc, prepareQuestStep, questPhase, talkAt, talkToReldo, walk, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitFight, toolkitJournal, toolkitLoc, toolkitSupplies } from './toolkit-quest';
 
 // Both gang routes and meeting points are adapted from the Stun Toolkit's q-shield-of-arrav.ts.
@@ -77,7 +77,6 @@ async function phoenix(ctx: QuestContext, partner: RegExp, text: string) {
     const { bot, sdk } = ctx;
     const has = (id: number) => count(ctx, id) > 0;
     if (has(items.certificate)) return;
-    const reldo = (choices: RegExp[] = []) => talkAt(ctx, 3209, 3495, /^reldo$/i, choices);
     if (!has(items.key)) await prepareQuestStep(ctx, { keep, beforeBank: () => leaveHideout(ctx), withdraw: [{ name: 'Weapon store key', id: items.key, count: 1 }] });
     if (!has(items.key)) {
         if (!/Baraek told me|I spoke to Straven/i.test(text)) {
@@ -86,7 +85,7 @@ async function phoenix(ctx: QuestContext, partner: RegExp, text: string) {
             if (!/Reldo told me that the fur trader/i.test(text)) {
                 if (!has(items.book) && !/I read about a valuable shield/i.test(text)) {
                     await prepareQuestStep(ctx, { keep, slots: 1 });
-                    if (!/Reldo says there is a quest/i.test(text)) await reldo([/i.m in search of a quest/i]);
+                    if (!/Reldo says there is a quest/i.test(text)) await talkToReldo(ctx, [/i.m in search of a quest/i]);
                     await walk(ctx, 3212, 3493, 1);
                     await bot.interactLoc(await toolkitLoc(ctx, 3212, 3493, [2402]), 2);
                     await continueDialog(ctx);
@@ -99,7 +98,7 @@ async function phoenix(ctx: QuestContext, partner: RegExp, text: string) {
                     await sdk.waitForCondition(state => !!state.interface?.isOpen, 8000);
                     await bot.closeInterface();
                 }
-                await reldo();
+                await talkToReldo(ctx);
             }
             await toolkitSupplies(ctx, [{ name: 'Coins', count: 20, stackable: true }], { keep });
             await talkAt(ctx, 3218, 3435, /^baraek$/i, [/where i can find the phoenix gang/i, /have 20 gold coins/i]);

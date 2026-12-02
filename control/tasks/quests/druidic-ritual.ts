@@ -1,5 +1,6 @@
 import { runScript } from '../../../sdk/runner';
 import { reportTaskActivity } from '../../dashboard-task-activity';
+import { questFood } from './quest-combat';
 import { prepareQuestStep, changeFloor, equipQuestSword, itemNamed, journalText, lootFromNpc, questLoc, questLog, questPhase, waitForQuestJournal, readQuest, talkAt, walk } from './shared';
 
 const quest = 'Druidic Ritual';
@@ -10,6 +11,8 @@ const meats = [
     ['Raw chicken', 'Enchanted chicken', /^chicken$/i, 3228, 3298],
     ['Raw beef', 'Enchanted beef', /^cow$/i, 3243, 3295],
 ] as const;
+const food = new RegExp(`${questFood.source}|^shrimps$`, 'i');
+const keep = new RegExp(`^(?:raw (?:bear meat|rat meat|chicken|beef)|enchanted (?:bear|rat|chicken|beef)|adamant longsword)$|${food.source}`, 'i');
 
 const result = await runScript(async ctx => {
     const { bot, sdk } = ctx;
@@ -19,8 +22,17 @@ const result = await runScript(async ctx => {
     questPhase('quest-prepare', 'Preparing for Druidic Ritual');
     if (readQuest(ctx, journal) === 'complete') { questLog('quest-already-complete', { quest }); return; }
     const inDungeon = () => (sdk.getState()?.player?.worldZ ?? 0) >= 9700;
+    const heal = async () => {
+        for (let attempt = 0; attempt < 3; attempt++) {
+            const player = sdk.getState()?.player;
+            const item = sdk.findInventoryItem(food);
+            if (!item || !player || player.isDead || player.hp > Math.max(7, Math.floor(player.maxHp * 0.6))) return;
+            if (!(await bot.eatFood(item)).success) return;
+        }
+    };
     const dungeonExit = async () => {
         if (!inDungeon()) return;
+        await heal();
         await walk(ctx, 2884, 9797, 3);
         await changeFloor(ctx, 'up', 2884, 9797);
     };
@@ -58,7 +70,7 @@ const result = await runScript(async ctx => {
             await townExit();
             questPhase('druidic-gather-meats', 'Gathering raw meat for Sanfew');
             await prepareQuestStep(ctx, {
-                slots: missing.length, keep: /^(?:raw (?:bear meat|rat meat|chicken|beef)|enchanted (?:bear|rat|chicken|beef)|adamant longsword)$/i,
+                slots: missing.length, keep,
                 bank: [2946, 3369],
             });
             await equipQuestSword(ctx);
@@ -74,19 +86,22 @@ const result = await runScript(async ctx => {
                 await walk(ctx, 2884, 3397, 2);
                 await changeFloor(ctx, 'down', 2884, 3397);
             }
+            await heal();
             await walk(ctx, 2888, 9831, 1);
             for (let attempt = 0; attempt < 7; attempt++) {
                 const cauldron = await questLoc(ctx, /^cauldron of thunder$/i);
                 if (cauldron.reachable) break;
                 const door = await questLoc(ctx, /door/i, /^open$/i);
                 await bot.interactLoc(door, /^open$/i);
-                if (sdk.getState()?.player?.combat.inCombat) {
-                    await sdk.waitForCondition(s => !!s.player && !s.player.combat.inCombat, 25_000).catch(() => null);
+                for (let wait = 0; wait < 20 && sdk.getState()?.player?.combat.inCombat; wait++) {
+                    await heal();
+                    await sdk.waitForTicks(3);
                 }
                 await sdk.waitForTicks(2);
             }
             for (const [raw, charged] of meats) {
                 if (has(charged)) continue;
+                await heal();
                 const cauldron = await questLoc(ctx, /^cauldron of thunder$/i);
                 await bot.useItemOnLoc(itemNamed(raw), cauldron);
                 await sdk.waitForCondition(() => has(charged), 12_000);

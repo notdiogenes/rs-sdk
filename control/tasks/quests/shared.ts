@@ -299,6 +299,20 @@ export async function talkAt(ctx: QuestContext, x: number, z: number, name: RegE
     await talk(ctx, name, choices);
 }
 
+export async function talkToReldo(ctx: QuestContext, choices: RegExp[] = []) {
+    const player = ctx.sdk.getState()?.player;
+    if (player?.level === 0 && player.worldZ < 3449) {
+        // Approach the palace from the east side of the Varrock square walls.
+        if (player.worldX >= 3210 && player.worldX <= 3214 && player.worldZ >= 3437) {
+            await travel(ctx, 3212, 3437, 0);
+        }
+        await travel(ctx, 3225, 3437, 0);
+        await travel(ctx, 3225, 3449, 0);
+        await travel(ctx, 3212, 3455, 0);
+    }
+    await talkAt(ctx, 3209, 3495, /^reldo$/i, choices, 10_000);
+}
+
 export async function buyQuestSupply({ bot, sdk }: QuestContext, shopkeeper: RegExp, name: string, maximum: number) {
     const opened = await bot.openShop(shopkeeper);
     if (!opened.success) throw new Error(opened.message);

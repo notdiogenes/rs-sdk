@@ -111,12 +111,14 @@ export const activityCatalog = {
     },
     'ernest-the-chicken': {
         label: 'Ernest the Chicken', category: 'Quests', usage: 'once', script: 'quests/ernest-the-chicken.ts', journal: 7339,
+        verification: 'verified',
     },
     'goblin-diplomacy': {
         label: 'Goblin Diplomacy', category: 'Quests', usage: 'once', script: 'quests/goblin-diplomacy.ts', journal: 7338,
     },
     'druidic-ritual': {
         label: 'Druidic Ritual', category: 'Quests', usage: 'once', script: 'quests/druidic-ritual.ts', journal: 7355,
+        verification: 'verified',
     },
     'dwarf-cannon': {
         label: 'Dwarf Cannon', category: 'Quests', usage: 'once', script: 'quests/dwarf-cannon.ts', journal: 7356,

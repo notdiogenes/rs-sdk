@@ -57,7 +57,6 @@ async function completeErnest(ctx: QuestContext) {
     questPhase('quest-journal-preflight', 'Checking the quest journal');
     await waitForQuestJournal(ctx, journal, 'available', 15_000);
     questPhase('quest-prepare', 'Preparing for Ernest the Chicken');
-    if (readQuest(ctx, journal) === 'complete') { questLog('quest-already-complete', { quest }); return; }
     const has = (name: string) => !!sdk.findInventoryItem(itemNamed(name));
     const top = () => sdk.getState()?.player?.level ?? 0;
     const heal = async () => {
@@ -74,6 +73,19 @@ async function completeErnest(ctx: QuestContext) {
             await changeFloor(ctx, 'down', 3108, 3364, 1);
         }
     };
+    const player = sdk.getState()?.player;
+    const professorChoices = [/looking for a guy called ernest/i, /change him back this instant/i];
+    const resumedProfessorDialogue = player?.level === 2 && Math.max(Math.abs(player.worldX - 3110), Math.abs(player.worldZ - 3367)) <= 5 &&
+        sdk.getDialog()?.isOpen === true;
+    if (resumedProfessorDialogue) await continueDialog(ctx, professorChoices);
+    if (readQuest(ctx, journal) === 'complete') {
+        if (resumedProfessorDialogue) {
+            await bot.closeInterface();
+            await leaveFloors();
+        }
+        questLog('quest-already-complete', { quest });
+        return;
+    }
     const enterMidFloor = async () => {
         await walk(ctx, 3108, 3363, 2);
         await changeFloor(ctx, 'up', 3108, 3363);
@@ -84,7 +96,7 @@ async function completeErnest(ctx: QuestContext) {
             await walk(ctx, 3104, 3362, 2);
             await changeFloor(ctx, 'up', 3104, 3362, 1);
         }
-        await talkAt(ctx, 3110, 3367, /^professor oddenstein$/i, [/looking for a guy called ernest/i, /change him back this instant/i]);
+        await talkAt(ctx, 3110, 3367, /^professor oddenstein$/i, professorChoices);
     };
     const prepare = (slots: number) => prepareQuestStep(ctx, { slots, keep, beforeBank: leaveFloors });
     questPhase('ernest-start', 'Looking for Ernest at Draynor Manor');
@@ -187,7 +199,13 @@ async function completeErnest(ctx: QuestContext) {
     }
     questPhase('ernest-deliver', 'Bringing the machine parts to Professor Oddenstein');
     await professor();
+    for (let attempt = 0; attempt < 3 && readQuest(ctx, journal) !== 'complete'; attempt++) {
+        const handoff = await sdk.waitForCondition(state => state.questJournal?.[journal] === 'complete' || state.dialog.isOpen,
+            5_000).catch(() => null);
+        if (handoff?.dialog.isOpen) await continueDialog(ctx);
+    }
     await waitForQuestJournal(ctx, journal, 'complete', 12_000);
+    await continueDialog(ctx);
     await bot.closeInterface();
     await leaveFloors();
     const exit = (await sdk.scanNearbyLocs(20)).find(loc => loc.id === 136);
