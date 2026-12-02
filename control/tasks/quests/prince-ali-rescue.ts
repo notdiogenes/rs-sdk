@@ -1,4 +1,4 @@
-import { continueDialog, groundItem, prepareQuestStep, questPhase, talk, talkAt, travel, walk, type QuestContext } from './shared';
+import { buyQuestSupply, continueDialog, groundItem, prepareQuestStep, questPhase, talk, talkAt, travel, walk, type QuestContext } from './shared';
 import { collectPasteIngredients } from './prince-ali-paste';
 import { runToolkitQuest, toolkitFight, toolkitJournal, toolkitLoc, toolkitSupplies } from './toolkit-quest';
 import { collectWool, spinWool } from './wool';
@@ -137,12 +137,30 @@ await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
             await talkAt(ctx, 3086, 3259, /^aggie$/i, [/could you think of a way to make skin paste/i, /yes please.*mix me some skin paste/i]);
             if (!got(paste.id)) throw new Error('Aggie did not give the skin paste.');
         }
-        if (sdk.findEquipmentItem(/^pink skirt$/i) && !sdk.findInventoryItem(/^pink skirt$/i)) {
+        const pinkSkirt = /^pink skirt$/i;
+        if (sdk.findEquipmentItem(pinkSkirt) && !sdk.findInventoryItem(pinkSkirt)) {
             await prepareQuestStep(ctx, { ...bank, slots: 1 });
-            const action = await bot.unequipItem(/^pink skirt$/i);
+            const action = await bot.unequipItem(pinkSkirt);
             if (!action.success) throw new Error(action.message);
+            await sdk.waitForCondition(() => !!sdk.findInventoryItem(pinkSkirt), 8_000);
         }
-        await toolkitSupplies(ctx, [supplies.skirt], bank);
+        await prepareQuestStep(ctx, { ...bank, withdraw: [supplies.skirt] });
+        if (!sdk.findInventoryItem(pinkSkirt)) {
+            questPhase('prince-ali-buy-skirt', 'Buying a pink skirt from Thessalia in Varrock');
+            const maxPrice = 5;
+            const coins = () => sdk.countInventoryItems(/^coins$/i);
+            const reserve = got(key.id) ? 0 : supplies.coins.count;
+            await prepareQuestStep(ctx, {
+                ...bank,
+                slots: 1 + Number(coins() === 0),
+                withdraw: [{ ...supplies.coins, count: reserve + maxPrice }],
+            });
+            if (coins() <= reserve) throw new Error('Need coins to buy a pink skirt from Thessalia.');
+            await leaveCell(ctx);
+            await travel(ctx, 3204, 3417, 2);
+            await buyQuestSupply(ctx, /^thessalia$/i, supplies.skirt.name, Math.min(maxPrice, coins() - reserve));
+            await sdk.waitForCondition(() => !!sdk.findInventoryItem(pinkSkirt), 8_000);
+        }
 
         if (!got(key.id)) {
             questPhase('prince-ali-copy-key', 'Checking with Leela for the prince’s cell key');
