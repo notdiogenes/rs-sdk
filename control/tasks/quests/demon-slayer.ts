@@ -159,9 +159,14 @@ await runToolkitQuest('Demon Slayer', journal, async ctx => {
                 await changeFloor(ctx, 'up', 3103, 3159, 2);
             }
             for (let attempt = 0; attempt < 3 && !has(2399); attempt++) {
+                const carriedBones = sdk.countInventoryItems(/^bones$/i);
                 await talkAt(ctx, 3112, 3162, /^(?:wizard )?traiborn$/i, [/i need to get a key given to you by sir prysin/i,
                     /well, have you got any keys knocking around/i, /i.ll get the bones for you/i], 10_000);
-                await sdk.waitForCondition(() => has(2399), 5_000).catch(() => null);
+                // Traiborn takes one bone per tick before starting the key dialogue.
+                await sdk.waitForCondition(() => has(2399) || !!sdk.getDialog()?.isOpen,
+                    7_000 + carriedBones * 600).catch(() => null);
+                if (sdk.getDialog()?.isOpen) await continueDialog(ctx);
+                if (!has(2399)) await sdk.waitForCondition(() => has(2399), 5_000).catch(() => null);
             }
             if (!has(2399)) throw new Error('Wizard Traiborn did not give his key.');
         }
