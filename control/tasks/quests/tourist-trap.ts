@@ -2,6 +2,7 @@ import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood, questSkill, withQuestProtection } from './quest-combat';
 import { changeFloor, continueDialog, questLog, questPhase, readQuest, travel, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitJournal } from './toolkit-quest';
+import { travelToTouristTrapCamp } from './tourist-trap-camp-route';
 import { touristTrapStage } from './tourist-trap-progress';
 import { captainFight, desertClothes, slaveClothes, touristSupplies } from './tourist-trap-supplies';
 
@@ -295,8 +296,9 @@ async function touristTrap(ctx: QuestContext) {
         if (!holding(metal.id)) await captain(false);
         await enterDesert();
         await clearCampGear(false);
-        await travel(ctx, 3271, 3029, 1);
+        await travelToTouristTrapCamp(ctx, 3271, 3029, 1);
         if (inside()) return;
+        phase('camp-entry', 'Opening the mining camp gate');
         await bot.interactLoc(await loc(...campGate, [2673, 2674]), 'Open');
         await dialog();
         if (!await wait(inside)) throw new Error('The metal key did not take the player into the mining camp.');
@@ -321,7 +323,8 @@ async function touristTrap(ctx: QuestContext) {
             await bot.eatFood(food);
         }
         await enterDesert();
-        await travel(ctx, 3270, 3029, 2);
+        await travelToTouristTrapCamp(ctx, 3270, 3029, 2);
+        phase('captain', 'Confronting the Mercenary Captain');
         if (first && !player()?.combat.inCombat) {
             await speak(830, 3270, 3029, [/^Wow! A real captain/i, /love to work for a tough guy/i,
                 /do something for a strong Captain/i, /Sorry Sir, I don't think I can do that/i, /can't fight his own battles/i]);
