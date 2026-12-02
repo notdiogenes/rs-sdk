@@ -5,7 +5,7 @@ import type { LastActivity } from './dashboard-last-activity';
 const event = 'fleet-activity';
 
 function validLabel(label: unknown): label is string {
-    return typeof label === 'string' && /^[\p{L}\p{N}][\p{L}\p{N} .’'-]{0,95}$/u.test(label);
+    return typeof label === 'string' && /^[\p{L}\p{N}][\p{L}\p{N} .’'—-]{0,95}$/u.test(label);
 }
 
 export function taskActivityLabel(entry: { kind?: unknown; name?: unknown; label?: unknown }): string | undefined {
