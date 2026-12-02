@@ -118,6 +118,11 @@ test.each([
             state.questJournal![8438] = 'complete';
         }
         state.questJournal![journal] = 'in-progress';
+        if (task === 'prince-ali-rescue') {
+            expect(nextWork(step!, state)).toMatchObject({ task: 'train-hitpoints', inserted: true,
+                finish: { type: 'level', skill: 'Hitpoints', level: 20 } });
+            state.skills.find(skill => skill.name === 'Hitpoints')!.baseLevel = 20;
+        }
         const work = nextWork(step!, state);
         expect(work?.task).toBe(task);
         expect(finished(work!, state, 0)).toBe(false);
