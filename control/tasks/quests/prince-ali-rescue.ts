@@ -36,6 +36,12 @@ async function leaveCell(ctx: QuestContext) {
 
 async function secureJail(ctx: QuestContext) {
     const { bot, sdk } = ctx;
+    const player = sdk.getState()?.player;
+    if (!canFightJailGuard(ctx) && player && player.hp < Math.min(player.maxHp, 7)) {
+        questPhase('prince-ali-jail-recover', 'Retreating from the jail guards to recover health');
+        await travel(ctx, 3109, 3261, 2);
+        await sdk.waitForCondition(state => (state.player?.hp ?? 0) >= Math.min(player.maxHp, 7), 250_000);
+    }
     const weapon = sdk.findInventoryItem(/^(?:adamant longsword|bronze sword|bronze axe)$/i);
     if (weapon && !sdk.findEquipmentItem(/sword|axe|scimitar|mace|dagger/i)) await bot.equipItem(weapon);
     await walk(ctx, 3128, 3245, 0);
