@@ -452,13 +452,47 @@ async function touristTrap(ctx: QuestContext) {
         }
         if (!holding(key.id)) await talkShabim([/I've lost the key/i]);
         await enterCamp();
-        await local(3287, 3034, 3);
-        if (level() === 0) await changeFloor(ctx, 'up', 3287, 3034, 6);
-        await bot.interactLoc(await loc(3284, 3032, [2678]), 'Search');
+        phase('plans', 'Searching Captain Siad’s bookcase');
+        if (level() === 0) {
+            await local(3287, 3034, 3);
+            await changeFloor(ctx, 'up', 3287, 3034, 6);
+        }
+        const findFurniture = async (id: number, tx: number, tz: number) =>
+            (await sdk.scanNearbyLocs(12)).find(target => target.id === id && target.level === 1 && target.x === tx && target.z === tz);
+        const dialogOpen = () => sdk.getDialog()?.isOpen === true;
+
+        // The generic walker treats Siad's chest as a door on this floor.
+        // Let the game route each interaction to its exact target.
+        const bookcase = await findFurniture(2678, 3284, 3032);
+        const search = bookcase?.optionsWithIndex.find(option => /^search$/i.test(option.text));
+        if (!bookcase || !search) throw new Error('Captain Siad’s bookcase is unavailable upstairs.');
+        const searched = await sdk.sendInteractLoc(bookcase.x, bookcase.z, bookcase.id, search.opIndex);
+        if (!searched.success || !await wait(dialogOpen)) throw new Error('Could not search Captain Siad’s bookcase upstairs.');
         await dialog();
-        await speak(831, 3291, 3032, [/wanted to have a chat/i, /a lot of books/i, /interested in sailing/i, /cut of your jib/i]);
-        await useLoc(key.id, 3292, 3033, [2677]);
-        if (!await wait(() => holding(plans.id))) throw new Error('The distracted captain’s chest did not yield technical plans.');
+
+        const choices = [/wanted to have a chat/i, /a lot of books/i, /interested in sailing/i, /cut of your jib/i];
+        phase('plans-distract', 'Distracting Captain Siad to recover the technical plans');
+        for (let attempt = 0; attempt < 3 && !holding(plans.id); attempt++) {
+            if (!dialogOpen()) {
+                const siad = sdk.getNearbyNpcs().find(target => target.id === 831);
+                if (!siad) throw new Error('Captain Siad is unavailable upstairs.');
+                const talked = await sdk.sendTalkToNpc(siad.index);
+                if (!talked.success || !await wait(dialogOpen)) continue;
+            }
+            await dialog(choices);
+            const chest = await findFurniture(2677, 3292, 3033);
+            const carriedKey = inventory(key.id);
+            if (!chest || !carriedKey) throw new Error('Captain Siad’s chest or the Bedabin key is unavailable.');
+            const unlocked = await sdk.sendUseItemOnLoc(carriedKey.slot, chest.x, chest.z, chest.id);
+            if (!unlocked.success || !await wait(() => holding(plans.id) || dialogOpen())) continue;
+            // The plans are added after the item dialogue closes. If Siad
+            // caught the attempt, leave his first menu open for another try.
+            await continueDialog(ctx, [], 12, choices[0]);
+            if (!dialogOpen() && await wait(() => holding(plans.id), 2000)) break;
+        }
+        if (!holding(plans.id)) throw new Error('The distracted captain’s chest did not yield technical plans.');
+        await dialog();
+        auditEvent('check', 'tourist-trap-technical-plans', { outcome: 'complete' });
         await changeFloor(ctx, 'down', 3287, 3034, 6);
     }
 
