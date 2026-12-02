@@ -1,16 +1,24 @@
-import { changeFloor, continueDialog, prepareQuestStep, questPhase, readQuest, talkAt, walk, type QuestContext } from './shared';
-import { runToolkitQuest, toolkitFight, toolkitJournal, toolkitLoc, toolkitSupplies } from './toolkit-quest';
+import { ensureQuestCoins, fillQuestWater } from './quest-world-supplies';
+import { changeFloor, continueDialog, lootFromNpc, prepareQuestStep, questPhase, readQuest, talk, talkAt, travel, walk, type QuestContext } from './shared';
+import { runToolkitQuest, toolkitFight, toolkitJournal, toolkitLoc } from './toolkit-quest';
 import { leaveWizardsTower } from './wizards-tower';
 
 // Keys, Silverlight and the Delrith encounter adapted from the Stun Toolkit's q-demon-slayer.ts.
 const journal = 7334;
 const silverlight = /^silverlight$/i;
-const keep = /^(key|silverlight|bones|bucket of water)$/i;
+const keep = /^(key|silverlight|bones|bucket|bucket of water|coins|.* sword|.* longsword)$/i;
 const palaceStairs = [3202, 3497] as const;
 const sewerExit = [3237, 9858] as const;
 const drain = [3225, 3495] as const;
 const manhole = [3237, 3458] as const;
-const prysin = (ctx: QuestContext, choices: RegExp[] = []) => talkAt(ctx, 3204, 3473, /^sir prysin$/i, choices);
+async function prysin(ctx: QuestContext, choices: RegExp[] = []) {
+    const p = ctx.sdk.getState()?.player;
+    if (p && Math.max(Math.abs(p.worldX - 3204), Math.abs(p.worldZ - 3473)) > 9) {
+        await travel(ctx, 3212, 3463, 0);
+    }
+    await travel(ctx, 3205, 3472, 0);
+    await talk(ctx, /^sir prysin$/i, choices, 48);
+}
 
 function inSewer({ sdk }: QuestContext) {
     const p = sdk.getState()?.player;
@@ -38,7 +46,8 @@ async function leaveSewer(ctx: QuestContext) {
 async function takeSewerKey(ctx: QuestContext) {
     const { bot, sdk } = ctx;
     if (!inSewer(ctx)) {
-        await toolkitSupplies(ctx, [{ name: 'Bucket of water', id: 1929, count: 1 }], { keep });
+        await prepareQuestStep(ctx, { keep, withdraw: [{ name: 'Bucket of water', id: 1929, count: 1 }] });
+        await fillQuestWater(ctx, { bucketOnly: true, fountain: [3238, 3434] });
         await walk(ctx, ...drain, 2);
         const tick = sdk.getState()?.tick ?? 0;
         await bot.useItemOnLoc(/^bucket of water$/i, await toolkitLoc(ctx, ...drain, [2843]));
@@ -72,9 +81,10 @@ await runToolkitQuest('Demon Slayer', journal, async ctx => {
     if (readQuest(ctx, journal) === 'not-started') {
         await surface();
         questPhase('demon-slayer-aris', 'Hearing Gypsy Aris’s warning in Varrock');
-        await toolkitSupplies(ctx, [{ name: 'Coins', count: 1, stackable: true }]);
-        await talkAt(ctx, 3203, 3424, /^gypsy(?: aris)?$/i, [/^ok, here you go\.$/i, /^very interesting/i,
-            /^who.s delrith/i, /^okay, where is he/i, /i.ll do my best to stop the demon/i]);
+        await ensureQuestCoins(ctx, 1, { keep });
+        await walk(ctx, 3203, 3424);
+        await talk(ctx, /^gypsy(?: aris)?$/i, [/^ok, here you go\.$/i, /^very interesting/i,
+            /^who.s delrith/i, /^okay, where is he/i, /i.ll do my best to stop the demon/i, /where can i find silverlight/i, /what is the magical incantation/i], 40);
     }
 
     let text = await page();
@@ -113,14 +123,29 @@ await runToolkitQuest('Demon Slayer', journal, async ctx => {
                 await walk(ctx, ...palaceStairs, 3);
                 await changeFloor(ctx, 'up', ...palaceStairs, 2);
             }
-            await talkAt(ctx, 3204, 3496, /^captain rovin$/i, [/yes i know, but this is important/i, /there.s a demon who wants to invade/i]);
+            await talkAt(ctx, 3204, 3496, /^captain rovin$/i, [/yes i know, but this is important/i, /there.s a demon who wants to invade/i], 10_000);
             if (!has(2400)) throw new Error('Captain Rovin did not give the second key.');
         }
         if (!has(2399)) {
             await leavePalace(ctx);
             questPhase('demon-slayer-traiborn-key', 'Bringing bones to Wizard Traiborn for the third key');
             const bonesNeeded = Number(/Traiborn needs (\d+) more bones/i.exec(text)?.[1] ?? 25);
-            if (bonesNeeded > 0) await toolkitSupplies(ctx, [{ name: 'Bones', count: bonesNeeded }], { keep, beforeBank: surface });
+            if (bonesNeeded > 0) {
+                const bones = /^bones$/i;
+                const held = () => sdk.countInventoryItems(bones);
+                await prepareQuestStep(ctx, { keep, slots: Math.max(0, bonesNeeded - held()),
+                    beforeBank: surface, withdraw: [{ name: 'Bones', count: bonesNeeded }] });
+                if (held() < bonesNeeded) {
+                    questPhase('demon-slayer-collect-bones', 'Collecting chicken bones for Wizard Traiborn');
+                    await surface();
+                    const sword = sdk.findInventoryItem(/sword$/i);
+                    if (sword && !sdk.findEquipmentItem(/sword$/i)) await bot.equipItem(sword);
+                    while (held() < bonesNeeded) {
+                        const batch = Math.min(held() + 6, bonesNeeded);
+                        await lootFromNpc(ctx, bones, /^chicken$/i, 3230, 3298, batch);
+                    }
+                }
+            }
             const p = sdk.getState()?.player;
             if (p?.level !== 1 || Math.abs(p.worldX - 3107) > 12 || Math.abs(p.worldZ - 3160) > 10) {
                 await leaveWizardsTower(ctx);
@@ -129,7 +154,7 @@ await runToolkitQuest('Demon Slayer', journal, async ctx => {
             }
             for (let attempt = 0; attempt < 3 && !has(2399); attempt++) {
                 await talkAt(ctx, 3112, 3162, /^(?:wizard )?traiborn$/i, [/i need to get a key given to you by sir prysin/i,
-                    /well, have you got any keys knocking around/i, /i.ll get the bones for you/i]);
+                    /well, have you got any keys knocking around/i, /i.ll get the bones for you/i], 10_000);
                 await sdk.waitForCondition(() => has(2399), 5_000).catch(() => null);
             }
             if (!has(2399)) throw new Error('Wizard Traiborn did not give his key.');
@@ -153,4 +178,4 @@ await runToolkitQuest('Demon Slayer', journal, async ctx => {
     await sdk.waitForCondition(state => state.dialog.isOpen || state.questJournal?.[journal] === 'complete', 15_000);
     questPhase('demon-slayer-incantation', 'Reciting the incantation to banish Delrith');
     await continueDialog(ctx, [/^carlem aber camerinthum purchai gabindo$/i]);
-});
+}, 2_700_000);
