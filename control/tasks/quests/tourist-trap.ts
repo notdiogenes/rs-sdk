@@ -5,6 +5,7 @@ import { changeFloor, continueDialog, questLog, questPhase, readQuest, travel, t
 import { runToolkitQuest, toolkitJournal } from './toolkit-quest';
 import { travelToTouristTrapCamp } from './tourist-trap-camp-route';
 import { captainDefeatedSince, captainDuelActive, mercenaryCaptainId } from './tourist-trap-captain';
+import { crossTouristTrapMineDoor } from './tourist-trap-mine-door';
 import { touristTrapStage } from './tourist-trap-progress';
 import { captainFight, desertClothes, slaveClothes, touristSupplies } from './tourist-trap-supplies';
 
@@ -236,23 +237,22 @@ async function touristTrap(ctx: QuestContext) {
             await approachSlave([/Yes, I'll trade/i]);
         }
         await equip(slaveClothes);
-        await bot.interactLoc(await loc(3301, 3036, [2675, 2676]), 'Open');
+        phase('mine-entrance', 'Entering the mining camp tunnels');
+        await crossTouristTrapMineDoor(ctx, 'enter');
         await dialog();
-        if (!await wait(underground)) throw new Error('The mine entrance did not take the player underground.');
     }
 
     async function leaveMine() {
         if (!underground()) return;
         await escapeJail();
-        const back = () => !underground();
         if (x() >= 3283) {
             await bot.interactLoc(await loc(3283, 9415, [2698, 2699], 1), 'Open');
             await dialog();
             if (!await wait(() => x() < 3281)) throw new Error('Could not return through the mining cave.');
         }
-        await bot.interactLoc(await loc(3278, 9426, [2690, 2691]), 'Open');
+        phase('mine-exit', 'Returning to the surface through the mine door');
+        await crossTouristTrapMineDoor(ctx, 'exit');
         await dialog();
-        if (!await wait(back)) throw new Error('The mine exit did not take the player to the surface.');
     }
 
     async function campKey() {
