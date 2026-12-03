@@ -108,7 +108,12 @@ jobs:
 
       - name: Type-check, test, and verify generated docs
         run: |
-          bun run check
+          (cd server/engine && WEB_PORT=8890 NODE_PORT=43596 WEB_TRANSPORT_WORKER=false BUILD_VERIFY=false exec bun src/app.ts) >"$RUNNER_TEMP/test-engine.log" 2>&1 &
+          engine=$!
+          trap 'kill "$engine" 2>/dev/null || true; wait "$engine" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 60 --retry-connrefused --retry-delay 1 \
+            --max-time 2 http://127.0.0.1:8890/api/version >/dev/null
+          LITE_TEST_ORIGIN=http://127.0.0.1:8890 LITE_TEST_CACHE="$RUNNER_TEMP/lite-test-cache" bun run check
           bun test control/tasks/quests/shared.test.ts control/tasks/quests/prince-ali-joe.test.ts control/tasks/quests/troll-stronghold-pass.test.ts control/tasks/quests/plague-city-approach.test.ts
 
   pathfinder:
