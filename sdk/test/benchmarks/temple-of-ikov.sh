@@ -11,8 +11,14 @@ mkdir -p "$2"
 output=$(cd "$2" && pwd)
 source_run=${3:-}
 if [[ -n $source_run ]]; then source_run=$(cd "$source_run" && pwd); fi
-repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)
+if [[ ${IKOV_BENCH_WORKER:-} != "$output/worker.sh" ]]; then
+    repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)
+    cp "${BASH_SOURCE[0]}" "$output/worker.sh"
+    exec env IKOV_BENCH_WORKER="$output/worker.sh" IKOV_BENCH_REPO="$repo" bash "$output/worker.sh" "$@"
+fi
+repo=${IKOV_BENCH_REPO:?Missing repository path for bench worker}
 cd "$repo"
+export PATH="$(dirname "$(realpath "$(command -v bun)")"):$PATH"
 account=ikovbench
 revision=$(git rev-parse HEAD)
 export IKOV_SAVE_PROFILE="ikov_$(tr -d '-' </proc/sys/kernel/random/uuid)"
@@ -29,6 +35,12 @@ phase=fixture
 cleanup() {
     local code=$?
     trap - EXIT
+    if [[ -f $output/run-status.json ]] && jq -e '.status == "running"' "$output/run-status.json" >/dev/null; then
+        local reason="Bench worker exited during $phase with code $code"
+        jq --arg end "$(date -u +%FT%TZ)" --arg reason "$reason" '
+            . + {status:"interrupted",end_utc:$end,reason:$reason}' "$output/run-status.json" > "$output/run-status.json.tmp"
+        mv "$output/run-status.json.tmp" "$output/run-status.json"
+    fi
     if [[ -n $server_pid ]]; then
         kill -TERM "$server_pid" 2>/dev/null || true
         for ((poll=0; poll<20; poll++)); do
@@ -95,6 +107,10 @@ for ((probe=0; probe<40; probe++)); do
     sleep 1
 done
 test "$ready" = true
+if [[ $fixture == empty-bank ]]; then
+    bun --env-file="$output/bot.env" sdk/test/benchmarks/temple-of-ikov-fixture.ts --verify-empty \
+        > "$output/fixture-verification.log" 2>&1
+fi
 
 phase=quest
 start=$(date -u +%FT%TZ)

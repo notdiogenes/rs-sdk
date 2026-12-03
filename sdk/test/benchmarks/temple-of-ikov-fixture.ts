@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { runScript } from '../../runner';
 import { createSaveData, type SaveConfig } from '../utils/save-generator';
 
 const baseSkills = { Attack: 99, Defence: 99, Strength: 99, Hitpoints: 99, Thieving: 42, Ranged: 40, Prayer: 1 };
@@ -41,6 +42,22 @@ const quests = {
 }>;
 
 const [name, destination, account] = process.argv.slice(2);
+if (name === '--verify-empty') {
+    const checked = await runScript(async ({ sdk, bot }) => {
+        await sdk.waitForReady();
+        if (sdk.getInventory().length || sdk.getEquipment().length || sdk.getState()?.questJournal?.[7378] !== 'not-started') {
+            throw new Error('The empty-bank account did not start with an untouched journal and empty equipment and inventory.');
+        }
+        for (const [skill, level] of Object.entries(baseSkills)) {
+            if (sdk.getSkill(skill)?.baseLevel !== level) throw new Error(`The empty-bank fixture has the wrong ${skill} level.`);
+        }
+        const bank = await bot.openBank();
+        if (!bank.success || sdk.getBankItems().length) throw new Error('Could not observe an open, empty bank.');
+        await bot.closeBank();
+        console.log('Verified untouched journal, starting levels, empty inventory, equipment and bank.');
+    }, { printState: false, timeout: 25_000 });
+    process.exit(checked.success ? 0 : 1);
+}
 const profile = process.env.IKOV_SAVE_PROFILE;
 if (!name || !Object.hasOwn(quests, name) || !destination || !account || !profile || !/^ikov_[a-z0-9_]+$/i.test(profile)) {
     throw new Error('Expected a fixture name, output folder, local account and isolated save profile.');

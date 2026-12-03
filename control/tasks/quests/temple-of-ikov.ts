@@ -422,7 +422,10 @@ async function fight(ctx: QuestContext, id: number, ranged: boolean, won: () => 
         if (p.lifeId !== life) throw new Error(`The character lost its life fighting NPC ${id}.`);
         const state = sdk.getState()!;
         const npc = state.nearbyNpcs.find(entry => entry.index === target.index && entry.id === id);
-        if (!npc || npc.hp === 0) return;
+        if (!npc || npc.hp === 0) {
+            await sdk.waitForTicks(3);
+            return;
+        }
         if (ranged && p.hp <= Math.min(p.maxHp - 1, 35) && !sdk.getInventory().some(foodItem)) {
             throw new WarriorSuppliesDepleted('food');
         }
@@ -578,7 +581,9 @@ async function finish(ctx: QuestContext, lucienSide: boolean) {
         const removed = await ctx.bot.unequipItem(bow);
         if (!removed.success) throw new Error(removed.message);
     }
-    await fight(ctx, 272, false, () => readQuest(ctx, journal) === 'complete' || /you have defeated me for now/i.test(dialogText(ctx)));
+    const defeated = () => readQuest(ctx, journal) === 'complete' || /you have defeated me for now/i.test(dialogText(ctx));
+    await fight(ctx, 272, false, defeated);
+    if (!await wait(ctx, defeated, 8_000)) throw new Error('Lucien’s defeat dialogue did not appear.');
     if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx);
 }
 
