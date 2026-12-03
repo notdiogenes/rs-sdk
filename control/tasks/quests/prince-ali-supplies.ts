@@ -1,4 +1,5 @@
 import { auditEvent } from '../../../sdk/audit-trace';
+import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { ensureQuestCoins } from './quest-world-supplies';
 import { buyQuestSupply, groundItem, itemNamed, prepareQuestStep, questPhase, talk, talkAt, travel, type QuestContext, type QuestStepSupplies } from './shared';
 
@@ -15,7 +16,15 @@ export async function collectPrinceSupply(ctx: QuestContext, item: Supply, bank:
     const supply = supplies[item];
     const held = () => sdk.getInventory().filter(entry => entry.id === supply.id).reduce((sum, entry) => sum + entry.count, 0);
     if (held() >= supply.count) return;
-    await prepareQuestStep(ctx, { ...bank, slots: supply.count - held(), withdraw: [supply] });
+    try {
+        await prepareQuestStep(ctx, { ...bank, slots: supply.count - held(), withdraw: [supply] });
+    } catch (error) {
+        throwIfExecutionAborted();
+        if (item !== 'beer' || !(error instanceof Error)) throw error;
+        auditEvent('setback', 'prince-ali-beer-bank', {
+            severity: 'warning', message: error.message, held: held(), next: 'bartender or ground spawn',
+        });
+    }
     if (held() >= supply.count) return;
 
     switch (item) {
@@ -47,6 +56,7 @@ export async function collectPrinceSupply(ctx: QuestContext, item: Supply, bank:
                     try {
                         await talkAt(ctx, 3045, 3257, /^bartender$/i, [/could i buy a beer please/i], 8_000);
                     } catch (error) {
+                        throwIfExecutionAborted();
                         if (!(error instanceof Error)) throw error;
                         auditEvent('setback', 'prince-ali-beer-bartender', { message: error.message });
                         break;
