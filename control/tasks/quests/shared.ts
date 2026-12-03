@@ -205,10 +205,11 @@ export type QuestStepSupplies = {
     withdraw?: readonly { name: string; count: number; id?: number }[];
     bank?: readonly [number, number];
     beforeBank?: () => Promise<void>;
+    withdrawAny?: boolean;
 };
 
 export async function prepareQuestStep(ctx: QuestContext, {
-    slots = 0, keep, withdraw = [], bank = [3092, 3243], beforeBank,
+    slots = 0, keep, withdraw = [], bank = [3092, 3243], beforeBank, withdrawAny = false,
 }: QuestStepSupplies) {
     const { bot, sdk } = ctx;
     const matches = (supply: (typeof withdraw)[number], item: { id: number; name: string }) =>
@@ -216,8 +217,9 @@ export async function prepareQuestStep(ctx: QuestContext, {
     const have = (supply: (typeof withdraw)[number]) => sdk.getInventory()
         .filter(item => matches(supply, item)).reduce((sum, item) => sum + item.count, 0);
     const freeSlots = () => 28 - sdk.getInventory().length;
-    const missing = withdraw.filter(item => have(item) < item.count);
-    const requiredSlots = Math.max(slots, missing.filter(item => have(item) === 0).length);
+    const missing = withdrawAny && withdraw.some(item => have(item) >= item.count)
+        ? [] : withdraw.filter(item => have(item) < item.count);
+    const requiredSlots = Math.max(slots, withdrawAny ? Number(missing.length > 0) : missing.filter(item => have(item) === 0).length);
     if (freeSlots() >= requiredSlots && !missing.length) {
         auditEvent('check', 'quest-bank-loadout', { outcome: 'skipped', requiredSlots, freeSlots: freeSlots() });
         return;
@@ -242,18 +244,21 @@ export async function prepareQuestStep(ctx: QuestContext, {
             const entry = sdk.getBankItems().find(bankItem => matches(item, bankItem));
             const amount = Math.min(entry?.count ?? 0, item.count - have(item));
             if (entry && amount > 0) {
-                const taken = await bot.withdrawItem(entry, amount);
+                const taken = await bot.withdrawItem(entry, amount, { asNote: false });
                 if (!taken.success) throw new Error(`Could not withdraw ${item.name}: ${taken.message}`);
+                if (withdrawAny && have(item) >= item.count) break;
             }
         }
     } finally {
         if (sdk.isBankOpen()) await bot.closeBank();
     }
+    const supplies = missing.map(item => ({ ...item, carried: have(item) }));
+    const complete = withdrawAny && supplies.length > 0 ? supplies.some(item => item.carried >= item.count)
+        : supplies.every(item => item.carried >= item.count);
     auditEvent('check', 'quest-bank-loadout', {
-        outcome: 'complete', requiredSlots, freeSlots: freeSlots(),
-        supplies: missing.map(item => ({ ...item, carried: have(item) })),
+        outcome: complete ? 'complete' : 'shortage', requiredSlots, freeSlots: freeSlots(), supplies,
     });
-    questLog('quest-loadout-ready', { items: sdk.getInventory().map(item => [item.name, item.count]) });
+    questLog(complete ? 'quest-loadout-ready' : 'quest-loadout-shortage', { supplies, items: sdk.getInventory().map(item => [item.name, item.count]) });
 }
 
 export async function journalText({ bot, sdk }: QuestContext, component: number, title: RegExp) {
@@ -344,30 +349,41 @@ export async function useTogether({ sdk }: QuestContext, first: RegExp, second: 
     if (!result.success) throw new Error(result.message);
 }
 
-export async function lootFromNpc(ctx: QuestContext, item: RegExp, npc: RegExp, x: number, z: number, count = 1) {
+export async function lootFromNpc(ctx: QuestContext, item: RegExp, npc: RegExp, x: number, z: number, count = 1,
+    { stop = () => false, beforeAttack, itemId, priorityItemId }: {
+        stop?: () => boolean; beforeAttack?: () => Promise<void>; itemId?: number; priorityItemId?: number;
+    } = {}) {
     const { bot, sdk } = ctx;
-    const held = () => sdk.countInventoryItems(item);
-    if (held() >= count) return;
+    const matches = (entry: { id: number; name: string }) => itemId === undefined ? item.test(entry.name) : entry.id === itemId;
+    const held = () => itemId === undefined ? sdk.countInventoryItems(item)
+        : sdk.getInventory().filter(matches).reduce((total, entry) => total + entry.count, 0);
+    const complete = () => held() >= count || stop();
+    if (complete()) return;
     await walk(ctx, x, z);
     const life = sdk.getState()?.player?.lifeId;
     const takeDrop = async () => {
-        const drop = (await sdk.scanGroundItems(10)).find(i => item.test(i.name) && i.reachable !== false);
+        const drops = (await sdk.scanGroundItems(10)).filter(entry => entry.reachable !== false);
+        const drop = drops.find(entry => entry.id === priorityItemId) ?? drops.find(matches);
         if (drop) await bot.pickupItem(drop);
         return !!drop;
     };
-    for (let attempt = 0; attempt < 35 && held() < count; attempt++) {
+    for (let attempt = 0; attempt < 35 && !complete(); attempt++) {
         const state = sdk.getState();
         if (state?.player && (state.player.isDead || (life !== undefined && state.player.lifeId !== life))) {
             throw new Error(`Player died while looking for ${item}`);
         }
         if (await takeDrop()) {
-            if (held() < count) await sdk.waitForTicks(2);
+            if (!complete()) await sdk.waitForTicks(2);
             continue;
         }
         const target = sdk.getNearbyNpcs().filter(i => npc.test(i.name) && i.reachable !== false &&
             i.hp !== 0 && !i.inCombat && i.optionsWithIndex.some(o => /^attack$/i.test(o.text))).sort((a, b) => a.distance - b.distance)[0];
         const fighting = state?.player?.combat.inCombat;
-        if (target && !fighting) await bot.attack(target);
+        if (target && !fighting) {
+            await beforeAttack?.();
+            if (complete()) return;
+            await bot.attack(target);
+        }
         if (target || fighting) {
             const approachTick = state?.tick ?? 0;
             await sdk.waitForCondition(next => !!next.player && (next.player.isDead || (life !== undefined && next.player.lifeId !== life) ||
@@ -375,8 +391,8 @@ export async function lootFromNpc(ctx: QuestContext, item: RegExp, npc: RegExp, 
         }
         await sdk.waitForTicks(5);
     }
-    if (held() < count) await takeDrop();
-    if (held() < count) throw new Error(`Could not obtain ${count} × ${item} near ${x}, ${z}`);
+    if (!complete()) await takeDrop();
+    if (!complete()) throw new Error(`Could not obtain ${count} × ${item} near ${x}, ${z}`);
 }
 
 export async function questLoc({ sdk }: QuestContext, name: RegExp, option?: RegExp) {

@@ -1,3 +1,4 @@
+import { nextRequirement, type RequirementSource } from './requirements';
 import { gnomeAgilityObstacle, gnomeCourse } from './gnome-agility-course';
 import type { BotWorldState } from '../sdk/types';
 import { meleeGoalMet, parseMeleeGoal } from './melee-training';
@@ -143,14 +144,13 @@ export function nextWork(saved: Step, state: BotWorldState, elapsedMs = 0): Work
     const requested: Work = { task: step.task, finish: step.finish, inserted: false, ...(step.options && { options: step.options }) };
     if (finished(requested, state, elapsedMs)) return null;
 
-    function resolve(req: Requirement, visited: Set<ActivityId>): Work {
+    function sources(req: Requirement, visited: ReadonlySet<string>): RequirementSource<Requirement, Work>[] {
         if (req.type === 'quest') {
             if (!isActivity(req.task) || visited.has(req.task)) throw new Error('These quest requirements cannot be resolved.');
             const meta = activity(req.task);
-            const earlier = meta.requirements?.find(requirement => !met(requirement, state));
-            return earlier ? resolve(earlier, new Set([...visited, req.task])) : {
-                task: req.task, finish: { type: 'complete' }, inserted: true, reason: `Requires ${meta.label}`,
-            };
+            return [{ id: req.task, requires: meta.requirements,
+                work: { task: req.task, finish: { type: 'complete' }, inserted: true, reason: `Requires ${meta.label}` },
+            }];
         }
         const providers = activityIds.filter(id => !visited.has(id) && activity(id).trains?.includes(req.skill));
         const threshold = (id: ActivityId) => activity(id).requirements?.reduce((max, entry) =>
@@ -162,19 +162,29 @@ export function nextWork(saved: Step, state: BotWorldState, elapsedMs = 0): Work
             if (!fallback) throw new Error(`No activity can train ${req.skill} to ${req.level}.`);
             const earlier = activity(fallback).requirements?.find(requirement => !met(requirement, state));
             if (!earlier) throw new Error(`Cannot satisfy ${req.skill} ${req.level}.`);
-            return resolve(earlier, new Set([...visited, fallback]));
+            return [{ id: fallback, requires: [earlier],
+                work: { task: fallback, finish: { type: 'level', skill: req.skill, level: req.level }, inserted: true,
+                    reason: `Requires ${req.skill} ${req.level}` },
+            }];
         }
         const unlocks = candidates.filter(id => threshold(id) > threshold(best) &&
             (activity(id).requirements ?? []).every(entry => entry.type === 'level' && entry.skill === req.skill || met(entry, state)))
             .map(threshold);
         const level = Math.min(req.level, ...unlocks);
-        return { task: best, finish: { type: 'level', skill: req.skill, level }, inserted: true, reason: `Requires ${req.skill} ${req.level}` };
+        return [{ id: best,
+            work: { task: best, finish: { type: 'level', skill: req.skill, level }, inserted: true,
+                reason: `Requires ${req.skill} ${req.level}` },
+        }];
     }
 
     // Meet fixed requirements in catalog order, then any requirements added by the user.
     const missing = [...(activity(step.task).requirements ?? []), ...step.requirements].find(req => !met(req, state));
     if (!missing) return requested;
-    const prerequisite = resolve(missing, new Set());
+    const prerequisite = nextRequirement(missing, {
+        key: req => req.type === 'level' ? `${req.skill}:${req.level}` : `quest:${req.task}`,
+        met: req => met(req, state), sources,
+    })?.source.work;
+    if (!prerequisite) throw new Error('These quest or level requirements cannot be resolved.');
     const options = activityOptionsFor(prerequisite.task, step.options);
     return options ? { ...prerequisite, options } : prerequisite;
 }

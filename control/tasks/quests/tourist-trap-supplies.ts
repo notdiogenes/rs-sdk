@@ -1,3 +1,4 @@
+import { carriedMiningPickaxe, ensureBronzeBar, ensureMiningPickaxe } from '../supply-requirements';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { canMeleeQuest, questFood, questSkill, questSpellLoadouts } from './quest-combat';
 import { changeFloor, continueDialog, itemNamed, lootFromNpc, questLog, questPhase, travel, type QuestContext } from './shared';
@@ -9,7 +10,6 @@ const shantay: Shop = { tile: [3304, 3123], npc: /^Shantay$/i };
 const generalStores: Shop[] = [
     { tile: [3315, 3180], npc: /^Shop keeper$/i }, { tile: [3211, 3246], npc: /^Shop keeper$/i },
 ];
-const bob: Shop = { tile: [3229, 3203], npc: /^Bob$/i };
 const runeShops: Shop[] = [
     { tile: [3253, 3401], npc: /^Aubury$/i }, { tile: [3013, 3259], npc: /^Betty$/i },
 ];
@@ -61,7 +61,7 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
         return obtained;
     }
 
-    async function bank(supplies: readonly (Item & { count: number })[], slots = 0, foodTarget = 0, weapon = false) {
+    async function bank(supplies: readonly (Item & { count: number })[], slots = 0, foodTarget = 0, weapon = false, any = false) {
         const missing = supplies.filter(entry => count(entry.id) < entry.count && !bankSeen.has(entry.id));
         if (!missing.length && space() >= slots && food() >= foodTarget && !weapon) return;
         await leaveDesert();
@@ -94,8 +94,9 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
             }
             for (const need of missing) {
                 const stock = sdk.getBankItems().find(entry => entry.id === need.id);
-                if (stock) await bot.withdrawItem(stock, Math.min(stock.count, need.count - count(need.id)));
-                bankSeen.add(need.id);
+                if (stock) await bot.withdrawItem(stock, Math.min(stock.count, need.count - count(need.id)), { asNote: false });
+                if (!stock || count(need.id) >= need.count) bankSeen.add(need.id);
+                if (any && count(need.id) >= need.count) break;
             }
             for (const stock of sdk.getBankItems().filter(entry => questFood.test(entry.name))) {
                 const quantity = Math.min(foodTarget - food(), stock.count, space());
@@ -218,63 +219,24 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
         }
     }
 
-    async function getPickaxe(jail = false) {
-        const usable = () => holding(pickaxe.id) || [1267, 1269, 1273, 1271, 1275].some((id, i) =>
-            holding(id) && questSkill(ctx, 'Mining') >= ([1, 6, 21, 31, 41][i] ?? Infinity));
-        if (usable()) return;
-        if (jail) {
-            await ground(pickaxe, [[3288, 9442], [3288, 9431]]);
-        } else {
-            await ground(pickaxe, [[2963, 3216], [3081, 3429], [3009, 3342]], 22);
-            if (!usable()) await funded(pickaxe, 1, 10, [bob]);
-        }
-        if (!usable()) throw new Error('No usable pickaxe after checking the available sources.');
-    }
+    const supplyOptions = {
+        withdraw: (items: readonly (Item & { count: number })[], slots: number, any?: boolean) =>
+            bank(items, slots, 0, false, any),
+        beforeTravel: leaveDesert,
+    };
 
-    async function makeBronze() {
-        await getPickaxe();
-        await leaveDesert();
-        const deposits = [
-            { ore: 436, rockIds: [2090, 2091], sites: [[3298, 3316], [3285, 3365], [2978, 3246]] },
-            { ore: 438, rockIds: [2094, 2095], sites: [[3285, 3365], [3174, 3365], [2984, 3237]] },
-        ] as const;
-        for (const { ore, rockIds, sites } of deposits) {
-            const ready = () => count(ore) > 0;
-            const origin = sdk.getState()?.player;
-            const distance = ([x, z]: Tile) => Math.max(Math.abs(x - (origin?.worldX ?? x)), Math.abs(z - (origin?.worldZ ?? z)));
-            for (const tile of [...sites].sort((a, b) => distance(a) - distance(b))) {
-                if (await attempt('mine ore ' + ore + ' at ' + tile.join(', '), ready, async () => {
-                    phase('mine-bronze-ore', 'Mining copper and tin for a bronze bar');
-                    await travel(ctx, tile[0], tile[1], 4);
-                    const tried = new Map<string, number>();
-                    const key = (rock: { x: number; z: number }) => rock.x + ',' + rock.z;
-                    for (let poll = 0; poll < 14 && !ready(); poll++) {
-                        const rock = (await sdk.scanNearbyLocs(15)).filter(entry => rockIds.some(id => id === entry.id)
-                            && entry.reachable !== false).sort((a, b) =>
-                            (tried.get(key(a)) ?? -1) - (tried.get(key(b)) ?? -1) || a.distance - b.distance)[0];
-                        if (rock) {
-                            tried.set(key(rock), poll);
-                            await bot.mineRock(rock, { timeout: 8000 });
-                        }
-                        if (!ready()) await sdk.waitForTicks(4);
-                    }
-                })) break;
-            }
-            if (!ready()) throw new Error('Could not mine ore ' + ore);
+    async function getPickaxe(jail = false) {
+        if (!jail) {
+            await ensureMiningPickaxe(ctx, supplyOptions);
+            return;
         }
-        const origin = sdk.getState()?.player;
-        const distance = ([x, z]: Tile) => Math.max(Math.abs(x - (origin?.worldX ?? x)), Math.abs(z - (origin?.worldZ ?? z)));
-        const furnaces: Tile[] = [[3272, 3185], [3226, 3255], [2975, 3368]];
-        for (const tile of furnaces.sort((a, b) => distance(a) - distance(b))) {
-            if (await attempt('smelt bronze at ' + tile.join(', '), () => count(bronze.id) > 0, async () => {
-                await travel(ctx, tile[0], tile[1], 2);
-                const furnace = (await sdk.scanNearbyLocs(8)).find(entry => entry.x === tile[0] && entry.z === tile[1] && /^Furnace$/i.test(entry.name));
-                const copper = inventory(436);
-                if (!furnace || !copper) return;
-                await bot.useItemOnLoc(copper, furnace);
-                await sdk.waitForCondition(() => count(bronze.id) > 0, 8000);
-            })) return;
-        }
+        const usable = () => {
+            const state = sdk.getState();
+            return state && carriedMiningPickaxe(state);
+        };
+        if (usable()) return;
+        await ground(pickaxe, [[3288, 9442], [3288, 9431]]);
+        if (!usable()) throw new Error('No usable pickaxe after checking the jail spawns.');
     }
 
     async function feathers(target: number) {
@@ -384,8 +346,7 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
         }
         if (!holding(sword.id) && !holding(dagger.id)) {
             await attempt('smith a bronze sword', () => holding(sword.id), async () => {
-                if (!count(bronze.id)) await makeBronze();
-                if (!count(bronze.id)) return;
+                await ensureBronzeBar(ctx, supplyOptions);
                 await getHammer();
                 await travel(ctx, 3187, 3424, 3);
                 await bot.smithAtAnvil('bronze sword', { barPattern: /^Bronze bar$/i });
@@ -458,13 +419,7 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
         }
         if (materials) {
             await getHammer();
-            if (!await attempt('Shantay bronze bar', () => holding(bronze.id), () => buy(shantay, bronze, 1))) {
-                if (!await attempt('mine and smelt bronze', () => holding(bronze.id), makeBronze)
-                    && !await attempt('dwarf bronze bar drop', () => holding(bronze.id),
-                        () => lootFromNpc(ctx, /^Bronze bar$/i, /^Dwarf$/i, 2999, 3449))) {
-                    await funded(bronze, 1, 10);
-                }
-            }
+            await ensureBronzeBar(ctx, supplyOptions);
             await feathers(10);
         }
         if (count(skin.id) < 2) {

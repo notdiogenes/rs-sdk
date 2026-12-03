@@ -6,16 +6,12 @@ import { TaskUpdateAccepted, withTaskUpdateCheckpoints, type TaskCheckpoint } fr
 import type { BotWorldState, InventoryItem, NearbyLoc } from '../../sdk/types';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { reportBankStockTarget } from './bank-stock';
+import { eligibleMiningPickaxes, ensureMiningPickaxe } from './supply-requirements';
 import { coalTrucks, fishingGuildBank, guildLadder, inMiningGuild, miningBanks, miningDistance,
     miningResources, miningSelection, miningSiteBanks,
     rankMiningSites, type MiningSite, type Tile } from '../mining-routes';
 
 const runePickaxe = 1275;
-// Descending order matches the game's pickaxe selection.
-const essencePickaxes = [
-    { id: runePickaxe, level: 41 }, { id: 1271, level: 31 }, { id: 1273, level: 21 },
-    { id: 1269, level: 6 }, { id: 1267, level: 0 }, { id: 1265, level: 0 },
-];
 const capacity = 28;
 const siteRetryTicks = 100;
 // Some essence teleports land beyond the client snapshot's 15-tile scan.
@@ -72,11 +68,9 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         throw new Error('Shilo Village must be complete to travel to its gem mine.');
     }
 
-    const availablePickaxes = (state: BotWorldState) => resource === 'essence'
-        ? essencePickaxes.filter(pick => pick.level <= (skill(state)?.level ?? level)).map(pick => pick.id)
-        : [runePickaxe];
+    const availablePickaxes = (state: BotWorldState): number[] => eligibleMiningPickaxes(state).map(pick => pick.id);
     const hasPick = (state: BotWorldState) => availablePickaxes(state).some(id => carriesPickaxe(state, id));
-    const pickaxeName = resource === 'essence' ? 'a usable pickaxe' : 'the rune pickaxe';
+    const pickaxeName = 'a usable pickaxe';
 
     const phase = (name: string, data: object = {}) => auditEvent('phase', name, {
         resource, mode: selection.mode, ...data, state: auditFrame(current()),
@@ -221,8 +215,9 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
             await closeBank();
             return;
         }
-        pickaxe = await readyPickaxe(preferred);
+        if (preferred !== undefined) pickaxe = await readyPickaxe(preferred);
         await closeBank();
+        if (preferred === undefined) pickaxe = await ensureMiningPickaxe({ bot, sdk }, { withdraw: false, checkpoint });
     }
     if (!hasPick(current())) throw new Error(`The game did not confirm possession of ${pickaxeName}.`);
     auditEvent('milestone', 'mining-pickaxe-ready', { id: pickaxe, level });
@@ -389,8 +384,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
                 let yieldedHere = false;
                 while (true) {
                     const state = current();
-                    if (!hasPick(state)) throw new Error(resource === 'essence'
-                        ? 'No usable pickaxe is still available.' : 'The rune pickaxe is no longer usable or present.');
+                    if (!hasPick(state)) throw new Error('No usable pickaxe is still available.');
                     if (state.player!.hp <= Math.max(8, Math.floor(state.player!.maxHp / 3))) {
                         const food = state.inventory.find(canEat);
                         if (!food) throw new MiningSuppliesError('Low HP and no food in the backpack.');

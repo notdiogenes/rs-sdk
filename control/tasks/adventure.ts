@@ -1,3 +1,4 @@
+import { countItems } from '../../sdk/action-quantity';
 import { auditEnabled, auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import type { ScriptContext } from '../../sdk/runner';
@@ -479,7 +480,7 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
         }
     }
 
-    async function pickpocket(focus: PickpocketTarget, banking = false) {
+    async function pickpocket(focus: PickpocketTarget, banking = false, goal?: { coins: number; stop(): boolean }) {
         let nextScan = 0;
         let knightWaypoint: number | undefined;
         let knightLegs = 0;
@@ -584,13 +585,16 @@ export function adventure({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoi
         const hasBankableItems = (items: InventoryItem[]) => banking
             ? items.some(item => !isPickpocketFood(item)) || items.length > foodTarget
             : items.some(item => !isPickpocketSupply(item));
-        for (;;) {
+        while (!goal?.stop() && (!goal || countItems(sdk.getInventory(), coins) < goal.coins)) {
             const respawnRequired = !!world()?.player?.isDead;
             if (respawnRequired) phase('thieving-respawn', 'Waiting to respawn');
             await waitAlive(auditing);
             await offerCheckpoint();
             // A timed predecessor can stop halfway through an inventory load.
-            if (!backpackReady) {
+            if (goal && !sdk.getInventory().some(item => item.id === coins) && sdk.getInventory().length >= inventoryCapacity) {
+                throw new Error('A free backpack slot is required to collect coins.');
+            }
+            if (!goal && !backpackReady) {
                 if ((world()?.bank.isOpen || hasBankableItems(sdk.getInventory())) && !await visitSupplyBank('starting-backpack')) {
                     phase('thieving-bank-retry', 'Waiting to retry banking');
                     await waitTicks(12, 'Wait to retry banking the starting backpack', auditing);
