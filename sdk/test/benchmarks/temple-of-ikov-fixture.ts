@@ -1,0 +1,62 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { createSaveData, type SaveConfig } from '../utils/save-generator';
+
+const baseSkills = { Attack: 99, Defence: 99, Strength: 99, Hitpoints: 99, Thieving: 42, Ranged: 40, Prayer: 1 };
+const items = (id: number, quantity: number) => Array.from({ length: quantity }, () => ({ id, count: 1 }));
+const passageGear = [{ id: 86, count: 1, slot: 2 }, { id: 89, count: 1, slot: 10 }, { id: 857, count: 1, slot: 3 }];
+const bankRoots = [{ id: 225, count: 20 }, { id: 995, count: 845 }];
+const surface = { x: 2615, z: 3332 };
+const quests = {
+    'empty-bank': { x: surface.x, z: surface.z, stage: 0, lever: 0, ranged: 40, inventory: [], equipment: [], bank: [] },
+    'stocked-start': {
+        x: surface.x, z: surface.z, stage: 0, lever: 0, ranged: 75, prayer: 55,
+        inventory: [{ id: 33, count: 1 }, { id: 946, count: 1 }, ...items(225, 20), ...items(379, 4)],
+        equipment: [{ id: 857, count: 1, slot: 3 }], bank: [{ id: 379, count: 20 }, { id: 995, count: 845 }],
+    },
+    'fire-warrior': {
+        x: 2648, z: 9858, stage: 30, lever: 1, ranged: 60,
+        inventory: [{ id: 78, count: 30 }, ...items(1891, 3), ...items(2309, 17)],
+        equipment: passageGear, bank: bankRoots,
+    },
+    'doorway': {
+        x: 2646, z: 9871, stage: 40, lever: 1, ranged: 61,
+        inventory: [...items(2309, 10), { id: 78, count: 10 }], equipment: passageGear, bank: bankRoots,
+    },
+    'missing-root': {
+        x: surface.x, z: surface.z, stage: 40, lever: 1, ranged: 61,
+        inventory: [...items(225, 19), ...items(2309, 5), { id: 1349, count: 1 }, { id: 995, count: 300 }],
+        equipment: passageGear, bank: [],
+    },
+    'lucien': {
+        x: 3178, z: 3475, stage: 70, lever: 1, ranged: 41,
+        inventory: [{ id: 857, count: 1 }, ...items(2309, 5)],
+        equipment: [{ id: 87, count: 1, slot: 2 }, { id: 89, count: 1, slot: 10 }], bank: [],
+    },
+} satisfies Record<string, {
+    x: number; z: number; stage: number; lever: number; ranged: number; prayer?: number;
+    inventory: NonNullable<SaveConfig['inventory']>;
+    equipment: NonNullable<SaveConfig['equipment']>;
+    bank: NonNullable<SaveConfig['bank']>;
+}>;
+
+const [name, destination, account] = process.argv.slice(2);
+const profile = process.env.IKOV_SAVE_PROFILE;
+if (!name || !Object.hasOwn(quests, name) || !destination || !account || !profile || !/^ikov_[a-z0-9_]+$/i.test(profile)) {
+    throw new Error('Expected a fixture name, output folder, local account and isolated save profile.');
+}
+const preset = quests[name as keyof typeof quests];
+const config: SaveConfig = {
+    position: { x: preset.x, z: preset.z, level: 0 },
+    skills: { ...baseSkills, Ranged: preset.ranged, Prayer: 'prayer' in preset ? preset.prayer : 1 },
+    inventory: preset.inventory,
+    equipment: preset.equipment,
+    bank: preset.bank,
+    varps: { 26: preset.stage, 27: preset.lever, 28: -1 },
+};
+const directory = join('server/engine/data/players', profile);
+await mkdir(directory, { recursive: true });
+await writeFile(join(directory, account + '.sav'), createSaveData(config), { flag: 'wx' });
+await writeFile(join(destination, 'fixture.json'), JSON.stringify({
+    name, account, start: config, journal: preset.stage ? 'in-progress' : 'not-started', questPoints: 0,
+}, null, 2) + '\n');
