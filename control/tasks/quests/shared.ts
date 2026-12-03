@@ -263,11 +263,19 @@ export async function prepareQuestStep(ctx: QuestContext, {
 
 export async function journalText({ bot, sdk }: QuestContext, component: number, title: RegExp) {
     const strip = (s: string) => s.replace(/@[a-z0-9]{3}@/gi, '').replace(/\s+/g, ' ').trim();
+    const beforeClose = sdk.getState();
     await bot.closeInterface();
     try {
+        const beforeClick = sdk.getState();
+        const tick = Math.max(beforeClose?.tick ?? -1, beforeClick?.tick ?? -1);
+        const revision = Math.max(beforeClose?.revision ?? -1, beforeClick?.revision ?? -1);
         const result = await sdk.sendClickComponent(component);
         if (!result.success) throw new Error(result.message);
-        const state = await sdk.waitForCondition(s => !!s.openQuestJournal && title.test(strip(s.openQuestJournal.title)), 7000);
+        const state = await sdk.waitForCondition(s => {
+            const fresh = s.tick >= tick && (s.revision !== undefined && revision >= 0
+                ? s.revision > revision : s.tick > tick);
+            return fresh && !!s.openQuestJournal && title.test(strip(s.openQuestJournal.title));
+        }, 7000);
         const text = strip(state.openQuestJournal?.text ?? '');
         auditEvent('check', 'quest-journal-read', { outcome: 'complete', component, title: state.openQuestJournal?.title,
             status: state.questJournal?.[component], tail: text.slice(-400) });
