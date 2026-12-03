@@ -1,0 +1,71 @@
+import { countItems } from '../../sdk/action-quantity';
+import { auditEvent } from '../../sdk/audit-trace';
+import type { ScriptContext } from '../../sdk/runner';
+import { miningResources } from '../mining-routes';
+import { questPhase, travel } from './quests/shared';
+
+const deposits = {
+    clay: { name: 'Clay', id: 434, rocks: miningResources.clay.rocks, sites: [[2986, 3239], [3178, 3371], [2939, 3286]] },
+    copper: { name: 'Copper ore', id: 436, rocks: miningResources.copper.rocks, sites: [[2978, 3246], [3285, 3365], [3298, 3316]] },
+    tin: { name: 'Tin ore', id: 438, rocks: miningResources.tin.rocks, sites: [[2984, 3237], [3285, 3365], [3174, 3365]] },
+} as const;
+
+export async function gatherOre(ctx: ScriptContext, ore: keyof typeof deposits, target = 1, stop = () => false) {
+    const { bot, sdk } = ctx;
+    const { name, id, rocks, sites } = deposits[ore];
+    const count = () => countItems(sdk.getInventory(), id);
+    const held = () => count() >= target || stop();
+    if (held()) return;
+    const life = sdk.getState()?.player?.lifeId;
+    const rockIds: readonly number[] = rocks;
+    let feedback = 'No reachable active rock';
+    for (const [x, z] of sites) {
+        if (held()) return;
+        questPhase('gather-ore', { ore: name, x, z }, `Looking for ${name.toLowerCase()} rocks near (${x}, ${z})`);
+        try {
+            await travel(ctx, x, z, 3);
+        } catch (error) {
+            const player = sdk.getState()?.player;
+            if (!(error instanceof Error) || !player || player.isDead || player.lifeId !== life) throw error;
+            feedback = error.message;
+            auditEvent('setback', 'gather-ore-site-unreachable', { ore: name, x, z, message: feedback });
+            continue;
+        }
+
+        const siteDeadline = (sdk.getState()?.tick ?? 0) + 120;
+        const attempted = new Map<string, number>();
+        const key = (rock: { x: number; z: number }) => `${rock.x},${rock.z}`;
+        while (!held() && (sdk.getState()?.tick ?? siteDeadline) < siteDeadline) {
+            const player = sdk.getState()?.player;
+            if (!player || player.isDead || player.lifeId !== life) throw new Error(`Lost player while looking for ${name}.`);
+            const candidates = (await sdk.scanNearbyLocs(10)).filter(rock => rockIds.includes(rock.id) && rock.reachable !== false)
+                .sort((a, b) => (attempted.get(key(a)) ?? -1) - (attempted.get(key(b)) ?? -1) || a.distance - b.distance);
+            const rock = candidates[0];
+            if (rock) {
+                const tile = key(rock);
+                attempted.set(tile, sdk.getState()?.tick ?? siteDeadline);
+                const sides: [number, number][] = [[rock.x + 1, rock.z], [rock.x - 1, rock.z], [rock.x, rock.z + 1], [rock.x, rock.z - 1]];
+                const distance = ([sx, sz]: [number, number]) => Math.abs(sx - player.worldX) + Math.abs(sz - player.worldZ);
+                for (const [sx, sz] of sides.sort((a, b) => distance(a) - distance(b))) {
+                    if (distance([sx, sz]) && (!await sdk.canRouteToTile(player.level, player.worldX, player.worldZ, sx, sz, 50) ||
+                        !(await bot.walkTo(sx, sz, 0, { timeout: 5_000 })).success)) continue;
+                    const live = (await sdk.scanNearbyLocs(5)).find(candidate => key(candidate) === tile && rockIds.includes(candidate.id));
+                    if (!live) {
+                        feedback = `Rock (${tile}) was depleted before the mining action`;
+                    } else {
+                        const mined = await bot.mineRock(live, { timeout: 9_000 });
+                        feedback = `${mined.message} at rock (${tile})`;
+                    }
+                    break;
+                }
+            }
+            if (!held()) await sdk.waitForTicks(3);
+        }
+        if (held()) {
+            if (count() >= target) auditEvent('milestone', 'gather-ore-mined', { ore: name, id, x, z, carried: count() });
+            return;
+        }
+        auditEvent('setback', 'gather-ore-site-exhausted', { ore: name, x, z, message: feedback });
+    }
+    throw new Error(`Could not gather ${name} at the mapped sites. Last mining outcome: ${feedback}.`);
+}
