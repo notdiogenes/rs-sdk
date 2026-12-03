@@ -262,7 +262,9 @@ async function repairSouthGate(ctx: QuestContext) {
             const trigger: Tile = west ? [2650, 9828] : [2648, 9828];
             await walk(ctx, ...stand, 0);
             const step = await ctx.sdk.sendWalk(...trigger, false);
-            if (!await wait(ctx, () => west ? player(ctx).worldX <= 2647 : player(ctx).worldX >= 2651, 8_000)) {
+            const crossed = await wait(ctx, () => west ? player(ctx).worldX <= 2647 : player(ctx).worldX >= 2651, 8_000);
+            auditEvent(crossed ? 'check' : 'setback', 'ikov-bridge-crossing', { west, step, after: auditFrame(ctx.sdk.getState()) });
+            if (!crossed) {
                 throw new Error(`The temple bridge did not carry the player across: ${step.message}`);
             }
         };
@@ -271,10 +273,16 @@ async function repairSouthGate(ctx: QuestContext) {
             await lightenForBridge(ctx);
             await enter(ctx);
         }
+        if (player(ctx).worldZ === southGate[1]) {
+            await ctx.sdk.sendWalk(2662, 9808, false);
+            if (!await wait(ctx, () => player(ctx).worldZ >= 9806)) throw new Error('Could not leave the locked south gate.');
+        }
+        await openFear(ctx);
         await crossBridge(true);
         await pickup(ctx, 83, [2637, 9819]);
         await crossBridge(false);
     }
+    if (player(ctx).worldZ >= 9815) await crossDoor(ctx, [2662, 9816], fearGate, 94, [2662, 9814]);
     const initial = await atLoc(ctx, bracket, [86, 87]);
     if (initial?.id === 86) {
         const lever = ctx.sdk.getInventory().find(item => item.id === 83);
