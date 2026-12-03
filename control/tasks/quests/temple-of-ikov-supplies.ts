@@ -550,9 +550,13 @@ export async function ensureIkovSupplies(ctx: QuestContext, { beforeWarrior, nee
         await withdraw([ikovItems.roots], roots, () => count(ctx, ikovItems.roots), reserve);
         await withdraw(foodIds, meals, () => food(ctx), reserve);
         const outstandingRoots = roots - count(ctx, ikovItems.roots);
-        if (outstandingRoots > 0 && free(ctx) > outstandingRoots + 1) {
+        if (outstandingRoots > 0) {
             const weapon = betterRootWeapon(ctx, sdk.getBankItems().filter(item => item.count > 0));
-            if (weapon && count(ctx, weapon.id) === 0) await withdraw([weapon.id], 1, () => count(ctx, weapon.id));
+            if (weapon && count(ctx, weapon.id) === 0) {
+                const spareMeal = free(ctx) === outstandingRoots + 1 && food(ctx) > meals && sdk.getInventory().find(foodItem);
+                if (spareMeal) await bot.depositItem(spareMeal, spareMeal.count);
+                if (free(ctx) > outstandingRoots + 1) await withdraw([weapon.id], 1, () => count(ctx, weapon.id));
+            }
         }
     } finally {
         await bot.closeBank();
