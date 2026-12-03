@@ -10,6 +10,7 @@ const journal = 7378;
 const title = /^temple of ikov$/i;
 const { lucienPendant, armadylPendant, boots, wornBoots, iceArrows, shinyKey, staff, roots, bows } = ikovItems;
 const entrance: Tile = [2677, 3405];
+const entranceApproach: Tile = [2678, 3405];
 const exitLadder: Tile = [2659, 9892];
 const trap: Tile = [2665, 9855];
 const trapDoor: Tile = [2648, 9857];
@@ -217,7 +218,8 @@ async function startWithLucien(ctx: QuestContext) {
 
 async function enter(ctx: QuestContext) {
     if (inTemple(ctx)) return;
-    await travel(ctx, ...entrance, 2);
+    // Route to the walkable tile beside the ladder before interacting with it.
+    await travel(ctx, ...entranceApproach, 0);
     await transition(ctx, entrance, 1754, () => inTemple(ctx));
 }
 
