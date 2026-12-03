@@ -178,8 +178,11 @@ async function leaveWarriorPassage(ctx: QuestContext) {
 }
 
 async function leaveDarkRoom(ctx: QuestContext) {
+    const p = player(ctx);
+    if (p.worldX === 2654 && p.worldZ === 9767) await crossBootWeb(ctx, 9767, 9765);
     const stairs: Tile = player(ctx).worldZ >= 9756 ? [2638, 9763] : [2638, 9740];
-    await transition(ctx, stairs, 96, () => player(ctx).worldZ >= 9792);
+    const approach: Tile = stairs[1] === 9763 ? [2641, 9764] : [2641, 9741];
+    await transition(ctx, stairs, 96, () => player(ctx).worldZ >= 9792, approach);
 }
 
 async function leaveTemple(ctx: QuestContext) {
@@ -218,19 +221,31 @@ async function enter(ctx: QuestContext) {
     await transition(ctx, entrance, 1754, () => inTemple(ctx));
 }
 
+async function crossBootWeb(ctx: QuestContext, from: number, to: number) {
+    const atDestination = () => player(ctx).worldX === 2654 && player(ctx).worldZ === to;
+    if (atDestination()) return;
+    await walk(ctx, 2654, from, 0);
+    for (let attempt = 1; attempt <= 15; attempt++) {
+        const web = (await ctx.sdk.scanNearbyLocs(6)).find(loc => loc.x === 2654 && loc.z === 9766 && loc.id === 733);
+        if (web) {
+            const knife = ctx.sdk.getInventory().find(item => item.id === 946);
+            if (!knife) throw new Error('The dark cellar web requires a knife.');
+            await ctx.sdk.sendUseItemOnLoc(knife.slot, web.x, web.z, web.id);
+            if (!await wait(ctx, () => !ctx.sdk.getNearbyLocs().some(loc => loc.id === web.id && loc.x === web.x && loc.z === web.z), 2_500)) continue;
+        }
+        const action = await ctx.sdk.sendWalk(2654, to, false);
+        const crossed = await wait(ctx, atDestination, 3_500);
+        auditEvent(crossed ? 'check' : 'setback', 'ikov-boots-web-crossing', { from, to, attempt, action, crossed });
+        if (crossed) return;
+    }
+    throw new Error(`Could not cross the dark cellar web toward ${to}.`);
+}
+
 async function getBoots(ctx: QuestContext) {
     if (!has(ctx, boots) && !has(ctx, wornBoots)) {
         phase('boots', 'Collect the boots of lightness in the dark cellar');
         if (player(ctx).worldZ >= 9792) await transition(ctx, [2651, 9808], 98, () => player(ctx).worldZ < 9792, [2656, 9806]);
-        await walk(ctx, 2654, 9765, 0);
-        for (let attempt = 0; attempt < 15; attempt++) {
-            const web = (await ctx.sdk.scanNearbyLocs(6)).find(loc => loc.x === 2654 && loc.z === 9766 && loc.id === 733);
-            if (!web) break;
-            const knife = ctx.sdk.getInventory().find(item => item.id === 946);
-            if (!knife) throw new Error('The dark cellar web requires a knife.');
-            await ctx.sdk.sendUseItemOnLoc(knife.slot, web.x, web.z, web.id);
-            if (await wait(ctx, () => !ctx.sdk.getNearbyLocs().some(loc => loc.id === web.id && loc.x === web.x && loc.z === web.z), 2_500)) break;
-        }
+        await crossBootWeb(ctx, 9765, 9767);
         await pickup(ctx, boots, [2654, 9767]);
     }
     if (player(ctx).worldZ < 9792) await leaveDarkRoom(ctx);
