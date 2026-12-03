@@ -43,7 +43,7 @@ const quests = {
     'missing-root': {
         x: surface.x, z: surface.z, stage: 40, lever: 1, ranged: 61,
         inventory: [...items(225, 19), ...items(2309, 5), { id: 1349, count: 1 }, { id: 995, count: 300 }],
-        equipment: passageGear, bank: [],
+        equipment: passageGear, bank: [{ id: 1295, count: 1 }],
     },
     'lucien': {
         x: 3178, z: 3475, stage: 70, lever: 1, ranged: 41,

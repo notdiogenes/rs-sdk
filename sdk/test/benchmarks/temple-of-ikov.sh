@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [[ $# -lt 2 || $# -gt 3 ]]; then
-    printf 'Usage: %s empty-bank|bow|stocked-start|boots|bridge|fire-warrior|doorway|missing-root|lucien|completed OUTPUT_DIR [COMPLETED_RUN_DIR]\n' "$0" >&2
+    printf 'Usage: %s empty-bank|bow|stocked-start|boots|bridge|fire-warrior|doorway|missing-root|lucien|completed|resume OUTPUT_DIR [SOURCE_RUN_DIR]\n' "$0" >&2
     exit 2
 fi
 
@@ -59,20 +59,27 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 printf '%s\n' "$IKOV_SAVE_PROFILE" > "$output/save-profile"
-if [[ $fixture == completed ]]; then
+if [[ $fixture == completed || $fixture == resume ]]; then
     test -n "$source_run"
-    jq -e '.status == "passed" and .end_journal == "complete"' "$source_run/run-status.json" >/dev/null
+    if [[ $fixture == completed ]]; then
+        jq -e '.status == "passed" and .end_journal == "complete"' "$source_run/run-status.json" >/dev/null
+    fi
     parent=$(cat "$source_run/save-profile")
     [[ $parent =~ ^ikov_[a-zA-Z0-9_]+$ ]]
     mkdir -p "server/engine/data/players/$IKOV_SAVE_PROFILE"
     cp "server/engine/data/players/$parent/$account.sav" "server/engine/data/players/$IKOV_SAVE_PROFILE/$account.sav"
-    start_points=$(jq -er '.questPoints' "$source_run/end.json")
-    jq -n --argjson points "$start_points" '{name:"completed",journal:"complete",questPoints:$points}' > "$output/fixture.json"
+    if [[ $fixture == completed ]]; then
+        start_points=$(jq -er '.questPoints' "$source_run/end.json")
+        jq -n --argjson points "$start_points" '{name:"completed",journal:"complete",questPoints:$points}' > "$output/fixture.json"
+    else
+        jq -n --arg source "$source_run" --arg profile "$parent" \
+            '{name:"resume",source:$source,sourceProfile:$profile,journal:null,questPoints:null}' > "$output/fixture.json"
+    fi
 else
     bun sdk/test/benchmarks/temple-of-ikov-fixture.ts "$fixture" "$output" "$account"
 fi
-start_journal=$(jq -er '.journal' "$output/fixture.json")
-start_points=$(jq -er '.questPoints' "$output/fixture.json")
+start_journal=$(jq -r '.journal // ""' "$output/fixture.json")
+start_points=$(jq -r '.questPoints // -1' "$output/fixture.json")
 
 if [[ ! -s "bots/$account/bot.env" ]]; then
     bun bots/create-bot.ts "$account" --local > "$output/account-setup.log" 2>&1
@@ -97,7 +104,11 @@ first_tick=-1
 for ((probe=0; probe<40; probe++)); do
     if bun sdk/cli.ts "$account" state --json > "$output/start.json" 2>> "$output/state-errors.log" &&
         jq -e --arg stage "$start_journal" --argjson points "$start_points" '
-            .player != null and .player.isDead == false and .questJournal["7378"] == $stage and .questPoints == $points
+            .player != null and .player.isDead == false and
+            (.questJournal["7378"] as $journal | (if $stage == "" then
+                (["not-started", "in-progress", "complete"] | index($journal) != null)
+            else $journal == $stage end)) and
+            (.questPoints | type == "number") and ($points < 0 or .questPoints == $points)
         ' "$output/start.json" >/dev/null; then
         tick=$(jq -er '.tick' "$output/start.json")
         if [[ $first_tick -ge 0 && $tick -gt $first_tick ]]; then ready=true; break; fi
@@ -107,6 +118,13 @@ for ((probe=0; probe<40; probe++)); do
     sleep 1
 done
 test "$ready" = true
+if [[ $fixture == resume ]]; then
+    start_journal=$(jq -er '.questJournal["7378"]' "$output/start.json")
+    start_points=$(jq -er '.questPoints' "$output/start.json")
+    jq --arg stage "$start_journal" --argjson points "$start_points" \
+        '. + {journal:$stage,questPoints:$points}' "$output/fixture.json" > "$output/fixture.json.tmp"
+    mv "$output/fixture.json.tmp" "$output/fixture.json"
+fi
 if [[ $fixture == empty-bank ]]; then
     bun --env-file="$output/bot.env" sdk/test/benchmarks/temple-of-ikov-fixture.ts --verify-empty \
         > "$output/fixture-verification.log" 2>&1
@@ -125,8 +143,8 @@ end_journal=$(jq -r '.questJournal["7378"] // "unavailable"' "$output/end.json")
 end_points=$(jq -r '.questPoints // -1' "$output/end.json")
 last_phase=$(sed -n 's/^\[rs-activity-audit\] //p' "$output/quest.log" | jq -r 'select(.kind == "phase") | .name' | tail -n 1)
 reason=$(sed -n 's/^\[rs-activity-audit\] //p' "$output/quest.log" | jq -r 'select(.kind == "failure" and .name == "script-finish") | .message' | tail -n 1)
-expected_points=1
-if [[ $fixture == completed ]]; then expected_points=$start_points; fi
+expected_points=$((start_points + 1))
+if [[ $start_journal == complete ]]; then expected_points=$start_points; fi
 status=failed
 if [[ $exit_code == 0 && $end_journal == complete && $end_points == "$expected_points" ]]; then
     status=passed

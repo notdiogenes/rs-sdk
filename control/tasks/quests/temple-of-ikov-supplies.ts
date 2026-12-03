@@ -1,9 +1,11 @@
 import { auditEvent } from '../../../sdk/audit-trace';
 import { resolveSkillDialogProduct } from '../../../sdk/action-quantity';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
+import { meleeWeaponScore } from '../../melee-equipment';
 import { questFood, questSkill } from './quest-combat';
 import { ensureQuestCoins } from './quest-world-supplies';
 import { changeFloor, prepareQuestStep, questLoc, questPhase, travel, walk, type QuestContext } from './shared';
+import { collectWool } from './wool';
 
 export type Tile = readonly [number, number];
 export const ikovItems = {
@@ -15,6 +17,8 @@ export const ikovItems = {
 const bank: Tile = [2615, 3331];
 const seersBank: Tile = [2725, 3493];
 const axeIds = [6739, 1359, 1357, 1355, 1361, 1353, 1349, 1351];
+const rootSites: readonly Tile[] = [[2908, 3291], [2822, 3288]];
+const hobgoblins = [122, 123];
 const foodIds = [385, 373, 379, 329, 333, 361, 1891, 1893, 1895, 1901, 2309, 2142, 2140];
 const keepTemple = /^(?:(?:lit )?(?:candle|torch)|knife|.*pendant.*|boots of lightness|ice arrows|shiny key|staff of armadyl|lever|(?:yew|magic) (?:shortbow|longbow)|limpwurt root|lobster|swordfish|shark|salmon|trout|tuna|bread|cake|2\/3 cake|slice of cake|chocolate slice|cooked meat|cooked chicken)$/i;
 const keepGathering = /^(?:coins|(?:lit |unlit )?(?:candle|torch)|tinderbox|.*pendant.*|boots of lightness|ice arrows|shiny key|staff of armadyl|limpwurt root|(?:yew|magic) (?:shortbow|longbow)|knife|bow string|unstrung yew shortbow|yew shortbow \(u\)|yew logs|.* axe|lever|lobster|swordfish|shark|salmon|trout|tuna|bread|cake|2\/3 cake|slice of cake|chocolate slice|cooked meat|cooked chicken)$/i;
@@ -172,6 +176,27 @@ export async function stockWarriorFood(ctx: QuestContext, extra: boolean) {
     auditEvent('check', 'ikov-warrior-food-ready', { before, after: ctx.sdk.getState()?.player?.hp, meals: food(ctx) });
 }
 
+function betterRootWeapon<T extends { name: string }>(ctx: QuestContext, items: readonly T[]) {
+    const worn = ctx.sdk.getEquipment().find(item => item.slot === 3);
+    const attack = questSkill(ctx, 'Attack');
+    const wearingBow = worn && ikovItems.bows.some(bow => bow.id === worn.id);
+    const current = worn && !wearingBow ? meleeWeaponScore(worn.name, attack) ?? (axeIds.includes(worn.id) ? 0 : Infinity) : 0;
+    return items.flatMap(item => {
+        const score = meleeWeaponScore(item.name, attack);
+        return score !== undefined && score > current ? [{ item, score }] : [];
+    }).sort((a, b) => b.score - a.score)[0]?.item;
+}
+
+async function equipRootWeapon(ctx: QuestContext) {
+    const upgrade = betterRootWeapon(ctx, ctx.sdk.getInventory());
+    if (upgrade) {
+        const previous = ctx.sdk.getEquipment().find(item => item.slot === 3)?.name;
+        const result = await ctx.bot.equipItem(upgrade);
+        const equipped = ctx.sdk.getEquipment().some(item => item.slot === 3 && item.id === upgrade.id);
+        auditEvent(equipped ? 'check' : 'setback', 'ikov-root-weapon', { item: upgrade.name, previous, equipped, result });
+    }
+}
+
 async function gatherRoots(ctx: QuestContext, target: number, meals: number) {
     if (count(ctx, ikovItems.roots) >= target) return;
     const { bot, sdk } = ctx;
@@ -180,12 +205,13 @@ async function gatherRoots(ctx: QuestContext, target: number, meals: number) {
         const removed = await bot.unequipItem(bow);
         if (!removed.success) throw new Error(`Could not put away the ice-arrow bow before gathering roots: ${removed.message}`);
     }
+    await equipRootWeapon(ctx);
     if (!sdk.getEquipment().some(item => item.slot === 3) && axeIds.some(id => count(ctx, id))) await equip(ctx, axeIds);
     const resupply = async () => {
         await healTo(ctx, max => Math.ceil(max * 0.5), () => gatherFood(ctx, meals));
         await gatherFood(ctx, meals);
     };
-    for (const site of [[2908, 3291], [2822, 3288]] as const) {
+    for (const site of rootSites) {
         phase('limpwurt-roots', 'Collect limpwurt root drops from hobgoblins');
         try {
             await travel(ctx, site[0], site[1], 3);
@@ -212,6 +238,14 @@ async function gatherRoots(ctx: QuestContext, target: number, meals: number) {
                     continue;
                 }
             }
+            const state = sdk.getState();
+            const combat = state?.player?.combat;
+            const engaged = combat?.inCombat && combat.targetType === 'npc' &&
+                state?.nearbyNpcs.some(npc => hobgoblins.includes(npc.id) && npc.index === combat.targetIndex && npc.hp !== 0);
+            if (engaged) {
+                await sdk.waitForTicks(3);
+                continue;
+            }
             const drops = (await sdk.scanGroundItems(12)).filter(item => item.reachable !== false);
             const drop = drops.find(item => item.id === ikovItems.roots);
             if (drop) {
@@ -224,22 +258,25 @@ async function gatherRoots(ctx: QuestContext, target: number, meals: number) {
                     continue;
                 }
             }
-            const weapon = drops.find(item => [1295, 1279, 1207].includes(item.id));
-            if (weapon && free(ctx) > target - count(ctx, ikovItems.roots) && !sdk.getEquipment().some(item => item.slot === 3)) {
-                await bot.pickupItem(weapon);
-                if (count(ctx, weapon.id)) await equip(ctx, [weapon.id]);
+            const weapon = free(ctx) > target - count(ctx, ikovItems.roots) ? betterRootWeapon(ctx, drops) : undefined;
+            if (weapon) {
+                const pickup = await bot.pickupItem(weapon);
+                if (pickup.success) await equipRootWeapon(ctx);
             }
             const cash = drops.find(item => item.id === 995);
             if (cash && (count(ctx, 995) || free(ctx) > target - count(ctx, ikovItems.roots))) await bot.pickupItem(cash);
             const nearby = sdk.getNearbyNpcs();
-            const engaged = p.combat.targetType === 'npc' && nearby.some(npc => npc.index === p.combat.targetIndex && npc.hp !== 0);
-            const targetNpc = nearby.filter(npc => [122, 123].includes(npc.id) && npc.reachable !== false && !npc.inCombat && npc.hp !== 0)
+            const targetNpc = nearby.filter(npc => hobgoblins.includes(npc.id) && npc.reachable !== false && !npc.inCombat && npc.hp !== 0)
                 .sort((a, b) => a.id - b.id || a.distance - b.distance)[0];
-            if (!engaged && targetNpc) {
+            if (targetNpc) {
                 engagements++;
                 const action = await bot.attack(targetNpc, 3_000);
+                auditEvent(action.success ? 'check' : 'setback', 'ikov-root-attack', {
+                    site, index: targetNpc.index, weapon: sdk.getEquipment().find(item => item.slot === 3)?.name,
+                    roots: count(ctx, ikovItems.roots), target, action,
+                });
                 idle = action.success ? 0 : idle + 1;
-            } else if (!engaged) idle++;
+            } else idle++;
             await sdk.waitForTicks(3);
         }
         if (count(ctx, ikovItems.roots) >= target) return;
@@ -337,27 +374,10 @@ async function trainCraftingForFlax(ctx: QuestContext) {
     }
     const keep = new RegExp(keepGathering.source.replace('coins|', 'coins|shears|wool|'), 'i');
     while (questSkill(ctx, 'Crafting') < 10) {
-        await prepareQuestStep(ctx, { bank: [3092, 3243], keep, slots: 16 });
+        const batch = 16;
+        await prepareQuestStep(ctx, { bank: [3092, 3243], keep, slots: Math.max(0, batch - count(ctx, 1737)) });
         await travel(ctx, 3198, 3265, 6);
-        let misses = 0;
-        while (count(ctx, 1737) < 16) {
-            const tool = sdk.getInventory().find(item => item.id === 1735);
-            const sheep = sdk.getNearbyNpcs().filter(npc => npc.id === 43 && npc.reachable !== false &&
-                npc.optionsWithIndex.some(option => /shear/i.test(option.text)));
-            const target = sheep[misses % Math.max(sheep.length, 1)];
-            if (!tool) throw new Error('The shears disappeared during Crafting training.');
-            const before = count(ctx, 1737);
-            if (target) {
-                await sdk.sendUseItemOnNpc(tool.slot, target.index);
-                await sdk.waitForCondition(() => count(ctx, 1737) > before, 3_000, { expectedTimeout: true }).catch(() => null);
-            }
-            if (count(ctx, 1737) > before) misses = 0;
-            else {
-                throwIfExecutionAborted();
-                if (++misses >= 18) throw new Error('Could not collect wool from the Lumbridge sheep.');
-                await sdk.waitForTicks(3);
-            }
-        }
+        await collectWool(ctx, batch + count(ctx, 1759));
         await travel(ctx, 3209, 3213, 0, 1);
         const wheel = await questLoc(ctx, /^spinning wheel$/i);
         while (questSkill(ctx, 'Crafting') < 10) {
@@ -529,6 +549,11 @@ export async function ensureIkovSupplies(ctx: QuestContext, { beforeWarrior, nee
         const reserve = needsBow() || needsLight() || needsKnife() ? preparationSlots() : 0;
         await withdraw([ikovItems.roots], roots, () => count(ctx, ikovItems.roots), reserve);
         await withdraw(foodIds, meals, () => food(ctx), reserve);
+        const outstandingRoots = roots - count(ctx, ikovItems.roots);
+        if (outstandingRoots > 0 && free(ctx) > outstandingRoots + 1) {
+            const weapon = betterRootWeapon(ctx, sdk.getBankItems().filter(item => item.count > 0));
+            if (weapon && count(ctx, weapon.id) === 0) await withdraw([weapon.id], 1, () => count(ctx, weapon.id));
+        }
     } finally {
         await bot.closeBank();
     }
