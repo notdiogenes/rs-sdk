@@ -10,6 +10,12 @@ const bankRoots = [{ id: 225, count: 20 }, { id: 995, count: 845 }];
 const surface = { x: 2615, z: 3332 };
 const quests = {
     'empty-bank': { x: surface.x, z: surface.z, stage: 0, lever: 0, ranged: 40, inventory: [], equipment: [], bank: [] },
+    'bow': {
+        x: surface.x, z: surface.z, stage: 0, lever: 0, ranged: 40,
+        skills: { Crafting: 10, Fletching: 65, Woodcutting: 60 },
+        inventory: [{ id: 33, count: 1 }, { id: 946, count: 1 }, ...items(379, 4)],
+        equipment: [{ id: 1349, count: 1, slot: 3 }], bank: [{ id: 995, count: 845 }],
+    },
     'stocked-start': {
         x: surface.x, z: surface.z, stage: 0, lever: 0, ranged: 75, prayer: 55,
         inventory: [{ id: 33, count: 1 }, { id: 946, count: 1 }, ...items(225, 20), ...items(379, 4)],
@@ -45,7 +51,7 @@ const quests = {
         equipment: [{ id: 87, count: 1, slot: 2 }, { id: 89, count: 1, slot: 10 }], bank: [],
     },
 } satisfies Record<string, {
-    x: number; z: number; stage: number; lever: number; ranged: number; prayer?: number;
+    x: number; z: number; stage: number; lever: number; ranged: number; prayer?: number; skills?: SaveConfig['skills'];
     inventory: NonNullable<SaveConfig['inventory']>;
     equipment: NonNullable<SaveConfig['equipment']>;
     bank: NonNullable<SaveConfig['bank']>;
@@ -75,7 +81,8 @@ if (!name || !Object.hasOwn(quests, name) || !destination || !account || !profil
 const preset = quests[name as keyof typeof quests];
 const config: SaveConfig = {
     position: { x: preset.x, z: preset.z, level: 0 },
-    skills: { ...baseSkills, Ranged: preset.ranged, Prayer: 'prayer' in preset ? preset.prayer : 1 },
+    skills: { ...baseSkills, ...('skills' in preset ? preset.skills : {}), Ranged: preset.ranged,
+        Prayer: 'prayer' in preset ? preset.prayer : 1 },
     inventory: preset.inventory,
     equipment: preset.equipment,
     bank: preset.bank,
