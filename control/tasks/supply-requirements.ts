@@ -1,9 +1,9 @@
 import { countItems } from '../../sdk/action-quantity';
-import { auditEvent } from '../../sdk/audit-trace';
+import { auditEnabled, auditEvent, auditOperation } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted, withExecutionDeadline } from '../../sdk/execution-context';
 import type { ScriptContext } from '../../sdk/runner';
 import type { BotWorldState } from '../../sdk/types';
-import { nextRequirement, type RequirementSource } from '../requirements';
+import { nextRequirement, type RequirementPath, type RequirementSource } from '../requirements';
 import { adventure } from './adventure';
 import { gatherOre } from './gather-ore';
 import { groundItem, lootFromNpc, prepareQuestStep, travel } from './quests/shared';
@@ -31,6 +31,13 @@ type Options = {
 };
 type Work = (stop: () => boolean) => Promise<void>;
 type Source = RequirementSource<Supply, Work> & { timeout?: number };
+type SourceFailure = { reason: string; message: string };
+
+class SupplySourceError extends Error {
+    constructor(readonly reason: 'out-of-stock' | 'insufficient-coins', message: string) {
+        super(message);
+    }
+}
 
 const names: Record<number, string> = {
     [coins]: 'Coins', [bronze]: 'Bronze bar', [copper]: 'Copper ore', [tin]: 'Tin ore',
@@ -39,6 +46,10 @@ const names: Record<number, string> = {
 const item = (id: number, count = 1): Supply => ({ item: id, count });
 const key = (goal: Supply) => typeof goal === 'string' ? goal : String(goal.item);
 const label = (goal: Supply) => typeof goal === 'string' ? goal : `${goal.count} × ${names[goal.item]}`;
+const sourceKey = (goal: Supply, source: string) => `${key(goal)}:${source}`;
+const describePath = (path: RequirementPath<Supply>) => path.map(({ goal, source }) => ({
+    need: label(goal), itemId: typeof goal === 'object' ? goal.item : undefined, source,
+}));
 const dwarfCombat = 25;
 const dwarfHp = 16;
 const furnaces = [[3226, 3255], [3272, 3185], [2975, 3368]] as const;
@@ -83,8 +94,9 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options =
         return Math.max(0, need.count - count(need.item));
     };
     const met = (need: Supply) => remaining(need) === 0;
-    const failed = new Map<string, string>();
-    const temporarilyUnavailable = new Set<number>();
+    const failed = new Map<string, SourceFailure>();
+    const reportedSkips = new Set<string>();
+    const root = { goal: label(goal) };
     let permitTraining = false;
     const withdraw = options.withdraw === undefined
         ? (items: readonly Withdrawal[], slots: number, any?: boolean) =>
@@ -103,12 +115,11 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options =
         if (!opened.success) throw new Error(opened.message);
         try {
             const stock = state().shop.shopItems.find(entry => entry.id === id && entry.count > 0);
-            if (!stock) {
-                temporarilyUnavailable.add(id);
-                throw new Error(`${names[id]} is out of stock.`);
-            }
+            if (!stock) throw new SupplySourceError('out-of-stock', `${names[id]} is out of stock.`);
             const price = Math.max(1, stock.buyPrice || stock.baseCost * 3);
-            if (count(coins) < price + reserve) throw new Error(`Need ${price + reserve} coins to buy ${names[id]}.`);
+            if (count(coins) < price + reserve) {
+                throw new SupplySourceError('insufficient-coins', `Need ${price + reserve} coins to buy ${names[id]}.`);
+            }
             const before = count(id);
             const result = await bot.buyFromShop(stock, 1);
             if (count(id) === before && !result.success) throw new Error(result.message);
@@ -169,8 +180,7 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options =
                 if (!stop()) throw lastError;
             } };
             const purchase: Source = { id: 'bob', requires: [item(coins, 12)], work: () => buy(bronzePickaxe, 3231, 3203, /^Bob$/i, 0) };
-            return [...banked, ground, ...temporarilyUnavailable.has(bronzePickaxe) ? [] : [purchase],
-                dwarfDrop(bronzePickaxe, 1)];
+            return [...banked, ground, purchase, dwarfDrop(bronzePickaxe, 1)];
         }
 
         const { item: id, count: target } = need;
@@ -217,9 +227,8 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options =
                     }
                     throw new Error(feedback);
                 } };
-                const buyBar = temporarilyUnavailable.has(bronze) ? [] : [purchase];
-                return [...banked, ...(met(item(copper)) && met(item(tin)) ? [smelt, ...buyBar] :
-                    count(coins) >= 16 + reserve ? [...buyBar, smelt] : [smelt, ...buyBar]), dwarfDrop(bronze, target)];
+                const readyToBuy = count(coins) >= 16 + reserve && !(met(item(copper)) && met(item(tin)));
+                return [...banked, ...(readyToBuy ? [purchase, smelt] : [smelt, purchase]), dwarfDrop(bronze, target)];
             }
             default:
                 return banked;
@@ -227,41 +236,95 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options =
     }
 
     let retryMaterials = false;
-    for (let attempt = 0; attempt < 60 && !met(goal); attempt++) {
-        const plan = () => nextRequirement<Supply, Work>(goal, {
-            key, met, sources: need => sources(need).filter(source => !failed.has(`${key(need)}:${source.id}`)),
+
+    function plan() {
+        return nextRequirement<Supply, Source>(goal, {
+            key, met, sources,
+            unavailable: (need, source) => failed.has(sourceKey(need, source.id)),
+            onSkip: auditEnabled ? (path, reason) => {
+                const leaf = path.at(-1);
+                const prior = leaf?.source === undefined ? undefined : failed.get(sourceKey(leaf.goal, leaf.source));
+                const detail = {
+                    path: describePath(path),
+                    reason: reason === 'no-source' && leaf?.goal === 'dwarf-readiness' && !permitTraining ? 'training-deferred' : reason,
+                    sourceReason: prior?.reason, message: prior?.message,
+                };
+                const signature = JSON.stringify(detail);
+                if (reportedSkips.has(signature)) return;
+                reportedSkips.add(signature);
+                auditEvent('decision', 'requirement-source-skipped', { ...root, ...detail });
+            } : undefined,
         });
-        let step = plan();
-        if (!step && !permitTraining) {
-            permitTraining = true;
-            step = plan();
-        }
-        if (!step) break;
-        const { goal: need, source } = step;
-        const before = remaining(need);
-        const stop = () => met(goal) || met(need);
-        const attemptKey = `${key(need)}:${source.id}`;
-        let feedback = 'No required change observed';
-        auditEvent('decision', 'requirement-source', { goal: label(goal), need: label(need), source: source.id, remaining: before });
-        try {
-            const timedOut = await withExecutionDeadline((source as Source).timeout ?? 120_000,
-                async () => { await source.work(stop); return false; }, () => true);
-            if (timedOut) feedback = 'Source timed out';
-        } catch (error) {
-            if (error instanceof TaskUpdateAccepted) throw error;
-            state();
-            feedback = error instanceof Error ? error.message : String(error);
-        }
-        const after = remaining(need);
-        // A failed smelt may consume ore. Replan the missing ingredients once.
-        const consumed = source.id === 'smelt' && !retryMaterials && after === before && (!count(copper) || !count(tin));
-        if (consumed) retryMaterials = true;
-        if (after >= before && !met(goal) && !consumed) failed.set(attemptKey, feedback);
-        auditEvent(after < before || met(goal) ? 'result' : 'setback', 'requirement-source-outcome', {
-            goal: label(goal), need: label(need), source: source.id, before, remaining: after, message: after < before ? undefined : feedback,
-        });
-        if (!met(goal)) await options.checkpoint?.();
     }
-    if (!met(goal)) throw new Error(`Could not satisfy ${label(goal)}. Remaining: ${remaining(goal)}. ${[...failed].map(([source, error]) => `${source}: ${error}`).join('; ')}`);
-    auditEvent('milestone', 'requirement-satisfied', { goal: label(goal) });
+
+    await auditOperation('requirement-resolution', `Satisfy ${root.goal}`, root, () => sdk.getState(), async () => {
+        let attempts = 0;
+        while (attempts < 60 && !met(goal)) {
+            let step = plan();
+            if (!step && !permitTraining) {
+                permitTraining = true;
+                auditEvent('decision', 'requirement-training-fallback', { ...root, reason: 'initial-sources-exhausted' });
+                step = plan();
+            }
+            if (!step) break;
+
+            const { goal: need, source, path } = step;
+            const before = remaining(need);
+            const stop = () => met(goal) || met(need);
+            const attemptKey = sourceKey(need, source.id);
+            const parameters = {
+                ...root, need: label(need), source: source.id, path: describePath(path), attempt: ++attempts,
+                remaining: before, timeoutMs: source.timeout ?? 120_000,
+            };
+            await auditOperation('requirement-source-outcome', `Use ${source.id} to satisfy ${label(need)}`, parameters,
+                () => sdk.getState(), async () => {
+                    auditEvent('decision', 'requirement-source', parameters);
+                    let failure: SourceFailure | undefined;
+                    try {
+                        const timedOut = await withExecutionDeadline(parameters.timeoutMs,
+                            async () => { await source.work(stop); return false; }, () => true);
+                        if (timedOut) failure = { reason: 'source-timeout', message: 'Source timed out' };
+                    } catch (error) {
+                        if (error instanceof TaskUpdateAccepted) throw error;
+                        state();
+                        failure = {
+                            reason: error instanceof SupplySourceError ? error.reason : 'source-error',
+                            message: error instanceof Error ? error.message : String(error),
+                        };
+                    }
+                    const after = remaining(need);
+                    const goalRemaining = remaining(goal);
+                    const consumed = source.id === 'smelt' && after === before && (!count(copper) || !count(tin));
+                    const retry = consumed && !retryMaterials;
+                    if (retry) retryMaterials = true;
+                    const progress = after < before || goalRemaining === 0;
+                    if (!progress) {
+                        if (consumed) failure = { reason: 'materials-consumed', message: failure?.message ?? 'Smelting consumed ore without producing the bar.' };
+                        failure ??= source.id === 'bank'
+                            ? { reason: 'bank-shortage', message: 'Bank visit did not reduce the shortage.' }
+                            : { reason: 'no-progress', message: 'No required change observed' };
+                        if (!retry) failed.set(attemptKey, failure);
+                    }
+                    const outcome = goalRemaining === 0 || after === 0 ? 'satisfied' : progress ? 'partial' : retry ? 'retry' : 'blocked';
+                    const reason = goalRemaining === 0 ? 'goal-satisfied' : after === 0 ? 'requirement-satisfied'
+                        : progress ? 'partial-progress' : failure?.reason;
+                    const result = { ...parameters, before, remaining: after, goalRemaining, outcome, reason,
+                        message: progress ? undefined : failure?.message };
+                    if (!progress) auditEvent('setback', 'requirement-source-outcome', result);
+                    return result;
+                }, result => result);
+            if (!met(goal)) await options.checkpoint?.();
+        }
+
+        const shortage = remaining(goal);
+        if (shortage) {
+            const reason = attempts >= 60 ? 'attempt-limit' : 'no-executable-source';
+            const sources = [...failed].map(([source, feedback]) => ({ source, ...feedback }));
+            const message = `Could not satisfy ${root.goal}. Remaining: ${shortage}. ${sources.map(({ source, message }) => `${source}: ${message}`).join('; ')}`;
+            auditEvent('failure', 'requirement-unresolved', { ...root, remaining: shortage, attempts, reason, sources, message });
+            throw new Error(message);
+        }
+        auditEvent('milestone', 'requirement-satisfied', { ...root, attempts });
+        return attempts;
+    }, attempts => ({ ...root, outcome: 'satisfied', attempts }));
 }

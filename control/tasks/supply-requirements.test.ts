@@ -1,6 +1,12 @@
 import { expect, test } from 'bun:test';
+import { Database } from 'bun:sqlite';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
 import type { ScriptContext } from '../../sdk/runner';
+import { auditEvent, auditPrefix } from '../../sdk/audit-trace';
 import { executionContext } from '../../sdk/execution-context';
+import { dashboardAudit } from '../dashboard-audit';
+import { readDashboardAudit } from '../dashboard-audit-report';
 import { ensureBronzeBar, ensureMiningPickaxe } from './supply-requirements';
 
 const bronze = 2349;
@@ -57,6 +63,7 @@ function fixture(initial: readonly [number, number][], bank: readonly [number, n
                 return success;
             },
             pickupItem: async (item: { id: number }) => {
+                auditEvent('action', 'pickupItem', { itemId: item.id });
                 actions.push(`pickup ${item.id}`);
                 items.set(item.id, 1);
                 drop = undefined;
@@ -118,4 +125,64 @@ test('accepts an eligible pickaxe and propagates parent cancellation before doin
     await expect(executionContext.run({ signal: controller.signal }, () => ensureBronzeBar(f.ctx, f.options)))
         .rejects.toThrow('Task stopped');
     expect(f.actions).toEqual([]);
+});
+
+
+test('audit traces a blocked source and the fallback that satisfies its parent goal', async () => {
+    const script = [
+        `import { dashboardAudit } from '../dashboard-audit';
+import { readDashboardAudit } from '../dashboard-audit-report';
+import { ensureBronzeBar } from ${JSON.stringify(new URL('./supply-requirements.ts', import.meta.url).pathname)};`,
+        `import { auditEvent } from ${JSON.stringify(new URL('../../sdk/audit-trace.ts', import.meta.url).pathname)};`,
+        `const bronze = ${bronze}, copper = ${copper}, tin = ${tin}, pickaxe = ${pickaxe};`,
+        `const fixture = ${fixture.toString()};`,
+        'const f = fixture([[tin, 1], [pickaxe, 1]]); f.setDrop(bronze);',
+        'await ensureBronzeBar(f.ctx, f.options);',
+    ].join('\n');
+    const child = Bun.spawn([process.execPath, '--eval', script], {
+        env: { ...process.env, RS_ACTIVITY_AUDIT: '1' }, stdout: 'pipe', stderr: 'pipe',
+    });
+    const [stdout, stderr, exitCode] = await Promise.all([
+        new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited,
+    ]);
+    if (exitCode !== 0) throw new Error(stderr || stdout);
+    const events = stdout.split('\n').filter(line => line.startsWith(auditPrefix))
+        .map(line => JSON.parse(line.slice(auditPrefix.length)));
+    const bank = events.find(event => event.name === 'requirement-source-outcome' && event.kind === 'setback');
+    expect(bank).toMatchObject({
+        source: 'bank', reason: 'bank-shortage', before: 1, remaining: 1,
+        path: [{ need: '1 × Bronze bar', source: 'bank', itemId: bronze }],
+    });
+    expect(events).toContainEqual(expect.objectContaining({
+        name: 'requirement-source-skipped', reason: 'source-unavailable', sourceReason: 'bank-shortage', path: bank.path,
+    }));
+    const pick = events.find(event => event.kind === 'action' && event.name === 'pickupItem');
+    const intent = events.find(event => event.kind === 'intent' && event.operationId === pick.operationId);
+    expect(pick.operationId).toEqual(expect.any(Number));
+    expect(intent.parentOperationId).toEqual(expect.any(Number));
+    expect(intent.parameters.path).toEqual([
+        { need: '1 × Bronze bar', source: 'smelt', itemId: bronze },
+        { need: '1 × Copper ore', source: 'dwarf-drop', itemId: copper },
+    ]);
+    const directory = mkdtempSync(join(process.cwd(), '.requirement-audit-'));
+    const writer = dashboardAudit(directory);
+    const db = new Database(join(directory, 'activity-audit.sqlite'), { readonly: true });
+    try {
+        const run = writer.begin('Scout', 'prince-ali-rescue', 'revision-a', 'script-a', []);
+        for (const event of events) writer.append(run, event);
+        const report = readDashboardAudit(db, Date.now(), new URLSearchParams({
+            run, operation: String(pick.operationId),
+        }));
+        if (!report || !('events' in report) || !report.events) throw new Error('Missing operation audit');
+        expect(report.events.map(event => event.kind)).toEqual(['intent', 'decision', 'check', 'action', 'result']);
+        expect(report.events[0]?.data.parameters.path).toEqual(intent.parameters.path);
+        expect(report.events.at(-1)?.data).toMatchObject({
+            operationId: pick.operationId, name: 'requirement-source-outcome', kind: 'result',
+            outcome: 'satisfied', reason: 'goal-satisfied', remaining: 1, goalRemaining: 0,
+        });
+    } finally {
+        db.close();
+        writer.close();
+        rmSync(directory, { recursive: true, force: true });
+    }
 });
