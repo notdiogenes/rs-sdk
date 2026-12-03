@@ -87,9 +87,12 @@ async function atLoc(ctx: QuestContext, [x, z]: Tile, ids: readonly number[]) {
         loc.level === player(ctx).level && ids.includes(loc.id));
 }
 
-async function transition(ctx: QuestContext, tile: Tile, id: number, landed: () => boolean) {
+async function transition(ctx: QuestContext, tile: Tile, id: number, landed: () => boolean, stand?: Tile) {
     for (let attempt = 1; attempt <= 3 && !landed(); attempt++) {
-        const loc = await atLoc(ctx, tile, [id]);
+        if (stand) await walk(ctx, ...stand, 0);
+        const loc = stand
+            ? (await ctx.sdk.scanNearbyLocs(12)).find(entry => entry.id === id && entry.x === tile[0] && entry.z === tile[1])
+            : await atLoc(ctx, tile, [id]);
         if (landed()) return;
         const dispatch = loc && await ctx.sdk.sendInteractLoc(loc.x, loc.z, id, 1);
         const arrived = await wait(ctx, landed);
@@ -218,7 +221,7 @@ async function enter(ctx: QuestContext) {
 async function getBoots(ctx: QuestContext) {
     if (!has(ctx, boots) && !has(ctx, wornBoots)) {
         phase('boots', 'Collect the boots of lightness in the dark cellar');
-        if (player(ctx).worldZ >= 9792) await transition(ctx, [2651, 9808], 98, () => player(ctx).worldZ < 9792);
+        if (player(ctx).worldZ >= 9792) await transition(ctx, [2651, 9808], 98, () => player(ctx).worldZ < 9792, [2656, 9806]);
         await walk(ctx, 2654, 9765, 0);
         for (let attempt = 0; attempt < 15; attempt++) {
             const web = (await ctx.sdk.scanNearbyLocs(6)).find(loc => loc.x === 2654 && loc.z === 9766 && loc.id === 733);

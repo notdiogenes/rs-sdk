@@ -15,6 +15,11 @@ const quests = {
         inventory: [{ id: 33, count: 1 }, { id: 946, count: 1 }, ...items(225, 20), ...items(379, 4)],
         equipment: [{ id: 857, count: 1, slot: 3 }], bank: [{ id: 379, count: 20 }, { id: 995, count: 845 }],
     },
+    'boots': {
+        x: 2677, z: 9804, stage: 10, lever: 0, ranged: 75, prayer: 55,
+        inventory: [{ id: 33, count: 1 }, { id: 946, count: 1 }, ...items(225, 20), ...items(379, 4)],
+        equipment: passageGear.filter(item => item.id !== 89), bank: [{ id: 379, count: 20 }, { id: 995, count: 845 }],
+    },
     'fire-warrior': {
         x: 2648, z: 9858, stage: 30, lever: 1, ranged: 60,
         inventory: [{ id: 78, count: 30 }, ...items(1891, 3), ...items(2309, 17)],
