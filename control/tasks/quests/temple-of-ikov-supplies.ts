@@ -17,7 +17,7 @@ export const ikovItems = {
 const bank: Tile = [2615, 3331];
 const seersBank: Tile = [2725, 3493];
 const axeIds = [6739, 1359, 1357, 1355, 1361, 1353, 1349, 1351];
-const rootSites: readonly Tile[] = [[2908, 3291], [2822, 3288]];
+const rootSites = [[2908, 3291], [2822, 3288]] as const;
 const hobgoblins = [122, 123];
 const foodIds = [385, 373, 379, 329, 333, 361, 1891, 1893, 1895, 1901, 2309, 2142, 2140];
 const keepTemple = /^(?:(?:lit )?(?:candle|torch)|knife|.*pendant.*|boots of lightness|ice arrows|shiny key|staff of armadyl|lever|(?:yew|magic) (?:shortbow|longbow)|limpwurt root|lobster|swordfish|shark|salmon|trout|tuna|bread|cake|2\/3 cake|slice of cake|chocolate slice|cooked meat|cooked chicken)$/i;
@@ -211,6 +211,10 @@ async function gatherRoots(ctx: QuestContext, target: number, meals: number) {
         await healTo(ctx, max => Math.ceil(max * 0.5), () => gatherFood(ctx, meals));
         await gatherFood(ctx, meals);
     };
+    const waitForCombatUpdate = async () => {
+        const tick = sdk.getState()!.tick;
+        await sdk.waitForCondition(next => next.tick >= tick + 3);
+    };
     for (const site of rootSites) {
         phase('limpwurt-roots', 'Collect limpwurt root drops from hobgoblins');
         try {
@@ -243,7 +247,7 @@ async function gatherRoots(ctx: QuestContext, target: number, meals: number) {
             const engaged = combat?.inCombat && combat.targetType === 'npc' &&
                 state?.nearbyNpcs.some(npc => hobgoblins.includes(npc.id) && npc.index === combat.targetIndex && npc.hp !== 0);
             if (engaged) {
-                await sdk.waitForTicks(3);
+                await waitForCombatUpdate();
                 continue;
             }
             const drops = (await sdk.scanGroundItems(12)).filter(item => item.reachable !== false);
@@ -277,7 +281,7 @@ async function gatherRoots(ctx: QuestContext, target: number, meals: number) {
                 });
                 idle = action.success ? 0 : idle + 1;
             } else idle++;
-            await sdk.waitForTicks(3);
+            await waitForCombatUpdate();
         }
         if (count(ctx, ikovItems.roots) >= target) return;
         await gatherFood(ctx, meals);
@@ -501,6 +505,15 @@ export async function ensureIkovSupplies(ctx: QuestContext, { beforeWarrior, nee
     const slots = beforeWarrior ? 1 : needsRoots ? 0 : 2;
     const ready = !needsBow() && !needsLight() && !needsKnife() && count(ctx, ikovItems.roots) >= roots && food(ctx) >= meals;
     if (ready && free(ctx) >= slots) return;
+    const p = sdk.getState()?.player;
+    const [campX, campZ] = rootSites[0];
+    const missingRoots = roots - count(ctx, ikovItems.roots);
+    if (!beforeWarrior && missingRoots > 0 && food(ctx) >= meals && free(ctx) > missingRoots &&
+        p?.level === 0 && Math.max(Math.abs(p.worldX - campX), Math.abs(p.worldZ - campZ)) <= 12) {
+        await gatherRoots(ctx, roots, meals);
+        await gatherFood(ctx, meals);
+        return;
+    }
     await leaveTemple();
     phase('supplies', 'Check banked supplies and make backpack space');
     if (ready) {
@@ -538,7 +551,6 @@ export async function ensureIkovSupplies(ctx: QuestContext, { beforeWarrior, nee
         if (needsBow() || roots > count(ctx, ikovItems.roots)) {
             await withdraw(axeIds, 1, () => Number(axeIds.some(id => has(ctx, id))));
         }
-        const missingRoots = roots - count(ctx, ikovItems.roots);
         if (missingRoots > 0) {
             for (const item of sdk.getInventory().filter(foodItem)) {
                 if (food(ctx) <= meals || free(ctx) >= missingRoots + 1) break;
