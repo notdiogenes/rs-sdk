@@ -270,14 +270,16 @@ async function repairSouthGate(ctx: QuestContext) {
                 throw new Error(`The temple bridge did not carry the player across: ${step.message}`);
             }
         };
+        if (player(ctx).worldZ === southGate[1]) {
+            const step = await ctx.sdk.sendWalk(2662, 9808, false);
+            const cleared = await wait(ctx, () => player(ctx).worldZ >= 9806);
+            auditEvent(cleared ? 'check' : 'setback', 'ikov-clear-south-gate', { step, after: auditFrame(ctx.sdk.getState()) });
+            if (!cleared) throw new Error('Could not leave the locked south gate.');
+        }
         if ((player(ctx).runWeight ?? 0) >= 0) {
             await leaveTemple(ctx);
             await lightenForBridge(ctx);
             await enter(ctx);
-        }
-        if (player(ctx).worldZ === southGate[1]) {
-            await ctx.sdk.sendWalk(2662, 9808, false);
-            if (!await wait(ctx, () => player(ctx).worldZ >= 9806)) throw new Error('Could not leave the locked south gate.');
         }
         await openFear(ctx);
         await crossBridge(true);

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [[ $# -lt 2 || $# -gt 3 ]]; then
-    printf 'Usage: %s empty-bank|bow|stocked-start|boots|bridge|fire-warrior|doorway|missing-root|lucien|completed|resume OUTPUT_DIR [SOURCE_RUN_DIR]\n' "$0" >&2
+    printf 'Usage: %s empty-bank|bow|stocked-start|boots|bridge|locked-south-gate|fire-warrior|doorway|missing-root|lucien|completed|resume OUTPUT_DIR [SOURCE_RUN_DIR]\n' "$0" >&2
     exit 2
 fi
 

@@ -31,6 +31,11 @@ const quests = {
         inventory: [...items(225, 20), ...items(379, 4)], equipment: passageGear,
         bank: [{ id: 379, count: 20 }, { id: 995, count: 845 }],
     },
+    'locked-south-gate': {
+        x: 2662, z: 9808, stage: 10, lever: 0, ranged: 40,
+        inventory: [{ id: 33, count: 1 }, { id: 946, count: 1 }, ...items(379, 4), { id: 1349, count: 1 }],
+        equipment: passageGear, bank: [...bankRoots, { id: 379, count: 20 }],
+    },
     'fire-warrior': {
         x: 2648, z: 9858, stage: 30, lever: 1, ranged: 60,
         inventory: [{ id: 78, count: 30 }, ...items(1891, 3), ...items(2309, 17)],
