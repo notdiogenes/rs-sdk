@@ -1,5 +1,6 @@
 import { princeAliMinHitpoints } from '../../dashboard-task-catalog';
 import { continueDialog, groundItem, prepareQuestStep, questPhase, talk, talkAt, travel, walk, type QuestContext } from './shared';
+import { distractJoe, princeAliGuardDrunk, princeAliGuardReady, princeAliJournal, princeAliTitle } from './prince-ali-joe';
 import { collectPasteIngredients } from './prince-ali-paste';
 import { collectBronzeBar, collectSoftClay } from './prince-ali-ore';
 import { collectPrinceSupply } from './prince-ali-supplies';
@@ -8,7 +9,6 @@ import { runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 import { collectWool, spinWool } from './wool';
 
 // Disguise, key and jail sequence adapted from the Stun Toolkit's q-prince-ali-rescue.ts.
-const journal = 7342;
 const supplies = {
     wool: { name: 'Ball of wool', count: 3 }, dye: { name: 'Yellow dye', count: 1 },
 };
@@ -22,13 +22,13 @@ const keep = /^(soft clay|clay|copper ore|tin ore|bronze bar|.* pickaxe|.* sword
 const inJail = (x: number, z: number) => x >= 3121 && x <= 3130 && z >= 3240 && z <= 3246;
 const insideJail = ({ sdk }: QuestContext) => {
     const p = sdk.getState()?.player;
-    return !!p && inJail(p.worldX, p.worldZ);
+    return !!p && p.level === 0 && inJail(p.worldX, p.worldZ);
 };
 const jailFood = (item: ReturnType<QuestContext['sdk']['getInventory']>[number]) =>
     item.optionsWithIndex.some(option => /^eat$/i.test(option.text));
 const inCell = ({ sdk }: QuestContext) => {
     const p = sdk.getState()?.player;
-    return !!p && inJail(p.worldX, p.worldZ) && p.worldX <= 3125 && p.worldZ <= 3243;
+    return !!p && p.level === 0 && inJail(p.worldX, p.worldZ) && p.worldX <= 3125 && p.worldZ <= 3243;
 };
 const hassan = (ctx: QuestContext, choices: RegExp[] = []) => talkAt(ctx, 3302, 3163, /^hassan$/i, choices);
 const leela = (ctx: QuestContext) => talkAt(ctx, 3113, 3263, /^leela$/i,
@@ -38,7 +38,8 @@ async function leaveCell(ctx: QuestContext) {
     if (!inCell(ctx)) return;
     await walk(ctx, 3123, 3242, 1);
     await ctx.bot.interactLoc(await toolkitLoc(ctx, 3123, 3243, [2881]));
-    await ctx.sdk.waitForCondition(() => !inCell(ctx), 8_000);
+    await ctx.sdk.waitForCondition(state => !!state.player && state.player.level === 0 &&
+        !state.player.isDead && !inCell(ctx), 8_000);
 }
 
 async function recoverNearJail(ctx: QuestContext, beforeEntry = false) {
@@ -112,7 +113,7 @@ async function reachKeli(ctx: QuestContext) {
     throw new Error('Could not reach Lady Keli through the jail entrance.');
 }
 
-await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
+await runToolkitQuest('Prince Ali Rescue', princeAliJournal, async ctx => {
     const { bot, sdk } = ctx;
     const player = sdk.getState()?.player;
     if (!player || player.maxHp < princeAliMinHitpoints) {
@@ -120,10 +121,8 @@ await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
         questPhase('prince-ali-hitpoints-required', { required: princeAliMinHitpoints, actual: player?.maxHp }, label);
         throw new Error(`${label} (current base level: ${player?.maxHp ?? 'unknown'}).`);
     }
-    const journalPage = () => toolkitJournal(ctx, journal, /^(?:prince ali rescue|the rescue of prince ali)$/i);
+    const journalPage = () => toolkitJournal(ctx, princeAliJournal, princeAliTitle);
     const saved = /return to Hassan to claim my reward/i;
-    const guardDrunk = /deal with Lady Keli|I can now free Prince Ali/i;
-    const ready = /deal with the Guard/i;
     const got = (id: number) => sdk.getInventory().find(item => item.id === id);
     const bank = { keep, beforeBank: () => leaveCell(ctx) };
     await recoverNearJail(ctx);
@@ -243,31 +242,21 @@ await runToolkitQuest('Prince Ali Rescue', journal, async ctx => {
             if (!got(key.id)) throw new Error('Leela did not provide the prince’s cell key.');
         }
         text = await journalPage();
-        if (!ready.test(text) && !guardDrunk.test(text)) {
+        if (!princeAliGuardReady.test(text) && !princeAliGuardDrunk.test(text)) {
             await leela(ctx);
             text = await journalPage();
         }
 
         const keli = /^lady keli$/i;
-        const drinkNeeded = !guardDrunk.test(text);
+        const drinkNeeded = !princeAliGuardDrunk.test(text);
+        if (drinkNeeded && inCell(ctx)) await leaveCell(ctx);
         if (!inCell(ctx)) {
-            if (drinkNeeded) await collectPrinceSupply(ctx, 'beer', bank);
             await collectPrinceSupply(ctx, 'rope', bank);
             await gatherJailFood(ctx);
             await recoverNearJail(ctx, !insideJail(ctx));
         }
         if (drinkNeeded) {
-            questPhase('prince-ali-joe', 'Distracting Joe with three beers');
-            for (let attempt = 0; attempt < 3 && !guardDrunk.test(text); attempt++) {
-                if (attempt > 0) {
-                    await retryJailConversation(ctx);
-                    await collectPrinceSupply(ctx, 'beer', bank);
-                }
-                await secureJail(ctx);
-                await talk(ctx, /^joe$/i, [/i have some beer here, fancy one/i]);
-                text = await journalPage();
-            }
-            if (!guardDrunk.test(text)) throw new Error('Joe did not finish all three beers.');
+            text = await distractJoe(ctx, bank, () => secureJail(ctx), () => retryJailConversation(ctx));
         }
 
         if (!inCell(ctx)) {

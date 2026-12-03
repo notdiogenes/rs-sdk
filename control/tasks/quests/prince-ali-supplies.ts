@@ -2,8 +2,10 @@ import { auditEvent } from '../../../sdk/audit-trace';
 import { ensureQuestCoins } from './quest-world-supplies';
 import { buyQuestSupply, groundItem, itemNamed, prepareQuestStep, questPhase, talk, talkAt, travel, type QuestContext, type QuestStepSupplies } from './shared';
 
+export const princeAliBeer = { name: 'Beer', id: 1917, count: 3 };
+
 const supplies = {
-    skirt: { name: 'Pink skirt', id: 1013, count: 1 }, beer: { name: 'Beer', id: 1917, count: 3 },
+    skirt: { name: 'Pink skirt', id: 1013, count: 1 }, beer: princeAliBeer,
     rope: { name: 'Rope', id: 954, count: 1 },
 };
 type Supply = keyof typeof supplies;
