@@ -16,7 +16,7 @@ if [[ $# == 2 && $1 == status ]]; then
 fi
 
 if [[ $# -lt 2 || $# -gt 3 ]]; then
-    printf 'Usage: %s empty-bank|bow|stocked-start|boots|bridge|locked-south-gate|fire-warrior|doorway|missing-root|lucien|completed|resume OUTPUT_DIR [SOURCE_RUN_DIR]\n' "$0" >&2
+    printf 'Usage: %s empty-bank|bow|stocked-start|boots|bridge|locked-south-gate|fire-warrior|doorway|missing-root|guardian-exit|lucien|completed|resume OUTPUT_DIR [SOURCE_RUN_DIR]\n' "$0" >&2
     printf '       %s status OUTPUT_DIR\n' "$0" >&2
     exit 2
 fi

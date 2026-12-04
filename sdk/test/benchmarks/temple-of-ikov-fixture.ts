@@ -50,6 +50,11 @@ const quests = {
         inventory: [...items(225, 19), ...items(2309, 5), { id: 1349, count: 1 }, { id: 995, count: 300 }],
         equipment: passageGear, bank: [{ id: 1295, count: 1 }],
     },
+    'guardian-exit': {
+        x: 2645, z: 9900, stage: 70, lever: 1, ranged: 61,
+        inventory: [{ id: 85, count: 1 }, { id: 87, count: 1 }, ...items(2309, 4)],
+        equipment: [{ id: 1295, count: 1, slot: 3 }, { id: 89, count: 1, slot: 10 }], bank: [],
+    },
     'lucien': {
         x: 3178, z: 3475, stage: 70, lever: 1, ranged: 41,
         inventory: [{ id: 857, count: 1 }, ...items(2309, 5)],

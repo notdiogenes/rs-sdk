@@ -103,13 +103,28 @@ async function transition(ctx: QuestContext, tile: Tile, id: number, landed: () 
     if (!landed()) throw new Error(`Temple of Ikov could not confirm the landing from object ${id} at ${tile.join(', ')}.`);
 }
 
-async function crossDoor(ctx: QuestContext, stand: Tile, tile: Tile, id: number, destination: Tile) {
+async function crossDoor(ctx: QuestContext, stand: Tile, tile: Tile, id: number, destination: Tile,
+    { interactFirst = false }: { interactFirst?: boolean } = {}) {
     const { sdk } = ctx;
     const landed = () => player(ctx).worldX === destination[0] && player(ctx).worldZ === destination[1];
     if (landed()) return;
-    await walk(ctx, ...stand, 0);
+    const findDoor = async (radius: number) => (await sdk.scanNearbyLocs(radius))
+        .find(loc => loc.x === tile[0] && loc.z === tile[1] && loc.id === id);
+    if (interactFirst) {
+        const door = await findDoor(12);
+        if (door && door.reachable !== false) {
+            const action = await sdk.sendInteractLoc(door.x, door.z, door.id, 1);
+            const arrived = action.success && await wait(ctx, landed, 10_000);
+            auditEvent(arrived ? 'check' : 'setback', 'ikov-door-direct', {
+                tile, id, destination, action, arrived, after: auditFrame(sdk.getState()),
+            });
+            if (arrived) return;
+        }
+    }
+    await walk(ctx, ...stand, interactFirst ? 2 : 0);
+    if (landed()) return;
     for (let attempt = 1; attempt <= 3 && !landed(); attempt++) {
-        const door = (await sdk.scanNearbyLocs(6)).find(loc => loc.x === tile[0] && loc.z === tile[1] && loc.id === id);
+        const door = await findDoor(6);
         const action = door && await sdk.sendInteractLoc(door.x, door.z, door.id, 1);
         if (door) await wait(ctx, () => landed() || sdk.getDialog()?.isOpen === true ||
             !sdk.getNearbyLocs().some(loc => loc.id === id && loc.x === door.x && loc.z === door.z), 4_000);
@@ -191,7 +206,7 @@ async function leaveTemple(ctx: QuestContext) {
     await leaveTrapPit(ctx);
     if (guardianSide(ctx)) {
         if (player(ctx).worldZ >= 9893 && player(ctx).worldX <= 2651) {
-            await crossDoor(ctx, [2643, 9893], secretDoor, 1586, [2643, 9892]);
+            await crossDoor(ctx, [2643, 9893], secretDoor, 1586, [2643, 9892], { interactFirst: true });
         }
         await collectKey(ctx);
         await transition(ctx, exitLadder, 1755, () => player(ctx).worldZ < 6400);
