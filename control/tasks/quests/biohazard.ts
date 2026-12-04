@@ -211,14 +211,14 @@ async function southEntrance(ctx: QuestContext, enter: boolean) {
 async function groundDoor(ctx: QuestContext, west: boolean) {
     const crossed = () => (player(ctx).worldX <= 2546) === west;
     if (crossed()) return;
-    if (west) await localWalk(ctx, 2548, 3325);
+    if (west) await localWalk(ctx, 2548, 3324);
     for (let i = 0; i < 5 && !crossed(); i++) {
         const closed = (await ctx.sdk.scanNearbyLocs(7)).find(l => l.id === 1530 && l.x === 2546 && l.z === 3325);
         if (closed) {
             await locAction(ctx, closed.x, closed.z, closed.id);
             await ctx.sdk.waitForTicks(3);
         }
-        await ctx.sdk.sendWalk(west ? 2545 : 2548, 3325);
+        await ctx.sdk.sendWalk(west ? 2545 : 2548, west ? 3325 : 3326);
         await ctx.sdk.waitForTicks(6);
     }
     requireState(crossed(), 'The ground-floor headquarters door did not move the player through.');
