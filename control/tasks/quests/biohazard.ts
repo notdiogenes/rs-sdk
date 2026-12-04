@@ -201,12 +201,16 @@ async function southEntrance(ctx: QuestContext, enter: boolean) {
         const p = player(ctx);
         if (p.worldX <= 2548 && p.worldZ >= 3325) {
             await localWalk(ctx, 2547, 3325);
-            const open = (await ctx.sdk.scanNearbyLocs(5)).find(l => l.id === 1531 && l.x === 2547 && l.z === 3325);
-            if (open) {
-                await locAction(ctx, open.x, open.z, open.id);
+            for (let attempt = 0; attempt < 6 && player(ctx).worldZ >= 3325; attempt++) {
+                const open = (await ctx.sdk.scanNearbyLocs(5)).find(l => l.id === 1531 && l.x === 2547 && l.z === 3325);
+                if (open) {
+                    await locAction(ctx, open.x, open.z, open.id);
+                    await ctx.sdk.waitForTicks(2);
+                }
+                await ctx.sdk.sendWalk(2547, 3324);
                 await ctx.sdk.waitForTicks(4);
             }
-            await localWalk(ctx, 2548, 3324);
+            requireState(player(ctx).worldZ <= 3324, 'The open door leaf still blocks the south passage.');
         }
         await localWalk(ctx, 2551, 3321);
     }
