@@ -220,6 +220,13 @@ async function groundDoor(ctx: QuestContext, west: boolean) {
         }
         await ctx.sdk.sendWalk(west ? 2545 : 2548, west ? 3325 : 3326);
         await ctx.sdk.waitForTicks(6);
+        if (crossed()) break;
+        // The open leaf swings across the south approach, so reopen it from the doorway.
+        const open = (await ctx.sdk.scanNearbyLocs(6)).find(l => l.id === 1531 && l.x === 2547 && l.z === 3325);
+        if (open) {
+            await locAction(ctx, open.x, open.z, open.id);
+            await ctx.sdk.waitForTicks(4);
+        }
     }
     requireState(crossed(), 'The ground-floor headquarters door did not move the player through.');
 }
