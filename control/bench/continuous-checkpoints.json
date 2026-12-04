@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T18:12:38.445171+00:00",
+  "updatedAt": "2026-12-04T18:13:53.176704+00:00",
   "fixture": "stocked-start",
   "engine": {
     "revision": 289
@@ -202,14 +202,173 @@
                 "2309": 7,
                 "1901": 2
               }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont01",
+              "phase": "pigeon-cage",
+              "questStage": 2,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 98,
+              "position": [
+                2613,
+                3323,
+                0
+              ],
+              "hp": 31,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 30,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 7,
+                "1901": 2
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont01",
+              "phase": "birdfeed",
+              "questStage": 2,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 113,
+              "position": [
+                2618,
+                3324,
+                0
+              ],
+              "hp": 31,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 30,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 7,
+                "1901": 2,
+                "424": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont01",
+              "phase": "release-pigeons",
+              "questStage": 3,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 188,
+              "position": [
+                2561,
+                3301,
+                0
+              ],
+              "hp": 31,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 30,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 7,
+                "1901": 2,
+                "424": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont01",
+              "phase": "omart",
+              "questStage": 4,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 196,
+              "position": [
+                2561,
+                3300,
+                0
+              ],
+              "hp": 31,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 30,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 7,
+                "1901": 2,
+                "425": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont01",
+              "phase": "stew",
+              "questStage": 5,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 249,
+              "position": [
+                2556,
+                3267,
+                0
+              ],
+              "hp": 31,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 30,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 7,
+                "1901": 2,
+                "425": 1
+              }
             }
           ],
           "setbacks": [],
           "lastObserved": {
-            "tick": 94,
+            "tick": 280,
             "player": {
-              "x": 2613,
-              "z": 3323,
+              "x": 2542,
+              "z": 3315,
               "plane": 0,
               "hp": 31,
               "inCombat": false
@@ -217,10 +376,10 @@
             "questPoints": 1
           },
           "lastState": {
-            "tick": 53,
+            "tick": 255,
             "player": {
-              "x": 2605,
-              "z": 3300,
+              "x": 2553,
+              "z": 3276,
               "plane": 0,
               "hp": 31,
               "inCombat": false
@@ -237,7 +396,7 @@
               ]
             ]
           },
-          "lastJournalRead": "I've spoken to Elena, the Mourners stole her distillator I need to talk to Jerico about getting over the wall and into West Ardougne",
+          "lastJournalRead": "I've spoken to Elena, the Mourners stole her distillator I've spoken to Jerico about getting into West Ardougne I've crossed the wall into West Ardougne Omart and Kilron will stay to help me out again Somewhere in this city is Elena's distillator - I must find it and return it to her",
           "clientConnectionEvents": [
             "[lite-runner] Gateway connected, registering as 'bxcont01'"
           ],
@@ -246,13 +405,13 @@
       ],
       "lastSavedProfile": {
         "position": [
-          2613,
-          3323,
+          2559,
+          3267,
           0
         ],
-        "questStage": 2,
-        "sha256": "8784331af1ded5d8125a8049fcd625d19768482fd7f67ff2c419100603b40c8f",
-        "base64": "IAQACgo1DPsAAAoSGiEkKgAAAAAAACcQAAAEPwAByTAkAAC99hkAAL32GQABNqAfAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAwDoKwAAAAABAAAAAAEAAAAAAQAMABZAABeggIAAAEQCAGUBAKUdAKYCAKgCAKkCAROP////fwEZh2gBLGQBb4////9/AwBdABwD5B4BqwEBrQEHZAEHZAEHZAEHZAEHZAEHZAEHZAEHZAEHvQEHvQEHvQEHvQEHvQEJBgEJBgEJBgEJBgEJBgEJBgEJBgEHbgEHbgEAAAAAAAAAXgAOAAAAAAAABQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAXwJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgKJTO4CiQzjABkAAAABokJBcWoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABRvQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgVYk9w=="
+        "questStage": 5,
+        "sha256": "7f59b289418f29e13b0bb68918f370bdbb26c79c14cc9602cc5635245f3cfa94",
+        "base64": "IAQACgn/DMMAAAoSGiEkKgAAAAAAACcQAAAE1QAByTAkAAC99hkAAL32GQABNqAfAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAwDoKwAAAAABAAAAAAEAAAAAAQAMABZAABeggIAgAEQFAGUBAKUdAKYCAKgCAKkCAROP////fwEZh2gBLIMQAW+P////fwMAXQAcA+QeAasBAa0BB2QBB2QBB2QBB2QBB2QBB2QBB2QBB2QBB70BB70BB70BB70BB70BCQYBCQYBCQYBCQYBCQYBCQYBCQYBB24BB24BAaoBAAAAAABeAA4AAAAAAAAFAAEAAAAAAAAAAAAAAAAAAAAAAAAAAABfAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAn1MuAJ9TMQAGAAAAAGiQkFxagAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGBjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA5XlUy"
       }
     },
     "bxcont02": {
@@ -457,14 +616,142 @@
                 "2309": 2,
                 "1901": 1
               }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont02",
+              "phase": "birdfeed",
+              "questStage": 2,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 103,
+              "position": [
+                2618,
+                3325,
+                0
+              ],
+              "hp": 31,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 20,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 2,
+                "1901": 1,
+                "424": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont02",
+              "phase": "release-pigeons",
+              "questStage": 3,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 182,
+              "position": [
+                2561,
+                3301,
+                0
+              ],
+              "hp": 31,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 20,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 2,
+                "1901": 1,
+                "424": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont02",
+              "phase": "omart",
+              "questStage": 4,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 190,
+              "position": [
+                2561,
+                3300,
+                0
+              ],
+              "hp": 31,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 20,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 2,
+                "1901": 1,
+                "425": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont02",
+              "phase": "stew",
+              "questStage": 5,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 243,
+              "position": [
+                2556,
+                3267,
+                0
+              ],
+              "hp": 31,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 20,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 2,
+                "1901": 1,
+                "425": 1
+              }
             }
           ],
           "setbacks": [],
           "lastObserved": {
-            "tick": 94,
+            "tick": 282,
             "player": {
-              "x": 2610,
-              "z": 3326,
+              "x": 2537,
+              "z": 3322,
               "plane": 0,
               "hp": 31,
               "inCombat": false
@@ -472,10 +759,10 @@
             "questPoints": 1
           },
           "lastState": {
-            "tick": 52,
+            "tick": 253,
             "player": {
-              "x": 2607,
-              "z": 3314,
+              "x": 2547,
+              "z": 3280,
               "plane": 0,
               "hp": 31,
               "inCombat": false
@@ -492,7 +779,7 @@
               ]
             ]
           },
-          "lastJournalRead": "I've spoken to Elena, the Mourners stole her distillator I've spoken to Jerico about getting into West Ardougne Omart will be able to get me over the wall He's waiting at the South end of the wall",
+          "lastJournalRead": "I've spoken to Elena, the Mourners stole her distillator I've spoken to Jerico about getting into West Ardougne I've crossed the wall into West Ardougne Omart and Kilron will stay to help me out again Somewhere in this city is Elena's distillator - I must find it and return it to her",
           "clientConnectionEvents": [
             "[lite-runner] Gateway connected, registering as 'bxcont02'"
           ],
@@ -501,13 +788,13 @@
       ],
       "lastSavedProfile": {
         "position": [
-          2613,
-          3323,
+          2556,
+          3267,
           0
         ],
-        "questStage": 2,
-        "sha256": "9a335a472db90721b30e8789a6a1385683a4edf4e9f59197781bb17b3c1c50c6",
-        "base64": "IAQACgo1DPsAAAoSGiEkKgAAAAAAACcQAAAEQAAB7QwlAAC99hkAAL32GQABNqAfAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAwDoKwAAAAABAAAAAAEAAAAAAQAMABZAABeggIAAAEQCAGUBAKUdAKYCAKgCAKkCAROP////fwEZh2gBLGQBb4////9/AwBdABwD5BQBqwEBrQEHZAEHZAEHZAEHZAEHZAEHZAEHZAEHZAEHvQEHvQEHvQEHvQEHvQEJBgEJBgEHbgEAAAAAAAAAAAAAAAAAAAAAAAAAXgAOAAAAAAAABQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAXwJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgKJTO4CiQzjACMAAAABokJBcYkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABR1gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA7p8Wew=="
+        "questStage": 5,
+        "sha256": "bc76c1f806113b784a7c80716c7dfaf8588dec8ca30fd7a17c1f10512e30c7c4",
+        "base64": "IAQACgn8DMMAAAoSGiEkKgAAAAAAACcQAAAE1gAB7QwlAAC99hkAAL32GQABNqAfAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAwDoKwAAAAABAAAAAAEAAAAAAQAMABZAABeggIAgAEQFAGUBAKUdAKYCAKgCAKkCAROP////fwEZh2gBLIMQAW+P////fwMAXQAcA+QUAasBAa0BB2QBB2QBB2QBB2QBB2QBB2QBB2QBB2QBB70BB70BB70BB70BB70BCQYBCQYBB24BAaoBAAAAAAAAAAAAAAAAAAAAAABeAA4AAAAAAAAFAAEAAAAAAAAAAAAAAAAAAAAAAAAAAABfAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAn1MuAJ9TMQAHwAAAAGiQkFxiQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADa91ai"
       }
     },
     "bxcont03": {
@@ -681,14 +968,173 @@
                 "2309": 2,
                 "1901": 1
               }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont03",
+              "phase": "pigeon-cage",
+              "questStage": 2,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 100,
+              "position": [
+                2613,
+                3323,
+                0
+              ],
+              "hp": 31,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 20,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 2,
+                "1901": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont03",
+              "phase": "birdfeed",
+              "questStage": 2,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 125,
+              "position": [
+                2618,
+                3323,
+                0
+              ],
+              "hp": 31,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 20,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 2,
+                "1901": 1,
+                "424": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont03",
+              "phase": "release-pigeons",
+              "questStage": 3,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 200,
+              "position": [
+                2561,
+                3301,
+                0
+              ],
+              "hp": 31,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 20,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 2,
+                "1901": 1,
+                "424": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont03",
+              "phase": "omart",
+              "questStage": 4,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 208,
+              "position": [
+                2561,
+                3300,
+                0
+              ],
+              "hp": 31,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 20,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 2,
+                "1901": 1,
+                "425": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont03",
+              "phase": "stew",
+              "questStage": 5,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 262,
+              "position": [
+                2556,
+                3267,
+                0
+              ],
+              "hp": 31,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 20,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 2,
+                "1901": 1,
+                "425": 1
+              }
             }
           ],
           "setbacks": [],
           "lastObserved": {
-            "tick": 86,
+            "tick": 280,
             "player": {
-              "x": 2613,
-              "z": 3323,
+              "x": 2538,
+              "z": 3289,
               "plane": 0,
               "hp": 31,
               "inCombat": false
@@ -696,10 +1142,10 @@
             "questPoints": 1
           },
           "lastState": {
-            "tick": 53,
+            "tick": 255,
             "player": {
-              "x": 2603,
-              "z": 3298,
+              "x": 2556,
+              "z": 3267,
               "plane": 0,
               "hp": 31,
               "inCombat": false
@@ -716,7 +1162,7 @@
               ]
             ]
           },
-          "lastJournalRead": "I've spoken to Elena, the Mourners stole her distillator I need to talk to Jerico about getting over the wall and into West Ardougne",
+          "lastJournalRead": "I've spoken to Elena, the Mourners stole her distillator I've spoken to Jerico about getting into West Ardougne I've crossed the wall into West Ardougne Omart and Kilron will stay to help me out again Somewhere in this city is Elena's distillator - I must find it and return it to her",
           "clientConnectionEvents": [
             "[lite-runner] Gateway connected, registering as 'bxcont03'"
           ],
@@ -725,13 +1171,13 @@
       ],
       "lastSavedProfile": {
         "position": [
-          2613,
-          3323,
+          2559,
+          3267,
           0
         ],
-        "questStage": 2,
-        "sha256": "1e335df1536ba96d383fb11ef0438436399e6d60d8e6bb6ce5dc1a4e4318c31c",
-        "base64": "IAQACgo1DPsAAAoSGiEkKgAAAAAAACcQAAAEPwABa0ghAAC99hkAAL32GQABNqAfAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAwDoKwAAAAABAAAAAAEAAAAAAQAMABZAABeggIAAAEQCAGUBAKUdAKYCAKgCAKkCAROP////fwEZh2gBLGQBb4////9/AwBdABwD5BQBqwEBrQEHZAEHZAEHZAEHZAEHZAEHZAEHZAEHZAEHvQEHvQEHvQEHvQEHvQEJBgEJBgEHbgEAAAAAAAAAAAAAAAAAAAAAAAAAXgAOAAAAAAAABQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAXwJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgKJTO4CiQzjABcAAAABokJBcYEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABRvQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAshB0EA=="
+        "questStage": 4,
+        "sha256": "a75f9a9b97a1830959ec1888d4824bb0c88c861e5db8de4e3307292134c50ab8",
+        "base64": "IAQACgn/DMMAAAoSGiEkKgAAAAAAACcQAAAE1QABa0ghAAC99hkAAL32GQABNqAfAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAwDoKwAAAAABAAAAAAEAAAAAAQAMABZAABeggIAgAEQEAGUBAKUdAKYCAKgCAKkCAROP////fwEZh2gBLIMQAW+P////fwMAXQAcA+QUAasBAa0BB2QBB2QBB2QBB2QBB2QBB2QBB2QBB2QBB70BB70BB70BB70BB70BCQYBCQYBB24BAaoBAAAAAAAAAAAAAAAAAAAAAABeAA4AAAAAAAAFAAEAAAAAAAAAAAAAAAAAAAAAAAAAAABfAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAn1MuAJ9TMQADAAAAAGiQkFxgQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGBjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAahYtt"
       }
     },
     "bxcont04": {
@@ -905,14 +1351,109 @@
                 "2309": 2,
                 "1901": 1
               }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont04",
+              "phase": "pigeon-cage",
+              "questStage": 2,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 110,
+              "position": [
+                2613,
+                3323,
+                0
+              ],
+              "hp": 32,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 20,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 2,
+                "1901": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont04",
+              "phase": "birdfeed",
+              "questStage": 2,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 207,
+              "position": [
+                2618,
+                3325,
+                0
+              ],
+              "hp": 32,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 20,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 2,
+                "1901": 1,
+                "424": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont04",
+              "phase": "release-pigeons",
+              "questStage": 3,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 281,
+              "position": [
+                2561,
+                3301,
+                0
+              ],
+              "hp": 32,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 20,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 2,
+                "1901": 1,
+                "424": 1
+              }
             }
           ],
           "setbacks": [],
           "lastObserved": {
-            "tick": 94,
+            "tick": 281,
             "player": {
-              "x": 2613,
-              "z": 3323,
+              "x": 2561,
+              "z": 3301,
               "plane": 0,
               "hp": 32,
               "inCombat": false
@@ -920,10 +1461,10 @@
             "questPoints": 1
           },
           "lastState": {
-            "tick": 53,
+            "tick": 255,
             "player": {
-              "x": 2589,
-              "z": 3308,
+              "x": 2585,
+              "z": 3312,
               "plane": 0,
               "hp": 32,
               "inCombat": false
@@ -940,7 +1481,7 @@
               ]
             ]
           },
-          "lastJournalRead": "I've spoken to Elena, the Mourners stole her distillator I need to talk to Jerico about getting over the wall and into West Ardougne",
+          "lastJournalRead": "I've spoken to Elena, the Mourners stole her distillator I've spoken to Jerico about getting into West Ardougne I've chucked some birdfeed onto the Watch Tower",
           "clientConnectionEvents": [
             "[lite-runner] Gateway connected, registering as 'bxcont04'"
           ],
@@ -949,13 +1490,13 @@
       ],
       "lastSavedProfile": {
         "position": [
-          2613,
-          3323,
+          2608,
+          3304,
           0
         ],
-        "questStage": 1,
-        "sha256": "d41d0c126b368c912bfd6cc3cf688bd548c0d513a380533dab8a97e7efab81c0",
-        "base64": "IAQACgo1DPsAAAoSGiEkKgAAAAAAACcQAAAEPwAB7QwlAAC99hkAAL32GQABUA4gAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAwDoKwAAAAABAAAAAAEAAAAAAQAMABZAABeggIAAAEQBAGUBAKUdAKYCAKgCAKkCAROP////fwEZh2gBLGQBb4////9/AwBdABwD5BQBqwEBrQEHZAEHZAEHZAEHZAEHZAEHZAEHZAEHZAEHvQEHvQEHvQEHvQEHvQEJBgEJBgEHbgEAAAAAAAAAAAAAAAAAAAAAAAAAXgAOAAAAAAAABQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAXwJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgKJTO4CiQzjAAwAAAABokJBcZYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABRvQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZyzCeQ=="
+        "questStage": 2,
+        "sha256": "c040cd1a6d113c85c89b35809365436679faf566447be3a7029d0cdcd2113130",
+        "base64": "IAQACgowDOgAAAoSGiEkKgAAAAAAACcQAAAE1QAB7QwlAAC99hkAAL32GQABUA4gAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAwDoKwAAAAABAAAAAAEAAAAAAQAMABZAABeggIAAAEQCAGUBAKUdAKYCAKgCAKkCAROP////fwEZh2gBLIMQAW+P////fwMAXQAcA+QUAasBAa0BB2QBB2QBB2QBB2QBB2QBB2QBB2QBB2QBB70BB70BB70BB70BB70BCQYBCQYBB24BAakBAacBAAAAAAAAAAAAAAAAAAAAXgAOAAAAAAAABQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAXwJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgKJjOICjAz1AAIAAAABokJBcZYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgYwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA96DbiA=="
       }
     }
   },
