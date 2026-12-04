@@ -57,20 +57,36 @@ function checkpoint(ctx: QuestContext, phase: string, questStage?: number) {
     }));
     questPhase('biohazard-' + phase, phase);
 }
+function retry(phase: string, reason: string, detail: object = {}) {
+    console.log(JSON.stringify({ kind: 'biohazard-retry', phase, reason, ...detail }));
+}
 async function until(ctx: QuestContext, done: () => unknown, message: string, ms = 9_000) {
     if (!done()) await ctx.sdk.waitForCondition(() => Boolean(done()), ms).catch(() => null);
     requireState(done(), message);
 }
 async function converse(ctx: QuestContext, npc: RegExp | NearbyNpc, options: RegExp[] = []) {
     const { bot, sdk } = ctx;
-    let response = await bot.talkTo(npc);
-    for (let retry = 0; retry < 2 && !response.success && !sdk.getDialog()?.isOpen &&
-        response.message === 'Dialog did not open'; retry++) {
-        console.log(JSON.stringify({ kind: 'biohazard-retry', phase: 'dialogue', reason: response.message }));
-        await sdk.waitForTicks(4);
-        response = await bot.talkTo(npc);
+    const dialogOpen = () => Boolean(sdk.getDialog()?.isOpen);
+    let reason = 'Dialog did not open';
+    for (let attempt = 0; attempt < 5 && !dialogOpen(); attempt++) {
+        const nearby = sdk.getNearbyNpcs()
+            .filter(candidate => candidate.hp !== 0 && (npc instanceof RegExp
+                ? npc.test(candidate.name) : candidate.index === npc.index && candidate.id === npc.id))
+            .sort((a, b) => Number(b.reachable === true) - Number(a.reachable === true) || a.distance - b.distance)[0];
+        if (nearby?.reachable === true && (nearby.distance <= 3 || attempt % 2 === 0)) {
+            const result = await sdk.sendTalkToNpc(nearby.index);
+            if (!result.success) reason = result.message;
+        } else {
+            const result = await bot.talkTo(nearby ?? npc);
+            if (!result.success) reason = result.message;
+        }
+        // The SDK can return after two idle ticks while the NPC is still turning or moving.
+        if (!dialogOpen()) await sdk.waitForCondition(state => state.dialog.isOpen, 3_200).catch(() => null);
+        if (!dialogOpen()) {
+            retry('dialogue', reason, { attempt: attempt + 1, npc: nearby?.name, index: nearby?.index });
+        }
     }
-    requireState(response.success || sdk.getDialog()?.isOpen, response.message);
+    requireState(dialogOpen(), reason);
     let quiet = 0;
     for (let tick = 0; tick < 230; tick++) {
         const dialog = sdk.getDialog();
@@ -97,8 +113,15 @@ async function locAction(ctx: QuestContext, x: number, z: number, id: number, op
 async function localWalk(ctx: QuestContext, x: number, z: number) {
     const onTile = () => player(ctx).worldX === x && player(ctx).worldZ === z;
     if (onTile()) return;
-    await ctx.sdk.sendWalk(x, z);
-    await until(ctx, onTile, 'Local route did not reach ' + x + ', ' + z);
+    for (let attempt = 0; attempt < 3 && !onTile(); attempt++) {
+        const response = await ctx.sdk.sendWalk(x, z);
+        await ctx.sdk.waitForCondition(onTile, 4_000).catch(() => null);
+        if (!onTile()) {
+            const p = player(ctx);
+            retry('local-route', response.message, { destination: [x, z], position: [p.worldX, p.worldZ, p.level] });
+        }
+    }
+    requireState(onTile(), 'Local route did not reach ' + x + ', ' + z);
 }
 async function getBirdfeed(ctx: QuestContext) {
     await walk(ctx, 2611, 3325, 0);
@@ -202,7 +225,10 @@ async function getGown(ctx: QuestContext) {
 
 async function southEntrance(ctx: QuestContext, enter: boolean) {
     const crossed = () => (player(ctx).worldZ >= 3321) === enter;
-    if (enter && player(ctx).worldZ !== 3320) await walk(ctx, 2551, 3319, 0);
+    if (enter) {
+        const p = player(ctx);
+        if (p.worldX !== 2551 || p.worldZ !== 3320) await walk(ctx, 2551, 3319, 0);
+    }
     if (!enter) {
         const p = player(ctx);
         if (p.worldX <= 2548 && p.worldZ >= 3325) {
@@ -234,7 +260,7 @@ async function groundDoor(ctx: QuestContext, west: boolean) {
     const crossed = () => (player(ctx).worldX <= 2546) === west;
     if (crossed()) return;
     if (west) await localWalk(ctx, 2548, 3324);
-    for (let i = 0; i < 5 && !crossed(); i++) {
+    for (let i = 0; i < 7 && !crossed(); i++) {
         const closed = (await ctx.sdk.scanNearbyLocs(7)).find(l => l.id === 1530 && l.x === 2546 && l.z === 3325);
         if (closed) {
             await locAction(ctx, closed.x, closed.z, closed.id);
@@ -246,6 +272,7 @@ async function groundDoor(ctx: QuestContext, west: boolean) {
         // The open leaf swings across the south approach, so reopen it from the doorway.
         const open = (await ctx.sdk.scanNearbyLocs(6)).find(l => l.id === 1531 && l.x === 2547 && l.z === 3325);
         if (open) {
+            retry('headquarters-interior-door', 'The open door is obstructing the approach.', { direction: west ? 'west' : 'east' });
             await locAction(ctx, open.x, open.z, open.id);
             await ctx.sdk.waitForTicks(4);
         }
@@ -294,11 +321,26 @@ async function getKey(ctx: QuestContext) {
             await toolkitFight(ctx, npc, () => Boolean(held(ctx, item.key)));
         } catch (error) {
             if (player(ctx).hp <= 3) throw error;
-            console.log(JSON.stringify({ kind: 'biohazard-retry', phase: 'mourner-key', npc: npc.index, reason: String(error) }));
+            retry('mourner-key', String(error), { npc: npc.index });
         }
         await ctx.sdk.waitForTicks(5);
     }
     requireState(held(ctx, item.key), 'No Mourner key was awarded.');
+}
+async function headquartersStairs(ctx: QuestContext, up: boolean) {
+    const destination = up ? 1 : 0;
+    const [x, z, id] = up ? [2542, 3324, 1738] : [2543, 3325, 1740];
+    for (let attempt = 0; attempt < 3 && player(ctx).level !== destination; attempt++) {
+        const stairs = (await ctx.sdk.scanNearbyLocs(7)).find(l => l.id === id && l.x === x && l.z === z);
+        if (!stairs || stairs.reachable === false) break;
+        await locAction(ctx, stairs.x, stairs.z, stairs.id);
+        await ctx.sdk.waitForTicks(5);
+    }
+    if (player(ctx).level !== destination) {
+        retry('headquarters-stairs', 'The direct staircase interaction did not change floors.', { destination });
+        await changeFloor(ctx, up ? 'up' : 'down', x, z, 3);
+    }
+    requireState(player(ctx).level === destination, 'The headquarters staircase did not change floors.');
 }
 async function getDistillator(ctx: QuestContext) {
     await getGown(ctx);
@@ -308,7 +350,7 @@ async function getDistillator(ctx: QuestContext) {
         checkpoint(ctx, 'headquarters', 6);
         if (!onGroundInside(ctx)) await southEntrance(ctx, true);
         await groundDoor(ctx, true);
-        await changeFloor(ctx, 'up', 2542, 3324, 3);
+        await headquartersStairs(ctx, true);
     }
     await upstairsDoor(ctx, true);
     if (!held(ctx, item.key)) await getKey(ctx);
@@ -324,7 +366,7 @@ async function returnDistillator(ctx: QuestContext) {
     if (player(ctx).level === 1) {
         await upstairsGate(ctx, false);
         await upstairsDoor(ctx, false);
-        await changeFloor(ctx, 'down', 2543, 3325, 3);
+        await headquartersStairs(ctx, false);
     }
     if (onGroundInside(ctx)) {
         await groundDoor(ctx, false);
