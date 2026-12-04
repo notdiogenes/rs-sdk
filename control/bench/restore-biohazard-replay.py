@@ -15,9 +15,9 @@ def main():
     args = parser.parse_args()
 
     accounts = json.loads(args.record.read_text())["accounts"]
-    names = {f"bxreplay{index:02}" for index in range(1, 5)}
-    if set(accounts) != names:
-        raise ValueError("Expected the four Biohazard replay account names.")
+    names = set(accounts)
+    if not any(names == {f"{prefix}{index:02}" for index in range(1, 5)} for prefix in ("bxreplay", "bxcont")):
+        raise ValueError("Expected a complete Biohazard replay or continuous cohort.")
 
     profiles = {}
     for name in sorted(names):
