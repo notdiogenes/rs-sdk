@@ -1,8 +1,14 @@
 {
-  "updatedAt": "2026-12-04T18:54:43.918653+00:00",
+  "updatedAt": "2026-12-04T19:02:04.731043+00:00",
   "fixture": "fleet-task-mixed-supply-start",
   "engine": {
     "revision": 289
+  },
+  "environment": {
+    "runtime": "local",
+    "client": "Headless Lite",
+    "tickMs": 400,
+    "autosaveTicks": 75
   },
   "verification": "A completion requires the completion checkpoint, four quest points, process exit 0 and save varp 68=16.",
   "versions": {
@@ -12,6 +18,10 @@
     },
     "86234e9818c950c67fa697a3d1f5576b3b6fc15c1c8e9ffe56b7c9c9b157acd3": {
       "codeCommit": "5826726ecba36aefeb4a5573dd26bb840004fc1c",
+      "supplySha256": "f72d436077f07c7647b6c18bd882b5977946ed6a6aa572683f5454c7ae54af02"
+    },
+    "b593c7b81d4b0ca35351797418b7a1cc13055e91910ef11029df8b3cede28e30": {
+      "codeCommit": "07ca7ee988abcc5894d4e0d85d4b61897005002c",
       "supplySha256": "f72d436077f07c7647b6c18bd882b5977946ed6a6aa572683f5454c7ae54af02"
     }
   },
@@ -41,6 +51,8 @@
         {
           "name": "bxfleet01-r1",
           "exit": null,
+          "launchRequestedAt": "2026-12-04T18:36:12.768892+00:00",
+          "exitedAt": null,
           "sha256": "654940173d050060c89a872a1a768dea0908066c4c915a4a1dacaf4619466821",
           "milestones": [
             {
@@ -492,6 +504,170 @@
                 "417": 1,
                 "418": 1
               }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "courier-dropoff",
+              "questStage": 12,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 3199,
+              "position": [
+                2930,
+                3209,
+                0
+              ],
+              "hp": 27,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "995": 25,
+                "426": 1,
+                "428": 1,
+                "1980": 5,
+                "1891": 8,
+                "425": 1,
+                "423": 1,
+                "416": 1,
+                "415": 1,
+                "2309": 1,
+                "417": 1,
+                "418": 1,
+                "419": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "courier-pickup",
+              "questStage": 12,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 3282,
+              "position": [
+                2934,
+                3218,
+                0
+              ],
+              "hp": 28,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "995": 25,
+                "426": 1,
+                "428": 1,
+                "1980": 5,
+                "1891": 8,
+                "425": 1,
+                "423": 1,
+                "2309": 1,
+                "418": 1,
+                "419": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "guidor",
+              "questStage": 12,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 3615,
+              "position": [
+                3274,
+                3389,
+                0
+              ],
+              "hp": 31,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "995": 25,
+                "426": 1,
+                "428": 1,
+                "1980": 5,
+                "1891": 8,
+                "425": 1,
+                "423": 1,
+                "417": 1,
+                "416": 1,
+                "2309": 1,
+                "415": 1,
+                "418": 1,
+                "419": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "report-elena",
+              "questStage": 14,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 3711,
+              "position": [
+                3284,
+                3381,
+                0
+              ],
+              "hp": 32,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 426,
+                  "count": 1,
+                  "slot": 4
+                },
+                {
+                  "id": 428,
+                  "count": 1,
+                  "slot": 7
+                }
+              ],
+              "inventory": {
+                "995": 25,
+                "430": 1,
+                "1980": 5,
+                "1891": 8,
+                "425": 1,
+                "423": 1,
+                "2309": 1
+              }
             }
           ],
           "setbacks": [
@@ -737,23 +913,23 @@
             }
           ],
           "lastObserved": {
-            "tick": 2761,
+            "tick": 3867,
             "player": {
-              "x": 2582,
-              "z": 3366,
+              "x": 3039,
+              "z": 3406,
               "plane": 0,
-              "hp": 29,
+              "hp": 33,
               "inCombat": false
             },
             "questPoints": 1
           },
           "lastState": {
-            "tick": 2718,
+            "tick": 3828,
             "player": {
-              "x": 2590,
-              "z": 3335,
+              "x": 3109,
+              "z": 3420,
               "plane": 0,
-              "hp": 28,
+              "hp": 33,
               "inCombat": false
             },
             "questPoints": 1,
@@ -768,7 +944,7 @@
               ]
             ]
           },
-          "lastJournalRead": "st Ardougne Omart and Kilron will stay to help me out again I've found Elena's Distillator and returned it to her Elena's asked me to take the following items to Guidor who lives in Varrock Plague Sample from Elena Elena gave me the Plague Sample Liquid Honey I have the Liquid Honey Sulphuric Broline I have the Sulphuric Broline Ethenea I have the Ethenea Touch Paper from the Chemist in Rimmington",
+          "lastJournalRead": "istillator I've spoken to Jerico about getting into West Ardougne I've crossed the wall into West Ardougne Omart and Kilron will stay to help me out again I've found Elena's Distillator and returned it to her Elena gave me some chemicals to take to Guidor I've given all the items to Guidor Guidor's findings were very interesting Apparently there is no Plague! I should see what Elena thinks of this",
           "clientConnectionEvents": [
             "[lite-runner] Gateway connected, registering as 'bxfleet01'"
           ],
@@ -777,13 +953,13 @@
       ],
       "lastSavedProfile": {
         "position": [
-          2589,
-          3339,
+          3166,
+          3425,
           0
         ],
-        "questStage": 10,
-        "sha256": "e27c937ce5662eb9fd8154b2ce4a081686aee85bc7c51a7edb3b3625a30ef561",
-        "base64": "IAQACgodDQsAAAoSGiEkKgAAAAAAACcQAAAOoQACe0YoAAC99hkAAL32GQABhYMdAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAr8gKQAAAAABAAAAAAEAAAAAAQATABTQgAAAFYGQ0YAAABaYiEAAF6CEgCQAGIiAgIAEABkgADuP////fwBECgBlAQClHQCmAgCoAgCpAgCuAgETj////38BGYdoASyHaAFaAgFvj////38DAF0AHAPkGQGrAQGtAQe9AQe9AQe9AQe9AQe9AQdkAQGqAQGoAQGhAQdkAQdkAQdkAQdkAQdkAQGgAQkGAQdkAQdkAQGiAQGjAQAAAAAAAAAAAAAAXgAOAAAAAAAABQABAa8BAAAAAAAAAAAAAAAAAAAAAAAAAF8CQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICg8z6AoHM7wBBAAAAAaJCV7EbAAAAAA2wAAAAAAAAAAAAAAs0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACf4AAAAAAAAAAAAAAAAAAAAAABVU8AAAAAAAE9xgAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/qgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4WQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf45Fw="
+        "questStage": 14,
+        "sha256": "058089ae291c47bd19ddcbf8019fa0698819deca5321f6074d11e56264e58c51",
+        "base64": "IAQACgxeDWEAAAoSGiEkKgAAAAAAACcQAAASuwACe0YoAAC99hkAAL32GQABhYMhAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAr8gKQAAAAABAAAAAAEAAAAAAQASABTQhAAAFYGQ0YEAABag/KlAABeihIAkABiIgMCgBAAZIAA7j////38ARA4AZQEApR0ApgIAqAIAqQIBE4////9/ARmHaAEsh2gBWgIBb4////9/AwBdABwD5BkBrwEAAAe9AQe9AQe9AQe9AQe9AQdkAQGqAQGoAQAAB2QBB2QBB2QBB2QBB2QBAAAJBgEHZAEHZAEAAAAAAAAAAAAAAAAAAABeAA4AAAAAAAAFAAEBqwEAAAAAAa0BAAAAAAAAAAAAAAAAAF8CQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIDFk1bAxlNWwADAAAAAaJCV7EbAAAAAA2wAAAAAAAAAAAAAAs0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACf4AAAAAAAAAAAAAAAAAAAAAABu9kAAAAAAAE9xgAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/qgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4WQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVoZ6A="
       }
     },
     "bxfleet02": {
@@ -829,7 +1005,9 @@
       "attempts": [
         {
           "name": "bxfleet02-r1",
-          "exit": null,
+          "exit": 0,
+          "launchRequestedAt": "2026-12-04T18:36:33.958273+00:00",
+          "exitedAt": "2026-12-04T18:56:13.210200+00:00",
           "sha256": "654940173d050060c89a872a1a768dea0908066c4c915a4a1dacaf4619466821",
           "milestones": [
             {
@@ -1401,6 +1579,84 @@
                 "1891": 7,
                 "423": 1
               }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet02",
+              "phase": "king-lathas",
+              "questStage": 15,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 2820,
+              "position": [
+                2592,
+                3338,
+                0
+              ],
+              "hp": 26,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 426,
+                  "count": 1,
+                  "slot": 4
+                },
+                {
+                  "id": 428,
+                  "count": 1,
+                  "slot": 7
+                }
+              ],
+              "inventory": {
+                "430": 1,
+                "425": 1,
+                "1893": 1,
+                "1891": 7,
+                "423": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet02",
+              "phase": "complete",
+              "questStage": 16,
+              "journal": "complete",
+              "questPoints": 4,
+              "tick": 2944,
+              "position": [
+                2577,
+                3293,
+                1
+              ],
+              "hp": 27,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 426,
+                  "count": 1,
+                  "slot": 4
+                },
+                {
+                  "id": 428,
+                  "count": 1,
+                  "slot": 7
+                }
+              ],
+              "inventory": {
+                "430": 1,
+                "425": 1,
+                "1893": 1,
+                "1891": 7,
+                "423": 1
+              }
             }
           ],
           "setbacks": [
@@ -1513,30 +1769,30 @@
             }
           ],
           "lastObserved": {
-            "tick": 2719,
+            "tick": 2944,
             "player": {
-              "x": 2662,
-              "z": 3406,
-              "plane": 0,
-              "hp": 25,
+              "x": 2577,
+              "z": 3293,
+              "plane": 1,
+              "hp": 27,
               "inCombat": false
             },
-            "questPoints": 1
+            "questPoints": 4
           },
           "lastState": {
-            "tick": 2717,
+            "tick": 2934,
             "player": {
-              "x": 2664,
-              "z": 3406,
-              "plane": 0,
-              "hp": 25,
+              "x": 2577,
+              "z": 3293,
+              "plane": 1,
+              "hp": 27,
               "inCombat": false
             },
-            "questPoints": 1,
+            "questPoints": 4,
             "journal": [
               [
                 "7352",
-                "in-progress"
+                "complete"
               ],
               [
                 "7372",
@@ -1544,7 +1800,12 @@
               ]
             ]
           },
-          "lastJournalRead": "istillator I've spoken to Jerico about getting into West Ardougne I've crossed the wall into West Ardougne Omart and Kilron will stay to help me out again I've found Elena's Distillator and returned it to her Elena gave me some chemicals to take to Guidor I've given all the items to Guidor Guidor's findings were very interesting Apparently there is no Plague! I should see what Elena thinks of this",
+          "lastJournalRead": "stole her distillator I've spoken to Jerico about getting into West Ardougne I've crossed the wall into West Ardougne Omart and Kilron will stay to help me out again I've found Elena's Distillator and returned it to her Elena gave me some chemicals to take to Guidor I've given all the items to Guidor I've told Elena Guidor's findings, she was horrified! I need to confront the King of East Ardougne",
+          "controllerFinish": {
+            "outcome": "complete",
+            "elapsedMs": 1179105,
+            "message": null
+          },
           "clientConnectionEvents": [
             "[lite-runner] Gateway connected, registering as 'bxfleet02'"
           ],
@@ -1553,13 +1814,13 @@
       ],
       "lastSavedProfile": {
         "position": [
-          2697,
-          3427,
-          0
+          2577,
+          3293,
+          1
         ],
-        "questStage": 14,
-        "sha256": "39b2d099c4c94e5c1403aa370e436626453c532ccfeececc2e4ee1fc87039580",
-        "base64": "IAQACgqJDWMAAAoSGiEkKgAAAAAAACcQAAAOcgABJ24eAAC99hkAAL32GQABFsUZAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQASABSEAAAVgYDRgQAAFqD8qUAAF6KEgCAAGIiAwKAAABkgADuP////fwBEDgBlAQClHQCmAgCoAgCpAgETj////38BGYdoASyHaAFaAgFvj////38DAF8CQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABdABwBrwEAAAGqAQdmAQdkAQdkAQdkAQdkAQdkAQdkAQdkAQGoAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF4ADgAAAAAAAAUAAQGrAQAAAAABrQEAAAAAAAAAAAAAAAACAqGNWwKkjV8ABAAAAAGiQlgDIgAAAAAIGwAAAAAAAAAAAAAH/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVC4AAAAAAAAsjkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAr2QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADckb91"
+        "questStage": 16,
+        "sha256": "02e4253fce4ad1dc4db6e766f6a80fb3fa70f5b7d85bbac73036dda44350fb22",
+        "base64": "IAQACgoRDN0BAAoSGiEkKgAAAAAAACcQAAASjAABJ24eAAC99hkAAL32GQABFsUbAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEABMS0MQAAAAABAAAAAAEAAAAAAQASABSEAAAVgYDRgQAAFqD8qUAAF6KEgCAAGIiAwKAAABkgADuP////fwBEEABlBAClHQCmAgCoAgCpAgETj////38BGYdoASyHaAFaAgFvj////38DAF8CQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABdABwBrwEAAAGqAQdmAQdkAQdkAQdkAQdkAQdkAQdkAQdkAQGoAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF4ADgAAAAAAAAUAAQGrAQAAAAABrQEAAAAAAAAAAAAAAAACAoLM1wKFjN0DgAAAAAGiQlgDIgAAAAAIGwAAAAAAAAAAAAAH/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA9dAAAAAAAAAAAAAAAAAAAAAAAbdCAAAAAAAAsjkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAr2QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWerAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACe0lRk"
       }
     },
     "bxfleet03": {
@@ -1707,7 +1968,9 @@
       "attempts": [
         {
           "name": "bxfleet03-r1",
-          "exit": null,
+          "exit": 0,
+          "launchRequestedAt": "2026-12-04T18:39:38.211466+00:00",
+          "exitedAt": "2026-12-04T18:57:20.378774+00:00",
           "sha256": "86234e9818c950c67fa697a3d1f5576b3b6fc15c1c8e9ffe56b7c9c9b157acd3",
           "milestones": [
             {
@@ -2300,6 +2563,84 @@
                 "423": 1,
                 "1925": 10
               }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet03",
+              "phase": "king-lathas",
+              "questStage": 15,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 2534,
+              "position": [
+                2591,
+                3337,
+                0
+              ],
+              "hp": 26,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 426,
+                  "count": 1,
+                  "slot": 4
+                },
+                {
+                  "id": 428,
+                  "count": 1,
+                  "slot": 7
+                }
+              ],
+              "inventory": {
+                "430": 1,
+                "1891": 8,
+                "425": 1,
+                "423": 1,
+                "1925": 10
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet03",
+              "phase": "complete",
+              "questStage": 16,
+              "journal": "complete",
+              "questPoints": 4,
+              "tick": 2652,
+              "position": [
+                2577,
+                3293,
+                1
+              ],
+              "hp": 26,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 426,
+                  "count": 1,
+                  "slot": 4
+                },
+                {
+                  "id": 428,
+                  "count": 1,
+                  "slot": 7
+                }
+              ],
+              "inventory": {
+                "430": 1,
+                "1891": 8,
+                "425": 1,
+                "423": 1,
+                "1925": 10
+              }
             }
           ],
           "setbacks": [
@@ -2361,30 +2702,30 @@
             }
           ],
           "lastObserved": {
-            "tick": 2258,
+            "tick": 2652,
             "player": {
-              "x": 2856,
-              "z": 3470,
-              "plane": 0,
-              "hp": 27,
-              "inCombat": false
-            },
-            "questPoints": 1
-          },
-          "lastState": {
-            "tick": 2213,
-            "player": {
-              "x": 2912,
-              "z": 3447,
-              "plane": 0,
+              "x": 2577,
+              "z": 3293,
+              "plane": 1,
               "hp": 26,
               "inCombat": false
             },
-            "questPoints": 1,
+            "questPoints": 4
+          },
+          "lastState": {
+            "tick": 2642,
+            "player": {
+              "x": 2577,
+              "z": 3293,
+              "plane": 1,
+              "hp": 26,
+              "inCombat": false
+            },
+            "questPoints": 4,
             "journal": [
               [
                 "7352",
-                "in-progress"
+                "complete"
               ],
               [
                 "7372",
@@ -2392,7 +2733,12 @@
               ]
             ]
           },
-          "lastJournalRead": "istillator I've spoken to Jerico about getting into West Ardougne I've crossed the wall into West Ardougne Omart and Kilron will stay to help me out again I've found Elena's Distillator and returned it to her Elena gave me some chemicals to take to Guidor I've given all the items to Guidor Guidor's findings were very interesting Apparently there is no Plague! I should see what Elena thinks of this",
+          "lastJournalRead": "stole her distillator I've spoken to Jerico about getting into West Ardougne I've crossed the wall into West Ardougne Omart and Kilron will stay to help me out again I've found Elena's Distillator and returned it to her Elena gave me some chemicals to take to Guidor I've given all the items to Guidor I've told Elena Guidor's findings, she was horrified! I need to confront the King of East Ardougne",
+          "controllerFinish": {
+            "outcome": "complete",
+            "elapsedMs": 1061956,
+            "message": null
+          },
           "clientConnectionEvents": [
             "[lite-runner] Gateway connected, registering as 'bxfleet03'"
           ],
@@ -2401,37 +2747,65 @@
       ],
       "lastSavedProfile": {
         "position": [
-          2870,
-          3437,
-          0
+          2577,
+          3293,
+          1
         ],
-        "questStage": 14,
-        "sha256": "827eafa0bf0d1e8ee587ba7cd6a6cf86b2546d1adc8c5057732f97ad9a714014",
-        "base64": "IAQACgs2DW0AAAoSGiEkKgAAAAAAACcQAAAMpgAA8L4bAAC99hkAAL32GQABBLQbAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQARABSEAAAVgYDRgQAAFqD8qUAAF6KEgCAAGIiAwKAAABkgAEQOAGUBAKUdAKYCAKgCAKkCAROP////fwEZh2gBLIdoAVoCAW+P////fwMAXQAcAa8BAAAHZAEHZAEHZAEHZAEHZAEHZAEHZAEHZAEBqgEBqAEAAAAAAAAAAAAAAAAHhgEHhgEHhgEHhgEHhgEHhgEHhgEHhgEHhgEHhgEAXgAOAAAAAAAABQABAasBAAAAAAGtAQAAAAAAAAAAAAAAAABfAkAHhggAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgLLDWMCzc1bAAAAAAABokJa0t8AAAAABoUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEjzAAAAAAAAIqTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAg5igRQ=="
+        "questStage": 16,
+        "sha256": "c4adfda306613c51ad579b49c7ee3babd7eb830f4b66fbd3cc1a697a3aacd318",
+        "base64": "IAQACgoRDN0BAAoSGiEkKgAAAAAAACcQAAAQwAAA8L4bAAC99hkAAL32GQABBLQaAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEABMS0MQAAAAABAAAAAAEAAAAAAQARABSEAAAVgYDRgQAAFqD8qUAAF6KEgCAAGIiAwKAAABkgAEQQAGUEAKUdAKYCAKgCAKkCAROP////fwEZh2gBLIdoAVoCAW+P////fwMAXQAcAa8BAAAHZAEHZAEHZAEHZAEHZAEHZAEHZAEHZAEBqgEBqAEAAAAAAAAAAAAAAAAHhgEHhgEHhgEHhgEHhgEHhgEHhgEHhgEHhgEHhgEAXgAOAAAAAAAABQABAasBAAAAAAGtAQAAAAAAAAAAAAAAAABfAkAHhggAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgKADNgCgszXAsUAAAABokJa0t8AAAAABoUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOOQAAAAAAAAAAAAAAAAAAAAAAGKVgAAAAAAAIqTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFLJwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAyIIPtw=="
       }
     }
   },
   "summary": {
     "started": 3,
-    "completed": 0,
-    "uninterrupted": 0
+    "completed": 2,
+    "uninterrupted": 2
   },
   "directChecks": {
     "already-complete": {
       "account": "bxfleet04",
       "exit": 0,
       "result": "quest-already-complete",
+      "sha256": "86234e9818c950c67fa697a3d1f5576b3b6fc15c1c8e9ffe56b7c9c9b157acd3",
       "passed": true
     },
     "missing-plague-city": {
       "account": "bxfleet05",
       "exit": 1,
       "result": "Biohazard requires Plague City.",
+      "sha256": "86234e9818c950c67fa697a3d1f5576b3b6fc15c1c8e9ffe56b7c9c9b157acd3",
+      "passed": true
+    },
+    "clean-finish": {
+      "account": "bxfleet07",
+      "exit": 0,
+      "modal": -1,
+      "dialog": false,
+      "questPoints": 4,
+      "savedStage": 16,
+      "clientStillAttached": true,
+      "sha256": "b593c7b81d4b0ca35351797418b7a1cc13055e91910ef11029df8b3cede28e30",
+      "passed": true
+    },
+    "completed-account-rerun": {
+      "account": "bxfleet07",
+      "exit": 0,
+      "alreadyCompleted": true,
+      "beforeQuestPoints": 4,
+      "afterQuestPoints": 4,
+      "sha256": "b593c7b81d4b0ca35351797418b7a1cc13055e91910ef11029df8b3cede28e30",
       "passed": true
     }
   },
-  "planTests": {
-    "passed": 82,
-    "failed": 0
+  "checks": {
+    "fleetDeskAndShared": {
+      "passed": 82,
+      "failed": 0
+    },
+    "questSuite": {
+      "passed": 102,
+      "failed": 0
+    }
   }
 }
