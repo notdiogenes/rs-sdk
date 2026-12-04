@@ -1,0 +1,967 @@
+{
+  "updatedAt": "2026-12-04T18:12:38.445171+00:00",
+  "fixture": "stocked-start",
+  "engine": {
+    "revision": 289
+  },
+  "verification": "A completion requires the completion checkpoint, four quest points, process exit 0 and save varp 68=16.",
+  "controllerCommit": "ceac33f0a7059c1d7356f952a3880c94487d92f1",
+  "accounts": {
+    "bxcont01": {
+      "seed": {
+        "account": "bxcont01",
+        "fixture": "stocked-start",
+        "position": {
+          "x": 2592,
+          "z": 3336,
+          "level": 0
+        },
+        "skills": {
+          "Attack": 36,
+          "Hitpoints": 31,
+          "Strength": 25,
+          "Defence": 25,
+          "Thieving": 43
+        },
+        "bank": [],
+        "coins": 30,
+        "varps": {
+          "68": 1,
+          "165": 29
+        },
+        "inventory": [
+          {
+            "id": 426,
+            "count": 1
+          },
+          {
+            "id": 428,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1980,
+            "count": 1
+          },
+          {
+            "id": 1980,
+            "count": 1
+          },
+          {
+            "id": 1980,
+            "count": 1
+          },
+          {
+            "id": 1980,
+            "count": 1
+          },
+          {
+            "id": 1980,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1901,
+            "count": 1
+          },
+          {
+            "id": 1901,
+            "count": 1
+          }
+        ],
+        "equipment": [
+          {
+            "id": 1279,
+            "count": 1,
+            "slot": 3
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "name": "bxcont01-r1",
+          "exit": null,
+          "sha256": "e7cb9ec76f5f4fbe307f487eac4e67bb3075c8f424cc913402650f1e3186a680",
+          "milestones": [
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont01",
+              "phase": "entry",
+              "questStage": 1,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 6,
+              "position": [
+                2592,
+                3336,
+                0
+              ],
+              "hp": 31,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 30,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 7,
+                "1901": 2
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont01",
+              "phase": "jerico",
+              "questStage": 1,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 6,
+              "position": [
+                2592,
+                3336,
+                0
+              ],
+              "hp": 31,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 30,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 7,
+                "1901": 2
+              }
+            }
+          ],
+          "setbacks": [],
+          "lastObserved": {
+            "tick": 94,
+            "player": {
+              "x": 2613,
+              "z": 3323,
+              "plane": 0,
+              "hp": 31,
+              "inCombat": false
+            },
+            "questPoints": 1
+          },
+          "lastState": {
+            "tick": 53,
+            "player": {
+              "x": 2605,
+              "z": 3300,
+              "plane": 0,
+              "hp": 31,
+              "inCombat": false
+            },
+            "questPoints": 1,
+            "journal": [
+              [
+                "7352",
+                "in-progress"
+              ],
+              [
+                "7372",
+                "complete"
+              ]
+            ]
+          },
+          "lastJournalRead": "I've spoken to Elena, the Mourners stole her distillator I need to talk to Jerico about getting over the wall and into West Ardougne",
+          "clientConnectionEvents": [
+            "[lite-runner] Gateway connected, registering as 'bxcont01'"
+          ],
+          "controllerReconnects": 0
+        }
+      ],
+      "lastSavedProfile": {
+        "position": [
+          2613,
+          3323,
+          0
+        ],
+        "questStage": 2,
+        "sha256": "8784331af1ded5d8125a8049fcd625d19768482fd7f67ff2c419100603b40c8f",
+        "base64": "IAQACgo1DPsAAAoSGiEkKgAAAAAAACcQAAAEPwAByTAkAAC99hkAAL32GQABNqAfAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAwDoKwAAAAABAAAAAAEAAAAAAQAMABZAABeggIAAAEQCAGUBAKUdAKYCAKgCAKkCAROP////fwEZh2gBLGQBb4////9/AwBdABwD5B4BqwEBrQEHZAEHZAEHZAEHZAEHZAEHZAEHZAEHZAEHvQEHvQEHvQEHvQEHvQEJBgEJBgEJBgEJBgEJBgEJBgEJBgEHbgEHbgEAAAAAAAAAXgAOAAAAAAAABQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAXwJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgKJTO4CiQzjABkAAAABokJBcWoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABRvQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgVYk9w=="
+      }
+    },
+    "bxcont02": {
+      "seed": {
+        "account": "bxcont02",
+        "fixture": "stocked-start",
+        "position": {
+          "x": 2592,
+          "z": 3336,
+          "level": 0
+        },
+        "skills": {
+          "Attack": 37,
+          "Hitpoints": 31,
+          "Strength": 25,
+          "Defence": 25,
+          "Thieving": 43
+        },
+        "bank": [],
+        "coins": 20,
+        "varps": {
+          "68": 1,
+          "165": 29
+        },
+        "inventory": [
+          {
+            "id": 426,
+            "count": 1
+          },
+          {
+            "id": 428,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1980,
+            "count": 1
+          },
+          {
+            "id": 1980,
+            "count": 1
+          },
+          {
+            "id": 1980,
+            "count": 1
+          },
+          {
+            "id": 1980,
+            "count": 1
+          },
+          {
+            "id": 1980,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1901,
+            "count": 1
+          }
+        ],
+        "equipment": [
+          {
+            "id": 1279,
+            "count": 1,
+            "slot": 3
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "name": "bxcont02-r1",
+          "exit": null,
+          "sha256": "e7cb9ec76f5f4fbe307f487eac4e67bb3075c8f424cc913402650f1e3186a680",
+          "milestones": [
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont02",
+              "phase": "entry",
+              "questStage": 1,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 6,
+              "position": [
+                2592,
+                3336,
+                0
+              ],
+              "hp": 31,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 20,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 2,
+                "1901": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont02",
+              "phase": "jerico",
+              "questStage": 1,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 6,
+              "position": [
+                2592,
+                3336,
+                0
+              ],
+              "hp": 31,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 20,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 2,
+                "1901": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont02",
+              "phase": "pigeon-cage",
+              "questStage": 2,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 90,
+              "position": [
+                2613,
+                3323,
+                0
+              ],
+              "hp": 31,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 20,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 2,
+                "1901": 1
+              }
+            }
+          ],
+          "setbacks": [],
+          "lastObserved": {
+            "tick": 94,
+            "player": {
+              "x": 2610,
+              "z": 3326,
+              "plane": 0,
+              "hp": 31,
+              "inCombat": false
+            },
+            "questPoints": 1
+          },
+          "lastState": {
+            "tick": 52,
+            "player": {
+              "x": 2607,
+              "z": 3314,
+              "plane": 0,
+              "hp": 31,
+              "inCombat": false
+            },
+            "questPoints": 1,
+            "journal": [
+              [
+                "7352",
+                "in-progress"
+              ],
+              [
+                "7372",
+                "complete"
+              ]
+            ]
+          },
+          "lastJournalRead": "I've spoken to Elena, the Mourners stole her distillator I've spoken to Jerico about getting into West Ardougne Omart will be able to get me over the wall He's waiting at the South end of the wall",
+          "clientConnectionEvents": [
+            "[lite-runner] Gateway connected, registering as 'bxcont02'"
+          ],
+          "controllerReconnects": 0
+        }
+      ],
+      "lastSavedProfile": {
+        "position": [
+          2613,
+          3323,
+          0
+        ],
+        "questStage": 2,
+        "sha256": "9a335a472db90721b30e8789a6a1385683a4edf4e9f59197781bb17b3c1c50c6",
+        "base64": "IAQACgo1DPsAAAoSGiEkKgAAAAAAACcQAAAEQAAB7QwlAAC99hkAAL32GQABNqAfAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAwDoKwAAAAABAAAAAAEAAAAAAQAMABZAABeggIAAAEQCAGUBAKUdAKYCAKgCAKkCAROP////fwEZh2gBLGQBb4////9/AwBdABwD5BQBqwEBrQEHZAEHZAEHZAEHZAEHZAEHZAEHZAEHZAEHvQEHvQEHvQEHvQEHvQEJBgEJBgEHbgEAAAAAAAAAAAAAAAAAAAAAAAAAXgAOAAAAAAAABQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAXwJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgKJTO4CiQzjACMAAAABokJBcYkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABR1gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA7p8Wew=="
+      }
+    },
+    "bxcont03": {
+      "seed": {
+        "account": "bxcont03",
+        "fixture": "stocked-start",
+        "position": {
+          "x": 2592,
+          "z": 3336,
+          "level": 0
+        },
+        "skills": {
+          "Attack": 33,
+          "Hitpoints": 31,
+          "Strength": 25,
+          "Defence": 25,
+          "Thieving": 43
+        },
+        "bank": [],
+        "coins": 20,
+        "varps": {
+          "68": 1,
+          "165": 29
+        },
+        "inventory": [
+          {
+            "id": 426,
+            "count": 1
+          },
+          {
+            "id": 428,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1980,
+            "count": 1
+          },
+          {
+            "id": 1980,
+            "count": 1
+          },
+          {
+            "id": 1980,
+            "count": 1
+          },
+          {
+            "id": 1980,
+            "count": 1
+          },
+          {
+            "id": 1980,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1901,
+            "count": 1
+          }
+        ],
+        "equipment": [
+          {
+            "id": 1279,
+            "count": 1,
+            "slot": 3
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "name": "bxcont03-r1",
+          "exit": null,
+          "sha256": "e7cb9ec76f5f4fbe307f487eac4e67bb3075c8f424cc913402650f1e3186a680",
+          "milestones": [
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont03",
+              "phase": "entry",
+              "questStage": 1,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 6,
+              "position": [
+                2592,
+                3336,
+                0
+              ],
+              "hp": 31,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 20,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 2,
+                "1901": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont03",
+              "phase": "jerico",
+              "questStage": 1,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 6,
+              "position": [
+                2592,
+                3336,
+                0
+              ],
+              "hp": 31,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 20,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 2,
+                "1901": 1
+              }
+            }
+          ],
+          "setbacks": [],
+          "lastObserved": {
+            "tick": 86,
+            "player": {
+              "x": 2613,
+              "z": 3323,
+              "plane": 0,
+              "hp": 31,
+              "inCombat": false
+            },
+            "questPoints": 1
+          },
+          "lastState": {
+            "tick": 53,
+            "player": {
+              "x": 2603,
+              "z": 3298,
+              "plane": 0,
+              "hp": 31,
+              "inCombat": false
+            },
+            "questPoints": 1,
+            "journal": [
+              [
+                "7352",
+                "in-progress"
+              ],
+              [
+                "7372",
+                "complete"
+              ]
+            ]
+          },
+          "lastJournalRead": "I've spoken to Elena, the Mourners stole her distillator I need to talk to Jerico about getting over the wall and into West Ardougne",
+          "clientConnectionEvents": [
+            "[lite-runner] Gateway connected, registering as 'bxcont03'"
+          ],
+          "controllerReconnects": 0
+        }
+      ],
+      "lastSavedProfile": {
+        "position": [
+          2613,
+          3323,
+          0
+        ],
+        "questStage": 2,
+        "sha256": "1e335df1536ba96d383fb11ef0438436399e6d60d8e6bb6ce5dc1a4e4318c31c",
+        "base64": "IAQACgo1DPsAAAoSGiEkKgAAAAAAACcQAAAEPwABa0ghAAC99hkAAL32GQABNqAfAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAwDoKwAAAAABAAAAAAEAAAAAAQAMABZAABeggIAAAEQCAGUBAKUdAKYCAKgCAKkCAROP////fwEZh2gBLGQBb4////9/AwBdABwD5BQBqwEBrQEHZAEHZAEHZAEHZAEHZAEHZAEHZAEHZAEHvQEHvQEHvQEHvQEHvQEJBgEJBgEHbgEAAAAAAAAAAAAAAAAAAAAAAAAAXgAOAAAAAAAABQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAXwJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgKJTO4CiQzjABcAAAABokJBcYEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABRvQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAshB0EA=="
+      }
+    },
+    "bxcont04": {
+      "seed": {
+        "account": "bxcont04",
+        "fixture": "stocked-start",
+        "position": {
+          "x": 2592,
+          "z": 3336,
+          "level": 0
+        },
+        "skills": {
+          "Attack": 37,
+          "Hitpoints": 32,
+          "Strength": 25,
+          "Defence": 25,
+          "Thieving": 43
+        },
+        "bank": [],
+        "coins": 20,
+        "varps": {
+          "68": 1,
+          "165": 29
+        },
+        "inventory": [
+          {
+            "id": 426,
+            "count": 1
+          },
+          {
+            "id": 428,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1980,
+            "count": 1
+          },
+          {
+            "id": 1980,
+            "count": 1
+          },
+          {
+            "id": 1980,
+            "count": 1
+          },
+          {
+            "id": 1980,
+            "count": 1
+          },
+          {
+            "id": 1980,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1901,
+            "count": 1
+          }
+        ],
+        "equipment": [
+          {
+            "id": 1279,
+            "count": 1,
+            "slot": 3
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "name": "bxcont04-r1",
+          "exit": null,
+          "sha256": "e7cb9ec76f5f4fbe307f487eac4e67bb3075c8f424cc913402650f1e3186a680",
+          "milestones": [
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont04",
+              "phase": "entry",
+              "questStage": 1,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 6,
+              "position": [
+                2592,
+                3336,
+                0
+              ],
+              "hp": 32,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 20,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 2,
+                "1901": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxcont04",
+              "phase": "jerico",
+              "questStage": 1,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 6,
+              "position": [
+                2592,
+                3336,
+                0
+              ],
+              "hp": 32,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "995": 20,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 2,
+                "1901": 1
+              }
+            }
+          ],
+          "setbacks": [],
+          "lastObserved": {
+            "tick": 94,
+            "player": {
+              "x": 2613,
+              "z": 3323,
+              "plane": 0,
+              "hp": 32,
+              "inCombat": false
+            },
+            "questPoints": 1
+          },
+          "lastState": {
+            "tick": 53,
+            "player": {
+              "x": 2589,
+              "z": 3308,
+              "plane": 0,
+              "hp": 32,
+              "inCombat": false
+            },
+            "questPoints": 1,
+            "journal": [
+              [
+                "7352",
+                "in-progress"
+              ],
+              [
+                "7372",
+                "complete"
+              ]
+            ]
+          },
+          "lastJournalRead": "I've spoken to Elena, the Mourners stole her distillator I need to talk to Jerico about getting over the wall and into West Ardougne",
+          "clientConnectionEvents": [
+            "[lite-runner] Gateway connected, registering as 'bxcont04'"
+          ],
+          "controllerReconnects": 0
+        }
+      ],
+      "lastSavedProfile": {
+        "position": [
+          2613,
+          3323,
+          0
+        ],
+        "questStage": 1,
+        "sha256": "d41d0c126b368c912bfd6cc3cf688bd548c0d513a380533dab8a97e7efab81c0",
+        "base64": "IAQACgo1DPsAAAoSGiEkKgAAAAAAACcQAAAEPwAB7QwlAAC99hkAAL32GQABUA4gAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAwDoKwAAAAABAAAAAAEAAAAAAQAMABZAABeggIAAAEQBAGUBAKUdAKYCAKgCAKkCAROP////fwEZh2gBLGQBb4////9/AwBdABwD5BQBqwEBrQEHZAEHZAEHZAEHZAEHZAEHZAEHZAEHZAEHvQEHvQEHvQEHvQEHvQEJBgEJBgEHbgEAAAAAAAAAAAAAAAAAAAAAAAAAXgAOAAAAAAAABQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAXwJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgKJTO4CiQzjAAwAAAABokJBcZYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABRvQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZyzCeQ=="
+      }
+    }
+  },
+  "summary": {
+    "started": 4,
+    "completed": 0,
+    "uninterrupted": 0
+  }
+}
