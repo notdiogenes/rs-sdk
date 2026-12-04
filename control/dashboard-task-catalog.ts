@@ -183,6 +183,10 @@ export const activityCatalog = {
         label: 'Plague City', category: 'Quests', usage: 'once', script: 'quests/plague-city.ts', journal: 7372,
         verification: 'unverified',
     },
+    'biohazard': {
+        label: 'Biohazard', category: 'Quests', usage: 'once', script: 'quests/biohazard.ts', journal: 7352,
+        verification: 'unverified', requirements: [{ type: 'quest', task: 'plague-city' }],
+    },
     'death-plateau': {
         label: 'Death Plateau', category: 'Quests', usage: 'once', script: 'quests/death-plateau.ts', journal: 8438,
         verification: 'unverified',
