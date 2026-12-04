@@ -29,7 +29,7 @@ const dragonScripts = new Set(['quests/dragon-slayer.ts', 'quests/dragon-maze-re
 const burthorpeQuests = ['quests/death-plateau.ts', 'quests/troll-stronghold.ts'];
 const toolkitQuestScripts = new Set(['quests/witchs-potion.ts', 'quests/demon-slayer.ts', 'quests/knights-sword.ts',
     'quests/pirates-treasure.ts', 'quests/prince-ali-rescue.ts', 'quests/shield-of-arrav.ts', 'quests/plague-city.ts',
-    'quests/dwarf-cannon.ts', ...burthorpeQuests]);
+    'quests/dwarf-cannon.ts', 'quests/biohazard.ts', ...burthorpeQuests]);
 
 export function activityAffected(task: ActivityId, paths: readonly string[]): boolean {
     if (!isActivity(task)) return true;
@@ -46,7 +46,7 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
         if (path === 'control/dashboard-pickpocket-activity.ts') return usesAdventure(script);
         if (path === 'control/bank-locations.ts') {
             return category === 'Mining' || category === 'Fishing' || category === 'Smithing' ||
-                usesMeleeEquipment(script) || script === 'quests/dwarf-cannon.ts';
+                usesMeleeEquipment(script) || script === 'quests/dwarf-cannon.ts' || script === 'quests/biohazard.ts';
         }
         if (path === 'control/task-update-safety.ts' || path === 'control/tasks/update-checkpoint.ts') return checkpointScripts.has(script);
         if (path === 'control/dashboard-worker-policy.ts' || path === 'control/dashboard-task-policy.ts') return true;
@@ -69,6 +69,7 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
         if (changed === 'quests/troll-stronghold-pass.ts') return script === 'quests/troll-stronghold.ts';
         if (changed === 'gnome-stronghold.ts') return burthorpeQuests.includes(script) || script === 'train-agility-gnome.ts';
         if (changed === 'quests/burthorpe-quest.ts') return burthorpeQuests.includes(script) || script === 'train-agility-gnome.ts';
+        if (changed === 'quests/biohazard-supplies.ts') return script === 'quests/biohazard.ts';
         if (changed === 'quests/toolkit-quest.ts') return toolkitQuestScripts.has(script);
         if (changed === 'quests/quest-combat.ts') return questCombat.has(script) || dragonScripts.has(script) || toolkitQuestScripts.has(script);
         if (changed === 'quests/dragon-slayer-return.ts' || changed === 'quests/dragon-slayer-smithing.ts') {
