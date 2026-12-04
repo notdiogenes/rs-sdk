@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T18:00:40.905279+00:00",
+  "updatedAt": "2026-12-04T18:03:13.900480+00:00",
   "fixture": "stocked-start",
   "engine": {
     "revision": 289
@@ -434,6 +434,17 @@
           "setbacks": [
             "Local route did not reach 2548, 3325"
           ],
+          "lastObserved": {
+            "tick": 462,
+            "player": {
+              "x": 2548,
+              "z": 3324,
+              "plane": 0,
+              "hp": 31,
+              "inCombat": false
+            },
+            "questPoints": 1
+          },
           "lastState": {
             "tick": 455,
             "player": {
@@ -655,6 +666,17 @@
             "Error: Dialog did not open",
             "Local route did not reach 2551, 3321"
           ],
+          "lastObserved": {
+            "tick": 229,
+            "player": {
+              "x": 2548,
+              "z": 3326,
+              "plane": 0,
+              "hp": 31,
+              "inCombat": false
+            },
+            "questPoints": 1
+          },
           "lastState": {
             "tick": 202,
             "player": {
@@ -765,6 +787,17 @@
           "setbacks": [
             "Local route did not reach 2548, 3324"
           ],
+          "lastObserved": {
+            "tick": 33,
+            "player": {
+              "x": 2547,
+              "z": 3325,
+              "plane": 0,
+              "hp": 31,
+              "inCombat": false
+            },
+            "questPoints": 1
+          },
           "lastState": {
             "tick": 1,
             "player": {
@@ -790,7 +823,7 @@
         },
         {
           "name": "bxreplay01-r4",
-          "exit": null,
+          "exit": 1,
           "sha256": "bb1e3ae4531af3234af4497a28a43263489726e35bc572e551bf8954b1219c62",
           "milestones": [
             {
@@ -1075,17 +1108,71 @@
                 "425": 1,
                 "423": 1
               }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxreplay01",
+              "phase": "king-lathas",
+              "questStage": 15,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 1719,
+              "position": [
+                2591,
+                3337,
+                0
+              ],
+              "hp": 27,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 426,
+                  "count": 1,
+                  "slot": 4
+                },
+                {
+                  "id": 428,
+                  "count": 1,
+                  "slot": 7
+                }
+              ],
+              "inventory": {
+                "995": 30,
+                "430": 1,
+                "1891": 8,
+                "2309": 7,
+                "1901": 2,
+                "425": 1,
+                "423": 1
+              }
             }
           ],
-          "setbacks": [],
-          "lastState": {
-            "tick": 1463,
+          "setbacks": [
+            "Dialog did not open"
+          ],
+          "lastObserved": {
+            "tick": 1792,
             "player": {
-              "x": 2850,
-              "z": 3508,
+              "x": 2578,
+              "z": 3293,
+              "plane": 1,
+              "hp": 28,
+              "inCombat": false
+            },
+            "questPoints": 1
+          },
+          "lastState": {
+            "tick": 1767,
+            "player": {
+              "x": 2575,
+              "z": 3293,
               "plane": 0,
-              "hp": 29,
-              "inCombat": true
+              "hp": 28,
+              "inCombat": false
             },
             "questPoints": 1,
             "journal": [
@@ -1099,18 +1186,141 @@
               ]
             ]
           },
-          "lastJournalRead": "istillator I've spoken to Jerico about getting into West Ardougne I've crossed the wall into West Ardougne Omart and Kilron will stay to help me out again I've found Elena's Distillator and returned it to her Elena gave me some chemicals to take to Guidor I've given all the items to Guidor Guidor's findings were very interesting Apparently there is no Plague! I should see what Elena thinks of this"
+          "lastJournalRead": "stole her distillator I've spoken to Jerico about getting into West Ardougne I've crossed the wall into West Ardougne Omart and Kilron will stay to help me out again I've found Elena's Distillator and returned it to her Elena gave me some chemicals to take to Guidor I've given all the items to Guidor I've told Elena Guidor's findings, she was horrified! I need to confront the King of East Ardougne"
+        },
+        {
+          "name": "bxreplay01-r5",
+          "exit": null,
+          "sha256": "cd58c26ccb63da1d8b058c8ae7acb6d851837c674b031b0bfc7120e52717f0d9",
+          "milestones": [
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxreplay01",
+              "phase": "entry",
+              "questStage": 15,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 5,
+              "position": [
+                2578,
+                3293,
+                1
+              ],
+              "hp": 28,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 426,
+                  "count": 1,
+                  "slot": 4
+                },
+                {
+                  "id": 428,
+                  "count": 1,
+                  "slot": 7
+                }
+              ],
+              "inventory": {
+                "995": 30,
+                "430": 1,
+                "1891": 8,
+                "2309": 7,
+                "1901": 2,
+                "425": 1,
+                "423": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxreplay01",
+              "phase": "king-lathas",
+              "questStage": 15,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 5,
+              "position": [
+                2578,
+                3293,
+                1
+              ],
+              "hp": 28,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 426,
+                  "count": 1,
+                  "slot": 4
+                },
+                {
+                  "id": 428,
+                  "count": 1,
+                  "slot": 7
+                }
+              ],
+              "inventory": {
+                "995": 30,
+                "430": 1,
+                "1891": 8,
+                "2309": 7,
+                "1901": 2,
+                "425": 1,
+                "423": 1
+              }
+            }
+          ],
+          "setbacks": [],
+          "lastObserved": {
+            "tick": 54,
+            "player": {
+              "x": 2578,
+              "z": 3294,
+              "plane": 1,
+              "hp": 28,
+              "inCombat": false
+            },
+            "questPoints": 1
+          },
+          "lastState": {
+            "tick": 52,
+            "player": {
+              "x": 2578,
+              "z": 3294,
+              "plane": 1,
+              "hp": 28,
+              "inCombat": false
+            },
+            "questPoints": 1,
+            "journal": [
+              [
+                "7352",
+                "in-progress"
+              ],
+              [
+                "7372",
+                "complete"
+              ]
+            ]
+          },
+          "lastJournalRead": "stole her distillator I've spoken to Jerico about getting into West Ardougne I've crossed the wall into West Ardougne Omart and Kilron will stay to help me out again I've found Elena's Distillator and returned it to her Elena gave me some chemicals to take to Guidor I've given all the items to Guidor I've told Elena Guidor's findings, she was horrified! I need to confront the King of East Ardougne"
         }
       ],
       "lastSavedProfile": {
         "position": [
-          2848,
-          3473,
-          0
+          2578,
+          3294,
+          1
         ],
-        "questStage": 14,
-        "sha256": "50a32c045e34589892891445638372c9c44b1dd4054b198a73cb2fb943b9a294",
-        "base64": "IAQACgsgDZEAAAoSGiEkKgAAAAAAACcQAAAMiAACE2glAAC99hkAAL32GQABTtgZAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAwDoKwAAAAABAAAAAAEAAAAAAQAbAASP////fwAJj////38ADY////9/ABCP////fwAUhAAAFYGA0YEAABag/KlAABeihIAgABiIgMCgAAAZIAAcj////38AQI////9/AEQOAGUBAIaHYAClHQCmAgCoAgCpAgC1j////38A0Y////9/AROP////fwEVj////38BGYdoASyHaAFaAgFvj////38DAF0AHAPkHgGvAQAAB2QBB2QBB2QBB2QBB2QBB2QBB2QBB2QBAAAAAAAAAAAAAAkGAQkGAQkGAQkGAQkGAQkGAQkGAQduAQduAQGqAQGoAQAAAF4ADgAAAAAAAAUAAQGrAQAAAAABrQEAAAAAAAAAAAAAAAAAXwJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgLFjYgCxg2UAAEAAAABokIoIc8AAAAABiEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEg3gAAAAAAAIDPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA3y6tcA=="
+        "questStage": 15,
+        "sha256": "6273dd9773cf5626c1d9b3ceffc4767932ad9dc641ca1c1e40130d7aed3f6ea0",
+        "base64": "IAQACgoSDN4BAAoSGiEkKgAAAAAAACcQAAAN2wACE2glAAC99hkAAL32GQABTtgcAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAwDoKwAAAAABAAAAAAEAAAAAAQAbAASP////fwAJj////38ADY////9/ABCP////fwAUhAAAFYGA0YEAABag/KlAABeihIAgABiIgMCgAAAZIAAcj////38AQI////9/AEQPAGUBAIaWKgClHQCmAgCoAgCpAgC1j////38A0Y////9/AROP////fwEVj////38BGYdoASyHaAFaAgFvj////38DAF0AHAPkHgGvAQAAB2QBB2QBB2QBB2QBB2QBB2QBB2QBB2QBAAAAAAAAAAAAAAkGAQkGAQkGAQkGAQkGAQkGAQkGAQduAQduAQGqAQGoAQAAAF4ADgAAAAAAAAUAAQGrAQAAAAABrQEAAAAAAAAAAAAAAAAAXwJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgKCzNcChYzdAEUAAAABokIoIc8AAAAABiEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFB+QAAAAAAAIDPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkFKVcg=="
       }
     },
     "bxreplay02": {
@@ -1517,6 +1727,17 @@
           "setbacks": [
             "Local route did not reach 2548, 3325"
           ],
+          "lastObserved": {
+            "tick": 752,
+            "player": {
+              "x": 2548,
+              "z": 3324,
+              "plane": 0,
+              "hp": 31,
+              "inCombat": false
+            },
+            "questPoints": 1
+          },
           "lastState": {
             "tick": 705,
             "player": {
@@ -1863,6 +2084,17 @@
             "Error: Dialog did not open",
             "Dialog did not open"
           ],
+          "lastObserved": {
+            "tick": 1391,
+            "player": {
+              "x": 3274,
+              "z": 3390,
+              "plane": 0,
+              "hp": 32,
+              "inCombat": false
+            },
+            "questPoints": 1
+          },
           "lastState": {
             "tick": 1361,
             "player": {
@@ -2062,13 +2294,24 @@
             }
           ],
           "setbacks": [],
-          "lastState": {
-            "tick": 103,
+          "lastObserved": {
+            "tick": 526,
             "player": {
-              "x": 3284,
-              "z": 3381,
+              "x": 2722,
+              "z": 3435,
               "plane": 0,
-              "hp": 32,
+              "hp": 29,
+              "inCombat": false
+            },
+            "questPoints": 1
+          },
+          "lastState": {
+            "tick": 506,
+            "player": {
+              "x": 2762,
+              "z": 3442,
+              "plane": 0,
+              "hp": 29,
               "inCombat": false
             },
             "questPoints": 1,
@@ -2088,13 +2331,13 @@
       ],
       "lastSavedProfile": {
         "position": [
-          3279,
-          3392,
+          2756,
+          3442,
           0
         ],
         "questStage": 14,
-        "sha256": "1f860909847800c32ced07f0fa0f91081f5650621976221c19bdf38f793e8036",
-        "base64": "IAQACgzPDUAAAAoSGiEkKgAAAAAAACcQAAAMywACUpwnAAC99hkAAL32GQABV9QgAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAwDoKwAAAAABAAAAAAEAAAAAAQAbAASP////fwAJj////38ADY////9/ABCP////fwAUhAAAFYGA0YEAABag/KlAABeihIAgABjAoAAAGSAAHI////9/AECP////fwBEDgBlAQCGki0ApR0ApgIAqAIAqQIAtY////9/ANGP////fwETj////38BFY////9/ARmHaAEsh2gBWgIBb4////9/AwBdABwD5BQBrwEAAAdkAQdkAQdkAQdkAQdkAQdkAQdkAQdkAQe9AQe9AQe9AQe9AQe9AQkGAQkGAQduAQGqAQGoAQAAAAAAAAAAAAAAAAAAAF4ADgAAAAAAAAUAAQGrAQAAAAABrQEAAAAAAAAAAAAAAAAAXwJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgMwjTMDLY03AGgAAAABokIoIc4AAAAAB+kAAAAAAAAAAAAAB64AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEnaQAAAAAAAK1XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKeUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA7ozDQw=="
+        "sha256": "b1b39d7d252b135843bf588938caa6552df31985f8b5c3e7ff4187c120b446dd",
+        "base64": "IAQACgrEDXIAAAoSGiEkKgAAAAAAACcQAAAOQgACUpwnAAC99hkAAL32GQABV9QdAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAwDoKwAAAAABAAAAAAEAAAAAAQAbAASP////fwAJj////38ADY////9/ABCP////fwAUhAAAFYGA0YEAABag/KlAABeihIAgABiIgMCgAAAZIAAcj////38AQI////9/AEQOAGUBAIaSLQClHQCmAgCoAgCpAgC1j////38A0Y////9/AROP////fwEVj////38BGYdoASyHaAFaAgFvj////38DAF0AHAPkFAGvAQAAB2QBB2QBB2QBB2QBB2QBB2QBB2QBB2QBB70BB70BB70BB70BB70BCQYBCQYBB24BAaoBAagBAAAAAAAAAAAAAAAAAAAAXgAOAAAAAAAABQABAasBAAAAAAGtAQAAAAAAAAAAAAAAAABfAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACArANaAKzDWUAAwAAAAGiQighzgAAAAAH6QAAAAAAAAAAAAAHrgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUwIAAAAAAAArVcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAp5QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADm6FUT"
       }
     },
     "bxreplay03": {
@@ -2501,6 +2744,17 @@
           "setbacks": [
             "Local route did not reach 2548, 3325"
           ],
+          "lastObserved": {
+            "tick": 551,
+            "player": {
+              "x": 2548,
+              "z": 3324,
+              "plane": 0,
+              "hp": 31,
+              "inCombat": false
+            },
+            "questPoints": 1
+          },
           "lastState": {
             "tick": 503,
             "player": {
@@ -2607,6 +2861,17 @@
           "setbacks": [
             "The ground-floor headquarters door did not move the player through."
           ],
+          "lastObserved": {
+            "tick": 35,
+            "player": {
+              "x": 2548,
+              "z": 3324,
+              "plane": 0,
+              "hp": 31,
+              "inCombat": false
+            },
+            "questPoints": 1
+          },
           "lastState": {
             "tick": 1,
             "player": {
@@ -2828,6 +3093,17 @@
             "Error: Dialog did not open",
             "Local route did not reach 2551, 3321"
           ],
+          "lastObserved": {
+            "tick": 285,
+            "player": {
+              "x": 2548,
+              "z": 3326,
+              "plane": 0,
+              "hp": 28,
+              "inCombat": false
+            },
+            "questPoints": 1
+          },
           "lastState": {
             "tick": 253,
             "player": {
@@ -2853,7 +3129,7 @@
         },
         {
           "name": "bxreplay03-r4",
-          "exit": null,
+          "exit": 0,
           "sha256": "bb1e3ae4531af3234af4497a28a43263489726e35bc572e551bf8954b1219c62",
           "milestones": [
             {
@@ -3143,23 +3419,118 @@
                 "425": 1,
                 "423": 1
               }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxreplay03",
+              "phase": "king-lathas",
+              "questStage": 15,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 1677,
+              "position": [
+                2591,
+                3337,
+                0
+              ],
+              "hp": 27,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 426,
+                  "count": 1,
+                  "slot": 4
+                },
+                {
+                  "id": 428,
+                  "count": 1,
+                  "slot": 7
+                }
+              ],
+              "inventory": {
+                "995": 20,
+                "430": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 2,
+                "1901": 1,
+                "425": 1,
+                "423": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxreplay03",
+              "phase": "complete",
+              "questStage": 16,
+              "journal": "complete",
+              "questPoints": 4,
+              "tick": 1795,
+              "position": [
+                2578,
+                3294,
+                1
+              ],
+              "hp": 28,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 426,
+                  "count": 1,
+                  "slot": 4
+                },
+                {
+                  "id": 428,
+                  "count": 1,
+                  "slot": 7
+                }
+              ],
+              "inventory": {
+                "995": 20,
+                "430": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 2,
+                "1901": 1,
+                "425": 1,
+                "423": 1
+              }
             }
           ],
           "setbacks": [],
-          "lastState": {
-            "tick": 1411,
+          "lastObserved": {
+            "tick": 1795,
             "player": {
-              "x": 2859,
-              "z": 3489,
-              "plane": 0,
-              "hp": 29,
-              "inCombat": true
+              "x": 2578,
+              "z": 3294,
+              "plane": 1,
+              "hp": 28,
+              "inCombat": false
             },
-            "questPoints": 1,
+            "questPoints": 4
+          },
+          "lastState": {
+            "tick": 1785,
+            "player": {
+              "x": 2578,
+              "z": 3294,
+              "plane": 1,
+              "hp": 28,
+              "inCombat": false
+            },
+            "questPoints": 4,
             "journal": [
               [
                 "7352",
-                "in-progress"
+                "complete"
               ],
               [
                 "7372",
@@ -3167,18 +3538,18 @@
               ]
             ]
           },
-          "lastJournalRead": "istillator I've spoken to Jerico about getting into West Ardougne I've crossed the wall into West Ardougne Omart and Kilron will stay to help me out again I've found Elena's Distillator and returned it to her Elena gave me some chemicals to take to Guidor I've given all the items to Guidor Guidor's findings were very interesting Apparently there is no Plague! I should see what Elena thinks of this"
+          "lastJournalRead": "stole her distillator I've spoken to Jerico about getting into West Ardougne I've crossed the wall into West Ardougne Omart and Kilron will stay to help me out again I've found Elena's Distillator and returned it to her Elena gave me some chemicals to take to Guidor I've given all the items to Guidor I've told Elena Guidor's findings, she was horrified! I need to confront the King of East Ardougne"
         }
       ],
       "lastSavedProfile": {
         "position": [
-          2846,
-          3499,
-          0
+          2578,
+          3294,
+          1
         ],
-        "questStage": 14,
-        "sha256": "66f1e8bcb40be1ff7037cbd3da073e414d43cb54ad08cd15ccc305b437956b3e",
-        "base64": "IAQACgseDasAAAoSGiEkKgAAAAAAACcQAAAM5wAByQgjAAC99hkAAL32GQABVWMbAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAwDoKwAAAAABAAAAAAEAAAAAAQAbAASP////fwAJj////38ADY////9/ABCP////fwAUhAAAFYGA0YEAABag/KlAABeihIAgABiIgMCgAAAZIAAcj////38AQI////9/AEQOAGUBAIaIQAClHQCmAgCoAgCpAgC1j////38A0Y////9/AROP////fwEVj////38BGYdoASyHaAFaAgFvj////38DAF0AHAPkFAGvAQAAB2QBB2QBB2QBB2QBB2QBB2QBB2QBB2QBB70BB70BB70BB70BB70BCQYBCQYBB24BAaoBAagBAAAAAAAAAAAAAAAAAAAAXgAOAAAAAAAABQABAasBAAAAAAGtAQAAAAAAAAAAAAAAAABfAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAsWNqgLITacACAAAAAGiQigh0gAAAAAGzQAAAAAAAAAAAAAG1QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASolAAAAAAAAkZsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkmMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABdrnEm"
+        "questStage": 16,
+        "sha256": "85560e3c05396f680d933172f04f39c1af9ae4cf10e5b21833780667854a6f7c",
+        "base64": "IAQACgoSDN4BAAoSGiEkKgAAAAAAACcQAAAOUgAByQgjAAC99hkAAL32GQABVWMcAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAB8WcOAAAAAABAAAAAAEAAAAAAQAbAASP////fwAJj////38ADY////9/ABCP////fwAUhAAAFYGA0YEAABag/KlAABeihIAgABiIgMCgAAAZIAAcj////38AQI////9/AEQQAGUEAIaWYQClHQCmAgCoAgCpAgC1j////38A0Y////9/AROP////fwEVj////38BGYdoASyHaAFaAgFvj////38DAF0AHAPkFAGvAQAAB2QBB2QBB2QBB2QBB2QBB2QBB2QBB2QBB70BB70BB70BB70BB70BCQYBCQYBB24BAaoBAagBAAAAAAAAAAAAAAAAAAAAXgAOAAAAAAAABQABAasBAAAAAAGtAQAAAAAAAAAAAAAAAABfAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAoAM2AKCzNcASwAAAAGiQigh0gAAAAAGzQAAAAAAAAAAAAAG1QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA5HAAAAAAAAAAAAAAAAAAAAAAAU2YAAAAAAAAkZsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkmMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUyFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC1jZTZ"
       }
     },
     "bxreplay04": {
@@ -3585,6 +3956,17 @@
           "setbacks": [
             "Local route did not reach 2548, 3325"
           ],
+          "lastObserved": {
+            "tick": 651,
+            "player": {
+              "x": 2548,
+              "z": 3324,
+              "plane": 0,
+              "hp": 32,
+              "inCombat": false
+            },
+            "questPoints": 1
+          },
           "lastState": {
             "tick": 606,
             "player": {
@@ -3805,6 +4187,17 @@
           "setbacks": [
             "Local route did not reach 2551, 3321"
           ],
+          "lastObserved": {
+            "tick": 362,
+            "player": {
+              "x": 2548,
+              "z": 3326,
+              "plane": 0,
+              "hp": 32,
+              "inCombat": false
+            },
+            "questPoints": 1
+          },
           "lastState": {
             "tick": 354,
             "player": {
@@ -4120,16 +4513,69 @@
                 "425": 1,
                 "423": 1
               }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxreplay04",
+              "phase": "king-lathas",
+              "questStage": 15,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 1685,
+              "position": [
+                2591,
+                3336,
+                0
+              ],
+              "hp": 29,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 426,
+                  "count": 1,
+                  "slot": 4
+                },
+                {
+                  "id": 428,
+                  "count": 1,
+                  "slot": 7
+                }
+              ],
+              "inventory": {
+                "995": 20,
+                "430": 1,
+                "1891": 8,
+                "1980": 5,
+                "2309": 2,
+                "1901": 1,
+                "425": 1,
+                "423": 1
+              }
             }
           ],
           "setbacks": [],
-          "lastState": {
-            "tick": 1363,
+          "lastObserved": {
+            "tick": 1750,
             "player": {
-              "x": 2912,
-              "z": 3447,
+              "x": 2578,
+              "z": 3294,
+              "plane": 1,
+              "hp": 30,
+              "inCombat": false
+            },
+            "questPoints": 1
+          },
+          "lastState": {
+            "tick": 1716,
+            "player": {
+              "x": 2593,
+              "z": 3298,
               "plane": 0,
-              "hp": 32,
+              "hp": 29,
               "inCombat": false
             },
             "questPoints": 1,
@@ -4144,18 +4590,18 @@
               ]
             ]
           },
-          "lastJournalRead": "istillator I've spoken to Jerico about getting into West Ardougne I've crossed the wall into West Ardougne Omart and Kilron will stay to help me out again I've found Elena's Distillator and returned it to her Elena gave me some chemicals to take to Guidor I've given all the items to Guidor Guidor's findings were very interesting Apparently there is no Plague! I should see what Elena thinks of this"
+          "lastJournalRead": "stole her distillator I've spoken to Jerico about getting into West Ardougne I've crossed the wall into West Ardougne Omart and Kilron will stay to help me out again I've found Elena's Distillator and returned it to her Elena gave me some chemicals to take to Guidor I've given all the items to Guidor I've told Elena Guidor's findings, she was horrified! I need to confront the King of East Ardougne"
         }
       ],
       "lastSavedProfile": {
         "position": [
-          2927,
-          3450,
+          2570,
+          3298,
           0
         ],
-        "questStage": 14,
-        "sha256": "886104bdc108745c9ec37915126dc05a2643b1c540c26d9fa47601f6c267d26b",
-        "base64": "IAQACgtvDXoAAAoSGiEkKgAAAAAAACcQAAANJQACK4wmAAC99hkAAL32GQABZHcgAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAwDoKwAAAAABAAAAAAEAAAAAAQAbAASP////fwAJj////38ADY////9/ABCP////fwAUhAAAFYGA0YEAABag/KlAABeihIAgABiIgMCgAAAZIAAcj////38AQI////9/AEQOAGUBAIaJDgClHQCmAgCoAgCpAgC1j////38A0Y////9/AROP////fwEVj////38BGYdoASyHaAFaAgFvj////38DAF0AHAPkFAGvAQAAB2QBB2QBB2QBB2QBB2QBB2QBB2QBB2QBB70BB70BB70BB70BB70BCQYBCQYBB24BAaoBAagBAAAAAAAAAAAAAAAAAAAAXgAOAAAAAAAABQABAasBAAAAAAGtAQAAAAAAAAAAAAAAAABfAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAtvNcALezWkABQAAAAGiQigh0gAAAAAHUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATAzAAAAAAAAnmYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAblPnY"
+        "questStage": 15,
+        "sha256": "2546b0f5159c8e4f7cb8e66679da2b14ae3a7b74fba572b6a4625be2f1a553b5",
+        "base64": "IAQACgoKDOIAAAoSGiEkKgAAAAAAACcQAAAOnAACK4wmAAC99hkAAL32GQABZHcdAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAwDoKwAAAAABAAAAAAEAAAAAAQAbAASP////fwAJj////38ADY////9/ABCP////fwAUhAAAFYGA0YEAABag/KlAABeihIAgABiIgMCgAAAZIAAcj////38AQI////9/AEQPAGUBAIaJDgClHQCmAgCoAgCpAgC1j////38A0Y////9/AROP////fwEVj////38BGYdoASyHaAFaAgFvj////38DAF0AHAPkFAGvAQAAB2QBB2QBB2QBB2QBB2QBB2QBB2QBB2QBB70BB70BB70BB70BB70BCQYBCQYBB24BAaoBAagBAAAAAAAAAAAAAAAAAAAAXgAOAAAAAAAABQABAasBAAAAAAGtAQAAAAAAAAAAAAAAAABfAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAoAM2AKCzNcAAQAAAAGiQigh0gAAAAAHUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVTSAAAAAAAAnmYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAONy6N"
       }
     }
   }
