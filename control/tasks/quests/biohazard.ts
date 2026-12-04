@@ -552,7 +552,8 @@ export async function biohazard(ctx: QuestContext) {
         await guidor(ctx);
     }
     await finish(ctx, begin, points);
-    await ctx.bot.closeInterface();
+    requireState((await ctx.bot.closeInterface()).success, 'Could not close the Biohazard reward window.');
+    await continueDialog(ctx);
     checkpoint(ctx, 'complete', 16);
 }
 
