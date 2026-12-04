@@ -402,12 +402,15 @@ async function gatherArrows(ctx: QuestContext, target: number, restock: () => Pr
             }
             if (!chest) continue;
             const before = ammo(ctx);
-            const tick = ctx.sdk.getState()?.tick ?? 0;
-            const action = await ctx.bot.interactLoc(chest, 1);
-            await wait(ctx, () => ammo(ctx) > before || !!ctx.sdk.getState()?.gameMessages.some(message =>
-                message.tick >= tick && /search the chest, but find nothing/i.test(message.text)), 2_500);
+            const feedback = Math.max(0, ...(ctx.sdk.getState()?.gameMessages ?? []).map(message => message.observationId ?? message.tick));
+            const action = await ctx.sdk.sendInteractLoc(chest.x, chest.z, chest.id, 1);
+            const searched = action.success && await wait(ctx, () => ammo(ctx) > before ||
+                !!ctx.sdk.getState()?.gameMessages.some(message => (message.observationId ?? message.tick) > feedback &&
+                    /search the chest, but find nothing/i.test(message.text)));
             if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx);
-            auditEvent('check', 'ikov-ice-chest', { tile, pass, gained: ammo(ctx) - before, remaining: Math.max(0, target - ammo(ctx)), action });
+            auditEvent(searched ? 'check' : 'setback', 'ikov-ice-chest', {
+                tile, pass, searched, gained: ammo(ctx) - before, remaining: Math.max(0, target - ammo(ctx)), action,
+            });
         }
         if (ammo(ctx) >= target) return;
         if (ammo(ctx) > atStart) empty = 0;

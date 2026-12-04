@@ -127,7 +127,6 @@ class World {
 
     private static readonly INV_STOCKRATE: number = 100; // 1m shop restocks
 
-    private static readonly PLAYER_SAVERATE: number = 1500; // 15m autosave
     private static readonly PLAYER_COORDLOGRATE: number = 50; // 30s server check-in
     // periodic position/skills/ip snapshots for long-term visualizations: movers are
     // sampled every 33 ticks (~10s) so map traces interpolate over at most ~66 tiles,
@@ -475,8 +474,7 @@ class World {
                 this.processShutdown();
             }
 
-            if (tick % World.PLAYER_SAVERATE === 0 && tick > 0) {
-                // auto-save players every 15 mins
+            if (tick % Environment.NODE_PLAYER_SAVE_TICKS === 0 && tick > 0) {
                 this.savePlayers();
             }
 

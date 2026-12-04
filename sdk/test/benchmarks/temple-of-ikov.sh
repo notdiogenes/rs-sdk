@@ -1,8 +1,23 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [[ $# == 2 && $1 == status ]]; then
+    status_file=$2/run-status.json
+    activity_file=$2/quest.log
+    if [[ ! -f $activity_file ]]; then activity_file=$status_file; fi
+    activity=$(stat -c %Y "$activity_file")
+    age=$(($(date +%s) - activity))
+    jq --argjson age "$age" --arg last_activity "$(date -u -d "@$activity" +%FT%TZ)" '
+        . + {last_activity_utc:$last_activity} |
+        if .status == "running" and $age >= 90 then
+            . + {status:"interrupted",reason:"Quest log has stopped updating without a final result"}
+        else . end' "$status_file"
+    exit
+fi
+
 if [[ $# -lt 2 || $# -gt 3 ]]; then
     printf 'Usage: %s empty-bank|bow|stocked-start|boots|bridge|locked-south-gate|fire-warrior|doorway|missing-root|lucien|completed|resume OUTPUT_DIR [SOURCE_RUN_DIR]\n' "$0" >&2
+    printf '       %s status OUTPUT_DIR\n' "$0" >&2
     exit 2
 fi
 
@@ -19,7 +34,12 @@ fi
 repo=${IKOV_BENCH_REPO:?Missing repository path for bench worker}
 cd "$repo"
 export PATH="$(dirname "$(realpath "$(command -v bun)")"):$PATH"
-account=ikovbench
+source_account=ikovbench
+if [[ -n $source_run ]]; then
+    source_account=$(jq -er '.account // "ikovbench"' "$source_run/fixture.json")
+fi
+account=${IKOV_BENCH_ACCOUNT:-$source_account}
+[[ $source_account =~ ^[a-z0-9_]{1,12}$ && $account =~ ^[a-z0-9_]{1,12}$ ]]
 revision=$(git rev-parse HEAD)
 export IKOV_SAVE_PROFILE="ikov_$(tr -d '-' </proc/sys/kernel/random/uuid)"
 offset=${IKOV_PORT_OFFSET:-0}
@@ -30,11 +50,13 @@ export RS_LITE_CACHE_DIR="$output/lite-cache"
 server_pid=
 gateway_pid=
 client_pid=
+quest_pid=
 phase=fixture
 
 cleanup() {
     local code=$?
     trap - EXIT
+    if [[ -n $quest_pid ]]; then kill -TERM "$quest_pid" 2>/dev/null || true; fi
     if [[ -f $output/run-status.json ]] && jq -e '.status == "running"' "$output/run-status.json" >/dev/null; then
         local reason="Bench worker exited during $phase with code $code"
         jq --arg end "$(date -u +%FT%TZ)" --arg reason "$reason" '
@@ -67,13 +89,14 @@ if [[ $fixture == completed || $fixture == resume ]]; then
     parent=$(cat "$source_run/save-profile")
     [[ $parent =~ ^ikov_[a-zA-Z0-9_]+$ ]]
     mkdir -p "server/engine/data/players/$IKOV_SAVE_PROFILE"
-    cp "server/engine/data/players/$parent/$account.sav" "server/engine/data/players/$IKOV_SAVE_PROFILE/$account.sav"
+    cp "server/engine/data/players/$parent/$source_account.sav" "server/engine/data/players/$IKOV_SAVE_PROFILE/$account.sav"
     if [[ $fixture == completed ]]; then
         start_points=$(jq -er '.questPoints' "$source_run/end.json")
-        jq -n --argjson points "$start_points" '{name:"completed",journal:"complete",questPoints:$points}' > "$output/fixture.json"
+        jq -n --arg account "$account" --argjson points "$start_points" \
+            '{name:"completed",account:$account,journal:"complete",questPoints:$points}' > "$output/fixture.json"
     else
-        jq -n --arg source "$source_run" --arg profile "$parent" \
-            '{name:"resume",source:$source,sourceProfile:$profile,journal:null,questPoints:null}' > "$output/fixture.json"
+        jq -n --arg account "$account" --arg source "$source_run" --arg profile "$parent" \
+            '{name:"resume",account:$account,source:$source,sourceProfile:$profile,journal:null,questPoints:null}' > "$output/fixture.json"
     fi
 else
     bun sdk/test/benchmarks/temple-of-ikov-fixture.ts "$fixture" "$output" "$account"
@@ -90,7 +113,7 @@ fi
 )
 
 phase=startup
-(cd server/engine && exec env NODE_MEMBERS=true NODE_PROFILE="$IKOV_SAVE_PROFILE" NODE_TICKRATE=400     LOGIN_SERVER=false WEB_PORT="$web" WEB_MANAGEMENT_PORT=$((8898 + offset))     HISCORES_WEB_PORT=$((8889 + offset)) NODE_PORT=$((43594 + offset)) GE_DATABASE="$output/market.sqlite"     bun src/app.ts) > "$output/engine.log" 2>&1 &
+(cd server/engine && exec env NODE_MEMBERS=true NODE_PROFILE="$IKOV_SAVE_PROFILE" NODE_TICKRATE=400 NODE_PLAYER_SAVE_TICKS=150     LOGIN_SERVER=false WEB_PORT="$web" WEB_MANAGEMENT_PORT=$((8898 + offset))     HISCORES_WEB_PORT=$((8889 + offset)) NODE_PORT=$((43594 + offset)) GE_DATABASE="$output/market.sqlite"     bun src/app.ts) > "$output/engine.log" 2>&1 &
 server_pid=$!
 (cd server/gateway && exec env LOGIN_SERVER=false GATEWAY_HOSTNAME=127.0.0.1 AGENT_PORT="$gateway" bun run gateway) > "$output/gateway.log" 2>&1 &
 gateway_pid=$!
@@ -136,7 +159,10 @@ status_file="$output/run-status.json"
 jq -n --arg fixture "$fixture" --arg revision "$revision" --arg start "$start"     '{status:"running",profile:$fixture,revision:$revision,start_utc:$start}' > "$status_file"
 printf 'event=run-start fixture=%s revision=%s time=%s\n' "$fixture" "$revision" "$start"
 exit_code=0
-RS_ACTIVITY_AUDIT=1 bun --env-file="$output/bot.env" control/tasks/quests/temple-of-ikov.ts > "$output/quest.log" 2>&1 || exit_code=$?
+RS_ACTIVITY_AUDIT=1 bun --env-file="$output/bot.env" control/tasks/quests/temple-of-ikov.ts > "$output/quest.log" 2>&1 &
+quest_pid=$!
+wait "$quest_pid" || exit_code=$?
+quest_pid=
 phase=verification
 bun sdk/cli.ts "$account" state --json > "$output/end.json" 2>> "$output/state-errors.log" || true
 end_journal=$(jq -r '.questJournal["7378"] // "unavailable"' "$output/end.json")

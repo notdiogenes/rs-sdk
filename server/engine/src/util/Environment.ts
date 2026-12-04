@@ -52,6 +52,7 @@ export default {
     NODE_PROFANITY_FILTER: tryParseBoolean(process.env.NODE_PROFANITY_FILTER, true),
     NODE_RANDOM_EVENTS: tryParseBoolean(process.env.NODE_RANDOM_EVENTS, false),
     NODE_TICKRATE: tryParseInt(process.env.NODE_TICKRATE, 400),
+    NODE_PLAYER_SAVE_TICKS: Math.max(1, tryParseInt(process.env.NODE_PLAYER_SAVE_TICKS, 1500)),
     HISCORES_WEB_PORT: tryParseInt(process.env.HISCORES_WEB_PORT, 8889),
     // Read-only spectator feed of live players/npcs on ws /worldfeed (web/worldfeed.ts).
     // Off by default; set WORLD_FEED_TOKEN to require ?token= on connect.
