@@ -3,6 +3,13 @@ import type { BotWorldState } from '../sdk/types';
 import { activityAffected, upgradeActivityOptions } from './dashboard-activity-compatibility';
 import { checkStepCompatibility, nextWork, parseSteps, PlanConfigurationConflict, type Step } from './dashboard-plan';
 
+test('Biohazard follows its preparation and shared quest dependencies across revisions', () => {
+    expect(activityAffected('biohazard', ['control/tasks/quests/biohazard-supplies.ts'])).toBe(true);
+    expect(activityAffected('biohazard', ['control/tasks/quests/toolkit-quest.ts'])).toBe(true);
+    expect(activityAffected('biohazard', ['control/bank-locations.ts'])).toBe(true);
+    expect(activityAffected('plague-city', ['control/tasks/quests/biohazard-supplies.ts'])).toBe(false);
+});
+
 test('a mining route release changes mining tasks without flagging fishing', () => {
     const paths = ['control/tasks/mine-resources.ts', 'control/mining-routes.ts', 'control/mining-service.test.ts'];
     expect(activityAffected('mine-adamantite-bank', paths)).toBe(true);
