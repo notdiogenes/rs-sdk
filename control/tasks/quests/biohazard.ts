@@ -552,6 +552,7 @@ export async function biohazard(ctx: QuestContext) {
         await guidor(ctx);
     }
     await finish(ctx, begin, points);
+    await ctx.bot.closeInterface();
     checkpoint(ctx, 'complete', 16);
 }
 
