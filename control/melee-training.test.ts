@@ -538,21 +538,33 @@ test('druid spawn predictions use recent intervals from each slot', () => {
     const west = { index: 3, x: 2561, z: 3355 };
     const returns = new Set([100, 135, 171, 209]);
     for (let tick = 100; tick <= 210; tick++) tracker.observe(tick, returns.has(tick) ? [west] : []);
-    expect(tracker.upcoming(210)[0]).toMatchObject({ expectedAt: 245, earliestAt: 243, latestAt: 248 });
+    expect(tracker.upcoming(210)[0]).toMatchObject({ expectedAt: 245, earliestAt: 243, latestAt: 248, stable: false });
     expect(tracker.upcoming(249)).toHaveLength(0);
 });
 
-test('druid planning budgets the logged staging cadence and keeps a viable commitment', () => {
+test('druid planning sets a departure deadline and keeps a commitment that can still make it', () => {
     const from = { x: 2561, z: 3356 };
     const east = { index: 6061, expectedAt: 10186, earliestAt: 10184, latestAt: 10188,
         spawn: { x: 2563, z: 3358, stand: { x: 2563, z: 3357 } } };
     const west = { index: 6055, expectedAt: 10185, earliestAt: 10183, latestAt: 10187,
         spawn: { x: 2561, z: 3355, stand: from } };
-    expect(planDruidSpawn(from, 10176, [east])).toBeUndefined();
-    const plan = planDruidSpawn(from, 10177, [east]);
-    expect(plan).toMatchObject({ index: east.index, arrivesAt: 10183, route: [{ x: 2561, z: 3357 }, { x: 2562, z: 3357 }, east.spawn.stand] });
-    expect(planDruidSpawn(from, 10182, [east, west], plan)?.index).toBe(east.index);
-    expect(planDruidSpawn(from, 10183, [east, west], plan)?.index).toBe(west.index);
+    const plan = planDruidSpawn(from, 10181, [east]);
+    expect(plan).toMatchObject({ index: east.index, arrivesAt: 10183, departAt: 10181, armAt: 10183,
+        route: [{ x: 2561, z: 3357 }, { x: 2562, z: 3357 }, east.spawn.stand] });
+    expect(planDruidSpawn(from, 10181, [east, west], plan)?.index).toBe(east.index);
+    expect(planDruidSpawn(from, 10182, [east, west], plan)?.index).toBe(west.index);
+    expect(planDruidSpawn(from, 10181, [{ ...east, stable: true }])).toMatchObject({ armAt: 10185, departAt: 10183 });
+    expect(planDruidSpawn(from, 10180, [east], undefined, false)).toMatchObject({ armAt: 10183, departAt: 10180 });
+});
+
+test('five closely spaced respawn measurements qualify for the later deadline', () => {
+    const tracker = trackChaosDruidRespawns(() => {});
+    const west = { index: 41, x: 2561, z: 3355 };
+    for (let tick = 100; tick <= 276; tick++) {
+        tracker.observe(tick, (tick - 100) % 35 === 0 ? [west] : []);
+        if (tick === 241) expect(tracker.upcoming(tick)[0]?.stable).toBe(false);
+    }
+    expect(tracker.upcoming(276)[0]).toMatchObject({ expectedAt: 310, earliestAt: 308, stable: true });
 });
 
 test('the tower attack route for the incident stays inside and ends next to the druid', () => {
@@ -569,10 +581,12 @@ test('the tower attack route for the incident stays inside and ends next to the 
     expect(towerRoute(start, { x: 2562, z: 3356 })).toBeUndefined();
 });
 
-function towerFixture(spawnDuringWalk?: 'adjacent' | 'distant') {
+function towerFixture(opportunity?: 'early' | 'late') {
     let game = world(skills(50, 50, 50, 60));
     game.player!.worldX = 2564;
     game.player!.worldZ = 3355;
+    game.player!.runEnergy = 100;
+    game.combatEvents = [];
     const npc = {
         id: 181, index: 41, x: 2561, z: 3355, distance: 1, hp: 20, inCombat: true,
         optionsWithIndex: [{ text: 'Attack', opIndex: 2 }],
@@ -580,14 +594,17 @@ function towerFixture(spawnDuringWalk?: 'adjacent' | 'distant') {
     game.tick = 100;
     game.nearbyNpcs = [npc];
     game.inventory = [];
-    const occupants = [
-        { ...npc, index: 42, x: 2564, z: 3355, inCombat: false },
-        { ...npc, index: 43, x: 2564, z: 3357, inCombat: false },
-    ];
+    const free = { ...npc, index: 42, x: 2561, z: 3357, inCombat: false };
+    const opportunityTick = opportunity === 'early' ? 150 : opportunity === 'late' ? 172 : Infinity;
     let listener: ((frame: BotWorldState) => void) | undefined;
     let publicationsAtSpawn = 0;
     const actions: string[] = [];
     const finished = new Error('Observed first attack');
+    function publish(frame: BotWorldState) {
+        game = frame;
+        listener?.(game);
+        return frame;
+    }
     const context = {
         sdk: {
             waitForReady() {}, getState: () => game, getStateAge: () => 0,
@@ -604,7 +621,7 @@ function towerFixture(spawnDuringWalk?: 'adjacent' | 'distant') {
                         game = { ...game, nearbyNpcs: [{ ...npc, inCombat: false }] };
                     } else {
                         const tick = game.tick + 1;
-                        game = { ...game, tick, nearbyNpcs: tick === 139 ? [npc] : [] };
+                        game = { ...game, tick, nearbyNpcs: tick === 139 ? [npc] : tick >= opportunityTick ? [free] : [] };
                     }
                     listener?.(game);
                 }
@@ -612,13 +629,12 @@ function towerFixture(spawnDuringWalk?: 'adjacent' | 'distant') {
             },
             sendWalk(x: number, z: number, running: boolean) {
                 const from = { x: game.player!.worldX, z: game.player!.worldZ };
-                expect(tileDistance(from, { x, z })).toBe(1);
-                expect(towerFloor(x, z)).toBe(true);
-                expect(running).toBe(false);
-                actions.push(`walk ${x},${z} at ${game.tick}`);
-                game = { ...game, tick: game.tick + 2,
+                const route = towerRoute(from, { x, z });
+                expect(route?.length).toBeGreaterThan(0);
+                actions.push(`${running ? 'run' : 'walk'} ${x},${z} at ${game.tick}`);
+                game = { ...game, tick: game.tick + (running ? Math.ceil(route!.length / 2) : route!.length),
                     player: { ...game.player!, worldX: x, worldZ: z },
-                    nearbyNpcs: spawnDuringWalk === 'adjacent' ? occupants : spawnDuringWalk === 'distant' ? occupants.slice(1) : [] };
+                    nearbyNpcs: game.tick >= opportunityTick ? [free] : [] };
                 listener?.(game);
                 return { success: true };
             },
@@ -626,19 +642,19 @@ function towerFixture(spawnDuringWalk?: 'adjacent' | 'distant') {
                 actions.push(`attack ${index} at ${game.tick}`);
                 const target = game.nearbyNpcs.find(n => n.index === index)!;
                 expect(target.optionsWithIndex[0]!.opIndex).toBe(option);
-                expect(tileDistance({ x: game.player!.worldX, z: game.player!.worldZ }, target)).toBeLessThanOrEqual(1);
+                expect(towerRoute({ x: game.player!.worldX, z: game.player!.worldZ }, target, 1)).toBeDefined();
                 throw finished;
             },
         },
         bot: { dismissBlockingUI() {} },
     } as unknown as ScriptContext;
-    return { context, actions, finished, publications: () => publicationsAtSpawn, listener: () => listener };
+    return { context, actions, finished, publish, publications: () => publicationsAtSpawn, listener: () => listener };
 }
 
 test('Chaos druid farming stands beside the spawn and attacks on its first visible publication', async () => {
     const fixture = towerFixture();
     await expect(killChaosDruids(fixture.context)).rejects.toBe(fixture.finished);
-    expect(fixture.actions).toEqual(['walk 2563,3355 at 171', 'walk 2562,3355 at 173', 'attack 41 at 178']);
+    expect(fixture.actions).toEqual(['run 2562,3355 at 174', 'attack 41 at 178']);
     expect(fixture.publications()).toBe(1);
     expect(fixture.listener()).toBeUndefined();
 });
@@ -666,15 +682,15 @@ test('Chaos druid farming picks up herbs with different item IDs', async () => {
     expect(ground.map(item => item.name)).toEqual(['Bronze longsword']);
 });
 
-test('Chaos druid farming yields staging to an already adjacent target', async () => {
-    const fixture = towerFixture('adjacent');
+test('the tower issues Attack directly to a free druid several steps away while it fits the deadline', async () => {
+    const fixture = towerFixture('early');
     await expect(killChaosDruids(fixture.context)).rejects.toBe(fixture.finished);
-    expect(fixture.actions).toEqual(['walk 2563,3355 at 171', 'attack 42 at 173']);
+    expect(fixture.actions).toEqual(['attack 42 at 150']);
     expect(fixture.listener()).toBeUndefined();
 });
 
-test('the tower script arms the adjacent druid before its predicted return', async () => {
-    const fixture = towerFixture('distant');
+test('the tower runs to and arms the predicted spawn when a live fight can no longer fit', async () => {
+    const fixture = towerFixture('late');
     const armed: unknown[][] = [];
     fixture.context.sdk.sendAttackNpcOnAppearance = async (...parameters) => {
         armed.push(parameters);
@@ -683,11 +699,37 @@ test('the tower script arms the adjacent druid before its predicted return', asy
     };
     await expect(killChaosDruids(fixture.context)).rejects.toBe(fixture.finished);
     expect(armed).toEqual([[41, 181, { x: 2561, z: 3355, level: 0 }, 178, { startTick: 175, throughTick: 180 }]]);
-    expect(fixture.actions).toEqual(['walk 2563,3355 at 171', 'walk 2562,3355 at 173']);
+    expect(fixture.actions).toEqual(['run 2562,3355 at 174']);
+});
+
+test('the tower finishes an engaged fight that runs past the departure deadline', async () => {
+    const fixture = towerFixture('early');
+    const { sdk } = fixture.context;
+    const sendAttack = sdk.sendInteractNpc;
+    sdk.sendInteractNpc = async (index, option) => {
+        if (index !== 42) return sendAttack(index, option);
+        const before = sdk.getState()!;
+        fixture.actions.push(`attack ${index} at ${before.tick}`);
+        const player = before.player!;
+        fixture.publish({ ...before, player: {
+            ...player, combat: { ...player.combat, inCombat: true, targetType: 'npc', targetIndex: index },
+        } });
+        return { success: true, message: 'Attack sent' };
+    };
+    sdk.waitForTicks = async () => {
+        const before = sdk.getState()!;
+        expect(fixture.actions).toEqual(['attack 42 at 150']);
+        const inCombat = before.tick < 175;
+        return fixture.publish({ ...before, tick: before.tick + 1, player: {
+            ...before.player!, combat: { ...before.player!.combat, inCombat },
+        } });
+    };
+    await expect(killChaosDruids(fixture.context)).rejects.toBe(fixture.finished);
+    expect(fixture.actions).toEqual(['attack 42 at 150', 'run 2562,3355 at 176', 'attack 41 at 178']);
 });
 
 test('the tower script recovers when the snapshot expires after an interrupted NPC watch', async () => {
-    const fixture = towerFixture('distant');
+    const fixture = towerFixture();
     const { sdk } = fixture.context;
     const wait = sdk.waitForCondition;
     let snapshotsAfterWatch: number | undefined;
