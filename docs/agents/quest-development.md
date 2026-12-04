@@ -60,7 +60,11 @@ Use the same checkout, engine, gateway, and 400 ms tick for each account. Give e
 | Starter | +0 s | Verify combat level 3 and 10 HP. Expect completion on a supported starter route or a clear prerequisite or loadout failure before a dangerous commitment. |
 | Trained | +0 s | Use a build eligible for the quest and record the actual stats and gear. |
 | Full backpack | +20 s | Fill all 28 slots after preparing the account. Verify that the script banks clutter and preserves quest items. Interrupt the quest process at a named phase where recovery matters. |
-| Supply recovery | Record separately | Start with an eligible build, untouched journal, empty bank, zero coins, and required supplies absent from backpack and equipment. Let the script earn coins and assemble its loadout through normal actions. |
+| Supply recovery (empty bank) | Record separately | Start with an eligible build, an untouched target quest journal, an empty bank and backpack, empty equipment slots, and zero coins. Verify this baseline after login and before any acquisition. |
+
+In an empty-bank test, the preparation or quest script earns its own coins and acquires its loadout through gameplay. Do not seed, grant, transfer, or restore coins, required items, or equipment to the account. If the fixture needs eligible stats or a completed prerequisite quest, record that setup before login and leave the bank, backpack, equipment, and coin balance empty. Item grants and stocked saves belong in stocked or checkpoint tests.
+
+For a preparation-only run, audit each in-game source and the resulting loadout. Stop at the agreed journal stage, log out, and reload to verify the saved state. Keep the full quest run on hold when the user requests a review of the preparation script.
 
 For a larger stress cohort, five prepared accounts can launch at offsets of 0, 0, 30, 60, and 90 seconds. Where higher stats or prior quests are required, include a deliberately ineligible case and use eligible builds for completion. For partnered quests, cover both roles and missing or delayed partners. Record expected prerequisite blocks and their evidence. [Combat planning](../../control/tasks/quests/quest-combat.ts)
 
