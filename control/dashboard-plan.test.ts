@@ -89,6 +89,22 @@ test('checks tutorial, quest prerequisites, and timed completion in order', () =
     expect(nextWork(step!, world(1, 10, true), 60_000)).toBeNull();
 });
 
+test('runs Biohazard as one journal-backed task after Plague City', () => {
+    expect(planCatalog.find(entry => entry.id === 'biohazard')).toMatchObject({
+        label: 'Biohazard', category: 'Quests', finishModes: ['complete'], journal: 7352,
+    });
+    const [step] = parseSteps([{ task: 'biohazard', finish: { type: 'complete' } }]);
+    const state = world(1, 28);
+    state.questJournal = { 7372: 'not-started', 7352: 'not-started' };
+    expect(nextWork(step!, state)).toMatchObject({ task: 'plague-city', inserted: true });
+    state.questJournal[7372] = 'complete';
+    expect(nextWork(step!, state)).toMatchObject({ task: 'biohazard', inserted: false });
+    state.questJournal[7352] = 'in-progress';
+    expect(nextWork(step!, state)).toMatchObject({ task: 'biohazard', inserted: false });
+    state.questJournal[7352] = 'complete';
+    expect(nextWork(step!, state)).toBeNull();
+});
+
 test('rejects invalid plans and respects the game finish condition of one-time quests', () => {
     const cook = { task: 'cooks-assistant', finish: { type: 'complete' } };
     expect(() => parseSteps([{ task: 'pickpocket-men', finish: { type: 'forever' } }, cook])).toThrow('final activity');

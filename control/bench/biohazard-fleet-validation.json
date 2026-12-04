@@ -1,0 +1,2939 @@
+{
+  "updatedAt": "2026-12-04T19:06:50Z",
+  "fixture": "fleet-task-mixed-supply-start",
+  "engine": {
+    "revision": 289
+  },
+  "environment": {
+    "runtime": "local",
+    "client": "Headless Lite",
+    "bun": "1.4.5",
+    "tickMs": 400,
+    "autosaveTicks": 75
+  },
+  "verification": "A completion requires the completion checkpoint, four quest points, process exit 0 and save varp 68=16.",
+  "versions": {
+    "654940173d050060c89a872a1a768dea0908066c4c915a4a1dacaf4619466821": {
+      "codeCommit": "89749ce64ad891fac81f2bc075f076b9341dbd7a",
+      "supplySha256": "e2e25d1cac1f88978c600e064db7e8de70ec675722778541ee384963ff8dff2c"
+    },
+    "86234e9818c950c67fa697a3d1f5576b3b6fc15c1c8e9ffe56b7c9c9b157acd3": {
+      "codeCommit": "5826726ecba36aefeb4a5573dd26bb840004fc1c",
+      "supplySha256": "f72d436077f07c7647b6c18bd882b5977946ed6a6aa572683f5454c7ae54af02"
+    },
+    "b593c7b81d4b0ca35351797418b7a1cc13055e91910ef11029df8b3cede28e30": {
+      "codeCommit": "07ca7ee988abcc5894d4e0d85d4b61897005002c",
+      "supplySha256": "f72d436077f07c7647b6c18bd882b5977946ed6a6aa572683f5454c7ae54af02"
+    }
+  },
+  "accounts": {
+    "bxfleet01": {
+      "seed": {
+        "phase": "seeded",
+        "account": "bxfleet01",
+        "bankItems": 0,
+        "coins": 0,
+        "inventory": [],
+        "equipment": [],
+        "position": {
+          "x": 3185,
+          "z": 3436,
+          "level": 0
+        },
+        "skills": {
+          "Attack": 25,
+          "Strength": 25,
+          "Defence": 25,
+          "Hitpoints": 28
+        },
+        "completedPrerequisite": "Plague City"
+      },
+      "attempts": [
+        {
+          "name": "bxfleet01-r1",
+          "exit": 0,
+          "launchRequestedAt": "2026-12-04T18:36:12.768892+00:00",
+          "exitedAt": "2026-12-04T19:05:31.190736+00:00",
+          "sha256": "654940173d050060c89a872a1a768dea0908066c4c915a4a1dacaf4619466821",
+          "milestones": [
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "entry",
+              "questStage": 0,
+              "journal": "not-started",
+              "questPoints": 1,
+              "tick": 2,
+              "position": [
+                3185,
+                3436,
+                0
+              ],
+              "hp": 28,
+              "equipment": [],
+              "inventory": {}
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "start",
+              "questStage": 0,
+              "journal": "not-started",
+              "questPoints": 1,
+              "tick": 1885,
+              "position": [
+                2654,
+                3312,
+                0
+              ],
+              "hp": 21,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "426": 1,
+                "428": 1,
+                "995": 25,
+                "1891": 8,
+                "1980": 5,
+                "2309": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "jerico",
+              "questStage": 1,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 1994,
+              "position": [
+                2590,
+                3336,
+                0
+              ],
+              "hp": 22,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "426": 1,
+                "428": 1,
+                "995": 25,
+                "1891": 8,
+                "1980": 5,
+                "2309": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "pigeon-cage",
+              "questStage": 2,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 2079,
+              "position": [
+                2612,
+                3327,
+                0
+              ],
+              "hp": 23,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "426": 1,
+                "428": 1,
+                "995": 25,
+                "1891": 8,
+                "1980": 5,
+                "2309": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "birdfeed",
+              "questStage": 2,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 2087,
+              "position": [
+                2618,
+                3325,
+                0
+              ],
+              "hp": 23,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "424": 1,
+                "426": 1,
+                "428": 1,
+                "995": 25,
+                "1891": 8,
+                "1980": 5,
+                "2309": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "release-pigeons",
+              "questStage": 3,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 2165,
+              "position": [
+                2561,
+                3301,
+                0
+              ],
+              "hp": 24,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "424": 1,
+                "426": 1,
+                "428": 1,
+                "995": 25,
+                "1891": 8,
+                "1980": 5,
+                "2309": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "omart",
+              "questStage": 4,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 2173,
+              "position": [
+                2561,
+                3300,
+                0
+              ],
+              "hp": 24,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "995": 25,
+                "1891": 8,
+                "1980": 5,
+                "2309": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "stew",
+              "questStage": 5,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 2227,
+              "position": [
+                2556,
+                3267,
+                0
+              ],
+              "hp": 25,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "995": 25,
+                "1891": 8,
+                "1980": 5,
+                "2309": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "doctor-gown",
+              "questStage": 6,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 2310,
+              "position": [
+                2541,
+                3331,
+                0
+              ],
+              "hp": 25,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "995": 25,
+                "1891": 8,
+                "1980": 5,
+                "2309": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "headquarters",
+              "questStage": 6,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 2361,
+              "position": [
+                2517,
+                3275,
+                0
+              ],
+              "hp": 26,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "995": 25,
+                "1891": 8,
+                "1980": 5,
+                "2309": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "mourner-key",
+              "questStage": 6,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 2444,
+              "position": [
+                2547,
+                3325,
+                1
+              ],
+              "hp": 27,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "995": 25,
+                "1891": 8,
+                "1980": 5,
+                "2309": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "distillator",
+              "questStage": 6,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 2524,
+              "position": [
+                2551,
+                3327,
+                1
+              ],
+              "hp": 27,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "423": 1,
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "995": 25,
+                "1891": 8,
+                "1980": 5,
+                "2309": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "return-distillator",
+              "questStage": 7,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 2543,
+              "position": [
+                2554,
+                3326,
+                1
+              ],
+              "hp": 27,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "420": 1,
+                "423": 1,
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "995": 25,
+                "1891": 8,
+                "1980": 5,
+                "2309": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "chemist",
+              "questStage": 10,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 2737,
+              "position": [
+                2590,
+                3335,
+                0
+              ],
+              "hp": 29,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "415": 1,
+                "416": 1,
+                "417": 1,
+                "418": 1,
+                "423": 1,
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "995": 25,
+                "1891": 8,
+                "1980": 5,
+                "2309": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "courier-dropoff",
+              "questStage": 12,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 3199,
+              "position": [
+                2930,
+                3209,
+                0
+              ],
+              "hp": 27,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "415": 1,
+                "416": 1,
+                "417": 1,
+                "418": 1,
+                "419": 1,
+                "423": 1,
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "995": 25,
+                "1891": 8,
+                "1980": 5,
+                "2309": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "courier-pickup",
+              "questStage": 12,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 3282,
+              "position": [
+                2934,
+                3218,
+                0
+              ],
+              "hp": 28,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "418": 1,
+                "419": 1,
+                "423": 1,
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "995": 25,
+                "1891": 8,
+                "1980": 5,
+                "2309": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "guidor",
+              "questStage": 12,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 3615,
+              "position": [
+                3274,
+                3389,
+                0
+              ],
+              "hp": 31,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "415": 1,
+                "416": 1,
+                "417": 1,
+                "418": 1,
+                "419": 1,
+                "423": 1,
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "995": 25,
+                "1891": 8,
+                "1980": 5,
+                "2309": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "report-elena",
+              "questStage": 14,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 3711,
+              "position": [
+                3284,
+                3381,
+                0
+              ],
+              "hp": 32,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 426,
+                  "count": 1,
+                  "slot": 4
+                },
+                {
+                  "id": 428,
+                  "count": 1,
+                  "slot": 7
+                }
+              ],
+              "inventory": {
+                "423": 1,
+                "425": 1,
+                "430": 1,
+                "995": 25,
+                "1891": 8,
+                "1980": 5,
+                "2309": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "king-lathas",
+              "questStage": 15,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 4267,
+              "position": [
+                2590,
+                3336,
+                0
+              ],
+              "hp": 27,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 426,
+                  "count": 1,
+                  "slot": 4
+                },
+                {
+                  "id": 428,
+                  "count": 1,
+                  "slot": 7
+                }
+              ],
+              "inventory": {
+                "423": 1,
+                "425": 1,
+                "430": 1,
+                "995": 25,
+                "1891": 8,
+                "1980": 5,
+                "2309": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet01",
+              "phase": "complete",
+              "questStage": 16,
+              "journal": "complete",
+              "questPoints": 4,
+              "tick": 4386,
+              "position": [
+                2577,
+                3293,
+                1
+              ],
+              "hp": 27,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 426,
+                  "count": 1,
+                  "slot": 4
+                },
+                {
+                  "id": 428,
+                  "count": 1,
+                  "slot": 7
+                }
+              ],
+              "inventory": {
+                "423": 1,
+                "425": 1,
+                "430": 1,
+                "995": 25,
+                "1891": 8,
+                "1980": 5,
+                "2309": 1
+              }
+            }
+          ],
+          "setbacks": [
+            "Dialog did not open"
+          ],
+          "supplyEvidence": [
+            {
+              "kind": "check",
+              "name": "quest-bank-loadout",
+              "outcome": "needed",
+              "bank": [
+                3185,
+                3436
+              ],
+              "requiredSlots": 12,
+              "missing": [
+                {
+                  "id": 426,
+                  "name": "Priest gown",
+                  "count": 1
+                },
+                {
+                  "id": 428,
+                  "name": "Priest gown",
+                  "count": 1
+                },
+                {
+                  "id": 1279,
+                  "name": "Iron sword",
+                  "count": 1
+                },
+                {
+                  "id": 1891,
+                  "name": "Cake",
+                  "count": 8
+                },
+                {
+                  "id": 995,
+                  "name": "Coins",
+                  "count": 210
+                }
+              ]
+            },
+            {
+              "kind": "check",
+              "name": "quest-bank-loadout",
+              "outcome": "shortage",
+              "requiredSlots": 12,
+              "freeSlots": 28,
+              "supplies": [
+                {
+                  "id": 426,
+                  "name": "Priest gown",
+                  "count": 1,
+                  "carried": 0
+                },
+                {
+                  "id": 428,
+                  "name": "Priest gown",
+                  "count": 1,
+                  "carried": 0
+                },
+                {
+                  "id": 1279,
+                  "name": "Iron sword",
+                  "count": 1,
+                  "carried": 0
+                },
+                {
+                  "id": 1891,
+                  "name": "Cake",
+                  "count": 8,
+                  "carried": 0
+                },
+                {
+                  "id": 995,
+                  "name": "Coins",
+                  "count": 210,
+                  "carried": 0
+                }
+              ]
+            },
+            {
+              "kind": "check",
+              "name": "biohazard-supplies-coins-earned",
+              "source": "Pickpocketing Varrock townspeople",
+              "coins": 210,
+              "earned": 210,
+              "thieving": 38,
+              "stuns": 20
+            },
+            {
+              "kind": "check",
+              "name": "biohazard-supplies-item-purchased",
+              "source": "Varrock Swordshop.",
+              "id": 1279,
+              "quantity": 1,
+              "coinsPaid": 91
+            },
+            {
+              "kind": "check",
+              "name": "biohazard-supplies-item-purchased",
+              "source": "Thessalia Fine Clothes.",
+              "id": 426,
+              "quantity": 1,
+              "coinsPaid": 5
+            },
+            {
+              "kind": "check",
+              "name": "biohazard-supplies-item-purchased",
+              "source": "Thessalia Fine Clothes.",
+              "id": 428,
+              "quantity": 1,
+              "coinsPaid": 5
+            },
+            {
+              "kind": "check",
+              "name": "biohazard-supplies-bakery-loot",
+              "source": "East Ardougne baker's stall",
+              "id": 1891,
+              "quantity": 1,
+              "x": 2667,
+              "z": 3310,
+              "cakes": 1
+            },
+            {
+              "kind": "check",
+              "name": "biohazard-supplies-bakery-loot",
+              "source": "East Ardougne baker's stall",
+              "id": 1891,
+              "quantity": 1,
+              "x": 2655,
+              "z": 3311,
+              "cakes": 2
+            },
+            {
+              "kind": "check",
+              "name": "biohazard-supplies-bakery-loot",
+              "source": "East Ardougne baker's stall",
+              "id": 1891,
+              "quantity": 1,
+              "x": 2655,
+              "z": 3311,
+              "cakes": 3
+            },
+            {
+              "kind": "check",
+              "name": "biohazard-supplies-bakery-loot",
+              "source": "East Ardougne baker's stall",
+              "id": 1891,
+              "quantity": 1,
+              "x": 2655,
+              "z": 3311,
+              "cakes": 4
+            },
+            {
+              "kind": "check",
+              "name": "biohazard-supplies-bakery-loot",
+              "source": "East Ardougne baker's stall",
+              "id": 1891,
+              "quantity": 1,
+              "x": 2655,
+              "z": 3311,
+              "cakes": 5
+            },
+            {
+              "kind": "check",
+              "name": "biohazard-supplies-bakery-loot",
+              "source": "East Ardougne baker's stall",
+              "id": 1901,
+              "quantity": 1,
+              "x": 2655,
+              "z": 3311,
+              "cakes": 5
+            },
+            {
+              "kind": "check",
+              "name": "biohazard-supplies-bakery-loot",
+              "source": "East Ardougne baker's stall",
+              "id": 2309,
+              "quantity": 1,
+              "x": 2655,
+              "z": 3311,
+              "cakes": 5
+            },
+            {
+              "kind": "check",
+              "name": "biohazard-supplies-bakery-loot",
+              "source": "East Ardougne baker's stall",
+              "id": 1891,
+              "quantity": 1,
+              "x": 2655,
+              "z": 3311,
+              "cakes": 6
+            },
+            {
+              "kind": "check",
+              "name": "biohazard-supplies-bakery-loot",
+              "source": "East Ardougne baker's stall",
+              "id": 1891,
+              "quantity": 1,
+              "x": 2655,
+              "z": 3311,
+              "cakes": 7
+            },
+            {
+              "kind": "check",
+              "name": "biohazard-supplies-bakery-loot",
+              "source": "East Ardougne baker's stall",
+              "id": 1891,
+              "quantity": 1,
+              "x": 2655,
+              "z": 3311,
+              "cakes": 8
+            },
+            {
+              "kind": "check",
+              "name": "biohazard-supplies-ready",
+              "sword": true,
+              "robes": true,
+              "cakes": 8
+            },
+            {
+              "kind": "check",
+              "name": "quest-bank-loadout",
+              "outcome": "skipped",
+              "requiredSlots": 5,
+              "freeSlots": 8
+            },
+            {
+              "kind": "check",
+              "name": "biohazard-supplies-ready",
+              "sword": true,
+              "robes": true,
+              "cakes": 8
+            },
+            {
+              "kind": "check",
+              "name": "quest-bank-loadout",
+              "outcome": "skipped",
+              "requiredSlots": 1,
+              "freeSlots": 5
+            }
+          ],
+          "lastObserved": {
+            "tick": 4386,
+            "player": {
+              "x": 2577,
+              "z": 3293,
+              "plane": 1,
+              "hp": 27,
+              "inCombat": false
+            },
+            "questPoints": 4
+          },
+          "lastState": {
+            "tick": 4376,
+            "player": {
+              "x": 2577,
+              "z": 3293,
+              "plane": 1,
+              "hp": 27,
+              "inCombat": false
+            },
+            "questPoints": 4,
+            "journal": [
+              [
+                "7352",
+                "complete"
+              ],
+              [
+                "7372",
+                "complete"
+              ]
+            ]
+          },
+          "lastJournalRead": "stole her distillator I've spoken to Jerico about getting into West Ardougne I've crossed the wall into West Ardougne Omart and Kilron will stay to help me out again I've found Elena's Distillator and returned it to her Elena gave me some chemicals to take to Guidor I've given all the items to Guidor I've told Elena Guidor's findings, she was horrified! I need to confront the King of East Ardougne",
+          "controllerFinish": {
+            "outcome": "complete",
+            "elapsedMs": 1758178,
+            "message": null
+          },
+          "clientConnectionEvents": [
+            "[lite-runner] Gateway connected, registering as 'bxfleet01'"
+          ],
+          "controllerReconnects": 0
+        }
+      ],
+      "lastSavedProfile": {
+        "position": [
+          2577,
+          3293,
+          1
+        ],
+        "questStage": 16,
+        "sha256": "a4e32c2c87aa2ad6bfb609e39e4109da5ad1fdd159e32f4655cefa9b271a5e01",
+        "base64": "IAQACgoRDN0BAAoSGiEkKgAAAAAAACcQAAAVEwACe0YoAAC99hkAAL32GQABhYMbAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAB4PUNwAAAAABAAAAAAEAAAAAAQASABTQhAAAFYGQ0YEAABag/KlAABeihIAkABiIgMCgBAAZIAA7j////38ARBAAZQQApR0ApgIAqAIAqQIBE4////9/ARmHaAEsh2gBWgIBb4////9/AwBdABwD5BkBrwEAAAe9AQe9AQe9AQe9AQe9AQdkAQGqAQGoAQAAB2QBB2QBB2QBB2QBB2QBAAAJBgEHZAEHZAEAAAAAAAAAAAAAAAAAAABeAA4AAAAAAAAFAAEBqwEAAAAAAa0BAAAAAAAAAAAAAAAAAF8CQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICgAzYAoLM1wBSAAAAAaJCV7EbAAAAAA2wAAAAAAAAAAAAAAs0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFP8AAAAAAAAAAAAAAAAAAAAAAB9nEAAAAAAAE9xgAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/qgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB9H0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgZRiM="
+      }
+    },
+    "bxfleet02": {
+      "seed": {
+        "account": "bxfleet02",
+        "fixture": "banked-quest-kit",
+        "position": {
+          "x": 3185,
+          "z": 3436,
+          "level": 0
+        },
+        "skills": {
+          "Attack": 25,
+          "Strength": 25,
+          "Defence": 25,
+          "Hitpoints": 28
+        },
+        "inventory": [],
+        "equipment": [],
+        "coins": 0,
+        "bank": [
+          {
+            "id": 426,
+            "count": 1
+          },
+          {
+            "id": 428,
+            "count": 1
+          },
+          {
+            "id": 1279,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 8
+          }
+        ],
+        "varps": {
+          "165": 29
+        }
+      },
+      "attempts": [
+        {
+          "name": "bxfleet02-r1",
+          "exit": 0,
+          "launchRequestedAt": "2026-12-04T18:36:33.958273+00:00",
+          "exitedAt": "2026-12-04T18:56:13.210200+00:00",
+          "sha256": "654940173d050060c89a872a1a768dea0908066c4c915a4a1dacaf4619466821",
+          "milestones": [
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet02",
+              "phase": "entry",
+              "questStage": 0,
+              "journal": "not-started",
+              "questPoints": 1,
+              "tick": 2,
+              "position": [
+                3185,
+                3436,
+                0
+              ],
+              "hp": 28,
+              "equipment": [],
+              "inventory": {}
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet02",
+              "phase": "start",
+              "questStage": 0,
+              "journal": "not-started",
+              "questPoints": 1,
+              "tick": 19,
+              "position": [
+                3185,
+                3436,
+                0
+              ],
+              "hp": 28,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "426": 1,
+                "428": 1,
+                "1891": 8
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet02",
+              "phase": "jerico",
+              "questStage": 1,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 510,
+              "position": [
+                2592,
+                3338,
+                0
+              ],
+              "hp": 22,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "426": 1,
+                "428": 1,
+                "1891": 8
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet02",
+              "phase": "pigeon-cage",
+              "questStage": 2,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 601,
+              "position": [
+                2614,
+                3323,
+                0
+              ],
+              "hp": 22,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "426": 1,
+                "428": 1,
+                "1891": 8
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet02",
+              "phase": "birdfeed",
+              "questStage": 2,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 615,
+              "position": [
+                2618,
+                3323,
+                0
+              ],
+              "hp": 23,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "424": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 8
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet02",
+              "phase": "release-pigeons",
+              "questStage": 3,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 694,
+              "position": [
+                2561,
+                3301,
+                0
+              ],
+              "hp": 23,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "424": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 8
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet02",
+              "phase": "omart",
+              "questStage": 4,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 702,
+              "position": [
+                2561,
+                3300,
+                0
+              ],
+              "hp": 23,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 8
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet02",
+              "phase": "stew",
+              "questStage": 5,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 755,
+              "position": [
+                2556,
+                3267,
+                0
+              ],
+              "hp": 24,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 8
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet02",
+              "phase": "doctor-gown",
+              "questStage": 6,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 838,
+              "position": [
+                2541,
+                3331,
+                0
+              ],
+              "hp": 25,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 8
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet02",
+              "phase": "headquarters",
+              "questStage": 6,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 889,
+              "position": [
+                2517,
+                3275,
+                0
+              ],
+              "hp": 25,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 8
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet02",
+              "phase": "mourner-key",
+              "questStage": 6,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 972,
+              "position": [
+                2547,
+                3325,
+                1
+              ],
+              "hp": 26,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 8
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet02",
+              "phase": "distillator",
+              "questStage": 6,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 1079,
+              "position": [
+                2549,
+                3324,
+                1
+              ],
+              "hp": 20,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "423": 1,
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 7,
+                "1893": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet02",
+              "phase": "return-distillator",
+              "questStage": 7,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 1098,
+              "position": [
+                2554,
+                3326,
+                1
+              ],
+              "hp": 20,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "420": 1,
+                "423": 1,
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 7,
+                "1893": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet02",
+              "phase": "chemist",
+              "questStage": 10,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 1291,
+              "position": [
+                2591,
+                3336,
+                0
+              ],
+              "hp": 22,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "415": 1,
+                "416": 1,
+                "417": 1,
+                "418": 1,
+                "423": 1,
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 7,
+                "1893": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet02",
+              "phase": "courier-dropoff",
+              "questStage": 12,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 1754,
+              "position": [
+                2932,
+                3213,
+                0
+              ],
+              "hp": 25,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "415": 1,
+                "416": 1,
+                "417": 1,
+                "418": 1,
+                "419": 1,
+                "423": 1,
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 7,
+                "1893": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet02",
+              "phase": "courier-pickup",
+              "questStage": 12,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 1835,
+              "position": [
+                2934,
+                3219,
+                0
+              ],
+              "hp": 26,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "418": 1,
+                "419": 1,
+                "423": 1,
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 7,
+                "1893": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet02",
+              "phase": "guidor",
+              "questStage": 12,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 2168,
+              "position": [
+                3273,
+                3390,
+                0
+              ],
+              "hp": 29,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "415": 1,
+                "416": 1,
+                "417": 1,
+                "418": 1,
+                "419": 1,
+                "423": 1,
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 7,
+                "1893": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet02",
+              "phase": "report-elena",
+              "questStage": 14,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 2265,
+              "position": [
+                3284,
+                3381,
+                0
+              ],
+              "hp": 29,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 426,
+                  "count": 1,
+                  "slot": 4
+                },
+                {
+                  "id": 428,
+                  "count": 1,
+                  "slot": 7
+                }
+              ],
+              "inventory": {
+                "423": 1,
+                "425": 1,
+                "430": 1,
+                "1891": 7,
+                "1893": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet02",
+              "phase": "king-lathas",
+              "questStage": 15,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 2820,
+              "position": [
+                2592,
+                3338,
+                0
+              ],
+              "hp": 26,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 426,
+                  "count": 1,
+                  "slot": 4
+                },
+                {
+                  "id": 428,
+                  "count": 1,
+                  "slot": 7
+                }
+              ],
+              "inventory": {
+                "423": 1,
+                "425": 1,
+                "430": 1,
+                "1891": 7,
+                "1893": 1
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet02",
+              "phase": "complete",
+              "questStage": 16,
+              "journal": "complete",
+              "questPoints": 4,
+              "tick": 2944,
+              "position": [
+                2577,
+                3293,
+                1
+              ],
+              "hp": 27,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 426,
+                  "count": 1,
+                  "slot": 4
+                },
+                {
+                  "id": 428,
+                  "count": 1,
+                  "slot": 7
+                }
+              ],
+              "inventory": {
+                "423": 1,
+                "425": 1,
+                "430": 1,
+                "1891": 7,
+                "1893": 1
+              }
+            }
+          ],
+          "setbacks": [
+            "Dialog did not open"
+          ],
+          "supplyEvidence": [
+            {
+              "kind": "check",
+              "name": "quest-bank-loadout",
+              "outcome": "needed",
+              "bank": [
+                3185,
+                3436
+              ],
+              "requiredSlots": 12,
+              "missing": [
+                {
+                  "id": 426,
+                  "name": "Priest gown",
+                  "count": 1
+                },
+                {
+                  "id": 428,
+                  "name": "Priest gown",
+                  "count": 1
+                },
+                {
+                  "id": 1279,
+                  "name": "Iron sword",
+                  "count": 1
+                },
+                {
+                  "id": 1891,
+                  "name": "Cake",
+                  "count": 8
+                },
+                {
+                  "id": 995,
+                  "name": "Coins",
+                  "count": 210
+                }
+              ]
+            },
+            {
+              "kind": "check",
+              "name": "quest-bank-loadout",
+              "outcome": "shortage",
+              "requiredSlots": 12,
+              "freeSlots": 17,
+              "supplies": [
+                {
+                  "id": 426,
+                  "name": "Priest gown",
+                  "count": 1,
+                  "carried": 1
+                },
+                {
+                  "id": 428,
+                  "name": "Priest gown",
+                  "count": 1,
+                  "carried": 1
+                },
+                {
+                  "id": 1279,
+                  "name": "Iron sword",
+                  "count": 1,
+                  "carried": 1
+                },
+                {
+                  "id": 1891,
+                  "name": "Cake",
+                  "count": 8,
+                  "carried": 8
+                },
+                {
+                  "id": 995,
+                  "name": "Coins",
+                  "count": 210,
+                  "carried": 0
+                }
+              ]
+            },
+            {
+              "kind": "check",
+              "name": "biohazard-supplies-ready",
+              "sword": true,
+              "robes": true,
+              "cakes": 8
+            },
+            {
+              "kind": "check",
+              "name": "quest-bank-loadout",
+              "outcome": "skipped",
+              "requiredSlots": 5,
+              "freeSlots": 15
+            },
+            {
+              "kind": "check",
+              "name": "biohazard-supplies-ready",
+              "sword": true,
+              "robes": true,
+              "cakes": 7
+            },
+            {
+              "kind": "check",
+              "name": "quest-bank-loadout",
+              "outcome": "skipped",
+              "requiredSlots": 1,
+              "freeSlots": 12
+            }
+          ],
+          "lastObserved": {
+            "tick": 2944,
+            "player": {
+              "x": 2577,
+              "z": 3293,
+              "plane": 1,
+              "hp": 27,
+              "inCombat": false
+            },
+            "questPoints": 4
+          },
+          "lastState": {
+            "tick": 2934,
+            "player": {
+              "x": 2577,
+              "z": 3293,
+              "plane": 1,
+              "hp": 27,
+              "inCombat": false
+            },
+            "questPoints": 4,
+            "journal": [
+              [
+                "7352",
+                "complete"
+              ],
+              [
+                "7372",
+                "complete"
+              ]
+            ]
+          },
+          "lastJournalRead": "stole her distillator I've spoken to Jerico about getting into West Ardougne I've crossed the wall into West Ardougne Omart and Kilron will stay to help me out again I've found Elena's Distillator and returned it to her Elena gave me some chemicals to take to Guidor I've given all the items to Guidor I've told Elena Guidor's findings, she was horrified! I need to confront the King of East Ardougne",
+          "controllerFinish": {
+            "outcome": "complete",
+            "elapsedMs": 1179105,
+            "message": null
+          },
+          "clientConnectionEvents": [
+            "[lite-runner] Gateway connected, registering as 'bxfleet02'"
+          ],
+          "controllerReconnects": 0
+        }
+      ],
+      "lastSavedProfile": {
+        "position": [
+          2577,
+          3293,
+          1
+        ],
+        "questStage": 16,
+        "sha256": "8e8b5bb31cec6d81c5a7335376a0190ac33f1051f2571126761200bf90676277",
+        "base64": "IAQACgoRDN0BAAoSGiEkKgAAAAAAACcQAAAU5AABJ24eAAC99hkAAL32GQABFsUbAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEABMS0MQAAAAABAAAAAAEAAAAAAQASABSEAAAVgYDRgQAAFqD8qUAAF6KEgCAAGIiAwKAAABkgADuP////fwBEEABlBAClHQCmAgCoAgCpAgETj////38BGYdoASyHaAFaAgFvj////38DAF8CQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABdABwBrwEAAAGqAQdmAQdkAQdkAQdkAQdkAQdkAQdkAQdkAQGoAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF4ADgAAAAAAAAUAAQGrAQAAAAABrQEAAAAAAAAAAAAAAAACAoLM1wKFjN0D6AAAAAGiQlgDIgAAAAAIGwAAAAAAAAAAAAAH/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA9dAAAAAAAAAAAAAAAAAAAAAAAfHaAAAAAAAAsjkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAr2QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWerAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAa0E4M"
+      }
+    },
+    "bxfleet03": {
+      "seed": {
+        "account": "bxfleet03",
+        "fixture": "full-backpack",
+        "position": {
+          "x": 2615,
+          "z": 3332,
+          "level": 0
+        },
+        "skills": {
+          "Attack": 25,
+          "Strength": 25,
+          "Defence": 25,
+          "Hitpoints": 28
+        },
+        "inventory": [
+          {
+            "id": 426,
+            "count": 1
+          },
+          {
+            "id": 428,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          }
+        ],
+        "equipment": [
+          {
+            "id": 1279,
+            "count": 1,
+            "slot": 3
+          }
+        ],
+        "coins": 0,
+        "bank": [],
+        "varps": {
+          "165": 29
+        }
+      },
+      "attempts": [
+        {
+          "name": "bxfleet03-r1",
+          "exit": 0,
+          "launchRequestedAt": "2026-12-04T18:39:38.211466+00:00",
+          "exitedAt": "2026-12-04T18:57:20.378774+00:00",
+          "sha256": "86234e9818c950c67fa697a3d1f5576b3b6fc15c1c8e9ffe56b7c9c9b157acd3",
+          "milestones": [
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet03",
+              "phase": "entry",
+              "questStage": 0,
+              "journal": "not-started",
+              "questPoints": 1,
+              "tick": 2,
+              "position": [
+                2615,
+                3332,
+                0
+              ],
+              "hp": 28,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1925": 18
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet03",
+              "phase": "start",
+              "questStage": 0,
+              "journal": "not-started",
+              "questPoints": 1,
+              "tick": 12,
+              "position": [
+                2615,
+                3332,
+                0
+              ],
+              "hp": 28,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1925": 15
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet03",
+              "phase": "jerico",
+              "questStage": 1,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 105,
+              "position": [
+                2591,
+                3337,
+                0
+              ],
+              "hp": 28,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1925": 15
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet03",
+              "phase": "pigeon-cage",
+              "questStage": 2,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 189,
+              "position": [
+                2615,
+                3324,
+                0
+              ],
+              "hp": 28,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1925": 15
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet03",
+              "phase": "birdfeed",
+              "questStage": 2,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 205,
+              "position": [
+                2618,
+                3324,
+                0
+              ],
+              "hp": 28,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "424": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1925": 15
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet03",
+              "phase": "release-pigeons",
+              "questStage": 3,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 281,
+              "position": [
+                2561,
+                3301,
+                0
+              ],
+              "hp": 28,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "424": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1925": 15
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet03",
+              "phase": "omart",
+              "questStage": 4,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 289,
+              "position": [
+                2561,
+                3300,
+                0
+              ],
+              "hp": 28,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1925": 15
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet03",
+              "phase": "stew",
+              "questStage": 5,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 342,
+              "position": [
+                2556,
+                3267,
+                0
+              ],
+              "hp": 28,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1925": 15
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet03",
+              "phase": "doctor-gown",
+              "questStage": 6,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 482,
+              "position": [
+                2541,
+                3331,
+                0
+              ],
+              "hp": 28,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                }
+              ],
+              "inventory": {
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1925": 15
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet03",
+              "phase": "headquarters",
+              "questStage": 6,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 522,
+              "position": [
+                2517,
+                3275,
+                0
+              ],
+              "hp": 28,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1925": 15
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet03",
+              "phase": "mourner-key",
+              "questStage": 6,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 615,
+              "position": [
+                2547,
+                3325,
+                1
+              ],
+              "hp": 28,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1925": 15
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet03",
+              "phase": "distillator",
+              "questStage": 6,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 681,
+              "position": [
+                2549,
+                3324,
+                1
+              ],
+              "hp": 25,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "423": 1,
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1925": 15
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet03",
+              "phase": "return-distillator",
+              "questStage": 7,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 700,
+              "position": [
+                2554,
+                3326,
+                1
+              ],
+              "hp": 25,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "420": 1,
+                "423": 1,
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1925": 15
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet03",
+              "phase": "chemist",
+              "questStage": 10,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 1001,
+              "position": [
+                2591,
+                3336,
+                0
+              ],
+              "hp": 28,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "415": 1,
+                "416": 1,
+                "417": 1,
+                "418": 1,
+                "423": 1,
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1925": 10
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet03",
+              "phase": "courier-dropoff",
+              "questStage": 12,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 1487,
+              "position": [
+                2938,
+                3208,
+                0
+              ],
+              "hp": 19,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "415": 1,
+                "416": 1,
+                "417": 1,
+                "418": 1,
+                "419": 1,
+                "423": 1,
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1925": 10
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet03",
+              "phase": "courier-pickup",
+              "questStage": 12,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 1572,
+              "position": [
+                2935,
+                3220,
+                0
+              ],
+              "hp": 20,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "418": 1,
+                "419": 1,
+                "423": 1,
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1925": 10
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet03",
+              "phase": "guidor",
+              "questStage": 12,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 1903,
+              "position": [
+                3273,
+                3390,
+                0
+              ],
+              "hp": 23,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 430,
+                  "count": 1,
+                  "slot": 4
+                }
+              ],
+              "inventory": {
+                "415": 1,
+                "416": 1,
+                "417": 1,
+                "418": 1,
+                "419": 1,
+                "423": 1,
+                "425": 1,
+                "426": 1,
+                "428": 1,
+                "1891": 8,
+                "1925": 10
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet03",
+              "phase": "report-elena",
+              "questStage": 14,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 1996,
+              "position": [
+                3284,
+                3381,
+                0
+              ],
+              "hp": 24,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 426,
+                  "count": 1,
+                  "slot": 4
+                },
+                {
+                  "id": 428,
+                  "count": 1,
+                  "slot": 7
+                }
+              ],
+              "inventory": {
+                "423": 1,
+                "425": 1,
+                "430": 1,
+                "1891": 8,
+                "1925": 10
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet03",
+              "phase": "king-lathas",
+              "questStage": 15,
+              "journal": "in-progress",
+              "questPoints": 1,
+              "tick": 2534,
+              "position": [
+                2591,
+                3337,
+                0
+              ],
+              "hp": 26,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 426,
+                  "count": 1,
+                  "slot": 4
+                },
+                {
+                  "id": 428,
+                  "count": 1,
+                  "slot": 7
+                }
+              ],
+              "inventory": {
+                "423": 1,
+                "425": 1,
+                "430": 1,
+                "1891": 8,
+                "1925": 10
+              }
+            },
+            {
+              "kind": "biohazard-checkpoint",
+              "account": "bxfleet03",
+              "phase": "complete",
+              "questStage": 16,
+              "journal": "complete",
+              "questPoints": 4,
+              "tick": 2652,
+              "position": [
+                2577,
+                3293,
+                1
+              ],
+              "hp": 26,
+              "equipment": [
+                {
+                  "id": 1279,
+                  "count": 1,
+                  "slot": 3
+                },
+                {
+                  "id": 426,
+                  "count": 1,
+                  "slot": 4
+                },
+                {
+                  "id": 428,
+                  "count": 1,
+                  "slot": 7
+                }
+              ],
+              "inventory": {
+                "423": 1,
+                "425": 1,
+                "430": 1,
+                "1891": 8,
+                "1925": 10
+              }
+            }
+          ],
+          "setbacks": [
+            "The open door is obstructing the approach.",
+            "Dialog did not open"
+          ],
+          "supplyEvidence": [
+            {
+              "kind": "check",
+              "name": "biohazard-supplies-ready",
+              "sword": true,
+              "robes": true,
+              "cakes": 8
+            },
+            {
+              "kind": "check",
+              "name": "quest-bank-loadout",
+              "outcome": "needed",
+              "bank": [
+                2615,
+                3332
+              ],
+              "requiredSlots": 3,
+              "missing": []
+            },
+            {
+              "kind": "check",
+              "name": "quest-bank-loadout",
+              "outcome": "complete",
+              "requiredSlots": 3,
+              "freeSlots": 3,
+              "supplies": []
+            },
+            {
+              "kind": "check",
+              "name": "quest-bank-loadout",
+              "outcome": "needed",
+              "bank": [
+                2615,
+                3332
+              ],
+              "requiredSlots": 5,
+              "missing": []
+            },
+            {
+              "kind": "check",
+              "name": "quest-bank-loadout",
+              "outcome": "complete",
+              "requiredSlots": 5,
+              "freeSlots": 5,
+              "supplies": []
+            },
+            {
+              "kind": "check",
+              "name": "biohazard-supplies-ready",
+              "sword": true,
+              "robes": true,
+              "cakes": 8
+            }
+          ],
+          "lastObserved": {
+            "tick": 2652,
+            "player": {
+              "x": 2577,
+              "z": 3293,
+              "plane": 1,
+              "hp": 26,
+              "inCombat": false
+            },
+            "questPoints": 4
+          },
+          "lastState": {
+            "tick": 2642,
+            "player": {
+              "x": 2577,
+              "z": 3293,
+              "plane": 1,
+              "hp": 26,
+              "inCombat": false
+            },
+            "questPoints": 4,
+            "journal": [
+              [
+                "7352",
+                "complete"
+              ],
+              [
+                "7372",
+                "complete"
+              ]
+            ]
+          },
+          "lastJournalRead": "stole her distillator I've spoken to Jerico about getting into West Ardougne I've crossed the wall into West Ardougne Omart and Kilron will stay to help me out again I've found Elena's Distillator and returned it to her Elena gave me some chemicals to take to Guidor I've given all the items to Guidor I've told Elena Guidor's findings, she was horrified! I need to confront the King of East Ardougne",
+          "controllerFinish": {
+            "outcome": "complete",
+            "elapsedMs": 1061956,
+            "message": null
+          },
+          "clientConnectionEvents": [
+            "[lite-runner] Gateway connected, registering as 'bxfleet03'"
+          ],
+          "controllerReconnects": 0
+        }
+      ],
+      "lastSavedProfile": {
+        "position": [
+          2577,
+          3293,
+          1
+        ],
+        "questStage": 16,
+        "sha256": "37531e910e48282b32b0cb5cc51499a01d66f771fbb7cf879028b36494ab4c6f",
+        "base64": "IAQACgoRDN0BAAoSGiEkKgAAAAAAACcQAAATGAAA8L4bAAC99hkAAL32GQABBLQaAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEAAAAAAQAAAAABAAAAAAEABMS0MQAAAAABAAAAAAEAAAAAAQARABSEAAAVgYDRgQAAFqD8qUAAF6KEgCAAGIiAwKAAABkgAEQQAGUEAKUdAKYCAKgCAKkCAROP////fwEZh2gBLIdoAVoCAW+P////fwMAXQAcAa8BAAAHZAEHZAEHZAEHZAEHZAEHZAEHZAEHZAEBqgEBqAEAAAAAAAAAAAAAAAAHhgEHhgEHhgEHhgEHhgEHhgEHhgEHhgEHhgEHhgEAXgAOAAAAAAAABQABAasBAAAAAAGtAQAAAAAAAAAAAAAAAABfAkAHhggAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgKADNgCgszXA+gAAAABokJa0t8AAAAABoUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOOQAAAAAAAAAAAAAAAAAAAAAAHE7gAAAAAAAIqTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFLJwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAT/9fg=="
+      }
+    }
+  },
+  "summary": {
+    "started": 3,
+    "completed": 3,
+    "uninterrupted": 3
+  },
+  "directChecks": {
+    "already-complete": {
+      "account": "bxfleet04",
+      "exit": 0,
+      "result": "quest-already-complete",
+      "sha256": "86234e9818c950c67fa697a3d1f5576b3b6fc15c1c8e9ffe56b7c9c9b157acd3",
+      "passed": true
+    },
+    "missing-plague-city": {
+      "account": "bxfleet05",
+      "exit": 1,
+      "result": "Biohazard requires Plague City.",
+      "sha256": "86234e9818c950c67fa697a3d1f5576b3b6fc15c1c8e9ffe56b7c9c9b157acd3",
+      "passed": true
+    },
+    "clean-finish": {
+      "account": "bxfleet07",
+      "exit": 0,
+      "modal": -1,
+      "dialog": false,
+      "questPoints": 4,
+      "savedStage": 16,
+      "clientStillAttached": true,
+      "sha256": "b593c7b81d4b0ca35351797418b7a1cc13055e91910ef11029df8b3cede28e30",
+      "passed": true
+    },
+    "completed-account-rerun": {
+      "account": "bxfleet07",
+      "exit": 0,
+      "alreadyCompleted": true,
+      "beforeQuestPoints": 4,
+      "afterQuestPoints": 4,
+      "sha256": "b593c7b81d4b0ca35351797418b7a1cc13055e91910ef11029df8b3cede28e30",
+      "passed": true
+    },
+    "resume-from-stage-14": {
+      "account": "bxfleet08",
+      "entryStage": 14,
+      "exit": 0,
+      "savedStage": 16,
+      "questPoints": 4,
+      "modal": -1,
+      "dialog": false,
+      "sha256": "b593c7b81d4b0ca35351797418b7a1cc13055e91910ef11029df8b3cede28e30",
+      "setup": "Seeded a stage-14 save beside Elena. Process isolation prevented a separate forced controller stop.",
+      "passed": true
+    }
+  },
+  "checks": {
+    "fleetDeskAndShared": {
+      "passed": 82,
+      "failed": 0
+    },
+    "questSuite": {
+      "passed": 102,
+      "failed": 0
+    },
+    "repositoryUnixSocket": {
+      "passed": 0,
+      "failed": 1,
+      "exit": 1,
+      "error": "EPERM on the test Unix socket, including with workspace TMPDIR"
+    },
+    "repositoryCheck": {
+      "passed": 755,
+      "failed": 2,
+      "exit": 1,
+      "failureDetails": [
+        "The Fleet Desk web listener test could not listen on a Unix socket (EPERM).",
+        "The default Lite action-encoding cache setup timed out."
+      ]
+    },
+    "localLiteActionEncoding": {
+      "passed": 12,
+      "failed": 0,
+      "exit": 0,
+      "origin": "Local game engine"
+    },
+    "typecheck": {
+      "exit": 0,
+      "projects": [
+        "root",
+        "webclient"
+      ]
+    }
+  }
+}
