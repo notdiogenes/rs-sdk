@@ -401,6 +401,7 @@ async function restockForMourners(ctx: QuestContext) {
         await crossEast(ctx);
     }
     await prepareBiohazardSupplies(ctx);
+    await makeBiohazardRoom(ctx, 3, true);
 }
 
 async function returnDistillator(ctx: QuestContext) {
@@ -530,6 +531,7 @@ export async function biohazard(ctx: QuestContext) {
     checkpoint(ctx, 'entry', begin);
     if (begin <= 4) {
         await prepareBiohazardSupplies(ctx);
+        await makeBiohazardRoom(ctx, 3, true);
         if (begin === 0) {
             checkpoint(ctx, 'start', 0);
             await travel(ctx, 2592, 3336, 2);
