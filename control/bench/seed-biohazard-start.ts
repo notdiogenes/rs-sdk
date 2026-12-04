@@ -7,9 +7,11 @@ const accounts = {
     bxreplay03: { Attack: 33, Hitpoints: 31, coins: 20, bread: 2, chocolate: 1 },
     bxreplay04: { Attack: 37, Hitpoints: 32, coins: 20, bread: 2, chocolate: 1 },
 } as const;
-const account = process.argv[2] as keyof typeof accounts;
-if (!Object.hasOwn(accounts, account)) throw new Error('Use one of the four named Biohazard bench accounts.');
-const kit = accounts[account];
+const account = process.argv[2] ?? '';
+const match = /^(?:bxreplay|bxcont)(0[1-4])$/.exec(account);
+if (!match) throw new Error('Use one of the four named Biohazard replay or continuous bench accounts.');
+const profile = ('bxreplay' + match[1]) as keyof typeof accounts;
+const kit = accounts[profile];
 const inventory = [
     { id: 426, count: 1 }, { id: 428, count: 1 },
     ...Array.from({ length: 8 }, () => ({ id: 1891, count: 1 })),
