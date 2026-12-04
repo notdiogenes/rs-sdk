@@ -19,7 +19,7 @@ const plagueCityComplete = 29;
 const logoutButton = 2458;
 const coinsId = 995;
 const cakesId = 1891;
-const coinTarget = 189;
+const coinTarget = 210;
 const cakeTarget = 8;
 
 function audit(phase: string, data: object = {}) {
@@ -108,20 +108,23 @@ if (mode === 'seed') {
                 plagueCity: readQuest(ctx, plagueCityJournal), thieving: thieving() });
         }
 
-        async function earnCoins() {
-            await walk(ctx, 3194, 3396, 2);
+        async function pickpocketCoins(target: number, spot: { x: number; z: number; city: string },
+            phase: 'coins-earned' | 'recovery-coins-earned') {
+            await walk(ctx, spot.x, spot.z, 2);
+            const initial = count(coinsId);
             let stuns = 0;
             let attemptsWithoutMoney = 0;
-            while (count(coinsId) < coinTarget || thieving() < 5) {
+            while (count(coinsId) < target || thieving() < 5) {
                 while (player().hp <= 6) {
-                    audit('waiting-for-health', { source: 'Varrock', hp: player().hp });
+                    await sdk.sendCloseModal();
+                    audit('waiting-for-health', { source: spot.city, hp: player().hp });
                     await sdk.waitForTicks(50);
                 }
                 const npc = sdk.getNearbyNpcs().filter(npc => /^(man|woman)$/i.test(npc.name) && npc.reachable !== false &&
                     npc.optionsWithIndex.some(option => /pickpocket/i.test(option.text))).sort((a, b) => a.distance - b.distance)[0];
                 if (!npc) {
                     audit('pickpocket-target-unavailable', { coins: count(coinsId) });
-                    await walk(ctx, 3194, 3396, 2);
+                    await walk(ctx, spot.x, spot.z, 2);
                     await sdk.waitForTicks(8);
                     continue;
                 }
@@ -138,7 +141,8 @@ if (mode === 'seed') {
                     audit('pickpocket-retry', { coins: balance, stuns, message: result.message });
                 }
             }
-            audit('coins-earned', { source: 'Pickpocketing Varrock townspeople', coins: count(coinsId), thieving: thieving(), stuns });
+            audit(phase, { source: `Pickpocketing ${spot.city} townspeople`, coins: count(coinsId),
+                earned: count(coinsId) - initial, thieving: thieving(), stuns });
         }
 
         type Shop = { x: number; z: number; merchant: RegExp; tradeChoice?: RegExp };
@@ -254,21 +258,24 @@ if (mode === 'seed') {
 
             while (player().hp < 18) {
                 if (await eatReserve()) continue;
-                if (count(coinsId) >= 5) {
-                    await buy(adventurer, [[meat, 2]], 'recovery-food-purchased');
-                    if (await eatReserve()) continue;
+                if (count(coinsId) < 12) {
+                    await pickpocketCoins(30, { x: 2621, z: 3293, city: 'East Ardougne' }, 'recovery-coins-earned');
                 }
-                // The engine's health timer needs access to the player, which a modal prevents.
+                await buy(adventurer, [[meat, 2]], 'recovery-food-purchased');
+                if (await eatReserve()) continue;
+
+                // Restock and regeneration need a clear interface. Revisit the food source on the next pass.
                 await sdk.sendCloseModal();
                 await sdk.waitForTicks(2);
+                if (player().hp >= 18) break;
                 audit('waiting-for-health', { source: 'outside the market', hp: player().hp, tick: sdk.getState()?.tick });
-                await sdk.waitForTicks(50);
+                await sdk.waitForTicks(40);
             }
         }
 
         async function acquireCakes() {
             // Buy healing independently of Ardougne stall and adventurer stock.
-            await buy(teaSeller, [[tea, 3]], 'recovery-food-purchased');
+            await buy(teaSeller, [[tea, 5]], 'recovery-food-purchased');
             audit('travelling-to-bakery', { destination: 'East Ardougne' });
             // Stock a little healing before theft makes the baker refuse trade.
             await buy(adventurer, [[meat, 2]], 'recovery-food-purchased');
@@ -281,7 +288,12 @@ if (mode === 'seed') {
             let standIndex = 0;
             let dryAttempts = 0;
             while (count(cakesId) < cakeTarget) {
-                if (player().hp <= 12) await recoverHealth();
+                if (player().hp <= 12) {
+                    await recoverHealth();
+                    standIndex = (standIndex + 1) % stands.length;
+                    dryAttempts = 0;
+                    if (player().hp <= 12) continue;
+                }
                 const stand = stands[standIndex]!;
                 const reached = await bot.walkTo(stand.x, stand.z, 0);
                 if (!reached.success) {
@@ -341,7 +353,7 @@ if (mode === 'seed') {
 
         if (mode === 'start') {
             await verifyBaseline();
-            await earnCoins();
+            await pickpocketCoins(coinTarget, { x: 3194, z: 3396, city: 'Varrock' }, 'coins-earned');
             await purchaseKit();
             await acquireCakes();
             checkKit();
