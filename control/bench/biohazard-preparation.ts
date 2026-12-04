@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createSaveData } from '../../sdk/test/utils/save-generator.ts';
+import { throwIfExecutionAborted } from '../../sdk/execution-context.ts';
 import { runScript } from '../../sdk/runner.ts';
 import { journalText, readQuest, talk, travel, walk, waitForQuestJournal } from '../tasks/quests/shared.ts';
 
@@ -140,15 +141,28 @@ if (mode === 'seed') {
             audit('coins-earned', { source: 'Pickpocketing Varrock townspeople', coins: count(coinsId), thieving: thieving(), stuns });
         }
 
-        type Shop = { x: number; z: number; merchant: RegExp };
+        type Shop = { x: number; z: number; merchant: RegExp; tradeChoice?: RegExp };
         const swordShop = { x: 3203, z: 3397, merchant: /^shop (keeper|assistant)$/i };
         const clothesShops = [{ x: 3204, z: 3417, merchant: /^thessalia$/i },
             { x: 3282, z: 3398, merchant: /fancy dress shop owner/i }];
         const baker = { x: 2654, z: 3311, merchant: /^baker$/i };
-        const adventurer = { x: 2614, z: 3295, merchant: /^(aemad|kortan)$/i };
+        const adventurer = { x: 2614, z: 3295, merchant: /^(aemad|kortan)$/i, tradeChoice: /^oh that sounds interesting\.$/i };
+        const teaSeller = { x: 3271, z: 3411, merchant: /^tea seller$/i };
         const bread = 2309;
         const meat = 2142;
-        const healingFood = [bread, meat, 1893, 1895, 1901];
+        const tea = 1978;
+        const healingFood = [bread, meat, tea, 1893, 1895, 1901];
+
+        async function clearShopModal() {
+            const frame = sdk.getState();
+            if (frame?.shop.isOpen) await bot.closeShop();
+            // A trade action can leave an NPC dialogue behind even when it never opens a shop.
+            const modal = sdk.getState();
+            if (modal?.dialog.isOpen || modal?.interface?.isOpen || modal?.shop.isOpen) {
+                await sdk.sendCloseModal();
+                await sdk.waitForTicks(2);
+            }
+        }
 
         async function buy(shop: Shop, targets: readonly (readonly [id: number, quantity: number])[], phase: string) {
             const reached = await bot.travelTo({ x: shop.x, z: shop.z, level: 0 }, { tolerance: 3 });
@@ -156,12 +170,23 @@ if (mode === 'seed') {
                 audit('shop-route-retry', { x: shop.x, z: shop.z, message: reached.message });
                 return;
             }
-            const opened = await bot.openShop(shop.merchant);
-            if (!opened.success) {
-                audit('shop-open-retry', { x: shop.x, z: shop.z, message: opened.message });
-                return;
-            }
             try {
+                const opened = await bot.openShop(shop.merchant);
+                if (!opened.success) {
+                    const hadDialogue = sdk.getState()?.dialog.isOpen;
+                    audit('shop-open-retry', { x: shop.x, z: shop.z, message: opened.message, hadDialogue });
+                    await clearShopModal();
+                    if (!shop.tradeChoice) return;
+                    try {
+                        await talk(ctx, shop.merchant, [shop.tradeChoice], 8);
+                    } catch (error) {
+                        throwIfExecutionAborted();
+                        audit('shop-dialogue-retry', { merchant: shop.merchant.source, message: String(error) });
+                        return;
+                    }
+                    if (!sdk.getState()?.shop.isOpen) return;
+                    audit('shop-opened-through-dialogue', { merchant: shop.merchant.source });
+                }
                 for (const [id, target] of targets) {
                     const before = count(id);
                     const coinsBefore = count(coinsId);
@@ -174,7 +199,7 @@ if (mode === 'seed') {
                     else audit('purchase-retry', { source: current?.title, id, message: result.message });
                 }
             } finally {
-                await bot.closeShop();
+                await clearShopModal();
             }
         }
 
@@ -215,25 +240,35 @@ if (mode === 'seed') {
 
         async function recoverHealth() {
             audit('recovering-health', { hp: player().hp, cakes: count(cakesId) });
+            await clearShopModal();
+            while (player().hp < 18 && await eatReserve()) { /* Use spare food before leaving the market. */ }
+            if (player().hp >= 18) return;
+
+            // Do not wait under attack. At the safe tile, each wait also gives the shop time to restock.
+            const escaped = await bot.walkTo(2677, 3320, 2);
+            if (!escaped.success) {
+                audit('bakery-retreat-retry', { message: escaped.message });
+                await sdk.waitForTicks(2);
+                return;
+            }
+
             while (player().hp < 18) {
-                const position = player();
-                if (position.hp <= 12 && await eatReserve()) continue;
-                // Leave the square before waiting for a healing tick or a merchant.
-                const escaped = await bot.walkTo(2677, 3320, 2);
-                if (!escaped.success) audit('bakery-retreat-retry', { message: escaped.message });
                 if (await eatReserve()) continue;
                 if (count(coinsId) >= 5) {
                     await buy(adventurer, [[meat, 2]], 'recovery-food-purchased');
-                    while (player().hp < 18 && await eatReserve()) { /* Consume confirmed recovery food. */ }
+                    if (await eatReserve()) continue;
                 }
-                while (player().hp < 18) {
-                    audit('waiting-for-health', { source: 'outside the market', hp: player().hp });
-                    await sdk.waitForTicks(50);
-                }
+                // The engine's health timer needs access to the player, which a modal prevents.
+                await sdk.sendCloseModal();
+                await sdk.waitForTicks(2);
+                audit('waiting-for-health', { source: 'outside the market', hp: player().hp, tick: sdk.getState()?.tick });
+                await sdk.waitForTicks(50);
             }
         }
 
         async function acquireCakes() {
+            // Buy healing independently of Ardougne stall and adventurer stock.
+            await buy(teaSeller, [[tea, 3]], 'recovery-food-purchased');
             audit('travelling-to-bakery', { destination: 'East Ardougne' });
             // Stock a little healing before theft makes the baker refuse trade.
             await buy(adventurer, [[meat, 2]], 'recovery-food-purchased');
@@ -266,9 +301,10 @@ if (mode === 'seed') {
 
                 // Keep a free inventory slot by using or dropping incidental stall loot.
                 if (sdk.getInventory().length >= 27) {
-                    const spare = sdk.getInventory().find(item => healingFood.includes(item.id));
+                    const spare = sdk.getInventory().find(item => /^empty cup$/i.test(item.name))
+                        ?? sdk.getInventory().find(item => healingFood.includes(item.id));
                     requireState(spare, 'No incidental food can be cleared for another cake.');
-                    if (player().hp <= 21) await eatReserve();
+                    if (healingFood.includes(spare.id) && player().hp <= 21) await eatReserve();
                     else {
                         const dropped = await bot.dropItem(spare, 1);
                         if (dropped.success) audit('cleared-incidental-food', { id: spare.id });
