@@ -63,7 +63,13 @@ async function until(ctx: QuestContext, done: () => unknown, message: string, ms
 }
 async function converse(ctx: QuestContext, npc: RegExp | NearbyNpc, options: RegExp[] = []) {
     const { bot, sdk } = ctx;
-    const response = await bot.talkTo(npc);
+    let response = await bot.talkTo(npc);
+    for (let retry = 0; retry < 2 && !response.success && !sdk.getDialog()?.isOpen &&
+        response.message === 'Dialog did not open'; retry++) {
+        console.log(JSON.stringify({ kind: 'biohazard-retry', phase: 'dialogue', reason: response.message }));
+        await sdk.waitForTicks(4);
+        response = await bot.talkTo(npc);
+    }
     requireState(response.success || sdk.getDialog()?.isOpen, response.message);
     let quiet = 0;
     for (let tick = 0; tick < 230; tick++) {
