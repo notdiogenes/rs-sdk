@@ -197,7 +197,19 @@ async function getGown(ctx: QuestContext) {
 async function southEntrance(ctx: QuestContext, enter: boolean) {
     const crossed = () => (player(ctx).worldZ >= 3321) === enter;
     if (enter && player(ctx).worldZ !== 3320) await walk(ctx, 2551, 3319, 0);
-    if (!enter) await localWalk(ctx, 2551, 3321);
+    if (!enter) {
+        const p = player(ctx);
+        if (p.worldX <= 2548 && p.worldZ >= 3325) {
+            await localWalk(ctx, 2547, 3325);
+            const open = (await ctx.sdk.scanNearbyLocs(5)).find(l => l.id === 1531 && l.x === 2547 && l.z === 3325);
+            if (open) {
+                await locAction(ctx, open.x, open.z, open.id);
+                await ctx.sdk.waitForTicks(4);
+            }
+            await localWalk(ctx, 2548, 3324);
+        }
+        await localWalk(ctx, 2551, 3321);
+    }
     for (let i = 0; i < 5 && !crossed(); i++) {
         const door = (await ctx.sdk.scanNearbyLocs(6)).find(l => l.id === 2036 && l.x === 2551 && l.z === 3320);
         if (door) await locAction(ctx, door.x, door.z, door.id);
