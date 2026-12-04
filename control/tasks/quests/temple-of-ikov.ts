@@ -1,0 +1,674 @@
+import { auditEvent, auditFrame } from '../../../sdk/audit-trace';
+import { throwIfExecutionAborted } from '../../../sdk/execution-context';
+import { availableQuestTarget, questSkill, withQuestProtection } from './quest-combat';
+import { continueDialog, questPhase, readQuest, travel, walk, type QuestContext } from './shared';
+import { runToolkitQuest, toolkitJournal } from './toolkit-quest';
+import { count, equip, ensureIkovSupplies, foodItem, has, ikovItems, lightenForBridge, stockWarriorFood,
+    type Tile } from './temple-of-ikov-supplies';
+
+const journal = 7378;
+const title = /^temple of ikov$/i;
+const { lucienPendant, armadylPendant, boots, wornBoots, iceArrows, shinyKey, staff, roots, bows } = ikovItems;
+const entrance: Tile = [2677, 3405];
+const entranceApproach: Tile = [2678, 3405];
+const exitLadder: Tile = [2659, 9892];
+const trap: Tile = [2665, 9855];
+const trapDoor: Tile = [2648, 9857];
+const southGate: Tile = [2662, 9803];
+const fearGate: Tile = [2662, 9815];
+const fireDoor: Tile = [2646, 9870];
+const secretDoor: Tile = [2643, 9892];
+const bracket: Tile = [2671, 9804];
+const chests: readonly Tile[] = [[2710, 9850], [2729, 9850], [2747, 9848], [2738, 9835], [2745, 9821], [2719, 9838]];
+const guardianOptions = [/^i seek the staff of armadyl/i, /^lucien will give me a grand reward/i,
+    /^you.re right, it.s time for my yearly bath/i, /^ok! i.ll help/i];
+
+type Progress = 'start' | 'temple' | 'warrior-defeated' | 'roots-requested' | 'roots-paid' | 'armadyl';
+
+function player(ctx: QuestContext) {
+    const state = ctx.sdk.getState()?.player;
+    if (!state || state.isDead) throw new Error('Temple of Ikov requires a living, attached character.');
+    return state;
+}
+
+function inTemple(ctx: QuestContext) {
+    const { worldX, worldZ, level } = player(ctx);
+    return level === 0 && worldX >= 2627 && worldX <= 2754 && worldZ >= 9735 && worldZ <= 9919;
+}
+
+function inIceCavern(ctx: QuestContext) {
+    const { worldX, worldZ } = player(ctx);
+    return worldZ >= 9795 && (worldZ <= 9802 || worldX >= 2687) && worldZ < 9870;
+}
+
+function guardianSide(ctx: QuestContext) {
+    const { worldX, worldZ } = player(ctx);
+    return worldZ >= 9886 || (worldX >= 2660 && worldZ >= 9876 && worldZ < 9900);
+}
+
+function pastTrapDoor(ctx: QuestContext) {
+    const { worldX, worldZ } = player(ctx);
+    return worldZ >= 9858 && worldX <= 2653;
+}
+
+function phase(name: string, label: string) {
+    questPhase('temple-of-ikov-' + name, label);
+}
+
+function dialogText({ sdk }: QuestContext) {
+    const dialog = sdk.getDialog();
+    return dialog?.isOpen ? [dialog.text, ...(dialog.allComponents?.map(component => component.text) ?? [])]
+        .filter(Boolean).join(' ') : '';
+}
+
+async function progress(ctx: QuestContext): Promise<Progress> {
+    const text = await toolkitJournal(ctx, journal, title);
+    if (/i agreed to help the guardians/i.test(text)) return 'armadyl';
+    if (/winelda teleported me across|i now have the staff/i.test(text)) return 'roots-paid';
+    if (/winelda will teleport me across/i.test(text)) return 'roots-requested';
+    if (/killed it using arrows made of ice/i.test(text)) return 'warrior-defeated';
+    return readQuest(ctx, journal) === 'not-started' ? 'start' : 'temple';
+}
+
+async function wait(ctx: QuestContext, predicate: () => boolean, timeout = 5_000) {
+    if (!predicate()) {
+        try {
+            await ctx.sdk.waitForCondition(predicate, timeout, { expectedTimeout: true });
+        } catch (error) {
+            throwIfExecutionAborted();
+            if (!(error instanceof Error) || !/timeout|timed out/i.test(error.message)) throw error;
+        }
+    }
+    return predicate();
+}
+
+async function atLoc(ctx: QuestContext, [x, z]: Tile, ids: readonly number[]) {
+    await walk(ctx, x, z, 2);
+    return (await ctx.sdk.scanNearbyLocs(12)).find(loc => loc.x === x && loc.z === z &&
+        loc.level === player(ctx).level && ids.includes(loc.id));
+}
+
+async function transition(ctx: QuestContext, tile: Tile, id: number, landed: () => boolean, stand?: Tile) {
+    for (let attempt = 1; attempt <= 3 && !landed(); attempt++) {
+        if (stand) await walk(ctx, ...stand, 0);
+        const loc = stand
+            ? (await ctx.sdk.scanNearbyLocs(12)).find(entry => entry.id === id && entry.x === tile[0] && entry.z === tile[1])
+            : await atLoc(ctx, tile, [id]);
+        if (landed()) return;
+        const dispatch = loc && await ctx.sdk.sendInteractLoc(loc.x, loc.z, id, 1);
+        const arrived = await wait(ctx, landed);
+        auditEvent('check', 'ikov-transition', { tile, id, attempt, arrived, dispatch, after: auditFrame(ctx.sdk.getState()) });
+        if (!arrived && ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx);
+    }
+    if (!landed()) throw new Error(`Temple of Ikov could not confirm the landing from object ${id} at ${tile.join(', ')}.`);
+}
+
+async function crossDoor(ctx: QuestContext, stand: Tile, tile: Tile, id: number, destination: Tile,
+    { interactFirst = false }: { interactFirst?: boolean } = {}) {
+    const { sdk } = ctx;
+    const landed = () => player(ctx).worldX === destination[0] && player(ctx).worldZ === destination[1];
+    if (landed()) return;
+    const findDoor = async (radius: number) => (await sdk.scanNearbyLocs(radius))
+        .find(loc => loc.x === tile[0] && loc.z === tile[1] && loc.id === id);
+    if (interactFirst) {
+        const door = await findDoor(12);
+        if (door && door.reachable !== false) {
+            const action = await sdk.sendInteractLoc(door.x, door.z, door.id, 1);
+            const arrived = action.success && await wait(ctx, landed, 10_000);
+            auditEvent(arrived ? 'check' : 'setback', 'ikov-door-direct', {
+                tile, id, destination, action, arrived, after: auditFrame(sdk.getState()),
+            });
+            if (arrived) return;
+        }
+    }
+    await walk(ctx, ...stand, interactFirst ? 2 : 0);
+    if (landed()) return;
+    for (let attempt = 1; attempt <= 3 && !landed(); attempt++) {
+        const door = await findDoor(6);
+        const action = door && await sdk.sendInteractLoc(door.x, door.z, door.id, 1);
+        if (door) await wait(ctx, () => landed() || sdk.getDialog()?.isOpen === true ||
+            !sdk.getNearbyLocs().some(loc => loc.id === id && loc.x === door.x && loc.z === door.z), 4_000);
+        if (sdk.getDialog()?.isOpen) await continueDialog(ctx);
+        const step = landed() ? undefined : await sdk.sendWalk(...destination, false);
+        const arrived = await wait(ctx, landed, 3_500);
+        auditEvent('check', 'ikov-door', { tile, id, destination, attempt, action, step, arrived, after: auditFrame(sdk.getState()) });
+    }
+    if (!landed()) throw new Error(`Temple of Ikov could not cross the door at ${tile.join(', ')}.`);
+}
+
+async function speak(ctx: QuestContext, ids: readonly number[], choices: RegExp[] = []) {
+    const { sdk, bot } = ctx;
+    const nearby = () => sdk.getNearbyNpcs().find(npc => ids.includes(npc.id) && npc.reachable !== false &&
+        npc.optionsWithIndex.some(option => /^talk-to$/i.test(option.text)));
+    for (let attempt = 1; attempt <= 3; attempt++) {
+        if (!sdk.getDialog()?.isOpen) {
+            if (!await wait(ctx, () => !!nearby(), 8_000)) continue;
+            const npc = nearby();
+            if (!npc) continue;
+            const result = await bot.talkTo(npc);
+            auditEvent('check', 'ikov-talk', { id: npc.id, attempt, success: result.success, message: result.message });
+            if (!result.success && !sdk.getDialog()?.isOpen) continue;
+        }
+        await continueDialog(ctx, choices, 35);
+        return;
+    }
+    throw new Error(`Could not open the Temple of Ikov dialogue with NPC ${ids.join('/')}.`);
+}
+
+async function pickup(ctx: QuestContext, id: number, tile: Tile) {
+    if (has(ctx, id)) return;
+    await walk(ctx, ...tile, 2);
+    for (let poll = 0; poll < 28; poll++) {
+        const drop = (await ctx.sdk.scanGroundItems(8)).find(item => item.id === id && item.x === tile[0] && item.z === tile[1]);
+        if (drop) await ctx.bot.pickupItem(drop);
+        if (has(ctx, id)) {
+            auditEvent('check', 'ikov-pickup', { id, tile });
+            return;
+        }
+        await ctx.sdk.waitForTicks(5);
+    }
+    throw new Error(`Temple of Ikov could not collect item ${id} at ${tile.join(', ')}.`);
+}
+
+async function leaveTrapPit(ctx: QuestContext) {
+    const inPit = () => {
+        const { worldX, worldZ } = player(ctx);
+        return worldX >= 2679 && worldX <= 2685 && worldZ >= 9848 && worldZ <= 9855;
+    };
+    if (!inPit()) return;
+    phase('trap-pit', 'Climb out of the trap pit');
+    await transition(ctx, [2682, 9849], 101, () => !inPit());
+}
+
+async function leaveWarriorPassage(ctx: QuestContext) {
+    const p = player(ctx);
+    if (p.worldX > 2653 || p.worldZ < 9857) return;
+    if (p.worldZ >= 9858) await crossDoor(ctx, [2648, 9858], trapDoor, 92, [2648, 9857]);
+    for (let attempt = 1; attempt <= 3; attempt++) {
+        const step = await ctx.sdk.sendWalk(2648, 9845, true);
+        const clear = await wait(ctx, () => player(ctx).worldZ <= 9851, 6_000);
+        auditEvent(clear ? 'check' : 'setback', 'ikov-clear-trap-door', { attempt, step, after: auditFrame(ctx.sdk.getState()) });
+        if (clear) return;
+    }
+    throw new Error('Could not clear the south side of the trap door after crossing.');
+}
+
+async function leaveDarkRoom(ctx: QuestContext) {
+    const p = player(ctx);
+    if (p.worldX === 2654 && p.worldZ === 9767) await crossBootWeb(ctx, 9767, 9765);
+    const stairs: Tile = player(ctx).worldZ >= 9756 ? [2638, 9763] : [2638, 9740];
+    const approach: Tile = stairs[1] === 9763 ? [2641, 9764] : [2641, 9741];
+    await transition(ctx, stairs, 96, () => player(ctx).worldZ >= 9792, approach);
+}
+
+async function leaveTemple(ctx: QuestContext) {
+    if (!inTemple(ctx)) return;
+    await leaveTrapPit(ctx);
+    if (guardianSide(ctx)) {
+        if (player(ctx).worldZ >= 9893 && player(ctx).worldX <= 2651) {
+            await crossDoor(ctx, [2643, 9893], secretDoor, 1586, [2643, 9892], { interactFirst: true });
+        }
+        await collectKey(ctx);
+        await transition(ctx, exitLadder, 1755, () => player(ctx).worldZ < 6400);
+        await crossDoor(ctx, [2657, 3496], [2657, 3496], 99, [2657, 3497]);
+        return;
+    }
+    if (player(ctx).worldZ < 9792) await leaveDarkRoom(ctx);
+    if (inIceCavern(ctx) && player(ctx).worldZ > 9804) await leaveIceCavern(ctx);
+    else if (player(ctx).worldZ <= 9802) await leaveIceCavern(ctx);
+    if (player(ctx).worldZ >= 9871) await crossDoor(ctx, [2646, 9871], fireDoor, 93, [2646, 9870]);
+    await leaveWarriorPassage(ctx);
+    if (player(ctx).worldZ >= 9815) await crossDoor(ctx, [2662, 9816], fearGate, 94, [2662, 9814]);
+    await transition(ctx, [2677, 9805], 1755, () => player(ctx).worldZ < 6400);
+}
+
+async function startWithLucien(ctx: QuestContext) {
+    phase('lucien', 'Meet Lucien at the Flying Horse Inn');
+    await travel(ctx, 2573, 3321, 2);
+    await speak(ctx, [273], [/^i.m a mighty hero/i, /^that sounds like a laugh/i]);
+    if (!await wait(ctx, () => has(ctx, lucienPendant) && readQuest(ctx, journal) === 'in-progress')) {
+        throw new Error('Lucien did not confirm the quest and hand over his pendant.');
+    }
+}
+
+async function enter(ctx: QuestContext) {
+    if (inTemple(ctx)) return;
+    // Route to the walkable tile beside the ladder before interacting with it.
+    await travel(ctx, ...entranceApproach, 0);
+    await transition(ctx, entrance, 1754, () => inTemple(ctx));
+}
+
+async function crossBootWeb(ctx: QuestContext, from: number, to: number) {
+    const atDestination = () => player(ctx).worldX === 2654 && player(ctx).worldZ === to;
+    if (atDestination()) return;
+    await walk(ctx, 2654, from, 0);
+    for (let attempt = 1; attempt <= 15; attempt++) {
+        const web = (await ctx.sdk.scanNearbyLocs(6)).find(loc => loc.x === 2654 && loc.z === 9766 && loc.id === 733);
+        if (web) {
+            const knife = ctx.sdk.getInventory().find(item => item.id === 946);
+            if (!knife) throw new Error('The dark cellar web requires a knife.');
+            await ctx.sdk.sendUseItemOnLoc(knife.slot, web.x, web.z, web.id);
+            if (!await wait(ctx, () => !ctx.sdk.getNearbyLocs().some(loc => loc.id === web.id && loc.x === web.x && loc.z === web.z), 2_500)) continue;
+        }
+        const action = await ctx.sdk.sendWalk(2654, to, false);
+        const crossed = await wait(ctx, atDestination, 3_500);
+        auditEvent(crossed ? 'check' : 'setback', 'ikov-boots-web-crossing', { from, to, attempt, action, crossed });
+        if (crossed) return;
+    }
+    throw new Error(`Could not cross the dark cellar web toward ${to}.`);
+}
+
+async function getBoots(ctx: QuestContext) {
+    if (!has(ctx, boots) && !has(ctx, wornBoots)) {
+        phase('boots', 'Collect the boots of lightness in the dark cellar');
+        if (player(ctx).worldZ >= 9792) await transition(ctx, [2651, 9808], 98, () => player(ctx).worldZ < 9792, [2656, 9806]);
+        await crossBootWeb(ctx, 9765, 9767);
+        await pickup(ctx, boots, [2654, 9767]);
+    }
+    if (player(ctx).worldZ < 9792) await leaveDarkRoom(ctx);
+    if (!has(ctx, wornBoots)) await equip(ctx, [boots], [wornBoots]);
+}
+
+async function repairSouthGate(ctx: QuestContext) {
+    phase('bridge', 'Collect the lever across the bridge and repair the gate');
+    if (!has(ctx, 83)) {
+        await getBoots(ctx);
+        const crossBridge = async (west: boolean) => {
+            if (west ? player(ctx).worldX <= 2647 : player(ctx).worldX >= 2651) return;
+            const stand: Tile = west ? [2651, 9828] : [2647, 9828];
+            const trigger: Tile = west ? [2650, 9828] : [2648, 9828];
+            await walk(ctx, ...stand, 0);
+            const step = await ctx.sdk.sendWalk(...trigger, false);
+            const crossed = await wait(ctx, () => west ? player(ctx).worldX <= 2647 : player(ctx).worldX >= 2651, 8_000);
+            auditEvent(crossed ? 'check' : 'setback', 'ikov-bridge-crossing', { west, step, after: auditFrame(ctx.sdk.getState()) });
+            if (!crossed) {
+                throw new Error(`The temple bridge did not carry the player across: ${step.message}`);
+            }
+        };
+        if (player(ctx).worldZ === southGate[1]) {
+            const step = await ctx.sdk.sendWalk(2662, 9808, false);
+            const cleared = await wait(ctx, () => player(ctx).worldZ >= 9806);
+            auditEvent(cleared ? 'check' : 'setback', 'ikov-clear-south-gate', { step, after: auditFrame(ctx.sdk.getState()) });
+            if (!cleared) throw new Error('Could not leave the locked south gate.');
+        }
+        if ((player(ctx).runWeight ?? 0) >= 0) {
+            await leaveTemple(ctx);
+            await lightenForBridge(ctx);
+            await enter(ctx);
+        }
+        await openFear(ctx);
+        await crossBridge(true);
+        await pickup(ctx, 83, [2637, 9819]);
+        await crossBridge(false);
+    }
+    if (player(ctx).worldZ >= 9815) await crossDoor(ctx, [2662, 9816], fearGate, 94, [2662, 9814]);
+    const initial = await atLoc(ctx, bracket, [86, 87]);
+    if (initial?.id === 86) {
+        const lever = ctx.sdk.getInventory().find(item => item.id === 83);
+        if (!lever) throw new Error('The lever is missing from the backpack.');
+        await ctx.bot.useItemOnLoc(lever, initial);
+        if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx);
+    }
+    const fixed = await atLoc(ctx, bracket, [87]);
+    if (!fixed) throw new Error('The lever bracket did not confirm the repair.');
+    const pulled = await ctx.sdk.sendInteractLoc(fixed.x, fixed.z, 87, 1);
+    if (!await wait(ctx, () => /hidden machinery/i.test(dialogText(ctx)))) {
+        throw new Error('Pulling the repaired lever did not confirm the gate unlock.');
+    }
+    await continueDialog(ctx);
+    auditEvent('check', 'ikov-gate-unlocked', { pulled, after: auditFrame(ctx.sdk.getState()) });
+}
+
+async function leaveIceCavern(ctx: QuestContext) {
+    await crossDoor(ctx, [2662, 9802], southGate, 89, [2662, 9804]);
+}
+
+async function goIceCavern(ctx: QuestContext) {
+    if (inIceCavern(ctx)) return;
+    if (player(ctx).worldZ >= 9815) await crossDoor(ctx, [2662, 9816], fearGate, 94, [2662, 9814]);
+    await walk(ctx, 2662, 9808, 0);
+    const closed = () => ctx.sdk.getNearbyLocs().some(loc => loc.x === southGate[0] && loc.z === southGate[1] && loc.id === 89);
+    if (closed()) {
+        const action = await ctx.sdk.sendInteractLoc(...southGate, 89, 1);
+        await wait(ctx, () => !closed() || ctx.sdk.getDialog()?.isOpen === true);
+        auditEvent('check', 'ikov-south-gate-probe', { action, closed: closed(), dialog: ctx.sdk.getDialog()?.text });
+        if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx);
+        if (closed()) await repairSouthGate(ctx);
+    }
+    await crossDoor(ctx, [2662, 9808], southGate, 89, [2662, 9802]);
+}
+
+async function openFear(ctx: QuestContext) {
+    if (inIceCavern(ctx)) await leaveIceCavern(ctx);
+    if (player(ctx).worldZ >= 9815) return;
+    await equip(ctx, [lucienPendant]);
+    await crossDoor(ctx, [2662, 9814], fearGate, 94, [2662, 9816]);
+}
+
+async function armTrap(ctx: QuestContext) {
+    phase('trap', 'Search for and disable the trap before pulling the lever');
+    for (let attempt = 1; attempt <= 3; attempt++) {
+        const lever = await atLoc(ctx, trap, [91]);
+        if (!lever) {
+            await ctx.sdk.waitForTicks(6);
+            continue;
+        }
+        const search = await ctx.sdk.sendInteractLoc(lever.x, lever.z, 91, 2);
+        if (!await wait(ctx, () => /disable the trap/i.test(dialogText(ctx)))) {
+            if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx);
+            auditEvent('setback', 'ikov-trap-search', { attempt, search });
+            continue;
+        }
+        await continueDialog(ctx);
+        const pull = await ctx.sdk.sendInteractLoc(lever.x, lever.z, 91, 1);
+        await ctx.sdk.waitForTicks(4);
+        auditEvent('check', 'ikov-trap-pull', { search, pull });
+        if (pull.success) return;
+    }
+    throw new Error('Could not disable and pull the Chamber of Fear lever.');
+}
+
+const ammo = (ctx: QuestContext) => count(ctx, iceArrows) +
+    (ctx.sdk.getEquipment().find(item => item.id === iceArrows)?.count ?? 0);
+const arrowBudget = (ctx: QuestContext) => questSkill(ctx, 'Ranged') >= 60 ? 30 : 65;
+const protectedLoadout = (ctx: QuestContext) => questSkill(ctx, 'Prayer') >= 37 &&
+    (ctx.sdk.getPrayerState()?.prayerPoints ?? 0) >= 20;
+
+async function heal(ctx: QuestContext, threshold: number) {
+    const food = ctx.sdk.getInventory().find(foodItem);
+    if (food && player(ctx).hp <= threshold) await ctx.bot.eatFood(food);
+}
+
+async function gatherArrows(ctx: QuestContext, target: number, restock: () => Promise<void>) {
+    await goIceCavern(ctx);
+    phase('ice-arrows', 'Search the six ice cavern chests');
+    let empty = 0;
+    for (let pass = 1; pass <= target; pass++) {
+        const atStart = ammo(ctx);
+        for (const tile of chests) {
+            if (ammo(ctx) >= target) return;
+            const p = player(ctx);
+            if (p.hp <= Math.min(40, Math.ceil(p.maxHp * 0.45)) && !ctx.sdk.getInventory().some(foodItem)) {
+                auditEvent('setback', 'ikov-ice-cavern-resupply', { hp: p.hp, arrows: ammo(ctx), target });
+                await restock();
+                await goIceCavern(ctx);
+                phase('ice-arrows', 'Resume searching the ice cavern chests');
+            }
+            await heal(ctx, Math.ceil(player(ctx).maxHp * 0.65));
+            if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx);
+            const { worldX, worldZ } = player(ctx);
+            if (worldX >= 2745 && worldZ >= 9847 && worldZ <= 9850) {
+                await ctx.sdk.sendWalk(2746, 9846, false);
+                await wait(ctx, () => player(ctx).worldZ < 9847, 4_000);
+            }
+            let chest;
+            try {
+                chest = await atLoc(ctx, tile, [103, 104]);
+            } catch (error) {
+                throwIfExecutionAborted();
+                player(ctx);
+                auditEvent('setback', 'ikov-ice-chest-approach', { tile, pass, reason: String(error) });
+                continue;
+            }
+            if (chest?.id === 103) {
+                await ctx.bot.interactLoc(chest, 1);
+                await wait(ctx, () => ctx.sdk.getNearbyLocs().some(loc => loc.id === 104 && loc.x === tile[0] && loc.z === tile[1]));
+                chest = ctx.sdk.getNearbyLocs().find(loc => loc.id === 104 && loc.x === tile[0] && loc.z === tile[1]);
+            }
+            if (!chest) continue;
+            const before = ammo(ctx);
+            const feedback = Math.max(0, ...(ctx.sdk.getState()?.gameMessages ?? []).map(message => message.observationId ?? message.tick));
+            const action = await ctx.sdk.sendInteractLoc(chest.x, chest.z, chest.id, 1);
+            const searched = action.success && await wait(ctx, () => ammo(ctx) > before ||
+                !!ctx.sdk.getState()?.gameMessages.some(message => (message.observationId ?? message.tick) > feedback &&
+                    /search the chest, but find nothing/i.test(message.text)));
+            if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx);
+            auditEvent(searched ? 'check' : 'setback', 'ikov-ice-chest', {
+                tile, pass, searched, gained: ammo(ctx) - before, remaining: Math.max(0, target - ammo(ctx)), action,
+            });
+        }
+        if (ammo(ctx) >= target) return;
+        if (ammo(ctx) > atStart) empty = 0;
+        else if (++empty >= 3) break;
+    }
+    throw new Error(`The ice cavern yielded ${ammo(ctx)} of ${target} required arrows.`);
+}
+
+async function recoverFiredArrows(ctx: QuestContext) {
+    const piles = (await ctx.sdk.scanGroundItems(5))
+        .filter(item => item.id === iceArrows && item.reachable !== false && item.distance <= 3)
+        .sort((a, b) => b.count - a.count);
+    for (const pile of piles.slice(0, 2)) {
+        const action = await ctx.sdk.sendPickup(pile.x, pile.z, iceArrows);
+        const gained = action.success && await wait(ctx, () => count(ctx, iceArrows) > 0, 2_500);
+        auditEvent(gained ? 'check' : 'setback', 'ikov-recover-fired-arrows', {
+            tile: [pile.x, pile.z], action, recovered: count(ctx, iceArrows),
+        });
+        if (gained) return;
+    }
+}
+
+class WarriorSuppliesDepleted extends Error {
+    constructor(readonly supply: 'food' | 'arrows') {
+        super(`Fire Warrior ${supply} depleted.`);
+    }
+}
+
+async function fight(ctx: QuestContext, id: number, ranged: boolean, won: () => boolean) {
+    const { sdk, bot } = ctx;
+    const life = player(ctx).lifeId;
+    if (!await wait(ctx, () => won() || !!availableQuestTarget(sdk.getState()!, id), 15_000)) {
+        throw new Error(`Quest target ${id} is absent or occupied.`);
+    }
+    if (won()) return;
+    const target = availableQuestTarget(sdk.getState()!, id);
+    if (!target) throw new Error(`Quest target ${id} disappeared before combat.`);
+    let lastAttack = -100;
+    for (let tick = 0; tick < 500; tick++) {
+        if (won()) return;
+        const p = player(ctx);
+        if (p.lifeId !== life) throw new Error(`The character lost its life fighting NPC ${id}.`);
+        const state = sdk.getState()!;
+        const npc = state.nearbyNpcs.find(entry => entry.index === target.index && entry.id === id);
+        if (!npc || npc.hp === 0) {
+            await sdk.waitForTicks(3);
+            return;
+        }
+        if (ranged && p.hp <= Math.min(p.maxHp - 1, 35) && !sdk.getInventory().some(foodItem)) {
+            throw new WarriorSuppliesDepleted('food');
+        }
+        await heal(ctx, Math.ceil(p.maxHp * 0.6));
+        if (ranged && !sdk.getEquipment().some(entry => entry.id === iceArrows && entry.count > 0)) {
+            if (!count(ctx, iceArrows)) await recoverFiredArrows(ctx);
+            if (!count(ctx, iceArrows)) throw new WarriorSuppliesDepleted('arrows');
+            await equip(ctx, [iceArrows]);
+        }
+        if (state.tick - lastAttack >= 6 && (p.combat.targetIndex !== npc.index || !p.combat.inCombat)) {
+            lastAttack = state.tick;
+            const attack = await bot.attack(npc, 3_000);
+            auditEvent('check', 'ikov-attack', { id, index: npc.index, ranged, attack });
+        }
+        await sdk.waitForTicks(1);
+    }
+    throw new Error(`Temple of Ikov could not confirm the defeat of NPC ${id}.`);
+}
+
+async function approachWarrior(ctx: QuestContext, requiredArrows = arrowBudget(ctx)) {
+    const extra = !protectedLoadout(ctx);
+    async function restock() {
+        await leaveTemple(ctx);
+        await stockWarriorFood(ctx, extra);
+        await enter(ctx);
+    }
+    const needsFood = () => player(ctx).hp < Math.ceil(player(ctx).maxHp * 0.9) ||
+        ctx.sdk.getInventory().filter(foodItem).length < (extra ? 15 : 4);
+    if (needsFood() && (player(ctx).hp < 40 || ammo(ctx) >= requiredArrows)) await restock();
+    if (ammo(ctx) < requiredArrows) {
+        await leaveWarriorPassage(ctx);
+        if (!inIceCavern(ctx) && player(ctx).worldZ < 9815) await getBoots(ctx);
+        await gatherArrows(ctx, requiredArrows, restock);
+    }
+    if (needsFood()) await restock();
+    if (!pastTrapDoor(ctx)) {
+        await openFear(ctx);
+        await armTrap(ctx);
+        await crossDoor(ctx, [2648, 9857], trapDoor, 92, [2648, 9858]);
+    }
+}
+
+async function defeatWarrior(ctx: QuestContext) {
+    await approachWarrior(ctx);
+    for (let trip = 0; ; trip++) {
+        phase('fire-warrior', 'Defeat the Fire Warrior of Lesarkus with ice arrows');
+        const usable = bows.filter(bow => bow.ranged <= questSkill(ctx, 'Ranged'));
+        await equip(ctx, usable.map(bow => bow.id));
+        await equip(ctx, [iceArrows]);
+        const combat = ctx.sdk.getState()?.combatStyle;
+        const rapid = combat?.styles.find(style => style.type === 'Rapid');
+        if (rapid && combat?.currentStyle !== rapid.index) {
+            const action = await ctx.sdk.sendSetCombatStyle(rapid.index);
+            const confirmed = action.success && await wait(ctx, () => ctx.sdk.getState()?.combatStyle?.currentStyle === rapid.index);
+            auditEvent(confirmed ? 'check' : 'setback', 'ikov-rapid-style', { action, confirmed });
+        }
+        await walk(ctx, 2646, 9869, 0);
+        try {
+            await withQuestProtection(ctx, ['protect_from_magic'], async () => {
+                if (!ctx.sdk.getNearbyNpcs().some(npc => npc.id === 277 && npc.hp !== 0)) {
+                    const door = await atLoc(ctx, fireDoor, [93]);
+                    if (!door) throw new Error('The Fire Warrior door is missing.');
+                    await ctx.sdk.sendInteractLoc(door.x, door.z, door.id, 1);
+                }
+                await fight(ctx, 277, true, () => false);
+            });
+        } catch (error) {
+            throwIfExecutionAborted();
+            if (!(error instanceof WarriorSuppliesDepleted)) throw error;
+            auditEvent('setback', 'ikov-fight-retreat', { supply: error.supply, trip: trip + 1, hp: player(ctx).hp, arrows: ammo(ctx) });
+            await walk(ctx, 2648, 9858, 0);
+            if (await progress(ctx) === 'warrior-defeated') return;
+            if (trip >= 2) throw new Error(`Fire Warrior supplies exhausted after ${trip} resupply trips.`, { cause: error });
+            await approachWarrior(ctx, error.supply === 'arrows' ? arrowBudget(ctx) : Math.min(25, arrowBudget(ctx)));
+            continue;
+        }
+        if (await progress(ctx) === 'temple') throw new Error('The journal did not confirm the Fire Warrior kill.');
+        return;
+    }
+}
+
+async function winelda(ctx: QuestContext, stage: Progress) {
+    if (guardianSide(ctx)) return;
+    phase('winelda', 'Pay Winelda and confirm the lava teleport');
+    if (!pastTrapDoor(ctx)) {
+        await openFear(ctx);
+        await crossDoor(ctx, [2648, 9857], trapDoor, 92, [2648, 9858]);
+    }
+    if (player(ctx).worldZ < 9871) await crossDoor(ctx, [2646, 9870], fireDoor, 93, [2646, 9871]);
+    if (player(ctx).worldZ <= 9872) {
+        await ctx.sdk.sendWalk(2647, 9873, false);
+        if (!await wait(ctx, () => player(ctx).worldZ >= 9873, 4_000)) {
+            throw new Error('Could not leave the Fire Warrior doorway toward Winelda.');
+        }
+    }
+    await walk(ctx, 2655, 9875, 2);
+    if (stage === 'warrior-defeated') await speak(ctx, [276], [/^yes i do/i]);
+    const before = count(ctx, roots);
+    const owesRoots = stage === 'warrior-defeated' || stage === 'roots-requested';
+    if (owesRoots && before < 20) throw new Error('Winelda requires 20 unnoted limpwurt roots.');
+    for (let attempt = 1; attempt <= 3; attempt++) {
+        if (!guardianSide(ctx)) await speak(ctx, [276]);
+        if (!await wait(ctx, () => guardianSide(ctx), 9_000)) continue;
+        await ctx.sdk.waitForTicks(4);
+        const after = count(ctx, roots);
+        auditEvent('check', 'ikov-winelda-landing', { before, after, afterState: auditFrame(ctx.sdk.getState()) });
+        if (owesRoots && before - after !== 20) throw new Error('Winelda teleported without the expected 20-root payment.');
+        return;
+    }
+    throw new Error('Winelda’s lava teleport did not land.');
+}
+
+async function collectKey(ctx: QuestContext) {
+    if (has(ctx, shinyKey)) return;
+    phase('shiny-key', 'Collect the shiny key for the temple exit');
+    await withQuestProtection(ctx, ['protect_from_melee'], async () => {
+        await walk(ctx, 2659, 9884, 1);
+        await walk(ctx, 2632, 9885, 1);
+        await pickup(ctx, shinyKey, [2628, 9859]);
+    });
+}
+
+async function guardian(ctx: QuestContext, stage: Progress) {
+    phase('guardian', 'Get the Armadyl pendant from a Guardian');
+    const pendant = ctx.sdk.getEquipment().find(item => item.id === lucienPendant);
+    if (pendant) {
+        const removed = await ctx.bot.unequipItem(pendant);
+        if (!removed.success) throw new Error(removed.message);
+    }
+    if (has(ctx, armadylPendant)) return;
+    await crossDoor(ctx, [2643, 9892], secretDoor, 1586, [2643, 9893]);
+    await walk(ctx, 2639, 9899, 3);
+    await speak(ctx, [274, 275], stage === 'armadyl' ? [] : guardianOptions);
+    if (!await wait(ctx, () => has(ctx, armadylPendant))) throw new Error('The Guardian did not hand over the Armadyl pendant.');
+    if (await progress(ctx) !== 'armadyl') throw new Error('The journal did not confirm the Armadyl allegiance.');
+}
+
+async function finish(ctx: QuestContext, lucienSide: boolean) {
+    phase('finish', lucienSide ? 'Deliver the staff to Lucien' : 'Wear the Armadyl pendant and defeat Lucien');
+    const p = player(ctx);
+    if (p.worldX < 3173 || p.worldX > 3180 || p.worldZ < 3473 || p.worldZ > 3480) {
+        await travel(ctx, 3176, 3482, 2);
+        await crossDoor(ctx, [3176, 3482], [3176, 3481], 102, [3176, 3480]);
+    }
+    await walk(ctx, 3176, 3476, 3);
+    if (lucienSide) {
+        await speak(ctx, [272], [/^yes! here it is/i]);
+        return;
+    }
+    await equip(ctx, [armadylPendant]);
+    const bow = ctx.sdk.getEquipment().find(item => bows.some(entry => entry.id === item.id));
+    if (bow) {
+        const removed = await ctx.bot.unequipItem(bow);
+        if (!removed.success) throw new Error(removed.message);
+    }
+    const defeated = () => readQuest(ctx, journal) === 'complete' || /you have defeated me for now/i.test(dialogText(ctx));
+    await fight(ctx, 272, false, defeated);
+    if (!await wait(ctx, defeated, 8_000)) throw new Error('Lucien’s defeat dialogue did not appear.');
+    if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx);
+}
+
+await runToolkitQuest('Temple of Ikov', journal, async ctx => {
+    phase('preflight', 'Check Temple of Ikov requirements and journal');
+    for (const [skill, minimum] of [['Thieving', 42], ['Ranged', 40], ['Hitpoints', 20]] as const) {
+        const level = questSkill(ctx, skill);
+        if (level < minimum) throw new Error(`Temple of Ikov needs ${minimum} ${skill} for this route. Current level: ${level}.`);
+    }
+    let stage = await progress(ctx);
+    if (has(ctx, staff) || (stage === 'armadyl' && has(ctx, armadylPendant))) {
+        await leaveTemple(ctx);
+        await finish(ctx, has(ctx, staff));
+        return;
+    }
+    const beforeWarrior = stage === 'start' || stage === 'temple';
+    const needsRoots = (beforeWarrior && protectedLoadout(ctx)) || stage === 'warrior-defeated' || stage === 'roots-requested';
+    await ensureIkovSupplies(ctx, { beforeWarrior, needsRoots, leaveTemple: () => leaveTemple(ctx) });
+    if (stage === 'start' || (beforeWarrior && !has(ctx, lucienPendant))) {
+        await leaveTemple(ctx);
+        await startWithLucien(ctx);
+    }
+    await enter(ctx);
+    await leaveTrapPit(ctx);
+    if (beforeWarrior) {
+        await equip(ctx, [lucienPendant]);
+        await equip(ctx, bows.filter(bow => bow.ranged <= questSkill(ctx, 'Ranged')).map(bow => bow.id));
+        await defeatWarrior(ctx);
+        stage = await progress(ctx);
+        if (count(ctx, roots) < 20) {
+            await ensureIkovSupplies(ctx, { beforeWarrior: false, needsRoots: true, leaveTemple: () => leaveTemple(ctx) });
+            await enter(ctx);
+        }
+    }
+    await winelda(ctx, stage);
+    await collectKey(ctx);
+    await guardian(ctx, stage);
+    await leaveTemple(ctx);
+    await finish(ctx, false);
+}, 5_400_000);

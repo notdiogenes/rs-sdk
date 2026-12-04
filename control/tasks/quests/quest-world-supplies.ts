@@ -3,7 +3,8 @@ import { questFood } from './quest-combat';
 import { buyQuestSupply, groundItem, prepareQuestStep, questPhase, travel, walk, type QuestContext, type QuestStepSupplies } from './shared';
 import { toolkitLoc } from './toolkit-quest';
 
-export async function ensureQuestCoins(ctx: QuestContext, target: number, bank: QuestStepSupplies = {}) {
+export async function ensureQuestCoins(ctx: QuestContext, target: number, bank: QuestStepSupplies = {},
+    nearbySpots: readonly (readonly [number, number])[] = []) {
     const { bot, sdk } = ctx;
     const held = () => sdk.countInventoryItems(/^coins$/i);
     if (held() >= target) return;
@@ -12,7 +13,7 @@ export async function ensureQuestCoins(ctx: QuestContext, target: number, bank: 
     questPhase('quest-earn-coins', { target, carried: held() }, `Earning ${target} coins for quest supplies`);
     const life = sdk.getState()!.player!.lifeId;
     const origin = sdk.getState()!.player!;
-    const spots = [[3217, 3226], [3278, 3187], [3017, 3238], [3237, 3398]] as const;
+    const spots = [...nearbySpots, [3217, 3226], [3278, 3187], [3017, 3238], [3237, 3398]] as const;
     const distance = ([x, z]: readonly [number, number]) => Math.max(Math.abs(origin.worldX - x), Math.abs(origin.worldZ - z));
     let last = 'No pickpocket target nearby';
     for (const [x, z] of [...spots].sort((a, b) => distance(a) - distance(b))) {
