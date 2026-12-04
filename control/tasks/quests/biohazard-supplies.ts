@@ -16,14 +16,20 @@ export function biohazardRobesReady({ sdk }: QuestContext) {
     return robes.every(([id]) => sdk.getInventory().some(item => item.id === id) || sdk.getEquipment().some(item => item.id === id));
 }
 
-function keepQuestItems(ctx: QuestContext) {
-    const names = ctx.sdk.getInventory().filter(item => questItems.has(item.id)).map(item => itemNamed(item.name).source);
+function keepQuestItems(ctx: QuestContext, keepCakes = false) {
+    const names = ctx.sdk.getInventory()
+        .filter(item => questItems.has(item.id) || (keepCakes && item.id === cakesId))
+        .map(item => itemNamed(item.name).source);
     return new RegExp(names.length ? names.join('|') : '(?!)', 'i');
 }
 
-export async function makeBiohazardRoom(ctx: QuestContext, slots: number) {
-    const { x, z } = bankLocations.ardougne;
-    await prepareQuestStep(ctx, { slots, keep: keepQuestItems(ctx), bank: [x, z] });
+export async function makeBiohazardRoom(ctx: QuestContext, slots: number, preserveKit = false) {
+    const inventory = ctx.sdk.getInventory();
+    if (28 - inventory.length >= slots) return;
+    const bank = (ctx.sdk.getState()?.player?.worldX ?? 2615) < 2800 ? bankLocations.ardougne : bankLocations.west;
+    const cakes = inventory.filter(item => item.id === cakesId).length;
+    const keepCakes = preserveKit && cakes < cakeTarget + slots;
+    await prepareQuestStep(ctx, { slots, keep: keepQuestItems(ctx, keepCakes), bank: [bank.x, bank.z] });
 }
 
 export async function prepareBiohazardSupplies(ctx: QuestContext, fight = true) {
