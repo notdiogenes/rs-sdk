@@ -48,15 +48,15 @@ async function earnSupplyCoins(ctx: QuestContext, target: number) {
             await travel(ctx, 2657, 3310, 4);
             questPhase('upass-market-coins', { target, carried: coins() }, 'Pickpocketing for Underground Pass supplies');
             const thieves = questSkill(ctx, 'Thieving') >= 55 ? [23, 26, 32] : [32];
-            let misses = 0;
-            for (let attempt = 0; coins() < target && attempt < 100 && misses < 8; attempt++) {
+            for (let misses = 0; coins() < target && misses < 8;) {
                 if (position(ctx).hp <= 20) {
                     const meal = ctx.sdk.findInventoryItem(food);
                     if (!meal) break;
                     await ctx.bot.eatFood(meal);
                 }
-                const npc = ctx.sdk.getNearbyNpcs().find(npc => thieves.includes(npc.id) && npc.reachable !== false &&
-                    npc.optionsWithIndex.some(option => /^pickpocket$/i.test(option.text)));
+                const npc = ctx.sdk.getNearbyNpcs().filter(npc => thieves.includes(npc.id) && npc.reachable !== false &&
+                    npc.optionsWithIndex.some(option => /^pickpocket$/i.test(option.text)))
+                    .sort((a, b) => Number(a.id === 32) - Number(b.id === 32) || a.distance - b.distance)[0];
                 const before = coins();
                 if (npc) {
                     const result = await ctx.bot.pickpocketNpc(npc);
@@ -207,6 +207,7 @@ export async function prepareUndergroundPass(ctx: QuestContext) {
     await groundSupply(ctx, kit.spade, /^spade$/i, [[2574, 3331]]);
     await groundSupply(ctx, kit.bucket, /^bucket$/i, [[2766, 3441], [3225, 3294], [3307, 3195]]);
     if (!meleeWeapon(ctx)) {
+        await stockFood(ctx, foodTarget);
         await purchase(ctx, 1315, 1, [training]);
         if (!meleeWeapon(ctx)) await purchase(ctx, 1365, 1, [training]);
     }

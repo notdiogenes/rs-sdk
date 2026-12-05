@@ -332,6 +332,16 @@ async function middlePass(ctx: QuestContext, sealsOffered: boolean) {
     const afterTunnel = () => onComponent(ctx, 0, [2371, 9666]);
     if (!afterBoulder() && !afterTunnel()) {
         if (onComponent(ctx, 0, [2423, 9660])) {
+            const meals = () => ctx.sdk.getInventory().filter(item => food.test(item.name)).length;
+            if (meals() < 6) {
+                await makeRoom(ctx, 4);
+                const before = meals();
+                const tick = ctx.sdk.getState()!.tick;
+                await loc(ctx, 'search-food-crate', [2417, 9658, 3360], () => meals() > before, {
+                    settled: () => ctx.sdk.getState()!.gameMessages.some(message => message.tick > tick &&
+                        /but you find nothing/i.test(message.text)),
+                });
+            }
             const inCell = () => onComponent(ctx, 0, [2393, 9654]);
             await exactWalk(ctx, [2393, 9655]);
             for (let attempt = 0; attempt < 12 && !inCell(); attempt++) {
