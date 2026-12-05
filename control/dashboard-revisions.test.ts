@@ -70,7 +70,7 @@ test('reloads a committed module as a unit, retaining the last compatible policy
     }
 });
 
-test('pins task source and assets until the last task using that revision is released', async () => {
+test('pins source and assets until the last task or shared toolkit planner releases that revision', async () => {
     const repo = fixture();
     try {
         repo.git('init', '-q');
@@ -80,6 +80,7 @@ test('pins task source and assets until the last task using that revision is rel
         repo.put('control/tasks/work.ts', script);
         repo.put('control/dashboard-enrollment.json', '{}');
         repo.put('sdk/input.ts', "export const version = 'first';");
+        repo.put('sdk/navgrid/planner-service.ts', "import { version } from '../input'; console.log(version);");
         repo.put('server/vendor/rsmod-pathfinder/file.js', '');
         repo.put('server/content/pack/loc.pack', '7=test_stairs\n');
         repo.put('server/content/scripts/area/config/test.loc', '[test_stairs]\nwidth=2\nforceapproach=north\n');
@@ -88,6 +89,7 @@ test('pins task source and assets until the last task using that revision is rel
         const first = repo.commit('First');
         const old = await repo.revisions.pinTask(first, 'work.ts');
         const same = await repo.revisions.pinTask(first, 'work.ts');
+        const planner = await repo.revisions.pinToolkitPlanner(first);
         expect(old.path).toBe(same.path);
         expect(old.sha).toBe(createHash('sha256').update(script).digest('hex'));
         expect(await Bun.file(join(dirname(old.path), '../dashboard-enrollment.json')).exists()).toBe(false);
@@ -108,7 +110,11 @@ test('pins task source and assets until the last task using that revision is rel
         expect(scriptOutput(next.path)).toBe('second new asset');
         await same.release();
         await same.release();
+        expect(await Bun.file(old.path).exists()).toBe(true);
+        expect(scriptOutput(planner.path)).toBe('first');
+        await planner.release();
         expect(await Bun.file(old.path).exists()).toBe(false);
+        expect(await Bun.file(planner.path).exists()).toBe(false);
         expect(await Bun.file(next.path).exists()).toBe(true);
         await next.release();
         expect(await Bun.file(next.path).exists()).toBe(false);

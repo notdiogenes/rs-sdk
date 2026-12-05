@@ -6,6 +6,7 @@ import * as builtInPolicy from './dashboard-task-policy';
 import { isTaskPolicy, type DashboardTaskPolicy, type DashboardWorkerUpdates } from './dashboard-task-policy-contract';
 import type { MonitorProcess } from './dashboard-monitor';
 import { bunPathfinder, pathfinderHealthy, selectPathfinder } from './dashboard-pathfinder';
+import { dashboardToolkitPlanner } from './dashboard-toolkit-planner';
 import { dashboardRuntimeHandler, dashboardRuntimeOperations } from './dashboard-runtime-api';
 
 const [botsDir, configDir, socket, mode] = process.argv.slice(2);
@@ -18,6 +19,7 @@ const PATHFINDING_START_TIMEOUT = 60_000;
 let pathfindingReady = false;
 let monitoredPathfinder: MonitorProcess | null = null;
 const revisions = dashboardRevisions(import.meta.dir, dirname(socket));
+const toolkit = dashboardToolkitPlanner(join(dirname(socket), 'toolkit.sock'), revisions);
 const legacy = mode === '--runtime' ? undefined : await import('./dashboard-worker-policy');
 const reloadLegacy = legacy && revisions.load('dashboard-worker-policy.ts', legacy.isWorkerPolicy, 'worker policy', legacy);
 const reload = reloadLegacy ?? revisions.load('dashboard-task-policy.ts', isTaskPolicy, 'task policy', builtInPolicy);
@@ -108,6 +110,7 @@ const runtime = await createDashboardRuntime(botsDir, configDir, {
     socket: pathfindingSocket,
     ensureReady: waitForPathfinding,
     monitoredProcess: () => monitoredPathfinder,
+    toolkit,
 }, updates);
 const handle = reloadLegacy ? async (request: Request) => {
     const release = await reloadLegacy();

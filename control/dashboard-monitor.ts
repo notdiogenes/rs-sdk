@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 
 export type MonitorProcess = {
-    kind: 'client' | 'task' | 'pathfinder';
+    kind: 'client' | 'task' | 'pathfinder' | 'toolkit-planner';
     bot: string | null;
     pid: number;
     startedAt: string;

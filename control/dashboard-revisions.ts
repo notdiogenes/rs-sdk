@@ -184,12 +184,7 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
         return createHash('sha256').update(new Uint8Array(await Bun.file(path).arrayBuffer())).digest('hex');
     }
 
-    async function pinTask(revision: string | undefined, script: string): Promise<TaskRelease> {
-        if (!/^[a-z0-9-]+(?:\/[a-z0-9-]+)*\.ts$/.test(script)) throw new Error('Invalid Fleet Desk task script.');
-        if (revision === undefined) {
-            const path = join(source, 'tasks', script);
-            return { revision, path, sha: await taskHash(path), async release() {} };
-        }
+    async function pinSnapshot(revision: string, filename: string) {
         if (!commitHash.test(revision)) throw new Error('Invalid Fleet Desk task revision.');
         const commit = revision;
         let snapshot = snapshots.get(commit);
@@ -209,13 +204,24 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
             if (directory) await rm(directory, { recursive: true, force: true });
         }
         try {
-            const path = join(await pinned.directory, 'control', 'tasks', script);
-            return { revision, path, sha: await taskHash(path), release };
+            return { path: join(await pinned.directory, filename), release };
         } catch (error) {
             await release();
             throw error;
         }
     }
 
-    return { head, load, pinTask, changedPaths };
+    async function pinTask(revision: string | undefined, script: string): Promise<TaskRelease> {
+        if (!/^[a-z0-9-]+(?:\/[a-z0-9-]+)*\.ts$/.test(script)) throw new Error('Invalid Fleet Desk task script.');
+        if (revision === undefined) {
+            const path = join(source, 'tasks', script);
+            return { revision, path, sha: await taskHash(path), async release() {} };
+        }
+        const pin = await pinSnapshot(revision, join('control', 'tasks', script));
+        try { return { ...pin, revision, sha: await taskHash(pin.path) }; }
+        catch (error) { await pin.release(); throw error; }
+    }
+
+    return { head, load, pinTask, changedPaths,
+        pinToolkitPlanner: (revision: string) => pinSnapshot(revision, 'sdk/navgrid/planner-service.ts') };
 }

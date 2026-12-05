@@ -94,7 +94,7 @@ test('only process-owner changes match the worker restart condition after activa
 
         update('dashboard-plan-runner.ts');
         expect(worker('changed')).toBe(0);
-        for (const path of ['dashboard-runtime-pools.ts', 'runtime-task-host.ts', 'runtime-task-worker.ts']) {
+        for (const path of ['dashboard-runtime-pools.ts', 'runtime-task-host.ts', 'runtime-task-worker.ts', 'dashboard-toolkit-planner.ts']) {
             expect(worker('record')).toBe(0);
             update(path);
             expect(worker('changed')).toBe(0);

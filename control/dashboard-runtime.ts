@@ -94,8 +94,11 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         processes.push(...pools.monitoredProcesses());
         const shared = pathfinding?.monitoredProcess?.();
         if (shared) processes.push(shared);
+        const toolkit = pathfinding?.toolkit?.monitoredProcess();
+        if (toolkit) processes.push(toolkit);
         return processes;
-    }, () => managedWorkers().reduce((count, worker) => count + worker.livePlannerWorkers(), 0));
+    }, () => managedWorkers().reduce((count, worker) => count + worker.livePlannerWorkers(),
+        pathfinding?.toolkit?.monitoredProcess() ? 1 : 0));
     const botRoster = dashboardRoster(botsDir, runtimeDir);
     const plans = createPlanManager(runtimeDir, planBackend, updates);
     const recordActivity = dashboardLastActivity(runtimeDir);
@@ -635,6 +638,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
     const collectInBackground = () => void refreshSnapshot().catch(() => console.error('Dashboard bot sample failed'));
     collectInBackground();
     monitor.start();
+    await pathfinding?.toolkit?.prepare();
     plans.restore(manualControlEnabled);
     setInterval(() => {
         try { audit.prune(); } catch { console.error('Activity audit retention check failed'); }
@@ -651,7 +655,8 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         },
         controlMode: { current: controlModes.current, set: setControlMode, activity: handleAgentActivity },
         commands: { supportsTravel: true, latest: commands.latest, busy: commands.busy, list: commands.list, runNow: commands.runNow, submit: submitCommand },
-        botProfile, botRoster, plans, demo, sessions, monitor, managedWorkers, inventory, inventoryController, equipment,
+        botProfile, botRoster, plans, demo, sessions, monitor, inventory, inventoryController, equipment,
+        managedWorkers: () => [...managedWorkers(), ...(pathfinding?.toolkit ? [pathfinding.toolkit] : [])],
         parseInventoryCommand, recordStats, botDiagnostics, diagnostics, dashboardQuestPoints, handleBotActivity, updateSource: updates,
         standaloneUpdates: {
             list: () => managedWorkers().flatMap(worker => {

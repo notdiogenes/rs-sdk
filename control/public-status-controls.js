@@ -2481,14 +2481,16 @@
         timeZone: controlsScript.dataset.timeZone, hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit',
     });
     const monitorTimestamp = at => `${monitorClock.format(at)}.${String(at % 1000).padStart(3, '0')}`;
-    const monitorLabels = { client: 'Lite client', task: 'SDK task', pathfinder: 'Pathfinder', all: 'All bots' };
-    const monitorColors = { client: '#a6d185', task: '#e1b56b', pathfinder: '#91badd', all: '#a6d185' };
-    const monitorKinds = ['client', 'task', 'pathfinder'];
+    const monitorLabels = { client: 'Lite client', task: 'SDK task', pathfinder: 'Pathfinder', 'toolkit-planner': 'Toolkit route planner', all: 'All bots' };
+    const monitorColors = { client: '#a6d185', task: '#e1b56b', pathfinder: '#91badd', 'toolkit-planner': '#c6a7df', all: '#a6d185' };
+    const monitorKinds = ['client', 'task', 'pathfinder', 'toolkit-planner'];
     const monitorBotKey = bot => `bot:${bot}`;
     const monitorBots = process => process.bots ?? (process.bot ? [process.bot] : []);
     const monitorKey = process => process.kind === 'pathfinder' ? 'shared'
-        : process.groupName ? `group:${process.groupName}` : monitorBotKey(process.bot);
-    const monitorGroup = key => key === 'shared' ? 'Shared pathfinder' : key.slice(key.indexOf(':') + 1);
+        : process.kind === 'toolkit-planner' ? 'toolkit'
+            : process.groupName ? `group:${process.groupName}` : monitorBotKey(process.bot);
+    const monitorGroup = key => key === 'shared' ? 'Shared pathfinder'
+        : key === 'toolkit' ? 'Shared toolkit planner' : key.slice(key.indexOf(':') + 1);
     const monitorProcessLabel = (kind, shared) => shared ? `Shared ${monitorLabels[kind]}` : monitorLabels[kind];
     const monitorRss = bytes => Number.isFinite(bytes) ? `${num.format(Math.round(bytes / 1048576))} MiB` : '—';
     const monitorCpu = percent => Number.isFinite(percent) ? `${percent.toFixed(1)}%` : '—';
@@ -2517,7 +2519,7 @@
     }
 
     function renderMonitorSummary(processes) {
-        const bots = processes.filter(process => process.kind !== 'pathfinder');
+        const bots = processes.filter(process => process.kind === 'client' || process.kind === 'task');
         const shared = processes.find(process => process.kind === 'pathfinder');
         const clients = bots.filter(process => process.kind === 'client').length;
         const tasks = bots.length - clients;
@@ -2593,6 +2595,7 @@
         for (const rows of [processes, ...(monitorData?.history ?? []).map(sample => sample.processes)]) {
             for (const process of rows) {
                 if (process.kind === 'pathfinder') keys.add('shared');
+                else if (process.kind === 'toolkit-planner') keys.add('toolkit');
                 else for (const bot of monitorBots(process)) keys.add(monitorBotKey(bot));
             }
         }
@@ -2659,7 +2662,8 @@
         const samples = (monitorData?.history ?? []).filter(sample => sample.at >= start && sample.at <= end);
         const selection = monitorSubject.value;
         monitorOverlay.disabled = selection === 'shared' || monitorPathfinderOption.disabled;
-        const series = selection === 'shared' ? ['pathfinder'] : selection === 'all' ? ['all'] : ['client', 'task'];
+        const series = selection === 'shared' ? ['pathfinder'] : selection === 'toolkit' ? ['toolkit-planner']
+            : selection === 'all' ? ['all'] : ['client', 'task'];
         if (!monitorOverlay.disabled && monitorOverlay.checked) series.push('pathfinder');
         const kinds = series.filter(kind => samples.some(sample => monitorReading(sample, kind)));
         const readings = samples.map(sample => kinds.map(kind => monitorReading(sample, kind)));
@@ -2670,7 +2674,8 @@
         const subject = selected?.getAttribute('aria-label') ?? selected?.textContent;
         monitorCanvas.setAttribute('aria-label', kinds.length ? `${chartName} history for ${subject}` : `${chartName} history, no samples`);
         const events = (monitorData?.events ?? []).filter(event => event.at >= start && event.at <= end &&
-            (selection === 'shared' || selection === 'all' || `bot:${event.bot}` === selection));
+            (selection === 'shared' || selection === 'all' || `bot:${event.bot}` === selection ||
+                (selection === 'toolkit' && event.bot === monitorGroup('toolkit'))));
         const plannerStarts = events.filter(event => event.kind === 'planner-start');
         const bankTrips = monitorBankTrips(events);
         monitorField('legend').innerHTML = kinds.map((kind, index) => {

@@ -556,6 +556,21 @@ and the process RSS before and after the request. For pooled tasks that RSS
 covers the entire SDK process. Planner events are recorded by the revision
 the task is running.
 
+### Shared toolkit route planner
+
+The Fleet Desk runtime starts one Bun toolkit planner and warms its collision
+and reachability data before restoring saved tasks. Find **Shared toolkit
+planner** in Monitor for its own PID, CPU, RSS, and cold-start marker. The
+runtime journal records the planner's startup duration, peak RSS, and RSS when
+it starts listening. The runtime restarts the child if it exits.
+
+Compatible tasks submit routes to the private `toolkit.sock` socket and keep
+their own transport, teleport, and route options. Requests use one search
+thread. Audit's `toolkit-planner-shared-route` event records the planner PID,
+queue time and search time. Standalone SDK scripts and tasks pinned to a
+different planner or map release still use their own planner. Activate a new
+shared planner release with **Updates → Restart bot runtime**.
+
 ### Shared pathfinder
 
 Fleet Desk starts one native Rust pathfinder for the fleet. The Linux x64 and

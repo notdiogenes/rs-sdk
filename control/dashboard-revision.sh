@@ -30,7 +30,8 @@ case "$role" in
         # belong here. The worker reloads plan policy and starts task scripts
         # from the selected release on demand.
         files=(
-            "$source_dir/dashboard-worker.ts" "$source_dir/dashboard-pathfinder.ts" "$source_dir/dashboard-runtime.ts" "$source_dir/dashboard-monitor.ts"
+            "$source_dir/dashboard-worker.ts" "$source_dir/dashboard-pathfinder.ts" "$source_dir/dashboard-toolkit-planner.ts"
+            "$source_dir/dashboard-runtime.ts" "$source_dir/dashboard-monitor.ts"
             "$source_dir/dashboard-runtime-api.ts" "$source_dir/dashboard-runtime-transport.ts"
             "$source_dir/dashboard-task-policy-contract.ts"
             "$source_dir/dashboard-task-activity.ts" "$source_dir/dashboard-revisions.ts"
@@ -71,6 +72,13 @@ case "$role" in
         files+=("$source_dir/../server/vendor/native-pathfinder/manifest.json" "$native_dir/Cargo.toml" "$native_dir/Cargo.lock")
         while IFS= read -r -d '' input; do files+=("$input"); done < <(
             find -L "$native_dir/src" -type f -print0 | LC_ALL=C sort -z
+        )
+        files+=("$source_dir/../server/content/pack/loc.pack")
+        while IFS= read -r -d '' input; do files+=("$input"); done < <(
+            find -L "$source_dir/../sdk/navgrid" -maxdepth 1 -type f ! -name '*.test.ts' -print0 | LC_ALL=C sort -z
+        )
+        while IFS= read -r -d '' input; do files+=("$input"); done < <(
+            find -L "$source_dir/../server/content/scripts" -type f -name '*.loc' -print0 | LC_ALL=C sort -z
         )
         ;;
     *) exit 2 ;;

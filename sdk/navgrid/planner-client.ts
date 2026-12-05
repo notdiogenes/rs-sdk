@@ -3,7 +3,13 @@ import { auditEnabled, auditEvent } from '../audit-trace';
 import type { Coord, Leg, PlanOpts } from './levels';
 
 export type RouteRequest = { id: number; from: Coord; to: Coord; opts: PlanOpts };
-export type RouteReply = { id: number; plan: Leg[] | null; error?: string; reason?: 'search_budget_exhausted' | 'route_search_unavailable' };
+export type RouteReply = {
+    id: number;
+    plan: Leg[] | null;
+    error?: string;
+    reason?: 'search_budget_exhausted' | 'route_search_unavailable';
+    shared?: { pid: number; queueMs: number; searchMs: number };
+};
 
 let worker: Worker | undefined;
 let nextId = 0;
@@ -27,9 +33,57 @@ function plannerWorker(plannerId: number): Worker {
     return current;
 }
 
+async function requestSharedRoute(socket: string, query: RouteRequest, signal?: AbortSignal): Promise<RouteReply> {
+    const { id, from, to, opts } = query;
+    const queuedAt = Date.now();
+    const queueBudgetMs = 30_000;
+    const deadline = AbortSignal.timeout((opts.maxMs ?? 8000) + queueBudgetMs + 4000);
+    const navTravel = process.env.NAV_TRAVEL?.toLowerCase();
+    const graph = process.env.NAV_GRAPH;
+    const teleports = opts.teleports;
+    const routeOpts: PlanOpts = {
+        ...opts,
+        graph: opts.graph ?? (graph === 'v3' || graph === 'v2' ? graph : 'base'),
+        reachGate: opts.reachGate ?? process.env.NAV_REACH_GATE === '1',
+        travel: navTravel === '0' || navTravel === 'false' || navTravel === 'off' ? false : opts.travel,
+        teleports: teleports && {
+            ...teleports,
+            inv: teleports.inv instanceof Map ? Object.fromEntries(teleports.inv) : teleports.inv,
+            deny: teleports.deny && Array.from(teleports.deny),
+            only: teleports.only && Array.from(teleports.only),
+        },
+    };
+    try {
+        const response = await fetch('http://toolkit-planner/route', {
+            unix: socket, method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, from, to, opts: routeOpts, queuedAt, queueDeadline: queuedAt + queueBudgetMs }),
+            signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
+        });
+        if (!response.ok) {
+            await response.body?.cancel();
+            throw new Error(`HTTP ${response.status}`);
+        }
+        const result = await response.json() as RouteReply;
+        if (result.id !== id) throw new Error('Mismatched toolkit planner response');
+        if (auditEnabled) auditEvent('task-event', 'toolkit-planner-shared-route', {
+            route: { from, to }, outcome: result.error ? 'error' : 'replied', reason: result.reason,
+            elapsedMs: Date.now() - queuedAt, plannerPid: result.shared?.pid,
+            queueMs: result.shared?.queueMs, searchMs: result.shared?.searchMs,
+        });
+        return result;
+    } catch {
+        if (signal?.aborted) return { id, plan: null };
+        return { id, plan: null, reason: 'route_search_unavailable', error: deadline.aborted
+            ? 'The shared toolkit planner did not reply within its request window.'
+            : 'The shared toolkit planner is unavailable.' };
+    }
+}
+
 export function requestToolkitRoute(from: Coord, to: Coord, opts: PlanOpts, signal?: AbortSignal): Promise<RouteReply> {
     const id = ++nextId;
     if (signal?.aborted) return Promise.resolve({ id, plan: null });
+    const socket = process.env.RS_TOOLKIT_PLANNER_SOCKET;
+    if (socket) return requestSharedRoute(socket, { id, from, to, opts }, signal);
     const cold = !worker;
     const trace = cold && auditEnabled ? {
         plannerId: id, route: { from, to }, startedAt: performance.now(),

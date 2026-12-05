@@ -96,6 +96,7 @@ export type DashboardPathfinding = {
     socket: string;
     ensureReady(): Promise<void>;
     monitoredProcess?(): MonitorProcess | null;
+    toolkit?: ReturnType<typeof import('./dashboard-toolkit-planner').dashboardToolkitPlanner>;
 };
 
 export type DashboardRuntimePlacement = {
@@ -408,6 +409,10 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         try {
             const scriptSha = pinned?.sha ?? (audit ? await Bun.file(script).arrayBuffer()
                 .then(bytes => createHash('sha256').update(new Uint8Array(bytes)).digest('hex')).catch(() => null) : null);
+            const toolkitSocket = await pathfinding?.toolkit?.socketFor(launchRevision).catch(error => {
+                console.error('[fleet-toolkit-planner] Could not compare task and planner releases. Using the pinned task planner.', error);
+                return undefined;
+            });
             checkLaunch?.();
             let group = runtime?.assignment(bot) ?? null;
             requireCurrentClient(activeClient, epoch);
@@ -425,6 +430,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 ...process.env, ...activityEnv, BOT_USERNAME: credentials.username, PASSWORD: credentials.password,
                 SERVER: 'rs-sdk.maxbittker.com', SHOW_CHAT: 'false', GATEWAY_DIRECT: 'false',
                 ...(pathfinding && { RS_PATHFINDING_SOCKET: pathfinding.socket }),
+                ...(pathfinding?.toolkit && { RS_TOOLKIT_PLANNER_SOCKET: toolkitSocket }),
                 RS_ACTIVITY: name, RS_ACTIVITY_AUDIT: auditId ? '1' : '0', RS_PLANNED: planned ? '1' : '0',
             };
             child = group?.mode === 'client-and-task' && runtime
