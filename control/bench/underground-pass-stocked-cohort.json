@@ -137,7 +137,7 @@
     "control/tasks/quests/underground-pass-route.ts": "568cf7b18740e6091900da32b16f7d521c5c365ebd2844c89165b0cb8a0d8b2a",
     "control/tasks/quests/underground-pass-supplies.ts": "f30ac7e428a482474b4e7bb5678461f5b6ea877c079f2439248eeec2e9ea2f6c"
   },
-  "capturedUtc": "2026-12-05T12:43:42.037817+00:00",
+  "capturedUtc": "2026-12-05T12:44:37.121997+00:00",
   "uninterruptedCompletions": 0,
   "runs": [
     {
@@ -146,17 +146,17 @@
       "plannedOffsetSeconds": 0,
       "status": "running",
       "startUtc": "2026-12-05T12:21:00.398Z",
-      "phase": "upass-iban",
+      "phase": "upass-report-to-lathas",
       "latestState": {
-        "tick": 3417,
+        "tick": 3552,
         "tile": [
-          2482,
-          9607,
+          2566,
+          3310,
           0
         ],
         "hp": 90,
         "questPoints": 4,
-        "modalOpen": true,
+        "modalOpen": false,
         "dialogOpen": false
       },
       "handoffs": {
@@ -543,6 +543,18 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "leave-underground-pass": {
+          "tick": 3469,
+          "tile": [
+            2436,
+            3315,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "pickupEffects": {
@@ -661,7 +673,7 @@
         "shadow"
       ],
       "gridRecoveries": 4,
-      "lastInventoryTick": 3397,
+      "lastInventoryTick": 3549,
       "sharksAtLastInventory": 7,
       "actualOffsetSeconds": 0,
       "initial": {
@@ -734,17 +746,17 @@
       "account": "upassfour2",
       "saveProfile": "upass-four-2",
       "plannedOffsetSeconds": 5,
-      "status": "running",
+      "status": "failed",
       "startUtc": "2026-12-05T12:21:05.321Z",
       "phase": "upass-iban",
       "latestState": {
-        "tick": 3403,
+        "tick": 3513,
         "tile": [
-          2150,
-          4649,
+          2141,
+          4647,
           1
         ],
-        "hp": 73,
+        "hp": 0,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1109,6 +1121,18 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "enter-iban-temple": {
+          "tick": 3478,
+          "tile": [
+            2142,
+            4647,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "pickupEffects": {
@@ -1183,6 +1207,30 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "1035": {
+          "tick": 3429,
+          "tile": [
+            2150,
+            4648,
+            1
+          ],
+          "hp": 74,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1033": {
+          "tick": 3433,
+          "tile": [
+            2150,
+            4648,
+            1
+          ],
+          "hp": 74,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "combatDefeats": {
@@ -1192,7 +1240,8 @@
         "Kalrag": 2570,
         "Othainian": 3045,
         "Doomion": 3134,
-        "Holthion": 3214
+        "Holthion": 3214,
+        "Iban disciple": 3418
       },
       "dollJournalConfirmations": [
         "ashes",
@@ -1202,7 +1251,7 @@
         "shadow"
       ],
       "gridRecoveries": 4,
-      "lastInventoryTick": 3403,
+      "lastInventoryTick": 3513,
       "sharksAtLastInventory": 7,
       "actualOffsetSeconds": 5,
       "initial": {
@@ -1258,18 +1307,303 @@
         "seedSha256": "cf2cf3ef99a367e49af9e17254e3f1b2e1ee70586e7ac102bbf15778e7570455"
       },
       "savedProfile": {
-        "modifiedUtc": "2026-12-05T12:40:53.963375+00:00",
-        "sha256": "752cfcbc8a862f46a98de7e1342d6978fe321be2eb439c5db8e83902681c2cf6",
+        "modifiedUtc": "2026-12-05T12:44:22.395655+00:00",
+        "sha256": "dba83e7ff69cf8027ed37358f7df5188a338cbd8ba82cf09f2fda275f2e81c0e",
         "differsFromSeed": true,
         "tile": [
-          2121,
-          4562,
-          1
+          3221,
+          3220,
+          0
         ],
-        "questVarp161": 7,
-        "questFlagsVarp162": 472370158,
+        "questVarp161": 8,
+        "questFlagsVarp162": 472370174,
         "questPointsVarp101": 4
-      }
+      },
+      "terminal": {
+        "auditOutcome": "failed",
+        "elapsedMs": 1395388,
+        "journal": "in-progress",
+        "rewardItems": {},
+        "state": {
+          "tick": 3513,
+          "tile": [
+            2141,
+            4647,
+            1
+          ],
+          "hp": 0,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "message": "Underground Pass lost the active player.",
+        "recentDispatches": [
+          {
+            "name": "useInventoryItem",
+            "parameters": {
+              "slot": 9,
+              "optionIndex": 1
+            },
+            "message": "Using inventory slot 9",
+            "state": {
+              "tick": 3457,
+              "tile": [
+                2150,
+                4648,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "useInventoryItem",
+            "parameters": {
+              "slot": 9,
+              "optionIndex": 1
+            },
+            "message": "Using inventory slot 9",
+            "state": {
+              "tick": 3462,
+              "tile": [
+                2150,
+                4648,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "useEquipmentItem",
+            "parameters": {
+              "slot": 0,
+              "optionIndex": 1
+            },
+            "message": "Using equipment slot 0",
+            "state": {
+              "tick": 3464,
+              "tile": [
+                2150,
+                4648,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "useEquipmentItem",
+            "parameters": {
+              "slot": 3,
+              "optionIndex": 1
+            },
+            "message": "Using equipment slot 3",
+            "state": {
+              "tick": 3466,
+              "tile": [
+                2150,
+                4648,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "useEquipmentItem",
+            "parameters": {
+              "slot": 9,
+              "optionIndex": 1
+            },
+            "message": "Using equipment slot 9",
+            "state": {
+              "tick": 3468,
+              "tile": [
+                2150,
+                4648,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2146,
+              "z": 4648,
+              "running": true
+            },
+            "message": "Walking to (2146, 4648)",
+            "state": {
+              "tick": 3470,
+              "tile": [
+                2150,
+                4648,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2145,
+              "z": 4647,
+              "running": true
+            },
+            "message": "Walking to (2145, 4647)",
+            "state": {
+              "tick": 3472,
+              "tile": [
+                2148,
+                4648,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "interactLoc",
+            "parameters": {
+              "x": 2143,
+              "z": 4647,
+              "locId": 3334,
+              "optionIndex": 1
+            },
+            "message": "Interacting with loc 3334",
+            "state": {
+              "tick": 3474,
+              "tile": [
+                2145,
+                4647,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2140,
+              "z": 4647,
+              "running": false
+            },
+            "message": "Walking to (2140, 4647)",
+            "state": {
+              "tick": 3483,
+              "tile": [
+                2142,
+                4647,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2138,
+              "z": 4647,
+              "running": false
+            },
+            "message": "Walking to (2138, 4647)",
+            "state": {
+              "tick": 3486,
+              "tile": [
+                2140,
+                4647,
+                1
+              ],
+              "hp": 83,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2138,
+              "z": 4647,
+              "running": false
+            },
+            "message": "Walking to (2138, 4647)",
+            "state": {
+              "tick": 3496,
+              "tile": [
+                2141,
+                4647,
+                1
+              ],
+              "hp": 55,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "useItemOnLoc",
+            "parameters": {
+              "x": 2136,
+              "z": 4647,
+              "locId": 3359,
+              "itemSlot": 10
+            },
+            "message": "Using item on location",
+            "state": {
+              "tick": 3504,
+              "tile": [
+                2138,
+                4647,
+                1
+              ],
+              "hp": 27,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          }
+        ],
+        "liveState": {
+          "tick": 3513,
+          "tile": [
+            2141,
+            4647,
+            1
+          ],
+          "hp": 0,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "liveJournal": "in-progress"
+      },
+      "exitCode": 1,
+      "finishUtc": "2026-12-05T12:44:20.870Z"
     },
     {
       "account": "upassfour3",
@@ -1991,15 +2325,15 @@
       "plannedOffsetSeconds": 15,
       "status": "running",
       "startUtc": "2026-12-05T12:21:15.285Z",
-      "phase": "upass-witch",
+      "phase": "upass-iban",
       "latestState": {
-        "tick": 3411,
+        "tick": 3550,
         "tile": [
-          2136,
-          4577,
+          2159,
+          4644,
           1
         ],
-        "hp": 66,
+        "hp": 68,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -2452,10 +2786,12 @@
       "dollJournalConfirmations": [
         "ashes",
         "blood",
-        "dove"
+        "doll-complete",
+        "dove",
+        "shadow"
       ],
       "gridRecoveries": 6,
-      "lastInventoryTick": 3378,
+      "lastInventoryTick": 3530,
       "sharksAtLastInventory": 5,
       "actualOffsetSeconds": 15,
       "initial": {
