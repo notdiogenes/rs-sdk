@@ -75,7 +75,7 @@ RS_ACTIVITY_AUDIT=1 bun --env-file=bots/<account>/bot.env control/bench/undergro
 RS_ACTIVITY_AUDIT=1 bun --env-file=bots/<account>/bot.env control/bench/underground-pass-preparation.ts verify <account>
 ```
 
-The initial empty-bank run gathered the tools and 14 meals, then reached its 30-minute limit while earning weapon coins. The resumed run started from its saved profile, reclaimed the food, and continued on the extended deadline.
+The initial empty-bank run gathered the tools and 14 meals, then reached its 30-minute limit while earning weapon coins. The resumed run started from its saved profile, reclaimed the food, and continued on the extended deadline. It bought a mithril two-handed sword and reached (2584, 3294, plane 0) with 32 Hitpoints, 14 meals, 407 coins, and the untouched journal. A separate login verified the same loadout from the saved profile.
 
 Use `resume` with the same account after an interrupted preparation run. The resumed leg checks the journal and skills before filling the missing supplies. If the stalls leave a shortfall, the route can buy food from Chadwell in West Ardougne.
 
@@ -84,7 +84,7 @@ The handoff requires a shortbow, at least 15 bronze arrows and 3 ropes, a tinder
 ## Checks
 
 - On candidate `7899017`, all 105 quest tests passed, including the guarded Continue and forced crossing regressions.
-- After the paladin recovery regression was added, all 106 quest tests and the type check for the modified TypeScript files passed.
+- After the paladin recovery regression was added, all 106 quest tests, the repository type check, and the web-client type check passed.
 
 - On recovery candidate `7444f54`, both type checks and all 102 quest tests passed. The full check against the local engine reported 767 passes and one failure in the Fleet Desk Unix socket test with `EPERM`.
 - `bun test control/tasks/quests` returned 102 passes.
