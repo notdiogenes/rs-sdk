@@ -137,7 +137,7 @@
     "control/tasks/quests/underground-pass-route.ts": "568cf7b18740e6091900da32b16f7d521c5c365ebd2844c89165b0cb8a0d8b2a",
     "control/tasks/quests/underground-pass-supplies.ts": "f30ac7e428a482474b4e7bb5678461f5b6ea877c079f2439248eeec2e9ea2f6c"
   },
-  "capturedUtc": "2026-12-05T12:26:23.766336+00:00",
+  "capturedUtc": "2026-12-05T12:28:30.983439+00:00",
   "uninterruptedCompletions": 0,
   "runs": [
     {
@@ -146,15 +146,15 @@
       "plannedOffsetSeconds": 0,
       "status": "running",
       "startUtc": "2026-12-05T12:21:00.398Z",
-      "phase": "upass-orbs",
+      "phase": "upass-unicorn",
       "latestState": {
-        "tick": 821,
+        "tick": 1138,
         "tile": [
-          2388,
-          9683,
+          2405,
+          9605,
           0
         ],
-        "hp": 29,
+        "hp": 43,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -207,11 +207,107 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "burn-orb 1481": {
+          "tick": 908,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 38,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1482": {
+          "tick": 918,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 38,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1483": {
+          "tick": 928,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 38,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1484": {
+          "tick": 938,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 38,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "descend-first-well": {
+          "tick": 970,
+          "tile": [
+            2423,
+            9660,
+            0
+          ],
+          "hp": 41,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "dig-through-mud": {
+          "tick": 1013,
+          "tile": [
+            2392,
+            9646,
+            0
+          ],
+          "hp": 42,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "rat-pit-ledge": {
+          "tick": 1032,
+          "tile": [
+            2374,
+            9638,
+            0
+          ],
+          "hp": 42,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "unicorn-cage-pipe": {
+          "tick": 1120,
+          "tile": [
+            2412,
+            9605,
+            0
+          ],
+          "hp": 43,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "gridRecoveries": 4,
-      "lastInventoryTick": 821,
-      "sharksAtLastInventory": 11,
+      "lastInventoryTick": 1122,
+      "sharksAtLastInventory": 8,
       "actualOffsetSeconds": 0,
       "initial": {
         "tick": 3,
@@ -277,15 +373,15 @@
       "plannedOffsetSeconds": 5,
       "status": "running",
       "startUtc": "2026-12-05T12:21:05.321Z",
-      "phase": "upass-orbs",
+      "phase": "upass-unicorn",
       "latestState": {
-        "tick": 819,
+        "tick": 1137,
         "tile": [
-          2410,
-          9674,
+          2412,
+          9605,
           0
         ],
-        "hp": 37,
+        "hp": 43,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -338,11 +434,107 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "burn-orb 1481": {
+          "tick": 922,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 38,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1482": {
+          "tick": 932,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 38,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1483": {
+          "tick": 942,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 38,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1484": {
+          "tick": 952,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 38,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "descend-first-well": {
+          "tick": 984,
+          "tile": [
+            2423,
+            9660,
+            0
+          ],
+          "hp": 41,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "dig-through-mud": {
+          "tick": 1027,
+          "tile": [
+            2392,
+            9646,
+            0
+          ],
+          "hp": 42,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "rat-pit-ledge": {
+          "tick": 1046,
+          "tile": [
+            2374,
+            9638,
+            0
+          ],
+          "hp": 42,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "unicorn-cage-pipe": {
+          "tick": 1134,
+          "tile": [
+            2412,
+            9605,
+            0
+          ],
+          "hp": 43,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "gridRecoveries": 4,
-      "lastInventoryTick": 780,
-      "sharksAtLastInventory": 12,
+      "lastInventoryTick": 1130,
+      "sharksAtLastInventory": 8,
       "actualOffsetSeconds": 5,
       "initial": {
         "tick": 2,
@@ -408,15 +600,15 @@
       "plannedOffsetSeconds": 10,
       "status": "running",
       "startUtc": "2026-12-05T12:21:10.346Z",
-      "phase": "upass-orbs",
+      "phase": "upass-unicorn",
       "latestState": {
-        "tick": 817,
+        "tick": 1136,
         "tile": [
-          2417,
-          9679,
+          2398,
+          9595,
           0
         ],
-        "hp": 57,
+        "hp": 47,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -469,11 +661,107 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "burn-orb 1481": {
+          "tick": 878,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 43,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1482": {
+          "tick": 888,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 43,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1483": {
+          "tick": 898,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 43,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1484": {
+          "tick": 908,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 43,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "descend-first-well": {
+          "tick": 940,
+          "tile": [
+            2423,
+            9660,
+            0
+          ],
+          "hp": 45,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "dig-through-mud": {
+          "tick": 983,
+          "tile": [
+            2392,
+            9646,
+            0
+          ],
+          "hp": 45,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "rat-pit-ledge": {
+          "tick": 1002,
+          "tile": [
+            2374,
+            9638,
+            0
+          ],
+          "hp": 45,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "unicorn-cage-pipe": {
+          "tick": 1090,
+          "tile": [
+            2412,
+            9605,
+            0
+          ],
+          "hp": 46,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "gridRecoveries": 2,
-      "lastInventoryTick": 792,
-      "sharksAtLastInventory": 12,
+      "lastInventoryTick": 1093,
+      "sharksAtLastInventory": 9,
       "actualOffsetSeconds": 10,
       "initial": {
         "tick": 2,
@@ -541,13 +829,13 @@
       "startUtc": "2026-12-05T12:21:15.285Z",
       "phase": "upass-orbs",
       "latestState": {
-        "tick": 818,
+        "tick": 1135,
         "tile": [
-          2464,
-          9676,
+          2423,
+          9660,
           0
         ],
-        "hp": 22,
+        "hp": 46,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -600,11 +888,71 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "burn-orb 1481": {
+          "tick": 1071,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 44,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1482": {
+          "tick": 1081,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 44,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1483": {
+          "tick": 1091,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 44,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1484": {
+          "tick": 1101,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 44,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "descend-first-well": {
+          "tick": 1133,
+          "tile": [
+            2423,
+            9660,
+            0
+          ],
+          "hp": 45,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "gridRecoveries": 6,
-      "lastInventoryTick": 803,
-      "sharksAtLastInventory": 13,
+      "lastInventoryTick": 1105,
+      "sharksAtLastInventory": 7,
       "actualOffsetSeconds": 15,
       "initial": {
         "tick": 2,
