@@ -178,7 +178,7 @@ export async function prepareUndergroundPass(ctx: QuestContext) {
         { id: kit.bucket, name: 'Bucket', count: 1 },
     ].filter(tool => !worn(ctx, tool.id));
     const foodTarget = 14;
-    const storedFood = [385, 1891, 379, 329];
+    const storedFood = [385, 1891, 379, 329, 2309, 1901];
     const weapon = meleeWeapon(ctx);
     const needed = tools.some(tool => count(ctx, tool.id) < tool.count) || !weapon || foodCount(ctx) < foodTarget;
     if (needed || ctx.sdk.getInventory().length > 22) {
