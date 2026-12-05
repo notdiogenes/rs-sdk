@@ -1,0 +1,889 @@
+{
+  "candidate": "7444f54005ccbd173dde10fe75fa05131c6122f5",
+  "gameRevision": 289,
+  "tickMs": 400,
+  "bun": "1.3.14",
+  "client": "headless Bun Lite",
+  "worlds": "four isolated local worlds",
+  "fixture": {
+    "position": {
+      "x": 2584,
+      "z": 3294,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 85,
+      "Defence": 85,
+      "Strength": 85,
+      "Hitpoints": 90,
+      "Ranged": 70,
+      "Prayer": 65,
+      "Agility": 85,
+      "Thieving": 70
+    },
+    "inventory": [
+      [
+        841,
+        1
+      ],
+      [
+        882,
+        30
+      ],
+      [
+        590,
+        1
+      ],
+      [
+        954,
+        3
+      ],
+      [
+        952,
+        1
+      ],
+      [
+        1925,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ]
+    ],
+    "equipment": [
+      [
+        1163,
+        1,
+        0
+      ],
+      [
+        1333,
+        1,
+        3
+      ],
+      [
+        1127,
+        1,
+        4
+      ],
+      [
+        1079,
+        1,
+        7
+      ]
+    ],
+    "bank": [],
+    "varps": {
+      "68": 16,
+      "101": 4,
+      "165": 29
+    }
+  },
+  "sha256": {
+    "control/tasks/quests/underground-pass.ts": "cb5aa9934128482f97ffe7c5eaec303372aa98ef3d7589fb3dc86e35464d56ff",
+    "control/tasks/quests/underground-pass-route.ts": "568cf7b18740e6091900da32b16f7d521c5c365ebd2844c89165b0cb8a0d8b2a",
+    "control/tasks/quests/underground-pass-supplies.ts": "f30ac7e428a482474b4e7bb5678461f5b6ea877c079f2439248eeec2e9ea2f6c"
+  },
+  "capturedUtc": "2026-12-05T12:58:05.322218+00:00",
+  "uninterruptedCompletions": 0,
+  "focusedReplays": {
+    "intermediateCandidate": [
+      {
+        "account": "upasscheck1",
+        "start": {
+          "tick": 3,
+          "tile": [
+            2157,
+            4566,
+            1
+          ],
+          "hp": 76,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "exitCode": "143",
+        "effects": [
+          {
+            "event": "upass-leave-witch-house",
+            "observed": true,
+            "state": {
+              "tick": 40,
+              "tile": [
+                2158,
+                4566,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": {
+              "tick": 38,
+              "tile": [
+                2157,
+                4566,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "message": null
+          },
+          {
+            "event": "upass-witch-door-clear",
+            "observed": null,
+            "state": {
+              "tick": 57,
+              "tile": [
+                2156,
+                4570,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": null,
+            "message": null
+          },
+          {
+            "event": "upass-cavern-bridge",
+            "observed": true,
+            "state": {
+              "tick": 74,
+              "tile": [
+                2159,
+                4582,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": {
+              "tick": 70,
+              "tile": [
+                2155,
+                4582,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "message": null
+          },
+          {
+            "event": "script-finish",
+            "observed": null,
+            "state": {
+              "tick": 74,
+              "tile": [
+                2159,
+                4582,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": null,
+            "message": "Script interrupted by SIGTERM"
+          }
+        ]
+      },
+      {
+        "account": "upasscheck2",
+        "start": {
+          "tick": 3,
+          "tile": [
+            2145,
+            4647,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "exitCode": null,
+        "effects": [
+          {
+            "event": "upass-iban-bolt-crossing",
+            "observed": false,
+            "state": {
+              "tick": 99,
+              "tile": [
+                2138,
+                4646,
+                1
+              ],
+              "hp": 70,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": {
+              "tick": 89,
+              "tile": [
+                2142,
+                4646,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "message": null
+          },
+          {
+            "event": "upass-throw-doll-into-well",
+            "observed": true,
+            "state": {
+              "tick": 123,
+              "tile": [
+                2482,
+                9607,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": {
+              "tick": 105,
+              "tile": [
+                2135,
+                4647,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "message": null
+          },
+          {
+            "event": "script-finish",
+            "observed": null,
+            "state": {
+              "tick": 256,
+              "tile": [
+                2557,
+                3300,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": null,
+            "message": "The West Ardougne gate did not cross."
+          }
+        ]
+      },
+      {
+        "account": "upasscheck3",
+        "start": {
+          "tick": 3,
+          "tile": [
+            2142,
+            4647,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "exitCode": null,
+        "effects": [
+          {
+            "event": "upass-iban-bolt-crossing",
+            "observed": true,
+            "state": {
+              "tick": 82,
+              "tile": [
+                2135,
+                4646,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": {
+              "tick": 77,
+              "tile": [
+                2142,
+                4646,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "message": null
+          },
+          {
+            "event": "upass-throw-doll-into-well",
+            "observed": true,
+            "state": {
+              "tick": 102,
+              "tile": [
+                2482,
+                9607,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": {
+              "tick": 84,
+              "tile": [
+                2135,
+                4647,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "message": null
+          }
+        ]
+      },
+      {
+        "account": "upasscheck4",
+        "start": {
+          "tick": 3,
+          "tile": [
+            2135,
+            4647,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "exitCode": null,
+        "effects": [
+          {
+            "event": "upass-throw-doll-into-well",
+            "observed": true,
+            "state": {
+              "tick": 91,
+              "tile": [
+                2482,
+                9607,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": {
+              "tick": 73,
+              "tile": [
+                2135,
+                4647,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "message": null
+          }
+        ]
+      }
+    ],
+    "finalCandidate": [
+      {
+        "account": "upasscross2",
+        "start": {
+          "tick": 3,
+          "tile": [
+            2145,
+            4647,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "exitCode": null,
+        "effects": []
+      },
+      {
+        "account": "upasscross3",
+        "start": {
+          "tick": 3,
+          "tile": [
+            2142,
+            4647,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "exitCode": null,
+        "effects": []
+      }
+    ]
+  },
+  "runs": [
+    {
+      "account": "upassfix1",
+      "saveProfile": "upass-fix-1",
+      "plannedOffsetSeconds": 0,
+      "status": "running",
+      "startUtc": "2026-12-05T12:57:43.856Z",
+      "phase": "upass-start",
+      "latestState": {
+        "tick": 68,
+        "tile": [
+          2577,
+          3293,
+          1
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": true
+      },
+      "handoffs": {},
+      "ibanBoltCrossings": [],
+      "pickupEffects": {},
+      "combatDefeats": {},
+      "dollJournalConfirmations": [],
+      "gridRecoveries": 0,
+      "lastInventoryTick": 68,
+      "sharksAtLastInventory": 14,
+      "actualOffsetSeconds": 0,
+      "initial": {
+        "tick": 2,
+        "tile": [
+          2584,
+          3294,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false,
+        "journal": "not-started",
+        "inventory": {
+          "385": 14,
+          "590": 1,
+          "841": 1,
+          "882": 30,
+          "952": 1,
+          "954": 3,
+          "1925": 1
+        },
+        "equipment": {
+          "1079": 1,
+          "1127": 1,
+          "1163": 1,
+          "1333": 1
+        },
+        "skills": {
+          "Attack": 85,
+          "Defence": 85,
+          "Strength": 85,
+          "Hitpoints": 90,
+          "Ranged": 70,
+          "Prayer": 65,
+          "Magic": 1,
+          "Cooking": 1,
+          "Woodcutting": 1,
+          "Fletching": 1,
+          "Fishing": 1,
+          "Firemaking": 1,
+          "Crafting": 1,
+          "Smithing": 1,
+          "Mining": 1,
+          "Herblore": 1,
+          "Agility": 85,
+          "Thieving": 70,
+          "Stat18": 1,
+          "Stat19": 1,
+          "Runecraft": 1
+        },
+        "seedSha256": "c98087c76fce65c61554095c04b2d68d7bd290244bb8903b3e69364da46309aa"
+      },
+      "savedProfile": {
+        "modifiedUtc": "2026-12-05T12:56:03.802436+00:00",
+        "sha256": "c98087c76fce65c61554095c04b2d68d7bd290244bb8903b3e69364da46309aa",
+        "differsFromSeed": false,
+        "tile": [
+          2584,
+          3294,
+          0
+        ],
+        "questVarp161": 0,
+        "questFlagsVarp162": 0,
+        "questPointsVarp101": 4
+      }
+    },
+    {
+      "account": "upassfix2",
+      "saveProfile": "upass-fix-2",
+      "plannedOffsetSeconds": 5,
+      "status": "running",
+      "startUtc": "2026-12-05T12:57:48.745Z",
+      "phase": "upass-start",
+      "latestState": {
+        "tick": 67,
+        "tile": [
+          2574,
+          3293,
+          1
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "handoffs": {},
+      "ibanBoltCrossings": [],
+      "pickupEffects": {},
+      "combatDefeats": {},
+      "dollJournalConfirmations": [],
+      "gridRecoveries": 0,
+      "lastInventoryTick": 31,
+      "sharksAtLastInventory": 14,
+      "actualOffsetSeconds": 5,
+      "initial": {
+        "tick": 3,
+        "tile": [
+          2584,
+          3294,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false,
+        "journal": "not-started",
+        "inventory": {
+          "385": 14,
+          "590": 1,
+          "841": 1,
+          "882": 30,
+          "952": 1,
+          "954": 3,
+          "1925": 1
+        },
+        "equipment": {
+          "1079": 1,
+          "1127": 1,
+          "1163": 1,
+          "1333": 1
+        },
+        "skills": {
+          "Attack": 85,
+          "Defence": 85,
+          "Strength": 85,
+          "Hitpoints": 90,
+          "Ranged": 70,
+          "Prayer": 65,
+          "Magic": 1,
+          "Cooking": 1,
+          "Woodcutting": 1,
+          "Fletching": 1,
+          "Fishing": 1,
+          "Firemaking": 1,
+          "Crafting": 1,
+          "Smithing": 1,
+          "Mining": 1,
+          "Herblore": 1,
+          "Agility": 85,
+          "Thieving": 70,
+          "Stat18": 1,
+          "Stat19": 1,
+          "Runecraft": 1
+        },
+        "seedSha256": "9d9387795827a55261dee3021f2ee9e1138c68be825dba1ab060c83ce84a3777"
+      },
+      "savedProfile": {
+        "modifiedUtc": "2026-12-05T12:56:04.546455+00:00",
+        "sha256": "9d9387795827a55261dee3021f2ee9e1138c68be825dba1ab060c83ce84a3777",
+        "differsFromSeed": false,
+        "tile": [
+          2584,
+          3294,
+          0
+        ],
+        "questVarp161": 0,
+        "questFlagsVarp162": 0,
+        "questPointsVarp101": 4
+      }
+    },
+    {
+      "account": "upassfix3",
+      "saveProfile": "upass-fix-3",
+      "plannedOffsetSeconds": 10,
+      "status": "running",
+      "startUtc": "2026-12-05T12:57:53.457Z",
+      "phase": "upass-start",
+      "latestState": {
+        "tick": 67,
+        "tile": [
+          2575,
+          3293,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "handoffs": {},
+      "ibanBoltCrossings": [],
+      "pickupEffects": {},
+      "combatDefeats": {},
+      "dollJournalConfirmations": [],
+      "gridRecoveries": 0,
+      "lastInventoryTick": 45,
+      "sharksAtLastInventory": 14,
+      "actualOffsetSeconds": 10,
+      "initial": {
+        "tick": 2,
+        "tile": [
+          2584,
+          3294,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false,
+        "journal": "not-started",
+        "inventory": {
+          "385": 14,
+          "590": 1,
+          "841": 1,
+          "882": 30,
+          "952": 1,
+          "954": 3,
+          "1925": 1
+        },
+        "equipment": {
+          "1079": 1,
+          "1127": 1,
+          "1163": 1,
+          "1333": 1
+        },
+        "skills": {
+          "Attack": 85,
+          "Defence": 85,
+          "Strength": 85,
+          "Hitpoints": 90,
+          "Ranged": 70,
+          "Prayer": 65,
+          "Magic": 1,
+          "Cooking": 1,
+          "Woodcutting": 1,
+          "Fletching": 1,
+          "Fishing": 1,
+          "Firemaking": 1,
+          "Crafting": 1,
+          "Smithing": 1,
+          "Mining": 1,
+          "Herblore": 1,
+          "Agility": 85,
+          "Thieving": 70,
+          "Stat18": 1,
+          "Stat19": 1,
+          "Runecraft": 1
+        },
+        "seedSha256": "812ac971466eb54de607c0207da8e90dfcb2e91a94f2f98c2b92b3d04d026694"
+      },
+      "savedProfile": {
+        "modifiedUtc": "2026-12-05T12:56:05.974485+00:00",
+        "sha256": "812ac971466eb54de607c0207da8e90dfcb2e91a94f2f98c2b92b3d04d026694",
+        "differsFromSeed": false,
+        "tile": [
+          2584,
+          3294,
+          0
+        ],
+        "questVarp161": 0,
+        "questFlagsVarp162": 0,
+        "questPointsVarp101": 4
+      }
+    },
+    {
+      "account": "upassfix4",
+      "saveProfile": "upass-fix-4",
+      "plannedOffsetSeconds": 15,
+      "status": "running",
+      "startUtc": "2026-12-05T12:57:58.718Z",
+      "phase": "upass-start",
+      "latestState": {
+        "tick": 61,
+        "tile": [
+          2581,
+          3297,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "handoffs": {},
+      "ibanBoltCrossings": [],
+      "pickupEffects": {},
+      "combatDefeats": {},
+      "dollJournalConfirmations": [],
+      "gridRecoveries": 0,
+      "lastInventoryTick": 53,
+      "sharksAtLastInventory": 14,
+      "actualOffsetSeconds": 15,
+      "initial": {
+        "tick": 2,
+        "tile": [
+          2584,
+          3294,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false,
+        "journal": "not-started",
+        "inventory": {
+          "385": 14,
+          "590": 1,
+          "841": 1,
+          "882": 30,
+          "952": 1,
+          "954": 3,
+          "1925": 1
+        },
+        "equipment": {
+          "1079": 1,
+          "1127": 1,
+          "1163": 1,
+          "1333": 1
+        },
+        "skills": {
+          "Attack": 85,
+          "Defence": 85,
+          "Strength": 85,
+          "Hitpoints": 90,
+          "Ranged": 70,
+          "Prayer": 65,
+          "Magic": 1,
+          "Cooking": 1,
+          "Woodcutting": 1,
+          "Fletching": 1,
+          "Fishing": 1,
+          "Firemaking": 1,
+          "Crafting": 1,
+          "Smithing": 1,
+          "Mining": 1,
+          "Herblore": 1,
+          "Agility": 85,
+          "Thieving": 70,
+          "Stat18": 1,
+          "Stat19": 1,
+          "Runecraft": 1
+        },
+        "seedSha256": "94ab542daf5821e0c69f5e18e13c45d3b68ad8d5a57a5fdd910030e0c4cdee5d"
+      },
+      "savedProfile": {
+        "modifiedUtc": "2026-12-05T12:56:08.998549+00:00",
+        "sha256": "94ab542daf5821e0c69f5e18e13c45d3b68ad8d5a57a5fdd910030e0c4cdee5d",
+        "differsFromSeed": false,
+        "tile": [
+          2584,
+          3294,
+          0
+        ],
+        "questVarp161": 0,
+        "questFlagsVarp162": 0,
+        "questPointsVarp101": 4
+      }
+    }
+  ]
+}
