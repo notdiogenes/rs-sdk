@@ -12,7 +12,7 @@
     "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
     "sdk/index.ts": "b436572527e90e24541ddad4fe4b2e91ed7381dfdc8127ce08b039bae44d5811"
   },
-  "capturedUtc": "2026-12-05T14:50:52.477934+00:00",
+  "capturedUtc": "2026-12-05T14:55:19.179274+00:00",
   "tickMs": 400,
   "runs": [
     {
@@ -217,27 +217,40 @@
           "questPointsVarp101": 4
         }
       },
-      "purchases": [],
+      "purchases": [
+        {
+          "id": 841,
+          "obtained": 1,
+          "message": "Bought Shortbow x1"
+        },
+        {
+          "id": 882,
+          "obtained": 15,
+          "message": "Bought Bronze arrow x15"
+        }
+      ],
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 549,
+        "tick": 1223,
         "tile": [
-          2567,
-          3385,
+          2614,
+          3339,
           0
         ],
-        "hp": 88,
+        "hp": 90,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
       },
       "latestInventory": {
-        "995": 60
+        "841": 1,
+        "882": 15,
+        "995": 3
       },
-      "latestWallet": 60,
+      "latestWallet": 3,
       "latestCoinProgress": {
-        "target": 83,
-        "carried": 0
+        "target": 76,
+        "carried": 3
       },
       "handoffs": {},
       "finalState": null,
@@ -449,13 +462,24 @@
           "questPointsVarp101": 4
         }
       },
-      "purchases": [],
+      "purchases": [
+        {
+          "id": 841,
+          "obtained": 1,
+          "message": "Bought Shortbow x1"
+        },
+        {
+          "id": 882,
+          "obtained": 15,
+          "message": "Bought Bronze arrow x15"
+        }
+      ],
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 520,
+        "tick": 1186,
         "tile": [
-          2568,
-          3382,
+          2616,
+          3319,
           0
         ],
         "hp": 90,
@@ -464,12 +488,14 @@
         "dialogOpen": false
       },
       "latestInventory": {
-        "995": 18
+        "841": 1,
+        "882": 15,
+        "995": 3
       },
-      "latestWallet": 18,
+      "latestWallet": 3,
       "latestCoinProgress": {
-        "target": 83,
-        "carried": 0
+        "target": 76,
+        "carried": 3
       },
       "handoffs": {},
       "finalState": null,
@@ -681,13 +707,24 @@
           "questPointsVarp101": 4
         }
       },
-      "purchases": [],
+      "purchases": [
+        {
+          "id": 841,
+          "obtained": 1,
+          "message": "Bought Shortbow x1"
+        },
+        {
+          "id": 882,
+          "obtained": 15,
+          "message": "Bought Bronze arrow x15"
+        }
+      ],
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 486,
+        "tick": 1161,
         "tile": [
-          2568,
-          3386,
+          2614,
+          3319,
           0
         ],
         "hp": 90,
@@ -696,12 +733,14 @@
         "dialogOpen": false
       },
       "latestInventory": {
-        "995": 12
+        "841": 1,
+        "882": 15,
+        "995": 3
       },
-      "latestWallet": 12,
+      "latestWallet": 3,
       "latestCoinProgress": {
-        "target": 83,
-        "carried": 0
+        "target": 76,
+        "carried": 3
       },
       "handoffs": {},
       "finalState": null,
@@ -913,13 +952,24 @@
           "questPointsVarp101": 4
         }
       },
-      "purchases": [],
+      "purchases": [
+        {
+          "id": 841,
+          "obtained": 1,
+          "message": "Bought Shortbow x1"
+        },
+        {
+          "id": 882,
+          "obtained": 15,
+          "message": "Bought Bronze arrow x15"
+        }
+      ],
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 470,
+        "tick": 1136,
         "tile": [
-          2581,
-          3376,
+          2615,
+          3332,
           0
         ],
         "hp": 90,
@@ -927,11 +977,15 @@
         "modalOpen": false,
         "dialogOpen": false
       },
-      "latestInventory": {},
-      "latestWallet": 0,
+      "latestInventory": {
+        "841": 1,
+        "882": 15,
+        "995": 3
+      },
+      "latestWallet": 3,
       "latestCoinProgress": {
-        "target": 83,
-        "carried": 0
+        "target": 76,
+        "carried": 3
       },
       "handoffs": {},
       "finalState": null,
