@@ -148,11 +148,15 @@ async function stockFood(ctx: QuestContext, total: number) {
         const option = loc?.optionsWithIndex.find(o => /steal/i.test(o.text));
         const before = foodCount(ctx);
         if (loc && option) await ctx.sdk.sendInteractLoc(loc.x, loc.z, loc.id, option.opIndex);
-        await ctx.sdk.waitForTicks(6);
+        // The bakery stall refills after eight ticks.
+        await ctx.sdk.waitForTicks(9);
         if (foodCount(ctx) > before) auditEvent('milestone', 'upass-supply-food', { stall, held: foodCount(ctx), target: total });
     }
-    if (foodCount(ctx) < total) await purchase(ctx, 1891, count(ctx, 1891) + total - foodCount(ctx), [baker]);
-    if (foodCount(ctx) < total) await purchase(ctx, 2309, count(ctx, 2309) + total - foodCount(ctx), [baker]);
+    for (const id of [1891, 2309, 1901]) {
+        const remaining = total - foodCount(ctx);
+        if (remaining <= 0) break;
+        await purchase(ctx, id, count(ctx, id) + remaining, [baker]);
+    }
     requireEffect(foodCount(ctx) >= total, `Underground Pass needs ${total} meals before entering. Acquired ${foodCount(ctx)}.`);
 }
 
