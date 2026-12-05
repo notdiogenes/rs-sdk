@@ -137,7 +137,7 @@
     "control/tasks/quests/underground-pass-route.ts": "568cf7b18740e6091900da32b16f7d521c5c365ebd2844c89165b0cb8a0d8b2a",
     "control/tasks/quests/underground-pass-supplies.ts": "f30ac7e428a482474b4e7bb5678461f5b6ea877c079f2439248eeec2e9ea2f6c"
   },
-  "capturedUtc": "2026-12-05T13:12:19.924033+00:00",
+  "capturedUtc": "2026-12-05T13:12:41.079973+00:00",
   "uninterruptedCompletions": 0,
   "interruptedLaunches": [
     {
@@ -1445,11 +1445,11 @@
       "startUtc": "2026-12-05T12:57:43.856Z",
       "phase": "upass-witch",
       "latestState": {
-        "tick": 2041,
+        "tick": 2096,
         "tile": [
-          2159,
-          4582,
-          1
+          2314,
+          9817,
+          0
         ],
         "hp": 76,
         "questPoints": 4,
@@ -1698,13 +1698,13 @@
           "dialogOpen": false
         },
         "dwarf-camp-tunnel": {
-          "tick": 1708,
+          "tick": 2077,
           "tile": [
             2336,
             9794,
             0
           ],
-          "hp": 72,
+          "hp": 76,
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
@@ -1804,7 +1804,7 @@
       },
       "dollJournalConfirmations": [],
       "gridRecoveries": 2,
-      "lastInventoryTick": 2038,
+      "lastInventoryTick": 2088,
       "sharksAtLastInventory": 8,
       "actualOffsetSeconds": 0,
       "initial": {
@@ -1882,11 +1882,11 @@
       "startUtc": "2026-12-05T12:57:48.745Z",
       "phase": "upass-witch",
       "latestState": {
-        "tick": 2039,
+        "tick": 2095,
         "tile": [
-          2159,
-          4582,
-          1
+          2314,
+          9817,
+          0
         ],
         "hp": 76,
         "questPoints": 4,
@@ -2135,13 +2135,13 @@
           "dialogOpen": false
         },
         "dwarf-camp-tunnel": {
-          "tick": 1705,
+          "tick": 2076,
           "tile": [
             2336,
             9794,
             0
           ],
-          "hp": 72,
+          "hp": 76,
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
@@ -2241,7 +2241,7 @@
       },
       "dollJournalConfirmations": [],
       "gridRecoveries": 2,
-      "lastInventoryTick": 2028,
+      "lastInventoryTick": 2078,
       "sharksAtLastInventory": 8,
       "actualOffsetSeconds": 5,
       "initial": {
@@ -2317,15 +2317,15 @@
       "plannedOffsetSeconds": 0,
       "status": "running",
       "startUtc": "2026-12-05T13:01:14.338Z",
-      "phase": "upass-paladin-crests",
+      "phase": "upass-doll",
       "latestState": {
-        "tick": 1677,
+        "tick": 1710,
         "tile": [
-          2375,
-          9719,
-          0
+          2173,
+          4724,
+          1
         ],
-        "hp": 70,
+        "hp": 71,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -2534,6 +2534,42 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "feed-blood-well 1489": {
+          "tick": 1684,
+          "tile": [
+            2375,
+            9719,
+            0
+          ],
+          "hp": 70,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "feed-blood-well 1490": {
+          "tick": 1691,
+          "tile": [
+            2375,
+            9719,
+            0
+          ],
+          "hp": 70,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "cavern-door": {
+          "tick": 1699,
+          "tile": [
+            2173,
+            4725,
+            1
+          ],
+          "hp": 70,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "ibanBoltCrossings": [],
@@ -2582,7 +2618,7 @@
       },
       "dollJournalConfirmations": [],
       "gridRecoveries": 5,
-      "lastInventoryTick": 1631,
+      "lastInventoryTick": 1681,
       "sharksAtLastInventory": 6,
       "actualOffsetSeconds": 0,
       "initial": {
@@ -2656,11 +2692,11 @@
       "saveProfile": "upass-fix-6",
       "launchWave": "replacement",
       "plannedOffsetSeconds": 5,
-      "status": "running",
+      "status": "failed",
       "startUtc": "2026-12-05T13:01:19.440Z",
       "phase": "upass-doll",
       "latestState": {
-        "tick": 1676,
+        "tick": 1680,
         "tile": [
           2310,
           9809,
@@ -2971,7 +3007,7 @@
       },
       "dollJournalConfirmations": [],
       "gridRecoveries": 3,
-      "lastInventoryTick": 1641,
+      "lastInventoryTick": 1680,
       "sharksAtLastInventory": 8,
       "actualOffsetSeconds": 5,
       "initial": {
@@ -3027,18 +3063,295 @@
         "seedSha256": "24500dde07e1e1da70f2395c10c8777c5140c3daa7064bc59c9b7821f8be2cfb"
       },
       "savedProfile": {
-        "modifiedUtc": "2026-12-05T13:11:04.969322+00:00",
-        "sha256": "629897c561cf274d4cc862abddc198a89706d6f2cabc25b9885b9c43e9f1b2e8",
+        "modifiedUtc": "2026-12-05T13:12:22.694951+00:00",
+        "sha256": "c8f1d73a5df5fdec06ca344b17f2b8ee55d4cc830c5a46b9cfa560ef17eb0bf0",
         "differsFromSeed": true,
         "tile": [
-          2380,
-          9719,
+          2310,
+          9809,
           0
         ],
-        "questVarp161": 4,
-        "questFlagsVarp162": 465570272,
+        "questVarp161": 5,
+        "questFlagsVarp162": 466078176,
         "questPointsVarp101": 4
-      }
+      },
+      "terminal": {
+        "auditOutcome": "failed",
+        "elapsedMs": 662549,
+        "journal": "in-progress",
+        "rewardItems": {},
+        "state": {
+          "tick": 1680,
+          "tile": [
+            2310,
+            9809,
+            0
+          ],
+          "hp": 54,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": true
+        },
+        "message": "Failed to click dialog option",
+        "recentDispatches": [
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2336,
+              "z": 9803,
+              "running": true
+            },
+            "message": "Walking to (2336, 9803)",
+            "state": {
+              "tick": 1643,
+              "tile": [
+                2336,
+                9794,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "interactLoc",
+            "parameters": {
+              "x": 2325,
+              "z": 9801,
+              "locId": 1530,
+              "optionIndex": 1
+            },
+            "message": "Interacting with loc 1530",
+            "state": {
+              "tick": 1646,
+              "tile": [
+                2336,
+                9794,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": true
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2313,
+              "z": 9817,
+              "running": true
+            },
+            "message": "Walking to (2313, 9817)",
+            "state": {
+              "tick": 1663,
+              "tile": [
+                2315,
+                9817,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2313,
+              "z": 9808,
+              "running": true
+            },
+            "message": "Walking to (2313, 9808)",
+            "state": {
+              "tick": 1663,
+              "tile": [
+                2313,
+                9817,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2311,
+              "z": 9809,
+              "running": true
+            },
+            "message": "Walking to (2311, 9809)",
+            "state": {
+              "tick": 1668,
+              "tile": [
+                2313,
+                9809,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2310,
+              "z": 9810,
+              "running": true
+            },
+            "message": "Walking to (2310, 9810)",
+            "state": {
+              "tick": 1668,
+              "tile": [
+                2313,
+                9808,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "talkToNpc",
+            "parameters": {
+              "npcIndex": 3224
+            },
+            "message": "Talking to NPC #3224",
+            "state": {
+              "tick": 1670,
+              "tile": [
+                2311,
+                9809,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "clickDialogOption",
+            "parameters": {
+              "optionIndex": 1
+            },
+            "message": "Clicked dialog option 1",
+            "state": {
+              "tick": 1672,
+              "tile": [
+                2310,
+                9809,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": true
+            }
+          },
+          {
+            "name": "clickDialogOption",
+            "parameters": {
+              "optionIndex": 1
+            },
+            "message": "Clicked dialog option 1",
+            "state": {
+              "tick": 1674,
+              "tile": [
+                2310,
+                9809,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": true
+            }
+          },
+          {
+            "name": "clickDialogOption",
+            "parameters": {
+              "optionIndex": 1
+            },
+            "message": "Clicked dialog option 1",
+            "state": {
+              "tick": 1676,
+              "tile": [
+                2310,
+                9809,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": true
+            }
+          },
+          {
+            "name": "clickDialogOption",
+            "parameters": {
+              "optionIndex": 1
+            },
+            "message": "Clicked dialog option 1",
+            "state": {
+              "tick": 1678,
+              "tile": [
+                2310,
+                9809,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": true
+            }
+          },
+          {
+            "name": "clickDialogOption",
+            "parameters": {
+              "optionIndex": 1
+            },
+            "message": "Failed to click dialog option",
+            "state": {
+              "tick": 1680,
+              "tile": [
+                2310,
+                9809,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": true
+            }
+          }
+        ],
+        "liveState": {
+          "tick": 1682,
+          "tile": [
+            2310,
+            9809,
+            0
+          ],
+          "hp": 54,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": true
+        },
+        "liveJournal": "in-progress"
+      },
+      "exitCode": 1,
+      "finishUtc": "2026-12-05T13:12:22.259Z"
     }
   ]
 }
