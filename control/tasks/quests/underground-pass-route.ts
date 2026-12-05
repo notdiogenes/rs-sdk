@@ -1,0 +1,257 @@
+import { auditEvent, auditFeedback, auditFrame } from '../../../sdk/audit-trace';
+import { componentAt } from '../../../sdk/navgrid/reach';
+import { continueDialog, walk, type QuestContext } from './shared';
+
+export type Tile = readonly [x: number, z: number];
+export type Location = readonly [x: number, z: number, id: number];
+type Crossing = { loc: Location; from: Tile; to: Tile; damage: number };
+export type Effect = () => boolean;
+
+export function position({ sdk }: QuestContext) {
+    const player = sdk.getState()?.player;
+    if (!player || player.isDead) throw new Error('Underground Pass lost the active player.');
+    return player;
+}
+
+export function at(ctx: QuestContext, [x, z]: Tile, level = position(ctx).level) {
+    const p = position(ctx);
+    return p.level === level && p.worldX === x && p.worldZ === z;
+}
+
+export function held({ sdk }: QuestContext, id: number) {
+    return sdk.getInventory().find(item => item.id === id);
+}
+
+export function worn({ sdk }: QuestContext, id: number) {
+    return sdk.getEquipment().some(item => item.id === id);
+}
+
+export const food = /^(?:lobster|swordfish|shark|salmon|trout|cooked meat|cooked chicken|cake|2\/3 cake|slice of cake|chocolate slice|chocolate cake|tuna|bread|meat pie|half a meat pie|meat pizza|1\/2 meat pizza|stew)$/i;
+
+export async function recoverHealth(ctx: QuestContext, minimum: number) {
+    for (let attempt = 0; position(ctx).hp < minimum && attempt < 8; attempt++) {
+        const meal = ctx.sdk.findInventoryItem(food);
+        if (!meal) break;
+        await ctx.bot.eatFood(meal);
+    }
+    if (position(ctx).hp < minimum) {
+        throw new Error(`Underground Pass needs ${minimum} Hitpoints here. Restore health and resume.`);
+    }
+}
+
+export async function waitForEffect(ctx: QuestContext, done: Effect, timeout = 6_000) {
+    if (!done()) await ctx.sdk.waitForCondition(done, timeout).catch(() => null);
+    return done();
+}
+
+export async function effect(ctx: QuestContext, step: string, target: object,
+    send: () => Promise<{ success: boolean; message: string }>, done: Effect, options: {
+        dialogs?: RegExp[]; timeout?: number; settled?: Effect;
+    } = {}) {
+    const before = ctx.sdk.getState();
+    const life = position(ctx).lifeId;
+    if (done()) return true;
+    const start = performance.now();
+    const result = await send();
+    const deadline = Date.now() + (options.timeout ?? 8_000);
+    while (Date.now() < deadline) {
+        if (position(ctx).lifeId !== life) throw new Error(`Player died during ${step}.`);
+        if (ctx.sdk.getDialog()?.isOpen && options.dialogs) await continueDialog(ctx, options.dialogs, 40);
+        if (done() || options.settled?.()) break;
+        await ctx.sdk.waitForTicks(1);
+    }
+    const observed = done();
+    const after = ctx.sdk.getState();
+    auditEvent(observed ? 'check' : 'setback', `upass-${step}`, {
+        ...target, result, observed, elapsedMs: Math.round(performance.now() - start),
+        before: auditFrame(before), after: auditFrame(after), feedback: auditFeedback(after, before?.tick ?? 0),
+    });
+    return observed;
+}
+
+export async function loc(ctx: QuestContext, step: string, location: Location, done: Effect, options: {
+    op?: number; item?: number; dialogs?: RegExp[]; timeout?: number; settled?: Effect;
+} = {}) {
+    const [x, z, id] = location;
+    const op = options.op ?? 1;
+    return effect(ctx, step, { x, z, id, op, item: options.item }, async () => {
+        if (options.item === undefined) return ctx.sdk.sendInteractLoc(x, z, id, op);
+        const source = held(ctx, options.item);
+        if (!source) throw new Error(`Item ${options.item} is missing at ${step}.`);
+        return ctx.sdk.sendUseItemOnLoc(source.slot, x, z, id);
+    }, done, options);
+}
+
+export function requireEffect(observed: unknown, message: string): asserts observed {
+    if (!observed) throw new Error(message);
+}
+
+export async function exactWalk(ctx: QuestContext, tile: Tile) {
+    if (at(ctx, tile)) return;
+    let message = '';
+    for (let attempt = 0; attempt < 3 && !at(ctx, tile); attempt++) {
+        const p = position(ctx);
+        if (attempt && Math.max(Math.abs(p.worldX - tile[0]), Math.abs(p.worldZ - tile[1])) <= 12) {
+            await ctx.sdk.sendWalk(...tile, false);
+            if (await waitForEffect(ctx, () => at(ctx, tile), 5_000)) return;
+        }
+        const result = await ctx.bot.walkTo(...tile, 0);
+        message = result.message;
+        if (!at(ctx, tile)) await ctx.sdk.waitForTicks(5);
+    }
+    requireEffect(at(ctx, tile), `Could not reach ${tile.join(', ')}. ${message}`);
+}
+
+export async function shortWalk(ctx: QuestContext, tile: Tile) {
+    if (at(ctx, tile)) return;
+    for (let attempt = 0; attempt < 3; attempt++) {
+        await ctx.sdk.sendWalk(...tile, false);
+        if (await waitForEffect(ctx, () => at(ctx, tile), 4_000)) return;
+    }
+    requireEffect(at(ctx, tile), `Could not step to ${tile.join(', ')} after the scripted crossing.`);
+}
+
+export function onComponent(ctx: QuestContext, plane: number, [x, z]: Tile) {
+    const p = position(ctx);
+    const target = componentAt(plane, x, z);
+    return p.level === plane && target !== 0 && componentAt(plane, p.worldX, p.worldZ) === target;
+}
+
+export async function cross(ctx: QuestContext, step: string, crossing: Crossing) {
+    const plane = position(ctx).level;
+    if (onComponent(ctx, plane, crossing.to)) return true;
+    await exactWalk(ctx, crossing.from);
+    await recoverHealth(ctx, Math.min(position(ctx).maxHp, crossing.damage + 2));
+    const epoch = ctx.sdk.getState()!.tick;
+    const crossed = await loc(ctx, step, crossing.loc, () => at(ctx, crossing.to, plane), {
+        dialogs: [],
+        settled: () => position(ctx).level !== plane || ctx.sdk.getState()!.gameMessages.some(message =>
+            message.tick > epoch && message.type === 0 && /slip back down/i.test(message.text)),
+    });
+    await ctx.sdk.waitForTicks(3);
+    if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx, [], 40);
+    return crossed;
+}
+
+function gridPath(start: Tile, blocked: ReadonlySet<string>): Tile[] {
+    const visited = new Set([start.join(',')]);
+    const queue: { tile: Tile; path: Tile[] }[] = [{ tile: start, path: [] }];
+    for (const { tile: [x, z], path } of queue) {
+        if (x <= 2466) return path;
+        const candidates: Tile[] = [[x - 1, z], [x, z - 1], [x, z + 1], [x + 1, z]];
+        for (const tile of candidates) {
+            const [nx, nz] = tile;
+            const key = tile.join(',');
+            if (nx > 2477 || nz < 9673 || nz > 9682 || visited.has(key) || blocked.has(key)) continue;
+            visited.add(key);
+            queue.push({ tile, path: [...path, tile] });
+        }
+    }
+    throw new Error('No trap-grid route remains after observed falls.');
+}
+
+export function inGridPit(ctx: QuestContext) {
+    const p = position(ctx);
+    return p.level === 0 && p.worldX >= 2390 && p.worldX <= 2401 && p.worldZ >= 9555 && p.worldZ <= 9565;
+}
+
+export async function crossGrid(ctx: QuestContext) {
+    const blocked = new Set<string>();
+    while (true) {
+        if (inGridPit(ctx)) {
+            await ctx.sdk.waitForTicks(3);
+            const { worldX, worldZ } = position(ctx);
+            const climbed = await loc(ctx, 'climb-trap-pit', [worldX, worldZ, 3365], () => at(ctx, [2477, 9677]));
+            requireEffect(climbed, 'Could not climb out of the trap-grid pit.');
+        }
+        const { worldX: x, worldZ: z } = position(ctx);
+        const start: Tile = z >= 9673 && z <= 9682 && x >= 2466 && x <= 2477 ? [x, z] : [2477, 9677];
+        await exactWalk(ctx, start);
+        const path = gridPath(start, blocked);
+        let fell = false;
+        for (const tile of path) {
+            await recoverHealth(ctx, 16);
+            const reached = await effect(ctx, 'grid-step', { tile }, async () => {
+                const sent = await ctx.sdk.sendWalk(...tile, false);
+                await ctx.sdk.waitForTicks(5);
+                return sent;
+            }, () => at(ctx, tile) && !inGridPit(ctx), { settled: () => inGridPit(ctx), timeout: 3_000 });
+            if (inGridPit(ctx)) {
+                const [x, z] = tile;
+                const band = (col: number) => [col <= 2470, col >= 2469 && col <= 2474, col >= 2473].join(',');
+                const row = 9673 + 2 * Math.floor((z - 9673) / 2);
+                for (let col = 2467; col <= 2476; col++) {
+                    if (band(col) === band(x)) {
+                        blocked.add(`${col},${row}`);
+                        blocked.add(`${col},${row + 1}`);
+                    }
+                }
+                fell = true;
+                break;
+            }
+            requireEffect(reached, `Could not step onto trap-grid tile ${tile.join(', ')}.`);
+        }
+        if (!fell) return;
+    }
+}
+
+const cavernBridges: readonly [loc: Location, westOrSouth: Tile, eastOrNorth: Tile][] = [
+    [[2156, 4582, 3255], [2155, 4582], [2159, 4582]],
+    [[2147, 4583, 3255], [2146, 4583], [2150, 4583]],
+    [[2142, 4562, 3254], [2142, 4561], [2142, 4565]],
+    [[2126, 4566, 3255], [2125, 4566], [2129, 4566]],
+    [[2143, 4604, 3255], [2142, 4604], [2146, 4604]],
+    [[2160, 4625, 3255], [2160, 4624], [2160, 4628]],
+    [[2161, 4637, 3254], [2161, 4636], [2161, 4640]],
+    [[2161, 4654, 3255], [2161, 4653], [2161, 4657]],
+    [[2162, 4663, 3254], [2162, 4662], [2162, 4666]],
+    [[2121, 4686, 3255], [2120, 4686], [2124, 4686]],
+    [[2145, 4717, 3254], [2145, 4716], [2145, 4720]],
+    [[2158, 4724, 3254], [2157, 4724], [2161, 4724]],
+    [[2164, 4686, 3255], [2163, 4686], [2167, 4686]],
+    [[2154, 4690, 3254], [2154, 4689], [2154, 4693]],
+];
+
+export async function cavernWalk(ctx: QuestContext, target: Tile) {
+    const goal = componentAt(1, ...target);
+    requireEffect(goal, `No cavern floor at ${target.join(', ')}.`);
+    const crossings = cavernBridges.flatMap(([loc, a, b]) => [{ loc, from: a, to: b, damage: 28 },
+        { loc, from: b, to: a, damage: 28 }]);
+    let falls = 0;
+    while (!onComponent(ctx, 1, target)) {
+        const p = position(ctx);
+        if (p.level === 0) {
+            const south = p.worldZ < 9856;
+            const tunnel: Location = south ? [2336, 9793, 3223] : [2304, 9915, 3223];
+            await walk(ctx, south ? 2336 : 2305, south ? 9794 : 9915, 0);
+            requireEffect(await loc(ctx, 'climb-cavern-tunnel', tunnel, () => position(ctx).level === 1),
+                'The cavern tunnel did not return to the upper platforms.');
+            continue;
+        }
+        const from = componentAt(1, p.worldX, p.worldZ);
+        const seen = new Set([from]);
+        const queue: { component: number; path: Crossing[] }[] = [{ component: from, path: [] }];
+        let route: Crossing[] | undefined;
+        for (const { component, path } of queue) {
+            if (component === goal) {
+                route = path;
+                break;
+            }
+            for (const edge of crossings) {
+                if (componentAt(1, ...edge.from) !== component) continue;
+                const next = componentAt(1, ...edge.to);
+                if (!next || seen.has(next)) continue;
+                seen.add(next);
+                queue.push({ component: next, path: [...path, edge] });
+            }
+        }
+        requireEffect(route?.length, `No cavern crossing route from ${p.worldX}, ${p.worldZ} to ${target.join(', ')}.`);
+        for (const crossing of route) {
+            if (await cross(ctx, 'cavern-bridge', crossing)) continue;
+            requireEffect(position(ctx).level === 0, 'Cavern bridge did not land or register a fall.');
+            requireEffect(++falls < 20, 'Repeated cavern bridge falls exhausted the recovery attempts.');
+            break;
+        }
+    }
+    await exactWalk(ctx, target);
+}
