@@ -648,7 +648,7 @@ async function dollShadow(ctx: QuestContext) {
 async function buyOrAcceptCampFood(ctx: QuestContext) {
     const { sdk } = ctx;
     const name = /^Kamen$/i;
-    const approaches: readonly Tile[] = [[2325, 9800], [2325, 9799], [2325, 9801]];
+    const approaches: readonly Tile[] = [[2326, 9800], [2326, 9801], [2325, 9800], [2325, 9799], [2325, 9801]];
     const doorAt = () => sdk.getState()?.nearbyLocs.find(door =>
         door.level === 0 && door.x === 2325 && door.z === 9800 &&
         door.optionsWithIndex.some(option => /^open$/i.test(option.text)));

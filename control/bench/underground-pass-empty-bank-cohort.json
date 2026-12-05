@@ -12,15 +12,15 @@
     "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
     "sdk/index.ts": "b436572527e90e24541ddad4fe4b2e91ed7381dfdc8127ce08b039bae44d5811"
   },
-  "capturedUtc": "2026-12-05T16:34:05.150590+00:00",
+  "capturedUtc": "2026-12-05T16:36:32.549725+00:00",
   "tickMs": 400,
   "runs": [
     {
       "account": "upasswait1",
-      "status": "failed",
+      "status": "quest",
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
-      "questCandidate": "935357ae211242d7fed8af42f485565ee4cb74c7",
-      "profile": "upass-empty-recovery-1-7",
+      "questCandidate": "e114d0513a0a772c935fd67457c28fb769a6988d",
+      "profile": "upass-empty-recovery-1-8",
       "phase": "upass-wait-for-kamen",
       "priorQuestAttempts": [
         {
@@ -155,13 +155,32 @@
             "modalOpen": false,
             "dialogOpen": false
           }
+        },
+        {
+          "candidate": "935357ae211242d7fed8af42f485565ee4cb74c7",
+          "startedUtc": "2026-12-05T16:26:04.687Z",
+          "finishedUtc": "2026-12-05T16:32:09.204Z",
+          "exitCode": null,
+          "failure": "Low health fighting Doomion. Bring food before resuming.",
+          "state": {
+            "tick": 912,
+            "tile": [
+              2134,
+              4565,
+              1
+            ],
+            "hp": 3,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
         }
       ],
-      "recoveryCount": 7,
+      "recoveryCount": 8,
       "preparedStartedUtc": "2026-12-05T14:47:10.467Z",
       "preparedFinishedUtc": "2026-12-05T15:13:08.592Z",
-      "questStartedUtc": "2026-12-05T16:26:04.687Z",
-      "questFinishedUtc": "2026-12-05T16:32:09.204Z",
+      "questStartedUtc": "2026-12-05T16:34:35.202Z",
+      "questFinishedUtc": null,
       "emptyFixture": {
         "phase": "upass-prep-seeded",
         "account": "upasswait1",
@@ -578,7 +597,7 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T16:25:57.576977+00:00",
+          "modifiedUtc": "2026-12-05T16:34:28.091813+00:00",
           "sha256": "2737eb94d7ba7a93f3968c51be6f22aecd040df42aead426814865dea610a651",
           "differsFromSeed": true,
           "tile": [
@@ -633,15 +652,15 @@
         }
       ],
       "maximumMealsFromStalls": 14,
-      "minimumQuestHp": 3,
+      "minimumQuestHp": 83,
       "latestState": {
-        "tick": 912,
+        "tick": 293,
         "tile": [
-          2134,
-          4565,
-          1
+          2325,
+          9801,
+          0
         ],
-        "hp": 3,
+        "hp": 85,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -650,6 +669,7 @@
         "123": 1,
         "127": 1,
         "145": 1,
+        "229": 1,
         "590": 1,
         "841": 1,
         "882": 14,
@@ -660,10 +680,9 @@
         "1486": 1,
         "1492": 1,
         "1494": 1,
-        "1497": 1,
-        "1923": 5,
+        "1923": 3,
         "1925": 1,
-        "2313": 3
+        "2313": 6
       },
       "latestWallet": 407,
       "latestCoinProgress": {
@@ -673,76 +692,15 @@
         "message": "Pickpocketed Knight of Ardougne"
       },
       "healthRest": null,
-      "handoffs": {
-        "dwarf-camp-tunnel": {
-          "tick": 504,
-          "tile": [
-            2336,
-            9794,
-            0
-          ],
-          "hp": 43,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        }
-      },
-      "campFood": [
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 0,
-          "currentMeals": 3
-        },
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 3,
-          "currentMeals": 6
-        },
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 6,
-          "currentMeals": 9
-        },
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 0,
-          "currentMeals": 3
-        },
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 3,
-          "currentMeals": 6
-        },
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 6,
-          "currentMeals": 9
-        }
-      ],
+      "handoffs": {},
+      "campFood": [],
       "paladinSupplies": [],
-      "finalState": {
-        "tick": 912,
-        "tile": [
-          2134,
-          4565,
-          1
-        ],
-        "hp": 3,
-        "questPoints": 4,
-        "modalOpen": false,
-        "dialogOpen": false
-      },
-      "finalJournal": "in-progress",
+      "finalState": null,
+      "finalJournal": null,
       "rewards": {},
       "questExitCode": null,
       "verifiedComplete": false,
-      "failure": "Low health fighting Doomion. Bring food before resuming."
+      "failure": null
     },
     {
       "account": "upasswait2",
@@ -750,7 +708,7 @@
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "questCandidate": "615d593e9ca6904370e3845faa7f2b4cf5715b33",
       "profile": "upass-empty-recovery-2-2",
-      "phase": "upass-wait-for-health",
+      "phase": "upass-wait-for-kamen",
       "priorQuestAttempts": [
         {
           "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
@@ -1212,16 +1170,16 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T16:24:06.114053+00:00",
-          "sha256": "7bf9ff890f65834d3ee9cfceddc90443430cf7f4a3cd4fdce62ac37910e7281a",
+          "modifiedUtc": "2026-12-05T16:34:09.101251+00:00",
+          "sha256": "ff476a187372d409e1c392f4a64ab275cf5c76a745e1042a01a0eb56b6c4b601",
           "differsFromSeed": true,
           "tile": [
-            2158,
-            4566,
+            2120,
+            4686,
             1
           ],
           "questVarp161": 7,
-          "questFlagsVarp162": 1862786016,
+          "questFlagsVarp162": 1864883178,
           "questPointsVarp101": 4
         }
       },
@@ -1269,13 +1227,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 21,
       "latestState": {
-        "tick": 1471,
+        "tick": 1848,
         "tile": [
-          2120,
-          4686,
+          2172,
+          4580,
           1
         ],
-        "hp": 29,
+        "hp": 22,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1293,9 +1251,11 @@
         "1486": 1,
         "1492": 1,
         "1494": 1,
-        "1495": 1,
         "1925": 1,
-        "2313": 4
+        "2003": 3,
+        "2309": 3,
+        "2313": 4,
+        "2327": 3
       },
       "latestWallet": 391,
       "latestCoinProgress": {
@@ -1325,13 +1285,13 @@
           "dialogOpen": false
         },
         "dwarf-camp-tunnel": {
-          "tick": 84,
+          "tick": 1687,
           "tile": [
             2336,
             9794,
             0
           ],
-          "hp": 56,
+          "hp": 31,
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
@@ -1383,9 +1343,40 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "search-soulless-cage": {
+          "tick": 1545,
+          "tile": [
+            2133,
+            4702,
+            1
+          ],
+          "hp": 30,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
-      "campFood": [],
+      "campFood": [
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 0,
+          "currentMeals": 3
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 3,
+          "currentMeals": 6
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 6,
+          "currentMeals": 9
+        }
+      ],
       "paladinSupplies": [],
       "finalState": null,
       "finalJournal": null,
@@ -2014,13 +2005,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 5,
       "latestState": {
-        "tick": 2130,
+        "tick": 2534,
         "tile": [
           2123,
           4581,
           1
         ],
-        "hp": 26,
+        "hp": 30,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -2055,7 +2046,7 @@
       "healthRest": {
         "kind": "phase",
         "name": "upass-wait-for-health",
-        "hp": 26,
+        "hp": 30,
         "minimum": 45,
         "x": 2123,
         "z": 4581,
@@ -2577,13 +2568,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 15,
       "latestState": {
-        "tick": 4804,
+        "tick": 5159,
         "tile": [
           2385,
           9685,
           0
         ],
-        "hp": 36,
+        "hp": 40,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -2609,7 +2600,7 @@
       "healthRest": {
         "kind": "phase",
         "name": "upass-wait-for-health",
-        "hp": 36,
+        "hp": 39,
         "minimum": 47,
         "x": 2385,
         "z": 9685,
