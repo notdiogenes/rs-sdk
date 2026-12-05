@@ -137,7 +137,7 @@
     "control/tasks/quests/underground-pass-route.ts": "568cf7b18740e6091900da32b16f7d521c5c365ebd2844c89165b0cb8a0d8b2a",
     "control/tasks/quests/underground-pass-supplies.ts": "f30ac7e428a482474b4e7bb5678461f5b6ea877c079f2439248eeec2e9ea2f6c"
   },
-  "capturedUtc": "2026-12-05T13:18:17.420374+00:00",
+  "capturedUtc": "2026-12-05T13:20:10.582751+00:00",
   "uninterruptedCompletions": 0,
   "interruptedLaunches": [
     {
@@ -1445,15 +1445,15 @@
       "startUtc": "2026-12-05T12:57:43.856Z",
       "phase": "upass-witch",
       "latestState": {
-        "tick": 2893,
+        "tick": 3186,
         "tile": [
-          2122,
-          4562,
+          2136,
+          4577,
           1
         ],
-        "hp": 83,
+        "hp": 69,
         "questPoints": 4,
-        "modalOpen": false,
+        "modalOpen": true,
         "dialogOpen": false
       },
       "handoffs": {
@@ -1816,6 +1816,18 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "open-shadow-chest": {
+          "tick": 3176,
+          "tile": [
+            2136,
+            4577,
+            1
+          ],
+          "hp": 69,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "ibanBoltCrossings": [],
@@ -1855,21 +1867,62 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "1497": {
+          "tick": 2989,
+          "tile": [
+            2123,
+            4560,
+            1
+          ],
+          "hp": 84,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1498": {
+          "tick": 3080,
+          "tile": [
+            2135,
+            4564,
+            1
+          ],
+          "hp": 77,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1499": {
+          "tick": 3156,
+          "tile": [
+            2132,
+            4553,
+            1
+          ],
+          "hp": 69,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "combatDefeats": {
         "Sir Jerro": 1324,
         "Sir Carl": 1413,
         "Sir Harry": 1518,
-        "Kalrag": 2506
+        "Kalrag": 2506,
+        "Othainian": 2977,
+        "Doomion": 3069,
+        "Holthion": 3146
       },
       "dollJournalConfirmations": [
         "ashes",
         "blood",
-        "dove"
+        "doll-complete",
+        "dove",
+        "shadow"
       ],
       "gridRecoveries": 2,
-      "lastInventoryTick": 2873,
+      "lastInventoryTick": 3175,
       "sharksAtLastInventory": 8,
       "actualOffsetSeconds": 0,
       "initial": {
@@ -1925,16 +1978,16 @@
         "seedSha256": "c98087c76fce65c61554095c04b2d68d7bd290244bb8903b3e69364da46309aa"
       },
       "savedProfile": {
-        "modifiedUtc": "2026-12-05T13:08:33.790158+00:00",
-        "sha256": "896f7418233087856be458db783434e7de3560cf19c9e3f7afb04832c7b29250",
+        "modifiedUtc": "2026-12-05T13:18:47.290911+00:00",
+        "sha256": "792204a6f6bf8828f28dc310f61076c408fd79d7126991846a59f0ec96430574",
         "differsFromSeed": true,
         "tile": [
-          2425,
-          9720,
-          0
+          2122,
+          4562,
+          1
         ],
-        "questVarp161": 4,
-        "questFlagsVarp162": 935332320,
+        "questVarp161": 7,
+        "questFlagsVarp162": 937937902,
         "questPointsVarp101": 4
       }
     },
@@ -1947,13 +2000,13 @@
       "startUtc": "2026-12-05T12:57:48.745Z",
       "phase": "upass-witch",
       "latestState": {
-        "tick": 2892,
+        "tick": 3187,
         "tile": [
-          2122,
-          4562,
+          2136,
+          4577,
           1
         ],
-        "hp": 69,
+        "hp": 68,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -2318,6 +2371,18 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "open-shadow-chest": {
+          "tick": 3177,
+          "tile": [
+            2136,
+            4577,
+            1
+          ],
+          "hp": 68,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "ibanBoltCrossings": [],
@@ -2357,13 +2422,52 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "1497": {
+          "tick": 2946,
+          "tile": [
+            2123,
+            4560,
+            1
+          ],
+          "hp": 70,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1498": {
+          "tick": 3042,
+          "tile": [
+            2134,
+            4566,
+            1
+          ],
+          "hp": 71,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1499": {
+          "tick": 3158,
+          "tile": [
+            2133,
+            4555,
+            1
+          ],
+          "hp": 68,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "combatDefeats": {
         "Sir Jerro": 1397,
         "Sir Carl": 1455,
         "Sir Harry": 1515,
-        "Kalrag": 2504
+        "Kalrag": 2504,
+        "Othainian": 2935,
+        "Doomion": 3030,
+        "Holthion": 3148
       },
       "dollJournalConfirmations": [
         "ashes",
@@ -2371,7 +2475,7 @@
         "dove"
       ],
       "gridRecoveries": 2,
-      "lastInventoryTick": 2875,
+      "lastInventoryTick": 3179,
       "sharksAtLastInventory": 8,
       "actualOffsetSeconds": 5,
       "initial": {
@@ -2427,16 +2531,16 @@
         "seedSha256": "9d9387795827a55261dee3021f2ee9e1138c68be825dba1ab060c83ce84a3777"
       },
       "savedProfile": {
-        "modifiedUtc": "2026-12-05T13:08:34.246167+00:00",
-        "sha256": "f8281ff369430de1a432727c5a303272b59f6bcc46a07ce349aeae621212db77",
+        "modifiedUtc": "2026-12-05T13:18:47.282911+00:00",
+        "sha256": "7cabf8bc3dbe4a5a95d386438f3ae150f49d05fde0fc645ebf29e3789b6d7e4f",
         "differsFromSeed": true,
         "tile": [
-          2427,
-          9720,
-          0
+          2134,
+          4565,
+          1
         ],
-        "questVarp161": 4,
-        "questFlagsVarp162": 1400900064,
+        "questVarp161": 7,
+        "questFlagsVarp162": 1403505646,
         "questPointsVarp101": 4
       }
     },
@@ -2449,13 +2553,13 @@
       "startUtc": "2026-12-05T13:01:14.338Z",
       "phase": "upass-witch",
       "latestState": {
-        "tick": 2540,
+        "tick": 2821,
         "tile": [
-          2330,
-          9895,
-          0
+          2140,
+          4699,
+          1
         ],
-        "hp": 79,
+        "hp": 82,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -2808,6 +2912,18 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "search-soulless-cage": {
+          "tick": 2796,
+          "tile": [
+            2133,
+            4702,
+            1
+          ],
+          "hp": 81,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "ibanBoltCrossings": [],
@@ -2852,13 +2968,16 @@
       "combatDefeats": {
         "Sir Jerro": 1452,
         "Sir Carl": 1546,
-        "Sir Harry": 1625
+        "Sir Harry": 1625,
+        "Kalrag": 2642
       },
       "dollJournalConfirmations": [
-        "ashes"
+        "ashes",
+        "blood",
+        "dove"
       ],
       "gridRecoveries": 5,
-      "lastInventoryTick": 2508,
+      "lastInventoryTick": 2811,
       "sharksAtLastInventory": 6,
       "actualOffsetSeconds": 0,
       "initial": {
