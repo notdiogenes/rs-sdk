@@ -138,7 +138,7 @@
     "control/tasks/quests/underground-pass-supplies.ts": "f30ac7e428a482474b4e7bb5678461f5b6ea877c079f2439248eeec2e9ea2f6c",
     "control/tasks/quests/shared.ts": "b460d1c169547fdba5d8dab513be812e469c632429a026ee799236a991e58883"
   },
-  "capturedUtc": "2026-12-05T14:20:08.756044+00:00",
+  "capturedUtc": "2026-12-05T14:22:56.413627+00:00",
   "drawbridgeCrossings": 4,
   "uninterruptedCompletions": 3,
   "priorCandidate": "0f23f4d3f01643891c2b057b3c4140e2b9fb8fe0",
@@ -2104,41 +2104,412 @@
   },
   "gridReplay": {
     "candidate": "f12d49ef72a61d242c5a94f4b5a51c8293c9a7ea",
-    "exitCode": null,
+    "exitCode": "0",
     "facts": {
       "grid-replay-start": {
         "phase": "grid-replay-start",
         "x": 2396,
         "z": 9559,
         "hp": 12
-      }
-    },
-    "firstClimb": {
-      "before": {
-        "tick": 13,
-        "tile": [
-          2396,
-          9559,
-          0
-        ],
-        "hp": 32,
-        "questPoints": 4,
-        "modalOpen": false,
-        "dialogOpen": false
       },
-      "after": {
-        "tick": 16,
-        "tile": [
-          2477,
-          9677,
-          0
-        ],
-        "hp": 32,
-        "questPoints": 4,
-        "modalOpen": false,
-        "dialogOpen": false
+      "grid-replay-complete": {
+        "phase": "grid-replay-complete",
+        "x": 2466,
+        "z": 9679,
+        "hp": 45
       }
     },
+    "climbs": [
+      {
+        "before": {
+          "tick": 13,
+          "tile": [
+            2396,
+            9559,
+            0
+          ],
+          "hp": 32,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "after": {
+          "tick": 16,
+          "tile": [
+            2477,
+            9677,
+            0
+          ],
+          "hp": 32,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
+      {
+        "before": {
+          "tick": 24,
+          "tile": [
+            2395,
+            9560,
+            0
+          ],
+          "hp": 17,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "after": {
+          "tick": 27,
+          "tile": [
+            2477,
+            9677,
+            0
+          ],
+          "hp": 17,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
+      {
+        "before": {
+          "tick": 62,
+          "tile": [
+            2395,
+            9559,
+            0
+          ],
+          "hp": 22,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "after": {
+          "tick": 65,
+          "tile": [
+            2477,
+            9677,
+            0
+          ],
+          "hp": 22,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
+      {
+        "before": {
+          "tick": 125,
+          "tile": [
+            2395,
+            9560,
+            0
+          ],
+          "hp": 28,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "after": {
+          "tick": 128,
+          "tile": [
+            2477,
+            9677,
+            0
+          ],
+          "hp": 28,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
+      {
+        "before": {
+          "tick": 148,
+          "tile": [
+            2396,
+            9559,
+            0
+          ],
+          "hp": 33,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "after": {
+          "tick": 151,
+          "tile": [
+            2477,
+            9677,
+            0
+          ],
+          "hp": 33,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
+      {
+        "before": {
+          "tick": 189,
+          "tile": [
+            2396,
+            9560,
+            0
+          ],
+          "hp": 18,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "after": {
+          "tick": 192,
+          "tile": [
+            2477,
+            9677,
+            0
+          ],
+          "hp": 18,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
+      {
+        "before": {
+          "tick": 252,
+          "tile": [
+            2395,
+            9559,
+            0
+          ],
+          "hp": 24,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "after": {
+          "tick": 255,
+          "tile": [
+            2477,
+            9677,
+            0
+          ],
+          "hp": 24,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      }
+    ],
+    "startUtc": "2026-12-05T14:19:20.480Z",
+    "finishUtc": "2026-12-05T14:21:33.295Z",
+    "message": null
+  },
+  "gridConfirmation": {
+    "candidate": "d5210a017bbf15dc2e5099dd285dde32fd90d35f",
+    "exitCode": "0",
+    "facts": {
+      "grid-replay-start": {
+        "phase": "grid-replay-start",
+        "x": 2396,
+        "z": 9559,
+        "hp": 12
+      },
+      "grid-replay-complete": {
+        "phase": "grid-replay-complete",
+        "x": 2466,
+        "z": 9679,
+        "hp": 45
+      }
+    },
+    "climbs": [
+      {
+        "before": {
+          "tick": 11,
+          "tile": [
+            2396,
+            9559,
+            0
+          ],
+          "hp": 32,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "after": {
+          "tick": 14,
+          "tile": [
+            2477,
+            9677,
+            0
+          ],
+          "hp": 32,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
+      {
+        "before": {
+          "tick": 24,
+          "tile": [
+            2396,
+            9560,
+            0
+          ],
+          "hp": 37,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "after": {
+          "tick": 27,
+          "tile": [
+            2477,
+            9677,
+            0
+          ],
+          "hp": 37,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
+      {
+        "before": {
+          "tick": 62,
+          "tile": [
+            2396,
+            9560,
+            0
+          ],
+          "hp": 42,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "after": {
+          "tick": 65,
+          "tile": [
+            2477,
+            9677,
+            0
+          ],
+          "hp": 42,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
+      {
+        "before": {
+          "tick": 125,
+          "tile": [
+            2395,
+            9559,
+            0
+          ],
+          "hp": 48,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "after": {
+          "tick": 128,
+          "tile": [
+            2477,
+            9677,
+            0
+          ],
+          "hp": 48,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
+      {
+        "before": {
+          "tick": 146,
+          "tile": [
+            2396,
+            9560,
+            0
+          ],
+          "hp": 33,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "after": {
+          "tick": 150,
+          "tile": [
+            2477,
+            9677,
+            0
+          ],
+          "hp": 33,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
+      {
+        "before": {
+          "tick": 191,
+          "tile": [
+            2396,
+            9559,
+            0
+          ],
+          "hp": 38,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "after": {
+          "tick": 195,
+          "tile": [
+            2477,
+            9677,
+            0
+          ],
+          "hp": 38,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
+      {
+        "before": {
+          "tick": 256,
+          "tile": [
+            2396,
+            9560,
+            0
+          ],
+          "hp": 44,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "after": {
+          "tick": 259,
+          "tile": [
+            2477,
+            9677,
+            0
+          ],
+          "hp": 44,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      }
+    ],
+    "startUtc": "2026-12-05T14:20:37.489Z",
+    "finishUtc": "2026-12-05T14:22:51.125Z",
     "message": null
   },
   "runs": [

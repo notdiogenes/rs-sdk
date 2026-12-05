@@ -63,6 +63,17 @@ Uninterrupted stocked completions were **3/4**. The witch’s doorway cleared on
 
 Candidate `789901745495abe3f0bddbc64e71b5616cc63b96` re-reads the current dialogue after a guarded Continue click is rejected and waits through the pending page transition. During movement handoffs, the route waits for the observed result within the action deadline. Both earlier drawbridge interruptions recorded a successful hit on the guide rope, followed by a tick timeout during the forced movement. The isolated startup wave also encountered a simultaneous stall, so the pinned cohort used four fresh accounts in one local world with 60 seconds between starts. The [cohort record](underground-pass-dialogue-cohort.json) includes those snapshots and the four fresh stocked accounts on the updated candidate.
 
+| Account | Stocked result | Lowest observed HP | Iban escape HP |
+| --- | --- | ---: | ---: |
+| `upassdlg11` | Completed in one invocation | 16 | 90 |
+| `upassdlg12` | Stopped at Sir Jerro’s crest at 71 HP | 2 | — |
+| `upassdlg13` | Completed in one invocation | 17 | 90 |
+| `upassdlg14` | Completed in one invocation | 17 | 90 |
+
+All four accounts landed across the drawbridge at 90 HP. All three accounts that reached Nilhoof recorded meeting the dwarfs in the journal, cleared the witch’s doorway, and escaped Iban. All three successful exits verified a completed journal, nine quest points, Iban’s staff, 15 death runes, 30 fire runes, and closed interfaces. [Cohort results](underground-pass-dialogue-cohort.json)
+
+The paladin fix gives missing opponents a separate respawn budget. A saved-account replay on `1868fb3` obtained all three crests, offered them at the well, and opened the cavern at 72 HP. The grid fix heals before a step or pit exit and checks Hitpoints again after the delayed fall impact. The focused replay on `d5210a0` loaded the pit at 12 HP, climbed seven times at 32 HP or higher, and reached the far side at 45 HP. [Focused replay evidence](underground-pass-dialogue-cohort.json)
+
 ## Empty-bank preparation
 
 The [preparation leg](underground-pass-preparation.ts) seeds an untouched Underground Pass profile in East Ardougne with Plague City and Biohazard complete. The baseline is 85 Attack, Strength, Defence, and Agility, 90 Hitpoints, 70 Ranged and Thieving, and 65 Prayer. The script opens the live bank to confirm it is empty, then acquires the kit and ends at the normal quest start tile with the journal still untouched.
@@ -84,7 +95,7 @@ The handoff requires a shortbow, at least 15 bronze arrows and 3 ropes, a tinder
 ## Checks
 
 - On candidate `7899017`, all 105 quest tests passed, including the guarded Continue and forced crossing regressions.
-- After the paladin recovery regression was added, all 106 quest tests, the repository type check, and the web-client type check passed.
+- After the paladin and grid regressions were added, all 107 quest tests, the repository type check, and the web-client type check passed.
 
 - On recovery candidate `7444f54`, both type checks and all 102 quest tests passed. The full check against the local engine reported 767 passes and one failure in the Fleet Desk Unix socket test with `EPERM`.
 - `bun test control/tasks/quests` returned 102 passes.
