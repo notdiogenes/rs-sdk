@@ -508,16 +508,25 @@ async function witch(ctx: QuestContext) {
 
 async function leaveWitchHouse(ctx: QuestContext) {
     const p = position(ctx);
-    if (p.level !== 1 || p.worldX < 2154 || p.worldX > 2157 || p.worldZ < 4564 || p.worldZ > 4567) return;
-    await shortWalk(ctx, [2157, 4566]);
-    for (let attempt = 0; attempt < 4; attempt++) {
-        const through = () => position(ctx).worldX >= 2158;
-        if (await loc(ctx, 'leave-witch-house', [2158, 4566, 3270], through, { dialogs: [], timeout: 4_000 })) return;
-        if (await loc(ctx, 'leave-open-witch-door', [2157, 4566, 1532], through, { dialogs: [], timeout: 2_000 })) return;
-        await ctx.sdk.sendWalk(2158, 4566, false);
-        if (await waitForEffect(ctx, through, 2_000)) return;
+    const threshold: Tile = [2158, 4566];
+    const inHouse = p.level === 1 && p.worldX >= 2154 && p.worldX <= 2157 && p.worldZ >= 4564 && p.worldZ <= 4567;
+    if (!inHouse && !at(ctx, threshold, 1)) return;
+
+    const through = () => at(ctx, threshold, 1);
+    if (!through()) {
+        await shortWalk(ctx, [2157, 4566]);
+        for (let attempt = 0; attempt < 4 && !through(); attempt++) {
+            if (await loc(ctx, 'leave-witch-house', [2158, 4566, 3270], through, { dialogs: [], timeout: 3_000 })) break;
+            await ctx.sdk.sendWalk(...threshold, false);
+            await waitForEffect(ctx, through, 2_000);
+        }
+        requireEffect(through(), 'Could not cross the witch’s doorway.');
     }
-    throw new Error('Could not leave the witch’s house.');
+
+    // Leave the door's two tiles before the general walker can reopen it from outside.
+    await shortWalk(ctx, [2159, 4566]);
+    await shortWalk(ctx, [2156, 4570]);
+    auditEvent('milestone', 'upass-witch-door-clear', { state: auditFrame(ctx.sdk.getState()) });
 }
 
 async function applyToDoll(ctx: QuestContext, id: number, pattern: RegExp) {
@@ -629,6 +638,48 @@ async function prepareDoll(ctx: QuestContext) {
     await confirm(ctx, /I have completed the doll/i, 'The journal did not confirm all four contributions to the doll.');
 }
 
+async function reachIbanWell(ctx: QuestContext) {
+    const east: Tile = [2142, 4646];
+    const west: Tile = [2135, 4646];
+    const wellSide: Tile = [2135, 4647];
+
+    if (position(ctx).worldX > west[0]) {
+        await shortWalk(ctx, east);
+        for (let attempt = 0; attempt < 8 && !at(ctx, west); attempt++) {
+            await recoverHealth(ctx, position(ctx).maxHp);
+            // Run through the bolt area and return to the nearer edge on a stalled crossing.
+            const before = auditFrame(ctx.sdk.getState());
+            const start = ctx.sdk.getState()!.tick;
+            const reserve = Math.ceil(position(ctx).maxHp * 0.7);
+            let lastX = position(ctx).worldX;
+            let stalled = 0;
+            await ctx.sdk.sendWalk(...west, true);
+            while (!at(ctx, west) && ctx.sdk.getState()!.tick - start < 10) {
+                await ctx.sdk.waitForTicks(1);
+                const { worldX, hp } = position(ctx);
+                stalled = worldX < lastX ? 0 : stalled + 1;
+                if (worldX >= 2139 && (hp < reserve || stalled >= 3)) break;
+                if (worldX > lastX || stalled === 2) await ctx.sdk.sendWalk(...west, true);
+                lastX = worldX;
+            }
+            const crossed = at(ctx, west);
+            auditEvent(crossed ? 'check' : 'setback', 'upass-iban-bolt-crossing', {
+                attempt: attempt + 1, observed: crossed, before, after: auditFrame(ctx.sdk.getState()),
+            });
+            if (crossed) break;
+            // Finish toward the nearest safe edge if a late bolt stops the run.
+            const safe = position(ctx).worldX <= 2138 ? west : east;
+            await ctx.sdk.sendWalk(...safe, true);
+            requireEffect(await waitForEffect(ctx, () => at(ctx, safe), 3_000), 'Could not reach the safe edge of Iban’s bolt area.');
+            auditEvent('milestone', 'upass-iban-safe-edge', { state: auditFrame(ctx.sdk.getState()) });
+        }
+    }
+    requireEffect(position(ctx).worldX <= west[0], 'Could not cross Iban’s bolt area from the east edge.');
+    await shortWalk(ctx, wellSide);
+    await recoverHealth(ctx, position(ctx).maxHp);
+    await makeRoom(ctx, 2);
+}
+
 async function defeatIban(ctx: QuestContext) {
     phase(ctx, 'iban', 'Taking the completed doll to Iban’s temple');
     const inside = () => onComponent(ctx, 1, [2142, 4647]);
@@ -646,15 +697,12 @@ async function defeatIban(ctx: QuestContext) {
             const result = await ctx.bot.unequipItem(slot);
             requireEffect(!worn(ctx, slot.id), result.message);
         }
+        await recoverHealth(ctx, position(ctx).maxHp);
         await exactWalk(ctx, [2145, 4647]);
         requireEffect(await loc(ctx, 'enter-iban-temple', [2143, 4647, 3334], inside, { timeout: 12_000 }),
             'Iban’s temple did not admit the player wearing only the Zamorak robes.');
     }
-    await ctx.sdk.waitForTicks(5);
-    await recoverHealth(ctx, Math.min(55, position(ctx).maxHp));
-    await makeRoom(ctx, 2);
-    if (position(ctx).worldX >= 2141) await shortWalk(ctx, [2140, 4647]);
-    await shortWalk(ctx, [2138, 4647]);
+    await reachIbanWell(ctx);
     requireEffect(await loc(ctx, 'throw-doll-into-well', finalAltar, () => at(ctx, [2482, 9607]), { item: doll, timeout: 20_000 }),
         'Iban’s temple did not register the doll and the escape landing.');
     requireEffect(held(ctx, 1409), 'Iban’s staff was not observed after the ritual.');
