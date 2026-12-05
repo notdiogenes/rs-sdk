@@ -189,6 +189,26 @@ test('Underground Pass combat eats the meat pie carried from the cave', async ()
         },
     } as unknown as QuestContext;
 
-    await toolkitFight(ctx, npc, () => ate, food);
+    await toolkitFight(ctx, npc, () => ate, { meals: food });
     expect(ate).toBe(true);
+});
+
+test('a live quest opponent can still be engaged after a delayed first attack', async () => {
+    const npc = { id: 988, index: 42, name: 'Sir Jerro', hp: 50 } as NearbyNpc;
+    const player = { lifeId: 1, hp: 80, maxHp: 90, combat: { inCombat: false } };
+    let attacks = 0;
+    const ctx = {
+        sdk: { getState: () => ({ player, nearbyNpcs: [npc] }), findInventoryItem: () => null,
+            waitForTicks: async () => {} },
+        bot: {
+            async attack() {
+                attacks++;
+                return attacks === 1 ? { success: false, reason: 'timeout', message: 'No combat effect observed' }
+                    : { success: true };
+            },
+        },
+    } as unknown as QuestContext;
+
+    await toolkitFight(ctx, npc, () => attacks === 2, { persistent: true });
+    expect(attacks).toBe(2);
 });

@@ -326,7 +326,7 @@ export async function fightPassNpc(ctx: QuestContext, npcId: number, tile: Tile,
         respawnPolls = 0;
         attempts++;
         await recoverHealth(ctx, Math.min(position(ctx).maxHp, npcId === 1002 ? 10 : 25));
-        await withQuestProtection(ctx, ['protect_from_melee'], () => toolkitFight(ctx, target, won, food));
+        await withQuestProtection(ctx, ['protect_from_melee'], () => toolkitFight(ctx, target, won, { meals: food, persistent: true }));
         await sdk.waitForTicks(5);
         for (const id of drops) {
             if (held(ctx, id)) continue;
@@ -464,7 +464,7 @@ async function middlePass(ctx: QuestContext, sealsOffered: boolean) {
         await walk(ctx, ...tile, 3);
         if (prayerPoints() < 15) {
             const potion = [143, 141, 139, 2434].map(item => held(ctx, item)).find(Boolean);
-            if (potion) await ctx.bot.eatFood(potion);
+            if (potion && (await ctx.bot.eatFood(potion)).success) await ctx.sdk.waitForTicks(2);
         }
         if (meals() < 4 && !position(ctx).combat.inCombat) {
             await recoverHealth(ctx, Math.min(position(ctx).maxHp, 65), { waitForRegeneration: true });

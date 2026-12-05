@@ -12,7 +12,7 @@
     "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
     "sdk/index.ts": "b436572527e90e24541ddad4fe4b2e91ed7381dfdc8127ce08b039bae44d5811"
   },
-  "capturedUtc": "2026-12-05T15:54:47.501861+00:00",
+  "capturedUtc": "2026-12-05T15:58:07.630051+00:00",
   "tickMs": 400,
   "runs": [
     {
@@ -559,13 +559,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 15,
       "latestState": {
-        "tick": 3133,
+        "tick": 3638,
         "tile": [
-          2416,
-          9698,
+          2454,
+          9681,
           0
         ],
-        "hp": 45,
+        "hp": 41,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -578,10 +578,6 @@
         "960": 1,
         "995": 407,
         "1315": 1,
-        "1481": 1,
-        "1482": 1,
-        "1483": 1,
-        "1484": 1,
         "1925": 1
       },
       "latestWallet": 407,
@@ -591,7 +587,20 @@
         "gained": 50,
         "message": "Pickpocketed Knight of Ardougne"
       },
-      "handoffs": {},
+      "handoffs": {
+        "burn-orb": {
+          "tick": 3286,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 34,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
       "finalState": null,
       "finalJournal": null,
       "rewards": {},
@@ -605,7 +614,7 @@
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "questCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "profile": "upass-empty-b2890b9-2",
-      "phase": "upass-drawbridge",
+      "phase": "upass-orbs",
       "priorQuestAttempts": [],
       "recoveryCount": 0,
       "preparedStartedUtc": "2026-12-05T14:47:22.469Z",
@@ -1028,16 +1037,16 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T15:49:49.181244+00:00",
-          "sha256": "02a3f7b58f2cf54c1ed888d9e03618cc28ae3540f884046da8b731a1b32208d2",
+          "modifiedUtc": "2026-12-05T15:57:18.038620+00:00",
+          "sha256": "e7d6f81bd2d62af4a83c1368bca33d133cc549f36b08b51bf873caee361af51d",
           "differsFromSeed": true,
           "tile": [
-            2584,
-            3294,
+            2395,
+            9683,
             0
           ],
-          "questVarp161": 0,
-          "questFlagsVarp162": 0,
+          "questVarp161": 2,
+          "questFlagsVarp162": 1862273024,
           "questPointsVarp101": 4
         }
       },
@@ -1083,15 +1092,15 @@
         }
       ],
       "maximumMealsFromStalls": 14,
-      "minimumQuestHp": 33,
+      "minimumQuestHp": 16,
       "latestState": {
-        "tick": 721,
+        "tick": 1237,
         "tile": [
-          2446,
-          9721,
+          2426,
+          9674,
           0
         ],
-        "hp": 68,
+        "hp": 49,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1100,14 +1109,17 @@
         "590": 1,
         "882": 14,
         "952": 1,
-        "954": 3,
+        "954": 2,
+        "960": 1,
         "995": 391,
         "1315": 1,
-        "1891": 3,
-        "1893": 9,
+        "1481": 1,
+        "1482": 1,
+        "1483": 1,
+        "1484": 1,
+        "1895": 8,
         "1901": 1,
-        "1925": 1,
-        "2309": 1
+        "1925": 1
       },
       "latestWallet": 391,
       "latestCoinProgress": {
@@ -1126,6 +1138,42 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "fire-at-bridge": {
+          "tick": 752,
+          "tile": [
+            2442,
+            9716,
+            0
+          ],
+          "hp": 68,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "swamp-rope": {
+          "tick": 803,
+          "tile": [
+            2466,
+            9699,
+            0
+          ],
+          "hp": 68,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "portcullis": {
+          "tick": 957,
+          "tile": [
+            2464,
+            9676,
+            0
+          ],
+          "hp": 40,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "finalState": null,
@@ -1139,8 +1187,8 @@
       "account": "upasswait3",
       "status": "failed",
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
-      "questCandidate": "5bfff4954b769b4e0c24f479f7dfa47e5088360f",
-      "profile": "upass-empty-recovery-3-2",
+      "questCandidate": "17fb88f10fc2ef26f88280addd7405ce071fd1ec",
+      "profile": "upass-empty-recovery-3-3",
       "phase": "upass-paladin-crests",
       "priorQuestAttempts": [
         {
@@ -1180,13 +1228,32 @@
             "modalOpen": false,
             "dialogOpen": false
           }
+        },
+        {
+          "candidate": "5bfff4954b769b4e0c24f479f7dfa47e5088360f",
+          "startedUtc": "2026-12-05T15:31:30.905Z",
+          "finishedUtc": "2026-12-05T15:52:40.528Z",
+          "exitCode": null,
+          "failure": "Lost the fight with Sir Carl.",
+          "state": {
+            "tick": 3174,
+            "tile": [
+              2423,
+              9717,
+              0
+            ],
+            "hp": 0,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
         }
       ],
-      "recoveryCount": 2,
+      "recoveryCount": 3,
       "preparedStartedUtc": "2026-12-05T14:47:34.503Z",
       "preparedFinishedUtc": "2026-12-05T15:12:43.680Z",
-      "questStartedUtc": "2026-12-05T15:31:30.905Z",
-      "questFinishedUtc": "2026-12-05T15:52:40.528Z",
+      "questStartedUtc": "2026-12-05T15:55:10.430Z",
+      "questFinishedUtc": "2026-12-05T15:55:55.084Z",
       "emptyFixture": {
         "phase": "upass-prep-seeded",
         "account": "upasswait3",
@@ -1603,16 +1670,16 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T15:51:26.023286+00:00",
-          "sha256": "ee48c0b1658633bb063540eb05cbb8c112027e63b116f3c1e06c0faa3584d8f0",
+          "modifiedUtc": "2026-12-05T15:55:56.600928+00:00",
+          "sha256": "ffea960036f17c591474a0e2f139ff7087a27da87a5b046ed0797fa681490ea4",
           "differsFromSeed": true,
           "tile": [
-            2424,
-            9723,
+            2426,
+            9718,
             0
           ],
           "questVarp161": 4,
-          "questFlagsVarp162": 2323651040,
+          "questFlagsVarp162": 2323659232,
           "questPointsVarp101": 4
         }
       },
@@ -1658,20 +1725,22 @@
         }
       ],
       "maximumMealsFromStalls": 14,
-      "minimumQuestHp": 0,
+      "minimumQuestHp": 58,
       "latestState": {
-        "tick": 3174,
+        "tick": 113,
         "tile": [
-          2423,
-          9717,
+          2426,
+          9718,
           0
         ],
-        "hp": 0,
+        "hp": 59,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
       },
       "latestInventory": {
+        "123": 1,
+        "143": 1,
         "590": 1,
         "841": 1,
         "882": 14,
@@ -1681,9 +1750,10 @@
         "995": 407,
         "1486": 1,
         "1487": 1,
-        "1488": 1,
         "1925": 1,
-        "2327": 2
+        "2003": 1,
+        "2309": 2,
+        "2327": 4
       },
       "latestWallet": 407,
       "latestCoinProgress": {
@@ -1692,121 +1762,24 @@
         "gained": 50,
         "message": "Pickpocketed Knight of Ardougne"
       },
-      "handoffs": {
-        "burn-orb": {
-          "tick": 1889,
-          "tile": [
-            2454,
-            9681,
-            0
-          ],
-          "hp": 33,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "descend-first-well": {
-          "tick": 2625,
-          "tile": [
-            2423,
-            9660,
-            0
-          ],
-          "hp": 33,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "dig-through-mud": {
-          "tick": 2673,
-          "tile": [
-            2392,
-            9646,
-            0
-          ],
-          "hp": 34,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "rat-pit-ledge": {
-          "tick": 2692,
-          "tile": [
-            2374,
-            9638,
-            0
-          ],
-          "hp": 34,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "unicorn-cage-pipe": {
-          "tick": 2780,
-          "tile": [
-            2412,
-            9605,
-            0
-          ],
-          "hp": 36,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "move-unicorn-boulder": {
-          "tick": 2830,
-          "tile": [
-            2373,
-            9595,
-            0
-          ],
-          "hp": 37,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "recover-unicorn-horn": {
-          "tick": 2857,
-          "tile": [
-            2370,
-            9604,
-            0
-          ],
-          "hp": 38,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "unicorn-tunnel": {
-          "tick": 2864,
-          "tile": [
-            2371,
-            9666,
-            0
-          ],
-          "hp": 38,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        }
-      },
+      "handoffs": {},
       "finalState": {
-        "tick": 3174,
+        "tick": 114,
         "tile": [
-          2423,
-          9717,
+          2426,
+          9718,
           0
         ],
-        "hp": 0,
+        "hp": 59,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
       },
       "finalJournal": "in-progress",
       "rewards": {},
-      "questExitCode": null,
+      "questExitCode": "1",
       "verifiedComplete": false,
-      "failure": "Lost the fight with Sir Carl."
+      "failure": "Timeout waiting to attack Sir Jerro"
     },
     {
       "account": "upasswait4",
@@ -2000,12 +1973,12 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T15:47:41.362568+00:00",
-          "sha256": "e05dcd34fdc3ef76e7f524a654a4d5c2d026607d89d78ef02abc3c8af27b83da",
+          "modifiedUtc": "2026-12-05T15:57:41.367105+00:00",
+          "sha256": "5e82f7cea1f280c4a1e88e529b5ffb1037498ea15b8d826fb62a4bc3b7184baa",
           "differsFromSeed": true,
           "tile": [
-            3019,
-            3239,
+            2861,
+            3499,
             0
           ],
           "questVarp161": 0,
@@ -2052,13 +2025,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 10053,
+        "tick": 10557,
         "tile": [
-          3018,
-          3236,
+          2836,
+          3435,
           0
         ],
-        "hp": 7,
+        "hp": 10,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -2069,16 +2042,17 @@
         "882": 15,
         "952": 1,
         "954": 3,
-        "995": 4133,
-        "1891": 8,
+        "995": 4292,
+        "1891": 7,
+        "1893": 1,
         "1901": 1,
         "1925": 1,
         "2309": 5
       },
-      "latestWallet": 4133,
+      "latestWallet": 4292,
       "latestCoinProgress": {
         "target": 4290,
-        "carried": 1007
+        "carried": 4292
       },
       "handoffs": {},
       "finalState": null,
