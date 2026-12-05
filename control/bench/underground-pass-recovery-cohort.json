@@ -137,8 +137,8 @@
     "control/tasks/quests/underground-pass-route.ts": "568cf7b18740e6091900da32b16f7d521c5c365ebd2844c89165b0cb8a0d8b2a",
     "control/tasks/quests/underground-pass-supplies.ts": "f30ac7e428a482474b4e7bb5678461f5b6ea877c079f2439248eeec2e9ea2f6c"
   },
-  "capturedUtc": "2026-12-05T13:22:15.243637+00:00",
-  "uninterruptedCompletions": 0,
+  "capturedUtc": "2026-12-05T13:23:29.338297+00:00",
+  "uninterruptedCompletions": 2,
   "interruptedLaunches": [
     {
       "account": "upassfix3",
@@ -1441,18 +1441,18 @@
       "saveProfile": "upass-fix-1",
       "launchWave": "original",
       "plannedOffsetSeconds": 0,
-      "status": "running",
+      "status": "complete",
       "startUtc": "2026-12-05T12:57:43.856Z",
       "phase": "upass-report-to-lathas",
       "latestState": {
-        "tick": 3498,
+        "tick": 3666,
         "tile": [
-          2486,
-          9716,
-          0
+          2577,
+          3293,
+          1
         ],
         "hp": 90,
-        "questPoints": 4,
+        "questPoints": 9,
         "modalOpen": false,
         "dialogOpen": false
       },
@@ -1852,6 +1852,18 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "leave-underground-pass": {
+          "tick": 3508,
+          "tile": [
+            2436,
+            3315,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "ibanBoltCrossings": [
@@ -2001,7 +2013,7 @@
         "shadow"
       ],
       "gridRecoveries": 2,
-      "lastInventoryTick": 3478,
+      "lastInventoryTick": 3666,
       "sharksAtLastInventory": 7,
       "actualOffsetSeconds": 0,
       "initial": {
@@ -2057,36 +2069,73 @@
         "seedSha256": "c98087c76fce65c61554095c04b2d68d7bd290244bb8903b3e69364da46309aa"
       },
       "savedProfile": {
-        "modifiedUtc": "2026-12-05T13:18:47.290911+00:00",
-        "sha256": "792204a6f6bf8828f28dc310f61076c408fd79d7126991846a59f0ec96430574",
+        "modifiedUtc": "2026-12-05T13:23:22.476594+00:00",
+        "sha256": "359f2b994672b2298be49cf628a4263219791a24f7219c62c3f8535206518a87",
         "differsFromSeed": true,
         "tile": [
-          2122,
-          4562,
+          2577,
+          3293,
           1
         ],
-        "questVarp161": 7,
-        "questFlagsVarp162": 937937902,
-        "questPointsVarp101": 4
-      }
+        "questVarp161": 10,
+        "questFlagsVarp162": 937937918,
+        "questPointsVarp101": 9
+      },
+      "terminal": {
+        "auditOutcome": "complete",
+        "elapsedMs": 1538254,
+        "journal": "complete",
+        "rewardItems": {
+          "554": 30,
+          "560": 15,
+          "1409": 1
+        },
+        "state": {
+          "tick": 3666,
+          "tile": [
+            2577,
+            3293,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 9,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "liveState": {
+          "tick": 3667,
+          "tile": [
+            2577,
+            3293,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 9,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "liveJournal": "complete"
+      },
+      "exitCode": 0,
+      "finishUtc": "2026-12-05T13:23:22.265Z"
     },
     {
       "account": "upassfix2",
       "saveProfile": "upass-fix-2",
       "launchWave": "original",
       "plannedOffsetSeconds": 5,
-      "status": "running",
+      "status": "complete",
       "startUtc": "2026-12-05T12:57:48.745Z",
       "phase": "upass-report-to-lathas",
       "latestState": {
-        "tick": 3497,
+        "tick": 3656,
         "tile": [
-          2436,
-          3315,
-          0
+          2577,
+          3294,
+          1
         ],
         "hp": 90,
-        "questPoints": 4,
+        "questPoints": 9,
         "modalOpen": false,
         "dialogOpen": false
       },
@@ -2647,7 +2696,7 @@
         "shadow"
       ],
       "gridRecoveries": 2,
-      "lastInventoryTick": 3482,
+      "lastInventoryTick": 3656,
       "sharksAtLastInventory": 6,
       "actualOffsetSeconds": 5,
       "initial": {
@@ -2703,18 +2752,55 @@
         "seedSha256": "9d9387795827a55261dee3021f2ee9e1138c68be825dba1ab060c83ce84a3777"
       },
       "savedProfile": {
-        "modifiedUtc": "2026-12-05T13:18:47.282911+00:00",
-        "sha256": "7cabf8bc3dbe4a5a95d386438f3ae150f49d05fde0fc645ebf29e3789b6d7e4f",
+        "modifiedUtc": "2026-12-05T13:23:18.352507+00:00",
+        "sha256": "d0d76215c6d23b5dc55657cdff3f4e938a67fb7877304a32147542e47e321480",
         "differsFromSeed": true,
         "tile": [
-          2134,
-          4565,
+          2577,
+          3294,
           1
         ],
-        "questVarp161": 7,
-        "questFlagsVarp162": 1403505646,
-        "questPointsVarp101": 4
-      }
+        "questVarp161": 10,
+        "questFlagsVarp162": 1403505662,
+        "questPointsVarp101": 9
+      },
+      "terminal": {
+        "auditOutcome": "complete",
+        "elapsedMs": 1528301,
+        "journal": "complete",
+        "rewardItems": {
+          "554": 30,
+          "560": 15,
+          "1409": 1
+        },
+        "state": {
+          "tick": 3656,
+          "tile": [
+            2577,
+            3294,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 9,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "liveState": {
+          "tick": 3656,
+          "tile": [
+            2577,
+            3294,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 9,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "liveJournal": "complete"
+      },
+      "exitCode": 0,
+      "finishUtc": "2026-12-05T13:23:17.802Z"
     },
     {
       "account": "upassfix5",
@@ -2725,13 +2811,13 @@
       "startUtc": "2026-12-05T13:01:14.338Z",
       "phase": "upass-witch",
       "latestState": {
-        "tick": 3131,
+        "tick": 3316,
         "tile": [
-          2131,
-          4566,
+          2133,
+          4554,
           1
         ],
-        "hp": 85,
+        "hp": 72,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -3147,6 +3233,18 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "1498": {
+          "tick": 3246,
+          "tile": [
+            2132,
+            4564,
+            1
+          ],
+          "hp": 79,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "combatDefeats": {
@@ -3154,7 +3252,8 @@
         "Sir Carl": 1546,
         "Sir Harry": 1625,
         "Kalrag": 2642,
-        "Othainian": 3107
+        "Othainian": 3107,
+        "Doomion": 3236
       },
       "dollJournalConfirmations": [
         "ashes",
@@ -3162,7 +3261,7 @@
         "dove"
       ],
       "gridRecoveries": 5,
-      "lastInventoryTick": 3113,
+      "lastInventoryTick": 3316,
       "sharksAtLastInventory": 6,
       "actualOffsetSeconds": 0,
       "initial": {
