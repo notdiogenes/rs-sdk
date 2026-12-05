@@ -12,7 +12,7 @@
     "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
     "sdk/index.ts": "b436572527e90e24541ddad4fe4b2e91ed7381dfdc8127ce08b039bae44d5811"
   },
-  "capturedUtc": "2026-12-05T17:07:17.738237+00:00",
+  "capturedUtc": "2026-12-05T17:14:41.890263+00:00",
   "tickMs": 400,
   "runs": [
     {
@@ -1457,13 +1457,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 8,
       "latestState": {
-        "tick": 3236,
+        "tick": 4349,
         "tile": [
           2123,
           4581,
           1
         ],
-        "hp": 31,
+        "hp": 42,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1494,7 +1494,7 @@
       "healthRest": {
         "kind": "phase",
         "name": "upass-wait-for-health",
-        "hp": 30,
+        "hp": 41,
         "minimum": 45,
         "x": 2123,
         "z": 4581,
@@ -2425,7 +2425,7 @@
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "questCandidate": "e221b0f8461a648a4aa3ac46584d8f011c8ab906",
       "profile": "upass-empty-recovery-4-1",
-      "phase": "upass-paladin-crests",
+      "phase": "upass-wait-for-opponent",
       "priorQuestAttempts": [
         {
           "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
@@ -2868,16 +2868,16 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T17:01:57.812555+00:00",
-          "sha256": "09588f1f374a63a1bd9ac6ace8d078f06b7987016559d1346054e97518666c43",
+          "modifiedUtc": "2026-12-05T17:11:57.817111+00:00",
+          "sha256": "8a9e77e4b5a1fb1f8c0f0ca080aca0b3ba6a850286648eb4e4d682de37fa1b2f",
           "differsFromSeed": true,
           "tile": [
-            2403,
-            9620,
+            2345,
+            9807,
             0
           ],
-          "questVarp161": 3,
-          "questFlagsVarp162": 2285902304,
+          "questVarp161": 7,
+          "questFlagsVarp162": 2288516072,
           "questPointsVarp101": 4
         }
       },
@@ -2925,19 +2925,21 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 15,
       "latestState": {
-        "tick": 9791,
+        "tick": 10899,
         "tile": [
-          2375,
-          9719,
-          0
+          2120,
+          4686,
+          1
         ],
-        "hp": 56,
+        "hp": 45,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
       },
       "latestInventory": {
         "123": 1,
+        "127": 1,
+        "145": 1,
         "229": 1,
         "590": 1,
         "841": 1,
@@ -2947,13 +2949,13 @@
         "960": 1,
         "995": 392,
         "1486": 1,
-        "1487": 1,
-        "1488": 1,
-        "1489": 1,
-        "1490": 1,
+        "1492": 1,
+        "1494": 1,
+        "1495": 1,
         "1923": 1,
         "1925": 1,
-        "2327": 4
+        "2295": 1,
+        "2331": 6
       },
       "latestWallet": 392,
       "latestCoinProgress": {
@@ -3115,13 +3117,133 @@
           "dialogOpen": false
         },
         "feed-blood-well": {
-          "tick": 9788,
+          "tick": 9802,
           "tile": [
             2375,
             9719,
             0
           ],
           "hp": 56,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "cavern-door": {
+          "tick": 9810,
+          "tile": [
+            2173,
+            4725,
+            1
+          ],
+          "hp": 56,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "dwarf-camp-tunnel": {
+          "tick": 10297,
+          "tile": [
+            2336,
+            9794,
+            0
+          ],
+          "hp": 61,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "pick-up-cat": {
+          "tick": 10133,
+          "tile": [
+            2134,
+            4601,
+            1
+          ],
+          "hp": 59,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "return-cat": {
+          "tick": 10188,
+          "tile": [
+            2158,
+            4567,
+            1
+          ],
+          "hp": 60,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "search-witch-chest": {
+          "tick": 10216,
+          "tile": [
+            2157,
+            4565,
+            1
+          ],
+          "hp": 60,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "witch-door-clear": {
+          "tick": 10243,
+          "tile": [
+            2156,
+            4570,
+            1
+          ],
+          "hp": 60,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "fill-dwarf-brew": {
+          "tick": 10427,
+          "tile": [
+            2326,
+            9799,
+            0
+          ],
+          "hp": 62,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "pour-dwarf-brew": {
+          "tick": 10463,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 63,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "light-iban-tomb": {
+          "tick": 10471,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 63,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "spider-tunnel": {
+          "tick": 10627,
+          "tile": [
+            2305,
+            9915,
+            0
+          ],
+          "hp": 64,
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
