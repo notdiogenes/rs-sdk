@@ -138,39 +138,20 @@
     "control/tasks/quests/underground-pass-supplies.ts": "f30ac7e428a482474b4e7bb5678461f5b6ea877c079f2439248eeec2e9ea2f6c",
     "control/tasks/quests/shared.ts": "b460d1c169547fdba5d8dab513be812e469c632429a026ee799236a991e58883"
   },
-  "capturedUtc": "2026-12-05T13:51:02.490537+00:00",
+  "capturedUtc": "2026-12-05T13:54:52.188164+00:00",
   "uninterruptedCompletions": 0,
   "priorCandidate": "0f23f4d3f01643891c2b057b3c4140e2b9fb8fe0",
   "priorCandidateRuns": [
     {
       "account": "upassdlg1",
       "startUtc": "2026-12-05T13:35:45.667Z",
-      "status": "running",
+      "status": "interrupted",
       "phase": "upass-paladin-crests",
       "latestState": {
-        "tick": 1375,
+        "tick": 1537,
         "tile": [
           2423,
-          9722,
-          0
-        ],
-        "hp": 43,
-        "questPoints": 4,
-        "modalOpen": false,
-        "dialogOpen": false
-      },
-      "dialogueRetries": []
-    },
-    {
-      "account": "upassdlg2",
-      "startUtc": "2026-12-05T13:35:50.615Z",
-      "status": "running",
-      "phase": "upass-paladin-crests",
-      "latestState": {
-        "tick": 1361,
-        "tile": [
-          2423,
-          9722,
+          9718,
           0
         ],
         "hp": 65,
@@ -178,7 +159,304 @@
         "modalOpen": false,
         "dialogOpen": false
       },
+      "terminal": {
+        "auditOutcome": "failed",
+        "elapsedMs": 1021473,
+        "journal": "in-progress",
+        "rewardItems": {},
+        "state": {
+          "tick": 1537,
+          "tile": [
+            2423,
+            9718,
+            0
+          ],
+          "hp": 65,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "message": "waitForTicks(1) safety timeout - no state updates received",
+        "recentDispatches": [
+          {
+            "name": "useInventoryItem",
+            "parameters": {
+              "slot": 0,
+              "optionIndex": 2
+            },
+            "message": "Using inventory slot 0",
+            "state": {
+              "tick": 1372,
+              "tile": [
+                2422,
+                9722,
+                0
+              ],
+              "hp": 43,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "togglePrayer",
+            "parameters": {
+              "prayerIndex": 14
+            },
+            "message": "Toggled prayer 14",
+            "state": {
+              "tick": 1374,
+              "tile": [
+                2423,
+                9722,
+                0
+              ],
+              "hp": 43,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "useInventoryItem",
+            "parameters": {
+              "slot": 11,
+              "optionIndex": 1
+            },
+            "message": "Using inventory slot 11",
+            "state": {
+              "tick": 1375,
+              "tile": [
+                2423,
+                9722,
+                0
+              ],
+              "hp": 43,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2424,
+              "z": 9722,
+              "running": true
+            },
+            "message": "Walking to (2424, 9722)",
+            "state": {
+              "tick": 1377,
+              "tile": [
+                2423,
+                9722,
+                0
+              ],
+              "hp": 63,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2425,
+              "z": 9721,
+              "running": true
+            },
+            "message": "Walking to (2425, 9721)",
+            "state": {
+              "tick": 1377,
+              "tile": [
+                2423,
+                9722,
+                0
+              ],
+              "hp": 63,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2426,
+              "z": 9721,
+              "running": true
+            },
+            "message": "Walking to (2426, 9721)",
+            "state": {
+              "tick": 1378,
+              "tile": [
+                2423,
+                9722,
+                0
+              ],
+              "hp": 63,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "interactNpc",
+            "parameters": {
+              "npcIndex": 144,
+              "optionIndex": 2
+            },
+            "message": "Interacting with NPC #144",
+            "state": {
+              "tick": 1378,
+              "tile": [
+                2425,
+                9721,
+                0
+              ],
+              "hp": 63,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "togglePrayer",
+            "parameters": {
+              "prayerIndex": 14
+            },
+            "message": "Toggled prayer 14",
+            "state": {
+              "tick": 1439,
+              "tile": [
+                2423,
+                9717,
+                0
+              ],
+              "hp": 64,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "pickupItem",
+            "parameters": {
+              "x": 2422,
+              "z": 9717,
+              "itemId": 1488
+            },
+            "message": "Picking up item 1488",
+            "state": {
+              "tick": 1446,
+              "tile": [
+                2423,
+                9717,
+                0
+              ],
+              "hp": 64,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "togglePrayer",
+            "parameters": {
+              "prayerIndex": 14
+            },
+            "message": "Toggled prayer 14",
+            "state": {
+              "tick": 1450,
+              "tile": [
+                2422,
+                9717,
+                0
+              ],
+              "hp": 64,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "interactNpc",
+            "parameters": {
+              "npcIndex": 143,
+              "optionIndex": 2
+            },
+            "message": "Interacting with NPC #143",
+            "state": {
+              "tick": 1455,
+              "tile": [
+                2422,
+                9717,
+                0
+              ],
+              "hp": 64,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "togglePrayer",
+            "parameters": {
+              "prayerIndex": 14
+            },
+            "message": "Toggled prayer 14",
+            "state": {
+              "tick": 1530,
+              "tile": [
+                2423,
+                9718,
+                0
+              ],
+              "hp": 65,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          }
+        ],
+        "liveState": {
+          "tick": 1541,
+          "tile": [
+            2423,
+            9718,
+            0
+          ],
+          "hp": 65,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "liveJournal": "in-progress"
+      },
       "dialogueRetries": []
+    },
+    {
+      "account": "upassdlg2",
+      "startUtc": "2026-12-05T13:35:50.615Z",
+      "status": "running",
+      "phase": "upass-witch",
+      "latestState": {
+        "tick": 1844,
+        "tile": [
+          2156,
+          4570,
+          1
+        ],
+        "hp": 70,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "dialogueRetries": [],
+      "nilhoofJournalConfirmation": {
+        "text": "t three crests and a creature's remains. After 'feeding' crests and a horn to the well I was able to pass through the double doors that lead to a huge cavern. I have seen Koftik again, I fear for his sanity. In his raving he did mention dwarfs that live in the south of this cavern. I have met some dwarfs living here, the group leader said to seek Iban's advisor: a witch living on a platform above.",
+        "after": null
+      }
     },
     {
       "account": "upassdlg3",
@@ -1157,13 +1435,13 @@
     "status": "running",
     "phase": "quest-earn-coins",
     "latestState": {
-      "tick": 1076,
+      "tick": 1547,
       "tile": [
-        2610,
-        3316,
+        2567,
+        3386,
         0
       ],
-      "hp": 87,
+      "hp": 90,
       "questPoints": 4,
       "modalOpen": false,
       "dialogOpen": false
@@ -1344,6 +1622,17 @@
         "quantity": 1,
         "outstanding": 0,
         "message": "Bought Shortbow x1"
+      },
+      {
+        "id": 882,
+        "tile": [
+          2613,
+          3295
+        ],
+        "obtained": 15,
+        "quantity": 15,
+        "outstanding": 0,
+        "message": "Bought Bronze arrow x15"
       }
     ],
     "failure": null,
@@ -1362,11 +1651,59 @@
       "saveProfile": "upass-dialog-staggered",
       "launchWave": "replacement",
       "plannedOffsetSeconds": 0,
-      "status": "ready",
-      "startUtc": null,
-      "phase": null,
-      "latestState": null,
-      "handoffs": {},
+      "status": "running",
+      "startUtc": "2026-12-05T13:51:05.233Z",
+      "phase": "upass-drawbridge",
+      "latestState": {
+        "tick": 495,
+        "tile": [
+          2491,
+          9690,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "handoffs": {
+        "cave-entrance": {
+          "tick": 268,
+          "tile": [
+            2494,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "fire-at-bridge": {
+          "tick": 415,
+          "tile": [
+            2442,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "swamp-rope": {
+          "tick": 466,
+          "tile": [
+            2466,
+            9699,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
       "ibanBoltCrossings": [],
       "ritualFrom": null,
       "pickupEffects": {},
@@ -1374,6 +1711,9 @@
       "dollJournalConfirmations": [],
       "gridRecoveries": 0,
       "dialogueRetries": [],
+      "lastInventoryTick": 486,
+      "sharksAtLastInventory": 14,
+      "actualOffsetSeconds": 0,
       "initial": {
         "tick": 4,
         "tile": [
@@ -1445,11 +1785,35 @@
       "saveProfile": "upass-dialog-staggered",
       "launchWave": "replacement",
       "plannedOffsetSeconds": 0,
-      "status": "ready",
-      "startUtc": null,
-      "phase": null,
-      "latestState": null,
-      "handoffs": {},
+      "status": "running",
+      "startUtc": "2026-12-05T13:52:05.504Z",
+      "phase": "upass-drawbridge",
+      "latestState": {
+        "tick": 490,
+        "tile": [
+          2451,
+          9716,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": true
+      },
+      "handoffs": {
+        "cave-entrance": {
+          "tick": 409,
+          "tile": [
+            2494,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
       "ibanBoltCrossings": [],
       "ritualFrom": null,
       "pickupEffects": {},
@@ -1457,6 +1821,9 @@
       "dollJournalConfirmations": [],
       "gridRecoveries": 0,
       "dialogueRetries": [],
+      "lastInventoryTick": 485,
+      "sharksAtLastInventory": 14,
+      "actualOffsetSeconds": 60,
       "initial": {
         "tick": 3,
         "tile": [
@@ -1528,11 +1895,35 @@
       "saveProfile": "upass-dialog-staggered",
       "launchWave": "replacement",
       "plannedOffsetSeconds": 0,
-      "status": "ready",
-      "startUtc": null,
-      "phase": null,
-      "latestState": null,
-      "handoffs": {},
+      "status": "running",
+      "startUtc": "2026-12-05T13:53:05.517Z",
+      "phase": "upass-drawbridge",
+      "latestState": {
+        "tick": 488,
+        "tile": [
+          2466,
+          9723,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "handoffs": {
+        "cave-entrance": {
+          "tick": 457,
+          "tile": [
+            2494,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
       "ibanBoltCrossings": [],
       "ritualFrom": null,
       "pickupEffects": {},
@@ -1540,6 +1931,9 @@
       "dollJournalConfirmations": [],
       "gridRecoveries": 0,
       "dialogueRetries": [],
+      "lastInventoryTick": 480,
+      "sharksAtLastInventory": 14,
+      "actualOffsetSeconds": 120,
       "initial": {
         "tick": 2,
         "tile": [
@@ -1611,10 +2005,21 @@
       "saveProfile": "upass-dialog-staggered",
       "launchWave": "replacement",
       "plannedOffsetSeconds": 0,
-      "status": "starting",
-      "startUtc": null,
-      "phase": null,
-      "latestState": null,
+      "status": "running",
+      "startUtc": "2026-12-05T13:54:05.624Z",
+      "phase": "upass-start",
+      "latestState": {
+        "tick": 483,
+        "tile": [
+          2565,
+          3303,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
       "handoffs": {},
       "ibanBoltCrossings": [],
       "ritualFrom": null,
@@ -1623,10 +2028,65 @@
       "dollJournalConfirmations": [],
       "gridRecoveries": 0,
       "dialogueRetries": [],
+      "lastInventoryTick": 474,
+      "sharksAtLastInventory": 14,
+      "actualOffsetSeconds": 180,
+      "initial": {
+        "tick": 4,
+        "tile": [
+          2584,
+          3294,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false,
+        "journal": "not-started",
+        "inventory": {
+          "385": 14,
+          "590": 1,
+          "841": 1,
+          "882": 30,
+          "952": 1,
+          "954": 3,
+          "1925": 1
+        },
+        "equipment": {
+          "1079": 1,
+          "1127": 1,
+          "1163": 1,
+          "1333": 1
+        },
+        "skills": {
+          "Attack": 85,
+          "Defence": 85,
+          "Strength": 85,
+          "Hitpoints": 90,
+          "Ranged": 70,
+          "Prayer": 65,
+          "Magic": 1,
+          "Cooking": 1,
+          "Woodcutting": 1,
+          "Fletching": 1,
+          "Fishing": 1,
+          "Firemaking": 1,
+          "Crafting": 1,
+          "Smithing": 1,
+          "Mining": 1,
+          "Herblore": 1,
+          "Agility": 85,
+          "Thieving": 70,
+          "Stat18": 1,
+          "Stat19": 1,
+          "Runecraft": 1
+        },
+        "seedSha256": "660aed9ef9805c41e7845c23562bd7369b548f1b907fb40baab353a9c4831e0b"
+      },
       "savedProfile": {
         "modifiedUtc": "2026-12-05T13:50:56.342998+00:00",
         "sha256": "660aed9ef9805c41e7845c23562bd7369b548f1b907fb40baab353a9c4831e0b",
-        "differsFromSeed": true,
+        "differsFromSeed": false,
         "tile": [
           2584,
           3294,
