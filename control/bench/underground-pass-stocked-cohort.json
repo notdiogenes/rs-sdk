@@ -137,7 +137,7 @@
     "control/tasks/quests/underground-pass-route.ts": "568cf7b18740e6091900da32b16f7d521c5c365ebd2844c89165b0cb8a0d8b2a",
     "control/tasks/quests/underground-pass-supplies.ts": "f30ac7e428a482474b4e7bb5678461f5b6ea877c079f2439248eeec2e9ea2f6c"
   },
-  "capturedUtc": "2026-12-05T12:35:19.475060+00:00",
+  "capturedUtc": "2026-12-05T12:37:21.397825+00:00",
   "uninterruptedCompletions": 0,
   "runs": [
     {
@@ -148,13 +148,13 @@
       "startUtc": "2026-12-05T12:21:00.398Z",
       "phase": "upass-witch",
       "latestState": {
-        "tick": 2159,
+        "tick": 2438,
         "tile": [
-          2337,
-          9807,
+          2361,
+          9909,
           0
         ],
-        "hp": 73,
+        "hp": 76,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -447,6 +447,54 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "fill-dwarf-brew": {
+          "tick": 2188,
+          "tile": [
+            2326,
+            9799,
+            0
+          ],
+          "hp": 73,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "pour-dwarf-brew": {
+          "tick": 2224,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 73,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "light-iban-tomb": {
+          "tick": 2232,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 74,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "spider-tunnel": {
+          "tick": 2388,
+          "tile": [
+            2305,
+            9915,
+            0
+          ],
+          "hp": 75,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "pickupEffects": {
@@ -492,8 +540,11 @@
         "Sir Carl": 1415,
         "Sir Harry": 1482
       },
+      "dollJournalConfirmations": [
+        "ashes"
+      ],
       "gridRecoveries": 4,
-      "lastInventoryTick": 2134,
+      "lastInventoryTick": 2438,
       "sharksAtLastInventory": 7,
       "actualOffsetSeconds": 0,
       "initial": {
@@ -570,13 +621,13 @@
       "startUtc": "2026-12-05T12:21:05.321Z",
       "phase": "upass-witch",
       "latestState": {
-        "tick": 2155,
+        "tick": 2464,
         "tile": [
-          2323,
-          9804,
+          2309,
+          9909,
           0
         ],
-        "hp": 73,
+        "hp": 76,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -869,6 +920,54 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "fill-dwarf-brew": {
+          "tick": 2258,
+          "tile": [
+            2326,
+            9799,
+            0
+          ],
+          "hp": 74,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "pour-dwarf-brew": {
+          "tick": 2294,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 74,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "light-iban-tomb": {
+          "tick": 2302,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 74,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "spider-tunnel": {
+          "tick": 2458,
+          "tile": [
+            2305,
+            9915,
+            0
+          ],
+          "hp": 76,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "pickupEffects": {
@@ -914,8 +1013,11 @@
         "Sir Carl": 1456,
         "Sir Harry": 1541
       },
+      "dollJournalConfirmations": [
+        "ashes"
+      ],
       "gridRecoveries": 4,
-      "lastInventoryTick": 2139,
+      "lastInventoryTick": 2444,
       "sharksAtLastInventory": 7,
       "actualOffsetSeconds": 5,
       "initial": {
@@ -1336,6 +1438,7 @@
         "Sir Carl": 1429,
         "Sir Harry": 1529
       },
+      "dollJournalConfirmations": [],
       "gridRecoveries": 2,
       "lastInventoryTick": 2101,
       "sharksAtLastInventory": 8,
@@ -1705,13 +1808,13 @@
       "startUtc": "2026-12-05T12:21:15.285Z",
       "phase": "upass-witch",
       "latestState": {
-        "tick": 2156,
+        "tick": 2462,
         "tile": [
-          2157,
-          4565,
-          1
+          2337,
+          9797,
+          0
         ],
-        "hp": 76,
+        "hp": 79,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1958,13 +2061,13 @@
           "dialogOpen": false
         },
         "dwarf-camp-tunnel": {
-          "tick": 1865,
+          "tick": 2260,
           "tile": [
             2336,
             9794,
             0
           ],
-          "hp": 73,
+          "hp": 77,
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
@@ -2001,6 +2104,42 @@
             1
           ],
           "hp": 76,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "fill-dwarf-brew": {
+          "tick": 2390,
+          "tile": [
+            2326,
+            9799,
+            0
+          ],
+          "hp": 78,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "pour-dwarf-brew": {
+          "tick": 2426,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 78,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "light-iban-tomb": {
+          "tick": 2434,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 78,
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
@@ -2049,8 +2188,11 @@
         "Sir Carl": 1614,
         "Sir Harry": 1675
       },
+      "dollJournalConfirmations": [
+        "ashes"
+      ],
       "gridRecoveries": 6,
-      "lastInventoryTick": 2114,
+      "lastInventoryTick": 2417,
       "sharksAtLastInventory": 5,
       "actualOffsetSeconds": 15,
       "initial": {
