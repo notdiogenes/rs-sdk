@@ -12,7 +12,7 @@
     "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
     "sdk/index.ts": "b436572527e90e24541ddad4fe4b2e91ed7381dfdc8127ce08b039bae44d5811"
   },
-  "capturedUtc": "2026-12-05T14:48:26.497803+00:00",
+  "capturedUtc": "2026-12-05T14:50:52.477934+00:00",
   "tickMs": 400,
   "runs": [
     {
@@ -20,7 +20,7 @@
       "status": "preparation",
       "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "profile": "upass-empty-b2890b9-1",
-      "phase": null,
+      "phase": "quest-earn-coins",
       "preparedStartedUtc": "2026-12-05T14:47:10.467Z",
       "preparedFinishedUtc": null,
       "questStartedUtc": null,
@@ -220,19 +220,25 @@
       "purchases": [],
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 187,
+        "tick": 549,
         "tile": [
-          2580,
-          3351,
+          2567,
+          3385,
           0
         ],
-        "hp": 90,
+        "hp": 88,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
       },
-      "latestInventory": {},
-      "latestCoinProgress": {},
+      "latestInventory": {
+        "995": 60
+      },
+      "latestWallet": 60,
+      "latestCoinProgress": {
+        "target": 83,
+        "carried": 0
+      },
       "handoffs": {},
       "finalState": null,
       "finalJournal": null,
@@ -246,7 +252,7 @@
       "status": "preparation",
       "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "profile": "upass-empty-b2890b9-2",
-      "phase": null,
+      "phase": "quest-earn-coins",
       "preparedStartedUtc": "2026-12-05T14:47:22.469Z",
       "preparedFinishedUtc": null,
       "questStartedUtc": null,
@@ -446,10 +452,10 @@
       "purchases": [],
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 162,
+        "tick": 520,
         "tile": [
-          2518,
-          3371,
+          2568,
+          3382,
           0
         ],
         "hp": 90,
@@ -457,8 +463,14 @@
         "modalOpen": false,
         "dialogOpen": false
       },
-      "latestInventory": {},
-      "latestCoinProgress": {},
+      "latestInventory": {
+        "995": 18
+      },
+      "latestWallet": 18,
+      "latestCoinProgress": {
+        "target": 83,
+        "carried": 0
+      },
       "handoffs": {},
       "finalState": null,
       "finalJournal": null,
@@ -472,7 +484,7 @@
       "status": "preparation",
       "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "profile": "upass-empty-b2890b9-3",
-      "phase": null,
+      "phase": "quest-earn-coins",
       "preparedStartedUtc": "2026-12-05T14:47:34.503Z",
       "preparedFinishedUtc": null,
       "questStartedUtc": null,
@@ -672,10 +684,10 @@
       "purchases": [],
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 129,
+        "tick": 486,
         "tile": [
-          2511,
-          3382,
+          2568,
+          3386,
           0
         ],
         "hp": 90,
@@ -683,8 +695,14 @@
         "modalOpen": false,
         "dialogOpen": false
       },
-      "latestInventory": {},
-      "latestCoinProgress": {},
+      "latestInventory": {
+        "995": 12
+      },
+      "latestWallet": 12,
+      "latestCoinProgress": {
+        "target": 83,
+        "carried": 0
+      },
       "handoffs": {},
       "finalState": null,
       "finalJournal": null,
@@ -698,7 +716,7 @@
       "status": "preparation",
       "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "profile": "upass-empty-b2890b9-4",
-      "phase": null,
+      "phase": "quest-earn-coins",
       "preparedStartedUtc": "2026-12-05T14:47:45.473Z",
       "preparedFinishedUtc": null,
       "questStartedUtc": null,
@@ -898,10 +916,10 @@
       "purchases": [],
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 104,
+        "tick": 470,
         "tile": [
-          2586,
-          3367,
+          2581,
+          3376,
           0
         ],
         "hp": 90,
@@ -910,7 +928,11 @@
         "dialogOpen": false
       },
       "latestInventory": {},
-      "latestCoinProgress": {},
+      "latestWallet": 0,
+      "latestCoinProgress": {
+        "target": 83,
+        "carried": 0
+      },
       "handoffs": {},
       "finalState": null,
       "finalJournal": null,
