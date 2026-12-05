@@ -4,7 +4,7 @@
   "bun": "1.3.14",
   "backend": "bun",
   "tickMs": 400,
-  "candidateAtCapture": "7a6920d3255eda728e33385d2b20669514d599c4",
+  "candidateAtCapture": "bcc414d3ef1466f1aede2f55792611f49bfd5770",
   "scope": "Development attempts include source changes and resumed or seeded checkpoints. Only stocked-original and stocked-replay launched with an untouched journal and a stocked backpack.",
   "cases": {
     "stocked-original": {
@@ -434,19 +434,19 @@
             "dialog": false
           },
           "lastConfirmed": {
-            "tick": 3290,
-            "revision": 4372,
+            "tick": 3820,
+            "revision": 5072,
             "tile": [
-              2132,
-              4554,
+              2578,
+              3294,
               1
             ],
-            "hp": 82,
-            "questPoints": 4,
+            "hp": 58,
+            "questPoints": 9,
             "modal": -1,
             "dialog": false
           },
-          "status": "active at capture",
+          "status": "complete",
           "events": {
             "upass-cave-entrance": {
               "observed": true,
@@ -744,9 +744,184 @@
                 "modal": -1,
                 "dialog": false
               }
+            },
+            "upass-pickup 1499": {
+              "observed": true,
+              "id": 1499,
+              "elapsedMs": 1979,
+              "after": {
+                "tick": 3346,
+                "revision": 4431,
+                "tile": [
+                  2133,
+                  4553,
+                  1
+                ],
+                "hp": 79,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-open-shadow-chest": {
+              "observed": true,
+              "id": 3274,
+              "elapsedMs": 2374,
+              "after": {
+                "tick": 3366,
+                "revision": 4457,
+                "tile": [
+                  2136,
+                  4577,
+                  1
+                ],
+                "hp": 79,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-enter-iban-temple": {
+              "observed": true,
+              "id": 3334,
+              "elapsedMs": 1590,
+              "after": {
+                "tick": 3564,
+                "revision": 4731,
+                "tile": [
+                  2142,
+                  4647,
+                  1
+                ],
+                "hp": 81,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-throw-doll-into-well 1492": {
+              "observed": true,
+              "id": 3359,
+              "item": 1492,
+              "elapsedMs": 7201,
+              "after": {
+                "tick": 3604,
+                "revision": 4775,
+                "tile": [
+                  2482,
+                  9607,
+                  0
+                ],
+                "hp": 56,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-leave-underground-pass": {
+              "observed": true,
+              "id": 3214,
+              "elapsedMs": 2805,
+              "after": {
+                "tick": 3662,
+                "revision": 4858,
+                "tile": [
+                  2436,
+                  3315,
+                  0
+                ],
+                "hp": 57,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "quest-journal-complete": {
+              "outcome": "complete",
+              "component": 9927,
+              "status": "complete",
+              "after": {
+                "tick": 3820,
+                "revision": 5072,
+                "tile": [
+                  2578,
+                  3294,
+                  1
+                ],
+                "hp": 58,
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
             }
           },
-          "sourceCommit": "9743a56359504469ccf17ac936af45ffab3dc4a4"
+          "sourceCommit": "9743a56359504469ccf17ac936af45ffab3dc4a4",
+          "elapsedMs": 1579154,
+          "exitCode": 0,
+          "finalJournal": "complete",
+          "rewardsHeld": {
+            "1409": 1,
+            "560": 15,
+            "554": 30
+          }
+        },
+        {
+          "start": {
+            "tick": 3855,
+            "revision": 5107,
+            "tile": [
+              2578,
+              3294,
+              1
+            ],
+            "hp": 59,
+            "questPoints": 9,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 3855,
+            "revision": 5107,
+            "tile": [
+              2578,
+              3294,
+              1
+            ],
+            "hp": 59,
+            "questPoints": 9,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "complete",
+          "elapsedMs": 1820,
+          "exitCode": 0,
+          "finalJournal": "complete",
+          "rewardsHeld": {
+            "1409": 1,
+            "560": 15,
+            "554": 30
+          },
+          "events": {
+            "quest-journal-available": {
+              "outcome": "complete",
+              "component": 9927,
+              "status": "complete",
+              "after": {
+                "tick": 3855,
+                "revision": 5107,
+                "tile": [
+                  2578,
+                  3294,
+                  1
+                ],
+                "hp": 59,
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            }
+          },
+          "sourceCommit": "bcc414d3ef1466f1aede2f55792611f49bfd5770"
         }
       ]
     },
@@ -988,7 +1163,7 @@
             "modal": -1,
             "dialog": false
           },
-          "status": "active at capture",
+          "status": "stopped after handoff",
           "events": {
             "upass-burn-orb 1482": {
               "observed": true,
@@ -1481,78 +1656,6 @@
             "dialog": false
           },
           "lastConfirmed": {
-            "tick": 4299,
-            "revision": 5062,
-            "tile": [
-              2121,
-              4548,
-              1
-            ],
-            "hp": 90,
-            "questPoints": 4,
-            "modal": -1,
-            "dialog": false
-          },
-          "status": "active at capture",
-          "events": {
-            "upass-room-for-quest-items": {
-              "id": 385,
-              "gained": 1
-            },
-            "upass-light-iban-tomb 590": {
-              "observed": true,
-              "id": 3353,
-              "item": 590,
-              "elapsedMs": 2001,
-              "after": {
-                "tick": 3751,
-                "revision": 4370,
-                "tile": [
-                  2355,
-                  9801,
-                  0
-                ],
-                "hp": 90,
-                "questPoints": 4,
-                "modal": -1,
-                "dialog": false
-              }
-            },
-            "upass-search-soulless-cage": {
-              "observed": true,
-              "id": 3351,
-              "elapsedMs": 3611,
-              "after": {
-                "tick": 4174,
-                "revision": 4903,
-                "tile": [
-                  2133,
-                  4702,
-                  1
-                ],
-                "hp": 89,
-                "questPoints": 4,
-                "modal": -1,
-                "dialog": false
-              }
-            }
-          }
-        },
-        {
-          "start": {
-            "tick": 3736,
-            "revision": 4349,
-            "tile": [
-              2355,
-              9801,
-              0
-            ],
-            "hp": 90,
-            "questPoints": 4,
-            "modal": -1,
-            "dialog": false
-          },
-          "lastConfirmed": {
             "tick": 5182,
             "revision": 6168,
             "tile": [
@@ -1566,8 +1669,11 @@
             "dialog": false
           },
           "status": "complete",
-          "elapsedMs": 580267,
           "events": {
+            "upass-room-for-quest-items": {
+              "id": 385,
+              "gained": 1
+            },
             "upass-light-iban-tomb 590": {
               "observed": true,
               "id": 3353,
@@ -1731,7 +1837,33 @@
                 "modal": -1,
                 "dialog": false
               }
+            },
+            "upass-enter-iban-temple": {
+              "observed": true,
+              "id": 3334,
+              "elapsedMs": 1593,
+              "after": {
+                "tick": 4920,
+                "revision": 5822,
+                "tile": [
+                  2142,
+                  4647,
+                  1
+                ],
+                "hp": 90,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
             }
+          },
+          "elapsedMs": 580267,
+          "exitCode": 0,
+          "finalJournal": "complete",
+          "rewardsHeld": {
+            "1409": 1,
+            "560": 15,
+            "554": 30
           }
         }
       ]
@@ -1938,7 +2070,7 @@
             "modal": -1,
             "dialog": false
           },
-          "status": "active at capture",
+          "status": "checkpoint capture",
           "events": {}
         }
       ]
@@ -2610,7 +2742,8 @@
           },
           "elapsedMs": 187686,
           "message": "waitForTicks(6) safety timeout - no state updates received",
-          "sourceCommit": "54d7ca3d9d7c68cb36854a73c97f8c60967b9389"
+          "sourceCommit": "54d7ca3d9d7c68cb36854a73c97f8c60967b9389",
+          "exitCode": 1
         },
         {
           "start": {
@@ -2643,7 +2776,8 @@
           "elapsedMs": 86389,
           "message": "Underground Pass needs 14 meals before entering. Acquired 13.",
           "events": {},
-          "sourceCommit": "54d7ca3d9d7c68cb36854a73c97f8c60967b9389"
+          "sourceCommit": "54d7ca3d9d7c68cb36854a73c97f8c60967b9389",
+          "exitCode": 1
         },
         {
           "start": {
@@ -2660,14 +2794,14 @@
             "dialog": false
           },
           "lastConfirmed": {
-            "tick": 560,
-            "revision": 718,
+            "tick": 1142,
+            "revision": 1462,
             "tile": [
-              2666,
-              3310,
+              2649,
+              3305,
               0
             ],
-            "hp": 48,
+            "hp": 33,
             "questPoints": 4,
             "modal": -1,
             "dialog": false
@@ -2676,7 +2810,13 @@
           "events": {
             "upass-supply-food": {
               "target": 14,
-              "held": 13
+              "held": 14
+            },
+            "upass-market-coin-attempt": {
+              "id": 23,
+              "carried": 3607,
+              "target": 4290,
+              "gained": 0
             }
           },
           "sourceCommit": "7a6920d3255eda728e33385d2b20669514d599c4"
