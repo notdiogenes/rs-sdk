@@ -61,6 +61,7 @@ Uninterrupted stocked completions were **3/4**. The witch’s doorway cleared on
 
 ## Checks
 
+- On recovery candidate `7444f54`, both type checks and all 102 quest tests passed. The full check against the local engine reported 767 passes and one failure in the Fleet Desk Unix socket test with `EPERM`.
 - `bun test control/tasks/quests` returned 102 passes.
 - `bun run check` passed both type checks. The latest full run reported 752 passes and three failures. Both Lite cache setup timeouts cleared in an isolated run against the local engine (15 passes). The previous full run against the local engine reported 767 passes and one failure.
 - The sandbox denied the Unix socket listener in the [Fleet Desk web restart test](../dashboard-audit.test.ts#L55-L68) with `EPERM` in both full runs and in an isolated rerun using a workspace temporary directory.
