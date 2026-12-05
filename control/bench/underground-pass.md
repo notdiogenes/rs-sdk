@@ -61,7 +61,7 @@ Uninterrupted stocked completions were **3/4**. The witch’s doorway cleared on
 
 ## Dialogue and crossing cohort
 
-Candidate `789901745495abe3f0bddbc64e71b5616cc63b96` re-reads the current dialogue after a guarded Continue click is rejected and waits through the pending page transition. During movement handoffs, the route waits for the observed result within the action deadline. Both earlier drawbridge interruptions recorded a successful hit on the guide rope, followed by a tick timeout during the forced movement. The [cohort record](underground-pass-dialogue-cohort.json) includes those snapshots and the four fresh stocked accounts on the updated candidate.
+Candidate `789901745495abe3f0bddbc64e71b5616cc63b96` re-reads the current dialogue after a guarded Continue click is rejected and waits through the pending page transition. During movement handoffs, the route waits for the observed result within the action deadline. Both earlier drawbridge interruptions recorded a successful hit on the guide rope, followed by a tick timeout during the forced movement. The isolated startup wave also encountered a simultaneous stall, so the pinned cohort used four fresh accounts in one local world with 60 seconds between starts. The [cohort record](underground-pass-dialogue-cohort.json) includes those snapshots and the four fresh stocked accounts on the updated candidate.
 
 ## Empty-bank preparation
 
@@ -75,6 +75,8 @@ RS_ACTIVITY_AUDIT=1 bun --env-file=bots/<account>/bot.env control/bench/undergro
 RS_ACTIVITY_AUDIT=1 bun --env-file=bots/<account>/bot.env control/bench/underground-pass-preparation.ts verify <account>
 ```
 
+The initial empty-bank run gathered the tools and 14 meals, then reached its 30-minute limit while earning weapon coins. The resumed run started from its saved profile, reclaimed the food, and continued on the extended deadline.
+
 Use `resume` with the same account after an interrupted preparation run. The resumed leg checks the journal and skills before filling the missing supplies. If the stalls leave a shortfall, the route can buy food from Chadwell in West Ardougne.
 
 The handoff requires a shortbow, at least 15 bronze arrows and 3 ropes, a tinderbox, a spade, a bucket, an approved melee weapon, 14 meals, and at least 30 Hitpoints. The [cohort record](underground-pass-dialogue-cohort.json) includes the empty-bank check and preparation results.
@@ -82,6 +84,7 @@ The handoff requires a shortbow, at least 15 bronze arrows and 3 ropes, a tinder
 ## Checks
 
 - On candidate `7899017`, all 105 quest tests passed, including the guarded Continue and forced crossing regressions.
+- After the paladin recovery regression was added, all 106 quest tests and the type check for the modified TypeScript files passed.
 
 - On recovery candidate `7444f54`, both type checks and all 102 quest tests passed. The full check against the local engine reported 767 passes and one failure in the Fleet Desk Unix socket test with `EPERM`.
 - `bun test control/tasks/quests` returned 102 passes.
