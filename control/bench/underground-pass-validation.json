@@ -4,7 +4,7 @@
   "bun": "1.3.14",
   "backend": "bun",
   "tickMs": 400,
-  "candidateAtCapture": "54d7ca3d9d7c68cb36854a73c97f8c60967b9389",
+  "candidateAtCapture": "7a6920d3255eda728e33385d2b20669514d599c4",
   "scope": "Development attempts include source changes and resumed or seeded checkpoints. Only stocked-original and stocked-replay launched with an untouched journal and a stocked backpack.",
   "cases": {
     "stocked-original": {
@@ -434,14 +434,14 @@
             "dialog": false
           },
           "lastConfirmed": {
-            "tick": 2581,
-            "revision": 3492,
+            "tick": 3290,
+            "revision": 4372,
             "tile": [
-              2116,
-              4704,
+              2132,
+              4554,
               1
             ],
-            "hp": 75,
+            "hp": 82,
             "questPoints": 4,
             "modal": -1,
             "dialog": false
@@ -686,6 +686,60 @@
                   0
                 ],
                 "hp": 74,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-search-soulless-cage": {
+              "observed": true,
+              "id": 3351,
+              "elapsedMs": 3468,
+              "after": {
+                "tick": 2851,
+                "revision": 3845,
+                "tile": [
+                  2133,
+                  4702,
+                  1
+                ],
+                "hp": 78,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-pickup 1497": {
+              "observed": true,
+              "id": 1497,
+              "elapsedMs": 1746,
+              "after": {
+                "tick": 3172,
+                "revision": 4238,
+                "tile": [
+                  2122,
+                  4562,
+                  1
+                ],
+                "hp": 81,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-pickup 1498": {
+              "observed": true,
+              "id": 1498,
+              "elapsedMs": 1946,
+              "after": {
+                "tick": 3264,
+                "revision": 4341,
+                "tile": [
+                  2134,
+                  4566,
+                  1
+                ],
+                "hp": 82,
                 "questPoints": 4,
                 "modal": -1,
                 "dialog": false
@@ -1623,6 +1677,60 @@
                 "modal": -1,
                 "dialog": false
               }
+            },
+            "upass-pickup 1497": {
+              "observed": true,
+              "id": 1497,
+              "elapsedMs": 1960,
+              "after": {
+                "tick": 4473,
+                "revision": 5272,
+                "tile": [
+                  2122,
+                  4563,
+                  1
+                ],
+                "hp": 90,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-pickup 1498": {
+              "observed": true,
+              "id": 1498,
+              "elapsedMs": 2025,
+              "after": {
+                "tick": 4558,
+                "revision": 5367,
+                "tile": [
+                  2135,
+                  4564,
+                  1
+                ],
+                "hp": 73,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-pickup 1499": {
+              "observed": true,
+              "id": 1499,
+              "elapsedMs": 1943,
+              "after": {
+                "tick": 4662,
+                "revision": 5479,
+                "tile": [
+                  2133,
+                  4555,
+                  1
+                ],
+                "hp": 90,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
             }
           }
         }
@@ -2536,6 +2644,42 @@
           "message": "Underground Pass needs 14 meals before entering. Acquired 13.",
           "events": {},
           "sourceCommit": "54d7ca3d9d7c68cb36854a73c97f8c60967b9389"
+        },
+        {
+          "start": {
+            "tick": 6,
+            "revision": 6,
+            "tile": [
+              2660,
+              3319,
+              0
+            ],
+            "hp": 54,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 560,
+            "revision": 718,
+            "tile": [
+              2666,
+              3310,
+              0
+            ],
+            "hp": 48,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "active at capture",
+          "events": {
+            "upass-supply-food": {
+              "target": 14,
+              "held": 13
+            }
+          },
+          "sourceCommit": "7a6920d3255eda728e33385d2b20669514d599c4"
         }
       ]
     },

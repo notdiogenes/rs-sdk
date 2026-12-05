@@ -42,7 +42,6 @@ const orbs = [
 
 const area = {
     firstWell: /after destroying four orbs/i,
-    unicorn: /three crests and a creature's remains/i,
     cavern: /after 'feeding' crests and a horn/i,
     nilhoof: /I have met some dwarfs/i,
     doll: /after distracting the witch/i,
