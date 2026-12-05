@@ -632,6 +632,24 @@ async function dollShadow(ctx: QuestContext) {
     await applyToDoll(ctx, shadow, components.shadow);
 }
 
+async function buyOrAcceptCampFood(ctx: QuestContext) {
+    const { sdk } = ctx;
+    const reachable = () => sdk.getNearbyNpcs().some(npc => npc.id === 996 && npc.reachable !== false);
+    const doorAt = () => sdk.getState()?.nearbyLocs.find(door =>
+        door.level === 0 && door.x === 2325 && door.z === 9800 &&
+        door.optionsWithIndex.some(option => /^open$/i.test(option.text)));
+    if (!reachable()) {
+        await exactWalk(ctx, [2325, 9801]);
+        const door = doorAt();
+        if (door) {
+            const option = door.optionsWithIndex.find(option => /^open$/i.test(option.text))!;
+            await loc(ctx, 'open-kamen-door', [door.x, door.z, door.id], () => !doorAt(), { op: option.opIndex });
+        }
+        if (!reachable()) await exactWalk(ctx, [2325, 9799]);
+    }
+    await talkAt(ctx, 2325, 9799, /^Kamen$/i, [/^okay then\.$/i], 12_000);
+}
+
 async function prepareDoll(ctx: QuestContext) {
     phase(ctx, 'doll', 'Completing the Doll of Iban');
     let current = await text(ctx);
@@ -657,7 +675,7 @@ async function prepareDoll(ctx: QuestContext) {
             await recoverHealth(ctx, 9);
             await makeRoom(ctx, 3);
             const previous = ctx.sdk.getInventory().filter(item => food.test(item.name)).length;
-            await talkAt(ctx, 2325, 9799, /^Kamen$/i, [/^okay then\.$/i], 12_000);
+            await buyOrAcceptCampFood(ctx);
             const currentMeals = ctx.sdk.getInventory().filter(item => food.test(item.name)).length;
             auditEvent(currentMeals > previous ? 'milestone' : 'setback', 'upass-camp-food', { previous, currentMeals });
         }
