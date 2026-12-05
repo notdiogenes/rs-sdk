@@ -185,11 +185,11 @@ export function onComponent(ctx: QuestContext, plane: number, [x, z]: Tile) {
     return p.level === plane && target !== 0 && componentAt(plane, p.worldX, p.worldZ) === target;
 }
 
-export async function cross(ctx: QuestContext, step: string, crossing: Crossing) {
+export async function cross(ctx: QuestContext, step: string, crossing: Crossing, { restBeforeCrossing = false } = {}) {
     const plane = position(ctx).level;
     if (onComponent(ctx, plane, crossing.to)) return true;
     await exactWalk(ctx, crossing.from);
-    await recoverHealth(ctx, Math.min(position(ctx).maxHp, crossing.damage + 2));
+    await recoverHealth(ctx, Math.min(position(ctx).maxHp, crossing.damage + 2), { waitForRegeneration: restBeforeCrossing });
     const epoch = ctx.sdk.getState()!.tick;
     const crossed = await loc(ctx, step, crossing.loc, () => at(ctx, crossing.to, plane), {
         dialogs: [],
@@ -320,7 +320,7 @@ export async function cavernWalk(ctx: QuestContext, target: Tile) {
         }
         requireEffect(route?.length, `No cavern crossing route from ${p.worldX}, ${p.worldZ} to ${target.join(', ')}.`);
         for (const crossing of route) {
-            if (await cross(ctx, 'cavern-bridge', crossing)) continue;
+            if (await cross(ctx, 'cavern-bridge', crossing, { restBeforeCrossing: true })) continue;
             requireEffect(position(ctx).level === 0, 'Cavern bridge did not land or register a fall.');
             requireEffect(++falls < 20, 'Repeated cavern bridge falls exhausted the recovery attempts.');
             break;
