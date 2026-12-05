@@ -299,19 +299,28 @@ async function fight(ctx: QuestContext, npcId: number, tile: Tile, drops: readon
     requireEffect(weapon, 'The Underground Pass melee weapon is missing.');
     await equip(ctx, weapon.id);
     const { sdk } = ctx;
-    for (let attempt = 0; attempt < 5 && !won() && (!drops.length || !drops.every(id => !!held(ctx, id))); attempt++) {
+    let attempts = 0;
+    let respawnPolls = 0;
+    const hasDrops = () => drops.length > 0 && drops.every(id => !!held(ctx, id));
+    while (attempts < 5 && !won() && !hasDrops()) {
         await makeRoom(ctx, drops.filter(id => !held(ctx, id)).length);
         const onGround = (await sdk.scanGroundItems(12)).find(entry => drops.includes(entry.id) && !held(ctx, entry.id));
         if (onGround) {
+            attempts++;
             await pickup(ctx, onGround.id, [onGround.x, onGround.z]);
             continue;
         }
         const target = sdk.getNearbyNpcs().filter(npc => npc.id === npcId && npc.hp !== 0 && npc.reachable !== false)
             .sort((a, b) => Number(a.inCombat) - Number(b.inCombat) || a.distance - b.distance)[0];
         if (!target) {
+            // Allow the default 100-tick respawn plus the death animation and visibility delay.
+            if (respawnPolls++ >= 6) break;
+            if (respawnPolls === 1) auditEvent('check', 'upass-wait-for-opponent', { npcId, tile, attempts, state: auditFrame(sdk.getState()) });
             await sdk.waitForTicks(25);
             continue;
         }
+        respawnPolls = 0;
+        attempts++;
         await recoverHealth(ctx, Math.min(position(ctx).maxHp, npcId === 1002 ? 10 : 25));
         await withQuestProtection(ctx, ['protect_from_melee'], () => toolkitFight(ctx, target, won));
         await sdk.waitForTicks(5);
@@ -321,8 +330,7 @@ async function fight(ctx: QuestContext, npcId: number, tile: Tile, drops: readon
             if (ground) await pickup(ctx, id, [ground.x, ground.z]);
         }
     }
-    requireEffect(won() || drops.length > 0 && drops.every(id => !!held(ctx, id)),
-        `Could not obtain the quest effect from NPC ${npcId} at ${tile.join(', ')}.`);
+    requireEffect(won() || hasDrops(), `Could not obtain the quest effect from NPC ${npcId} at ${tile.join(', ')}.`);
 }
 
 async function middlePass(ctx: QuestContext, sealsOffered: boolean) {
