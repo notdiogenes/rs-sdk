@@ -137,7 +137,7 @@
     "control/tasks/quests/underground-pass-route.ts": "568cf7b18740e6091900da32b16f7d521c5c365ebd2844c89165b0cb8a0d8b2a",
     "control/tasks/quests/underground-pass-supplies.ts": "f30ac7e428a482474b4e7bb5678461f5b6ea877c079f2439248eeec2e9ea2f6c"
   },
-  "capturedUtc": "2026-12-05T12:23:50.656507+00:00",
+  "capturedUtc": "2026-12-05T12:26:23.766336+00:00",
   "uninterruptedCompletions": 0,
   "runs": [
     {
@@ -146,15 +146,15 @@
       "plannedOffsetSeconds": 0,
       "status": "running",
       "startUtc": "2026-12-05T12:21:00.398Z",
-      "phase": "upass-drawbridge",
+      "phase": "upass-orbs",
       "latestState": {
-        "tick": 439,
+        "tick": 821,
         "tile": [
-          2459,
-          9697,
+          2388,
+          9683,
           0
         ],
-        "hp": 90,
+        "hp": 29,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -183,8 +183,35 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "swamp-rope": {
+          "tick": 449,
+          "tile": [
+            2466,
+            9699,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "portcullis": {
+          "tick": 681,
+          "tile": [
+            2464,
+            9676,
+            0
+          ],
+          "hp": 31,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
+      "gridRecoveries": 4,
+      "lastInventoryTick": 821,
+      "sharksAtLastInventory": 11,
       "actualOffsetSeconds": 0,
       "initial": {
         "tick": 3,
@@ -250,15 +277,15 @@
       "plannedOffsetSeconds": 5,
       "status": "running",
       "startUtc": "2026-12-05T12:21:05.321Z",
-      "phase": "upass-drawbridge",
+      "phase": "upass-orbs",
       "latestState": {
-        "tick": 437,
+        "tick": 819,
         "tile": [
-          2444,
-          9699,
+          2410,
+          9674,
           0
         ],
-        "hp": 90,
+        "hp": 37,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -287,8 +314,35 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "swamp-rope": {
+          "tick": 457,
+          "tile": [
+            2466,
+            9699,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "portcullis": {
+          "tick": 705,
+          "tile": [
+            2464,
+            9676,
+            0
+          ],
+          "hp": 31,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
+      "gridRecoveries": 4,
+      "lastInventoryTick": 780,
+      "sharksAtLastInventory": 12,
       "actualOffsetSeconds": 5,
       "initial": {
         "tick": 2,
@@ -354,15 +408,15 @@
       "plannedOffsetSeconds": 10,
       "status": "running",
       "startUtc": "2026-12-05T12:21:10.346Z",
-      "phase": "upass-drawbridge",
+      "phase": "upass-orbs",
       "latestState": {
-        "tick": 436,
+        "tick": 817,
         "tile": [
-          2435,
-          9703,
+          2417,
+          9679,
           0
         ],
-        "hp": 90,
+        "hp": 57,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -391,8 +445,35 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "swamp-rope": {
+          "tick": 461,
+          "tile": [
+            2466,
+            9699,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "portcullis": {
+          "tick": 650,
+          "tile": [
+            2464,
+            9676,
+            0
+          ],
+          "hp": 61,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
+      "gridRecoveries": 2,
+      "lastInventoryTick": 792,
+      "sharksAtLastInventory": 12,
       "actualOffsetSeconds": 10,
       "initial": {
         "tick": 2,
@@ -458,15 +539,15 @@
       "plannedOffsetSeconds": 15,
       "status": "running",
       "startUtc": "2026-12-05T12:21:15.285Z",
-      "phase": "upass-drawbridge",
+      "phase": "upass-orbs",
       "latestState": {
-        "tick": 436,
+        "tick": 818,
         "tile": [
-          2437,
-          9715,
+          2464,
+          9676,
           0
         ],
-        "hp": 90,
+        "hp": 22,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -495,8 +576,35 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "swamp-rope": {
+          "tick": 483,
+          "tile": [
+            2466,
+            9699,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "portcullis": {
+          "tick": 818,
+          "tile": [
+            2464,
+            9676,
+            0
+          ],
+          "hp": 22,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
+      "gridRecoveries": 6,
+      "lastInventoryTick": 803,
+      "sharksAtLastInventory": 13,
       "actualOffsetSeconds": 15,
       "initial": {
         "tick": 2,
