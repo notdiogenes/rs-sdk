@@ -86,7 +86,7 @@ RS_ACTIVITY_AUDIT=1 bun --env-file=bots/<account>/bot.env control/bench/undergro
 RS_ACTIVITY_AUDIT=1 bun --env-file=bots/<account>/bot.env control/bench/underground-pass-preparation.ts verify <account>
 ```
 
-The initial empty-bank run gathered the tools and 14 meals, then reached its 30-minute limit while earning weapon coins. The resumed run started from its saved profile, reclaimed the food, and continued on the extended deadline. It bought a mithril two-handed sword and reached (2584, 3294, plane 0) with 32 Hitpoints, 14 meals, 407 coins, and the untouched journal. A separate login verified the same loadout from the saved profile.
+The initial empty-bank run gathered the tools and 14 meals. The 30-minute script timeout fired while it was earning weapon coins. The last successful pickpocket added 50 coins, bringing the account to 1,607 of the 4,290 needed. The resumed run started from its saved profile, reclaimed the food, and bought a mithril two-handed sword. It reached (2584, 3294, plane 0) with 32 Hitpoints, 14 meals, 407 coins, and the untouched journal. A separate login verified the same loadout from the saved profile.
 
 Use `resume` with the same account after an interrupted preparation run. The resumed leg checks the journal and skills before filling the missing supplies. If the stalls leave a shortfall, the route can buy food from Chadwell in West Ardougne.
 
@@ -107,7 +107,7 @@ Preparation and the quest entry point run without an overall deadline. Coin-sour
 
 ## Checks
 
-- On recovery candidate `889b8c9`, all 116 focused quest tests passed. The repository and web-client type checks passed on `a228d0d`.
+- On recovery candidate `889b8c9`, all 116 focused quest tests and both type checks passed.
 - The full check on `935357a` reported 754 passes and three failures. The Lite action-encoding rerun against a local engine passed. The Miscellania fixture still failed in isolation, and the Fleet Desk test received `EPERM` when opening its Unix socket.
 - On candidate `7899017`, all 105 quest tests passed, including the guarded Continue and forced crossing regressions.
 - After the paladin and grid regressions were added, all 107 quest tests, the repository type check, and the web-client type check passed.
