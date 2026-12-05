@@ -137,7 +137,7 @@
     "control/tasks/quests/underground-pass-route.ts": "568cf7b18740e6091900da32b16f7d521c5c365ebd2844c89165b0cb8a0d8b2a",
     "control/tasks/quests/underground-pass-supplies.ts": "f30ac7e428a482474b4e7bb5678461f5b6ea877c079f2439248eeec2e9ea2f6c"
   },
-  "capturedUtc": "2026-12-05T12:32:36.415241+00:00",
+  "capturedUtc": "2026-12-05T12:35:19.475060+00:00",
   "uninterruptedCompletions": 0,
   "runs": [
     {
@@ -148,13 +148,13 @@
       "startUtc": "2026-12-05T12:21:00.398Z",
       "phase": "upass-witch",
       "latestState": {
-        "tick": 1751,
+        "tick": 2159,
         "tile": [
-          2335,
-          9802,
+          2337,
+          9807,
           0
         ],
-        "hp": 69,
+        "hp": 73,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -401,13 +401,49 @@
           "dialogOpen": false
         },
         "dwarf-camp-tunnel": {
-          "tick": 1671,
+          "tick": 2062,
           "tile": [
             2336,
             9794,
             0
           ],
-          "hp": 68,
+          "hp": 72,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "pick-up-cat": {
+          "tick": 1876,
+          "tile": [
+            2131,
+            4603,
+            1
+          ],
+          "hp": 70,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "return-cat": {
+          "tick": 1931,
+          "tile": [
+            2158,
+            4567,
+            1
+          ],
+          "hp": 71,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "search-witch-chest": {
+          "tick": 1959,
+          "tile": [
+            2157,
+            4565,
+            1
+          ],
+          "hp": 71,
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
@@ -457,7 +493,7 @@
         "Sir Harry": 1482
       },
       "gridRecoveries": 4,
-      "lastInventoryTick": 1727,
+      "lastInventoryTick": 2134,
       "sharksAtLastInventory": 7,
       "actualOffsetSeconds": 0,
       "initial": {
@@ -532,18 +568,18 @@
       "plannedOffsetSeconds": 5,
       "status": "running",
       "startUtc": "2026-12-05T12:21:05.321Z",
-      "phase": "upass-doll",
+      "phase": "upass-witch",
       "latestState": {
-        "tick": 1735,
+        "tick": 2155,
         "tile": [
-          2336,
-          9794,
+          2323,
+          9804,
           0
         ],
-        "hp": 69,
+        "hp": 73,
         "questPoints": 4,
         "modalOpen": false,
-        "dialogOpen": true
+        "dialogOpen": false
       },
       "handoffs": {
         "cave-entrance": {
@@ -787,13 +823,49 @@
           "dialogOpen": false
         },
         "dwarf-camp-tunnel": {
-          "tick": 1732,
+          "tick": 2128,
           "tile": [
             2336,
             9794,
             0
           ],
-          "hp": 69,
+          "hp": 73,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "pick-up-cat": {
+          "tick": 1941,
+          "tile": [
+            2135,
+            4601,
+            1
+          ],
+          "hp": 71,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "return-cat": {
+          "tick": 1996,
+          "tile": [
+            2158,
+            4567,
+            1
+          ],
+          "hp": 71,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "search-witch-chest": {
+          "tick": 2024,
+          "tile": [
+            2157,
+            4565,
+            1
+          ],
+          "hp": 72,
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
@@ -843,7 +915,7 @@
         "Sir Harry": 1541
       },
       "gridRecoveries": 4,
-      "lastInventoryTick": 1733,
+      "lastInventoryTick": 2139,
       "sharksAtLastInventory": 7,
       "actualOffsetSeconds": 5,
       "initial": {
@@ -916,17 +988,17 @@
       "account": "upassfour3",
       "saveProfile": "upass-four-3",
       "plannedOffsetSeconds": 10,
-      "status": "running",
+      "status": "failed",
       "startUtc": "2026-12-05T12:21:10.346Z",
-      "phase": "upass-doll",
+      "phase": "upass-witch",
       "latestState": {
-        "tick": 1747,
+        "tick": 2101,
         "tile": [
-          2317,
-          9809,
-          0
+          2157,
+          4566,
+          1
         ],
-        "hp": 73,
+        "hp": 76,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1183,6 +1255,42 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "pick-up-cat": {
+          "tick": 1932,
+          "tile": [
+            2134,
+            4601,
+            1
+          ],
+          "hp": 75,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "return-cat": {
+          "tick": 1987,
+          "tile": [
+            2158,
+            4567,
+            1
+          ],
+          "hp": 75,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "search-witch-chest": {
+          "tick": 2015,
+          "tile": [
+            2157,
+            4565,
+            1
+          ],
+          "hp": 76,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "pickupEffects": {
@@ -1229,7 +1337,7 @@
         "Sir Harry": 1529
       },
       "gridRecoveries": 2,
-      "lastInventoryTick": 1746,
+      "lastInventoryTick": 2101,
       "sharksAtLastInventory": 8,
       "actualOffsetSeconds": 10,
       "initial": {
@@ -1285,18 +1393,309 @@
         "seedSha256": "db029ee4399c8f7780eab5bfdb7eafa5048f98513c8de81e9ca133624fd508d9"
       },
       "savedProfile": {
-        "modifiedUtc": "2026-12-05T12:30:54.414919+00:00",
-        "sha256": "5c07e5706a550e7a4c35e4ea574ab8868bd6f3246ea50e41d77d4ad75c1eb9ea",
+        "modifiedUtc": "2026-12-05T12:34:57.323929+00:00",
+        "sha256": "ac6b0d3184bb06f049860d79180adc52786ba7a1e6e3041be41dfab4ebdd386e",
         "differsFromSeed": true,
         "tile": [
-          2424,
-          9717,
-          0
+          2157,
+          4566,
+          1
         ],
-        "questVarp161": 4,
-        "questFlagsVarp162": 1442843104,
+        "questVarp161": 7,
+        "questFlagsVarp162": 1443351520,
         "questPointsVarp101": 4
-      }
+      },
+      "terminal": {
+        "auditOutcome": "failed",
+        "elapsedMs": 826456,
+        "journal": "in-progress",
+        "rewardItems": {},
+        "state": {
+          "tick": 2101,
+          "tile": [
+            2157,
+            4566,
+            1
+          ],
+          "hp": 76,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "message": "Could not reach 2155, 4582. Stuck at (2157, 4566): the same route made no lasting progress.",
+        "recentDispatches": [
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2158,
+              "z": 4568,
+              "running": true
+            },
+            "message": "Walking to (2158, 4568)",
+            "state": {
+              "tick": 2074,
+              "tile": [
+                2158,
+                4566,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2155,
+              "z": 4568,
+              "running": true
+            },
+            "message": "Walking to (2155, 4568)",
+            "state": {
+              "tick": 2075,
+              "tile": [
+                2158,
+                4566,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "interactLoc",
+            "parameters": {
+              "x": 2158,
+              "z": 4566,
+              "locId": 3270,
+              "optionIndex": 1
+            },
+            "message": "Interacting with loc 3270",
+            "state": {
+              "tick": 2078,
+              "tile": [
+                2158,
+                4566,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2158,
+              "z": 4566,
+              "running": true
+            },
+            "message": "Walking to (2158, 4566)",
+            "state": {
+              "tick": 2080,
+              "tile": [
+                2157,
+                4566,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2158,
+              "z": 4568,
+              "running": true
+            },
+            "message": "Failed to walk",
+            "state": {
+              "tick": 2081,
+              "tile": [
+                2157,
+                4566,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "interactLoc",
+            "parameters": {
+              "x": 2158,
+              "z": 4566,
+              "locId": 3270,
+              "optionIndex": 1
+            },
+            "message": "Interacting with loc 3270",
+            "state": {
+              "tick": 2086,
+              "tile": [
+                2157,
+                4566,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2158,
+              "z": 4566,
+              "running": true
+            },
+            "message": "Walking to (2158, 4566)",
+            "state": {
+              "tick": 2089,
+              "tile": [
+                2158,
+                4566,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2158,
+              "z": 4568,
+              "running": true
+            },
+            "message": "Walking to (2158, 4568)",
+            "state": {
+              "tick": 2089,
+              "tile": [
+                2158,
+                4566,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2155,
+              "z": 4568,
+              "running": true
+            },
+            "message": "Walking to (2155, 4568)",
+            "state": {
+              "tick": 2090,
+              "tile": [
+                2158,
+                4566,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "interactLoc",
+            "parameters": {
+              "x": 2158,
+              "z": 4566,
+              "locId": 3270,
+              "optionIndex": 1
+            },
+            "message": "Interacting with loc 3270",
+            "state": {
+              "tick": 2093,
+              "tile": [
+                2158,
+                4566,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2158,
+              "z": 4566,
+              "running": true
+            },
+            "message": "Walking to (2158, 4566)",
+            "state": {
+              "tick": 2095,
+              "tile": [
+                2157,
+                4566,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2158,
+              "z": 4568,
+              "running": true
+            },
+            "message": "Failed to walk",
+            "state": {
+              "tick": 2096,
+              "tile": [
+                2157,
+                4566,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          }
+        ],
+        "liveState": {
+          "tick": 2101,
+          "tile": [
+            2157,
+            4566,
+            1
+          ],
+          "hp": 76,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "liveJournal": "in-progress"
+      },
+      "exitCode": 1,
+      "finishUtc": "2026-12-05T12:34:56.931Z"
     },
     {
       "account": "upassfour4",
@@ -1304,15 +1703,15 @@
       "plannedOffsetSeconds": 15,
       "status": "running",
       "startUtc": "2026-12-05T12:21:15.285Z",
-      "phase": "upass-paladin-crests",
+      "phase": "upass-witch",
       "latestState": {
-        "tick": 1749,
+        "tick": 2156,
         "tile": [
-          2173,
-          4725,
+          2157,
+          4565,
           1
         ],
-        "hp": 72,
+        "hp": 76,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1557,6 +1956,54 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "dwarf-camp-tunnel": {
+          "tick": 1865,
+          "tile": [
+            2336,
+            9794,
+            0
+          ],
+          "hp": 73,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "pick-up-cat": {
+          "tick": 2074,
+          "tile": [
+            2131,
+            4601,
+            1
+          ],
+          "hp": 75,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "return-cat": {
+          "tick": 2128,
+          "tile": [
+            2158,
+            4567,
+            1
+          ],
+          "hp": 75,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "search-witch-chest": {
+          "tick": 2156,
+          "tile": [
+            2157,
+            4565,
+            1
+          ],
+          "hp": 76,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "pickupEffects": {
@@ -1603,7 +2050,7 @@
         "Sir Harry": 1675
       },
       "gridRecoveries": 6,
-      "lastInventoryTick": 1712,
+      "lastInventoryTick": 2114,
       "sharksAtLastInventory": 5,
       "actualOffsetSeconds": 15,
       "initial": {
