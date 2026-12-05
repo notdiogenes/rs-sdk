@@ -138,9 +138,9 @@
     "control/tasks/quests/underground-pass-supplies.ts": "f30ac7e428a482474b4e7bb5678461f5b6ea877c079f2439248eeec2e9ea2f6c",
     "control/tasks/quests/shared.ts": "b460d1c169547fdba5d8dab513be812e469c632429a026ee799236a991e58883"
   },
-  "capturedUtc": "2026-12-05T14:15:54.664036+00:00",
+  "capturedUtc": "2026-12-05T14:18:31.541343+00:00",
   "drawbridgeCrossings": 4,
-  "uninterruptedCompletions": 0,
+  "uninterruptedCompletions": 2,
   "priorCandidate": "0f23f4d3f01643891c2b057b3c4140e2b9fb8fe0",
   "priorCandidateRuns": [
     {
@@ -2108,18 +2108,18 @@
       "saveProfile": "upass-dialog-staggered",
       "launchWave": "replacement",
       "plannedOffsetSeconds": 0,
-      "status": "running",
+      "status": "complete",
       "startUtc": "2026-12-05T13:51:05.233Z",
       "phase": "upass-report-to-lathas",
       "latestState": {
-        "tick": 3650,
+        "tick": 3818,
         "tile": [
-          2486,
-          9716,
-          0
+          2578,
+          3292,
+          1
         ],
         "hp": 90,
-        "questPoints": 4,
+        "questPoints": 9,
         "modalOpen": false,
         "dialogOpen": false
       },
@@ -2519,6 +2519,18 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "leave-underground-pass": {
+          "tick": 3660,
+          "tile": [
+            2436,
+            3315,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "ibanBoltCrossings": [
@@ -2685,7 +2697,7 @@
       "minimumObservedHp": 16,
       "gridRecoveries": 5,
       "dialogueRetries": [],
-      "lastInventoryTick": 3617,
+      "lastInventoryTick": 3818,
       "sharksAtLastInventory": 4,
       "actualOffsetSeconds": 0,
       "initial": {
@@ -2752,7 +2764,44 @@
         "questVarp161": 7,
         "questFlagsVarp162": 975686638,
         "questPointsVarp101": 4
-      }
+      },
+      "terminal": {
+        "auditOutcome": "complete",
+        "elapsedMs": 1555363,
+        "journal": "complete",
+        "rewardItems": {
+          "554": 30,
+          "560": 15,
+          "1409": 1
+        },
+        "state": {
+          "tick": 3818,
+          "tile": [
+            2578,
+            3292,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 9,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "liveState": {
+          "tick": 3818,
+          "tile": [
+            2578,
+            3292,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 9,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "liveJournal": "complete"
+      },
+      "exitCode": 0,
+      "finishUtc": "2026-12-05T14:17:00.772Z"
     },
     {
       "account": "upassdlg12",
@@ -3316,18 +3365,18 @@
       "saveProfile": "upass-dialog-staggered",
       "launchWave": "replacement",
       "plannedOffsetSeconds": 0,
-      "status": "running",
+      "status": "complete",
       "startUtc": "2026-12-05T13:53:05.517Z",
-      "phase": "upass-iban",
+      "phase": "upass-report-to-lathas",
       "latestState": {
-        "tick": 3641,
+        "tick": 3986,
         "tile": [
-          2160,
-          4624,
+          2578,
+          3292,
           1
         ],
-        "hp": 67,
-        "questPoints": 4,
+        "hp": 90,
+        "questPoints": 9,
         "modalOpen": false,
         "dialogOpen": false
       },
@@ -3703,10 +3752,86 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "enter-iban-temple": {
+          "tick": 3739,
+          "tile": [
+            2142,
+            4647,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "throw-doll-into-well": {
+          "tick": 3776,
+          "tile": [
+            2482,
+            9607,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "leave-underground-pass": {
+          "tick": 3834,
+          "tile": [
+            2436,
+            3315,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
-      "ibanBoltCrossings": [],
-      "ritualFrom": null,
+      "ibanBoltCrossings": [
+        {
+          "attempt": 1,
+          "observed": true,
+          "before": {
+            "tick": 3751,
+            "tile": [
+              2142,
+              4646,
+              1
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          },
+          "after": {
+            "tick": 3756,
+            "tile": [
+              2135,
+              4646,
+              1
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        }
+      ],
+      "ritualFrom": {
+        "tick": 3758,
+        "tile": [
+          2135,
+          4647,
+          1
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
       "pickupEffects": {
         "1488": {
           "tick": 1715,
@@ -3779,6 +3904,30 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "1035": {
+          "tick": 3687,
+          "tile": [
+            2147,
+            4649,
+            1
+          ],
+          "hp": 67,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1033": {
+          "tick": 3691,
+          "tile": [
+            2147,
+            4649,
+            1
+          ],
+          "hp": 67,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "combatDefeats": {
@@ -3788,7 +3937,8 @@
         "Kalrag": 2865,
         "Othainian": 3327,
         "Doomion": 3422,
-        "Holthion": 3484
+        "Holthion": 3484,
+        "Iban disciple": 3677
       },
       "dollJournalConfirmations": [
         "ashes",
@@ -3804,8 +3954,8 @@
       "minimumObservedHp": 17,
       "gridRecoveries": 2,
       "dialogueRetries": [],
-      "lastInventoryTick": 3614,
-      "sharksAtLastInventory": 8,
+      "lastInventoryTick": 3986,
+      "sharksAtLastInventory": 7,
       "actualOffsetSeconds": 120,
       "initial": {
         "tick": 2,
@@ -3871,7 +4021,44 @@
         "questVarp161": 7,
         "questFlagsVarp162": 1403505642,
         "questPointsVarp101": 4
-      }
+      },
+      "terminal": {
+        "auditOutcome": "complete",
+        "elapsedMs": 1505445,
+        "journal": "complete",
+        "rewardItems": {
+          "554": 30,
+          "560": 15,
+          "1409": 1
+        },
+        "state": {
+          "tick": 3986,
+          "tile": [
+            2578,
+            3292,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 9,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "liveState": {
+          "tick": 3986,
+          "tile": [
+            2578,
+            3292,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 9,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "liveJournal": "complete"
+      },
+      "exitCode": 0,
+      "finishUtc": "2026-12-05T14:18:11.551Z"
     },
     {
       "account": "upassdlg14",
@@ -3880,15 +4067,15 @@
       "plannedOffsetSeconds": 0,
       "status": "running",
       "startUtc": "2026-12-05T13:54:05.624Z",
-      "phase": "upass-witch",
+      "phase": "upass-report-to-lathas",
       "latestState": {
-        "tick": 3630,
+        "tick": 4030,
         "tile": [
-          2132,
-          4554,
-          1
+          2492,
+          9717,
+          0
         ],
-        "hp": 48,
+        "hp": 90,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -4253,10 +4440,86 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "open-shadow-chest": {
+          "tick": 3714,
+          "tile": [
+            2136,
+            4577,
+            1
+          ],
+          "hp": 56,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "enter-iban-temple": {
+          "tick": 3937,
+          "tile": [
+            2142,
+            4647,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "throw-doll-into-well": {
+          "tick": 3978,
+          "tile": [
+            2482,
+            9607,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
-      "ibanBoltCrossings": [],
-      "ritualFrom": null,
+      "ibanBoltCrossings": [
+        {
+          "attempt": 1,
+          "observed": true,
+          "before": {
+            "tick": 3949,
+            "tile": [
+              2142,
+              4646,
+              1
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          },
+          "after": {
+            "tick": 3956,
+            "tile": [
+              2135,
+              4646,
+              1
+            ],
+            "hp": 80,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        }
+      ],
+      "ritualFrom": {
+        "tick": 3960,
+        "tile": [
+          2135,
+          4647,
+          1
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
       "pickupEffects": {
         "1488": {
           "tick": 1859,
@@ -4317,6 +4580,42 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "1499": {
+          "tick": 3694,
+          "tile": [
+            2133,
+            4553,
+            1
+          ],
+          "hp": 55,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1035": {
+          "tick": 3896,
+          "tile": [
+            2155,
+            4646,
+            1
+          ],
+          "hp": 57,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1033": {
+          "tick": 3900,
+          "tile": [
+            2155,
+            4646,
+            1
+          ],
+          "hp": 57,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "combatDefeats": {
@@ -4325,12 +4624,16 @@
         "Sir Harry": 2047,
         "Kalrag": 3070,
         "Othainian": 3521,
-        "Doomion": 3584
+        "Doomion": 3584,
+        "Holthion": 3683,
+        "Iban disciple": 3885
       },
       "dollJournalConfirmations": [
         "ashes",
         "blood",
-        "dove"
+        "doll-complete",
+        "dove",
+        "shadow"
       ],
       "nilhoofJournalConfirmation": {
         "text": "t three crests and a creature's remains. After 'feeding' crests and a horn to the well I was able to pass through the double doors that lead to a huge cavern. I have seen Koftik again, I fear for his sanity. In his raving he did mention dwarfs that live in the south of this cavern. I have met some dwarfs living here, the group leader said to seek Iban's advisor: a witch living on a platform above.",
@@ -4339,8 +4642,8 @@
       "minimumObservedHp": 17,
       "gridRecoveries": 5,
       "dialogueRetries": [],
-      "lastInventoryTick": 3612,
-      "sharksAtLastInventory": 6,
+      "lastInventoryTick": 4016,
+      "sharksAtLastInventory": 2,
       "actualOffsetSeconds": 180,
       "initial": {
         "tick": 4,

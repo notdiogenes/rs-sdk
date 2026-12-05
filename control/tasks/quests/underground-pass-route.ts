@@ -179,8 +179,11 @@ export function inGridPit(ctx: QuestContext) {
 
 export async function crossGrid(ctx: QuestContext) {
     const blocked = new Set<string>();
+    // Leave health after the fall for attacks while the player climbs out.
+    const minimumHp = Math.min(position(ctx).maxHp, 31);
     while (true) {
         if (inGridPit(ctx)) {
+            await recoverHealth(ctx, minimumHp);
             await ctx.sdk.waitForTicks(3);
             const { worldX, worldZ } = position(ctx);
             const climbed = await loc(ctx, 'climb-trap-pit', [worldX, worldZ, 3365], () => at(ctx, [2477, 9677]));
@@ -192,7 +195,7 @@ export async function crossGrid(ctx: QuestContext) {
         const path = gridPath(start, blocked);
         let fell = false;
         for (const tile of path) {
-            await recoverHealth(ctx, 16);
+            await recoverHealth(ctx, minimumHp);
             const reached = await effect(ctx, 'grid-step', { tile }, async () => {
                 const sent = await ctx.sdk.sendWalk(...tile, false);
                 await ctx.sdk.waitForTicks(5);

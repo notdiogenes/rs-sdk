@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { QuestContext } from './shared';
-import { effect } from './underground-pass-route';
+import { crossGrid, effect } from './underground-pass-route';
 import { fightPassNpc } from './underground-pass';
 
 test('a forced bridge crossing waits for the landing across gaps in tick updates', async () => {
@@ -67,4 +67,46 @@ test('a contested paladin drop can appear after the old combat-attempt budget', 
 
     expect(tick).toBe(150);
     expect(pickedUp).toBe(true);
+});
+
+test('a low-health player eats before attempting to leave the trap-grid pit', async () => {
+    const player = { lifeId: 1, worldX: 2396, worldZ: 9559, level: 0, hp: 2, maxHp: 90 };
+    const state = { player };
+    const actions: string[] = [];
+    const ctx = {
+        sdk: {
+            getState: () => state,
+            findInventoryItem: () => ({ id: 385 }),
+            async waitForTicks() {
+                expect(player.hp).toBeGreaterThanOrEqual(31);
+            },
+            async waitForCondition(predicate: () => boolean) {
+                expect(predicate()).toBe(true);
+                return state;
+            },
+            async sendInteractLoc() {
+                actions.push('climb');
+                player.worldX = 2477;
+                player.worldZ = 9677;
+                return { success: true, message: 'Climbed' };
+            },
+            async sendWalk(x: number, z: number) {
+                player.worldX = x;
+                player.worldZ = z;
+                return { success: true, message: 'Moved' };
+            },
+        },
+        bot: {
+            async eatFood() {
+                actions.push('eat');
+                player.hp += 20;
+                return { success: true };
+            },
+        },
+    } as unknown as QuestContext;
+
+    await crossGrid(ctx);
+
+    expect(actions).toEqual(['eat', 'eat', 'climb']);
+    expect(player.worldX).toBe(2466);
 });
