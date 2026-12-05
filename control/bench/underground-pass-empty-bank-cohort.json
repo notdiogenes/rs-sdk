@@ -12,7 +12,7 @@
     "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
     "sdk/index.ts": "b436572527e90e24541ddad4fe4b2e91ed7381dfdc8127ce08b039bae44d5811"
   },
-  "capturedUtc": "2026-12-05T15:35:50.502998+00:00",
+  "capturedUtc": "2026-12-05T15:40:15.082609+00:00",
   "tickMs": 400,
   "runs": [
     {
@@ -557,15 +557,15 @@
         }
       ],
       "maximumMealsFromStalls": 14,
-      "minimumQuestHp": 32,
+      "minimumQuestHp": 15,
       "latestState": {
-        "tick": 309,
+        "tick": 962,
         "tile": [
-          2386,
-          9677,
+          2385,
+          9685,
           0
         ],
-        "hp": 37,
+        "hp": 17,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -580,6 +580,7 @@
         "1315": 1,
         "1481": 1,
         "1482": 1,
+        "1483": 1,
         "1925": 1
       },
       "latestWallet": 407,
@@ -789,12 +790,12 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T15:27:17.992619+00:00",
-          "sha256": "8bb3e182f4af6df9bf4f45e052679b800b267b1388eca177d188eafb701e8cd9",
+          "modifiedUtc": "2026-12-05T15:37:17.993266+00:00",
+          "sha256": "24177b04e3a76f472d595fa30821770000288a977876b8aa51d652b338711e84",
           "differsFromSeed": true,
           "tile": [
-            2564,
-            3382,
+            2567,
+            3386,
             0
           ],
           "questVarp161": 0,
@@ -841,13 +842,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 7270,
+        "tick": 7931,
         "tile": [
-          2569,
-          3387,
+          2571,
+          3384,
           0
         ],
-        "hp": 25,
+        "hp": 22,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -858,13 +859,13 @@
         "882": 15,
         "952": 1,
         "954": 3,
-        "995": 3304,
+        "995": 3694,
         "1891": 10,
         "1901": 1,
         "1925": 1,
         "2309": 3
       },
-      "latestWallet": 3304,
+      "latestWallet": 3694,
       "latestCoinProgress": {
         "target": 4290,
         "carried": 1657
@@ -1402,13 +1403,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 28,
       "latestState": {
-        "tick": 607,
+        "tick": 1309,
         "tile": [
-          2385,
-          9685,
+          2416,
+          9698,
           0
         ],
-        "hp": 39,
+        "hp": 36,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1424,6 +1425,7 @@
         "1481": 1,
         "1482": 1,
         "1483": 1,
+        "1484": 1,
         "1925": 1
       },
       "latestWallet": 407,
@@ -1633,12 +1635,12 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T15:27:41.373115+00:00",
-          "sha256": "dc89849ae02123ba575c3330c0e1cb40f08a6e4fb6c30edc8e10c21389cce194",
+          "modifiedUtc": "2026-12-05T15:37:41.361764+00:00",
+          "sha256": "cfd80ce0d4fcfbbe368aef71d03ce463660ad73fcb8a2ffc79b65da7cebafbde",
           "differsFromSeed": true,
           "tile": [
-            3019,
-            3239,
+            3018,
+            3236,
             0
           ],
           "questVarp161": 0,
@@ -1685,13 +1687,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 7213,
+        "tick": 7875,
         "tile": [
           3018,
           3236,
           0
         ],
-        "hp": 39,
+        "hp": 32,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1702,13 +1704,13 @@
         "882": 15,
         "952": 1,
         "954": 3,
-        "995": 2549,
+        "995": 2939,
         "1891": 8,
         "1901": 1,
         "1925": 1,
         "2309": 5
       },
-      "latestWallet": 2549,
+      "latestWallet": 2939,
       "latestCoinProgress": {
         "target": 4290,
         "carried": 1007

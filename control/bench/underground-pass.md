@@ -92,6 +92,12 @@ Use `resume` with the same account after an interrupted preparation run. The res
 
 The handoff requires a shortbow, at least 15 bronze arrows and 3 ropes, a tinderbox, a spade, a bucket, an approved melee weapon, 14 meals, and at least 30 Hitpoints. The [cohort record](underground-pass-dialogue-cohort.json) includes the empty-bank check and preparation results.
 
+## Empty-bank-to-completion cohort
+
+Four newly generated profiles used the baseline skills above, empty inventories, empty equipment slots, empty banks, zero coins, and the required completed prerequisite quests. Each started in its own local engine world on `b2890b9`. The preparation controller verified the open bank before acquiring supplies. The same player save was reloaded and verified at the quest start tile before each quest launch.
+
+Preparation and the quest entry point run without an overall deadline. Coin-source polling keeps working while the account earns coins and can revisit a source after a dry pass. The paladin wait continues while the account is healthy and the engine ticks advance. The [cohort audit](underground-pass-empty-bank-cohort.json) records the candidate, each account’s saved handoff, completion checks, and any recovery attempts.
+ 
 ## Checks
 
 - On candidate `7899017`, all 105 quest tests passed, including the guarded Continue and forced crossing regressions.
