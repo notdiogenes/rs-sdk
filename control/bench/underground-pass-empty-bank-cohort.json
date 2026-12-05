@@ -12,16 +12,16 @@
     "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
     "sdk/index.ts": "b436572527e90e24541ddad4fe4b2e91ed7381dfdc8127ce08b039bae44d5811"
   },
-  "capturedUtc": "2026-12-05T16:59:52.039329+00:00",
+  "capturedUtc": "2026-12-05T17:07:17.738237+00:00",
   "tickMs": 400,
   "runs": [
     {
       "account": "upasswait1",
-      "status": "quest",
+      "status": "complete",
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "questCandidate": "889b8c9eb4ce131875ecefc5187e705b281d3ed3",
       "profile": "upass-empty-recovery-1-9",
-      "phase": "upass-wait-for-health",
+      "phase": "upass-report-to-lathas",
       "priorQuestAttempts": [
         {
           "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
@@ -199,7 +199,7 @@
       "preparedStartedUtc": "2026-12-05T14:47:10.467Z",
       "preparedFinishedUtc": "2026-12-05T15:13:08.592Z",
       "questStartedUtc": "2026-12-05T16:41:26.463Z",
-      "questFinishedUtc": null,
+      "questFinishedUtc": "2026-12-05T17:07:12.053Z",
       "emptyFixture": {
         "phase": "upass-prep-seeded",
         "account": "upasswait1",
@@ -615,18 +615,31 @@
           "questFlagsVarp162": 0,
           "questPointsVarp101": 4
         },
-        "latest": {
-          "modifiedUtc": "2026-12-05T16:51:22.359233+00:00",
-          "sha256": "03cce54c1616ab06a49c1da51c01bf7f7cd08804a940ec8d5b8708d8fb75daf0",
+        "completed": {
+          "modifiedUtc": "2026-12-05T17:07:16.679009+00:00",
+          "sha256": "c175860ad3fd49ce75c1729a7d876825386442a604d5703629a4b5c0551bd3a8",
           "differsFromSeed": true,
           "tile": [
-            2146,
-            4583,
+            2577,
+            3293,
             1
           ],
-          "questVarp161": 7,
-          "questFlagsVarp162": 2280127470,
-          "questPointsVarp101": 4
+          "questVarp161": 10,
+          "questFlagsVarp162": 2280127486,
+          "questPointsVarp101": 9
+        },
+        "latest": {
+          "modifiedUtc": "2026-12-05T17:07:15.951213+00:00",
+          "sha256": "c175860ad3fd49ce75c1729a7d876825386442a604d5703629a4b5c0551bd3a8",
+          "differsFromSeed": true,
+          "tile": [
+            2577,
+            3293,
+            1
+          ],
+          "questVarp161": 10,
+          "questFlagsVarp162": 2280127486,
+          "questPointsVarp101": 9
         }
       },
       "purchases": [
@@ -673,14 +686,14 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 41,
       "latestState": {
-        "tick": 2759,
+        "tick": 3865,
         "tile": [
-          2135,
-          4646,
+          2577,
+          3293,
           1
         ],
-        "hp": 81,
-        "questPoints": 4,
+        "hp": 90,
+        "questPoints": 9,
         "modalOpen": false,
         "dialogOpen": false
       },
@@ -688,6 +701,8 @@
         "123": 1,
         "127": 1,
         "147": 1,
+        "554": 30,
+        "560": 15,
         "590": 1,
         "841": 1,
         "882": 14,
@@ -696,8 +711,8 @@
         "960": 1,
         "995": 407,
         "1315": 1,
+        "1409": 1,
         "1486": 1,
-        "1492": 1,
         "1494": 1,
         "1495": 1,
         "1923": 2,
@@ -714,7 +729,7 @@
       "healthRest": {
         "kind": "phase",
         "name": "upass-wait-for-health",
-        "hp": 81,
+        "hp": 89,
         "minimum": 90,
         "x": 2135,
         "z": 4647,
@@ -751,6 +766,30 @@
             2142,
             4647,
             1
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "throw-doll-into-well": {
+          "tick": 3649,
+          "tile": [
+            2482,
+            9607,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "leave-underground-pass": {
+          "tick": 3707,
+          "tile": [
+            2436,
+            3315,
+            0
           ],
           "hp": 90,
           "questPoints": 4,
@@ -833,11 +872,26 @@
         }
       ],
       "paladinSupplies": [],
-      "finalState": null,
-      "finalJournal": null,
-      "rewards": {},
-      "questExitCode": null,
-      "verifiedComplete": false,
+      "finalState": {
+        "tick": 3865,
+        "tile": [
+          2577,
+          3293,
+          1
+        ],
+        "hp": 90,
+        "questPoints": 9,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "finalJournal": "complete",
+      "rewards": {
+        "554": 30,
+        "560": 15,
+        "1409": 1
+      },
+      "questExitCode": "0",
+      "verifiedComplete": true,
       "failure": null
     },
     {
@@ -1346,8 +1400,8 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T16:55:33.280496+00:00",
-          "sha256": "4268fc525c9fa31d0c98c95eb8ac16d931161b3518676666391d15e8c083b095",
+          "modifiedUtc": "2026-12-05T17:05:33.289064+00:00",
+          "sha256": "655c33c77a35d4faadc4f7a150c54ae7c020f64e2bcf646bb1e27c8a2a8ed404",
           "differsFromSeed": true,
           "tile": [
             2123,
@@ -1403,13 +1457,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 8,
       "latestState": {
-        "tick": 2123,
+        "tick": 3236,
         "tile": [
           2123,
           4581,
           1
         ],
-        "hp": 20,
+        "hp": 31,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1440,7 +1494,7 @@
       "healthRest": {
         "kind": "phase",
         "name": "upass-wait-for-health",
-        "hp": 19,
+        "hp": 30,
         "minimum": 45,
         "x": 2123,
         "z": 4581,
@@ -2371,7 +2425,7 @@
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "questCandidate": "e221b0f8461a648a4aa3ac46584d8f011c8ab906",
       "profile": "upass-empty-recovery-4-1",
-      "phase": "upass-wait-for-health",
+      "phase": "upass-paladin-crests",
       "priorQuestAttempts": [
         {
           "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
@@ -2814,16 +2868,16 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T16:51:57.815980+00:00",
-          "sha256": "e14f5d00fe55e016a9166948e734cbca29603c8adfab2546ca176f42ba4afb1e",
+          "modifiedUtc": "2026-12-05T17:01:57.812555+00:00",
+          "sha256": "09588f1f374a63a1bd9ac6ace8d078f06b7987016559d1346054e97518666c43",
           "differsFromSeed": true,
           "tile": [
-            2454,
-            9681,
+            2403,
+            9620,
             0
           ],
-          "questVarp161": 2,
-          "questFlagsVarp162": 2285897760,
+          "questVarp161": 3,
+          "questFlagsVarp162": 2285902304,
           "questPointsVarp101": 4
         }
       },
@@ -2871,26 +2925,35 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 15,
       "latestState": {
-        "tick": 8649,
+        "tick": 9791,
         "tile": [
-          2454,
-          9681,
+          2375,
+          9719,
           0
         ],
-        "hp": 44,
+        "hp": 56,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
       },
       "latestInventory": {
+        "123": 1,
+        "229": 1,
         "590": 1,
+        "841": 1,
         "882": 14,
         "952": 1,
         "954": 2,
         "960": 1,
         "995": 392,
-        "1315": 1,
-        "1925": 1
+        "1486": 1,
+        "1487": 1,
+        "1488": 1,
+        "1489": 1,
+        "1490": 1,
+        "1923": 1,
+        "1925": 1,
+        "2327": 4
       },
       "latestWallet": 392,
       "latestCoinProgress": {
@@ -2900,7 +2963,7 @@
       "healthRest": {
         "kind": "phase",
         "name": "upass-wait-for-health",
-        "hp": 44,
+        "hp": 46,
         "minimum": 47,
         "x": 2454,
         "z": 9681,
@@ -2966,10 +3029,128 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "descend-first-well": {
+          "tick": 8879,
+          "tile": [
+            2423,
+            9660,
+            0
+          ],
+          "hp": 33,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "dig-through-mud": {
+          "tick": 8927,
+          "tile": [
+            2392,
+            9646,
+            0
+          ],
+          "hp": 33,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "rat-pit-ledge": {
+          "tick": 8946,
+          "tile": [
+            2374,
+            9638,
+            0
+          ],
+          "hp": 33,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "unicorn-cage-pipe": {
+          "tick": 9034,
+          "tile": [
+            2412,
+            9605,
+            0
+          ],
+          "hp": 34,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "move-unicorn-boulder": {
+          "tick": 9084,
+          "tile": [
+            2373,
+            9595,
+            0
+          ],
+          "hp": 35,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "recover-unicorn-horn": {
+          "tick": 9111,
+          "tile": [
+            2370,
+            9604,
+            0
+          ],
+          "hp": 35,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "unicorn-tunnel": {
+          "tick": 9118,
+          "tile": [
+            2371,
+            9666,
+            0
+          ],
+          "hp": 35,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "feed-blood-well": {
+          "tick": 9788,
+          "tile": [
+            2375,
+            9719,
+            0
+          ],
+          "hp": 56,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "campFood": [],
-      "paladinSupplies": [],
+      "paladinSupplies": [
+        {
+          "kind": "check",
+          "name": "upass-jerro-supplies",
+          "before": 4,
+          "meals": 9,
+          "state": {
+            "tick": 9247,
+            "revision": 9842,
+            "player": {
+              "x": 2424,
+              "z": 9723,
+              "plane": 0,
+              "hp": 36,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "rejected": 83,
+            "questPoints": 4
+          }
+        }
+      ],
       "finalState": null,
       "finalJournal": null,
       "rewards": {},
@@ -2980,6 +3161,6 @@
   ],
   "verifiedEmptyBanks": 4,
   "verifiedPreparedSaves": 4,
-  "verifiedQuestCompletions": 1,
+  "verifiedQuestCompletions": 2,
   "uninterruptedEmptyBankCompletions": 0
 }
