@@ -48,6 +48,7 @@ export async function makeRoom(ctx: QuestContext, slots: number) {
         const result = await ctx.bot.eatFood(meal);
         auditEvent('check', 'upass-room-for-quest-items', { slots, id: meal.id,
             gained: before - backpack().length, message: result.message });
+        if (28 - backpack().length < slots) await ctx.sdk.waitForTicks(3);
     }
     requireEffect(28 - backpack().length >= slots, `Need ${slots} free backpack slots for the next Underground Pass handoff.`);
 }

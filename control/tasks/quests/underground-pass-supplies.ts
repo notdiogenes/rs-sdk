@@ -38,6 +38,44 @@ const archery = { tile: [2822, 3442] as Tile, npc: /^hickton$/i };
 const baker = { tile: [2654, 3311] as Tile, npc: /^baker$/i };
 const arhein = { tile: [2803, 3430] as Tile, npc: /^arhein$/i };
 
+async function earnSupplyCoins(ctx: QuestContext, target: number) {
+    const coins = () => count(ctx, kit.coins);
+    if (coins() >= target) return;
+    if (target - coins() >= 100) {
+        await prepareQuestStep(ctx, { bank, withdraw: [{ id: kit.coins, name: 'Coins', count: target }] });
+        if (coins() >= target) return;
+        try {
+            await travel(ctx, 2657, 3310, 4);
+            questPhase('upass-market-coins', { target, carried: coins() }, 'Pickpocketing for Underground Pass supplies');
+            const thieves = questSkill(ctx, 'Thieving') >= 55 ? [23, 26, 32] : [32];
+            let misses = 0;
+            for (let attempt = 0; coins() < target && attempt < 100 && misses < 8; attempt++) {
+                if (position(ctx).hp <= 20) {
+                    const meal = ctx.sdk.findInventoryItem(food);
+                    if (!meal) break;
+                    await ctx.bot.eatFood(meal);
+                }
+                const npc = ctx.sdk.getNearbyNpcs().find(npc => thieves.includes(npc.id) && npc.reachable !== false &&
+                    npc.optionsWithIndex.some(option => /^pickpocket$/i.test(option.text)));
+                const before = coins();
+                if (npc) {
+                    const result = await ctx.bot.pickpocketNpc(npc);
+                    auditEvent('check', 'upass-market-coin-attempt', { id: npc.id, gained: coins() - before,
+                        carried: coins(), target, message: result.message });
+                }
+                if (coins() > before) misses = 0;
+                else {
+                    misses++;
+                    await ctx.sdk.waitForTicks(8);
+                }
+            }
+        } catch (error) {
+            auditEvent('setback', 'upass-market-coin-source', { target, carried: coins(), message: String(error) });
+        }
+    }
+    if (coins() < target) await ensureQuestCoins(ctx, target, { bank }, [[2614, 3318], [2567, 3384]]);
+}
+
 type Source = typeof adventurer;
 async function purchase(ctx: QuestContext, id: number, quantity: number, sources: readonly Source[]) {
     const { sdk, bot } = ctx;
@@ -53,7 +91,7 @@ async function purchase(ctx: QuestContext, id: number, quantity: number, sources
             const price = Math.ceil(item.buyPrice * amount * 1.1);
             if (count(ctx, kit.coins) < price) {
                 await bot.closeShop();
-                await ensureQuestCoins(ctx, price, { bank }, [[2614, 3318], [2567, 3384]]);
+                await earnSupplyCoins(ctx, price);
                 await travel(ctx, ...tile, 3);
                 const reopened = await bot.openShop(npc);
                 if (!reopened.success) throw new Error(reopened.message);
