@@ -4,7 +4,7 @@ import { questSkill, withQuestProtection } from './quest-combat';
 import { runToolkitQuest, toolkitFight } from './toolkit-quest';
 import { equip, kit, meleeWeapon, prepareUndergroundPass } from './underground-pass-supplies';
 import {
-    at, cavernWalk, cross, crossGrid, effect, exactWalk, food, held, inGridPit, loc, onComponent, position,
+    at, cavernWalk, cross, crossGrid, effect, exactWalk, food, held, inGridPit, loc, makeRoom, onComponent, position,
     recoverHealth, requireEffect, shortWalk, waitForEffect, worn, type Effect, type Location, type Tile,
 } from './underground-pass-route';
 
@@ -65,7 +65,13 @@ function inSpiderCavern(ctx: QuestContext) {
 }
 
 async function text(ctx: QuestContext) {
-    if (inSpiderCavern(ctx) && position(ctx).combat.inCombat) await cavernWalk(ctx, [2113, 4729]);
+    const p = position(ctx);
+    if (p.combat.inCombat && inSpiderCavern(ctx)) {
+        await cavernWalk(ctx, [2113, 4729]);
+    } else if (p.combat.inCombat && p.level === 1 && p.worldX <= 2140 && p.worldZ < 4581) {
+        await cavernWalk(ctx, [2136, 4577]);
+        await waitForEffect(ctx, () => !position(ctx).combat.inCombat, 8_000);
+    }
     return journalText(ctx, journal, title);
 }
 
@@ -115,6 +121,8 @@ async function combine(ctx: QuestContext, first: number, second: number, done: E
 }
 
 async function pickup(ctx: QuestContext, id: number, tile: Tile, radius = 1) {
+    if (held(ctx, id)) return;
+    await makeRoom(ctx, 1);
     await walk(ctx, ...tile, radius + 1);
     for (let attempt = 0; attempt < 24 && !held(ctx, id); attempt++) {
         const target = (await ctx.sdk.scanGroundItems(Math.max(8, radius + 2))).find(item => item.id === id &&
@@ -241,6 +249,7 @@ async function firstWell(ctx: QuestContext) {
     await healForTrapCorridor();
     for (const orb of orbs) {
         if (!held(ctx, orb.id) && orb.loc) {
+            await makeRoom(ctx, 1);
             await exactWalk(ctx, [2383, 9668]);
             for (let attempt = 0; attempt < 14 && !held(ctx, orb.id); attempt++) {
                 await recoverHealth(ctx, 12);
@@ -277,6 +286,7 @@ async function fight(ctx: QuestContext, npcId: number, tile: Tile, drops: readon
     await equip(ctx, weapon.id);
     const { sdk } = ctx;
     for (let attempt = 0; attempt < 5 && !won() && (!drops.length || !drops.every(id => !!held(ctx, id))); attempt++) {
+        await makeRoom(ctx, drops.filter(id => !held(ctx, id)).length);
         const onGround = (await sdk.scanGroundItems(12)).find(entry => drops.includes(entry.id) && !held(ctx, entry.id));
         if (onGround) {
             await pickup(ctx, onGround.id, [onGround.x, onGround.z]);
@@ -361,6 +371,7 @@ async function middlePass(ctx: QuestContext) {
         }
         if (at(ctx, [2412, 9605])) await shortWalk(ctx, [2411, 9605]);
         if (!held(ctx, railing)) {
+            await makeRoom(ctx, 1);
             await exactWalk(ctx, [2397, 9606]);
             requireEffect(await loc(ctx, 'search-unicorn-cage', [2397, 9605, 3267], () => !!held(ctx, railing), { op: 2 }),
                 'The unicorn cage did not provide the railing.');
@@ -376,6 +387,7 @@ async function middlePass(ctx: QuestContext) {
     }
     if (!afterTunnel()) {
         if (!held(ctx, horn)) {
+            await makeRoom(ctx, 1);
             await exactWalk(ctx, [2370, 9603]);
             requireEffect(await loc(ctx, 'recover-unicorn-horn', [2371, 9603, 3308], () => !!held(ctx, horn), { dialogs: [] }),
                 'The destroyed cage did not yield the horn.');
@@ -442,6 +454,7 @@ async function witch(ctx: QuestContext) {
             /witch.*(?:talking to her cat|playing with her other cat|takes the cat inside)/i.test(m.text));
         if (!await loc(ctx, 'check-witch-door', door, distracted, { op: 2, timeout: 4_000 })) {
             if (!held(ctx, cat)) {
+                await makeRoom(ctx, 1);
                 await cavernWalk(ctx, [2131, 4602]);
                 const target = ctx.sdk.getNearbyNpcs().find(npc => npc.id === 993);
                 requireEffect(target, 'The witch’s cat is missing from its platform.');
@@ -457,7 +470,8 @@ async function witch(ctx: QuestContext) {
             'The witch’s door did not open.');
         await ctx.sdk.waitForTicks(3);
     }
-    await exactWalk(ctx, [2157, 4565]);
+    await makeRoom(ctx, 4);
+    await shortWalk(ctx, [2157, 4565]);
     const chest: Location = [2157, 4564, 3272];
     const open = (await ctx.sdk.scanNearbyLocs(8)).some(entry => entry.x === chest[0] && entry.z === chest[1] && entry.id === 3273);
     requireEffect(await loc(ctx, 'search-witch-chest', [chest[0], chest[1], open ? 3273 : chest[2]],
@@ -523,6 +537,7 @@ async function dollBlood(ctx: QuestContext) {
 
 async function dollDove(ctx: QuestContext) {
     if (!held(ctx, dove)) {
+        await makeRoom(ctx, 1);
         await cavernWalk(ctx, [2133, 4702]);
         if (held(ctx, gauntlets) || worn(ctx, gauntlets)) await equip(ctx, gauntlets);
         else await recoverHealth(ctx, 12);
@@ -555,6 +570,7 @@ async function prepareDoll(ctx: QuestContext) {
     let current = await text(ctx);
     if (!area.nilhoof.test(current) || !held(ctx, doll) && area.doll.test(current)) {
         await dwarfCamp(ctx);
+        await makeRoom(ctx, area.doll.test(current) ? 2 : 3);
         await talkAt(ctx, 2315, 9806, /^Nilhoof$/i, [], 12_000);
         await confirm(ctx, area.nilhoof, 'The journal did not record meeting Nilhoof.');
         current = await text(ctx);
@@ -592,19 +608,21 @@ async function defeatIban(ctx: QuestContext) {
         if ((!held(ctx, robeTop) && !worn(ctx, robeTop)) || (!held(ctx, robeBottom) && !worn(ctx, robeBottom))) {
             await fight(ctx, 1002, disciples, [robeTop, robeBottom]);
         }
+        await equip(ctx, robeTop);
+        await equip(ctx, robeBottom);
         const slots = ctx.sdk.getEquipment().filter(item => item.id !== robeTop && item.id !== robeBottom);
+        await makeRoom(ctx, slots.length + 2);
         for (const slot of slots) {
             const result = await ctx.bot.unequipItem(slot);
             requireEffect(!worn(ctx, slot.id), result.message);
         }
-        await equip(ctx, robeTop);
-        await equip(ctx, robeBottom);
         await exactWalk(ctx, [2145, 4647]);
         requireEffect(await loc(ctx, 'enter-iban-temple', [2143, 4647, 3334], inside, { timeout: 12_000 }),
             'Iban’s temple did not admit the player wearing only the Zamorak robes.');
     }
     await ctx.sdk.waitForTicks(5);
-    await recoverHealth(ctx, 30);
+    await recoverHealth(ctx, Math.min(55, position(ctx).maxHp));
+    await makeRoom(ctx, 2);
     if (position(ctx).worldX >= 2141) await shortWalk(ctx, [2140, 4647]);
     await shortWalk(ctx, [2138, 4647]);
     requireEffect(await loc(ctx, 'throw-doll-into-well', finalAltar, () => at(ctx, [2482, 9607]), { item: doll, timeout: 20_000 }),

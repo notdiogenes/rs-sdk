@@ -39,6 +39,19 @@ export async function recoverHealth(ctx: QuestContext, minimum: number) {
     }
 }
 
+export async function makeRoom(ctx: QuestContext, slots: number) {
+    const backpack = () => ctx.sdk.getInventory();
+    for (let attempt = 0; 28 - backpack().length < slots && attempt < 3 * slots; attempt++) {
+        const meal = backpack().find(item => food.test(item.name));
+        if (!meal) break;
+        const before = backpack().length;
+        const result = await ctx.bot.eatFood(meal);
+        auditEvent('check', 'upass-room-for-quest-items', { slots, id: meal.id,
+            gained: before - backpack().length, message: result.message });
+    }
+    requireEffect(28 - backpack().length >= slots, `Need ${slots} free backpack slots for the next Underground Pass handoff.`);
+}
+
 export async function waitForEffect(ctx: QuestContext, done: Effect, timeout = 6_000) {
     if (!done()) await ctx.sdk.waitForCondition(done, timeout).catch(() => null);
     return done();

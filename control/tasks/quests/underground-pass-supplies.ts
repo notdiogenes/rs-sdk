@@ -30,7 +30,9 @@ export async function equip(ctx: QuestContext, id: number) {
     requireEffect(worn(ctx, id), result.message);
 }
 
-const adventurer = { tile: [2613, 3295] as Tile, npc: /^(?:aemad|kortan)$/i };
+const adventurer = { tile: [2613, 3295] as Tile, npc: /^aemad$/i };
+const kortan = { tile: adventurer.tile, npc: /^kortan$/i };
+const lumbridgeGeneral = { tile: [3211, 3246] as Tile, npc: /^shop ?(?:keeper|assistant)$/i };
 const training = { tile: [2514, 3385] as Tile, npc: /^shop ?keeper$/i };
 const archery = { tile: [2822, 3442] as Tile, npc: /^hickton$/i };
 const baker = { tile: [2654, 3311] as Tile, npc: /^baker$/i };
@@ -48,7 +50,7 @@ async function purchase(ctx: QuestContext, id: number, quantity: number, sources
             const item = sdk.getState()?.shop.shopItems.find(item => item.id === id);
             if (!item?.count) throw new Error('Stock unavailable.');
             const amount = Math.min(item.count, quantity - count(ctx, id));
-            const price = item.buyPrice * amount;
+            const price = Math.ceil(item.buyPrice * amount * 1.1);
             if (count(ctx, kit.coins) < price) {
                 await bot.closeShop();
                 await ensureQuestCoins(ctx, price, { bank }, [[2614, 3318], [2567, 3384]]);
@@ -64,6 +66,7 @@ async function purchase(ctx: QuestContext, id: number, quantity: number, sources
                 quantity, outstanding: Math.max(0, quantity - count(ctx, id)), message: result.message });
         } catch (error) {
             auditEvent('setback', 'upass-supply-source', { id, tile, message: String(error) });
+            await bot.closeInterface();
         } finally {
             if (sdk.getState()?.shop.isOpen) await bot.closeShop();
         }
@@ -158,12 +161,12 @@ export async function prepareUndergroundPass(ctx: QuestContext, bridge: boolean)
     }
     if (bridge) {
         if (!worn(ctx, kit.bow)) await purchase(ctx, kit.bow, 1, [training, archery]);
-        await purchase(ctx, kit.arrows, 15, [adventurer, training, archery]);
-        await purchase(ctx, kit.rope, 3, [adventurer, arhein]);
+        await purchase(ctx, kit.arrows, 15, [adventurer, kortan, training, archery]);
+        await purchase(ctx, kit.rope, 3, [adventurer, kortan, arhein]);
         requireEffect(held(ctx, kit.bow) || worn(ctx, kit.bow), 'Could not acquire a shortbow for the drawbridge.');
         requireEffect(count(ctx, kit.arrows) >= 15 && count(ctx, kit.rope) >= 1, 'Could not acquire enough bronze arrows and rope for the drawbridge.');
     }
-    await purchase(ctx, kit.tinderbox, 1, [adventurer, arhein]);
+    await purchase(ctx, kit.tinderbox, 1, [adventurer, kortan, arhein, lumbridgeGeneral]);
     requireEffect(held(ctx, kit.tinderbox), 'Could not acquire a tinderbox.');
     await groundSupply(ctx, kit.spade, /^spade$/i, [[2574, 3331]]);
     await groundSupply(ctx, kit.bucket, /^bucket$/i, [[2766, 3441], [3225, 3294], [3307, 3195]]);
