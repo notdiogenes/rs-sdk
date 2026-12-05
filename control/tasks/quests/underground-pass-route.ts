@@ -185,6 +185,8 @@ export async function crossGrid(ctx: QuestContext) {
         if (inGridPit(ctx)) {
             await recoverHealth(ctx, minimumHp);
             await ctx.sdk.waitForTicks(3);
+            // The fall can move the player into the pit before the damage is applied.
+            await recoverHealth(ctx, minimumHp);
             const { worldX, worldZ } = position(ctx);
             const climbed = await loc(ctx, 'climb-trap-pit', [worldX, worldZ, 3365], () => at(ctx, [2477, 9677]));
             requireEffect(climbed, 'Could not climb out of the trap-grid pit.');

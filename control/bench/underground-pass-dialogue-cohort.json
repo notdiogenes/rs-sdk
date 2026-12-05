@@ -138,9 +138,9 @@
     "control/tasks/quests/underground-pass-supplies.ts": "f30ac7e428a482474b4e7bb5678461f5b6ea877c079f2439248eeec2e9ea2f6c",
     "control/tasks/quests/shared.ts": "b460d1c169547fdba5d8dab513be812e469c632429a026ee799236a991e58883"
   },
-  "capturedUtc": "2026-12-05T14:18:31.541343+00:00",
+  "capturedUtc": "2026-12-05T14:20:08.756044+00:00",
   "drawbridgeCrossings": 4,
-  "uninterruptedCompletions": 2,
+  "uninterruptedCompletions": 3,
   "priorCandidate": "0f23f4d3f01643891c2b057b3c4140e2b9fb8fe0",
   "priorCandidateRuns": [
     {
@@ -2101,6 +2101,45 @@
     "message": null,
     "finalJournal": null,
     "finalState": null
+  },
+  "gridReplay": {
+    "candidate": "f12d49ef72a61d242c5a94f4b5a51c8293c9a7ea",
+    "exitCode": null,
+    "facts": {
+      "grid-replay-start": {
+        "phase": "grid-replay-start",
+        "x": 2396,
+        "z": 9559,
+        "hp": 12
+      }
+    },
+    "firstClimb": {
+      "before": {
+        "tick": 13,
+        "tile": [
+          2396,
+          9559,
+          0
+        ],
+        "hp": 32,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "after": {
+        "tick": 16,
+        "tile": [
+          2477,
+          9677,
+          0
+        ],
+        "hp": 32,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      }
+    },
+    "message": null
   },
   "runs": [
     {
@@ -4065,18 +4104,18 @@
       "saveProfile": "upass-dialog-staggered",
       "launchWave": "replacement",
       "plannedOffsetSeconds": 0,
-      "status": "running",
+      "status": "complete",
       "startUtc": "2026-12-05T13:54:05.624Z",
       "phase": "upass-report-to-lathas",
       "latestState": {
-        "tick": 4030,
+        "tick": 4192,
         "tile": [
-          2492,
-          9717,
-          0
+          2578,
+          3292,
+          1
         ],
         "hp": 90,
-        "questPoints": 4,
+        "questPoints": 9,
         "modalOpen": false,
         "dialogOpen": false
       },
@@ -4476,6 +4515,18 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "leave-underground-pass": {
+          "tick": 4037,
+          "tile": [
+            2436,
+            3315,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "ibanBoltCrossings": [
@@ -4642,7 +4693,7 @@
       "minimumObservedHp": 17,
       "gridRecoveries": 5,
       "dialogueRetries": [],
-      "lastInventoryTick": 4016,
+      "lastInventoryTick": 4192,
       "sharksAtLastInventory": 2,
       "actualOffsetSeconds": 180,
       "initial": {
@@ -4709,7 +4760,44 @@
         "questVarp161": 7,
         "questFlagsVarp162": 891800552,
         "questPointsVarp101": 4
-      }
+      },
+      "terminal": {
+        "auditOutcome": "complete",
+        "elapsedMs": 1529714,
+        "journal": "complete",
+        "rewardItems": {
+          "554": 30,
+          "560": 15,
+          "1409": 1
+        },
+        "state": {
+          "tick": 4192,
+          "tile": [
+            2578,
+            3292,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 9,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "liveState": {
+          "tick": 4192,
+          "tile": [
+            2578,
+            3292,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 9,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "liveJournal": "complete"
+      },
+      "exitCode": 0,
+      "finishUtc": "2026-12-05T14:19:35.523Z"
     }
   ]
 }

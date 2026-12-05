@@ -69,7 +69,7 @@ test('a contested paladin drop can appear after the old combat-attempt budget', 
     expect(pickedUp).toBe(true);
 });
 
-test('a low-health player eats before attempting to leave the trap-grid pit', async () => {
+test('a low-health player heals before the pit climb even when fall damage arrives late', async () => {
     const player = { lifeId: 1, worldX: 2396, worldZ: 9559, level: 0, hp: 2, maxHp: 90 };
     const state = { player };
     const actions: string[] = [];
@@ -77,14 +77,16 @@ test('a low-health player eats before attempting to leave the trap-grid pit', as
         sdk: {
             getState: () => state,
             findInventoryItem: () => ({ id: 385 }),
-            async waitForTicks() {
+            async waitForTicks(ticks: number) {
                 expect(player.hp).toBeGreaterThanOrEqual(31);
+                if (ticks === 3) player.hp -= 15;
             },
             async waitForCondition(predicate: () => boolean) {
                 expect(predicate()).toBe(true);
                 return state;
             },
             async sendInteractLoc() {
+                expect(player.hp).toBeGreaterThanOrEqual(31);
                 actions.push('climb');
                 player.worldX = 2477;
                 player.worldZ = 9677;
@@ -107,6 +109,6 @@ test('a low-health player eats before attempting to leave the trap-grid pit', as
 
     await crossGrid(ctx);
 
-    expect(actions).toEqual(['eat', 'eat', 'climb']);
+    expect(actions).toEqual(['eat', 'eat', 'eat', 'climb']);
     expect(player.worldX).toBe(2466);
 });
