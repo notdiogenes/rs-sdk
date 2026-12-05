@@ -40,6 +40,8 @@ The four-account cohort ran candidate `39c1f512849a2749ca4b5d6d1df301a7175f2c88`
 
 Uninterrupted completions on this candidate were **2/4**. Each successful controller exit was followed by a read-only state check while its Lite client was still attached. The empty-bank end-to-end result is still pending for Fleet Desk verification. [Quest guidance](../../docs/agents/quest-development.md#close-out-verification)
 
+The saved profile for `upassfour1` captured the completed quest. The last available `upassfour4` save predates completion, which is recorded in the controller audit and the post-exit client snapshot.
+
 ## Checks
 
 - `bun test control/tasks/quests` returned 102 passes.
