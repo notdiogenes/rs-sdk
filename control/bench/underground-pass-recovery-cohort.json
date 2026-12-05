@@ -137,7 +137,7 @@
     "control/tasks/quests/underground-pass-route.ts": "568cf7b18740e6091900da32b16f7d521c5c365ebd2844c89165b0cb8a0d8b2a",
     "control/tasks/quests/underground-pass-supplies.ts": "f30ac7e428a482474b4e7bb5678461f5b6ea877c079f2439248eeec2e9ea2f6c"
   },
-  "capturedUtc": "2026-12-05T13:01:15.533172+00:00",
+  "capturedUtc": "2026-12-05T13:03:30.325771+00:00",
   "uninterruptedCompletions": 0,
   "interruptedLaunches": [
     {
@@ -1443,15 +1443,15 @@
       "plannedOffsetSeconds": 0,
       "status": "running",
       "startUtc": "2026-12-05T12:57:43.856Z",
-      "phase": "upass-drawbridge",
+      "phase": "upass-orbs",
       "latestState": {
-        "tick": 381,
+        "tick": 714,
         "tile": [
-          2446,
-          9721,
+          2383,
+          9668,
           0
         ],
-        "hp": 90,
+        "hp": 64,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1468,14 +1468,50 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "fire-at-bridge": {
+          "tick": 412,
+          "tile": [
+            2442,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "swamp-rope": {
+          "tick": 463,
+          "tile": [
+            2466,
+            9699,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "portcullis": {
+          "tick": 656,
+          "tile": [
+            2464,
+            9676,
+            0
+          ],
+          "hp": 61,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "ibanBoltCrossings": [],
       "pickupEffects": {},
       "combatDefeats": {},
       "dollJournalConfirmations": [],
-      "gridRecoveries": 0,
-      "lastInventoryTick": 372,
+      "gridRecoveries": 2,
+      "lastInventoryTick": 676,
       "sharksAtLastInventory": 14,
       "actualOffsetSeconds": 0,
       "initial": {
@@ -1551,15 +1587,15 @@
       "plannedOffsetSeconds": 5,
       "status": "running",
       "startUtc": "2026-12-05T12:57:48.745Z",
-      "phase": "upass-drawbridge",
+      "phase": "upass-orbs",
       "latestState": {
-        "tick": 381,
+        "tick": 714,
         "tile": [
-          2455,
-          9721,
+          2438,
+          9677,
           0
         ],
-        "hp": 90,
+        "hp": 61,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1576,14 +1612,50 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "fire-at-bridge": {
+          "tick": 418,
+          "tile": [
+            2442,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "swamp-rope": {
+          "tick": 469,
+          "tile": [
+            2466,
+            9699,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "portcullis": {
+          "tick": 697,
+          "tile": [
+            2464,
+            9676,
+            0
+          ],
+          "hp": 61,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "ibanBoltCrossings": [],
       "pickupEffects": {},
       "combatDefeats": {},
       "dollJournalConfirmations": [],
-      "gridRecoveries": 0,
-      "lastInventoryTick": 362,
+      "gridRecoveries": 2,
+      "lastInventoryTick": 714,
       "sharksAtLastInventory": 14,
       "actualOffsetSeconds": 5,
       "initial": {
@@ -1659,14 +1731,40 @@
       "plannedOffsetSeconds": 0,
       "status": "running",
       "startUtc": "2026-12-05T13:01:14.338Z",
-      "phase": null,
-      "latestState": null,
-      "handoffs": {},
+      "phase": "upass-drawbridge",
+      "latestState": {
+        "tick": 355,
+        "tile": [
+          2449,
+          9717,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "handoffs": {
+        "cave-entrance": {
+          "tick": 255,
+          "tile": [
+            2494,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
       "ibanBoltCrossings": [],
       "pickupEffects": {},
       "combatDefeats": {},
       "dollJournalConfirmations": [],
       "gridRecoveries": 0,
+      "lastInventoryTick": 322,
+      "sharksAtLastInventory": 14,
       "actualOffsetSeconds": 0,
       "initial": {
         "tick": 3,
@@ -1739,16 +1837,43 @@
       "saveProfile": "upass-fix-6",
       "launchWave": "replacement",
       "plannedOffsetSeconds": 5,
-      "status": "ready",
-      "startUtc": null,
-      "phase": null,
-      "latestState": null,
-      "handoffs": {},
+      "status": "running",
+      "startUtc": "2026-12-05T13:01:19.440Z",
+      "phase": "upass-drawbridge",
+      "latestState": {
+        "tick": 352,
+        "tile": [
+          2453,
+          9715,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "handoffs": {
+        "cave-entrance": {
+          "tick": 259,
+          "tile": [
+            2494,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
       "ibanBoltCrossings": [],
       "pickupEffects": {},
       "combatDefeats": {},
       "dollJournalConfirmations": [],
       "gridRecoveries": 0,
+      "lastInventoryTick": 332,
+      "sharksAtLastInventory": 14,
+      "actualOffsetSeconds": 5,
       "initial": {
         "tick": 3,
         "tile": [
