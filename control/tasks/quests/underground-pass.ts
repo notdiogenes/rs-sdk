@@ -628,6 +628,7 @@ async function dollShadow(ctx: QuestContext) {
             if (campMealCount(ctx) < 8 || position(ctx).hp < minHp - 10) {
                 await replenishCampFood(ctx, { meals: 11, minHp });
             }
+            await makeRoom(ctx, 1);
             await cavernWalk(ctx, tile);
             const attack = ctx.sdk.getSkill('Attack');
             if (attack && attack.level < attack.baseLevel + 5) {

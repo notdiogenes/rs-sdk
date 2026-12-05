@@ -159,6 +159,32 @@ test('camp handoffs make room by dropping empty containers before eating more fo
     expect(inventory).toContain(bowl);
 });
 
+test('making room continues through pie servings until the leftover dish can be dropped', async () => {
+    const servings = [2327, 2331, 2313].map((id, index) => ({ id, slot: 0, count: 1,
+        name: ['Meat pie', 'Half a meat pie', 'Pie dish'][index] }));
+    let bites = 0;
+    const inventory = [servings[0]!, ...Array.from({ length: 27 }, (_, index) => ({ id: 995, slot: index + 1 }))];
+    const ctx = {
+        sdk: { getInventory: () => inventory, async waitForTicks() {} },
+        bot: {
+            async eatFood() {
+                if (++bites > 1) inventory[0] = servings[bites - 1]!;
+                return { success: bites > 1, message: 'Pie bite' };
+            },
+            async dropItem(item: typeof servings[number]) {
+                expect(item.id).toBe(2313);
+                inventory.shift();
+                return { success: true, slotsDropped: 1 };
+            },
+        },
+    } as unknown as QuestContext;
+
+    await makeRoom(ctx, 1);
+
+    expect(bites).toBe(3);
+    expect(inventory).toHaveLength(27);
+});
+
 test('a stocked preparation handoff with four free slots skips the bank', async () => {
     const inventory = [
         { id: 995, name: 'Coins', count: 407 }, { id: 841, name: 'Shortbow', count: 1 },
