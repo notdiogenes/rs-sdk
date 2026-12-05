@@ -12,7 +12,7 @@
     "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
     "sdk/index.ts": "b436572527e90e24541ddad4fe4b2e91ed7381dfdc8127ce08b039bae44d5811"
   },
-  "capturedUtc": "2026-12-05T15:45:56.546804+00:00",
+  "capturedUtc": "2026-12-05T15:50:16.517849+00:00",
   "tickMs": 400,
   "runs": [
     {
@@ -559,13 +559,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 15,
       "latestState": {
-        "tick": 1819,
+        "tick": 2459,
         "tile": [
-          2385,
-          9685,
+          2416,
+          9698,
           0
         ],
-        "hp": 35,
+        "hp": 31,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -600,16 +600,16 @@
     },
     {
       "account": "upasswait2",
-      "status": "preparation",
+      "status": "quest",
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "questCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "profile": "upass-empty-b2890b9-2",
-      "phase": "quest-earn-coins",
+      "phase": "upass-preflight",
       "priorQuestAttempts": [],
       "recoveryCount": 0,
       "preparedStartedUtc": "2026-12-05T14:47:22.469Z",
-      "preparedFinishedUtc": null,
-      "questStartedUtc": null,
+      "preparedFinishedUtc": "2026-12-05T15:49:49.899Z",
+      "questStartedUtc": "2026-12-05T15:49:51.943Z",
       "questFinishedUtc": null,
       "emptyFixture": {
         "phase": "upass-prep-seeded",
@@ -773,8 +773,232 @@
         "journal": "not-started",
         "biohazard": "complete"
       },
-      "loadoutReady": null,
-      "savedHandoff": null,
+      "loadoutReady": {
+        "phase": "upass-prep-ready",
+        "account": "upasswait2",
+        "tick": 9355,
+        "position": {
+          "x": 2584,
+          "z": 3294,
+          "level": 0
+        },
+        "journal": "not-started",
+        "hp": 33,
+        "meals": 14,
+        "coins": 391,
+        "inventory": [
+          {
+            "id": 995,
+            "count": 391
+          },
+          {
+            "id": 841,
+            "count": 1
+          },
+          {
+            "id": 882,
+            "count": 15
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 952,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1901,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1315,
+            "count": 1
+          }
+        ],
+        "equipment": []
+      },
+      "savedHandoff": {
+        "phase": "upass-prep-saved-loadout-verified",
+        "account": "upasswait2",
+        "tick": 7,
+        "position": {
+          "x": 2584,
+          "z": 3294,
+          "level": 0
+        },
+        "journal": "not-started",
+        "hp": 33,
+        "meals": 14,
+        "coins": 391,
+        "inventory": [
+          {
+            "id": 995,
+            "count": 391
+          },
+          {
+            "id": 841,
+            "count": 1
+          },
+          {
+            "id": 882,
+            "count": 15
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 952,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1901,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1315,
+            "count": 1
+          }
+        ],
+        "equipment": []
+      },
       "saves": {
         "empty": {
           "modifiedUtc": "2026-12-05T14:47:15.313364+00:00",
@@ -789,13 +1013,26 @@
           "questFlagsVarp162": 0,
           "questPointsVarp101": 4
         },
-        "latest": {
-          "modifiedUtc": "2026-12-05T15:37:17.993266+00:00",
-          "sha256": "24177b04e3a76f472d595fa30821770000288a977876b8aa51d652b338711e84",
+        "prepared": {
+          "modifiedUtc": "2026-12-05T15:49:44.734814+00:00",
+          "sha256": "a0a17fec6869301fd4a250fab385b71b0160b84b9deb5b8c29dfcca9d9e7fdbc",
           "differsFromSeed": true,
           "tile": [
-            2567,
-            3386,
+            2584,
+            3294,
+            0
+          ],
+          "questVarp161": 0,
+          "questFlagsVarp162": 0,
+          "questPointsVarp101": 4
+        },
+        "latest": {
+          "modifiedUtc": "2026-12-05T15:49:49.181244+00:00",
+          "sha256": "02a3f7b58f2cf54c1ed888d9e03618cc28ae3540f884046da8b731a1b32208d2",
+          "differsFromSeed": true,
+          "tile": [
+            2584,
+            3294,
             0
           ],
           "questVarp161": 0,
@@ -823,6 +1060,11 @@
           "id": 590,
           "obtained": 1,
           "message": "Bought Tinderbox x1"
+        },
+        {
+          "id": 1315,
+          "obtained": 1,
+          "message": "Bought Mithril 2h sword x1"
         }
       ],
       "groundPickups": [
@@ -840,17 +1082,17 @@
         }
       ],
       "maximumMealsFromStalls": 14,
-      "minimumQuestHp": null,
+      "minimumQuestHp": 33,
       "latestState": {
-        "tick": 8786,
+        "tick": 63,
         "tile": [
-          2571,
-          3384,
+          2615,
+          3332,
           0
         ],
-        "hp": 17,
+        "hp": 33,
         "questPoints": 4,
-        "modalOpen": false,
+        "modalOpen": true,
         "dialogOpen": false
       },
       "latestInventory": {
@@ -859,16 +1101,18 @@
         "882": 15,
         "952": 1,
         "954": 3,
-        "995": 4078,
-        "1891": 10,
+        "995": 391,
+        "1315": 1,
+        "1891": 3,
+        "1893": 4,
         "1901": 1,
         "1925": 1,
         "2309": 3
       },
-      "latestWallet": 4078,
+      "latestWallet": 391,
       "latestCoinProgress": {
         "target": 4290,
-        "carried": 1657
+        "carried": 4291
       },
       "handoffs": {},
       "finalState": null,
@@ -884,7 +1128,7 @@
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "questCandidate": "5bfff4954b769b4e0c24f479f7dfa47e5088360f",
       "profile": "upass-empty-recovery-3-2",
-      "phase": "upass-wait-for-health",
+      "phase": "upass-unicorn",
       "priorQuestAttempts": [
         {
           "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
@@ -1403,10 +1647,10 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 28,
       "latestState": {
-        "tick": 2118,
+        "tick": 2812,
         "tile": [
-          2454,
-          9681,
+          2399,
+          9606,
           0
         ],
         "hp": 37,
@@ -1415,6 +1659,7 @@
         "dialogOpen": false
       },
       "latestInventory": {
+        "329": 2,
         "590": 1,
         "882": 14,
         "952": 1,
@@ -1422,7 +1667,8 @@
         "960": 1,
         "995": 407,
         "1315": 1,
-        "1925": 1
+        "1925": 1,
+        "2327": 2
       },
       "latestWallet": 407,
       "latestCoinProgress": {
@@ -1440,6 +1686,54 @@
             0
           ],
           "hp": 33,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "descend-first-well": {
+          "tick": 2625,
+          "tile": [
+            2423,
+            9660,
+            0
+          ],
+          "hp": 33,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "dig-through-mud": {
+          "tick": 2673,
+          "tile": [
+            2392,
+            9646,
+            0
+          ],
+          "hp": 34,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "rat-pit-ledge": {
+          "tick": 2692,
+          "tile": [
+            2374,
+            9638,
+            0
+          ],
+          "hp": 34,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "unicorn-cage-pipe": {
+          "tick": 2780,
+          "tile": [
+            2412,
+            9605,
+            0
+          ],
+          "hp": 36,
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
@@ -1644,12 +1938,12 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T15:37:41.361764+00:00",
-          "sha256": "cfd80ce0d4fcfbbe368aef71d03ce463660ad73fcb8a2ffc79b65da7cebafbde",
+          "modifiedUtc": "2026-12-05T15:47:41.362568+00:00",
+          "sha256": "e05dcd34fdc3ef76e7f524a654a4d5c2d026607d89d78ef02abc3c8af27b83da",
           "differsFromSeed": true,
           "tile": [
-            3018,
-            3236,
+            3019,
+            3239,
             0
           ],
           "questVarp161": 0,
@@ -1696,13 +1990,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 8728,
+        "tick": 9376,
         "tile": [
-          3016,
-          3236,
+          3017,
+          3239,
           0
         ],
-        "hp": 24,
+        "hp": 18,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1713,13 +2007,13 @@
         "882": 15,
         "952": 1,
         "954": 3,
-        "995": 3434,
+        "995": 3818,
         "1891": 8,
         "1901": 1,
         "1925": 1,
         "2309": 5
       },
-      "latestWallet": 3434,
+      "latestWallet": 3818,
       "latestCoinProgress": {
         "target": 4290,
         "carried": 1007
@@ -1734,7 +2028,7 @@
     }
   ],
   "verifiedEmptyBanks": 4,
-  "verifiedPreparedSaves": 2,
+  "verifiedPreparedSaves": 3,
   "verifiedQuestCompletions": 0,
   "uninterruptedEmptyBankCompletions": 0
 }
