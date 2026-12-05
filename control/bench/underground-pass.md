@@ -25,7 +25,20 @@ The server checks Biohazard and 25 Ranged. This route also checks 50 Thieving fo
 | Final encounter checkpoint | (2145, 4647, plane 1), complete doll with the four contributions seeded, two Zamorak robe pieces worn, 90 HP, and eight sharks. | Iban’s staff and runes observed at the escape landing (2482, 9607, plane 0). Koftik brought the player back to the entrance. The journal completed at Lathas with five quest points awarded (4 to 9) and exit code 0. Rerunning the completed account also returned exit code 0 with nine quest points, no modal, and no open dialogue. |
 | Empty bank and backpack | East Ardougne (2616, 3334, plane 0), untouched journal, trained melee profile, empty bank, backpack and equipment, zero coins. | The script bought a shortbow, 15 bronze arrows, and two ropes before the first tinderbox shop timed out. Across saved-account replays it acquired three ropes, a tinderbox, a spade, and a bucket. One bakery replay lost the state stream, and another stopped one meal short. The latest replay gathered 14 meals, earned 4,307 carried coins by the final market pickpocket, bought the mithril 2h sword, and moved on to meet Lathas. |
 
-The first-well, full-backpack, and final-encounter replays each reached quest completion after entering at a checkpoint. The initial stocked run stopped before completion (0/1), and the second stocked run completed in one invocation (1/1). The completed-stocked-account repeat exited cleanly (1/1). The empty-bank attempts verified supply recovery across replays. A full untouched-journal run from an empty bank and a fresh stocked run on the current candidate are pending for Fleet Desk verification. [Quest guidance](../../docs/agents/quest-development.md#close-out-verification)
+The first-well, full-backpack, and final-encounter replays each reached quest completion after entering at a checkpoint. The initial stocked run stopped before completion (0/1), and the second stocked run completed in one invocation (1/1). The completed-stocked-account repeat exited cleanly (1/1). The empty-bank attempts verified supply recovery across replays. A full untouched-journal run from an empty bank is pending for Fleet Desk verification. [Quest guidance](../../docs/agents/quest-development.md#close-out-verification)
+
+## Four fresh stocked runs
+
+The four-account cohort ran candidate `39c1f512849a2749ca4b5d6d1df301a7175f2c88` at the normal 400 ms tick on isolated local worlds with headless Bun Lite. Each account started with the successful stocked profile, four quest points, and an untouched Underground Pass journal. [Cohort record](underground-pass-stocked-cohort.json)
+
+| Account | Launch offset | Elapsed | Exit | Result |
+| --- | ---: | ---: | ---: | --- |
+| `upassfour1` | 0 s (0 s planned) | 1446 s | 0 | Completed in one invocation. Nine quest points, Iban’s staff, 15 death runes, 30 fire runes, and closed reward and dialogue interfaces verified. |
+| `upassfour2` | 5 s (5 s planned) | 1395 s | 1 | Reached zero HP at (2141, 4647, 1) after temple entry. Underground Pass lost the active player. |
+| `upassfour3` | 10 s (10 s planned) | 826 s | 1 | Could not reach 2155, 4582. Stuck at (2157, 4566): the same route made no lasting progress. |
+| `upassfour4` | 15 s (15 s planned) | 1519 s | 0 | Completed in one invocation. Nine quest points, Iban’s staff, 15 death runes, 30 fire runes, and closed reward and dialogue interfaces verified. |
+
+Uninterrupted completions on this candidate were **2/4**. Each successful controller exit was followed by a read-only state check while its Lite client was still attached. The empty-bank end-to-end result is still pending for Fleet Desk verification. [Quest guidance](../../docs/agents/quest-development.md#close-out-verification)
 
 ## Checks
 

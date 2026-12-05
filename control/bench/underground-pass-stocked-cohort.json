@@ -137,8 +137,8 @@
     "control/tasks/quests/underground-pass-route.ts": "568cf7b18740e6091900da32b16f7d521c5c365ebd2844c89165b0cb8a0d8b2a",
     "control/tasks/quests/underground-pass-supplies.ts": "f30ac7e428a482474b4e7bb5678461f5b6ea877c079f2439248eeec2e9ea2f6c"
   },
-  "capturedUtc": "2026-12-05T12:45:48.246742+00:00",
-  "uninterruptedCompletions": 1,
+  "capturedUtc": "2026-12-05T12:46:35.183169+00:00",
+  "uninterruptedCompletions": 2,
   "runs": [
     {
       "account": "upassfour1",
@@ -2360,18 +2360,18 @@
       "account": "upassfour4",
       "saveProfile": "upass-four-4",
       "plannedOffsetSeconds": 15,
-      "status": "running",
+      "status": "complete",
       "startUtc": "2026-12-05T12:21:15.285Z",
       "phase": "upass-report-to-lathas",
       "latestState": {
-        "tick": 3726,
+        "tick": 3845,
         "tile": [
-          2501,
-          3313,
-          0
+          2578,
+          3292,
+          1
         ],
-        "hp": 62,
-        "questPoints": 4,
+        "hp": 64,
+        "questPoints": 9,
         "modalOpen": false,
         "dialogOpen": false
       },
@@ -2889,7 +2889,7 @@
         "shadow"
       ],
       "gridRecoveries": 6,
-      "lastInventoryTick": 3682,
+      "lastInventoryTick": 3845,
       "sharksAtLastInventory": 5,
       "actualOffsetSeconds": 15,
       "initial": {
@@ -2956,7 +2956,44 @@
         "questVarp161": 7,
         "questFlagsVarp162": 510118894,
         "questPointsVarp101": 4
-      }
+      },
+      "terminal": {
+        "auditOutcome": "complete",
+        "elapsedMs": 1519147,
+        "journal": "complete",
+        "rewardItems": {
+          "554": 30,
+          "560": 15,
+          "1409": 1
+        },
+        "state": {
+          "tick": 3845,
+          "tile": [
+            2578,
+            3292,
+            1
+          ],
+          "hp": 64,
+          "questPoints": 9,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "liveState": {
+          "tick": 3845,
+          "tile": [
+            2578,
+            3292,
+            1
+          ],
+          "hp": 64,
+          "questPoints": 9,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "liveJournal": "complete"
+      },
+      "exitCode": 0,
+      "finishUtc": "2026-12-05T12:46:34.544Z"
     }
   ]
 }
