@@ -1,0 +1,926 @@
+{
+  "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
+  "worlds": "four isolated local engines and headless Lite clients, started 12 seconds apart",
+  "sha256": {
+    "control/bench/underground-pass-preparation.ts": "a16b286bcce97c5f6930a2ea46b2b89736ba678038975655e641117555b5b2cd",
+    "control/tasks/quests/underground-pass.ts": "e708d2f4c6612be939f8a962412b9264e9a51dbf5d3029fb9a90378e275f0f98",
+    "control/tasks/quests/underground-pass-supplies.ts": "acb18546874b4aeb562c483a082f7e728ae5b3b4a4bd42411f7bdac483888ed6",
+    "control/tasks/quests/underground-pass-route.ts": "6d46d5810ade582130a81623c2e4e1e215f39862064107138bcc9431f4b0c105",
+    "control/tasks/quests/shared.ts": "b460d1c169547fdba5d8dab513be812e469c632429a026ee799236a991e58883",
+    "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+    "control/tasks/quests/toolkit-quest.ts": "929d20fe21548176bf4978cf7fc042d66879d7da45c93cc77bf5f977d56bb720",
+    "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
+    "sdk/index.ts": "b436572527e90e24541ddad4fe4b2e91ed7381dfdc8127ce08b039bae44d5811"
+  },
+  "capturedUtc": "2026-12-05T14:48:26.497803+00:00",
+  "tickMs": 400,
+  "runs": [
+    {
+      "account": "upasswait1",
+      "status": "preparation",
+      "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
+      "profile": "upass-empty-b2890b9-1",
+      "phase": null,
+      "preparedStartedUtc": "2026-12-05T14:47:10.467Z",
+      "preparedFinishedUtc": null,
+      "questStartedUtc": null,
+      "questFinishedUtc": null,
+      "emptyFixture": {
+        "phase": "upass-prep-seeded",
+        "account": "upasswait1",
+        "profile": "upass-empty-b2890b9-1",
+        "bankItems": 0,
+        "coins": 0,
+        "inventory": [],
+        "equipment": [],
+        "skills": {
+          "Attack": 85,
+          "Strength": 85,
+          "Defence": 85,
+          "Hitpoints": 90,
+          "Agility": 85,
+          "Ranged": 70,
+          "Thieving": 70,
+          "Prayer": 65
+        },
+        "prerequisites": [
+          "Plague City",
+          "Biohazard"
+        ]
+      },
+      "liveEmptyBank": {
+        "phase": "upass-prep-empty-bank-verified",
+        "account": "upasswait1",
+        "bankItems": 0,
+        "inventory": [],
+        "equipment": [],
+        "coins": 0,
+        "tick": 14,
+        "skills": [
+          {
+            "name": "Attack",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Defence",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Strength",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Hitpoints",
+            "level": 90,
+            "baseLevel": 90,
+            "experience": 534888
+          },
+          {
+            "name": "Ranged",
+            "level": 70,
+            "baseLevel": 70,
+            "experience": 133230
+          },
+          {
+            "name": "Prayer",
+            "level": 65,
+            "baseLevel": 65,
+            "experience": 93971
+          },
+          {
+            "name": "Magic",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Cooking",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Woodcutting",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Fletching",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Fishing",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Firemaking",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Crafting",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Smithing",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Mining",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Herblore",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Agility",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Thieving",
+            "level": 70,
+            "baseLevel": 70,
+            "experience": 133230
+          },
+          {
+            "name": "Stat18",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Stat19",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Runecraft",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          }
+        ],
+        "journal": "not-started",
+        "biohazard": "complete"
+      },
+      "loadoutReady": null,
+      "savedHandoff": null,
+      "saves": {
+        "empty": {
+          "modifiedUtc": "2026-12-05T14:47:03.314005+00:00",
+          "sha256": "2ff0486fccc6860e14d4df9a79dda72bab37f5f42349a2cfc16511e3c214728a",
+          "differsFromSeed": false,
+          "tile": [
+            2616,
+            3334,
+            0
+          ],
+          "questVarp161": 0,
+          "questFlagsVarp162": 0,
+          "questPointsVarp101": 4
+        },
+        "latest": {
+          "modifiedUtc": "2026-12-05T14:47:03.301883+00:00",
+          "sha256": "2ff0486fccc6860e14d4df9a79dda72bab37f5f42349a2cfc16511e3c214728a",
+          "differsFromSeed": false,
+          "tile": [
+            2616,
+            3334,
+            0
+          ],
+          "questVarp161": 0,
+          "questFlagsVarp162": 0,
+          "questPointsVarp101": 4
+        }
+      },
+      "purchases": [],
+      "minimumQuestHp": null,
+      "latestState": {
+        "tick": 187,
+        "tile": [
+          2580,
+          3351,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "latestInventory": {},
+      "latestCoinProgress": {},
+      "handoffs": {},
+      "finalState": null,
+      "finalJournal": null,
+      "rewards": {},
+      "questExitCode": null,
+      "verifiedComplete": false,
+      "failure": null
+    },
+    {
+      "account": "upasswait2",
+      "status": "preparation",
+      "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
+      "profile": "upass-empty-b2890b9-2",
+      "phase": null,
+      "preparedStartedUtc": "2026-12-05T14:47:22.469Z",
+      "preparedFinishedUtc": null,
+      "questStartedUtc": null,
+      "questFinishedUtc": null,
+      "emptyFixture": {
+        "phase": "upass-prep-seeded",
+        "account": "upasswait2",
+        "profile": "upass-empty-b2890b9-2",
+        "bankItems": 0,
+        "coins": 0,
+        "inventory": [],
+        "equipment": [],
+        "skills": {
+          "Attack": 85,
+          "Strength": 85,
+          "Defence": 85,
+          "Hitpoints": 90,
+          "Agility": 85,
+          "Ranged": 70,
+          "Thieving": 70,
+          "Prayer": 65
+        },
+        "prerequisites": [
+          "Plague City",
+          "Biohazard"
+        ]
+      },
+      "liveEmptyBank": {
+        "phase": "upass-prep-empty-bank-verified",
+        "account": "upasswait2",
+        "bankItems": 0,
+        "inventory": [],
+        "equipment": [],
+        "coins": 0,
+        "tick": 63,
+        "skills": [
+          {
+            "name": "Attack",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Defence",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Strength",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Hitpoints",
+            "level": 90,
+            "baseLevel": 90,
+            "experience": 534888
+          },
+          {
+            "name": "Ranged",
+            "level": 70,
+            "baseLevel": 70,
+            "experience": 133230
+          },
+          {
+            "name": "Prayer",
+            "level": 65,
+            "baseLevel": 65,
+            "experience": 93971
+          },
+          {
+            "name": "Magic",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Cooking",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Woodcutting",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Fletching",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Fishing",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Firemaking",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Crafting",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Smithing",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Mining",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Herblore",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Agility",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Thieving",
+            "level": 70,
+            "baseLevel": 70,
+            "experience": 133230
+          },
+          {
+            "name": "Stat18",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Stat19",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Runecraft",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          }
+        ],
+        "journal": "not-started",
+        "biohazard": "complete"
+      },
+      "loadoutReady": null,
+      "savedHandoff": null,
+      "saves": {
+        "empty": {
+          "modifiedUtc": "2026-12-05T14:47:15.313364+00:00",
+          "sha256": "4a1e6f29d2b3c8181d0b2c0f0d77845fbd75ab90cc11d55cc5c77b99ef8b0952",
+          "differsFromSeed": false,
+          "tile": [
+            2616,
+            3334,
+            0
+          ],
+          "questVarp161": 0,
+          "questFlagsVarp162": 0,
+          "questPointsVarp101": 4
+        },
+        "latest": {
+          "modifiedUtc": "2026-12-05T14:47:15.302143+00:00",
+          "sha256": "4a1e6f29d2b3c8181d0b2c0f0d77845fbd75ab90cc11d55cc5c77b99ef8b0952",
+          "differsFromSeed": false,
+          "tile": [
+            2616,
+            3334,
+            0
+          ],
+          "questVarp161": 0,
+          "questFlagsVarp162": 0,
+          "questPointsVarp101": 4
+        }
+      },
+      "purchases": [],
+      "minimumQuestHp": null,
+      "latestState": {
+        "tick": 162,
+        "tile": [
+          2518,
+          3371,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "latestInventory": {},
+      "latestCoinProgress": {},
+      "handoffs": {},
+      "finalState": null,
+      "finalJournal": null,
+      "rewards": {},
+      "questExitCode": null,
+      "verifiedComplete": false,
+      "failure": null
+    },
+    {
+      "account": "upasswait3",
+      "status": "preparation",
+      "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
+      "profile": "upass-empty-b2890b9-3",
+      "phase": null,
+      "preparedStartedUtc": "2026-12-05T14:47:34.503Z",
+      "preparedFinishedUtc": null,
+      "questStartedUtc": null,
+      "questFinishedUtc": null,
+      "emptyFixture": {
+        "phase": "upass-prep-seeded",
+        "account": "upasswait3",
+        "profile": "upass-empty-b2890b9-3",
+        "bankItems": 0,
+        "coins": 0,
+        "inventory": [],
+        "equipment": [],
+        "skills": {
+          "Attack": 85,
+          "Strength": 85,
+          "Defence": 85,
+          "Hitpoints": 90,
+          "Agility": 85,
+          "Ranged": 70,
+          "Thieving": 70,
+          "Prayer": 65
+        },
+        "prerequisites": [
+          "Plague City",
+          "Biohazard"
+        ]
+      },
+      "liveEmptyBank": {
+        "phase": "upass-prep-empty-bank-verified",
+        "account": "upasswait3",
+        "bankItems": 0,
+        "inventory": [],
+        "equipment": [],
+        "coins": 0,
+        "tick": 13,
+        "skills": [
+          {
+            "name": "Attack",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Defence",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Strength",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Hitpoints",
+            "level": 90,
+            "baseLevel": 90,
+            "experience": 534888
+          },
+          {
+            "name": "Ranged",
+            "level": 70,
+            "baseLevel": 70,
+            "experience": 133230
+          },
+          {
+            "name": "Prayer",
+            "level": 65,
+            "baseLevel": 65,
+            "experience": 93971
+          },
+          {
+            "name": "Magic",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Cooking",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Woodcutting",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Fletching",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Fishing",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Firemaking",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Crafting",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Smithing",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Mining",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Herblore",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Agility",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Thieving",
+            "level": 70,
+            "baseLevel": 70,
+            "experience": 133230
+          },
+          {
+            "name": "Stat18",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Stat19",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Runecraft",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          }
+        ],
+        "journal": "not-started",
+        "biohazard": "complete"
+      },
+      "loadoutReady": null,
+      "savedHandoff": null,
+      "saves": {
+        "empty": {
+          "modifiedUtc": "2026-12-05T14:47:27.350832+00:00",
+          "sha256": "b6e330ec5047729310e9a28f3dda25c8d83e4409a6b1105cf6b37c3cd94d3a6e",
+          "differsFromSeed": false,
+          "tile": [
+            2616,
+            3334,
+            0
+          ],
+          "questVarp161": 0,
+          "questFlagsVarp162": 0,
+          "questPointsVarp101": 4
+        },
+        "latest": {
+          "modifiedUtc": "2026-12-05T14:47:27.346407+00:00",
+          "sha256": "b6e330ec5047729310e9a28f3dda25c8d83e4409a6b1105cf6b37c3cd94d3a6e",
+          "differsFromSeed": false,
+          "tile": [
+            2616,
+            3334,
+            0
+          ],
+          "questVarp161": 0,
+          "questFlagsVarp162": 0,
+          "questPointsVarp101": 4
+        }
+      },
+      "purchases": [],
+      "minimumQuestHp": null,
+      "latestState": {
+        "tick": 129,
+        "tile": [
+          2511,
+          3382,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "latestInventory": {},
+      "latestCoinProgress": {},
+      "handoffs": {},
+      "finalState": null,
+      "finalJournal": null,
+      "rewards": {},
+      "questExitCode": null,
+      "verifiedComplete": false,
+      "failure": null
+    },
+    {
+      "account": "upasswait4",
+      "status": "preparation",
+      "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
+      "profile": "upass-empty-b2890b9-4",
+      "phase": null,
+      "preparedStartedUtc": "2026-12-05T14:47:45.473Z",
+      "preparedFinishedUtc": null,
+      "questStartedUtc": null,
+      "questFinishedUtc": null,
+      "emptyFixture": {
+        "phase": "upass-prep-seeded",
+        "account": "upasswait4",
+        "profile": "upass-empty-b2890b9-4",
+        "bankItems": 0,
+        "coins": 0,
+        "inventory": [],
+        "equipment": [],
+        "skills": {
+          "Attack": 85,
+          "Strength": 85,
+          "Defence": 85,
+          "Hitpoints": 90,
+          "Agility": 85,
+          "Ranged": 70,
+          "Thieving": 70,
+          "Prayer": 65
+        },
+        "prerequisites": [
+          "Plague City",
+          "Biohazard"
+        ]
+      },
+      "liveEmptyBank": {
+        "phase": "upass-prep-empty-bank-verified",
+        "account": "upasswait4",
+        "bankItems": 0,
+        "inventory": [],
+        "equipment": [],
+        "coins": 0,
+        "tick": 63,
+        "skills": [
+          {
+            "name": "Attack",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Defence",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Strength",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Hitpoints",
+            "level": 90,
+            "baseLevel": 90,
+            "experience": 534888
+          },
+          {
+            "name": "Ranged",
+            "level": 70,
+            "baseLevel": 70,
+            "experience": 133230
+          },
+          {
+            "name": "Prayer",
+            "level": 65,
+            "baseLevel": 65,
+            "experience": 93971
+          },
+          {
+            "name": "Magic",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Cooking",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Woodcutting",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Fletching",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Fishing",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Firemaking",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Crafting",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Smithing",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Mining",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Herblore",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Agility",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Thieving",
+            "level": 70,
+            "baseLevel": 70,
+            "experience": 133230
+          },
+          {
+            "name": "Stat18",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Stat19",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Runecraft",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          }
+        ],
+        "journal": "not-started",
+        "biohazard": "complete"
+      },
+      "loadoutReady": null,
+      "savedHandoff": null,
+      "saves": {
+        "empty": {
+          "modifiedUtc": "2026-12-05T14:47:39.325168+00:00",
+          "sha256": "855b92098942c60f346f071f51450c3ab42449c87d020b6b124694476318cec1",
+          "differsFromSeed": false,
+          "tile": [
+            2616,
+            3334,
+            0
+          ],
+          "questVarp161": 0,
+          "questFlagsVarp162": 0,
+          "questPointsVarp101": 4
+        },
+        "latest": {
+          "modifiedUtc": "2026-12-05T14:47:39.314668+00:00",
+          "sha256": "855b92098942c60f346f071f51450c3ab42449c87d020b6b124694476318cec1",
+          "differsFromSeed": false,
+          "tile": [
+            2616,
+            3334,
+            0
+          ],
+          "questVarp161": 0,
+          "questFlagsVarp162": 0,
+          "questPointsVarp101": 4
+        }
+      },
+      "purchases": [],
+      "minimumQuestHp": null,
+      "latestState": {
+        "tick": 104,
+        "tile": [
+          2586,
+          3367,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "latestInventory": {},
+      "latestCoinProgress": {},
+      "handoffs": {},
+      "finalState": null,
+      "finalJournal": null,
+      "rewards": {},
+      "questExitCode": null,
+      "verifiedComplete": false,
+      "failure": null
+    }
+  ],
+  "verifiedEmptyBanks": 4,
+  "verifiedPreparedSaves": 0,
+  "uninterruptedEmptyBankCompletions": 0
+}
