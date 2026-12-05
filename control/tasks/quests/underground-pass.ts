@@ -1,5 +1,5 @@
 import { auditEvent, auditFrame } from '../../../sdk/audit-trace';
-import { changeFloor, continueDialog, journalText, questPhase, readQuest, talkAt, travel, waitForQuestJournal, walk, type QuestContext } from './shared';
+import { changeFloor, continueDialog, journalText, questPhase, readQuest, talk, talkAt, travel, waitForQuestJournal, walk, type QuestContext } from './shared';
 import { questSkill, withQuestProtection } from './quest-combat';
 import { runToolkitQuest, toolkitFight } from './toolkit-quest';
 import { equip, kit, meleeWeapon, prepareUndergroundPass } from './underground-pass-supplies';
@@ -635,20 +635,38 @@ async function dollShadow(ctx: QuestContext) {
 
 async function buyOrAcceptCampFood(ctx: QuestContext) {
     const { sdk } = ctx;
-    const reachable = () => sdk.getNearbyNpcs().some(npc => npc.id === 996 && npc.reachable !== false);
+    const name = /^Kamen$/i;
+    const approaches: readonly Tile[] = [[2325, 9800], [2325, 9799], [2325, 9801]];
     const doorAt = () => sdk.getState()?.nearbyLocs.find(door =>
         door.level === 0 && door.x === 2325 && door.z === 9800 &&
         door.optionsWithIndex.some(option => /^open$/i.test(option.text)));
-    if (!reachable()) {
-        await exactWalk(ctx, [2325, 9801]);
-        const door = doorAt();
-        if (door) {
-            const option = door.optionsWithIndex.find(option => /^open$/i.test(option.text))!;
-            await loc(ctx, 'open-kamen-door', [door.x, door.z, door.id], () => !doorAt(), { op: option.opIndex });
+    const life = position(ctx).lifeId;
+    let rounds = 0;
+    while (position(ctx).lifeId === life) {
+        if (rounds++ % 5 === 0) questPhase('upass-wait-for-kamen', 'Finding a reachable approach to Kamen');
+        for (const approach of approaches) {
+            const door = doorAt();
+            if (door?.reachable) {
+                const option = door.optionsWithIndex.find(option => /^open$/i.test(option.text))!;
+                await loc(ctx, 'open-kamen-door', [door.x, door.z, door.id], () => !doorAt(), { op: option.opIndex });
+            }
+            try {
+                await exactWalk(ctx, approach);
+            } catch (error) {
+                if (!(error instanceof Error) || !error.message.startsWith('Could not reach ')) throw error;
+                continue;
+            }
+            if (!sdk.getNearbyNpcs().some(npc => npc.id === 996 && npc.reachable !== false)) continue;
+            try {
+                await talk(ctx, name, [/^okay then\.$/i]);
+                return;
+            } catch (error) {
+                if (!(error instanceof Error) || !/not reachable|Could not find Kamen/i.test(error.message)) throw error;
+            }
         }
-        if (!reachable()) await exactWalk(ctx, [2325, 9799]);
+        await sdk.waitForTicks(5);
     }
-    await talkAt(ctx, 2325, 9799, /^Kamen$/i, [/^okay then\.$/i], 12_000);
+    throw new Error('The active player changed while waiting to reach Kamen.');
 }
 
 function campMealCount({ sdk }: QuestContext) {

@@ -12,16 +12,16 @@
     "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
     "sdk/index.ts": "b436572527e90e24541ddad4fe4b2e91ed7381dfdc8127ce08b039bae44d5811"
   },
-  "capturedUtc": "2026-12-05T16:19:05.841455+00:00",
+  "capturedUtc": "2026-12-05T16:23:42.774547+00:00",
   "tickMs": 400,
   "runs": [
     {
       "account": "upasswait1",
       "status": "failed",
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
-      "questCandidate": "e221b0f8461a648a4aa3ac46584d8f011c8ab906",
-      "profile": "upass-empty-recovery-1-4",
-      "phase": "upass-wait-for-opponent",
+      "questCandidate": "56ca203262a24f384c8bbe709452cd381a68d7cf",
+      "profile": "upass-empty-recovery-1-5",
+      "phase": "upass-camp-food",
       "priorQuestAttempts": [
         {
           "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
@@ -98,13 +98,32 @@
             "modalOpen": false,
             "dialogOpen": false
           }
+        },
+        {
+          "candidate": "e221b0f8461a648a4aa3ac46584d8f011c8ab906",
+          "startedUtc": "2026-12-05T16:04:26.708Z",
+          "finishedUtc": "2026-12-05T16:17:01.115Z",
+          "exitCode": null,
+          "failure": "Lost the fight with Othainian.",
+          "state": {
+            "tick": 1885,
+            "tile": [
+              2122,
+              4562,
+              1
+            ],
+            "hp": 0,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
         }
       ],
-      "recoveryCount": 4,
+      "recoveryCount": 5,
       "preparedStartedUtc": "2026-12-05T14:47:10.467Z",
       "preparedFinishedUtc": "2026-12-05T15:13:08.592Z",
-      "questStartedUtc": "2026-12-05T16:04:26.708Z",
-      "questFinishedUtc": "2026-12-05T16:17:01.115Z",
+      "questStartedUtc": "2026-12-05T16:19:34.937Z",
+      "questFinishedUtc": "2026-12-05T16:21:10.610Z",
       "emptyFixture": {
         "phase": "upass-prep-seeded",
         "account": "upasswait1",
@@ -521,16 +540,16 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T16:14:23.464433+00:00",
-          "sha256": "b1e6df49d6da4f25b19ec03284e52a1041375561f68e2178cb23d320033e8e7e",
+          "modifiedUtc": "2026-12-05T16:21:13.225027+00:00",
+          "sha256": "6a09c68e581080c512fd618feb37439ebe98983cbce277350d57cedf2343e251",
           "differsFromSeed": true,
           "tile": [
-            2120,
-            4686,
-            1
+            2325,
+            9799,
+            0
           ],
           "questVarp161": 7,
-          "questFlagsVarp162": 2280127466,
+          "questFlagsVarp162": 2280127470,
           "questPointsVarp101": 4
         }
       },
@@ -576,15 +595,15 @@
         }
       ],
       "maximumMealsFromStalls": 14,
-      "minimumQuestHp": 0,
+      "minimumQuestHp": 42,
       "latestState": {
-        "tick": 1885,
+        "tick": 239,
         "tile": [
-          2122,
-          4562,
-          1
+          2325,
+          9799,
+          0
         ],
-        "hp": 0,
+        "hp": 44,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -606,7 +625,8 @@
         "1494": 1,
         "1923": 1,
         "1925": 1,
-        "2313": 6
+        "2313": 5,
+        "2331": 1
       },
       "latestWallet": 407,
       "latestCoinProgress": {
@@ -615,197 +635,56 @@
         "gained": 50,
         "message": "Pickpocketed Knight of Ardougne"
       },
+      "healthRest": null,
       "handoffs": {
-        "feed-blood-well": {
-          "tick": 335,
-          "tile": [
-            2375,
-            9719,
-            0
-          ],
-          "hp": 55,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "cavern-door": {
-          "tick": 343,
-          "tile": [
-            2173,
-            4725,
-            1
-          ],
-          "hp": 55,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "dwarf-camp-tunnel": {
-          "tick": 823,
-          "tile": [
-            2336,
-            9794,
-            0
-          ],
-          "hp": 60,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "pick-up-cat": {
-          "tick": 659,
-          "tile": [
-            2129,
-            4602,
-            1
-          ],
-          "hp": 58,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "return-cat": {
-          "tick": 714,
-          "tile": [
-            2158,
-            4567,
-            1
-          ],
-          "hp": 58,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "search-witch-chest": {
-          "tick": 742,
-          "tile": [
-            2157,
-            4565,
-            1
-          ],
-          "hp": 59,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "witch-door-clear": {
-          "tick": 769,
-          "tile": [
-            2156,
-            4570,
-            1
-          ],
-          "hp": 59,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "fill-dwarf-brew": {
-          "tick": 953,
-          "tile": [
-            2326,
-            9799,
-            0
-          ],
-          "hp": 61,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "pour-dwarf-brew": {
-          "tick": 989,
-          "tile": [
-            2355,
-            9801,
-            0
-          ],
-          "hp": 61,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "light-iban-tomb": {
-          "tick": 997,
-          "tile": [
-            2355,
-            9801,
-            0
-          ],
-          "hp": 61,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "spider-tunnel": {
-          "tick": 1153,
-          "tile": [
-            2305,
-            9915,
-            0
-          ],
-          "hp": 63,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
         "search-soulless-cage": {
-          "tick": 1533,
+          "tick": 62,
           "tile": [
             2133,
             4702,
             1
           ],
-          "hp": 43,
+          "hp": 42,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "dwarf-camp-tunnel": {
+          "tick": 204,
+          "tile": [
+            2336,
+            9794,
+            0
+          ],
+          "hp": 44,
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
         }
       },
       "campFood": [],
-      "paladinSupplies": [
-        {
-          "kind": "check",
-          "name": "upass-jerro-supplies",
-          "before": 0,
-          "meals": 5,
-          "state": {
-            "tick": 91,
-            "revision": 139,
-            "player": {
-              "x": 2421,
-              "z": 9722,
-              "plane": 0,
-              "hp": 23,
-              "inCombat": false
-            },
-            "modal": -1,
-            "dialog": false,
-            "rejected": 1,
-            "questPoints": 4
-          }
-        }
-      ],
+      "paladinSupplies": [],
       "finalState": {
-        "tick": 1886,
+        "tick": 239,
         "tile": [
-          2122,
-          4562,
-          1
+          2325,
+          9799,
+          0
         ],
-        "hp": 0,
+        "hp": 44,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
       },
       "finalJournal": "in-progress",
       "rewards": {},
-      "questExitCode": null,
+      "questExitCode": "1",
       "verifiedComplete": false,
-      "failure": "Lost the fight with Othainian."
+      "failure": "Kamen is not reachable from here (wall or closed door in the way) - walk closer or open the door first"
     },
     {
       "account": "upasswait2",
-      "status": "quest",
+      "status": "failed",
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "questCandidate": "e221b0f8461a648a4aa3ac46584d8f011c8ab906",
       "profile": "upass-empty-recovery-2-1",
@@ -835,7 +714,7 @@
       "preparedStartedUtc": "2026-12-05T14:47:22.469Z",
       "preparedFinishedUtc": "2026-12-05T15:49:49.899Z",
       "questStartedUtc": "2026-12-05T16:03:12.981Z",
-      "questFinishedUtc": null,
+      "questFinishedUtc": "2026-12-05T16:20:24.714Z",
       "emptyFixture": {
         "phase": "upass-prep-seeded",
         "account": "upasswait2",
@@ -1307,15 +1186,15 @@
         }
       ],
       "maximumMealsFromStalls": 14,
-      "minimumQuestHp": 16,
+      "minimumQuestHp": 0,
       "latestState": {
-        "tick": 2381,
+        "tick": 2581,
         "tile": [
-          2115,
-          4567,
+          2122,
+          4562,
           1
         ],
-        "hp": 40,
+        "hp": 0,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1341,6 +1220,7 @@
         "target": 4290,
         "carried": 4291
       },
+      "healthRest": null,
       "handoffs": {
         "burn-orb": {
           "tick": 197,
@@ -1585,20 +1465,31 @@
       },
       "campFood": [],
       "paladinSupplies": [],
-      "finalState": null,
-      "finalJournal": null,
+      "finalState": {
+        "tick": 2581,
+        "tile": [
+          2122,
+          4562,
+          1
+        ],
+        "hp": 0,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "finalJournal": "in-progress",
       "rewards": {},
       "questExitCode": null,
       "verifiedComplete": false,
-      "failure": null
+      "failure": "Lost the fight with Othainian."
     },
     {
       "account": "upasswait3",
-      "status": "failed",
+      "status": "quest",
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
-      "questCandidate": "b40cd78e17924daafbd3e3b081d1edae710065b7",
-      "profile": "upass-empty-recovery-3-6",
-      "phase": "upass-preflight",
+      "questCandidate": "56ca203262a24f384c8bbe709452cd381a68d7cf",
+      "profile": "upass-empty-recovery-3-7",
+      "phase": "upass-wait-for-health",
       "priorQuestAttempts": [
         {
           "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
@@ -1713,13 +1604,32 @@
             "modalOpen": false,
             "dialogOpen": false
           }
+        },
+        {
+          "candidate": "b40cd78e17924daafbd3e3b081d1edae710065b7",
+          "startedUtc": "2026-12-05T16:16:46.012Z",
+          "finishedUtc": "2026-12-05T16:16:51.446Z",
+          "exitCode": null,
+          "failure": "Underground Pass needs a safe place to wait for Hitpoints.",
+          "state": {
+            "tick": 8,
+            "tile": [
+              2125,
+              4566,
+              1
+            ],
+            "hp": 13,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
         }
       ],
-      "recoveryCount": 6,
+      "recoveryCount": 7,
       "preparedStartedUtc": "2026-12-05T14:47:34.503Z",
       "preparedFinishedUtc": "2026-12-05T15:12:43.680Z",
-      "questStartedUtc": "2026-12-05T16:16:46.012Z",
-      "questFinishedUtc": "2026-12-05T16:16:51.446Z",
+      "questStartedUtc": "2026-12-05T16:19:35.003Z",
+      "questFinishedUtc": null,
       "emptyFixture": {
         "phase": "upass-prep-seeded",
         "account": "upasswait3",
@@ -2136,7 +2046,7 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T16:16:38.876897+00:00",
+          "modifiedUtc": "2026-12-05T16:19:25.809482+00:00",
           "sha256": "61b8ff87678d33438bb2bde847b6fceb5f44d7193b11b5247ff43381b616da97",
           "differsFromSeed": true,
           "tile": [
@@ -2191,15 +2101,15 @@
         }
       ],
       "maximumMealsFromStalls": 14,
-      "minimumQuestHp": 13,
+      "minimumQuestHp": 5,
       "latestState": {
-        "tick": 8,
+        "tick": 613,
         "tile": [
-          2125,
-          4566,
+          2123,
+          4581,
           1
         ],
-        "hp": 13,
+        "hp": 11,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -2231,26 +2141,24 @@
         "gained": 50,
         "message": "Pickpocketed Knight of Ardougne"
       },
+      "healthRest": {
+        "kind": "phase",
+        "name": "upass-wait-for-health",
+        "hp": 11,
+        "minimum": 45,
+        "x": 2123,
+        "z": 4581,
+        "level": 1
+      },
       "handoffs": {},
       "campFood": [],
       "paladinSupplies": [],
-      "finalState": {
-        "tick": 16,
-        "tile": [
-          2125,
-          4566,
-          1
-        ],
-        "hp": 8,
-        "questPoints": 4,
-        "modalOpen": false,
-        "dialogOpen": false
-      },
-      "finalJournal": "in-progress",
+      "finalState": null,
+      "finalJournal": null,
       "rewards": {},
       "questExitCode": null,
       "verifiedComplete": false,
-      "failure": "Underground Pass needs a safe place to wait for Hitpoints."
+      "failure": null
     },
     {
       "account": "upasswait4",
@@ -2701,12 +2609,12 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T16:11:57.457321+00:00",
-          "sha256": "202a53dad7a5161cc89ee4caada00e623c125f54a5dc7fba166b7ceca69f80f2",
+          "modifiedUtc": "2026-12-05T16:21:57.817963+00:00",
+          "sha256": "f3a59924f3954a7d0266221f52582c41b3cdf4a02ea6144791f1a0a5e19c6730",
           "differsFromSeed": true,
           "tile": [
-            2383,
-            9668,
+            2385,
+            9685,
             0
           ],
           "questVarp161": 2,
@@ -2756,15 +2664,15 @@
         }
       ],
       "maximumMealsFromStalls": 14,
-      "minimumQuestHp": 16,
+      "minimumQuestHp": 15,
       "latestState": {
-        "tick": 2525,
+        "tick": 3235,
         "tile": [
-          2386,
-          9677,
+          2385,
+          9685,
           0
         ],
-        "hp": 45,
+        "hp": 20,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -2779,12 +2687,22 @@
         "1315": 1,
         "1481": 1,
         "1482": 1,
+        "1483": 1,
         "1925": 1
       },
       "latestWallet": 392,
       "latestCoinProgress": {
         "target": 4290,
         "carried": 4292
+      },
+      "healthRest": {
+        "kind": "phase",
+        "name": "upass-wait-for-health",
+        "hp": 20,
+        "minimum": 47,
+        "x": 2385,
+        "z": 9685,
+        "level": 0
       },
       "handoffs": {
         "cave-entrance": {
