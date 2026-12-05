@@ -12,7 +12,7 @@
     "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
     "sdk/index.ts": "b436572527e90e24541ddad4fe4b2e91ed7381dfdc8127ce08b039bae44d5811"
   },
-  "capturedUtc": "2026-12-05T17:23:34.798068+00:00",
+  "capturedUtc": "2026-12-05T18:28:36.990226+00:00",
   "tickMs": 400,
   "runs": [
     {
@@ -899,8 +899,8 @@
       "status": "quest",
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "questCandidate": "889b8c9eb4ce131875ecefc5187e705b281d3ed3",
-      "profile": "upass-empty-recovery-2-4",
-      "phase": "upass-wait-for-kamen",
+      "profile": "upass-empty-recovery-2-5",
+      "phase": "upass-preflight",
       "priorQuestAttempts": [
         {
           "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
@@ -977,12 +977,28 @@
             "modalOpen": false,
             "dialogOpen": false
           }
+        },
+        {
+          "candidate": "889b8c9eb4ce131875ecefc5187e705b281d3ed3",
+          "startedUtc": "2026-12-05T16:45:37.167Z",
+          "finishedUtc": null,
+          "exitCode": null,
+          "failure": "Run log stopped without a script exit. Original game server unavailable at recheck.",
+          "state": null
+        },
+        {
+          "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
+          "startedUtc": null,
+          "finishedUtc": null,
+          "exitCode": null,
+          "failure": null,
+          "state": null
         }
       ],
-      "recoveryCount": 4,
+      "recoveryCount": 6,
       "preparedStartedUtc": "2026-12-05T14:47:22.469Z",
       "preparedFinishedUtc": "2026-12-05T15:49:49.899Z",
-      "questStartedUtc": "2026-12-05T16:45:37.167Z",
+      "questStartedUtc": "2026-12-05T18:28:32.973Z",
       "questFinishedUtc": null,
       "emptyFixture": {
         "phase": "upass-prep-seeded",
@@ -1400,16 +1416,16 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T17:15:33.409625+00:00",
-          "sha256": "76e1c9dd7056db846542f47a4b72400d410c5af4ca8cc4325de5c5f890697bb2",
+          "modifiedUtc": "2026-12-05T18:28:27.817910+00:00",
+          "sha256": "d335096c36dd2fa42024ce72050d163ac9017a36323e04dd85315dc9cb50544f",
           "differsFromSeed": true,
           "tile": [
-            2123,
-            4581,
+            2150,
+            4602,
             1
           ],
           "questVarp161": 7,
-          "questFlagsVarp162": 1864883182,
+          "questFlagsVarp162": 1864883198,
           "questPointsVarp101": 4
         }
       },
@@ -1455,17 +1471,17 @@
         }
       ],
       "maximumMealsFromStalls": 14,
-      "minimumQuestHp": 8,
+      "minimumQuestHp": 54,
       "latestState": {
-        "tick": 5691,
+        "tick": 6,
         "tile": [
-          2159,
-          4582,
+          2150,
+          4602,
           1
         ],
-        "hp": 90,
+        "hp": 54,
         "questPoints": 4,
-        "modalOpen": false,
+        "modalOpen": true,
         "dialogOpen": false
       },
       "latestInventory": {
@@ -1481,157 +1497,19 @@
         "1486": 1,
         "1492": 1,
         "1494": 1,
-        "1497": 1,
-        "1498": 1,
+        "1923": 2,
         "1925": 1,
-        "2003": 2,
-        "2309": 2,
-        "2327": 7
+        "2327": 4,
+        "2331": 3
       },
       "latestWallet": 391,
       "latestCoinProgress": {
         "target": 4290,
         "carried": 4291
       },
-      "healthRest": {
-        "kind": "phase",
-        "name": "upass-wait-for-health",
-        "hp": 44,
-        "minimum": 45,
-        "x": 2123,
-        "z": 4581,
-        "level": 1
-      },
-      "handoffs": {
-        "search-soulless-cage": {
-          "tick": 144,
-          "tile": [
-            2133,
-            4702,
-            1
-          ],
-          "hp": 30,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "dwarf-camp-tunnel": {
-          "tick": 5396,
-          "tile": [
-            2336,
-            9794,
-            0
-          ],
-          "hp": 54,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        }
-      },
-      "campFood": [
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 0,
-          "currentMeals": 3
-        },
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 3,
-          "currentMeals": 6
-        },
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 6,
-          "currentMeals": 9
-        },
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 9,
-          "currentMeals": 12
-        },
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 4,
-          "currentMeals": 7
-        },
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 7,
-          "currentMeals": 10
-        },
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 10,
-          "currentMeals": 13
-        },
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 0,
-          "currentMeals": 3
-        },
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 3,
-          "currentMeals": 6
-        },
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 6,
-          "currentMeals": 9
-        },
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 9,
-          "currentMeals": 12
-        },
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 4,
-          "currentMeals": 7
-        },
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 7,
-          "currentMeals": 10
-        },
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 10,
-          "currentMeals": 13
-        },
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 9,
-          "currentMeals": 12
-        },
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 7,
-          "currentMeals": 10
-        },
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 9,
-          "currentMeals": 12
-        }
-      ],
+      "healthRest": null,
+      "handoffs": {},
+      "campFood": [],
       "paladinSupplies": [],
       "finalState": null,
       "finalJournal": null,
@@ -2486,8 +2364,8 @@
       "status": "quest",
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "questCandidate": "889b8c9eb4ce131875ecefc5187e705b281d3ed3",
-      "profile": "upass-empty-recovery-4-2",
-      "phase": "upass-doll",
+      "profile": "upass-empty-recovery-4-3",
+      "phase": "upass-preflight",
       "priorQuestAttempts": [
         {
           "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
@@ -2526,12 +2404,28 @@
             "modalOpen": false,
             "dialogOpen": false
           }
+        },
+        {
+          "candidate": "889b8c9eb4ce131875ecefc5187e705b281d3ed3",
+          "startedUtc": "2026-12-05T17:23:24.731Z",
+          "finishedUtc": null,
+          "exitCode": null,
+          "failure": "Run log stopped without a script exit. Original game server unavailable at recheck.",
+          "state": null
+        },
+        {
+          "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
+          "startedUtc": null,
+          "finishedUtc": null,
+          "exitCode": null,
+          "failure": null,
+          "state": null
         }
       ],
-      "recoveryCount": 2,
+      "recoveryCount": 4,
       "preparedStartedUtc": "2026-12-05T14:47:45.473Z",
       "preparedFinishedUtc": "2026-12-05T16:00:20.084Z",
-      "questStartedUtc": "2026-12-05T17:23:24.731Z",
+      "questStartedUtc": "2026-12-05T18:28:33.972Z",
       "questFinishedUtc": null,
       "emptyFixture": {
         "phase": "upass-prep-seeded",
@@ -2949,7 +2843,7 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T17:23:16.573740+00:00",
+          "modifiedUtc": "2026-12-05T18:28:27.811412+00:00",
           "sha256": "8a9e77e4b5a1fb1f8c0f0ca080aca0b3ba6a850286648eb4e4d682de37fa1b2f",
           "differsFromSeed": true,
           "tile": [
@@ -3006,15 +2900,15 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 63,
       "latestState": {
-        "tick": 26,
+        "tick": 8,
         "tile": [
-          2344,
+          2345,
           9807,
           0
         ],
         "hp": 63,
         "questPoints": 4,
-        "modalOpen": false,
+        "modalOpen": true,
         "dialogOpen": false
       },
       "latestInventory": {
