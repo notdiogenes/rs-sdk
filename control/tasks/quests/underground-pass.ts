@@ -5,7 +5,7 @@ import { runToolkitQuest, toolkitFight } from './toolkit-quest';
 import { equip, kit, meleeWeapon, prepareUndergroundPass } from './underground-pass-supplies';
 import {
     at, cavernWalk, cross, crossGrid, effect, exactWalk, food, held, inGridPit, loc, makeRoom, onComponent, position,
-    recoverHealth, requireEffect, shortWalk, waitForEffect, worn, type Effect, type Location, type Tile,
+    othainianBridgeEdge, recoverHealth, requireEffect, restAwayFromOthainian, shortWalk, waitForEffect, worn, type Effect, type Location, type Tile,
 } from './underground-pass-route';
 
 const journal = 9927;
@@ -793,6 +793,7 @@ async function finishQuest(ctx: QuestContext) {
 }
 
 async function undergroundPass(ctx: QuestContext) {
+    if (at(ctx, othainianBridgeEdge, 1) && position(ctx).hp < 30) await restAwayFromOthainian(ctx);
     phase(ctx, 'preflight', 'Checking Underground Pass requirements');
     await waitForQuestJournal(ctx, biohazardJournal, 'available', 12_000);
     requireEffect(readQuest(ctx, biohazardJournal) === 'complete', 'Underground Pass requires Biohazard.');

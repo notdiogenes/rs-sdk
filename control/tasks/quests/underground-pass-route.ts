@@ -185,11 +185,35 @@ export function onComponent(ctx: QuestContext, plane: number, [x, z]: Tile) {
     return p.level === plane && target !== 0 && componentAt(plane, p.worldX, p.worldZ) === target;
 }
 
+export const othainianBridgeEdge: Tile = [2125, 4566];
+const othainianRefuge: Tile = [2123, 4581];
+
+export async function restAwayFromOthainian(ctx: QuestContext) {
+    const { sdk } = ctx;
+    if (!at(ctx, othainianRefuge, 1)) {
+        const result = await sdk.sendWalk(...othainianRefuge, true);
+        requireEffect(result.success && await waitForEffect(ctx, () => at(ctx, othainianRefuge, 1), 8_000),
+            'Could not retreat from Othainian to a safe place to heal.');
+    }
+    const hp = position(ctx).hp;
+    while (position(ctx).combat.inCombat && position(ctx).combat.targetType !== 'none') {
+        await sdk.waitForTicks(2);
+        requireEffect(at(ctx, othainianRefuge, 1) && position(ctx).hp >= hp,
+            'Othainian followed the player into the healing area.');
+    }
+    await recoverHealth(ctx, Math.min(position(ctx).maxHp, 45), { waitForRegeneration: true });
+}
+
 export async function cross(ctx: QuestContext, step: string, crossing: Crossing, { restBeforeCrossing = false } = {}) {
     const plane = position(ctx).level;
     if (onComponent(ctx, plane, crossing.to)) return true;
+    const minimumHp = Math.min(position(ctx).maxHp, crossing.damage + 2);
+    if (restBeforeCrossing && crossing.from[0] === othainianBridgeEdge[0] && crossing.from[1] === othainianBridgeEdge[1] &&
+        position(ctx).hp < minimumHp && !ctx.sdk.findInventoryItem(food)) {
+        await restAwayFromOthainian(ctx);
+    }
     await exactWalk(ctx, crossing.from);
-    await recoverHealth(ctx, Math.min(position(ctx).maxHp, crossing.damage + 2), { waitForRegeneration: restBeforeCrossing });
+    await recoverHealth(ctx, minimumHp, { waitForRegeneration: restBeforeCrossing });
     const epoch = ctx.sdk.getState()!.tick;
     const crossed = await loc(ctx, step, crossing.loc, () => at(ctx, crossing.to, plane), {
         dialogs: [],
@@ -272,7 +296,7 @@ const cavernBridges: readonly [loc: Location, westOrSouth: Tile, eastOrNorth: Ti
     [[2156, 4582, 3255], [2155, 4582], [2159, 4582]],
     [[2147, 4583, 3255], [2146, 4583], [2150, 4583]],
     [[2142, 4562, 3254], [2142, 4561], [2142, 4565]],
-    [[2126, 4566, 3255], [2125, 4566], [2129, 4566]],
+    [[2126, 4566, 3255], othainianBridgeEdge, [2129, 4566]],
     [[2143, 4604, 3255], [2142, 4604], [2146, 4604]],
     [[2160, 4625, 3255], [2160, 4624], [2160, 4628]],
     [[2161, 4637, 3254], [2161, 4636], [2161, 4640]],

@@ -12,12 +12,12 @@
     "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
     "sdk/index.ts": "b436572527e90e24541ddad4fe4b2e91ed7381dfdc8127ce08b039bae44d5811"
   },
-  "capturedUtc": "2026-12-05T16:16:25.646116+00:00",
+  "capturedUtc": "2026-12-05T16:19:05.841455+00:00",
   "tickMs": 400,
   "runs": [
     {
       "account": "upasswait1",
-      "status": "quest",
+      "status": "failed",
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "questCandidate": "e221b0f8461a648a4aa3ac46584d8f011c8ab906",
       "profile": "upass-empty-recovery-1-4",
@@ -104,7 +104,7 @@
       "preparedStartedUtc": "2026-12-05T14:47:10.467Z",
       "preparedFinishedUtc": "2026-12-05T15:13:08.592Z",
       "questStartedUtc": "2026-12-05T16:04:26.708Z",
-      "questFinishedUtc": null,
+      "questFinishedUtc": "2026-12-05T16:17:01.115Z",
       "emptyFixture": {
         "phase": "upass-prep-seeded",
         "account": "upasswait1",
@@ -576,15 +576,15 @@
         }
       ],
       "maximumMealsFromStalls": 14,
-      "minimumQuestHp": 23,
+      "minimumQuestHp": 0,
       "latestState": {
-        "tick": 1769,
+        "tick": 1885,
         "tile": [
           2122,
           4562,
           1
         ],
-        "hp": 45,
+        "hp": 0,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -606,8 +606,7 @@
         "1494": 1,
         "1923": 1,
         "1925": 1,
-        "2313": 5,
-        "2331": 1
+        "2313": 6
       },
       "latestWallet": 407,
       "latestCoinProgress": {
@@ -786,12 +785,23 @@
           }
         }
       ],
-      "finalState": null,
-      "finalJournal": null,
+      "finalState": {
+        "tick": 1886,
+        "tile": [
+          2122,
+          4562,
+          1
+        ],
+        "hp": 0,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "finalJournal": "in-progress",
       "rewards": {},
       "questExitCode": null,
       "verifiedComplete": false,
-      "failure": null
+      "failure": "Lost the fight with Othainian."
     },
     {
       "account": "upasswait2",
@@ -799,7 +809,7 @@
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "questCandidate": "e221b0f8461a648a4aa3ac46584d8f011c8ab906",
       "profile": "upass-empty-recovery-2-1",
-      "phase": "upass-witch",
+      "phase": "upass-wait-for-opponent",
       "priorQuestAttempts": [
         {
           "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
@@ -1299,13 +1309,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 16,
       "latestState": {
-        "tick": 1975,
+        "tick": 2381,
         "tile": [
-          2362,
-          9909,
-          0
+          2115,
+          4567,
+          1
         ],
-        "hp": 52,
+        "hp": 40,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1323,13 +1333,8 @@
         "1486": 1,
         "1492": 1,
         "1494": 1,
-        "1495": 1,
-        "1895": 4,
-        "1901": 1,
         "1925": 1,
-        "2293": 1,
-        "2327": 1,
-        "2331": 3
+        "2313": 4
       },
       "latestWallet": 391,
       "latestCoinProgress": {
@@ -1564,6 +1569,18 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "search-soulless-cage": {
+          "tick": 2269,
+          "tile": [
+            2133,
+            4702,
+            1
+          ],
+          "hp": 39,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "campFood": [],
@@ -1579,9 +1596,9 @@
       "account": "upasswait3",
       "status": "failed",
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
-      "questCandidate": "9f4e30f62d137089d92f0ceabfcd634d041aef38",
-      "profile": "upass-empty-recovery-3-5",
-      "phase": "upass-wait-for-opponent",
+      "questCandidate": "b40cd78e17924daafbd3e3b081d1edae710065b7",
+      "profile": "upass-empty-recovery-3-6",
+      "phase": "upass-preflight",
       "priorQuestAttempts": [
         {
           "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
@@ -1677,13 +1694,32 @@
             "modalOpen": false,
             "dialogOpen": false
           }
+        },
+        {
+          "candidate": "9f4e30f62d137089d92f0ceabfcd634d041aef38",
+          "startedUtc": "2026-12-05T16:08:58.227Z",
+          "finishedUtc": "2026-12-05T16:15:05.135Z",
+          "exitCode": "1",
+          "failure": "Underground Pass needs 30 Hitpoints here. Restore health and resume.",
+          "state": {
+            "tick": 919,
+            "tile": [
+              2125,
+              4566,
+              1
+            ],
+            "hp": 13,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
         }
       ],
-      "recoveryCount": 5,
+      "recoveryCount": 6,
       "preparedStartedUtc": "2026-12-05T14:47:34.503Z",
       "preparedFinishedUtc": "2026-12-05T15:12:43.680Z",
-      "questStartedUtc": "2026-12-05T16:08:58.227Z",
-      "questFinishedUtc": "2026-12-05T16:15:05.135Z",
+      "questStartedUtc": "2026-12-05T16:16:46.012Z",
+      "questFinishedUtc": "2026-12-05T16:16:51.446Z",
       "emptyFixture": {
         "phase": "upass-prep-seeded",
         "account": "upasswait3",
@@ -2100,7 +2136,7 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T16:15:07.445362+00:00",
+          "modifiedUtc": "2026-12-05T16:16:38.876897+00:00",
           "sha256": "61b8ff87678d33438bb2bde847b6fceb5f44d7193b11b5247ff43381b616da97",
           "differsFromSeed": true,
           "tile": [
@@ -2157,7 +2193,7 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 13,
       "latestState": {
-        "tick": 919,
+        "tick": 8,
         "tile": [
           2125,
           4566,
@@ -2183,6 +2219,7 @@
         "1486": 1,
         "1492": 1,
         "1494": 1,
+        "1497": 1,
         "1923": 2,
         "1925": 1,
         "2313": 7
@@ -2194,58 +2231,26 @@
         "gained": 50,
         "message": "Pickpocketed Knight of Ardougne"
       },
-      "handoffs": {
-        "spider-tunnel": {
-          "tick": 205,
-          "tile": [
-            2305,
-            9915,
-            0
-          ],
-          "hp": 56,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "search-soulless-cage": {
-          "tick": 577,
-          "tile": [
-            2133,
-            4702,
-            1
-          ],
-          "hp": 34,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        }
-      },
-      "campFood": [
-        {
-          "kind": "milestone",
-          "name": "upass-camp-food",
-          "previous": 3,
-          "currentMeals": 6
-        }
-      ],
+      "handoffs": {},
+      "campFood": [],
       "paladinSupplies": [],
       "finalState": {
-        "tick": 919,
+        "tick": 16,
         "tile": [
           2125,
           4566,
           1
         ],
-        "hp": 13,
+        "hp": 8,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
       },
       "finalJournal": "in-progress",
       "rewards": {},
-      "questExitCode": "1",
+      "questExitCode": null,
       "verifiedComplete": false,
-      "failure": "Underground Pass needs 30 Hitpoints here. Restore health and resume."
+      "failure": "Underground Pass needs a safe place to wait for Hitpoints."
     },
     {
       "account": "upasswait4",
@@ -2753,13 +2758,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 16,
       "latestState": {
-        "tick": 2122,
+        "tick": 2525,
         "tile": [
           2386,
           9677,
           0
         ],
-        "hp": 40,
+        "hp": 45,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
