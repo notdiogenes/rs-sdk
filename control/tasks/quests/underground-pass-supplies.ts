@@ -156,7 +156,7 @@ async function stockFood(ctx: QuestContext, total: number) {
     requireEffect(foodCount(ctx) >= total, `Underground Pass needs ${total} meals before entering. Acquired ${foodCount(ctx)}.`);
 }
 
-export async function prepareUndergroundPass(ctx: QuestContext, bridge: boolean) {
+export async function prepareUndergroundPass(ctx: QuestContext) {
     if (questSkill(ctx, 'Hitpoints') < 40 || questSkill(ctx, 'Attack') < 40 || questSkill(ctx, 'Strength') < 40
         || questSkill(ctx, 'Defence') < 40) {
         throw new Error('Underground Pass melee route needs 40 Hitpoints and 40 Attack, Strength, and Defence for the trapped crossings and quest fights.');
@@ -164,8 +164,8 @@ export async function prepareUndergroundPass(ctx: QuestContext, bridge: boolean)
     const carried = ctx.sdk.getInventory().filter(item => keepId.has(item.id));
     const keep = new RegExp(carried.map(item => itemNamed(item.name).source).join('|') || '(?!)', 'i');
     const tools = [
-        ...(bridge ? [{ id: kit.bow, name: 'Shortbow', count: 1 }, { id: kit.arrows, name: 'Bronze arrow', count: 15 },
-            { id: kit.rope, name: 'Rope', count: 3 }] : []),
+        { id: kit.bow, name: 'Shortbow', count: 1 }, { id: kit.arrows, name: 'Bronze arrow', count: 15 },
+        { id: kit.rope, name: 'Rope', count: 3 },
         { id: kit.tinderbox, name: 'Tinderbox', count: 1 }, { id: kit.spade, name: 'Spade', count: 1 },
         { id: kit.bucket, name: 'Bucket', count: 1 },
     ].filter(tool => !worn(ctx, tool.id));
@@ -197,13 +197,11 @@ export async function prepareUndergroundPass(ctx: QuestContext, bridge: boolean)
             }
         }
     }
-    if (bridge) {
-        if (!worn(ctx, kit.bow)) await purchase(ctx, kit.bow, 1, [training, archery]);
-        await purchase(ctx, kit.arrows, 15, [adventurer, kortan, training, archery]);
-        await purchase(ctx, kit.rope, 3, [adventurer, kortan, arhein]);
-        requireEffect(held(ctx, kit.bow) || worn(ctx, kit.bow), 'Could not acquire a shortbow for the drawbridge.');
-        requireEffect(count(ctx, kit.arrows) >= 15 && count(ctx, kit.rope) >= 1, 'Could not acquire enough bronze arrows and rope for the drawbridge.');
-    }
+    if (!worn(ctx, kit.bow)) await purchase(ctx, kit.bow, 1, [training, archery]);
+    await purchase(ctx, kit.arrows, 15, [adventurer, kortan, training, archery]);
+    await purchase(ctx, kit.rope, 3, [adventurer, kortan, arhein]);
+    requireEffect(held(ctx, kit.bow) || worn(ctx, kit.bow), 'Could not acquire a shortbow for the drawbridge.');
+    requireEffect(count(ctx, kit.arrows) >= 15 && count(ctx, kit.rope) >= 1, 'Could not acquire enough bronze arrows and rope for the drawbridge.');
     await purchase(ctx, kit.tinderbox, 1, [adventurer, kortan, arhein, lumbridgeGeneral]);
     requireEffect(held(ctx, kit.tinderbox), 'Could not acquire a tinderbox.');
     await groundSupply(ctx, kit.spade, /^spade$/i, [[2574, 3331]]);

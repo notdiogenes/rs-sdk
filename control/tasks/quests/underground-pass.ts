@@ -59,6 +59,17 @@ function phase(ctx: QuestContext, id: string, label: string) {
     questPhase(`upass-${id}`, { state: auditFrame(ctx.sdk.getState()) }, label);
 }
 
+function inUpperPass(ctx: QuestContext) {
+    const p = position(ctx);
+    return inGridPit(ctx) || onComponent(ctx, 0, [2417, 9673]) ||
+        p.level === 0 && p.worldX >= 2432 && p.worldX < 2500 && p.worldZ >= 9620 && p.worldZ < 9730;
+}
+
+function inOuterPass(ctx: QuestContext) {
+    const p = position(ctx);
+    return p.level === 0 && p.worldX >= 2368 && p.worldX < 2500 && p.worldZ >= 9555 && p.worldZ < 9750;
+}
+
 function inSpiderCavern(ctx: QuestContext) {
     const p = position(ctx);
     return p.level === 0 && p.worldX >= 2304 && p.worldX < 2368 && p.worldZ >= 9856 && p.worldZ < 9920;
@@ -217,9 +228,8 @@ async function reachUpperWell(ctx: QuestContext) {
         'The portcullis did not land on the west side.');
 }
 
-async function firstWell(ctx: QuestContext) {
+async function firstWell(ctx: QuestContext, orbsDestroyed: boolean) {
     await reachUpperWell(ctx);
-    phase(ctx, 'orbs', 'Collecting and destroying the four orbs');
     const healForTrapCorridor = () => recoverHealth(ctx, Math.min(position(ctx).maxHp, 47));
     const burnCarriedOrbs = async () => {
         await exactWalk(ctx, [2454, 9681]);
@@ -231,7 +241,7 @@ async function firstWell(ctx: QuestContext) {
         }
     };
     const descend = async () => {
-        await healForTrapCorridor();
+        if (!orbsDestroyed) await healForTrapCorridor();
         await walk(ctx, 2417, 9673, 1);
         const tick = ctx.sdk.getState()!.tick;
         return loc(ctx, 'descend-first-well', upperWell, () => at(ctx, [2423, 9660]), {
@@ -239,6 +249,11 @@ async function firstWell(ctx: QuestContext) {
                 /mystical force seems to blast you out/i.test(message.text)),
         });
     };
+    if (orbsDestroyed) {
+        requireEffect(await descend(), 'The unlocked first well did not return to the mud tunnel.');
+        return;
+    }
+    phase(ctx, 'orbs', 'Collecting and destroying the four orbs');
     if (at(ctx, [2454, 9681]) && orbs.some(orb => held(ctx, orb.id))) {
         await burnCarriedOrbs();
         if (await descend()) {
@@ -311,7 +326,7 @@ async function fight(ctx: QuestContext, npcId: number, tile: Tile, drops: readon
         `Could not obtain the quest effect from NPC ${npcId} at ${tile.join(', ')}.`);
 }
 
-async function middlePass(ctx: QuestContext) {
+async function middlePass(ctx: QuestContext, sealsOffered: boolean) {
     phase(ctx, 'unicorn', 'Opening the way past the unicorn cage');
     const afterBoulder = () => onComponent(ctx, 0, [2376, 9610]);
     const afterTunnel = () => onComponent(ctx, 0, [2371, 9666]);
@@ -365,10 +380,12 @@ async function middlePass(ctx: QuestContext) {
         }
         if (onComponent(ctx, 0, [2419, 9605])) {
             await exactWalk(ctx, [2419, 9605]);
-            requireEffect(await loc(ctx, 'unicorn-cage-pipe', [2417, 9605, 3237], () => at(ctx, [2412, 9605]),
+            requireEffect(await loc(ctx, 'unicorn-cage-pipe', [2417, 9605, 3237], () => at(ctx, [2412, 9605]) || afterBoulder(),
                 { timeout: 15_000 }), 'The pipe did not lead to the unicorn cage.');
             await ctx.sdk.waitForTicks(3);
         }
+    }
+    if (!afterBoulder() && !afterTunnel()) {
         if (at(ctx, [2412, 9605])) await shortWalk(ctx, [2411, 9605]);
         if (!held(ctx, railing)) {
             await makeRoom(ctx, 1);
@@ -386,7 +403,7 @@ async function middlePass(ctx: QuestContext) {
         if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx);
     }
     if (!afterTunnel()) {
-        if (!held(ctx, horn)) {
+        if (!sealsOffered && !held(ctx, horn)) {
             await makeRoom(ctx, 1);
             await exactWalk(ctx, [2370, 9603]);
             requireEffect(await loc(ctx, 'recover-unicorn-horn', [2371, 9603, 3308], () => !!held(ctx, horn), { dialogs: [] }),
@@ -668,7 +685,7 @@ async function undergroundPass(ctx: QuestContext) {
         await finishQuest(ctx);
         return;
     }
-    if (!area.cavern.test(current)) {
+    if (!area.cavern.test(current) || position(ctx).worldZ < 4000 || inOuterPass(ctx)) {
         requireEffect(questSkill(ctx, 'Thieving') >= 50, 'This Underground Pass route requires 50 Thieving for the rat-pit gates.');
     }
     if (position(ctx).worldZ < 4000) {
@@ -676,7 +693,7 @@ async function undergroundPass(ctx: QuestContext) {
             position(ctx).worldZ >= 3287 && position(ctx).worldZ <= 3301) {
             await changeFloor(ctx, 'down', 2571, 3295, 5);
         }
-        await prepareUndergroundPass(ctx, !area.firstWell.test(current));
+        await prepareUndergroundPass(ctx);
     }
     if (/I can start this quest/i.test(current)) {
         phase(ctx, 'start', 'Meeting King Lathas');
@@ -685,12 +702,11 @@ async function undergroundPass(ctx: QuestContext) {
         current = await text(ctx);
     }
     if (position(ctx).worldZ < 4000) await enterPass(ctx);
-    if (!area.firstWell.test(current)) {
-        if (!/I managed to cross the bridge/i.test(current)) await drawbridge(ctx);
-        await firstWell(ctx);
+    if (!area.firstWell.test(current) || inUpperPass(ctx)) {
+        await firstWell(ctx, area.firstWell.test(current));
         current = await text(ctx);
     }
-    if (!area.cavern.test(current)) await middlePass(ctx);
+    if (!area.cavern.test(current) || inOuterPass(ctx)) await middlePass(ctx, area.cavern.test(current));
     await prepareDoll(ctx);
     await defeatIban(ctx);
     await finishQuest(ctx);
