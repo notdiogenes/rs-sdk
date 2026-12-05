@@ -187,7 +187,8 @@ export async function prepareUndergroundPass(ctx: QuestContext) {
     const storedFood = [385, 1891, 379, 329, 2309, 1901];
     const weapon = meleeWeapon(ctx);
     const needed = tools.some(tool => count(ctx, tool.id) < tool.count) || !weapon || foodCount(ctx) < foodTarget;
-    if (needed || ctx.sdk.getInventory().length > 22) {
+    // Four free slots cover the entrance and bridge pickups. Later stages make room for their own items.
+    if (needed || ctx.sdk.getInventory().length > 24) {
         await prepareQuestStep(ctx, { bank, slots: 10, keep, withdraw: [
             ...tools,
             ...(!weapon ? [{ ...weapons[0]!, count: 1 }] : []),

@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test';
 import type { QuestContext } from './shared';
-import { crossGrid, effect } from './underground-pass-route';
+import { crossGrid, effect, recoverHealth } from './underground-pass-route';
 import { fightPassNpc } from './underground-pass';
+import { prepareUndergroundPass } from './underground-pass-supplies';
 
 test('a forced bridge crossing waits for the landing across gaps in tick updates', async () => {
     const player = { lifeId: 1, worldX: 2446, worldZ: 9721 };
@@ -111,4 +112,35 @@ test('a low-health player heals before the pit climb even when fall damage arriv
 
     expect(actions).toEqual(['eat', 'eat', 'eat', 'climb']);
     expect(player.worldX).toBe(2466);
+});
+
+test('eating continues beyond eight bites while Hitpoints improve', async () => {
+    const player = { hp: 32 };
+    let bites = 0;
+    const ctx = {
+        sdk: { getState: () => ({ player }), findInventoryItem: () => ({ id: 1893 }) },
+        bot: { async eatFood() { bites++; player.hp += 3; } },
+    } as unknown as QuestContext;
+
+    await recoverHealth(ctx, 59);
+
+    expect(player.hp).toBe(59);
+    expect(bites).toBe(9);
+});
+
+test('a stocked preparation handoff with four free slots skips the bank', async () => {
+    const inventory = [
+        { id: 995, name: 'Coins', count: 407 }, { id: 841, name: 'Shortbow', count: 1 },
+        { id: 882, name: 'Bronze arrow', count: 15 }, ...Array.from({ length: 3 }, () => ({ id: 954, name: 'Rope', count: 1 })),
+        { id: 590, name: 'Tinderbox', count: 1 }, { id: 952, name: 'Spade', count: 1 },
+        { id: 1925, name: 'Bucket', count: 1 }, { id: 1315, name: 'Mithril 2h sword', count: 1 },
+        ...Array.from({ length: 14 }, () => ({ id: 1891, name: 'Cake', count: 1 })),
+    ];
+    const ctx = {
+        sdk: { getInventory: () => inventory, getEquipment: () => [],
+            getSkill: () => ({ baseLevel: 85 }), getState: () => ({ player: { hp: 32, maxHp: 90 } }) },
+    } as unknown as QuestContext;
+
+    expect(inventory).toHaveLength(24);
+    await prepareUndergroundPass(ctx);
 });

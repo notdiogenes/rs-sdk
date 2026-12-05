@@ -29,10 +29,13 @@ export function worn({ sdk }: QuestContext, id: number) {
 export const food = /^(?:lobster|swordfish|shark|salmon|trout|cooked meat|cooked chicken|cake|2\/3 cake|slice of cake|chocolate slice|chocolate cake|tuna|bread|meat pie|half a meat pie|meat pizza|1\/2 meat pizza|stew)$/i;
 
 export async function recoverHealth(ctx: QuestContext, minimum: number) {
-    for (let attempt = 0; position(ctx).hp < minimum && attempt < 8; attempt++) {
+    let misses = 0;
+    while (position(ctx).hp < minimum && misses < 3) {
         const meal = ctx.sdk.findInventoryItem(food);
         if (!meal) break;
+        const before = position(ctx).hp;
         await ctx.bot.eatFood(meal);
+        misses = position(ctx).hp > before ? 0 : misses + 1;
     }
     if (position(ctx).hp < minimum) {
         throw new Error(`Underground Pass needs ${minimum} Hitpoints here. Restore health and resume.`);
