@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import type { NearbyNpc } from '../../../sdk/types';
 import { toolkitFight } from './toolkit-quest';
 import type { QuestContext } from './shared';
-import { crossGrid, effect, food, recoverHealth } from './underground-pass-route';
+import { crossGrid, effect, food, makeRoom, recoverHealth } from './underground-pass-route';
 import { fightPassNpc } from './underground-pass';
 import { prepareUndergroundPass } from './underground-pass-supplies';
 
@@ -128,6 +128,35 @@ test('eating continues beyond eight bites while Hitpoints improve', async () => 
 
     expect(player.hp).toBe(59);
     expect(bites).toBe(9);
+});
+
+test('camp handoffs make room by dropping empty containers before eating more food', async () => {
+    const pieDish = { id: 2313 };
+    const bowl = { id: 1923 };
+    const stew = { id: 2003, name: 'Stew' };
+    const inventory = [stew, pieDish, pieDish, bowl, bowl, ...Array.from({ length: 23 }, () => ({ id: 995 }))];
+    const drops: number[] = [];
+    const ctx = {
+        sdk: { getInventory: () => inventory },
+        bot: {
+            async dropItem(item: { id: number }, amount: number) {
+                let slotsDropped = 0;
+                while (slotsDropped < amount && inventory.includes(item)) {
+                    inventory.splice(inventory.indexOf(item), 1);
+                    drops.push(item.id);
+                    slotsDropped++;
+                }
+                return { success: slotsDropped === amount, slotsDropped };
+            },
+        },
+    } as unknown as QuestContext;
+
+    await makeRoom(ctx, 3);
+
+    expect(drops).toEqual([2313, 2313, 1923]);
+    expect(inventory).toHaveLength(25);
+    expect(inventory).toContain(stew);
+    expect(inventory).toContain(bowl);
 });
 
 test('a stocked preparation handoff with four free slots skips the bank', async () => {

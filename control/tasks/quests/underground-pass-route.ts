@@ -87,7 +87,18 @@ async function restForHealth(ctx: QuestContext, minimum: number) {
 
 export async function makeRoom(ctx: QuestContext, slots: number) {
     const backpack = () => ctx.sdk.getInventory();
+    const emptyContainers = new Set([229, 1923, 2313]); // Vial, bowl, and pie dish.
     for (let attempt = 0; 28 - backpack().length < slots && attempt < 3 * slots; attempt++) {
+        const empty = backpack().find(item => emptyContainers.has(item.id));
+        if (empty) {
+            const needed = slots - (28 - backpack().length);
+            const available = backpack().filter(item => item.id === empty.id).length;
+            const result = await ctx.bot.dropItem(empty, Math.min(needed, available));
+            auditEvent('check', 'upass-room-for-quest-items', { slots, id: empty.id,
+                gained: result.slotsDropped, message: result.message });
+            requireEffect(result.success, result.message);
+            continue;
+        }
         const meal = backpack().find(item => food.test(item.name));
         if (!meal) break;
         const before = backpack().length;
