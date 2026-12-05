@@ -430,9 +430,13 @@ async function witch(ctx: QuestContext) {
         const p = position(ctx);
         return p.level === 1 && p.worldX >= 2154 && p.worldX <= 2157 && p.worldZ >= 4564 && p.worldZ <= 4567;
     };
+    const approach = async () => {
+        await cavernWalk(ctx, [2156, 4570]);
+        await shortWalk(ctx, [2159, 4566]);
+        await shortWalk(ctx, [2158, 4566]);
+    };
     if (!inside()) {
-        await cavernWalk(ctx, [2159, 4566]);
-        await exactWalk(ctx, [2158, 4566]);
+        await approach();
         const tick = ctx.sdk.getState()!.tick;
         const distracted = () => ctx.sdk.getState()!.gameMessages.some(m => m.tick > tick &&
             /witch.*(?:talking to her cat|playing with her other cat|takes the cat inside)/i.test(m.text));
@@ -444,10 +448,10 @@ async function witch(ctx: QuestContext) {
                 requireEffect(await effect(ctx, 'pick-up-cat', { npc: 993 }, () => ctx.sdk.sendInteractNpc(target.index),
                     () => !!held(ctx, cat)), 'The cat did not enter the backpack.');
             }
-            await cavernWalk(ctx, [2159, 4566]);
+            await approach();
             requireEffect(await loc(ctx, 'return-cat', door, () => !held(ctx, cat), { item: cat }), 'The witch did not take the cat.');
             await waitForEffect(ctx, distracted, 7_000);
-            await exactWalk(ctx, [2158, 4566]);
+            await shortWalk(ctx, [2158, 4566]);
         }
         requireEffect(await loc(ctx, 'open-witch-door', door, () => position(ctx).worldX <= 2157, { dialogs: [] }),
             'The witch’s door did not open.');
