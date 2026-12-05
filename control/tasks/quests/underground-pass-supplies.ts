@@ -36,6 +36,7 @@ const lumbridgeGeneral = { tile: [3211, 3246] as Tile, npc: /^shop ?(?:keeper|as
 const training = { tile: [2514, 3385] as Tile, npc: /^shop ?keeper$/i };
 const archery = { tile: [2822, 3442] as Tile, npc: /^hickton$/i };
 const baker = { tile: [2654, 3311] as Tile, npc: /^baker$/i };
+const chadwell = { tile: [2464, 3287] as Tile, npc: /^chadwell$/i };
 const arhein = { tile: [2803, 3430] as Tile, npc: /^arhein$/i };
 
 async function earnSupplyCoins(ctx: QuestContext, target: number) {
@@ -152,10 +153,13 @@ async function stockFood(ctx: QuestContext, total: number) {
         await ctx.sdk.waitForTicks(9);
         if (foodCount(ctx) > before) auditEvent('milestone', 'upass-supply-food', { stall, held: foodCount(ctx), target: total });
     }
-    for (const id of [1891, 2309, 1901]) {
+    // Stealing from a stall can close the baker's shop to this player.
+    const foodStock = [[329, chadwell], [2327, chadwell], [2142, chadwell],
+        [1891, baker], [2309, baker], [1901, baker]] as const;
+    for (const [id, merchant] of foodStock) {
         const remaining = total - foodCount(ctx);
         if (remaining <= 0) break;
-        await purchase(ctx, id, count(ctx, id) + remaining, [baker]);
+        await purchase(ctx, id, count(ctx, id) + remaining, [merchant]);
     }
     requireEffect(foodCount(ctx) >= total, `Underground Pass needs ${total} meals before entering. Acquired ${foodCount(ctx)}.`);
 }

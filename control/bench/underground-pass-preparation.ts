@@ -74,9 +74,9 @@ function verifyLoadout(ctx: QuestContext) {
     });
 }
 
-requireEffect(/^(seed|start|verify)$/.test(mode ?? '') && /^[a-z][a-z0-9]{2,11}$/.test(account ?? '') &&
+requireEffect(/^(seed|start|resume|verify)$/.test(mode ?? '') && /^[a-z][a-z0-9]{2,11}$/.test(account ?? '') &&
     /^[a-z0-9][a-z0-9-]*$/.test(profile),
-    'Usage: bun control/bench/underground-pass-preparation.ts seed|start|verify <local-account> [save-profile]');
+    'Usage: bun control/bench/underground-pass-preparation.ts seed|start|resume|verify <local-account> [save-profile]');
 if (mode === 'seed') {
     const players = join('server/engine/data/players', profile);
     mkdirSync(players, { recursive: true });
@@ -96,8 +96,8 @@ if (mode === 'seed') {
         await ctx.sdk.waitForReady();
         await verifyJournal(ctx);
         const life = position(ctx).lifeId;
-        if (mode === 'start') {
-            await verifyEmptyBank(ctx);
+        if (mode === 'start') await verifyEmptyBank(ctx);
+        if (mode !== 'verify') {
             await prepareUndergroundPass(ctx);
             await travel(ctx, start.x, start.z, 0);
         }
@@ -105,6 +105,6 @@ if (mode === 'seed') {
         verifyLoadout(ctx);
         const loggedOut = await ctx.sdk.sendClickComponent(logoutButton);
         requireEffect(loggedOut.success, loggedOut.message);
-    }, { printState: false, timeout: 1_800_000 });
+    }, { printState: false, timeout: 2_700_000 });
     if (!result.success) process.exitCode = 1;
 }

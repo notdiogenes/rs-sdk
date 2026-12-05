@@ -75,6 +75,8 @@ RS_ACTIVITY_AUDIT=1 bun --env-file=bots/<account>/bot.env control/bench/undergro
 RS_ACTIVITY_AUDIT=1 bun --env-file=bots/<account>/bot.env control/bench/underground-pass-preparation.ts verify <account>
 ```
 
+Use `resume` with the same account after an interrupted preparation run. The resumed leg checks the journal and skills before filling the missing supplies. If the stalls leave a shortfall, the route can buy food from Chadwell in West Ardougne.
+
 The handoff requires a shortbow, at least 15 bronze arrows and 3 ropes, a tinderbox, a spade, a bucket, an approved melee weapon, 14 meals, and at least 30 Hitpoints. The [cohort record](underground-pass-dialogue-cohort.json) includes the empty-bank check and preparation results.
 
 ## Checks
