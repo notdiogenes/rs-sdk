@@ -98,8 +98,17 @@ Four newly generated profiles used the baseline skills above, empty inventories,
 
 Preparation and the quest entry point run without an overall deadline. Coin-source polling keeps working while the account earns coins and can revisit a source after a dry pass. The paladin wait continues while the account is healthy and the engine ticks advance. The [cohort audit](underground-pass-empty-bank-cohort.json) records the candidate, each account’s saved handoff, completion checks, and any recovery attempts.
 
+| Account | Empty-bank preparation and save verification | Saved HP | Saved meals |
+| --- | ---: | ---: | ---: |
+| `upasswait1` | 25m 58s | 32 | 14 |
+| `upasswait2` | 62m 27s | 33 | 14 |
+| `upasswait3` | 25m 09s | 33 | 14 |
+| `upasswait4` | 72m 35s | 33 | 14 |
+
 ## Checks
 
+- On recovery candidate `889b8c9`, all 116 focused quest tests passed. The repository and web-client type checks passed on `a228d0d`.
+- The full check on `935357a` reported 754 passes and three failures. The Lite action-encoding rerun against a local engine passed. The Miscellania fixture still failed in isolation, and the Fleet Desk test received `EPERM` when opening its Unix socket.
 - On candidate `7899017`, all 105 quest tests passed, including the guarded Continue and forced crossing regressions.
 - After the paladin and grid regressions were added, all 107 quest tests, the repository type check, and the web-client type check passed.
 
