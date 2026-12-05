@@ -12,7 +12,7 @@
     "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
     "sdk/index.ts": "b436572527e90e24541ddad4fe4b2e91ed7381dfdc8127ce08b039bae44d5811"
   },
-  "capturedUtc": "2026-12-05T16:36:32.549725+00:00",
+  "capturedUtc": "2026-12-05T16:38:44.052505+00:00",
   "tickMs": 400,
   "runs": [
     {
@@ -652,15 +652,15 @@
         }
       ],
       "maximumMealsFromStalls": 14,
-      "minimumQuestHp": 83,
+      "minimumQuestHp": 75,
       "latestState": {
-        "tick": 293,
+        "tick": 619,
         "tile": [
           2325,
-          9801,
+          9800,
           0
         ],
-        "hp": 85,
+        "hp": 82,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -680,9 +680,10 @@
         "1486": 1,
         "1492": 1,
         "1494": 1,
-        "1923": 3,
         "1925": 1,
-        "2313": 6
+        "2003": 3,
+        "2309": 3,
+        "2327": 3
       },
       "latestWallet": 407,
       "latestCoinProgress": {
@@ -693,7 +694,32 @@
       },
       "healthRest": null,
       "handoffs": {},
-      "campFood": [],
+      "campFood": [
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 0,
+          "currentMeals": 3
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 3,
+          "currentMeals": 6
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 6,
+          "currentMeals": 9
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 9,
+          "currentMeals": 12
+        }
+      ],
       "paladinSupplies": [],
       "finalState": null,
       "finalJournal": null,
@@ -704,7 +730,7 @@
     },
     {
       "account": "upasswait2",
-      "status": "quest",
+      "status": "failed",
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "questCandidate": "615d593e9ca6904370e3845faa7f2b4cf5715b33",
       "profile": "upass-empty-recovery-2-2",
@@ -753,7 +779,7 @@
       "preparedStartedUtc": "2026-12-05T14:47:22.469Z",
       "preparedFinishedUtc": "2026-12-05T15:49:49.899Z",
       "questStartedUtc": "2026-12-05T16:24:13.235Z",
-      "questFinishedUtc": null,
+      "questFinishedUtc": "2026-12-05T16:37:07.028Z",
       "emptyFixture": {
         "phase": "upass-prep-seeded",
         "account": "upasswait2",
@@ -1227,13 +1253,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 21,
       "latestState": {
-        "tick": 1848,
+        "tick": 1935,
         "tile": [
-          2172,
-          4580,
+          2122,
+          4562,
           1
         ],
-        "hp": 22,
+        "hp": 28,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1251,8 +1277,9 @@
         "1486": 1,
         "1492": 1,
         "1494": 1,
+        "1923": 2,
         "1925": 1,
-        "2003": 3,
+        "2003": 1,
         "2309": 3,
         "2313": 4,
         "2327": 3
@@ -1378,12 +1405,23 @@
         }
       ],
       "paladinSupplies": [],
-      "finalState": null,
-      "finalJournal": null,
+      "finalState": {
+        "tick": 1935,
+        "tile": [
+          2122,
+          4562,
+          1
+        ],
+        "hp": 28,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "finalJournal": "in-progress",
       "rewards": {},
       "questExitCode": null,
       "verifiedComplete": false,
-      "failure": null
+      "failure": "Failed to eat Stew"
     },
     {
       "account": "upasswait3",
@@ -2005,13 +2043,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 5,
       "latestState": {
-        "tick": 2534,
+        "tick": 2838,
         "tile": [
           2123,
           4581,
           1
         ],
-        "hp": 30,
+        "hp": 33,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -2046,7 +2084,7 @@
       "healthRest": {
         "kind": "phase",
         "name": "upass-wait-for-health",
-        "hp": 30,
+        "hp": 33,
         "minimum": 45,
         "x": 2123,
         "z": 4581,
@@ -2568,13 +2606,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 15,
       "latestState": {
-        "tick": 5159,
+        "tick": 5462,
         "tile": [
           2385,
           9685,
           0
         ],
-        "hp": 40,
+        "hp": 43,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -2600,7 +2638,7 @@
       "healthRest": {
         "kind": "phase",
         "name": "upass-wait-for-health",
-        "hp": 39,
+        "hp": 43,
         "minimum": 47,
         "x": 2385,
         "z": 9685,

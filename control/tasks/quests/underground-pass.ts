@@ -325,7 +325,9 @@ export async function fightPassNpc(ctx: QuestContext, npcId: number, tile: Tile,
         }
         respawnPolls = 0;
         attempts++;
+        const hpBefore = position(ctx).hp;
         await recoverHealth(ctx, Math.min(position(ctx).maxHp, npcId === 1002 ? 10 : 25));
+        if (position(ctx).hp > hpBefore) await sdk.waitForTicks(3);
         await withQuestProtection(ctx, ['protect_from_melee'], () => toolkitFight(ctx, target, won, { meals: food, persistent: true }));
         await sdk.waitForTicks(5);
         for (const id of drops) {

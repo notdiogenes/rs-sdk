@@ -241,3 +241,30 @@ test('a live quest opponent can still be engaged after a delayed first attack', 
     await toolkitFight(ctx, npc, () => attacks === 2, { persistent: true });
     expect(attacks).toBe(2);
 });
+
+test('combat retries an unconfirmed bite after giving the food cooldown time', async () => {
+    const stew = { id: 2003, name: 'Stew' };
+    const npc = { id: 998, index: 42, name: 'Othainian', hp: 60 } as NearbyNpc;
+    const player = { lifeId: 1, hp: 33, maxHp: 90, combat: { inCombat: true } };
+    let bites = 0;
+    let ticks = 0;
+    const ctx = {
+        sdk: {
+            getState: () => ({ player, nearbyNpcs: [npc] }),
+            findInventoryItem: () => stew,
+            async waitForTicks(count: number) { ticks += count; },
+        },
+        bot: {
+            async eatFood() {
+                if (++bites === 1) return { success: false, message: 'Failed to eat Stew' };
+                expect(ticks).toBe(3);
+                player.hp += 11;
+                return { success: true, message: 'Ate Stew' };
+            },
+        },
+    } as unknown as QuestContext;
+
+    await toolkitFight(ctx, npc, () => player.hp === 44, { meals: food, persistent: true });
+
+    expect(bites).toBe(2);
+});

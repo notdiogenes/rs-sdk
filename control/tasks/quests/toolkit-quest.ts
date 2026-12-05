@@ -66,7 +66,15 @@ export async function toolkitFight(ctx: QuestContext, target: NearbyNpc, done: (
         const food = sdk.findInventoryItem(meals);
         if (food && player.hp <= player.maxHp * 0.55) {
             const eaten = await bot.eatFood(food);
-            if (!eaten.success) throw new Error(eaten.message);
+            if (!eaten.success) {
+                if (!persistent) throw new Error(eaten.message);
+                auditEvent('setback', 'quest-combat-retry-food', { npcId: npc.id, foodId: food.id,
+                    message: eaten.message, state: auditFrame(sdk.getState()) });
+            }
+            if (persistent) {
+                await sdk.waitForTicks(3);
+                continue;
+            }
         } else if (player.hp <= 3) {
             throw new Error(`Low health fighting ${target.name}. Bring food before resuming.`);
         }
