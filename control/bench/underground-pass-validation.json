@@ -4,7 +4,7 @@
   "bun": "1.3.14",
   "backend": "bun",
   "tickMs": 400,
-  "candidateAtCapture": "bcc414d3ef1466f1aede2f55792611f49bfd5770",
+  "candidateAtCapture": "ce9be01cb5392e5637130621612544fe20b7837a",
   "scope": "Development attempts include source changes and resumed or seeded checkpoints. Only stocked-original and stocked-replay launched with an untouched journal and a stocked backpack.",
   "cases": {
     "stocked-original": {
@@ -2794,11 +2794,11 @@
             "dialog": false
           },
           "lastConfirmed": {
-            "tick": 1142,
-            "revision": 1462,
+            "tick": 1468,
+            "revision": 1917,
             "tile": [
-              2649,
-              3305,
+              2575,
+              3293,
               0
             ],
             "hp": 33,
@@ -2814,12 +2814,36 @@
             },
             "upass-market-coin-attempt": {
               "id": 23,
-              "carried": 3607,
+              "carried": 4307,
               "target": 4290,
-              "gained": 0
+              "gained": 50
+            },
+            "upass-supply-purchase 1315": {
+              "id": 1315,
+              "obtained": 1
+            },
+            "upass-start": {
+              "state": {
+                "tick": 1371,
+                "revision": 1769,
+                "tile": [
+                  2513,
+                  3385,
+                  0
+                ],
+                "hp": 32,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "market-funding": {
+              "carried": 4307,
+              "target": 4290
             }
           },
-          "sourceCommit": "7a6920d3255eda728e33385d2b20669514d599c4"
+          "sourceCommit": "7a6920d3255eda728e33385d2b20669514d599c4",
+          "loadoutVerified": true
         }
       ]
     },
