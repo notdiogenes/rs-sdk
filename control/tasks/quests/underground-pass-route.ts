@@ -68,11 +68,19 @@ export async function effect(ctx: QuestContext, step: string, target: object,
     const start = performance.now();
     const result = await send();
     const deadline = Date.now() + (options.timeout ?? 8_000);
-    while (Date.now() < deadline) {
+    const observationReady = () => {
         if (position(ctx).lifeId !== life) throw new Error(`Player died during ${step}.`);
-        if (ctx.sdk.getDialog()?.isOpen && options.dialogs) await continueDialog(ctx, options.dialogs, 40);
+        return done() || options.settled?.() || Boolean(options.dialogs && ctx.sdk.getDialog()?.isOpen);
+    };
+    while (Date.now() < deadline) {
+        try {
+            await ctx.sdk.waitForCondition(observationReady, deadline - Date.now(), { expectedTimeout: true });
+        } catch (error) {
+            if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
+            break;
+        }
+        if (options.dialogs && ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx, options.dialogs, 40);
         if (done() || options.settled?.()) break;
-        await ctx.sdk.waitForTicks(1);
     }
     const observed = done();
     const after = ctx.sdk.getState();
