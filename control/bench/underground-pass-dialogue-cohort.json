@@ -138,7 +138,8 @@
     "control/tasks/quests/underground-pass-supplies.ts": "f30ac7e428a482474b4e7bb5678461f5b6ea877c079f2439248eeec2e9ea2f6c",
     "control/tasks/quests/shared.ts": "b460d1c169547fdba5d8dab513be812e469c632429a026ee799236a991e58883"
   },
-  "capturedUtc": "2026-12-05T13:54:52.188164+00:00",
+  "capturedUtc": "2026-12-05T13:57:18.096643+00:00",
+  "drawbridgeCrossings": 4,
   "uninterruptedCompletions": 0,
   "priorCandidate": "0f23f4d3f01643891c2b057b3c4140e2b9fb8fe0",
   "priorCandidateRuns": [
@@ -433,7 +434,8 @@
         },
         "liveJournal": "in-progress"
       },
-      "dialogueRetries": []
+      "dialogueRetries": [],
+      "minimumObservedHp": 26
     },
     {
       "account": "upassdlg2",
@@ -441,13 +443,13 @@
       "status": "running",
       "phase": "upass-witch",
       "latestState": {
-        "tick": 1844,
+        "tick": 2210,
         "tile": [
-          2156,
-          4570,
-          1
+          2314,
+          9810,
+          0
         ],
-        "hp": 70,
+        "hp": 73,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -456,7 +458,8 @@
       "nilhoofJournalConfirmation": {
         "text": "t three crests and a creature's remains. After 'feeding' crests and a horn to the well I was able to pass through the double doors that lead to a huge cavern. I have seen Koftik again, I fear for his sanity. In his raving he did mention dwarfs that live in the south of this cavern. I have met some dwarfs living here, the group leader said to seek Iban's advisor: a witch living on a platform above.",
         "after": null
-      }
+      },
+      "minimumObservedHp": 29
     },
     {
       "account": "upassdlg3",
@@ -760,7 +763,8 @@
           "You rush across the bridge."
         ]
       },
-      "dialogueRetries": []
+      "dialogueRetries": [],
+      "minimumObservedHp": 90
     },
     {
       "account": "upassdlg4",
@@ -1060,7 +1064,8 @@
           "The arrow impales the rope support."
         ]
       },
-      "dialogueRetries": []
+      "dialogueRetries": [],
+      "minimumObservedHp": 90
     },
     {
       "account": "upassdlg5",
@@ -1367,7 +1372,8 @@
         },
         "liveJournal": "in-progress"
       },
-      "dialogueRetries": []
+      "dialogueRetries": [],
+      "minimumObservedHp": 32
     }
   ],
   "interruptedIsolatedWave": [
@@ -1435,10 +1441,10 @@
     "status": "running",
     "phase": "quest-earn-coins",
     "latestState": {
-      "tick": 1547,
+      "tick": 1918,
       "tile": [
-        2567,
-        3386,
+        2679,
+        3417,
         0
       ],
       "hp": 90,
@@ -1633,6 +1639,28 @@
         "quantity": 15,
         "outstanding": 0,
         "message": "Bought Bronze arrow x15"
+      },
+      {
+        "id": 954,
+        "tile": [
+          2613,
+          3295
+        ],
+        "obtained": 3,
+        "quantity": 3,
+        "outstanding": 0,
+        "message": "Bought Rope x3"
+      },
+      {
+        "id": 590,
+        "tile": [
+          2613,
+          3295
+        ],
+        "obtained": 1,
+        "quantity": 1,
+        "outstanding": 0,
+        "message": "Bought Tinderbox x1"
       }
     ],
     "failure": null,
@@ -1653,15 +1681,15 @@
       "plannedOffsetSeconds": 0,
       "status": "running",
       "startUtc": "2026-12-05T13:51:05.233Z",
-      "phase": "upass-drawbridge",
+      "phase": "upass-orbs",
       "latestState": {
-        "tick": 495,
+        "tick": 859,
         "tile": [
-          2491,
-          9690,
+          2404,
+          9668,
           0
         ],
-        "hp": 90,
+        "hp": 61,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1702,6 +1730,18 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "portcullis": {
+          "tick": 765,
+          "tile": [
+            2464,
+            9676,
+            0
+          ],
+          "hp": 17,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "ibanBoltCrossings": [],
@@ -1709,10 +1749,11 @@
       "pickupEffects": {},
       "combatDefeats": {},
       "dollJournalConfirmations": [],
-      "gridRecoveries": 0,
+      "minimumObservedHp": 16,
+      "gridRecoveries": 5,
       "dialogueRetries": [],
-      "lastInventoryTick": 486,
-      "sharksAtLastInventory": 14,
+      "lastInventoryTick": 839,
+      "sharksAtLastInventory": 12,
       "actualOffsetSeconds": 0,
       "initial": {
         "tick": 4,
@@ -1787,18 +1828,18 @@
       "plannedOffsetSeconds": 0,
       "status": "running",
       "startUtc": "2026-12-05T13:52:05.504Z",
-      "phase": "upass-drawbridge",
+      "phase": "upass-trap-grid",
       "latestState": {
-        "tick": 490,
+        "tick": 853,
         "tile": [
-          2451,
-          9716,
+          2473,
+          9677,
           0
         ],
-        "hp": 90,
+        "hp": 17,
         "questPoints": 4,
         "modalOpen": false,
-        "dialogOpen": true
+        "dialogOpen": false
       },
       "handoffs": {
         "cave-entrance": {
@@ -1812,6 +1853,30 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "fire-at-bridge": {
+          "tick": 553,
+          "tile": [
+            2442,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "swamp-rope": {
+          "tick": 604,
+          "tile": [
+            2466,
+            9699,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "ibanBoltCrossings": [],
@@ -1819,9 +1884,10 @@
       "pickupEffects": {},
       "combatDefeats": {},
       "dollJournalConfirmations": [],
-      "gridRecoveries": 0,
+      "minimumObservedHp": 17,
+      "gridRecoveries": 5,
       "dialogueRetries": [],
-      "lastInventoryTick": 485,
+      "lastInventoryTick": 838,
       "sharksAtLastInventory": 14,
       "actualOffsetSeconds": 60,
       "initial": {
@@ -1897,15 +1963,15 @@
       "plannedOffsetSeconds": 0,
       "status": "running",
       "startUtc": "2026-12-05T13:53:05.517Z",
-      "phase": "upass-drawbridge",
+      "phase": "upass-trap-grid",
       "latestState": {
-        "tick": 488,
+        "tick": 851,
         "tile": [
-          2466,
-          9723,
+          2396,
+          9559,
           0
         ],
-        "hp": 90,
+        "hp": 76,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1922,6 +1988,30 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "fire-at-bridge": {
+          "tick": 600,
+          "tile": [
+            2442,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "swamp-rope": {
+          "tick": 706,
+          "tile": [
+            2466,
+            9699,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "ibanBoltCrossings": [],
@@ -1929,9 +2019,10 @@
       "pickupEffects": {},
       "combatDefeats": {},
       "dollJournalConfirmations": [],
-      "gridRecoveries": 0,
+      "minimumObservedHp": 75,
+      "gridRecoveries": 1,
       "dialogueRetries": [],
-      "lastInventoryTick": 480,
+      "lastInventoryTick": 834,
       "sharksAtLastInventory": 14,
       "actualOffsetSeconds": 120,
       "initial": {
@@ -2007,12 +2098,12 @@
       "plannedOffsetSeconds": 0,
       "status": "running",
       "startUtc": "2026-12-05T13:54:05.624Z",
-      "phase": "upass-start",
+      "phase": "upass-drawbridge",
       "latestState": {
-        "tick": 483,
+        "tick": 847,
         "tile": [
-          2565,
-          3303,
+          2481,
+          9679,
           0
         ],
         "hp": 90,
@@ -2020,15 +2111,53 @@
         "modalOpen": false,
         "dialogOpen": false
       },
-      "handoffs": {},
+      "handoffs": {
+        "cave-entrance": {
+          "tick": 600,
+          "tile": [
+            2494,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "fire-at-bridge": {
+          "tick": 748,
+          "tile": [
+            2442,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "swamp-rope": {
+          "tick": 804,
+          "tile": [
+            2466,
+            9699,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
       "ibanBoltCrossings": [],
       "ritualFrom": null,
       "pickupEffects": {},
       "combatDefeats": {},
       "dollJournalConfirmations": [],
+      "minimumObservedHp": 90,
       "gridRecoveries": 0,
       "dialogueRetries": [],
-      "lastInventoryTick": 474,
+      "lastInventoryTick": 828,
       "sharksAtLastInventory": 14,
       "actualOffsetSeconds": 180,
       "initial": {
