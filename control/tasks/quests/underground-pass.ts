@@ -229,7 +229,7 @@ async function reachUpperWell(ctx: QuestContext) {
 
 async function firstWell(ctx: QuestContext, orbsDestroyed: boolean) {
     await reachUpperWell(ctx);
-    const healForTrapCorridor = () => recoverHealth(ctx, Math.min(position(ctx).maxHp, 47));
+    const healForTrapCorridor = () => recoverHealth(ctx, Math.min(position(ctx).maxHp, 47), { waitForRegeneration: true });
     const burnCarriedOrbs = async () => {
         await exactWalk(ctx, [2454, 9681]);
         for (const { id } of orbs) {

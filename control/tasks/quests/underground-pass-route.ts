@@ -1,6 +1,7 @@
 import { auditEvent, auditFeedback, auditFrame } from '../../../sdk/audit-trace';
 import { componentAt } from '../../../sdk/navgrid/reach';
-import { continueDialog, walk, type QuestContext } from './shared';
+import { PRAYER_INDICES } from '../../../sdk/types';
+import { continueDialog, questPhase, walk, type QuestContext } from './shared';
 
 export type Tile = readonly [x: number, z: number];
 export type Location = readonly [x: number, z: number, id: number];
@@ -28,7 +29,7 @@ export function worn({ sdk }: QuestContext, id: number) {
 
 export const food = /^(?:lobster|swordfish|shark|salmon|trout|cooked meat|cooked chicken|cake|2\/3 cake|slice of cake|chocolate slice|chocolate cake|tuna|bread|meat pie|half a meat pie|meat pizza|1\/2 meat pizza|stew)$/i;
 
-export async function recoverHealth(ctx: QuestContext, minimum: number) {
+export async function recoverHealth(ctx: QuestContext, minimum: number, { waitForRegeneration = false } = {}) {
     let misses = 0;
     while (position(ctx).hp < minimum && misses < 3) {
         const meal = ctx.sdk.findInventoryItem(food);
@@ -37,8 +38,43 @@ export async function recoverHealth(ctx: QuestContext, minimum: number) {
         await ctx.bot.eatFood(meal);
         misses = position(ctx).hp > before ? 0 : misses + 1;
     }
-    if (position(ctx).hp < minimum) {
-        throw new Error(`Underground Pass needs ${minimum} Hitpoints here. Restore health and resume.`);
+    if (position(ctx).hp >= minimum) return;
+    if (waitForRegeneration) {
+        await restForHealth(ctx, minimum);
+        return;
+    }
+    throw new Error(`Underground Pass needs ${minimum} Hitpoints here. Restore health and resume.`);
+}
+
+async function restForHealth(ctx: QuestContext, minimum: number) {
+    const { sdk, bot } = ctx;
+    const { worldX: x, worldZ: z, level, lifeId } = position(ctx);
+    const checkRestingTile = () => {
+        const p = position(ctx);
+        const onTrap = sdk.getState()?.nearbyLocs.some(loc => loc.level === level && loc.x === x &&
+            ((loc.id === 3234 && (loc.z === z || loc.z === z - 1)) || (loc.id === 3230 && loc.z === z)));
+        requireEffect(p.lifeId === lifeId && at(ctx, [x, z], level) && !p.combat.inCombat && !onTrap,
+            'Underground Pass needs a safe place to wait for Hitpoints.');
+        return p;
+    };
+    checkRestingTile();
+    const prayer = sdk.getPrayerState();
+    const rapidHeal = PRAYER_INDICES.rapid_heal;
+    const enabled = !!(prayer && prayer.prayerPoints > 0 && prayer.prayerLevel >= 22 &&
+        !prayer.activePrayers[rapidHeal] && (await bot.activatePrayer('rapid_heal')).success);
+    try {
+        let polls = 0;
+        while (checkRestingTile().hp < minimum) {
+            const before = position(ctx).hp;
+            if (polls++ % 20 === 0) {
+                questPhase('upass-wait-for-health', { hp: before, minimum, x, z, level },
+                    `Recovering Hitpoints for the Underground Pass (${before}/${minimum})`);
+            }
+            await sdk.waitForTicks(5);
+            requireEffect(checkRestingTile().hp >= before, 'Underground Pass took damage while waiting for Hitpoints.');
+        }
+    } finally {
+        if (enabled && sdk.getPrayerState()?.activePrayers[rapidHeal]) await bot.deactivatePrayer('rapid_heal');
     }
 }
 

@@ -144,3 +144,24 @@ test('a stocked preparation handoff with four free slots skips the bank', async 
     expect(inventory).toHaveLength(24);
     await prepareUndergroundPass(ctx);
 });
+
+test('out-of-combat orb recovery waits for natural Hitpoints without food', async () => {
+    const player = { worldX: 2385, worldZ: 9685, level: 0, lifeId: 1, hp: 43, combat: { inCombat: false } };
+    let tick = 0;
+    const ctx = {
+        sdk: {
+            getState: () => ({ player, nearbyLocs: [] }),
+            findInventoryItem: () => null,
+            getPrayerState: () => null,
+            async waitForTicks(count: number) {
+                tick += count;
+                if (tick % 100 === 0) player.hp++;
+            },
+        },
+    } as unknown as QuestContext;
+
+    await recoverHealth(ctx, 47, { waitForRegeneration: true });
+
+    expect(tick).toBe(400);
+    expect(player.hp).toBe(47);
+});
