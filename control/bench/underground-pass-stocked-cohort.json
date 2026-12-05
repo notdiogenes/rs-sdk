@@ -137,7 +137,7 @@
     "control/tasks/quests/underground-pass-route.ts": "568cf7b18740e6091900da32b16f7d521c5c365ebd2844c89165b0cb8a0d8b2a",
     "control/tasks/quests/underground-pass-supplies.ts": "f30ac7e428a482474b4e7bb5678461f5b6ea877c079f2439248eeec2e9ea2f6c"
   },
-  "capturedUtc": "2026-12-05T12:37:21.397825+00:00",
+  "capturedUtc": "2026-12-05T12:40:21.332159+00:00",
   "uninterruptedCompletions": 0,
   "runs": [
     {
@@ -148,11 +148,11 @@
       "startUtc": "2026-12-05T12:21:00.398Z",
       "phase": "upass-witch",
       "latestState": {
-        "tick": 2438,
+        "tick": 2909,
         "tile": [
-          2361,
-          9909,
-          0
+          2122,
+          4562,
+          1
         ],
         "hp": 76,
         "questPoints": 4,
@@ -495,6 +495,18 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "search-soulless-cage": {
+          "tick": 2673,
+          "tile": [
+            2133,
+            4702,
+            1
+          ],
+          "hp": 75,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "pickupEffects": {
@@ -538,13 +550,16 @@
       "combatDefeats": {
         "Sir Jerro": 1364,
         "Sir Carl": 1415,
-        "Sir Harry": 1482
+        "Sir Harry": 1482,
+        "Kalrag": 2523
       },
       "dollJournalConfirmations": [
-        "ashes"
+        "ashes",
+        "blood",
+        "dove"
       ],
       "gridRecoveries": 4,
-      "lastInventoryTick": 2438,
+      "lastInventoryTick": 2893,
       "sharksAtLastInventory": 7,
       "actualOffsetSeconds": 0,
       "initial": {
@@ -621,13 +636,13 @@
       "startUtc": "2026-12-05T12:21:05.321Z",
       "phase": "upass-witch",
       "latestState": {
-        "tick": 2464,
+        "tick": 2912,
         "tile": [
-          2309,
-          9909,
-          0
+          2146,
+          4583,
+          1
         ],
-        "hp": 76,
+        "hp": 68,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -968,6 +983,18 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "search-soulless-cage": {
+          "tick": 2723,
+          "tile": [
+            2133,
+            4702,
+            1
+          ],
+          "hp": 67,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "pickupEffects": {
@@ -1011,13 +1038,16 @@
       "combatDefeats": {
         "Sir Jerro": 1377,
         "Sir Carl": 1456,
-        "Sir Harry": 1541
+        "Sir Harry": 1541,
+        "Kalrag": 2570
       },
       "dollJournalConfirmations": [
-        "ashes"
+        "ashes",
+        "blood",
+        "dove"
       ],
       "gridRecoveries": 4,
-      "lastInventoryTick": 2444,
+      "lastInventoryTick": 2897,
       "sharksAtLastInventory": 7,
       "actualOffsetSeconds": 5,
       "initial": {
@@ -1808,13 +1838,13 @@
       "startUtc": "2026-12-05T12:21:15.285Z",
       "phase": "upass-witch",
       "latestState": {
-        "tick": 2462,
+        "tick": 2912,
         "tile": [
-          2337,
-          9797,
-          0
+          2118,
+          4686,
+          1
         ],
-        "hp": 79,
+        "hp": 78,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -2143,6 +2173,30 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "spider-tunnel": {
+          "tick": 2590,
+          "tile": [
+            2305,
+            9915,
+            0
+          ],
+          "hp": 80,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "search-soulless-cage": {
+          "tick": 2863,
+          "tile": [
+            2133,
+            4702,
+            1
+          ],
+          "hp": 78,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "pickupEffects": {
@@ -2186,13 +2240,16 @@
       "combatDefeats": {
         "Sir Jerro": 1550,
         "Sir Carl": 1614,
-        "Sir Harry": 1675
+        "Sir Harry": 1675,
+        "Kalrag": 2711
       },
       "dollJournalConfirmations": [
-        "ashes"
+        "ashes",
+        "blood",
+        "dove"
       ],
       "gridRecoveries": 6,
-      "lastInventoryTick": 2417,
+      "lastInventoryTick": 2871,
       "sharksAtLastInventory": 5,
       "actualOffsetSeconds": 15,
       "initial": {
