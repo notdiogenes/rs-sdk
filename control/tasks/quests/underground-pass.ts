@@ -502,6 +502,7 @@ async function applyToDoll(ctx: QuestContext, id: number, pattern: RegExp) {
 async function dollAshes(ctx: QuestContext) {
     await dwarfCamp(ctx);
     if (!held(ctx, ashes)) {
+        await makeRoom(ctx, 1);
         const tomb: Location = [2356, 9800, 3353];
         const light = () => loc(ctx, 'light-iban-tomb', tomb, () => !!held(ctx, ashes), { item: kit.tinderbox, timeout: 4_000 });
         await walk(ctx, 2355, 9801, 1);
@@ -514,6 +515,7 @@ async function dollAshes(ctx: QuestContext) {
             }
             await walk(ctx, 2355, 9801, 1);
             requireEffect(await loc(ctx, 'pour-dwarf-brew', tomb, () => !held(ctx, brew), { item: brew }), 'The tomb did not take the brew.');
+            await ctx.sdk.waitForTicks(3);
             requireEffect(await light(), 'Lighting the tomb did not yield Iban’s ashes.');
         }
     }
@@ -580,6 +582,7 @@ async function prepareDoll(ctx: QuestContext) {
     if ((!held(ctx, gauntlets) && !worn(ctx, gauntlets) && !components.dove.test(current)) ||
         (!held(ctx, kit.tinderbox) && !components.ashes.test(current))) {
         await dwarfCamp(ctx);
+        await makeRoom(ctx, Number(!held(ctx, kit.tinderbox)) + Number(!held(ctx, gauntlets) && !worn(ctx, gauntlets)));
         await talkAt(ctx, 2323, 9804, /^Klank$/i, [/take care Klank/i], 12_000);
     }
     if (!components.ashes.test(current)) await dollAshes(ctx);
@@ -587,6 +590,7 @@ async function prepareDoll(ctx: QuestContext) {
         if (ctx.sdk.getInventory().filter(item => food.test(item.name)).length < 4) {
             await dwarfCamp(ctx);
             await recoverHealth(ctx, 9);
+            await makeRoom(ctx, 3);
             const previous = ctx.sdk.getInventory().filter(item => food.test(item.name)).length;
             await talkAt(ctx, 2325, 9799, /^Kamen$/i, [/^okay then\.$/i], 12_000);
             const currentMeals = ctx.sdk.getInventory().filter(item => food.test(item.name)).length;
