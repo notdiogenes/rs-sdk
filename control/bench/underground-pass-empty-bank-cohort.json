@@ -12,7 +12,7 @@
     "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
     "sdk/index.ts": "b436572527e90e24541ddad4fe4b2e91ed7381dfdc8127ce08b039bae44d5811"
   },
-  "capturedUtc": "2026-12-05T17:17:37.208772+00:00",
+  "capturedUtc": "2026-12-05T17:23:34.798068+00:00",
   "tickMs": 400,
   "runs": [
     {
@@ -1457,20 +1457,20 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 8,
       "latestState": {
-        "tick": 4797,
+        "tick": 5691,
         "tile": [
-          2326,
-          9800,
-          0
+          2159,
+          4582,
+          1
         ],
-        "hp": 41,
+        "hp": 90,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
       },
       "latestInventory": {
         "127": 1,
-        "147": 1,
+        "149": 1,
         "590": 1,
         "841": 1,
         "882": 14,
@@ -1482,9 +1482,11 @@
         "1492": 1,
         "1494": 1,
         "1497": 1,
-        "1923": 3,
+        "1498": 1,
         "1925": 1,
-        "2313": 7
+        "2003": 2,
+        "2309": 2,
+        "2327": 7
       },
       "latestWallet": 391,
       "latestCoinProgress": {
@@ -1514,13 +1516,13 @@
           "dialogOpen": false
         },
         "dwarf-camp-tunnel": {
-          "tick": 4733,
+          "tick": 5396,
           "tile": [
             2336,
             9794,
             0
           ],
-          "hp": 46,
+          "hp": 54,
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
@@ -1574,6 +1576,60 @@
           "name": "upass-camp-food",
           "previous": 0,
           "currentMeals": 3
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 3,
+          "currentMeals": 6
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 6,
+          "currentMeals": 9
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 9,
+          "currentMeals": 12
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 4,
+          "currentMeals": 7
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 7,
+          "currentMeals": 10
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 10,
+          "currentMeals": 13
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 9,
+          "currentMeals": 12
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 7,
+          "currentMeals": 10
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 9,
+          "currentMeals": 12
         }
       ],
       "paladinSupplies": [],
@@ -2429,9 +2485,9 @@
       "account": "upasswait4",
       "status": "quest",
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
-      "questCandidate": "e221b0f8461a648a4aa3ac46584d8f011c8ab906",
-      "profile": "upass-empty-recovery-4-1",
-      "phase": "upass-wait-for-opponent",
+      "questCandidate": "889b8c9eb4ce131875ecefc5187e705b281d3ed3",
+      "profile": "upass-empty-recovery-4-2",
+      "phase": "upass-doll",
       "priorQuestAttempts": [
         {
           "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
@@ -2451,12 +2507,31 @@
             "modalOpen": false,
             "dialogOpen": false
           }
+        },
+        {
+          "candidate": "e221b0f8461a648a4aa3ac46584d8f011c8ab906",
+          "startedUtc": "2026-12-05T16:02:01.540Z",
+          "finishedUtc": "2026-12-05T17:17:56.709Z",
+          "exitCode": null,
+          "failure": "Lost the fight with Doomion.",
+          "state": {
+            "tick": 11389,
+            "tile": [
+              2134,
+              4565,
+              1
+            ],
+            "hp": 0,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
         }
       ],
-      "recoveryCount": 1,
+      "recoveryCount": 2,
       "preparedStartedUtc": "2026-12-05T14:47:45.473Z",
       "preparedFinishedUtc": "2026-12-05T16:00:20.084Z",
-      "questStartedUtc": "2026-12-05T16:02:01.540Z",
+      "questStartedUtc": "2026-12-05T17:23:24.731Z",
       "questFinishedUtc": null,
       "emptyFixture": {
         "phase": "upass-prep-seeded",
@@ -2874,7 +2949,7 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T17:11:57.817111+00:00",
+          "modifiedUtc": "2026-12-05T17:23:16.573740+00:00",
           "sha256": "8a9e77e4b5a1fb1f8c0f0ca080aca0b3ba6a850286648eb4e4d682de37fa1b2f",
           "differsFromSeed": true,
           "tile": [
@@ -2929,15 +3004,15 @@
         }
       ],
       "maximumMealsFromStalls": 14,
-      "minimumQuestHp": 15,
+      "minimumQuestHp": 63,
       "latestState": {
-        "tick": 11326,
+        "tick": 26,
         "tile": [
-          2134,
-          4565,
-          1
+          2344,
+          9807,
+          0
         ],
-        "hp": 34,
+        "hp": 63,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -2957,339 +3032,21 @@
         "1486": 1,
         "1492": 1,
         "1494": 1,
-        "1497": 1,
+        "1495": 1,
         "1923": 1,
         "1925": 1,
-        "2313": 6
+        "2293": 1,
+        "2327": 6
       },
       "latestWallet": 392,
       "latestCoinProgress": {
         "target": 4290,
         "carried": 4292
       },
-      "healthRest": {
-        "kind": "phase",
-        "name": "upass-wait-for-health",
-        "hp": 46,
-        "minimum": 47,
-        "x": 2454,
-        "z": 9681,
-        "level": 0
-      },
-      "handoffs": {
-        "cave-entrance": {
-          "tick": 244,
-          "tile": [
-            2494,
-            9716,
-            0
-          ],
-          "hp": 35,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "fire-at-bridge": {
-          "tick": 385,
-          "tile": [
-            2442,
-            9716,
-            0
-          ],
-          "hp": 36,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "swamp-rope": {
-          "tick": 436,
-          "tile": [
-            2466,
-            9699,
-            0
-          ],
-          "hp": 37,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "portcullis": {
-          "tick": 903,
-          "tile": [
-            2464,
-            9676,
-            0
-          ],
-          "hp": 31,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "burn-orb": {
-          "tick": 7519,
-          "tile": [
-            2454,
-            9681,
-            0
-          ],
-          "hp": 33,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "descend-first-well": {
-          "tick": 8879,
-          "tile": [
-            2423,
-            9660,
-            0
-          ],
-          "hp": 33,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "dig-through-mud": {
-          "tick": 8927,
-          "tile": [
-            2392,
-            9646,
-            0
-          ],
-          "hp": 33,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "rat-pit-ledge": {
-          "tick": 8946,
-          "tile": [
-            2374,
-            9638,
-            0
-          ],
-          "hp": 33,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "unicorn-cage-pipe": {
-          "tick": 9034,
-          "tile": [
-            2412,
-            9605,
-            0
-          ],
-          "hp": 34,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "move-unicorn-boulder": {
-          "tick": 9084,
-          "tile": [
-            2373,
-            9595,
-            0
-          ],
-          "hp": 35,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "recover-unicorn-horn": {
-          "tick": 9111,
-          "tile": [
-            2370,
-            9604,
-            0
-          ],
-          "hp": 35,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "unicorn-tunnel": {
-          "tick": 9118,
-          "tile": [
-            2371,
-            9666,
-            0
-          ],
-          "hp": 35,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "feed-blood-well": {
-          "tick": 9802,
-          "tile": [
-            2375,
-            9719,
-            0
-          ],
-          "hp": 56,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "cavern-door": {
-          "tick": 9810,
-          "tile": [
-            2173,
-            4725,
-            1
-          ],
-          "hp": 56,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "dwarf-camp-tunnel": {
-          "tick": 10297,
-          "tile": [
-            2336,
-            9794,
-            0
-          ],
-          "hp": 61,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "pick-up-cat": {
-          "tick": 10133,
-          "tile": [
-            2134,
-            4601,
-            1
-          ],
-          "hp": 59,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "return-cat": {
-          "tick": 10188,
-          "tile": [
-            2158,
-            4567,
-            1
-          ],
-          "hp": 60,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "search-witch-chest": {
-          "tick": 10216,
-          "tile": [
-            2157,
-            4565,
-            1
-          ],
-          "hp": 60,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "witch-door-clear": {
-          "tick": 10243,
-          "tile": [
-            2156,
-            4570,
-            1
-          ],
-          "hp": 60,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "fill-dwarf-brew": {
-          "tick": 10427,
-          "tile": [
-            2326,
-            9799,
-            0
-          ],
-          "hp": 62,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "pour-dwarf-brew": {
-          "tick": 10463,
-          "tile": [
-            2355,
-            9801,
-            0
-          ],
-          "hp": 63,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "light-iban-tomb": {
-          "tick": 10471,
-          "tile": [
-            2355,
-            9801,
-            0
-          ],
-          "hp": 63,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "spider-tunnel": {
-          "tick": 10627,
-          "tile": [
-            2305,
-            9915,
-            0
-          ],
-          "hp": 64,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "search-soulless-cage": {
-          "tick": 10940,
-          "tile": [
-            2133,
-            4702,
-            1
-          ],
-          "hp": 45,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        }
-      },
+      "healthRest": null,
+      "handoffs": {},
       "campFood": [],
-      "paladinSupplies": [
-        {
-          "kind": "check",
-          "name": "upass-jerro-supplies",
-          "before": 4,
-          "meals": 9,
-          "state": {
-            "tick": 9247,
-            "revision": 9842,
-            "player": {
-              "x": 2424,
-              "z": 9723,
-              "plane": 0,
-              "hp": 36,
-              "inCombat": false
-            },
-            "modal": -1,
-            "dialog": false,
-            "rejected": 83,
-            "questPoints": 4
-          }
-        }
-      ],
+      "paladinSupplies": [],
       "finalState": null,
       "finalJournal": null,
       "rewards": {},
