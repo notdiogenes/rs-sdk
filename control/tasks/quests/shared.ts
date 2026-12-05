@@ -132,13 +132,19 @@ export async function talk(ctx: QuestContext, npc: RegExp, choices: RegExp[], ma
 
 export async function continueDialog({ sdk }: QuestContext, choices: RegExp[] = [], maxPages = 24, stopAt?: RegExp) {
     // Observe the result of the last allowed click before reporting exhaustion.
-    let staleClicks = 0;
-    for (let page = 0; page <= maxPages; page++) {
+    let retries = 0;
+    const continueChoice = /^click here to continue$/i;
+    for (let page = 0; page <= maxPages;) {
         let dialog = sdk.getDialog();
         if (!dialog?.isOpen) {
             await sdk.waitForTicks(2);
             dialog = sdk.getDialog();
             if (!dialog?.isOpen) return;
+        }
+        if (dialog.isWaiting) {
+            if (++retries > 8) throw new Error('Quest dialogue did not advance after a pending continue');
+            await sdk.waitForTicks(1);
+            continue;
         }
         if (stopAt && dialog.options.some(option => stopAt.test(option.text))) return;
         if (page === maxPages) {
@@ -148,7 +154,7 @@ export async function continueDialog({ sdk }: QuestContext, choices: RegExp[] = 
             throw new Error('Quest dialogue did not finish');
         }
         if (dialog.options.length) {
-            const match = [/^click here to continue$/i, ...choices]
+            const match = [continueChoice, ...choices]
                 .find(choice => dialog.options.some(option => choice.test(option.text)));
             if (auditEnabled) auditEvent('check', 'quest-dialogue-choice', {
                 outcome: match ? 'complete' : 'failed', page,
@@ -156,17 +162,22 @@ export async function continueDialog({ sdk }: QuestContext, choices: RegExp[] = 
             });
             if (!match) throw new Error('Unexpected quest choices: ' + dialog.options.map(option => option.text).join(' | '));
             const chosen = await sdk.clickDialogByText(match);
-            if (!chosen.success && chosen.reason === 'stale_dialog' && ++staleClicks <= 3) {
-                auditEvent('setback', 'quest-dialogue-stale', { retry: staleClicks, message: chosen.message });
+            // A Continue can become pending or close between the SDK snapshot and the guarded click.
+            if (!chosen.success && (chosen.reason === 'stale_dialog' || chosen.reason === 'no_dialog'
+                || match === continueChoice && chosen.reason === 'client_rejected') && ++retries <= 8) {
+                auditEvent('setback', 'quest-dialogue-click-retry', {
+                    retry: retries, reason: chosen.reason, message: chosen.message,
+                    pageId: dialog.pageId, waiting: sdk.getDialog()?.isWaiting,
+                });
                 await sdk.waitForTicks(1);
-                page--;
                 continue;
             }
             if (!chosen.success) throw new Error(chosen.message);
-            staleClicks = 0;
         } else {
             await sdk.sendClickDialog(0);
         }
+        retries = 0;
+        page++;
         await sdk.waitForTicks(2);
     }
 }
