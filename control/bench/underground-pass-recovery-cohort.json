@@ -137,7 +137,7 @@
     "control/tasks/quests/underground-pass-route.ts": "568cf7b18740e6091900da32b16f7d521c5c365ebd2844c89165b0cb8a0d8b2a",
     "control/tasks/quests/underground-pass-supplies.ts": "f30ac7e428a482474b4e7bb5678461f5b6ea877c079f2439248eeec2e9ea2f6c"
   },
-  "capturedUtc": "2026-12-05T13:23:29.338297+00:00",
+  "capturedUtc": "2026-12-05T13:25:49.749333+00:00",
   "uninterruptedCompletions": 2,
   "interruptedLaunches": [
     {
@@ -162,6 +162,7 @@
       },
       "handoffs": {},
       "ibanBoltCrossings": [],
+      "ritualFrom": null,
       "pickupEffects": {},
       "combatDefeats": {},
       "dollJournalConfirmations": [],
@@ -542,6 +543,7 @@
       },
       "handoffs": {},
       "ibanBoltCrossings": [],
+      "ritualFrom": null,
       "pickupEffects": {},
       "combatDefeats": {},
       "dollJournalConfirmations": [],
@@ -1869,7 +1871,6 @@
       "ibanBoltCrossings": [
         {
           "attempt": 1,
-          "synced": null,
           "observed": true,
           "before": {
             "tick": 3424,
@@ -1897,6 +1898,18 @@
           }
         }
       ],
+      "ritualFrom": {
+        "tick": 3431,
+        "tile": [
+          2135,
+          4647,
+          1
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
       "pickupEffects": {
         "1488": {
           "tick": 1335,
@@ -2552,7 +2565,6 @@
       "ibanBoltCrossings": [
         {
           "attempt": 1,
-          "synced": null,
           "observed": true,
           "before": {
             "tick": 3411,
@@ -2580,6 +2592,18 @@
           }
         }
       ],
+      "ritualFrom": {
+        "tick": 3422,
+        "tile": [
+          2135,
+          4647,
+          1
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
       "pickupEffects": {
         "1488": {
           "tick": 1408,
@@ -2809,15 +2833,15 @@
       "plannedOffsetSeconds": 0,
       "status": "running",
       "startUtc": "2026-12-05T13:01:14.338Z",
-      "phase": "upass-witch",
+      "phase": "upass-report-to-lathas",
       "latestState": {
-        "tick": 3316,
+        "tick": 3670,
         "tile": [
-          2133,
-          4554,
-          1
+          2492,
+          9717,
+          0
         ],
-        "hp": 72,
+        "hp": 90,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -3182,9 +3206,86 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "open-shadow-chest": {
+          "tick": 3355,
+          "tile": [
+            2136,
+            4577,
+            1
+          ],
+          "hp": 64,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "enter-iban-temple": {
+          "tick": 3579,
+          "tile": [
+            2142,
+            4647,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "throw-doll-into-well": {
+          "tick": 3621,
+          "tile": [
+            2482,
+            9607,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
-      "ibanBoltCrossings": [],
+      "ibanBoltCrossings": [
+        {
+          "attempt": 1,
+          "observed": true,
+          "before": {
+            "tick": 3591,
+            "tile": [
+              2142,
+              4646,
+              1
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          },
+          "after": {
+            "tick": 3599,
+            "tile": [
+              2135,
+              4646,
+              1
+            ],
+            "hp": 84,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        }
+      ],
+      "ritualFrom": {
+        "tick": 3603,
+        "tile": [
+          2135,
+          4647,
+          1
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
       "pickupEffects": {
         "1488": {
           "tick": 1463,
@@ -3245,6 +3346,42 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "1499": {
+          "tick": 3335,
+          "tile": [
+            2133,
+            4555,
+            1
+          ],
+          "hp": 64,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1035": {
+          "tick": 3538,
+          "tile": [
+            2152,
+            4646,
+            1
+          ],
+          "hp": 66,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1033": {
+          "tick": 3542,
+          "tile": [
+            2152,
+            4646,
+            1
+          ],
+          "hp": 66,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "combatDefeats": {
@@ -3253,16 +3390,20 @@
         "Sir Harry": 1625,
         "Kalrag": 2642,
         "Othainian": 3107,
-        "Doomion": 3236
+        "Doomion": 3236,
+        "Holthion": 3325,
+        "Iban disciple": 3528
       },
       "dollJournalConfirmations": [
         "ashes",
         "blood",
-        "dove"
+        "doll-complete",
+        "dove",
+        "shadow"
       ],
       "gridRecoveries": 5,
-      "lastInventoryTick": 3316,
-      "sharksAtLastInventory": 6,
+      "lastInventoryTick": 3621,
+      "sharksAtLastInventory": 3,
       "actualOffsetSeconds": 0,
       "initial": {
         "tick": 3,
@@ -3605,6 +3746,7 @@
         }
       },
       "ibanBoltCrossings": [],
+      "ritualFrom": null,
       "pickupEffects": {
         "1488": {
           "tick": 1328,
