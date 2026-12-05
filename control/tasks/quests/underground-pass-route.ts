@@ -53,7 +53,9 @@ async function restForHealth(ctx: QuestContext, minimum: number) {
         const p = position(ctx);
         const onTrap = sdk.getState()?.nearbyLocs.some(loc => loc.level === level && loc.x === x &&
             ((loc.id === 3234 && (loc.z === z || loc.z === z - 1)) || (loc.id === 3230 && loc.z === z)));
-        requireEffect(p.lifeId === lifeId && at(ctx, [x, z], level) && !p.combat.inCombat && !onTrap,
+        // Trap damage leaves the combat flag active for a while without an opponent.
+        const hasOpponent = p.combat.inCombat && p.combat.targetType !== 'none';
+        requireEffect(p.lifeId === lifeId && at(ctx, [x, z], level) && !hasOpponent && !onTrap,
             'Underground Pass needs a safe place to wait for Hitpoints.');
         return p;
     };

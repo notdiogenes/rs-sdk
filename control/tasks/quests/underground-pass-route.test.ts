@@ -145,8 +145,8 @@ test('a stocked preparation handoff with four free slots skips the bank', async 
     await prepareUndergroundPass(ctx);
 });
 
-test('out-of-combat orb recovery waits for natural Hitpoints without food', async () => {
-    const player = { worldX: 2385, worldZ: 9685, level: 0, lifeId: 1, hp: 43, combat: { inCombat: false } };
+test('orb recovery waits through the trap damage cooldown and natural healing', async () => {
+    const player = { worldX: 2385, worldZ: 9685, level: 0, lifeId: 1, hp: 43, combat: { inCombat: true, targetType: 'none' } };
     let tick = 0;
     const ctx = {
         sdk: {
@@ -155,6 +155,7 @@ test('out-of-combat orb recovery waits for natural Hitpoints without food', asyn
             getPrayerState: () => null,
             async waitForTicks(count: number) {
                 tick += count;
+                if (tick >= 24) player.combat.inCombat = false;
                 if (tick % 100 === 0) player.hp++;
             },
         },

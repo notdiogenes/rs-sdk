@@ -12,7 +12,7 @@
     "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
     "sdk/index.ts": "b436572527e90e24541ddad4fe4b2e91ed7381dfdc8127ce08b039bae44d5811"
   },
-  "capturedUtc": "2026-12-05T15:29:58.256225+00:00",
+  "capturedUtc": "2026-12-05T15:31:03.952898+00:00",
   "tickMs": 400,
   "runs": [
     {
@@ -540,13 +540,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 16,
       "latestState": {
-        "tick": 780,
+        "tick": 946,
         "tile": [
-          2476,
-          9681,
+          2467,
+          9678,
           0
         ],
-        "hp": 33,
+        "hp": 32,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -559,7 +559,7 @@
         "960": 1,
         "995": 407,
         "1315": 1,
-        "1895": 10,
+        "1895": 7,
         "1925": 1
       },
       "latestWallet": 407,
@@ -858,13 +858,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 6386,
+        "tick": 6547,
         "tile": [
-          2568,
+          2571,
           3382,
           0
         ],
-        "hp": 30,
+        "hp": 27,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -875,13 +875,13 @@
         "882": 15,
         "952": 1,
         "954": 3,
-        "995": 2965,
+        "995": 3010,
         "1891": 10,
         "1901": 1,
         "1925": 1,
         "2309": 3
       },
-      "latestWallet": 2965,
+      "latestWallet": 3010,
       "latestCoinProgress": {
         "target": 4290,
         "carried": 1657
@@ -896,7 +896,7 @@
     },
     {
       "account": "upasswait3",
-      "status": "quest",
+      "status": "failed",
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "questCandidate": "c99d6a9048539d2eb4643a320b4079f3a4a4dff8",
       "profile": "upass-empty-recovery-3-1",
@@ -926,7 +926,7 @@
       "preparedStartedUtc": "2026-12-05T14:47:34.503Z",
       "preparedFinishedUtc": "2026-12-05T15:12:43.680Z",
       "questStartedUtc": "2026-12-05T15:23:14.525Z",
-      "questFinishedUtc": null,
+      "questFinishedUtc": "2026-12-05T15:30:00.744Z",
       "emptyFixture": {
         "phase": "upass-prep-seeded",
         "account": "upasswait3",
@@ -1400,10 +1400,10 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 28,
       "latestState": {
-        "tick": 1008,
+        "tick": 1016,
         "tile": [
           2416,
-          9690,
+          9698,
           0
         ],
         "hp": 31,
@@ -1422,6 +1422,7 @@
         "1481": 1,
         "1482": 1,
         "1483": 1,
+        "1484": 1,
         "1925": 1
       },
       "latestWallet": 407,
@@ -1432,12 +1433,23 @@
         "message": "Pickpocketed Knight of Ardougne"
       },
       "handoffs": {},
-      "finalState": null,
-      "finalJournal": null,
+      "finalState": {
+        "tick": 1016,
+        "tile": [
+          2416,
+          9698,
+          0
+        ],
+        "hp": 31,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "finalJournal": "in-progress",
       "rewards": {},
-      "questExitCode": null,
+      "questExitCode": "1",
       "verifiedComplete": false,
-      "failure": null
+      "failure": "Underground Pass needs a safe place to wait for Hitpoints."
     },
     {
       "account": "upasswait4",
@@ -1683,13 +1695,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 6330,
+        "tick": 6497,
         "tile": [
-          3019,
-          3239,
+          3018,
+          3236,
           0
         ],
-        "hp": 49,
+        "hp": 47,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1700,13 +1712,13 @@
         "882": 15,
         "952": 1,
         "954": 3,
-        "995": 2090,
+        "995": 2177,
         "1891": 8,
         "1901": 1,
         "1925": 1,
         "2309": 5
       },
-      "latestWallet": 2090,
+      "latestWallet": 2177,
       "latestCoinProgress": {
         "target": 4290,
         "carried": 1007
