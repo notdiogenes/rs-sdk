@@ -42,6 +42,23 @@ Uninterrupted completions on this candidate were **2/4**. Each successful contro
 
 The saved profile for `upassfour1` captured the completed quest. The last available `upassfour4` save predates completion, which is recorded in the controller audit and the post-exit client snapshot.
 
+## Doorway and temple recovery cohort
+
+The patched candidate `7444f54005ccbd173dde10fe75fa05131c6122f5` uses short steps to clear the witch’s doorway. At Iban’s temple it heals before entering, runs across the bolt area between safe edges, and heals at the west side before using the doll. [Candidate and audit](underground-pass-recovery-cohort.json)
+
+A replay from the earlier failed doorway save reached the exterior staging tile and crossed the next bridge. Both focused temple replays on the patched candidate cleared the ritual. One crossed after retreating to the east edge at 70 HP and healing to 90. The other crossed at 90 HP on its first attempt. The focused controllers were stopped after the required handoffs to reserve capacity for the stocked runs.
+
+The first pair in the table and both replacements started fresh with the same stocked fixture used above. Two additional original starts lost state updates after the Koftik dialogue selection and stopped at 90 HP. They are retained as interruptions in the audit. The replacements used separate worlds, saves, and fresh journals.
+
+| Account | Start wave | Elapsed | Exit | Result |
+| --- | --- | ---: | ---: | --- |
+| `upassfix1` | original | 1538 s | 0 | Completed in one invocation. Escaped at 90 HP and verified nine quest points, the staff, and runes. Final save also confirmed. |
+| `upassfix2` | original | 1528 s | 0 | Completed in one invocation. Escaped at 90 HP and verified nine quest points, the staff, and runes. Final save also confirmed. |
+| `upassfix5` | replacement | 1541 s | 0 | Completed in one invocation. Escaped at 90 HP and verified nine quest points, the staff, and runes. Final save also confirmed. |
+| `upassfix6` | replacement | 663 s | 1 | Stopped in Nilhoof’s dialogue. Failed to click dialog option. |
+
+Uninterrupted stocked completions were **3/4**. The witch’s doorway cleared on **3/3** runs that reached it, and **3/3** temple entrants escaped. Each successful exit was checked again with the client still connected. [Cohort evidence](underground-pass-recovery-cohort.json)
+
 ## Checks
 
 - `bun test control/tasks/quests` returned 102 passes.

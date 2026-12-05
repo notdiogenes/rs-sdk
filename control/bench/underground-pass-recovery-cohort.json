@@ -137,8 +137,8 @@
     "control/tasks/quests/underground-pass-route.ts": "568cf7b18740e6091900da32b16f7d521c5c365ebd2844c89165b0cb8a0d8b2a",
     "control/tasks/quests/underground-pass-supplies.ts": "f30ac7e428a482474b4e7bb5678461f5b6ea877c079f2439248eeec2e9ea2f6c"
   },
-  "capturedUtc": "2026-12-05T13:25:49.749333+00:00",
-  "uninterruptedCompletions": 2,
+  "capturedUtc": "2026-12-05T13:27:05.550757+00:00",
+  "uninterruptedCompletions": 3,
   "interruptedLaunches": [
     {
       "account": "upassfix3",
@@ -2831,18 +2831,18 @@
       "saveProfile": "upass-fix-5",
       "launchWave": "replacement",
       "plannedOffsetSeconds": 0,
-      "status": "running",
+      "status": "complete",
       "startUtc": "2026-12-05T13:01:14.338Z",
       "phase": "upass-report-to-lathas",
       "latestState": {
-        "tick": 3670,
+        "tick": 3835,
         "tile": [
-          2492,
-          9717,
-          0
+          2578,
+          3292,
+          1
         ],
         "hp": 90,
-        "questPoints": 4,
+        "questPoints": 9,
         "modalOpen": false,
         "dialogOpen": false
       },
@@ -3242,6 +3242,18 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "leave-underground-pass": {
+          "tick": 3677,
+          "tile": [
+            2436,
+            3315,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "ibanBoltCrossings": [
@@ -3402,7 +3414,7 @@
         "shadow"
       ],
       "gridRecoveries": 5,
-      "lastInventoryTick": 3621,
+      "lastInventoryTick": 3835,
       "sharksAtLastInventory": 3,
       "actualOffsetSeconds": 0,
       "initial": {
@@ -3458,18 +3470,55 @@
         "seedSha256": "bc98c04fc444b6fb254796627ae2a6a3cda2befac87d8f64873f4e23fd774db3"
       },
       "savedProfile": {
-        "modifiedUtc": "2026-12-05T13:21:16.873944+00:00",
-        "sha256": "b2cf4c00b7cbc0caea1328def9a07beedb59f6c95d690bb018d8e92fb0ba7eda",
+        "modifiedUtc": "2026-12-05T13:26:55.657070+00:00",
+        "sha256": "3f8363f7e1627ade96ae5f5d855ca3d87d6a2e975d45e6208ea918ae6b1564bc",
         "differsFromSeed": true,
         "tile": [
-          2144,
-          4583,
+          2578,
+          3292,
           1
         ],
-        "questVarp161": 7,
-        "questFlagsVarp162": 891800558,
-        "questPointsVarp101": 4
-      }
+        "questVarp161": 10,
+        "questFlagsVarp162": 891800574,
+        "questPointsVarp101": 9
+      },
+      "terminal": {
+        "auditOutcome": "complete",
+        "elapsedMs": 1540857,
+        "journal": "complete",
+        "rewardItems": {
+          "554": 30,
+          "560": 15,
+          "1409": 1
+        },
+        "state": {
+          "tick": 3835,
+          "tile": [
+            2578,
+            3292,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 9,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "liveState": {
+          "tick": 3835,
+          "tile": [
+            2578,
+            3292,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 9,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "liveJournal": "complete"
+      },
+      "exitCode": 0,
+      "finishUtc": "2026-12-05T13:26:55.341Z"
     },
     {
       "account": "upassfix6",
