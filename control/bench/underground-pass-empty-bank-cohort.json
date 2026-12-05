@@ -12,7 +12,7 @@
     "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
     "sdk/index.ts": "b436572527e90e24541ddad4fe4b2e91ed7381dfdc8127ce08b039bae44d5811"
   },
-  "capturedUtc": "2026-12-05T18:28:36.990226+00:00",
+  "capturedUtc": "2026-12-05T19:22:13.277041+00:00",
   "tickMs": 400,
   "runs": [
     {
@@ -896,11 +896,11 @@
     },
     {
       "account": "upasswait2",
-      "status": "quest",
+      "status": "complete",
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "questCandidate": "889b8c9eb4ce131875ecefc5187e705b281d3ed3",
       "profile": "upass-empty-recovery-2-5",
-      "phase": "upass-preflight",
+      "phase": "upass-report-to-lathas",
       "priorQuestAttempts": [
         {
           "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
@@ -999,7 +999,7 @@
       "preparedStartedUtc": "2026-12-05T14:47:22.469Z",
       "preparedFinishedUtc": "2026-12-05T15:49:49.899Z",
       "questStartedUtc": "2026-12-05T18:28:32.973Z",
-      "questFinishedUtc": null,
+      "questFinishedUtc": "2026-12-05T18:32:06.497Z",
       "emptyFixture": {
         "phase": "upass-prep-seeded",
         "account": "upasswait2",
@@ -1415,18 +1415,31 @@
           "questFlagsVarp162": 0,
           "questPointsVarp101": 4
         },
-        "latest": {
-          "modifiedUtc": "2026-12-05T18:28:27.817910+00:00",
-          "sha256": "d335096c36dd2fa42024ce72050d163ac9017a36323e04dd85315dc9cb50544f",
+        "completed": {
+          "modifiedUtc": "2026-12-05T18:32:09.096231+00:00",
+          "sha256": "18583713991328f296a323502e297136d5964aebb89ca6ad39de3e6967c8a4d6",
           "differsFromSeed": true,
           "tile": [
-            2150,
-            4602,
+            2577,
+            3292,
             1
           ],
-          "questVarp161": 7,
+          "questVarp161": 10,
           "questFlagsVarp162": 1864883198,
-          "questPointsVarp101": 4
+          "questPointsVarp101": 9
+        },
+        "latest": {
+          "modifiedUtc": "2026-12-05T18:32:08.410684+00:00",
+          "sha256": "18583713991328f296a323502e297136d5964aebb89ca6ad39de3e6967c8a4d6",
+          "differsFromSeed": true,
+          "tile": [
+            2577,
+            3292,
+            1
+          ],
+          "questVarp161": 10,
+          "questFlagsVarp162": 1864883198,
+          "questPointsVarp101": 9
         }
       },
       "purchases": [
@@ -1473,20 +1486,22 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 54,
       "latestState": {
-        "tick": 6,
+        "tick": 535,
         "tile": [
-          2150,
-          4602,
+          2577,
+          3292,
           1
         ],
-        "hp": 54,
-        "questPoints": 4,
-        "modalOpen": true,
+        "hp": 90,
+        "questPoints": 9,
+        "modalOpen": false,
         "dialogOpen": false
       },
       "latestInventory": {
         "127": 1,
         "149": 1,
+        "554": 30,
+        "560": 15,
         "590": 1,
         "841": 1,
         "882": 14,
@@ -1494,28 +1509,89 @@
         "954": 2,
         "960": 1,
         "995": 391,
+        "1315": 1,
+        "1409": 1,
         "1486": 1,
-        "1492": 1,
         "1494": 1,
+        "1495": 1,
         "1923": 2,
         "1925": 1,
-        "2327": 4,
-        "2331": 3
+        "2313": 7
       },
       "latestWallet": 391,
       "latestCoinProgress": {
         "target": 4290,
         "carried": 4291
       },
-      "healthRest": null,
-      "handoffs": {},
+      "healthRest": {
+        "kind": "phase",
+        "name": "upass-wait-for-health",
+        "hp": 89,
+        "minimum": 90,
+        "x": 2135,
+        "z": 4647,
+        "level": 1
+      },
+      "handoffs": {
+        "enter-iban-temple": {
+          "tick": 137,
+          "tile": [
+            2142,
+            4647,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "throw-doll-into-well": {
+          "tick": 320,
+          "tile": [
+            2482,
+            9607,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "leave-underground-pass": {
+          "tick": 376,
+          "tile": [
+            2436,
+            3315,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
       "campFood": [],
       "paladinSupplies": [],
-      "finalState": null,
-      "finalJournal": null,
-      "rewards": {},
-      "questExitCode": null,
-      "verifiedComplete": false,
+      "finalState": {
+        "tick": 535,
+        "tile": [
+          2577,
+          3292,
+          1
+        ],
+        "hp": 90,
+        "questPoints": 9,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "finalJournal": "complete",
+      "rewards": {
+        "554": 30,
+        "560": 15,
+        "1409": 1
+      },
+      "questExitCode": "0",
+      "verifiedComplete": true,
       "failure": null
     },
     {
@@ -2363,8 +2439,8 @@
       "account": "upasswait4",
       "status": "quest",
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
-      "questCandidate": "889b8c9eb4ce131875ecefc5187e705b281d3ed3",
-      "profile": "upass-empty-recovery-4-3",
+      "questCandidate": "7f328db73def8df6833e9a746bb1199260294cae",
+      "profile": "upass-empty-recovery-4-4",
       "phase": "upass-preflight",
       "priorQuestAttempts": [
         {
@@ -2420,12 +2496,31 @@
           "exitCode": null,
           "failure": null,
           "state": null
+        },
+        {
+          "candidate": "889b8c9eb4ce131875ecefc5187e705b281d3ed3",
+          "startedUtc": "2026-12-05T18:28:33.972Z",
+          "finishedUtc": "2026-12-05T18:31:28.450Z",
+          "exitCode": null,
+          "failure": "Underground Pass needs 25 Hitpoints here. Restore health and resume.",
+          "state": {
+            "tick": 439,
+            "tile": [
+              2357,
+              9911,
+              0
+            ],
+            "hp": 5,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
         }
       ],
-      "recoveryCount": 4,
+      "recoveryCount": 5,
       "preparedStartedUtc": "2026-12-05T14:47:45.473Z",
       "preparedFinishedUtc": "2026-12-05T16:00:20.084Z",
-      "questStartedUtc": "2026-12-05T18:28:33.972Z",
+      "questStartedUtc": "2026-12-05T19:22:09.492Z",
       "questFinishedUtc": null,
       "emptyFixture": {
         "phase": "upass-prep-seeded",
@@ -2843,7 +2938,7 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T18:28:27.811412+00:00",
+          "modifiedUtc": "2026-12-05T19:22:04.408822+00:00",
           "sha256": "8a9e77e4b5a1fb1f8c0f0ca080aca0b3ba6a850286648eb4e4d682de37fa1b2f",
           "differsFromSeed": true,
           "tile": [
@@ -2900,7 +2995,7 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 63,
       "latestState": {
-        "tick": 8,
+        "tick": 7,
         "tile": [
           2345,
           9807,
@@ -2951,6 +3046,6 @@
   ],
   "verifiedEmptyBanks": 4,
   "verifiedPreparedSaves": 4,
-  "verifiedQuestCompletions": 2,
+  "verifiedQuestCompletions": 3,
   "uninterruptedEmptyBankCompletions": 0
 }
