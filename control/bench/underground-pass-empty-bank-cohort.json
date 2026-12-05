@@ -12,7 +12,7 @@
     "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
     "sdk/index.ts": "b436572527e90e24541ddad4fe4b2e91ed7381dfdc8127ce08b039bae44d5811"
   },
-  "capturedUtc": "2026-12-05T15:40:15.082609+00:00",
+  "capturedUtc": "2026-12-05T15:45:56.546804+00:00",
   "tickMs": 400,
   "runs": [
     {
@@ -502,12 +502,12 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T15:33:39.235297+00:00",
-          "sha256": "373f09e58a5c1d961a31cd6eb954caea3fee86721755b1c62bf986715be4818c",
+          "modifiedUtc": "2026-12-05T15:43:42.830353+00:00",
+          "sha256": "6984b7c86702ef67ea1b75a1879dc0fdda1d9c84f5edc5275915227a2dd5b4aa",
           "differsFromSeed": true,
           "tile": [
-            2386,
-            9677,
+            2385,
+            9685,
             0
           ],
           "questVarp161": 2,
@@ -559,13 +559,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 15,
       "latestState": {
-        "tick": 962,
+        "tick": 1819,
         "tile": [
           2385,
           9685,
           0
         ],
-        "hp": 17,
+        "hp": 35,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -842,13 +842,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 7931,
+        "tick": 8786,
         "tile": [
           2571,
           3384,
           0
         ],
-        "hp": 22,
+        "hp": 17,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -859,13 +859,13 @@
         "882": 15,
         "952": 1,
         "954": 3,
-        "995": 3694,
+        "995": 4078,
         "1891": 10,
         "1901": 1,
         "1925": 1,
         "2309": 3
       },
-      "latestWallet": 3694,
+      "latestWallet": 4078,
       "latestCoinProgress": {
         "target": 4290,
         "carried": 1657
@@ -1346,12 +1346,12 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T15:31:22.705360+00:00",
-          "sha256": "f1318eeeb699885fabc0f1b3b443ec8384020583f8b97c3a5f77cdd8dd7060d6",
+          "modifiedUtc": "2026-12-05T15:41:26.034664+00:00",
+          "sha256": "74e6cb790e87c44018e136d2acc1e90725e1fa59cc9958a00d813dcd8047e7fe",
           "differsFromSeed": true,
           "tile": [
-            2385,
-            9685,
+            2416,
+            9698,
             0
           ],
           "questVarp161": 2,
@@ -1403,13 +1403,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 28,
       "latestState": {
-        "tick": 1309,
+        "tick": 2118,
         "tile": [
-          2416,
-          9698,
+          2454,
+          9681,
           0
         ],
-        "hp": 36,
+        "hp": 37,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1422,10 +1422,6 @@
         "960": 1,
         "995": 407,
         "1315": 1,
-        "1481": 1,
-        "1482": 1,
-        "1483": 1,
-        "1484": 1,
         "1925": 1
       },
       "latestWallet": 407,
@@ -1435,7 +1431,20 @@
         "gained": 50,
         "message": "Pickpocketed Knight of Ardougne"
       },
-      "handoffs": {},
+      "handoffs": {
+        "burn-orb": {
+          "tick": 1889,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 33,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
       "finalState": null,
       "finalJournal": null,
       "rewards": {},
@@ -1687,13 +1696,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 7875,
+        "tick": 8728,
         "tile": [
-          3018,
+          3016,
           3236,
           0
         ],
-        "hp": 32,
+        "hp": 24,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1704,13 +1713,13 @@
         "882": 15,
         "952": 1,
         "954": 3,
-        "995": 2939,
+        "995": 3434,
         "1891": 8,
         "1901": 1,
         "1925": 1,
         "2309": 5
       },
-      "latestWallet": 2939,
+      "latestWallet": 3434,
       "latestCoinProgress": {
         "target": 4290,
         "carried": 1007
