@@ -12,16 +12,16 @@
     "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
     "sdk/index.ts": "b436572527e90e24541ddad4fe4b2e91ed7381dfdc8127ce08b039bae44d5811"
   },
-  "capturedUtc": "2026-12-05T16:00:28.289848+00:00",
+  "capturedUtc": "2026-12-05T16:05:25.399981+00:00",
   "tickMs": 400,
   "runs": [
     {
       "account": "upasswait1",
       "status": "quest",
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
-      "questCandidate": "5bfff4954b769b4e0c24f479f7dfa47e5088360f",
-      "profile": "upass-empty-recovery-1-3",
-      "phase": "upass-unicorn",
+      "questCandidate": "e221b0f8461a648a4aa3ac46584d8f011c8ab906",
+      "profile": "upass-empty-recovery-1-4",
+      "phase": "upass-paladin-crests",
       "priorQuestAttempts": [
         {
           "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
@@ -79,12 +79,31 @@
             "modalOpen": false,
             "dialogOpen": false
           }
+        },
+        {
+          "candidate": "5bfff4954b769b4e0c24f479f7dfa47e5088360f",
+          "startedUtc": "2026-12-05T15:33:47.400Z",
+          "finishedUtc": "2026-12-05T16:03:31.280Z",
+          "exitCode": "1",
+          "failure": "Underground Pass needs 25 Hitpoints here. Restore health and resume.",
+          "state": {
+            "tick": 4461,
+            "tile": [
+              2421,
+              9721,
+              0
+            ],
+            "hp": 23,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
         }
       ],
-      "recoveryCount": 3,
+      "recoveryCount": 4,
       "preparedStartedUtc": "2026-12-05T14:47:10.467Z",
       "preparedFinishedUtc": "2026-12-05T15:13:08.592Z",
-      "questStartedUtc": "2026-12-05T15:33:47.400Z",
+      "questStartedUtc": "2026-12-05T16:04:26.708Z",
       "questFinishedUtc": null,
       "emptyFixture": {
         "phase": "upass-prep-seeded",
@@ -502,16 +521,16 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T15:53:42.834152+00:00",
-          "sha256": "4bf3958dd536627cb92eb26be546bf7479f3e50df16cece407a2d224855aefb9",
+          "modifiedUtc": "2026-12-05T16:04:20.594325+00:00",
+          "sha256": "b74f0bf6ed3072e0fde6c0d8c7531565a1f7834818ac9b514d3ee9e1e1d01d1e",
           "differsFromSeed": true,
           "tile": [
-            2416,
-            9698,
+            2421,
+            9721,
             0
           ],
-          "questVarp161": 2,
-          "questFlagsVarp162": 2277509120,
+          "questVarp161": 4,
+          "questFlagsVarp162": 2277513696,
           "questPointsVarp101": 4
         }
       },
@@ -557,29 +576,36 @@
         }
       ],
       "maximumMealsFromStalls": 14,
-      "minimumQuestHp": 15,
+      "minimumQuestHp": 23,
       "latestState": {
-        "tick": 4003,
+        "tick": 116,
         "tile": [
-          2380,
-          9646,
+          2425,
+          9719,
           0
         ],
-        "hp": 34,
+        "hp": 49,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
       },
       "latestInventory": {
-        "329": 2,
+        "123": 1,
+        "143": 1,
         "590": 1,
+        "841": 1,
         "882": 14,
         "952": 1,
         "954": 2,
         "960": 1,
         "995": 407,
-        "1315": 1,
+        "1486": 1,
+        "1487": 1,
+        "1488": 1,
+        "1923": 1,
         "1925": 1,
+        "2309": 1,
+        "2313": 2,
         "2327": 2
       },
       "latestWallet": 407,
@@ -589,44 +615,7 @@
         "gained": 50,
         "message": "Pickpocketed Knight of Ardougne"
       },
-      "handoffs": {
-        "burn-orb": {
-          "tick": 3286,
-          "tile": [
-            2454,
-            9681,
-            0
-          ],
-          "hp": 34,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "descend-first-well": {
-          "tick": 3946,
-          "tile": [
-            2423,
-            9660,
-            0
-          ],
-          "hp": 33,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "dig-through-mud": {
-          "tick": 3994,
-          "tile": [
-            2392,
-            9646,
-            0
-          ],
-          "hp": 34,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        }
-      },
+      "handoffs": {},
       "finalState": null,
       "finalJournal": null,
       "rewards": {},
@@ -638,14 +627,34 @@
       "account": "upasswait2",
       "status": "quest",
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
-      "questCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
-      "profile": "upass-empty-b2890b9-2",
+      "questCandidate": "e221b0f8461a648a4aa3ac46584d8f011c8ab906",
+      "profile": "upass-empty-recovery-2-1",
       "phase": "upass-unicorn",
-      "priorQuestAttempts": [],
-      "recoveryCount": 0,
+      "priorQuestAttempts": [
+        {
+          "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
+          "startedUtc": "2026-12-05T15:49:51.943Z",
+          "finishedUtc": "2026-12-05T16:02:42.921Z",
+          "exitCode": "1",
+          "failure": "Timed out fighting Sir Jerro.",
+          "state": {
+            "tick": 1930,
+            "tile": [
+              2423,
+              9722,
+              0
+            ],
+            "hp": 58,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        }
+      ],
+      "recoveryCount": 1,
       "preparedStartedUtc": "2026-12-05T14:47:22.469Z",
       "preparedFinishedUtc": "2026-12-05T15:49:49.899Z",
-      "questStartedUtc": "2026-12-05T15:49:51.943Z",
+      "questStartedUtc": "2026-12-05T16:03:12.981Z",
       "questFinishedUtc": null,
       "emptyFixture": {
         "phase": "upass-prep-seeded",
@@ -1063,7 +1072,7 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T15:57:18.038620+00:00",
+          "modifiedUtc": "2026-12-05T16:03:05.752160+00:00",
           "sha256": "e7d6f81bd2d62af4a83c1368bca33d133cc549f36b08b51bf873caee361af51d",
           "differsFromSeed": true,
           "tile": [
@@ -1120,13 +1129,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 16,
       "latestState": {
-        "tick": 1591,
+        "tick": 332,
         "tile": [
-          2372,
-          9675,
+          2374,
+          9638,
           0
         ],
-        "hp": 36,
+        "hp": 35,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1140,7 +1149,6 @@
         "960": 1,
         "995": 391,
         "1315": 1,
-        "1486": 1,
         "1895": 4,
         "1901": 1,
         "1925": 1,
@@ -1152,56 +1160,8 @@
         "carried": 4291
       },
       "handoffs": {
-        "cave-entrance": {
-          "tick": 605,
-          "tile": [
-            2494,
-            9716,
-            0
-          ],
-          "hp": 66,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "fire-at-bridge": {
-          "tick": 752,
-          "tile": [
-            2442,
-            9716,
-            0
-          ],
-          "hp": 68,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "swamp-rope": {
-          "tick": 803,
-          "tile": [
-            2466,
-            9699,
-            0
-          ],
-          "hp": 68,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "portcullis": {
-          "tick": 957,
-          "tile": [
-            2464,
-            9676,
-            0
-          ],
-          "hp": 40,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
         "burn-orb": {
-          "tick": 1289,
+          "tick": 197,
           "tile": [
             2454,
             9681,
@@ -1213,7 +1173,7 @@
           "dialogOpen": false
         },
         "descend-first-well": {
-          "tick": 1347,
+          "tick": 257,
           "tile": [
             2423,
             9660,
@@ -1225,73 +1185,25 @@
           "dialogOpen": false
         },
         "dig-through-mud": {
-          "tick": 1395,
+          "tick": 305,
           "tile": [
             2392,
             9646,
             0
           ],
-          "hp": 34,
+          "hp": 35,
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
         },
         "rat-pit-ledge": {
-          "tick": 1414,
+          "tick": 324,
           "tile": [
             2374,
             9638,
             0
           ],
           "hp": 35,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "unicorn-cage-pipe": {
-          "tick": 1502,
-          "tile": [
-            2412,
-            9605,
-            0
-          ],
-          "hp": 35,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "move-unicorn-boulder": {
-          "tick": 1552,
-          "tile": [
-            2373,
-            9595,
-            0
-          ],
-          "hp": 36,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "recover-unicorn-horn": {
-          "tick": 1579,
-          "tile": [
-            2370,
-            9604,
-            0
-          ],
-          "hp": 36,
-          "questPoints": 4,
-          "modalOpen": false,
-          "dialogOpen": false
-        },
-        "unicorn-tunnel": {
-          "tick": 1586,
-          "tile": [
-            2371,
-            9666,
-            0
-          ],
-          "hp": 36,
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
@@ -1310,7 +1222,7 @@
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "questCandidate": "e221b0f8461a648a4aa3ac46584d8f011c8ab906",
       "profile": "upass-empty-recovery-3-4",
-      "phase": "upass-paladin-crests",
+      "phase": "upass-witch",
       "priorQuestAttempts": [
         {
           "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
@@ -1865,21 +1777,23 @@
         }
       ],
       "maximumMealsFromStalls": 14,
-      "minimumQuestHp": 59,
+      "minimumQuestHp": 42,
       "latestState": {
-        "tick": 257,
+        "tick": 1027,
         "tile": [
-          2423,
-          9718,
-          0
+          2155,
+          4582,
+          1
         ],
-        "hp": 61,
+        "hp": 56,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
       },
       "latestInventory": {
         "123": 1,
+        "127": 1,
+        "145": 1,
         "229": 1,
         "590": 1,
         "841": 1,
@@ -1889,12 +1803,13 @@
         "960": 1,
         "995": 407,
         "1486": 1,
-        "1487": 1,
-        "1488": 1,
+        "1492": 1,
+        "1494": 1,
+        "1923": 1,
         "1925": 1,
-        "2003": 1,
-        "2309": 2,
-        "2327": 4
+        "2293": 1,
+        "2313": 4,
+        "2327": 2
       },
       "latestWallet": 407,
       "latestCoinProgress": {
@@ -1903,7 +1818,92 @@
         "gained": 50,
         "message": "Pickpocketed Knight of Ardougne"
       },
-      "handoffs": {},
+      "handoffs": {
+        "feed-blood-well": {
+          "tick": 574,
+          "tile": [
+            2375,
+            9719,
+            0
+          ],
+          "hp": 51,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "cavern-door": {
+          "tick": 582,
+          "tile": [
+            2173,
+            4725,
+            1
+          ],
+          "hp": 51,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "dwarf-camp-tunnel": {
+          "tick": 698,
+          "tile": [
+            2336,
+            9794,
+            0
+          ],
+          "hp": 52,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "pick-up-cat": {
+          "tick": 905,
+          "tile": [
+            2131,
+            4602,
+            1
+          ],
+          "hp": 55,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "return-cat": {
+          "tick": 959,
+          "tile": [
+            2158,
+            4567,
+            1
+          ],
+          "hp": 55,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "search-witch-chest": {
+          "tick": 987,
+          "tile": [
+            2157,
+            4565,
+            1
+          ],
+          "hp": 55,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "witch-door-clear": {
+          "tick": 1014,
+          "tile": [
+            2156,
+            4570,
+            1
+          ],
+          "hp": 56,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
       "finalState": null,
       "finalJournal": null,
       "rewards": {},
@@ -1915,14 +1915,34 @@
       "account": "upasswait4",
       "status": "quest",
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
-      "questCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
-      "profile": "upass-empty-b2890b9-4",
-      "phase": "upass-preflight",
-      "priorQuestAttempts": [],
-      "recoveryCount": 0,
+      "questCandidate": "e221b0f8461a648a4aa3ac46584d8f011c8ab906",
+      "profile": "upass-empty-recovery-4-1",
+      "phase": "upass-trap-grid",
+      "priorQuestAttempts": [
+        {
+          "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
+          "startedUtc": "2026-12-05T16:00:21.126Z",
+          "finishedUtc": "2026-12-05T16:01:19.249Z",
+          "exitCode": "1",
+          "failure": "Underground Pass needs 59 Hitpoints here. Restore health and resume.",
+          "state": {
+            "tick": 146,
+            "tile": [
+              2656,
+              3313,
+              0
+            ],
+            "hp": 54,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        }
+      ],
+      "recoveryCount": 1,
       "preparedStartedUtc": "2026-12-05T14:47:45.473Z",
       "preparedFinishedUtc": "2026-12-05T16:00:20.084Z",
-      "questStartedUtc": "2026-12-05T16:00:21.126Z",
+      "questStartedUtc": "2026-12-05T16:02:01.540Z",
       "questFinishedUtc": null,
       "emptyFixture": {
         "phase": "upass-prep-seeded",
@@ -2340,8 +2360,8 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T16:00:19.354400+00:00",
-          "sha256": "31db84b2f970f55971cd4955e450e87356ab5d6d52a2df584ed8d69d26bc9c2e",
+          "modifiedUtc": "2026-12-05T16:01:54.396005+00:00",
+          "sha256": "a8b73c07f39b1c1c056344dea16a0e3c3bd8454ee42227bf04b82a2a911ede76",
           "differsFromSeed": true,
           "tile": [
             2584,
@@ -2395,39 +2415,75 @@
         }
       ],
       "maximumMealsFromStalls": 14,
-      "minimumQuestHp": 33,
+      "minimumQuestHp": 22,
       "latestState": {
-        "tick": 18,
+        "tick": 509,
         "tile": [
-          2602,
-          3296,
+          2477,
+          9676,
           0
         ],
-        "hp": 33,
+        "hp": 35,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
       },
       "latestInventory": {
         "590": 1,
-        "841": 1,
-        "882": 15,
+        "882": 14,
         "952": 1,
-        "954": 3,
+        "954": 2,
+        "960": 1,
         "995": 392,
         "1315": 1,
-        "1891": 2,
-        "1893": 6,
+        "1893": 8,
         "1901": 1,
         "1925": 1,
-        "2309": 5
+        "2309": 4
       },
       "latestWallet": 392,
       "latestCoinProgress": {
         "target": 4290,
         "carried": 4292
       },
-      "handoffs": {},
+      "handoffs": {
+        "cave-entrance": {
+          "tick": 244,
+          "tile": [
+            2494,
+            9716,
+            0
+          ],
+          "hp": 35,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "fire-at-bridge": {
+          "tick": 385,
+          "tile": [
+            2442,
+            9716,
+            0
+          ],
+          "hp": 36,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "swamp-rope": {
+          "tick": 436,
+          "tile": [
+            2466,
+            9699,
+            0
+          ],
+          "hp": 37,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
       "finalState": null,
       "finalJournal": null,
       "rewards": {},
