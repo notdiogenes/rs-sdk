@@ -596,6 +596,7 @@ async function dollBlood(ctx: QuestContext) {
             'Could not descend to Kalrag.');
     }
     const atKalrag: Tile = [2356, 9911];
+    await boostCavernAttack(ctx, 997);
     await walk(ctx, ...atKalrag, 3);
     const tick = ctx.sdk.getState()!.tick;
     const won = () => ctx.sdk.getState()!.gameMessages.some(message => message.tick > tick && /it smells horrific/i.test(message.text));
@@ -624,21 +625,10 @@ async function dollShadow(ctx: QuestContext) {
         ];
         for (const [id, tile, amulet] of demons) {
             if (held(ctx, amulet)) continue;
-            const minHp = Math.min(position(ctx).maxHp - 5, 83);
-            if (campMealCount(ctx) < 8 || position(ctx).hp < minHp - 10) {
-                await replenishCampFood(ctx, { meals: 11, minHp });
-            }
+            await prepareCavernFight(ctx);
             await makeRoom(ctx, 1);
             await cavernWalk(ctx, tile);
-            const attack = ctx.sdk.getSkill('Attack');
-            if (attack && attack.level < attack.baseLevel + 5) {
-                const potion = ctx.sdk.findInventoryItem(/^(?:super )?attack(?: potion)?\([1-4]\)$/i);
-                if (potion) {
-                    const result = await ctx.bot.eatFood(potion);
-                    auditEvent('check', 'upass-demon-attack-boost', { id, message: result.message,
-                        before: attack.level, after: ctx.sdk.getSkill('Attack')?.level });
-                }
-            }
+            await boostCavernAttack(ctx, id);
             await fightPassNpc(ctx, id, tile, [amulet]);
         }
         await cavernWalk(ctx, [2136, 4577]);
@@ -688,6 +678,25 @@ function campMealCount({ sdk }: QuestContext) {
     return sdk.getInventory().filter(item => food.test(item.name)).length;
 }
 
+async function prepareCavernFight(ctx: QuestContext) {
+    const minHp = Math.min(position(ctx).maxHp - 5, 83);
+    if (campMealCount(ctx) < 8 || position(ctx).hp < minHp - 10) {
+        await replenishCampFood(ctx, { meals: 11, minHp });
+    }
+}
+
+async function boostCavernAttack(ctx: QuestContext, id: number) {
+    const { sdk, bot } = ctx;
+    const attack = sdk.getSkill('Attack');
+    if (!attack || attack.level >= attack.baseLevel + 5) return;
+    const potion = sdk.findInventoryItem(/^super attack\([1-4]\)$/i) ??
+        sdk.findInventoryItem(/^attack potion\([1-4]\)$/i);
+    if (!potion) return;
+    const result = await bot.eatFood(potion);
+    auditEvent('check', 'upass-cavern-attack-boost', { id, message: result.message,
+        before: attack.level, after: sdk.getSkill('Attack')?.level });
+}
+
 async function replenishCampFood(ctx: QuestContext, { meals = 8, minHp = 9 } = {}) {
     await dwarfCamp(ctx);
     questPhase('upass-camp-food', 'Replenishing food in the dwarf camp');
@@ -730,7 +739,7 @@ async function prepareDoll(ctx: QuestContext) {
     }
     if (!components.ashes.test(current)) await dollAshes(ctx);
     if (!components.blood.test(current)) {
-        if (campMealCount(ctx) < 4) await replenishCampFood(ctx);
+        await prepareCavernFight(ctx);
         await dollBlood(ctx);
     }
     if (!components.dove.test(current)) await dollDove(ctx);
