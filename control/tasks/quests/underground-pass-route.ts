@@ -62,12 +62,17 @@ async function restForHealth(ctx: QuestContext, minimum: number) {
     checkRestingTile();
     const prayer = sdk.getPrayerState();
     const rapidHeal = PRAYER_INDICES.rapid_heal;
-    const enabled = !!(prayer && prayer.prayerPoints > 0 && prayer.prayerLevel >= 22 &&
+    const prayerReserve = 25;
+    const enabled = !!(prayer && prayer.prayerPoints > prayerReserve && prayer.prayerLevel >= 22 &&
         !prayer.activePrayers[rapidHeal] && (await bot.activatePrayer('rapid_heal')).success);
     try {
         let polls = 0;
         while (checkRestingTile().hp < minimum) {
             const before = position(ctx).hp;
+            const currentPrayer = sdk.getPrayerState();
+            if (enabled && currentPrayer?.activePrayers[rapidHeal] && currentPrayer.prayerPoints <= prayerReserve) {
+                await bot.deactivatePrayer('rapid_heal');
+            }
             if (polls++ % 20 === 0) {
                 questPhase('upass-wait-for-health', { hp: before, minimum, x, z, level },
                     `Recovering Hitpoints for the Underground Pass (${before}/${minimum})`);

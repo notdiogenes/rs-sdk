@@ -51,7 +51,8 @@ export async function toolkitLoc(ctx: QuestContext, x: number, z: number, ids: r
     return loc;
 }
 
-export async function toolkitFight(ctx: QuestContext, target: NearbyNpc, done: () => boolean = () => false) {
+export async function toolkitFight(ctx: QuestContext, target: NearbyNpc, done: () => boolean = () => false,
+    meals = questFood) {
     const { bot, sdk } = ctx;
     const life = sdk.getState()?.player?.lifeId;
     const end = Date.now() + 90_000;
@@ -61,7 +62,7 @@ export async function toolkitFight(ctx: QuestContext, target: NearbyNpc, done: (
         if (!player || player.isDead || player.lifeId !== life) throw new Error(`Lost the fight with ${target.name}.`);
         const npc = state?.nearbyNpcs.find(entry => entry.index === target.index && entry.id === target.id);
         if (!npc || npc.hp === 0) return;
-        const food = sdk.findInventoryItem(questFood);
+        const food = sdk.findInventoryItem(meals);
         if (food && player.hp <= player.maxHp * 0.55) {
             const eaten = await bot.eatFood(food);
             if (!eaten.success) throw new Error(eaten.message);

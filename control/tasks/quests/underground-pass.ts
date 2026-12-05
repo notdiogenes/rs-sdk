@@ -326,7 +326,7 @@ export async function fightPassNpc(ctx: QuestContext, npcId: number, tile: Tile,
         respawnPolls = 0;
         attempts++;
         await recoverHealth(ctx, Math.min(position(ctx).maxHp, npcId === 1002 ? 10 : 25));
-        await withQuestProtection(ctx, ['protect_from_melee'], () => toolkitFight(ctx, target, won));
+        await withQuestProtection(ctx, ['protect_from_melee'], () => toolkitFight(ctx, target, won, food));
         await sdk.waitForTicks(5);
         for (const id of drops) {
             if (held(ctx, id)) continue;
@@ -447,11 +447,29 @@ async function middlePass(ctx: QuestContext, sealsOffered: boolean) {
     const paladins: readonly [number, Tile, number][] = [
         [988, [2424, 9721], 1488], [989, [2422, 9718], 1489], [990, [2426, 9718], 1490],
     ];
-    for (const [id, tile, badge] of paladins) {
-        if (!held(ctx, badge)) {
-            await walk(ctx, ...tile, 3);
-            await fightPassNpc(ctx, id, tile, [badge]);
+    const meals = () => ctx.sdk.getInventory().filter(item => food.test(item.name)).length;
+    const prayerPoints = () => ctx.sdk.getPrayerState()?.prayerPoints ?? 0;
+    if (paladins.some(([, , badge]) => !held(ctx, badge)) && (meals() < 6 || prayerPoints() < 15)) {
+        await walk(ctx, 2424, 9721, 3);
+        const jerro = ctx.sdk.getNearbyNpcs().find(npc => npc.id === 988 && npc.hp !== 0 && npc.reachable !== false);
+        if (jerro && !position(ctx).combat.inCombat) {
+            await makeRoom(ctx, 7);
+            const before = meals();
+            await talkAt(ctx, 2424, 9721, /^Sir Jerro$/i, [], 12_000);
+            auditEvent('check', 'upass-jerro-supplies', { before, meals: meals(), state: auditFrame(ctx.sdk.getState()) });
         }
+    }
+    for (const [id, tile, badge] of paladins) {
+        if (held(ctx, badge)) continue;
+        await walk(ctx, ...tile, 3);
+        if (prayerPoints() < 15) {
+            const potion = [143, 141, 139, 2434].map(item => held(ctx, item)).find(Boolean);
+            if (potion) await ctx.bot.eatFood(potion);
+        }
+        if (meals() < 4 && !position(ctx).combat.inCombat) {
+            await recoverHealth(ctx, Math.min(position(ctx).maxHp, 65), { waitForRegeneration: true });
+        }
+        await fightPassNpc(ctx, id, tile, [badge]);
     }
     // A prior run may already have offered the horn. The other offerings are safe to repeat.
     await exactWalk(ctx, [2375, 9719]);
@@ -658,7 +676,7 @@ async function reachIbanWell(ctx: QuestContext) {
     if (position(ctx).worldX > west[0]) {
         await shortWalk(ctx, east);
         for (let attempt = 0; attempt < 8 && !at(ctx, west); attempt++) {
-            await recoverHealth(ctx, position(ctx).maxHp);
+            await recoverHealth(ctx, position(ctx).maxHp, { waitForRegeneration: true });
             // Run through the bolt area and return to the nearer edge on a stalled crossing.
             const before = auditFrame(ctx.sdk.getState());
             const start = ctx.sdk.getState()!.tick;
@@ -688,7 +706,7 @@ async function reachIbanWell(ctx: QuestContext) {
     }
     requireEffect(position(ctx).worldX <= west[0], 'Could not cross Iban’s bolt area from the east edge.');
     await shortWalk(ctx, wellSide);
-    await recoverHealth(ctx, position(ctx).maxHp);
+    await recoverHealth(ctx, position(ctx).maxHp, { waitForRegeneration: true });
     await makeRoom(ctx, 2);
 }
 
@@ -709,8 +727,8 @@ async function defeatIban(ctx: QuestContext) {
             const result = await ctx.bot.unequipItem(slot);
             requireEffect(!worn(ctx, slot.id), result.message);
         }
-        await recoverHealth(ctx, position(ctx).maxHp);
         await exactWalk(ctx, [2145, 4647]);
+        await recoverHealth(ctx, position(ctx).maxHp, { waitForRegeneration: true });
         requireEffect(await loc(ctx, 'enter-iban-temple', [2143, 4647, 3334], inside, { timeout: 12_000 }),
             'Iban’s temple did not admit the player wearing only the Zamorak robes.');
     }

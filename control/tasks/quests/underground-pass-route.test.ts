@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test';
+import type { NearbyNpc } from '../../../sdk/types';
+import { toolkitFight } from './toolkit-quest';
 import type { QuestContext } from './shared';
-import { crossGrid, effect, recoverHealth } from './underground-pass-route';
+import { crossGrid, effect, food, recoverHealth } from './underground-pass-route';
 import { fightPassNpc } from './underground-pass';
 import { prepareUndergroundPass } from './underground-pass-supplies';
 
@@ -165,4 +167,28 @@ test('orb recovery waits through the trap damage cooldown and natural healing', 
 
     expect(tick).toBe(400);
     expect(player.hp).toBe(47);
+});
+
+test('Underground Pass combat eats the meat pie carried from the cave', async () => {
+    const pie = { id: 2327, name: 'Meat pie' };
+    const npc = { id: 989, index: 42, name: 'Sir Carl', hp: 50 } as NearbyNpc;
+    const player = { lifeId: 1, hp: 18, maxHp: 90, combat: { inCombat: true } };
+    let ate = false;
+    const ctx = {
+        sdk: {
+            getState: () => ({ player, nearbyNpcs: [npc] }),
+            findInventoryItem: (meals: RegExp) => meals.test(pie.name) ? pie : null,
+            async waitForTicks() { if (!ate) throw new Error('The player skipped their meat pie.'); },
+        },
+        bot: {
+            async eatFood(item: typeof pie) {
+                expect(item).toBe(pie);
+                ate = true;
+                return { success: true, message: 'Ate meat pie' };
+            },
+        },
+    } as unknown as QuestContext;
+
+    await toolkitFight(ctx, npc, () => ate, food);
+    expect(ate).toBe(true);
 });
