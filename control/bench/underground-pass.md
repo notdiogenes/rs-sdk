@@ -59,7 +59,27 @@ The first pair in the table and both replacements started fresh with the same st
 
 Uninterrupted stocked completions were **3/4**. The witch’s doorway cleared on **3/3** runs that reached it, and **3/3** temple entrants escaped. Each successful exit was checked again with the client still connected. [Cohort evidence](underground-pass-recovery-cohort.json)
 
+## Dialogue and crossing cohort
+
+Candidate `789901745495abe3f0bddbc64e71b5616cc63b96` re-reads the current dialogue after a guarded Continue click is rejected and waits through the pending page transition. During movement handoffs, the route waits for the observed result within the action deadline. Both earlier drawbridge interruptions recorded a successful hit on the guide rope, followed by a tick timeout during the forced movement. The [cohort record](underground-pass-dialogue-cohort.json) includes those snapshots and the four fresh stocked accounts on the updated candidate.
+
+## Empty-bank preparation
+
+The [preparation leg](underground-pass-preparation.ts) seeds an untouched Underground Pass profile in East Ardougne with Plague City and Biohazard complete. The baseline is 85 Attack, Strength, Defence, and Agility, 90 Hitpoints, 70 Ranged and Thieving, and 65 Prayer. The script opens the live bank to confirm it is empty, then acquires the kit and ends at the normal quest start tile with the journal still untouched.
+
+```bash
+bun control/bench/underground-pass-preparation.ts seed <account> <save-profile>
+# Start a local world with that save profile and connect the account.
+RS_ACTIVITY_AUDIT=1 bun --env-file=bots/<account>/bot.env control/bench/underground-pass-preparation.ts start <account>
+# Reconnect after logout to verify the saved loadout.
+RS_ACTIVITY_AUDIT=1 bun --env-file=bots/<account>/bot.env control/bench/underground-pass-preparation.ts verify <account>
+```
+
+The handoff requires a shortbow, at least 15 bronze arrows and 3 ropes, a tinderbox, a spade, a bucket, an approved melee weapon, 14 meals, and at least 30 Hitpoints. The [cohort record](underground-pass-dialogue-cohort.json) includes the empty-bank check and preparation results.
+
 ## Checks
+
+- On candidate `7899017`, all 105 quest tests passed, including the guarded Continue and forced crossing regressions.
 
 - On recovery candidate `7444f54`, both type checks and all 102 quest tests passed. The full check against the local engine reported 767 passes and one failure in the Fleet Desk Unix socket test with `EPERM`.
 - `bun test control/tasks/quests` returned 102 passes.
