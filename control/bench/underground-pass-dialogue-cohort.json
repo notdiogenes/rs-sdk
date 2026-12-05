@@ -138,7 +138,7 @@
     "control/tasks/quests/underground-pass-supplies.ts": "f30ac7e428a482474b4e7bb5678461f5b6ea877c079f2439248eeec2e9ea2f6c",
     "control/tasks/quests/shared.ts": "b460d1c169547fdba5d8dab513be812e469c632429a026ee799236a991e58883"
   },
-  "capturedUtc": "2026-12-05T14:07:03.399920+00:00",
+  "capturedUtc": "2026-12-05T14:09:56.099508+00:00",
   "drawbridgeCrossings": 4,
   "uninterruptedCompletions": 0,
   "priorCandidate": "0f23f4d3f01643891c2b057b3c4140e2b9fb8fe0",
@@ -1474,21 +1474,21 @@
   "preparation": {
     "account": "upassprep",
     "candidate": "c47a62016766c02409cd52f5df19a4605b2f142d",
-    "status": "running",
+    "status": "failed",
     "phase": "upass-market-coins",
     "latestState": {
-      "tick": 3381,
+      "tick": 3473,
       "tile": [
-        2658,
-        3313,
+        2661,
+        3303,
         0
       ],
-      "hp": 63,
+      "hp": 58,
       "questPoints": 4,
       "modalOpen": false,
-      "dialogOpen": false
+      "dialogOpen": true
     },
-    "maximumMarketCoins": 1207,
+    "maximumMarketCoins": 1607,
     "verifiedFacts": {
       "upass-prep-seeded": {
         "phase": "upass-prep-seeded",
@@ -1714,8 +1714,8 @@
       }
     ],
     "maximumMealsFromStalls": 14,
-    "failure": null,
-    "exitCode": null,
+    "failure": "Script timeout after 1800000ms",
+    "exitCode": "1",
     "startUtc": "2026-12-05T13:37:39.239Z",
     "finishUtc": null,
     "sha256": {
@@ -1726,20 +1726,35 @@
   },
   "preparationResume": {
     "account": "upassprep",
-    "candidate": null,
-    "status": "waiting",
+    "candidate": "c7e9e60a17b43b8cf668dfd26c582e9527b4516b",
+    "status": "running",
     "phase": null,
-    "latestState": null,
-    "maximumMarketCoins": 0,
+    "latestState": {
+      "tick": 291,
+      "tile": [
+        2640,
+        3335,
+        0
+      ],
+      "hp": 60,
+      "questPoints": 4,
+      "modalOpen": false,
+      "dialogOpen": false
+    },
+    "maximumMarketCoins": 1607,
     "verifiedFacts": {},
     "purchases": [],
     "groundPickups": [],
     "maximumMealsFromStalls": 0,
     "failure": null,
     "exitCode": null,
-    "startUtc": null,
+    "startUtc": "2026-12-05T14:07:59.557Z",
     "finishUtc": null,
-    "sha256": {}
+    "sha256": {
+      "control/bench/underground-pass-preparation.ts": "59f7840fb8c9f845e5b60462786807dc74312a9e957ca1f2333580daaa4ee7c2",
+      "control/tasks/quests/underground-pass-supplies.ts": "a71ea0bd021aabb5cf1f4764808c049c931ddfb9e57bdabe5faa4e75ac35001d",
+      "control/tasks/quests/shared.ts": "b460d1c169547fdba5d8dab513be812e469c632429a026ee799236a991e58883"
+    }
   },
   "paladinReplay": {
     "account": "upasspal1",
@@ -1758,21 +1773,50 @@
       "dialogOpen": false
     },
     "latestState": {
-      "tick": 84,
+      "tick": 515,
       "tile": [
-        2373,
-        9595,
-        0
+        2173,
+        4725,
+        1
       ],
-      "hp": 47,
+      "hp": 72,
       "questPoints": 4,
-      "modalOpen": false,
+      "modalOpen": true,
       "dialogOpen": false
     },
-    "phase": "upass-unicorn",
-    "handoffs": {},
+    "phase": "upass-doll",
+    "handoffs": {
+      "upass-feed-blood-well": {
+        "tick": 499,
+        "tile": [
+          2375,
+          9719,
+          0
+        ],
+        "hp": 71,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "upass-cavern-door": {
+        "tick": 507,
+        "tile": [
+          2173,
+          4725,
+          1
+        ],
+        "hp": 72,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      }
+    },
     "fixtureSha256": "c36b27fe368f6add3d1e77fbcfb2466dfb39626c41bf01ddb19837f30d640f90",
-    "paladinDrops": [],
+    "paladinDrops": [
+      1488,
+      1489,
+      1490
+    ],
     "opponentWaits": [],
     "outcome": null,
     "message": null,
@@ -1789,13 +1833,13 @@
       "startUtc": "2026-12-05T13:51:05.233Z",
       "phase": "upass-witch",
       "latestState": {
-        "tick": 2320,
+        "tick": 2753,
         "tile": [
-          2320,
-          9815,
+          2326,
+          9891,
           0
         ],
-        "hp": 76,
+        "hp": 81,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -2100,6 +2144,54 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "fill-dwarf-brew": {
+          "tick": 2388,
+          "tile": [
+            2326,
+            9799,
+            0
+          ],
+          "hp": 77,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "pour-dwarf-brew": {
+          "tick": 2424,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 77,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "light-iban-tomb": {
+          "tick": 2432,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 77,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "spider-tunnel": {
+          "tick": 2592,
+          "tile": [
+            2305,
+            9915,
+            0
+          ],
+          "hp": 79,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "ibanBoltCrossings": [],
@@ -2145,9 +2237,12 @@
       "combatDefeats": {
         "Sir Jerro": 1548,
         "Sir Carl": 1621,
-        "Sir Harry": 1698
+        "Sir Harry": 1698,
+        "Kalrag": 2696
       },
-      "dollJournalConfirmations": [],
+      "dollJournalConfirmations": [
+        "ashes"
+      ],
       "nilhoofJournalConfirmation": {
         "text": "t three crests and a creature's remains. After 'feeding' crests and a horn to the well I was able to pass through the double doors that lead to a huge cavern. I have seen Koftik again, I fear for his sanity. In his raving he did mention dwarfs that live in the south of this cavern. I have met some dwarfs living here, the group leader said to seek Iban's advisor: a witch living on a platform above.",
         "after": null
@@ -2155,7 +2250,7 @@
       "minimumObservedHp": 16,
       "gridRecoveries": 5,
       "dialogueRetries": [],
-      "lastInventoryTick": 2303,
+      "lastInventoryTick": 2707,
       "sharksAtLastInventory": 6,
       "actualOffsetSeconds": 0,
       "initial": {
@@ -2790,13 +2885,13 @@
       "startUtc": "2026-12-05T13:53:05.517Z",
       "phase": "upass-witch",
       "latestState": {
-        "tick": 2312,
+        "tick": 2745,
         "tile": [
-          2158,
-          4566,
+          2116,
+          4718,
           1
         ],
-        "hp": 56,
+        "hp": 61,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -3043,13 +3138,13 @@
           "dialogOpen": false
         },
         "dwarf-camp-tunnel": {
-          "tick": 2057,
+          "tick": 2428,
           "tile": [
             2336,
             9794,
             0
           ],
-          "hp": 54,
+          "hp": 58,
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
@@ -3062,6 +3157,78 @@
             1
           ],
           "hp": 56,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "return-cat": {
+          "tick": 2317,
+          "tile": [
+            2158,
+            4567,
+            1
+          ],
+          "hp": 57,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "search-witch-chest": {
+          "tick": 2346,
+          "tile": [
+            2157,
+            4565,
+            1
+          ],
+          "hp": 57,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "witch-door-clear": {
+          "tick": 2374,
+          "tile": [
+            2156,
+            4570,
+            1
+          ],
+          "hp": 57,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "fill-dwarf-brew": {
+          "tick": 2554,
+          "tile": [
+            2326,
+            9799,
+            0
+          ],
+          "hp": 59,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "pour-dwarf-brew": {
+          "tick": 2590,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 59,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "light-iban-tomb": {
+          "tick": 2598,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 59,
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
@@ -3112,7 +3279,9 @@
         "Sir Carl": 1775,
         "Sir Harry": 1867
       },
-      "dollJournalConfirmations": [],
+      "dollJournalConfirmations": [
+        "ashes"
+      ],
       "nilhoofJournalConfirmation": {
         "text": "t three crests and a creature's remains. After 'feeding' crests and a horn to the well I was able to pass through the double doors that lead to a huge cavern. I have seen Koftik again, I fear for his sanity. In his raving he did mention dwarfs that live in the south of this cavern. I have met some dwarfs living here, the group leader said to seek Iban's advisor: a witch living on a platform above.",
         "after": null
@@ -3120,7 +3289,7 @@
       "minimumObservedHp": 17,
       "gridRecoveries": 2,
       "dialogueRetries": [],
-      "lastInventoryTick": 2299,
+      "lastInventoryTick": 2706,
       "sharksAtLastInventory": 9,
       "actualOffsetSeconds": 120,
       "initial": {
@@ -3198,13 +3367,13 @@
       "startUtc": "2026-12-05T13:54:05.624Z",
       "phase": "upass-witch",
       "latestState": {
-        "tick": 2311,
+        "tick": 2740,
         "tile": [
-          2328,
-          9813,
+          2325,
+          9801,
           0
         ],
-        "hp": 73,
+        "hp": 77,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -3451,13 +3620,73 @@
           "dialogOpen": false
         },
         "dwarf-camp-tunnel": {
-          "tick": 2236,
+          "tick": 2613,
           "tile": [
             2336,
             9794,
             0
           ],
-          "hp": 72,
+          "hp": 76,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "pick-up-cat": {
+          "tick": 2449,
+          "tile": [
+            2131,
+            4603,
+            1
+          ],
+          "hp": 74,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "return-cat": {
+          "tick": 2504,
+          "tile": [
+            2158,
+            4567,
+            1
+          ],
+          "hp": 74,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "search-witch-chest": {
+          "tick": 2532,
+          "tile": [
+            2157,
+            4565,
+            1
+          ],
+          "hp": 75,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "witch-door-clear": {
+          "tick": 2559,
+          "tile": [
+            2156,
+            4570,
+            1
+          ],
+          "hp": 75,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "fill-dwarf-brew": {
+          "tick": 2739,
+          "tile": [
+            2326,
+            9799,
+            0
+          ],
+          "hp": 77,
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
@@ -3516,7 +3745,7 @@
       "minimumObservedHp": 17,
       "gridRecoveries": 5,
       "dialogueRetries": [],
-      "lastInventoryTick": 2296,
+      "lastInventoryTick": 2701,
       "sharksAtLastInventory": 6,
       "actualOffsetSeconds": 180,
       "initial": {

@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import type { QuestContext } from './shared';
 import { effect } from './underground-pass-route';
+import { fightPassNpc } from './underground-pass';
 
 test('a forced bridge crossing waits for the landing across gaps in tick updates', async () => {
     const player = { lifeId: 1, worldX: 2446, worldZ: 9721 };
@@ -31,4 +32,39 @@ test('a forced bridge crossing waits for the landing across gaps in tick updates
 
     expect(crossed).toBe(true);
     expect(shots).toBe(1);
+});
+
+test('a contested paladin drop can appear after the old combat-attempt budget', async () => {
+    const badge = { id: 1488, x: 2424, z: 9721 };
+    const player = { lifeId: 1, worldX: badge.x, worldZ: badge.z, level: 0 };
+    let pickedUp = false;
+    let tick = 0;
+    const state = () => ({ player, tick });
+    const ctx = {
+        sdk: {
+            getState: state,
+            getNearbyNpcs: () => [],
+            getEquipment: () => [{ id: 1333 }],
+            getInventory: () => pickedUp ? [badge] : [],
+            scanGroundItems: async () => tick >= 150 && !pickedUp ? [badge] : [],
+            waitForTicks: async (count: number) => { tick += count; },
+            async waitForCondition(predicate: () => boolean) {
+                expect(predicate()).toBe(true);
+                return state();
+            },
+        },
+        bot: {
+            walkTo: async () => ({ success: true }),
+            async pickupItem(item: typeof badge) {
+                expect(item).toBe(badge);
+                pickedUp = true;
+                return { success: true, message: 'Picked up badge' };
+            },
+        },
+    } as unknown as QuestContext;
+
+    await fightPassNpc(ctx, 988, [badge.x, badge.z], [badge.id]);
+
+    expect(tick).toBe(150);
+    expect(pickedUp).toBe(true);
 });

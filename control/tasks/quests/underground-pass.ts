@@ -294,7 +294,7 @@ async function firstWell(ctx: QuestContext, orbsDestroyed: boolean) {
     await confirm(ctx, area.firstWell, 'The journal did not record the descent through the well.');
 }
 
-async function fight(ctx: QuestContext, npcId: number, tile: Tile, drops: readonly number[], won: Effect = () => false) {
+export async function fightPassNpc(ctx: QuestContext, npcId: number, tile: Tile, drops: readonly number[], won: Effect = () => false) {
     const weapon = meleeWeapon(ctx);
     requireEffect(weapon, 'The Underground Pass melee weapon is missing.');
     await equip(ctx, weapon.id);
@@ -446,7 +446,7 @@ async function middlePass(ctx: QuestContext, sealsOffered: boolean) {
     for (const [id, tile, badge] of paladins) {
         if (!held(ctx, badge)) {
             await walk(ctx, ...tile, 3);
-            await fight(ctx, id, tile, [badge]);
+            await fightPassNpc(ctx, id, tile, [badge]);
         }
     }
     // A prior run may already have offered the horn. The other offerings are safe to repeat.
@@ -575,7 +575,7 @@ async function dollBlood(ctx: QuestContext) {
     await walk(ctx, ...atKalrag, 3);
     const tick = ctx.sdk.getState()!.tick;
     const won = () => ctx.sdk.getState()!.gameMessages.some(message => message.tick > tick && /it smells horrific/i.test(message.text));
-    await fight(ctx, 997, atKalrag, [], won);
+    await fightPassNpc(ctx, 997, atKalrag, [], won);
     await cavernWalk(ctx, [2113, 4729]);
     await confirm(ctx, components.blood, 'The journal did not record Kalrag’s blood.');
 }
@@ -601,7 +601,7 @@ async function dollShadow(ctx: QuestContext) {
         for (const [id, tile, amulet] of demons) {
             if (held(ctx, amulet)) continue;
             await cavernWalk(ctx, tile);
-            await fight(ctx, id, tile, [amulet]);
+            await fightPassNpc(ctx, id, tile, [amulet]);
         }
         await cavernWalk(ctx, [2136, 4577]);
         requireEffect(await loc(ctx, 'open-shadow-chest', [2136, 4578, 3274], () => !!held(ctx, shadow)),
@@ -695,7 +695,7 @@ async function defeatIban(ctx: QuestContext) {
         const disciples: Tile = [2150, 4648];
         await cavernWalk(ctx, disciples);
         if ((!held(ctx, robeTop) && !worn(ctx, robeTop)) || (!held(ctx, robeBottom) && !worn(ctx, robeBottom))) {
-            await fight(ctx, 1002, disciples, [robeTop, robeBottom]);
+            await fightPassNpc(ctx, 1002, disciples, [robeTop, robeBottom]);
         }
         await equip(ctx, robeTop);
         await equip(ctx, robeBottom);
