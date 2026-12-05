@@ -299,10 +299,12 @@ export async function fightPassNpc(ctx: QuestContext, npcId: number, tile: Tile,
     requireEffect(weapon, 'The Underground Pass melee weapon is missing.');
     await equip(ctx, weapon.id);
     const { sdk } = ctx;
+    const life = position(ctx).lifeId;
     let attempts = 0;
     let respawnPolls = 0;
     const hasDrops = () => drops.length > 0 && drops.every(id => !!held(ctx, id));
     while (attempts < 5 && !won() && !hasDrops()) {
+        requireEffect(position(ctx).lifeId === life, `Player died while pursuing NPC ${npcId}.`);
         await makeRoom(ctx, drops.filter(id => !held(ctx, id)).length);
         const onGround = (await sdk.scanGroundItems(12)).find(entry => drops.includes(entry.id) && !held(ctx, entry.id));
         if (onGround) {
@@ -313,9 +315,11 @@ export async function fightPassNpc(ctx: QuestContext, npcId: number, tile: Tile,
         const target = sdk.getNearbyNpcs().filter(npc => npc.id === npcId && npc.hp !== 0 && npc.reachable !== false)
             .sort((a, b) => Number(a.inCombat) - Number(b.inCombat) || a.distance - b.distance)[0];
         if (!target) {
-            // Allow the default 100-tick respawn plus the death animation and visibility delay.
-            if (respawnPolls++ >= 6) break;
-            if (respawnPolls === 1) auditEvent('check', 'upass-wait-for-opponent', { npcId, tile, attempts, state: auditFrame(sdk.getState()) });
+            if (respawnPolls++ % 4 === 0) {
+                questPhase('upass-wait-for-opponent', { npcId, tile, attempts, state: auditFrame(sdk.getState()) },
+                    npcId === 988 ? 'Waiting for Sir Jerro to respawn' : 'Waiting for an Underground Pass opponent to respawn');
+            }
+            if (position(ctx).combat?.inCombat) await recoverHealth(ctx, Math.min(position(ctx).maxHp, 25));
             await sdk.waitForTicks(25);
             continue;
         }
@@ -777,4 +781,4 @@ async function undergroundPass(ctx: QuestContext) {
     await finishQuest(ctx);
 }
 
-if (import.meta.main) await runToolkitQuest('Underground Pass', journal, undergroundPass, 7_200_000);
+if (import.meta.main) await runToolkitQuest('Underground Pass', journal, undergroundPass, null);

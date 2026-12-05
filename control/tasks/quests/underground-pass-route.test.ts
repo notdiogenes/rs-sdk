@@ -46,7 +46,7 @@ test('a contested paladin drop can appear after the old combat-attempt budget', 
             getNearbyNpcs: () => [],
             getEquipment: () => [{ id: 1333 }],
             getInventory: () => pickedUp ? [badge] : [],
-            scanGroundItems: async () => tick >= 150 && !pickedUp ? [badge] : [],
+            scanGroundItems: async () => tick >= 250 && !pickedUp ? [badge] : [],
             waitForTicks: async (count: number) => { tick += count; },
             async waitForCondition(predicate: () => boolean) {
                 expect(predicate()).toBe(true);
@@ -65,7 +65,7 @@ test('a contested paladin drop can appear after the old combat-attempt budget', 
 
     await fightPassNpc(ctx, 988, [badge.x, badge.z], [badge.id]);
 
-    expect(tick).toBe(150);
+    expect(tick).toBe(250);
     expect(pickedUp).toBe(true);
 });
 

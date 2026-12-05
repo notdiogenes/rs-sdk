@@ -74,7 +74,9 @@ async function earnSupplyCoins(ctx: QuestContext, target: number) {
             auditEvent('setback', 'upass-market-coin-source', { target, carried: coins(), message: String(error) });
         }
     }
-    if (coins() < target) await ensureQuestCoins(ctx, target, { bank }, [[2614, 3318], [2567, 3384]]);
+    if (coins() < target) {
+        await ensureQuestCoins(ctx, target, { bank }, [[2614, 3318], [2567, 3384]], { revisitSources: true });
+    }
 }
 
 type Source = typeof adventurer;
@@ -136,7 +138,8 @@ async function stockFood(ctx: QuestContext, total: number) {
     if (foodCount(ctx) >= total) return;
     questPhase('upass-food', 'Stocking food for the Underground Pass');
     await travel(ctx, 2658, 3310, 5);
-    for (let attempt = 0; attempt < 70 && foodCount(ctx) < total; attempt++) {
+    let misses = 0;
+    for (let attempt = 0; misses < 70 && foodCount(ctx) < total; attempt++) {
         if (ctx.sdk.getInventory().length >= 24) break;
         const p = position(ctx);
         if (p.hp < p.maxHp / 2) {
@@ -151,7 +154,10 @@ async function stockFood(ctx: QuestContext, total: number) {
         if (loc && option) await ctx.sdk.sendInteractLoc(loc.x, loc.z, loc.id, option.opIndex);
         // The bakery stall refills after eight ticks.
         await ctx.sdk.waitForTicks(9);
-        if (foodCount(ctx) > before) auditEvent('milestone', 'upass-supply-food', { stall, held: foodCount(ctx), target: total });
+        if (foodCount(ctx) > before) {
+            misses = 0;
+            auditEvent('milestone', 'upass-supply-food', { stall, held: foodCount(ctx), target: total });
+        } else misses++;
     }
     // Stealing from a stall can close the baker's shop to this player.
     const foodStock = [[329, chadwell], [2327, chadwell], [2142, chadwell],

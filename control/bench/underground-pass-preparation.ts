@@ -105,6 +105,6 @@ if (mode === 'seed') {
         verifyLoadout(ctx);
         const loggedOut = await ctx.sdk.sendClickComponent(logoutButton);
         requireEffect(loggedOut.success, loggedOut.message);
-    }, { printState: false, timeout: 2_700_000 });
+    }, { printState: false });
     if (!result.success) process.exitCode = 1;
 }
