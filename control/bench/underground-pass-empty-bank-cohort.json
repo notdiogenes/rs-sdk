@@ -12,7 +12,7 @@
     "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
     "sdk/index.ts": "b436572527e90e24541ddad4fe4b2e91ed7381dfdc8127ce08b039bae44d5811"
   },
-  "capturedUtc": "2026-12-05T15:00:21.087191+00:00",
+  "capturedUtc": "2026-12-05T15:06:13.427471+00:00",
   "tickMs": 400,
   "runs": [
     {
@@ -20,7 +20,7 @@
       "status": "preparation",
       "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "profile": "upass-empty-b2890b9-1",
-      "phase": "upass-food",
+      "phase": "upass-market-coins",
       "preparedStartedUtc": "2026-12-05T14:47:10.467Z",
       "preparedFinishedUtc": null,
       "questStartedUtc": null,
@@ -253,16 +253,16 @@
           "z": 3441
         }
       ],
-      "maximumMealsFromStalls": 1,
+      "maximumMealsFromStalls": 14,
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 1977,
+        "tick": 2857,
         "tile": [
-          2666,
-          3310,
+          2670,
+          3303,
           0
         ],
-        "hp": 86,
+        "hp": 77,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -274,13 +274,16 @@
         "952": 1,
         "954": 3,
         "995": 7,
-        "1891": 1,
-        "1925": 1
+        "1891": 11,
+        "1925": 1,
+        "2309": 3
       },
-      "latestWallet": 7,
+      "latestWallet": 57,
       "latestCoinProgress": {
-        "target": 76,
-        "carried": 78
+        "target": 4290,
+        "carried": 57,
+        "gained": 0,
+        "message": "Stunned while pickpocketing Knight of Ardougne"
       },
       "handoffs": {},
       "finalState": null,
@@ -295,7 +298,7 @@
       "status": "preparation",
       "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "profile": "upass-empty-b2890b9-2",
-      "phase": "upass-food",
+      "phase": "upass-market-coins",
       "preparedStartedUtc": "2026-12-05T14:47:22.469Z",
       "preparedFinishedUtc": null,
       "questStartedUtc": null,
@@ -528,16 +531,16 @@
           "z": 3441
         }
       ],
-      "maximumMealsFromStalls": 1,
+      "maximumMealsFromStalls": 14,
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 1942,
+        "tick": 2828,
         "tile": [
-          2666,
-          3310,
+          2655,
+          3318,
           0
         ],
-        "hp": 90,
+        "hp": 71,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -548,14 +551,18 @@
         "882": 15,
         "952": 1,
         "954": 3,
-        "995": 7,
+        "995": 357,
+        "1891": 10,
+        "1901": 1,
         "1925": 1,
-        "2309": 1
+        "2309": 3
       },
-      "latestWallet": 7,
+      "latestWallet": 357,
       "latestCoinProgress": {
-        "target": 76,
-        "carried": 78
+        "target": 4290,
+        "carried": 357,
+        "gained": 0,
+        "message": "Stunned while pickpocketing Knight of Ardougne"
       },
       "handoffs": {},
       "finalState": null,
@@ -803,16 +810,16 @@
           "z": 3441
         }
       ],
-      "maximumMealsFromStalls": 0,
+      "maximumMealsFromStalls": 14,
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 1914,
+        "tick": 2798,
         "tile": [
-          2654,
-          3312,
+          2640,
+          3335,
           0
         ],
-        "hp": 90,
+        "hp": 86,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -824,7 +831,10 @@
         "952": 1,
         "954": 3,
         "995": 7,
-        "1925": 1
+        "1891": 8,
+        "1901": 1,
+        "1925": 1,
+        "2309": 5
       },
       "latestWallet": 7,
       "latestCoinProgress": {
@@ -1077,16 +1087,16 @@
           "z": 3441
         }
       ],
-      "maximumMealsFromStalls": 0,
+      "maximumMealsFromStalls": 14,
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 1887,
+        "tick": 2770,
         "tile": [
-          2666,
-          3310,
+          2518,
+          3357,
           0
         ],
-        "hp": 88,
+        "hp": 90,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1098,7 +1108,10 @@
         "952": 1,
         "954": 3,
         "995": 7,
-        "1925": 1
+        "1891": 8,
+        "1901": 1,
+        "1925": 1,
+        "2309": 5
       },
       "latestWallet": 7,
       "latestCoinProgress": {
