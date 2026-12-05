@@ -137,7 +137,7 @@
     "control/tasks/quests/underground-pass-route.ts": "568cf7b18740e6091900da32b16f7d521c5c365ebd2844c89165b0cb8a0d8b2a",
     "control/tasks/quests/underground-pass-supplies.ts": "f30ac7e428a482474b4e7bb5678461f5b6ea877c079f2439248eeec2e9ea2f6c"
   },
-  "capturedUtc": "2026-12-05T13:12:41.079973+00:00",
+  "capturedUtc": "2026-12-05T13:15:50.629735+00:00",
   "uninterruptedCompletions": 0,
   "interruptedLaunches": [
     {
@@ -1445,13 +1445,13 @@
       "startUtc": "2026-12-05T12:57:43.856Z",
       "phase": "upass-witch",
       "latestState": {
-        "tick": 2096,
+        "tick": 2538,
         "tile": [
-          2314,
-          9817,
+          2357,
+          9909,
           0
         ],
-        "hp": 76,
+        "hp": 80,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1756,6 +1756,54 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "fill-dwarf-brew": {
+          "tick": 2206,
+          "tile": [
+            2326,
+            9799,
+            0
+          ],
+          "hp": 77,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "pour-dwarf-brew": {
+          "tick": 2242,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 78,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "light-iban-tomb": {
+          "tick": 2250,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 78,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "spider-tunnel": {
+          "tick": 2406,
+          "tile": [
+            2305,
+            9915,
+            0
+          ],
+          "hp": 79,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "ibanBoltCrossings": [],
@@ -1800,11 +1848,14 @@
       "combatDefeats": {
         "Sir Jerro": 1324,
         "Sir Carl": 1413,
-        "Sir Harry": 1518
+        "Sir Harry": 1518,
+        "Kalrag": 2506
       },
-      "dollJournalConfirmations": [],
+      "dollJournalConfirmations": [
+        "ashes"
+      ],
       "gridRecoveries": 2,
-      "lastInventoryTick": 2088,
+      "lastInventoryTick": 2519,
       "sharksAtLastInventory": 8,
       "actualOffsetSeconds": 0,
       "initial": {
@@ -1882,13 +1933,13 @@
       "startUtc": "2026-12-05T12:57:48.745Z",
       "phase": "upass-witch",
       "latestState": {
-        "tick": 2095,
+        "tick": 2536,
         "tile": [
-          2314,
-          9817,
+          2356,
+          9911,
           0
         ],
-        "hp": 76,
+        "hp": 66,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -2193,6 +2244,54 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "fill-dwarf-brew": {
+          "tick": 2205,
+          "tile": [
+            2326,
+            9799,
+            0
+          ],
+          "hp": 77,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "pour-dwarf-brew": {
+          "tick": 2241,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 78,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "light-iban-tomb": {
+          "tick": 2249,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 78,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "spider-tunnel": {
+          "tick": 2405,
+          "tile": [
+            2305,
+            9915,
+            0
+          ],
+          "hp": 79,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "ibanBoltCrossings": [],
@@ -2237,11 +2336,14 @@
       "combatDefeats": {
         "Sir Jerro": 1397,
         "Sir Carl": 1455,
-        "Sir Harry": 1515
+        "Sir Harry": 1515,
+        "Kalrag": 2504
       },
-      "dollJournalConfirmations": [],
+      "dollJournalConfirmations": [
+        "ashes"
+      ],
       "gridRecoveries": 2,
-      "lastInventoryTick": 2078,
+      "lastInventoryTick": 2520,
       "sharksAtLastInventory": 8,
       "actualOffsetSeconds": 5,
       "initial": {
@@ -2317,15 +2419,15 @@
       "plannedOffsetSeconds": 0,
       "status": "running",
       "startUtc": "2026-12-05T13:01:14.338Z",
-      "phase": "upass-doll",
+      "phase": "upass-witch",
       "latestState": {
-        "tick": 1710,
+        "tick": 2173,
         "tile": [
-          2173,
-          4724,
+          2172,
+          4568,
           1
         ],
-        "hp": 71,
+        "hp": 75,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -2570,6 +2672,66 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "dwarf-camp-tunnel": {
+          "tick": 1815,
+          "tile": [
+            2336,
+            9794,
+            0
+          ],
+          "hp": 72,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "pick-up-cat": {
+          "tick": 2027,
+          "tile": [
+            2128,
+            4602,
+            1
+          ],
+          "hp": 74,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "return-cat": {
+          "tick": 2085,
+          "tile": [
+            2158,
+            4567,
+            1
+          ],
+          "hp": 74,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "search-witch-chest": {
+          "tick": 2113,
+          "tile": [
+            2157,
+            4565,
+            1
+          ],
+          "hp": 75,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "witch-door-clear": {
+          "tick": 2140,
+          "tile": [
+            2156,
+            4570,
+            1
+          ],
+          "hp": 75,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
       "ibanBoltCrossings": [],
@@ -2618,7 +2780,7 @@
       },
       "dollJournalConfirmations": [],
       "gridRecoveries": 5,
-      "lastInventoryTick": 1681,
+      "lastInventoryTick": 2155,
       "sharksAtLastInventory": 6,
       "actualOffsetSeconds": 0,
       "initial": {
