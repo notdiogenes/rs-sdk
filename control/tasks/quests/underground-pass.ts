@@ -4,7 +4,7 @@ import { questSkill, withQuestProtection } from './quest-combat';
 import { runToolkitQuest, toolkitFight } from './toolkit-quest';
 import { equip, kit, meleeWeapon, prepareUndergroundPass } from './underground-pass-supplies';
 import {
-    at, cavernWalk, cross, crossGrid, effect, exactWalk, food, held, inGridPit, loc, makeRoom, onComponent, position,
+    at, cavernWalk, cross, crossGrid, effect, emptyFoodContainers, exactWalk, food, held, inGridPit, loc, makeRoom, onComponent, position,
     othainianBridgeEdge, recoverHealth, requireEffect, restAwayFromOthainian, shortWalk, waitForEffect, worn, type Effect, type Location, type Tile,
 } from './underground-pass-route';
 
@@ -622,8 +622,20 @@ async function dollShadow(ctx: QuestContext) {
         ];
         for (const [id, tile, amulet] of demons) {
             if (held(ctx, amulet)) continue;
-            if (campMealCount(ctx) < 4) await replenishCampFood(ctx);
+            const minHp = Math.min(position(ctx).maxHp - 5, 83);
+            if (campMealCount(ctx) < 8 || position(ctx).hp < minHp - 10) {
+                await replenishCampFood(ctx, { meals: 11, minHp });
+            }
             await cavernWalk(ctx, tile);
+            const attack = ctx.sdk.getSkill('Attack');
+            if (attack && attack.level < attack.baseLevel + 5) {
+                const potion = ctx.sdk.findInventoryItem(/^(?:super )?attack(?: potion)?\([1-4]\)$/i);
+                if (potion) {
+                    const result = await ctx.bot.eatFood(potion);
+                    auditEvent('check', 'upass-demon-attack-boost', { id, message: result.message,
+                        before: attack.level, after: ctx.sdk.getSkill('Attack')?.level });
+                }
+            }
             await fightPassNpc(ctx, id, tile, [amulet]);
         }
         await cavernWalk(ctx, [2136, 4577]);
@@ -673,10 +685,18 @@ function campMealCount({ sdk }: QuestContext) {
     return sdk.getInventory().filter(item => food.test(item.name)).length;
 }
 
-async function replenishCampFood(ctx: QuestContext) {
+async function replenishCampFood(ctx: QuestContext, { meals = 8, minHp = 9 } = {}) {
     await dwarfCamp(ctx);
     questPhase('upass-camp-food', 'Replenishing food in the dwarf camp');
-    while (campMealCount(ctx) < 8) {
+    while (true) {
+        const supplies = ctx.sdk.getInventory().filter(item => !food.test(item.name) && !emptyFoodContainers.has(item.id));
+        const target = Math.min(meals, 28 - supplies.length);
+        requireEffect(target >= 3, 'Need three backpack slots for food from Kamen.');
+        if (campMealCount(ctx) >= target) {
+            if (position(ctx).hp >= minHp) return;
+            await recoverHealth(ctx, minHp, { waitForRegeneration: true });
+            continue;
+        }
         await recoverHealth(ctx, 9, { waitForRegeneration: true });
         await makeRoom(ctx, 3);
         const previous = campMealCount(ctx);

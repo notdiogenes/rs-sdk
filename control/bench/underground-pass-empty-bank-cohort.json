@@ -12,15 +12,15 @@
     "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
     "sdk/index.ts": "b436572527e90e24541ddad4fe4b2e91ed7381dfdc8127ce08b039bae44d5811"
   },
-  "capturedUtc": "2026-12-05T16:25:38.412582+00:00",
+  "capturedUtc": "2026-12-05T16:34:05.150590+00:00",
   "tickMs": 400,
   "runs": [
     {
       "account": "upasswait1",
       "status": "failed",
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
-      "questCandidate": "615d593e9ca6904370e3845faa7f2b4cf5715b33",
-      "profile": "upass-empty-recovery-1-6",
+      "questCandidate": "935357ae211242d7fed8af42f485565ee4cb74c7",
+      "profile": "upass-empty-recovery-1-7",
       "phase": "upass-wait-for-kamen",
       "priorQuestAttempts": [
         {
@@ -136,13 +136,32 @@
             "modalOpen": false,
             "dialogOpen": false
           }
+        },
+        {
+          "candidate": "615d593e9ca6904370e3845faa7f2b4cf5715b33",
+          "startedUtc": "2026-12-05T16:24:13.696Z",
+          "finishedUtc": "2026-12-05T16:24:59.299Z",
+          "exitCode": "1",
+          "failure": "Need 3 free backpack slots for the next Underground Pass handoff.",
+          "state": {
+            "tick": 117,
+            "tile": [
+              2326,
+              9800,
+              0
+            ],
+            "hp": 83,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
         }
       ],
-      "recoveryCount": 6,
+      "recoveryCount": 7,
       "preparedStartedUtc": "2026-12-05T14:47:10.467Z",
       "preparedFinishedUtc": "2026-12-05T15:13:08.592Z",
-      "questStartedUtc": "2026-12-05T16:24:13.696Z",
-      "questFinishedUtc": "2026-12-05T16:24:59.299Z",
+      "questStartedUtc": "2026-12-05T16:26:04.687Z",
+      "questFinishedUtc": "2026-12-05T16:32:09.204Z",
       "emptyFixture": {
         "phase": "upass-prep-seeded",
         "account": "upasswait1",
@@ -559,7 +578,7 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T16:25:01.221827+00:00",
+          "modifiedUtc": "2026-12-05T16:25:57.576977+00:00",
           "sha256": "2737eb94d7ba7a93f3968c51be6f22aecd040df42aead426814865dea610a651",
           "differsFromSeed": true,
           "tile": [
@@ -614,15 +633,15 @@
         }
       ],
       "maximumMealsFromStalls": 14,
-      "minimumQuestHp": 43,
+      "minimumQuestHp": 3,
       "latestState": {
-        "tick": 117,
+        "tick": 912,
         "tile": [
-          2326,
-          9800,
-          0
+          2134,
+          4565,
+          1
         ],
-        "hp": 83,
+        "hp": 3,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -631,7 +650,6 @@
         "123": 1,
         "127": 1,
         "145": 1,
-        "229": 1,
         "590": 1,
         "841": 1,
         "882": 14,
@@ -642,10 +660,10 @@
         "1486": 1,
         "1492": 1,
         "1494": 1,
-        "1923": 3,
+        "1497": 1,
+        "1923": 5,
         "1925": 1,
-        "2309": 1,
-        "2313": 8
+        "2313": 3
       },
       "latestWallet": 407,
       "latestCoinProgress": {
@@ -655,39 +673,76 @@
         "message": "Pickpocketed Knight of Ardougne"
       },
       "healthRest": null,
-      "handoffs": {},
+      "handoffs": {
+        "dwarf-camp-tunnel": {
+          "tick": 504,
+          "tile": [
+            2336,
+            9794,
+            0
+          ],
+          "hp": 43,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
       "campFood": [
         {
           "kind": "milestone",
           "name": "upass-camp-food",
-          "previous": 1,
-          "currentMeals": 4
+          "previous": 0,
+          "currentMeals": 3
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 3,
+          "currentMeals": 6
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 6,
+          "currentMeals": 9
         },
         {
           "kind": "milestone",
           "name": "upass-camp-food",
           "previous": 0,
           "currentMeals": 3
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 3,
+          "currentMeals": 6
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 6,
+          "currentMeals": 9
         }
       ],
       "paladinSupplies": [],
       "finalState": {
-        "tick": 117,
+        "tick": 912,
         "tile": [
-          2326,
-          9800,
-          0
+          2134,
+          4565,
+          1
         ],
-        "hp": 83,
+        "hp": 3,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
       },
       "finalJournal": "in-progress",
       "rewards": {},
-      "questExitCode": "1",
+      "questExitCode": null,
       "verifiedComplete": false,
-      "failure": "Need 3 free backpack slots for the next Underground Pass handoff."
+      "failure": "Low health fighting Doomion. Bring food before resuming."
     },
     {
       "account": "upasswait2",
@@ -695,7 +750,7 @@
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "questCandidate": "615d593e9ca6904370e3845faa7f2b4cf5715b33",
       "profile": "upass-empty-recovery-2-2",
-      "phase": "upass-doll",
+      "phase": "upass-wait-for-health",
       "priorQuestAttempts": [
         {
           "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
@@ -1212,15 +1267,15 @@
         }
       ],
       "maximumMealsFromStalls": 14,
-      "minimumQuestHp": 56,
+      "minimumQuestHp": 21,
       "latestState": {
-        "tick": 210,
+        "tick": 1471,
         "tile": [
-          2325,
-          9801,
-          0
+          2120,
+          4686,
+          1
         ],
-        "hp": 58,
+        "hp": 29,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1239,19 +1294,23 @@
         "1492": 1,
         "1494": 1,
         "1495": 1,
-        "1895": 4,
-        "1901": 1,
         "1925": 1,
-        "2293": 1,
-        "2327": 3,
-        "2331": 1
+        "2313": 4
       },
       "latestWallet": 391,
       "latestCoinProgress": {
         "target": 4290,
         "carried": 4291
       },
-      "healthRest": null,
+      "healthRest": {
+        "kind": "phase",
+        "name": "upass-wait-for-health",
+        "hp": 29,
+        "minimum": 30,
+        "x": 2120,
+        "z": 4686,
+        "level": 1
+      },
       "handoffs": {
         "witch-door-clear": {
           "tick": 30,
@@ -1285,6 +1344,42 @@
             0
           ],
           "hp": 58,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "pour-dwarf-brew": {
+          "tick": 245,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 58,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "light-iban-tomb": {
+          "tick": 253,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 58,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "spider-tunnel": {
+          "tick": 409,
+          "tile": [
+            2305,
+            9915,
+            0
+          ],
+          "hp": 60,
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
@@ -1862,12 +1957,12 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T16:19:25.809482+00:00",
-          "sha256": "61b8ff87678d33438bb2bde847b6fceb5f44d7193b11b5247ff43381b616da97",
+          "modifiedUtc": "2026-12-05T16:29:29.359380+00:00",
+          "sha256": "09927dbaccaff88cce39083b341d6cc977d57edf1771cddd9728d8acf7c073ba",
           "differsFromSeed": true,
           "tile": [
-            2125,
-            4566,
+            2123,
+            4581,
             1
           ],
           "questVarp161": 7,
@@ -1919,13 +2014,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 5,
       "latestState": {
-        "tick": 865,
+        "tick": 2130,
         "tile": [
           2123,
           4581,
           1
         ],
-        "hp": 13,
+        "hp": 26,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -1960,7 +2055,7 @@
       "healthRest": {
         "kind": "phase",
         "name": "upass-wait-for-health",
-        "hp": 13,
+        "hp": 26,
         "minimum": 45,
         "x": 2123,
         "z": 4581,
@@ -2425,8 +2520,8 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T16:21:57.817963+00:00",
-          "sha256": "f3a59924f3954a7d0266221f52582c41b3cdf4a02ea6144791f1a0a5e19c6730",
+          "modifiedUtc": "2026-12-05T16:31:57.818486+00:00",
+          "sha256": "4fc83e28a966ca2bdc974640e82d4f2978ac0ade379aba9fba9febfefea82c0c",
           "differsFromSeed": true,
           "tile": [
             2385,
@@ -2482,13 +2577,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 15,
       "latestState": {
-        "tick": 3538,
+        "tick": 4804,
         "tile": [
           2385,
           9685,
           0
         ],
-        "hp": 23,
+        "hp": 36,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -2514,7 +2609,7 @@
       "healthRest": {
         "kind": "phase",
         "name": "upass-wait-for-health",
-        "hp": 23,
+        "hp": 36,
         "minimum": 47,
         "x": 2385,
         "z": 9685,

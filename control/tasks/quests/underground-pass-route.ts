@@ -28,6 +28,7 @@ export function worn({ sdk }: QuestContext, id: number) {
 }
 
 export const food = /^(?:lobster|swordfish|shark|salmon|trout|cooked meat|cooked chicken|cake|2\/3 cake|slice of cake|chocolate slice|chocolate cake|tuna|bread|meat pie|half a meat pie|meat pizza|1\/2 meat pizza|stew)$/i;
+export const emptyFoodContainers: ReadonlySet<number> = new Set([229, 1923, 2313]); // Vial, bowl, and pie dish.
 
 export async function recoverHealth(ctx: QuestContext, minimum: number, { waitForRegeneration = false } = {}) {
     let misses = 0;
@@ -87,9 +88,8 @@ async function restForHealth(ctx: QuestContext, minimum: number) {
 
 export async function makeRoom(ctx: QuestContext, slots: number) {
     const backpack = () => ctx.sdk.getInventory();
-    const emptyContainers = new Set([229, 1923, 2313]); // Vial, bowl, and pie dish.
     for (let attempt = 0; 28 - backpack().length < slots && attempt < 3 * slots; attempt++) {
-        const empty = backpack().find(item => emptyContainers.has(item.id));
+        const empty = backpack().find(item => emptyFoodContainers.has(item.id));
         if (empty) {
             const needed = slots - (28 - backpack().length);
             const available = backpack().filter(item => item.id === empty.id).length;
