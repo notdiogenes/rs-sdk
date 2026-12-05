@@ -12,7 +12,7 @@
     "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
     "sdk/index.ts": "b436572527e90e24541ddad4fe4b2e91ed7381dfdc8127ce08b039bae44d5811"
   },
-  "capturedUtc": "2026-12-05T14:55:19.179274+00:00",
+  "capturedUtc": "2026-12-05T15:00:21.087191+00:00",
   "tickMs": 400,
   "runs": [
     {
@@ -20,7 +20,7 @@
       "status": "preparation",
       "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "profile": "upass-empty-b2890b9-1",
-      "phase": "quest-earn-coins",
+      "phase": "upass-food",
       "preparedStartedUtc": "2026-12-05T14:47:10.467Z",
       "preparedFinishedUtc": null,
       "questStartedUtc": null,
@@ -204,12 +204,12 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T14:47:03.301883+00:00",
-          "sha256": "2ff0486fccc6860e14d4df9a79dda72bab37f5f42349a2cfc16511e3c214728a",
-          "differsFromSeed": false,
+          "modifiedUtc": "2026-12-05T14:57:05.818625+00:00",
+          "sha256": "847077564a32ed707e38de9fd0667b6a8f847609fbb321229a4d4a618a4f9ca5",
+          "differsFromSeed": true,
           "tile": [
-            2616,
-            3334,
+            2614,
+            3292,
             0
           ],
           "questVarp161": 0,
@@ -227,30 +227,60 @@
           "id": 882,
           "obtained": 15,
           "message": "Bought Bronze arrow x15"
+        },
+        {
+          "id": 954,
+          "obtained": 3,
+          "message": "Bought Rope x3"
+        },
+        {
+          "id": 590,
+          "obtained": 1,
+          "message": "Bought Tinderbox x1"
         }
       ],
+      "groundPickups": [
+        {
+          "id": 952,
+          "item": "Spade",
+          "x": 2574,
+          "z": 3331
+        },
+        {
+          "id": 1925,
+          "item": "Bucket",
+          "x": 2766,
+          "z": 3441
+        }
+      ],
+      "maximumMealsFromStalls": 1,
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 1223,
+        "tick": 1977,
         "tile": [
-          2614,
-          3339,
+          2666,
+          3310,
           0
         ],
-        "hp": 90,
+        "hp": 86,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
       },
       "latestInventory": {
+        "590": 1,
         "841": 1,
         "882": 15,
-        "995": 3
+        "952": 1,
+        "954": 3,
+        "995": 7,
+        "1891": 1,
+        "1925": 1
       },
-      "latestWallet": 3,
+      "latestWallet": 7,
       "latestCoinProgress": {
         "target": 76,
-        "carried": 3
+        "carried": 78
       },
       "handoffs": {},
       "finalState": null,
@@ -265,7 +295,7 @@
       "status": "preparation",
       "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "profile": "upass-empty-b2890b9-2",
-      "phase": "quest-earn-coins",
+      "phase": "upass-food",
       "preparedStartedUtc": "2026-12-05T14:47:22.469Z",
       "preparedFinishedUtc": null,
       "questStartedUtc": null,
@@ -449,12 +479,12 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T14:47:15.302143+00:00",
-          "sha256": "4a1e6f29d2b3c8181d0b2c0f0d77845fbd75ab90cc11d55cc5c77b99ef8b0952",
-          "differsFromSeed": false,
+          "modifiedUtc": "2026-12-05T14:57:17.998886+00:00",
+          "sha256": "611ca1e07215587fe557a4def06ac7c87136e480ac886a86d3c7d17ede4b2547",
+          "differsFromSeed": true,
           "tile": [
-            2616,
-            3334,
+            2614,
+            3298,
             0
           ],
           "questVarp161": 0,
@@ -472,14 +502,39 @@
           "id": 882,
           "obtained": 15,
           "message": "Bought Bronze arrow x15"
+        },
+        {
+          "id": 954,
+          "obtained": 3,
+          "message": "Bought Rope x3"
+        },
+        {
+          "id": 590,
+          "obtained": 1,
+          "message": "Bought Tinderbox x1"
         }
       ],
+      "groundPickups": [
+        {
+          "id": 952,
+          "item": "Spade",
+          "x": 2574,
+          "z": 3331
+        },
+        {
+          "id": 1925,
+          "item": "Bucket",
+          "x": 2766,
+          "z": 3441
+        }
+      ],
+      "maximumMealsFromStalls": 1,
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 1186,
+        "tick": 1942,
         "tile": [
-          2616,
-          3319,
+          2666,
+          3310,
           0
         ],
         "hp": 90,
@@ -488,14 +543,19 @@
         "dialogOpen": false
       },
       "latestInventory": {
+        "590": 1,
         "841": 1,
         "882": 15,
-        "995": 3
+        "952": 1,
+        "954": 3,
+        "995": 7,
+        "1925": 1,
+        "2309": 1
       },
-      "latestWallet": 3,
+      "latestWallet": 7,
       "latestCoinProgress": {
         "target": 76,
-        "carried": 3
+        "carried": 78
       },
       "handoffs": {},
       "finalState": null,
@@ -510,7 +570,7 @@
       "status": "preparation",
       "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "profile": "upass-empty-b2890b9-3",
-      "phase": "quest-earn-coins",
+      "phase": "upass-food",
       "preparedStartedUtc": "2026-12-05T14:47:34.503Z",
       "preparedFinishedUtc": null,
       "questStartedUtc": null,
@@ -694,12 +754,12 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T14:47:27.346407+00:00",
-          "sha256": "b6e330ec5047729310e9a28f3dda25c8d83e4409a6b1105cf6b37c3cd94d3a6e",
-          "differsFromSeed": false,
+          "modifiedUtc": "2026-12-05T14:57:29.915136+00:00",
+          "sha256": "a2e58293fa1422f28401f42cbcff2c0fa1f088a0ce1a56b16a85f83040320adc",
+          "differsFromSeed": true,
           "tile": [
-            2616,
-            3334,
+            2609,
+            3297,
             0
           ],
           "questVarp161": 0,
@@ -717,14 +777,39 @@
           "id": 882,
           "obtained": 15,
           "message": "Bought Bronze arrow x15"
+        },
+        {
+          "id": 954,
+          "obtained": 3,
+          "message": "Bought Rope x3"
+        },
+        {
+          "id": 590,
+          "obtained": 1,
+          "message": "Bought Tinderbox x1"
         }
       ],
+      "groundPickups": [
+        {
+          "id": 952,
+          "item": "Spade",
+          "x": 2574,
+          "z": 3331
+        },
+        {
+          "id": 1925,
+          "item": "Bucket",
+          "x": 2766,
+          "z": 3441
+        }
+      ],
+      "maximumMealsFromStalls": 0,
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 1161,
+        "tick": 1914,
         "tile": [
-          2614,
-          3319,
+          2654,
+          3312,
           0
         ],
         "hp": 90,
@@ -733,14 +818,18 @@
         "dialogOpen": false
       },
       "latestInventory": {
+        "590": 1,
         "841": 1,
         "882": 15,
-        "995": 3
+        "952": 1,
+        "954": 3,
+        "995": 7,
+        "1925": 1
       },
-      "latestWallet": 3,
+      "latestWallet": 7,
       "latestCoinProgress": {
         "target": 76,
-        "carried": 3
+        "carried": 78
       },
       "handoffs": {},
       "finalState": null,
@@ -755,7 +844,7 @@
       "status": "preparation",
       "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "profile": "upass-empty-b2890b9-4",
-      "phase": "quest-earn-coins",
+      "phase": "upass-food",
       "preparedStartedUtc": "2026-12-05T14:47:45.473Z",
       "preparedFinishedUtc": null,
       "questStartedUtc": null,
@@ -939,12 +1028,12 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T14:47:39.314668+00:00",
-          "sha256": "855b92098942c60f346f071f51450c3ab42449c87d020b6b124694476318cec1",
-          "differsFromSeed": false,
+          "modifiedUtc": "2026-12-05T14:57:41.367376+00:00",
+          "sha256": "b1cb032b79a4fda244df7b66b5a473afa419649cf1cb148d155be1ade7889b4c",
+          "differsFromSeed": true,
           "tile": [
-            2616,
-            3334,
+            2611,
+            3297,
             0
           ],
           "questVarp161": 0,
@@ -962,30 +1051,59 @@
           "id": 882,
           "obtained": 15,
           "message": "Bought Bronze arrow x15"
+        },
+        {
+          "id": 954,
+          "obtained": 3,
+          "message": "Bought Rope x3"
+        },
+        {
+          "id": 590,
+          "obtained": 1,
+          "message": "Bought Tinderbox x1"
         }
       ],
+      "groundPickups": [
+        {
+          "id": 952,
+          "item": "Spade",
+          "x": 2574,
+          "z": 3331
+        },
+        {
+          "id": 1925,
+          "item": "Bucket",
+          "x": 2766,
+          "z": 3441
+        }
+      ],
+      "maximumMealsFromStalls": 0,
       "minimumQuestHp": null,
       "latestState": {
-        "tick": 1136,
+        "tick": 1887,
         "tile": [
-          2615,
-          3332,
+          2666,
+          3310,
           0
         ],
-        "hp": 90,
+        "hp": 88,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
       },
       "latestInventory": {
+        "590": 1,
         "841": 1,
         "882": 15,
-        "995": 3
+        "952": 1,
+        "954": 3,
+        "995": 7,
+        "1925": 1
       },
-      "latestWallet": 3,
+      "latestWallet": 7,
       "latestCoinProgress": {
         "target": 76,
-        "carried": 3
+        "carried": 78
       },
       "handoffs": {},
       "finalState": null,
