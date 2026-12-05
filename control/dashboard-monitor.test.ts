@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { createDashboardMonitor, downsampleMonitorHistory, parseProcStat, type MonitorProcess, type MonitorSnapshot } from './dashboard-monitor';
+import { createDashboardMonitor, downsampleMonitorHistory, parseMonitorHost, parseProcStat, type MonitorProcess, type MonitorSnapshot } from './dashboard-monitor';
 
 test('parses CPU ticks, RSS, and process birth despite spaces and parentheses in comm', () => {
     const fields = Array.from({ length: 24 }, () => '0');
@@ -16,10 +16,26 @@ test('parses CPU ticks, RSS, and process birth despite spaces and parentheses in
     expect(parseProcStat('malformed')).toBeNull();
 });
 
-test('keeps endpoints and individual process peaks in a bounded history', () => {
+test('parses available bytes and full pressure, with missing host metrics reported separately', () => {
+    expect(parseMonitorHost('MemFree: 10 kB\nMemAvailable: 90 kB\n', 'some avg10=15.20 avg60=8.44\nfull avg10=4.25 avg60=2.93\n',
+        'full avg10=0.00 avg60=0.17\n', 2)).toEqual({
+        availableBytes: 90 * 1024, memoryFullAvg10: 4.25, ioFullAvg10: 0, plannerWorkers: 2,
+    });
+    expect(parseMonitorHost('MemFree: 10 kB\n', 'some avg10=14.00\n', '', 0)).toEqual({
+        availableBytes: null, memoryFullAvg10: null, ioFullAvg10: null, plannerWorkers: 0,
+    });
+});
+
+test('keeps endpoints and process and host extremes in a bounded history', () => {
     const common = { kind: 'task' as const, startedAt: '2026-11-27T00:00:00.000Z' };
     const points = Array.from({ length: 7200 }, (_, index) => ({
         at: index * 500,
+        host: {
+            availableBytes: index === 2113 ? 0 : 1000,
+            memoryFullAvg10: index === 2277 ? 71 : 0,
+            ioFullAvg10: index === 3993 ? 43 : 0,
+            plannerWorkers: index === 6681 ? 3 : 0,
+        },
         processes: [
             { ...common, bot: 'Atlas', pid: 10, rssBytes: index === 1511 ? 500 : 10, cpuPercent: index === 2541 ? 85 : 3 },
             { ...common, bot: 'Scout', pid: 11, rssBytes: index === 4962 ? 200 : 20, cpuPercent: index === 6891 ? 45 : 2 },
@@ -33,7 +49,7 @@ test('keeps endpoints and individual process peaks in a bounded history', () => 
     expect(indexes).toEqual([...indexes].sort((a, b) => a - b));
     expect(indexes[0]).toBe(0);
     expect(indexes.at(-1)).toBe(7199);
-    for (const index of [1511, 2541, 4962, 6891, 3021, 3022, 5131, 5132]) expect(indexes).toContain(index);
+    for (const index of [1511, 2541, 4962, 6891, 3021, 3022, 5131, 5132, 2113, 2277, 3993, 6681]) expect(indexes).toContain(index);
 });
 
 async function waitFor(monitor: ReturnType<typeof createDashboardMonitor>, condition: (snapshot: MonitorSnapshot) => boolean) {

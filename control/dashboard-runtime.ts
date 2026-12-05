@@ -13,7 +13,7 @@ import type { FleetStateFrame } from '../sdk/fleet-telemetry';
 import { dashboardFleetStats } from './dashboard-fleet-stats';
 import { dashboardQuestPoints } from './dashboard-quests';
 import { dashboardAudit } from './dashboard-audit';
-import { dashboardDemo, isBundledTask, type DashboardPathfinding } from './dashboard-demo';
+import { dashboardDemo, isBundledTask, type DashboardPathfinding, type DashboardRuntimePlacement } from './dashboard-demo';
 import { activity, isActivity, parseActivityOptions } from './dashboard-task-catalog';
 import type { DashboardWorkerApiRuntime, RelaunchMode, RuntimeRelaunchResult } from './dashboard-worker-api';
 import type { DashboardWorkerUpdates } from './dashboard-task-policy-contract';
@@ -70,7 +70,10 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         dependencies: join(dirname(botsDir), 'server/webclient/node_modules'),
         configDir, nativeCacheDir: join(runtimeDir, 'native-lite-cache'),
     });
-    const runtime = { pools, assignment: groupStore.assignment, controlMode: controlModes.current };
+    const runtime: DashboardRuntimePlacement = {
+        pools, assignment: groupStore.assignment, controlMode: controlModes.current,
+        monitorSample: () => monitor.latest(),
+    };
     const takingOffline = new Set<string>();
     const botCommands = new Map<string, Promise<void>>();
 
@@ -92,7 +95,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         const shared = pathfinding?.monitoredProcess?.();
         if (shared) processes.push(shared);
         return processes;
-    });
+    }, () => managedWorkers().reduce((count, worker) => count + worker.livePlannerWorkers(), 0));
     const botRoster = dashboardRoster(botsDir, runtimeDir);
     const plans = createPlanManager(runtimeDir, planBackend, updates);
     const recordActivity = dashboardLastActivity(runtimeDir);

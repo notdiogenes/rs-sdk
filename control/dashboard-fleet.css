@@ -98,7 +98,7 @@ dialog{border:1px solid var(--line);border-radius:11px;padding:0;background:var(
 .monitor-meta dt{font-size:10px}.monitor-meta dd{font-size:12px;font-variant-numeric:tabular-nums}
 #monitor-status{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #monitor-status[data-notice=true]{color:var(--gold)}
-.monitor-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:13px}
+.monitor-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:13px}
 .monitor-summary .metric{gap:4px;min-width:0}
 .monitor-summary .metric strong{font-variant-numeric:tabular-nums;font-size:clamp(19px,3vw,29px)}
 .monitor-bots{border-top:2px solid var(--green)}.monitor-shared{border-top:2px solid var(--blue)}
@@ -138,7 +138,7 @@ dialog{border:1px solid var(--line);border-radius:11px;padding:0;background:var(
   #monitor-dialog .dialog-body{padding:10px}
   .monitor-header{flex-wrap:wrap;gap:7px}
   .monitor-meta{order:1;flex-basis:100%;margin:0}
-  .monitor-summary{gap:5px}.monitor-summary .metric{padding:6px}.monitor-summary .metric span{font-size:9px}
+  .monitor-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.monitor-summary .metric{padding:6px}.monitor-summary .metric span{font-size:9px}
   .monitor-summary .metric small{display:-webkit-box;line-height:1.35;height:2.7em;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}
   .monitor-table th,.monitor-table td{padding:6px}
 }

@@ -2492,6 +2492,9 @@
     const monitorProcessLabel = (kind, shared) => shared ? `Shared ${monitorLabels[kind]}` : monitorLabels[kind];
     const monitorRss = bytes => Number.isFinite(bytes) ? `${num.format(Math.round(bytes / 1048576))} MiB` : '—';
     const monitorCpu = percent => Number.isFinite(percent) ? `${percent.toFixed(1)}%` : '—';
+    const plannerMarkerColor = '#df9cff';
+    const monitorStalls = host => `Memory stalls ${monitorCpu(host.memoryFullAvg10)} · I/O stalls ${monitorCpu(host.ioFullAvg10)} (10s avg)`;
+    const monitorPlanners = count => Number.isSafeInteger(count) ? `${num.format(count)} live route planner${count === 1 ? '' : 's'} reported` : '—';
     let monitorData;
     let monitorMetric = 'cpu';
     let monitorWindow = 30;
@@ -2527,6 +2530,13 @@
         setText(monitorField('fleet-rss'), monitorRss(monitorTotal(processes, 'rssBytes')));
         setText(monitorField('fleet-detail'), monitorData
             ? `${processes.length} ${processes.length === 1 ? 'process' : 'processes'} · CPU ${monitorCpu(monitorTotal(processes, 'cpuPercent'))}` : '—');
+        const host = monitorData?.host;
+        const hostMemory = monitorField('host-memory');
+        if (hostMemory) {
+            setText(hostMemory, monitorRss(host?.availableBytes));
+            setText(monitorField('host-pressure'), host ? monitorStalls(host) : '—');
+            setText(monitorField('planner-workers'), monitorPlanners(host?.plannerWorkers));
+        }
         setText(monitorField('interval'), Number.isFinite(monitorData?.sampleIntervalMs) ? `${monitorData.sampleIntervalMs} ms` : '—');
         const latest = monitorField('latest');
         if (Number.isFinite(monitorData?.sampledAt)) {
@@ -2623,6 +2633,7 @@
         const walkingByBot = new Map();
         const trips = [];
         for (const event of events) {
+            if (event.kind === 'planner-start') continue;
             const walking = /^Walking to (.*\bbank)$/i.exec(event.label);
             if (walking) {
                 walkingByBot.set(event.bot, { at: event.at, bank: walking[1] });
@@ -2660,6 +2671,7 @@
         monitorCanvas.setAttribute('aria-label', kinds.length ? `${chartName} history for ${subject}` : `${chartName} history, no samples`);
         const events = (monitorData?.events ?? []).filter(event => event.at >= start && event.at <= end &&
             (selection === 'shared' || selection === 'all' || `bot:${event.bot}` === selection));
+        const plannerStarts = events.filter(event => event.kind === 'planner-start');
         const bankTrips = monitorBankTrips(events);
         monitorField('legend').innerHTML = kinds.map((kind, index) => {
             const shared = readings.some(values => values[index]?.groupName);
@@ -2667,7 +2679,8 @@
             const label = shared && privateProcess ? `${monitorLabels[kind]} · private and shared` : monitorProcessLabel(kind, shared);
             return `<span><i style="--monitor-color:${monitorColors[kind]}"></i>${label}</span>`;
         }).join('') +
-            (kinds.length && bankTrips.length ? '<span><i class="monitor-bank-key"></i>Bank trip</span>' : '');
+            (kinds.length && bankTrips.length ? '<span><i class="monitor-bank-key"></i>Bank trip</span>' : '') +
+            (kinds.length && plannerStarts.length ? `<span><i style="--monitor-color:${plannerMarkerColor}"></i>Cold route planner start</span>` : '');
         setText(monitorField('resolution'), monitorData ? `${monitorData.sampleIntervalMs} ms samples${monitorData.downsampled ? ' · downsampled view' : ''}` : '');
 
         const box = monitorCanvas.getBoundingClientRect();
@@ -2724,6 +2737,14 @@
         context.setLineDash([3, 4]);
         context.beginPath();
         for (const event of events) {
+            if (event.kind === 'planner-start') continue;
+            context.moveTo(x(event.at), top);
+            context.lineTo(x(event.at), bottom);
+        }
+        context.stroke();
+        context.strokeStyle = plannerMarkerColor;
+        context.beginPath();
+        for (const event of plannerStarts) {
             context.moveTo(x(event.at), top);
             context.lineTo(x(event.at), bottom);
         }
@@ -2765,7 +2786,7 @@
                 context.fill();
             }
         });
-        monitorChart = { samples, events, bankTrips, kinds, readings, width, x, format };
+        monitorChart = { samples, events, plannerStarts, bankTrips, kinds, readings, width, x, format };
         if (!monitorHover.hidden && Number.isFinite(monitorCursorAt)) inspectMonitorSample(closestMonitorSample(monitorCursorAt));
     }
 
@@ -2781,7 +2802,7 @@
     function inspectMonitorSample(index) {
         const chart = monitorChart;
         if (!chart || index < 0 || index >= chart.samples.length) return;
-        const { at } = chart.samples[index];
+        const { at, host } = chart.samples[index];
         monitorCursorAt = at;
         const readings = chart.readings[index].map((reading, series) => {
             if (!reading) return null;
@@ -2790,10 +2811,14 @@
             return `${monitorProcessLabel(chart.kinds[series], reading.groupName)}${pid} · ${chart.format(reading.value)}${group}`;
         }).filter(Boolean);
         const point = chart.x(at);
-        const marker = chart.events.find(event => Math.abs(chart.x(event.at) - point) < 7);
+        const near = event => Math.abs(chart.x(event.at) - point) < 7;
+        const marker = chart.plannerStarts.find(near) ?? chart.events.find(near);
         const trip = chart.bankTrips.find(trip => trip.start <= at && at <= trip.end);
         const activity = marker ? `${marker.bot} · ${marker.label}` : trip && `${trip.bot} · Bank trip to ${trip.bank}`;
-        monitorHover.textContent = [monitorTimestamp(at), ...readings, activity].filter(Boolean).join(' · ');
+        const hostReadings = host ? [
+            `Host available ${monitorRss(host.availableBytes)}`, monitorStalls(host), monitorPlanners(host.plannerWorkers),
+        ] : [];
+        monitorHover.textContent = [monitorTimestamp(at), ...readings, ...hostReadings, activity].filter(Boolean).join(' · ');
         monitorHover.hidden = false;
         monitorHover.style.left = `${Math.max(0, Math.min(chart.width - monitorHover.offsetWidth, point + 8))}px`;
     }

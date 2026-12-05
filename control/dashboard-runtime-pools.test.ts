@@ -1,9 +1,12 @@
 import { expect, spyOn, test } from 'bun:test';
+import { Database } from 'bun:sqlite';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { auditPrefix } from '../sdk/audit-trace';
 import { dashboardAudit } from './dashboard-audit';
+import { readDashboardAudit } from './dashboard-audit-report';
 import { dashboardDemo } from './dashboard-demo';
+import type { MonitorSample } from './dashboard-monitor';
 import type { RuntimeGroup } from './dashboard-runtime-groups';
 import * as workerPolicy from './dashboard-worker-policy';
 import { createDashboardRuntimePools } from './dashboard-runtime-pools';
@@ -123,7 +126,7 @@ function sample(tick: number) {
     };
 }
 
-function fixture(dedicatedScript?: string) {
+function fixture(dedicatedScript?: string, monitorSample?: () => MonitorSample) {
     const directory = mkdtempSync(join(process.cwd(), '.runtime-test-'));
     writeFileSync(join(directory, 'bot.env'), 'BOT_USERNAME=Scout\nPASSWORD=fixture\nSERVER=rs-sdk.maxbittker.com\n');
     const token = 'a'.repeat(64);
@@ -151,11 +154,11 @@ function fixture(dedicatedScript?: string) {
     };
     if (dedicatedScript) writeFileSync(join(directory, 'task.ts'), dedicatedScript);
     const worker = dashboardDemo(directory, directory, directory, token, () => {}, { name: 'Scout', directory },
-        audit, undefined, undefined, revisions || undefined, { pools: runtime.pools, assignment: () => assignment });
+        audit, undefined, undefined, revisions || undefined, { pools: runtime.pools, assignment: () => assignment, monitorSample });
     const request = (body: object = {}) => new Request('http://localhost/test', { method: 'POST',
         headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
     return {
-        ...runtime, worker, pinned,
+        ...runtime, worker, pinned, directory,
         assign: (group: RuntimeGroup | null) => { assignment = group; },
         online: () => { gameOnline = true; },
         setStateAge: (ms: number) => { stateAge = ms; },
@@ -174,6 +177,56 @@ function fixture(dedicatedScript?: string) {
         },
     };
 }
+
+test('correlates a pooled planner start with monitor markers and retained audit evidence', async () => {
+    const hostSample = { at: Date.now(), processes: [], host: {
+        availableBytes: 320 * 1048576, memoryFullAvg10: 5.2, ioFullAvg10: 2.4, plannerWorkers: 0,
+    } };
+    const f = fixture('void 0;', () => hostSample);
+    try {
+        expect((await f.clientStart()).status).toBe(202);
+        f.online();
+        const backend = f.worker.planBackend('Scout');
+        await backend.start('pickpocket-men');
+        const runId = backend.activeUpdate()!.runId;
+        const host = await until(() => f.hosts.find(host => host.kind === 'sdk'));
+        const sessionId = (await until(() => host.packets.find(p => p.type === 'sdk-start'))).sessionId;
+        const record = (name: string, details: Record<string, unknown>) => host.receive({
+            type: 'sdk-stdout', sessionId,
+            chunk: auditPrefix + JSON.stringify({ kind: 'task-event', name, ...details }) + '\n',
+        });
+        const observedAt = Date.now();
+        const route = { from: { x: 2615, z: 3332, level: 0 }, to: { x: 3203, z: 3397, level: 0 } };
+        record('toolkit-planner-cold-started', { plannerId: 1, observedAt, route, poolRssBeforeBytes: 600 * 1048576 });
+        await until(() => f.worker.livePlannerWorkers() === 1 ? true : undefined);
+        expect(f.worker.monitorTimeline(observedAt)).toContainEqual({
+            at: observedAt, bot: 'Scout', kind: 'planner-start', label: 'Cold route planner start',
+        });
+        record('toolkit-planner-cold-finished', {
+            plannerId: 1, observedAt, route, outcome: 'replied', elapsedMs: 120,
+            poolRssBeforeBytes: 600 * 1048576, poolRssAfterBytes: 920 * 1048576,
+        });
+        record('toolkit-planner-stopped', { plannerId: 1, observedAt });
+        await until(() => f.worker.livePlannerWorkers() === 0 ? true : undefined);
+        const db = new Database(join(f.directory, 'activity-audit.sqlite'), { readonly: true });
+        try {
+            const report = readDashboardAudit(db, Date.now(), new URLSearchParams({ run: runId, kind: 'key' }));
+            if (!report || !('events' in report) || !report.events) throw new Error('Expected audit run');
+            const plannerEvents = report.events.filter(event => event.name.startsWith('toolkit-planner-'));
+            expect(plannerEvents.map(event => event.name).sort()).toEqual([
+                'toolkit-planner-cold-finished', 'toolkit-planner-cold-started',
+            ]);
+            expect(plannerEvents.find(event => event.name.endsWith('finished'))?.data).toMatchObject({
+                runId, pid: host.pid, revision: 'original', elapsedMs: 120, route,
+                poolRssAfterBytes: 920 * 1048576, hostSample: { at: hostSample.at, ...hostSample.host },
+            });
+        } finally { db.close(); }
+        record('toolkit-planner-cold-started', { plannerId: 3, observedAt, route });
+        await until(() => f.worker.livePlannerWorkers() === 1 ? true : undefined);
+        host.receive({ type: 'sdk-ended', sessionId, exitCode: 0 });
+        await until(() => f.worker.livePlannerWorkers() === 0 ? true : undefined);
+    } finally { await f.close(); }
+});
 
 test('moves at the next task launch, pins placement while waiting, and drains task before Lite on offline', async () => {
     const test = fixture();

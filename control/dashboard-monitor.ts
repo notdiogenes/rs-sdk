@@ -13,13 +13,20 @@ export type MonitorProcess = {
 };
 
 export type MonitorReading = MonitorProcess & { rssBytes: number | null; cpuPercent: number | null };
-export type MonitorSample = { at: number; processes: MonitorReading[] };
+export type MonitorHost = {
+    availableBytes: number | null;
+    memoryFullAvg10: number | null;
+    ioFullAvg10: number | null;
+    plannerWorkers: number;
+};
+export type MonitorSample = { at: number; processes: MonitorReading[]; host?: MonitorHost };
 export type MonitorSnapshot = {
     sampledAt: number | null;
     sampleIntervalMs: number;
     processes: MonitorReading[];
     history: MonitorSample[];
     downsampled: boolean;
+    host?: MonitorHost;
 };
 
 type ProcStat = { parentPid: number; startTicks: number; cpuTicks: number; rssPages: number };
@@ -73,6 +80,29 @@ async function processStat(pid: number): Promise<ProcStat | null> {
     }
 }
 
+export function parseMonitorHost(meminfo: string, memoryPressure: string, ioPressure: string, plannerWorkers: number): MonitorHost {
+    const available = /^MemAvailable:\s+(\d+)\s+kB\s*$/m.exec(meminfo);
+    const fullAvg10 = (pressure: string) => {
+        const match = /^full\s+avg10=(\d+(?:\.\d+)?)(?:\s|$)/m.exec(pressure);
+        return match ? Number(match[1]) : null;
+    };
+    return {
+        availableBytes: available ? Number(available[1]) * 1024 : null,
+        memoryFullAvg10: fullAvg10(memoryPressure),
+        ioFullAvg10: fullAvg10(ioPressure),
+        plannerWorkers,
+    };
+}
+
+async function readMonitorHost(plannerWorkers: number): Promise<MonitorHost> {
+    if (process.platform !== 'linux') return parseMonitorHost('', '', '', plannerWorkers);
+    const read = (path: string) => readFile(path, 'utf8').catch(() => '');
+    const [meminfo, memoryPressure, ioPressure] = await Promise.all([
+        read('/proc/meminfo'), read('/proc/pressure/memory'), read('/proc/pressure/io'),
+    ]);
+    return parseMonitorHost(meminfo, memoryPressure, ioPressure, plannerWorkers);
+}
+
 function uniqueMonitorProcesses(processes: MonitorProcess[]): MonitorProcess[] {
     const byPid = new Map<number, MonitorProcess>();
     for (const process of processes) {
@@ -123,6 +153,19 @@ export function downsampleMonitorHistory(history: MonitorSample[]): MonitorSampl
         if (peak.rss >= 0) selected.add(peak.rssAt);
         if (peak.cpu >= 0) selected.add(peak.cpuAt);
     }
+    for (const field of ['availableBytes', 'memoryFullAvg10', 'ioFullAvg10', 'plannerWorkers'] as const) {
+        let extreme: number | null = null;
+        let extremeAt = 0;
+        for (const [index, sample] of history.entries()) {
+            const value = sample.host?.[field];
+            if (value == null) continue;
+            if (extreme === null || (field === 'availableBytes' ? value < extreme : value > extreme)) {
+                extreme = value;
+                extremeAt = index;
+            }
+        }
+        if (extreme !== null) selected.add(extremeAt);
+    }
     const buckets = Math.floor((MAX_HISTORY_POINTS - selected.size) / 2);
     for (let bucket = 0; bucket < buckets; bucket++) {
         const start = Math.floor(bucket * history.length / buckets);
@@ -139,7 +182,7 @@ export function downsampleMonitorHistory(history: MonitorSample[]): MonitorSampl
     return [...selected].sort((a, b) => a - b).map(index => history[index]!);
 }
 
-export function createDashboardMonitor(getProcesses: () => MonitorProcess[]) {
+export function createDashboardMonitor(getProcesses: () => MonitorProcess[], getPlannerWorkers = () => 0) {
     let unitsPromise: Promise<ProcUnits | null> | undefined;
     let running = false;
     let sampling = false;
@@ -185,7 +228,7 @@ export function createDashboardMonitor(getProcesses: () => MonitorProcess[]) {
                 };
             };
             const seen = new Set(children.map(process => process.pid));
-            const rows = await Promise.all(children.map(async child => {
+            const readings = children.map(async child => {
                 const stat = units ? await processStat(child.pid) : null;
                 const reading = sampleProcess(child, stat);
                 const readings = [reading];
@@ -201,11 +244,12 @@ export function createDashboardMonitor(getProcesses: () => MonitorProcess[]) {
                     if (workerReading.rssBytes !== null) readings.push(workerReading);
                 }
                 return readings;
-            }));
+            });
+            const [rows, host] = await Promise.all([Promise.all(readings), readMonitorHost(getPlannerWorkers())]);
             const processes = rows.flat();
             if (!running || thisGeneration !== generation) return;
             previous = next;
-            samples.push({ at, processes });
+            samples.push({ at, processes, host });
             while (samples.length > MAX_SAMPLES || (samples[0] && samples[0].at < at - RETENTION_MS)) samples.shift();
         } catch (error) {
             console.error('[fleet-monitor] Could not sample resources.', error);
@@ -242,8 +286,9 @@ export function createDashboardMonitor(getProcesses: () => MonitorProcess[]) {
             processes: latest?.processes ?? [],
             history: downsampleMonitorHistory(history),
             downsampled: history.length > MAX_HISTORY_POINTS,
+            host: latest?.host,
         };
     }
 
-    return { start, stop, read };
+    return { start, stop, read, latest: () => samples.at(-1) };
 }

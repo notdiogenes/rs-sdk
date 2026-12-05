@@ -9,7 +9,7 @@ import { botCredentials, hostedBotState, isFreshBotState } from './hosted-bot';
 import type { BotProfile } from './dashboard-roster';
 import { auditPrefix } from '../sdk/audit-trace';
 import type { DashboardAudit } from './dashboard-audit';
-import type { MonitorProcess } from './dashboard-monitor';
+import type { MonitorProcess, MonitorSample } from './dashboard-monitor';
 import { taskActivityLabel } from './dashboard-task-activity';
 import { activity, activityIds, activityOptionsFor, isActivity, type ActivityId, type ActivityOptions } from './dashboard-task-catalog';
 import { taskEnvironment } from './dashboard-task-policy';
@@ -51,6 +51,7 @@ type Event = { id: number; at: string; stage: string; [key: string]: unknown };
 type Exit = { at: string; exitCode: number };
 type Task = Process & {
     auditId?: string;
+    plannerId?: number;
     agentRun?: boolean;
     name: DemoTaskName;
     activity: string;
@@ -101,6 +102,7 @@ export type DashboardRuntimePlacement = {
     pools: DashboardRuntimePools;
     assignment(bot: string): RuntimeGroup | null;
     controlMode?(bot: string): ControlMode;
+    monitorSample?(): MonitorSample | undefined;
 };
 
 export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: string, token: string,
@@ -115,6 +117,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     const delegatedKey = Bun.file(join(configDir, 'caller.sha256'));
     const events: Event[] = [];
     const monitorEvents: Array<{ at: number; bot: string; label: string }> = [];
+    const plannerEvents: Array<{ at: number; bot: string; label: string; kind: 'planner-start' }> = [];
     let nextEventId = 1;
     let client: ManagedClient | undefined;
     let task: Task | undefined;
@@ -147,6 +150,27 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                     if (running.auditId) {
                         try {
                             const entry = JSON.parse(line.slice(auditPrefix.length));
+                            if (entry.kind === 'task-event' && Number.isSafeInteger(entry.plannerId)) {
+                                const started = entry.name === 'toolkit-planner-cold-started';
+                                if (started) {
+                                    running.plannerId = entry.plannerId;
+                                    const now = Date.now();
+                                    const at = Number.isFinite(entry.observedAt) && entry.observedAt <= now
+                                        && entry.observedAt >= Date.parse(running.startedAt) - 5000 ? entry.observedAt : now;
+                                    plannerEvents.push({ at, bot: running.bot, label: 'Cold route planner start', kind: 'planner-start' });
+                                    if (plannerEvents.length > 1200) plannerEvents.shift();
+                                } else if (entry.name === 'toolkit-planner-stopped' && running.plannerId === entry.plannerId) {
+                                    delete running.plannerId;
+                                }
+                                if (started || entry.name === 'toolkit-planner-cold-finished') {
+                                    const sample = runtime?.monitorSample?.();
+                                    audit?.append(running.auditId, {
+                                        ...entry, pid: running.process.pid, runId: running.runId, revision: running.revision,
+                                        hostSample: sample?.host && { at: sample.at, ...sample.host },
+                                    });
+                                    continue;
+                                }
+                            }
                             if (entry.kind === 'milestone' && entry.name === 'script-finish' && entry.outcome === 'complete') {
                                 running.finishedScript = true;
                             }
@@ -945,12 +969,13 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     }
 
     function monitorTimeline(since: number) {
-        return monitorEvents.filter(event => event.at >= since);
+        return [...monitorEvents.filter(event => event.at >= since), ...plannerEvents.filter(event => event.at >= since)];
     }
 
     return {
         handle, profile, status, allowed, recentEvents, planBackend, inventoryClient, fleetState,
         runtimeTaskGroupId: () => task?.process.exitCode === null ? task.process.groupId ?? null : undefined,
+        livePlannerWorkers: () => task?.process.exitCode === null && task.plannerId !== undefined ? 1 : 0,
         activeBackend: () => client?.process.backend ?? 'bun',
         activeGroupId: () => client?.process.exitCode === null ? client.process.groupId ?? null : null,
         takeOffline, handoffToAgent, runCommand, checkCommand: (bot: string) => { commandActivity(bot); },

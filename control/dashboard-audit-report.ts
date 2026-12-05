@@ -55,7 +55,8 @@ export function readDashboardAudit(db: Database, now: number, params: URLSearchP
             if (through) { conditions.push('phase = ?'); values.push(through); }
             if (event) { conditions.push('name = ?'); values.push(event); }
             if (kind === 'key') {
-                conditions.push("kind IN ('phase', 'result', 'setback', 'failure', 'milestone')");
+                conditions.push(`(kind IN ('phase', 'result', 'setback', 'failure', 'milestone')
+                    OR (kind = 'task-event' AND name IN ('toolkit-planner-cold-started', 'toolkit-planner-cold-finished')))`);
             } else if (kind) { conditions.push('kind = ?'); values.push(kind); }
         }
         const where = conditions.join(' AND ');

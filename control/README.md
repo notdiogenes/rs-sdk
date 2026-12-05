@@ -544,6 +544,18 @@ Use `GET /bots/activity?view=monitor&window=30` with a dashboard session or
 control Bearer credential. The window is in seconds and accepts `30`, `300`,
 or `3600`. Samples include timestamps for matching PIDs against `atop`.
 
+**Host available memory** shows Linux available memory, the 10-second share of time
+all non-idle tasks were stalled on memory or I/O, and the number of live route
+planners reported by instrumented tasks. Cold planner starts appear on the CPU
+and memory timeline. Hover over a sample to see its host memory and pressure.
+
+In **Audit history**, a run's `toolkit-planner-cold-started` and
+`toolkit-planner-cold-finished` events record the route, run ID, PID, revision,
+and the latest host sample. The completion event includes elapsed time, outcome,
+and the process RSS before and after the request. For pooled tasks that RSS
+covers the entire SDK process. Planner events are recorded by the revision
+the task is running.
+
 ### Shared pathfinder
 
 Fleet Desk starts one native Rust pathfinder for the fleet. The Linux x64 and
