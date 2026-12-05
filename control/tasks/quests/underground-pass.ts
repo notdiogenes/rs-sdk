@@ -622,6 +622,7 @@ async function dollShadow(ctx: QuestContext) {
         ];
         for (const [id, tile, amulet] of demons) {
             if (held(ctx, amulet)) continue;
+            if (campMealCount(ctx) < 4) await replenishCampFood(ctx);
             await cavernWalk(ctx, tile);
             await fightPassNpc(ctx, id, tile, [amulet]);
         }
@@ -650,6 +651,24 @@ async function buyOrAcceptCampFood(ctx: QuestContext) {
     await talkAt(ctx, 2325, 9799, /^Kamen$/i, [/^okay then\.$/i], 12_000);
 }
 
+function campMealCount({ sdk }: QuestContext) {
+    return sdk.getInventory().filter(item => food.test(item.name)).length;
+}
+
+async function replenishCampFood(ctx: QuestContext) {
+    await dwarfCamp(ctx);
+    questPhase('upass-camp-food', 'Replenishing food in the dwarf camp');
+    while (campMealCount(ctx) < 8) {
+        await recoverHealth(ctx, 9, { waitForRegeneration: true });
+        await makeRoom(ctx, 3);
+        const previous = campMealCount(ctx);
+        await buyOrAcceptCampFood(ctx);
+        const currentMeals = campMealCount(ctx);
+        auditEvent(currentMeals > previous ? 'milestone' : 'setback', 'upass-camp-food', { previous, currentMeals });
+        requireEffect(currentMeals > previous, 'Kamen did not provide the expected food.');
+    }
+}
+
 async function prepareDoll(ctx: QuestContext) {
     phase(ctx, 'doll', 'Completing the Doll of Iban');
     let current = await text(ctx);
@@ -670,15 +689,7 @@ async function prepareDoll(ctx: QuestContext) {
     }
     if (!components.ashes.test(current)) await dollAshes(ctx);
     if (!components.blood.test(current)) {
-        if (ctx.sdk.getInventory().filter(item => food.test(item.name)).length < 4) {
-            await dwarfCamp(ctx);
-            await recoverHealth(ctx, 9);
-            await makeRoom(ctx, 3);
-            const previous = ctx.sdk.getInventory().filter(item => food.test(item.name)).length;
-            await buyOrAcceptCampFood(ctx);
-            const currentMeals = ctx.sdk.getInventory().filter(item => food.test(item.name)).length;
-            auditEvent(currentMeals > previous ? 'milestone' : 'setback', 'upass-camp-food', { previous, currentMeals });
-        }
+        if (campMealCount(ctx) < 4) await replenishCampFood(ctx);
         await dollBlood(ctx);
     }
     if (!components.dove.test(current)) await dollDove(ctx);
@@ -732,6 +743,7 @@ async function defeatIban(ctx: QuestContext) {
     phase(ctx, 'iban', 'Taking the completed doll to Iban’s temple');
     const inside = () => onComponent(ctx, 1, [2142, 4647]);
     if (!inside()) {
+        if (campMealCount(ctx) < 3 && position(ctx).hp < position(ctx).maxHp) await replenishCampFood(ctx);
         const disciples: Tile = [2150, 4648];
         await cavernWalk(ctx, disciples);
         if ((!held(ctx, robeTop) && !worn(ctx, robeTop)) || (!held(ctx, robeBottom) && !worn(ctx, robeBottom))) {

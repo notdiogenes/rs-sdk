@@ -12,7 +12,7 @@
     "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
     "sdk/index.ts": "b436572527e90e24541ddad4fe4b2e91ed7381dfdc8127ce08b039bae44d5811"
   },
-  "capturedUtc": "2026-12-05T16:12:03.402139+00:00",
+  "capturedUtc": "2026-12-05T16:13:43.160074+00:00",
   "tickMs": 400,
   "runs": [
     {
@@ -21,7 +21,7 @@
       "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
       "questCandidate": "e221b0f8461a648a4aa3ac46584d8f011c8ab906",
       "profile": "upass-empty-recovery-1-4",
-      "phase": "upass-witch",
+      "phase": "upass-wait-for-opponent",
       "priorQuestAttempts": [
         {
           "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
@@ -578,13 +578,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 23,
       "latestState": {
-        "tick": 1127,
+        "tick": 1387,
         "tile": [
-          2115,
-          4692,
-          1
+          2359,
+          9914,
+          0
         ],
-        "hp": 63,
+        "hp": 53,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -607,10 +607,8 @@
         "1495": 1,
         "1923": 1,
         "1925": 1,
-        "2293": 1,
         "2313": 3,
-        "2327": 2,
-        "2331": 1
+        "2331": 3
       },
       "latestWallet": 407,
       "latestCoinProgress": {
@@ -739,8 +737,44 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "spider-tunnel": {
+          "tick": 1153,
+          "tile": [
+            2305,
+            9915,
+            0
+          ],
+          "hp": 63,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
+      "campFood": [],
+      "paladinSupplies": [
+        {
+          "kind": "check",
+          "name": "upass-jerro-supplies",
+          "before": 0,
+          "meals": 5,
+          "state": {
+            "tick": 91,
+            "revision": 139,
+            "player": {
+              "x": 2421,
+              "z": 9722,
+              "plane": 0,
+              "hp": 23,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "rejected": 1,
+            "questPoints": 4
+          }
+        }
+      ],
       "finalState": null,
       "finalJournal": null,
       "rewards": {},
@@ -1197,16 +1231,16 @@
           "questPointsVarp101": 4
         },
         "latest": {
-          "modifiedUtc": "2026-12-05T16:03:05.752160+00:00",
-          "sha256": "e7d6f81bd2d62af4a83c1368bca33d133cc549f36b08b51bf873caee361af51d",
+          "modifiedUtc": "2026-12-05T16:13:08.046825+00:00",
+          "sha256": "7bf9ff890f65834d3ee9cfceddc90443430cf7f4a3cd4fdce62ac37910e7281a",
           "differsFromSeed": true,
           "tile": [
-            2395,
-            9683,
-            0
+            2158,
+            4566,
+            1
           ],
-          "questVarp161": 2,
-          "questFlagsVarp162": 1862273024,
+          "questVarp161": 7,
+          "questFlagsVarp162": 1862786016,
           "questPointsVarp101": 4
         }
       },
@@ -1254,18 +1288,20 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 16,
       "latestState": {
-        "tick": 1325,
+        "tick": 1577,
         "tile": [
-          2156,
-          4570,
-          1
+          2317,
+          9809,
+          0
         ],
-        "hp": 54,
+        "hp": 57,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
       },
       "latestInventory": {
+        "127": 1,
+        "145": 1,
         "590": 1,
         "841": 1,
         "882": 14,
@@ -1274,6 +1310,8 @@
         "960": 1,
         "995": 391,
         "1486": 1,
+        "1492": 1,
+        "1494": 1,
         "1895": 4,
         "1901": 1,
         "1925": 1,
@@ -1408,18 +1446,68 @@
           "dialogOpen": false
         },
         "dwarf-camp-tunnel": {
-          "tick": 1182,
+          "tick": 1553,
           "tile": [
             2336,
             9794,
             0
           ],
-          "hp": 53,
+          "hp": 57,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "pick-up-cat": {
+          "tick": 1389,
+          "tile": [
+            2129,
+            4602,
+            1
+          ],
+          "hp": 55,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "return-cat": {
+          "tick": 1444,
+          "tile": [
+            2158,
+            4567,
+            1
+          ],
+          "hp": 56,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "search-witch-chest": {
+          "tick": 1472,
+          "tile": [
+            2157,
+            4565,
+            1
+          ],
+          "hp": 56,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "witch-door-clear": {
+          "tick": 1499,
+          "tile": [
+            2156,
+            4570,
+            1
+          ],
+          "hp": 56,
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
         }
       },
+      "campFood": [],
+      "paladinSupplies": [],
       "finalState": null,
       "finalJournal": null,
       "rewards": {},
@@ -2009,13 +2097,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 33,
       "latestState": {
-        "tick": 465,
+        "tick": 711,
         "tile": [
-          2354,
-          9899,
-          0
+          2137,
+          4547,
+          1
         ],
-        "hp": 33,
+        "hp": 36,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -2035,7 +2123,6 @@
         "1486": 1,
         "1492": 1,
         "1494": 1,
-        "1495": 1,
         "1923": 2,
         "1925": 1,
         "2313": 7
@@ -2059,8 +2146,29 @@
           "questPoints": 4,
           "modalOpen": false,
           "dialogOpen": false
+        },
+        "search-soulless-cage": {
+          "tick": 577,
+          "tile": [
+            2133,
+            4702,
+            1
+          ],
+          "hp": 34,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
         }
       },
+      "campFood": [
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 3,
+          "currentMeals": 6
+        }
+      ],
+      "paladinSupplies": [],
       "finalState": null,
       "finalJournal": null,
       "rewards": {},
@@ -2574,13 +2682,13 @@
       "maximumMealsFromStalls": 14,
       "minimumQuestHp": 16,
       "latestState": {
-        "tick": 1467,
+        "tick": 1719,
         "tile": [
-          2383,
-          9668,
+          2386,
+          9677,
           0
         ],
-        "hp": 44,
+        "hp": 32,
         "questPoints": 4,
         "modalOpen": false,
         "dialogOpen": false
@@ -2594,6 +2702,7 @@
         "995": 392,
         "1315": 1,
         "1481": 1,
+        "1482": 1,
         "1925": 1
       },
       "latestWallet": 392,
@@ -2651,6 +2760,8 @@
           "dialogOpen": false
         }
       },
+      "campFood": [],
+      "paladinSupplies": [],
       "finalState": null,
       "finalJournal": null,
       "rewards": {},
