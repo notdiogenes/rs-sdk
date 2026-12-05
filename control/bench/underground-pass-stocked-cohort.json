@@ -137,7 +137,7 @@
     "control/tasks/quests/underground-pass-route.ts": "568cf7b18740e6091900da32b16f7d521c5c365ebd2844c89165b0cb8a0d8b2a",
     "control/tasks/quests/underground-pass-supplies.ts": "f30ac7e428a482474b4e7bb5678461f5b6ea877c079f2439248eeec2e9ea2f6c"
   },
-  "capturedUtc": "2026-12-05T12:21:40.243604+00:00",
+  "capturedUtc": "2026-12-05T12:23:50.656507+00:00",
   "uninterruptedCompletions": 0,
   "runs": [
     {
@@ -146,12 +146,12 @@
       "plannedOffsetSeconds": 0,
       "status": "running",
       "startUtc": "2026-12-05T12:21:00.398Z",
-      "phase": "upass-start",
+      "phase": "upass-drawbridge",
       "latestState": {
-        "tick": 109,
+        "tick": 439,
         "tile": [
-          2581,
-          3298,
+          2459,
+          9697,
           0
         ],
         "hp": 90,
@@ -159,7 +159,32 @@
         "modalOpen": false,
         "dialogOpen": false
       },
-      "handoffs": {},
+      "handoffs": {
+        "cave-entrance": {
+          "tick": 254,
+          "tile": [
+            2494,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "fire-at-bridge": {
+          "tick": 398,
+          "tile": [
+            2442,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
       "actualOffsetSeconds": 0,
       "initial": {
         "tick": 3,
@@ -225,12 +250,12 @@
       "plannedOffsetSeconds": 5,
       "status": "running",
       "startUtc": "2026-12-05T12:21:05.321Z",
-      "phase": "upass-start",
+      "phase": "upass-drawbridge",
       "latestState": {
-        "tick": 109,
+        "tick": 437,
         "tile": [
-          2571,
-          3298,
+          2444,
+          9699,
           0
         ],
         "hp": 90,
@@ -238,7 +263,32 @@
         "modalOpen": false,
         "dialogOpen": false
       },
-      "handoffs": {},
+      "handoffs": {
+        "cave-entrance": {
+          "tick": 262,
+          "tile": [
+            2494,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "fire-at-bridge": {
+          "tick": 406,
+          "tile": [
+            2442,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
       "actualOffsetSeconds": 5,
       "initial": {
         "tick": 2,
@@ -304,20 +354,45 @@
       "plannedOffsetSeconds": 10,
       "status": "running",
       "startUtc": "2026-12-05T12:21:10.346Z",
-      "phase": "upass-start",
+      "phase": "upass-drawbridge",
       "latestState": {
-        "tick": 110,
+        "tick": 436,
         "tile": [
-          2578,
-          3292,
-          1
+          2435,
+          9703,
+          0
         ],
         "hp": 90,
         "questPoints": 4,
-        "modalOpen": true,
+        "modalOpen": false,
         "dialogOpen": false
       },
-      "handoffs": {},
+      "handoffs": {
+        "cave-entrance": {
+          "tick": 270,
+          "tile": [
+            2494,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "fire-at-bridge": {
+          "tick": 410,
+          "tile": [
+            2442,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
       "actualOffsetSeconds": 10,
       "initial": {
         "tick": 2,
@@ -383,20 +458,45 @@
       "plannedOffsetSeconds": 15,
       "status": "running",
       "startUtc": "2026-12-05T12:21:15.285Z",
-      "phase": "upass-start",
+      "phase": "upass-drawbridge",
       "latestState": {
-        "tick": 110,
+        "tick": 436,
         "tile": [
-          2578,
-          3293,
-          1
+          2437,
+          9715,
+          0
         ],
         "hp": 90,
         "questPoints": 4,
         "modalOpen": false,
-        "dialogOpen": true
+        "dialogOpen": false
       },
-      "handoffs": {},
+      "handoffs": {
+        "cave-entrance": {
+          "tick": 288,
+          "tile": [
+            2494,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "fire-at-bridge": {
+          "tick": 432,
+          "tile": [
+            2442,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
       "actualOffsetSeconds": 15,
       "initial": {
         "tick": 2,
