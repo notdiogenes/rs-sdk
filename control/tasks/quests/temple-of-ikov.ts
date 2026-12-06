@@ -497,7 +497,9 @@ async function fight(ctx: QuestContext, id: number, style: 'bow' | 'knives' | 'm
         }
         const meals = ranged ? sdk.getInventory().filter(foodItem).length : 0;
         const eatAt = Math.ceil(p.maxHp * (style === 'knives' ? 0.8 : 0.6));
-        if (style === 'knives' && meals <= 4) {
+        // The approach can stock four meals. Save the retreat reserve when we actually need to eat.
+        if (style === 'knives' && meals <= 4 && p.hp <= eatAt) {
+            auditEvent('decision', 'ikov-warrior-food-reserve', { hp: p.hp, meals, eatAt });
             await heal(ctx, eatAt);
             throw new WarriorSuppliesDepleted('food');
         }
@@ -641,12 +643,15 @@ export async function defeatWarrior(ctx: QuestContext) {
         }
         const xpGained = (ctx.sdk.getSkill('Ranged')?.experience ?? 0) - rangedXp;
         const knivesUsed = knivesBeforeFight - throwingKnivesHeld(ctx);
-        if (style === 'knives') {
-            stalledTrips = xpGained > 0 || knivesUsed > 0 ? 0 : stalledTrips + 1;
-            if (stalledTrips >= 3) throw new Error('Three Fire Warrior attempts showed no knife attacks.', { cause: shortage });
-        }
         auditEvent('setback', 'ikov-fight-retreat', { supply: shortage?.supply, trip: trip + 1, hp: player(ctx).hp,
             arrows: ammo(ctx), knives: throwingKnivesHeld(ctx), knivesUsed, rangedXpGained: xpGained });
+        if (style === 'knives') {
+            stalledTrips = xpGained > 0 || knivesUsed > 0 ? 0 : stalledTrips + 1;
+            if (stalledTrips >= 3) {
+                const reason = shortage ? ` The last attempt stopped for ${shortage.supply}.` : '';
+                throw new Error(`Three Fire Warrior attempts showed no knife attacks.${reason}`, { cause: shortage });
+            }
+        }
         if (style === 'knives' && throwingKnivesHeld(ctx) === 0) {
             await ensureIkovSupplies(ctx, { beforeWarrior: true, needsRoots: false, leaveTemple: () => leaveTemple(ctx), useKnives: true });
             await enter(ctx);
