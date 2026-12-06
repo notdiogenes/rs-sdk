@@ -44,7 +44,10 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
         if (path === 'control/melee-equipment.ts' || path === 'control/melee-food.ts') return usesMeleeEquipment(script);
         if (path === 'control/combat-projectiles.ts') return ['train-hill-giants.ts', 'quests/temple-of-ikov.ts'].includes(script);
         if (path === 'control/ranged-training-ammo.ts') return script === 'train-hill-giants.ts';
-        if (path === 'control/woodcutting-routes.ts' || path === 'control/tasks/woodcutting-training.ts') return category === 'Woodcutting';
+        if (path === 'control/woodcutting-routes.ts' || path === 'control/tasks/woodcutting-training.ts') {
+            return category === 'Woodcutting' || category === 'Fletching';
+        }
+        if (path === 'control/fletching-selection.ts') return category === 'Fletching';
         if (path === 'control/mining-routes.ts') return category === 'Mining' || script === 'smelt-mithril-falador.ts';
         if (path === 'control/dashboard-task-activity.ts') return true;
         if (path === 'control/dashboard-pickpocket-activity.ts') return usesAdventure(script);

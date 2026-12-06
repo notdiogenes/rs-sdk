@@ -32,16 +32,18 @@ test('the bow string source requests Crafting only when the string is missing', 
 });
 
 const names: Record<number, string> = {
-    68: 'Yew shortbow (u)', 857: 'Yew shortbow', 946: 'Knife', 995: 'Coins',
-    1351: 'Bronze axe', 1511: 'Logs', 1735: 'Shears', 1737: 'Wool',
+    64: 'Maple shortbow (u)', 68: 'Yew shortbow (u)', 857: 'Yew shortbow', 946: 'Knife', 995: 'Coins',
+    1351: 'Bronze axe', 1511: 'Logs', 1517: 'Maple logs', 1735: 'Shears', 1737: 'Wool',
     1759: 'Ball of wool', 1777: 'Bow string', 1779: 'Flax', 86: "Lucien's pendant",
 };
 
-function trainingFixture(skill: string, initial: number, gainsNeeded: number, startingItems: number[], bank: Record<number, number>) {
+function trainingFixture(skill: string, initial: number, gainsNeeded: number, startingItems: number[], bank: Record<number, number>,
+    product?: { label: string; item: number; log: number }) {
     const inventory = startingItems.map((id, slot) => ({ id, slot, name: names[id]!, count: 1 }));
     const player = { worldX: 2981, worldZ: 3313, level: 0 };
     const withdrawn: { id: number; amount: number }[] = [];
     const deposits: number[] = [];
+    const drops: number[] = [];
     let open = false;
     let gains = 0;
     let picked = 0;
@@ -83,7 +85,7 @@ function trainingFixture(skill: string, initial: number, gainsNeeded: number, st
                 return { player };
             },
             waitForTicks: async () => {},
-            getDialog: () => ({ options: [{ text: '15 Arrow Shafts', index: 4 }] }),
+            getDialog: () => ({ options: [{ text: product?.label ?? '15 Arrow Shafts', index: 4 }] }),
             sendUseItemOnItem: async (source: number, target: number) => {
                 if (inventory.find(item => item.slot === source)?.id === 1777) {
                     remove(source);
@@ -95,7 +97,9 @@ function trainingFixture(skill: string, initial: number, gainsNeeded: number, st
                 return success;
             },
             sendClickDialog: async () => {
+                if (product) expect(inventory.find(item => item.slot === logSlot)?.id).toBe(product.log);
                 remove(logSlot);
+                if (product) add(product.item);
                 gains++;
                 return success;
             },
@@ -107,10 +111,20 @@ function trainingFixture(skill: string, initial: number, gainsNeeded: number, st
             },
             openBank: async () => { open = true; return success; },
             closeBank: async () => { open = false; },
-            depositItem: async ({ id, slot }: { id: number; slot: number }) => {
-                deposits.push(id);
-                bank[id] = (bank[id] ?? 0) + 1;
-                remove(slot);
+            depositItem: async ({ id }: { id: number }, amount = -1) => {
+                const items = inventory.filter(item => item.id === id);
+                for (const item of amount === -1 ? items : items.slice(0, amount)) {
+                    deposits.push(id);
+                    bank[id] = (bank[id] ?? 0) + 1;
+                    remove(item.slot);
+                }
+                return success;
+            },
+            dropItem: async ({ id }: { id: number }) => {
+                for (const item of inventory.filter(item => item.id === id)) {
+                    drops.push(id);
+                    remove(item.slot);
+                }
                 return success;
             },
             withdrawItem: async ({ id }: { id: number }, amount: number) => {
@@ -130,7 +144,7 @@ function trainingFixture(skill: string, initial: number, gainsNeeded: number, st
             dismissBlockingUI: async () => {},
         },
     } as unknown as QuestContext;
-    return { ctx, inventory, withdrawn, deposits, picked: () => picked };
+    return { ctx, inventory, withdrawn, deposits, drops, picked: () => picked };
 }
 
 test.each([0, 4, 35])('Crafting fills the backpack using %i banked flax and the patch for any shortfall', async banked => {
@@ -179,4 +193,16 @@ test('Ikov still withdraws just one flax to finish a carried unstrung bow', asyn
 
     expect(fixture.withdrawn).toEqual([{ id: 1779, amount: 1 }]);
     expect(fixture.inventory.map(item => item.id)).toEqual([857]);
+});
+
+test.each(['bank', 'drop'] as const)('selected Maple shortbows use a full load and %s the finished bows', async mode => {
+    const run = trainingFixture('Fletching', 55, 28, [946, ...Array(27).fill(1517)], { 1517: 5, 1511: 40 },
+        { label: 'Maple Short Bow', item: 64, log: 1517 });
+
+    await createArtisanTrainer(run.ctx).trainFletching(56, { tree: 'maple', product: 'shortbow', mode });
+
+    expect(run.withdrawn).toEqual([{ id: 1517, amount: 5 }]);
+    expect(run.deposits).toEqual(mode === 'bank' ? Array(27).fill(64) : []);
+    expect(run.drops).toEqual(mode === 'drop' ? Array(27).fill(64) : []);
+    expect(run.inventory.some(item => item.id === 946)).toBe(true);
 });

@@ -3318,9 +3318,12 @@
                 const key = 'selector-' + i;
                 const select = planSelect([...options], value, selected => {
                     const matches = candidates.filter(entry => entry.selectors[i].value === selected);
-                    const sameSuffix = matches.find(entry => selectors.slice(i + 1).every((selector, j) =>
-                        entry.selectors[i + j + 1].value === selector.value));
-                    choose(sameSuffix ?? matches[0], key);
+                    const suffix = selectors.slice(i + 1);
+                    const matchesRemaining = entry => suffix.filter((selector, j) =>
+                        entry.selectors[i + j + 1].value === selector.value).length;
+                    const preferred = matches.reduce((best, entry) =>
+                        matchesRemaining(entry) > matchesRemaining(best) ? entry : best, matches[0]);
+                    choose(preferred, key);
                 });
                 select.dataset.focusKey = key;
                 fields.append(planField(label, select));
