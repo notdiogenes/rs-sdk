@@ -181,6 +181,12 @@ export async function travelOutOfWestArdougne(ctx: QuestContext, x: number, z: n
     if (p.level === 0 && p.worldX >= 2432 && p.worldX <= 2556 && p.worldZ >= 3264 && p.worldZ <= 3327) {
         await cityGate(ctx, false);
     }
+    const landing = position(ctx);
+    if (landing.level === 0 && landing.worldX >= 2559 && landing.worldX <= 2560 &&
+        landing.worldZ >= 3299 && landing.worldZ <= 3300) {
+        await ctx.sdk.waitForTicks(2);
+        await shortWalk(ctx, [2563, 3304]);
+    }
     await travel(ctx, x, z, tolerance);
 }
 

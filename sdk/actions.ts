@@ -1463,7 +1463,7 @@ export class BotActions {
                 const short = Math.round(this.helpers.distance(endWp.x, endWp.z, x, z));
                 const key = `partial:${endWp.x},${endWp.z}`;
                 if (pos.x === endWp.x && pos.z === endWp.z) {
-                    if (recoveredRoutes.has(key) || !await this.helpers.tryOpenBlockingDoor()) {
+                    if (recoveredRoutes.has(key) || !await this.helpers.tryOpenBlockingDoor(target)) {
                         return { success: false, reason: 'no_path',
                             message: `Path to (${x}, ${z}) stops ${short} tiles short at (${endWp.x}, ${endWp.z}): the route ends at the same tile.` };
                     }
@@ -1481,10 +1481,11 @@ export class BotActions {
             const doorKey = requiredDoors.map(door => `${door.level},${door.x},${door.z}:${doorFailCounts.get(`${door.x},${door.z}`) ?? 0}`).join(';');
             const routeKey = `${current?.player?.level}:${pos.x},${pos.z}>${path.waypoints.map(wp => `${wp.x},${wp.z}`).join(';')}|${doorKey}`;
             if (attemptedRoutes.has(routeKey)) {
-                if (recoveredRoutes.has(routeKey) || !await this.helpers.tryOpenBlockingDoor()) {
+                if (recoveredRoutes.has(routeKey) || !await this.helpers.tryOpenBlockingDoor(path.waypoints[0]!)) {
                     return { success: false, reason: 'no_path', message: `Stuck at (${pos.x}, ${pos.z}): the same route made no lasting progress.` };
                 }
                 recoveredRoutes.add(routeKey);
+                continue route;
             }
             attemptedRoutes.add(routeKey);
 
@@ -1521,6 +1522,10 @@ export class BotActions {
                                 const doorDist = Math.abs(door.x - wp.x) + Math.abs(door.z - wp.z);
                                 if (doorDist <= 1) {
                                     const result = await this.helpers.openDoorAt(door.x, door.z);
+                                    if (result === 'reroute') {
+                                        lastPartialEnd = null;
+                                        continue route;
+                                    }
                                     if (result === 'opened' || result === 'already_open') {
                                         requiredDoorKeys.delete(dk);
                                         await this.sdk.waitForTicks(1);
@@ -1581,7 +1586,7 @@ export class BotActions {
                     auditEvent('setback', 'travel-waypoint-stalled', { waypoint: wp, position: pos, tick: observed?.tick });
                     // Some doors are missing from the static route. Give the
                     // nearby obstacle one chance before re-querying.
-                    if (!recoveredRoutes.has(routeKey) && await this.helpers.tryOpenBlockingDoor()) {
+                    if (!recoveredRoutes.has(routeKey) && await this.helpers.tryOpenBlockingDoor(wp)) {
                         recoveredRoutes.add(routeKey);
                         attemptedRoutes.delete(routeKey);
                     }

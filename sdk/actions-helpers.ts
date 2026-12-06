@@ -131,7 +131,7 @@ export class ActionHelpers {
 
                 // Only try doors if repositioning didn't help, with a tight radius
                 // to avoid walking to random distant doors
-                const doorOpened = await this.tryOpenBlockingDoor(5);
+                const doorOpened = adjacentTarget && await this.tryOpenBlockingDoor(adjacentTarget, 5);
                 if (doorOpened) {
                     await this.sdk.waitForTicks(1);
                     continue;
@@ -151,15 +151,29 @@ export class ActionHelpers {
     /**
      * Try to find and open a nearby blocking door/gate/fence.
      * Walks to the door using raw sendWalk (not walkTo) to avoid recursion.
+     * @param target - End of the blocked walking segment
      * @param maxDistance - Maximum distance to search for openable objects (default 15 tiles)
      * @returns true if the obstacle was opened, crossed, or excluded from routing
      */
-    async tryOpenBlockingDoor(maxDistance: number = 15): Promise<boolean> {
-        // Look for any loc with an "Open" option - covers doors, gates, fences, pens, etc.
+    async tryOpenBlockingDoor(target: { x: number; z: number }, maxDistance: number = 15): Promise<boolean> {
+        const player = this.sdk.getState()?.player;
+        if (!player) return false;
+        const dx = target.x - player.worldX;
+        const dz = target.z - player.worldZ;
+        const length = Math.hypot(dx, dz);
+        if (!length) return false;
         const openables = this.sdk.getNearbyLocs()
             .filter(l => l.optionsWithIndex.some(o => /^open$/i.test(o.text)))
-            .filter(l => l.distance <= maxDistance)
+            .filter(l => l.level === player.level && l.distance <= maxDistance && l.reachable !== false)
             .filter(l => !isAlKharidTollTile(l.x, l.z) || !this.sdk.isDoorTemporarilyBlocked(0, l.x, l.z))
+            .filter(l => l.id !== 2048 && l.id !== 2049 ||
+                (player.worldX <= 2556 && target.x >= 2559) || (player.worldX >= 2559 && target.x <= 2556))
+            .filter(l => {
+                const x = l.x - player.worldX;
+                const z = l.z - player.worldZ;
+                const along = (x * dx + z * dz) / length;
+                return along > 0 && along <= length && Math.abs(x * dz - z * dx) <= length;
+            })
             .sort((a, b) => a.distance - b.distance);
 
         if (openables.length === 0) {
@@ -435,14 +449,28 @@ export class ActionHelpers {
             return resolveAlKharidToll(this.sdk, door, openOpt.opIndex);
         }
 
+        const start = this.sdk.getState()?.player;
+        // The Ardougne wall door itself force-moves the player across.
+        const crossed = (state: BotWorldState | null) => {
+            const player = state?.player;
+            return !!start && !!player && player.level === start.level && (door.id === 2048 || door.id === 2049)
+                && ((start.worldX <= 2556 && player.worldX >= 2559) || (start.worldX >= 2559 && player.worldX <= 2556));
+        };
+        const doorIsOpen = (state: BotWorldState | null) => {
+            if (!state) return false;
+            const doorNow = state.nearbyLocs.find(l => l.x === doorX && l.z === doorZ && l.id === door.id);
+            return !doorNow || !doorNow.optionsWithIndex.some(o => /^open$/i.test(o.text));
+        };
+
         // Helper: attempt interact and wait for result
-        const tryInteract = async (): Promise<'opened' | 'locked' | 'cant_reach' | 'timeout'> => {
+        const tryInteract = async (): Promise<'opened' | 'locked' | 'cant_reach' | 'timeout' | 'reroute'> => {
             const msgBaseline = this.getMessageTick();
             await this.sdk.sendInteractLoc(doorX, doorZ, door.id, openOpt.opIndex);
 
             try {
                 let failReason: 'locked' | 'cant_reach' | null = null;
                 await this.sdk.waitForCondition(state => {
+                    if (crossed(state)) return true;
                     for (const msg of state.gameMessages) {
                         if (this.isMessageAfter(msg, msgBaseline)) {
                             const text = msg.text.toLowerCase();
@@ -450,40 +478,31 @@ export class ActionHelpers {
                             if (text.includes("can't reach") || text.includes("cannot reach")) { failReason = 'cant_reach'; return true; }
                         }
                     }
-                    const doorNow = state.nearbyLocs.find(l =>
-                        l.x === doorX && l.z === doorZ && l.id === door.id
-                    );
-                    if (!doorNow) return true; // Door gone = opened
-                    return !doorNow.optionsWithIndex.some(o => /^open$/i.test(o.text));
+                    return doorIsOpen(state);
                 }, 8000);
 
+                if (crossed(this.sdk.getState())) return 'reroute';
                 if (failReason) return failReason;
-
-                // Verify door actually opened
-                const doorAfter = this.sdk.getState()?.nearbyLocs.find(l =>
-                    l.x === doorX && l.z === doorZ && l.id === door.id
-                );
-                if (!doorAfter || !doorAfter.optionsWithIndex.some(o => /^open$/i.test(o.text))) {
-                    return 'opened';
-                }
-                return 'timeout';
+                return doorIsOpen(this.sdk.getState()) ? 'opened' : 'timeout';
             } catch {
-                return 'timeout';
+                return crossed(this.sdk.getState()) ? 'reroute' : 'timeout';
             }
         };
 
         // Attempt 1: interact directly — let the game server walk us to the door
         const result1 = await tryInteract();
-        if (result1 === 'opened') return 'opened';
+        if (result1 === 'opened' || result1 === 'reroute') return result1;
         if (result1 === 'locked') return 'locked';
 
         // Attempt 2: walk adjacent manually then retry interact
         // This handles cases where server-side pathfinding can't route through the closed door
         const adjacent = await this.walkAdjacentTo(doorX, doorZ);
+        if (crossed(this.sdk.getState())) return 'reroute';
+        if (doorIsOpen(this.sdk.getState())) return 'already_open';
         if (!adjacent) return 'cant_reach';
 
         const result2 = await tryInteract();
-        if (result2 === 'opened') return 'opened';
+        if (result2 === 'opened' || result2 === 'reroute') return result2;
         if (result2 === 'locked') return 'locked';
         return 'cant_reach';
     }
