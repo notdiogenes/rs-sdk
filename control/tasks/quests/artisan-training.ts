@@ -145,6 +145,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         if (level('Woodcutting') >= target) return;
         announceTraining('Woodcutting', target);
         await ensureAxe();
+        if (selection?.tickManipulation) await ensureKnife();
         if (selection) return trainWoodcuttingAtGroves(ctx, selection, target, checkpoint);
         while (level('Woodcutting') < target) {
             const tree = trees.findLast(entry => entry.level <= level('Woodcutting') && (!atDraynor || entry.level <= 30)) ?? trees[0];
@@ -303,7 +304,9 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
             }
             await ensureAxe();
             if (!free()) throw new Error('Need a free backpack slot for harvested logs.');
-            grove = await workAtWoodcuttingGroves(ctx, harvest.tree, selection.mode, () => free() === 0, checkpoint);
+            grove = await workAtWoodcuttingGroves(ctx, harvest.tree, selection.mode, () => free() === 0, checkpoint, {
+                tickManipulation: selection.tickManipulation ? { logId: harvest.log, product: harvest.product } : undefined,
+            });
         }
     }
 

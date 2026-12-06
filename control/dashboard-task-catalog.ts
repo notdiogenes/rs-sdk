@@ -20,7 +20,7 @@ export type Requirement =
     | { type: 'level'; skill: TrainingSkill; level: number }
     | { type: 'quest'; task: string };
 
-type CheckboxOption = 'banking' | 'finishOnEssenceExhausted' | 'arravBlackArm' | 'rangedTraining';
+type CheckboxOption = 'banking' | 'finishOnEssenceExhausted' | 'arravBlackArm' | 'rangedTraining' | 'tickManipulation';
 type ActivityOption = { id: CheckboxOption; type: 'checkbox'; label: string }
     | { id: 'arravPartner'; type: 'player'; label: string }
     | { id: 'blockedRangedAmmo'; type: 'multiple'; label: string;
@@ -37,6 +37,10 @@ export const princeAliMinHitpoints = 20;
 
 const pickpocketOptions = [
     { id: 'banking', type: 'checkbox', label: 'Bank loot and restock food' },
+] satisfies readonly ActivityOption[];
+
+const tickManipulationOptions = [
+    { id: 'tickManipulation', type: 'checkbox', label: 'Use tick manipulation when chopping' },
 ] satisfies readonly ActivityOption[];
 
 type Activity = ActivitySettingsContract & {
@@ -110,6 +114,7 @@ function woodcuttingActivity(task: WoodcuttingTask | 'train-woodcutting'): Activ
     return {
         label, category: 'Woodcutting', usage: 'repeatable', script: 'train-artisan.ts',
         trains: ['Woodcutting'], finishModes: ['level'],
+        options: tickManipulationOptions,
         selectors: [{ label: 'Tree', value: settings?.label ?? 'Automatic' }, { label: 'Method', value: method }],
         ...(settings && settings.level > 1 && {
             requirements: [level('Woodcutting', settings.level)], minimumFinishLevel: settings.level + 1,
@@ -135,6 +140,7 @@ function fletchingActivity(task: FletchingTask | 'train-fletching'): Activity {
         label: automatic ? 'Train Fletching' : tree === 'auto' ? 'Train Fletching and drop products' : `${method} ${output}`,
         category: 'Fletching', usage: 'repeatable', script: 'train-artisan.ts',
         trains: ['Fletching'], finishModes: ['level'],
+        options: tickManipulationOptions,
         selectors: [{ label: 'Logs', value: logs }, { label: 'Product', value: result }, { label: 'Method', value: method }],
         ...(minimum > 1 && { requirements: [level('Fletching', minimum)], minimumFinishLevel: minimum + 1 }),
         ...(!automatic && { prerequisiteTraining: false }),

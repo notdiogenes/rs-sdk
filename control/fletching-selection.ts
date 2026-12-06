@@ -23,6 +23,7 @@ export type FletchingSelection = {
     tree: WoodcuttingTree | 'auto';
     product: Product | 'auto';
     mode: WoodcuttingMode;
+    tickManipulation?: boolean;
 };
 
 export type FletchingTask = `fletch-${FletchingSelection['tree']}-${FletchingSelection['product']}-${WoodcuttingMode}`;
