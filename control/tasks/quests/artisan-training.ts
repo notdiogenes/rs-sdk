@@ -44,12 +44,8 @@ type Tree = typeof trees[number];
 type Tile = readonly [number, number];
 const lumbridgeWheel = { tile: [3209, 3213] as Tile, stairs: [3204, 3207] as Tile };
 const seersWheel = { tile: [2712, 3471] as Tile, stairs: [2715, 3470] as Tile };
-const faladorWheel = { tile: [2981, 3313] as Tile };
-type WheelSite = { tile: Tile; stairs?: Tile };
-const flaxSites = {
-    west: { patch: [2742, 3444] as Tile, bank: seersBank, wheel: seersWheel },
-    east: { patch: [2888, 3424] as Tile, bank: [2947, 3368] as Tile, wheel: faladorWheel },
-};
+const seersFlaxPatch = [2742, 3444] as const;
+type WheelSite = { tile: Tile; stairs: Tile };
 type Item = { id: number; name: string };
 type Skill = 'Woodcutting' | 'Fletching' | 'Crafting';
 type Options = Pick<QuestStepSupplies, 'keep' | 'bankIfNeeded'> & {
@@ -313,10 +309,10 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         }
     }
 
-    async function takeFlax(target: number, patch: Tile) {
+    async function takeFlax(target: number) {
         if (count(flax.id) >= target) return;
         questPhase('artisan-gather-flax', { target }, 'Gather flax for the spinning wheel');
-        await travel(ctx, ...patch, 3);
+        await travel(ctx, ...seersFlaxPatch, 3);
         let misses = 0;
         while (count(flax.id) < target) {
             throwIfExecutionAborted();
@@ -330,7 +326,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
             if (count(flax.id) > before) {
                 misses = 0;
                 await checkpoint();
-            } else if (++misses >= 8) throw new Error(`Could not pick flax near ${patch.join(', ')}.`);
+            } else if (++misses >= 8) throw new Error(`Could not pick flax near ${seersFlaxPatch.join(', ')}.`);
             else await sdk.waitForTicks(3);
         }
     }
@@ -347,7 +343,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
             }
             await walk(ctx, ...wheelSite.tile, 2);
         } else {
-            await travel(ctx, ...wheelSite.tile, 0, wheelSite.stairs ? 1 : 0);
+            await travel(ctx, ...wheelSite.tile, 0, 1);
         }
         const wheel = await questLoc(ctx, /^spinning wheel$/i);
         while (!until()) {
@@ -366,21 +362,19 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
     }
 
     async function leaveWheel(wheel: WheelSite) {
-        if (!wheel.stairs) return;
         if (wheel === lumbridgeWheel) await travel(ctx, 3205, 3209, 0, 1);
         await changeFloor(ctx, 'down', ...wheel.stairs, 5, { requireReachable: true });
     }
 
     async function spinFlax(until: () => boolean, amount?: number) {
-        const { patch, bank, wheel } = westOfMountain() ? flaxSites.west : flaxSites.east;
         if (!count(flax.id)) {
             const storage = amount === undefined ? trainingBankOptions : bankOptions;
             const batch = amount ?? batchSpace();
-            await prepareQuestStep(ctx, { ...storage, bank, slots: batch, withdraw: [withdraw(flax, batch)] });
-            await takeFlax(batch, patch);
+            await prepareQuestStep(ctx, { ...storage, bank: seersBank, slots: batch, withdraw: [withdraw(flax, batch)] });
+            await takeFlax(batch);
         }
-        await spin(flax, string.id, wheel, until);
-        await leaveWheel(wheel);
+        await spin(flax, string.id, seersWheel, until);
+        await leaveWheel(seersWheel);
     }
 
     async function trainCrafting(target: number) {

@@ -44,6 +44,8 @@ function trainingFixture(skill: string, initial: number, gainsNeeded: number, st
     const withdrawn: { id: number; amount: number }[] = [];
     const deposits: number[] = [];
     const drops: number[] = [];
+    const route: [number, number, number][] = [];
+    const climbs: number[] = [];
     let open = false;
     let gains = 0;
     let picked = 0;
@@ -73,13 +75,20 @@ function trainingFixture(skill: string, initial: number, gainsNeeded: number, st
             getBankItems: () => Object.entries(bank).map(([id, count]) => ({ id: Number(id), count, name: names[Number(id)] })),
             isBankOpen: () => open,
             scanNearbyLocs: async () => [
-                { id: 2646, name: 'Flax', x: 2887, z: 3424, distance: 1, optionsWithIndex: [{ text: 'Pick', opIndex: 1 }] },
+                { id: 2646, name: 'Flax', x: 2743, z: 3444, distance: 1, optionsWithIndex: [{ text: 'Pick', opIndex: 1 }] },
                 { id: 2644, name: 'Spinning wheel', distance: 1 },
+                { id: player.level === 0 ? 1747 : 1746, name: 'Ladder', x: 2715, z: 3470, distance: 1, reachable: true,
+                    optionsWithIndex: [{ text: player.level === 0 ? 'Climb-up' : 'Climb-down', opIndex: 1 }] },
                 { id: 1276, name: 'Tree', distance: 1 },
                 { id: 1739, name: 'Staircase', x: 3204, z: 3207, distance: 1, reachable: true,
                     optionsWithIndex: [{ text: 'Climb-down', opIndex: 3 }] },
             ],
-            sendInteractLoc: async () => { add(1779); picked++; return success; },
+            sendInteractLoc: async () => {
+                expect([player.worldX, player.worldZ, player.level]).toEqual([2742, 3444, 0]);
+                add(1779);
+                picked++;
+                return success;
+            },
             waitForCondition: async (check: (state: { player: typeof player }) => boolean) => {
                 expect(check({ player })).toBe(true);
                 return { player };
@@ -107,6 +116,12 @@ function trainingFixture(skill: string, initial: number, gainsNeeded: number, st
         bot: {
             travelTo: async ({ x, z, level }: { x: number; z: number; level: number }) => {
                 Object.assign(player, { worldX: x, worldZ: z, level });
+                route.push([x, z, level]);
+                return success;
+            },
+            walkTo: async (x: number, z: number) => {
+                Object.assign(player, { worldX: x, worldZ: z });
+                route.push([x, z, player.level]);
                 return success;
             },
             openBank: async () => { open = true; return success; },
@@ -140,14 +155,18 @@ function trainingFixture(skill: string, initial: number, gainsNeeded: number, st
                 return success;
             },
             chopTree: async () => { add(1511); gains++; return success; },
-            interactLoc: async () => { player.level = 0; return success; },
+            interactLoc: async ({ id }: { id: number }) => {
+                player.level = id === 1747 ? 1 : 0;
+                climbs.push(player.level);
+                return success;
+            },
             dismissBlockingUI: async () => {},
         },
     } as unknown as QuestContext;
-    return { ctx, inventory, withdrawn, deposits, drops, picked: () => picked };
+    return { ctx, inventory, withdrawn, deposits, drops, route, climbs, picked: () => picked };
 }
 
-test.each([0, 4, 35])('Crafting fills the backpack using %i banked flax and the patch for any shortfall', async banked => {
+test.each([0, 4, 35])('Crafting from Falador uses Seers’ Village with %i banked flax', async banked => {
     const loadout = [995, 86, ...Array(20).fill(1777), ...Array(5).fill(1737), 1735];
     const fixture = trainingFixture('Crafting', 10, 26, loadout, { 1779: banked });
 
@@ -155,8 +174,23 @@ test.each([0, 4, 35])('Crafting fills the backpack using %i banked flax and the 
 
     expect(fixture.withdrawn).toEqual(banked ? [{ id: 1779, amount: Math.min(banked, 26) }] : []);
     expect(fixture.picked()).toBe(26 - Math.min(banked, 26));
+    const patchVisit: [number, number, number][] = banked < 26 ? [[2742, 3444, 0]] : [];
+    expect(fixture.route).toEqual([[2725, 3493, 0], ...patchVisit, [2714, 3470, 0], [2712, 3471, 1]]);
+    expect(fixture.climbs).toEqual([1, 0]);
     expect(fixture.deposits).toHaveLength(26);
     expect(fixture.inventory.map(item => item.id).sort((a, b) => a - b)).toEqual([86, 995, ...Array(26).fill(1777)]);
+});
+
+test('Crafting takes carried flax directly to the Seers’ Village wheel', async () => {
+    const fixture = trainingFixture('Crafting', 10, 1, [1779], {});
+
+    await createArtisanTrainer(fixture.ctx).trainCrafting(11);
+
+    expect(fixture.route).toEqual([[2714, 3470, 0], [2712, 3471, 1]]);
+    expect(fixture.climbs).toEqual([1, 0]);
+    expect(fixture.withdrawn).toEqual([]);
+    expect(fixture.picked()).toBe(0);
+    expect(fixture.inventory.map(item => item.id)).toEqual([1777]);
 });
 
 test('Crafting below level 10 can withdraw a full load of banked wool', async () => {
@@ -192,6 +226,8 @@ test('Ikov still withdraws just one flax to finish a carried unstrung bow', asyn
     await createArtisanTrainer(fixture.ctx).ensureYewShortbow();
 
     expect(fixture.withdrawn).toEqual([{ id: 1779, amount: 1 }]);
+    expect(fixture.route).toEqual([[2725, 3493, 0], [2714, 3470, 0], [2712, 3471, 1]]);
+    expect(fixture.climbs).toEqual([1, 0]);
     expect(fixture.inventory.map(item => item.id)).toEqual([857]);
 });
 
