@@ -3201,7 +3201,7 @@
     function defaultFinish(meta, type) {
         if (type === 'minutes') return { type, minutes: 30 };
         if (type === 'melee-levels') return { type, levels: { Attack: 50, Strength: 50, Defence: 50, Hitpoints: 60 }, style: 'Balanced' };
-        if (type === 'level') return { type, skill: meta.trains[0], level: 40 };
+        if (type === 'level') return { type, skill: meta.trains[0], level: Math.max(40, meta.minimumFinishLevel ?? 1) };
         if (type === 'bank-stock') return { type, quantity: 250 };
         return { type };
     }
@@ -3255,7 +3255,9 @@
                 const next = defaultStep(entry.id);
                 if (entry.category === category && finishModes(entry).includes(step.finish.type) &&
                     (step.finish.type !== 'level' || entry.trains?.includes(step.finish.skill))) {
-                    next.finish = { ...step.finish };
+                    next.finish = step.finish.type === 'level'
+                        ? { ...step.finish, level: Math.max(step.finish.level, entry.minimumFinishLevel ?? 1) }
+                        : { ...step.finish };
                 }
                 next.requirements = step.requirements.filter(req => req.type !== 'quest' || req.task !== next.task);
                 for (const { id } of checkboxOptionsFor(next.task)) {
@@ -3462,7 +3464,7 @@
                     step.finish.skill = skill;
                     showAmmo();
                 })),
-                    planField('Target level', planNumber(step.finish.level, 1, 99, value => { step.finish.level = value; })));
+                    planField('Target level', planNumber(step.finish.level, meta.minimumFinishLevel ?? 1, 99, value => { step.finish.level = value; })));
             } else if (step.finish.type === 'bank-stock') {
                 const item = bankItem(meta);
                 const label = item ? `${item[0].toUpperCase()}${item.slice(1)} in bank` : 'Quantity in bank';

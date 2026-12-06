@@ -1,3 +1,4 @@
+import { woodcuttingSelection } from './woodcutting-routes';
 import { nextRequirement, type RequirementSource } from './requirements';
 import { gnomeAgilityObstacle, gnomeCourse } from './gnome-agility-course';
 import type { BotWorldState } from '../sdk/types';
@@ -77,6 +78,9 @@ export function parseSteps(value: unknown): Step[] {
                 break;
             case 'level':
                 if (isSkill(ending.skill) && meta.trains?.includes(ending.skill) && isLevel(ending.level)) {
+                    if (meta.minimumFinishLevel !== undefined && ending.level < meta.minimumFinishLevel) {
+                        throw new Error(`Choose a target of ${ending.skill} ${meta.minimumFinishLevel} or higher for ${meta.label}.`);
+                    }
                     return { ...step, finish: { type: 'level', skill: ending.skill, level: ending.level } };
                 }
                 break;
@@ -152,7 +156,10 @@ export function nextWork(saved: Step, state: BotWorldState, elapsedMs = 0): Work
                 work: { task: req.task, finish: { type: 'complete' }, inserted: true, reason: `Requires ${meta.label}` },
             }];
         }
-        const providers = activityIds.filter(id => !visited.has(id) && activity(id).trains?.includes(req.skill));
+        const providers = activityIds.filter(id => {
+            const meta = activity(id);
+            return !visited.has(id) && meta.prerequisiteTraining !== false && meta.trains?.includes(req.skill);
+        });
         const threshold = (id: ActivityId) => activity(id).requirements?.reduce((max, entry) =>
             entry.type === 'level' && entry.skill === req.skill ? Math.max(max, entry.level) : max, 1) ?? 1;
         const candidates = providers.filter(id => threshold(id) < req.level).sort((a, b) => threshold(b) - threshold(a));
@@ -185,6 +192,10 @@ export function nextWork(saved: Step, state: BotWorldState, elapsedMs = 0): Work
         met: req => met(req, state), sources,
     })?.source.work;
     if (!prerequisite) throw new Error('These quest or level requirements cannot be resolved.');
+    if (prerequisite.task === 'train-woodcutting' && activity(step.task).category === 'Woodcutting' &&
+        woodcuttingSelection(step.task).mode === 'drop') {
+        return { ...prerequisite, task: 'train-woodcutting-drop' };
+    }
     const options = activityOptionsFor(prerequisite.task, step.options);
     return options ? { ...prerequisite, options } : prerequisite;
 }

@@ -2,6 +2,8 @@ import { resolveSkillDialogProduct } from '../../../sdk/action-quantity';
 import { auditEvent } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { nextRequirement, type RequirementSource } from '../../requirements';
+import type { WoodcuttingSelection } from '../../woodcutting-routes';
+import { trainWoodcuttingAtGroves } from '../woodcutting-training';
 import type { TaskCheckpoint } from '../update-checkpoint';
 import { questSkill } from './quest-combat';
 import { ensureQuestCoins } from './quest-world-supplies';
@@ -142,10 +144,11 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         }
     }
 
-    async function trainWoodcutting(target: number) {
+    async function trainWoodcutting(target: number, selection?: WoodcuttingSelection) {
         if (level('Woodcutting') >= target) return;
         announceTraining('Woodcutting', target);
         await ensureAxe();
+        if (selection) return trainWoodcuttingAtGroves(ctx, selection, target, checkpoint);
         while (level('Woodcutting') < target) {
             const tree = trees.findLast(entry => entry.level <= level('Woodcutting') && (!atDraynor || entry.level <= 30)) ?? trees[0];
             if (!free()) {

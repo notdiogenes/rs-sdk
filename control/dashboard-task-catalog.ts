@@ -1,5 +1,6 @@
 import { meleeStylePreferences, meleeTargetSkills, type MeleeGoal } from './melee-training';
 import { miningResources, miningSelection, type MiningTask } from './mining-routes';
+import { woodcuttingSelection, woodcuttingTrees, type WoodcuttingTask } from './woodcutting-routes';
 import { hostedBotName } from './hosted-bot';
 import { defaultBlockedRangedAmmo, rangedAmmoChoices } from './ranged-training-ammo';
 
@@ -47,6 +48,8 @@ type Activity = ActivitySettingsContract & {
     finishModes?: readonly Finish['type'][];
     requirements?: Requirement[];
     trains?: readonly TrainingSkill[];
+    prerequisiteTraining?: false;
+    minimumFinishLevel?: number;
     journal?: number;
     verification?: 'unverified' | 'verified';
     options?: readonly ActivityOption[];
@@ -90,6 +93,32 @@ const miningActivities = Object.fromEntries<Activity>(miningTasks.map(id => {
         ...(mode === 'bank' && { bankStockItem: ores.has(resource) ? `${resource} ore` : name.toLowerCase() }),
     } satisfies Activity];
 })) as Record<MiningTask, Activity>;
+
+const woodcuttingTasks: WoodcuttingTask[] = [
+    'train-woodcutting-drop',
+    ...Object.keys(woodcuttingTrees).flatMap(tree =>
+        (['bank', 'drop'] as const).map(mode => `chop-${tree}-${mode}` as WoodcuttingTask)),
+];
+
+function woodcuttingActivity(task: WoodcuttingTask | 'train-woodcutting'): Activity {
+    const { tree, mode } = woodcuttingSelection(task);
+    const settings = tree === 'auto' ? undefined : woodcuttingTrees[tree];
+    const method = mode === 'bank' ? 'Chop and bank' : 'Chop and drop';
+    const label = task === 'train-woodcutting' ? 'Train Woodcutting'
+        : settings ? `${method} ${settings.label.toLowerCase()} logs` : 'Train Woodcutting and drop logs';
+    return {
+        label, category: 'Woodcutting', usage: 'repeatable', script: 'train-artisan.ts',
+        trains: ['Woodcutting'], finishModes: ['level'],
+        selectors: [{ label: 'Tree', value: settings?.label ?? 'Automatic' }, { label: 'Method', value: method }],
+        ...(settings && settings.level > 1 && {
+            requirements: [level('Woodcutting', settings.level)], minimumFinishLevel: settings.level + 1,
+        }),
+        ...(task !== 'train-woodcutting' && { prerequisiteTraining: false }),
+    };
+}
+
+const woodcuttingActivities = Object.fromEntries(woodcuttingTasks.map(task => [task, woodcuttingActivity(task)])) as
+    Record<WoodcuttingTask, Activity>;
 
 export const activityCatalog = {
     'lost-city': {
@@ -214,10 +243,8 @@ export const activityCatalog = {
         label: 'Troll Stronghold', category: 'Quests', usage: 'once', script: 'quests/troll-stronghold.ts', journal: 191,
         verification: 'unverified', requirements: [{ type: 'quest', task: 'death-plateau' }, level('Agility', 15)],
     },
-    'train-woodcutting': {
-        label: 'Train Woodcutting', category: 'Woodcutting', usage: 'repeatable', script: 'train-artisan.ts',
-        trains: ['Woodcutting'], finishModes: ['level'],
-    },
+    'train-woodcutting': woodcuttingActivity('train-woodcutting'),
+    ...woodcuttingActivities,
     'train-fletching': {
         label: 'Train Fletching', category: 'Fletching', usage: 'repeatable', script: 'train-artisan.ts',
         trains: ['Fletching'], finishModes: ['level'],
@@ -330,7 +357,7 @@ export function finishModesFor(meta: Activity): readonly Finish['type'][] {
 export const planCatalog = activityIds.flatMap(id => {
     const entry = activity(id);
     if (entry.category === 'Legacy' || entry.category === 'Setup') return [];
-    const { script, settingsMigrations, ...meta } = entry;
+    const { script, settingsMigrations, prerequisiteTraining, ...meta } = entry;
     const finishModes = finishModesFor(entry);
     const selectors = meta.selectors ?? (meta.category === 'Quests' ? [{ label: 'Quest', value: meta.label }]
         : meta.category === 'Combat' ? [{ label: 'Training activity', value: meta.label }] : []);
