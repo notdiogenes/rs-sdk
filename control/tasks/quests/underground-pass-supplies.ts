@@ -3,7 +3,7 @@ import { bankLocations } from '../../bank-locations';
 import { questSkill } from './quest-combat';
 import { ensureQuestCoins } from './quest-world-supplies';
 import { groundItem, itemNamed, prepareQuestStep, questPhase, travel, type QuestContext } from './shared';
-import { exactWalk, food, held, position, recoverHealth, requireEffect, worn, type Tile } from './underground-pass-route';
+import { exactWalk, food, held, position, recoverHealth, requireEffect, travelOutOfWestArdougne, worn, type Tile } from './underground-pass-route';
 
 export const kit = { bow: 841, arrows: 882, tinderbox: 590, rope: 954, spade: 952, bucket: 1925, plank: 960, coins: 995 };
 const bank = [bankLocations.ardougne.x, bankLocations.ardougne.z] as const;
@@ -13,6 +13,7 @@ const weapons = [
     { id: 1317, name: 'Adamant 2h sword' }, { id: 1329, name: 'Mithril scimitar' },
     { id: 1369, name: 'Mithril battleaxe' }, { id: 1315, name: 'Mithril 2h sword' },
     { id: 1365, name: 'Steel battleaxe' }, { id: 1311, name: 'Steel 2h sword' },
+    { id: 1279, name: 'Iron sword' },
 ];
 const questItems = new Set([598, 942, 1033, 1035, 1409, 2529, ...Array.from({ length: 23 }, (_, i) => 1480 + i)]);
 const keepId = new Set([...Object.values(kit), ...weapons.map(w => w.id), ...questItems]);
@@ -34,6 +35,7 @@ const adventurer = { tile: [2613, 3295] as Tile, npc: /^aemad$/i };
 const kortan = { tile: adventurer.tile, npc: /^kortan$/i };
 const lumbridgeGeneral = { tile: [3211, 3246] as Tile, npc: /^shop ?(?:keeper|assistant)$/i };
 const training = { tile: [2514, 3385] as Tile, npc: /^shop ?keeper$/i };
+const brian = { tile: [3028, 3250] as Tile, npc: /^brian$/i };
 const archery = { tile: [2822, 3442] as Tile, npc: /^hickton$/i };
 const baker = { tile: [2654, 3311] as Tile, npc: /^baker$/i };
 const chadwell = { tile: [2464, 3287] as Tile, npc: /^chadwell$/i };
@@ -82,10 +84,12 @@ async function earnSupplyCoins(ctx: QuestContext, target: number) {
 type Source = typeof adventurer;
 async function purchase(ctx: QuestContext, id: number, quantity: number, sources: readonly Source[]) {
     const { sdk, bot } = ctx;
-    for (const { tile, npc } of sources) {
+    for (const source of sources) {
+        const { tile, npc } = source;
+        const travelToShop = source === chadwell ? travel : travelOutOfWestArdougne;
         if (count(ctx, id) >= quantity) return;
         try {
-            await travel(ctx, ...tile, 3);
+            await travelToShop(ctx, ...tile, 3);
             const opened = await bot.openShop(npc);
             if (!opened.success) throw new Error(opened.message);
             const item = sdk.getState()?.shop.shopItems.find(item => item.id === id);
@@ -95,7 +99,7 @@ async function purchase(ctx: QuestContext, id: number, quantity: number, sources
             if (count(ctx, kit.coins) < price) {
                 await bot.closeShop();
                 await earnSupplyCoins(ctx, price);
-                await travel(ctx, ...tile, 3);
+                await travelToShop(ctx, ...tile, 3);
                 const reopened = await bot.openShop(npc);
                 if (!reopened.success) throw new Error(reopened.message);
             }
@@ -224,7 +228,7 @@ export async function prepareUndergroundPass(ctx: QuestContext) {
     if (!meleeWeapon(ctx)) {
         await stockFood(ctx, foodTarget);
         await purchase(ctx, 1315, 1, [training]);
-        if (!meleeWeapon(ctx)) await purchase(ctx, 1365, 1, [training]);
+        if (!meleeWeapon(ctx)) await purchase(ctx, 1365, 1, [brian]);
     }
     requireEffect(meleeWeapon(ctx), 'Could not acquire a melee weapon for the Underground Pass.');
     await stockFood(ctx, foodTarget);

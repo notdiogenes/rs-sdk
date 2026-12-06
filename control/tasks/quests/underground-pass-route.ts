@@ -1,7 +1,7 @@
 import { auditEvent, auditFeedback, auditFrame } from '../../../sdk/audit-trace';
 import { componentAt } from '../../../sdk/navgrid/reach';
 import { PRAYER_INDICES } from '../../../sdk/types';
-import { continueDialog, questPhase, walk, type QuestContext } from './shared';
+import { continueDialog, questPhase, travel, walk, type QuestContext } from './shared';
 
 export type Tile = readonly [x: number, z: number];
 export type Location = readonly [x: number, z: number, id: number];
@@ -166,6 +166,22 @@ export async function loc(ctx: QuestContext, step: string, location: Location, d
 
 export function requireEffect(observed: unknown, message: string): asserts observed {
     if (!observed) throw new Error(message);
+}
+
+export async function cityGate(ctx: QuestContext, west: boolean) {
+    const crossed = () => west ? position(ctx).worldX <= 2556 : position(ctx).worldX >= 2559;
+    if (crossed()) return;
+    await travel(ctx, west ? 2559 : 2556, 3300, 0);
+    const gate: Location = west ? [2558, 3300, 2049] : [2557, 3300, 2048];
+    requireEffect(await loc(ctx, 'ardougne-gate', gate, crossed), 'The West Ardougne gate did not cross.');
+}
+
+export async function travelOutOfWestArdougne(ctx: QuestContext, x: number, z: number, tolerance: number) {
+    const p = position(ctx);
+    if (p.level === 0 && p.worldX >= 2432 && p.worldX <= 2556 && p.worldZ >= 3264 && p.worldZ <= 3327) {
+        await cityGate(ctx, false);
+    }
+    await travel(ctx, x, z, tolerance);
 }
 
 export async function exactWalk(ctx: QuestContext, tile: Tile) {

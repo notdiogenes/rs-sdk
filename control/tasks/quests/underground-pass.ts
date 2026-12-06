@@ -4,8 +4,9 @@ import { questSkill, withQuestProtection } from './quest-combat';
 import { runToolkitQuest, toolkitFight } from './toolkit-quest';
 import { equip, kit, meleeWeapon, prepareUndergroundPass } from './underground-pass-supplies';
 import {
-    at, cavernWalk, cross, crossGrid, effect, emptyFoodContainers, exactWalk, food, held, inGridPit, loc, makeRoom, onComponent, position,
-    othainianBridgeEdge, recoverHealth, requireEffect, restAwayFromOthainian, shortWalk, waitForEffect, worn, type Effect, type Location, type Tile,
+    at, cavernWalk, cityGate, cross, crossGrid, effect, emptyFoodContainers, exactWalk, food, held, inGridPit, loc, makeRoom, onComponent, position,
+    othainianBridgeEdge, recoverHealth, requireEffect, restAwayFromOthainian, shortWalk, travelOutOfWestArdougne, waitForEffect, worn,
+    type Effect, type Location, type Tile,
 } from './underground-pass-route';
 
 const journal = 9927;
@@ -92,18 +93,10 @@ async function confirm(ctx: QuestContext, expected: RegExp, explanation: string)
 
 async function talkKing(ctx: QuestContext) {
     if (position(ctx).level === 0) {
-        await travel(ctx, 2570, 3295, 3);
+        await travelOutOfWestArdougne(ctx, 2570, 3295, 3);
         await changeFloor(ctx, 'up', 2571, 3295, 3);
     }
     await talkAt(ctx, 2578, 3293, /^king lathas$/i, [], 12_000);
-}
-
-async function cityGate(ctx: QuestContext, west: boolean) {
-    const crossed = () => west ? position(ctx).worldX <= 2556 : position(ctx).worldX >= 2559;
-    if (crossed()) return;
-    await travel(ctx, west ? 2559 : 2556, 3300, 0);
-    const gate: Location = west ? [2558, 3300, 2049] : [2557, 3300, 2048];
-    requireEffect(await loc(ctx, 'ardougne-gate', gate, crossed), 'The West Ardougne gate did not cross.');
 }
 
 async function enterPass(ctx: QuestContext) {
