@@ -134,6 +134,13 @@ test.each([
             state.skills.push({ name: 'Agility', baseLevel: 15, level: 15, experience: 2411 });
             state.questJournal![8438] = 'complete';
         }
+        if (task === 'underground-pass') {
+            state.questJournal![7352] = 'complete';
+            for (const skill of ['Ranged', 'Thieving', 'Attack', 'Strength', 'Defence', 'Hitpoints']) {
+                state.skills = state.skills.filter(entry => entry.name !== skill);
+                state.skills.push({ name: skill, baseLevel: 50, level: 50, experience: 101333 });
+            }
+        }
         state.questJournal![journal] = 'in-progress';
         if (task === 'prince-ali-rescue') {
             expect(nextWork(step!, state)).toMatchObject({ task: 'train-hitpoints', inserted: true,
