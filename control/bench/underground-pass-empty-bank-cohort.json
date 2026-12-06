@@ -1,0 +1,3051 @@
+{
+  "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
+  "worlds": "four isolated local engines and headless Lite clients, started 12 seconds apart",
+  "sha256": {
+    "control/bench/underground-pass-preparation.ts": "a16b286bcce97c5f6930a2ea46b2b89736ba678038975655e641117555b5b2cd",
+    "control/tasks/quests/underground-pass.ts": "e708d2f4c6612be939f8a962412b9264e9a51dbf5d3029fb9a90378e275f0f98",
+    "control/tasks/quests/underground-pass-supplies.ts": "acb18546874b4aeb562c483a082f7e728ae5b3b4a4bd42411f7bdac483888ed6",
+    "control/tasks/quests/underground-pass-route.ts": "6d46d5810ade582130a81623c2e4e1e215f39862064107138bcc9431f4b0c105",
+    "control/tasks/quests/shared.ts": "b460d1c169547fdba5d8dab513be812e469c632429a026ee799236a991e58883",
+    "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+    "control/tasks/quests/toolkit-quest.ts": "929d20fe21548176bf4978cf7fc042d66879d7da45c93cc77bf5f977d56bb720",
+    "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
+    "sdk/index.ts": "b436572527e90e24541ddad4fe4b2e91ed7381dfdc8127ce08b039bae44d5811"
+  },
+  "capturedUtc": "2026-12-05T19:22:13.277041+00:00",
+  "tickMs": 400,
+  "runs": [
+    {
+      "account": "upasswait1",
+      "status": "complete",
+      "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
+      "questCandidate": "889b8c9eb4ce131875ecefc5187e705b281d3ed3",
+      "profile": "upass-empty-recovery-1-9",
+      "phase": "upass-report-to-lathas",
+      "priorQuestAttempts": [
+        {
+          "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
+          "startedUtc": "2026-12-05T15:13:10.656Z",
+          "finishedUtc": "2026-12-05T15:13:59.726Z",
+          "exitCode": "1",
+          "failure": "Underground Pass needs 59 Hitpoints here. Restore health and resume.",
+          "state": {
+            "tick": 125,
+            "tile": [
+              2656,
+              3313,
+              0
+            ],
+            "hp": 57,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        },
+        {
+          "candidate": "6403613a8dd145831fb11382e8bbe6dad04870de",
+          "startedUtc": "2026-12-05T15:16:30.239Z",
+          "finishedUtc": "2026-12-05T15:24:05.575Z",
+          "exitCode": "1",
+          "failure": "Underground Pass needs 47 Hitpoints here. Restore health and resume.",
+          "state": {
+            "tick": 1139,
+            "tile": [
+              2386,
+              9677,
+              0
+            ],
+            "hp": 32,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        },
+        {
+          "candidate": "c99d6a9048539d2eb4643a320b4079f3a4a4dff8",
+          "startedUtc": "2026-12-05T15:24:45.060Z",
+          "finishedUtc": "2026-12-05T15:32:20.867Z",
+          "exitCode": "1",
+          "failure": "Underground Pass needs a safe place to wait for Hitpoints.",
+          "state": {
+            "tick": 1141,
+            "tile": [
+              2386,
+              9677,
+              0
+            ],
+            "hp": 32,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        },
+        {
+          "candidate": "5bfff4954b769b4e0c24f479f7dfa47e5088360f",
+          "startedUtc": "2026-12-05T15:33:47.400Z",
+          "finishedUtc": "2026-12-05T16:03:31.280Z",
+          "exitCode": "1",
+          "failure": "Underground Pass needs 25 Hitpoints here. Restore health and resume.",
+          "state": {
+            "tick": 4461,
+            "tile": [
+              2421,
+              9721,
+              0
+            ],
+            "hp": 23,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        },
+        {
+          "candidate": "e221b0f8461a648a4aa3ac46584d8f011c8ab906",
+          "startedUtc": "2026-12-05T16:04:26.708Z",
+          "finishedUtc": "2026-12-05T16:17:01.115Z",
+          "exitCode": null,
+          "failure": "Lost the fight with Othainian.",
+          "state": {
+            "tick": 1885,
+            "tile": [
+              2122,
+              4562,
+              1
+            ],
+            "hp": 0,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        },
+        {
+          "candidate": "56ca203262a24f384c8bbe709452cd381a68d7cf",
+          "startedUtc": "2026-12-05T16:19:34.937Z",
+          "finishedUtc": "2026-12-05T16:21:10.610Z",
+          "exitCode": "1",
+          "failure": "Kamen is not reachable from here (wall or closed door in the way) - walk closer or open the door first",
+          "state": {
+            "tick": 239,
+            "tile": [
+              2325,
+              9799,
+              0
+            ],
+            "hp": 44,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        },
+        {
+          "candidate": "615d593e9ca6904370e3845faa7f2b4cf5715b33",
+          "startedUtc": "2026-12-05T16:24:13.696Z",
+          "finishedUtc": "2026-12-05T16:24:59.299Z",
+          "exitCode": "1",
+          "failure": "Need 3 free backpack slots for the next Underground Pass handoff.",
+          "state": {
+            "tick": 117,
+            "tile": [
+              2326,
+              9800,
+              0
+            ],
+            "hp": 83,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        },
+        {
+          "candidate": "935357ae211242d7fed8af42f485565ee4cb74c7",
+          "startedUtc": "2026-12-05T16:26:04.687Z",
+          "finishedUtc": "2026-12-05T16:32:09.204Z",
+          "exitCode": null,
+          "failure": "Low health fighting Doomion. Bring food before resuming.",
+          "state": {
+            "tick": 912,
+            "tile": [
+              2134,
+              4565,
+              1
+            ],
+            "hp": 3,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        },
+        {
+          "candidate": "e114d0513a0a772c935fd67457c28fb769a6988d",
+          "startedUtc": "2026-12-05T16:34:35.202Z",
+          "finishedUtc": "2026-12-05T16:40:01.451Z",
+          "exitCode": null,
+          "failure": "Need 1 free backpack slots for the next Underground Pass handoff.",
+          "state": {
+            "tick": 816,
+            "tile": [
+              2122,
+              4562,
+              1
+            ],
+            "hp": 80,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        }
+      ],
+      "recoveryCount": 9,
+      "preparedStartedUtc": "2026-12-05T14:47:10.467Z",
+      "preparedFinishedUtc": "2026-12-05T15:13:08.592Z",
+      "questStartedUtc": "2026-12-05T16:41:26.463Z",
+      "questFinishedUtc": "2026-12-05T17:07:12.053Z",
+      "emptyFixture": {
+        "phase": "upass-prep-seeded",
+        "account": "upasswait1",
+        "profile": "upass-empty-b2890b9-1",
+        "bankItems": 0,
+        "coins": 0,
+        "inventory": [],
+        "equipment": [],
+        "skills": {
+          "Attack": 85,
+          "Strength": 85,
+          "Defence": 85,
+          "Hitpoints": 90,
+          "Agility": 85,
+          "Ranged": 70,
+          "Thieving": 70,
+          "Prayer": 65
+        },
+        "prerequisites": [
+          "Plague City",
+          "Biohazard"
+        ]
+      },
+      "liveEmptyBank": {
+        "phase": "upass-prep-empty-bank-verified",
+        "account": "upasswait1",
+        "bankItems": 0,
+        "inventory": [],
+        "equipment": [],
+        "coins": 0,
+        "tick": 14,
+        "skills": [
+          {
+            "name": "Attack",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Defence",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Strength",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Hitpoints",
+            "level": 90,
+            "baseLevel": 90,
+            "experience": 534888
+          },
+          {
+            "name": "Ranged",
+            "level": 70,
+            "baseLevel": 70,
+            "experience": 133230
+          },
+          {
+            "name": "Prayer",
+            "level": 65,
+            "baseLevel": 65,
+            "experience": 93971
+          },
+          {
+            "name": "Magic",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Cooking",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Woodcutting",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Fletching",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Fishing",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Firemaking",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Crafting",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Smithing",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Mining",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Herblore",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Agility",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Thieving",
+            "level": 70,
+            "baseLevel": 70,
+            "experience": 133230
+          },
+          {
+            "name": "Stat18",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Stat19",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Runecraft",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          }
+        ],
+        "journal": "not-started",
+        "biohazard": "complete"
+      },
+      "loadoutReady": {
+        "phase": "upass-prep-ready",
+        "account": "upasswait1",
+        "tick": 3883,
+        "position": {
+          "x": 2584,
+          "z": 3294,
+          "level": 0
+        },
+        "journal": "not-started",
+        "hp": 32,
+        "meals": 14,
+        "coins": 407,
+        "inventory": [
+          {
+            "id": 995,
+            "count": 407
+          },
+          {
+            "id": 841,
+            "count": 1
+          },
+          {
+            "id": 882,
+            "count": 15
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 952,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1315,
+            "count": 1
+          }
+        ],
+        "equipment": []
+      },
+      "savedHandoff": {
+        "phase": "upass-prep-saved-loadout-verified",
+        "account": "upasswait1",
+        "tick": 6,
+        "position": {
+          "x": 2584,
+          "z": 3294,
+          "level": 0
+        },
+        "journal": "not-started",
+        "hp": 32,
+        "meals": 14,
+        "coins": 407,
+        "inventory": [
+          {
+            "id": 995,
+            "count": 407
+          },
+          {
+            "id": 841,
+            "count": 1
+          },
+          {
+            "id": 882,
+            "count": 15
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 952,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1315,
+            "count": 1
+          }
+        ],
+        "equipment": []
+      },
+      "saves": {
+        "empty": {
+          "modifiedUtc": "2026-12-05T14:47:03.314005+00:00",
+          "sha256": "2ff0486fccc6860e14d4df9a79dda72bab37f5f42349a2cfc16511e3c214728a",
+          "differsFromSeed": false,
+          "tile": [
+            2616,
+            3334,
+            0
+          ],
+          "questVarp161": 0,
+          "questFlagsVarp162": 0,
+          "questPointsVarp101": 4
+        },
+        "prepared": {
+          "modifiedUtc": "2026-12-05T15:13:03.746318+00:00",
+          "sha256": "90a8823bfd1997b1b14b8389d703dd4337ed24d660319a801ad3364fb8395250",
+          "differsFromSeed": true,
+          "tile": [
+            2584,
+            3294,
+            0
+          ],
+          "questVarp161": 0,
+          "questFlagsVarp162": 0,
+          "questPointsVarp101": 4
+        },
+        "completed": {
+          "modifiedUtc": "2026-12-05T17:07:16.679009+00:00",
+          "sha256": "c175860ad3fd49ce75c1729a7d876825386442a604d5703629a4b5c0551bd3a8",
+          "differsFromSeed": true,
+          "tile": [
+            2577,
+            3293,
+            1
+          ],
+          "questVarp161": 10,
+          "questFlagsVarp162": 2280127486,
+          "questPointsVarp101": 9
+        },
+        "latest": {
+          "modifiedUtc": "2026-12-05T17:07:15.951213+00:00",
+          "sha256": "c175860ad3fd49ce75c1729a7d876825386442a604d5703629a4b5c0551bd3a8",
+          "differsFromSeed": true,
+          "tile": [
+            2577,
+            3293,
+            1
+          ],
+          "questVarp161": 10,
+          "questFlagsVarp162": 2280127486,
+          "questPointsVarp101": 9
+        }
+      },
+      "purchases": [
+        {
+          "id": 841,
+          "obtained": 1,
+          "message": "Bought Shortbow x1"
+        },
+        {
+          "id": 882,
+          "obtained": 15,
+          "message": "Bought Bronze arrow x15"
+        },
+        {
+          "id": 954,
+          "obtained": 3,
+          "message": "Bought Rope x3"
+        },
+        {
+          "id": 590,
+          "obtained": 1,
+          "message": "Bought Tinderbox x1"
+        },
+        {
+          "id": 1315,
+          "obtained": 1,
+          "message": "Bought Mithril 2h sword x1"
+        }
+      ],
+      "groundPickups": [
+        {
+          "id": 952,
+          "item": "Spade",
+          "x": 2574,
+          "z": 3331
+        },
+        {
+          "id": 1925,
+          "item": "Bucket",
+          "x": 2766,
+          "z": 3441
+        }
+      ],
+      "maximumMealsFromStalls": 14,
+      "minimumQuestHp": 41,
+      "latestState": {
+        "tick": 3865,
+        "tile": [
+          2577,
+          3293,
+          1
+        ],
+        "hp": 90,
+        "questPoints": 9,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "latestInventory": {
+        "123": 1,
+        "127": 1,
+        "147": 1,
+        "554": 30,
+        "560": 15,
+        "590": 1,
+        "841": 1,
+        "882": 14,
+        "952": 1,
+        "954": 2,
+        "960": 1,
+        "995": 407,
+        "1315": 1,
+        "1409": 1,
+        "1486": 1,
+        "1494": 1,
+        "1495": 1,
+        "1923": 2,
+        "1925": 1,
+        "2313": 6
+      },
+      "latestWallet": 407,
+      "latestCoinProgress": {
+        "target": 4290,
+        "carried": 4307,
+        "gained": 50,
+        "message": "Pickpocketed Knight of Ardougne"
+      },
+      "healthRest": {
+        "kind": "phase",
+        "name": "upass-wait-for-health",
+        "hp": 89,
+        "minimum": 90,
+        "x": 2135,
+        "z": 4647,
+        "level": 1
+      },
+      "handoffs": {
+        "dwarf-camp-tunnel": {
+          "tick": 1155,
+          "tile": [
+            2336,
+            9794,
+            0
+          ],
+          "hp": 56,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "open-shadow-chest": {
+          "tick": 1769,
+          "tile": [
+            2136,
+            4577,
+            1
+          ],
+          "hp": 44,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "enter-iban-temple": {
+          "tick": 2738,
+          "tile": [
+            2142,
+            4647,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "throw-doll-into-well": {
+          "tick": 3649,
+          "tile": [
+            2482,
+            9607,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "leave-underground-pass": {
+          "tick": 3707,
+          "tile": [
+            2436,
+            3315,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
+      "campFood": [
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 0,
+          "currentMeals": 3
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 3,
+          "currentMeals": 6
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 6,
+          "currentMeals": 9
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 9,
+          "currentMeals": 12
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 10,
+          "currentMeals": 13
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 5,
+          "currentMeals": 8
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 8,
+          "currentMeals": 11
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 6,
+          "currentMeals": 9
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 9,
+          "currentMeals": 12
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 8,
+          "currentMeals": 11
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 7,
+          "currentMeals": 10
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 8,
+          "currentMeals": 11
+        }
+      ],
+      "paladinSupplies": [],
+      "finalState": {
+        "tick": 3865,
+        "tile": [
+          2577,
+          3293,
+          1
+        ],
+        "hp": 90,
+        "questPoints": 9,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "finalJournal": "complete",
+      "rewards": {
+        "554": 30,
+        "560": 15,
+        "1409": 1
+      },
+      "questExitCode": "0",
+      "verifiedComplete": true,
+      "failure": null
+    },
+    {
+      "account": "upasswait2",
+      "status": "complete",
+      "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
+      "questCandidate": "889b8c9eb4ce131875ecefc5187e705b281d3ed3",
+      "profile": "upass-empty-recovery-2-5",
+      "phase": "upass-report-to-lathas",
+      "priorQuestAttempts": [
+        {
+          "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
+          "startedUtc": "2026-12-05T15:49:51.943Z",
+          "finishedUtc": "2026-12-05T16:02:42.921Z",
+          "exitCode": "1",
+          "failure": "Timed out fighting Sir Jerro.",
+          "state": {
+            "tick": 1930,
+            "tile": [
+              2423,
+              9722,
+              0
+            ],
+            "hp": 58,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        },
+        {
+          "candidate": "e221b0f8461a648a4aa3ac46584d8f011c8ab906",
+          "startedUtc": "2026-12-05T16:03:12.981Z",
+          "finishedUtc": "2026-12-05T16:20:24.714Z",
+          "exitCode": null,
+          "failure": "Lost the fight with Othainian.",
+          "state": {
+            "tick": 2581,
+            "tile": [
+              2122,
+              4562,
+              1
+            ],
+            "hp": 0,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        },
+        {
+          "candidate": "615d593e9ca6904370e3845faa7f2b4cf5715b33",
+          "startedUtc": "2026-12-05T16:24:13.235Z",
+          "finishedUtc": "2026-12-05T16:37:07.028Z",
+          "exitCode": null,
+          "failure": "Failed to eat Stew",
+          "state": {
+            "tick": 1935,
+            "tile": [
+              2122,
+              4562,
+              1
+            ],
+            "hp": 28,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        },
+        {
+          "candidate": "a228d0dd7dcfb9428b6d8d4ffd010ef5e57126e1",
+          "startedUtc": "2026-12-05T16:39:16.189Z",
+          "finishedUtc": "2026-12-05T16:44:23.202Z",
+          "exitCode": null,
+          "failure": "Drop of Bowl (slot 11) was not observed",
+          "state": {
+            "tick": 768,
+            "tile": [
+              2122,
+              4562,
+              1
+            ],
+            "hp": 74,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        },
+        {
+          "candidate": "889b8c9eb4ce131875ecefc5187e705b281d3ed3",
+          "startedUtc": "2026-12-05T16:45:37.167Z",
+          "finishedUtc": null,
+          "exitCode": null,
+          "failure": "Run log stopped without a script exit. Original game server unavailable at recheck.",
+          "state": null
+        },
+        {
+          "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
+          "startedUtc": null,
+          "finishedUtc": null,
+          "exitCode": null,
+          "failure": null,
+          "state": null
+        }
+      ],
+      "recoveryCount": 6,
+      "preparedStartedUtc": "2026-12-05T14:47:22.469Z",
+      "preparedFinishedUtc": "2026-12-05T15:49:49.899Z",
+      "questStartedUtc": "2026-12-05T18:28:32.973Z",
+      "questFinishedUtc": "2026-12-05T18:32:06.497Z",
+      "emptyFixture": {
+        "phase": "upass-prep-seeded",
+        "account": "upasswait2",
+        "profile": "upass-empty-b2890b9-2",
+        "bankItems": 0,
+        "coins": 0,
+        "inventory": [],
+        "equipment": [],
+        "skills": {
+          "Attack": 85,
+          "Strength": 85,
+          "Defence": 85,
+          "Hitpoints": 90,
+          "Agility": 85,
+          "Ranged": 70,
+          "Thieving": 70,
+          "Prayer": 65
+        },
+        "prerequisites": [
+          "Plague City",
+          "Biohazard"
+        ]
+      },
+      "liveEmptyBank": {
+        "phase": "upass-prep-empty-bank-verified",
+        "account": "upasswait2",
+        "bankItems": 0,
+        "inventory": [],
+        "equipment": [],
+        "coins": 0,
+        "tick": 63,
+        "skills": [
+          {
+            "name": "Attack",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Defence",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Strength",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Hitpoints",
+            "level": 90,
+            "baseLevel": 90,
+            "experience": 534888
+          },
+          {
+            "name": "Ranged",
+            "level": 70,
+            "baseLevel": 70,
+            "experience": 133230
+          },
+          {
+            "name": "Prayer",
+            "level": 65,
+            "baseLevel": 65,
+            "experience": 93971
+          },
+          {
+            "name": "Magic",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Cooking",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Woodcutting",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Fletching",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Fishing",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Firemaking",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Crafting",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Smithing",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Mining",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Herblore",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Agility",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Thieving",
+            "level": 70,
+            "baseLevel": 70,
+            "experience": 133230
+          },
+          {
+            "name": "Stat18",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Stat19",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Runecraft",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          }
+        ],
+        "journal": "not-started",
+        "biohazard": "complete"
+      },
+      "loadoutReady": {
+        "phase": "upass-prep-ready",
+        "account": "upasswait2",
+        "tick": 9355,
+        "position": {
+          "x": 2584,
+          "z": 3294,
+          "level": 0
+        },
+        "journal": "not-started",
+        "hp": 33,
+        "meals": 14,
+        "coins": 391,
+        "inventory": [
+          {
+            "id": 995,
+            "count": 391
+          },
+          {
+            "id": 841,
+            "count": 1
+          },
+          {
+            "id": 882,
+            "count": 15
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 952,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1901,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1315,
+            "count": 1
+          }
+        ],
+        "equipment": []
+      },
+      "savedHandoff": {
+        "phase": "upass-prep-saved-loadout-verified",
+        "account": "upasswait2",
+        "tick": 7,
+        "position": {
+          "x": 2584,
+          "z": 3294,
+          "level": 0
+        },
+        "journal": "not-started",
+        "hp": 33,
+        "meals": 14,
+        "coins": 391,
+        "inventory": [
+          {
+            "id": 995,
+            "count": 391
+          },
+          {
+            "id": 841,
+            "count": 1
+          },
+          {
+            "id": 882,
+            "count": 15
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 952,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1901,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1315,
+            "count": 1
+          }
+        ],
+        "equipment": []
+      },
+      "saves": {
+        "empty": {
+          "modifiedUtc": "2026-12-05T14:47:15.313364+00:00",
+          "sha256": "4a1e6f29d2b3c8181d0b2c0f0d77845fbd75ab90cc11d55cc5c77b99ef8b0952",
+          "differsFromSeed": false,
+          "tile": [
+            2616,
+            3334,
+            0
+          ],
+          "questVarp161": 0,
+          "questFlagsVarp162": 0,
+          "questPointsVarp101": 4
+        },
+        "prepared": {
+          "modifiedUtc": "2026-12-05T15:49:44.734814+00:00",
+          "sha256": "a0a17fec6869301fd4a250fab385b71b0160b84b9deb5b8c29dfcca9d9e7fdbc",
+          "differsFromSeed": true,
+          "tile": [
+            2584,
+            3294,
+            0
+          ],
+          "questVarp161": 0,
+          "questFlagsVarp162": 0,
+          "questPointsVarp101": 4
+        },
+        "completed": {
+          "modifiedUtc": "2026-12-05T18:32:09.096231+00:00",
+          "sha256": "18583713991328f296a323502e297136d5964aebb89ca6ad39de3e6967c8a4d6",
+          "differsFromSeed": true,
+          "tile": [
+            2577,
+            3292,
+            1
+          ],
+          "questVarp161": 10,
+          "questFlagsVarp162": 1864883198,
+          "questPointsVarp101": 9
+        },
+        "latest": {
+          "modifiedUtc": "2026-12-05T18:32:08.410684+00:00",
+          "sha256": "18583713991328f296a323502e297136d5964aebb89ca6ad39de3e6967c8a4d6",
+          "differsFromSeed": true,
+          "tile": [
+            2577,
+            3292,
+            1
+          ],
+          "questVarp161": 10,
+          "questFlagsVarp162": 1864883198,
+          "questPointsVarp101": 9
+        }
+      },
+      "purchases": [
+        {
+          "id": 841,
+          "obtained": 1,
+          "message": "Bought Shortbow x1"
+        },
+        {
+          "id": 882,
+          "obtained": 15,
+          "message": "Bought Bronze arrow x15"
+        },
+        {
+          "id": 954,
+          "obtained": 3,
+          "message": "Bought Rope x3"
+        },
+        {
+          "id": 590,
+          "obtained": 1,
+          "message": "Bought Tinderbox x1"
+        },
+        {
+          "id": 1315,
+          "obtained": 1,
+          "message": "Bought Mithril 2h sword x1"
+        }
+      ],
+      "groundPickups": [
+        {
+          "id": 952,
+          "item": "Spade",
+          "x": 2574,
+          "z": 3331
+        },
+        {
+          "id": 1925,
+          "item": "Bucket",
+          "x": 2766,
+          "z": 3441
+        }
+      ],
+      "maximumMealsFromStalls": 14,
+      "minimumQuestHp": 54,
+      "latestState": {
+        "tick": 535,
+        "tile": [
+          2577,
+          3292,
+          1
+        ],
+        "hp": 90,
+        "questPoints": 9,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "latestInventory": {
+        "127": 1,
+        "149": 1,
+        "554": 30,
+        "560": 15,
+        "590": 1,
+        "841": 1,
+        "882": 14,
+        "952": 1,
+        "954": 2,
+        "960": 1,
+        "995": 391,
+        "1315": 1,
+        "1409": 1,
+        "1486": 1,
+        "1494": 1,
+        "1495": 1,
+        "1923": 2,
+        "1925": 1,
+        "2313": 7
+      },
+      "latestWallet": 391,
+      "latestCoinProgress": {
+        "target": 4290,
+        "carried": 4291
+      },
+      "healthRest": {
+        "kind": "phase",
+        "name": "upass-wait-for-health",
+        "hp": 89,
+        "minimum": 90,
+        "x": 2135,
+        "z": 4647,
+        "level": 1
+      },
+      "handoffs": {
+        "enter-iban-temple": {
+          "tick": 137,
+          "tile": [
+            2142,
+            4647,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "throw-doll-into-well": {
+          "tick": 320,
+          "tile": [
+            2482,
+            9607,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "leave-underground-pass": {
+          "tick": 376,
+          "tile": [
+            2436,
+            3315,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
+      "campFood": [],
+      "paladinSupplies": [],
+      "finalState": {
+        "tick": 535,
+        "tile": [
+          2577,
+          3292,
+          1
+        ],
+        "hp": 90,
+        "questPoints": 9,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "finalJournal": "complete",
+      "rewards": {
+        "554": 30,
+        "560": 15,
+        "1409": 1
+      },
+      "questExitCode": "0",
+      "verifiedComplete": true,
+      "failure": null
+    },
+    {
+      "account": "upasswait3",
+      "status": "complete",
+      "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
+      "questCandidate": "889b8c9eb4ce131875ecefc5187e705b281d3ed3",
+      "profile": "upass-empty-recovery-3-8",
+      "phase": "upass-report-to-lathas",
+      "priorQuestAttempts": [
+        {
+          "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
+          "startedUtc": "2026-12-05T15:12:45.731Z",
+          "finishedUtc": "2026-12-05T15:20:39.617Z",
+          "exitCode": "1",
+          "failure": "Underground Pass needs 47 Hitpoints here. Restore health and resume.",
+          "state": {
+            "tick": 1187,
+            "tile": [
+              2385,
+              9685,
+              0
+            ],
+            "hp": 28,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        },
+        {
+          "candidate": "c99d6a9048539d2eb4643a320b4079f3a4a4dff8",
+          "startedUtc": "2026-12-05T15:23:14.525Z",
+          "finishedUtc": "2026-12-05T15:30:00.744Z",
+          "exitCode": "1",
+          "failure": "Underground Pass needs a safe place to wait for Hitpoints.",
+          "state": {
+            "tick": 1016,
+            "tile": [
+              2416,
+              9698,
+              0
+            ],
+            "hp": 31,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        },
+        {
+          "candidate": "5bfff4954b769b4e0c24f479f7dfa47e5088360f",
+          "startedUtc": "2026-12-05T15:31:30.905Z",
+          "finishedUtc": "2026-12-05T15:52:40.528Z",
+          "exitCode": null,
+          "failure": "Lost the fight with Sir Carl.",
+          "state": {
+            "tick": 3174,
+            "tile": [
+              2423,
+              9717,
+              0
+            ],
+            "hp": 0,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        },
+        {
+          "candidate": "17fb88f10fc2ef26f88280addd7405ce071fd1ec",
+          "startedUtc": "2026-12-05T15:55:10.430Z",
+          "finishedUtc": "2026-12-05T15:55:55.084Z",
+          "exitCode": "1",
+          "failure": "Timeout waiting to attack Sir Jerro",
+          "state": {
+            "tick": 113,
+            "tile": [
+              2426,
+              9718,
+              0
+            ],
+            "hp": 59,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        },
+        {
+          "candidate": "e221b0f8461a648a4aa3ac46584d8f011c8ab906",
+          "startedUtc": "2026-12-05T15:58:34.490Z",
+          "finishedUtc": "2026-12-05T16:07:08.050Z",
+          "exitCode": "1",
+          "failure": "Kamen is not reachable from here (wall or closed door in the way) - walk closer or open the door first",
+          "state": {
+            "tick": 1285,
+            "tile": [
+              2325,
+              9801,
+              0
+            ],
+            "hp": 58,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        },
+        {
+          "candidate": "9f4e30f62d137089d92f0ceabfcd634d041aef38",
+          "startedUtc": "2026-12-05T16:08:58.227Z",
+          "finishedUtc": "2026-12-05T16:15:05.135Z",
+          "exitCode": "1",
+          "failure": "Underground Pass needs 30 Hitpoints here. Restore health and resume.",
+          "state": {
+            "tick": 919,
+            "tile": [
+              2125,
+              4566,
+              1
+            ],
+            "hp": 13,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        },
+        {
+          "candidate": "b40cd78e17924daafbd3e3b081d1edae710065b7",
+          "startedUtc": "2026-12-05T16:16:46.012Z",
+          "finishedUtc": "2026-12-05T16:16:51.446Z",
+          "exitCode": null,
+          "failure": "Underground Pass needs a safe place to wait for Hitpoints.",
+          "state": {
+            "tick": 8,
+            "tile": [
+              2125,
+              4566,
+              1
+            ],
+            "hp": 13,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        },
+        {
+          "candidate": "56ca203262a24f384c8bbe709452cd381a68d7cf",
+          "startedUtc": "2026-12-05T16:19:35.003Z",
+          "finishedUtc": "2026-12-05T16:47:05.438Z",
+          "exitCode": "1",
+          "failure": "Need 3 free backpack slots for the next Underground Pass handoff.",
+          "state": {
+            "tick": 4128,
+            "tile": [
+              2336,
+              9794,
+              0
+            ],
+            "hp": 46,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        }
+      ],
+      "recoveryCount": 8,
+      "preparedStartedUtc": "2026-12-05T14:47:34.503Z",
+      "preparedFinishedUtc": "2026-12-05T15:12:43.680Z",
+      "questStartedUtc": "2026-12-05T16:47:47.264Z",
+      "questFinishedUtc": "2026-12-05T16:59:40.546Z",
+      "emptyFixture": {
+        "phase": "upass-prep-seeded",
+        "account": "upasswait3",
+        "profile": "upass-empty-b2890b9-3",
+        "bankItems": 0,
+        "coins": 0,
+        "inventory": [],
+        "equipment": [],
+        "skills": {
+          "Attack": 85,
+          "Strength": 85,
+          "Defence": 85,
+          "Hitpoints": 90,
+          "Agility": 85,
+          "Ranged": 70,
+          "Thieving": 70,
+          "Prayer": 65
+        },
+        "prerequisites": [
+          "Plague City",
+          "Biohazard"
+        ]
+      },
+      "liveEmptyBank": {
+        "phase": "upass-prep-empty-bank-verified",
+        "account": "upasswait3",
+        "bankItems": 0,
+        "inventory": [],
+        "equipment": [],
+        "coins": 0,
+        "tick": 13,
+        "skills": [
+          {
+            "name": "Attack",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Defence",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Strength",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Hitpoints",
+            "level": 90,
+            "baseLevel": 90,
+            "experience": 534888
+          },
+          {
+            "name": "Ranged",
+            "level": 70,
+            "baseLevel": 70,
+            "experience": 133230
+          },
+          {
+            "name": "Prayer",
+            "level": 65,
+            "baseLevel": 65,
+            "experience": 93971
+          },
+          {
+            "name": "Magic",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Cooking",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Woodcutting",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Fletching",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Fishing",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Firemaking",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Crafting",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Smithing",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Mining",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Herblore",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Agility",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Thieving",
+            "level": 70,
+            "baseLevel": 70,
+            "experience": 133230
+          },
+          {
+            "name": "Stat18",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Stat19",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Runecraft",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          }
+        ],
+        "journal": "not-started",
+        "biohazard": "complete"
+      },
+      "loadoutReady": {
+        "phase": "upass-prep-ready",
+        "account": "upasswait3",
+        "tick": 3758,
+        "position": {
+          "x": 2584,
+          "z": 3294,
+          "level": 0
+        },
+        "journal": "not-started",
+        "hp": 33,
+        "meals": 14,
+        "coins": 407,
+        "inventory": [
+          {
+            "id": 995,
+            "count": 407
+          },
+          {
+            "id": 841,
+            "count": 1
+          },
+          {
+            "id": 882,
+            "count": 15
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 952,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1901,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1315,
+            "count": 1
+          }
+        ],
+        "equipment": []
+      },
+      "savedHandoff": {
+        "phase": "upass-prep-saved-loadout-verified",
+        "account": "upasswait3",
+        "tick": 6,
+        "position": {
+          "x": 2584,
+          "z": 3294,
+          "level": 0
+        },
+        "journal": "not-started",
+        "hp": 33,
+        "meals": 14,
+        "coins": 407,
+        "inventory": [
+          {
+            "id": 995,
+            "count": 407
+          },
+          {
+            "id": 841,
+            "count": 1
+          },
+          {
+            "id": 882,
+            "count": 15
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 952,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1901,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1315,
+            "count": 1
+          }
+        ],
+        "equipment": []
+      },
+      "saves": {
+        "empty": {
+          "modifiedUtc": "2026-12-05T14:47:27.350832+00:00",
+          "sha256": "b6e330ec5047729310e9a28f3dda25c8d83e4409a6b1105cf6b37c3cd94d3a6e",
+          "differsFromSeed": false,
+          "tile": [
+            2616,
+            3334,
+            0
+          ],
+          "questVarp161": 0,
+          "questFlagsVarp162": 0,
+          "questPointsVarp101": 4
+        },
+        "prepared": {
+          "modifiedUtc": "2026-12-05T15:12:38.290661+00:00",
+          "sha256": "f5b6417fea643986fd3dcc7050244198ce858f022d9240d0c675f57e5e696726",
+          "differsFromSeed": true,
+          "tile": [
+            2584,
+            3294,
+            0
+          ],
+          "questVarp161": 0,
+          "questFlagsVarp162": 0,
+          "questPointsVarp101": 4
+        },
+        "completed": {
+          "modifiedUtc": "2026-12-05T16:59:42.762033+00:00",
+          "sha256": "29dc99fc16d451b9d5c556ac3dd6af9abfbb9b78da42e9d996cc58a4cb82f1a2",
+          "differsFromSeed": true,
+          "tile": [
+            2577,
+            3293,
+            1
+          ],
+          "questVarp161": 10,
+          "questFlagsVarp162": 2326264830,
+          "questPointsVarp101": 9
+        },
+        "latest": {
+          "modifiedUtc": "2026-12-05T16:59:42.053709+00:00",
+          "sha256": "29dc99fc16d451b9d5c556ac3dd6af9abfbb9b78da42e9d996cc58a4cb82f1a2",
+          "differsFromSeed": true,
+          "tile": [
+            2577,
+            3293,
+            1
+          ],
+          "questVarp161": 10,
+          "questFlagsVarp162": 2326264830,
+          "questPointsVarp101": 9
+        }
+      },
+      "purchases": [
+        {
+          "id": 841,
+          "obtained": 1,
+          "message": "Bought Shortbow x1"
+        },
+        {
+          "id": 882,
+          "obtained": 15,
+          "message": "Bought Bronze arrow x15"
+        },
+        {
+          "id": 954,
+          "obtained": 3,
+          "message": "Bought Rope x3"
+        },
+        {
+          "id": 590,
+          "obtained": 1,
+          "message": "Bought Tinderbox x1"
+        },
+        {
+          "id": 1315,
+          "obtained": 1,
+          "message": "Bought Mithril 2h sword x1"
+        }
+      ],
+      "groundPickups": [
+        {
+          "id": 952,
+          "item": "Spade",
+          "x": 2574,
+          "z": 3331
+        },
+        {
+          "id": 1925,
+          "item": "Bucket",
+          "x": 2766,
+          "z": 3441
+        }
+      ],
+      "maximumMealsFromStalls": 14,
+      "minimumQuestHp": 32,
+      "latestState": {
+        "tick": 1785,
+        "tile": [
+          2577,
+          3293,
+          1
+        ],
+        "hp": 90,
+        "questPoints": 9,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "latestInventory": {
+        "123": 1,
+        "127": 1,
+        "147": 1,
+        "554": 30,
+        "560": 15,
+        "590": 1,
+        "841": 1,
+        "882": 14,
+        "952": 1,
+        "954": 2,
+        "960": 1,
+        "995": 407,
+        "1315": 1,
+        "1409": 1,
+        "1486": 1,
+        "1494": 1,
+        "1495": 1,
+        "1923": 1,
+        "1925": 1,
+        "2313": 1,
+        "2331": 5
+      },
+      "latestWallet": 407,
+      "latestCoinProgress": {
+        "target": 4290,
+        "carried": 4307,
+        "gained": 50,
+        "message": "Pickpocketed Knight of Ardougne"
+      },
+      "healthRest": null,
+      "handoffs": {
+        "dwarf-camp-tunnel": {
+          "tick": 760,
+          "tile": [
+            2336,
+            9794,
+            0
+          ],
+          "hp": 53,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "open-shadow-chest": {
+          "tick": 1299,
+          "tile": [
+            2136,
+            4577,
+            1
+          ],
+          "hp": 55,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "enter-iban-temple": {
+          "tick": 1533,
+          "tile": [
+            2142,
+            4647,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "throw-doll-into-well": {
+          "tick": 1570,
+          "tile": [
+            2482,
+            9607,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "leave-underground-pass": {
+          "tick": 1627,
+          "tile": [
+            2436,
+            3315,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
+      "campFood": [
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 0,
+          "currentMeals": 3
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 3,
+          "currentMeals": 6
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 6,
+          "currentMeals": 9
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 9,
+          "currentMeals": 12
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 4,
+          "currentMeals": 7
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 7,
+          "currentMeals": 10
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 9,
+          "currentMeals": 12
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 8,
+          "currentMeals": 11
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 6,
+          "currentMeals": 9
+        },
+        {
+          "kind": "milestone",
+          "name": "upass-camp-food",
+          "previous": 8,
+          "currentMeals": 11
+        }
+      ],
+      "paladinSupplies": [],
+      "finalState": {
+        "tick": 1785,
+        "tile": [
+          2577,
+          3293,
+          1
+        ],
+        "hp": 90,
+        "questPoints": 9,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "finalJournal": "complete",
+      "rewards": {
+        "554": 30,
+        "560": 15,
+        "1409": 1
+      },
+      "questExitCode": "0",
+      "verifiedComplete": true,
+      "failure": null
+    },
+    {
+      "account": "upasswait4",
+      "status": "quest",
+      "preparationCandidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
+      "questCandidate": "7f328db73def8df6833e9a746bb1199260294cae",
+      "profile": "upass-empty-recovery-4-4",
+      "phase": "upass-preflight",
+      "priorQuestAttempts": [
+        {
+          "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
+          "startedUtc": "2026-12-05T16:00:21.126Z",
+          "finishedUtc": "2026-12-05T16:01:19.249Z",
+          "exitCode": "1",
+          "failure": "Underground Pass needs 59 Hitpoints here. Restore health and resume.",
+          "state": {
+            "tick": 146,
+            "tile": [
+              2656,
+              3313,
+              0
+            ],
+            "hp": 54,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        },
+        {
+          "candidate": "e221b0f8461a648a4aa3ac46584d8f011c8ab906",
+          "startedUtc": "2026-12-05T16:02:01.540Z",
+          "finishedUtc": "2026-12-05T17:17:56.709Z",
+          "exitCode": null,
+          "failure": "Lost the fight with Doomion.",
+          "state": {
+            "tick": 11389,
+            "tile": [
+              2134,
+              4565,
+              1
+            ],
+            "hp": 0,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        },
+        {
+          "candidate": "889b8c9eb4ce131875ecefc5187e705b281d3ed3",
+          "startedUtc": "2026-12-05T17:23:24.731Z",
+          "finishedUtc": null,
+          "exitCode": null,
+          "failure": "Run log stopped without a script exit. Original game server unavailable at recheck.",
+          "state": null
+        },
+        {
+          "candidate": "b2890b96fd2e549f533d457ecebedda84f4b6126",
+          "startedUtc": null,
+          "finishedUtc": null,
+          "exitCode": null,
+          "failure": null,
+          "state": null
+        },
+        {
+          "candidate": "889b8c9eb4ce131875ecefc5187e705b281d3ed3",
+          "startedUtc": "2026-12-05T18:28:33.972Z",
+          "finishedUtc": "2026-12-05T18:31:28.450Z",
+          "exitCode": null,
+          "failure": "Underground Pass needs 25 Hitpoints here. Restore health and resume.",
+          "state": {
+            "tick": 439,
+            "tile": [
+              2357,
+              9911,
+              0
+            ],
+            "hp": 5,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        }
+      ],
+      "recoveryCount": 5,
+      "preparedStartedUtc": "2026-12-05T14:47:45.473Z",
+      "preparedFinishedUtc": "2026-12-05T16:00:20.084Z",
+      "questStartedUtc": "2026-12-05T19:22:09.492Z",
+      "questFinishedUtc": null,
+      "emptyFixture": {
+        "phase": "upass-prep-seeded",
+        "account": "upasswait4",
+        "profile": "upass-empty-b2890b9-4",
+        "bankItems": 0,
+        "coins": 0,
+        "inventory": [],
+        "equipment": [],
+        "skills": {
+          "Attack": 85,
+          "Strength": 85,
+          "Defence": 85,
+          "Hitpoints": 90,
+          "Agility": 85,
+          "Ranged": 70,
+          "Thieving": 70,
+          "Prayer": 65
+        },
+        "prerequisites": [
+          "Plague City",
+          "Biohazard"
+        ]
+      },
+      "liveEmptyBank": {
+        "phase": "upass-prep-empty-bank-verified",
+        "account": "upasswait4",
+        "bankItems": 0,
+        "inventory": [],
+        "equipment": [],
+        "coins": 0,
+        "tick": 63,
+        "skills": [
+          {
+            "name": "Attack",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Defence",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Strength",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Hitpoints",
+            "level": 90,
+            "baseLevel": 90,
+            "experience": 534888
+          },
+          {
+            "name": "Ranged",
+            "level": 70,
+            "baseLevel": 70,
+            "experience": 133230
+          },
+          {
+            "name": "Prayer",
+            "level": 65,
+            "baseLevel": 65,
+            "experience": 93971
+          },
+          {
+            "name": "Magic",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Cooking",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Woodcutting",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Fletching",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Fishing",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Firemaking",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Crafting",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Smithing",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Mining",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Herblore",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Agility",
+            "level": 85,
+            "baseLevel": 85,
+            "experience": 378077
+          },
+          {
+            "name": "Thieving",
+            "level": 70,
+            "baseLevel": 70,
+            "experience": 133230
+          },
+          {
+            "name": "Stat18",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Stat19",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Runecraft",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          }
+        ],
+        "journal": "not-started",
+        "biohazard": "complete"
+      },
+      "loadoutReady": {
+        "phase": "upass-prep-ready",
+        "account": "upasswait4",
+        "tick": 10874,
+        "position": {
+          "x": 2584,
+          "z": 3294,
+          "level": 0
+        },
+        "journal": "not-started",
+        "hp": 33,
+        "meals": 14,
+        "coins": 392,
+        "inventory": [
+          {
+            "id": 995,
+            "count": 392
+          },
+          {
+            "id": 841,
+            "count": 1
+          },
+          {
+            "id": 882,
+            "count": 15
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 952,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1901,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1315,
+            "count": 1
+          }
+        ],
+        "equipment": []
+      },
+      "savedHandoff": {
+        "phase": "upass-prep-saved-loadout-verified",
+        "account": "upasswait4",
+        "tick": 7,
+        "position": {
+          "x": 2584,
+          "z": 3294,
+          "level": 0
+        },
+        "journal": "not-started",
+        "hp": 33,
+        "meals": 14,
+        "coins": 392,
+        "inventory": [
+          {
+            "id": 995,
+            "count": 392
+          },
+          {
+            "id": 841,
+            "count": 1
+          },
+          {
+            "id": 882,
+            "count": 15
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 952,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1901,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1893,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "count": 1
+          },
+          {
+            "id": 1315,
+            "count": 1
+          }
+        ],
+        "equipment": []
+      },
+      "saves": {
+        "empty": {
+          "modifiedUtc": "2026-12-05T14:47:39.325168+00:00",
+          "sha256": "855b92098942c60f346f071f51450c3ab42449c87d020b6b124694476318cec1",
+          "differsFromSeed": false,
+          "tile": [
+            2616,
+            3334,
+            0
+          ],
+          "questVarp161": 0,
+          "questFlagsVarp162": 0,
+          "questPointsVarp101": 4
+        },
+        "prepared": {
+          "modifiedUtc": "2026-12-05T16:00:15.297243+00:00",
+          "sha256": "a8b73c07f39b1c1c056344dea16a0e3c3bd8454ee42227bf04b82a2a911ede76",
+          "differsFromSeed": true,
+          "tile": [
+            2584,
+            3294,
+            0
+          ],
+          "questVarp161": 0,
+          "questFlagsVarp162": 0,
+          "questPointsVarp101": 4
+        },
+        "latest": {
+          "modifiedUtc": "2026-12-05T19:22:04.408822+00:00",
+          "sha256": "8a9e77e4b5a1fb1f8c0f0ca080aca0b3ba6a850286648eb4e4d682de37fa1b2f",
+          "differsFromSeed": true,
+          "tile": [
+            2345,
+            9807,
+            0
+          ],
+          "questVarp161": 7,
+          "questFlagsVarp162": 2288516072,
+          "questPointsVarp101": 4
+        }
+      },
+      "purchases": [
+        {
+          "id": 841,
+          "obtained": 1,
+          "message": "Bought Shortbow x1"
+        },
+        {
+          "id": 882,
+          "obtained": 15,
+          "message": "Bought Bronze arrow x15"
+        },
+        {
+          "id": 954,
+          "obtained": 3,
+          "message": "Bought Rope x3"
+        },
+        {
+          "id": 590,
+          "obtained": 1,
+          "message": "Bought Tinderbox x1"
+        },
+        {
+          "id": 1315,
+          "obtained": 1,
+          "message": "Bought Mithril 2h sword x1"
+        }
+      ],
+      "groundPickups": [
+        {
+          "id": 952,
+          "item": "Spade",
+          "x": 2574,
+          "z": 3331
+        },
+        {
+          "id": 1925,
+          "item": "Bucket",
+          "x": 2766,
+          "z": 3441
+        }
+      ],
+      "maximumMealsFromStalls": 14,
+      "minimumQuestHp": 63,
+      "latestState": {
+        "tick": 7,
+        "tile": [
+          2345,
+          9807,
+          0
+        ],
+        "hp": 63,
+        "questPoints": 4,
+        "modalOpen": true,
+        "dialogOpen": false
+      },
+      "latestInventory": {
+        "123": 1,
+        "127": 1,
+        "145": 1,
+        "229": 1,
+        "590": 1,
+        "841": 1,
+        "882": 14,
+        "952": 1,
+        "954": 2,
+        "960": 1,
+        "995": 392,
+        "1486": 1,
+        "1492": 1,
+        "1494": 1,
+        "1495": 1,
+        "1923": 1,
+        "1925": 1,
+        "2293": 1,
+        "2327": 6
+      },
+      "latestWallet": 392,
+      "latestCoinProgress": {
+        "target": 4290,
+        "carried": 4292
+      },
+      "healthRest": null,
+      "handoffs": {},
+      "campFood": [],
+      "paladinSupplies": [],
+      "finalState": null,
+      "finalJournal": null,
+      "rewards": {},
+      "questExitCode": null,
+      "verifiedComplete": false,
+      "failure": null
+    }
+  ],
+  "verifiedEmptyBanks": 4,
+  "verifiedPreparedSaves": 4,
+  "verifiedQuestCompletions": 3,
+  "uninterruptedEmptyBankCompletions": 0
+}

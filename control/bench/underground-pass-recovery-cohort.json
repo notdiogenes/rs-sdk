@@ -1,0 +1,4191 @@
+{
+  "candidate": "7444f54005ccbd173dde10fe75fa05131c6122f5",
+  "gameRevision": 289,
+  "tickMs": 400,
+  "bun": "1.3.14",
+  "client": "headless Bun Lite",
+  "worlds": "four isolated local worlds",
+  "fixture": {
+    "position": {
+      "x": 2584,
+      "z": 3294,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 85,
+      "Defence": 85,
+      "Strength": 85,
+      "Hitpoints": 90,
+      "Ranged": 70,
+      "Prayer": 65,
+      "Agility": 85,
+      "Thieving": 70
+    },
+    "inventory": [
+      [
+        841,
+        1
+      ],
+      [
+        882,
+        30
+      ],
+      [
+        590,
+        1
+      ],
+      [
+        954,
+        3
+      ],
+      [
+        952,
+        1
+      ],
+      [
+        1925,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ]
+    ],
+    "equipment": [
+      [
+        1163,
+        1,
+        0
+      ],
+      [
+        1333,
+        1,
+        3
+      ],
+      [
+        1127,
+        1,
+        4
+      ],
+      [
+        1079,
+        1,
+        7
+      ]
+    ],
+    "bank": [],
+    "varps": {
+      "68": 16,
+      "101": 4,
+      "165": 29
+    }
+  },
+  "sha256": {
+    "control/tasks/quests/underground-pass.ts": "cb5aa9934128482f97ffe7c5eaec303372aa98ef3d7589fb3dc86e35464d56ff",
+    "control/tasks/quests/underground-pass-route.ts": "568cf7b18740e6091900da32b16f7d521c5c365ebd2844c89165b0cb8a0d8b2a",
+    "control/tasks/quests/underground-pass-supplies.ts": "f30ac7e428a482474b4e7bb5678461f5b6ea877c079f2439248eeec2e9ea2f6c"
+  },
+  "capturedUtc": "2026-12-05T13:27:05.550757+00:00",
+  "uninterruptedCompletions": 3,
+  "interruptedLaunches": [
+    {
+      "account": "upassfix3",
+      "saveProfile": "upass-fix-3",
+      "launchWave": "original",
+      "plannedOffsetSeconds": 10,
+      "status": "interrupted",
+      "startUtc": "2026-12-05T12:57:53.457Z",
+      "phase": "upass-start",
+      "latestState": {
+        "tick": 260,
+        "tile": [
+          2433,
+          3318,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": true
+      },
+      "handoffs": {},
+      "ibanBoltCrossings": [],
+      "ritualFrom": null,
+      "pickupEffects": {},
+      "combatDefeats": {},
+      "dollJournalConfirmations": [],
+      "gridRecoveries": 0,
+      "lastInventoryTick": 260,
+      "sharksAtLastInventory": 14,
+      "actualOffsetSeconds": 10,
+      "initial": {
+        "tick": 2,
+        "tile": [
+          2584,
+          3294,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false,
+        "journal": "not-started",
+        "inventory": {
+          "385": 14,
+          "590": 1,
+          "841": 1,
+          "882": 30,
+          "952": 1,
+          "954": 3,
+          "1925": 1
+        },
+        "equipment": {
+          "1079": 1,
+          "1127": 1,
+          "1163": 1,
+          "1333": 1
+        },
+        "skills": {
+          "Attack": 85,
+          "Defence": 85,
+          "Strength": 85,
+          "Hitpoints": 90,
+          "Ranged": 70,
+          "Prayer": 65,
+          "Magic": 1,
+          "Cooking": 1,
+          "Woodcutting": 1,
+          "Fletching": 1,
+          "Fishing": 1,
+          "Firemaking": 1,
+          "Crafting": 1,
+          "Smithing": 1,
+          "Mining": 1,
+          "Herblore": 1,
+          "Agility": 85,
+          "Thieving": 70,
+          "Stat18": 1,
+          "Stat19": 1,
+          "Runecraft": 1
+        },
+        "seedSha256": "812ac971466eb54de607c0207da8e90dfcb2e91a94f2f98c2b92b3d04d026694"
+      },
+      "savedProfile": {
+        "modifiedUtc": "2026-12-05T13:00:27.259987+00:00",
+        "sha256": "f9d7af9a934bfbba6ae59f18f509fb9a57220781d2e84f752d7021c88f1c1c34",
+        "differsFromSeed": true,
+        "tile": [
+          2433,
+          3318,
+          0
+        ],
+        "questVarp161": 0,
+        "questFlagsVarp162": 931137536,
+        "questPointsVarp101": 4
+      },
+      "terminal": {
+        "auditOutcome": "failed",
+        "elapsedMs": 152627,
+        "journal": "in-progress",
+        "rewardItems": {},
+        "state": {
+          "tick": 260,
+          "tile": [
+            2433,
+            3318,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": true
+        },
+        "message": "waitForTicks(2) safety timeout - no state updates received",
+        "recentDispatches": [
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2473,
+              "z": 3309,
+              "running": true
+            },
+            "message": "Walking to (2473, 3309)",
+            "state": {
+              "tick": 226,
+              "tile": [
+                2484,
+                3308,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2469,
+              "z": 3313,
+              "running": true
+            },
+            "message": "Walking to (2469, 3313)",
+            "state": {
+              "tick": 231,
+              "tile": [
+                2475,
+                3309,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2465,
+              "z": 3313,
+              "running": true
+            },
+            "message": "Walking to (2465, 3313)",
+            "state": {
+              "tick": 233,
+              "tile": [
+                2471,
+                3311,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2462,
+              "z": 3316,
+              "running": true
+            },
+            "message": "Walking to (2462, 3316)",
+            "state": {
+              "tick": 235,
+              "tile": [
+                2467,
+                3313,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2443,
+              "z": 3316,
+              "running": true
+            },
+            "message": "Walking to (2443, 3316)",
+            "state": {
+              "tick": 237,
+              "tile": [
+                2463,
+                3315,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2442,
+              "z": 3315,
+              "running": true
+            },
+            "message": "Walking to (2442, 3315)",
+            "state": {
+              "tick": 247,
+              "tile": [
+                2444,
+                3316,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2436,
+              "z": 3315,
+              "running": true
+            },
+            "message": "Walking to (2436, 3315)",
+            "state": {
+              "tick": 247,
+              "tile": [
+                2443,
+                3316,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2435,
+              "z": 3315,
+              "running": true
+            },
+            "message": "Walking to (2435, 3315)",
+            "state": {
+              "tick": 251,
+              "tile": [
+                2437,
+                3315,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2435,
+              "z": 3317,
+              "running": true
+            },
+            "message": "Walking to (2435, 3317)",
+            "state": {
+              "tick": 251,
+              "tile": [
+                2436,
+                3315,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2433,
+              "z": 3319,
+              "running": true
+            },
+            "message": "Walking to (2433, 3319)",
+            "state": {
+              "tick": 252,
+              "tile": [
+                2436,
+                3315,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "talkToNpc",
+            "parameters": {
+              "npcIndex": 827
+            },
+            "message": "Talking to NPC #827",
+            "state": {
+              "tick": 254,
+              "tile": [
+                2434,
+                3318,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "clickDialogOption",
+            "parameters": {
+              "optionIndex": 1
+            },
+            "message": "Clicked dialog option 1",
+            "state": {
+              "tick": 259,
+              "tile": [
+                2433,
+                3318,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": true
+            }
+          }
+        ],
+        "liveState": {
+          "tick": 266,
+          "tile": [
+            2433,
+            3318,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": true
+        },
+        "liveJournal": "in-progress"
+      },
+      "exitCode": 1,
+      "finishUtc": "2026-12-05T13:00:27.060Z",
+      "replacement": "upassfix5"
+    },
+    {
+      "account": "upassfix4",
+      "saveProfile": "upass-fix-4",
+      "launchWave": "original",
+      "plannedOffsetSeconds": 15,
+      "status": "interrupted",
+      "startUtc": "2026-12-05T12:57:58.718Z",
+      "phase": "upass-start",
+      "latestState": {
+        "tick": 254,
+        "tile": [
+          2438,
+          3318,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": true
+      },
+      "handoffs": {},
+      "ibanBoltCrossings": [],
+      "ritualFrom": null,
+      "pickupEffects": {},
+      "combatDefeats": {},
+      "dollJournalConfirmations": [],
+      "gridRecoveries": 0,
+      "lastInventoryTick": 254,
+      "sharksAtLastInventory": 14,
+      "actualOffsetSeconds": 15,
+      "initial": {
+        "tick": 2,
+        "tile": [
+          2584,
+          3294,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false,
+        "journal": "not-started",
+        "inventory": {
+          "385": 14,
+          "590": 1,
+          "841": 1,
+          "882": 30,
+          "952": 1,
+          "954": 3,
+          "1925": 1
+        },
+        "equipment": {
+          "1079": 1,
+          "1127": 1,
+          "1163": 1,
+          "1333": 1
+        },
+        "skills": {
+          "Attack": 85,
+          "Defence": 85,
+          "Strength": 85,
+          "Hitpoints": 90,
+          "Ranged": 70,
+          "Prayer": 65,
+          "Magic": 1,
+          "Cooking": 1,
+          "Woodcutting": 1,
+          "Fletching": 1,
+          "Fishing": 1,
+          "Firemaking": 1,
+          "Crafting": 1,
+          "Smithing": 1,
+          "Mining": 1,
+          "Herblore": 1,
+          "Agility": 85,
+          "Thieving": 70,
+          "Stat18": 1,
+          "Stat19": 1,
+          "Runecraft": 1
+        },
+        "seedSha256": "94ab542daf5821e0c69f5e18e13c45d3b68ad8d5a57a5fdd910030e0c4cdee5d"
+      },
+      "savedProfile": {
+        "modifiedUtc": "2026-12-05T13:00:27.411990+00:00",
+        "sha256": "9654a1c8ca9e78dcf92068a03dc3455d9c5737eb13c30b6fde23b4bb04e4f56e",
+        "differsFromSeed": true,
+        "tile": [
+          2438,
+          3318,
+          0
+        ],
+        "questVarp161": 0,
+        "questFlagsVarp162": 1811941376,
+        "questPointsVarp101": 4
+      },
+      "terminal": {
+        "auditOutcome": "failed",
+        "elapsedMs": 147792,
+        "journal": "in-progress",
+        "rewardItems": {},
+        "state": {
+          "tick": 254,
+          "tile": [
+            2438,
+            3318,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": true
+        },
+        "message": "waitForTicks(2) safety timeout - no state updates received",
+        "recentDispatches": [
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2483,
+              "z": 3309,
+              "running": true
+            },
+            "message": "Walking to (2483, 3309)",
+            "state": {
+              "tick": 220,
+              "tile": [
+                2488,
+                3306,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2473,
+              "z": 3309,
+              "running": true
+            },
+            "message": "Walking to (2473, 3309)",
+            "state": {
+              "tick": 222,
+              "tile": [
+                2484,
+                3308,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2469,
+              "z": 3313,
+              "running": true
+            },
+            "message": "Walking to (2469, 3313)",
+            "state": {
+              "tick": 227,
+              "tile": [
+                2475,
+                3309,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2465,
+              "z": 3313,
+              "running": true
+            },
+            "message": "Walking to (2465, 3313)",
+            "state": {
+              "tick": 229,
+              "tile": [
+                2471,
+                3311,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2462,
+              "z": 3316,
+              "running": true
+            },
+            "message": "Walking to (2462, 3316)",
+            "state": {
+              "tick": 231,
+              "tile": [
+                2467,
+                3313,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2443,
+              "z": 3316,
+              "running": true
+            },
+            "message": "Walking to (2443, 3316)",
+            "state": {
+              "tick": 233,
+              "tile": [
+                2463,
+                3315,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2442,
+              "z": 3315,
+              "running": true
+            },
+            "message": "Walking to (2442, 3315)",
+            "state": {
+              "tick": 243,
+              "tile": [
+                2444,
+                3316,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2436,
+              "z": 3315,
+              "running": true
+            },
+            "message": "Walking to (2436, 3315)",
+            "state": {
+              "tick": 243,
+              "tile": [
+                2443,
+                3316,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2438,
+              "z": 3315,
+              "running": true
+            },
+            "message": "Walking to (2438, 3315)",
+            "state": {
+              "tick": 247,
+              "tile": [
+                2437,
+                3315,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2438,
+              "z": 3318,
+              "running": true
+            },
+            "message": "Walking to (2438, 3318)",
+            "state": {
+              "tick": 247,
+              "tile": [
+                2436,
+                3315,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "talkToNpc",
+            "parameters": {
+              "npcIndex": 827
+            },
+            "message": "Talking to NPC #827",
+            "state": {
+              "tick": 250,
+              "tile": [
+                2438,
+                3317,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "clickDialogOption",
+            "parameters": {
+              "optionIndex": 1
+            },
+            "message": "Clicked dialog option 1",
+            "state": {
+              "tick": 254,
+              "tile": [
+                2438,
+                3318,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": true
+            }
+          }
+        ],
+        "liveState": {
+          "tick": 259,
+          "tile": [
+            2438,
+            3318,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": true
+        },
+        "liveJournal": "in-progress"
+      },
+      "exitCode": 1,
+      "finishUtc": "2026-12-05T13:00:27.103Z",
+      "replacement": "upassfix6"
+    }
+  ],
+  "focusedReplays": {
+    "intermediateCandidate": [
+      {
+        "account": "upasscheck1",
+        "start": {
+          "tick": 3,
+          "tile": [
+            2157,
+            4566,
+            1
+          ],
+          "hp": 76,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "exitCode": "143",
+        "effects": [
+          {
+            "event": "upass-leave-witch-house",
+            "observed": true,
+            "state": {
+              "tick": 40,
+              "tile": [
+                2158,
+                4566,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": {
+              "tick": 38,
+              "tile": [
+                2157,
+                4566,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "message": null
+          },
+          {
+            "event": "upass-witch-door-clear",
+            "observed": null,
+            "state": {
+              "tick": 57,
+              "tile": [
+                2156,
+                4570,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": null,
+            "message": null
+          },
+          {
+            "event": "upass-cavern-bridge",
+            "observed": true,
+            "state": {
+              "tick": 74,
+              "tile": [
+                2159,
+                4582,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": {
+              "tick": 70,
+              "tile": [
+                2155,
+                4582,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "message": null
+          },
+          {
+            "event": "script-finish",
+            "observed": null,
+            "state": {
+              "tick": 74,
+              "tile": [
+                2159,
+                4582,
+                1
+              ],
+              "hp": 76,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": null,
+            "message": "Script interrupted by SIGTERM"
+          }
+        ]
+      },
+      {
+        "account": "upasscheck2",
+        "start": {
+          "tick": 3,
+          "tile": [
+            2145,
+            4647,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "exitCode": null,
+        "effects": [
+          {
+            "event": "upass-iban-bolt-crossing",
+            "observed": false,
+            "state": {
+              "tick": 99,
+              "tile": [
+                2138,
+                4646,
+                1
+              ],
+              "hp": 70,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": {
+              "tick": 89,
+              "tile": [
+                2142,
+                4646,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "message": null
+          },
+          {
+            "event": "upass-throw-doll-into-well",
+            "observed": true,
+            "state": {
+              "tick": 123,
+              "tile": [
+                2482,
+                9607,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": {
+              "tick": 105,
+              "tile": [
+                2135,
+                4647,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "message": null
+          },
+          {
+            "event": "script-finish",
+            "observed": null,
+            "state": {
+              "tick": 256,
+              "tile": [
+                2557,
+                3300,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": null,
+            "message": "The West Ardougne gate did not cross."
+          }
+        ]
+      },
+      {
+        "account": "upasscheck3",
+        "start": {
+          "tick": 3,
+          "tile": [
+            2142,
+            4647,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "exitCode": null,
+        "effects": [
+          {
+            "event": "upass-iban-bolt-crossing",
+            "observed": true,
+            "state": {
+              "tick": 82,
+              "tile": [
+                2135,
+                4646,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": {
+              "tick": 77,
+              "tile": [
+                2142,
+                4646,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "message": null
+          },
+          {
+            "event": "upass-throw-doll-into-well",
+            "observed": true,
+            "state": {
+              "tick": 102,
+              "tile": [
+                2482,
+                9607,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": {
+              "tick": 84,
+              "tile": [
+                2135,
+                4647,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "message": null
+          }
+        ]
+      },
+      {
+        "account": "upasscheck4",
+        "start": {
+          "tick": 3,
+          "tile": [
+            2135,
+            4647,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "exitCode": null,
+        "effects": [
+          {
+            "event": "upass-throw-doll-into-well",
+            "observed": true,
+            "state": {
+              "tick": 91,
+              "tile": [
+                2482,
+                9607,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": {
+              "tick": 73,
+              "tile": [
+                2135,
+                4647,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "message": null
+          }
+        ]
+      }
+    ],
+    "finalCandidate": [
+      {
+        "account": "upasscross2",
+        "start": {
+          "tick": 3,
+          "tile": [
+            2145,
+            4647,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "exitCode": null,
+        "effects": [
+          {
+            "event": "upass-iban-bolt-crossing",
+            "observed": true,
+            "state": {
+              "tick": 84,
+              "tile": [
+                2135,
+                4646,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": {
+              "tick": 79,
+              "tile": [
+                2142,
+                4646,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "message": null
+          },
+          {
+            "event": "upass-throw-doll-into-well",
+            "observed": true,
+            "state": {
+              "tick": 104,
+              "tile": [
+                2482,
+                9607,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": {
+              "tick": 86,
+              "tile": [
+                2135,
+                4647,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "message": null
+          }
+        ]
+      },
+      {
+        "account": "upasscross3",
+        "start": {
+          "tick": 3,
+          "tile": [
+            2142,
+            4647,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "exitCode": null,
+        "effects": [
+          {
+            "event": "upass-iban-bolt-crossing",
+            "observed": false,
+            "state": {
+              "tick": 72,
+              "tile": [
+                2141,
+                4646,
+                1
+              ],
+              "hp": 70,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": {
+              "tick": 65,
+              "tile": [
+                2142,
+                4646,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "message": null
+          },
+          {
+            "event": "upass-iban-safe-edge",
+            "observed": null,
+            "state": {
+              "tick": 75,
+              "tile": [
+                2142,
+                4646,
+                1
+              ],
+              "hp": 70,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": null,
+            "message": null
+          },
+          {
+            "event": "upass-iban-bolt-crossing",
+            "observed": true,
+            "state": {
+              "tick": 85,
+              "tile": [
+                2135,
+                4646,
+                1
+              ],
+              "hp": 77,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": {
+              "tick": 77,
+              "tile": [
+                2142,
+                4646,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "message": null
+          },
+          {
+            "event": "upass-throw-doll-into-well",
+            "observed": true,
+            "state": {
+              "tick": 107,
+              "tile": [
+                2482,
+                9607,
+                0
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "before": {
+              "tick": 89,
+              "tile": [
+                2135,
+                4647,
+                1
+              ],
+              "hp": 90,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            },
+            "message": null
+          }
+        ]
+      }
+    ]
+  },
+  "runs": [
+    {
+      "account": "upassfix1",
+      "saveProfile": "upass-fix-1",
+      "launchWave": "original",
+      "plannedOffsetSeconds": 0,
+      "status": "complete",
+      "startUtc": "2026-12-05T12:57:43.856Z",
+      "phase": "upass-report-to-lathas",
+      "latestState": {
+        "tick": 3666,
+        "tile": [
+          2577,
+          3293,
+          1
+        ],
+        "hp": 90,
+        "questPoints": 9,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "handoffs": {
+        "cave-entrance": {
+          "tick": 251,
+          "tile": [
+            2494,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "fire-at-bridge": {
+          "tick": 412,
+          "tile": [
+            2442,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "swamp-rope": {
+          "tick": 463,
+          "tile": [
+            2466,
+            9699,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "portcullis": {
+          "tick": 656,
+          "tile": [
+            2464,
+            9676,
+            0
+          ],
+          "hp": 61,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1481": {
+          "tick": 884,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 43,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1482": {
+          "tick": 894,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 43,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1483": {
+          "tick": 904,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 43,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1484": {
+          "tick": 914,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 43,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "descend-first-well": {
+          "tick": 946,
+          "tile": [
+            2423,
+            9660,
+            0
+          ],
+          "hp": 45,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "dig-through-mud": {
+          "tick": 989,
+          "tile": [
+            2392,
+            9646,
+            0
+          ],
+          "hp": 45,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "rat-pit-ledge": {
+          "tick": 1008,
+          "tile": [
+            2374,
+            9638,
+            0
+          ],
+          "hp": 45,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "unicorn-cage-pipe": {
+          "tick": 1096,
+          "tile": [
+            2412,
+            9605,
+            0
+          ],
+          "hp": 46,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "move-unicorn-boulder": {
+          "tick": 1146,
+          "tile": [
+            2373,
+            9595,
+            0
+          ],
+          "hp": 47,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "recover-unicorn-horn": {
+          "tick": 1173,
+          "tile": [
+            2370,
+            9604,
+            0
+          ],
+          "hp": 47,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "unicorn-tunnel": {
+          "tick": 1180,
+          "tile": [
+            2371,
+            9666,
+            0
+          ],
+          "hp": 47,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "feed-blood-well 1487": {
+          "tick": 1562,
+          "tile": [
+            2375,
+            9719,
+            0
+          ],
+          "hp": 71,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "feed-blood-well 1488": {
+          "tick": 1569,
+          "tile": [
+            2375,
+            9719,
+            0
+          ],
+          "hp": 71,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "feed-blood-well 1489": {
+          "tick": 1576,
+          "tile": [
+            2375,
+            9719,
+            0
+          ],
+          "hp": 71,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "feed-blood-well 1490": {
+          "tick": 1583,
+          "tile": [
+            2375,
+            9719,
+            0
+          ],
+          "hp": 71,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "cavern-door": {
+          "tick": 1592,
+          "tile": [
+            2173,
+            4725,
+            1
+          ],
+          "hp": 71,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "dwarf-camp-tunnel": {
+          "tick": 2077,
+          "tile": [
+            2336,
+            9794,
+            0
+          ],
+          "hp": 76,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "pick-up-cat": {
+          "tick": 1911,
+          "tile": [
+            2131,
+            4602,
+            1
+          ],
+          "hp": 74,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "return-cat": {
+          "tick": 1966,
+          "tile": [
+            2158,
+            4567,
+            1
+          ],
+          "hp": 75,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "search-witch-chest": {
+          "tick": 1994,
+          "tile": [
+            2157,
+            4565,
+            1
+          ],
+          "hp": 75,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "witch-door-clear": {
+          "tick": 2021,
+          "tile": [
+            2156,
+            4570,
+            1
+          ],
+          "hp": 76,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "fill-dwarf-brew": {
+          "tick": 2206,
+          "tile": [
+            2326,
+            9799,
+            0
+          ],
+          "hp": 77,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "pour-dwarf-brew": {
+          "tick": 2242,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 78,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "light-iban-tomb": {
+          "tick": 2250,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 78,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "spider-tunnel": {
+          "tick": 2406,
+          "tile": [
+            2305,
+            9915,
+            0
+          ],
+          "hp": 79,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "search-soulless-cage": {
+          "tick": 2657,
+          "tile": [
+            2133,
+            4702,
+            1
+          ],
+          "hp": 81,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "open-shadow-chest": {
+          "tick": 3176,
+          "tile": [
+            2136,
+            4577,
+            1
+          ],
+          "hp": 69,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "enter-iban-temple": {
+          "tick": 3412,
+          "tile": [
+            2142,
+            4647,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "throw-doll-into-well": {
+          "tick": 3449,
+          "tile": [
+            2482,
+            9607,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "leave-underground-pass": {
+          "tick": 3508,
+          "tile": [
+            2436,
+            3315,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
+      "ibanBoltCrossings": [
+        {
+          "attempt": 1,
+          "observed": true,
+          "before": {
+            "tick": 3424,
+            "tile": [
+              2142,
+              4646,
+              1
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          },
+          "after": {
+            "tick": 3429,
+            "tile": [
+              2135,
+              4646,
+              1
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        }
+      ],
+      "ritualFrom": {
+        "tick": 3431,
+        "tile": [
+          2135,
+          4647,
+          1
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "pickupEffects": {
+        "1488": {
+          "tick": 1335,
+          "tile": [
+            2425,
+            9718,
+            0
+          ],
+          "hp": 69,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1489": {
+          "tick": 1424,
+          "tile": [
+            2419,
+            9721,
+            0
+          ],
+          "hp": 70,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1490": {
+          "tick": 1529,
+          "tile": [
+            2425,
+            9721,
+            0
+          ],
+          "hp": 71,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1497": {
+          "tick": 2989,
+          "tile": [
+            2123,
+            4560,
+            1
+          ],
+          "hp": 84,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1498": {
+          "tick": 3080,
+          "tile": [
+            2135,
+            4564,
+            1
+          ],
+          "hp": 77,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1499": {
+          "tick": 3156,
+          "tile": [
+            2132,
+            4553,
+            1
+          ],
+          "hp": 69,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1035": {
+          "tick": 3356,
+          "tile": [
+            2154,
+            4646,
+            1
+          ],
+          "hp": 71,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1033": {
+          "tick": 3360,
+          "tile": [
+            2154,
+            4646,
+            1
+          ],
+          "hp": 71,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
+      "combatDefeats": {
+        "Sir Jerro": 1324,
+        "Sir Carl": 1413,
+        "Sir Harry": 1518,
+        "Kalrag": 2506,
+        "Othainian": 2977,
+        "Doomion": 3069,
+        "Holthion": 3146,
+        "Iban disciple": 3345
+      },
+      "dollJournalConfirmations": [
+        "ashes",
+        "blood",
+        "doll-complete",
+        "dove",
+        "shadow"
+      ],
+      "gridRecoveries": 2,
+      "lastInventoryTick": 3666,
+      "sharksAtLastInventory": 7,
+      "actualOffsetSeconds": 0,
+      "initial": {
+        "tick": 2,
+        "tile": [
+          2584,
+          3294,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false,
+        "journal": "not-started",
+        "inventory": {
+          "385": 14,
+          "590": 1,
+          "841": 1,
+          "882": 30,
+          "952": 1,
+          "954": 3,
+          "1925": 1
+        },
+        "equipment": {
+          "1079": 1,
+          "1127": 1,
+          "1163": 1,
+          "1333": 1
+        },
+        "skills": {
+          "Attack": 85,
+          "Defence": 85,
+          "Strength": 85,
+          "Hitpoints": 90,
+          "Ranged": 70,
+          "Prayer": 65,
+          "Magic": 1,
+          "Cooking": 1,
+          "Woodcutting": 1,
+          "Fletching": 1,
+          "Fishing": 1,
+          "Firemaking": 1,
+          "Crafting": 1,
+          "Smithing": 1,
+          "Mining": 1,
+          "Herblore": 1,
+          "Agility": 85,
+          "Thieving": 70,
+          "Stat18": 1,
+          "Stat19": 1,
+          "Runecraft": 1
+        },
+        "seedSha256": "c98087c76fce65c61554095c04b2d68d7bd290244bb8903b3e69364da46309aa"
+      },
+      "savedProfile": {
+        "modifiedUtc": "2026-12-05T13:23:22.476594+00:00",
+        "sha256": "359f2b994672b2298be49cf628a4263219791a24f7219c62c3f8535206518a87",
+        "differsFromSeed": true,
+        "tile": [
+          2577,
+          3293,
+          1
+        ],
+        "questVarp161": 10,
+        "questFlagsVarp162": 937937918,
+        "questPointsVarp101": 9
+      },
+      "terminal": {
+        "auditOutcome": "complete",
+        "elapsedMs": 1538254,
+        "journal": "complete",
+        "rewardItems": {
+          "554": 30,
+          "560": 15,
+          "1409": 1
+        },
+        "state": {
+          "tick": 3666,
+          "tile": [
+            2577,
+            3293,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 9,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "liveState": {
+          "tick": 3667,
+          "tile": [
+            2577,
+            3293,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 9,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "liveJournal": "complete"
+      },
+      "exitCode": 0,
+      "finishUtc": "2026-12-05T13:23:22.265Z"
+    },
+    {
+      "account": "upassfix2",
+      "saveProfile": "upass-fix-2",
+      "launchWave": "original",
+      "plannedOffsetSeconds": 5,
+      "status": "complete",
+      "startUtc": "2026-12-05T12:57:48.745Z",
+      "phase": "upass-report-to-lathas",
+      "latestState": {
+        "tick": 3656,
+        "tile": [
+          2577,
+          3294,
+          1
+        ],
+        "hp": 90,
+        "questPoints": 9,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "handoffs": {
+        "cave-entrance": {
+          "tick": 270,
+          "tile": [
+            2494,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "fire-at-bridge": {
+          "tick": 418,
+          "tile": [
+            2442,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "swamp-rope": {
+          "tick": 469,
+          "tile": [
+            2466,
+            9699,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "portcullis": {
+          "tick": 697,
+          "tile": [
+            2464,
+            9676,
+            0
+          ],
+          "hp": 61,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1481": {
+          "tick": 925,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 44,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1482": {
+          "tick": 935,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 44,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1483": {
+          "tick": 945,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 44,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1484": {
+          "tick": 955,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 44,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "descend-first-well": {
+          "tick": 988,
+          "tile": [
+            2423,
+            9660,
+            0
+          ],
+          "hp": 45,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "dig-through-mud": {
+          "tick": 1031,
+          "tile": [
+            2392,
+            9646,
+            0
+          ],
+          "hp": 46,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "rat-pit-ledge": {
+          "tick": 1050,
+          "tile": [
+            2374,
+            9638,
+            0
+          ],
+          "hp": 46,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "unicorn-cage-pipe": {
+          "tick": 1138,
+          "tile": [
+            2412,
+            9605,
+            0
+          ],
+          "hp": 47,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "move-unicorn-boulder": {
+          "tick": 1188,
+          "tile": [
+            2373,
+            9595,
+            0
+          ],
+          "hp": 47,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "recover-unicorn-horn": {
+          "tick": 1215,
+          "tile": [
+            2370,
+            9604,
+            0
+          ],
+          "hp": 47,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "unicorn-tunnel": {
+          "tick": 1222,
+          "tile": [
+            2371,
+            9666,
+            0
+          ],
+          "hp": 48,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "feed-blood-well 1487": {
+          "tick": 1560,
+          "tile": [
+            2375,
+            9719,
+            0
+          ],
+          "hp": 71,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "feed-blood-well 1488": {
+          "tick": 1567,
+          "tile": [
+            2375,
+            9719,
+            0
+          ],
+          "hp": 71,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "feed-blood-well 1489": {
+          "tick": 1574,
+          "tile": [
+            2375,
+            9719,
+            0
+          ],
+          "hp": 71,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "feed-blood-well 1490": {
+          "tick": 1581,
+          "tile": [
+            2375,
+            9719,
+            0
+          ],
+          "hp": 71,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "cavern-door": {
+          "tick": 1589,
+          "tile": [
+            2173,
+            4725,
+            1
+          ],
+          "hp": 71,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "dwarf-camp-tunnel": {
+          "tick": 2076,
+          "tile": [
+            2336,
+            9794,
+            0
+          ],
+          "hp": 76,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "pick-up-cat": {
+          "tick": 1910,
+          "tile": [
+            2131,
+            4602,
+            1
+          ],
+          "hp": 74,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "return-cat": {
+          "tick": 1964,
+          "tile": [
+            2158,
+            4567,
+            1
+          ],
+          "hp": 75,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "search-witch-chest": {
+          "tick": 1992,
+          "tile": [
+            2157,
+            4565,
+            1
+          ],
+          "hp": 75,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "witch-door-clear": {
+          "tick": 2019,
+          "tile": [
+            2156,
+            4570,
+            1
+          ],
+          "hp": 76,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "fill-dwarf-brew": {
+          "tick": 2205,
+          "tile": [
+            2326,
+            9799,
+            0
+          ],
+          "hp": 77,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "pour-dwarf-brew": {
+          "tick": 2241,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 78,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "light-iban-tomb": {
+          "tick": 2249,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 78,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "spider-tunnel": {
+          "tick": 2405,
+          "tile": [
+            2305,
+            9915,
+            0
+          ],
+          "hp": 79,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "search-soulless-cage": {
+          "tick": 2655,
+          "tile": [
+            2133,
+            4702,
+            1
+          ],
+          "hp": 67,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "open-shadow-chest": {
+          "tick": 3177,
+          "tile": [
+            2136,
+            4577,
+            1
+          ],
+          "hp": 68,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "enter-iban-temple": {
+          "tick": 3399,
+          "tile": [
+            2142,
+            4647,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "throw-doll-into-well": {
+          "tick": 3440,
+          "tile": [
+            2482,
+            9607,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "leave-underground-pass": {
+          "tick": 3497,
+          "tile": [
+            2436,
+            3315,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
+      "ibanBoltCrossings": [
+        {
+          "attempt": 1,
+          "observed": true,
+          "before": {
+            "tick": 3411,
+            "tile": [
+              2142,
+              4646,
+              1
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          },
+          "after": {
+            "tick": 3418,
+            "tile": [
+              2135,
+              4646,
+              1
+            ],
+            "hp": 78,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        }
+      ],
+      "ritualFrom": {
+        "tick": 3422,
+        "tile": [
+          2135,
+          4647,
+          1
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "pickupEffects": {
+        "1488": {
+          "tick": 1408,
+          "tile": [
+            2423,
+            9723,
+            0
+          ],
+          "hp": 69,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1489": {
+          "tick": 1466,
+          "tile": [
+            2418,
+            9720,
+            0
+          ],
+          "hp": 70,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1490": {
+          "tick": 1526,
+          "tile": [
+            2427,
+            9721,
+            0
+          ],
+          "hp": 71,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1497": {
+          "tick": 2946,
+          "tile": [
+            2123,
+            4560,
+            1
+          ],
+          "hp": 70,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1498": {
+          "tick": 3042,
+          "tile": [
+            2134,
+            4566,
+            1
+          ],
+          "hp": 71,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1499": {
+          "tick": 3158,
+          "tile": [
+            2133,
+            4555,
+            1
+          ],
+          "hp": 68,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1035": {
+          "tick": 3345,
+          "tile": [
+            2150,
+            4649,
+            1
+          ],
+          "hp": 70,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1033": {
+          "tick": 3349,
+          "tile": [
+            2150,
+            4649,
+            1
+          ],
+          "hp": 70,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
+      "combatDefeats": {
+        "Sir Jerro": 1397,
+        "Sir Carl": 1455,
+        "Sir Harry": 1515,
+        "Kalrag": 2504,
+        "Othainian": 2935,
+        "Doomion": 3030,
+        "Holthion": 3148,
+        "Iban disciple": 3335
+      },
+      "dollJournalConfirmations": [
+        "ashes",
+        "blood",
+        "doll-complete",
+        "dove",
+        "shadow"
+      ],
+      "gridRecoveries": 2,
+      "lastInventoryTick": 3656,
+      "sharksAtLastInventory": 6,
+      "actualOffsetSeconds": 5,
+      "initial": {
+        "tick": 3,
+        "tile": [
+          2584,
+          3294,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false,
+        "journal": "not-started",
+        "inventory": {
+          "385": 14,
+          "590": 1,
+          "841": 1,
+          "882": 30,
+          "952": 1,
+          "954": 3,
+          "1925": 1
+        },
+        "equipment": {
+          "1079": 1,
+          "1127": 1,
+          "1163": 1,
+          "1333": 1
+        },
+        "skills": {
+          "Attack": 85,
+          "Defence": 85,
+          "Strength": 85,
+          "Hitpoints": 90,
+          "Ranged": 70,
+          "Prayer": 65,
+          "Magic": 1,
+          "Cooking": 1,
+          "Woodcutting": 1,
+          "Fletching": 1,
+          "Fishing": 1,
+          "Firemaking": 1,
+          "Crafting": 1,
+          "Smithing": 1,
+          "Mining": 1,
+          "Herblore": 1,
+          "Agility": 85,
+          "Thieving": 70,
+          "Stat18": 1,
+          "Stat19": 1,
+          "Runecraft": 1
+        },
+        "seedSha256": "9d9387795827a55261dee3021f2ee9e1138c68be825dba1ab060c83ce84a3777"
+      },
+      "savedProfile": {
+        "modifiedUtc": "2026-12-05T13:23:18.352507+00:00",
+        "sha256": "d0d76215c6d23b5dc55657cdff3f4e938a67fb7877304a32147542e47e321480",
+        "differsFromSeed": true,
+        "tile": [
+          2577,
+          3294,
+          1
+        ],
+        "questVarp161": 10,
+        "questFlagsVarp162": 1403505662,
+        "questPointsVarp101": 9
+      },
+      "terminal": {
+        "auditOutcome": "complete",
+        "elapsedMs": 1528301,
+        "journal": "complete",
+        "rewardItems": {
+          "554": 30,
+          "560": 15,
+          "1409": 1
+        },
+        "state": {
+          "tick": 3656,
+          "tile": [
+            2577,
+            3294,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 9,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "liveState": {
+          "tick": 3656,
+          "tile": [
+            2577,
+            3294,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 9,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "liveJournal": "complete"
+      },
+      "exitCode": 0,
+      "finishUtc": "2026-12-05T13:23:17.802Z"
+    },
+    {
+      "account": "upassfix5",
+      "saveProfile": "upass-fix-5",
+      "launchWave": "replacement",
+      "plannedOffsetSeconds": 0,
+      "status": "complete",
+      "startUtc": "2026-12-05T13:01:14.338Z",
+      "phase": "upass-report-to-lathas",
+      "latestState": {
+        "tick": 3835,
+        "tile": [
+          2578,
+          3292,
+          1
+        ],
+        "hp": 90,
+        "questPoints": 9,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "handoffs": {
+        "cave-entrance": {
+          "tick": 255,
+          "tile": [
+            2494,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "fire-at-bridge": {
+          "tick": 398,
+          "tile": [
+            2442,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "swamp-rope": {
+          "tick": 449,
+          "tile": [
+            2466,
+            9699,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "portcullis": {
+          "tick": 753,
+          "tile": [
+            2464,
+            9676,
+            0
+          ],
+          "hp": 18,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1481": {
+          "tick": 994,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 42,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1482": {
+          "tick": 1004,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 42,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1483": {
+          "tick": 1014,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 43,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1484": {
+          "tick": 1024,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 43,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "descend-first-well": {
+          "tick": 1056,
+          "tile": [
+            2423,
+            9660,
+            0
+          ],
+          "hp": 44,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "dig-through-mud": {
+          "tick": 1099,
+          "tile": [
+            2392,
+            9646,
+            0
+          ],
+          "hp": 44,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "rat-pit-ledge": {
+          "tick": 1118,
+          "tile": [
+            2374,
+            9638,
+            0
+          ],
+          "hp": 45,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "unicorn-cage-pipe": {
+          "tick": 1206,
+          "tile": [
+            2412,
+            9605,
+            0
+          ],
+          "hp": 45,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "move-unicorn-boulder": {
+          "tick": 1256,
+          "tile": [
+            2373,
+            9595,
+            0
+          ],
+          "hp": 46,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "recover-unicorn-horn": {
+          "tick": 1283,
+          "tile": [
+            2370,
+            9604,
+            0
+          ],
+          "hp": 46,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "unicorn-tunnel": {
+          "tick": 1290,
+          "tile": [
+            2371,
+            9666,
+            0
+          ],
+          "hp": 46,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "feed-blood-well 1487": {
+          "tick": 1670,
+          "tile": [
+            2375,
+            9719,
+            0
+          ],
+          "hp": 70,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "feed-blood-well 1488": {
+          "tick": 1677,
+          "tile": [
+            2375,
+            9719,
+            0
+          ],
+          "hp": 70,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "feed-blood-well 1489": {
+          "tick": 1684,
+          "tile": [
+            2375,
+            9719,
+            0
+          ],
+          "hp": 70,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "feed-blood-well 1490": {
+          "tick": 1691,
+          "tile": [
+            2375,
+            9719,
+            0
+          ],
+          "hp": 70,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "cavern-door": {
+          "tick": 1699,
+          "tile": [
+            2173,
+            4725,
+            1
+          ],
+          "hp": 70,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "dwarf-camp-tunnel": {
+          "tick": 2194,
+          "tile": [
+            2336,
+            9794,
+            0
+          ],
+          "hp": 75,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "pick-up-cat": {
+          "tick": 2027,
+          "tile": [
+            2128,
+            4602,
+            1
+          ],
+          "hp": 74,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "return-cat": {
+          "tick": 2085,
+          "tile": [
+            2158,
+            4567,
+            1
+          ],
+          "hp": 74,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "search-witch-chest": {
+          "tick": 2113,
+          "tile": [
+            2157,
+            4565,
+            1
+          ],
+          "hp": 75,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "witch-door-clear": {
+          "tick": 2140,
+          "tile": [
+            2156,
+            4570,
+            1
+          ],
+          "hp": 75,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "fill-dwarf-brew": {
+          "tick": 2322,
+          "tile": [
+            2326,
+            9799,
+            0
+          ],
+          "hp": 77,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "pour-dwarf-brew": {
+          "tick": 2358,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 77,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "light-iban-tomb": {
+          "tick": 2366,
+          "tile": [
+            2355,
+            9801,
+            0
+          ],
+          "hp": 77,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "spider-tunnel": {
+          "tick": 2522,
+          "tile": [
+            2305,
+            9915,
+            0
+          ],
+          "hp": 79,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "search-soulless-cage": {
+          "tick": 2796,
+          "tile": [
+            2133,
+            4702,
+            1
+          ],
+          "hp": 81,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "open-shadow-chest": {
+          "tick": 3355,
+          "tile": [
+            2136,
+            4577,
+            1
+          ],
+          "hp": 64,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "enter-iban-temple": {
+          "tick": 3579,
+          "tile": [
+            2142,
+            4647,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "throw-doll-into-well": {
+          "tick": 3621,
+          "tile": [
+            2482,
+            9607,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "leave-underground-pass": {
+          "tick": 3677,
+          "tile": [
+            2436,
+            3315,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
+      "ibanBoltCrossings": [
+        {
+          "attempt": 1,
+          "observed": true,
+          "before": {
+            "tick": 3591,
+            "tile": [
+              2142,
+              4646,
+              1
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          },
+          "after": {
+            "tick": 3599,
+            "tile": [
+              2135,
+              4646,
+              1
+            ],
+            "hp": 84,
+            "questPoints": 4,
+            "modalOpen": false,
+            "dialogOpen": false
+          }
+        }
+      ],
+      "ritualFrom": {
+        "tick": 3603,
+        "tile": [
+          2135,
+          4647,
+          1
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false
+      },
+      "pickupEffects": {
+        "1488": {
+          "tick": 1463,
+          "tile": [
+            2426,
+            9719,
+            0
+          ],
+          "hp": 68,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1489": {
+          "tick": 1557,
+          "tile": [
+            2417,
+            9722,
+            0
+          ],
+          "hp": 69,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1490": {
+          "tick": 1636,
+          "tile": [
+            2423,
+            9718,
+            0
+          ],
+          "hp": 70,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1497": {
+          "tick": 3118,
+          "tile": [
+            2122,
+            4563,
+            1
+          ],
+          "hp": 85,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1498": {
+          "tick": 3246,
+          "tile": [
+            2132,
+            4564,
+            1
+          ],
+          "hp": 79,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1499": {
+          "tick": 3335,
+          "tile": [
+            2133,
+            4555,
+            1
+          ],
+          "hp": 64,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1035": {
+          "tick": 3538,
+          "tile": [
+            2152,
+            4646,
+            1
+          ],
+          "hp": 66,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1033": {
+          "tick": 3542,
+          "tile": [
+            2152,
+            4646,
+            1
+          ],
+          "hp": 66,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
+      "combatDefeats": {
+        "Sir Jerro": 1452,
+        "Sir Carl": 1546,
+        "Sir Harry": 1625,
+        "Kalrag": 2642,
+        "Othainian": 3107,
+        "Doomion": 3236,
+        "Holthion": 3325,
+        "Iban disciple": 3528
+      },
+      "dollJournalConfirmations": [
+        "ashes",
+        "blood",
+        "doll-complete",
+        "dove",
+        "shadow"
+      ],
+      "gridRecoveries": 5,
+      "lastInventoryTick": 3835,
+      "sharksAtLastInventory": 3,
+      "actualOffsetSeconds": 0,
+      "initial": {
+        "tick": 3,
+        "tile": [
+          2584,
+          3294,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false,
+        "journal": "not-started",
+        "inventory": {
+          "385": 14,
+          "590": 1,
+          "841": 1,
+          "882": 30,
+          "952": 1,
+          "954": 3,
+          "1925": 1
+        },
+        "equipment": {
+          "1079": 1,
+          "1127": 1,
+          "1163": 1,
+          "1333": 1
+        },
+        "skills": {
+          "Attack": 85,
+          "Defence": 85,
+          "Strength": 85,
+          "Hitpoints": 90,
+          "Ranged": 70,
+          "Prayer": 65,
+          "Magic": 1,
+          "Cooking": 1,
+          "Woodcutting": 1,
+          "Fletching": 1,
+          "Fishing": 1,
+          "Firemaking": 1,
+          "Crafting": 1,
+          "Smithing": 1,
+          "Mining": 1,
+          "Herblore": 1,
+          "Agility": 85,
+          "Thieving": 70,
+          "Stat18": 1,
+          "Stat19": 1,
+          "Runecraft": 1
+        },
+        "seedSha256": "bc98c04fc444b6fb254796627ae2a6a3cda2befac87d8f64873f4e23fd774db3"
+      },
+      "savedProfile": {
+        "modifiedUtc": "2026-12-05T13:26:55.657070+00:00",
+        "sha256": "3f8363f7e1627ade96ae5f5d855ca3d87d6a2e975d45e6208ea918ae6b1564bc",
+        "differsFromSeed": true,
+        "tile": [
+          2578,
+          3292,
+          1
+        ],
+        "questVarp161": 10,
+        "questFlagsVarp162": 891800574,
+        "questPointsVarp101": 9
+      },
+      "terminal": {
+        "auditOutcome": "complete",
+        "elapsedMs": 1540857,
+        "journal": "complete",
+        "rewardItems": {
+          "554": 30,
+          "560": 15,
+          "1409": 1
+        },
+        "state": {
+          "tick": 3835,
+          "tile": [
+            2578,
+            3292,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 9,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "liveState": {
+          "tick": 3835,
+          "tile": [
+            2578,
+            3292,
+            1
+          ],
+          "hp": 90,
+          "questPoints": 9,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "liveJournal": "complete"
+      },
+      "exitCode": 0,
+      "finishUtc": "2026-12-05T13:26:55.341Z"
+    },
+    {
+      "account": "upassfix6",
+      "saveProfile": "upass-fix-6",
+      "launchWave": "replacement",
+      "plannedOffsetSeconds": 5,
+      "status": "failed",
+      "startUtc": "2026-12-05T13:01:19.440Z",
+      "phase": "upass-doll",
+      "latestState": {
+        "tick": 1680,
+        "tile": [
+          2310,
+          9809,
+          0
+        ],
+        "hp": 54,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": true
+      },
+      "handoffs": {
+        "cave-entrance": {
+          "tick": 259,
+          "tile": [
+            2494,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "fire-at-bridge": {
+          "tick": 399,
+          "tile": [
+            2442,
+            9716,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "swamp-rope": {
+          "tick": 450,
+          "tile": [
+            2466,
+            9699,
+            0
+          ],
+          "hp": 90,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "portcullis": {
+          "tick": 625,
+          "tile": [
+            2464,
+            9676,
+            0
+          ],
+          "hp": 46,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1481": {
+          "tick": 865,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 46,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1482": {
+          "tick": 875,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 46,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1483": {
+          "tick": 885,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 46,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "burn-orb 1484": {
+          "tick": 895,
+          "tile": [
+            2454,
+            9681,
+            0
+          ],
+          "hp": 46,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "descend-first-well": {
+          "tick": 927,
+          "tile": [
+            2423,
+            9660,
+            0
+          ],
+          "hp": 47,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "dig-through-mud": {
+          "tick": 970,
+          "tile": [
+            2392,
+            9646,
+            0
+          ],
+          "hp": 47,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "rat-pit-ledge": {
+          "tick": 989,
+          "tile": [
+            2374,
+            9638,
+            0
+          ],
+          "hp": 47,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "unicorn-cage-pipe": {
+          "tick": 1077,
+          "tile": [
+            2412,
+            9605,
+            0
+          ],
+          "hp": 48,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "move-unicorn-boulder": {
+          "tick": 1127,
+          "tile": [
+            2373,
+            9595,
+            0
+          ],
+          "hp": 49,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "recover-unicorn-horn": {
+          "tick": 1154,
+          "tile": [
+            2370,
+            9604,
+            0
+          ],
+          "hp": 49,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "unicorn-tunnel": {
+          "tick": 1161,
+          "tile": [
+            2371,
+            9666,
+            0
+          ],
+          "hp": 49,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "feed-blood-well 1487": {
+          "tick": 1497,
+          "tile": [
+            2375,
+            9719,
+            0
+          ],
+          "hp": 52,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "feed-blood-well 1488": {
+          "tick": 1504,
+          "tile": [
+            2375,
+            9719,
+            0
+          ],
+          "hp": 53,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "feed-blood-well 1489": {
+          "tick": 1511,
+          "tile": [
+            2375,
+            9719,
+            0
+          ],
+          "hp": 53,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "feed-blood-well 1490": {
+          "tick": 1518,
+          "tile": [
+            2375,
+            9719,
+            0
+          ],
+          "hp": 53,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "cavern-door": {
+          "tick": 1526,
+          "tile": [
+            2173,
+            4725,
+            1
+          ],
+          "hp": 53,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "dwarf-camp-tunnel": {
+          "tick": 1643,
+          "tile": [
+            2336,
+            9794,
+            0
+          ],
+          "hp": 54,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
+      "ibanBoltCrossings": [],
+      "ritualFrom": null,
+      "pickupEffects": {
+        "1488": {
+          "tick": 1328,
+          "tile": [
+            2423,
+            9721,
+            0
+          ],
+          "hp": 51,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1489": {
+          "tick": 1389,
+          "tile": [
+            2425,
+            9719,
+            0
+          ],
+          "hp": 51,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        },
+        "1490": {
+          "tick": 1462,
+          "tile": [
+            2426,
+            9717,
+            0
+          ],
+          "hp": 52,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": false
+        }
+      },
+      "combatDefeats": {
+        "Sir Jerro": 1317,
+        "Sir Carl": 1378,
+        "Sir Harry": 1451
+      },
+      "dollJournalConfirmations": [],
+      "gridRecoveries": 3,
+      "lastInventoryTick": 1680,
+      "sharksAtLastInventory": 8,
+      "actualOffsetSeconds": 5,
+      "initial": {
+        "tick": 3,
+        "tile": [
+          2584,
+          3294,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modalOpen": false,
+        "dialogOpen": false,
+        "journal": "not-started",
+        "inventory": {
+          "385": 14,
+          "590": 1,
+          "841": 1,
+          "882": 30,
+          "952": 1,
+          "954": 3,
+          "1925": 1
+        },
+        "equipment": {
+          "1079": 1,
+          "1127": 1,
+          "1163": 1,
+          "1333": 1
+        },
+        "skills": {
+          "Attack": 85,
+          "Defence": 85,
+          "Strength": 85,
+          "Hitpoints": 90,
+          "Ranged": 70,
+          "Prayer": 65,
+          "Magic": 1,
+          "Cooking": 1,
+          "Woodcutting": 1,
+          "Fletching": 1,
+          "Fishing": 1,
+          "Firemaking": 1,
+          "Crafting": 1,
+          "Smithing": 1,
+          "Mining": 1,
+          "Herblore": 1,
+          "Agility": 85,
+          "Thieving": 70,
+          "Stat18": 1,
+          "Stat19": 1,
+          "Runecraft": 1
+        },
+        "seedSha256": "24500dde07e1e1da70f2395c10c8777c5140c3daa7064bc59c9b7821f8be2cfb"
+      },
+      "savedProfile": {
+        "modifiedUtc": "2026-12-05T13:12:22.694951+00:00",
+        "sha256": "c8f1d73a5df5fdec06ca344b17f2b8ee55d4cc830c5a46b9cfa560ef17eb0bf0",
+        "differsFromSeed": true,
+        "tile": [
+          2310,
+          9809,
+          0
+        ],
+        "questVarp161": 5,
+        "questFlagsVarp162": 466078176,
+        "questPointsVarp101": 4
+      },
+      "terminal": {
+        "auditOutcome": "failed",
+        "elapsedMs": 662549,
+        "journal": "in-progress",
+        "rewardItems": {},
+        "state": {
+          "tick": 1680,
+          "tile": [
+            2310,
+            9809,
+            0
+          ],
+          "hp": 54,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": true
+        },
+        "message": "Failed to click dialog option",
+        "recentDispatches": [
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2336,
+              "z": 9803,
+              "running": true
+            },
+            "message": "Walking to (2336, 9803)",
+            "state": {
+              "tick": 1643,
+              "tile": [
+                2336,
+                9794,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "interactLoc",
+            "parameters": {
+              "x": 2325,
+              "z": 9801,
+              "locId": 1530,
+              "optionIndex": 1
+            },
+            "message": "Interacting with loc 1530",
+            "state": {
+              "tick": 1646,
+              "tile": [
+                2336,
+                9794,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": true
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2313,
+              "z": 9817,
+              "running": true
+            },
+            "message": "Walking to (2313, 9817)",
+            "state": {
+              "tick": 1663,
+              "tile": [
+                2315,
+                9817,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2313,
+              "z": 9808,
+              "running": true
+            },
+            "message": "Walking to (2313, 9808)",
+            "state": {
+              "tick": 1663,
+              "tile": [
+                2313,
+                9817,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2311,
+              "z": 9809,
+              "running": true
+            },
+            "message": "Walking to (2311, 9809)",
+            "state": {
+              "tick": 1668,
+              "tile": [
+                2313,
+                9809,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "walkTo",
+            "parameters": {
+              "x": 2310,
+              "z": 9810,
+              "running": true
+            },
+            "message": "Walking to (2310, 9810)",
+            "state": {
+              "tick": 1668,
+              "tile": [
+                2313,
+                9808,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "talkToNpc",
+            "parameters": {
+              "npcIndex": 3224
+            },
+            "message": "Talking to NPC #3224",
+            "state": {
+              "tick": 1670,
+              "tile": [
+                2311,
+                9809,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": false
+            }
+          },
+          {
+            "name": "clickDialogOption",
+            "parameters": {
+              "optionIndex": 1
+            },
+            "message": "Clicked dialog option 1",
+            "state": {
+              "tick": 1672,
+              "tile": [
+                2310,
+                9809,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": true
+            }
+          },
+          {
+            "name": "clickDialogOption",
+            "parameters": {
+              "optionIndex": 1
+            },
+            "message": "Clicked dialog option 1",
+            "state": {
+              "tick": 1674,
+              "tile": [
+                2310,
+                9809,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": true
+            }
+          },
+          {
+            "name": "clickDialogOption",
+            "parameters": {
+              "optionIndex": 1
+            },
+            "message": "Clicked dialog option 1",
+            "state": {
+              "tick": 1676,
+              "tile": [
+                2310,
+                9809,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": true
+            }
+          },
+          {
+            "name": "clickDialogOption",
+            "parameters": {
+              "optionIndex": 1
+            },
+            "message": "Clicked dialog option 1",
+            "state": {
+              "tick": 1678,
+              "tile": [
+                2310,
+                9809,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": true
+            }
+          },
+          {
+            "name": "clickDialogOption",
+            "parameters": {
+              "optionIndex": 1
+            },
+            "message": "Failed to click dialog option",
+            "state": {
+              "tick": 1680,
+              "tile": [
+                2310,
+                9809,
+                0
+              ],
+              "hp": 54,
+              "questPoints": 4,
+              "modalOpen": false,
+              "dialogOpen": true
+            }
+          }
+        ],
+        "liveState": {
+          "tick": 1682,
+          "tile": [
+            2310,
+            9809,
+            0
+          ],
+          "hp": 54,
+          "questPoints": 4,
+          "modalOpen": false,
+          "dialogOpen": true
+        },
+        "liveJournal": "in-progress"
+      },
+      "exitCode": 1,
+      "finishUtc": "2026-12-05T13:12:22.259Z"
+    }
+  ]
+}

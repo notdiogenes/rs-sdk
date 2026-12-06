@@ -67,6 +67,42 @@ test('quest dialogue rereads a stale page without spending a click', async () =>
     expect(targets).toEqual(['^click here to continue$', '^Accept the request$']);
 });
 
+test('quest dialogue waits for a rejected Continue to settle before clicking the newly observed page', async () => {
+    let tick = 0;
+    let closed = false;
+    const clicks: number[] = [];
+    const ctx = {
+        sdk: {
+            getDialog: () => ({ isOpen: !closed, isWaiting: tick === 1 || tick === 2,
+                options: [{ text: continuePage }], pageId: tick < 3 ? 'first' : 'second' }),
+            clickDialogByText: async () => {
+                clicks.push(tick);
+                if (!tick) return { success: false, reason: 'client_rejected', message: 'Failed to click dialog option' };
+                closed = true;
+                return { success: true };
+            },
+            waitForTicks: async (ticks: number) => { tick += ticks; },
+        },
+    } as unknown as QuestContext;
+    await continueDialog(ctx, [], 1);
+    expect(clicks).toEqual([0, 3]);
+});
+
+test('quest dialogue treats a Continue that already closed as complete', async () => {
+    let closed = false;
+    const ctx = {
+        sdk: {
+            getDialog: () => ({ isOpen: !closed, options: [{ text: continuePage }] }),
+            clickDialogByText: async () => {
+                closed = true;
+                return { success: false, reason: 'no_dialog', message: 'No dialog open' };
+            },
+            waitForTicks: async () => {},
+        },
+    } as unknown as QuestContext;
+    await continueDialog(ctx, [], 1);
+});
+
 test('a late contested quest pickup leaves time for the item to respawn', async () => {
     let tick = 0;
     let held = 0;

@@ -187,6 +187,14 @@ export const activityCatalog = {
         label: 'Biohazard', category: 'Quests', usage: 'once', script: 'quests/biohazard.ts', journal: 7352,
         verification: 'unverified', requirements: [{ type: 'quest', task: 'plague-city' }],
     },
+    'underground-pass': {
+        label: 'Underground Pass', category: 'Quests', usage: 'once', script: 'quests/underground-pass.ts', journal: 9927,
+        verification: 'unverified',
+        requirements: [
+            { type: 'quest', task: 'biohazard' }, level('Ranged', 25), level('Thieving', 50),
+            level('Attack', 40), level('Strength', 40), level('Defence', 40), level('Hitpoints', 40),
+        ],
+    },
     'death-plateau': {
         label: 'Death Plateau', category: 'Quests', usage: 'once', script: 'quests/death-plateau.ts', journal: 8438,
         verification: 'unverified',

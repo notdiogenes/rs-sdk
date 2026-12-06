@@ -121,6 +121,7 @@ test.each([
     ['dwarf-cannon', 7356, 'unverified'], ['demon-slayer', 7334, 'unverified'], ['knights-sword', 7346, 'unverified'],
     ['pirates-treasure', 7341, 'unverified'], ['prince-ali-rescue', 7342, 'unverified'], ['shield-of-arrav', 7345, 'unverified'],
     ['plague-city', 7372, 'unverified'], ['death-plateau', 8438, 'unverified'], ['troll-stronghold', 191, 'unverified'],
+    ['underground-pass', 9927, 'unverified'],
 ] as const)(
     '%s uses journal %i for completion with a %s label', (task, journal, verification) => {
         expect(planCatalog.find(entry => entry.id === task)).toMatchObject({

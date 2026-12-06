@@ -1,0 +1,3061 @@
+{
+  "baseCheckout": "b26b2909b72a5f945753c3e1bc0335ea79e66fec",
+  "gameRevision": 289,
+  "bun": "1.3.14",
+  "backend": "bun",
+  "tickMs": 400,
+  "candidateAtCapture": "ce9be01cb5392e5637130621612544fe20b7837a",
+  "scope": "Development attempts include source changes and resumed or seeded checkpoints. Only stocked-original and stocked-replay launched with an untouched journal and a stocked backpack.",
+  "cases": {
+    "stocked-original": {
+      "initial": {
+        "tick": 3,
+        "revision": 3,
+        "tile": [
+          2584,
+          3294,
+          0
+        ],
+        "hp": 85,
+        "questPoints": 3,
+        "modal": null,
+        "dialog": {
+          "isOpen": false,
+          "options": [],
+          "isWaiting": false,
+          "allComponents": []
+        },
+        "questJournal": "not-started",
+        "inventory": [
+          [
+            841,
+            1
+          ],
+          [
+            882,
+            30
+          ],
+          [
+            590,
+            1
+          ],
+          [
+            954,
+            3
+          ],
+          [
+            952,
+            1
+          ],
+          [
+            1925,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ]
+        ],
+        "equipment": [
+          [
+            1163,
+            1
+          ],
+          [
+            1333,
+            1
+          ],
+          [
+            1127,
+            1
+          ],
+          [
+            1079,
+            1
+          ]
+        ]
+      },
+      "attempts": [
+        {
+          "start": {
+            "tick": 843,
+            "revision": 843,
+            "tile": [
+              2584,
+              3294,
+              0
+            ],
+            "hp": 85,
+            "questPoints": 3,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 1117,
+            "revision": 1236,
+            "tile": [
+              2460,
+              9719,
+              0
+            ],
+            "hp": 85,
+            "questPoints": 3,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "failed",
+          "events": {
+            "upass-cave-entrance": {
+              "observed": true,
+              "id": 3213,
+              "elapsedMs": 2816,
+              "after": {
+                "tick": 1078,
+                "revision": 1177,
+                "tile": [
+                  2494,
+                  9716,
+                  0
+                ],
+                "hp": 85,
+                "questPoints": 3,
+                "modal": -1,
+                "dialog": false
+              }
+            }
+          },
+          "elapsedMs": 111500,
+          "message": "Could not reach 2447, 9721. Stuck at (2460, 9719): the same route made no lasting progress."
+        },
+        {
+          "start": {
+            "tick": 1989,
+            "revision": 2159,
+            "tile": [
+              2447,
+              9721,
+              0
+            ],
+            "hp": 85,
+            "questPoints": 3,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 2035,
+            "revision": 2212,
+            "tile": [
+              2442,
+              9716,
+              0
+            ],
+            "hp": 85,
+            "questPoints": 3,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "failed",
+          "events": {
+            "upass-fire-at-bridge": {
+              "observed": false,
+              "id": 3340,
+              "elapsedMs": 12077,
+              "after": {
+                "tick": 2031,
+                "revision": 2205,
+                "tile": [
+                  2447,
+                  9716,
+                  0
+                ],
+                "hp": 85,
+                "questPoints": 3,
+                "modal": -1,
+                "dialog": false
+              }
+            }
+          },
+          "elapsedMs": 19462,
+          "message": "Cannot reach Koftik: Stuck at (2442, 9716): the same route made no lasting progress."
+        },
+        {
+          "start": {
+            "tick": 2512,
+            "revision": 2755,
+            "tile": [
+              2396,
+              9560,
+              0
+            ],
+            "hp": 73,
+            "questPoints": 3,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 2958,
+            "revision": 3334,
+            "tile": [
+              2396,
+              9677,
+              0
+            ],
+            "hp": 0,
+            "questPoints": 3,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "failed",
+          "events": {
+            "upass-climb-trap-pit": {
+              "count": 6,
+              "observed": 6
+            },
+            "upass-portcullis": {
+              "observed": true,
+              "id": 3337,
+              "elapsedMs": 3195,
+              "after": {
+                "tick": 2791,
+                "revision": 3089,
+                "tile": [
+                  2464,
+                  9676,
+                  0
+                ],
+                "hp": 21,
+                "questPoints": 3,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-burn-orb 1481": {
+              "observed": true,
+              "id": 3294,
+              "item": 1481,
+              "elapsedMs": 1993,
+              "after": {
+                "tick": 2894,
+                "revision": 3239,
+                "tile": [
+                  2454,
+                  9681,
+                  0
+                ],
+                "hp": 9,
+                "questPoints": 3,
+                "modal": -1,
+                "dialog": false
+              }
+            }
+          },
+          "elapsedMs": 288495,
+          "message": "Could not walk to 2454, 9681: Walk aborted: player died en route to (2454, 9681)"
+        }
+      ]
+    },
+    "stocked-replay": {
+      "initial": {
+        "tick": 2,
+        "revision": 2,
+        "tile": [
+          2584,
+          3294,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modal": null,
+        "dialog": {
+          "isOpen": false,
+          "options": [],
+          "isWaiting": false,
+          "allComponents": []
+        },
+        "questJournal": "not-started",
+        "inventory": [
+          [
+            841,
+            1
+          ],
+          [
+            882,
+            30
+          ],
+          [
+            590,
+            1
+          ],
+          [
+            954,
+            3
+          ],
+          [
+            952,
+            1
+          ],
+          [
+            1925,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ]
+        ],
+        "equipment": [
+          [
+            1163,
+            1
+          ],
+          [
+            1333,
+            1
+          ],
+          [
+            1127,
+            1
+          ],
+          [
+            1079,
+            1
+          ]
+        ]
+      },
+      "attempts": [
+        {
+          "start": {
+            "tick": 8,
+            "revision": 8,
+            "tile": [
+              2584,
+              3294,
+              0
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 3820,
+            "revision": 5072,
+            "tile": [
+              2578,
+              3294,
+              1
+            ],
+            "hp": 58,
+            "questPoints": 9,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "complete",
+          "events": {
+            "upass-cave-entrance": {
+              "observed": true,
+              "id": 3213,
+              "elapsedMs": 2016,
+              "after": {
+                "tick": 236,
+                "revision": 332,
+                "tile": [
+                  2494,
+                  9716,
+                  0
+                ],
+                "hp": 90,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-fire-at-bridge": {
+              "observed": true,
+              "id": 3340,
+              "elapsedMs": 12401,
+              "after": {
+                "tick": 380,
+                "revision": 527,
+                "tile": [
+                  2442,
+                  9716,
+                  0
+                ],
+                "hp": 90,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-swamp-rope 954": {
+              "observed": true,
+              "id": 2276,
+              "item": 954,
+              "elapsedMs": 2807,
+              "after": {
+                "tick": 431,
+                "revision": 609,
+                "tile": [
+                  2466,
+                  9699,
+                  0
+                ],
+                "hp": 90,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-climb-trap-pit": {
+              "count": 5,
+              "observed": 5
+            },
+            "upass-portcullis": {
+              "observed": true,
+              "id": 3337,
+              "elapsedMs": 3199,
+              "after": {
+                "tick": 846,
+                "revision": 1127,
+                "tile": [
+                  2464,
+                  9676,
+                  0
+                ],
+                "hp": 29,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-cover-orb-spring-trap 960": {
+              "observed": true,
+              "id": 3230,
+              "item": 960,
+              "elapsedMs": 2004,
+              "after": {
+                "tick": 1023,
+                "revision": 1390,
+                "tile": [
+                  2416,
+                  9690,
+                  0
+                ],
+                "hp": 33,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-descend-first-well": {
+              "observed": true,
+              "id": 3264,
+              "elapsedMs": 1580,
+              "after": {
+                "tick": 1135,
+                "revision": 1535,
+                "tile": [
+                  2423,
+                  9660,
+                  0
+                ],
+                "hp": 41,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-dig-through-mud 952": {
+              "observed": true,
+              "id": 3216,
+              "item": 952,
+              "elapsedMs": 1606,
+              "after": {
+                "tick": 1178,
+                "revision": 1598,
+                "tile": [
+                  2392,
+                  9646,
+                  0
+                ],
+                "hp": 41,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-rat-pit-ledge": {
+              "observed": true,
+              "id": 3238,
+              "elapsedMs": 2793,
+              "after": {
+                "tick": 1197,
+                "revision": 1626,
+                "tile": [
+                  2374,
+                  9638,
+                  0
+                ],
+                "hp": 41,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-unicorn-cage-pipe": {
+              "observed": true,
+              "id": 3237,
+              "elapsedMs": 6001,
+              "after": {
+                "tick": 1285,
+                "revision": 1745,
+                "tile": [
+                  2412,
+                  9605,
+                  0
+                ],
+                "hp": 42,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-cavern-door": {
+              "observed": true,
+              "id": 3220,
+              "elapsedMs": 2041,
+              "after": {
+                "tick": 1760,
+                "revision": 2385,
+                "tile": [
+                  2173,
+                  4725,
+                  1
+                ],
+                "hp": 67,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-return-cat 1491": {
+              "observed": true,
+              "id": 3270,
+              "item": 1491,
+              "elapsedMs": 1987,
+              "after": {
+                "tick": 2139,
+                "revision": 2913,
+                "tile": [
+                  2158,
+                  4567,
+                  1
+                ],
+                "hp": 71,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-search-witch-chest": {
+              "observed": true,
+              "id": 3272,
+              "elapsedMs": 4783,
+              "after": {
+                "tick": 2167,
+                "revision": 2948,
+                "tile": [
+                  2157,
+                  4565,
+                  1
+                ],
+                "hp": 71,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-light-iban-tomb 590": {
+              "observed": true,
+              "id": 3353,
+              "item": 590,
+              "elapsedMs": 2006,
+              "after": {
+                "tick": 2443,
+                "revision": 3325,
+                "tile": [
+                  2355,
+                  9801,
+                  0
+                ],
+                "hp": 74,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-search-soulless-cage": {
+              "observed": true,
+              "id": 3351,
+              "elapsedMs": 3468,
+              "after": {
+                "tick": 2851,
+                "revision": 3845,
+                "tile": [
+                  2133,
+                  4702,
+                  1
+                ],
+                "hp": 78,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-pickup 1497": {
+              "observed": true,
+              "id": 1497,
+              "elapsedMs": 1746,
+              "after": {
+                "tick": 3172,
+                "revision": 4238,
+                "tile": [
+                  2122,
+                  4562,
+                  1
+                ],
+                "hp": 81,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-pickup 1498": {
+              "observed": true,
+              "id": 1498,
+              "elapsedMs": 1946,
+              "after": {
+                "tick": 3264,
+                "revision": 4341,
+                "tile": [
+                  2134,
+                  4566,
+                  1
+                ],
+                "hp": 82,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-pickup 1499": {
+              "observed": true,
+              "id": 1499,
+              "elapsedMs": 1979,
+              "after": {
+                "tick": 3346,
+                "revision": 4431,
+                "tile": [
+                  2133,
+                  4553,
+                  1
+                ],
+                "hp": 79,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-open-shadow-chest": {
+              "observed": true,
+              "id": 3274,
+              "elapsedMs": 2374,
+              "after": {
+                "tick": 3366,
+                "revision": 4457,
+                "tile": [
+                  2136,
+                  4577,
+                  1
+                ],
+                "hp": 79,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-enter-iban-temple": {
+              "observed": true,
+              "id": 3334,
+              "elapsedMs": 1590,
+              "after": {
+                "tick": 3564,
+                "revision": 4731,
+                "tile": [
+                  2142,
+                  4647,
+                  1
+                ],
+                "hp": 81,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-throw-doll-into-well 1492": {
+              "observed": true,
+              "id": 3359,
+              "item": 1492,
+              "elapsedMs": 7201,
+              "after": {
+                "tick": 3604,
+                "revision": 4775,
+                "tile": [
+                  2482,
+                  9607,
+                  0
+                ],
+                "hp": 56,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-leave-underground-pass": {
+              "observed": true,
+              "id": 3214,
+              "elapsedMs": 2805,
+              "after": {
+                "tick": 3662,
+                "revision": 4858,
+                "tile": [
+                  2436,
+                  3315,
+                  0
+                ],
+                "hp": 57,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "quest-journal-complete": {
+              "outcome": "complete",
+              "component": 9927,
+              "status": "complete",
+              "after": {
+                "tick": 3820,
+                "revision": 5072,
+                "tile": [
+                  2578,
+                  3294,
+                  1
+                ],
+                "hp": 58,
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            }
+          },
+          "sourceCommit": "9743a56359504469ccf17ac936af45ffab3dc4a4",
+          "elapsedMs": 1579154,
+          "exitCode": 0,
+          "finalJournal": "complete",
+          "rewardsHeld": {
+            "1409": 1,
+            "560": 15,
+            "554": 30
+          }
+        },
+        {
+          "start": {
+            "tick": 3855,
+            "revision": 5107,
+            "tile": [
+              2578,
+              3294,
+              1
+            ],
+            "hp": 59,
+            "questPoints": 9,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 3855,
+            "revision": 5107,
+            "tile": [
+              2578,
+              3294,
+              1
+            ],
+            "hp": 59,
+            "questPoints": 9,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "complete",
+          "elapsedMs": 1820,
+          "exitCode": 0,
+          "finalJournal": "complete",
+          "rewardsHeld": {
+            "1409": 1,
+            "560": 15,
+            "554": 30
+          },
+          "events": {
+            "quest-journal-available": {
+              "outcome": "complete",
+              "component": 9927,
+              "status": "complete",
+              "after": {
+                "tick": 3855,
+                "revision": 5107,
+                "tile": [
+                  2578,
+                  3294,
+                  1
+                ],
+                "hp": 59,
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            }
+          },
+          "sourceCommit": "bcc414d3ef1466f1aede2f55792611f49bfd5770"
+        }
+      ]
+    },
+    "orb-chamber": {
+      "initial": {
+        "tick": 2,
+        "revision": 2,
+        "tile": [
+          2464,
+          9676,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modal": null,
+        "dialog": {
+          "isOpen": false,
+          "options": [],
+          "isWaiting": false,
+          "allComponents": []
+        },
+        "questJournal": "in-progress",
+        "inventory": [
+          [
+            960,
+            1
+          ],
+          [
+            590,
+            1
+          ],
+          [
+            952,
+            1
+          ],
+          [
+            1925,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ]
+        ],
+        "equipment": [
+          [
+            1163,
+            1
+          ],
+          [
+            1333,
+            1
+          ],
+          [
+            1127,
+            1
+          ],
+          [
+            1079,
+            1
+          ]
+        ]
+      },
+      "attempts": [
+        {
+          "start": {
+            "tick": 8,
+            "revision": 8,
+            "tile": [
+              2464,
+              9676,
+              0
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 263,
+            "revision": 366,
+            "tile": [
+              2454,
+              9681,
+              0
+            ],
+            "hp": 43,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "failed",
+          "events": {
+            "upass-cover-orb-spring-trap 960": {
+              "observed": true,
+              "id": 3230,
+              "item": 960,
+              "elapsedMs": 2003,
+              "after": {
+                "tick": 193,
+                "revision": 278,
+                "tile": [
+                  2416,
+                  9690,
+                  0
+                ],
+                "hp": 40,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-burn-orb 1481": {
+              "observed": true,
+              "id": 3294,
+              "item": 1481,
+              "elapsedMs": 1996,
+              "after": {
+                "tick": 243,
+                "revision": 345,
+                "tile": [
+                  2454,
+                  9681,
+                  0
+                ],
+                "hp": 43,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-burn-orb 1482": {
+              "observed": false,
+              "id": 3294,
+              "item": 1482,
+              "elapsedMs": 8197,
+              "after": {
+                "tick": 263,
+                "revision": 366,
+                "tile": [
+                  2454,
+                  9681,
+                  0
+                ],
+                "hp": 43,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            }
+          },
+          "elapsedMs": 104007,
+          "message": "The furnace did not destroy orb 1482."
+        },
+        {
+          "start": {
+            "tick": 377,
+            "revision": 480,
+            "tile": [
+              2454,
+              9681,
+              0
+            ],
+            "hp": 44,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 1853,
+            "revision": 2429,
+            "tile": [
+              2355,
+              9801,
+              0
+            ],
+            "hp": 80,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "stopped after handoff",
+          "events": {
+            "upass-burn-orb 1482": {
+              "observed": true,
+              "id": 3294,
+              "item": 1482,
+              "elapsedMs": 1792,
+              "after": {
+                "tick": 394,
+                "revision": 500,
+                "tile": [
+                  2454,
+                  9681,
+                  0
+                ],
+                "hp": 44,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-burn-orb 1483": {
+              "observed": true,
+              "id": 3294,
+              "item": 1483,
+              "elapsedMs": 2020,
+              "after": {
+                "tick": 404,
+                "revision": 511,
+                "tile": [
+                  2454,
+                  9681,
+                  0
+                ],
+                "hp": 44,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-burn-orb 1484": {
+              "observed": true,
+              "id": 3294,
+              "item": 1484,
+              "elapsedMs": 1982,
+              "after": {
+                "tick": 414,
+                "revision": 522,
+                "tile": [
+                  2454,
+                  9681,
+                  0
+                ],
+                "hp": 45,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-descend-first-well": {
+              "observed": true,
+              "id": 3264,
+              "elapsedMs": 1587,
+              "after": {
+                "tick": 446,
+                "revision": 567,
+                "tile": [
+                  2423,
+                  9660,
+                  0
+                ],
+                "hp": 46,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-dig-through-mud 952": {
+              "observed": true,
+              "id": 3216,
+              "item": 952,
+              "elapsedMs": 1608,
+              "after": {
+                "tick": 489,
+                "revision": 630,
+                "tile": [
+                  2392,
+                  9646,
+                  0
+                ],
+                "hp": 46,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-rat-pit-ledge": {
+              "observed": true,
+              "id": 3238,
+              "elapsedMs": 2810,
+              "after": {
+                "tick": 508,
+                "revision": 658,
+                "tile": [
+                  2374,
+                  9638,
+                  0
+                ],
+                "hp": 46,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-unicorn-cage-pipe": {
+              "observed": true,
+              "id": 3237,
+              "elapsedMs": 6150,
+              "after": {
+                "tick": 596,
+                "revision": 777,
+                "tile": [
+                  2412,
+                  9605,
+                  0
+                ],
+                "hp": 47,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-move-unicorn-boulder 1486": {
+              "observed": true,
+              "item": 1486,
+              "elapsedMs": 1636,
+              "after": {
+                "tick": 646,
+                "revision": 845,
+                "tile": [
+                  2373,
+                  9595,
+                  0
+                ],
+                "hp": 48,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-recover-unicorn-horn": {
+              "observed": true,
+              "id": 3308,
+              "elapsedMs": 2807,
+              "after": {
+                "tick": 673,
+                "revision": 887,
+                "tile": [
+                  2370,
+                  9604,
+                  0
+                ],
+                "hp": 48,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-unicorn-tunnel": {
+              "observed": true,
+              "id": 3218,
+              "elapsedMs": 420,
+              "after": {
+                "tick": 680,
+                "revision": 900,
+                "tile": [
+                  2371,
+                  9666,
+                  0
+                ],
+                "hp": 48,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-cavern-door": {
+              "observed": true,
+              "id": 3220,
+              "elapsedMs": 1913,
+              "after": {
+                "tick": 1054,
+                "revision": 1395,
+                "tile": [
+                  2173,
+                  4725,
+                  1
+                ],
+                "hp": 72,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-feed-blood-well 1487": {
+              "observed": true,
+              "id": 3305,
+              "item": 1487,
+              "elapsedMs": 1598,
+              "after": {
+                "tick": 1025,
+                "revision": 1362,
+                "tile": [
+                  2375,
+                  9719,
+                  0
+                ],
+                "hp": 72,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-feed-blood-well 1488": {
+              "observed": true,
+              "id": 3305,
+              "item": 1488,
+              "elapsedMs": 1603,
+              "after": {
+                "tick": 1032,
+                "revision": 1370,
+                "tile": [
+                  2375,
+                  9719,
+                  0
+                ],
+                "hp": 72,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-feed-blood-well 1489": {
+              "observed": true,
+              "id": 3305,
+              "item": 1489,
+              "elapsedMs": 1579,
+              "after": {
+                "tick": 1039,
+                "revision": 1378,
+                "tile": [
+                  2375,
+                  9719,
+                  0
+                ],
+                "hp": 72,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-feed-blood-well 1490": {
+              "observed": true,
+              "id": 3305,
+              "item": 1490,
+              "elapsedMs": 1588,
+              "after": {
+                "tick": 1046,
+                "revision": 1386,
+                "tile": [
+                  2375,
+                  9719,
+                  0
+                ],
+                "hp": 72,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-return-cat 1491": {
+              "observed": true,
+              "id": 3270,
+              "item": 1491,
+              "elapsedMs": 2409,
+              "after": {
+                "tick": 1664,
+                "revision": 2163,
+                "tile": [
+                  2158,
+                  4567,
+                  1
+                ],
+                "hp": 78,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-search-witch-chest": {
+              "observed": true,
+              "id": 3272,
+              "elapsedMs": 4782,
+              "after": {
+                "tick": 1691,
+                "revision": 2198,
+                "tile": [
+                  2157,
+                  4565,
+                  1
+                ],
+                "hp": 78,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "middle-pass": {
+      "attempts": [
+        {
+          "start": {
+            "tick": 477,
+            "revision": 492,
+            "tile": [
+              2423,
+              9660,
+              0
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 521,
+            "revision": 555,
+            "tile": [
+              2392,
+              9646,
+              0
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "failed",
+          "events": {
+            "upass-dig-through-mud 952": {
+              "observed": true,
+              "id": 3216,
+              "item": 952,
+              "elapsedMs": 1616,
+              "after": {
+                "tick": 521,
+                "revision": 554,
+                "tile": [
+                  2392,
+                  9646,
+                  0
+                ],
+                "hp": 90,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            }
+          },
+          "elapsedMs": 19466,
+          "message": "Could not walk to 2397, 9606: Stuck at (2392, 9646): the same route made no lasting progress."
+        },
+        {
+          "start": {
+            "tick": 1980,
+            "revision": 2200,
+            "tile": [
+              2425,
+              9718,
+              0
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 2207,
+            "revision": 2504,
+            "tile": [
+              2375,
+              9717,
+              0
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "failed",
+          "events": {
+            "upass-cavern-door": {
+              "observed": false,
+              "id": 3220,
+              "elapsedMs": 775,
+              "after": {
+                "tick": 2026,
+                "revision": 2269,
+                "tile": [
+                  2370,
+                  9717,
+                  0
+                ],
+                "hp": 90,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            }
+          },
+          "elapsedMs": 92264,
+          "message": "Could not walk to 2374, 9718: No path to (2374, 9718) from (2375, 9717): destination tile is blocked"
+        },
+        {
+          "start": {
+            "tick": 3299,
+            "revision": 3876,
+            "tile": [
+              2355,
+              9801,
+              0
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 3400,
+            "revision": 4013,
+            "tile": [
+              2355,
+              9801,
+              0
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "failed",
+          "events": {
+            "upass-light-iban-tomb 590": {
+              "observed": false,
+              "id": 3353,
+              "item": 590,
+              "elapsedMs": 4639,
+              "after": {
+                "tick": 3400,
+                "revision": 4013,
+                "tile": [
+                  2355,
+                  9801,
+                  0
+                ],
+                "hp": 90,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            }
+          },
+          "elapsedMs": 42483,
+          "message": "Lighting the tomb did not yield Iban\u2019s ashes."
+        },
+        {
+          "start": {
+            "tick": 3736,
+            "revision": 4349,
+            "tile": [
+              2355,
+              9801,
+              0
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 5182,
+            "revision": 6168,
+            "tile": [
+              2577,
+              3293,
+              1
+            ],
+            "hp": 33,
+            "questPoints": 9,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "complete",
+          "events": {
+            "upass-room-for-quest-items": {
+              "id": 385,
+              "gained": 1
+            },
+            "upass-light-iban-tomb 590": {
+              "observed": true,
+              "id": 3353,
+              "item": 590,
+              "elapsedMs": 2001,
+              "after": {
+                "tick": 3751,
+                "revision": 4370,
+                "tile": [
+                  2355,
+                  9801,
+                  0
+                ],
+                "hp": 90,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-search-soulless-cage": {
+              "observed": true,
+              "id": 3351,
+              "elapsedMs": 3611,
+              "after": {
+                "tick": 4174,
+                "revision": 4903,
+                "tile": [
+                  2133,
+                  4702,
+                  1
+                ],
+                "hp": 89,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-open-shadow-chest": {
+              "observed": true,
+              "id": 3274,
+              "elapsedMs": 2387,
+              "after": {
+                "tick": 4681,
+                "revision": 5504,
+                "tile": [
+                  2136,
+                  4577,
+                  1
+                ],
+                "hp": 90,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-throw-doll-into-well 1492": {
+              "observed": true,
+              "id": 3359,
+              "item": 1492,
+              "elapsedMs": 7212,
+              "after": {
+                "tick": 4968,
+                "revision": 5875,
+                "tile": [
+                  2482,
+                  9607,
+                  0
+                ],
+                "hp": 31,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-leave-underground-pass": {
+              "observed": true,
+              "id": 3214,
+              "elapsedMs": 2779,
+              "after": {
+                "tick": 5024,
+                "revision": 5955,
+                "tile": [
+                  2436,
+                  3315,
+                  0
+                ],
+                "hp": 32,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "quest-journal-complete": {
+              "outcome": "complete",
+              "component": 9927,
+              "status": "complete",
+              "after": {
+                "tick": 5182,
+                "revision": 6168,
+                "tile": [
+                  2577,
+                  3293,
+                  1
+                ],
+                "hp": 33,
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-pickup 1497": {
+              "observed": true,
+              "id": 1497,
+              "elapsedMs": 1960,
+              "after": {
+                "tick": 4473,
+                "revision": 5272,
+                "tile": [
+                  2122,
+                  4563,
+                  1
+                ],
+                "hp": 90,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-pickup 1498": {
+              "observed": true,
+              "id": 1498,
+              "elapsedMs": 2025,
+              "after": {
+                "tick": 4558,
+                "revision": 5367,
+                "tile": [
+                  2135,
+                  4564,
+                  1
+                ],
+                "hp": 73,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-pickup 1499": {
+              "observed": true,
+              "id": 1499,
+              "elapsedMs": 1943,
+              "after": {
+                "tick": 4662,
+                "revision": 5479,
+                "tile": [
+                  2133,
+                  4555,
+                  1
+                ],
+                "hp": 90,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-enter-iban-temple": {
+              "observed": true,
+              "id": 3334,
+              "elapsedMs": 1593,
+              "after": {
+                "tick": 4920,
+                "revision": 5822,
+                "tile": [
+                  2142,
+                  4647,
+                  1
+                ],
+                "hp": 90,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            }
+          },
+          "elapsedMs": 580267,
+          "exitCode": 0,
+          "finalJournal": "complete",
+          "rewardsHeld": {
+            "1409": 1,
+            "560": 15,
+            "554": 30
+          }
+        }
+      ]
+    },
+    "lower-cavern": {
+      "attempts": [
+        {
+          "start": {
+            "tick": 478,
+            "revision": 561,
+            "tile": [
+              2155,
+              4582,
+              1
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 898,
+            "revision": 1069,
+            "tile": [
+              2157,
+              4566,
+              1
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "failed",
+          "events": {
+            "upass-return-cat 1491": {
+              "observed": true,
+              "id": 3270,
+              "item": 1491,
+              "elapsedMs": 2401,
+              "after": {
+                "tick": 857,
+                "revision": 1022,
+                "tile": [
+                  2158,
+                  4567,
+                  1
+                ],
+                "hp": 90,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-search-witch-chest": {
+              "observed": false,
+              "id": 3272,
+              "elapsedMs": 12344,
+              "after": {
+                "tick": 898,
+                "revision": 1069,
+                "tile": [
+                  2157,
+                  4566,
+                  1
+                ],
+                "hp": 90,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            }
+          },
+          "elapsedMs": 169960,
+          "message": "The witch\u2019s chest did not provide the doll."
+        },
+        {
+          "start": {
+            "tick": 1425,
+            "revision": 1611,
+            "tile": [
+              2157,
+              4566,
+              1
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 1979,
+            "revision": 2325,
+            "tile": [
+              2356,
+              9916,
+              0
+            ],
+            "hp": 84,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "failed",
+          "events": {
+            "upass-light-iban-tomb 590": {
+              "observed": true,
+              "id": 3353,
+              "item": 590,
+              "elapsedMs": 1983,
+              "after": {
+                "tick": 1664,
+                "revision": 1948,
+                "tile": [
+                  2355,
+                  9801,
+                  0
+                ],
+                "hp": 90,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            }
+          },
+          "elapsedMs": 331413,
+          "message": "waitForCondition timed out"
+        },
+        {
+          "start": {
+            "tick": 2135,
+            "revision": 2481,
+            "tile": [
+              2356,
+              9916,
+              0
+            ],
+            "hp": 73,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 2287,
+            "revision": 2687,
+            "tile": [
+              2133,
+              4702,
+              1
+            ],
+            "hp": 74,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "failed",
+          "events": {
+            "upass-search-soulless-cage": {
+              "observed": true,
+              "id": 3351,
+              "elapsedMs": 3599,
+              "after": {
+                "tick": 2266,
+                "revision": 2665,
+                "tile": [
+                  2133,
+                  4702,
+                  1
+                ],
+                "hp": 74,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            }
+          },
+          "elapsedMs": 62735,
+          "message": "Item 1496 did not transfer to the doll."
+        },
+        {
+          "start": {
+            "tick": 2417,
+            "revision": 2817,
+            "tile": [
+              2133,
+              4702,
+              1
+            ],
+            "hp": 76,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 3151,
+            "revision": 3657,
+            "tile": [
+              2133,
+              4553,
+              1
+            ],
+            "hp": 74,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "checkpoint capture",
+          "events": {}
+        }
+      ]
+    },
+    "full-backpack-shadow": {
+      "initial": {
+        "tick": 3,
+        "revision": 3,
+        "tile": [
+          2133,
+          4553,
+          1
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modal": null,
+        "dialog": {
+          "isOpen": false,
+          "options": [],
+          "isWaiting": false,
+          "allComponents": []
+        },
+        "questJournal": "in-progress",
+        "inventory": [
+          [
+            1492,
+            1
+          ],
+          [
+            1497,
+            1
+          ],
+          [
+            1498,
+            1
+          ],
+          [
+            145,
+            1
+          ],
+          [
+            127,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ],
+          [
+            385,
+            1
+          ]
+        ],
+        "equipment": [
+          [
+            1163,
+            1
+          ],
+          [
+            1333,
+            1
+          ],
+          [
+            1127,
+            1
+          ],
+          [
+            1079,
+            1
+          ]
+        ]
+      },
+      "attempts": [
+        {
+          "start": {
+            "tick": 8,
+            "revision": 8,
+            "tile": [
+              2133,
+              4553,
+              1
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 25,
+            "revision": 26,
+            "tile": [
+              2133,
+              4553,
+              1
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "failed",
+          "events": {},
+          "elapsedMs": 8813,
+          "message": "waitForCondition timed out"
+        },
+        {
+          "start": {
+            "tick": 150,
+            "revision": 151,
+            "tile": [
+              2133,
+              4553,
+              1
+            ],
+            "hp": 67,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 714,
+            "revision": 902,
+            "tile": [
+              2578,
+              3294,
+              1
+            ],
+            "hp": 60,
+            "questPoints": 9,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "complete",
+          "events": {
+            "upass-room-for-quest-items": {
+              "id": 385,
+              "gained": 1
+            },
+            "upass-open-shadow-chest": {
+              "observed": true,
+              "id": 3274,
+              "elapsedMs": 2287,
+              "after": {
+                "tick": 231,
+                "revision": 255,
+                "tile": [
+                  2136,
+                  4577,
+                  1
+                ],
+                "hp": 88,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-enter-iban-temple": {
+              "observed": true,
+              "id": 3334,
+              "elapsedMs": 1612,
+              "after": {
+                "tick": 457,
+                "revision": 560,
+                "tile": [
+                  2142,
+                  4647,
+                  1
+                ],
+                "hp": 90,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-throw-doll-into-well 1492": {
+              "observed": true,
+              "id": 3359,
+              "item": 1492,
+              "elapsedMs": 7206,
+              "after": {
+                "tick": 497,
+                "revision": 604,
+                "tile": [
+                  2482,
+                  9607,
+                  0
+                ],
+                "hp": 57,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-leave-underground-pass": {
+              "observed": true,
+              "id": 3214,
+              "elapsedMs": 2791,
+              "after": {
+                "tick": 556,
+                "revision": 688,
+                "tile": [
+                  2436,
+                  3315,
+                  0
+                ],
+                "hp": 58,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "quest-journal-complete": {
+              "outcome": "complete",
+              "status": "complete",
+              "after": {
+                "tick": 714,
+                "revision": 902,
+                "tile": [
+                  2578,
+                  3294,
+                  1
+                ],
+                "hp": 60,
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            }
+          },
+          "elapsedMs": 227398
+        },
+        {
+          "start": {
+            "tick": 859,
+            "revision": 1047,
+            "tile": [
+              2578,
+              3294,
+              1
+            ],
+            "hp": 61,
+            "questPoints": 9,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 859,
+            "revision": 1047,
+            "tile": [
+              2578,
+              3294,
+              1
+            ],
+            "hp": 61,
+            "questPoints": 9,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "complete",
+          "events": {},
+          "elapsedMs": 1750
+        }
+      ]
+    },
+    "final-encounter": {
+      "attempts": [
+        {
+          "start": {
+            "tick": 331,
+            "revision": 358,
+            "tile": [
+              2145,
+              4649,
+              1
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 608,
+            "revision": 732,
+            "tile": [
+              2578,
+              3292,
+              1
+            ],
+            "hp": 78,
+            "questPoints": 9,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "complete",
+          "events": {
+            "upass-enter-iban-temple": {
+              "observed": true,
+              "id": 3334,
+              "elapsedMs": 1589,
+              "after": {
+                "tick": 362,
+                "revision": 400,
+                "tile": [
+                  2142,
+                  4647,
+                  1
+                ],
+                "hp": 90,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-throw-doll-into-well 1492": {
+              "observed": true,
+              "id": 3359,
+              "item": 1492,
+              "elapsedMs": 7225,
+              "after": {
+                "tick": 393,
+                "revision": 434,
+                "tile": [
+                  2482,
+                  9607,
+                  0
+                ],
+                "hp": 75,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-leave-underground-pass": {
+              "observed": true,
+              "id": 3214,
+              "elapsedMs": 2793,
+              "after": {
+                "tick": 450,
+                "revision": 518,
+                "tile": [
+                  2436,
+                  3315,
+                  0
+                ],
+                "hp": 76,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "quest-journal-complete": {
+              "outcome": "complete",
+              "status": "complete",
+              "after": {
+                "tick": 608,
+                "revision": 732,
+                "tile": [
+                  2578,
+                  3292,
+                  1
+                ],
+                "hp": 78,
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            }
+          },
+          "elapsedMs": 112701
+        },
+        {
+          "start": {
+            "tick": 657,
+            "revision": 781,
+            "tile": [
+              2578,
+              3292,
+              1
+            ],
+            "hp": 78,
+            "questPoints": 9,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 657,
+            "revision": 781,
+            "tile": [
+              2578,
+              3292,
+              1
+            ],
+            "hp": 78,
+            "questPoints": 9,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "complete",
+          "events": {},
+          "elapsedMs": 1391
+        }
+      ]
+    },
+    "empty-bank": {
+      "initial": {
+        "tick": 2,
+        "revision": 2,
+        "tile": [
+          2616,
+          3334,
+          0
+        ],
+        "hp": 90,
+        "questPoints": 4,
+        "modal": null,
+        "dialog": {
+          "isOpen": false,
+          "options": [],
+          "isWaiting": false,
+          "allComponents": []
+        },
+        "questJournal": "not-started",
+        "inventory": [],
+        "equipment": []
+      },
+      "attempts": [
+        {
+          "start": {
+            "tick": 7,
+            "revision": 7,
+            "tile": [
+              2616,
+              3334,
+              0
+            ],
+            "hp": 90,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 1551,
+            "revision": 2013,
+            "tile": [
+              2614,
+              3294,
+              0
+            ],
+            "hp": 89,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "failed",
+          "events": {
+            "quest-coins-earned": {
+              "carried": 69,
+              "target": 69
+            },
+            "upass-supply-purchase 841": {
+              "id": 841,
+              "obtained": 1
+            },
+            "upass-supply-purchase 882": {
+              "id": 882,
+              "obtained": 15
+            },
+            "upass-supply-purchase 954": {
+              "id": 954,
+              "obtained": 2
+            }
+          },
+          "elapsedMs": 727216,
+          "message": "Could not acquire a tinderbox."
+        },
+        {
+          "start": {
+            "tick": 6,
+            "revision": 6,
+            "tile": [
+              2595,
+              3298,
+              0
+            ],
+            "hp": 88,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 1616,
+            "revision": 2119,
+            "tile": [
+              2616,
+              3319,
+              0
+            ],
+            "hp": 56,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "interrupted",
+          "events": {
+            "quest-coins-earned": {
+              "carried": 78,
+              "target": 76
+            },
+            "upass-supply-purchase 954": {
+              "id": 954,
+              "obtained": 3
+            },
+            "upass-supply-purchase 590": {
+              "id": 590,
+              "obtained": 1
+            },
+            "upass-market-coin-attempt": {
+              "id": 32,
+              "carried": 2607,
+              "target": 4290,
+              "gained": 30
+            },
+            "carried-tools": {
+              "state": {
+                "tick": 1612,
+                "revision": 2112,
+                "tile": [
+                  2622,
+                  3315,
+                  0
+                ],
+                "hp": 56,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              },
+              "items": [
+                952,
+                1925
+              ]
+            },
+            "market-funding": {
+              "carried": 2607,
+              "target": 4290,
+              "verifiedPayouts": [
+                30,
+                50
+              ]
+            }
+          }
+        },
+        {
+          "start": {
+            "tick": 6,
+            "revision": 6,
+            "tile": [
+              2660,
+              3319,
+              0
+            ],
+            "hp": 54,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 338,
+            "revision": 463,
+            "tile": [
+              2666,
+              3310,
+              0
+            ],
+            "hp": 57,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "failed",
+          "events": {
+            "upass-supply-food": {
+              "target": 14,
+              "held": 3
+            }
+          },
+          "elapsedMs": 187686,
+          "message": "waitForTicks(6) safety timeout - no state updates received",
+          "sourceCommit": "54d7ca3d9d7c68cb36854a73c97f8c60967b9389",
+          "exitCode": 1
+        },
+        {
+          "start": {
+            "tick": 9,
+            "revision": 9,
+            "tile": [
+              2660,
+              3319,
+              0
+            ],
+            "hp": 54,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 221,
+            "revision": 309,
+            "tile": [
+              2653,
+              3314,
+              0
+            ],
+            "hp": 45,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "failed",
+          "elapsedMs": 86389,
+          "message": "Underground Pass needs 14 meals before entering. Acquired 13.",
+          "events": {},
+          "sourceCommit": "54d7ca3d9d7c68cb36854a73c97f8c60967b9389",
+          "exitCode": 1
+        },
+        {
+          "start": {
+            "tick": 6,
+            "revision": 6,
+            "tile": [
+              2660,
+              3319,
+              0
+            ],
+            "hp": 54,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 1468,
+            "revision": 1917,
+            "tile": [
+              2575,
+              3293,
+              0
+            ],
+            "hp": 33,
+            "questPoints": 4,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "active at capture",
+          "events": {
+            "upass-supply-food": {
+              "target": 14,
+              "held": 14
+            },
+            "upass-market-coin-attempt": {
+              "id": 23,
+              "carried": 4307,
+              "target": 4290,
+              "gained": 50
+            },
+            "upass-supply-purchase 1315": {
+              "id": 1315,
+              "obtained": 1
+            },
+            "upass-start": {
+              "state": {
+                "tick": 1371,
+                "revision": 1769,
+                "tile": [
+                  2513,
+                  3385,
+                  0
+                ],
+                "hp": 32,
+                "questPoints": 4,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "market-funding": {
+              "carried": 4307,
+              "target": 4290
+            }
+          },
+          "sourceCommit": "7a6920d3255eda728e33385d2b20669514d599c4",
+          "loadoutVerified": true
+        }
+      ]
+    },
+    "cavern-reentry": {
+      "fixture": {
+        "tile": [
+          2417,
+          9673,
+          0
+        ],
+        "upassVarp": 5,
+        "orbBits": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "offeringBits": [
+          14,
+          15,
+          16,
+          18
+        ]
+      },
+      "attempts": [
+        {
+          "start": {
+            "tick": 8,
+            "revision": 8,
+            "tile": [
+              2417,
+              9673,
+              0
+            ],
+            "hp": 90,
+            "questPoints": 3,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 629,
+            "revision": 878,
+            "tile": [
+              2152,
+              4581,
+              1
+            ],
+            "hp": 90,
+            "questPoints": 3,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "stopped after handoff",
+          "events": {
+            "upass-descend-first-well": {
+              "observed": true,
+              "id": 3264,
+              "elapsedMs": 1185,
+              "after": {
+                "tick": 23,
+                "revision": 26,
+                "tile": [
+                  2423,
+                  9660,
+                  0
+                ],
+                "hp": 90,
+                "questPoints": 3,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-unicorn-cage-pipe": {
+              "observed": true,
+              "id": 3237,
+              "elapsedMs": 6023,
+              "after": {
+                "tick": 167,
+                "revision": 228,
+                "tile": [
+                  2387,
+                  9605,
+                  0
+                ],
+                "hp": 90,
+                "questPoints": 3,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-unicorn-tunnel": {
+              "observed": true,
+              "id": 3218,
+              "elapsedMs": 407,
+              "after": {
+                "tick": 191,
+                "revision": 255,
+                "tile": [
+                  2371,
+                  9666,
+                  0
+                ],
+                "hp": 90,
+                "questPoints": 3,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-cavern-door": {
+              "observed": true,
+              "id": 3220,
+              "elapsedMs": 773,
+              "after": {
+                "tick": 276,
+                "revision": 393,
+                "tile": [
+                  2173,
+                  4725,
+                  1
+                ],
+                "hp": 90,
+                "questPoints": 3,
+                "modal": -1,
+                "dialog": false
+              }
+            }
+          },
+          "sourceCommit": "df870e6fce52cbae1a4e6d7994802b9aa617de3c"
+        }
+      ]
+    },
+    "food-crate": {
+      "fixture": {
+        "tile": [
+          2423,
+          9660,
+          0
+        ],
+        "upassVarp": 3,
+        "sharks": 4
+      },
+      "attempts": [
+        {
+          "start": {
+            "tick": 7,
+            "revision": 7,
+            "tile": [
+              2423,
+              9660,
+              0
+            ],
+            "hp": 90,
+            "questPoints": 3,
+            "modal": -1,
+            "dialog": false
+          },
+          "lastConfirmed": {
+            "tick": 72,
+            "revision": 95,
+            "tile": [
+              2375,
+              9644,
+              0
+            ],
+            "hp": 90,
+            "questPoints": 3,
+            "modal": -1,
+            "dialog": false
+          },
+          "status": "stopped after handoff",
+          "events": {
+            "upass-search-food-crate": {
+              "observed": true,
+              "id": 3360,
+              "elapsedMs": 3244,
+              "after": {
+                "tick": 27,
+                "revision": 30,
+                "tile": [
+                  2418,
+                  9658,
+                  0
+                ],
+                "hp": 90,
+                "questPoints": 3,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            "upass-dig-through-mud 952": {
+              "observed": true,
+              "id": 3216,
+              "item": 952,
+              "elapsedMs": 1400,
+              "after": {
+                "tick": 60,
+                "revision": 75,
+                "tile": [
+                  2392,
+                  9646,
+                  0
+                ],
+                "hp": 90,
+                "questPoints": 3,
+                "modal": -1,
+                "dialog": false
+              }
+            }
+          },
+          "sourceCommit": "54d7ca3d9d7c68cb36854a73c97f8c60967b9389"
+        }
+      ]
+    }
+  }
+}

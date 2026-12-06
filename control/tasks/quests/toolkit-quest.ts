@@ -1,3 +1,4 @@
+import { auditEvent, auditFrame } from '../../../sdk/audit-trace';
 import { runScript } from '../../../sdk/runner';
 import type { NearbyNpc } from '../../../sdk/types';
 import { itemNamed, journalText, prepareQuestStep, questLog, questPhase, readQuest, waitForQuestJournal, type QuestContext } from './shared';
@@ -51,26 +52,40 @@ export async function toolkitLoc(ctx: QuestContext, x: number, z: number, ids: r
     return loc;
 }
 
-export async function toolkitFight(ctx: QuestContext, target: NearbyNpc, done: () => boolean = () => false) {
+export async function toolkitFight(ctx: QuestContext, target: NearbyNpc, done: () => boolean = () => false,
+    { meals = questFood, persistent = false } = {}) {
     const { bot, sdk } = ctx;
     const life = sdk.getState()?.player?.lifeId;
     const end = Date.now() + 90_000;
-    while (Date.now() < end && !done()) {
+    while ((persistent || Date.now() < end) && !done()) {
         const state = sdk.getState();
         const player = state?.player;
         if (!player || player.isDead || player.lifeId !== life) throw new Error(`Lost the fight with ${target.name}.`);
         const npc = state?.nearbyNpcs.find(entry => entry.index === target.index && entry.id === target.id);
         if (!npc || npc.hp === 0) return;
-        const food = sdk.findInventoryItem(questFood);
+        const food = sdk.findInventoryItem(meals);
         if (food && player.hp <= player.maxHp * 0.55) {
             const eaten = await bot.eatFood(food);
-            if (!eaten.success) throw new Error(eaten.message);
+            if (!eaten.success) {
+                if (!persistent) throw new Error(eaten.message);
+                auditEvent('setback', 'quest-combat-retry-food', { npcId: npc.id, foodId: food.id,
+                    message: eaten.message, state: auditFrame(sdk.getState()) });
+            }
+            if (persistent) {
+                await sdk.waitForTicks(3);
+                continue;
+            }
         } else if (player.hp <= 3) {
             throw new Error(`Low health fighting ${target.name}. Bring food before resuming.`);
         }
         if (!player.combat.inCombat) {
             const action = await bot.attack(npc);
-            if (!action.success && !done()) throw new Error(action.message);
+            if (!action.success && !done()) {
+                if (!persistent || !(action.reason === 'timeout' || action.reason === 'already_in_combat' ||
+                    action.reason === 'npc_not_found')) throw new Error(action.message);
+                auditEvent('setback', 'quest-combat-retry-engagement', { npcId: npc.id, name: npc.name,
+                    reason: action.reason, message: action.message, state: auditFrame(sdk.getState()) });
+            }
         }
         await sdk.waitForTicks(2);
     }
