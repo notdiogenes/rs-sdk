@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
-import { nextYewBowRequirement } from './artisan-training';
+import { createArtisanTrainer, nextYewBowRequirement } from './artisan-training';
+import type { QuestContext } from './shared';
 
 test('an unstrung yew shortbow and bow string skip all three training steps', () => {
     const step = nextYewBowRequirement(goal => goal === 'unstrung' || goal === 'string');
@@ -28,4 +29,154 @@ test('the bow string source requests Crafting only when the string is missing', 
     expect(nextYewBowRequirement(goal => met.has(goal))?.goal).toBe('string');
     met.add('bow');
     expect(nextYewBowRequirement(goal => met.has(goal))).toBeUndefined();
+});
+
+const names: Record<number, string> = {
+    68: 'Yew shortbow (u)', 857: 'Yew shortbow', 946: 'Knife', 995: 'Coins',
+    1351: 'Bronze axe', 1511: 'Logs', 1735: 'Shears', 1737: 'Wool',
+    1759: 'Ball of wool', 1777: 'Bow string', 1779: 'Flax', 86: "Lucien's pendant",
+};
+
+function trainingFixture(skill: string, initial: number, gainsNeeded: number, startingItems: number[], bank: Record<number, number>) {
+    const inventory = startingItems.map((id, slot) => ({ id, slot, name: names[id]!, count: 1 }));
+    const player = { worldX: 2981, worldZ: 3313, level: 0 };
+    const withdrawn: { id: number; amount: number }[] = [];
+    const deposits: number[] = [];
+    let open = false;
+    let gains = 0;
+    let picked = 0;
+    let logSlot = -1;
+    const success = { success: true };
+    function add(id: number) {
+        const slot = Array.from({ length: 28 }, (_, index) => index)
+            .find(index => !inventory.some(item => item.slot === index));
+        if (slot === undefined) throw new Error('The backpack is full');
+        inventory.push({ id, slot, name: names[id]!, count: 1 });
+    }
+    function remove(slot: number) {
+        const index = inventory.findIndex(entry => entry.slot === slot);
+        if (index < 0) throw new Error('Tried to consume an empty inventory slot');
+        inventory.splice(index, 1);
+    }
+
+    const ctx = {
+        sdk: {
+            getInventory: () => inventory,
+            getEquipment: () => [],
+            getSkill: (name: string) => ({
+                baseLevel: name === skill ? initial + Number(gains >= gainsNeeded) : 1,
+                experience: name === skill ? gains : 0,
+            }),
+            getState: () => ({ player: { ...player } }),
+            getBankItems: () => Object.entries(bank).map(([id, count]) => ({ id: Number(id), count, name: names[Number(id)] })),
+            isBankOpen: () => open,
+            scanNearbyLocs: async () => [
+                { id: 2646, name: 'Flax', x: 2887, z: 3424, distance: 1, optionsWithIndex: [{ text: 'Pick', opIndex: 1 }] },
+                { id: 2644, name: 'Spinning wheel', distance: 1 },
+                { id: 1276, name: 'Tree', distance: 1 },
+                { id: 1739, name: 'Staircase', x: 3204, z: 3207, distance: 1, reachable: true,
+                    optionsWithIndex: [{ text: 'Climb-down', opIndex: 3 }] },
+            ],
+            sendInteractLoc: async () => { add(1779); picked++; return success; },
+            waitForCondition: async (check: (state: { player: typeof player }) => boolean) => {
+                expect(check({ player })).toBe(true);
+                return { player };
+            },
+            waitForTicks: async () => {},
+            getDialog: () => ({ options: [{ text: '15 Arrow Shafts', index: 4 }] }),
+            sendUseItemOnItem: async (source: number, target: number) => {
+                if (inventory.find(item => item.slot === source)?.id === 1777) {
+                    remove(source);
+                    remove(target);
+                    add(857);
+                } else {
+                    logSlot = target;
+                }
+                return success;
+            },
+            sendClickDialog: async () => {
+                remove(logSlot);
+                gains++;
+                return success;
+            },
+        },
+        bot: {
+            travelTo: async ({ x, z, level }: { x: number; z: number; level: number }) => {
+                Object.assign(player, { worldX: x, worldZ: z, level });
+                return success;
+            },
+            openBank: async () => { open = true; return success; },
+            closeBank: async () => { open = false; },
+            depositItem: async ({ id, slot }: { id: number; slot: number }) => {
+                deposits.push(id);
+                bank[id] = (bank[id] ?? 0) + 1;
+                remove(slot);
+                return success;
+            },
+            withdrawItem: async ({ id }: { id: number }, amount: number) => {
+                withdrawn.push({ id, amount });
+                bank[id] = bank[id]! - amount;
+                for (let index = 0; index < amount; index++) add(id);
+                return success;
+            },
+            useItemOnLoc: async ({ id, slot }: { id: number; slot: number }) => {
+                remove(slot);
+                add(id === 1779 ? 1777 : 1759);
+                gains++;
+                return success;
+            },
+            chopTree: async () => { add(1511); gains++; return success; },
+            interactLoc: async () => { player.level = 0; return success; },
+            dismissBlockingUI: async () => {},
+        },
+    } as unknown as QuestContext;
+    return { ctx, inventory, withdrawn, deposits, picked: () => picked };
+}
+
+test.each([0, 4, 35])('Crafting fills the backpack using %i banked flax and the patch for any shortfall', async banked => {
+    const loadout = [995, 86, ...Array(20).fill(1777), ...Array(5).fill(1737), 1735];
+    const fixture = trainingFixture('Crafting', 10, 26, loadout, { 1779: banked });
+
+    await createArtisanTrainer(fixture.ctx, { keep: /^Lucien's pendant$/ }).trainCrafting(11);
+
+    expect(fixture.withdrawn).toEqual(banked ? [{ id: 1779, amount: Math.min(banked, 26) }] : []);
+    expect(fixture.picked()).toBe(26 - Math.min(banked, 26));
+    expect(fixture.deposits).toHaveLength(26);
+    expect(fixture.inventory.map(item => item.id).sort((a, b) => a - b)).toEqual([86, 995, ...Array(26).fill(1777)]);
+});
+
+test('Crafting below level 10 can withdraw a full load of banked wool', async () => {
+    const fixture = trainingFixture('Crafting', 9, 25, [995, 1735], { 1737: 40 });
+
+    await createArtisanTrainer(fixture.ctx).trainCrafting(10);
+
+    expect(fixture.withdrawn).toEqual([{ id: 1737, amount: 26 }]);
+    expect(fixture.inventory.filter(item => item.id === 1759)).toHaveLength(25);
+});
+
+test('Fletching takes all the logs that fit alongside its knife', async () => {
+    const fixture = trainingFixture('Fletching', 1, 25, [946], { 1511: 40 });
+
+    await createArtisanTrainer(fixture.ctx).trainFletching(2);
+
+    expect(fixture.withdrawn).toEqual([{ id: 1511, amount: 27 }]);
+    expect(fixture.inventory.filter(item => item.id === 1511)).toHaveLength(2);
+});
+
+test('Woodcutting banks the full load of logs before returning to cut', async () => {
+    const fixture = trainingFixture('Woodcutting', 1, 26, [1351, ...Array(27).fill(1511)], {});
+
+    await createArtisanTrainer(fixture.ctx).trainWoodcutting(2);
+
+    expect(fixture.deposits).toEqual(Array(27).fill(1511));
+    expect(fixture.inventory.filter(item => item.id === 1511)).toHaveLength(26);
+});
+
+test('Ikov still withdraws just one flax to finish a carried unstrung bow', async () => {
+    const fixture = trainingFixture('Crafting', 10, 100, [68], { 1779: 40 });
+
+    await createArtisanTrainer(fixture.ctx).ensureYewShortbow();
+
+    expect(fixture.withdrawn).toEqual([{ id: 1779, amount: 1 }]);
+    expect(fixture.inventory.map(item => item.id)).toEqual([857]);
 });

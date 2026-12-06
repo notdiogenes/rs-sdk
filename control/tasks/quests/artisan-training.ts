@@ -79,14 +79,18 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
     const free = () => 28 - sdk.getInventory().length;
     const atDraynor = options.woodcuttingSite !== 'ardougne';
     const westOfMountain = () => (sdk.getState()?.player?.worldX ?? 3209) < 2850;
-    const keep = new RegExp([options.keep?.source,
-        /^(?:coins|.* axe|knife|shears|wool|flax|bow string|unstrung yew shortbow|yew shortbow \(u\)|yew logs)$/.source,
+    const trainingKeep = new RegExp([options.keep?.source,
+        /^(?:coins|.* axe|knife|flax|unstrung yew shortbow|yew shortbow \(u\)|yew logs)$/.source,
     ].filter(Boolean).join('|'), 'i');
+    const keep = new RegExp([trainingKeep.source, /^(?:shears|wool|bow string)$/.source].join('|'), 'i');
     const bankOptions: Pick<QuestStepSupplies, 'keep' | 'bankIfNeeded'> = {
         keep,
         bankIfNeeded: item => item.id === string.id && count(string.id) > 1 || !!options.bankIfNeeded?.(item),
     };
+    const trainingBankOptions = { ...bankOptions, keep: trainingKeep };
     const withdraw = (item: Item, target = 1) => ({ ...item, count: target });
+    const batchSpace = (retained = trainingKeep) =>
+        Math.max(1, 28 - sdk.getInventory().filter(item => retained.test(item.name)).length);
 
     async function checkpoint() {
         if (!options.checkpoint?.isRequested?.()) return;
@@ -144,7 +148,9 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         await ensureAxe();
         while (level('Woodcutting') < target) {
             const tree = trees.findLast(entry => entry.level <= level('Woodcutting') && (!atDraynor || entry.level <= 30)) ?? trees[0];
-            if (!free()) await prepareQuestStep(ctx, { ...bankOptions, bank: atDraynor ? draynorBank : tree.bank, slots: 8 });
+            if (!free()) {
+                await prepareQuestStep(ctx, { ...trainingBankOptions, bank: atDraynor ? draynorBank : tree.bank, slots: batchSpace() });
+            }
             const nextLevel = trees.find(entry => entry.level > tree.level && (!atDraynor || entry.level <= 30))?.level ?? target;
             await chop(tree, () => level('Woodcutting') >= Math.min(target, nextLevel), atDraynor ? [3102, 3249] : tree.site, atDraynor);
         }
@@ -201,9 +207,9 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
             const storage = atDraynor ? draynorBank : tree.bank;
             if (!banked || eligible.some(entry => banked!.some(item => item.id === entry.id && item.count > 0))) {
                 await prepareQuestStep(ctx, {
-                    ...bankOptions, bank: storage, slots: 4, withdraw: eligible.map(entry => withdraw(entry)),
+                    ...trainingBankOptions, bank: storage, slots: batchSpace(), withdraw: [withdraw(eligible[0]!)],
                     selectWithdrawals: stock => {
-                        let slots = Math.min(free(), 20);
+                        let slots = free();
                         const supplies = [];
                         for (const entry of eligible) {
                             const amount = Math.min(slots, stock.find(item => item.id === entry.id)?.count ?? 0);
@@ -217,9 +223,8 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
                 if (eligible.some(entry => count(entry.id))) continue;
             }
             await ensureAxe();
-            if (free() < 4) await prepareQuestStep(ctx, { ...bankOptions, bank: storage, slots: 8 });
-            const batch = Math.min(free(), 20);
-            await chop(tree, () => count(tree.id) >= batch || eligible.some(entry => entry.level > tree.level && entry.level <= level('Woodcutting')),
+            if (!free()) await prepareQuestStep(ctx, { ...trainingBankOptions, bank: storage, slots: batchSpace() });
+            await chop(tree, () => eligible.some(entry => entry.level > tree.level && entry.level <= level('Woodcutting')),
                 atDraynor && tree.level <= 30 ? [3102, 3249] : tree.site);
         }
     }
@@ -282,11 +287,12 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         await changeFloor(ctx, 'down', ...wheel.stairs, 5, { requireReachable: true });
     }
 
-    async function spinFlax(target: number, until: () => boolean) {
+    async function spinFlax(until: () => boolean, amount?: number) {
         const { patch, bank, wheel } = westOfMountain() ? flaxSites.west : flaxSites.east;
-        const batch = count(flax.id) || target;
         if (!count(flax.id)) {
-            await prepareQuestStep(ctx, { ...bankOptions, bank, slots: batch, withdraw: [withdraw(flax, batch)] });
+            const storage = amount === undefined ? trainingBankOptions : bankOptions;
+            const batch = amount ?? batchSpace();
+            await prepareQuestStep(ctx, { ...storage, bank, slots: batch, withdraw: [withdraw(flax, batch)] });
             await takeFlax(batch, patch);
         }
         await spin(flax, string.id, wheel, until);
@@ -300,9 +306,9 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         while (level('Crafting') < Math.min(10, target)) {
             if (!count(wool.id) && woolInBank) {
                 await prepareQuestStep(ctx, {
-                    ...bankOptions, bank: westOfMountain() ? 'nearest' : draynorBank, slots: 1, withdraw: [withdraw(wool)],
+                    ...bankOptions, bank: westOfMountain() ? 'nearest' : draynorBank, slots: batchSpace(keep), withdraw: [withdraw(wool)],
                     selectWithdrawals: stock => {
-                        const amount = Math.min(16, free(), stock.find(item => item.id === wool.id)?.count ?? 0);
+                        const amount = Math.min(free(), stock.find(item => item.id === wool.id)?.count ?? 0);
                         return amount ? [withdraw(wool, amount)] : [withdraw(shears)];
                     },
                     observeBank: stock => {
@@ -311,7 +317,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
                 });
             }
             if (!count(wool.id)) {
-                if (!free()) await prepareQuestStep(ctx, { ...bankOptions, bank: draynorBank, slots: 8 });
+                if (!free()) await prepareQuestStep(ctx, { ...bankOptions, bank: draynorBank, slots: batchSpace(keep) });
                 if (!count(shears.id)) {
                     try {
                         await groundItem(ctx, /^shears$/i, 3152, 3306);
@@ -321,15 +327,15 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
                         await buyTool(shears, [3211, 3246], /^shop (?:keeper|assistant)$/i, 10);
                     }
                 }
-                if (!free()) await prepareQuestStep(ctx, { ...bankOptions, bank: draynorBank, slots: 8 });
-                await collectWool(ctx, Math.min(free(), 16) + count(1759));
+                if (!free()) await prepareQuestStep(ctx, { ...bankOptions, bank: draynorBank, slots: batchSpace(keep) });
+                await collectWool(ctx, free() + count(1759));
                 await checkpoint();
             }
             const wheel = westOfMountain() ? seersWheel : lumbridgeWheel;
             await spin(wool, 1759, wheel, () => level('Crafting') >= Math.min(10, target));
             await leaveWheel(wheel);
         }
-        while (level('Crafting') < target) await spinFlax(8, () => level('Crafting') >= target);
+        while (level('Crafting') < target) await spinFlax(() => level('Crafting') >= target);
     }
 
     async function ensureYewShortbow() {
@@ -350,7 +356,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
                 if (!await fletchLog(yew.id, 'shortbow')) throw new Error('Could not fletch an unstrung yew shortbow.');
                 await sdk.waitForCondition(() => met('unstrung'), 6_000);
             },
-            string: () => spinFlax(1, () => met('string')),
+            string: () => spinFlax(() => met('string'), 1),
             bow: async () => {
                 await bot.dismissBlockingUI();
                 const action = await sdk.sendUseItemOnItem(find(string.id)!.slot, find(unstrung.id)!.slot);
