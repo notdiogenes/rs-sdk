@@ -223,6 +223,7 @@ export type QuestBankVisit = {
 export type QuestStepSupplies = QuestBankVisit & {
     slots?: number;
     keep?: RegExp;
+    bankIfNeeded?: (item: InventoryItem) => boolean;
     withdraw?: readonly QuestWithdrawal[];
     bank?: readonly [number, number] | 'nearest';
     beforeBank?: () => Promise<void>;
@@ -265,20 +266,24 @@ export async function openNearestQuestBank(ctx: QuestContext) {
 }
 
 export async function makeQuestBankSpace({ bot, sdk }: QuestContext, slots: number,
-    keep?: RegExp, protect = (_item: InventoryItem) => false) {
+    keep?: RegExp, protect = (_item: InventoryItem) => false, bankIfNeeded?: QuestStepSupplies['bankIfNeeded']) {
     const free = () => 28 - sdk.getInventory().length;
     while (free() < slots) {
-        const item = sdk.getInventory().findLast(entry => !keep?.test(entry.name) && !protect(entry));
+        const inventory = sdk.getInventory();
+        const unprotected = inventory.findLast(entry => !keep?.test(entry.name) && !protect(entry));
+        const item = unprotected ??
+            (bankIfNeeded && inventory.findLast(entry => !protect(entry) && bankIfNeeded(entry)));
         if (!item) throw new Error(`Need ${slots} free inventory slots for this quest step; the carried quest items fill the backpack`);
         const before = free();
         const deposited = await bot.depositItem(item, item.count);
         if (!deposited.success || free() <= before) throw new Error(`Could not free a slot by banking ${item.name}`);
+        if (!unprotected) auditEvent('check', 'quest-bank-space-release', { item, before, freeSlots: free(), requiredSlots: slots });
     }
 }
 
 export async function prepareQuestStep(ctx: QuestContext, {
     slots = 0, keep, withdraw = [], bank = [3092, 3243], beforeBank, withdrawAny = false,
-    selectWithdrawals, observeBank,
+    selectWithdrawals, observeBank, bankIfNeeded,
 }: QuestStepSupplies) {
     const { bot, sdk } = ctx;
     const matches = (supply: (typeof withdraw)[number], item: { id: number; name: string }) =>
@@ -304,7 +309,7 @@ export async function prepareQuestStep(ctx: QuestContext, {
         if (!opened.success) throw new Error(opened.message);
     }
     try {
-        await makeQuestBankSpace(ctx, requiredSlots, keep, item => withdraw.some(supply => matches(supply, item)));
+        await makeQuestBankSpace(ctx, requiredSlots, keep, item => withdraw.some(supply => matches(supply, item)), bankIfNeeded);
         const planned = selectWithdrawals?.(sdk.getBankItems());
         if (planned) auditEvent('decision', 'quest-bank-withdrawals', { bank, supplies: planned });
         for (const item of planned ?? missing) {

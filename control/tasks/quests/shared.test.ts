@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
 import { BotActions } from '../../../sdk/actions';
 import { BotSDK } from '../../../sdk/index';
-import type { BotWorldState } from '../../../sdk/types';
+import type { BotWorldState, InventoryItem } from '../../../sdk/types';
 import { bankLocations } from '../../bank-locations';
 import { returnFromCrandor } from './dragon-slayer-return';
 import { collectSnapeGrass, crossBravekDoor, crossElenaCell, leaveRehnisonUpperFloor } from './plague-city';
 import { visitDuke } from './rune-mysteries';
 import { enterGnomeStronghold, leaveGnomeStronghold } from '../gnome-stronghold';
-import { continueDialog, groundItem, lootFromNpc, openNearestQuestBank, talk, talkAt, type QuestContext } from './shared';
+import { continueDialog, groundItem, lootFromNpc, makeQuestBankSpace, openNearestQuestBank, talk, talkAt, type QuestContext } from './shared';
 
 function dialogue(pages: string[]) {
     let clicks = 0;
@@ -22,6 +22,31 @@ function dialogue(pages: string[]) {
 }
 
 const continuePage = 'Click here to continue';
+
+test('quest banking clears unprotected items before releasing spare food for a crafting batch', async () => {
+    const inventory: InventoryItem[] = [
+        ...Array.from({ length: 4 }, () => ({ id: 225, name: 'Limpwurt root' })),
+        { id: 2347, name: 'Hammer' },
+        { id: 1265, name: 'Bronze pickaxe' },
+        ...Array.from({ length: 20 }, () => ({ id: 385, name: 'Shark' })),
+    ].map((item, slot) => ({ ...item, slot, count: 1, optionsWithIndex: [] }));
+    const banked: number[] = [];
+    const ctx = {
+        sdk: { getInventory: () => inventory },
+        bot: { depositItem: async (item: InventoryItem) => {
+            inventory.splice(inventory.indexOf(item), 1);
+            banked.push(item.id);
+            return { success: true };
+        } },
+    } as unknown as QuestContext;
+    const keep = /^(?:Hammer|Bronze pickaxe|Shark)$/;
+    await expect(makeQuestBankSpace(ctx, 8, keep)).rejects.toThrow('Need 8 free inventory slots');
+    expect(banked).toEqual([225, 225, 225, 225]);
+    await makeQuestBankSpace(ctx, 8, keep, undefined, item => item.id === 385);
+    expect(banked).toEqual([225, 225, 225, 225, 385, 385]);
+    expect(inventory.filter(item => item.id === 385)).toHaveLength(18);
+    expect(inventory).toHaveLength(20);
+});
 
 test('quest banking tries the local Varrock bank and falls back after an exhausted route search', async () => {
     const west = bankLocations.west;

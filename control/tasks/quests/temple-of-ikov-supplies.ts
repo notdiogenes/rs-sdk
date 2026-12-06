@@ -6,7 +6,8 @@ import { nextRequirement, type RequirementSource } from '../../requirements';
 import { createSupplyResolver } from '../supply-requirements';
 import { questFood, questSkill } from './quest-combat';
 import { ensureQuestCoins } from './quest-world-supplies';
-import { changeFloor, continueDialog, makeQuestBankSpace, openNearestQuestBank, prepareQuestStep, questLoc, questPhase, travel, walk, type QuestContext } from './shared';
+import { changeFloor, continueDialog, makeQuestBankSpace, openNearestQuestBank, prepareQuestStep, questLoc, questPhase, travel, walk,
+    type QuestContext, type QuestStepSupplies } from './shared';
 import { collectWool } from './wool';
 
 export type Tile = readonly [number, number];
@@ -199,7 +200,8 @@ export async function withdrawIkovTrainingKnives(ctx: QuestContext, target: numb
     try {
         if (!bankHasKnives()) return false;
         const before = held();
-        await makeQuestBankSpace(ctx, 1, keepSmithing);
+        const { keep, bankIfNeeded } = smithingBank(ctx);
+        await makeQuestBankSpace(ctx, 1, keep, undefined, bankIfNeeded);
         await withdrawIkovSupply(ctx, ikovItems.throwingKnives, target, held, 0, true);
         return held() > before && bankHasKnives();
     } finally {
@@ -527,16 +529,21 @@ async function craftBow(ctx: QuestContext) {
 type KnifeRequirement = 'knives' | 'smithing-7' | 'hammer' | 'bronze-bars' | 'iron-bars';
 type KnifeSource = RequirementSource<KnifeRequirement, () => Promise<void>>;
 
+function smithingBank(ctx: QuestContext): QuestStepSupplies {
+    return { bank: westVarrockBank, keep: keepSmithing, bankIfNeeded: item => foodItem(item) && food(ctx) > 4 };
+}
+
 export async function ensureIkovKnives(ctx: QuestContext, target = knifeStock) {
     const remaining = () => Math.max(0, target - throwingKnivesHeld(ctx));
     if (!remaining()) return;
 
+    const bank = smithingBank(ctx);
     const { ensureBronzeBar, observeBank } = createSupplyResolver(ctx, {
         withdraw: (supplies, slots, withdrawAny, visit) => prepareQuestStep(ctx, {
-            bank: westVarrockBank, keep: keepSmithing, slots, withdraw: supplies, withdrawAny, ...visit,
+            ...bank, slots, withdraw: supplies, withdrawAny, ...visit,
         }),
     });
-    await prepareQuestStep(ctx, { bank: westVarrockBank, keep: keepSmithing, slots: 8, observeBank, withdraw: [
+    await prepareQuestStep(ctx, { ...bank, slots: 8, observeBank, withdraw: [
         { id: hammer, name: 'Hammer', count: 1 },
     ] });
     const barBatch = () => Math.min(8, Math.ceil(remaining() / 5));
@@ -583,20 +590,20 @@ export async function ensureIkovKnives(ctx: QuestContext, target = knifeStock) {
                     work: () => smith('bronze dagger', bronzeBar, 1205, () => met('smithing-7')) }];
             case 'hammer':
                 return [{ id: 'buy-hammer', work: async () => {
-                    await ensureQuestCoins(ctx, 15, { bank: westVarrockBank, keep: keepSmithing }, [], { revisitSources: true });
+                    await ensureQuestCoins(ctx, 15, bank, [], { revisitSources: true });
                     await buy(ctx, varrockGeneral, hammer, 1, 15);
                 } }];
             case 'bronze-bars':
                 return [{ id: 'source-bronze-bars', work: async () => {
                     const batch = barBatch();
                     const slots = [436, 438].reduce((total, id) => total + Math.max(0, batch - count(ctx, id)), 0);
-                    await prepareQuestStep(ctx, { bank: westVarrockBank, keep: keepSmithing, slots, observeBank });
+                    await prepareQuestStep(ctx, { ...bank, slots, observeBank });
                     await ensureBronzeBar(batch);
                 } }];
             case 'iron-bars':
                 return [{ id: 'withdraw-iron-bars', work: async () => {
                     const batch = barBatch();
-                    await prepareQuestStep(ctx, { bank: westVarrockBank, keep: keepSmithing, slots: batch,
+                    await prepareQuestStep(ctx, { ...bank, slots: batch,
                         withdraw: [{ id: ironBar, name: 'Iron bar', count: batch }], observeBank });
                     ironBankExhausted = count(ctx, ironBar) < batch;
                 } }];
