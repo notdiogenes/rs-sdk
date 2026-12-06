@@ -12,14 +12,38 @@ const tile = (player: { worldX: number; worldZ: number }) => ({ x: player.worldX
 const locKey = (loc: NearbyLoc) => `${loc.x}:${loc.z}`;
 export type WoodcuttingGrove = ReturnType<typeof rankWoodcuttingGroves>[number];
 
+const recheckTicks = 3;
+const blockedGroveTicks = 15;
+const attemptsPerTree = 3;
+const treeSizes = new Map<number, number>(Object.values(woodcuttingTrees).flatMap(({ locs, size }) =>
+    locs.map(id => [id, size]),
+));
+
+function treeDistance(player: { x: number; z: number }, tree: NearbyLoc, size: number) {
+    const x = player.x - tree.x;
+    const z = player.z - tree.z;
+    return Math.max(0, -x, x - size + 1, -z, z - size + 1);
+}
+
 function occupiedTrees(trees: NearbyLoc[], players: NearbyPlayer[]) {
     const occupied = new Set<NearbyLoc>();
     for (const player of players) {
         if (!isChopping(player.animId)) continue;
-        const nearest = trees.reduce<NearbyLoc | undefined>((best, tree) =>
-            groveDistance(player, tree) <= 2 && (!best || groveDistance(player, tree) < groveDistance(player, best)) ? tree : best,
-        undefined);
-        if (nearest) occupied.add(nearest);
+        let nearest: NearbyLoc | undefined;
+        let distance = 1;
+        let tied = false;
+        for (const tree of trees) {
+            const approach = treeDistance(player, tree, treeSizes.get(tree.id) ?? 2);
+            if (approach > distance) continue;
+            if (nearest && approach === distance) {
+                tied = true;
+                continue;
+            }
+            nearest = tree;
+            distance = approach;
+            tied = false;
+        }
+        if (nearest && !tied) occupied.add(nearest);
     }
     return occupied;
 }
@@ -105,6 +129,8 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
     until: () => boolean, checkpoint: () => Promise<void>, onFull?: (site: WoodcuttingGrove) => Promise<void>) {
     const { sdk, bot } = ctx;
     const settings = woodcuttingTrees[tree];
+    const treeIds: readonly number[] = settings.locs;
+    const stumpIds: readonly number[] = settings.stumps;
     const xp = () => sdk.getSkill('Woodcutting')?.experience ?? 0;
     const full = () => sdk.getInventory().length >= 28;
     const life = sdk.getState()?.player?.lifeId;
@@ -124,22 +150,24 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
         const start = current();
         const before = xp();
         const action = await sdk.sendInteractLoc(tree.x, tree.z, tree.id, 1);
-        if (!action.success) return action.message;
+        if (!action.success) return { message: action.message, felled: false };
         let lastActive = start.tick;
-        let nearest = groveDistance(tile(start.player), tree);
+        let nearest = treeDistance(tile(start.player), tree, settings.size);
         while (xp() <= before) {
             await sdk.waitForTicks(1);
             const state = current();
             if (xp() > before) break;
-            const distance = groveDistance(tile(state.player), tree);
-            if (distance <= 2 && !state.nearbyLocs.some(loc => loc.id === tree.id && loc.x === tree.x && loc.z === tree.z)) {
-                return 'The tree was felled before a log was gained.';
+            const distance = treeDistance(tile(state.player), tree, settings.size);
+            if (distance <= 1 && state.nearbyLocs.some(loc => stumpIds.includes(loc.id) && loc.x === tree.x && loc.z === tree.z)) {
+                return { message: 'The tree was felled before a log was gained.', felled: true };
             }
             // Magic trees can take many swings. Keep the action running while
             // the player is approaching the target or visibly chopping.
-            if (distance < nearest || distance <= 2 && isChopping(state.player.animId)) lastActive = state.tick;
+            if (distance < nearest || distance <= 1 && isChopping(state.player.animId)) lastActive = state.tick;
             nearest = Math.min(nearest, distance);
-            if (state.tick - lastActive >= 24) return 'No Woodcutting swing or XP was observed.';
+            if (state.tick - lastActive >= 24) {
+                return { message: 'No Woodcutting swing or XP was observed.', felled: false };
+            }
         }
     }
 
@@ -153,8 +181,10 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
         for (const site of sites) {
             if (done()) return;
             const { grove } = site;
-            const failed = new Set<string>();
-            let misses = 0;
+            const seen = new Set<string>();
+            const failures = new Map<string, number>();
+            let blocked: { reason: 'occupied' | 'no-reachable-tree'; since: number } | undefined;
+            let waitingForRespawn = false;
             let needsTravel = true;
             while (!done()) {
                 current();
@@ -178,27 +208,62 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
                 }
 
                 reachable = true;
-                const ids: readonly number[] = settings.locs;
-                const standing = (await sdk.scanNearbyLocs(2 * groveRadius + 2)).filter(loc =>
-                    ids.includes(loc.id) && loc.reachable !== false && groveDistance(loc, grove) <= groveRadius);
-                const occupied = occupiedTrees(standing, sdk.getNearbyPlayers());
-                const target = standing.filter(loc => !occupied.has(loc) && !failed.has(locKey(loc)))
-                    .sort((a, b) => a.distance - b.distance)[0];
-                const miss = target ? await chop(target) : standing.length > 0 && occupied.size === standing.length
-                    ? 'All reachable trees are occupied.' : 'No untried standing tree is reachable.';
-                if (miss === undefined) {
-                    failed.clear();
-                    misses = 0;
-                    await checkpoint();
-                    continue;
+                const scanned = await sdk.scanNearbyLocs(2 * groveRadius + settings.size);
+                const state = current();
+                const nearby = scanned.length ? scanned : state.nearbyLocs;
+                const standing = nearby.filter(loc => treeIds.includes(loc.id) && loc.reachable !== false &&
+                    groveDistance(loc, grove) <= groveRadius);
+                for (const loc of standing) seen.add(locKey(loc));
+                const stumps = nearby.filter(loc => stumpIds.includes(loc.id) && seen.has(locKey(loc)));
+                for (const loc of stumps) failures.delete(locKey(loc));
+                // Include other species so a player chopping a neighboring tree
+                // does not claim a tree of the selected species.
+                const visibleTrees = nearby.filter(loc => treeSizes.has(loc.id) ||
+                    loc.optionsWithIndex?.some(option => /^chop down$/i.test(option.text)));
+                const occupied = occupiedTrees(visibleTrees, sdk.getNearbyPlayers());
+                const unoccupied = standing.filter(loc => !occupied.has(loc));
+                const occupiedCount = standing.length - unoccupied.length;
+                const attempts = (loc: NearbyLoc) => failures.get(locKey(loc)) ?? 0;
+                const target = unoccupied.filter(loc => attempts(loc) < attemptsPerTree)
+                    .sort((a, b) => attempts(a) - attempts(b) || a.distance - b.distance)[0];
+
+                if (target) {
+                    blocked = undefined;
+                    if (waitingForRespawn) {
+                        questPhase('woodcutting-grove', { tree, mode, grove: grove.name }, `Chop ${settings.label.toLowerCase()} trees at ${grove.name}`);
+                        waitingForRespawn = false;
+                    }
+                    const miss = await chop(target);
+                    if (!miss) {
+                        failures.clear();
+                        await checkpoint();
+                        continue;
+                    }
+                    if (!miss.felled) failures.set(locKey(target), attempts(target) + 1);
+                    auditEvent('setback', 'woodcutting-tree-unavailable', {
+                        grove: grove.name, tree: { x: target.x, z: target.z, id: target.id },
+                        attempts: attempts(target), felled: miss.felled, message: miss.message,
+                    });
+                } else if (stumps.length && !occupiedCount) {
+                    blocked = undefined;
+                    if (!waitingForRespawn) {
+                        questPhase('woodcutting-respawn', { grove: grove.name, stumps: stumps.length },
+                            `Wait for ${settings.label.toLowerCase()} trees to respawn at ${grove.name}`);
+                    }
+                    waitingForRespawn = true;
+                } else {
+                    const reason = standing.length && !unoccupied.length ? 'occupied' : 'no-reachable-tree';
+                    if (blocked?.reason !== reason) blocked = { reason, since: state.tick };
+                    if (unoccupied.length || state.tick - blocked.since >= blockedGroveTicks) {
+                        auditEvent('decision', 'woodcutting-switch-grove', {
+                            grove: grove.name, reason: unoccupied.length ? 'repeated-action-failures' : reason,
+                            standing: standing.length, occupied: occupiedCount, blockedTicks: state.tick - blocked.since,
+                        });
+                        break;
+                    }
                 }
-                if (target) failed.add(locKey(target));
-                auditEvent('setback', 'woodcutting-tree-unavailable', {
-                    grove: grove.name, standing: standing.length, occupied: occupied.size, message: miss,
-                });
-                if (++misses >= 3) break;
                 await checkpoint();
-                await sdk.waitForTicks(3);
+                await sdk.waitForTicks(recheckTicks);
             }
             if (done()) return site;
         }

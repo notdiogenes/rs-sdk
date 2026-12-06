@@ -15,7 +15,12 @@ test('Woodcutting ranks at least four distinct groves per tree and considers ban
     expect(rankWoodcuttingGroves('maple', 'drop', { x: 2678, z: 3543 })[0]?.grove.name).toBe('Sinclair woods west');
 });
 
-function fixture(tree: 'magic' | 'yew', mode: WoodcuttingMode, { crowded = false, swingTicks = 1, cuts = 1 } = {}) {
+function fixture(tree: 'magic' | 'yew', mode: WoodcuttingMode,
+    { crowded = false, swingTicks = 1, cuts = 1, respawnTicks = 0, failedDispatches = 0, farSide = false,
+        otherSpecies = false }: {
+        crowded?: boolean | number; swingTicks?: number; cuts?: number; respawnTicks?: number;
+        failedDispatches?: number; farSide?: boolean; otherSpecies?: boolean;
+    } = {}) {
     const settings = woodcuttingTrees[tree];
     const [first, second] = rankWoodcuttingGroves(tree, mode, origin);
     const player = {
@@ -31,6 +36,8 @@ function fixture(tree: 'magic' | 'yew', mode: WoodcuttingMode, { crowded = false
     const drops: number[] = [];
     let tick = 0;
     let gainAt = Infinity;
+    let respawnAt = Infinity;
+    let remainingFailures = failedDispatches;
     let gains = 0;
     let bankOpen = false;
     const state = { player, nearbyLocs: standing, get tick() { return tick; } };
@@ -41,14 +48,21 @@ function fixture(tree: 'magic' | 'yew', mode: WoodcuttingMode, { crowded = false
             getSkill: () => ({ baseLevel: settings.level + Number(gains >= cuts), experience: gains }),
             getState: () => state,
             getInventory: () => inventory,
-            getNearbyPlayers: () => crowded && player.worldX === first!.grove.x && player.worldZ === first!.grove.z
-                ? [{ x: standing[0]!.x, z: standing[0]!.z, animId: 867 }] : [],
-            scanNearbyLocs: async () => [
-                ...standing, { id: 1276, x: player.worldX, z: player.worldZ, distance: 0, reachable: true },
-            ],
+            getNearbyPlayers: () => {
+                const playerIsChopping = crowded === true || typeof crowded === 'number' && tick < crowded;
+                return playerIsChopping && player.worldX === first!.grove.x && player.worldZ === first!.grove.z
+                    ? [{ x: standing[0]!.x + (otherSpecies ? -1 : 0), z: standing[0]!.z, animId: 867 }] : [];
+            },
+            scanNearbyLocs: async () => otherSpecies
+                ? [...standing, { id: 1276, x: standing[0]!.x - 2, z: standing[0]!.z, distance: 1, reachable: true }]
+                : [...standing],
             sendInteractLoc: async (x: number, z: number, id: number) => {
+                if (remainingFailures > 0) {
+                    remainingFailures--;
+                    return { success: false, message: 'Temporary interaction failure' };
+                }
                 chopped.push([x, z, id]);
-                player.worldX = x;
+                player.worldX = x + (farSide ? settings.size : 0);
                 player.worldZ = z;
                 player.animId = 879;
                 gainAt = tick + swingTicks;
@@ -56,10 +70,19 @@ function fixture(tree: 'magic' | 'yew', mode: WoodcuttingMode, { crowded = false
             },
             waitForTicks: async (ticks: number) => {
                 tick += ticks;
+                if (tick >= respawnAt) {
+                    standing[0]!.id = locId;
+                    respawnAt = Infinity;
+                }
                 if (tick >= gainAt) {
                     inventory.push(log(inventory.length));
                     gains++;
                     gainAt = Infinity;
+                    if (respawnTicks) {
+                        standing[0]!.id = settings.stumps[0];
+                        player.animId = -1;
+                        respawnAt = tick + respawnTicks;
+                    }
                 }
             },
             isBankOpen: () => bankOpen,
@@ -87,7 +110,7 @@ function fixture(tree: 'magic' | 'yew', mode: WoodcuttingMode, { crowded = false
             },
         },
     } as unknown as QuestContext;
-    return { first: first!, second: second!, ctx, walks, chopped, deposits, drops, axe };
+    return { first: first!, second: second!, ctx, walks, chopped, deposits, drops, axe, tick: () => tick };
 }
 
 test('Woodcutting skips a crowded grove, banks the full log load, and returns to the fallback', async () => {
@@ -102,6 +125,7 @@ test('Woodcutting skips a crowded grove, banks the full log load, and returns to
     ]);
     expect(run.chopped).toEqual(Array(2).fill([fallback.x + 1, fallback.z, 1309]));
     expect(run.deposits).toEqual(Array(27).fill(1515));
+    expect(run.tick()).toBeGreaterThanOrEqual(15);
     expect(run.drops).toEqual([]);
     expect(run.ctx.sdk.getInventory()).toContain(run.axe);
 });
@@ -126,4 +150,56 @@ test('a Fletching log harvest advances past a crowded grove and returns a full l
     expect(run.ctx.sdk.getInventory().filter(item => item.id === 1515)).toHaveLength(27);
     expect(run.deposits).toEqual([]);
     expect(run.drops).toEqual([]);
+});
+
+test('Woodcutting waits at a quiet grove for a confirmed stump to respawn', async () => {
+    const run = fixture('yew', 'drop', { cuts: 2, respawnTicks: 45 });
+    await trainWoodcuttingAtGroves(run.ctx, { tree: 'yew', mode: 'drop' }, 61, async () => {});
+
+    expect(run.walks).toEqual([[run.first.grove.x, run.first.grove.z, 0]]);
+    expect(run.chopped).toEqual(Array(2).fill([run.first.grove.x + 1, run.first.grove.z, 1309]));
+    expect(run.tick()).toBeGreaterThanOrEqual(45);
+});
+
+test('Woodcutting retries a temporary failure on a standing tree before switching groves', async () => {
+    const run = fixture('yew', 'bank', { failedDispatches: 1 });
+    await trainWoodcuttingAtGroves(run.ctx, { tree: 'yew', mode: 'bank' }, 61, async () => {});
+
+    expect(run.walks).toEqual([[run.first.grove.x, run.first.grove.z, 0]]);
+    expect(run.chopped).toEqual([[run.first.grove.x + 1, run.first.grove.z, 1309]]);
+});
+
+test('Woodcutting stays when brief competition clears before the switch window', async () => {
+    const run = fixture('yew', 'bank', { crowded: 9 });
+    await trainWoodcuttingAtGroves(run.ctx, { tree: 'yew', mode: 'bank' }, 61, async () => {});
+
+    expect(run.walks).toEqual([[run.first.grove.x, run.first.grove.z, 0]]);
+    expect(run.tick()).toBeGreaterThanOrEqual(9);
+});
+
+test('Woodcutting keeps the selected grove when a nearby player chops a different species', async () => {
+    const run = fixture('yew', 'bank', { crowded: true, otherSpecies: true });
+    await trainWoodcuttingAtGroves(run.ctx, { tree: 'yew', mode: 'bank' }, 61, async () => {});
+
+    expect(run.walks).toEqual([[run.first.grove.x, run.first.grove.z, 0]]);
+    expect(run.chopped).toEqual([[run.first.grove.x + 1, run.first.grove.z, 1309]]);
+});
+
+test('Woodcutting observes active swings from the far side of a large tree', async () => {
+    const run = fixture('yew', 'bank', { farSide: true, swingTicks: 32 });
+    await trainWoodcuttingAtGroves(run.ctx, { tree: 'yew', mode: 'bank' }, 61, async () => {});
+
+    expect(run.walks).toEqual([[run.first.grove.x, run.first.grove.z, 0]]);
+    expect(run.chopped).toHaveLength(1);
+});
+
+test('Woodcutting switches after a standing tree repeatedly fails interaction', async () => {
+    const run = fixture('yew', 'bank', { failedDispatches: 3 });
+    await trainWoodcuttingAtGroves(run.ctx, { tree: 'yew', mode: 'bank' }, 61, async () => {});
+
+    expect(run.walks).toEqual([
+        [run.first.grove.x, run.first.grove.z, 0],
+        [run.second.grove.x, run.second.grove.z, 0],
+    ]);
+    expect(run.chopped).toEqual([[run.second.grove.x + 1, run.second.grove.z, 1309]]);
 });
