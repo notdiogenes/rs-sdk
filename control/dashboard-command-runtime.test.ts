@@ -10,6 +10,7 @@ import { dashboardCommands, parseFleetCommand } from './dashboard-commands';
 const trade = parseFleetCommand({ action: 'trade', partner: 'A Vagrant',
     items: [{ item: 'sharks', quantity: 500, noted: true }] });
 if (trade?.action !== 'trade') throw new Error('Expected the trade fixture to parse.');
+const tradeObservation = { tick: 100, revision: 120, inGame: true, nearbyPlayers: [] };
 
 async function until(check: () => boolean) {
     const deadline = Date.now() + 1000;
@@ -296,18 +297,19 @@ test('recipient capacity accounts for separate items, new stacks, existing stack
 });
 
 test.each([true, false])('opt-in trade makes verified room before opening (deposit succeeds: %s)', async deposited => {
-    const state = { player: { worldX: 3200, worldZ: 3300, level: 0 }, bank: { isOpen: false, items: [{ id: 1005 }] } };
+    const state = { ...tradeObservation, player: { worldX: 3200, worldZ: 3300, level: 0 }, bank: { isOpen: false, items: [{ id: 1005 }] } };
     const recipient = Array.from({ length: 28 }, (_, slot) => ({ id: 1000 + slot, count: 1, slot, name: `Item ${slot}` }));
     const traded = [{ id: 386, name: 'Shark', count: 500, slot: 0 }];
     const events: string[] = [];
     const sdk = {
         getState: () => state,
+        getStateAge: () => 0,
         findNearbyPlayer: () => ({ distance: 1 }),
         async waitForCondition(ready: (snapshot: typeof state) => boolean) { expect(ready(state)).toBe(true); },
     };
     const giver = {
         name: 'A Bohemian', sdk: { ...sdk, getInventory: () => traded },
-        bot: { async trade() { events.push('sender trade'); return { success: true, gave: traded, received: [] }; } },
+        bot: { async trade() { events.push('sender trade'); return { success: true, message: 'Traded', gave: traded, received: [] }; } },
     } as unknown as Parameters<typeof runFleetTrade>[0];
     const receiver = {
         name: 'A Vagrant', sdk: { ...sdk, getInventory: () => recipient },
@@ -324,7 +326,7 @@ test.each([true, false])('opt-in trade makes verified room before opening (depos
             async trade(_sender: RegExp, options: { accept(items: typeof traded): boolean }) {
                 expect(options.accept(traded)).toBe(true);
                 events.push('recipient trade');
-                return { success: true, gave: [], received: traded };
+                return { success: true, message: 'Traded', gave: [], received: traded };
             },
         },
     } as unknown as Parameters<typeof runFleetTrade>[1];
@@ -355,13 +357,14 @@ test.each([[500, 'surface'], [175, 'surface'], [0, 'surface'], [500, 'essence mi
     const withdrawal = carried < 500 ? ['sender opened the bank', `withdrew ${500 - carried} noted sharks`, 'sender closed the bank'] : [];
     const fixture = (name: string, sending: boolean, worldX: number) => {
         const underground = sending && start === 'essence mine';
-        const state = { player: { worldX: underground ? 2926 : worldX, worldZ: underground ? 4818 : 3300, level: 0 },
+        const state = { ...tradeObservation, player: { worldX: underground ? 2926 : worldX, worldZ: underground ? 4818 : 3300, level: 0 },
             bank: { isOpen: false, items: sending ? [bankStock] : [] } };
         const role = sending ? 'sender' : 'receiver';
         return {
             name,
             sdk: {
                 getState: () => state,
+                getStateAge: () => 0,
                 getInventory: () => sending ? giverInventory : recipientInventory,
                 findNearbyPlayer: () => log.includes('sender reached the bank') ? { distance: 1 } : null,
                 async waitForCondition(ready: (snapshot: typeof state) => boolean) { expect(ready(state)).toBe(true); },
@@ -389,7 +392,7 @@ test.each([[500, 'surface'], [175, 'surface'], [0, 'surface'], [500, 'essence mi
                     expect(giverInventory).toEqual([note]);
                     expect(options.accept(sending ? [] : [note])).toBe(true);
                     log.push(name + ' traded');
-                    return { success: true, gave: sending ? [note] : [], received: sending ? [] : [note] };
+                    return { success: true, message: 'Traded', gave: sending ? [note] : [], received: sending ? [] : [note] };
                 },
             },
         } as unknown as Parameters<typeof runFleetTrade>[0];
@@ -414,4 +417,61 @@ test.each([[500, 'surface'], [175, 'surface'], [0, 'surface'], [500, 'essence mi
     expect(log).toEqual([...withdrawal, 'receiver opened the bank', 'receiver closed the bank', 'sender reached the bank',
         'A Bohemian traded', 'A Vagrant traded']);
     expect(diagnostics).toContainEqual({ actor: 'A Vagrant', message: 'Trade meeting point at (3200, 3300) on floor 0.' });
+    expect(diagnostics).toContainEqual({ actor: 'A Bohemian', message: 'Trade action succeeded · Traded · Gave 500 × item 386 · received none' });
+    expect(diagnostics).toContainEqual({ actor: 'A Vagrant', message: 'Trade action succeeded · Traded · Gave none · received 500 × item 386' });
+    if (carried < 500) expect(diagnostics).toContainEqual({ actor: 'A Bohemian',
+        message: `Verified withdrawal of ${500 - carried} × Shark (inventory item 386, count ${carried} to 500).` });
+});
+
+test('trade diagnostics preserve each client view when the partner check times out', async () => {
+    const diagnostics: { actor?: string; message: string }[] = [];
+    const sendName = 'A Bohemian';
+    const receiveName = 'A Vagrant';
+    const sharks = [{ id: 386, name: 'Shark', count: 500, slot: 0 }];
+    function client(name: string, partner: string, tick: number, age: number, observations: (boolean | null)[]) {
+        const state = { ...tradeObservation, tick, player: { worldX: 2586, worldZ: 3418, level: 0 },
+            bank: { isOpen: false }, nearbyPlayers: [] as { name: string }[] };
+        let observation = observations[0] ?? null;
+        if (observation !== null) state.nearbyPlayers = [{ name: partner }];
+        return {
+            name,
+            sdk: {
+                getState: () => state,
+                getStateAge: () => age,
+                getInventory: () => name === sendName ? sharks : [],
+                findNearbyPlayer(pattern: RegExp) {
+                    expect(pattern.test(partner)).toBe(true);
+                    return observation === null ? null : { name: partner, index: 42, x: 2587, z: 3418, distance: 1, reachable: observation };
+                },
+                async waitForCondition(ready: (snapshot: typeof state) => boolean, timeout: number) {
+                    if (state.bank.isOpen && ready(state)) return;
+                    expect(timeout).toBe(10_000);
+                    for (observation of observations) {
+                        state.tick++;
+                        state.nearbyPlayers = observation === null ? [] : [{ name: partner }];
+                        if (ready(state)) return;
+                    }
+                    throw new Error('waitForCondition timed out');
+                },
+            },
+            bot: {
+                async openBank() { state.bank.isOpen = true; return { success: true }; },
+                async closeBank() { state.bank.isOpen = false; return { success: true }; },
+                async trade() { throw new Error('The trade must not open before the check passes.'); },
+            },
+        } as unknown as Parameters<typeof runFleetTrade>[0];
+    }
+    const sender = client(sendName, receiveName, 101, 20, [null, false, false]);
+    const receiver = client(receiveName, sendName, 98, 800, [true]);
+    const catalog = { notes: new Map([[385, 386]]), stackable: new Set([386]) };
+    await expect(runFleetTrade(sender, receiver, trade.items, catalog, () => {}, () => {}, false,
+        (message, actor) => diagnostics.push({ message, actor })))
+        .rejects.toThrow('Partner check failed for A Bohemian (client flagged partner unreachable)');
+    expect(diagnostics.filter(({ message }) => message.startsWith('Trade check changed'))).toEqual([
+        { actor: sendName, message: expect.stringContaining('Saw A Vagrant at (2587, 3418), player index 42, distance 1, reachable false') },
+    ]);
+    expect(diagnostics).toContainEqual({ actor: sendName, message: expect.stringContaining('Initial trade check for A Vagrant · no matching nearby player') });
+    expect(diagnostics).toContainEqual({ actor: sendName, message: expect.stringContaining('tick 104, revision 120, state age 20 ms') });
+    expect(diagnostics).toContainEqual({ actor: receiveName, message: expect.stringContaining('Trade check passed. Latest observation for A Bohemian · ready') });
+    expect(diagnostics).toContainEqual({ actor: receiveName, message: expect.stringContaining('tick 99, revision 120, state age 800 ms') });
 });

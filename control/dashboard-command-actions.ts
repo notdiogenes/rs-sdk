@@ -3,7 +3,7 @@ import { BotActions } from '../sdk/actions';
 import { abortable, executionContext } from '../sdk/execution-context';
 import { BotSDK } from '../sdk/index';
 import { countInventoryById } from '../sdk/trade-helpers';
-import type { BankItem, BotWorldState, InventoryItem, TradeItem } from '../sdk/types';
+import type { BankItem, BotWorldState, InventoryItem, TradeItem, TradeResult } from '../sdk/types';
 import { fleetBanks, nearbyCommandBank, travelBankPresets } from './bank-locations';
 import type { CommandExecution, CommandItem, CommandOutcome, CommandReporter, FleetCommand, TravelCommand } from './dashboard-commands';
 import { botCredentials } from './hosted-bot';
@@ -254,6 +254,7 @@ async function prepareTrade(giver: Session, items: CommandItem[], catalog: ItemC
             if (after - before !== quantity) {
                 throw new Error(`${giver.name} could confirm only ${Math.max(0, after - before)} of ${quantity} × ${name} withdrawn. The trade stopped at withdrawal.`);
             }
+            log(`Verified withdrawal of ${quantity} × ${name} (inventory item ${id}, count ${before} to ${after}).`, giver.name);
         }
         return prepared;
     } finally {
@@ -293,6 +294,61 @@ async function bankTradeBackpack(receiver: Session, prepared: ResolvedItem[], no
     }
 }
 
+const tradeReachTimeoutMs = 10_000;
+const tradeReachDistance = 2;
+const tradeReachLogLimit = 5;
+
+function tradeSide({ sdk, name }: Session, partnerName: string, log: CommandReporter) {
+    const pattern = namePattern(partnerName);
+    const observe = () => {
+        const player = sdk.findNearbyPlayer(pattern);
+        if (!player) return { player, status: 'no matching nearby player', ready: false };
+        if (player.reachable === false) return { player, status: 'client flagged partner unreachable', ready: false };
+        if (player.distance <= tradeReachDistance) return { player, status: 'ready', ready: true };
+        return { player, status: `outside trade range (${tradeReachDistance} tiles)`, ready: false };
+    };
+    function record(stage: string, { player, status } = observe()) {
+        const state = sdk.getState();
+        const own = state ? `Self at ${position(state.player)}, tick ${state.tick}, revision ${state.revision ?? 'unknown'}, ` +
+            `state age ${sdk.getStateAge()} ms, in game ${state.inGame}, bank ${state.bank.isOpen ? 'open' : 'closed'}` : 'No game state';
+        const observed = player ? `. Saw ${player.name} at (${player.x}, ${player.z}), player index ${player.index}, ` +
+            `distance ${player.distance}, reachable ${player.reachable ?? 'unknown'}` : '';
+        log(`${stage} for ${partnerName} · ${status}${observed}. ${own}, nearby players ${state?.nearbyPlayers.length ?? 'unknown'}.`, name);
+    }
+    return {
+        name, pattern, observe, record,
+        async wait() {
+            const initial = observe();
+            record('Initial trade check', initial);
+            let previousStatus = initial.status;
+            let recorded = 1;
+            await sdk.waitForCondition(() => {
+                const observation = observe();
+                if (observation.status !== previousStatus) {
+                    if (recorded < tradeReachLogLimit || observation.ready) {
+                        record('Trade check changed', observation);
+                        recorded++;
+                    }
+                    previousStatus = observation.status;
+                }
+                return observation.ready;
+            }, tradeReachTimeoutMs);
+        },
+    };
+}
+
+function describeTradeResult(result: PromiseSettledResult<TradeResult>): string {
+    if (result.status === 'rejected') {
+        return `Trade action threw · ${result.reason instanceof Error ? result.reason.message : 'unknown error'}`;
+    }
+    const { success, reason, message, gave, received, possiblyDropped } = result.value;
+    const quantities = (items: TradeItem[]) => items.map(({ id, count }) => `${count} × item ${id}`).join(', ') || 'none';
+    const detail = reason ? ` (${reason})` : '';
+    return `Trade action ${success ? 'succeeded' : 'failed'}${detail} · ${message} · ` +
+        `Gave ${quantities(gave)} · received ${quantities(received)}` +
+        (possiblyDropped?.length ? ` · possibly dropped ${quantities(possiblyDropped)}` : '');
+}
+
 export async function runFleetTrade(giver: Session, receiver: Session, items: CommandItem[], catalog: ItemCatalog,
     effects: () => void, report: CommandReporter, bankRecipientItems = false, log: CommandReporter = () => {}): Promise<CommandOutcome> {
     const carried = giver.sdk.getInventory();
@@ -324,6 +380,7 @@ export async function runFleetTrade(giver: Session, receiver: Session, items: Co
         await visitRecipientBank(prepared, true);
     }
     const prepared = await prepareTrade(giver, items, catalog, stackable, ensureReceiverSpace, effects, report, log);
+    log(`Prepared trade for ${receiver.name} · ${prepared.map(({ id, name, quantity }) => `${quantity} × ${name} (item ${id})`).join(', ')}.`, giver.name);
     await ensureReceiverSpace(prepared);
     if (!recipientBankVisited) await visitRecipientBank(prepared, false);
     requireReceiverSpace(prepared);
@@ -331,32 +388,40 @@ export async function runFleetTrade(giver: Session, receiver: Session, items: Co
     const to = receiver.sdk.getState()?.player;
     if (!from || !to) throw new Error(`Could not determine the player locations for ${giver.name} and ${receiver.name}.`);
     log(`Trade meeting point at ${position(to)}.`, receiver.name);
-    const recipient = namePattern(receiver.name);
-    const sender = namePattern(giver.name);
-    const canTradeWith = (session: Session, partner: RegExp) => {
-        const player = session.sdk.findNearbyPlayer(partner, { reachable: true });
-        return !!player && player.distance <= 2;
-    };
+    const sending = tradeSide(giver, receiver.name, log);
+    const receiving = tradeSide(receiver, giver.name, log);
     if (from.level !== to.level || (distance(from.worldX, from.worldZ, { x: to.worldX, z: to.worldZ }) > 0 &&
-        (!canTradeWith(giver, recipient) || !canTradeWith(receiver, sender)))) {
+        (!sending.observe().ready || !receiving.observe().ready))) {
         report(`${receiver.name} is ready at the bank. ${giver.name} is on the way.`);
         const travel = await giver.bot.travelTo({ x: to.worldX, z: to.worldZ, level: to.level },
             { tolerance: 1, report: message => report(message, giver.name) });
         if (!travel.success) throw new Error(`Could not reach ${receiver.name}'s bank: ${travel.message}`);
     }
-    report('Confirming both bots can reach each other at the bank.');
-    await Promise.all([
-        giver.sdk.waitForCondition(() => canTradeWith(giver, recipient), 10_000),
-        receiver.sdk.waitForCondition(() => canTradeWith(receiver, sender), 10_000),
-    ]).catch(() => { throw new Error('The bots could not reach each other at the bank.'); });
+    report(`Confirming both clients see a trade partner within ${tradeReachDistance} tiles (${tradeReachTimeoutMs / 1000} s).`);
+    const sides = [sending, receiving];
+    const checks = await Promise.allSettled(sides.map(side => side.wait()));
+    const failures = sides.flatMap((side, index) => {
+        const check = checks[index]!;
+        const observation = side.observe();
+        if (check.status === 'fulfilled') {
+            side.record('Trade check passed. Latest observation', observation);
+            return [];
+        }
+        const error = check.reason instanceof Error ? check.reason.message : 'unknown error';
+        side.record(`Trade check stopped (${error}). Latest observation`, observation);
+        return [`${side.name} (${observation.ready ? error : observation.status})`];
+    });
+    if (failures.length) throw new Error(`Trade stopped before opening. Partner check failed for ${failures.join(' and ')}.`);
     requireReceiverSpace(prepared);
     effects();
     report('Opening, confirming, and verifying the trade.');
     const [give, receive] = await Promise.allSettled([
-        giver.bot.trade(recipient, { give: prepared.map(({ id, quantity }) => ({ item: id, amount: quantity })),
+        giver.bot.trade(sending.pattern, { give: prepared.map(({ id, quantity }) => ({ item: id, amount: quantity })),
             accept: offer => offer.length === 0 }),
-        receiver.bot.trade(sender, { accept: offer => exactTradeOffer(offer, prepared) && !receiverSpaceIssue(prepared) }),
+        receiver.bot.trade(receiving.pattern, { accept: offer => exactTradeOffer(offer, prepared) && !receiverSpaceIssue(prepared) }),
     ]);
+    log(describeTradeResult(give), giver.name);
+    log(describeTradeResult(receive), receiver.name);
     if (give.status === 'fulfilled' && receive.status === 'fulfilled') {
         if (give.value.success && receive.value.success && exactTradeOffer(give.value.gave, prepared) &&
             exactTradeOffer(receive.value.received, prepared)) {
