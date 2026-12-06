@@ -669,6 +669,7 @@ export async function ensureIkovSupplies(ctx: QuestContext, { beforeWarrior, nee
         return;
     }
     const preparationSlots = () => 1 + Number(needsWeapon()) + 2 * Number(needsLight()) + Number(needsKnife());
+    let bankedRootsRemain = false;
     await openNearestQuestBank(ctx);
     try {
         await makeQuestBankSpace(ctx, preparationSlots(), keepPreparation);
@@ -700,7 +701,9 @@ export async function ensureIkovSupplies(ctx: QuestContext, { beforeWarrior, nee
         await withdrawIkovSupply(ctx, foodIds, meals, () => food(ctx), reserve);
         const outstandingRoots = roots - count(ctx, ikovItems.roots);
         if (outstandingRoots > 0) {
-            const weapon = betterRootWeapon(ctx, sdk.getBankItems().filter(item => item.count > 0));
+            const stock = sdk.getBankItems().filter(item => item.count > 0);
+            bankedRootsRemain = stock.some(item => item.id === ikovItems.roots);
+            const weapon = betterRootWeapon(ctx, stock);
             if (weapon && count(ctx, weapon.id) === 0) {
                 const spareMeal = free(ctx) === outstandingRoots + 1 && food(ctx) > meals && sdk.getInventory().find(foodItem);
                 if (spareMeal) await bot.depositItem(spareMeal, spareMeal.count);
@@ -725,7 +728,7 @@ export async function ensureIkovSupplies(ctx: QuestContext, { beforeWarrior, nee
     const craftKnives = needsWeapon();
     if (craftKnives) await ensureIkovKnives(ctx);
     const room = Math.max(0, roots - count(ctx, ikovItems.roots)) + Math.max(0, meals - food(ctx)) + 1;
-    const rootWithdrawal = craftKnives && count(ctx, ikovItems.roots) < roots
+    const rootWithdrawal = (bankedRootsRemain || craftKnives) && count(ctx, ikovItems.roots) < roots
         ? [{ id: ikovItems.roots, name: 'Limpwurt root', count: roots }] : [];
     if (free(ctx) < room || rootWithdrawal.length) {
         await prepareQuestStep(ctx, { bank: 'nearest', keep: keepQuestGear, slots: room, withdraw: rootWithdrawal });
