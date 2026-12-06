@@ -9,7 +9,7 @@ import type { TaskCheckpoint } from '../update-checkpoint';
 import { questSkill } from './quest-combat';
 import { ensureQuestCoins } from './quest-world-supplies';
 import {
-    buyQuestSupply, changeFloor, groundItem, makeQuestBankSpace, openNearestQuestBank, prepareQuestStep, questLoc, questPhase, travel, walk,
+    buyQuestSupply, changeFloor, groundItem, openNearestQuestBank, prepareQuestStep, questLoc, questPhase, travel, walk,
     type QuestContext, type QuestStepSupplies,
 } from './shared';
 import { collectWool } from './wool';
@@ -173,13 +173,17 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         return xp('Fletching') > before;
     }
 
+    async function pickUpKnife() {
+        const site: Tile = atDraynor ? [3224, 3202] : [2700, 3407];
+        await groundItem(ctx, /^knife$/i, ...site);
+    }
+
     async function ensureKnife() {
         if (count(knife.id)) return;
         await prepareQuestStep(ctx, { ...bankOptions, bank: 'nearest', withdraw: [withdraw(knife)] });
         if (!count(knife.id)) {
             await prepareQuestStep(ctx, { ...bankOptions, bank: 'nearest', slots: 1 });
-            const site: Tile = atDraynor ? [3224, 3202] : [2700, 3407];
-            await groundItem(ctx, /^knife$/i, ...site);
+            await pickUpKnife();
         }
     }
 
@@ -193,14 +197,75 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         let grove: WoodcuttingGrove | undefined;
         let misses = 0;
 
-        async function unload(banking: boolean) {
-            for (const id of outputs()) {
-                const item = find(id);
-                if (!item) continue;
-                const result = banking ? await bot.depositItem(item) : await bot.dropItem(item);
-                if (!result.success) throw new Error(result.message);
+        type Choices = ReturnType<typeof fletchingChoices>;
+
+        function surplus(choices: Choices) {
+            const logIds = new Set<number>(choices.map(({ log }) => log));
+            const canGather = choices.some(({ tree }) => woodcuttingTrees[tree].level <= level('Woodcutting'));
+            const axeEquipped = sdk.getEquipment().some(item => axes.some(tool => tool.id === item.id));
+            const axe = canGather && !axeEquipped ? axes.find(tool => count(tool.id))?.id : undefined;
+            return [...new Set(sdk.getInventory().map(item => item.id))].flatMap(id => {
+                if (logIds.has(id)) return [];
+                const amount = count(id) - Number(id === knife.id || id === axe);
+                return amount > 0 ? [{ id, amount }] : [];
+            });
+        }
+
+        async function bankForFletching(choices: Choices, preparing = false) {
+            if (grove && selection.mode === 'bank') {
+                try {
+                    await openWoodcuttingBank(ctx, grove);
+                } catch (error) {
+                    throwIfExecutionAborted();
+                    auditEvent('setback', 'fletching-grove-bank-unavailable', { bank: grove.bank.name, message: String(error) });
+                    await openNearestQuestBank(ctx);
+                }
+            } else {
+                await openNearestQuestBank(ctx);
+            }
+            try {
+                for (const { id, amount } of surplus(choices)) {
+                    const item = find(id);
+                    if (!item) continue;
+                    const stored = await bot.depositItem(item, amount);
+                    if (!stored.success) throw new Error(stored.message);
+                }
+                if (!count(knife.id)) {
+                    if (!free()) {
+                        const log = choices.map(({ log }) => find(log)).find(item => item !== undefined);
+                        if (!log) throw new Error('Need a free backpack slot for a knife.');
+                        const stored = await bot.depositItem(log, 1);
+                        if (!stored.success) throw new Error(stored.message);
+                    }
+                    const bankedKnife = sdk.getBankItems().find(item => item.id === knife.id && item.count > 0);
+                    if (bankedKnife) {
+                        const taken = await bot.withdrawItem(bankedKnife, 1, { asNote: false });
+                        if (!taken.success) throw new Error(taken.message);
+                    }
+                }
+                if (preparing && choices.some(({ log }) => count(log))) return;
+
+                const knifeSlot = Number(!count(knife.id));
+                for (const { log } of choices) {
+                    checkedLogIds.add(log);
+                    const entry = sdk.getBankItems().find(item => item.id === log);
+                    const amount = Math.min(free() - knifeSlot, entry?.count ?? 0);
+                    if (!entry || amount <= 0) continue;
+                    const taken = await bot.withdrawItem(entry, amount, { asNote: false });
+                    if (!taken.success) throw new Error(taken.message);
+                }
+                bankHasLogs = choices.some(({ log }) => sdk.getBankItems().some(item => item.id === log && item.count > 0));
+            } finally {
+                if (sdk.isBankOpen()) await bot.closeBank();
             }
         }
+
+        const initial = fletchingChoices(selection, level('Fletching'));
+        if (!count(knife.id) || !initial.some(({ log }) => count(log)) || surplus(initial).length) {
+            questPhase('fletching-prepare', 'Bank surplus items and prepare the Fletching backpack');
+            await bankForFletching(initial, true);
+        }
+        if (!count(knife.id)) await pickUpKnife();
 
         while (level('Fletching') < target) {
             throwIfExecutionAborted();
@@ -218,37 +283,17 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
             const bankProducts = selection.mode === 'bank';
             if (!bankProducts && outputs().size) {
                 questPhase('fletching-drop', 'Drop finished Fletching products');
-                await unload(false);
+                for (const id of outputIds) {
+                    const item = find(id);
+                    if (!item) continue;
+                    const dropped = await bot.dropItem(item);
+                    if (!dropped.success) throw new Error(dropped.message);
+                }
             }
             if (bankHasLogs || choices.some(({ log }) => !checkedLogIds.has(log)) || bankProducts && outputs().size) {
                 questPhase('fletching-bank', { mode: selection.mode }, 'Bank products or withdraw logs for Fletching');
-                if (grove && bankProducts) {
-                    try {
-                        await openWoodcuttingBank(ctx, grove);
-                    } catch (error) {
-                        throwIfExecutionAborted();
-                        auditEvent('setback', 'fletching-grove-bank-unavailable', { bank: grove.bank.name, message: String(error) });
-                        await openNearestQuestBank(ctx);
-                    }
-                } else {
-                    await openNearestQuestBank(ctx);
-                }
-                try {
-                    if (bankProducts) await unload(true);
-                    await makeQuestBankSpace(ctx, batchSpace(), trainingKeep);
-                    for (const { log } of choices) {
-                        checkedLogIds.add(log);
-                        const entry = sdk.getBankItems().find(item => item.id === log);
-                        const amount = Math.min(free(), entry?.count ?? 0);
-                        if (!entry || !amount) continue;
-                        const taken = await bot.withdrawItem(entry, amount, { asNote: false });
-                        if (!taken.success) throw new Error(taken.message);
-                    }
-                    bankHasLogs = choices.some(({ log }) => sdk.getBankItems().some(item => item.id === log && item.count > 0));
-                } finally {
-                    if (sdk.isBankOpen()) await bot.closeBank();
-                }
-                if (choices.some(choice => count(choice.log))) continue;
+                await bankForFletching(choices);
+                if (choices.some(({ log }) => count(log))) continue;
             }
 
             const harvest = choices.find(({ tree }) => woodcuttingTrees[tree].level <= level('Woodcutting'));
@@ -265,8 +310,8 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
     async function trainFletching(target: number, selection?: FletchingSelection) {
         if (level('Fletching') >= target) return;
         announceTraining('Fletching', target);
-        await ensureKnife();
         if (selection) return trainSelectedFletching(target, selection);
+        await ensureKnife();
         let banked: readonly { id: number; count: number }[] | undefined;
         let misses = 0;
         while (level('Fletching') < target) {
