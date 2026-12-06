@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { leaveTemple } from './temple-of-ikov';
+import { stockWarriorFood } from './temple-of-ikov-supplies';
 import type { QuestContext } from './shared';
 
 test.each([
@@ -46,4 +47,52 @@ test.each([
     expect(walks).toEqual(west ? [[2647, 9828], [2662, 9817], [2677, 9805]] : [[2662, 9817], [2677, 9805]]);
     expect(interactions).toEqual([1755]);
     expect(player.worldZ).toBe(3405);
+});
+
+test.each([
+    [true, 33],
+    [false, 225],
+])('Ikov restocks at the bank from A Wanderer’s loadout with boots ready %s', async (bootsReady, depositId) => {
+    const inventory = [
+        ...Array.from({ length: 20 }, () => ({ id: 225, name: 'Limpwurt root', count: 1 })),
+        ...Array.from({ length: 3 }, () => ({ id: 385, name: 'Shark', count: 1 })),
+        { id: 864, name: 'Bronze knife', count: 122 },
+        { id: 78, name: 'Ice arrows', count: 4 },
+        { id: 946, name: 'Knife', count: 1 },
+        { id: 33, name: 'Lit candle', count: 1 },
+    ].map((item, slot) => ({ ...item, slot, optionsWithIndex: [] }));
+    const deposits: number[] = [];
+    let open = false;
+    let visits = 0;
+    const ctx = {
+        sdk: {
+            getState: () => ({ player: { hp: 99, maxHp: 99, lifeId: 1, isDead: false } }),
+            getInventory: () => inventory,
+            getEquipment: () => bootsReady ? [{ id: 89, count: 1 }] : [],
+            isBankOpen: () => open,
+            getBankItems: () => [{ id: 385, count: 50 }],
+        },
+        bot: {
+            openBank: async () => { visits++; open = true; return { success: true }; },
+            closeBank: async () => { open = false; return { success: true }; },
+            depositItem: async (item: typeof inventory[number]) => {
+                deposits.push(item.id);
+                inventory.splice(inventory.indexOf(item), 1);
+                return { success: true };
+            },
+            withdrawItem: async (item: { id: number }, amount: number) => {
+                expect([item.id, amount]).toEqual([385, 1]);
+                inventory.push({ id: 385, name: 'Shark', count: 1, slot: 27, optionsWithIndex: [] });
+                return { success: true };
+            },
+        },
+    } as unknown as QuestContext;
+
+    await stockWarriorFood(ctx, false, true);
+
+    expect(deposits).toEqual([depositId]);
+    expect(inventory.filter(item => item.id === 385)).toHaveLength(4);
+    expect(inventory.filter(item => item.id === 225)).toHaveLength(bootsReady ? 20 : 19);
+    expect(visits).toBe(1);
+    expect(open).toBe(false);
 });

@@ -212,20 +212,22 @@ export async function withdrawIkovTrainingKnives(ctx: QuestContext, target: numb
 export async function stockWarriorFood(ctx: QuestContext, extra: boolean, useBank = false) {
     phase('warrior-food', 'Heal and restock before facing the Fire Warrior');
     const target = extra ? 20 : 6;
-    if (food(ctx) + free(ctx) < (extra ? target + 1 : 5)) {
-        const keep = extra ? new RegExp(keepQuestGear.source.replace('limpwurt root|', ''), 'i') : keepQuestGear;
-        await prepareQuestStep(ctx, { bank: 'nearest', keep, slots: (extra ? target + 1 : 5) - food(ctx) });
-    }
-    const meals = Math.min(target, food(ctx) + free(ctx) - 1);
-    if (meals < 4) throw new Error('Need space for four meals and shop coins before facing the Fire Warrior.');
-    if (useBank && food(ctx) < meals) {
+    const slots = (extra ? target : 4) + 1 - food(ctx);
+    if (free(ctx) < slots || (useBank && food(ctx) < target && free(ctx) > 1)) {
         await openNearestQuestBank(ctx);
         try {
-            await withdrawIkovSupply(ctx, foodIds, meals, () => food(ctx), 1);
+            const bootsReady = has(ctx, ikovItems.boots) || has(ctx, ikovItems.wornBoots);
+            const cellarTool = (item: { id: number }) => bootsReady &&
+                (item.id === 946 || rawLights.some(light => item.id === light.id || item.id === light.lit));
+            await makeQuestBankSpace(ctx, slots, keepQuestGear, foodItem, item =>
+                cellarTool(item) || (item.id === ikovItems.roots && !ctx.sdk.getInventory().some(cellarTool)));
+            if (useBank) await withdrawIkovSupply(ctx, foodIds, target, () => food(ctx), 1);
         } finally {
             await ctx.bot.closeBank();
         }
     }
+    const meals = Math.min(target, food(ctx) + free(ctx) - 1);
+    if (meals < 4) throw new Error('Need space for four meals and shop coins before facing the Fire Warrior.');
     async function fill() {
         if (food(ctx) >= meals) return;
         const cakes = Math.min(3, count(ctx, 1891) + meals - food(ctx));
