@@ -1,7 +1,7 @@
-import { carriedMiningPickaxe, ensureBronzeBar, ensureMiningPickaxe } from '../supply-requirements';
+import { carriedMiningPickaxe, createSupplyResolver } from '../supply-requirements';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { canMeleeQuest, questFood, questSkill, questSpellLoadouts } from './quest-combat';
-import { changeFloor, continueDialog, itemNamed, lootFromNpc, questLog, questPhase, travel, type QuestContext } from './shared';
+import { changeFloor, continueDialog, itemNamed, lootFromNpc, questLog, questPhase, travel, type QuestBankVisit, type QuestContext } from './shared';
 
 type Tile = readonly [number, number];
 type Item = { id: number; name: string };
@@ -61,8 +61,8 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
         return obtained;
     }
 
-    async function bank(supplies: readonly (Item & { count: number })[], slots = 0, foodTarget = 0, weapon = false, any = false) {
-        const missing = supplies.filter(entry => count(entry.id) < entry.count && !bankSeen.has(entry.id));
+    async function bank(supplies: readonly (Item & { count: number })[], slots = 0, foodTarget = 0, weapon = false, any = false, visit?: QuestBankVisit) {
+        const missing = supplies.filter(entry => count(entry.id) < entry.count && (!bankSeen.has(entry.id) || !!visit?.selectWithdrawals));
         if (!missing.length && space() >= slots && food() >= foodTarget && !weapon) return;
         await leaveDesert();
         const player = sdk.getState()?.player;
@@ -92,7 +92,8 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
                 await bot.depositItem(object, object.count);
                 if (space() <= before) throw new Error('Could not bank ' + object.name);
             }
-            for (const need of missing) {
+            for (const need of visit?.selectWithdrawals?.(sdk.getBankItems()) ?? missing) {
+                if (need.id === undefined) continue;
                 const stock = sdk.getBankItems().find(entry => entry.id === need.id);
                 if (stock) await bot.withdrawItem(stock, Math.min(stock.count, need.count - count(need.id)), { asNote: false });
                 if (!stock || count(need.id) >= need.count) bankSeen.add(need.id);
@@ -112,6 +113,9 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
                     .sort((a, b) => rank(b.name) - rank(a.name))[0];
                 if (best) await bot.withdrawItem(best, 1);
             }
+            const remainingStock = sdk.getBankItems();
+            for (const entry of remainingStock) if (entry.count > 0) bankSeen.delete(entry.id);
+            observeBank(remainingStock);
         } finally {
             if (sdk.isBankOpen()) await bot.closeBank();
         }
@@ -219,15 +223,14 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
         }
     }
 
-    const supplyOptions = {
-        withdraw: (items: readonly (Item & { count: number })[], slots: number, any?: boolean) =>
-            bank(items, slots, 0, false, any),
+    const { ensureBronzeBar, ensureMiningPickaxe, observeBank } = createSupplyResolver(ctx, {
+        withdraw: (items, slots, any, visit) => bank(items, slots, 0, false, any, visit),
         beforeTravel: leaveDesert,
-    };
+    });
 
     async function getPickaxe(jail = false) {
         if (!jail) {
-            await ensureMiningPickaxe(ctx, supplyOptions);
+            await ensureMiningPickaxe();
             return;
         }
         const usable = () => {
@@ -346,7 +349,7 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
         }
         if (!holding(sword.id) && !holding(dagger.id)) {
             await attempt('smith a bronze sword', () => holding(sword.id), async () => {
-                await ensureBronzeBar(ctx, supplyOptions);
+                await ensureBronzeBar();
                 await getHammer();
                 await travel(ctx, 3187, 3424, 3);
                 await bot.smithAtAnvil('bronze sword', { barPattern: /^Bronze bar$/i });
@@ -419,7 +422,7 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
         }
         if (materials) {
             await getHammer();
-            await ensureBronzeBar(ctx, supplyOptions);
+            await ensureBronzeBar();
             await feathers(10);
         }
         if (count(skin.id) < 2) {

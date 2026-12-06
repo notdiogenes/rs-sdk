@@ -7,7 +7,8 @@ import { auditEvent, auditPrefix } from '../../sdk/audit-trace';
 import { executionContext } from '../../sdk/execution-context';
 import { dashboardAudit } from '../dashboard-audit';
 import { readDashboardAudit } from '../dashboard-audit-report';
-import { ensureBronzeBar, ensureMiningPickaxe } from './supply-requirements';
+import type { QuestBankVisit } from './quests/shared';
+import { createSupplyResolver, ensureBronzeBar, ensureMiningPickaxe } from './supply-requirements';
 
 const bronze = 2349;
 const copper = 436;
@@ -24,8 +25,10 @@ function fixture(initial: readonly [number, number][], bank: readonly [number, n
     let tick = 1;
     let failedSmelts = 0;
     let drop: number | undefined;
+    let canMine = false;
+    let shopBars = 0;
     const state = () => ({ inGame: true, tick, player, inventory: inventory(), equipment: [],
-        skills: [{ name: 'Mining', level: 1 }], shop: { shopItems: [] } });
+        skills: [{ name: 'Mining', level: 1 }], shop: { shopItems: shopBars > 0 ? [{ id: bronze, count: shopBars, buyPrice: 16 }] : [] } });
     const success = { success: true, message: 'Applied' };
     const ctx = {
         sdk: {
@@ -37,7 +40,14 @@ function fixture(initial: readonly [number, number][], bank: readonly [number, n
                 if (predicate(state())) return state();
                 throw new Error('waitForCondition timed out');
             },
-            scanNearbyLocs: async () => [{ id: 2781, x: player.worldX, z: player.worldZ }],
+            canRouteToTile: async () => true,
+            scanNearbyLocs: async () => {
+                const here = { x: player.worldX, z: player.worldZ };
+                if (canMine && here.x >= 3283 && here.x <= 3286 && here.z >= 3364 && here.z <= 3366) {
+                    return [{ id: 2090, x: 3285, z: 3365, distance: 1 }, { id: 2094, x: 3285, z: 3365, distance: 1 }];
+                }
+                return [{ id: 2781, ...here }];
+            },
             scanGroundItems: async () => drop === undefined ? [] : [{ id: drop, name: 'Bronze bar' }],
         },
         bot: {
@@ -49,6 +59,21 @@ function fixture(initial: readonly [number, number][], bank: readonly [number, n
             walkTo: async (x: number, z: number) => {
                 Object.assign(player, { worldX: x, worldZ: z });
                 actions.push(`walk ${x},${z}`);
+                return success;
+            },
+            openShop: async () => { actions.push('open shop'); return success; },
+            buyFromShop: async () => {
+                actions.push('buy bar');
+                shopBars--;
+                items.set(995, (items.get(995) ?? 0) - 16);
+                items.set(bronze, (items.get(bronze) ?? 0) + 1);
+                return success;
+            },
+            closeShop: async () => { actions.push('close shop'); },
+            mineRock: async (rock: { id: number }) => {
+                const id = rock.id === 2090 ? copper : tin;
+                actions.push(`mine ${id}`);
+                items.set(id, (items.get(id) ?? 0) + 1);
                 return success;
             },
             useItemOnLoc: async () => {
@@ -71,18 +96,25 @@ function fixture(initial: readonly [number, number][], bank: readonly [number, n
             },
         },
     } as unknown as ScriptContext;
-    const options = { withdraw: async (requests: readonly { id: number; count: number }[]) => {
-        for (const { id, count } of requests) {
+    const snapshot = () => [...stock].map(([id, count]) => ({ id, count }));
+    const options = { withdraw: async (requests: readonly { id: number; count: number }[],
+        _slots: number, any?: boolean, visit?: QuestBankVisit) => {
+        actions.push('open bank');
+        for (const { id, count } of visit?.selectWithdrawals?.(snapshot()) ?? requests) {
+            if (id === undefined) continue;
             const amount = Math.min(count - (items.get(id) ?? 0), stock.get(id) ?? 0);
             actions.push(`bank ${id}: ${amount}`);
             if (amount > 0) {
                 items.set(id, (items.get(id) ?? 0) + amount);
                 stock.set(id, stock.get(id)! - amount);
+                if (any) break;
             }
         }
+        visit?.observeBank?.(snapshot());
     } };
-    return { ctx, options, actions, items, failNextSmelt: () => { failedSmelts++; },
-        setDrop: (id: number) => { drop = id; } };
+    return { ctx, options, actions, items, snapshot, stock, failNextSmelt: () => { failedSmelts++; },
+        setDrop: (id: number) => { drop = id; }, allowMining: () => { canMine = true; },
+        setShopBars: (amount: number) => { shopBars = amount; } };
 }
 
 test('an exact carried bronze bar satisfies the requirement without actions', async () => {
@@ -94,7 +126,7 @@ test('an exact carried bronze bar satisfies the requirement without actions', as
 test('takes a banked bar without acquiring its prerequisites', async () => {
     const f = fixture([], [[bronze, 1]]);
     await ensureBronzeBar(f.ctx, f.options);
-    expect(f.actions).toEqual([`bank ${bronze}: 1`]);
+    expect(f.actions).toEqual(['open bank', `bank ${bronze}: 1`]);
 });
 
 test('smelts multiple requested bronze bars in one furnace visit', async () => {
@@ -123,6 +155,47 @@ test('picks up a direct dwarf bar after the copper locations are depleted', asyn
     expect(f.actions).toContain(`pickup ${bronze}`);
     expect(f.actions).not.toContain('smelt');
     expect(f.actions.at(-1)).toBe(`pickup ${bronze}`);
+});
+
+test('withdraws bars and the ore for the remaining shortfall in one visit', async () => {
+    const f = fixture([], [[bronze, 1], [copper, 3], [tin, 3]]);
+    await ensureBronzeBar(f.ctx, f.options, 3);
+    expect(f.actions.filter(action => action === 'open bank')).toHaveLength(1);
+    expect(f.actions).toContain(`bank ${copper}: 2`);
+    expect(f.actions).toContain(`bank ${tin}: 2`);
+    expect(f.items.get(bronze)).toBe(3);
+});
+
+test('mines paired ores together and reuses verified bank shortages for the next batch', async () => {
+    const f = fixture([], [[pickaxe, 1]]);
+    f.allowMining();
+    const resolver = createSupplyResolver(f.ctx, f.options);
+    await resolver.ensureBronzeBar(2);
+    expect(f.actions.filter(action => action === 'open bank')).toHaveLength(1);
+    const copperIndex = f.actions.indexOf(`mine ${copper}`);
+    const tinIndex = f.actions.indexOf(`mine ${tin}`);
+    expect(tinIndex).toBeGreaterThan(copperIndex);
+    expect(f.actions.slice(copperIndex, tinIndex)).not.toContain('open bank');
+    f.items.delete(bronze);
+    await resolver.ensureBronzeBar(1);
+    expect(f.actions.filter(action => action === 'open bank')).toHaveLength(1);
+    expect(f.items.get(bronze)).toBe(1);
+
+    f.items.delete(bronze);
+    f.stock.set(bronze, 1);
+    resolver.observeBank(f.snapshot());
+    await resolver.ensureBronzeBar(1);
+    expect(f.actions.slice(-2)).toEqual(['open bank', `bank ${bronze}: 1`]);
+});
+
+test('purchases several bars without reopening the shop', async () => {
+    const f = fixture([[995, 80]]);
+    f.setShopBars(4);
+    await ensureBronzeBar(f.ctx, f.options, 3);
+    expect(f.actions.filter(action => action.includes('shop') || action === 'buy bar')).toEqual([
+        'open shop', 'buy bar', 'buy bar', 'buy bar', 'close shop',
+    ]);
+    expect(f.items.get(bronze)).toBe(3);
 });
 
 test('accepts an eligible pickaxe and propagates parent cancellation before doing work', async () => {

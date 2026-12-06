@@ -10,7 +10,8 @@ const deposits = {
     tin: { name: 'Tin ore', id: 438, rocks: miningResources.tin.rocks, sites: [[2984, 3237], [3285, 3365], [3174, 3365]] },
 } as const;
 
-export async function gatherOre(ctx: ScriptContext, ore: keyof typeof deposits, target = 1, stop = () => false) {
+export async function gatherOre(ctx: ScriptContext, ore: keyof typeof deposits, target = 1, stop = () => false,
+    routing?: { nearbyOre?: keyof typeof deposits }) {
     const { bot, sdk } = ctx;
     const { name, id, rocks, sites } = deposits[ore];
     const count = () => countItems(sdk.getInventory(), id);
@@ -19,7 +20,15 @@ export async function gatherOre(ctx: ScriptContext, ore: keyof typeof deposits, 
     const life = sdk.getState()?.player?.lifeId;
     const rockIds: readonly number[] = rocks;
     let feedback = 'No reachable active rock';
-    for (const [x, z] of sites) {
+    const start = sdk.getState()?.player;
+    const distance = ([x, z]: readonly [number, number], [ox, oz]: readonly [number, number]) =>
+        Math.max(Math.abs(x - ox), Math.abs(z - oz));
+    const nearbySites = routing?.nearbyOre && deposits[routing.nearbyOre].sites;
+    const shared = (site: readonly [number, number]) => nearbySites && nearbySites.some(other => distance(site, other) <= 12);
+    const orderedSites = routing && start ? [...sites].sort((a, b) =>
+        Number(!!shared(b)) - Number(!!shared(a)) ||
+        distance(a, [start.worldX, start.worldZ]) - distance(b, [start.worldX, start.worldZ])) : sites;
+    for (const [x, z] of orderedSites) {
         if (held()) return;
         questPhase('gather-ore', { ore: name, x, z }, `Looking for ${name.toLowerCase()} rocks near (${x}, ${z})`);
         try {

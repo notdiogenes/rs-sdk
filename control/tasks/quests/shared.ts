@@ -210,10 +210,17 @@ export async function groundItem(ctx: QuestContext, item: RegExp, x: number, z: 
     throw new Error(`Could not find ${item} near ${x}, ${z}`);
 }
 
-export type QuestStepSupplies = {
+type BankItems = readonly { id: number; count: number }[];
+type QuestWithdrawal = { name: string; count: number; id?: number };
+export type QuestBankVisit = {
+    selectWithdrawals?: (stock: BankItems) => readonly QuestWithdrawal[];
+    observeBank?: (stock: BankItems) => void;
+};
+
+export type QuestStepSupplies = QuestBankVisit & {
     slots?: number;
     keep?: RegExp;
-    withdraw?: readonly { name: string; count: number; id?: number }[];
+    withdraw?: readonly QuestWithdrawal[];
     bank?: readonly [number, number];
     beforeBank?: () => Promise<void>;
     withdrawAny?: boolean;
@@ -221,6 +228,7 @@ export type QuestStepSupplies = {
 
 export async function prepareQuestStep(ctx: QuestContext, {
     slots = 0, keep, withdraw = [], bank = [3092, 3243], beforeBank, withdrawAny = false,
+    selectWithdrawals, observeBank,
 }: QuestStepSupplies) {
     const { bot, sdk } = ctx;
     const matches = (supply: (typeof withdraw)[number], item: { id: number; name: string }) =>
@@ -251,7 +259,9 @@ export async function prepareQuestStep(ctx: QuestContext, {
             const deposited = await bot.depositItem(item, item.count);
             if (!deposited.success || freeSlots() <= before) throw new Error(`Could not free a slot by banking ${item.name}`);
         }
-        for (const item of missing) {
+        const planned = selectWithdrawals?.(sdk.getBankItems());
+        if (planned) auditEvent('decision', 'quest-bank-withdrawals', { bank, supplies: planned });
+        for (const item of planned ?? missing) {
             const entry = sdk.getBankItems().find(bankItem => matches(item, bankItem));
             const amount = Math.min(entry?.count ?? 0, item.count - have(item));
             if (entry && amount > 0) {
@@ -260,6 +270,7 @@ export async function prepareQuestStep(ctx: QuestContext, {
                 if (withdrawAny && have(item) >= item.count) break;
             }
         }
+        observeBank?.(sdk.getBankItems());
     } finally {
         if (sdk.isBankOpen()) await bot.closeBank();
     }

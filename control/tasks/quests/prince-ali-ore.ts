@@ -1,6 +1,6 @@
 import { auditEvent } from '../../../sdk/audit-trace';
 import { ensureQuestCoins, fillQuestWater } from './quest-world-supplies';
-import { lootFromNpc, prepareQuestStep, questPhase, travel, type QuestContext, type QuestStepSupplies } from './shared';
+import { lootFromNpc, prepareQuestStep, questPhase, travel, type QuestContext, type QuestStepSupplies, type QuestBankVisit } from './shared';
 import { gatherOre } from '../gather-ore';
 import { ensureBronzeBar, ensureMiningPickaxe } from '../supply-requirements';
 
@@ -8,8 +8,8 @@ export { gatherOre as minePrinceOre } from '../gather-ore';
 
 function supplyBank(ctx: QuestContext, bank: QuestStepSupplies) {
     return {
-        withdraw: (items: readonly { id: number; name: string; count: number }[], slots: number, any?: boolean) =>
-            prepareQuestStep(ctx, { ...bank, slots, withdraw: items, withdrawAny: any }),
+        withdraw: (items: readonly { id: number; name: string; count: number }[], slots: number, any?: boolean, visit?: QuestBankVisit) =>
+            prepareQuestStep(ctx, { ...bank, slots, withdraw: items, withdrawAny: any, ...visit }),
         beforeTravel: bank.beforeBank,
     };
 }

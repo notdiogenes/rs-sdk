@@ -6,7 +6,7 @@ import type { BotWorldState } from '../../sdk/types';
 import { nextRequirement, type RequirementPath, type RequirementSource } from '../requirements';
 import { adventure } from './adventure';
 import { gatherOre } from './gather-ore';
-import { groundItem, lootFromNpc, prepareQuestStep, travel } from './quests/shared';
+import { groundItem, lootFromNpc, prepareQuestStep, travel, type QuestBankVisit } from './quests/shared';
 import { questFood } from './quests/quest-combat';
 import { trainCows } from './train-cows';
 import { TaskUpdateAccepted, type TaskCheckpoint } from './update-checkpoint';
@@ -25,13 +25,18 @@ export const miningPickaxes = [
 type Supply = { item: number; count: number } | 'pickaxe' | 'dwarf-readiness';
 type Withdrawal = { id: number; name: string; count: number };
 type Options = {
-    withdraw?: false | ((items: readonly Withdrawal[], slots: number, any?: boolean) => Promise<void>);
+    withdraw?: false | ((items: readonly Withdrawal[], slots: number, any?: boolean, visit?: QuestBankVisit) => Promise<void>);
     beforeTravel?: () => Promise<void>;
     checkpoint?: TaskCheckpoint;
 };
 type Work = (stop: () => boolean) => Promise<void>;
-type Source = RequirementSource<Supply, Work> & { timeout?: number };
-type SourceFailure = { reason: string; message: string };
+type Source = RequirementSource<Supply, Work> & {
+    timeout?: number;
+    available?: () => boolean;
+    relatedProgress?: () => number;
+    retryState?: string;
+};
+type SourceFailure = { reason: string; message: string; retryState?: string };
 
 class SupplySourceError extends Error {
     constructor(readonly reason: 'out-of-stock' | 'insufficient-coins', message: string) {
@@ -65,16 +70,36 @@ export function carriedMiningPickaxe(state: BotWorldState) {
         state.inventory.some(entry => entry.id === pick.id) || state.equipment.some(entry => entry.id === pick.id));
 }
 
-export async function ensureMiningPickaxe(ctx: ScriptContext, options?: Options) {
-    await ensureSupply(ctx, 'pickaxe', options);
-    return carriedMiningPickaxe(ctx.sdk.getState()!)!.id;
+export function createSupplyResolver(ctx: ScriptContext, options: Options = {}) {
+    let stock: ReadonlyMap<number, number> | undefined;
+    const observeBank: NonNullable<QuestBankVisit['observeBank']> = items => {
+        stock = new Map(items.map(({ id, count }) => [id, count]));
+    };
+    const bank = { stock: () => stock, observeBank };
+    return {
+        observeBank,
+        async ensureMiningPickaxe() {
+            await ensureSupply(ctx, 'pickaxe', options, bank);
+            return carriedMiningPickaxe(ctx.sdk.getState()!)!.id;
+        },
+        ensureBronzeBar(target = 1) {
+            return ensureSupply(ctx, item(bronze, target), options, bank);
+        },
+    };
+}
+
+export function ensureMiningPickaxe(ctx: ScriptContext, options?: Options) {
+    return createSupplyResolver(ctx, options).ensureMiningPickaxe();
 }
 
 export function ensureBronzeBar(ctx: ScriptContext, options?: Options, target = 1) {
-    return ensureSupply(ctx, item(bronze, target), options);
+    return createSupplyResolver(ctx, options).ensureBronzeBar(target);
 }
 
-async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options = {}) {
+async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, bankState: {
+    stock: () => ReadonlyMap<number, number> | undefined;
+    observeBank: NonNullable<QuestBankVisit['observeBank']>;
+}) {
     const { bot, sdk } = ctx;
     const life = sdk.getState()?.player?.lifeId;
     function state() {
@@ -99,30 +124,86 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options =
     const root = { goal: label(goal) };
     let permitTraining = false;
     const withdraw = options.withdraw === undefined
-        ? (items: readonly Withdrawal[], slots: number, any?: boolean) =>
-            prepareQuestStep(ctx, { slots, withdraw: items, keep: /.*/, withdrawAny: any })
+        ? (items: readonly Withdrawal[], slots: number, any?: boolean, visit?: QuestBankVisit) =>
+            prepareQuestStep(ctx, { slots, withdraw: items, keep: /.*/, withdrawAny: any, ...visit })
         : options.withdraw;
+    const mayHave = (id: number) => bankState.stock() === undefined || (bankState.stock()?.get(id) ?? 0) > 0;
+    const freeSlots = () => 28 - state().inventory.length;
+    const request = (id: number, count: number): Withdrawal => ({ id, count, name: names[id]! });
 
     function bank(id: number, target: number): Source[] {
         if (withdraw === false) return [];
-        return [{ id: 'bank', work: () => withdraw([{ id, count: target, name: names[id]! }], id === coins ? Number(count(coins) === 0) : target - count(id)) }];
+        return [{ id: 'bank', available: () => mayHave(id), work: () =>
+            withdraw([request(id, target)], id === coins ? Number(count(coins) === 0) : target - count(id),
+                false, { observeBank: bankState.observeBank }) }];
     }
 
-    async function buy(id: number, x: number, z: number, shopkeeper: RegExp, reserve: number) {
+    function pairsThatFit(slots: number) {
+        const heldCopper = count(copper);
+        const heldTin = count(tin);
+        return Math.min(heldCopper + slots, heldTin + slots, Math.floor((slots + heldCopper + heldTin) / 2));
+    }
+
+    function bankBronzeSupplies(target: number, batch: number): Source[] {
+        if (withdraw === false) return [];
+        const ores = [copper, tin];
+        const picks = carriedMiningPickaxe(state()) || ores.every(id => count(id) >= batch)
+            ? [] : eligibleMiningPickaxes(state()).map(pick => pick.id);
+        const available = () => mayHave(bronze) || ores.some(id => count(id) < batch && mayHave(id))
+            || picks.some(mayHave);
+        return [{
+            id: 'bank', available,
+            // Consuming previously held ingredients can make banked stock relevant.
+            retryState: [target, batch, count(bronze), count(copper), count(tin), freeSlots()].join(':'),
+            relatedProgress: () => count(copper) + count(tin) + Number(!!carriedMiningPickaxe(state())),
+            work: () => withdraw([request(bronze, target)], 0, false, {
+                observeBank: bankState.observeBank,
+                selectWithdrawals: stock => {
+                    const banked = (id: number) => stock.find(entry => entry.id === id)?.count ?? 0;
+                    const before = count(bronze);
+                    const bars = Math.min(target - before, banked(bronze), freeSlots());
+                    const withdrawals = bars ? [request(bronze, before + bars)] : [];
+                    const slots = freeSlots() - bars;
+                    const left = target - before - bars;
+                    if (!left || !slots) return withdrawals;
+
+                    const pick = picks.find(id => banked(id) > 0);
+                    const pairsWithoutPick = Math.min(left, pairsThatFit(slots));
+                    const needsMining = ores.some(id => count(id) + banked(id) < pairsWithoutPick);
+                    const pickSlot = Number(pick !== undefined && needsMining);
+                    const pairs = Math.min(left, pairsThatFit(slots - pickSlot));
+                    if (pick !== undefined && pickSlot) withdrawals.push(request(pick, 1));
+                    for (const id of ores) {
+                        if (pairs > count(id)) withdrawals.push(request(id, pairs));
+                    }
+                    return withdrawals;
+                },
+            }),
+        }];
+    }
+
+    async function buy(id: number, x: number, z: number, shopkeeper: RegExp, reserve: number, target = 1) {
         await options.beforeTravel?.();
         await travel(ctx, x, z, 3);
         const opened = await bot.openShop(shopkeeper);
         if (!opened.success) throw new Error(opened.message);
+        const before = count(id);
         try {
-            const stock = state().shop.shopItems.find(entry => entry.id === id && entry.count > 0);
-            if (!stock) throw new SupplySourceError('out-of-stock', `${names[id]} is out of stock.`);
-            const price = Math.max(1, stock.buyPrice || stock.baseCost * 3);
-            if (count(coins) < price + reserve) {
-                throw new SupplySourceError('insufficient-coins', `Need ${price + reserve} coins to buy ${names[id]}.`);
+            while (count(id) < target && freeSlots() > 0) {
+                const stock = state().shop.shopItems.find(entry => entry.id === id && entry.count > 0);
+                if (!stock) {
+                    if (count(id) > before) return;
+                    throw new SupplySourceError('out-of-stock', `${names[id]} is out of stock.`);
+                }
+                const price = Math.max(1, stock.buyPrice || stock.baseCost * 3);
+                if (count(coins) < price + reserve) {
+                    if (count(id) > before) return;
+                    throw new SupplySourceError('insufficient-coins', `Need ${price + reserve} coins to buy ${names[id]}.`);
+                }
+                const held = count(id);
+                const result = await bot.buyFromShop(stock, 1);
+                if (count(id) === held) throw new Error(result.message);
             }
-            const before = count(id);
-            const result = await bot.buyFromShop(stock, 1);
-            if (count(id) === before && !result.success) throw new Error(result.message);
         } finally {
             await bot.closeShop();
         }
@@ -163,7 +244,9 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options =
         if (need === 'pickaxe') {
             const picks = eligibleMiningPickaxes(state());
             const banked: Source[] = withdraw === false ? [] : [{
-                id: 'bank', work: () => withdraw(picks.map(pick => ({ id: pick.id, name: pick.name, count: 1 })), 1, true),
+                id: 'bank', available: () => picks.some(pick => mayHave(pick.id)),
+                work: () => withdraw(picks.map(pick => request(pick.id, 1)), 1, true,
+                    { observeBank: bankState.observeBank }),
             }];
             const ground: Source = { id: 'pickaxe-spawn', timeout: 90_000, work: async stop => {
                 await options.beforeTravel?.();
@@ -184,26 +267,30 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options =
         }
 
         const { item: id, count: target } = need;
-        const banked = bank(id, target);
         switch (id) {
             case coins:
-                return [...banked, { id: 'pickpocket-men', timeout: 180_000, work: async stop => {
+                return [...bank(id, target), { id: 'pickpocket-men', timeout: 180_000, work: async stop => {
                     await options.beforeTravel?.();
                     await adventure(ctx, options.checkpoint).pickpocket('men', false, { coins: target, stop });
                 } }];
             case copper:
             case tin:
-                return [...banked, { id: 'mine', requires: ['pickaxe'], timeout: 180_000, work: async stop => {
+                return [{ id: 'mine', requires: ['pickaxe'], timeout: 360_000, work: async stop => {
                     await options.beforeTravel?.();
-                    await gatherOre(ctx, id === copper ? 'copper' : 'tin', target, stop);
+                    const other = id === copper ? tin : copper;
+                    const otherOre = other === copper ? 'copper' : 'tin';
+                    await gatherOre(ctx, id === copper ? 'copper' : 'tin', target, stop,
+                        { nearbyOre: count(other) < target ? otherOre : undefined });
+                    if (!met(goal) && met(need) && count(other) < target) {
+                        await gatherOre(ctx, otherOre, target, () => met(goal), {});
+                    }
                 } }, dwarfDrop(id, target)];
             case bronze: {
                 const reserve = state().player.worldX < 3268 ? 10 : 0;
-                const oreSlots = 28 - state().inventory.length + count(copper) + count(tin);
-                const batch = Math.min(target - count(bronze), Math.max(1, Math.floor(oreSlots / 2)));
+                const batch = Math.min(target - count(bronze), Math.max(1, pairsThatFit(freeSlots())));
                 const purchase: Source = {
                     id: 'shantay', requires: [item(coins, 16 + reserve)],
-                    work: () => buy(bronze, 3304, 3124, /^Shantay$/i, reserve),
+                    work: () => buy(bronze, 3304, 3124, /^Shantay$/i, reserve, target),
                 };
                 const smelt: Source = { id: 'smelt', requires: [item(copper, batch), item(tin, batch)], work: async stop => {
                     await options.beforeTravel?.();
@@ -235,10 +322,10 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options =
                     throw new Error(feedback);
                 } };
                 const readyToBuy = count(coins) >= 16 + reserve && !(met(item(copper, batch)) && met(item(tin, batch)));
-                return [...banked, ...(readyToBuy ? [purchase, smelt] : [smelt, purchase]), dwarfDrop(bronze, target)];
+                return [...bankBronzeSupplies(target, batch), ...(readyToBuy ? [purchase, smelt] : [smelt, purchase]), dwarfDrop(bronze, target)];
             }
             default:
-                return banked;
+                return bank(id, target);
         }
     }
 
@@ -247,7 +334,10 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options =
     function plan() {
         return nextRequirement<Supply, Source>(goal, {
             key, met, sources,
-            unavailable: (need, source) => failed.has(sourceKey(need, source.id)),
+            unavailable: (need, source) => {
+                const failure = failed.get(sourceKey(need, source.id));
+                return (failure !== undefined && failure.retryState === source.retryState) || source.available?.() === false;
+            },
             onSkip: auditEnabled ? (path, reason) => {
                 const leaf = path.at(-1);
                 const prior = leaf?.source === undefined ? undefined : failed.get(sourceKey(leaf.goal, leaf.source));
@@ -277,6 +367,7 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options =
 
             const { goal: need, source, path } = step;
             const before = remaining(need);
+            const relatedBefore = source.relatedProgress?.() ?? 0;
             const stop = () => met(goal) || met(need);
             const attemptKey = sourceKey(need, source.id);
             const parameters = {
@@ -304,13 +395,13 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options =
                     const consumed = source.id === 'smelt' && after === before && (!count(copper) || !count(tin));
                     const retry = consumed && !retryMaterials;
                     if (retry) retryMaterials = true;
-                    const progress = after < before || goalRemaining === 0;
+                    const progress = after < before || goalRemaining === 0 || (source.relatedProgress?.() ?? 0) > relatedBefore;
                     if (!progress) {
                         if (consumed) failure = { reason: 'materials-consumed', message: failure?.message ?? 'Smelting consumed ore without producing the bar.' };
                         failure ??= source.id === 'bank'
                             ? { reason: 'bank-shortage', message: 'Bank visit did not reduce the shortage.' }
                             : { reason: 'no-progress', message: 'No required change observed' };
-                        if (!retry) failed.set(attemptKey, failure);
+                        if (!retry) failed.set(attemptKey, { ...failure, retryState: source.retryState });
                     }
                     const outcome = goalRemaining === 0 || after === 0 ? 'satisfied' : progress ? 'partial' : retry ? 'retry' : 'blocked';
                     const reason = goalRemaining === 0 ? 'goal-satisfied' : after === 0 ? 'requirement-satisfied'
