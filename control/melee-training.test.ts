@@ -2,8 +2,9 @@ import { expect, test } from 'bun:test';
 import type { ScriptContext } from '../sdk/runner';
 import type { BankItem, BotWorldState, CombatStyleState, GroundItem, InventoryItem, NearbyLoc, NearbyNpc, SkillState } from '../sdk/types';
 import { nextWork, parseSteps } from './dashboard-plan';
+import { planCatalog } from './dashboard-task-catalog';
 import { taskEnvironment } from './dashboard-worker-policy';
-import { meleeEquipmentUpgrades, meleeWeaponScore, rangedLoadouts, rangedTrainingStyle, stackableLoot } from './melee-equipment';
+import { meleeEquipmentUpgrades, meleeWeaponScore, rangedEquipment, rangedLoadouts, rangedTrainingStyle, stackableLoot } from './melee-equipment';
 import { planDruidSpawn, trackChaosDruidRespawns, type DruidRespawn } from './tasks/chaos-druid-respawns';
 import { tileDistance, towerFloor, towerRoute } from './tasks/chaos-druid-tower';
 import { killChaosDruids } from './tasks/kill-chaos-druids';
@@ -22,6 +23,52 @@ test('Hill Giants uses its existing task for a Ranged goal or timed Ranged confi
     expect(target?.finish).toEqual({ type: 'level', skill: 'Ranged', level: 40 });
     expect(taskEnvironment('Ranged').RS_ACTIVITY_SKILL).toBe('Ranged');
     expect(taskEnvironment(undefined, undefined, timed?.options).RS_ACTIVITY_RANGED_TRAINING).toBe('1');
+});
+
+test('the combat dashboard persists blocked ammo and supports an explicit empty list', () => {
+    const task = 'train-hill-giants';
+    const finish = { type: 'level', skill: 'Ranged', level: 40 };
+    expect(planCatalog.find(activity => activity.id === task)?.options).toContainEqual(expect.objectContaining({
+        id: 'blockedRangedAmmo', defaults: ['rune-arrow'],
+    }));
+    const [custom, unblocked] = parseSteps([
+        { task, finish, options: { blockedRangedAmmo: ['rune-dart', 'rune-arrow'] } },
+        { task, finish, options: { blockedRangedAmmo: [] } },
+    ]);
+    expect(taskEnvironment('Ranged', undefined, custom?.options).RS_ACTIVITY_BLOCKED_RANGED_AMMO)
+        .toBe('["rune-arrow","rune-dart"]');
+    expect(taskEnvironment('Ranged', undefined, unblocked?.options).RS_ACTIVITY_BLOCKED_RANGED_AMMO).toBe('[]');
+    expect(() => parseSteps([{ task, finish, options: { blockedRangedAmmo: ['bone-spear'] } }]))
+        .toThrow('Choose a valid option value');
+});
+
+test('the ranged loadout excludes regular and poisoned rune arrows by default and honors custom blocks', () => {
+    const items = [
+        { id: 857, name: 'Yew shortbow', count: 1 },
+        { id: 882, name: 'Bronze arrow', count: 50 },
+        { id: 892, name: 'Rune arrow', count: 50 },
+        { id: 893, name: 'Rune arrow(p)', count: 50 },
+        { id: 2540, name: 'Rune fire arrows', count: 10 },
+        { id: 806, name: 'Bronze dart', count: 20 },
+    ];
+    expect(rangedLoadouts(items, 40).map(kit => kit.ammo.id).sort()).toEqual([806, 882]);
+    expect(rangedLoadouts(items, 40, ['bronze-dart', 'rune-arrow']).map(kit => kit.ammo.id)).toEqual([882]);
+    expect(rangedLoadouts(items, 40, []).map(kit => kit.ammo.id)).toEqual(expect.arrayContaining([892, 893, 2540]));
+});
+
+test('blocked worn ammo is ineligible and cannot displace compatible banked arrows', () => {
+    const equipment = [
+        { id: 857, name: 'Yew shortbow', count: 1, slot: 3 },
+        { id: 892, name: 'Rune arrows', count: 50, slot: 13 },
+    ];
+    const inventory: InventoryItem[] = [];
+    const context = {
+        sdk: { getSkill: () => ({ baseLevel: 40 }), getInventory: () => inventory, getEquipment: () => equipment },
+    } as unknown as ScriptContext;
+    const equipmentSelection = rangedEquipment(context);
+    expect(equipmentSelection.projectile()).toBeUndefined();
+    expect(equipmentSelection.loadout([{ id: 882, name: 'Bronze arrow', count: 25 }])?.ammo.id).toBe(882);
+    expect(equipmentSelection.upgrade({ id: 893, name: 'Rune arrow(p)', count: 12 })).toBe(false);
 });
 
 test('Ranged gear matches arrows to the bow and rejects unusable upgrades', () => {

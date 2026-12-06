@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { countItems } from '../sdk/action-quantity';
 import type { ScriptContext } from '../sdk/runner';
 import type { BankItem, CombatStyleState } from '../sdk/types';
+import { defaultBlockedRangedAmmo, rangedAmmoKey } from './ranged-training-ammo';
 
 const itemPages = new Map<string, string>();
 
@@ -153,10 +154,11 @@ function weaponFamily(name: string) {
     if (/\b(?:dart|knife|javelin|thrownaxe)(?:\(p\))?$/i.test(name)) return 'thrown';
 }
 
-export function rangedLoadouts(items: readonly RangedItem[], level: number): RangedLoadout[] {
+export function rangedLoadouts(items: readonly RangedItem[], level: number, blockedAmmo: readonly string[] = defaultBlockedRangedAmmo): RangedLoadout[] {
+    const blocked = new Set(blockedAmmo);
     const stock = new Map<number, RangedItem>();
     for (const item of items) {
-        if (item.count <= 0) continue;
+        if (item.count <= 0 || blocked.has(rangedAmmoKey(item.name))) continue;
         stock.set(item.id, { ...item, count: item.count + (stock.get(item.id)?.count ?? 0) });
     }
     const ammo = [...stock.values()].flatMap(item => {
@@ -188,17 +190,17 @@ export function rangedTrainingStyle(combat: CombatStyleState | undefined) {
     return styles?.find(style => style.type === 'Rapid') ?? styles?.[0];
 }
 
-export function rangedEquipment({ sdk, bot }: ScriptContext) {
+export function rangedEquipment({ sdk, bot }: ScriptContext, blockedAmmo: readonly string[] = defaultBlockedRangedAmmo) {
     const level = () => sdk.getSkill('Ranged')?.baseLevel ?? 0;
     const equipped = () => sdk.getEquipment().filter(item => item.slot === weaponSlot || item.slot === ammoSlot);
     const usable = () => sdk.getInventory().filter(item => item.optionsWithIndex.some(option => equipmentOption.test(option.text)));
     const held = () => [...equipped(), ...usable()];
-    const loadout = (bank: readonly RangedItem[] = []) => rangedLoadouts([...held(), ...bank], level())[0];
-    const projectile = () => rangedLoadouts(equipped(), level())[0]?.ammo;
+    const loadout = (bank: readonly RangedItem[] = []) => rangedLoadouts([...held(), ...bank], level(), blockedAmmo)[0];
+    const projectile = () => rangedLoadouts(equipped(), level(), blockedAmmo)[0]?.ammo;
 
     function upgrade(item: RangedItem) {
         const current = loadout();
-        return rangedLoadouts([...held(), item], level()).some(candidate =>
+        return rangedLoadouts([...held(), item], level(), blockedAmmo).some(candidate =>
             (candidate.weapon.id === item.id || candidate.ammo.id === item.id) && candidate.score > (current?.score ?? 0));
     }
 

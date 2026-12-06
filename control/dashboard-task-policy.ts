@@ -9,6 +9,7 @@ export function taskEnvironment(skill?: string, bankTarget?: number, options?: A
     return {
         RS_ACTIVITY_MELEE_GOAL: meleeGoal ? JSON.stringify(meleeGoal) : '',
         RS_ACTIVITY_RANGED_TRAINING: options?.rangedTraining ? '1' : '',
+        RS_ACTIVITY_BLOCKED_RANGED_AMMO: options?.blockedRangedAmmo ? JSON.stringify(options.blockedRangedAmmo) : '',
         RS_ACTIVITY_SKILL: skill ?? '',
         RS_ACTIVITY_BANK_TARGET: bankTarget === undefined ? '' : String(bankTarget),
         RS_ACTIVITY_PICKPOCKET_BANKING: options?.banking ? '1' : '',

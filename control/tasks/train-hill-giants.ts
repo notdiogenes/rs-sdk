@@ -45,7 +45,8 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
     const { sdk, bot } = context;
     await sdk.waitForReady();
     const equipment = meleeEquipmentUpgrades(context, rangedTraining);
-    const ranged = rangedTraining ? rangedEquipment(context) : undefined;
+    const ranged = rangedTraining ? rangedEquipment(context, process.env.RS_ACTIVITY_BLOCKED_RANGED_AMMO
+        ? JSON.parse(process.env.RS_ACTIVITY_BLOCKED_RANGED_AMMO) : undefined) : undefined;
     const food = meleeFood(context);
     const count = (id: number) => countItems(sdk.getInventory(), id);
     const player = () => {
@@ -161,7 +162,7 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
         if (!ranged) return;
         const stock = sdk.getBankItems();
         const kit = ranged.loadout(stock);
-        if (!kit) throw new Error('Hill Giant Ranged training needs throwing weapons or a ranged weapon with compatible ammo.');
+        if (!kit) throw new Error('Hill Giant Ranged training needs a weapon and usable ammo. Check the bank and Blocked ammo settings.');
         const weapon = stock.find(item => item.id === kit.weapon.id);
         if (!kit.thrown && weapon && !sdk.getEquipment().some(item => item.slot === 3 && item.id === weapon.id)) {
             requireSuccess(await bot.withdrawItem(weapon, 1, { asNote: false }));

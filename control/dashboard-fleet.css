@@ -492,6 +492,10 @@ dialog h3{margin-top:12px}
 .plan-melee-levels>label{flex:1 1 6rem}
 .plan-option{display:flex;align-items:center;gap:8px;width:fit-content;margin-top:8px;padding:4px 0;cursor:pointer}
 .plan-option input{flex:none;margin:0;accent-color:var(--green)}
+.plan-blocked-ammo{margin:8px 0 0;padding:8px;border:1px solid var(--line);min-width:0}
+.plan-ammo-list,.plan-ammo-entry,.plan-ammo-controls{display:flex;gap:6px;flex-wrap:wrap}
+.plan-ammo-entry{align-items:center;border:1px solid var(--line);padding:2px 6px}
+.plan-ammo-controls{align-items:end;margin-top:6px}
 .plan-order,.plan-toolbar,.plan-toolbar-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .plan-toolbar{border-top:1px solid var(--line);background:#211f1b}
 .plan-toolbar-actions{margin-left:auto;justify-content:flex-end}

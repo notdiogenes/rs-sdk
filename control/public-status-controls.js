@@ -3067,8 +3067,13 @@
         return entry ? displayActivityLabel(entry) : id === 'skip-tutorial' ? 'Skip Tutorial Island' : id;
     };
     const checkboxOptionsFor = (task, finish) => (metaFor(task)?.options ?? []).filter(option => option.type === 'checkbox' &&
-        (option.id !== 'finishOnEssenceExhausted' || finish?.type !== 'essence-exhausted'));
+        (option.id !== 'finishOnEssenceExhausted' || finish?.type !== 'essence-exhausted') &&
+        (option.id !== 'rangedTraining' || !finish || finish.type === 'minutes' || finish.type === 'forever'));
     const playerOptionsFor = task => (metaFor(task)?.options ?? []).filter(option => option.type === 'player');
+    const ammoOptionFor = task => metaFor(task)?.options?.find(option => option.id === 'blockedRangedAmmo' && option.type === 'multiple');
+    const isRangedStep = step => step.finish.type === 'level' ? step.finish.skill === 'Ranged'
+        : (step.finish.type === 'minutes' || step.finish.type === 'forever') && step.options?.rangedTraining === true;
+    const blockedAmmoFor = (step, option) => step.options?.[option.id] ?? option.defaults;
     const questChoices = () => planCatalog.filter(entry => entry.category === 'Quests');
     const draftCurrentIndex = () => planEditBase.index - removedCompletedIndexes.length;
     const canEditCompletePlan = () => planCanRemoveCompleted && planState?.status === 'complete' && planState.steps.length > 0;
@@ -3121,6 +3126,54 @@
         input.value = Number.isFinite(value) ? String(value) : '';
         input.addEventListener('input', () => change(input.valueAsNumber));
         return input;
+    }
+
+    function renderBlockedAmmo(step, option) {
+        const section = node('fieldset', '', 'plan-blocked-ammo');
+        const list = node('div', '', 'plan-ammo-list');
+        const select = planSelect([['', 'Choose ammo'], ...option.choices.map(({ value, label }) => [value, label])], '', () => {
+            add.disabled = !select.value;
+        });
+        const add = planButton('Block', () => {
+            if (!select.value) return;
+            save([...blockedAmmoFor(step, option), select.value]);
+            select.focus();
+        });
+        const controls = node('div', '', 'plan-ammo-controls');
+        controls.append(planField('Ammo to block', select), add);
+        section.append(node('legend', option.label), list, controls);
+
+        function save(values) {
+            const selected = option.choices.filter(choice => values.includes(choice.value)).map(choice => choice.value);
+            if (selected.length === option.defaults.length && selected.every(value => option.defaults.includes(value))) {
+                if (step.options) {
+                    delete step.options[option.id];
+                    if (!Object.keys(step.options).length) step.options = undefined;
+                }
+            } else (step.options ??= {})[option.id] = selected;
+            refresh();
+            renderPlanActions();
+        }
+
+        function refresh() {
+            const selected = blockedAmmoFor(step, option);
+            for (const choice of select.options) choice.disabled = selected.includes(choice.value);
+            select.value = '';
+            add.disabled = true;
+            list.replaceChildren(...option.choices.filter(choice => selected.includes(choice.value)).map(choice => {
+                const entry = node('div', '', 'plan-ammo-entry');
+                const remove = planButton('Allow', () => {
+                    save(selected.filter(value => value !== choice.value));
+                    select.focus();
+                }, `Allow ${choice.label.toLowerCase()}`);
+                entry.append(node('span', choice.label), remove);
+                return entry;
+            }));
+        }
+
+        refresh();
+        section.hidden = !isRangedStep(step);
+        return section;
     }
 
     const finishNames = {
@@ -3327,6 +3380,9 @@
         layout.hidden = step !== expandedPlanStep;
         row.append(layout);
         if (!meta) return row;
+        const ammoOption = ammoOptionFor(step.task);
+        const ammo = ammoOption && renderBlockedAmmo(step, ammoOption);
+        const showAmmo = () => { if (ammo) ammo.hidden = !isRangedStep(step); };
         for (const option of checkboxOptionsFor(step.task, step.finish)) {
             const input = node('input');
             input.type = 'checkbox';
@@ -3337,6 +3393,7 @@
                     delete step.options[option.id];
                     if (!Object.keys(step.options).length) step.options = undefined;
                 }
+                showAmmo();
             });
             const field = node('label', '', 'plan-option');
             field.append(input, option.label);
@@ -3401,7 +3458,10 @@
             } else if (step.finish.type === 'minutes') {
                 stopRow.append(planField('Minutes', planNumber(step.finish.minutes, 1, 10080, value => { step.finish.minutes = value; })));
             } else if (step.finish.type === 'level') {
-                stopRow.append(planField('Skill', planSelect((meta.trains ?? []).map(skill => [skill, skill]), step.finish.skill, skill => { step.finish.skill = skill; })),
+                stopRow.append(planField('Skill', planSelect((meta.trains ?? []).map(skill => [skill, skill]), step.finish.skill, skill => {
+                    step.finish.skill = skill;
+                    showAmmo();
+                })),
                     planField('Target level', planNumber(step.finish.level, 1, 99, value => { step.finish.level = value; })));
             } else if (step.finish.type === 'bank-stock') {
                 const item = bankItem(meta);
@@ -3422,6 +3482,7 @@
         } else if (meta.usage === 'once') {
             panel.append(node('p', 'Finishes when the Quest Journal confirms completion.', 'plan-quantity-hint'));
         }
+        if (ammo) panel.append(ammo);
         panel.addEventListener('input', () => { summary.textContent = finishLabel(step.finish, bankItem(meta)); });
         panel.addEventListener('change', () => { summary.textContent = finishLabel(step.finish, bankItem(meta)); });
         const requirements = node('details', '', 'plan-requirements');
@@ -3476,7 +3537,9 @@
             bankTarget(oldStep.finish) !== bankTarget(nextStep.finish)) {
             return 'Saving this change may stop the current task and start a different activity.';
         }
-        if (checkboxOptionsFor(nextStep.task).some(({ id }) => id !== 'finishOnEssenceExhausted' &&
+        const ammo = ammoOptionFor(nextStep.task);
+        if ((ammo && isRangedStep(nextStep) && JSON.stringify(blockedAmmoFor(oldStep, ammo)) !== JSON.stringify(blockedAmmoFor(nextStep, ammo))) ||
+            checkboxOptionsFor(nextStep.task).some(({ id }) => id !== 'finishOnEssenceExhausted' &&
             (oldStep.options?.[id] === true) !== (nextStep.options?.[id] === true)) ||
             playerOptionsFor(nextStep.task).some(({ id }) => oldStep.options?.[id] !== nextStep.options?.[id])) {
             return 'Saving this change may restart the current activity with the new options.';
@@ -3563,6 +3626,11 @@
                 }
                 for (const option of playerOptionsFor(step.task)) {
                     if (step.options?.[option.id]) row.append(node('small', `${option.label} · ${step.options[option.id]}`));
+                }
+                const ammo = ammoOptionFor(step.task);
+                if (ammo && isRangedStep(step)) {
+                    const blocked = ammo.choices.filter(choice => blockedAmmoFor(step, ammo).includes(choice.value)).map(choice => choice.label);
+                    if (blocked.length) row.append(node('small', `${ammo.label} · ${blocked.join(', ')}`));
                 }
             }
             if (editing !== 'new') {

@@ -1,6 +1,7 @@
 import { meleeStylePreferences, meleeTargetSkills, type MeleeGoal } from './melee-training';
 import { miningResources, miningSelection, type MiningTask } from './mining-routes';
 import { hostedBotName } from './hosted-bot';
+import { defaultBlockedRangedAmmo, rangedAmmoChoices } from './ranged-training-ammo';
 
 export const trainingSkills = ['Hitpoints', 'Thieving', 'Attack', 'Strength', 'Defence', 'Ranged', 'Runecraft', 'Mining', 'Fishing', 'Cooking', 'Agility', 'Fletching', 'Smithing'] as const;
 export type TrainingSkill = typeof trainingSkills[number];
@@ -19,8 +20,10 @@ export type Requirement =
 
 type CheckboxOption = 'banking' | 'finishOnEssenceExhausted' | 'arravBlackArm' | 'rangedTraining';
 type ActivityOption = { id: CheckboxOption; type: 'checkbox'; label: string }
-    | { id: 'arravPartner'; type: 'player'; label: string };
-export type ActivityOptions = Partial<Record<CheckboxOption, true>> & { arravPartner?: string };
+    | { id: 'arravPartner'; type: 'player'; label: string }
+    | { id: 'blockedRangedAmmo'; type: 'multiple'; label: string;
+        choices: readonly { value: string; label: string }[]; defaults: readonly string[] };
+export type ActivityOptions = Partial<Record<CheckboxOption, true>> & { arravPartner?: string; blockedRangedAmmo?: string[] };
 export type ActivitySettingsContract = {
     settingsVersion?: number;
     /** Each migration preserves behavior when moving from its key to the next settings version. */
@@ -227,7 +230,10 @@ export const activityCatalog = {
         label: 'Train combat on Hill Giants', category: 'Combat', usage: 'repeatable', script: 'train-hill-giants.ts',
         finishModes: ['minutes', 'level', 'melee-levels', 'forever'],
         requirements: [level('Hitpoints', 15)], trains: ['Attack', 'Strength', 'Defence', 'Ranged'],
-        options: [{ id: 'rangedTraining', type: 'checkbox', label: 'Use Ranged for timed or indefinite training' }],
+        options: [
+            { id: 'rangedTraining', type: 'checkbox', label: 'Use Ranged for timed or indefinite training' },
+            { id: 'blockedRangedAmmo', type: 'multiple', label: 'Blocked ammo', choices: rangedAmmoChoices, defaults: defaultBlockedRangedAmmo },
+        ],
     },
     'kill-chaos-druids': {
         label: 'Kill Chaos druids in Ardougne', category: 'Combat', usage: 'repeatable', script: 'kill-chaos-druids.ts',
@@ -273,6 +279,9 @@ export function activityOptionsFor(task: ActivityId, values?: Readonly<Record<st
         const value = values?.[option.id];
         if (option.type === 'checkbox' && value === true) enabled[option.id] = true;
         if (option.type === 'player' && typeof value === 'string' && hostedBotName.test(value.trim())) enabled[option.id] = value.trim();
+        if (option.type === 'multiple' && Array.isArray(value)) {
+            enabled[option.id] = option.choices.filter(choice => value.includes(choice.value)).map(choice => choice.value);
+        }
     }
     return Object.keys(enabled).length ? enabled : undefined;
 }
@@ -285,7 +294,11 @@ export function parseActivityOptions(task: ActivityId, value: unknown): Activity
     for (const [id, enabled] of Object.entries(values)) {
         const option = options?.find(entry => entry.id === id);
         if (!option) throw new Error(`Choose a valid option for this activity. "${id}" is unavailable.`);
-        if (option.type === 'player' ? typeof enabled !== 'string' || !hostedBotName.test(enabled.trim()) : typeof enabled !== 'boolean') {
+        const valid = option.type === 'multiple'
+            ? Array.isArray(enabled) && enabled.length <= option.choices.length &&
+                enabled.every(value => option.choices.some(choice => choice.value === value))
+            : option.type === 'player' ? typeof enabled === 'string' && hostedBotName.test(enabled.trim()) : typeof enabled === 'boolean';
+        if (!valid) {
             throw new Error(`Choose a valid option value for "${id}".`);
         }
     }
