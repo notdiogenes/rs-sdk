@@ -1,4 +1,7 @@
 import { auditEnabled, auditEvent, auditFeedback, auditFrame } from '../../../sdk/audit-trace';
+import { throwIfExecutionAborted } from '../../../sdk/execution-context';
+import type { InventoryItem } from '../../../sdk/types';
+import { fleetBanks } from '../../bank-locations';
 import { sameWalkingRegion } from '../../../sdk/travel-route';
 import type { ScriptContext } from '../../../sdk/runner';
 import { reportTaskActivity } from '../../dashboard-task-activity';
@@ -221,10 +224,57 @@ export type QuestStepSupplies = QuestBankVisit & {
     slots?: number;
     keep?: RegExp;
     withdraw?: readonly QuestWithdrawal[];
-    bank?: readonly [number, number];
+    bank?: readonly [number, number] | 'nearest';
     beforeBank?: () => Promise<void>;
     withdrawAny?: boolean;
 };
+
+export async function openNearestQuestBank(ctx: QuestContext) {
+    const { bot, sdk } = ctx;
+    const start = sdk.getState()?.player;
+    if (!start || start.isDead) throw new Error('No living player available to find a bank.');
+    if (sdk.isBankOpen()) return;
+
+    async function open() {
+        const result = await bot.openBank();
+        const actual = sdk.isBankOpen();
+        auditEvent('check', 'quest-open-bank', { result, actual });
+        if (!actual) throw new Error(result.message);
+    }
+
+    const distance = ({ x, z }: { x: number; z: number }) =>
+        Math.max(Math.abs(x - start.worldX), Math.abs(z - start.worldZ));
+    const candidates = [...fleetBanks].sort((a, b) => distance(a) - distance(b));
+    for (const bank of [undefined, ...candidates]) {
+        throwIfExecutionAborted();
+        try {
+            if (bank) {
+                auditEvent('decision', 'quest-bank-candidate', { bank });
+                await travel(ctx, bank.x, bank.z, 3);
+            }
+            await open();
+            return;
+        } catch (error) {
+            throwIfExecutionAborted();
+            const player = sdk.getState()?.player;
+            if (!player || player.isDead || player.lifeId !== start.lifeId) throw error;
+            auditEvent('setback', 'quest-bank-unavailable', { bank, message: String(error) });
+        }
+    }
+    throw new Error('Could not open a nearby bank or reach a known bank.');
+}
+
+export async function makeQuestBankSpace({ bot, sdk }: QuestContext, slots: number,
+    keep?: RegExp, protect = (_item: InventoryItem) => false) {
+    const free = () => 28 - sdk.getInventory().length;
+    while (free() < slots) {
+        const item = sdk.getInventory().findLast(entry => !keep?.test(entry.name) && !protect(entry));
+        if (!item) throw new Error(`Need ${slots} free inventory slots for this quest step; the carried quest items fill the backpack`);
+        const before = free();
+        const deposited = await bot.depositItem(item, item.count);
+        if (!deposited.success || free() <= before) throw new Error(`Could not free a slot by banking ${item.name}`);
+    }
+}
 
 export async function prepareQuestStep(ctx: QuestContext, {
     slots = 0, keep, withdraw = [], bank = [3092, 3243], beforeBank, withdrawAny = false,
@@ -247,18 +297,14 @@ export async function prepareQuestStep(ctx: QuestContext, {
     auditEvent('check', 'quest-bank-loadout', { outcome: 'needed', bank, requiredSlots, missing });
     questLog('banking-quest-loadout');
     await beforeBank?.();
-    await travel(ctx, bank[0], bank[1]);
-    const opened = await bot.openBank();
-    if (!opened.success) throw new Error(opened.message);
+    if (bank === 'nearest') await openNearestQuestBank(ctx);
+    else {
+        await travel(ctx, bank[0], bank[1]);
+        const opened = await bot.openBank();
+        if (!opened.success) throw new Error(opened.message);
+    }
     try {
-        while (freeSlots() < requiredSlots) {
-            const item = sdk.getInventory().findLast(entry => !keep?.test(entry.name) &&
-                !withdraw.some(supply => matches(supply, entry)));
-            if (!item) throw new Error(`Need ${requiredSlots} free inventory slots for this quest step; the carried quest items fill the backpack`);
-            const before = freeSlots();
-            const deposited = await bot.depositItem(item, item.count);
-            if (!deposited.success || freeSlots() <= before) throw new Error(`Could not free a slot by banking ${item.name}`);
-        }
+        await makeQuestBankSpace(ctx, requiredSlots, keep, item => withdraw.some(supply => matches(supply, item)));
         const planned = selectWithdrawals?.(sdk.getBankItems());
         if (planned) auditEvent('decision', 'quest-bank-withdrawals', { bank, supplies: planned });
         for (const item of planned ?? missing) {

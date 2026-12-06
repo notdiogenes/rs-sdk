@@ -2,11 +2,12 @@ import { expect, test } from 'bun:test';
 import { BotActions } from '../../../sdk/actions';
 import { BotSDK } from '../../../sdk/index';
 import type { BotWorldState } from '../../../sdk/types';
+import { bankLocations } from '../../bank-locations';
 import { returnFromCrandor } from './dragon-slayer-return';
 import { collectSnapeGrass, crossBravekDoor, crossElenaCell, leaveRehnisonUpperFloor } from './plague-city';
 import { visitDuke } from './rune-mysteries';
 import { enterGnomeStronghold, leaveGnomeStronghold } from '../gnome-stronghold';
-import { continueDialog, groundItem, lootFromNpc, talk, talkAt, type QuestContext } from './shared';
+import { continueDialog, groundItem, lootFromNpc, openNearestQuestBank, talk, talkAt, type QuestContext } from './shared';
 
 function dialogue(pages: string[]) {
     let clicks = 0;
@@ -21,6 +22,35 @@ function dialogue(pages: string[]) {
 }
 
 const continuePage = 'Click here to continue';
+
+test('quest banking tries the local Varrock bank and falls back after an exhausted route search', async () => {
+    const west = bankLocations.west;
+    const east = bankLocations.east;
+    let player = { worldX: 3188, worldZ: 3423, level: 0, lifeId: 1, isDead: false };
+    let isOpen = false;
+    const routes: [number, number][] = [];
+    const ctx = {
+        sdk: { getState: () => ({ player }), isBankOpen: () => isOpen },
+        bot: {
+            openBank: async () => {
+                isOpen = player.worldX === east.x && player.worldZ === east.z;
+                return { success: isOpen, message: isOpen ? 'Bank opened' : 'No bank nearby' };
+            },
+            travelTo: async ({ x, z }: { x: number; z: number }) => {
+                routes.push([x, z]);
+                if (x === west.x && z === west.z) {
+                    return { success: false, reason: 'search_budget_exhausted', message: 'Route search reached its budget.' };
+                }
+                player = { ...player, worldX: x, worldZ: z };
+                return { success: true, message: 'Arrived' };
+            },
+        },
+    } as unknown as QuestContext;
+
+    await openNearestQuestBank(ctx);
+    expect(isOpen).toBe(true);
+    expect(routes).toEqual([[west.x, west.z], [east.x, east.z]]);
+});
 
 test('quest dialogue reacquires the NPC after an interaction fails to open', async () => {
     let lookups = 0;
