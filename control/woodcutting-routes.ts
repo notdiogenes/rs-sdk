@@ -1,12 +1,12 @@
 import { bankLocations, place, type NamedTile, type Tile } from './bank-locations';
 
 export const woodcuttingTrees = {
-    normal: { label: 'Normal', level: 1, log: 1511, locs: [1276, 1277, 1278, 1279, 1280] },
-    oak: { label: 'Oak', level: 15, log: 1521, locs: [1281] },
-    willow: { label: 'Willow', level: 30, log: 1519, locs: [1308] },
-    maple: { label: 'Maple', level: 45, log: 1517, locs: [1307] },
-    yew: { label: 'Yew', level: 60, log: 1515, locs: [1309] },
-    magic: { label: 'Magic', level: 75, log: 1513, locs: [1306] },
+    normal: { label: 'Normal', level: 1, log: 1511, locs: [1276, 1277, 1278, 1279, 1280], stumps: [1342, 1343, 1345], size: 2 },
+    oak: { label: 'Oak', level: 15, log: 1521, locs: [1281], stumps: [1355], size: 3 },
+    willow: { label: 'Willow', level: 30, log: 1519, locs: [1308], stumps: [1344], size: 2 },
+    maple: { label: 'Maple', level: 45, log: 1517, locs: [1307], stumps: [1344], size: 2 },
+    yew: { label: 'Yew', level: 60, log: 1515, locs: [1309], stumps: [1357], size: 3 },
+    magic: { label: 'Magic', level: 75, log: 1513, locs: [1306], stumps: [1342], size: 2 },
 } as const;
 
 export type WoodcuttingTree = keyof typeof woodcuttingTrees;
@@ -17,7 +17,6 @@ type Grove = { trees: number; grove: NamedTile; bank: NamedTile & { stairs?: Til
 
 const { ardougne, draynor, east, seers, west, yanille } = bankLocations;
 const catherby = place('Catherby Bank', 2809, 3441);
-const edgeville = place('Edgeville Bank', 3094, 3493);
 const faladorWest = place('Falador West Bank', 2946, 3368);
 export const gnomeWoodcuttingBank = {
     ...place('Tree Gnome Stronghold bank', 2445, 3424),
@@ -58,9 +57,6 @@ const groves: Record<WoodcuttingTree, readonly Grove[]> = {
     yew: [
         { grove: place('Seers’ Village cemetery', 2708, 3467), trees: 3, bank: seers },
         { grove: place('Catherby west', 2762, 3430), trees: 7, bank: catherby },
-        { grove: place('Edgeville ruins', 3088, 3483), trees: 1, bank: edgeville },
-        { grove: place('Tree Gnome Stronghold southwest', 2435, 3432), trees: 3, bank: gnomeWoodcuttingBank },
-        { grove: place('Varrock Palace north', 3205, 3497), trees: 2, bank: west },
     ],
     magic: [
         { grove: place('Sorcerer’s Tower', 2693, 3426), trees: 3, bank: seers },
