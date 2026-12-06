@@ -17,7 +17,6 @@ type Grove = { trees: number; grove: NamedTile; bank: NamedTile & { stairs?: Til
 
 const { ardougne, draynor, east, seers, west, yanille } = bankLocations;
 const catherby = place('Catherby Bank', 2809, 3441);
-const edgeville = place('Edgeville Bank', 3094, 3493);
 const faladorWest = place('Falador West Bank', 2946, 3368);
 export const gnomeWoodcuttingBank = {
     ...place('Tree Gnome Stronghold bank', 2445, 3424),
@@ -58,9 +57,6 @@ const groves: Record<WoodcuttingTree, readonly Grove[]> = {
     yew: [
         { grove: place('Seers’ Village cemetery', 2708, 3467), trees: 3, bank: seers },
         { grove: place('Catherby west', 2762, 3430), trees: 7, bank: catherby },
-        { grove: place('Edgeville ruins', 3088, 3483), trees: 1, bank: edgeville },
-        { grove: place('Tree Gnome Stronghold southwest', 2435, 3432), trees: 3, bank: gnomeWoodcuttingBank },
-        { grove: place('Varrock Palace north', 3205, 3497), trees: 2, bank: west },
     ],
     magic: [
         { grove: place('Sorcerer’s Tower', 2693, 3426), trees: 3, bank: seers },

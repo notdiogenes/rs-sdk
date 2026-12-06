@@ -6,13 +6,19 @@ import { rankWoodcuttingGroves, woodcuttingTrees, type WoodcuttingMode } from '.
 
 const origin = { x: 2725, z: 3493 };
 
-test('Woodcutting ranks at least four distinct groves per tree and considers bank proximity only in bank mode', () => {
+test('Woodcutting ranks at least four distinct groves for other trees and considers bank proximity only in bank mode', () => {
     for (const tree of Object.keys(woodcuttingTrees) as (keyof typeof woodcuttingTrees)[]) {
+        if (tree === 'yew') continue;
         const ranked = rankWoodcuttingGroves(tree, 'bank', origin);
         expect(new Set(ranked.map(site => site.grove.name)).size).toBeGreaterThanOrEqual(4);
     }
     expect(rankWoodcuttingGroves('maple', 'bank', { x: 2678, z: 3543 })[0]?.grove.name).toBe('Seers’ Village bank maples');
     expect(rankWoodcuttingGroves('maple', 'drop', { x: 2678, z: 3543 })[0]?.grove.name).toBe('Sinclair woods west');
+});
+
+test.each(['bank', 'drop'] as const)('Yew groves stay within Seers’ Village and Catherby in %s mode', mode => {
+    expect(rankWoodcuttingGroves('yew', mode, { x: 3094, z: 3493 }).map(site => site.grove.name).sort())
+        .toEqual(['Catherby west', 'Seers’ Village cemetery']);
 });
 
 function fixture(tree: 'magic' | 'yew', mode: WoodcuttingMode,
