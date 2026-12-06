@@ -114,7 +114,7 @@ jobs:
           curl --fail --silent --show-error --retry 60 --retry-connrefused --retry-delay 1 \
             --max-time 2 http://127.0.0.1:8890/api/version >/dev/null
           LITE_TEST_ORIGIN=http://127.0.0.1:8890 LITE_TEST_CACHE="$RUNNER_TEMP/lite-test-cache" bun run check
-          bun test control/tasks/quests/shared.test.ts control/tasks/quests/prince-ali-joe.test.ts control/tasks/quests/troll-stronghold-pass.test.ts control/tasks/quests/plague-city-approach.test.ts
+          bun test control/woodcutting-training.test.ts control/tasks/quests/artisan-training.test.ts control/tasks/quests/shared.test.ts control/tasks/quests/prince-ali-joe.test.ts control/tasks/quests/troll-stronghold-pass.test.ts control/tasks/quests/plague-city-approach.test.ts
 
   pathfinder:
     runs-on: ubuntu-latest

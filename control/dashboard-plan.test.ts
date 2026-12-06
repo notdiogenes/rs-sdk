@@ -68,6 +68,27 @@ test.each([
     expect(nextWork(prerequisite!, state)).toMatchObject({ task: 'pickpocket-men', inserted: false });
 });
 
+test('woodcutting offers each tree in bank and drop modes and trains to the unlock in the selected mode', () => {
+    const entries = planCatalog.filter(entry => entry.category === 'Woodcutting');
+    const methods = ['Chop and bank', 'Chop and drop'];
+    expect(entries.map(entry => entry.selectors.map(selector => selector.value))).toEqual(
+        ['Automatic', 'Normal', 'Oak', 'Willow', 'Maple', 'Yew', 'Magic'].flatMap(tree => methods.map(method => [tree, method])),
+    );
+
+    const finish = { type: 'level', skill: 'Woodcutting', level: 76 } as const;
+    const state = world(15, 20);
+    const skill = { name: 'Woodcutting', baseLevel: 60, level: 60, experience: 273742 };
+    state.skills.push(skill);
+    for (const [task, prep] of [['chop-magic-bank', 'train-woodcutting'], ['chop-magic-drop', 'train-woodcutting-drop']] as const) {
+        skill.baseLevel = 60;
+        const [step] = parseSteps([{ task, finish }]);
+        expect(nextWork(step!, state)).toMatchObject({ task: prep, finish: { ...finish, level: 75 }, inserted: true });
+        skill.baseLevel = 75;
+        expect(nextWork(step!, state)).toMatchObject({ task, finish, inserted: false });
+        expect(() => parseSteps([{ task, finish: { ...finish, level: 75 } }])).toThrow('Woodcutting 76 or higher');
+    }
+});
+
 test('a Paladin activity uses Knights up to 70 Thieving and then targets Paladins', () => {
     const [step] = parseSteps([{ task: 'pickpocket-paladins', finish: { type: 'minutes', minutes: 45 } }]);
     expect(nextWork(step!, world(69, 50))?.task).toBe('pickpocket-knights');
@@ -242,7 +263,7 @@ test('the public catalog offers exactly the finish conditions accepted for each 
         const finishes: Record<Finish['type'], Finish> = {
             'melee-levels': { type: 'melee-levels', levels: { Attack: 50, Hitpoints: 60 }, style: 'Balanced' },
             complete: { type: 'complete' }, minutes: { type: 'minutes', minutes: 30 },
-            level: { type: 'level', skill: entry.trains?.[0] ?? 'Fishing', level: 40 },
+            level: { type: 'level', skill: entry.trains?.[0] ?? 'Fishing', level: Math.max(40, entry.minimumFinishLevel ?? 1) },
             'bank-stock': { type: 'bank-stock', quantity: 250 },
             'essence-exhausted': { type: 'essence-exhausted' }, forever: { type: 'forever' },
         };
