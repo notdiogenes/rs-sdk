@@ -32,8 +32,8 @@ test('the bow string source requests Crafting only when the string is missing', 
 });
 
 const names: Record<number, string> = {
-    64: 'Maple shortbow (u)', 68: 'Yew shortbow (u)', 857: 'Yew shortbow', 946: 'Knife', 995: 'Coins',
-    1351: 'Bronze axe', 1511: 'Logs', 1517: 'Maple logs', 1735: 'Shears', 1737: 'Wool',
+    50: 'Shortbow (u)', 64: 'Maple shortbow (u)', 68: 'Yew shortbow (u)', 857: 'Yew shortbow', 946: 'Knife', 995: 'Coins',
+    1351: 'Bronze axe', 1359: 'Rune axe', 1511: 'Logs', 1515: 'Yew logs', 1517: 'Maple logs', 1735: 'Shears', 1737: 'Wool',
     1759: 'Ball of wool', 1777: 'Bow string', 1779: 'Flax', 86: "Lucien's pendant",
 };
 
@@ -205,4 +205,57 @@ test.each(['bank', 'drop'] as const)('selected Maple shortbows use a full load a
     expect(run.deposits).toEqual(mode === 'bank' ? Array(27).fill(64) : []);
     expect(run.drops).toEqual(mode === 'drop' ? Array(27).fill(64) : []);
     expect(run.inventory.some(item => item.id === 946)).toBe(true);
+});
+
+function trackFletchingStart(ctx: QuestContext) {
+    const observed = { visits: 0, firstCut: undefined as number[] | undefined };
+    const open = ctx.bot.openBank.bind(ctx.bot);
+    const cut = ctx.sdk.sendUseItemOnItem.bind(ctx.sdk);
+    ctx.bot.openBank = (...args) => {
+        observed.visits++;
+        return open(...args);
+    };
+    ctx.sdk.sendUseItemOnItem = (...args) => {
+        observed.firstCut ??= ctx.sdk.getInventory().map(item => item.id);
+        return cut(...args);
+    };
+    return observed;
+}
+
+test.each(['bank', 'drop'] as const)('standalone Fletching banks surplus before its first cut in %s mode', async mode => {
+    const surplus = [86, 946, 995, 1351, 1515, 1779, 50];
+    const run = trainingFixture('Fletching', 12, 1, [946, 1359, 1511, ...surplus], {},
+        { label: 'Short Bow', item: 50, log: 1511 });
+
+    const observed = trackFletchingStart(run.ctx);
+    await createArtisanTrainer(run.ctx).trainFletching(13, { tree: 'normal', product: 'shortbow', mode });
+
+    expect(observed.firstCut?.sort((a, b) => a - b)).toEqual([946, 1359, 1511]);
+    expect(run.deposits.sort((a, b) => a - b)).toEqual(surplus.sort((a, b) => a - b));
+    expect(run.drops).toEqual([]);
+    expect(observed.visits).toBe(1);
+});
+
+test('standalone Fletching banks unrelated items, gets a knife, and fills the other 27 slots in one visit', async () => {
+    const run = trainingFixture('Fletching', 1, 1, [995, 86, 1779, 1515], { 946: 1, 1511: 40 });
+
+    const observed = trackFletchingStart(run.ctx);
+    await createArtisanTrainer(run.ctx).trainFletching(2, { tree: 'auto', product: 'auto', mode: 'bank' });
+
+    expect(run.withdrawn).toEqual([{ id: 946, amount: 1 }, { id: 1511, amount: 27 }]);
+    expect(observed.firstCut).toEqual([946, ...Array(27).fill(1511)]);
+    expect(observed.visits).toBe(1);
+});
+
+test('standalone Fletching deposits one log to make room for a missing knife in a full input load', async () => {
+    const run = trainingFixture('Fletching', 65, 1, Array(28).fill(1515), { 946: 1 },
+        { label: 'Yew Short Bow', item: 68, log: 1515 });
+
+    const observed = trackFletchingStart(run.ctx);
+    await createArtisanTrainer(run.ctx).trainFletching(66, { tree: 'yew', product: 'shortbow', mode: 'bank' });
+
+    expect(run.deposits).toEqual([1515]);
+    expect(run.withdrawn).toEqual([{ id: 946, amount: 1 }]);
+    expect(observed.firstCut).toHaveLength(28);
+    expect(observed.visits).toBe(1);
 });
