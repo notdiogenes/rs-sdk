@@ -121,7 +121,13 @@ async function crossDoor(ctx: QuestContext, stand: Tile, tile: Tile, id: number,
             if (arrived) return;
         }
     }
-    await walk(ctx, ...stand, interactFirst ? 2 : 0);
+    try {
+        await walk(ctx, ...stand, interactFirst ? 2 : 0);
+    } catch (error) {
+        throwIfExecutionAborted();
+        if (!landed()) throw error;
+        auditEvent('check', 'ikov-door-crossed-during-approach', { tile, id, destination, after: auditFrame(sdk.getState()) });
+    }
     if (landed()) return;
     for (let attempt = 1; attempt <= 3 && !landed(); attempt++) {
         const door = await findDoor(6);
@@ -201,7 +207,7 @@ async function leaveDarkRoom(ctx: QuestContext) {
     await transition(ctx, stairs, 96, () => player(ctx).worldZ >= 9792, approach);
 }
 
-async function leaveTemple(ctx: QuestContext) {
+export async function leaveTemple(ctx: QuestContext) {
     if (!inTemple(ctx)) return;
     await leaveTrapPit(ctx);
     if (guardianSide(ctx)) {
@@ -218,7 +224,7 @@ async function leaveTemple(ctx: QuestContext) {
     else if (player(ctx).worldZ <= 9802) await leaveIceCavern(ctx);
     if (player(ctx).worldZ >= 9871) await crossDoor(ctx, [2646, 9871], fireDoor, 93, [2646, 9870]);
     await leaveWarriorPassage(ctx);
-    if (player(ctx).worldZ >= 9815) await crossDoor(ctx, [2662, 9816], fearGate, 94, [2662, 9814]);
+    await leaveFearGate(ctx);
     await transition(ctx, [2677, 9805], 1755, () => player(ctx).worldZ < 6400);
 }
 
@@ -269,7 +275,7 @@ async function getBoots(ctx: QuestContext) {
     if (!has(ctx, wornBoots)) await equip(ctx, [boots], [wornBoots]);
 }
 
-async function repairSouthGate(ctx: QuestContext) {
+export async function repairSouthGate(ctx: QuestContext) {
     phase('bridge', 'Collect the lever across the bridge and repair the gate');
     if (!has(ctx, 83)) {
         await getBoots(ctx);
@@ -284,6 +290,8 @@ async function repairSouthGate(ctx: QuestContext) {
             if (!crossed) {
                 throw new Error(`The temple bridge did not carry the player across: ${step.message}`);
             }
+            // The bridge pauses the player after moving them onto the landing tile.
+            await ctx.sdk.waitForTicks();
         };
         if (player(ctx).worldZ === southGate[1]) {
             const step = await ctx.sdk.sendWalk(2662, 9808, false);
@@ -301,7 +309,7 @@ async function repairSouthGate(ctx: QuestContext) {
         await pickup(ctx, 83, [2637, 9819]);
         await crossBridge(false);
     }
-    if (player(ctx).worldZ >= 9815) await crossDoor(ctx, [2662, 9816], fearGate, 94, [2662, 9814]);
+    await leaveFearGate(ctx);
     const initial = await atLoc(ctx, bracket, [86, 87]);
     if (initial?.id === 86) {
         const lever = ctx.sdk.getInventory().find(item => item.id === 83);
@@ -325,7 +333,7 @@ async function leaveIceCavern(ctx: QuestContext) {
 
 async function goIceCavern(ctx: QuestContext) {
     if (inIceCavern(ctx)) return;
-    if (player(ctx).worldZ >= 9815) await crossDoor(ctx, [2662, 9816], fearGate, 94, [2662, 9814]);
+    await leaveFearGate(ctx);
     await walk(ctx, 2662, 9808, 0);
     const closed = () => ctx.sdk.getNearbyLocs().some(loc => loc.x === southGate[0] && loc.z === southGate[1] && loc.id === 89);
     if (closed()) {
@@ -336,6 +344,12 @@ async function goIceCavern(ctx: QuestContext) {
         if (closed()) await repairSouthGate(ctx);
     }
     await crossDoor(ctx, [2662, 9808], southGate, 89, [2662, 9802]);
+}
+
+async function leaveFearGate(ctx: QuestContext) {
+    if (player(ctx).worldZ >= fearGate[1]) {
+        await crossDoor(ctx, [2662, 9817], fearGate, 94, [2662, 9814], { interactFirst: true });
+    }
 }
 
 async function openFear(ctx: QuestContext) {
