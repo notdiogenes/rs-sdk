@@ -1,9 +1,10 @@
 import { auditEvent } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
+import { pickUpCombatProjectile, scanCombatProjectiles } from '../../combat-projectiles';
 import { nextRequirement, type RequirementSource } from '../../requirements';
 import { availableQuestTarget, questSkill } from './quest-combat';
 import { questPhase, travel, type QuestContext } from './shared';
-import { count, ensureIkovKnives, foodItem, ikovItems, throwingKnivesHeld, withdrawIkovTrainingKnives } from './temple-of-ikov-supplies';
+import { ensureIkovKnives, foodItem, ikovItems, throwingKnivesHeld, withdrawIkovTrainingKnives } from './temple-of-ikov-supplies';
 
 export const ikovWarriorRangedLevel = 40;
 const trainingStock = 100;
@@ -14,14 +15,11 @@ const chickenTypes = [41, 1017];
 const knives = ikovItems.throwingKnives;
 
 export async function recoverIkovProjectiles(ctx: QuestContext, ids: readonly number[], radius: number, limit = Infinity) {
-    const piles = (await ctx.sdk.scanGroundItems(radius))
-        .filter(item => ids.includes(item.id) && item.reachable !== false && item.distance <= radius);
+    const piles = await scanCombatProjectiles(ctx, new Set(ids), radius);
     let recovered = 0;
     for (const pile of piles.slice(0, limit)) {
-        const before = count(ctx, pile.id);
-        const action = await ctx.bot.pickupItem(pile);
-        const gained = count(ctx, pile.id) - before;
-        recovered += Math.max(0, gained);
+        const { action, recovered: gained } = await pickUpCombatProjectile(ctx, pile);
+        recovered += gained;
         auditEvent(gained > 0 ? 'check' : 'setback', 'ikov-recover-projectiles', {
             id: pile.id, tile: [pile.x, pile.z], action, recovered: gained,
         });

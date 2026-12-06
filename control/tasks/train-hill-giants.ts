@@ -4,8 +4,9 @@ import { throwIfExecutionAborted, withExecutionDeadline } from '../../sdk/execut
 import { runScript, type ScriptContext } from '../../sdk/runner';
 import type { BotWorldState, GroundItem, NearbyLoc, NearbyNpc } from '../../sdk/types';
 import { bankLocations } from '../bank-locations';
+import { pickUpCombatProjectile, scanCombatProjectiles } from '../combat-projectiles';
 import { reportTaskActivity } from '../dashboard-task-activity';
-import { meleeEquipmentUpgrades, stackableLoot } from '../melee-equipment';
+import { meleeEquipmentUpgrades, rangedEquipment, rangedTrainingStyle, stackableLoot } from '../melee-equipment';
 import { meleeFood } from '../melee-food';
 import { meleeGoalMet, meleeSkills, meleeTrainingStyle, parseMeleeGoal, type MeleeGoal } from '../melee-training';
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
@@ -38,10 +39,13 @@ const inShed = (p: Player) => p.level === 0 && p.worldX >= 3115 && p.worldX <= 3
 const samePile = (a: GroundItem, b: Pick<GroundItem, 'id' | 'x' | 'z'>) => a.id === b.id && a.x === b.x && a.z === b.z;
 
 export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskCheckpoint,
-    goal = process.env.RS_ACTIVITY_MELEE_GOAL ? parseMeleeGoal(JSON.parse(process.env.RS_ACTIVITY_MELEE_GOAL)) : undefined) {
+    goal = process.env.RS_ACTIVITY_MELEE_GOAL ? parseMeleeGoal(JSON.parse(process.env.RS_ACTIVITY_MELEE_GOAL)) : undefined,
+    rangedTraining = !goal && (process.env.RS_ACTIVITY_SKILL === 'Ranged' ||
+        (!process.env.RS_ACTIVITY_SKILL && process.env.RS_ACTIVITY_RANGED_TRAINING === '1'))) {
     const { sdk, bot } = context;
     await sdk.waitForReady();
-    const equipment = meleeEquipmentUpgrades(context);
+    const equipment = meleeEquipmentUpgrades(context, rangedTraining);
+    const ranged = rangedTraining ? rangedEquipment(context) : undefined;
     const food = meleeFood(context);
     const count = (id: number) => countItems(sdk.getInventory(), id);
     const player = () => {
@@ -66,11 +70,14 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
     function requireSuccess(result: { success: boolean; message: string }) {
         if (!result.success) throw new Error(result.message);
     }
+    const reportEquipment: Parameters<typeof equipment.equipAvailable>[0] = result => {
+        phase('hill-giant-equipment', ranged ? 'Equipping better Ranged gear' : 'Equipping better melee gear');
+        auditEvent(result.equipped ? 'milestone' : 'setback', 'hill-giant-equipment-upgrade', result);
+    };
     async function equipBest() {
-        if (currentPlayer().combat.inCombat || !equipment.bestCarried()) return;
-        phase('hill-giant-equipment', 'Equipping better melee gear');
-        await equipment.equipAvailable(result =>
-            auditEvent(result.equipped ? 'milestone' : 'setback', 'hill-giant-equipment-upgrade', result));
+        if (currentPlayer().combat.inCombat) return;
+        await ranged?.equip(reportEquipment);
+        await equipment.equipAvailable(reportEquipment);
     }
     async function travel(tile: { x: number; z: number; level: number }, tolerance: number) {
         requireSuccess(await bot.travelTo(tile, { tolerance }));
@@ -133,7 +140,7 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
         for (;;) {
             const candidates = equipment.bestBanked(sdk.getBankItems().filter(item => !attempted.has(item.id)));
             if (!candidates.length) return;
-            phase('hill-giant-bank', `Withdrawing better melee gear at ${trainingBank.name}`);
+            phase('hill-giant-bank', `Withdrawing better gear at ${trainingBank.name}`);
             let withdrewGear = false;
             for (const item of candidates) {
                 attempted.add(item.id);
@@ -150,6 +157,18 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
             await depositBackpack();
         }
     }
+    async function withdrawRangedKit() {
+        if (!ranged) return;
+        const stock = sdk.getBankItems();
+        const kit = ranged.loadout(stock);
+        if (!kit) throw new Error('Hill Giant Ranged training needs throwing weapons or a ranged weapon with compatible ammo.');
+        const weapon = stock.find(item => item.id === kit.weapon.id);
+        if (!kit.thrown && weapon && !sdk.getEquipment().some(item => item.slot === 3 && item.id === weapon.id)) {
+            requireSuccess(await bot.withdrawItem(weapon, 1, { asNote: false }));
+        }
+        const ammo = sdk.getBankItems().find(item => item.id === kit.ammo.id);
+        if (ammo) requireSuccess(await bot.withdrawItem(ammo, -1, { asNote: false }));
+    }
     async function bank() {
         await leaveDungeon();
         phase('hill-giant-bank', `Banking loot and restocking at ${trainingBank.name}`);
@@ -161,6 +180,7 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
         try {
             await depositBackpack();
             await equipBankedGear();
+            await withdrawRangedKit();
             if (!count(brassKey.id)) {
                 const key = sdk.findBankItem(/^brass key$/i);
                 if (key) requireSuccess(await bot.withdrawItem(key, 1));
@@ -168,6 +188,10 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
             await food.withdraw();
         } finally {
             requireSuccess(await bot.closeBank());
+        }
+        if (ranged) {
+            await equipBest();
+            if (!ranged.projectile()) throw new Error('Could not equip a working Ranged loadout after banking.');
         }
         auditEvent('milestone', 'hill-giant-supplies', {
             bank: trainingBank.name, food: food.carried().map(item => item.name), hasBrassKey: !!count(brassKey.id), usedSlots: sdk.getInventory().length,
@@ -341,7 +365,7 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
         const candidates = sdk.getGroundItems().filter(item => item.distance <= 7 && item.reachable !== false &&
             (item.distance <= 2 || dropTiles.some(tile => near(item, tile.x, tile.z, 3))) &&
             (item.id === bigBones || item.id === natureTalisman || ingredients.test(item.name) || gems.test(item.name)
-                || stackableLoot(item) || equipment.upgrade(item)))
+                || stackableLoot(item) || equipment.upgrade(item) || ranged?.upgrade(item)))
             .sort((a, b) => Number(b.id === bigBones) - Number(a.id === bigBones) || a.distance - b.distance);
         for (const item of candidates) {
             if (currentPlayer().combat.inCombat) return false;
@@ -357,17 +381,43 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
         return true;
     }
 
-    const finishGoal = goal ?? (process.env.RS_PLANNED === '1' ? undefined : defaultGoal);
+    type ProjectileDrop = { id: number; x: number; z: number };
+    async function recoverProjectiles(drops: Iterable<ProjectileDrop>) {
+        const firedAt = [...drops];
+        const nearby = await scanCombatProjectiles(context, new Set(firedAt.map(drop => drop.id)), 12);
+        const piles = nearby.filter(item => firedAt.some(drop => drop.id === item.id && near(item, drop.x, drop.z, 3)));
+        for (const pile of piles) {
+            if (!await recoverHealth()) return;
+            if (sdk.getInventory().length >= 28 && !count(pile.id)) continue;
+            const result = await withExecutionDeadline(5000, () => pickUpCombatProjectile(context, pile),
+                () => ({ recovered: 0, action: { success: false, message: 'Pickup timed out' } }));
+            auditEvent(result.recovered ? 'milestone' : 'setback', 'hill-giant-projectile-recovery', { item: pile, ...result });
+        }
+    }
+
+    const finishGoal = goal ?? (ranged || process.env.RS_PLANNED === '1' ? undefined : defaultGoal);
     const metGoal = () => finishGoal && meleeGoalMet(finishGoal, sdk.getState()?.skills ?? []);
     if (metGoal()) return;
     await buryBones();
-    if (!underground(currentPlayer()) || food.carried().length < food.target || sdk.getInventory().length >= 27) await bank();
+    if (!underground(currentPlayer()) || food.carried().length < food.target || sdk.getInventory().length >= 27 ||
+        (ranged && !ranged.loadout())) await bank();
     await enterDungeon();
     let misses = 0;
     const unavailable = new Map<number, number>();
     const pendingLoot = new Map<string, { x: number; z: number }>();
+    const pendingProjectiles = new Map<string, ProjectileDrop>();
+    function recordProjectileTile(id: number | undefined, npc: NearbyNpc) {
+        if (id === undefined) return;
+        const x = npc.tileX ?? npc.x;
+        const z = npc.tileZ ?? npc.z;
+        pendingProjectiles.set(`${id},${x},${z}`, { id, x, z });
+    }
     while (true) {
         await buryBones();
+        if (pendingProjectiles.size) {
+            await recoverProjectiles(pendingProjectiles.values());
+            pendingProjectiles.clear();
+        }
         if (pendingLoot.size) {
             const combat = currentPlayer().combat;
             if (!combat.inCombat) {
@@ -382,8 +432,10 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
         }
         if (metGoal()) return;
         const healthy = await recoverHealth();
-        if (!healthy || sdk.getInventory().length >= 27) {
+        if (healthy && ranged && !ranged.projectile()) await ranged.equip(reportEquipment);
+        if (!healthy || sdk.getInventory().length >= 27 || (ranged && !ranged.projectile())) {
             pendingLoot.clear();
+            pendingProjectiles.clear();
             await bank();
             await recoverHealth();
             await enterDungeon();
@@ -392,10 +444,12 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
             await equipBest();
             const state = sdk.getState()!;
             const focus = meleeSkills.find(skill => skill === process.env.RS_ACTIVITY_SKILL);
-            const style = meleeTrainingStyle(goal ?? (focus ? { ...defaultGoal, levels: { [focus]: 99 } } : defaultGoal),
-                state.skills, state.combatStyle);
+            const style = ranged ? rangedTrainingStyle(state.combatStyle)
+                : meleeTrainingStyle(goal ?? (focus ? { ...defaultGoal, levels: { [focus]: 99 } } : defaultGoal),
+                    state.skills, state.combatStyle);
+            if (!style || (ranged && !ranged.projectile())) throw new Error('No equipped Ranged weapon with compatible ammunition.');
             if (style.index !== state.combatStyle?.currentStyle) {
-                phase('hill-giant-style', `Selecting the ${style.type.toLowerCase()} melee style`);
+                phase('hill-giant-style', `Selecting the ${style.type.toLowerCase()} ${ranged ? 'Ranged' : 'melee'} style`);
                 requireSuccess(await sdk.sendSetCombatStyle(style.index));
                 await sdk.waitForCondition(next => next.combatStyle?.currentStyle === style.index, 6000);
             }
@@ -423,6 +477,7 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
         }
 
         phase('hill-giant-fight', 'Fighting a Hill Giant');
+        const projectile = ranged?.projectile();
         if (!combat.inCombat) {
             const engaged = await auditOperation('hill-giant-attack', 'Engage the selected Hill Giant',
                 { id: target.id, index: target.index, x: target.x, z: target.z }, () => sdk.getState(),
@@ -435,26 +490,30 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
             }
         }
         misses = 0;
+        recordProjectileTile(projectile?.id, target);
         const started = performance.now();
         let lastTarget = target;
         while (currentPlayer().combat.inCombat) {
             if (!await recoverHealth()) break;
+            if (ranged && !ranged.projectile()) break;
             const found = sdk.getState()?.nearbyNpcs.find(npc => npc.id === giant && npc.index === target.index);
             if (!found || found.hp === 0) break;
             lastTarget = found;
+            recordProjectileTile(projectile?.id, found);
             if (performance.now() - started > 60_000) throw new Error('Hill Giant fight did not finish within one minute');
             await sdk.waitForTicks(1);
         }
-        const after = await sdk.waitForTicks(1);
+        const after = await sdk.waitForTicks(projectile ? 3 : 1);
         const killed = after.combatEvents.some(event => event.type === 'kill' && event.targetType === 'npc' &&
             event.targetIndex === target.index && (event.observationId ?? event.tick) > (game.revision ?? game.tick)) ||
             !after.nearbyNpcs.some(npc => npc.id === giant && npc.index === target.index && npc.hp !== 0);
         auditEvent(killed ? 'milestone' : 'result', killed ? 'hill-giant-killed' : 'hill-giant-fight-ended', {
             index: target.index, elapsedMs: Math.round(performance.now() - started), after: auditFrame(after),
         });
+        const x = lastTarget.tileX ?? lastTarget.x;
+        const z = lastTarget.tileZ ?? lastTarget.z;
+        recordProjectileTile(projectile?.id, lastTarget);
         if (killed) {
-            const x = lastTarget.tileX ?? lastTarget.x;
-            const z = lastTarget.tileZ ?? lastTarget.z;
             pendingLoot.set(`${x},${z}`, { x, z });
             if (currentPlayer().combat.inCombat) {
                 auditEvent('result', 'hill-giant-loot-deferred', {
@@ -466,7 +525,7 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
 }
 
 if (import.meta.main) {
-    reportTaskActivity('Connecting to train melee on Hill Giants');
+    reportTaskActivity('Connecting to train on Hill Giants');
     const result = await runScript(withTaskUpdateCheckpoints(trainHillGiants), { printState: false });
     if (!result.success) process.exitCode = 1;
 }

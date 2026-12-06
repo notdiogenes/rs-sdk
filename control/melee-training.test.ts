@@ -3,7 +3,7 @@ import type { ScriptContext } from '../sdk/runner';
 import type { BankItem, BotWorldState, CombatStyleState, GroundItem, InventoryItem, NearbyLoc, NearbyNpc, SkillState } from '../sdk/types';
 import { nextWork, parseSteps } from './dashboard-plan';
 import { taskEnvironment } from './dashboard-worker-policy';
-import { meleeEquipmentUpgrades, meleeWeaponScore, stackableLoot } from './melee-equipment';
+import { meleeEquipmentUpgrades, meleeWeaponScore, rangedLoadouts, rangedTrainingStyle, stackableLoot } from './melee-equipment';
 import { planDruidSpawn, trackChaosDruidRespawns, type DruidRespawn } from './tasks/chaos-druid-respawns';
 import { tileDistance, towerFloor, towerRoute } from './tasks/chaos-druid-tower';
 import { killChaosDruids } from './tasks/kill-chaos-druids';
@@ -13,6 +13,43 @@ import { trainCows } from './tasks/train-cows';
 
 const goal = parseMeleeGoal({ type: 'melee-levels', levels: { Attack: 50, Strength: 50, Defence: 50, Hitpoints: 60 } });
 const step = parseSteps([{ task: 'train-cows', finish: goal }])[0]!;
+
+test('Hill Giants uses its existing task for a Ranged goal or timed Ranged configuration', () => {
+    const [target, timed] = parseSteps([
+        { task: 'train-hill-giants', finish: { type: 'level', skill: 'Ranged', level: 40 } },
+        { task: 'train-hill-giants', finish: { type: 'minutes', minutes: 15 }, options: { rangedTraining: true } },
+    ]);
+    expect(target?.finish).toEqual({ type: 'level', skill: 'Ranged', level: 40 });
+    expect(taskEnvironment('Ranged').RS_ACTIVITY_SKILL).toBe('Ranged');
+    expect(taskEnvironment(undefined, undefined, timed?.options).RS_ACTIVITY_RANGED_TRAINING).toBe('1');
+});
+
+test('Ranged gear matches arrows to the bow and rejects unusable upgrades', () => {
+    const shortbow = { id: 841, name: 'Shortbow', count: 1 };
+    const yew = { id: 857, name: 'Yew shortbow', count: 1 };
+    const bronze = { id: 882, name: 'Bronze arrow', count: 50 };
+    const ice = { id: 78, name: 'Ice arrows', count: 50 };
+    const darts = { id: 806, name: 'Bronze dart', count: 12 };
+    const knives = { id: 864, name: 'Bronze knife', count: 30 };
+    expect(rangedLoadouts([shortbow, ice], 40)).toEqual([]);
+    expect(rangedLoadouts([yew, bronze], 39)).toEqual([]);
+    expect(rangedLoadouts([shortbow, bronze, ice], 40)[0]?.ammo.id).toBe(bronze.id);
+    expect(rangedLoadouts([yew, bronze, ice], 40)[0]?.ammo.id).toBe(ice.id);
+    for (const item of [darts, knives]) {
+        expect(rangedLoadouts([item, { ...item, count: 2 }], 1)[0]).toMatchObject({
+            weapon: { id: item.id }, ammo: { id: item.id, count: item.count + 2 }, thrown: true,
+        });
+    }
+});
+
+test('Ranged training selects Rapid where it is available', () => {
+    const styles: CombatStyleState['styles'] = [
+        { index: 0, name: 'Accurate', type: 'Accurate', trainsSkills: ['Ranged'], damageType: 'Ranged' },
+        { index: 1, name: 'Rapid', type: 'Rapid', trainsSkills: ['Ranged'], damageType: 'Ranged' },
+    ];
+    expect(rangedTrainingStyle({ ...combat(), styles })?.index).toBe(1);
+    expect(rangedTrainingStyle(combat())).toBeUndefined();
+});
 function skills(attack: number, strength: number, defence: number, hp: number): SkillState[] {
     const levels = [attack, strength, defence, hp];
     return meleeTargetSkills.map((name, i) => ({ name, baseLevel: levels[i]!, level: levels[i]!, experience: levels[i]! * 1000 }));

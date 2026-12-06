@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { countItems } from '../sdk/action-quantity';
 import type { ScriptContext } from '../sdk/runner';
-import type { BankItem } from '../sdk/types';
+import type { BankItem, CombatStyleState } from '../sdk/types';
 
 const itemPages = new Map<string, string>();
 
@@ -61,14 +61,18 @@ function armourRating(name: string) {
     return { slot, score: defence * 100 + stat(page, 'Strength Bonus') };
 }
 
-export function meleeEquipmentUpgrades({ sdk, bot }: ScriptContext) {
+type EquipmentReport = (result: {
+    equipped: boolean; slot: number; item: string; previous?: string; message: string;
+}) => void;
+
+export function meleeEquipmentUpgrades({ sdk, bot }: ScriptContext, ranged = false) {
     const rejected = new Map<number, string>();
     const level = (skill: string) => sdk.getSkill(skill)?.baseLevel ?? 0;
     const eligibility = () => ['Attack', 'Defence', 'Ranged', 'Magic'].map(level).join(':');
 
     function upgrade(item: { id: number; name: string }) {
         if (rejected.get(item.id) === eligibility()) return;
-        const weapons = meleeWeaponScore(item.name, level('Attack'));
+        const weapons = ranged ? undefined : meleeWeaponScore(item.name, level('Attack'));
         const armour = weapons === undefined ? armourRating(item.name) : undefined;
         if (armour && level('Defence') < metalLevel(item.name)) return;
         const rating = weapons === undefined ? armour : { slot: weaponSlot, score: weapons };
@@ -109,9 +113,7 @@ export function meleeEquipmentUpgrades({ sdk, bot }: ScriptContext) {
         return [...best.values()].map(({ item }) => item);
     }
 
-    async function equipAvailable(report: (result: {
-        equipped: boolean; slot: number; item: string; previous?: string; message: string;
-    }) => void) {
+    async function equipAvailable(report: EquipmentReport) {
         for (let candidate = bestCarried(); candidate; candidate = bestCarried()) {
             const { item, slot, previous } = candidate;
             const before = sdk.getEquipment().map(entry => ({
@@ -132,4 +134,90 @@ export function meleeEquipmentUpgrades({ sdk, bot }: ScriptContext) {
     }
 
     return { upgrade, bestCarried, bestBanked, equipAvailable };
+}
+
+const ammoSlot = 13;
+type RangedItem = Pick<BankItem, 'id' | 'name' | 'count'>;
+type RangedLoadout = { weapon: RangedItem; ammo: RangedItem; thrown: boolean; score: number };
+
+function ammoFamily(name: string) {
+    if (/^ogre arrows?$/i.test(name)) return 'ogre';
+    if (/\bbolts?(?:\(p\))?$/i.test(name)) return 'bolts';
+    if (/\barrows?(?:\(p\))?$/i.test(name)) return 'arrows';
+}
+
+function weaponFamily(name: string) {
+    if (/^ogre bow$/i.test(name)) return 'ogre';
+    if (/\bcrossbow$/i.test(name)) return 'bolts';
+    if (/\b(?:shortbow|longbow)$/i.test(name)) return 'arrows';
+    if (/\b(?:dart|knife|javelin|thrownaxe)(?:\(p\))?$/i.test(name)) return 'thrown';
+}
+
+export function rangedLoadouts(items: readonly RangedItem[], level: number): RangedLoadout[] {
+    const stock = new Map<number, RangedItem>();
+    for (const item of items) {
+        if (item.count <= 0) continue;
+        stock.set(item.id, { ...item, count: item.count + (stock.get(item.id)?.count ?? 0) });
+    }
+    const ammo = [...stock.values()].flatMap(item => {
+        const family = ammoFamily(item.name);
+        const page = family && itemPage(item.name);
+        return page && /\*\*Equipable\*\*\s*\|\s*Yes — Ammo/.test(page)
+            ? [{ item, family, requirement: stat(page, 'Level Requirement'), bonus: stat(page, 'Range Bonus') }]
+            : [];
+    });
+    return [...stock.values()].flatMap(weapon => {
+        const family = weaponFamily(weapon.name);
+        const page = family && itemPage(weapon.name);
+        if (!page || !/\*\*Equipable\*\*\s*\|\s*Yes — Weapon/.test(page)) return [];
+        const requirement = stat(page, 'Level Requirement') || 1;
+        if (requirement > level) return [];
+        const accuracy = stat(page, 'Range Attack');
+        const speed = stat(page, 'Attack Speed') || 4;
+        const score = (bonus: number) => (64 + accuracy) * (64 + bonus) / speed;
+        if (family === 'thrown') {
+            return [{ weapon, ammo: weapon, thrown: true, score: score(stat(page, 'Range Bonus')) }];
+        }
+        return ammo.filter(entry => entry.family === family && entry.requirement <= requirement)
+            .map(entry => ({ weapon, ammo: entry.item, thrown: false, score: score(entry.bonus) }));
+    }).sort((a, b) => b.score - a.score || b.ammo.count - a.ammo.count);
+}
+
+export function rangedTrainingStyle(combat: CombatStyleState | undefined) {
+    const styles = combat?.styles.filter(style => style.trainsSkills.includes('Ranged'));
+    return styles?.find(style => style.type === 'Rapid') ?? styles?.[0];
+}
+
+export function rangedEquipment({ sdk, bot }: ScriptContext) {
+    const level = () => sdk.getSkill('Ranged')?.baseLevel ?? 0;
+    const equipped = () => sdk.getEquipment().filter(item => item.slot === weaponSlot || item.slot === ammoSlot);
+    const usable = () => sdk.getInventory().filter(item => item.optionsWithIndex.some(option => equipmentOption.test(option.text)));
+    const held = () => [...equipped(), ...usable()];
+    const loadout = (bank: readonly RangedItem[] = []) => rangedLoadouts([...held(), ...bank], level())[0];
+    const projectile = () => rangedLoadouts(equipped(), level())[0]?.ammo;
+
+    function upgrade(item: RangedItem) {
+        const current = loadout();
+        return rangedLoadouts([...held(), item], level()).some(candidate =>
+            (candidate.weapon.id === item.id || candidate.ammo.id === item.id) && candidate.score > (current?.score ?? 0));
+    }
+
+    async function equip(report: EquipmentReport) {
+        const kit = loadout();
+        if (!kit) return;
+        const slots = kit.thrown ? [[weaponSlot, kit.weapon]] as const
+            : [[ammoSlot, kit.ammo], [weaponSlot, kit.weapon]] as const;
+        for (const [slot, choice] of slots) {
+            const previous = equipped().find(item => item.slot === slot);
+            const item = usable().find(entry => entry.id === choice.id);
+            if (!item || (previous?.id === item.id && slot === weaponSlot && !kit.thrown)) continue;
+            const before = countItems(sdk.getInventory(), item.id);
+            const result = await bot.equipItem(item);
+            const confirmed = equipped().some(entry => entry.id === item.id && entry.slot === slot) &&
+                countItems(sdk.getInventory(), item.id) < before;
+            report({ equipped: confirmed, slot, item: item.name, previous: previous?.name, message: result.message });
+        }
+    }
+
+    return { loadout, projectile, upgrade, equip };
 }

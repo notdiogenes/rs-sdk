@@ -17,7 +17,7 @@ export type Requirement =
     | { type: 'level'; skill: TrainingSkill; level: number }
     | { type: 'quest'; task: string };
 
-type CheckboxOption = 'banking' | 'finishOnEssenceExhausted' | 'arravBlackArm';
+type CheckboxOption = 'banking' | 'finishOnEssenceExhausted' | 'arravBlackArm' | 'rangedTraining';
 type ActivityOption = { id: CheckboxOption; type: 'checkbox'; label: string }
     | { id: 'arravPartner'; type: 'player'; label: string };
 export type ActivityOptions = Partial<Record<CheckboxOption, true>> & { arravPartner?: string };
@@ -224,9 +224,10 @@ export const activityCatalog = {
         requirements: [level('Hitpoints', 15)], trains: ['Attack', 'Strength', 'Defence'],
     },
     'train-hill-giants': {
-        label: 'Train melee on Hill Giants', category: 'Combat', usage: 'repeatable', script: 'train-hill-giants.ts',
+        label: 'Train combat on Hill Giants', category: 'Combat', usage: 'repeatable', script: 'train-hill-giants.ts',
         finishModes: ['minutes', 'level', 'melee-levels', 'forever'],
-        requirements: [level('Hitpoints', 15)], trains: ['Attack', 'Strength', 'Defence'],
+        requirements: [level('Hitpoints', 15)], trains: ['Attack', 'Strength', 'Defence', 'Ranged'],
+        options: [{ id: 'rangedTraining', type: 'checkbox', label: 'Use Ranged for timed or indefinite training' }],
     },
     'kill-chaos-druids': {
         label: 'Kill Chaos druids in Ardougne', category: 'Combat', usage: 'repeatable', script: 'kill-chaos-druids.ts',
