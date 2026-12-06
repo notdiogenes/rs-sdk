@@ -6,9 +6,9 @@ import { nextRequirement, type RequirementSource } from '../../requirements';
 import { createSupplyResolver } from '../supply-requirements';
 import { questFood, questSkill } from './quest-combat';
 import { ensureQuestCoins } from './quest-world-supplies';
-import { changeFloor, continueDialog, makeQuestBankSpace, openNearestQuestBank, prepareQuestStep, questLoc, questPhase, travel, walk,
+import { continueDialog, makeQuestBankSpace, openNearestQuestBank, prepareQuestStep, questPhase, travel, walk,
     type QuestContext, type QuestStepSupplies } from './shared';
-import { collectWool } from './wool';
+import { createArtisanTrainer } from './artisan-training';
 
 export type Tile = readonly [number, number];
 export const ikovItems = {
@@ -28,8 +28,6 @@ export function throwingKnivesHeld(ctx: QuestContext) {
         .reduce((total, item) => total + item.count, 0);
 }
 
-const bank: Tile = [2615, 3331];
-const seersBank: Tile = [2725, 3493];
 const westVarrockBank: Tile = [3185, 3436];
 const westVarrockAnvilApproach: Tile = [3188, 3423];
 const axeIds = [6739, 1359, 1357, 1355, 1361, 1353, 1349, 1351];
@@ -364,170 +362,6 @@ async function gatherRoots(ctx: QuestContext, target: number, meals: number) {
     throw new Error(`Temple of Ikov obtained ${count(ctx, ikovItems.roots)} of ${target} limpwurt roots.`);
 }
 
-const trees = [
-    { tile: [2629, 3347] as Tile, ids: [1276, 1277, 1278, 1279, 1280], log: 1511, woodcutting: 1, short: 5, long: 10, name: 'Tree' },
-    { tile: [2631, 3346] as Tile, ids: [1281], log: 1521, woodcutting: 15, short: 20, long: 25, name: 'Oak' },
-    { tile: [2597, 3324] as Tile, ids: [1308], log: 1519, woodcutting: 30, short: 35, long: 40, name: 'Willow' },
-    { tile: [2727, 3501] as Tile, ids: [1307], log: 1517, woodcutting: 45, short: 50, long: 55, name: 'Maple tree' },
-] as const;
-const yew = { tile: [2714, 3459] as Tile, ids: [1309], log: 1515 };
-
-async function fletchLog(ctx: QuestContext, id: number, product: string) {
-    const { sdk, bot } = ctx;
-    await bot.dismissBlockingUI();
-    const log = sdk.getInventory().find(item => item.id === id);
-    const knife = sdk.getInventory().find(item => item.id === 946);
-    if (!log || !knife) throw new Error('The log or knife is missing for Fletching.');
-    const before = count(ctx, id);
-    const action = await sdk.sendUseItemOnItem(knife.slot, log.slot);
-    if (!action.success) return false;
-    const option = () => resolveSkillDialogProduct(sdk.getDialog()?.options ?? [], product);
-    await sdk.waitForCondition(() => !!option(), 4_000, { expectedTimeout: true }).catch(() => null);
-    const chosen = option();
-    if (!chosen) return false;
-    await sdk.sendClickDialog(chosen.index);
-    await sdk.waitForCondition(() => count(ctx, id) < before, 6_000, { expectedTimeout: true }).catch(() => null);
-    return count(ctx, id) < before;
-}
-
-async function cutLogs(ctx: QuestContext, tree: { tile: Tile; ids: readonly number[]; log: number }, desired: number) {
-    const { sdk, bot } = ctx;
-    await travel(ctx, ...tree.tile, 4);
-    let misses = 0;
-    while (count(ctx, tree.log) < desired) {
-        const target = (await sdk.scanNearbyLocs(12)).filter(loc => tree.ids.includes(loc.id) && loc.reachable !== false)
-            .sort((a, b) => a.distance - b.distance)[0];
-        const before = count(ctx, tree.log);
-        const cut = target && await bot.chopTree(target);
-        if (count(ctx, tree.log) > before) misses = 0;
-        else {
-            throwIfExecutionAborted();
-            if (++misses >= 10) throw new Error(`Could not cut logs ${tree.log} near ${tree.tile.join(', ')}: ${cut?.message ?? 'no reachable tree'}`);
-            await sdk.waitForTicks(5);
-        }
-    }
-}
-
-async function trainBowSkills(ctx: QuestContext) {
-    let previousTier = -1;
-    while (questSkill(ctx, 'Woodcutting') < 60 || questSkill(ctx, 'Fletching') < 65) {
-        const woodcutting = questSkill(ctx, 'Woodcutting');
-        const fletching = questSkill(ctx, 'Fletching');
-        const tree = trees.findLast(tier => woodcutting >= tier.woodcutting && fletching >= tier.short) ?? trees[0];
-        const storage = tree.log === 1517 ? seersBank : bank;
-        if (free(ctx) < 10) await prepareQuestStep(ctx, { bank: storage, keep: keepGathering, slots: 20 });
-        if (tree.log !== previousTier) {
-            questPhase('temple-of-ikov-train-bow-skills', { woodcutting, fletching, tree: tree.name }, 'Train Woodcutting and Fletching for a yew bow');
-            previousTier = tree.log;
-        }
-        const trainingLog = () => ctx.sdk.getInventory().find(item => trees.some(tier => tier.log === item.id));
-        const logs = trainingLog();
-        if (!logs) {
-            await cutLogs(ctx, tree, Math.min(20, free(ctx) - 1));
-        }
-        let misses = 0;
-        while (questSkill(ctx, 'Fletching') < 65) {
-            const log = trainingLog();
-            if (!log) break;
-            const tier = trees.find(entry => entry.log === log.id);
-            if (!tier) break;
-            const level = questSkill(ctx, 'Fletching');
-            const product = level >= tier.long ? 'longbow' : level >= tier.short ? 'shortbow' : 'arrow shaft';
-            if (await fletchLog(ctx, log.id, product)) misses = 0;
-            else if (++misses >= 3) throw new Error(`Could not confirm Fletching progress with ${log.name}.`);
-            else await ctx.sdk.waitForTicks(3);
-        }
-        if (questSkill(ctx, 'Fletching') >= 65 && questSkill(ctx, 'Woodcutting') < 60) {
-            await prepareQuestStep(ctx, { bank: storage, keep: keepGathering, slots: 24 });
-        }
-    }
-}
-
-async function trainCraftingForFlax(ctx: QuestContext) {
-    if (questSkill(ctx, 'Crafting') >= 10) return;
-    const { bot, sdk } = ctx;
-    phase('train-crafting', 'Shear sheep and spin wool until flax can be spun');
-    if (!has(ctx, 1735)) {
-        await buy(ctx, { tile: [3211, 3246], npc: /^shop (?:keeper|assistant)$/i }, 1735, 1, 10);
-        if (!has(ctx, 1735)) throw new Error('Could not obtain shears for Crafting training.');
-    }
-    const keep = new RegExp(keepGathering.source.replace('coins|', 'coins|shears|wool|'), 'i');
-    while (questSkill(ctx, 'Crafting') < 10) {
-        const batch = 16;
-        await prepareQuestStep(ctx, { bank: [3092, 3243], keep, slots: Math.max(0, batch - count(ctx, 1737)) });
-        await travel(ctx, 3198, 3265, 6);
-        await collectWool(ctx, batch + count(ctx, 1759));
-        await travel(ctx, 3209, 3213, 0, 1);
-        const wheel = await questLoc(ctx, /^spinning wheel$/i);
-        while (questSkill(ctx, 'Crafting') < 10) {
-            const wool = sdk.getInventory().find(item => item.id === 1737);
-            if (!wool) break;
-            const before = count(ctx, 1737);
-            const action = await bot.useItemOnLoc(wool, wheel);
-            if (count(ctx, 1737) === before) await sdk.waitForCondition(() => count(ctx, 1737) < before, 6_000);
-            auditEvent('check', 'ikov-spun-wool', { level: questSkill(ctx, 'Crafting'), action });
-            await sdk.waitForTicks(3);
-        }
-    }
-}
-
-async function getBowString(ctx: QuestContext) {
-    if (has(ctx, 1777)) return;
-    const { sdk, bot } = ctx;
-    await trainCraftingForFlax(ctx);
-    await prepareQuestStep(ctx, { bank: seersBank, keep: keepGathering, slots: 3 });
-    phase('bow-flax', 'Pick flax and spin it into a bow string');
-    if (!count(ctx, 1779)) {
-        await travel(ctx, 2742, 3444, 3);
-        for (let poll = 0; poll < 16 && !count(ctx, 1779); poll++) {
-            const plant = (await sdk.scanNearbyLocs(10)).find(loc => loc.id === 2646 && loc.reachable !== false);
-            const pick = plant?.optionsWithIndex.find(option => /^pick$/i.test(option.text));
-            if (plant && pick) {
-                await sdk.sendInteractLoc(plant.x, plant.z, plant.id, pick.opIndex);
-                await sdk.waitForCondition(() => count(ctx, 1779) > 0, 4_000, { expectedTimeout: true }).catch(() => null);
-            }
-            if (!count(ctx, 1779)) await sdk.waitForTicks(3);
-        }
-    }
-    const flax = sdk.getInventory().find(item => item.id === 1779);
-    if (!flax) throw new Error('Could not pick flax near Seers’ Village.');
-    await travel(ctx, 2712, 3471, 1, 1);
-    const wheel = await questLoc(ctx, /^spinning wheel$/i);
-    const spun = await bot.useItemOnLoc(flax, wheel);
-    if (!count(ctx, 1777)) await sdk.waitForCondition(() => count(ctx, 1777) > 0, 6_500);
-    auditEvent('check', 'ikov-bow-string-spun', { spun, count: count(ctx, 1777) });
-    await sdk.waitForTicks(3);
-    await changeFloor(ctx, 'down', 2715, 3470, 3);
-}
-
-async function craftBow(ctx: QuestContext) {
-    const { sdk, bot } = ctx;
-    phase('bow', 'Make a yew shortbow for the ice arrows');
-    if (!has(ctx, 68)) {
-        if (!has(ctx, 1515) || questSkill(ctx, 'Fletching') < 65) {
-            if (!axeIds.some(id => has(ctx, id))) {
-                await buy(ctx, adventurer, 1349, 1, 85);
-                if (!axeIds.some(id => has(ctx, id))) throw new Error('No axe available to source a yew bow.');
-            }
-            if (!sdk.getEquipment().some(item => item.slot === 3)) await equip(ctx, axeIds);
-            await trainBowSkills(ctx);
-            if (!count(ctx, 1515)) {
-                await prepareQuestStep(ctx, { bank: seersBank, keep: keepGathering, slots: 4 });
-                await cutLogs(ctx, yew, 1);
-            }
-        }
-        if (!await fletchLog(ctx, 1515, 'shortbow')) throw new Error('Could not fletch an unstrung yew shortbow.');
-        await sdk.waitForCondition(() => count(ctx, 68) > 0, 6_000);
-    }
-    await getBowString(ctx);
-    const string = sdk.getInventory().find(item => item.id === 1777);
-    const bow = sdk.getInventory().find(item => item.id === 68);
-    if (!string || !bow) throw new Error('The unstrung bow or bowstring is missing.');
-    const action = await sdk.sendUseItemOnItem(string.slot, bow.slot);
-    await sdk.waitForCondition(() => count(ctx, 857) > 0, 6_000);
-    auditEvent('milestone', 'ikov-bow-crafted', { id: 857, count: count(ctx, 857), action });
-}
-
 type KnifeRequirement = 'knives' | 'smithing-7' | 'hammer' | 'bronze-bars' | 'iron-bars';
 type KnifeSource = RequirementSource<KnifeRequirement, () => Promise<void>>;
 
@@ -749,7 +583,17 @@ export async function ensureIkovSupplies(ctx: QuestContext, { beforeWarrior, nee
         if (needsKnife()) throw new Error('The knife spawn near the temple was unavailable.');
     }
     if (needsLight()) await getLight(ctx);
-    if (needsBow()) await craftBow(ctx);
+    if (needsBow()) {
+        phase('bow', 'Make a yew shortbow for the ice arrows');
+        await createArtisanTrainer(ctx, {
+            woodcuttingSite: 'ardougne', keep: keepPreparation,
+            trainingPhases: {
+                Woodcutting: 'temple-of-ikov-train-bow-skills', Fletching: 'temple-of-ikov-train-bow-skills',
+                Crafting: 'temple-of-ikov-train-crafting',
+            },
+            bankIfNeeded: item => foodItem(item) && food(ctx) > meals,
+        }).ensureYewShortbow();
+    }
     const craftKnives = needsWeapon();
     if (craftKnives) await ensureIkovKnives(ctx);
     const room = Math.max(0, roots - count(ctx, ikovItems.roots)) + Math.max(0, meals - food(ctx)) + 1;

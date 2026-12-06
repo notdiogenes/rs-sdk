@@ -1,7 +1,10 @@
 import { auditEvent, auditOperation } from '../../../sdk/audit-trace';
+import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { reportTaskActivity } from '../../dashboard-task-activity';
+import { nextRequirement, type RequirementSource } from '../../requirements';
+import { carriedMiningPickaxe, createSupplyResolver } from '../supply-requirements';
 import { questSkill } from './quest-combat';
-import { buyQuestSupply, continueDialog, itemNamed, prepareQuestStep, questPhase, readQuest, walk, type QuestContext } from './shared';
+import { continueDialog, itemNamed, prepareQuestStep, questPhase, readQuest, walk, type QuestContext } from './shared';
 
 const faladorBank = [2947, 3368] as const;
 const westVarrockBank = [3185, 3435] as const;
@@ -14,7 +17,6 @@ type Ore = keyof typeof stock;
 
 const keep = /^(?:crandor map|map part|maze key|dragonfire shield|hammer|plank|nails|.*pickaxe|.* bar|.* ore|coal|coins)$/i;
 const keepForSteel = /^(?:crandor map|map part|maze key|dragonfire shield|hammer|plank|nails|.*pickaxe|steel bar|iron ore|coal|coins)$/i;
-const pickaxe = /pickaxe$/i;
 
 function count({ sdk }: QuestContext, name: string) {
     return sdk.countInventoryItems(itemNamed(name));
@@ -94,15 +96,15 @@ async function collectOreAt(ctx: QuestContext, ore: Ore, amount: number, anchor:
     return '';
 }
 
-async function smeltBars(ctx: QuestContext, type: 'Bronze' | 'Steel', target: number) {
+async function smeltSteel(ctx: QuestContext, target: number) {
     const { sdk } = ctx;
-    const bar = type + ' bar';
+    const bar = 'Steel bar';
     if (count(ctx, bar) >= target) return;
-    reportTaskActivity(`Smelting ${type.toLowerCase()} bars at the Falador furnace`);
+    reportTaskActivity('Smelting steel bars at the Falador furnace');
     await walk(ctx, 2975, 3368, 2);
     const furnace = (await sdk.scanNearbyLocs(8)).find(loc => loc.id === 2781 && loc.x === 2975 && loc.z === 3368);
     if (!furnace) throw new Error('The Falador furnace was not visible');
-    const ore = itemNamed(type === 'Bronze' ? stock.copper : stock.coal);
+    const ore = itemNamed(stock.coal);
     while (count(ctx, bar) < target) {
         const item = sdk.findInventoryItem(ore);
         if (!item) throw new Error(`No ore available to smelt a ${bar}`);
@@ -144,65 +146,130 @@ async function smithAvailable(ctx: QuestContext, metal: 'Bronze' | 'Iron' | 'Ste
     if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx);
 }
 
+type ShipNeed = 'nails' | 'smithing' | 'training-bank' | 'steel' | 'steel-bank' | 'iron' | 'coal' |
+    'iron-mining' | 'coal-mining' | 'pickaxe';
+type ShipSource = RequirementSource<ShipNeed, () => Promise<void>>;
+
 export async function makeShipNails(ctx: QuestContext) {
     const { sdk } = ctx;
     const needed = () => Math.max(0, 12 - count(ctx, 'Nails'));
     if (!needed()) return;
     questPhase('dragon-slayer-smith-ship-nails', 'Preparing to smith steel nails for the Lady Lumbridge');
     const qualified = () => questSkill(ctx, 'Smithing') >= 34;
-    if (!qualified()) {
-        await smithAvailable(ctx, 'Iron', 'iron dagger', () => qualified() || questSkill(ctx, 'Smithing') < 15);
-        await smithAvailable(ctx, 'Bronze', 'bronze dagger', qualified);
+    const bars = () => Math.ceil(needed() / 2);
+    const missingSteel = () => Math.max(0, bars() - count(ctx, 'Steel bar'));
+    const missingIron = () => Math.max(0, missingSteel() - count(ctx, stock.iron));
+    const missingCoal = () => Math.max(0, 2 * missingSteel() - count(ctx, stock.coal));
+    const mining = () => questSkill(ctx, 'Mining');
+    const pick = () => {
+        const state = sdk.getState();
+        return !!state && !!carriedMiningPickaxe(state);
+    };
+    const resolver = createSupplyResolver(ctx, {
+        withdraw: (items, slots, withdrawAny, visit) =>
+            prepareQuestStep(ctx, { ...visit, slots, keep, withdraw: items, withdrawAny, bank: 'nearest' }),
+    });
+    const trainingStockChecked = new Set<string>();
+    const trainingMetal = () => questSkill(ctx, 'Smithing') >= 15 ? 'Iron bar' : 'Bronze bar';
+    let steelBankChecked = false;
+    const checks: Record<ShipNeed, () => boolean> = {
+        nails: () => !needed(),
+        smithing: qualified,
+        'training-bank': () => trainingStockChecked.has(trainingMetal()),
+        steel: () => !missingSteel(),
+        'steel-bank': () => steelBankChecked || !missingIron() && !missingCoal(),
+        iron: () => !missingIron(),
+        coal: () => !missingCoal(),
+        'iron-mining': () => mining() >= 15,
+        'coal-mining': () => mining() >= 30,
+        pickaxe: pick,
+    };
+    async function bankTrainingBars() {
+        const withdraw = [{ name: 'Bronze bar', count: 8 }];
+        if (questSkill(ctx, 'Smithing') >= 15) withdraw.unshift({ name: 'Iron bar', count: 8 });
+        await prepareQuestStep(ctx, {
+            bank: canUseDoricAnvil(ctx) ? faladorBank : westVarrockBank, slots: 8 * withdraw.length, keep, withdraw,
+        });
+        for (const bar of withdraw) trainingStockChecked.add(bar.name);
     }
-    if (!qualified()) {
-        await prepareQuestStep(ctx, { bank: canUseDoricAnvil(ctx) ? faladorBank : westVarrockBank, slots: 16, keep, withdraw: [
-            { name: 'Bronze bar', count: 8 }, { name: 'Iron bar', count: 8 },
-        ] });
-        await smithAvailable(ctx, 'Iron', 'iron dagger', () => qualified() || questSkill(ctx, 'Smithing') < 15);
-        await smithAvailable(ctx, 'Bronze', 'bronze dagger', qualified);
-    }
-    if ((!qualified() || count(ctx, 'Steel bar') < Math.ceil(needed() / 2)) &&
-        !sdk.findInventoryItem(pickaxe) && !sdk.findEquipmentItem(pickaxe)) {
-        await prepareQuestStep(ctx, { bank: faladorBank, slots: 2, keep, withdraw: [{ name: 'Bronze pickaxe', count: 1 }] });
-        if (!sdk.findInventoryItem(pickaxe)) {
-            await walk(ctx, 3231, 3203);
-            await buyQuestSupply(ctx, /^bob$/i, 'Bronze pickaxe', 12);
-        }
-    }
-    while (!qualified()) {
-        const bars = 9;
-        const missing = Math.max(0, bars - count(ctx, 'Bronze bar'));
-        const oreSlots = Math.max(0, missing - count(ctx, 'Copper ore')) + Math.max(0, missing - count(ctx, 'Tin ore'));
-        await prepareQuestStep(ctx, { bank: faladorBank, slots: oreSlots, keep });
+
+    async function trainSmithing() {
         const before = sdk.getSkill('Smithing')?.experience ?? 0;
-        await collectOre(ctx, 'copper', missing);
-        await collectOre(ctx, 'tin', missing);
-        await smeltBars(ctx, 'Bronze', bars);
-        await smithAvailable(ctx, 'Bronze', 'bronze dagger', qualified);
+        if (questSkill(ctx, 'Smithing') >= 15 && count(ctx, 'Iron bar')) {
+            await smithAvailable(ctx, 'Iron', 'iron dagger', qualified);
+        } else {
+            if (!count(ctx, 'Bronze bar')) await resolver.ensureBronzeBar(9);
+            await smithAvailable(ctx, 'Bronze', 'bronze dagger', qualified);
+        }
         const after = sdk.getSkill('Smithing')?.experience ?? 0;
         auditEvent('check', 'dragon-slayer-smithing-progress', {
             outcome: after > before ? 'complete' : 'unconfirmed', before, after, level: questSkill(ctx, 'Smithing'),
         });
         if (after <= before) throw new Error('No Smithing XP was observed while preparing Dragon Slayer nails');
     }
-    const bars = Math.ceil(needed() / 2);
-    if (count(ctx, 'Steel bar') < bars) {
-        const missing = bars - count(ctx, 'Steel bar');
-        const oreSlots = Math.max(0, missing - count(ctx, 'Iron ore')) + Math.max(0, 2 * missing - count(ctx, 'Coal'));
-        await prepareQuestStep(ctx, { bank: faladorBank, slots: oreSlots, keep: keepForSteel, withdraw: [
-            { name: 'Iron ore', count: missing }, { name: 'Coal', count: 2 * missing },
+
+    async function bankSteelIngredients() {
+        await prepareQuestStep(ctx, { bank: faladorBank, slots: missingIron() + missingCoal(), keep: keepForSteel, withdraw: [
+            { name: 'Iron ore', count: missingSteel() }, { name: 'Coal', count: 2 * missingSteel() },
         ] });
-        while (questSkill(ctx, 'Mining') < 30 && count(ctx, 'Coal') < 2 * missing) {
-            await prepareQuestStep(ctx, { bank: faladorBank, slots: 8, keep: /^(?!copper ore$).*$/i });
-            // Copper is available at level 1. Leave room for one more verified swing.
-            const levelBefore = sdk.getSkill('Mining')?.experience ?? 0;
-            await collectOre(ctx, 'copper', count(ctx, 'Copper ore') + 1);
-            if ((sdk.getSkill('Mining')?.experience ?? 0) <= levelBefore) throw new Error('Mining did not award XP during ore preparation');
-        }
-        await collectOre(ctx, 'iron', missing);
-        await collectOre(ctx, 'coal', 2 * missing);
-        await smeltBars(ctx, 'Steel', bars);
+        steelBankChecked = true;
     }
-    await smithAvailable(ctx, 'Steel', 'steel nails', () => !needed());
-    if (needed()) throw new Error(`Ship repair still needs ${needed()} steel nails`);
+
+    async function trainMining(target: number) {
+        while (mining() < target) {
+            throwIfExecutionAborted();
+            if (sdk.getInventory().length === 28) {
+                await prepareQuestStep(ctx, { bank: faladorBank, slots: 8, keep: keepForSteel });
+            }
+            const before = sdk.getSkill('Mining')?.experience ?? 0;
+            await collectOre(ctx, 'copper', count(ctx, 'Copper ore') + 1);
+            if ((sdk.getSkill('Mining')?.experience ?? 0) <= before) throw new Error('Mining did not award XP during ore preparation');
+        }
+    }
+
+    async function mineSteelIngredient(ore: 'iron' | 'coal') {
+        await prepareQuestStep(ctx, { bank: faladorBank, slots: missingIron() + missingCoal(), keep: keepForSteel });
+        await collectOre(ctx, ore, missingSteel() * (ore === 'coal' ? 2 : 1));
+    }
+
+    function sources(goal: ShipNeed): ShipSource[] {
+        switch (goal) {
+            case 'nails': return [{
+                id: 'smith-nails', requires: ['smithing', 'steel'],
+                work: () => smithAvailable(ctx, 'Steel', 'steel nails', checks.nails),
+            }];
+            case 'smithing': {
+                const hasBars = count(ctx, 'Bronze bar') || questSkill(ctx, 'Smithing') >= 15 && count(ctx, 'Iron bar');
+                return [{
+                    id: hasBars ? 'smith-carried-bars' : 'source-training-bars',
+                    requires: hasBars ? [] : ['training-bank'], work: trainSmithing,
+                }];
+            }
+            case 'training-bank': return [{ id: 'withdraw-training-bars', work: bankTrainingBars }];
+            case 'steel': return [{
+                id: 'smelt-steel', requires: ['steel-bank', 'coal', 'iron'], work: () => smeltSteel(ctx, bars()),
+            }];
+            case 'steel-bank': return [{ id: 'withdraw-steel-ingredients', work: bankSteelIngredients }];
+            case 'iron': return [{
+                id: 'mine-iron', requires: ['iron-mining', 'pickaxe'],
+                work: () => mineSteelIngredient('iron'),
+            }];
+            case 'coal': return [{
+                id: 'mine-coal', requires: ['coal-mining', 'pickaxe'],
+                work: () => mineSteelIngredient('coal'),
+            }];
+            case 'iron-mining': return [{ id: 'train-mining-for-iron', requires: ['pickaxe'], work: () => trainMining(15) }];
+            case 'coal-mining': return [{ id: 'train-mining-for-coal', requires: ['pickaxe'], work: () => trainMining(30) }];
+            case 'pickaxe': return [{ id: 'resolve-mining-pickaxe', work: async () => { await resolver.ensureMiningPickaxe(); } }];
+        }
+    }
+
+    while (needed()) {
+        throwIfExecutionAborted();
+        const step = nextRequirement<ShipNeed, ShipSource>('nails', { key: goal => goal, met: goal => checks[goal](), sources });
+        if (!step) throw new Error(`Could not resolve the remaining ${needed()} steel nails.`);
+        auditEvent('decision', 'dragon-slayer-ship-nails-source', { path: step.path });
+        await step.source.work();
+        if (step.goal !== 'smithing' && !checks[step.goal]()) throw new Error(`Could not verify ship nail requirement: ${step.goal}.`);
+    }
 }

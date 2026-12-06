@@ -2,16 +2,16 @@ import { auditEvent, auditOperation } from '../../../sdk/audit-trace';
 import { runScript } from '../../../sdk/runner';
 import { Spells } from '../../../sdk/spells';
 import { reportTaskActivity } from '../../dashboard-task-activity';
+import { createArtisanTrainer } from './artisan-training';
 import { fightQuestNpc, planQuestFight, questFood, questFoodSupplies, questSpellSupplies, withQuestProtection } from './quest-combat';
 import {
-    buyQuestSupply, changeFloor, continueDialog, groundItem, journalText, prepareQuestStep, questLoc,
+    changeFloor, continueDialog, groundItem, journalText, prepareQuestStep, questLoc,
     questLog, questPhase, readQuest, talk, talkAt, useTogether, waitForQuestJournal, walk, type QuestContext,
 } from './shared';
 
 const quest = 'Lost City';
 const journal = 7367;
 const axe = /^(?:bronze|iron|steel|black|mithril|adamant|rune) axe$/i;
-const flax = /^flax$/i;
 const spiritFight = { name: 'Tree Spirit', hitpoints: 85, incomingHit: 7, meleeLevel: 45, minimumFood: 3 };
 const zombieFight = { name: 'Entrana zombie', hitpoints: 30, incomingHit: 3, meleeLevel: 20, minimumFood: 0 };
 const prayerPotion = /^prayer potion\([1-4]\)$/i;
@@ -19,98 +19,6 @@ const spiritDefeat = /Spirit defeated I can cut|I cut a branch from the tree/i;
 const combatRunes = /^(?:air|fire|mind|chaos|death) rune$/i;
 const surface = (x: number, z: number) => x >= 2800 && x < 2865 && z >= 3320 && z <= 3385;
 const cave = (x: number, z: number) => x >= 2810 && x <= 2890 && z >= 9720 && z <= 9790;
-
-async function loadAxe(ctx: QuestContext) {
-    const { sdk } = ctx;
-    if (sdk.findInventoryItem(axe) || sdk.findEquipmentItem(axe)) return;
-    await prepareQuestStep(ctx, { withdraw: ['Coins', 'Bronze axe', 'Iron axe', 'Steel axe', 'Mithril axe', 'Adamant axe', 'Rune axe']
-        .map(name => ({ name, count: name === 'Coins' ? 116 : 1 })) });
-    if (sdk.findInventoryItem(axe) || sdk.findEquipmentItem(axe)) return;
-    await walk(ctx, 3231, 3203, 2);
-    await buyQuestSupply(ctx, /^bob$/i, 'Bronze axe', 25);
-}
-
-async function trainWoodcutting(ctx: QuestContext) {
-    const { sdk, bot } = ctx;
-    questPhase('lost-city-train-woodcutting', 'Preparing to cut trees near Draynor Village');
-    await loadAxe(ctx);
-    if (sdk.findEquipmentItem(axe) && !sdk.findInventoryItem(axe)) {
-        const worn = sdk.findEquipmentItem(axe)!;
-        const moved = await bot.unequipItem(worn);
-        if (!moved.success) throw new Error(moved.message);
-    }
-    const level = () => sdk.getSkill('Woodcutting')?.baseLevel ?? 0;
-    let misses = 0;
-    while (level() < 36) {
-        if (sdk.getInventory().length >= 27) {
-            await prepareQuestStep(ctx, { slots: 24, keep: axe });
-        }
-        await walk(ctx, 3102, 3249, 6);
-        const targets = (await sdk.scanNearbyLocs(12)).filter(loc => loc.reachable !== false &&
-            loc.optionsWithIndex.some(option => /chop/i.test(option.text)) &&
-            (/^tree$/i.test(loc.name) || level() >= 15 && /^oak$/i.test(loc.name) || level() >= 30 && /^willow$/i.test(loc.name)));
-        targets.sort((a, b) => (Number(/^tree$/i.test(a.name)) - Number(/^tree$/i.test(b.name))) || a.distance - b.distance);
-        const target = targets[0];
-        const before = sdk.getSkill('Woodcutting')?.experience ?? 0;
-        reportTaskActivity(target ? 'Cutting trees near Draynor Village' : 'Looking for a tree near Draynor Village');
-        const cut = target && await bot.chopTree(target);
-        const after = sdk.getSkill('Woodcutting')?.experience ?? 0;
-        auditEvent('check', 'lost-city-woodcutting-progress', {
-            outcome: after > before ? 'complete' : 'unconfirmed', level: level(), before, after,
-            tree: target && { x: target.x, z: target.z, name: target.name }, message: cut?.message,
-        });
-        if (after > before) misses = 0;
-        else if (++misses >= 6) throw new Error('Could not verify Woodcutting XP near Draynor bank');
-        else await sdk.waitForTicks(3);
-    }
-}
-
-async function trainCrafting(ctx: QuestContext) {
-    const { sdk, bot } = ctx;
-    questPhase('lost-city-train-crafting', 'Gathering flax for the spinning wheel');
-    const level = () => sdk.getSkill('Crafting')?.baseLevel ?? 0;
-    const upstairs = () => sdk.getState()?.player?.level === 1;
-    while (level() < 31) {
-        if (upstairs()) await changeFloor(ctx, 'down', 2715, 3470, 2);
-        await prepareQuestStep(ctx, {
-            slots: 26 - sdk.countInventoryItems(flax), keep: flax, withdraw: [{ name: 'Flax', count: 26 }], bank: [2725, 3493],
-        });
-        questPhase('lost-city-train-crafting', 'Gathering flax for the spinning wheel');
-        if (sdk.countInventoryItems(flax) < 26) {
-            reportTaskActivity("Picking flax near Seers' Village");
-            await walk(ctx, 2742, 3444, 3);
-            let misses = 0;
-            while (sdk.countInventoryItems(flax) < 26) {
-                const plant = (await sdk.scanNearbyLocs(10)).find(loc => loc.id === 2646 && loc.reachable !== false);
-                const before = sdk.countInventoryItems(flax);
-                if (plant) {
-                    await sdk.sendInteractLoc(plant.x, plant.z, plant.id, 1);
-                    await sdk.waitForCondition(() => sdk.countInventoryItems(flax) > before, 4000).catch(() => null);
-                }
-                if (sdk.countInventoryItems(flax) > before) misses = 0;
-                else if (++misses >= 6) throw new Error('Could not pick flax near Seers’ Village');
-                else await sdk.waitForTicks(3);
-            }
-        }
-        reportTaskActivity("Spinning flax into bow strings in Seers' Village");
-        await walk(ctx, 2715, 3470, 1);
-        await changeFloor(ctx, 'up', 2715, 3470, 2);
-        await walk(ctx, 2712, 3471, 2);
-        const wheel = await questLoc(ctx, /^spinning wheel$/i);
-        while (level() < 31) {
-            const item = sdk.findInventoryItem(flax);
-            if (!item) break;
-            const before = sdk.countInventoryItems(flax);
-            const result = await bot.useItemOnLoc(item, wheel);
-            if (sdk.countInventoryItems(flax) >= before) {
-                await sdk.waitForCondition(() => sdk.countInventoryItems(flax) < before, 5000).catch(() => null);
-            }
-            if (sdk.countInventoryItems(flax) >= before) throw new Error(`Could not verify flax spinning: ${result.message}`);
-            auditEvent('milestone', 'lost-city-flax-spun', { level: level(), flaxRemaining: sdk.countInventoryItems(flax) });
-        }
-    }
-    if (upstairs()) await changeFloor(ctx, 'down', 2715, 3470, 2);
-}
 
 async function prepareEntrana(ctx: QuestContext) {
     const { sdk, bot } = ctx;
@@ -236,12 +144,15 @@ const result = await runScript(async ctx => {
             await talkAt(ctx, 3145, 3202, /^warrior$/i, [/what are you camped/i, /what makes you think/i, /if it.s hidden/i, /looks like you don.t know/i]);
             await sdk.waitForCondition(s => s.questJournal?.[journal] === 'in-progress', 8000);
         }
-        if ((sdk.getSkill('Woodcutting')?.baseLevel ?? 0) < 36) await trainWoodcutting(ctx);
-        if ((sdk.getSkill('Crafting')?.baseLevel ?? 0) < 31) await trainCrafting(ctx);
+        const artisan = createArtisanTrainer(ctx, {
+            trainingPhases: { Woodcutting: 'lost-city-train-woodcutting', Crafting: 'lost-city-train-crafting' },
+        });
+        await artisan.trainWoodcutting(36);
+        await artisan.trainCrafting(31);
         const page = await journalText(ctx, journal, /^lost city$/i);
         if (/leprechaun.*hiding.*tree.*who can tell me/i.test(page)) {
             questPhase('lost-city-shamus', 'Looking for Shamus at the leprechaun tree');
-            await loadAxe(ctx);
+            await artisan.ensureAxe();
             await walk(ctx, 3138, 3212, 2);
             if (!sdk.findNearbyNpc(/^shamus$/i)) {
                 const tree = (await sdk.scanNearbyLocs(10)).find(loc => loc.id === 2409);

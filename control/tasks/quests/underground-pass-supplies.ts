@@ -1,5 +1,7 @@
 import { auditEvent } from '../../../sdk/audit-trace';
+import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { bankLocations } from '../../bank-locations';
+import { nextRequirement, type RequirementSource } from '../../requirements';
 import { questSkill } from './quest-combat';
 import { ensureQuestCoins } from './quest-world-supplies';
 import { groundItem, itemNamed, prepareQuestStep, questPhase, travel, type QuestContext } from './shared';
@@ -180,7 +182,7 @@ export async function prepareUndergroundPass(ctx: QuestContext) {
         throw new Error('Underground Pass melee route needs 40 Hitpoints and 40 Attack, Strength, and Defence for the trapped crossings and quest fights.');
     }
     const carried = ctx.sdk.getInventory().filter(item => keepId.has(item.id));
-    const keep = new RegExp(carried.map(item => itemNamed(item.name).source).join('|') || '(?!)', 'i');
+    const keep = new RegExp([...carried.map(item => itemNamed(item.name).source), food.source].join('|'), 'i');
     const tools = [
         { id: kit.bow, name: 'Shortbow', count: 1 }, { id: kit.arrows, name: 'Bronze arrow', count: 15 },
         { id: kit.rope, name: 'Rope', count: 3 },
@@ -188,12 +190,15 @@ export async function prepareUndergroundPass(ctx: QuestContext) {
         { id: kit.bucket, name: 'Bucket', count: 1 },
     ].filter(tool => !worn(ctx, tool.id));
     const foodTarget = 14;
+    const surplusFood = (item: { name: string }) => food.test(item.name) && foodCount(ctx) > foodTarget;
     const storedFood = [385, 1891, 379, 329, 2309, 1901];
     const weapon = meleeWeapon(ctx);
     const needed = tools.some(tool => count(ctx, tool.id) < tool.count) || !weapon || foodCount(ctx) < foodTarget;
     // Four free slots cover the entrance and bridge pickups. Later stages make room for their own items.
     if (needed || ctx.sdk.getInventory().length > 24) {
-        await prepareQuestStep(ctx, { bank, slots: 10, keep, withdraw: [
+        const toolSlots = tools.reduce((slots, tool) => slots + (tool.id === kit.rope
+            ? Math.max(0, tool.count - count(ctx, tool.id)) : Number(!count(ctx, tool.id))), 0);
+        await prepareQuestStep(ctx, { bank, slots: Math.max(4, toolSlots + Number(!weapon)), keep, bankIfNeeded: surplusFood, withdraw: [
             ...tools,
             ...(!weapon ? [{ ...weapons[0]!, count: 1 }] : []),
         ] });
@@ -208,7 +213,7 @@ export async function prepareUndergroundPass(ctx: QuestContext) {
                 }
                 for (const candidate of storedFood) {
                     const entry = ctx.sdk.getBankItems().find(item => item.id === candidate);
-                    const amount = Math.min(foodTarget - foodCount(ctx), entry?.count ?? 0, 23 - ctx.sdk.getInventory().length);
+                    const amount = Math.min(foodTarget - foodCount(ctx), entry?.count ?? 0, 24 - ctx.sdk.getInventory().length);
                     if (entry && amount > 0) await ctx.bot.withdrawItem(entry, amount, { asNote: false });
                 }
             } finally {
@@ -216,21 +221,57 @@ export async function prepareUndergroundPass(ctx: QuestContext) {
             }
         }
     }
-    if (!worn(ctx, kit.bow)) await purchase(ctx, kit.bow, 1, [training, archery]);
-    await purchase(ctx, kit.arrows, 15, [adventurer, kortan, training, archery]);
-    await purchase(ctx, kit.rope, 3, [adventurer, kortan, arhein]);
-    requireEffect(held(ctx, kit.bow) || worn(ctx, kit.bow), 'Could not acquire a shortbow for the drawbridge.');
-    requireEffect(count(ctx, kit.arrows) >= 15 && count(ctx, kit.rope) >= 1, 'Could not acquire enough bronze arrows and rope for the drawbridge.');
-    await purchase(ctx, kit.tinderbox, 1, [adventurer, kortan, arhein, lumbridgeGeneral]);
-    requireEffect(held(ctx, kit.tinderbox), 'Could not acquire a tinderbox.');
-    await groundSupply(ctx, kit.spade, /^spade$/i, [[2574, 3331]]);
-    await groundSupply(ctx, kit.bucket, /^bucket$/i, [[2766, 3441], [3225, 3294], [3307, 3195]]);
-    if (!meleeWeapon(ctx)) {
-        await stockFood(ctx, foodTarget);
-        await purchase(ctx, 1315, 1, [training]);
-        if (!meleeWeapon(ctx)) await purchase(ctx, 1365, 1, [brian]);
+    type Need = 'entry-kit' | 'shortbow' | 'arrows' | 'rope' | 'tinderbox' | 'spade' | 'bucket' | 'weapon' | 'food' | 'space';
+    type EntrySource = RequirementSource<Need, () => Promise<void>>;
+    let triedRopeSuppliers = false;
+    const checks: Record<Need, () => boolean> = {
+        'entry-kit': () => kitNeeds.every(goal => checks[goal]()),
+        shortbow: () => !!held(ctx, kit.bow) || worn(ctx, kit.bow),
+        arrows: () => count(ctx, kit.arrows) >= 15,
+        rope: () => count(ctx, kit.rope) >= 3 || triedRopeSuppliers && count(ctx, kit.rope) >= 1,
+        tinderbox: () => !!held(ctx, kit.tinderbox),
+        spade: () => !!held(ctx, kit.spade),
+        bucket: () => !!held(ctx, kit.bucket),
+        weapon: () => !!meleeWeapon(ctx),
+        food: () => foodCount(ctx) >= foodTarget,
+        space: () => ctx.sdk.getInventory().length <= 24,
+    };
+    const kitNeeds = ['shortbow', 'arrows', 'rope', 'tinderbox', 'spade', 'bucket', 'food', 'weapon', 'space'] as const;
+    const sources: Record<Need, EntrySource> = {
+        'entry-kit': { id: 'prepare-entry-kit', requires: kitNeeds, work: async () => {} },
+        shortbow: { id: 'buy-shortbow', work: () => purchase(ctx, kit.bow, 1, [training, archery]) },
+        arrows: { id: 'buy-bronze-arrows', work: () => purchase(ctx, kit.arrows, 15, [adventurer, kortan, training, archery]) },
+        rope: {
+            id: 'buy-rope', work: async () => {
+                await purchase(ctx, kit.rope, 3, [adventurer, kortan, arhein]);
+                triedRopeSuppliers = true;
+            },
+        },
+        tinderbox: { id: 'buy-tinderbox', work: () => purchase(ctx, kit.tinderbox, 1, [adventurer, kortan, arhein, lumbridgeGeneral]) },
+        spade: { id: 'pick-up-spade', work: () => groundSupply(ctx, kit.spade, /^spade$/i, [[2574, 3331]]) },
+        bucket: { id: 'pick-up-bucket', work: () => groundSupply(ctx, kit.bucket, /^bucket$/i, [[2766, 3441], [3225, 3294], [3307, 3195]]) },
+        weapon: {
+            id: 'buy-melee-weapon', work: async () => {
+                await purchase(ctx, 1315, 1, [training]);
+                if (!meleeWeapon(ctx)) await purchase(ctx, 1365, 1, [brian]);
+            },
+        },
+        food: { id: 'stock-meals', work: () => stockFood(ctx, foodTarget) },
+        space: {
+            id: 'bank-clutter', work: async () => {
+                const protectedItems = ctx.sdk.getInventory().filter(item => keepId.has(item.id));
+                const protect = new RegExp([...protectedItems.map(item => itemNamed(item.name).source), food.source].join('|'), 'i');
+                await prepareQuestStep(ctx, { bank, slots: 4, keep: protect, bankIfNeeded: surplusFood });
+            },
+        },
+    };
+    while (!checks['entry-kit']()) {
+        throwIfExecutionAborted();
+        const step = nextRequirement<Need, EntrySource>('entry-kit', { key: goal => goal, met: goal => checks[goal](), sources: goal => [sources[goal]] });
+        if (!step) throw new Error('Could not resolve the Underground Pass entry kit.');
+        auditEvent('decision', 'upass-entry-requirement', { path: step.path });
+        await step.source.work();
+        requireEffect(checks[step.goal](), `Underground Pass still needs ${step.goal} before entering.`);
     }
-    requireEffect(meleeWeapon(ctx), 'Could not acquire a melee weapon for the Underground Pass.');
-    await stockFood(ctx, foodTarget);
     await recoverHealth(ctx, Math.min(30, position(ctx).maxHp));
 }

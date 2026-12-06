@@ -4,6 +4,7 @@ import { runScript } from '../../../sdk/runner';
 import { Spells } from '../../../sdk/spells';
 import { returnToOziach } from './dragon-slayer-return';
 import { makeShipNails } from './dragon-slayer-smithing';
+import { ensureWormbrainMap } from './dragon-slayer-wormbrain';
 import {
     availableQuestTarget, canMeleeQuest, fightQuestNpc, planQuestFight, questFood, questFoodSupplies, questSkill, questSpellSupplies, withQuestProtection,
 } from './quest-combat';
@@ -22,7 +23,6 @@ const shipRepaired = /I have repaired my ship/i;
 const shipBought = /I bought a ship in Port Sarim/i;
 const nedHired = /Ned from Draynor Village has agreed/i;
 const coins = /^coins$/i;
-const wormbrainPrice = 10_000;
 const magicDoorSupplies = ['Wizard\'s mind bomb', 'Silk', 'Lobster pot', 'Unfired bowl'];
 const meleeRequirements: Record<string, number> = {
     dragon: 60, rune: 40, adamant: 30, mithril: 20, black: 10, steel: 5, iron: 1, bronze: 1,
@@ -604,133 +604,6 @@ async function oracleMap(ctx: QuestContext) {
     await leaveDwarvenMine(ctx);
 }
 
-async function buyWormbrainRunes(ctx: QuestContext) {
-    const { sdk, bot } = ctx;
-    const supplies = [
-        { id: 556, name: 'Air rune', count: 17 },
-        { id: 554, name: 'Fire rune', count: 24 },
-        { id: 558, name: 'Mind rune', count: 8 },
-    ];
-    const vendors = [
-        { name: 'Betty', npc: /^betty$/i, x: 3012, z: 3259 },
-        { name: 'Aubury', npc: /^aubury$/i, x: 3253, z: 3402 },
-    ];
-    const p = position(ctx);
-    const distance = ({ x, z }: (typeof vendors)[number]) => Math.abs(x - p.worldX) + Math.abs(z - p.worldZ);
-    vendors.sort((a, b) => distance(a) - distance(b));
-    for (const vendor of vendors) {
-        const missing = supplies.map(supply => ({ ...supply, amount: supply.count - held(ctx, supply.id) }))
-            .filter(supply => supply.amount > 0);
-        if (!missing.length) return true;
-        await walk(ctx, vendor.x, vendor.z, 2);
-        const opened = await bot.openShop(vendor.npc);
-        if (!opened.success) {
-            auditEvent('check', 'dragon-slayer-rune-shop-stock', { outcome: 'unavailable', vendor: vendor.name, message: opened.message });
-            continue;
-        }
-        try {
-            const state = await sdk.waitForCondition(s => s.shop.isOpen &&
-                missing.every(supply => s.shop.shopItems.some(item => item.id === supply.id)), 7000).catch(() => sdk.getState());
-            const stock = state?.shop.shopItems ?? [];
-            const orders = missing.map(supply => ({ supply, item: stock.find(item => item.id === supply.id) }));
-            const available = orders.every(({ supply, item }) =>
-                item && item.count >= supply.amount && Number.isFinite(item.buyPrice) && item.buyPrice <= 8);
-            const cost = orders.reduce((sum, { supply, item }) => sum + supply.amount * (item?.buyPrice ?? 0), 0);
-            auditEvent('check', 'dragon-slayer-rune-shop-stock', {
-                outcome: available && cost <= held(ctx, 995) ? 'ready' : 'unavailable',
-                vendor: vendor.name, shop: state?.shop.title, coins: held(ctx, 995), quote: cost,
-                stock: stock.map(({ id, name, count, buyPrice }) => ({ id, name, count, buyPrice })),
-            });
-            if (!available || cost > held(ctx, 995)) {
-                if (held(ctx, 995) >= wormbrainPrice) return false;
-                continue;
-            }
-            for (const { supply, item } of orders) {
-                if (!item) continue;
-                await auditOperation('dragon-slayer-buy-wormbrain-runes', 'Buy missing Fire Strike and Telekinetic Grab supplies from an NPC rune shop',
-                    { vendor: vendor.name, item: item.name, amount: supply.amount, unitPrice: item.buyPrice }, () => sdk.getState(),
-                    () => bot.buyFromShop(item, supply.amount),
-                    bought => ({ outcome: held(ctx, supply.id) >= supply.count ? 'complete' : 'partial', amount: bought.amountBought, message: bought.message }));
-            }
-            if (supplies.every(supply => held(ctx, supply.id) >= supply.count)) return true;
-        } finally {
-            await bot.closeShop();
-        }
-    }
-    return false;
-}
-
-async function buyWormbrainMap(ctx: QuestContext) {
-    const { sdk } = ctx;
-    const cost = wormbrainPrice;
-    await prepareQuestStep(ctx, { bank: mapSupplyBank(ctx), slots: 2, withdraw: [{ name: 'Coins', count: cost }] });
-    if (held(ctx, 995) < cost) throw new Error('Wormbrain requires Telekinetic Grab supplies or 10,000 coins for his map piece');
-    reportTaskActivity("Buying Wormbrain's map piece at Port Sarim jail");
-    await auditOperation('dragon-slayer-buy-wormbrain-map', 'Buy Wormbrain’s map piece at the fixed quest price',
-        { cost }, () => sdk.getState(), async () => {
-            for (const z of [3187, 3186, 3188]) {
-                await walk(ctx, 3012, z, 0);
-                const npc = sdk.findNearbyNpc(/^wormbrain$/i);
-                const option = npc?.optionsWithIndex.find(candidate => /^talk-to$/i.test(candidate.text));
-                if (!npc || !option) {
-                    auditEvent('check', 'dragon-slayer-wormbrain-bars', { outcome: 'unavailable', x: 3012, z, target: npc?.index });
-                    continue;
-                }
-                const opened = await auditOperation('dragon-slayer-wormbrain-bars', 'Talk to Wormbrain through the prison railing',
-                    { x: 3012, z, target: npc.index, option: option.opIndex }, () => sdk.getState(), async () => {
-                        const sent = await sdk.sendInteractNpc(npc.index, option.opIndex);
-                        return sent.success && !!await sdk.waitForCondition(s => s.dialog.isOpen, 4000).catch(() => null);
-                    }, open => ({ outcome: open ? 'open' : 'unconfirmed' }));
-                if (!opened) continue;
-                await continueDialog(ctx, [/piece of map that I need/i, /could pay you for the map piece/i, /10,000 it is/i]);
-                await sdk.waitForCondition(() => has(ctx, 1536), 8000);
-                return;
-            }
-            throw new Error('Wormbrain did not open a dialogue from the accessible side of his bars');
-        }, () => ({ outcome: 'complete', item: 1536 }));
-}
-
-async function wormbrainMap(ctx: QuestContext) {
-    const { sdk, bot } = ctx;
-    const telegrab = 1168;
-    questPhase('dragon-slayer-wormbrain-map', "Making a plan to get Wormbrain's map piece");
-    const magic = questSkill(ctx, 'Magic');
-    if (magic < 33 || (held(ctx, 995) >= wormbrainPrice && area(ctx, 3012, 3187, 12))) return buyWormbrainMap(ctx);
-    await prepareQuestStep(ctx, { bank: mapSupplyBank(ctx), slots: 5, withdraw: [
-        ...questSpellSupplies(ctx, 5).map(item => item.name === 'Air rune' ? { ...item, count: item.count + 1 } : item),
-        { name: 'Law rune', count: 1 }, { name: 'Coins', count: 400 },
-    ] });
-    if (!has(ctx, 563)) return buyWormbrainMap(ctx);
-    const enoughForBolt = held(ctx, 562) >= 7 && held(ctx, 556) >= 22 && held(ctx, 554) >= 28 && magic >= 35;
-    const enoughForBlast = held(ctx, 560) >= 7 && held(ctx, 556) >= 29 && held(ctx, 554) >= 35 && magic >= 59;
-    if (!enoughForBolt && !enoughForBlast && !await buyWormbrainRunes(ctx)) return buyWormbrainMap(ctx);
-    const plan = planQuestFight(ctx, { name: 'Wormbrain', hitpoints: 5, incomingHit: 0, meleeLevel: 1, minimumFood: 0 }, { magicOnly: true });
-    if (plan.style !== 'magic') throw new Error('A combat spell is required to target Wormbrain through the bars');
-    reportTaskActivity("Fighting Wormbrain for his map piece");
-    await walk(ctx, 3014, 3188, 2);
-    let cast = 0;
-    for (; cast < 15 && !has(ctx, 1536); cast++) {
-        const drop = (await sdk.scanGroundItems(10)).find(item => item.id === 1536);
-        if (drop) {
-            reportTaskActivity("Retrieving Wormbrain's map piece with Telekinetic Grab");
-            await auditOperation('dragon-slayer-telegrab', 'Retrieve Wormbrain’s map piece through the prison bars',
-                { x: drop.x, z: drop.z, item: drop.id }, () => sdk.getState(),
-                () => sdk.sendSpellOnGroundItem(drop.x, drop.z, drop.id, telegrab),
-                result => ({ outcome: result.success ? 'dispatched' : 'failed', message: result.message }));
-            await sdk.waitForCondition(() => has(ctx, 1536), 7500);
-            return;
-        }
-        const npc = sdk.findNearbyNpc(/^wormbrain$/i);
-        if (npc && npc.hp !== 0) {
-            if (held(ctx, 556) <= plan.spell.runes['Air rune']) throw new Error('The remaining Air rune is reserved for Telekinetic Grab');
-            const hit = await bot.castSpell(npc, plan.spell.component);
-            if (!hit.success) throw new Error(hit.message);
-        }
-        await sdk.waitForTicks(2);
-    }
-    throw new Error(`No Wormbrain map piece was observed after ${cast} attempts`);
-}
-
 async function collectShipPlanks(ctx: QuestContext) {
     // Keep each walking leg below the long route timeout for the Outpost trip.
     const westbound = [[2846, 3453], [2690, 3423], [2578, 3414]] as const;
@@ -997,7 +870,7 @@ if (import.meta.main) {
                 if (inDwarvenMine(ctx) && !has(ctx, 1537)) await oracleMap(ctx);
                 if (!has(ctx, 1535)) await melzarsMaze(ctx);
                 if (!has(ctx, 1537)) await oracleMap(ctx);
-                if (!has(ctx, 1536)) await wormbrainMap(ctx);
+                if (!has(ctx, 1536)) await ensureWormbrainMap(ctx, mapSupplyBank(ctx));
                 questPhase('dragon-slayer-assemble-map', 'Assembling the Crandor map');
                 const first = inventory(ctx, 1535);
                 const second = inventory(ctx, 1536);

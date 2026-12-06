@@ -27,8 +27,9 @@ export function canMeleeQuest(ctx: QuestContext, fight: Fight) {
     return questSkill(ctx, 'Attack') >= fight.meleeLevel && questSkill(ctx, 'Strength') >= fight.meleeLevel;
 }
 
-function availableCasts({ sdk }: QuestContext, spell: Spell) {
-    return Math.min(...Object.entries(spell.runes).map(([name, count]) => Math.floor(sdk.countInventoryItems(itemNamed(name)) / count)));
+function availableCasts({ sdk }: QuestContext, spell: Spell, reservedRunes: Readonly<Record<string, number>> = {}) {
+    return Math.min(...Object.entries(spell.runes).map(([name, count]) =>
+        Math.max(0, Math.floor((sdk.countInventoryItems(itemNamed(name)) - (reservedRunes[name] ?? 0)) / count))));
 }
 
 function minimumCasts(hitpoints: number, spell: Spell) {
@@ -49,7 +50,7 @@ export function questSpellSupplies(ctx: QuestContext, hitpoints: number) {
     return [...counts].map(([name, count]) => ({ name, count }));
 }
 
-export function planQuestFight(ctx: QuestContext, fight: Fight, options: { magicOnly?: boolean } = {}): FightPlan {
+export function planQuestFight(ctx: QuestContext, fight: Fight, options: { magicOnly?: boolean; reservedRunes?: Readonly<Record<string, number>> } = {}): FightPlan {
     const { sdk } = ctx;
     const player = sdk.getState()?.player;
     const magic = questSkill(ctx, 'Magic');
@@ -58,7 +59,7 @@ export function planQuestFight(ctx: QuestContext, fight: Fight, options: { magic
     const minimumFood = fight.minimumFood + (fight.incomingHit === 0 ? 0 : defence < 35 ? 4 : defence < 60 ? 2 : 0);
     const reserve = fight.incomingHit * 2 + 2;
     const spells = combatSpells.filter(entry => entry.magic <= magic).map(spell => ({
-        spell, available: availableCasts(ctx, spell), required: minimumCasts(fight.hitpoints, spell),
+        spell, available: availableCasts(ctx, spell, options.reservedRunes), required: minimumCasts(fight.hitpoints, spell),
     }));
     const viable = spells.find(entry => entry.available >= entry.required)?.spell;
     const plan: FightPlan | undefined = !options.magicOnly && canMeleeQuest(ctx, fight)
