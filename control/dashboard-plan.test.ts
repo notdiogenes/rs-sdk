@@ -51,6 +51,14 @@ test('a Paladin activity uses Knights up to 70 Thieving and then targets Paladin
     expect(nextWork(step!, world(70, 50))?.task).toBe('pickpocket-paladins');
 });
 
+test('Temple of Ikov can launch at 1 Ranged after its other catalog requirements are met', () => {
+    const [step] = parseSteps([{ task: 'temple-of-ikov', finish: { type: 'complete' } }]);
+    const state = world(42, 20);
+    state.skills.push({ name: 'Ranged', level: 1, baseLevel: 1, experience: 0 });
+    state.questJournal = { ...state.questJournal, 7378: 'not-started' };
+    expect(nextWork(step!, state)).toMatchObject({ task: 'temple-of-ikov', inserted: false });
+});
+
 test('trains at Catherby until a Fishing Guild activity is available', () => {
     const finish = { type: 'forever' };
     const [fish] = parseSteps([{ task: 'fish-sharks-guild', finish }]);

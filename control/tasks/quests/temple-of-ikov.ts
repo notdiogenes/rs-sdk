@@ -3,12 +3,12 @@ import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { availableQuestTarget, questSkill, withQuestProtection } from './quest-combat';
 import { continueDialog, questPhase, readQuest, travel, walk, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitJournal } from './toolkit-quest';
-import { count, equip, ensureIkovSupplies, foodItem, has, ikovItems, lightenForBridge, stockWarriorFood,
-    type Tile } from './temple-of-ikov-supplies';
+import { count, equip, ensureIkovSupplies, foodItem, has, ikovBowIds, ikovItems, lightenForBridge, putAwayWarriorWeapon,
+    stockWarriorFood, throwingKnivesHeld, type Tile } from './temple-of-ikov-supplies';
 
 const journal = 7378;
 const title = /^temple of ikov$/i;
-const { lucienPendant, armadylPendant, boots, wornBoots, iceArrows, shinyKey, staff, roots, bows } = ikovItems;
+const { lucienPendant, armadylPendant, boots, wornBoots, iceArrows, shinyKey, staff, roots, throwingKnives } = ikovItems;
 const entrance: Tile = [2677, 3405];
 const entranceApproach: Tile = [2678, 3405];
 const exitLadder: Tile = [2659, 9892];
@@ -379,11 +379,25 @@ async function heal(ctx: QuestContext, threshold: number) {
     if (food && player(ctx).hp <= threshold) await ctx.bot.eatFood(food);
 }
 
-async function gatherArrows(ctx: QuestContext, target: number, restock: () => Promise<void>) {
+async function sustainKnifeProtection(ctx: QuestContext, reactivate: boolean) {
+    const { sdk, bot } = ctx;
+    const prayer = sdk.getPrayerState();
+    if (!prayer || prayer.prayerLevel < 37 || prayer.prayerPoints > 8) return;
+    const potion = sdk.getInventory().find(item => [139, 141, 143, 2434, 3024, 3026, 3028, 3030].includes(item.id));
+    const drink = potion?.optionsWithIndex.find(option => /^drink$/i.test(option.text));
+    if (!potion || !drink) return;
+    const action = await sdk.sendUseItem(potion.slot, drink.opIndex);
+    if (action.success && await wait(ctx, () => (sdk.getPrayerState()?.prayerPoints ?? 0) > prayer.prayerPoints, 2_500)) {
+        if (reactivate && prayer.prayerPoints === 0) await bot.activatePrayer('protect_from_magic');
+        auditEvent('check', 'ikov-prayer-restored', { before: prayer.prayerPoints, after: sdk.getPrayerState()?.prayerPoints });
+    }
+}
+
+export async function gatherArrows(ctx: QuestContext, target: number, restock: () => Promise<void>) {
     await goIceCavern(ctx);
     phase('ice-arrows', 'Search the six ice cavern chests');
     let empty = 0;
-    for (let pass = 1; pass <= target; pass++) {
+    for (let pass = 1; pass <= Math.max(3, target); pass++) {
         const atStart = ammo(ctx);
         for (const tile of chests) {
             if (ammo(ctx) >= target) return;
@@ -434,28 +448,30 @@ async function gatherArrows(ctx: QuestContext, target: number, restock: () => Pr
     throw new Error(`The ice cavern yielded ${ammo(ctx)} of ${target} required arrows.`);
 }
 
-async function recoverFiredArrows(ctx: QuestContext) {
+async function recoverProjectiles(ctx: QuestContext, ids: readonly number[]) {
     const piles = (await ctx.sdk.scanGroundItems(5))
-        .filter(item => item.id === iceArrows && item.reachable !== false && item.distance <= 3)
+        .filter(item => ids.includes(item.id) && item.reachable !== false && item.distance <= 3)
         .sort((a, b) => b.count - a.count);
     for (const pile of piles.slice(0, 2)) {
-        const action = await ctx.sdk.sendPickup(pile.x, pile.z, iceArrows);
-        const gained = action.success && await wait(ctx, () => count(ctx, iceArrows) > 0, 2_500);
-        auditEvent(gained ? 'check' : 'setback', 'ikov-recover-fired-arrows', {
-            tile: [pile.x, pile.z], action, recovered: count(ctx, iceArrows),
+        const before = count(ctx, pile.id);
+        const action = await ctx.sdk.sendPickup(pile.x, pile.z, pile.id);
+        const gained = action.success && await wait(ctx, () => count(ctx, pile.id) > before, 2_500);
+        auditEvent(gained ? 'check' : 'setback', 'ikov-recover-projectiles', {
+            id: pile.id, tile: [pile.x, pile.z], action, recovered: count(ctx, pile.id) - before,
         });
         if (gained) return;
     }
 }
 
 class WarriorSuppliesDepleted extends Error {
-    constructor(readonly supply: 'food' | 'arrows') {
+    constructor(readonly supply: 'food' | 'arrows' | 'knives') {
         super(`Fire Warrior ${supply} depleted.`);
     }
 }
 
-async function fight(ctx: QuestContext, id: number, ranged: boolean, won: () => boolean) {
+async function fight(ctx: QuestContext, id: number, style: 'bow' | 'knives' | 'melee', won: () => boolean) {
     const { sdk, bot } = ctx;
+    const ranged = style !== 'melee';
     const life = player(ctx).lifeId;
     if (!await wait(ctx, () => won() || !!availableQuestTarget(sdk.getState()!, id), 15_000)) {
         throw new Error(`Quest target ${id} is absent or occupied.`);
@@ -464,7 +480,8 @@ async function fight(ctx: QuestContext, id: number, ranged: boolean, won: () => 
     const target = availableQuestTarget(sdk.getState()!, id);
     if (!target) throw new Error(`Quest target ${id} disappeared before combat.`);
     let lastAttack = -100;
-    for (let tick = 0; tick < 500; tick++) {
+    for (let tick = 0; style === 'knives' || tick < 500; tick++) {
+        throwIfExecutionAborted();
         if (won()) return;
         const p = player(ctx);
         if (p.lifeId !== life) throw new Error(`The character lost its life fighting NPC ${id}.`);
@@ -474,35 +491,82 @@ async function fight(ctx: QuestContext, id: number, ranged: boolean, won: () => 
             await sdk.waitForTicks(3);
             return;
         }
-        if (ranged && p.hp <= Math.min(p.maxHp - 1, 35) && !sdk.getInventory().some(foodItem)) {
+        const meals = ranged ? sdk.getInventory().filter(foodItem).length : 0;
+        const eatAt = Math.ceil(p.maxHp * (style === 'knives' ? 0.8 : 0.6));
+        if (style === 'knives' && meals <= 4) {
+            await heal(ctx, eatAt);
             throw new WarriorSuppliesDepleted('food');
         }
-        await heal(ctx, Math.ceil(p.maxHp * 0.6));
+        if (ranged && p.hp <= Math.min(p.maxHp - 1, 35) && meals === 0) {
+            throw new WarriorSuppliesDepleted('food');
+        }
+        await heal(ctx, eatAt);
+        if (style === 'knives') await sustainKnifeProtection(ctx, true);
         if (ranged && !sdk.getEquipment().some(entry => entry.id === iceArrows && entry.count > 0)) {
-            if (!count(ctx, iceArrows)) await recoverFiredArrows(ctx);
+            if (!count(ctx, iceArrows)) await recoverProjectiles(ctx, [iceArrows]);
             if (!count(ctx, iceArrows)) throw new WarriorSuppliesDepleted('arrows');
             await equip(ctx, [iceArrows]);
         }
+        if (style === 'knives' && !sdk.getEquipment().some(entry => throwingKnives.includes(entry.id) && entry.count > 0)) {
+            if (!throwingKnivesHeld(ctx)) await recoverProjectiles(ctx, throwingKnives);
+            if (!throwingKnivesHeld(ctx)) throw new WarriorSuppliesDepleted('knives');
+            await equip(ctx, throwingKnives);
+        }
         if (state.tick - lastAttack >= 6 && (p.combat.targetIndex !== npc.index || !p.combat.inCombat)) {
             lastAttack = state.tick;
-            const attack = await bot.attack(npc, 3_000);
+            const option = style === 'knives' && npc.distance <= 4
+                ? npc.optionsWithIndex.find(entry => /^attack$/i.test(entry.text)) : undefined;
+            const attack = option ? await sdk.sendInteractNpc(npc.index, option.opIndex) : await bot.attack(npc, 3_000);
             auditEvent('check', 'ikov-attack', { id, index: npc.index, ranged, attack });
+        }
+        if (style === 'knives' && tick % 100 === 0) {
+            auditEvent('check', 'ikov-knife-fight-progress', { tick: state.tick, targetHp: npc.hp, hp: p.hp,
+                ranged: questSkill(ctx, 'Ranged'), knives: throwingKnivesHeld(ctx), arrows: ammo(ctx), meals });
         }
         await sdk.waitForTicks(1);
     }
     throw new Error(`Temple of Ikov could not confirm the defeat of NPC ${id}.`);
 }
 
-async function approachWarrior(ctx: QuestContext, requiredArrows = arrowBudget(ctx)) {
+async function retreatFromWarrior(ctx: QuestContext) {
+    const life = player(ctx).lifeId;
+    const safe = () => {
+        const p = player(ctx);
+        if (p.lifeId !== life) throw new Error('Lost the character while retreating from the Fire Warrior.');
+        return inTemple(ctx) && p.worldZ <= 9858;
+    };
+    for (let attempt = 1; attempt <= 3 && !safe(); attempt++) {
+        await heal(ctx, Math.ceil(player(ctx).maxHp * 0.65));
+        if (attempt > 1) {
+            const p = player(ctx);
+            const warrior = ctx.sdk.getNearbyNpcs().find(npc => npc.id === 277 && npc.hp !== 0);
+            const side = warrior && warrior.x > p.worldX ? -1 : 1;
+            // The Warrior can stand in the path selected by the client.
+            for (const x of [p.worldX + side, p.worldX - side]) {
+                const step = await ctx.sdk.sendWalk(x, p.worldZ, false);
+                if (step.success && await wait(ctx, () => player(ctx).worldX === x, 1_200)) break;
+            }
+        }
+        const action = await ctx.sdk.sendWalk(2648, 9858, true);
+        const arrived = action.success && await wait(ctx, safe, 5_000);
+        auditEvent(arrived ? 'check' : 'setback', 'ikov-knife-retreat', { attempt, action, arrived, after: auditFrame(ctx.sdk.getState()) });
+    }
+    if (!safe()) throw new Error('Could not reach the safe tile south of the Fire Warrior.');
+    await heal(ctx, Math.ceil(player(ctx).maxHp * 0.85));
+    await leaveTemple(ctx);
+}
+
+async function approachWarrior(ctx: QuestContext, requiredArrows: number, useKnives: boolean) {
     const extra = !protectedLoadout(ctx);
     async function restock() {
         await leaveTemple(ctx);
-        await stockWarriorFood(ctx, extra);
+        await stockWarriorFood(ctx, extra, useKnives);
         await enter(ctx);
     }
     const needsFood = () => player(ctx).hp < Math.ceil(player(ctx).maxHp * 0.9) ||
         ctx.sdk.getInventory().filter(foodItem).length < (extra ? 15 : 4);
-    if (needsFood() && (player(ctx).hp < 40 || ammo(ctx) >= requiredArrows)) await restock();
+    if (needsFood() && (!inTemple(ctx) || player(ctx).hp < 40 || ammo(ctx) >= requiredArrows)) await restock();
+    else if (!inTemple(ctx)) await enter(ctx);
     if (ammo(ctx) < requiredArrows) {
         await leaveWarriorPassage(ctx);
         if (!inIceCavern(ctx) && player(ctx).worldZ < 9815) await getBoots(ctx);
@@ -516,13 +580,18 @@ async function approachWarrior(ctx: QuestContext, requiredArrows = arrowBudget(c
     }
 }
 
-async function defeatWarrior(ctx: QuestContext) {
-    await approachWarrior(ctx);
+export async function defeatWarrior(ctx: QuestContext) {
+    const bows = ikovBowIds(ctx);
+    const style = bows.some(id => has(ctx, id)) ? 'bow' : 'knives';
+    const requiredArrows = style === 'knives' ? 1 : arrowBudget(ctx);
+    await approachWarrior(ctx, requiredArrows, style === 'knives');
+    let stalledTrips = 0;
     for (let trip = 0; ; trip++) {
-        phase('fire-warrior', 'Defeat the Fire Warrior of Lesarkus with ice arrows');
-        const usable = bows.filter(bow => bow.ranged <= questSkill(ctx, 'Ranged'));
-        await equip(ctx, usable.map(bow => bow.id));
+        phase('fire-warrior', style === 'knives' ? 'Defeat the Fire Warrior of Lesarkus with throwing knives'
+            : 'Defeat the Fire Warrior of Lesarkus with ice arrows');
+        await equip(ctx, style === 'knives' ? throwingKnives : bows);
         await equip(ctx, [iceArrows]);
+        auditEvent('check', 'ikov-warrior-loadout', { style, knives: throwingKnivesHeld(ctx), arrows: ammo(ctx) });
         const combat = ctx.sdk.getState()?.combatStyle;
         const rapid = combat?.styles.find(style => style.type === 'Rapid');
         if (rapid && combat?.currentStyle !== rapid.index) {
@@ -531,27 +600,45 @@ async function defeatWarrior(ctx: QuestContext) {
             auditEvent(confirmed ? 'check' : 'setback', 'ikov-rapid-style', { action, confirmed });
         }
         await walk(ctx, 2646, 9869, 0);
+        const rangedXp = ctx.sdk.getSkill('Ranged')?.experience ?? 0;
+        const knivesBeforeFight = throwingKnivesHeld(ctx);
+        let shortage: WarriorSuppliesDepleted | undefined;
         try {
+            if (style === 'knives') await sustainKnifeProtection(ctx, false);
             await withQuestProtection(ctx, ['protect_from_magic'], async () => {
                 if (!ctx.sdk.getNearbyNpcs().some(npc => npc.id === 277 && npc.hp !== 0)) {
                     const door = await atLoc(ctx, fireDoor, [93]);
                     if (!door) throw new Error('The Fire Warrior door is missing.');
                     await ctx.sdk.sendInteractLoc(door.x, door.z, door.id, 1);
                 }
-                await fight(ctx, 277, true, () => false);
+                await fight(ctx, 277, style, () => false);
             });
         } catch (error) {
             throwIfExecutionAborted();
             if (!(error instanceof WarriorSuppliesDepleted)) throw error;
-            auditEvent('setback', 'ikov-fight-retreat', { supply: error.supply, trip: trip + 1, hp: player(ctx).hp, arrows: ammo(ctx) });
-            await walk(ctx, 2648, 9858, 0);
-            if (await progress(ctx) === 'warrior-defeated') return;
-            if (trip >= 2) throw new Error(`Fire Warrior supplies exhausted after ${trip} resupply trips.`, { cause: error });
-            await approachWarrior(ctx, error.supply === 'arrows' ? arrowBudget(ctx) : Math.min(25, arrowBudget(ctx)));
-            continue;
+            shortage = error;
+            if (style === 'knives') await retreatFromWarrior(ctx);
+            else await walk(ctx, 2648, 9858, 0);
         }
-        if (await progress(ctx) === 'temple') throw new Error('The journal did not confirm the Fire Warrior kill.');
-        return;
+        if (await progress(ctx) === 'warrior-defeated') return;
+        if (style === 'bow' && !shortage) throw new Error('The journal did not confirm the Fire Warrior kill.');
+        if (style === 'bow' && trip >= 2) {
+            throw new Error(`Fire Warrior supplies exhausted after ${trip} resupply trips.`, { cause: shortage });
+        }
+        const xpGained = (ctx.sdk.getSkill('Ranged')?.experience ?? 0) - rangedXp;
+        const knivesUsed = knivesBeforeFight - throwingKnivesHeld(ctx);
+        if (style === 'knives') {
+            stalledTrips = xpGained > 0 || knivesUsed > 0 ? 0 : stalledTrips + 1;
+            if (stalledTrips >= 3) throw new Error('Three Fire Warrior attempts showed no knife attacks.', { cause: shortage });
+        }
+        auditEvent('setback', 'ikov-fight-retreat', { supply: shortage?.supply, trip: trip + 1, hp: player(ctx).hp,
+            arrows: ammo(ctx), knives: throwingKnivesHeld(ctx), knivesUsed, rangedXpGained: xpGained });
+        if (style === 'knives' && throwingKnivesHeld(ctx) === 0) {
+            await ensureIkovSupplies(ctx, { beforeWarrior: true, needsRoots: false, leaveTemple: () => leaveTemple(ctx), useKnives: true });
+            await enter(ctx);
+        }
+        await approachWarrior(ctx, shortage?.supply === 'arrows' ? requiredArrows : Math.min(25, requiredArrows),
+            style === 'knives');
     }
 }
 
@@ -624,20 +711,16 @@ async function finish(ctx: QuestContext, lucienSide: boolean) {
         return;
     }
     await equip(ctx, [armadylPendant]);
-    const bow = ctx.sdk.getEquipment().find(item => bows.some(entry => entry.id === item.id));
-    if (bow) {
-        const removed = await ctx.bot.unequipItem(bow);
-        if (!removed.success) throw new Error(removed.message);
-    }
+    await putAwayWarriorWeapon(ctx);
     const defeated = () => readQuest(ctx, journal) === 'complete' || /you have defeated me for now/i.test(dialogText(ctx));
-    await fight(ctx, 272, false, defeated);
+    await fight(ctx, 272, 'melee', defeated);
     if (!await wait(ctx, defeated, 8_000)) throw new Error('Lucien’s defeat dialogue did not appear.');
     if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx);
 }
 
-await runToolkitQuest('Temple of Ikov', journal, async ctx => {
+if (import.meta.main) await runToolkitQuest('Temple of Ikov', journal, async ctx => {
     phase('preflight', 'Check Temple of Ikov requirements and journal');
-    for (const [skill, minimum] of [['Thieving', 42], ['Ranged', 40], ['Hitpoints', 20]] as const) {
+    for (const [skill, minimum] of [['Thieving', 42], ['Ranged', 1], ['Hitpoints', 20]] as const) {
         const level = questSkill(ctx, skill);
         if (level < minimum) throw new Error(`Temple of Ikov needs ${minimum} ${skill} for this route. Current level: ${level}.`);
     }
@@ -658,7 +741,6 @@ await runToolkitQuest('Temple of Ikov', journal, async ctx => {
     await leaveTrapPit(ctx);
     if (beforeWarrior) {
         await equip(ctx, [lucienPendant]);
-        await equip(ctx, bows.filter(bow => bow.ranged <= questSkill(ctx, 'Ranged')).map(bow => bow.id));
         await defeatWarrior(ctx);
         stage = await progress(ctx);
         if (count(ctx, roots) < 20) {

@@ -59,7 +59,7 @@ function fixture(initial: readonly [number, number][], bank: readonly [number, n
                     failedSmelts--;
                     return { success: false, message: 'Consumed the materials' };
                 }
-                items.set(bronze, 1);
+                items.set(bronze, (items.get(bronze) ?? 0) + 1);
                 return success;
             },
             pickupItem: async (item: { id: number }) => {
@@ -95,6 +95,14 @@ test('takes a banked bar without acquiring its prerequisites', async () => {
     const f = fixture([], [[bronze, 1]]);
     await ensureBronzeBar(f.ctx, f.options);
     expect(f.actions).toEqual([`bank ${bronze}: 1`]);
+});
+
+test('smelts multiple requested bronze bars in one furnace visit', async () => {
+    const f = fixture([[copper, 3], [tin, 3]]);
+    await ensureBronzeBar(f.ctx, f.options, 3);
+    expect(f.items.get(bronze)).toBe(3);
+    expect(f.actions.filter(action => action === 'smelt')).toHaveLength(3);
+    expect(f.actions.filter(action => action.startsWith('travel '))).toHaveLength(1);
 });
 
 test('re-evaluates lost ingredients after a failed smelt and recovers from the bank', async () => {

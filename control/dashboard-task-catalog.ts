@@ -205,7 +205,7 @@ export const activityCatalog = {
     },
     'temple-of-ikov': {
         label: 'Temple of Ikov', category: 'Quests', usage: 'once', script: 'quests/temple-of-ikov.ts', journal: 7378,
-        verification: 'unverified', requirements: [level('Thieving', 42), level('Ranged', 40), level('Hitpoints', 20)],
+        verification: 'unverified', requirements: [level('Thieving', 42), level('Ranged', 1), level('Hitpoints', 20)],
     },
     'troll-stronghold': {
         label: 'Troll Stronghold', category: 'Quests', usage: 'once', script: 'quests/troll-stronghold.ts', journal: 191,

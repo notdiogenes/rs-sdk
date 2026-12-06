@@ -2,9 +2,11 @@ import { auditEvent } from '../../../sdk/audit-trace';
 import { resolveSkillDialogProduct } from '../../../sdk/action-quantity';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { meleeWeaponScore } from '../../melee-equipment';
+import { nextRequirement, type RequirementSource } from '../../requirements';
+import { ensureBronzeBar } from '../supply-requirements';
 import { questFood, questSkill } from './quest-combat';
 import { ensureQuestCoins } from './quest-world-supplies';
-import { changeFloor, prepareQuestStep, questLoc, questPhase, travel, walk, type QuestContext } from './shared';
+import { changeFloor, continueDialog, prepareQuestStep, questLoc, questPhase, travel, walk, type QuestContext } from './shared';
 import { collectWool } from './wool';
 
 export type Tile = readonly [number, number];
@@ -12,10 +14,23 @@ export const ikovItems = {
     lucienPendant: 86, armadylPendant: 87, boots: 88, wornBoots: 89, iceArrows: 78, shinyKey: 85,
     staff: 84, roots: 225, lights: [33, 594, 32],
     bows: [{ id: 857, ranged: 40 }, { id: 855, ranged: 40 }, { id: 861, ranged: 50 }, { id: 859, ranged: 50 }],
+    throwingKnives: [863, 871, 864, 870],
 };
+
+export function ikovBowIds(ctx: QuestContext) {
+    return ikovItems.bows.filter(bow => bow.ranged <= questSkill(ctx, 'Ranged')).map(bow => bow.id);
+}
+
+export function throwingKnivesHeld(ctx: QuestContext) {
+    return [...ctx.sdk.getInventory(), ...ctx.sdk.getEquipment()]
+        .filter(item => ikovItems.throwingKnives.includes(item.id))
+        .reduce((total, item) => total + item.count, 0);
+}
 
 const bank: Tile = [2615, 3331];
 const seersBank: Tile = [2725, 3493];
+const westVarrockBank: Tile = [3185, 3436];
+const westVarrockAnvilApproach: Tile = [3188, 3423];
 const axeIds = [6739, 1359, 1357, 1355, 1361, 1353, 1349, 1351];
 const rootSites = [[2908, 3291], [2822, 3288]] as const;
 const hobgoblins = [122, 123];
@@ -28,6 +43,17 @@ const adventurer = { tile: [2613, 3295] as Tile, npc: /^(?:aemad|kortan)$/i };
 const arhein = { tile: [2803, 3430] as Tile, npc: /^arhein$/i };
 const candleMaker = { tile: [2800, 3439] as Tile, npc: /^candle maker$/i };
 const rawLights = [{ id: 36, lit: 33 }, { id: 596, lit: 594 }, { id: 38, lit: 32 }];
+const knifeStock = 200;
+const hammer = 2347;
+const bronzeBar = 2349;
+const ironBar = 2351;
+const varrockGeneral = { tile: [3218, 3415] as Tile, npc: /^shop ?keeper$/i };
+const keepKnives = /^(?:bronze|iron) (?:knife|knives)(?:\(p\))?$/i;
+const keepQuestGear = new RegExp(keepTemple.source + '|' + keepKnives.source, 'i');
+const keepPreparation = new RegExp(keepGathering.source + '|' + keepKnives.source, 'i');
+const keepSmithing = new RegExp(keepPreparation.source.replace('limpwurt root|', '') +
+    '|^(?:hammer|(?:bronze|iron) bar|(?:bronze|iron|steel|mithril|adamant|rune) pickaxe)$', 'i');
+const rangedGear = [...ikovItems.bows.map(bow => bow.id), ...ikovItems.throwingKnives];
 
 export function count({ sdk }: QuestContext, id: number) {
     return sdk.getInventory().filter(item => item.id === id).reduce((total, item) => total + item.count, 0);
@@ -57,7 +83,7 @@ const free = (ctx: QuestContext) => 28 - ctx.sdk.getInventory().length;
 const phase = (name: string, label: string) => questPhase('temple-of-ikov-' + name, label);
 
 async function coins(ctx: QuestContext, target: number) {
-    await ensureQuestCoins(ctx, target, { bank, keep: keepGathering }, coinSpots);
+    await ensureQuestCoins(ctx, target, { bank, keep: keepPreparation }, coinSpots);
 }
 
 async function buy(ctx: QuestContext, shop: { tile: Tile; npc: RegExp }, id: number, target: number, budget: number, polls = 8) {
@@ -150,16 +176,42 @@ async function healTo(ctx: QuestContext, minimum: (max: number) => number, fill:
     }
 }
 
-export async function stockWarriorFood(ctx: QuestContext, extra: boolean) {
+async function withdrawIkovSupply(ctx: QuestContext, ids: readonly number[], desired: number, held: () => number,
+    reserve = 0, stackable = false) {
+    const { bot, sdk } = ctx;
+    for (const stock of sdk.getBankItems().filter(item => ids.includes(item.id))) {
+        const room = free(ctx) - reserve;
+        const capacity = stackable && (room > 0 || count(ctx, stock.id)) ? stock.count : room;
+        const amount = Math.min(stock.count, desired - held(), capacity);
+        if (desired <= held()) break;
+        if (amount <= 0) continue;
+        const before = count(ctx, stock.id);
+        const result = await bot.withdrawItem(stock, amount, { asNote: false });
+        auditEvent('check', 'ikov-bank-supply', { id: stock.id, before, after: count(ctx, stock.id), amount, result });
+    }
+}
+
+export async function stockWarriorFood(ctx: QuestContext, extra: boolean, useBank = false) {
     phase('warrior-food', 'Heal and restock before facing the Fire Warrior');
     const target = extra ? 20 : 6;
     if (food(ctx) + free(ctx) < (extra ? target + 1 : 5)) {
-        const keep = extra ? new RegExp(keepTemple.source.replace('limpwurt root|', ''), keepTemple.flags) : keepTemple;
+        const keep = extra ? new RegExp(keepQuestGear.source.replace('limpwurt root|', ''), 'i') : keepQuestGear;
         await prepareQuestStep(ctx, { bank, keep, slots: (extra ? target + 1 : 5) - food(ctx) });
     }
     const meals = Math.min(target, food(ctx) + free(ctx) - 1);
     if (meals < 4) throw new Error('Need space for four meals and shop coins before facing the Fire Warrior.');
+    if (useBank && food(ctx) < meals) {
+        await travel(ctx, ...bank, 1);
+        const opened = await ctx.bot.openBank();
+        if (!opened.success) throw new Error(opened.message);
+        try {
+            await withdrawIkovSupply(ctx, foodIds, meals, () => food(ctx), 1);
+        } finally {
+            await ctx.bot.closeBank();
+        }
+    }
     async function fill() {
+        if (food(ctx) >= meals) return;
         const cakes = Math.min(3, count(ctx, 1891) + meals - food(ctx));
         try {
             await buy(ctx, baker, 1891, cakes, 100, 1);
@@ -179,8 +231,8 @@ export async function stockWarriorFood(ctx: QuestContext, extra: boolean) {
 function betterRootWeapon<T extends { name: string }>(ctx: QuestContext, items: readonly T[]) {
     const worn = ctx.sdk.getEquipment().find(item => item.slot === 3);
     const attack = questSkill(ctx, 'Attack');
-    const wearingBow = worn && ikovItems.bows.some(bow => bow.id === worn.id);
-    const current = worn && !wearingBow ? meleeWeaponScore(worn.name, attack) ?? (axeIds.includes(worn.id) ? 0 : Infinity) : 0;
+    const current = worn && !rangedGear.includes(worn.id)
+        ? meleeWeaponScore(worn.name, attack) ?? (axeIds.includes(worn.id) ? 0 : Infinity) : 0;
     return items.flatMap(item => {
         const score = meleeWeaponScore(item.name, attack);
         return score !== undefined && score > current ? [{ item, score }] : [];
@@ -197,14 +249,19 @@ async function equipRootWeapon(ctx: QuestContext) {
     }
 }
 
+export async function putAwayWarriorWeapon(ctx: QuestContext) {
+    const { bot, sdk } = ctx;
+    const ranged = sdk.getEquipment().find(item => rangedGear.includes(item.id));
+    if (ranged) {
+        const removed = await bot.unequipItem(ranged);
+        if (!removed.success) throw new Error(`Could not put away ${ranged.name}: ${removed.message}`);
+    }
+}
+
 async function gatherRoots(ctx: QuestContext, target: number, meals: number) {
     if (count(ctx, ikovItems.roots) >= target) return;
     const { bot, sdk } = ctx;
-    const bow = sdk.getEquipment().find(item => ikovItems.bows.some(option => item.id === option.id));
-    if (bow) {
-        const removed = await bot.unequipItem(bow);
-        if (!removed.success) throw new Error(`Could not put away the ice-arrow bow before gathering roots: ${removed.message}`);
-    }
+    await putAwayWarriorWeapon(ctx);
     await equipRootWeapon(ctx);
     if (!sdk.getEquipment().some(item => item.slot === 3) && axeIds.some(id => count(ctx, id))) await equip(ctx, axeIds);
     const resupply = async () => {
@@ -453,9 +510,100 @@ async function craftBow(ctx: QuestContext) {
     auditEvent('milestone', 'ikov-bow-crafted', { id: 857, count: count(ctx, 857), action });
 }
 
+type KnifeRequirement = 'knives' | 'smithing-7' | 'hammer' | 'bronze-bars' | 'iron-bars';
+type KnifeSource = RequirementSource<KnifeRequirement, () => Promise<void>>;
+
+export async function ensureIkovKnives(ctx: QuestContext, target = knifeStock) {
+    const remaining = () => Math.max(0, target - throwingKnivesHeld(ctx));
+    if (!remaining()) return;
+
+    await prepareQuestStep(ctx, { bank: westVarrockBank, keep: keepSmithing, slots: 8, withdraw: [
+        { id: hammer, name: 'Hammer', count: 1 },
+    ] });
+    const barBatch = () => Math.min(8, Math.ceil(remaining() / 5));
+    let ironBankExhausted = false;
+    const met = (goal: KnifeRequirement) => {
+        switch (goal) {
+            case 'knives': return remaining() === 0;
+            case 'smithing-7': return questSkill(ctx, 'Smithing') >= 7;
+            case 'hammer': return count(ctx, hammer) > 0;
+            case 'bronze-bars': return count(ctx, bronzeBar) >= (questSkill(ctx, 'Smithing') < 7 ? 1 : barBatch());
+            case 'iron-bars': return count(ctx, ironBar) > 0;
+        }
+    };
+
+    async function smith(product: string, bar: number, produced: number, done: () => boolean) {
+        await travel(ctx, ...westVarrockAnvilApproach, 0);
+        let missed = 0;
+        while (!done() && count(ctx, bar) > 0) {
+            await ctx.sdk.waitForTicks(2);
+            if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx);
+            const before = count(ctx, produced);
+            const action = await ctx.bot.smithAtAnvil(product);
+            const after = count(ctx, produced);
+            auditEvent('check', 'ikov-smithing', { product, before, after, smithing: questSkill(ctx, 'Smithing'), action });
+            if (after > before) missed = 0;
+            else if (++missed >= 3) throw new Error(`Could not smith ${product}: ${action.message}`);
+        }
+        if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx);
+    }
+
+    function sources(goal: KnifeRequirement): KnifeSource[] {
+        switch (goal) {
+            case 'knives':
+                return [
+                    ...(questSkill(ctx, 'Smithing') >= 22 && (!ironBankExhausted || count(ctx, ironBar)) ? [{
+                        id: 'smith-iron-knives', requires: ['hammer', 'iron-bars'] as const,
+                        work: () => smith('iron throwing knives', ironBar, 863, () => !remaining()),
+                    }] : []),
+                    { id: 'smith-bronze-knives', requires: ['hammer', 'smithing-7', 'bronze-bars'],
+                        work: () => smith('bronze throwing knives', bronzeBar, 864, () => !remaining()) },
+                ];
+            case 'smithing-7':
+                return [{ id: 'smith-bronze-daggers', requires: ['hammer', 'bronze-bars'],
+                    work: () => smith('bronze dagger', bronzeBar, 1205, () => met('smithing-7')) }];
+            case 'hammer':
+                return [{ id: 'buy-hammer', work: async () => {
+                    await ensureQuestCoins(ctx, 15, { bank: westVarrockBank, keep: keepSmithing }, [], { revisitSources: true });
+                    await buy(ctx, varrockGeneral, hammer, 1, 15);
+                } }];
+            case 'bronze-bars':
+                return [{ id: 'source-bronze-bars', work: async () => {
+                    const batch = questSkill(ctx, 'Smithing') < 7 ? 1 : barBatch();
+                    const shortage = batch - count(ctx, bronzeBar);
+                    await prepareQuestStep(ctx, { bank: westVarrockBank, keep: keepSmithing, slots: shortage * 2 });
+                    await ensureBronzeBar(ctx, { withdraw: (supplies, slots, withdrawAny) => prepareQuestStep(ctx, {
+                        bank: westVarrockBank, keep: keepSmithing, slots, withdraw: supplies, withdrawAny,
+                    }) }, batch);
+                } }];
+            case 'iron-bars':
+                return [{ id: 'withdraw-iron-bars', work: async () => {
+                    const batch = barBatch();
+                    await prepareQuestStep(ctx, { bank: westVarrockBank, keep: keepSmithing, slots: batch,
+                        withdraw: [{ id: ironBar, name: 'Iron bar', count: batch }] });
+                    ironBankExhausted = count(ctx, ironBar) < batch;
+                } }];
+        }
+    }
+
+    const progress = () => [remaining(), questSkill(ctx, 'Smithing'), count(ctx, bronzeBar),
+        count(ctx, ironBar), count(ctx, hammer), ironBankExhausted].join(':');
+    while (remaining()) {
+        throwIfExecutionAborted();
+        const step = nextRequirement<KnifeRequirement, KnifeSource>('knives', { key: goal => goal, met, sources });
+        if (!step) throw new Error(`No source for the remaining ${remaining()} Temple of Ikov throwing knives.`);
+        const before = progress();
+        phase('throwing-knives', `Prepare throwing knives for the Fire Warrior (${target - remaining()}/${target})`);
+        auditEvent('decision', 'ikov-knife-source', { path: step.path, remaining: remaining() });
+        await step.source.work();
+        if (before === progress()) throw new Error(`No progress preparing Temple of Ikov knives at ${step.source.id}.`);
+    }
+    auditEvent('milestone', 'ikov-knives-ready', { knives: throwingKnivesHeld(ctx) });
+}
+
 export async function lightenForBridge(ctx: QuestContext) {
     const { bot, sdk } = ctx;
-    const required = [86, 87, 88, 89, 78, 225, 85, 84, 83, ...ikovItems.bows.map(bow => bow.id)];
+    const required = [86, 87, 88, 89, 78, 225, 85, 84, 83, ...rangedGear];
     phase('lighten-pack', 'Bank extra weight before crossing the bridge');
     await travel(ctx, 2615, 3332, 0);
     const banked = await bot.openBank();
@@ -491,19 +639,20 @@ export async function lightenForBridge(ctx: QuestContext) {
     if (weight === undefined || weight >= 0) throw new Error('Could not assemble a negative-weight bridge loadout.');
 }
 
-export async function ensureIkovSupplies(ctx: QuestContext, { beforeWarrior, needsRoots, leaveTemple }: {
-    beforeWarrior: boolean; needsRoots: boolean; leaveTemple: () => Promise<void>;
+export async function ensureIkovSupplies(ctx: QuestContext, { beforeWarrior, needsRoots, leaveTemple, useKnives = false }: {
+    beforeWarrior: boolean; needsRoots: boolean; leaveTemple: () => Promise<void>; useKnives?: boolean;
 }) {
     const { sdk, bot } = ctx;
-    const usable = ikovItems.bows.filter(bow => bow.ranged <= questSkill(ctx, 'Ranged'));
-    const needsBow = () => beforeWarrior && !usable.some(bow => has(ctx, bow.id));
+    const bows = useKnives ? [] : ikovBowIds(ctx);
+    const needsWeapon = () => beforeWarrior && !bows.some(id => has(ctx, id)) && throwingKnivesHeld(ctx) < knifeStock;
+    const needsBow = () => needsWeapon() && bows.length > 0 && !throwingKnivesHeld(ctx);
     const needsBoots = () => beforeWarrior && ![ikovItems.boots, ikovItems.wornBoots].some(id => has(ctx, id));
     const needsLight = () => needsBoots() && !ikovItems.lights.some(id => count(ctx, id));
     const needsKnife = () => (needsBoots() || needsBow()) && !count(ctx, 946);
     const roots = needsRoots ? 20 : 0;
     const meals = count(ctx, 385) >= 3 ? 3 : 4;
     const slots = beforeWarrior ? 1 : needsRoots ? 0 : 2;
-    const ready = !needsBow() && !needsLight() && !needsKnife() && count(ctx, ikovItems.roots) >= roots && food(ctx) >= meals;
+    const ready = !needsWeapon() && !needsLight() && !needsKnife() && count(ctx, ikovItems.roots) >= roots && food(ctx) >= meals;
     if (ready && free(ctx) >= slots) return;
     const p = sdk.getState()?.player;
     const [campX, campZ] = rootSites[0];
@@ -517,39 +666,31 @@ export async function ensureIkovSupplies(ctx: QuestContext, { beforeWarrior, nee
     await leaveTemple();
     phase('supplies', 'Check banked supplies and make backpack space');
     if (ready) {
-        await prepareQuestStep(ctx, { bank, keep: keepTemple, slots });
+        await prepareQuestStep(ctx, { bank, keep: keepQuestGear, slots });
         return;
     }
-    const preparationSlots = () => 1 + Number(needsBow()) + 2 * Number(needsLight()) + Number(needsKnife());
-    await prepareQuestStep(ctx, { bank, keep: keepGathering, slots: preparationSlots() });
+    const preparationSlots = () => 1 + Number(needsWeapon()) + 2 * Number(needsLight()) + Number(needsKnife());
+    await prepareQuestStep(ctx, { bank, keep: keepPreparation, slots: preparationSlots() });
     await travel(ctx, 2615, 3332, 0);
     for (let attempt = 1; attempt <= 3 && !sdk.isBankOpen(); attempt++) {
         const opened = await bot.openBank();
         auditEvent('check', 'ikov-open-bank', { attempt, opened, actual: sdk.isBankOpen() });
         if (!sdk.isBankOpen() && attempt === 3) throw new Error(opened.message);
     }
-    async function withdraw(ids: readonly number[], desired: number, held: () => number, reserve = 0) {
-        for (const stock of sdk.getBankItems().filter(item => ids.includes(item.id))) {
-            const amount = Math.min(stock.count, desired - held(), free(ctx) - reserve);
-            if (amount <= 0) break;
-            const before = count(ctx, stock.id);
-            const result = await bot.withdrawItem(stock, amount, { asNote: false });
-            auditEvent('check', 'ikov-bank-supply', { id: stock.id, before, after: count(ctx, stock.id), amount, result });
-        }
-    }
     try {
-        if (needsBow()) await withdraw(usable.map(bow => bow.id), 1, () => Number(!needsBow()));
-        if (needsLight()) await withdraw(ikovItems.lights, 1, () => Number(!needsLight()));
+        if (needsWeapon() && bows.length) await withdrawIkovSupply(ctx, bows, 1, () => Number(bows.some(id => has(ctx, id))));
+        if (needsWeapon()) await withdrawIkovSupply(ctx, ikovItems.throwingKnives, knifeStock, () => throwingKnivesHeld(ctx), 1, true);
+        if (needsLight()) await withdrawIkovSupply(ctx, ikovItems.lights, 1, () => Number(!needsLight()));
         if (needsLight()) {
-            await withdraw(rawLights.map(light => light.id), 1, () => Number(rawLights.some(light => count(ctx, light.id))));
-            await withdraw([590], 1, () => count(ctx, 590));
+            await withdrawIkovSupply(ctx, rawLights.map(light => light.id), 1, () => Number(rawLights.some(light => count(ctx, light.id))));
+            await withdrawIkovSupply(ctx, [590], 1, () => count(ctx, 590));
         }
-        if (needsKnife()) await withdraw([946], 1, () => count(ctx, 946));
+        if (needsKnife()) await withdrawIkovSupply(ctx, [946], 1, () => count(ctx, 946));
         if (needsBow()) {
-            for (const id of [68, 1515, 1777]) await withdraw([id], 1, () => count(ctx, id));
+            for (const id of [68, 1515, 1777]) await withdrawIkovSupply(ctx, [id], 1, () => count(ctx, id));
         }
         if (needsBow() || roots > count(ctx, ikovItems.roots)) {
-            await withdraw(axeIds, 1, () => Number(axeIds.some(id => has(ctx, id))));
+            await withdrawIkovSupply(ctx, axeIds, 1, () => Number(axeIds.some(id => has(ctx, id))));
         }
         if (missingRoots > 0) {
             for (const item of sdk.getInventory().filter(foodItem)) {
@@ -558,16 +699,18 @@ export async function ensureIkovSupplies(ctx: QuestContext, { beforeWarrior, nee
                 if (!stored.success) throw new Error(`Could not store excess food before collecting roots: ${stored.message}`);
             }
         }
-        const reserve = needsBow() || needsLight() || needsKnife() ? preparationSlots() : 0;
-        await withdraw([ikovItems.roots], roots, () => count(ctx, ikovItems.roots), reserve);
-        await withdraw(foodIds, meals, () => food(ctx), reserve);
+        const reserve = needsWeapon() || needsLight() || needsKnife() ? preparationSlots() : 0;
+        if (!needsWeapon() || needsBow()) {
+            await withdrawIkovSupply(ctx, [ikovItems.roots], roots, () => count(ctx, ikovItems.roots), reserve);
+        }
+        await withdrawIkovSupply(ctx, foodIds, meals, () => food(ctx), reserve);
         const outstandingRoots = roots - count(ctx, ikovItems.roots);
         if (outstandingRoots > 0) {
             const weapon = betterRootWeapon(ctx, sdk.getBankItems().filter(item => item.count > 0));
             if (weapon && count(ctx, weapon.id) === 0) {
                 const spareMeal = free(ctx) === outstandingRoots + 1 && food(ctx) > meals && sdk.getInventory().find(foodItem);
                 if (spareMeal) await bot.depositItem(spareMeal, spareMeal.count);
-                if (free(ctx) > outstandingRoots + 1) await withdraw([weapon.id], 1, () => count(ctx, weapon.id));
+                if (free(ctx) > outstandingRoots + 1) await withdrawIkovSupply(ctx, [weapon.id], 1, () => count(ctx, weapon.id));
             }
         }
     } finally {
@@ -585,11 +728,17 @@ export async function ensureIkovSupplies(ctx: QuestContext, { beforeWarrior, nee
     }
     if (needsLight()) await getLight(ctx);
     if (needsBow()) await craftBow(ctx);
+    const craftKnives = needsWeapon();
+    if (craftKnives) await ensureIkovKnives(ctx);
     const room = Math.max(0, roots - count(ctx, ikovItems.roots)) + Math.max(0, meals - food(ctx)) + 1;
-    if (free(ctx) < room) await prepareQuestStep(ctx, { bank, keep: keepTemple, slots: room });
+    if (free(ctx) < room) await prepareQuestStep(ctx, { bank, keep: keepQuestGear, slots: room });
+    if (craftKnives && count(ctx, ikovItems.roots) < roots) {
+        await prepareQuestStep(ctx, { bank, keep: keepQuestGear, slots: room,
+            withdraw: [{ id: ikovItems.roots, name: 'Limpwurt root', count: roots }] });
+    }
     await gatherFood(ctx, meals);
     await gatherRoots(ctx, roots, meals);
     await gatherFood(ctx, meals);
-    if (beforeWarrior && !free(ctx)) await prepareQuestStep(ctx, { bank, keep: keepTemple, slots: 1 });
+    if (beforeWarrior && !free(ctx)) await prepareQuestStep(ctx, { bank, keep: keepQuestGear, slots: 1 });
     auditEvent('check', 'ikov-loadout', { roots: count(ctx, ikovItems.roots), food: food(ctx), free: free(ctx), beforeWarrior });
 }

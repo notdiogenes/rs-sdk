@@ -70,8 +70,8 @@ export async function ensureMiningPickaxe(ctx: ScriptContext, options?: Options)
     return carriedMiningPickaxe(ctx.sdk.getState()!)!.id;
 }
 
-export function ensureBronzeBar(ctx: ScriptContext, options?: Options) {
-    return ensureSupply(ctx, item(bronze), options);
+export function ensureBronzeBar(ctx: ScriptContext, options?: Options, target = 1) {
+    return ensureSupply(ctx, item(bronze, target), options);
 }
 
 async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options = {}) {
@@ -199,11 +199,13 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options =
                 } }, dwarfDrop(id, target)];
             case bronze: {
                 const reserve = state().player.worldX < 3268 ? 10 : 0;
+                const oreSlots = 28 - state().inventory.length + count(copper) + count(tin);
+                const batch = Math.min(target - count(bronze), Math.max(1, Math.floor(oreSlots / 2)));
                 const purchase: Source = {
                     id: 'shantay', requires: [item(coins, 16 + reserve)],
                     work: () => buy(bronze, 3304, 3124, /^Shantay$/i, reserve),
                 };
-                const smelt: Source = { id: 'smelt', requires: [item(copper), item(tin)], work: async stop => {
+                const smelt: Source = { id: 'smelt', requires: [item(copper, batch), item(tin, batch)], work: async stop => {
                     await options.beforeTravel?.();
                     const { worldX, worldZ } = state().player;
                     const distance = ([x, z]: readonly [number, number]) => Math.max(Math.abs(x - worldX), Math.abs(z - worldZ));
@@ -213,12 +215,17 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options =
                         try {
                             await travel(ctx, x, z, 2);
                             const furnace = (await sdk.scanNearbyLocs(8)).find(loc => loc.id === 2781 && loc.x === x && loc.z === z);
-                            const ore = state().inventory.find(entry => entry.id === copper);
-                            if (!furnace || !ore) continue;
-                            const action = await bot.useItemOnLoc(ore, furnace);
-                            feedback = action.message;
-                            if (stop()) return;
-                            await sdk.waitForCondition(() => stop(), 8_000, { expectedTimeout: true });
+                            if (!furnace) continue;
+                            for (let remaining = batch; remaining > 0 && !stop(); remaining--) {
+                                const ore = state().inventory.find(entry => entry.id === copper);
+                                if (!ore || !count(tin)) return;
+                                const before = count(bronze);
+                                const action = await bot.useItemOnLoc(ore, furnace);
+                                feedback = action.message;
+                                if (stop()) return;
+                                await sdk.waitForCondition(() => count(bronze) > before, 8_000, { expectedTimeout: true });
+                                if (count(bronze) <= before) return;
+                            }
                             return;
                         } catch (error) {
                             state();
@@ -227,7 +234,7 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options =
                     }
                     throw new Error(feedback);
                 } };
-                const readyToBuy = count(coins) >= 16 + reserve && !(met(item(copper)) && met(item(tin)));
+                const readyToBuy = count(coins) >= 16 + reserve && !(met(item(copper, batch)) && met(item(tin, batch)));
                 return [...banked, ...(readyToBuy ? [purchase, smelt] : [smelt, purchase]), dwarfDrop(bronze, target)];
             }
             default:
