@@ -5,6 +5,7 @@ import { continueDialog, questPhase, readQuest, travel, walk, type QuestContext 
 import { runToolkitQuest, toolkitJournal } from './toolkit-quest';
 import { count, equip, ensureIkovSupplies, foodItem, has, ikovBowIds, ikovItems, lightenForBridge, putAwayWarriorWeapon,
     stockWarriorFood, throwingKnivesHeld, type Tile } from './temple-of-ikov-supplies';
+import { ensureIkovWarriorRanged, ikovWarriorRangedLevel, recoverIkovProjectiles } from './temple-of-ikov-ranged';
 
 const journal = 7378;
 const title = /^temple of ikov$/i;
@@ -464,21 +465,6 @@ export async function gatherArrows(ctx: QuestContext, target: number, restock: (
     throw new Error(`The ice cavern yielded ${ammo(ctx)} of ${target} required arrows.`);
 }
 
-async function recoverProjectiles(ctx: QuestContext, ids: readonly number[]) {
-    const piles = (await ctx.sdk.scanGroundItems(5))
-        .filter(item => ids.includes(item.id) && item.reachable !== false && item.distance <= 3)
-        .sort((a, b) => b.count - a.count);
-    for (const pile of piles.slice(0, 2)) {
-        const before = count(ctx, pile.id);
-        const action = await ctx.sdk.sendPickup(pile.x, pile.z, pile.id);
-        const gained = action.success && await wait(ctx, () => count(ctx, pile.id) > before, 2_500);
-        auditEvent(gained ? 'check' : 'setback', 'ikov-recover-projectiles', {
-            id: pile.id, tile: [pile.x, pile.z], action, recovered: count(ctx, pile.id) - before,
-        });
-        if (gained) return;
-    }
-}
-
 class WarriorSuppliesDepleted extends Error {
     constructor(readonly supply: 'food' | 'arrows' | 'knives') {
         super(`Fire Warrior ${supply} depleted.`);
@@ -496,6 +482,7 @@ async function fight(ctx: QuestContext, id: number, style: 'bow' | 'knives' | 'm
     const target = availableQuestTarget(sdk.getState()!, id);
     if (!target) throw new Error(`Quest target ${id} disappeared before combat.`);
     let lastAttack = -100;
+    let lastKnifeCheck = throwingKnivesHeld(ctx);
     for (let tick = 0; style === 'knives' || tick < 500; tick++) {
         throwIfExecutionAborted();
         if (won()) return;
@@ -505,6 +492,7 @@ async function fight(ctx: QuestContext, id: number, style: 'bow' | 'knives' | 'm
         const npc = state.nearbyNpcs.find(entry => entry.index === target.index && entry.id === id);
         if (!npc || npc.hp === 0) {
             await sdk.waitForTicks(3);
+            if (style === 'knives') await recoverIkovProjectiles(ctx, throwingKnives, 5);
             return;
         }
         const meals = ranged ? sdk.getInventory().filter(foodItem).length : 0;
@@ -517,14 +505,20 @@ async function fight(ctx: QuestContext, id: number, style: 'bow' | 'knives' | 'm
             throw new WarriorSuppliesDepleted('food');
         }
         await heal(ctx, eatAt);
-        if (style === 'knives') await sustainKnifeProtection(ctx, true);
+        if (style === 'knives') {
+            await sustainKnifeProtection(ctx, true);
+            if (p.hp >= eatAt && lastKnifeCheck - throwingKnivesHeld(ctx) >= 12) {
+                await recoverIkovProjectiles(ctx, throwingKnives, 4, 2);
+                lastKnifeCheck = throwingKnivesHeld(ctx);
+            }
+        }
         if (ranged && !sdk.getEquipment().some(entry => entry.id === iceArrows && entry.count > 0)) {
-            if (!count(ctx, iceArrows)) await recoverProjectiles(ctx, [iceArrows]);
+            if (!count(ctx, iceArrows)) await recoverIkovProjectiles(ctx, [iceArrows], 3, 2);
             if (!count(ctx, iceArrows)) throw new WarriorSuppliesDepleted('arrows');
             await equip(ctx, [iceArrows]);
         }
         if (style === 'knives' && !sdk.getEquipment().some(entry => throwingKnives.includes(entry.id) && entry.count > 0)) {
-            if (!throwingKnivesHeld(ctx)) await recoverProjectiles(ctx, throwingKnives);
+            if (!throwingKnivesHeld(ctx)) await recoverIkovProjectiles(ctx, throwingKnives, 4, 2);
             if (!throwingKnivesHeld(ctx)) throw new WarriorSuppliesDepleted('knives');
             await equip(ctx, throwingKnives);
         }
@@ -597,6 +591,10 @@ async function approachWarrior(ctx: QuestContext, requiredArrows: number, useKni
 }
 
 export async function defeatWarrior(ctx: QuestContext) {
+    if (questSkill(ctx, 'Ranged') < ikovWarriorRangedLevel) {
+        await ensureIkovWarriorRanged(ctx, () => leaveTemple(ctx));
+        await ensureIkovSupplies(ctx, { beforeWarrior: true, needsRoots: false, leaveTemple: () => leaveTemple(ctx) });
+    }
     const bows = ikovBowIds(ctx);
     const style = bows.some(id => has(ctx, id)) ? 'bow' : 'knives';
     const requiredArrows = style === 'knives' ? 1 : arrowBudget(ctx);
@@ -747,6 +745,7 @@ if (import.meta.main) await runToolkitQuest('Temple of Ikov', journal, async ctx
         return;
     }
     const beforeWarrior = stage === 'start' || stage === 'temple';
+    if (beforeWarrior) await ensureIkovWarriorRanged(ctx, () => leaveTemple(ctx));
     const needsRoots = (beforeWarrior && protectedLoadout(ctx)) || stage === 'warrior-defeated' || stage === 'roots-requested';
     await ensureIkovSupplies(ctx, { beforeWarrior, needsRoots, leaveTemple: () => leaveTemple(ctx) });
     if (stage === 'start' || (beforeWarrior && !has(ctx, lucienPendant))) {

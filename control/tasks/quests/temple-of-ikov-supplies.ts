@@ -191,6 +191,22 @@ async function withdrawIkovSupply(ctx: QuestContext, ids: readonly number[], des
     }
 }
 
+export async function withdrawIkovTrainingKnives(ctx: QuestContext, target: number) {
+    const { sdk } = ctx;
+    const held = () => throwingKnivesHeld(ctx);
+    const bankHasKnives = () => sdk.getBankItems().some(item => ikovItems.throwingKnives.includes(item.id) && item.count > 0);
+    await openNearestQuestBank(ctx);
+    try {
+        if (!bankHasKnives()) return false;
+        const before = held();
+        await makeQuestBankSpace(ctx, 1, keepSmithing);
+        await withdrawIkovSupply(ctx, ikovItems.throwingKnives, target, held, 0, true);
+        return held() > before && bankHasKnives();
+    } finally {
+        await ctx.bot.closeBank();
+    }
+}
+
 export async function stockWarriorFood(ctx: QuestContext, extra: boolean, useBank = false) {
     phase('warrior-food', 'Heal and restock before facing the Fire Warrior');
     const target = extra ? 20 : 6;
@@ -594,7 +610,7 @@ export async function ensureIkovKnives(ctx: QuestContext, target = knifeStock) {
         const step = nextRequirement<KnifeRequirement, KnifeSource>('knives', { key: goal => goal, met, sources });
         if (!step) throw new Error(`No source for the remaining ${remaining()} Temple of Ikov throwing knives.`);
         const before = progress();
-        phase('throwing-knives', `Prepare throwing knives for the Fire Warrior (${target - remaining()}/${target})`);
+        phase('throwing-knives', `Prepare throwing knives (${target - remaining()}/${target})`);
         auditEvent('decision', 'ikov-knife-source', { path: step.path, remaining: remaining() });
         await step.source.work();
         if (before === progress()) throw new Error(`No progress preparing Temple of Ikov knives at ${step.source.id}.`);
