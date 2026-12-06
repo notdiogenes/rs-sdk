@@ -1,0 +1,31 @@
+import { runScript } from '../../sdk/runner';
+import { reportTaskActivity } from '../dashboard-task-activity';
+import { activity, isActivity } from '../dashboard-task-catalog';
+import { createArtisanTrainer } from './quests/artisan-training';
+import { withTaskUpdateCheckpoints } from './update-checkpoint';
+
+const task = process.env.RS_ACTIVITY;
+if (!isActivity(task) || activity(task).script !== 'train-artisan.ts') {
+    throw new Error('Choose train-woodcutting, train-fletching, or train-crafting as RS_ACTIVITY.');
+}
+
+const [skill] = activity(task).trains ?? [];
+const requestedSkill = process.env.RS_ACTIVITY_SKILL;
+if (requestedSkill && requestedSkill !== skill) {
+    throw new Error(`${activity(task).label} cannot train ${requestedSkill}.`);
+}
+
+reportTaskActivity(`Connect to the game for ${skill} training`);
+const result = await runScript(withTaskUpdateCheckpoints(async (ctx, checkpoint) => {
+    await ctx.sdk.waitForReady();
+    const trainer = createArtisanTrainer(ctx, { checkpoint });
+    // Fleet Desk owns the selected level and stops the child when live skill data reaches it.
+    switch (skill) {
+        case 'Woodcutting': return trainer.trainWoodcutting(99);
+        case 'Fletching': return trainer.trainFletching(99);
+        case 'Crafting': return trainer.trainCrafting(99);
+        default: throw new Error('Unknown artisan training skill.');
+    }
+}), { printState: false });
+
+if (!result.success) process.exitCode = 1;

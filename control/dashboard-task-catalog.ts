@@ -3,7 +3,7 @@ import { miningResources, miningSelection, type MiningTask } from './mining-rout
 import { hostedBotName } from './hosted-bot';
 import { defaultBlockedRangedAmmo, rangedAmmoChoices } from './ranged-training-ammo';
 
-export const trainingSkills = ['Hitpoints', 'Thieving', 'Attack', 'Strength', 'Defence', 'Ranged', 'Runecraft', 'Mining', 'Fishing', 'Cooking', 'Agility', 'Fletching', 'Smithing'] as const;
+export const trainingSkills = ['Hitpoints', 'Thieving', 'Attack', 'Strength', 'Defence', 'Ranged', 'Runecraft', 'Mining', 'Fishing', 'Cooking', 'Agility', 'Fletching', 'Smithing', 'Woodcutting', 'Crafting'] as const;
 export type TrainingSkill = typeof trainingSkills[number];
 export type Finish =
     | MeleeGoal
@@ -39,7 +39,7 @@ const pickpocketOptions = [
 
 type Activity = ActivitySettingsContract & {
     label: string;
-    category: 'Quests' | 'Combat' | 'Thieving' | 'Runecraft' | 'Mining' | 'Fishing' | 'Smithing' | 'Agility' | 'Setup' | 'Legacy';
+    category: 'Quests' | 'Combat' | 'Thieving' | 'Runecraft' | 'Mining' | 'Fishing' | 'Smithing' | 'Agility' | 'Woodcutting' | 'Crafting' | 'Fletching' | 'Setup' | 'Legacy';
     usage: 'once' | 'repeatable';
     script: string;
     selectors?: readonly { label: string; value: string }[];
@@ -213,6 +213,18 @@ export const activityCatalog = {
     'troll-stronghold': {
         label: 'Troll Stronghold', category: 'Quests', usage: 'once', script: 'quests/troll-stronghold.ts', journal: 191,
         verification: 'unverified', requirements: [{ type: 'quest', task: 'death-plateau' }, level('Agility', 15)],
+    },
+    'train-woodcutting': {
+        label: 'Train Woodcutting', category: 'Woodcutting', usage: 'repeatable', script: 'train-artisan.ts',
+        trains: ['Woodcutting'], finishModes: ['level'],
+    },
+    'train-fletching': {
+        label: 'Train Fletching', category: 'Fletching', usage: 'repeatable', script: 'train-artisan.ts',
+        trains: ['Fletching'], finishModes: ['level'],
+    },
+    'train-crafting': {
+        label: 'Train Crafting', category: 'Crafting', usage: 'repeatable', script: 'train-artisan.ts',
+        trains: ['Crafting'], finishModes: ['level'],
     },
     'train-agility-gnome': {
         label: 'Train Agility at Gnome Stronghold', category: 'Agility', usage: 'repeatable', script: 'train-agility-gnome.ts',

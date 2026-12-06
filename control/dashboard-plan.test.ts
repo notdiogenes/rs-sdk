@@ -45,6 +45,29 @@ test('meets requirements through eligible trainers, and skips training at qualif
     expect(actions[5]?.inserted).toBe(false);
 });
 
+test.each([
+    ['train-woodcutting', 'Woodcutting'], ['train-fletching', 'Fletching'], ['train-crafting', 'Crafting'],
+] as const)('%s can run directly and resolve a plan prerequisite', (task, skill) => {
+    const finish = { type: 'level', skill, level: 12 } as const;
+    const state = world(15, 20);
+    const skillState = { name: skill, baseLevel: 5, level: 20, experience: 388 };
+    state.skills.push(skillState);
+
+    expect(planCatalog.find(entry => entry.id === task)).toMatchObject({
+        category: skill, usage: 'repeatable', trains: [skill], finishModes: ['level'],
+    });
+    expect(builtInPolicy.activity(task).script).toBe('train-artisan.ts');
+    const [direct] = parseSteps([{ task, finish }]);
+    expect(nextWork(direct!, state)).toMatchObject({ task, finish, inserted: false });
+    expect(() => parseSteps([{ task, finish: { ...finish, skill: 'Fishing' } }])).toThrow('valid finish condition');
+
+    const [prerequisite] = parseSteps([{ task: 'pickpocket-men', finish: { type: 'forever' }, requirements: [finish] }]);
+    expect(nextWork(prerequisite!, state)).toMatchObject({ task, finish, inserted: true });
+    skillState.baseLevel = 12;
+    expect(nextWork(direct!, state)).toBeNull();
+    expect(nextWork(prerequisite!, state)).toMatchObject({ task: 'pickpocket-men', inserted: false });
+});
+
 test('a Paladin activity uses Knights up to 70 Thieving and then targets Paladins', () => {
     const [step] = parseSteps([{ task: 'pickpocket-paladins', finish: { type: 'minutes', minutes: 45 } }]);
     expect(nextWork(step!, world(69, 50))?.task).toBe('pickpocket-knights');

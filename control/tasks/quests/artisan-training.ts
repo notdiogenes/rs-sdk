@@ -2,6 +2,7 @@ import { resolveSkillDialogProduct } from '../../../sdk/action-quantity';
 import { auditEvent } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { nextRequirement, type RequirementSource } from '../../requirements';
+import type { TaskCheckpoint } from '../update-checkpoint';
 import { questSkill } from './quest-combat';
 import { ensureQuestCoins } from './quest-world-supplies';
 import {
@@ -51,6 +52,7 @@ type Skill = 'Woodcutting' | 'Fletching' | 'Crafting';
 type Options = Pick<QuestStepSupplies, 'keep' | 'bankIfNeeded'> & {
     woodcuttingSite?: 'draynor' | 'ardougne';
     trainingPhases?: Partial<Record<Skill, string>>;
+    checkpoint?: TaskCheckpoint;
 };
 
 type BowGoal = 'bow' | 'unstrung' | 'string' | 'yew-log' | 'Woodcutting' | 'Fletching' | 'Crafting';
@@ -86,6 +88,18 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
     };
     const withdraw = (item: Item, target = 1) => ({ ...item, count: target });
 
+    async function checkpoint() {
+        if (!options.checkpoint?.isRequested?.()) return;
+        await bot.dismissBlockingUI();
+        await options.checkpoint();
+    }
+
+    function announceTraining(skill: Skill, target: number) {
+        const phase = options.trainingPhases?.[skill] ?? `artisan-${skill.toLowerCase()}`;
+        const bounded = target < 99;
+        questPhase(phase, bounded ? { target } : {}, bounded ? `Train ${skill} to ${target}` : `Train ${skill}`);
+    }
+
     async function buyTool(item: Item, tile: Tile, npc: RegExp, coins: number) {
         await ensureQuestCoins(ctx, coins, { ...bankOptions, bank: 'nearest' });
         await prepareQuestStep(ctx, { ...bankOptions, bank: 'nearest', slots: 1 });
@@ -116,15 +130,17 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
                     a.distance - b.distance)[0];
             const before = xp('Woodcutting');
             const cut = target && await bot.chopTree(target);
-            if (xp('Woodcutting') > before) misses = 0;
-            else if (++misses >= 6) throw new Error(`Could not verify Woodcutting XP near ${site.join(', ')}: ${cut?.message ?? 'no reachable tree'}`);
+            if (xp('Woodcutting') > before) {
+                misses = 0;
+                await checkpoint();
+            } else if (++misses >= 6) throw new Error(`Could not verify Woodcutting XP near ${site.join(', ')}: ${cut?.message ?? 'no reachable tree'}`);
             else await sdk.waitForTicks(3);
         }
     }
 
     async function trainWoodcutting(target: number) {
         if (level('Woodcutting') >= target) return;
-        questPhase(options.trainingPhases?.Woodcutting ?? 'artisan-woodcutting', { target }, `Train Woodcutting to ${target}`);
+        announceTraining('Woodcutting', target);
         await ensureAxe();
         while (level('Woodcutting') < target) {
             const tree = trees.findLast(entry => entry.level <= level('Woodcutting') && (!atDraynor || entry.level <= 30)) ?? trees[0];
@@ -163,7 +179,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
 
     async function trainFletching(target: number) {
         if (level('Fletching') >= target) return;
-        questPhase(options.trainingPhases?.Fletching ?? 'artisan-fletching', { target }, `Train Fletching to ${target}`);
+        announceTraining('Fletching', target);
         await ensureKnife();
         let banked: readonly { id: number; count: number }[] | undefined;
         let misses = 0;
@@ -174,8 +190,10 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
             const log = eligible.find(tree => count(tree.id));
             if (log) {
                 const product = fletching >= log.long ? 'longbow' : fletching >= log.short ? 'shortbow' : 'arrow shaft';
-                if (await fletchLog(log.id, product)) misses = 0;
-                else if (++misses >= 3) throw new Error(`Could not confirm Fletching progress with ${log.name}.`);
+                if (await fletchLog(log.id, product)) {
+                    misses = 0;
+                    await checkpoint();
+                } else if (++misses >= 3) throw new Error(`Could not confirm Fletching progress with ${log.name}.`);
                 else await sdk.waitForTicks(3);
                 continue;
             }
@@ -220,8 +238,10 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
                 await sdk.sendInteractLoc(plant.x, plant.z, plant.id, pick.opIndex);
                 await sdk.waitForCondition(() => count(flax.id) > before, 4_000, { expectedTimeout: true }).catch(() => null);
             }
-            if (count(flax.id) > before) misses = 0;
-            else if (++misses >= 8) throw new Error(`Could not pick flax near ${patch.join(', ')}.`);
+            if (count(flax.id) > before) {
+                misses = 0;
+                await checkpoint();
+            } else if (++misses >= 8) throw new Error(`Could not pick flax near ${patch.join(', ')}.`);
             else await sdk.waitForTicks(3);
         }
     }
@@ -252,6 +272,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
             }
             if (count(output) <= before) throw new Error(`Could not verify spinning ${input.name}: ${result.message}`);
             await sdk.waitForTicks(3);
+            await checkpoint();
         }
     }
 
@@ -274,7 +295,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
 
     async function trainCrafting(target: number) {
         if (level('Crafting') >= target) return;
-        questPhase(options.trainingPhases?.Crafting ?? 'artisan-crafting', { target }, `Train Crafting to ${target}`);
+        announceTraining('Crafting', target);
         let woolInBank = true;
         while (level('Crafting') < Math.min(10, target)) {
             if (!count(wool.id) && woolInBank) {
@@ -302,6 +323,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
                 }
                 if (!free()) await prepareQuestStep(ctx, { ...bankOptions, bank: draynorBank, slots: 8 });
                 await collectWool(ctx, Math.min(free(), 16) + count(1759));
+                await checkpoint();
             }
             const wheel = westOfMountain() ? seersWheel : lumbridgeWheel;
             await spin(wool, 1759, wheel, () => level('Crafting') >= Math.min(10, target));

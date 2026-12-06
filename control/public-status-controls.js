@@ -3180,7 +3180,7 @@
         minutes: 'Time spent', level: 'Skill level', 'melee-levels': 'Melee level targets', 'bank-stock': 'Bank total',
         'essence-exhausted': 'Rune essence runs out', forever: 'Indefinite grind', complete: 'Quest completion',
     };
-    const plannerFamilies = ['Mining', 'Fishing', 'Thieving', 'Combat', 'Runecraft', 'Smithing', 'Quests'];
+    const plannerFamilies = ['Mining', 'Fishing', 'Woodcutting', 'Fletching', 'Crafting', 'Thieving', 'Combat', 'Runecraft', 'Smithing', 'Quests'];
     const compactPlan = window.matchMedia('(max-width:540px)');
     compactPlan.addEventListener('change', () => {
         for (const nav of planSteps.querySelectorAll('.plan-family-nav')) {

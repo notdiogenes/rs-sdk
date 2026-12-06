@@ -44,6 +44,16 @@ test('a mining route release changes mining tasks without flagging fishing', () 
     expect(activityAffected('lost-city', ['control/tasks/update-checkpoint.ts'])).toBe(false);
 });
 
+test('artisan training releases reach the three skills and their quest callers', () => {
+    const trainer = ['control/tasks/quests/artisan-training.ts'];
+    for (const task of ['train-woodcutting', 'train-fletching', 'train-crafting', 'lost-city', 'temple-of-ikov'] as const) {
+        expect(activityAffected(task, trainer)).toBe(true);
+    }
+    expect(activityAffected('train-crafting', ['control/tasks/quests/shared.ts'])).toBe(true);
+    expect(activityAffected('train-crafting', ['control/tasks/update-checkpoint.ts'])).toBe(true);
+    expect(activityAffected('fish-sharks', trainer)).toBe(false);
+});
+
 test('stored legacy steps validate under their original settings version before launch', () => {
     const step = parseSteps([{ task: 'pickpocket-heroes', finish: { type: 'forever' }, options: { banking: true } }])[0]!;
     expect(step.configurationVersion).toBe(1);

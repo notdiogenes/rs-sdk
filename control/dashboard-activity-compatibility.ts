@@ -21,9 +21,10 @@ const scripts = new Set(activityIds.map(task => activity(task).script));
 const usesAdventure = (script: string) => ['pickpocket.ts', 'train-hitpoints.ts', 'train-hp-pickpocket.ts'].includes(script);
 const checkpointScripts = new Set([
     'craft-body-runes.ts', 'fish-sharks.ts', 'kill-chaos-druids.ts', 'mine-resources.ts', 'pickpocket.ts', 'smelt-mithril-falador.ts',
-    'train-agility-gnome.ts', 'train-cows.ts', 'train-hill-giants.ts', 'train-hitpoints.ts', 'train-hp-pickpocket.ts',
+    'train-agility-gnome.ts', 'train-artisan.ts', 'train-cows.ts', 'train-hill-giants.ts', 'train-hitpoints.ts', 'train-hp-pickpocket.ts',
 ]);
 const usesMeleeEquipment = (script: string) => ['train-hill-giants.ts', 'kill-chaos-druids.ts'].includes(script);
+const artisan = new Set(['train-artisan.ts', 'quests/lost-city.ts', 'quests/temple-of-ikov.ts']);
 const questCombat = new Set(['quests/dragon-slayer.ts', 'quests/lost-city.ts']);
 const dragonScripts = new Set(['quests/dragon-slayer.ts', 'quests/dragon-maze-recovery.ts']);
 const burthorpeQuests = ['quests/death-plateau.ts', 'quests/troll-stronghold.ts'];
@@ -47,7 +48,7 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
         if (path === 'control/dashboard-task-activity.ts') return true;
         if (path === 'control/dashboard-pickpocket-activity.ts') return usesAdventure(script);
         if (path === 'control/bank-locations.ts') {
-            return category === 'Mining' || category === 'Fishing' || category === 'Smithing' ||
+            return category === 'Mining' || category === 'Fishing' || category === 'Smithing' || artisan.has(script) ||
                 usesMeleeEquipment(script) || script === 'quests/dwarf-cannon.ts' || script === 'quests/biohazard.ts';
         }
         if (path === 'control/task-update-safety.ts' || path === 'control/tasks/update-checkpoint.ts') return checkpointScripts.has(script);
@@ -65,7 +66,8 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
         if (changed === 'adventure.ts') return usesAdventure(script);
         if (changed === 'mithril-smithing-training.ts') return script === 'smelt-mithril-falador.ts';
         if (changed === 'tutorial.ts') return script === 'pickpocket.ts' || script === 'skip-tutorial.ts';
-        if (changed === 'quests/shared.ts') return script.startsWith('quests/');
+        if (changed === 'quests/artisan-training.ts') return artisan.has(script);
+        if (changed === 'quests/shared.ts') return script.startsWith('quests/') || artisan.has(script);
         if (changed === 'quests/wizards-tower.ts') return ['quests/imp-catcher.ts', 'quests/rune-mysteries.ts', 'quests/demon-slayer.ts'].includes(script);
         if (changed === 'quests/death-plateau-progress.ts') return script === 'quests/death-plateau.ts';
         if (changed === 'quests/troll-stronghold-pass.ts') return script === 'quests/troll-stronghold.ts';
@@ -74,7 +76,9 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
         if (changed === 'quests/biohazard-supplies.ts') return script === 'quests/biohazard.ts';
         if (changed === 'quests/temple-of-ikov-ranged.ts') return script === 'quests/temple-of-ikov.ts';
         if (changed === 'quests/toolkit-quest.ts') return toolkitQuestScripts.has(script);
-        if (changed === 'quests/quest-combat.ts') return questCombat.has(script) || dragonScripts.has(script) || toolkitQuestScripts.has(script);
+        if (changed === 'quests/quest-combat.ts') {
+            return questCombat.has(script) || dragonScripts.has(script) || toolkitQuestScripts.has(script) || artisan.has(script);
+        }
         if (changed === 'quests/dragon-slayer-return.ts' || changed === 'quests/dragon-slayer-smithing.ts') {
             return dragonScripts.has(script);
         }
