@@ -213,11 +213,16 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         };
         const [first, ...others] = profiles;
         return commands.submit(command, [participant(first), ...others.map(participant)], async execution => {
+            let toolkitPlannerSocket: string | null = null;
             if (!bankOnly && pathfinding) {
                 execution.log('Checking that the shared pathfinder is ready.');
                 await pathfinding.ensureReady();
+                toolkitPlannerSocket = await pathfinding.toolkit?.socketFor(revision).catch(error => {
+                    console.error('[fleet-toolkit-planner] Could not compare command and planner releases.', error);
+                    return undefined;
+                }) ?? null;
             }
-            return executeFleetCommand(command, profiles, execution, pathfinding?.socket, bankOnly);
+            return executeFleetCommand(command, profiles, execution, { pathfindingSocket: pathfinding?.socket, toolkitPlannerSocket, bankOnly });
         }, bankOnly);
     }
 

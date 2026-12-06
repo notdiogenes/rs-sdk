@@ -147,6 +147,7 @@ pub struct Scene {
     built: bool,
     pub npcs: BTreeMap<u16, Entity>,
     pub players: BTreeMap<u16, Entity>,
+    player_appearances: BTreeMap<u16, Vec<u8>>,
     pub(crate) npc_order: Vec<u16>,
     pub(crate) player_order: Vec<u16>,
     pub(crate) local_entity: Entity,
@@ -218,6 +219,7 @@ impl Scene {
             built: false,
             npcs: Default::default(),
             players: Default::default(),
+            player_appearances: Default::default(),
             npc_order: Vec::new(),
             player_order: Vec::new(),
             local_entity: Entity::default(),
@@ -471,8 +473,18 @@ impl Scene {
         if count > order.len() {
             return Err("server entity count exceeds local table".into());
         }
+        // The server can omit appearance when a player returns to view. Keep
+        // those bytes for this login even after discarding the visible entity.
+        let mut remove_entity = |entities: &mut BTreeMap<u16, Entity>, slot| {
+            if let Some(entity) = entities
+                .remove(&slot)
+                .filter(|entity| !npc && !entity.appearance.is_empty())
+            {
+                self.player_appearances.insert(slot, entity.appearance);
+            }
+        };
         for &id in &order[count..] {
-            ents.remove(&id);
+            remove_entity(ents, id);
         }
         order.truncate(count);
         let mut retained = Vec::with_capacity(count);
@@ -481,7 +493,7 @@ impl Scene {
             if bits.read(1)? != 0 {
                 match bits.read(2)? {
                     3 => {
-                        ents.remove(&id);
+                        remove_entity(ents, id);
                         continue;
                     }
                     0 => updates.push(id),
@@ -513,12 +525,18 @@ impl Scene {
             if bits.read(1)? != 0 {
                 updates.push(slot as u16);
             }
+            let appearance = if npc {
+                Vec::new()
+            } else {
+                self.player_appearances.remove(&(slot as u16)).unwrap_or_default()
+            };
             ents.insert(
                 slot as u16,
                 Entity {
                     x: self.base_x + self.local_x + dx,
                     z: self.base_z + self.local_z + dz,
                     kind,
+                    appearance,
                     ..Entity::default()
                 },
             );
@@ -856,6 +874,62 @@ fn apply_loc(flags: &mut [u32], l: i32, x: i32, z: i32, shape: u32, angle: u32, 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn returning_players_keep_their_appearance_until_the_server_updates_it() {
+        const SLOT: u16 = 42;
+        let encode = |fields: &[(usize, u16)]| {
+            let mut packet = Vec::new();
+            let mut offset = 0;
+            for &(width, value) in fields {
+                for bit in (0..width).rev() {
+                    if offset % 8 == 0 {
+                        packet.push(0);
+                    }
+                    packet[offset / 8] |= ((value >> bit) as u8 & 1) << (7 - offset % 8);
+                    offset += 1;
+                }
+            }
+            packet
+        };
+        let enter = |name: Option<u64>| {
+            // No local change or previously visible players. The new player is on our tile.
+            let mut packet = encode(&[(1, 0), (8, 0), (11, SLOT), (5, 0), (5, 0), (1, 0), (1, 1), (11, 2047)]);
+            packet.push(if name.is_some() { 0x21 } else { 0x20 });
+            if let Some(name) = name {
+                packet.push(44);
+                packet.extend([0; 33]); // Gender, head icons, kits, colors and animations.
+                packet.extend(name.to_be_bytes());
+                packet.extend([42, 0, 0]);
+            }
+            packet.extend([0; 4]); // Face coordinates, present on both new-visibility packets.
+            packet
+        };
+        let leave = encode(&[(1, 0), (8, 1), (1, 1), (2, 3)]);
+        let reset_visibility = encode(&[(1, 0), (8, 0)]);
+        let world = Arc::new(SharedWorld { layers: Default::default(), defs: Vec::new() });
+        let mut scene = Scene::new(world.clone(), Arc::default());
+        let identity = |s: &Scene| crate::state::appearance_identity(&s.players[&SLOT].appearance);
+
+        scene.packet(188, &enter(Some(1)), -1).unwrap();
+        assert_eq!(identity(&scene), Some(("A".into(), 42)));
+        scene.packet(188, &leave, -1).unwrap();
+        assert!(scene.player_order.is_empty());
+        assert!(!scene.players.contains_key(&SLOT));
+        scene.packet(188, &enter(None), -1).unwrap();
+        assert_eq!(identity(&scene), Some(("A".into(), 42)));
+        scene.packet(188, &reset_visibility, -1).unwrap();
+        scene.packet(188, &enter(Some(2)), -1).unwrap();
+        assert_eq!(identity(&scene), Some(("B".into(), 42)));
+        scene.packet(188, &reset_visibility, -1).unwrap();
+        scene.packet(188, &enter(None), -1).unwrap();
+        assert_eq!(identity(&scene), Some(("B".into(), 42)));
+
+        let mut new_login = Scene::new(world, Arc::default());
+        new_login.packet(188, &enter(None), -1).unwrap();
+        assert_eq!(identity(&new_login), None);
+    }
+
     #[test]
     fn sequences_respect_priority_duplicate_modes_and_expire_on_client_cycles() {
         let sequence = |priority, restart, loops, maxloops| Sequence {

@@ -1,4 +1,5 @@
 import { expect, spyOn, test } from 'bun:test';
+import { executionContext, withExecutionDeadline } from '../execution-context';
 import { requestToolkitRoute } from '../navgrid/planner-client';
 import { solveToolkitRoute, warmToolkitPlanner } from '../navgrid/planner-engine';
 import { handleToolkitPlannerRequest } from '../navgrid/planner-service';
@@ -45,6 +46,38 @@ test('shared requests keep their separate capabilities and match the local toolk
         else process.env.RS_TOOLKIT_PLANNER_SOCKET = socket;
     }
 }, 30_000);
+
+test('overlapping command routes share a planner and unavailable commands cannot start a local planner', async () => {
+    const socket = '/fleet/toolkit.sock';
+    const requestedStarts: number[] = [];
+    const intercept = async (...[url, init]: Parameters<typeof globalThis.fetch>) => {
+        expect(init && 'unix' in init && init.unix).toBe(socket);
+        return handleToolkitPlannerRequest(new Request(url, init), query => {
+            requestedStarts.push(query.from.x);
+            return { id: query.id, plan: [] };
+        });
+    };
+    const fetch = spyOn(globalThis, 'fetch').mockImplementation(Object.assign(intercept, {
+        preconnect: globalThis.fetch.preconnect,
+    }));
+    const route = ({ from, to }: typeof wanderer, toolkitPlannerSocket: string | null) => executionContext.run({
+        signal: new AbortController().signal, toolkitPlannerSocket,
+    }, () => withExecutionDeadline(2_000, () => requestToolkitRoute(from, to, {}), () => {
+        throw new Error('The test route timed out');
+    }));
+    try {
+        const [first, second, unavailable] = await Promise.all([
+            route(wanderer, socket), route(biohazard, socket), route(wanderer, null),
+        ]);
+        expect(new Set(requestedStarts)).toEqual(new Set([wanderer.from.x, biohazard.from.x]));
+        expect(requestedStarts).toHaveLength(2);
+        expect(first.shared?.pid).toBe(process.pid);
+        expect(second.shared?.pid).toBe(process.pid);
+        expect(unavailable).toMatchObject({ plan: null, reason: 'route_search_unavailable' });
+    } finally {
+        fetch.mockRestore();
+    }
+});
 
 test('drops an expired queued route before searching', async () => {
     const reply = await handleToolkitPlannerRequest(new Request('http://toolkit-planner/route', {

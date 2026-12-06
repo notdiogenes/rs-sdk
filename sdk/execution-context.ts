@@ -4,6 +4,8 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 export interface ExecutionContext {
     signal: AbortSignal;
     log?: (level: 'log' | 'warn' | 'error', args: unknown[]) => void;
+    /** A null socket disables the local planner for this execution. */
+    toolkitPlannerSocket?: string | null;
 }
 
 export const executionContext = new AsyncLocalStorage<ExecutionContext>();

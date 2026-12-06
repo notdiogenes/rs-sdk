@@ -455,7 +455,9 @@ export async function runFleetTravel({ sdk, bot }: {
 }
 
 export async function executeFleetCommand(command: FleetCommand, profiles: [Profile, ...Profile[]],
-    execution: CommandExecution, pathfindingSocket?: string, bankOnly?: true): Promise<CommandOutcome> {
+    execution: CommandExecution, { pathfindingSocket, toolkitPlannerSocket, bankOnly }: {
+        pathfindingSocket?: string; toolkitPlannerSocket: string | null; bankOnly?: true;
+    }): Promise<CommandOutcome> {
     const { immediate, report, log } = execution;
     const sessions: Session[] = [];
     const signal = executionContext.getStore()?.signal ?? new AbortController().signal;
@@ -470,7 +472,7 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
                 connectTimeout: 10_000, readyTimeout: 10_000 });
             sessions.push({ name: profile.name, sdk, bot: new BotActions(sdk) });
         }
-        return await executionContext.run({ signal }, async () => {
+        return await executionContext.run({ signal, toolkitPlannerSocket }, async () => {
             const connected = await Promise.allSettled(sessions.map(async ({ name, sdk }) => {
                 await abortable(sdk.connect());
                 const tick = sdk.getState()?.tick;

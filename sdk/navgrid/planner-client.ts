@@ -1,5 +1,6 @@
 import { Worker } from 'node:worker_threads';
 import { auditEnabled, auditEvent } from '../audit-trace';
+import { executionContext } from '../execution-context';
 import type { Coord, Leg, PlanOpts } from './levels';
 
 export type RouteRequest = { id: number; from: Coord; to: Coord; opts: PlanOpts };
@@ -82,7 +83,10 @@ async function requestSharedRoute(socket: string, query: RouteRequest, signal?: 
 export function requestToolkitRoute(from: Coord, to: Coord, opts: PlanOpts, signal?: AbortSignal): Promise<RouteReply> {
     const id = ++nextId;
     if (signal?.aborted) return Promise.resolve({ id, plan: null });
-    const socket = process.env.RS_TOOLKIT_PLANNER_SOCKET;
+    const scopedSocket = executionContext.getStore()?.toolkitPlannerSocket;
+    if (scopedSocket === null) return Promise.resolve({ id, plan: null, reason: 'route_search_unavailable',
+        error: 'The shared toolkit planner is unavailable.' });
+    const socket = scopedSocket ?? process.env.RS_TOOLKIT_PLANNER_SOCKET;
     if (socket) return requestSharedRoute(socket, { id, from, to, opts }, signal);
     const cold = !worker;
     const trace = cold && auditEnabled ? {
