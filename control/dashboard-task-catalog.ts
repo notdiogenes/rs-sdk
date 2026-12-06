@@ -1,6 +1,7 @@
 import { meleeStylePreferences, meleeTargetSkills, type MeleeGoal } from './melee-training';
 import { miningResources, miningSelection, type MiningTask } from './mining-routes';
 import { woodcuttingSelection, woodcuttingTrees, type WoodcuttingTask } from './woodcutting-routes';
+import { fletchingProducts, fletchingSelection, fletchingTasks, minimumFletchingLevel, type FletchingTask } from './fletching-selection';
 import { hostedBotName } from './hosted-bot';
 import { defaultBlockedRangedAmmo, rangedAmmoChoices } from './ranged-training-ammo';
 
@@ -119,6 +120,29 @@ function woodcuttingActivity(task: WoodcuttingTask | 'train-woodcutting'): Activ
 
 const woodcuttingActivities = Object.fromEntries(woodcuttingTasks.map(task => [task, woodcuttingActivity(task)])) as
     Record<WoodcuttingTask, Activity>;
+
+function fletchingActivity(task: FletchingTask | 'train-fletching'): Activity {
+    const automatic = task === 'train-fletching';
+    const selection = fletchingSelection(task);
+    const { tree, product, mode } = selection;
+    const minimum = minimumFletchingLevel(selection);
+    const logs = tree === 'auto' ? 'Automatic' : woodcuttingTrees[tree].label;
+    const result = product === 'auto' ? 'Automatic' : fletchingProducts[product].label;
+    const method = mode === 'bank' ? 'Fletch and bank' : 'Fletch and drop';
+    const material = logs.toLowerCase();
+    const output = product === 'auto' ? `${material} logs` : product === 'shafts' ? 'arrow shafts' : `unstrung ${material} ${product}s`;
+    return {
+        label: automatic ? 'Train Fletching' : tree === 'auto' ? 'Train Fletching and drop products' : `${method} ${output}`,
+        category: 'Fletching', usage: 'repeatable', script: 'train-artisan.ts',
+        trains: ['Fletching'], finishModes: ['level'],
+        selectors: [{ label: 'Logs', value: logs }, { label: 'Product', value: result }, { label: 'Method', value: method }],
+        ...(minimum > 1 && { requirements: [level('Fletching', minimum)], minimumFinishLevel: minimum + 1 }),
+        ...(!automatic && { prerequisiteTraining: false }),
+    };
+}
+
+const fletchingActivities = Object.fromEntries(fletchingTasks.map(task => [task, fletchingActivity(task)])) as
+    Record<FletchingTask, Activity>;
 
 export const activityCatalog = {
     'lost-city': {
@@ -245,10 +269,8 @@ export const activityCatalog = {
     },
     'train-woodcutting': woodcuttingActivity('train-woodcutting'),
     ...woodcuttingActivities,
-    'train-fletching': {
-        label: 'Train Fletching', category: 'Fletching', usage: 'repeatable', script: 'train-artisan.ts',
-        trains: ['Fletching'], finishModes: ['level'],
-    },
+    'train-fletching': fletchingActivity('train-fletching'),
+    ...fletchingActivities,
     'train-crafting': {
         label: 'Train Crafting', category: 'Crafting', usage: 'repeatable', script: 'train-artisan.ts',
         trains: ['Crafting'], finishModes: ['level'],

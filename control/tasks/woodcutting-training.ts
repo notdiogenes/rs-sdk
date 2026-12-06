@@ -2,7 +2,7 @@ import { auditEvent } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import type { NearbyLoc, NearbyPlayer } from '../../sdk/types';
 import { gnomeWoodcuttingBank, groveDistance, groveRadius, rankWoodcuttingGroves, woodcuttingTrees, type WoodcuttingSelection,
-    type WoodcuttingTree } from '../woodcutting-routes';
+    type WoodcuttingTree, type WoodcuttingMode } from '../woodcutting-routes';
 import { changeFloor, makeQuestBankSpace, questPhase, travel, type QuestContext } from './quests/shared';
 
 const defaultTrees = ['normal', 'oak', 'willow'] as const;
@@ -10,7 +10,7 @@ const cuttingAnimations = new Set([867, 869, 871, 873, 875, 877, 879]);
 const isChopping = (animation?: number) => animation !== undefined && cuttingAnimations.has(animation);
 const tile = (player: { worldX: number; worldZ: number }) => ({ x: player.worldX, z: player.worldZ });
 const locKey = (loc: NearbyLoc) => `${loc.x}:${loc.z}`;
-type Grove = ReturnType<typeof rankWoodcuttingGroves>[number];
+export type WoodcuttingGrove = ReturnType<typeof rankWoodcuttingGroves>[number];
 
 function occupiedTrees(trees: NearbyLoc[], players: NearbyPlayer[]) {
     const occupied = new Set<NearbyLoc>();
@@ -24,53 +24,45 @@ function occupiedTrees(trees: NearbyLoc[], players: NearbyPlayer[]) {
     return occupied;
 }
 
+function atGnomeBankFloor(ctx: QuestContext) {
+    const player = ctx.sdk.getState()?.player;
+    return player?.level === 1 && groveDistance(tile(player), gnomeWoodcuttingBank) <= 13;
+}
+
+async function leaveGnomeBank(ctx: QuestContext) {
+    if (!atGnomeBankFloor(ctx)) return;
+    const { x, z } = gnomeWoodcuttingBank.stairs;
+    await changeFloor(ctx, 'down', x, z, 0);
+}
+
+export async function openWoodcuttingBank(ctx: QuestContext, { bank }: WoodcuttingGrove) {
+    if (bank.stairs) {
+        if (!atGnomeBankFloor(ctx)) {
+            const { x, z } = bank.stairs;
+            await travel(ctx, x, z, 2);
+            await changeFloor(ctx, 'up', x, z, 0);
+        }
+    } else {
+        await leaveGnomeBank(ctx);
+    }
+    await travel(ctx, bank.x, bank.z, 1, bank.stairs ? 1 : 0);
+    const opened = await ctx.bot.openBank();
+    if (!opened.success) throw new Error(opened.message);
+}
+
 export async function trainWoodcuttingAtGroves(ctx: QuestContext, selection: WoodcuttingSelection,
     targetLevel: number, checkpoint: () => Promise<void>) {
     const { sdk, bot } = ctx;
     const { tree: requested, mode } = selection;
     const logs = new Set<number>((requested === 'auto' ? defaultTrees : [requested]).map(tree => woodcuttingTrees[tree].log));
     const level = () => sdk.getSkill('Woodcutting')?.baseLevel ?? 1;
-    const xp = () => sdk.getSkill('Woodcutting')?.experience ?? 0;
     const full = () => sdk.getInventory().length >= 28;
-    const life = sdk.getState()?.player?.lifeId;
 
-    function current() {
-        throwIfExecutionAborted();
-        const state = sdk.getState();
-        if (!state?.player || state.player.isDead || state.player.lifeId !== life) {
-            throw new Error('Lost the active player while training Woodcutting.');
-        }
-        return { ...state, player: state.player };
-    }
-
-    function atGnomeBankFloor() {
-        const player = current().player;
-        return player.level === 1 && groveDistance(tile(player), gnomeWoodcuttingBank) <= 13;
-    }
-
-    async function leaveGnomeBank() {
-        if (atGnomeBankFloor()) {
-            const { x, z } = gnomeWoodcuttingBank.stairs;
-            await changeFloor(ctx, 'down', x, z, 0);
-        }
-    }
-
-    async function unload(site: Grove) {
+    async function unload(site: WoodcuttingGrove) {
         if (mode === 'bank') {
             const { bank } = site;
             questPhase('woodcutting-bank', { bank: bank.name, grove: site.grove.name }, `Bank logs at ${bank.name}`);
-            if (bank.stairs) {
-                if (!atGnomeBankFloor()) {
-                    const { x, z } = bank.stairs;
-                    await travel(ctx, x, z, 2);
-                    await changeFloor(ctx, 'up', x, z, 0);
-                }
-            } else {
-                await leaveGnomeBank();
-            }
-            await travel(ctx, bank.x, bank.z, 1, bank.stairs ? 1 : 0);
-            const opened = await bot.openBank();
-            if (!opened.success) throw new Error(opened.message);
+            await openWoodcuttingBank(ctx, site);
             try {
                 const carried = new Set(sdk.getInventory().filter(item => logs.has(item.id)).map(item => item.id));
                 for (const id of carried) {
@@ -94,6 +86,37 @@ export async function trainWoodcuttingAtGroves(ctx: QuestContext, selection: Woo
             if (!dropped.success) throw new Error(dropped.message);
         }
         if (full()) throw new Error('The backpack is full and has no logs from the selected Woodcutting trees to drop.');
+    }
+
+    if (requested !== 'auto' && level() < woodcuttingTrees[requested].level) {
+        throw new Error(`${woodcuttingTrees[requested].label} trees require Woodcutting ${woodcuttingTrees[requested].level}.`);
+    }
+    while (level() < targetLevel) {
+        const tree: WoodcuttingTree = requested === 'auto'
+            ? defaultTrees.findLast(tree => woodcuttingTrees[tree].level <= level()) ?? 'normal'
+            : requested;
+        const next = requested === 'auto' && defaultTrees.find(tree => woodcuttingTrees[tree].level > level());
+        const goal = next ? Math.min(targetLevel, woodcuttingTrees[next].level) : targetLevel;
+        await workAtWoodcuttingGroves(ctx, tree, mode, () => level() >= goal, checkpoint, unload);
+    }
+}
+
+export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: WoodcuttingTree, mode: WoodcuttingMode,
+    until: () => boolean, checkpoint: () => Promise<void>, onFull?: (site: WoodcuttingGrove) => Promise<void>) {
+    const { sdk, bot } = ctx;
+    const settings = woodcuttingTrees[tree];
+    const xp = () => sdk.getSkill('Woodcutting')?.experience ?? 0;
+    const full = () => sdk.getInventory().length >= 28;
+    const life = sdk.getState()?.player?.lifeId;
+    const done = () => until() || (!onFull && full());
+
+    function current() {
+        throwIfExecutionAborted();
+        const state = sdk.getState();
+        if (!state?.player || state.player.isDead || state.player.lifeId !== life) {
+            throw new Error('Lost the active player while training Woodcutting.');
+        }
+        return { ...state, player: state.player };
     }
 
     async function chop(tree: NearbyLoc) {
@@ -120,16 +143,7 @@ export async function trainWoodcuttingAtGroves(ctx: QuestContext, selection: Woo
         }
     }
 
-    if (requested !== 'auto' && level() < woodcuttingTrees[requested].level) {
-        throw new Error(`${woodcuttingTrees[requested].label} trees require Woodcutting ${woodcuttingTrees[requested].level}.`);
-    }
-    while (level() < targetLevel) {
-        const tree: WoodcuttingTree = requested === 'auto'
-            ? defaultTrees.findLast(tree => woodcuttingTrees[tree].level <= level()) ?? 'normal'
-            : requested;
-        const settings = woodcuttingTrees[tree];
-        const next = requested === 'auto' && defaultTrees.find(tree => woodcuttingTrees[tree].level > level());
-        const goal = next ? Math.min(targetLevel, woodcuttingTrees[next].level) : targetLevel;
+    while (!done()) {
         const sites = rankWoodcuttingGroves(tree, mode, tile(current().player));
         auditEvent('decision', 'woodcutting-ranked-groves', {
             tree, mode, groves: sites.map(({ grove, bank, trees }) => ({ grove, bank, trees })),
@@ -137,22 +151,22 @@ export async function trainWoodcuttingAtGroves(ctx: QuestContext, selection: Woo
         let reachable = false;
         let lastRouteError: unknown;
         for (const site of sites) {
-            if (level() >= goal) break;
+            if (done()) return;
             const { grove } = site;
             const failed = new Set<string>();
             let misses = 0;
             let needsTravel = true;
-            while (level() < goal) {
+            while (!done()) {
                 current();
-                if (full() && mode === 'drop') await unload(site);
+                if (full() && mode === 'drop') await onFull?.(site);
                 try {
                     if (full()) {
-                        await unload(site);
+                        await onFull?.(site);
                         needsTravel = true;
                     }
                     if (needsTravel) {
                         questPhase('woodcutting-grove', { tree, mode, grove: grove.name }, `Chop ${settings.label.toLowerCase()} trees at ${grove.name}`);
-                        await leaveGnomeBank();
+                        await leaveGnomeBank(ctx);
                         await travel(ctx, grove.x, grove.z, 2);
                         needsTravel = false;
                     }
@@ -186,8 +200,9 @@ export async function trainWoodcuttingAtGroves(ctx: QuestContext, selection: Woo
                 await checkpoint();
                 await sdk.waitForTicks(3);
             }
+            if (done()) return site;
         }
-        if (level() >= goal) continue;
+        if (done()) return;
         if (!reachable || full()) throw new Error(`Could not use a ${settings.label.toLowerCase()} grove: ${lastRouteError}`);
         questPhase('woodcutting-retry-groves', { tree }, `Wait to recheck ${settings.label.toLowerCase()} groves`);
         await checkpoint();

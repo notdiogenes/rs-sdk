@@ -89,6 +89,28 @@ test('woodcutting offers each tree in bank and drop modes and trains to the unlo
     }
 });
 
+test('Fletching exposes valid log, product and method combinations with product prerequisites', () => {
+    const entries = planCatalog.filter(entry => entry.category === 'Fletching');
+    const magic = entries.find(entry => entry.id === 'fletch-magic-longbow-bank');
+    expect(magic?.selectors.map(selector => selector.value)).toEqual(['Magic', 'Unstrung longbows', 'Fletch and bank']);
+    expect(entries.find(entry => entry.id === 'fletch-normal-shafts-drop')?.selectors.map(selector => selector.value))
+        .toEqual(['Normal', 'Arrow shafts', 'Fletch and drop']);
+    expect(entries.filter(entry => entry.selectors[1]?.value === 'Arrow shafts').map(entry => entry.selectors[0]?.value))
+        .toEqual(['Normal', 'Normal']);
+    const finish = { type: 'level', skill: 'Fletching', level: 86 } as const;
+    const state = world(15, 20);
+    const skill = { name: 'Fletching', baseLevel: 80, level: 80, experience: 1986068 };
+    state.skills.push(skill);
+    const task = 'fletch-magic-longbow-drop';
+    const [step] = parseSteps([{ task, finish }]);
+    expect(nextWork(step!, state)).toMatchObject({
+        task: 'fletch-auto-auto-drop', finish: { ...finish, level: 85 }, inserted: true,
+    });
+    skill.baseLevel = 85;
+    expect(nextWork(step!, state)).toMatchObject({ task, finish, inserted: false });
+    expect(() => parseSteps([{ task, finish: { ...finish, level: 85 } }])).toThrow('Fletching 86 or higher');
+});
+
 test('a Paladin activity uses Knights up to 70 Thieving and then targets Paladins', () => {
     const [step] = parseSteps([{ task: 'pickpocket-paladins', finish: { type: 'minutes', minutes: 45 } }]);
     expect(nextWork(step!, world(69, 50))?.task).toBe('pickpocket-knights');

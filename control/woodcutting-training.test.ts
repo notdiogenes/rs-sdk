@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { BotWorldState, InventoryItem, NearbyLoc } from '../sdk/types';
-import { trainWoodcuttingAtGroves } from './tasks/woodcutting-training';
+import { trainWoodcuttingAtGroves, workAtWoodcuttingGroves } from './tasks/woodcutting-training';
 import type { QuestContext } from './tasks/quests/shared';
 import { rankWoodcuttingGroves, woodcuttingTrees, type WoodcuttingMode } from './woodcutting-routes';
 
@@ -115,4 +115,15 @@ test('Woodcutting drop mode keeps its axe and lets active magic chopping continu
     expect(run.deposits).toEqual([]);
     expect(run.drops).toEqual(Array(27).fill(1513));
     expect(run.ctx.sdk.getInventory()).toContain(run.axe);
+});
+
+test('a Fletching log harvest advances past a crowded grove and returns a full load to the caller', async () => {
+    const run = fixture('yew', 'bank', { crowded: true });
+    const site = await workAtWoodcuttingGroves(run.ctx, 'yew', 'bank',
+        () => run.ctx.sdk.getInventory().length === 28, async () => {});
+
+    expect(site).toEqual(run.second);
+    expect(run.ctx.sdk.getInventory().filter(item => item.id === 1515)).toHaveLength(27);
+    expect(run.deposits).toEqual([]);
+    expect(run.drops).toEqual([]);
 });

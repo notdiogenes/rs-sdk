@@ -1,3 +1,4 @@
+import { fletchingSelection, isFletchingTask } from './fletching-selection';
 import { woodcuttingSelection } from './woodcutting-routes';
 import { nextRequirement, type RequirementSource } from './requirements';
 import { gnomeAgilityObstacle, gnomeCourse } from './gnome-agility-course';
@@ -195,6 +196,9 @@ export function nextWork(saved: Step, state: BotWorldState, elapsedMs = 0): Work
     if (prerequisite.task === 'train-woodcutting' && activity(step.task).category === 'Woodcutting' &&
         woodcuttingSelection(step.task).mode === 'drop') {
         return { ...prerequisite, task: 'train-woodcutting-drop' };
+    }
+    if (prerequisite.task === 'train-fletching' && isFletchingTask(step.task) && fletchingSelection(step.task).mode === 'drop') {
+        return { ...prerequisite, task: 'fletch-auto-auto-drop' };
     }
     const options = activityOptionsFor(prerequisite.task, step.options);
     return options ? { ...prerequisite, options } : prerequisite;

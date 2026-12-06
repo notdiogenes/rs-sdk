@@ -2,13 +2,14 @@ import { resolveSkillDialogProduct } from '../../../sdk/action-quantity';
 import { auditEvent } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { nextRequirement, type RequirementSource } from '../../requirements';
-import type { WoodcuttingSelection } from '../../woodcutting-routes';
-import { trainWoodcuttingAtGroves } from '../woodcutting-training';
+import { woodcuttingTrees, type WoodcuttingSelection } from '../../woodcutting-routes';
+import { fletchingChoices, fletchingOutputIds, minimumFletchingLevel, type FletchingSelection } from '../../fletching-selection';
+import { openWoodcuttingBank, trainWoodcuttingAtGroves, workAtWoodcuttingGroves, type WoodcuttingGrove } from '../woodcutting-training';
 import type { TaskCheckpoint } from '../update-checkpoint';
 import { questSkill } from './quest-combat';
 import { ensureQuestCoins } from './quest-world-supplies';
 import {
-    buyQuestSupply, changeFloor, groundItem, prepareQuestStep, questLoc, questPhase, travel, walk,
+    buyQuestSupply, changeFloor, groundItem, makeQuestBankSpace, openNearestQuestBank, prepareQuestStep, questLoc, questPhase, travel, walk,
     type QuestContext, type QuestStepSupplies,
 } from './shared';
 import { collectWool } from './wool';
@@ -186,10 +187,90 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         }
     }
 
-    async function trainFletching(target: number) {
+    async function trainSelectedFletching(target: number, selection: FletchingSelection) {
+        const minimum = minimumFletchingLevel(selection);
+        if (level('Fletching') < minimum) throw new Error(`This product requires Fletching ${minimum}.`);
+        const outputIds = fletchingOutputIds(selection);
+        const outputs = () => new Set(sdk.getInventory().filter(item => outputIds.has(item.id)).map(item => item.id));
+        let bankHasLogs = false;
+        const checkedLogIds = new Set<number>();
+        let grove: WoodcuttingGrove | undefined;
+        let misses = 0;
+
+        async function unload(banking: boolean) {
+            for (const id of outputs()) {
+                const item = find(id);
+                if (!item) continue;
+                const result = banking ? await bot.depositItem(item) : await bot.dropItem(item);
+                if (!result.success) throw new Error(result.message);
+            }
+        }
+
+        while (level('Fletching') < target) {
+            throwIfExecutionAborted();
+            const choices = fletchingChoices(selection, level('Fletching'));
+            const selected = choices.find(choice => count(choice.log));
+            if (selected) {
+                if (await fletchLog(selected.log, selected.product)) {
+                    misses = 0;
+                    await checkpoint();
+                } else if (++misses >= 3) throw new Error(`Could not confirm Fletching progress for ${selected.product}.`);
+                else await sdk.waitForTicks(3);
+                continue;
+            }
+
+            const bankProducts = selection.mode === 'bank';
+            if (!bankProducts && outputs().size) {
+                questPhase('fletching-drop', 'Drop finished Fletching products');
+                await unload(false);
+            }
+            if (bankHasLogs || choices.some(({ log }) => !checkedLogIds.has(log)) || bankProducts && outputs().size) {
+                questPhase('fletching-bank', { mode: selection.mode }, 'Bank products or withdraw logs for Fletching');
+                if (grove && bankProducts) {
+                    try {
+                        await openWoodcuttingBank(ctx, grove);
+                    } catch (error) {
+                        throwIfExecutionAborted();
+                        auditEvent('setback', 'fletching-grove-bank-unavailable', { bank: grove.bank.name, message: String(error) });
+                        await openNearestQuestBank(ctx);
+                    }
+                } else {
+                    await openNearestQuestBank(ctx);
+                }
+                try {
+                    if (bankProducts) await unload(true);
+                    await makeQuestBankSpace(ctx, batchSpace(), trainingKeep);
+                    for (const { log } of choices) {
+                        checkedLogIds.add(log);
+                        const entry = sdk.getBankItems().find(item => item.id === log);
+                        const amount = Math.min(free(), entry?.count ?? 0);
+                        if (!entry || !amount) continue;
+                        const taken = await bot.withdrawItem(entry, amount, { asNote: false });
+                        if (!taken.success) throw new Error(taken.message);
+                    }
+                    bankHasLogs = choices.some(({ log }) => sdk.getBankItems().some(item => item.id === log && item.count > 0));
+                } finally {
+                    if (sdk.isBankOpen()) await bot.closeBank();
+                }
+                if (choices.some(choice => count(choice.log))) continue;
+            }
+
+            const harvest = choices.find(({ tree }) => woodcuttingTrees[tree].level <= level('Woodcutting'));
+            if (!harvest) {
+                const tree = woodcuttingTrees[choices[0]!.tree];
+                throw new Error(`No eligible logs in the bank. Cutting ${tree.label.toLowerCase()} trees requires Woodcutting ${tree.level}.`);
+            }
+            await ensureAxe();
+            if (!free()) throw new Error('Need a free backpack slot for harvested logs.');
+            grove = await workAtWoodcuttingGroves(ctx, harvest.tree, selection.mode, () => free() === 0, checkpoint);
+        }
+    }
+
+    async function trainFletching(target: number, selection?: FletchingSelection) {
         if (level('Fletching') >= target) return;
         announceTraining('Fletching', target);
         await ensureKnife();
+        if (selection) return trainSelectedFletching(target, selection);
         let banked: readonly { id: number; count: number }[] | undefined;
         let misses = 0;
         while (level('Fletching') < target) {
