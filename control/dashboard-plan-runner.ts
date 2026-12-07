@@ -124,7 +124,7 @@ function successfulExit(work: Work, status: ControllerStatus, runId?: string) {
     if (!status.task && exit?.name === work.task && exit.exitCode === 0 && (!exit.runId || exit.runId === runId)) return exit;
 }
 
-function verifiedCompletion(work: Work, status: ControllerStatus, runId?: string) {
+function verifiedCompletion(work: Work, status: ControllerStatus, activityFor: typeof activity, runId?: string) {
     const exit = successfulExit(work, status, runId);
     const proof = exit?.proof;
     if (!exit?.completion || !proof || !runId || runId !== proof.runId || !Number.isFinite(proof.at) || proof.at <= 0 ||
@@ -132,7 +132,7 @@ function verifiedCompletion(work: Work, status: ControllerStatus, runId?: string
     const condition = finishConditionOf(work.finish, exit.completion);
     if (!condition) return;
     if (condition.type === 'bank-stock') {
-        const expected = activity(work.task).bankStockIds;
+        const expected = activityFor(work.task).bankStockIds;
         if (proof.observed < condition.quantity || !expected?.length || expected.length !== proof.items?.length ||
             !expected.every(item => proof.items?.includes(item))) return;
     } else {
@@ -142,8 +142,8 @@ function verifiedCompletion(work: Work, status: ControllerStatus, runId?: string
     return { verified: finishEvidence(condition, proof.observed, proof.items), at: proof.at, runId };
 }
 
-function canHandoff(backend: PlanBackend, work: Work, state: BotWorldState, status: ControllerStatus) {
-    return !status.task || (!status.task.stopping && atFinishPoint(work, state) && (backend.safeForUpdate?.() ?? true));
+function canHandoff(backend: PlanBackend, work: Work, state: BotWorldState, status: ControllerStatus, activityFor: typeof activity) {
+    return !status.task || (!status.task.stopping && atFinishPoint(work, state, activityFor) && (backend.safeForUpdate?.() ?? true));
 }
 
 type StepCompletion = { verified: VerifiedFinish; at: number; runId?: string; preflight?: true };
@@ -344,9 +344,9 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         flushFinishes();
     }
 
-    function advanceOnExit(plan: Plan, work: Work, status: ControllerStatus, runId?: string) {
+    function advanceOnExit(plan: Plan, work: Work, status: ControllerStatus, activityFor: typeof activity, runId?: string) {
         if (work.inserted || plan.steps[plan.index]?.task !== work.task) return false;
-        const completion = verifiedCompletion(work, status, runId);
+        const completion = verifiedCompletion(work, status, activityFor, runId);
         if (!completion) return false;
         advance(plan, completion);
         return true;
@@ -581,6 +581,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         const { signal } = job.cancel;
         let backend: PlanBackend | undefined;
         let owned = false;
+        let launchedActivity = activity;
         let nextLaunch: { release?: WorkerRelease; continuation?: { step: Step; work: Work } } | undefined;
         let returningCommand: Extract<PendingTransition, { kind: 'command' }> | undefined;
         let completionReason: string | undefined;
@@ -656,6 +657,8 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                 if (backend.status().task) throw new Error('Stop the current activity before running a plan.');
                 const launchedWork = { ...work };
                 const launchedRelease = release;
+                // Check handoff and completion against the catalog that launched this run.
+                launchedActivity = launchedRelease?.value.activity ?? activity;
                 const runId = await backend.start(work.task, workSkill(work), workBankTarget(work), work.options,
                     release, workMeleeGoal(work), workSharkStockLimit(work)) ?? backend.activeUpdate?.()?.runId;
                 nextLaunch = undefined;
@@ -696,7 +699,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                             const applied = await applyPending(job, backend, status);
                             if (applied) {
                                 if (applied.kind === 'command') command = applied;
-                                if (revised !== step || !advanceOnExit(plan, work, backend.status(), runId)) {
+                                if (revised !== step || !advanceOnExit(plan, work, backend.status(), launchedActivity, runId)) {
                                     nextLaunch = { release: launchedRelease, continuation: { step, work } };
                                 }
                                 break;
@@ -737,7 +740,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                         }
                         if ('completion' in revision) {
                             const sameActivity = !work.inserted && work.task === revised.task;
-                            if (canHandoff(backend, work, state, status) && !checkpointClosing(job) &&
+                            if (canHandoff(backend, work, state, status, launchedActivity) && !checkpointClosing(job) &&
                                 (!sameActivity || revision.completion.condition.type !== 'complete' || successfulExit(work, status, runId))) {
                                 finishing = { step: revised, completion: { verified: revision.completion, at: now,
                                     ...(sameActivity ? { runId } : { preflight: true }) } };
@@ -766,7 +769,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                     }
                     previous = now;
                     const repeatDone = repeatGoalReached(plan, state);
-                    const safe = canHandoff(backend, work, state, status) && !checkpointClosing(job);
+                    const safe = canHandoff(backend, work, state, status, launchedActivity) && !checkpointClosing(job);
                     let done: VerifiedFinish | undefined;
                     try {
                         if (revised === step) {
@@ -786,20 +789,20 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                         break;
                     }
                     if (repeatDone && safe) {
-                        if (revised === step) advanceOnExit(plan, work, status, runId);
+                        if (revised === step) advanceOnExit(plan, work, status, launchedActivity, runId);
                         completionReason = repeatDone;
                         break;
                     }
                     if (status.task && !missingFinishSince) {
                         setEvidenceWait(plan, done || repeatDone || revised !== step ? 'Waiting for a safe handoff.' : undefined);
                     }
-                    if (revised === step && job.pending?.kind === 'runtime' && advanceOnExit(plan, work, status, runId)) {
+                    if (revised === step && job.pending?.kind === 'runtime' && advanceOnExit(plan, work, status, launchedActivity, runId)) {
                         break;
                     }
                     const applied = await applyPending(job, backend, status);
                     if (applied) {
                         if (applied.kind === 'command') command = applied;
-                        if (applied.kind === 'release' || revised !== step || !advanceOnExit(plan, work, backend.status(), runId)) {
+                        if (applied.kind === 'release' || revised !== step || !advanceOnExit(plan, work, backend.status(), launchedActivity, runId)) {
                             nextLaunch = applied.kind === 'release' ? { release: applied.release } :
                                 { release: launchedRelease, continuation: { step, work } };
                         }
@@ -807,7 +810,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                     }
                     if (!status.task) {
                         if (revised !== step) break;
-                        if (advanceOnExit(plan, work, status, runId)) break;
+                        if (advanceOnExit(plan, work, status, launchedActivity, runId)) break;
                         if (exit?.name === work.task && exit.exitCode !== 0) {
                             throw new Error(`${(release?.value.activity ?? activity)(work.task).label} exited with code ${exit.exitCode}.`);
                         }
@@ -866,7 +869,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                 // progress before considering the ordinary stop path.
                 const result = await moving.stopped;
                 if (signal.aborted && result.ok && plan.index === moving.index && plan.work && backend) {
-                    advanceOnExit(plan, plan.work, backend.status(), moving.runId);
+                    advanceOnExit(plan, plan.work, backend.status(), launchedActivity, moving.runId);
                 }
             }
             cancelPending(job);

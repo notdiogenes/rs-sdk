@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import type { BotWorldState } from '../sdk/types';
 import { parseSteps } from './dashboard-plan';
-import { activity, isActivity } from './dashboard-task-catalog';
+import { activity, isActivity, type ActivityId } from './dashboard-task-catalog';
 import { supplyFinishRules } from './dashboard-supply-finish';
 import { dashboardAudit } from './dashboard-audit';
 import { readDashboardAudit } from './dashboard-audit-report';
@@ -119,6 +119,37 @@ function fixture() {
         },
     };
 }
+
+test('a hot-loaded activity uses its release metadata for handoff and bank proof', async () => {
+    const run = fixture();
+    const baseTask = 'fletch-yew-strung-longbow-bank';
+    const newTask = 'release-only-fletching' as typeof baseTask;
+    const [baseStep] = parseSteps([{ task: baseTask, finish: { type: 'bank-stock', quantity: 25 } }]);
+    const meta = activity(baseTask);
+    run.game.skills = [{ name: 'Fletching', baseLevel: 99, level: 99, experience: 1 }];
+    run.settings.safe = true;
+    run.settings.release = { revision: 'new-catalog', value: {
+        ...builtInPolicy,
+        activity: task => task === newTask ? meta : activity(task),
+        isActivity: (task): task is ActivityId => task === newTask || isActivity(task),
+        evaluateStep(step, state, elapsedMs, baselines) {
+            const decision = builtInPolicy.evaluateStep({ ...step, task: baseTask }, state, elapsedMs, baselines);
+            return 'work' in decision ? { work: { ...decision.work, task: newTask } } : decision;
+        },
+    } };
+    try {
+        run.manager.start(bot, [{ ...baseStep!, task: newTask }]);
+        await until(() => run.started.length === 1);
+        const tick = run.game.tick;
+        await until(() => run.game.tick > tick);
+        expect(run.manager.get(bot)?.status).toBe('running');
+        run.end({ completion: 'bank-stock', proof: {
+            runId: 'run:1', at: Date.now(), observed: 25, items: [...meta.bankStockIds!],
+        } });
+        await until(() => run.manager.get(bot)?.status === 'complete');
+        expect(run.manager.get(bot)?.lastFinished).toMatchObject({ task: newTask, observed: 25, runId: 'run:1' });
+    } finally { await run.close(); }
+}, 15_000);
 
 test('saved shark routines resume the current cycle and stop after the requested cycles', async () => {
     const run = fixture();

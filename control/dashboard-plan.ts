@@ -92,8 +92,8 @@ type FinishRule<Type extends FinishKind> = {
         baseline?: FinishObservation): FinishObservation | undefined;
 };
 
-export function atFinishPoint(work: Work, state: BotWorldState) {
-    const meta = activity(work.task);
+export function atFinishPoint(work: Work, state: BotWorldState, activityFor = activity) {
+    const meta = activityFor(work.task);
     const finish = meta.finishAt;
     if (!finish) return true;
     const player = state.player;
