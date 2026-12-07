@@ -54,7 +54,7 @@ test.each([
     state.skills.push(skillState);
 
     expect(planCatalog.find(entry => entry.id === task)).toMatchObject({
-        category: skill, usage: 'repeatable', trains: [skill], finishModes: ['level'],
+        category: skill, usage: 'repeatable', trains: [skill], finishModes: ['level', 'minutes', 'forever'],
     });
     expect(builtInPolicy.activity(task).script).toBe('train-artisan.ts');
     const [direct] = parseSteps([{ task, finish }]);
@@ -66,6 +66,16 @@ test.each([
     skillState.baseLevel = 12;
     expect(nextWork(direct!, state)).toBeNull();
     expect(nextWork(prerequisite!, state)).toMatchObject({ task: 'pickpocket-men', inserted: false });
+
+    skillState.baseLevel = 99;
+    const timed = { type: 'minutes', minutes: 1 } as const;
+    const forever = { type: 'forever' } as const;
+    const [timedStep, indefiniteStep] = parseSteps([{ task, finish: timed }, { task, finish: forever }]);
+    expect(nextWork(timedStep!, state, 59_999)).toMatchObject({ task, finish: timed, inserted: false });
+    expect(nextWork(timedStep!, state, 60_000)).toBeNull();
+    expect(nextWork(indefiniteStep!, state, 60_000)).toMatchObject({ task, finish: forever, inserted: false });
+    const [level99] = parseSteps([{ task, finish: { ...finish, level: 99 } }]);
+    expect(nextWork(level99!, state)).toBeNull();
 });
 
 test('woodcutting offers each tree in bank and drop modes and trains to the unlock in the selected mode', () => {
@@ -74,6 +84,7 @@ test('woodcutting offers each tree in bank and drop modes and trains to the unlo
     expect(entries.map(entry => entry.selectors.map(selector => selector.value))).toEqual(
         ['Automatic', 'Normal', 'Oak', 'Willow', 'Maple', 'Yew', 'Magic'].flatMap(tree => methods.map(method => [tree, method])),
     );
+    for (const entry of entries) expect(entry.finishModes).toEqual(['level', 'minutes', 'forever']);
 
     const finish = { type: 'level', skill: 'Woodcutting', level: 76 } as const;
     const state = world(15, 20);
@@ -91,6 +102,7 @@ test('woodcutting offers each tree in bank and drop modes and trains to the unlo
 
 test('Fletching exposes valid log, product and method combinations with product prerequisites', () => {
     const entries = planCatalog.filter(entry => entry.category === 'Fletching');
+    for (const entry of entries) expect(entry.finishModes).toEqual(['level', 'minutes', 'forever']);
     const magic = entries.find(entry => entry.id === 'fletch-magic-longbow-bank');
     expect(magic?.selectors.map(selector => selector.value)).toEqual(['Magic', 'Unstrung longbows', 'Fletch and bank']);
     expect(entries.find(entry => entry.id === 'fletch-normal-shafts-drop')?.selectors.map(selector => selector.value))
