@@ -444,4 +444,27 @@ async function regicide(ctx: QuestContext) {
     }
 }
 
-if (import.meta.main) await runToolkitQuest('Regicide', journal, regicide, null, closeReward);
+export async function runRegicide(ctx: QuestContext) {
+    try {
+        await regicide(ctx);
+    } catch (error) {
+        if (!(error instanceof Error) ||
+            !/^waitForTicks\(\d+\) safety timeout - no state updates received$|: no fresh world state$/.test(error.message)) {
+            throw error;
+        }
+
+        const { sdk } = ctx;
+        const stalledTick = sdk.getState()?.tick;
+        phase(ctx, 'state-recovery', 'Waiting for fresh game state before resuming Regicide', {
+            stalledTick, error: error.message,
+        });
+        const fresh = await sdk.waitForCondition(s => s.inGame && !!s.player && s.tick !== stalledTick, 30_000);
+        const advancing = await sdk.waitForTicks(1);
+        auditEvent('check', 'regicide-state-recovered', { stalledTick, firstTick: fresh.tick, tick: advancing.tick });
+
+        // Re-read the journal and inventory before dispatching another quest action.
+        await regicide(ctx);
+    }
+}
+
+if (import.meta.main) await runToolkitQuest('Regicide', journal, runRegicide, null, closeReward);

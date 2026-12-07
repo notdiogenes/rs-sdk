@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { NearbyNpc } from '../../../sdk/types';
-import { stageFromJournal } from './regicide';
+import { journal, runRegicide, stageFromJournal } from './regicide';
 import type { QuestContext } from './shared';
 import { toolkitFight } from './toolkit-quest';
 
@@ -24,6 +24,42 @@ describe('Regicide journal recovery', () => {
     test('unexpected text fails before it can dispatch a stage', () => {
         expect(() => stageFromJournal('This is another quest journal.')).toThrow('Could not identify the Regicide journal stage');
     });
+});
+
+test('Regicide resumes the courier wait once after game ticks advance', async () => {
+    const stalled = new Error('waitForTicks(5) safety timeout - no state updates received');
+    const courierWaits: number[] = [];
+    let state = {
+        tick: 40, inGame: true,
+        player: { worldX: 2615, worldZ: 3332, level: 0, lifeId: 1 },
+        questJournal: { [journal]: 'not-started', 9927: 'complete' },
+    };
+    const ctx = {
+        sdk: {
+            getState: () => state,
+            getDialog: () => null,
+            getSkill: () => ({ baseLevel: 60 }),
+            getInventory: () => [],
+            waitForCondition: async (ready: (candidate: typeof state) => boolean) => {
+                if (!ready(state)) state = { ...state, tick: 41 };
+                expect(ready(state)).toBe(true);
+                return state;
+            },
+            waitForTicks: async (ticks: number) => {
+                if (ticks === 5) {
+                    courierWaits.push(state.tick);
+                    throw stalled;
+                }
+                expect(ticks).toBe(1);
+                expect(state.tick).toBe(41);
+                state = { ...state, tick: 42 };
+                return state;
+            },
+        },
+    } as unknown as QuestContext;
+
+    await expect(runRegicide(ctx)).rejects.toBe(stalled);
+    expect(courierWaits).toEqual([40, 42]);
 });
 
 test('the Tyras Guard health reserve retreats before another attack without food', async () => {

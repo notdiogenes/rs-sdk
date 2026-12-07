@@ -13,4 +13,15 @@ The [Regicide controller](../tasks/quests/regicide.ts) was exercised with the Ty
 | `regicat` | Received the book, outside the catapult with a prepared barrel and cooked rabbit | The first launch observed a temporary staging tile before the journal advanced. The replay observed the guard accept the rabbit, the scene move to `(2314, 4550, 0)`, and journal stage 12 at tick 88 after returning to Isafdar. Lord Iorwerth's letter advanced the journal to stage 13 at tick 317. The Arandar gate crossed from `(2385, 3333, 0)` to `(2385, 3335, 0)` at tick 802. |
 | `regireturn` | Received Lord Iorwerth's letter, outside Ardougne Castle | Completed Arianwyn's dialogue and the handoff to King Lathas. The journal was complete, quest points increased from 9 to 12, and the controller exited 0. A second invocation exited 0 with the same quest points. |
 
-The local quest suite passed 158 tests. The root and webclient typechecks passed. The broader `bun run check` reported Fleet Desk runtime test failures and was interrupted during host contention. The stocked and empty-bank runs still need completion from their untouched journals. Fleet Desk verification remains pending. [Quest controller](../tasks/quests/regicide.ts) · [Quest tests](../tasks/quests/regicide.test.ts)
+The initial quest suite passed 158 tests. The root and webclient typechecks passed. The broader `bun run check` reported Fleet Desk runtime test failures and was interrupted during host contention. Later stocked and full-backpack accounts completed after resuming. The eligible empty-bank account has no recorded completion. Fleet Desk verification remains pending. [Follow-up cohort](regicide-follow-up-cohort.json)
+
+## State recovery and gate checkpoint
+
+The focused replays used the normal quest entry point, Bun 1.3.14, TypeScript Lite, and local game revision 289 at a 400 ms tick. The Regicide controller SHA-256 was `b4b6f0f15b4468bd82daeccc4e51e8b38ed9f8acaf617305c41c845b9e277666`.
+
+| Account | Start | Observed result |
+| --- | --- | --- |
+| `rgrevempty` | Untouched Regicide journal, completed Underground Pass, empty inventory and bank, Ardougne | Pausing Lite during the courier wait produced the recorded state timeout at tick 16. After Lite resumed, the same quest process observed ticks 17 and 18, checked the journal again, and returned to the courier wait. The local run was intentionally stopped after recovery. |
+| `rgrevgate` | Recreated Tyras gate fixture at `(2187, 3171, 0)`, Regicide varp 328 set to 9 | Loaded an in-progress Regicide journal, crossed into camp, and verified stage 10 at tick 72. The controller was intentionally stopped after the handoff and exited 143. |
+
+The quest suite and save-generator regression passed 160 tests. The root typecheck passed. [Regicide tests](../tasks/quests/regicide.test.ts) · [Save regression](../../sdk/test/save-generator.test.ts)
