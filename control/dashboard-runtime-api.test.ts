@@ -6,11 +6,31 @@ import { dashboardControlModes, type ControlMode } from './dashboard-control-mod
 import { createDashboardActivity, type ControllerStatus } from './dashboard-activity';
 import { dashboardDemo } from './dashboard-demo';
 import { fleetPage } from './dashboard-fleet-page';
+import type { Bot } from './dashboard-runtime';
 import { dashboardRuntimeGroups } from './dashboard-runtime-groups';
 import { dashboardSessions } from './dashboard-session';
 import { handleWorkerRequest, type DashboardWorkerApiRuntime } from './dashboard-worker-api';
 import { createPlanManager, PlanEditConflict } from './dashboard-plan-runner';
 import type { BotWorldState } from '../sdk/types';
+
+test('the bot card titles a running plan with its saved routine name', () => {
+    const checkedAt = '2026-12-07T03:10:00.000Z';
+    const bot: Bot = {
+        name: 'Scout', status: 'Online', activity: 'Pickpocketing Heroes',
+        control: { bot: 'Scout', running: true },
+        lastActivity: { at: checkedAt, reason: 'Waiting for the stun to wear off' },
+    };
+    const plan = { status: 'running', index: 1, length: 2, routineName: 'Sharks & Heroes' } as const;
+    const page = (state: Bot) => fleetPage({
+        nonce: 'fixture', questCatalog: [], fleetStyle: '', controls: '', refreshSeconds: 15, displayTimeZone: 'America/New_York',
+        data: { checkedAt, bots: [state] },
+    });
+    const linked = page({ ...bot, plan });
+    expect(linked).toContain('data-activity>Sharks &amp; Heroes</p>');
+    expect(linked).toContain('<strong>Waiting for the stun to wear off</strong>');
+    expect(page(bot)).toContain('data-activity>Pickpocketing Heroes</p>');
+    expect(page({ ...bot, plan: { ...plan, status: 'paused' } })).toContain('data-activity>Pickpocketing Heroes</p>');
+});
 
 test('Manual and Agent control exclude the bot from fleet recovery and block ordinary plan starts', async () => {
     let currentMode: ControlMode = 'managed';

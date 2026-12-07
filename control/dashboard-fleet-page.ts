@@ -145,6 +145,8 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
         ? `<a class="card-action" href="https://maxbittker.github.io/rs-world/?follow=${encodeURIComponent(bot.name)}" target="_blank" rel="noopener"
             aria-label="Watch live" title="Watch live in a new tab">${fleetActionIcon('watch')}</a>` : '';
     const pausePlan = bot.plan?.status === 'running';
+    const routineName = mode === 'managed' && pausePlan ? bot.plan?.routineName : undefined;
+    const taskTitle = routineName ?? (bot.activity === '—' ? '' : bot.activity);
     const activityButton = mode === 'managed' && managed?.running
         ? cardAction(pausePlan ? 'Pause plan' : 'Stop activity', pausePlan ? 'pause' : 'stop', `data-bot="${name}" data-action="stop"`) : '';
     const planButton = cardAction(bot.plan ? 'View plan' : 'Plan activities', 'plan', `data-plan-bot="${name}"`);
@@ -154,13 +156,13 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
         `data-agent-bot="${name}" aria-pressed="${mode === 'agent'}"`) : '';
     const agentActivity = mode === 'agent' ? cardAction('Agent activity', 'plan',
         `data-agent-activity="${name}" aria-haspopup="dialog" aria-controls="agent-activity-dialog"`) : '';
-    const showReason = category === 'attention' && reason !== bot.activity;
+    const showReason = category === 'attention' && reason !== (routineName ?? bot.activity);
     return `<article class="bot" data-bot-row data-name="${name}" data-status="${category}" data-control-mode="${mode}">
     <div class="bot-header">
       <div class="bot-identity"><h3>${name}</h3><span class="badge bot-status ${category}" title="${escape(describeActivity(reason))}">${mode === 'agent' ? 'Agent control' : mode === 'manual' ? 'Manual control' : groups[category]}</span></div>
       <span class="quest-count" data-card-levels hidden></span></div>
     <div class="card-task">
-      ${bot.activity === '—' ? '' : `<p class="task-line" data-activity>${escape(bot.activity)}</p>`}
+      ${taskTitle ? `<p class="task-line" data-activity>${escape(taskTitle)}</p>` : ''}
       ${showReason ? `<p class="reason">${escape(reason)}</p>` : ''}
     </div>
     <div class="last-activity">

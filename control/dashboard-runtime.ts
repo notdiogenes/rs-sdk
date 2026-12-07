@@ -37,7 +37,7 @@ export type Bot = {
     manualControl?: true;
     controlMode?: ControlMode;
     control?: ControlActivity;
-    plan?: Pick<Plan, 'index' | 'status' | 'message'> & { length: number; label?: string };
+    plan?: Pick<Plan, 'index' | 'status' | 'message'> & { length: number; label?: string; routineName?: string };
 };
 export type ControlActivity = {
     bot: string;
@@ -554,7 +554,10 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         const plan = plans.get(name);
         const work = plan?.work ?? plan?.steps[plan.index];
         const planLabel = work && (updates?.current().activity ?? activity)(work.task)?.label;
-        const summary = plan ? { index: plan.index, length: plan.steps.length, status: plan.status, message: plan.message, label: planLabel } : undefined;
+        const summary = plan ? {
+            index: plan.index, length: plan.steps.length, status: plan.status, message: plan.message, label: planLabel,
+            routineName: plan.routine?.name,
+        } : undefined;
         if (plan?.status === 'running' && !control?.running) {
             control = { bot: name, label: planLabel ?? 'Starting plan', running: true, transitioning: true };
         } else if (plan?.status === 'blocked' && !control?.running) {
