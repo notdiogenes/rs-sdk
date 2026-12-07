@@ -176,8 +176,8 @@ async function stockFood(ctx: QuestContext, total: number) {
     requireEffect(foodCount(ctx) >= total, `Underground Pass needs ${total} meals before entering. Acquired ${foodCount(ctx)}.`);
 }
 
-export async function prepareUndergroundPass(ctx: QuestContext, { preserve = [], meals: foodTarget = 14 }:
-    { preserve?: readonly number[]; meals?: number } = {}) {
+export async function prepareUndergroundPass(ctx: QuestContext, { preserve = [], meals: foodTarget = 14, includeBucket = true }:
+    { preserve?: readonly number[]; meals?: number; includeBucket?: boolean } = {}) {
     if (questSkill(ctx, 'Hitpoints') < 40 || questSkill(ctx, 'Attack') < 40 || questSkill(ctx, 'Strength') < 40
         || questSkill(ctx, 'Defence') < 40) {
         throw new Error('Underground Pass melee route needs 40 Hitpoints and 40 Attack, Strength, and Defence for the trapped crossings and quest fights.');
@@ -190,7 +190,7 @@ export async function prepareUndergroundPass(ctx: QuestContext, { preserve = [],
         { id: kit.rope, name: 'Rope', count: 3 },
         { id: kit.tinderbox, name: 'Tinderbox', count: 1 }, { id: kit.spade, name: 'Spade', count: 1 },
         { id: kit.bucket, name: 'Bucket', count: 1 },
-    ].filter(tool => !worn(ctx, tool.id));
+    ].filter(tool => (includeBucket || tool.id !== kit.bucket) && !worn(ctx, tool.id));
     const surplusFood = (item: { name: string }) => food.test(item.name) && foodCount(ctx) > foodTarget;
     const storedFood = [385, 1891, 379, 329, 2309, 1901];
     const weapon = meleeWeapon(ctx);
@@ -232,7 +232,7 @@ export async function prepareUndergroundPass(ctx: QuestContext, { preserve = [],
         rope: () => count(ctx, kit.rope) >= 3 || triedRopeSuppliers && count(ctx, kit.rope) >= 1,
         tinderbox: () => !!held(ctx, kit.tinderbox),
         spade: () => !!held(ctx, kit.spade),
-        bucket: () => !!held(ctx, kit.bucket),
+        bucket: () => !includeBucket || !!held(ctx, kit.bucket),
         weapon: () => !!meleeWeapon(ctx),
         food: () => foodCount(ctx) >= foodTarget,
         space: () => ctx.sdk.getInventory().length <= 24,

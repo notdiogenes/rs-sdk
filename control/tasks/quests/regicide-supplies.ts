@@ -17,8 +17,8 @@ const poisonDoses = new Map([[179, 1], [177, 2], [175, 3], [2446, 4], [185, 1], 
 const bank = [2615, 3332] as const;
 const aemad = { tile: [2613, 3294] as Tile, npc: /^Aemad$|^Kortan$/i };
 const jatix = { tile: [2899, 3427] as Tile, npc: /^Jatix$/i };
-const jiminua = { tile: [2767, 3122] as Tile, npc: /^Jiminua$/i };
-const stillCoal = 17;
+const antipoisonSpawn: Tile = [2467, 3177];
+const stillCoal = 9;
 
 export function anyHeld(ctx: QuestContext, ...ids: number[]) {
     return ids.some(id => held(ctx, id));
@@ -41,7 +41,7 @@ const doses = (ctx: QuestContext) => ctx.sdk.getInventory().reduce((sum, item) =
 
 function surfaceSupplies(ctx: QuestContext, supplies: readonly { id: number; name: string; count: number }[], slots = 0) {
     const inventory = ctx.sdk.getInventory();
-    const keep = inventory.filter(item => questItems.has(item.id) || poisonDoses.has(item.id))
+    const keep = inventory.filter(item => questItems.has(item.id) || poisonDoses.has(item.id) || item.id === items.wool)
         .map(item => itemNamed(item.name).source);
     return prepareQuestStep(ctx, { bank, slots, keep: keep.length ? new RegExp(keep.join('|'), 'i') : undefined,
         withdraw: supplies });
@@ -87,12 +87,13 @@ export async function pickupRegicideItem(ctx: QuestContext, id: number, x: numbe
         () => ctx.sdk.sendPickup(ground.x, ground.z, id), () => itemCount(ctx, id) > before, { timeout: 5_000 });
 }
 
-async function groundSupply(ctx: QuestContext, id: number, tile: Tile) {
-    if (held(ctx, id) || worn(ctx, id)) return;
+async function groundSupply(ctx: QuestContext, id: number, tile: Tile, count = 1) {
+    const supplied = () => itemCount(ctx, id) + Number(worn(ctx, id)) >= count;
+    if (supplied()) return;
     await travel(ctx, ...tile, 1);
-    while (!held(ctx, id)) {
-        if (await pickupRegicideItem(ctx, id, ...tile, 0)) return;
-        phase(ctx, 'wait-supply', `Waiting for item ${id} to respawn`, { id, tile });
+    while (!supplied()) {
+        if (await pickupRegicideItem(ctx, id, ...tile, 0)) continue;
+        phase(ctx, 'wait-supply', `Waiting for item ${id} to respawn`, { id, tile, count, carried: itemCount(ctx, id) });
         position(ctx);
         await ctx.sdk.waitForTicks(10);
     }
@@ -108,8 +109,12 @@ export async function prepareJourney(ctx: QuestContext, needCloth: boolean) {
     ];
     if (supplies.length) await surfaceSupplies(ctx, supplies, 4);
     if (wool && itemCount(ctx, items.wool) < 4) await buy(ctx, aemad, items.wool, 4);
-    if (doses(ctx) < 3) await buy(ctx, jiminua, 175, 1);
-    await prepareUndergroundPass(ctx, { meals: 8, preserve: [...questItems, ...poisonDoses.keys(), items.wool] });
+    if (doses(ctx) < 3) {
+        const deficit = 3 - doses(ctx);
+        await surfaceSupplies(ctx, [], deficit);
+        await groundSupply(ctx, 179, antipoisonSpawn, itemCount(ctx, 179) + deficit);
+    }
+    await prepareUndergroundPass(ctx, { meals: 8, preserve: [...questItems, ...poisonDoses.keys(), items.wool], includeBucket: false });
 }
 
 async function mine(ctx: QuestContext, id: number, target: number, tile: Tile, rocks: readonly number[], level: number) {

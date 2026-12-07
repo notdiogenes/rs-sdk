@@ -1,4 +1,5 @@
 import { auditEvent, auditFrame } from '../../../sdk/audit-trace';
+import { executionContext } from '../../../sdk/execution-context';
 import { type Coord, type Portal } from '../../../sdk/navgrid/levels';
 import { requestToolkitRoute } from '../../../sdk/navgrid/planner-client';
 import { travelCapabilities } from '../../../sdk/navgrid/travel-capabilities';
@@ -72,11 +73,11 @@ export async function enterIsafdar(ctx: QuestContext) {
             requireEffect(await useLoc(ctx, 'open-voyage-doors', [2143, 4647, 3334], repairedRoom),
                 'The temple doors did not lead to the repaired Well of Voyage.');
         }
-        await walk(ctx, 2009, 4711, 1);
+        await exactWalk(ctx, [2010, 4711]);
         requireEffect(await useLoc(ctx, 'descend-voyage-well', [2008, 4711, 4004], () => at(ctx, voyageLanding, 0)),
             'The repaired well did not lead to the voyage tunnel.');
     }
-    await exactWalk(ctx, [2313, 9624]);
+    await exactWalk(ctx, [2314, 9624]);
     requireEffect(await useLoc(ctx, 'exit-voyage-tunnel', [2312, 9623, 4007], () => at(ctx, forestLanding, 0)),
         'The voyage tunnel did not lead to Isafdar.');
 }
@@ -145,7 +146,7 @@ export async function forestWalk(ctx: QuestContext, target: Tile, tracks: boolea
         if (tracks) caps.quests = [...(caps.quests ?? []), 'regicide'];
         const { plan, error } = await requestToolkitRoute(start, destination, {
             graph: 'v3', maxPortals: 12, maxWalk: 450, maxMs: 10_000, transports: caps, deniedPortals, travel: false,
-        });
+        }, executionContext.getStore()?.signal);
         requireEffect(plan, `No Isafdar route from ${start.x}, ${start.z} to ${target.join(', ')}. ${error ?? ''}`);
         let interrupted = false;
         for (const { waypoints, portal } of plan) {

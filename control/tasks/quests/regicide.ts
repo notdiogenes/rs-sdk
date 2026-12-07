@@ -1,16 +1,16 @@
 import { auditEvent } from '../../../sdk/audit-trace';
 import { questSkill, withQuestProtection } from './quest-combat';
 import {
-    act, campGate, catapult, enterIsafdar, enterThroughArandar, feedbackAfter, forestWalk, inForestPit,
+    act, campGate, catapult, enterIsafdar, enterThroughArandar, feedbackAfter, forestWalk, inForestPit, itemCount,
     inIsafdar, inUndergroundPass, leaveIsafdar, lordCamp, phase, trackerCamp, useLoc,
 } from './regicide-route';
 import {
-    anyHeld, assembleBarrel, collectForestMaterials, distilTar, hasDistillate, hasSulphur, items,
+    assembleBarrel, collectForestMaterials, distilTar, hasDistillate, hasLime, hasSulphur, items,
     pickupRegicideItem, prepareCrafting, prepareJourney, prepareLime, weaveCloth,
 } from './regicide-supplies';
 import { changeFloor, continueDialog, journalText, prepareQuestStep, readQuest, travel, waitForQuestJournal, walk, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitFight } from './toolkit-quest';
-import { at, exactWalk, held, makeRoom, position, recoverHealth, requireEffect, travelOutOfWestArdougne, waitForEffect } from './underground-pass-route';
+import { at, exactWalk, held, makeRoom, position, recoverHealth, requireEffect, travelOutOfWestArdougne, waitForEffect, worn } from './underground-pass-route';
 import { equip, meleeWeapon } from './underground-pass-supplies';
 
 export const journal = 8576;
@@ -215,8 +215,10 @@ async function cookRabbit(ctx: QuestContext) {
 
 async function prepareBarrel(ctx: QuestContext) {
     if (held(ctx, items.fusedBarrel)) return;
-    if (!hasDistillate(ctx) && !held(ctx, items.tar) || !hasSulphur(ctx) && !held(ctx, items.sulphur) ||
-        !held(ctx, items.cloth) && (inIsafdar(ctx) || inForestPit(ctx))) {
+    const needsTar = !hasDistillate(ctx) && !held(ctx, items.tar);
+    const needsSulphur = !hasSulphur(ctx) && !held(ctx, items.sulphur);
+    const atLoom = !held(ctx, items.cloth) && (inIsafdar(ctx) || inForestPit(ctx));
+    if (needsTar || needsSulphur || atLoom) {
         phase(ctx, 'forest-supplies', 'Gathering Regicide supplies in Isafdar');
         await reachForest(ctx, Stage.ReceivedBook);
         if (!held(ctx, items.book)) {
@@ -225,7 +227,7 @@ async function prepareBarrel(ctx: QuestContext) {
         }
         await collectForestMaterials(ctx);
     }
-    if (!hasDistillate(ctx) || !anyHeld(ctx, items.quicklimePot, items.limeMix, items.sealedBarrel)) {
+    if (!hasDistillate(ctx) || !hasLime(ctx) || (!hasSulphur(ctx) && !held(ctx, items.pestle))) {
         phase(ctx, 'chemist', 'Preparing the quest items in Rimmington');
         await leaveIsafdar(ctx);
         await prepareCrafting(ctx);
@@ -249,35 +251,61 @@ async function prepareBarrel(ctx: QuestContext) {
     await assembleBarrel(ctx);
 }
 
+const inCatapultScene = (ctx: QuestContext) => at(ctx, [2314, 4550], 0);
+const catapultLanding = (ctx: QuestContext) => at(ctx, [2183, 3185], 0);
+
+async function waitForCatapultLanding(ctx: QuestContext) {
+    requireEffect(await waitForEffect(ctx, () => catapultLanding(ctx), 35_000),
+        'The catapult scene did not return the player to Isafdar.');
+    return confirm(ctx, Stage.LaunchedBarrel);
+}
+
 async function launchBarrel(ctx: QuestContext) {
     await prepareBarrel(ctx);
     await reachForest(ctx, Stage.ReceivedBook);
     phase(ctx, 'catapult', 'Completing the catapult handoff');
-    await cookRabbit(ctx);
+    const p = position(ctx);
+    const nearbyGuard = ctx.sdk.getNearbyNpcs().some(npc => npc.id === 1205 && npc.reachable !== false);
+    let fed = false;
+    if (!held(ctx, items.rabbit) && nearbyGuard && Math.max(Math.abs(p.worldX - 2185), Math.abs(p.worldZ - 3182)) <= 7) {
+        const tick = ctx.sdk.getState()!.tick;
+        await talkTo(ctx, 1205);
+        fed = ctx.sdk.getState()!.recentDialogs.some(entry => entry.tick >= tick && /give us a minute to finish it off/i.test(entry.text.join(' ')));
+    }
+    if (!fed) {
+        await cookRabbit(ctx);
+        await forestWalk(ctx, [2185, 3182], true);
+        const rabbits = itemCount(ctx, items.rabbit);
+        const world = await ctx.sdk.waitForCondition(s => s.nearbyNpcs.some(npc => npc.id === 1205 && npc.reachable !== false), 12_000);
+        const guard = world.nearbyNpcs.find(npc => npc.id === 1205 && npc.reachable !== false)!;
+        const rabbit = held(ctx, items.rabbit)!;
+        const tick = world.tick;
+        const accepted = () => itemCount(ctx, items.rabbit) < rabbits || ctx.sdk.getState()!.recentDialogs.some(entry =>
+            entry.tick >= tick && /finish eating this rabbit/i.test(entry.text.join(' ')));
+        requireEffect(await act(ctx, 'give-rabbit', { id: items.rabbit, npcId: guard.id, index: guard.index },
+            () => ctx.sdk.sendUseItemOnNpc(rabbit.slot, guard.index), accepted, { dialogs: [], timeout: 12_000 }),
+        'The catapult guard did not take or accept the rabbit.');
+        if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx, [], 40);
+    }
     await forestWalk(ctx, [2185, 3182], true);
-    const distracted = () => !held(ctx, items.rabbit);
-    const world = await ctx.sdk.waitForCondition(s => s.nearbyNpcs.some(npc => npc.id === 1205), 12_000);
-    const guard = world.nearbyNpcs.find(npc => npc.id === 1205)!;
-    const rabbit = held(ctx, items.rabbit)!;
-    const offer = feedbackAfter(ctx);
-    requireEffect(await act(ctx, 'give-rabbit', { id: items.rabbit, npcId: guard.id, index: guard.index },
-        () => ctx.sdk.sendUseItemOnNpc(rabbit.slot, guard.index),
-        () => distracted() || offer(/finish eating this rabbit/i), { dialogs: [] }), 'The catapult guard did not take or accept the rabbit.');
-    if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx, [], 40);
-    const delivered = () => !held(ctx, items.fusedBarrel) && inIsafdar(ctx) && at(ctx, [2183, 3185], 0);
-    requireEffect(await useLoc(ctx, 'launch-quest-barrel', catapult, delivered, { item: items.fusedBarrel, timeout: 35_000 }),
-        'The catapult did not finish the quest scene. Check the journal before retrying.');
-    return confirm(ctx, Stage.LaunchedBarrel);
+    const inScene = () => !held(ctx, items.fusedBarrel) && inCatapultScene(ctx);
+    requireEffect(await useLoc(ctx, 'launch-quest-barrel', catapult, inScene, { item: items.fusedBarrel, timeout: 35_000 }),
+        'The catapult did not start the quest scene. Check the journal before retrying.');
+    return waitForCatapultLanding(ctx);
 }
 
-async function meetArianwyn(ctx: QuestContext) {
+async function recoverLetter(ctx: QuestContext, current: Stage.ReceivedLetter | Stage.MetArianwyn) {
     if (!held(ctx, items.letter)) {
         if (!inIsafdar(ctx) && !inForestPit(ctx)) {
             await prepareQuestStep(ctx, { bank: [2615, 3332], withdraw: [{ id: items.letter, name: 'Message', count: 1 }] });
         }
-        if (!held(ctx, items.letter)) await speakToLord(ctx, Stage.ReceivedLetter);
+        if (!held(ctx, items.letter)) await speakToLord(ctx, current);
         requireEffect(held(ctx, items.letter), 'The letter for King Lathas is still missing.');
     }
+}
+
+async function meetArianwyn(ctx: QuestContext) {
+    await recoverLetter(ctx, Stage.ReceivedLetter);
     await leaveIsafdar(ctx);
     phase(ctx, 'arianwyn', 'Meeting Arianwyn outside Ardougne Castle');
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -300,10 +328,7 @@ async function meetArianwyn(ctx: QuestContext) {
 }
 
 async function finish(ctx: QuestContext) {
-    if (!held(ctx, items.letter)) {
-        await speakToLord(ctx, Stage.MetArianwyn);
-        requireEffect(held(ctx, items.letter), 'Lord Iorwerth did not replace the letter.');
-    }
+    await recoverLetter(ctx, Stage.MetArianwyn);
     await leaveIsafdar(ctx);
     const points = ctx.sdk.getState()?.questPoints;
     requireEffect(points !== undefined, 'Quest points unavailable before the final Regicide handoff.');
@@ -323,7 +348,7 @@ async function regicide(ctx: QuestContext) {
     requireEffect(questSkill(ctx, 'Agility') >= 56 && questSkill(ctx, 'Crafting') >= 10,
         'Regicide requires 56 Agility and 10 Crafting.');
     if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx, [], 40);
-    let current = await stage(ctx);
+    let current = inCatapultScene(ctx) ? await waitForCatapultLanding(ctx) : await stage(ctx);
     while (current < Stage.Complete) {
         switch (current) {
             case Stage.WaitingForCourier:
@@ -351,8 +376,9 @@ async function regicide(ctx: QuestContext) {
                     current = await confirm(ctx, Stage.MetTracker);
                 }
                 if (current === Stage.MetTracker) {
-                    if (!held(ctx, items.pendant)) await speakToLord(ctx, current);
-                    requireEffect(held(ctx, items.pendant), 'The crystal pendant is missing.');
+                    const pendant = () => held(ctx, items.pendant) || worn(ctx, items.pendant);
+                    if (!pendant()) await speakToLord(ctx, current);
+                    requireEffect(pendant(), 'The crystal pendant is missing.');
                     await speakToTracker(ctx, current);
                     current = await confirm(ctx, Stage.ShowedPendant);
                 }
