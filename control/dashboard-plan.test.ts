@@ -84,7 +84,14 @@ test('woodcutting offers each tree in bank and drop modes and trains to the unlo
     expect(entries.map(entry => entry.selectors.map(selector => selector.value))).toEqual(
         ['Automatic', 'Normal', 'Oak', 'Willow', 'Maple', 'Yew', 'Magic'].flatMap(tree => methods.map(method => [tree, method])),
     );
-    for (const entry of entries) expect(entry.finishModes).toEqual(['level', 'minutes', 'forever']);
+    const stockIds = { Normal: 1511, Oak: 1521, Willow: 1519, Maple: 1517, Yew: 1515, Magic: 1513 };
+    for (const entry of entries) {
+        const tree = entry.selectors[0]?.value;
+        const bank = tree !== 'Automatic' && entry.selectors[1]?.value === 'Chop and bank';
+        expect(entry.finishModes).toEqual(bank ? ['level', 'minutes', 'bank-stock', 'forever'] : ['level', 'minutes', 'forever']);
+        if (bank) expect(entry.bankStockIds).toEqual([stockIds[tree as keyof typeof stockIds]]);
+        else expect(entry.bankStockIds).toBeUndefined();
+    }
 
     const finish = { type: 'level', skill: 'Woodcutting', level: 76 } as const;
     const state = world(15, 20);
@@ -98,6 +105,22 @@ test('woodcutting offers each tree in bank and drop modes and trains to the unlo
         expect(nextWork(step!, state)).toMatchObject({ task, finish, inserted: false });
         expect(() => parseSteps([{ task, finish: { ...finish, level: 75 } }])).toThrow('Woodcutting 76 or higher');
     }
+});
+
+test('a fixed-tree banking step supports a bank target alongside time and tick manipulation', () => {
+    const stock = { type: 'bank-stock', quantity: 250 } as const;
+    const finish = { type: 'minutes', minutes: 30, version: 1, anyOf: [stock] } as const;
+    const task = 'chop-yew-bank';
+    expect(planCatalog.find(entry => entry.id === task)).toMatchObject({ bankStockItem: 'yew logs', bankStockIds: [1515] });
+    const [step] = parseSteps([{ task, finish, options: { tickManipulation: true } }]);
+    const state = world(15, 20);
+    state.skills.push({ name: 'Woodcutting', baseLevel: 60, level: 60, experience: 273742 });
+    expect(nextWork(step!, state)).toMatchObject({ task, finish, options: { tickManipulation: true } });
+    for (const other of ['train-woodcutting', 'train-woodcutting-drop', 'chop-yew-drop']) {
+        expect(() => parseSteps([{ task: other, finish: stock }])).toThrow('valid finish condition');
+        expect(() => parseSteps([{ task: other, finish }])).toThrow('valid finish condition');
+    }
+    expect(() => parseSteps([{ task, finish: { ...stock, quantity: 100_001 } }])).toThrow('valid finish condition');
 });
 
 test('Fletching exposes valid log, product and method combinations with product prerequisites', () => {
