@@ -186,6 +186,32 @@ async function drawbridge(ctx: QuestContext) {
     throw new Error('The bridge stayed raised after 15 attempts.');
 }
 
+export async function retreatForSwampRope(ctx: QuestContext) {
+    if (held(ctx, kit.rope)) return;
+    const backAcrossBridge = onComponent(ctx, 0, bridgeLanding);
+    const returnCrossings = [
+        { from: [2460, 9719], obstacle: [2460, 9720], to: [2460, 9721] },
+        { from: [2466, 9723], obstacle: [2467, 9723], to: [2468, 9723] },
+        { from: [2477, 9721], obstacle: [2478, 9721], to: [2479, 9721] },
+    ] as const;
+    if (!backAcrossBridge && !onComponent(ctx, 0, caveStart) &&
+        !returnCrossings.some(({ from }) => onComponent(ctx, 0, from))) return;
+
+    phase(ctx, 'swamp-resupply', 'Leaving the pass to replace the lost rope');
+    if (backAcrossBridge) {
+        await exactWalk(ctx, [2439, 9715]);
+        requireEffect(await loc(ctx, 'return-drawbridge', [2436, 9716, 3241], () => at(ctx, [2447, 9716], 0)),
+            'The drawbridge lever did not return the player to the entrance side.');
+    }
+    for (const { from, obstacle, to } of returnCrossings) {
+        if (onComponent(ctx, 0, from)) await climbRock(ctx, from, ...obstacle, to);
+    }
+    await exactWalk(ctx, caveStart);
+    requireEffect(await loc(ctx, 'leave-to-resupply', caveExit, () => position(ctx).worldZ < 4000),
+        'Could not leave the Underground Pass to replace the lost rope.');
+    await travelOutOfWestArdougne(ctx, 2563, 3304, 0);
+}
+
 async function reachUpperWell(ctx: QuestContext) {
     if (onComponent(ctx, 0, [2417, 9673])) return;
     if (!inGridPit(ctx)) {
@@ -851,6 +877,7 @@ async function undergroundPass(ctx: QuestContext) {
     if (!area.cavern.test(current) || position(ctx).worldZ < 4000 || inOuterPass(ctx)) {
         requireEffect(questSkill(ctx, 'Thieving') >= 50, 'This Underground Pass route requires 50 Thieving for the rat-pit gates.');
     }
+    await retreatForSwampRope(ctx);
     if (position(ctx).worldZ < 4000) {
         if (position(ctx).level === 1 && position(ctx).worldX >= 2568 && position(ctx).worldX <= 2589 &&
             position(ctx).worldZ >= 3287 && position(ctx).worldZ <= 3301) {

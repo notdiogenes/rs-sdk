@@ -3,8 +3,53 @@ import type { NearbyNpc } from '../../../sdk/types';
 import { toolkitFight } from './toolkit-quest';
 import type { QuestContext } from './shared';
 import { crossGrid, effect, food, makeRoom, recoverHealth } from './underground-pass-route';
-import { fightPassNpc } from './underground-pass';
+import { fightPassNpc, retreatForSwampRope } from './underground-pass';
 import { prepareUndergroundPass } from './underground-pass-supplies';
+
+test('an exhausted swamp crossing returns to the surface to restock', async () => {
+    const player = { lifeId: 1, worldX: 2462, worldZ: 9699, level: 0, hp: 99, maxHp: 99 };
+    const state = { player, tick: 1, gameMessages: [] };
+    const interactions: number[] = [];
+    const landings = new Map<number, [number, number]>([
+        [3241, [2447, 9716]], [3214, [2436, 3315]], [2048, [2559, 3300]],
+    ]);
+    const rocks = new Map<string, [number, number]>([
+        ['2460,9720', [2460, 9721]], ['2467,9723', [2468, 9723]], ['2478,9721', [2479, 9721]],
+    ]);
+    const move = (x: number, z: number) => {
+        Object.assign(player, { worldX: x, worldZ: z });
+        return { success: true, message: 'Arrived' };
+    };
+    let carryingRope = true;
+    const ctx = {
+        sdk: {
+            getState: () => state,
+            getInventory: () => carryingRope ? [{ id: 954 }] : [],
+            getDialog: () => null,
+            sendWalk: async (x: number, z: number) => move(x, z),
+            waitForTicks: async () => {},
+            async waitForCondition(predicate: () => boolean) {
+                expect(predicate()).toBe(true);
+                return state;
+            },
+            async sendInteractLoc(x: number, z: number, id: number) {
+                interactions.push(id);
+                return move(...(id === 3309 ? rocks.get(`${x},${z}`) : landings.get(id))!);
+            },
+        },
+        bot: {
+            walkTo: async (x: number, z: number) => move(x, z),
+            travelTo: async ({ x, z }: { x: number; z: number }) => move(x, z),
+        },
+    } as unknown as QuestContext;
+
+    await retreatForSwampRope(ctx);
+    expect(interactions).toEqual([]);
+    carryingRope = false;
+    await retreatForSwampRope(ctx);
+    expect(interactions).toEqual([3241, 3309, 3309, 3309, 3214, 2048]);
+    expect(player).toMatchObject({ worldX: 2563, worldZ: 3304 });
+});
 
 test('a forced bridge crossing waits for the landing across gaps in tick updates', async () => {
     const player = { lifeId: 1, worldX: 2446, worldZ: 9721 };
