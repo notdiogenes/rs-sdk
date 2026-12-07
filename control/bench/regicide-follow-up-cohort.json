@@ -572,6 +572,17 @@
           "completionObserved": false,
           "alreadyCompleteObserved": false,
           "failure": "Expected Regicide journal stage 10, observed 9.",
+          "latestInventoryObservation": {
+            "tick": 3144,
+            "counts": {
+              "590": 1,
+              "841": 1,
+              "882": 149,
+              "952": 1,
+              "954": 2,
+              "2446": 1
+            }
+          },
           "finalState": {
             "tick": 3153,
             "revision": 3841,
@@ -866,14 +877,14 @@
           "log": "registock2-attempt-1.log",
           "revision": "c5af954c26233a94adbbe211438b41aac2345552",
           "startedUtc": "2026-12-07T11:39:54.992Z",
-          "phase": "regicide-chemist",
+          "phase": "regicide-voyage",
           "lastStage": 11,
           "elapsedSeconds": null,
           "latestState": {
-            "tick": 4704,
+            "tick": 5525,
             "player": {
-              "x": 2871,
-              "z": 3431,
+              "x": 2494,
+              "z": 9716,
               "plane": 0,
               "hp": 74,
               "inCombat": false
@@ -1033,13 +1044,166 @@
                 "modal": -1,
                 "dialog": false
               }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-collect-still-output",
+              "id": 3221,
+              "observed": true,
+              "elapsedMs": 794,
+              "after": {
+                "tick": 4916,
+                "player": {
+                  "x": 2927,
+                  "z": 3213,
+                  "plane": 0,
+                  "hp": 76,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-heat-limestone",
+              "id": 2781,
+              "item": 3211,
+              "observed": true,
+              "elapsedMs": 5960,
+              "after": {
+                "tick": 5027,
+                "player": {
+                  "x": 2974,
+                  "z": 3370,
+                  "plane": 0,
+                  "hp": 69,
+                  "inCombat": true
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-combine-items",
+              "observed": true,
+              "resultId": 3214,
+              "elapsedMs": 784,
+              "after": {
+                "tick": 5029,
+                "player": {
+                  "x": 2974,
+                  "z": 3370,
+                  "plane": 0,
+                  "hp": 69,
+                  "inCombat": true
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-combine-items",
+              "observed": true,
+              "resultId": 3215,
+              "elapsedMs": 803,
+              "after": {
+                "tick": 5031,
+                "player": {
+                  "x": 2974,
+                  "z": 3370,
+                  "plane": 0,
+                  "hp": 69,
+                  "inCombat": true
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-combine-items",
+              "observed": true,
+              "resultId": 3223,
+              "elapsedMs": 805,
+              "after": {
+                "tick": 5033,
+                "player": {
+                  "x": 2974,
+                  "z": 3370,
+                  "plane": 0,
+                  "hp": 69,
+                  "inCombat": true
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-combine-items",
+              "observed": true,
+              "resultId": 3218,
+              "elapsedMs": 863,
+              "after": {
+                "tick": 5035,
+                "player": {
+                  "x": 2974,
+                  "z": 3370,
+                  "plane": 0,
+                  "hp": 69,
+                  "inCombat": true
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-combine-items",
+              "observed": true,
+              "resultId": 3219,
+              "elapsedMs": 732,
+              "after": {
+                "tick": 5037,
+                "player": {
+                  "x": 2974,
+                  "z": 3370,
+                  "plane": 0,
+                  "hp": 69,
+                  "inCombat": true
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
             }
           ],
           "exitCode": null,
           "finishedUtc": null,
           "completionObserved": false,
           "alreadyCompleteObserved": false,
-          "failure": null
+          "failure": null,
+          "latestInventoryObservation": {
+            "tick": 5514,
+            "counts": {
+              "590": 1,
+              "841": 1,
+              "882": 15,
+              "952": 1,
+              "954": 3,
+              "2446": 1,
+              "3219": 1
+            }
+          }
         }
       ]
     },
@@ -1171,9 +1335,9 @@
           "lastStage": 2,
           "elapsedSeconds": null,
           "latestState": {
-            "tick": 4700,
+            "tick": 5524,
             "player": {
-              "x": 2568,
+              "x": 2569,
               "z": 3383,
               "plane": 0,
               "hp": 90,
@@ -1456,6 +1620,18 @@
           "completionObserved": false,
           "alreadyCompleteObserved": false,
           "failure": null,
+          "latestInventoryObservation": {
+            "tick": 5515,
+            "counts": {
+              "179": 3,
+              "590": 1,
+              "841": 1,
+              "882": 15,
+              "952": 1,
+              "954": 3,
+              "995": 1875
+            }
+          },
           "latestMarketCoinGain": {
             "id": 23,
             "gained": 50,
@@ -2011,6 +2187,17 @@
           "completionObserved": false,
           "alreadyCompleteObserved": false,
           "failure": "Expected Regicide journal stage 10, observed 9.",
+          "latestInventoryObservation": {
+            "tick": 2948,
+            "counts": {
+              "590": 1,
+              "841": 1,
+              "882": 149,
+              "952": 1,
+              "954": 2,
+              "2446": 2
+            }
+          },
           "finalState": {
             "tick": 2991,
             "revision": 3702,
@@ -2310,14 +2497,14 @@
           "log": "regipacked2-attempt-1.log",
           "revision": "754a38f6f3040b797905358de2f4e9dde57359e8",
           "startedUtc": "2026-12-07T11:38:00.706Z",
-          "phase": "regicide-chemist",
+          "phase": "upass-trap-grid",
           "lastStage": 11,
           "elapsedSeconds": null,
           "latestState": {
-            "tick": 4697,
+            "tick": 5528,
             "player": {
-              "x": 3005,
-              "z": 3330,
+              "x": 2467,
+              "z": 9677,
               "plane": 0,
               "hp": 84,
               "inCombat": false
@@ -2497,13 +2684,145 @@
                 "modal": -1,
                 "dialog": false
               }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-heat-limestone",
+              "id": 2781,
+              "item": 3211,
+              "observed": true,
+              "elapsedMs": 5941,
+              "after": {
+                "tick": 4740,
+                "player": {
+                  "x": 2974,
+                  "z": 3370,
+                  "plane": 0,
+                  "hp": 76,
+                  "inCombat": true
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-combine-items",
+              "observed": true,
+              "resultId": 3214,
+              "elapsedMs": 841,
+              "after": {
+                "tick": 4742,
+                "player": {
+                  "x": 2974,
+                  "z": 3370,
+                  "plane": 0,
+                  "hp": 76,
+                  "inCombat": true
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-combine-items",
+              "observed": true,
+              "resultId": 3215,
+              "elapsedMs": 731,
+              "after": {
+                "tick": 4744,
+                "player": {
+                  "x": 2974,
+                  "z": 3370,
+                  "plane": 0,
+                  "hp": 76,
+                  "inCombat": true
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-combine-items",
+              "observed": true,
+              "resultId": 3223,
+              "elapsedMs": 810,
+              "after": {
+                "tick": 4746,
+                "player": {
+                  "x": 2974,
+                  "z": 3370,
+                  "plane": 0,
+                  "hp": 76,
+                  "inCombat": true
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-combine-items",
+              "observed": true,
+              "resultId": 3218,
+              "elapsedMs": 804,
+              "after": {
+                "tick": 4748,
+                "player": {
+                  "x": 2974,
+                  "z": 3370,
+                  "plane": 0,
+                  "hp": 76,
+                  "inCombat": true
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-combine-items",
+              "observed": true,
+              "resultId": 3219,
+              "elapsedMs": 805,
+              "after": {
+                "tick": 4750,
+                "player": {
+                  "x": 2974,
+                  "z": 3370,
+                  "plane": 0,
+                  "hp": 76,
+                  "inCombat": true
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
             }
           ],
           "exitCode": null,
           "finishedUtc": null,
           "completionObserved": false,
           "alreadyCompleteObserved": false,
-          "failure": null
+          "failure": null,
+          "latestInventoryObservation": {
+            "tick": 5517,
+            "counts": {
+              "590": 1,
+              "882": 14,
+              "952": 1,
+              "954": 2,
+              "2446": 2,
+              "3219": 1
+            }
+          }
         }
       ]
     },
@@ -2697,6 +3016,10 @@
           "completionObserved": false,
           "alreadyCompleteObserved": false,
           "failure": "Regicide requires a completed Underground Pass journal.",
+          "latestInventoryObservation": {
+            "tick": 112,
+            "counts": {}
+          },
           "finalState": {
             "tick": 112,
             "revision": 114,
@@ -3531,6 +3854,17 @@
           "completionObserved": true,
           "alreadyCompleteObserved": false,
           "failure": null,
+          "latestInventoryObservation": {
+            "tick": 4118,
+            "counts": {
+              "590": 1,
+              "841": 1,
+              "882": 14,
+              "952": 1,
+              "954": 2,
+              "2446": 2
+            }
+          },
           "finalState": {
             "tick": 4127,
             "revision": 5685,
@@ -3855,6 +4189,18 @@
           "completionObserved": false,
           "alreadyCompleteObserved": true,
           "failure": null,
+          "latestInventoryObservation": {
+            "tick": 4153,
+            "counts": {
+              "590": 1,
+              "841": 1,
+              "882": 14,
+              "952": 1,
+              "954": 2,
+              "995": 15000,
+              "2446": 2
+            }
+          },
           "finalState": {
             "tick": 4153,
             "revision": 5711,
@@ -4144,7 +4490,19 @@
         "journal": "complete",
         "dialogOpen": false
       },
-      "savedProfileSha256": "e9d8df359dee058aef33f14156b9e5e74258ba7e92f9525ff2af8553a3970089"
+      "savedProfile": {
+        "account": "regimater2-finished",
+        "version": 10,
+        "size": 1828,
+        "sha256": "e9d8df359dee058aef33f14156b9e5e74258ba7e92f9525ff2af8553a3970089",
+        "location": [
+          2578,
+          3293,
+          1
+        ],
+        "hp": 80,
+        "regicideVarp": 15
+      }
     },
     {
       "profile": "camp gate setup check",
@@ -4480,6 +4838,17 @@
           "completionObserved": false,
           "alreadyCompleteObserved": false,
           "failure": "Script interrupted by SIGTERM",
+          "latestInventoryObservation": {
+            "tick": 17,
+            "counts": {
+              "590": 1,
+              "841": 1,
+              "882": 150,
+              "952": 1,
+              "954": 3,
+              "2446": 2
+            }
+          },
           "finalState": {
             "tick": 47,
             "revision": 56,
@@ -4766,7 +5135,19 @@
         }
       ],
       "classification": "checkpoint passed and then intentionally stopped",
-      "savedProfileSha256": "9dacd2646cb40ef97f81b589d0e8c8d1a0f10ff678871bc86a54bbbed94fcc15",
+      "savedProfile": {
+        "account": "regigate4-after",
+        "version": 10,
+        "size": 1769,
+        "sha256": "9dacd2646cb40ef97f81b589d0e8c8d1a0f10ff678871bc86a54bbbed94fcc15",
+        "location": [
+          2188,
+          3171,
+          0
+        ],
+        "hp": 95,
+        "regicideVarp": 10
+      },
       "postStopState": {
         "tick": 47,
         "inGame": true,
@@ -5075,14 +5456,14 @@
             "log": "registock4.log",
             "revision": "c5af954c26233a94adbbe211438b41aac2345552",
             "startedUtc": "2026-12-07T11:47:52.372Z",
-            "phase": "regicide-courier",
-            "lastStage": null,
+            "phase": "regicide-voyage",
+            "lastStage": 2,
             "elapsedSeconds": null,
             "latestState": {
-              "tick": 220,
+              "tick": 1088,
               "player": {
-                "x": 2615,
-                "z": 3332,
+                "x": 2587,
+                "z": 3310,
                 "plane": 0,
                 "hp": 95,
                 "inCombat": false
@@ -5133,13 +5514,38 @@
                   "modal": -1,
                   "dialog": false
                 }
+              },
+              {
+                "kind": "check",
+                "name": "regicide-journal-handoff",
+                "expected": 1,
+                "observed": 1,
+                "tick": 984
+              },
+              {
+                "kind": "check",
+                "name": "regicide-journal-handoff",
+                "expected": 2,
+                "observed": 2,
+                "tick": 1063
               }
             ],
             "exitCode": null,
             "finishedUtc": null,
             "completionObserved": false,
             "alreadyCompleteObserved": false,
-            "failure": null
+            "failure": null,
+            "latestInventoryObservation": {
+              "tick": 1074,
+              "counts": {
+                "590": 1,
+                "841": 1,
+                "882": 150,
+                "952": 1,
+                "954": 3,
+                "2446": 2
+              }
+            }
           }
         ],
         "status": "running"
@@ -5258,20 +5664,20 @@
             "log": "regiempty4.log",
             "revision": "c5af954c26233a94adbbe211438b41aac2345552",
             "startedUtc": "2026-12-07T11:48:04.374Z",
-            "phase": "regicide-courier",
-            "lastStage": null,
+            "phase": "quest-earn-coins",
+            "lastStage": 2,
             "elapsedSeconds": null,
             "latestState": {
-              "tick": 249,
+              "tick": 1081,
               "player": {
-                "x": 2615,
-                "z": 3332,
+                "x": 2614,
+                "z": 3294,
                 "plane": 0,
                 "hp": 99,
                 "inCombat": false
               },
               "questPoints": 9,
-              "modal": -1,
+              "modal": 3824,
               "dialog": false
             },
             "handoffs": [
@@ -5316,13 +5722,46 @@
                   "modal": -1,
                   "dialog": false
                 }
+              },
+              {
+                "kind": "check",
+                "name": "regicide-journal-handoff",
+                "expected": 1,
+                "observed": 1,
+                "tick": 640
+              },
+              {
+                "kind": "check",
+                "name": "regicide-journal-handoff",
+                "expected": 2,
+                "observed": 2,
+                "tick": 724
+              },
+              {
+                "kind": "milestone",
+                "name": "quest-coins-earned",
+                "carried": 9,
+                "target": 9
+              },
+              {
+                "kind": "check",
+                "name": "regicide-shop-supply",
+                "id": 1759,
+                "bought": 4,
+                "outstanding": 0
               }
             ],
             "exitCode": null,
             "finishedUtc": null,
             "completionObserved": false,
             "alreadyCompleteObserved": false,
-            "failure": null
+            "failure": null,
+            "latestInventoryObservation": {
+              "tick": 1053,
+              "counts": {
+                "995": 9
+              }
+            }
           }
         ],
         "status": "running"
@@ -5634,14 +6073,14 @@
             "log": "regipacked4.log",
             "revision": "c5af954c26233a94adbbe211438b41aac2345552",
             "startedUtc": "2026-12-07T11:48:17.375Z",
-            "phase": "regicide-courier",
-            "lastStage": null,
+            "phase": "regicide-commission",
+            "lastStage": 1,
             "elapsedSeconds": null,
             "latestState": {
-              "tick": 232,
+              "tick": 1090,
               "player": {
-                "x": 2615,
-                "z": 3332,
+                "x": 2592,
+                "z": 3298,
                 "plane": 0,
                 "hp": 95,
                 "inCombat": false
@@ -5692,13 +6131,31 @@
                   "modal": -1,
                   "dialog": false
                 }
+              },
+              {
+                "kind": "check",
+                "name": "regicide-journal-handoff",
+                "expected": 1,
+                "observed": 1,
+                "tick": 1055
               }
             ],
             "exitCode": null,
             "finishedUtc": null,
             "completionObserved": false,
             "alreadyCompleteObserved": false,
-            "failure": null
+            "failure": null,
+            "latestInventoryObservation": {
+              "tick": 1086,
+              "counts": {
+                "590": 1,
+                "841": 1,
+                "882": 150,
+                "952": 1,
+                "954": 3,
+                "2446": 2
+              }
+            }
           }
         ],
         "status": "running"
@@ -5889,6 +6346,10 @@
             "completionObserved": false,
             "alreadyCompleteObserved": false,
             "failure": "Regicide requires a completed Underground Pass journal.",
+            "latestInventoryObservation": {
+              "tick": 114,
+              "counts": {}
+            },
             "finalState": {
               "tick": 114,
               "revision": 116,
@@ -6108,6 +6569,17 @@
         "completionObserved": false,
         "alreadyCompleteObserved": false,
         "failure": "waitForTicks(5) safety timeout - no state updates received",
+        "latestInventoryObservation": {
+          "tick": 424,
+          "counts": {
+            "590": 1,
+            "841": 1,
+            "882": 150,
+            "952": 1,
+            "954": 3,
+            "2446": 2
+          }
+        },
         "finalState": {
           "tick": 468,
           "revision": 470,
@@ -6465,6 +6937,10 @@
         "completionObserved": false,
         "alreadyCompleteObserved": false,
         "failure": "waitForTicks(5) safety timeout - no state updates received",
+        "latestInventoryObservation": {
+          "tick": 454,
+          "counts": {}
+        },
         "finalState": {
           "tick": 468,
           "revision": 470,
@@ -6688,6 +7164,17 @@
         "completionObserved": false,
         "alreadyCompleteObserved": false,
         "failure": "Could not travel to 2570, 3295 on floor 0: Cannot walk to (2570, 3295): no fresh world state",
+        "latestInventoryObservation": {
+          "tick": 436,
+          "counts": {
+            "590": 1,
+            "841": 1,
+            "882": 150,
+            "952": 1,
+            "954": 3,
+            "2446": 2
+          }
+        },
         "finalState": {
           "tick": 468,
           "revision": 486,
@@ -7074,6 +7561,10 @@
         "completionObserved": false,
         "alreadyCompleteObserved": false,
         "failure": "Regicide requires a completed Underground Pass journal.",
+        "latestInventoryObservation": {
+          "tick": 117,
+          "counts": {}
+        },
         "finalState": {
           "tick": 117,
           "revision": 119,
@@ -7208,18 +7699,42 @@
       "files": [
         {
           "account": "regiempty2",
+          "version": 10,
+          "size": 1816,
           "sha256": "b3b06a00616c64505b5d61e32d1c42f047a059bd2f49577366fa2e55e8661f8c",
-          "size": 1816
+          "location": [
+            2512,
+            3383,
+            0
+          ],
+          "hp": 99,
+          "regicideVarp": 2
         },
         {
           "account": "regipacked2",
+          "version": 10,
+          "size": 1862,
           "sha256": "d0a0c15f8a6477e268ec91f1b1119995fc4d828780a8559846021cc85fcc5992",
-          "size": 1862
+          "location": [
+            2380,
+            9646,
+            0
+          ],
+          "hp": 68,
+          "regicideVarp": 2
         },
         {
           "account": "registock2",
+          "version": 10,
+          "size": 1859,
           "sha256": "f36f76d167fc00d279ac6f862aaa18a79be23c4a34e3a0528a17502d6e8f8028",
-          "size": 1859
+          "location": [
+            2437,
+            9701,
+            0
+          ],
+          "hp": 95,
+          "regicideVarp": 2
         }
       ]
     },
@@ -7228,23 +7743,112 @@
       "files": [
         {
           "account": "regiempty2",
+          "version": 10,
+          "size": 1827,
           "sha256": "7f9b295735d90bb7d40221c879b1cd110001d893bc05cb10170ee31d71ffa2b2",
-          "size": 1827
+          "location": [
+            2654,
+            3312,
+            0
+          ],
+          "hp": 97,
+          "regicideVarp": 2
         },
         {
           "account": "regipacked2",
+          "version": 10,
+          "size": 1880,
           "sha256": "8ffae0b4086e087a77a018363b3bf00172f58057ee5917ba5367fad4e93fc0e5",
-          "size": 1880
+          "location": [
+            2188,
+            3168,
+            0
+          ],
+          "hp": 75,
+          "regicideVarp": 10
         },
         {
           "account": "registart2",
+          "version": 10,
+          "size": 1773,
           "sha256": "c2ff638ec6de3147b27091358ca68931068d1b0247359e801a3c7a90411a98ab",
-          "size": 1773
+          "location": [
+            2615,
+            3332,
+            0
+          ],
+          "hp": 10,
+          "regicideVarp": 0
         },
         {
           "account": "registock2",
+          "version": 10,
+          "size": 1885,
           "sha256": "f907d8197d974725e0fe39796b85af10ec4e1d9f2fb0cceac17790cd5ddff890",
-          "size": 1885
+          "location": [
+            2188,
+            3171,
+            0
+          ],
+          "hp": 67,
+          "regicideVarp": 8
+        }
+      ]
+    },
+    {
+      "tick": 4500,
+      "files": [
+        {
+          "account": "regiempty2",
+          "version": 10,
+          "size": 1843,
+          "sha256": "b2f0a5ee1ab062b0030f522f2627b18b78aea919bb810ada4dd9e03549925af3",
+          "location": [
+            2564,
+            3384,
+            0
+          ],
+          "hp": 89,
+          "regicideVarp": 2
+        },
+        {
+          "account": "regipacked2",
+          "version": 10,
+          "size": 1893,
+          "sha256": "ef641c01978c4a61f6e7656fd5e7b5a18cf659f8f3f45354b107f7edd17ca447",
+          "location": [
+            2942,
+            3296,
+            0
+          ],
+          "hp": 82,
+          "regicideVarp": 11
+        },
+        {
+          "account": "registart2",
+          "version": 10,
+          "size": 1773,
+          "sha256": "86749c5d68df4464a5afcd2580b149091c8f4397a83202074e1970d042db8fe9",
+          "location": [
+            2615,
+            3332,
+            0
+          ],
+          "hp": 10,
+          "regicideVarp": 0
+        },
+        {
+          "account": "registock2",
+          "version": 10,
+          "size": 1888,
+          "sha256": "5c28c8e2c9fdedc9445e780c63b7841c0910ed6a296853edefb22a34d021db7a",
+          "location": [
+            2646,
+            3396,
+            0
+          ],
+          "hp": 72,
+          "regicideVarp": 11
         }
       ]
     }
