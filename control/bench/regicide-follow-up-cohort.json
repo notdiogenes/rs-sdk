@@ -310,9 +310,24 @@
         {
           "log": "registock2.log",
           "startedUtc": "2026-12-07T11:17:30.959Z",
-          "phase": "upass-unicorn",
+          "phase": "regicide-tracker-pendant",
+          "lastStage": 4,
+          "latestState": {
+            "tick": 2483,
+            "player": {
+              "x": 2254,
+              "z": 3152,
+              "plane": 0,
+              "hp": 52,
+              "inCombat": false
+            },
+            "questPoints": 9,
+            "modal": -1,
+            "dialog": false
+          },
           "handoffs": [
             {
+              "kind": "check",
               "name": "quest-journal-available",
               "expected": "available",
               "component": 8576,
@@ -333,6 +348,7 @@
               }
             },
             {
+              "kind": "check",
               "name": "quest-journal-available",
               "expected": "available",
               "component": 9927,
@@ -353,16 +369,51 @@
               }
             },
             {
+              "kind": "check",
               "name": "regicide-journal-handoff",
               "expected": 1,
               "observed": 1,
               "tick": 1133
             },
             {
+              "kind": "check",
               "name": "regicide-journal-handoff",
               "expected": 2,
               "observed": 2,
               "tick": 1217
+            },
+            {
+              "kind": "check",
+              "name": "regicide-exit-voyage-tunnel",
+              "id": 4007,
+              "observed": true,
+              "after": {
+                "tick": 2074,
+                "player": {
+                  "x": 2312,
+                  "z": 3216,
+                  "plane": 0,
+                  "hp": 72,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-journal-handoff",
+              "expected": 3,
+              "observed": 3,
+              "tick": 2138
+            },
+            {
+              "kind": "check",
+              "name": "regicide-journal-handoff",
+              "expected": 4,
+              "observed": 4,
+              "tick": 2360
             }
           ],
           "exitCode": null,
@@ -496,8 +547,23 @@
           "log": "regiempty2.log",
           "startedUtc": "2026-12-07T11:17:42.963Z",
           "phase": "quest-earn-coins",
+          "lastStage": 2,
+          "latestState": {
+            "tick": 2483,
+            "player": {
+              "x": 2608,
+              "z": 3318,
+              "plane": 0,
+              "hp": 99,
+              "inCombat": false
+            },
+            "questPoints": 9,
+            "modal": -1,
+            "dialog": false
+          },
           "handoffs": [
             {
+              "kind": "check",
               "name": "quest-journal-available",
               "expected": "available",
               "component": 8576,
@@ -518,6 +584,7 @@
               }
             },
             {
+              "kind": "check",
               "name": "quest-journal-available",
               "expected": "available",
               "component": 9927,
@@ -538,27 +605,34 @@
               }
             },
             {
+              "kind": "check",
               "name": "regicide-journal-handoff",
               "expected": 1,
               "observed": 1,
               "tick": 465
             },
             {
+              "kind": "check",
               "name": "regicide-journal-handoff",
               "expected": 2,
               "observed": 2,
               "tick": 550
             },
             {
+              "kind": "milestone",
               "name": "quest-coins-earned",
-              "carried": 9
+              "carried": 9,
+              "target": 9
             },
             {
+              "kind": "check",
               "name": "regicide-shop-supply",
               "id": 1759,
-              "bought": 4
+              "bought": 4,
+              "outstanding": 0
             },
             {
+              "kind": "check",
               "name": "regicide-pick-up-item",
               "id": 179,
               "observed": true,
@@ -577,6 +651,7 @@
               }
             },
             {
+              "kind": "check",
               "name": "regicide-pick-up-item",
               "id": 179,
               "observed": true,
@@ -595,6 +670,7 @@
               }
             },
             {
+              "kind": "check",
               "name": "regicide-pick-up-item",
               "id": 179,
               "observed": true,
@@ -611,6 +687,36 @@
                 "modal": -1,
                 "dialog": false
               }
+            },
+            {
+              "kind": "milestone",
+              "name": "quest-coins-earned",
+              "carried": 85,
+              "target": 83
+            },
+            {
+              "kind": "check",
+              "name": "upass-supply-purchase",
+              "id": 841,
+              "obtained": 1,
+              "quantity": 1,
+              "outstanding": 0,
+              "message": "Bought Shortbow x1"
+            },
+            {
+              "kind": "milestone",
+              "name": "quest-coins-earned",
+              "carried": 19,
+              "target": 17
+            },
+            {
+              "kind": "check",
+              "name": "upass-supply-purchase",
+              "id": 882,
+              "obtained": 15,
+              "quantity": 15,
+              "outstanding": 0,
+              "message": "Bought Bronze arrow x15"
             }
           ],
           "exitCode": null,
@@ -936,9 +1042,24 @@
         {
           "log": "regipacked2.log",
           "startedUtc": "2026-12-07T11:17:55.961Z",
-          "phase": "regicide-scouts",
+          "phase": "regicide-tracker-pendant",
+          "lastStage": 5,
+          "latestState": {
+            "tick": 2484,
+            "player": {
+              "x": 2220,
+              "z": 3186,
+              "plane": 0,
+              "hp": 70,
+              "inCombat": false
+            },
+            "questPoints": 9,
+            "modal": -1,
+            "dialog": false
+          },
           "handoffs": [
             {
+              "kind": "check",
               "name": "quest-journal-available",
               "expected": "available",
               "component": 8576,
@@ -959,6 +1080,7 @@
               }
             },
             {
+              "kind": "check",
               "name": "quest-journal-available",
               "expected": "available",
               "component": 9927,
@@ -979,18 +1101,21 @@
               }
             },
             {
+              "kind": "check",
               "name": "regicide-journal-handoff",
               "expected": 1,
               "observed": 1,
               "tick": 843
             },
             {
+              "kind": "check",
               "name": "regicide-journal-handoff",
               "expected": 2,
               "observed": 2,
               "tick": 922
             },
             {
+              "kind": "check",
               "name": "regicide-exit-voyage-tunnel",
               "id": 4007,
               "observed": true,
@@ -1007,6 +1132,27 @@
                 "modal": -1,
                 "dialog": false
               }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-journal-handoff",
+              "expected": 3,
+              "observed": 3,
+              "tick": 1919
+            },
+            {
+              "kind": "check",
+              "name": "regicide-journal-handoff",
+              "expected": 4,
+              "observed": 4,
+              "tick": 2128
+            },
+            {
+              "kind": "check",
+              "name": "regicide-journal-handoff",
+              "expected": 5,
+              "observed": 5,
+              "tick": 2276
             }
           ],
           "exitCode": null,
@@ -1134,8 +1280,23 @@
           "log": "registart2.log",
           "startedUtc": "2026-12-07T11:18:08.961Z",
           "phase": "regicide-preflight",
+          "lastStage": null,
+          "latestState": {
+            "tick": 112,
+            "player": {
+              "x": 2615,
+              "z": 3332,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            },
+            "questPoints": 0,
+            "modal": -1,
+            "dialog": false
+          },
           "handoffs": [
             {
+              "kind": "check",
               "name": "quest-journal-available",
               "expected": "available",
               "component": 8576,
@@ -1156,6 +1317,7 @@
               }
             },
             {
+              "kind": "check",
               "name": "quest-journal-available",
               "expected": "available",
               "component": 9927,
@@ -1174,6 +1336,12 @@
                 "modal": -1,
                 "dialog": false
               }
+            },
+            {
+              "kind": "failure",
+              "name": "script-finish",
+              "outcome": "failed",
+              "message": "Regicide requires a completed Underground Pass journal."
             }
           ],
           "exitCode": 1,
@@ -1526,9 +1694,24 @@
         {
           "log": "regimater2-attempt-1.log",
           "startedUtc": null,
-          "phase": "regicide-voyage",
+          "phase": "upass-drawbridge",
+          "lastStage": null,
+          "latestState": {
+            "tick": 2066,
+            "player": {
+              "x": 2434,
+              "z": 9716,
+              "plane": 0,
+              "hp": 94,
+              "inCombat": false
+            },
+            "questPoints": 9,
+            "modal": -1,
+            "dialog": false
+          },
           "handoffs": [
             {
+              "kind": "check",
               "name": "quest-journal-available",
               "expected": "available",
               "component": 8576,
@@ -1549,6 +1732,7 @@
               }
             },
             {
+              "kind": "check",
               "name": "quest-journal-available",
               "expected": "available",
               "component": 9927,
@@ -1569,6 +1753,7 @@
               }
             },
             {
+              "kind": "check",
               "name": "regicide-weave-cloth",
               "id": 787,
               "item": 1759,
@@ -1588,6 +1773,7 @@
               }
             },
             {
+              "kind": "check",
               "name": "regicide-pick-up-item",
               "id": 3216,
               "observed": true,
@@ -1606,6 +1792,7 @@
               }
             },
             {
+              "kind": "check",
               "name": "regicide-take-sulphur",
               "id": 3964,
               "observed": true,
@@ -1624,6 +1811,7 @@
               }
             },
             {
+              "kind": "check",
               "name": "regicide-fill-barrel",
               "id": 3975,
               "item": 3216,
@@ -1643,6 +1831,7 @@
               }
             },
             {
+              "kind": "check",
               "name": "regicide-leave-arandar",
               "id": 3945,
               "observed": true,
@@ -1661,6 +1850,7 @@
               }
             },
             {
+              "kind": "check",
               "name": "regicide-collect-still-output",
               "id": 3221,
               "observed": true,
@@ -1679,6 +1869,7 @@
               }
             },
             {
+              "kind": "check",
               "name": "regicide-heat-limestone",
               "id": 2781,
               "item": 3211,
@@ -1698,6 +1889,7 @@
               }
             },
             {
+              "kind": "check",
               "name": "regicide-combine-items",
               "observed": true,
               "resultId": 3214,
@@ -1716,6 +1908,7 @@
               }
             },
             {
+              "kind": "check",
               "name": "regicide-combine-items",
               "observed": true,
               "resultId": 3215,
@@ -1734,6 +1927,7 @@
               }
             },
             {
+              "kind": "check",
               "name": "regicide-combine-items",
               "observed": true,
               "resultId": 3223,
@@ -1752,6 +1946,7 @@
               }
             },
             {
+              "kind": "check",
               "name": "regicide-combine-items",
               "observed": true,
               "resultId": 3218,
@@ -1770,6 +1965,7 @@
               }
             },
             {
+              "kind": "check",
               "name": "regicide-combine-items",
               "observed": true,
               "resultId": 3219,
