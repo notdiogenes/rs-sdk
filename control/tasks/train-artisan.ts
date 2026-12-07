@@ -29,7 +29,7 @@ const result = await runScript(withTaskUpdateCheckpoints(async (ctx, checkpoint)
         case 'Fletching':
             if (task !== 'train-fletching' && !isFletchingTask(task)) throw new Error('Choose a supported Fletching activity.');
             return trainer.trainFletching(targetLevel, { ...fletchingSelection(task), tickManipulation });
-        case 'Crafting': return trainer.trainCrafting(targetLevel);
+        case 'Crafting': return trainer.trainStandaloneCrafting(targetLevel);
         default: throw new Error('Unknown artisan training skill.');
     }
 }), { printState: false });

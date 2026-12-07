@@ -43,6 +43,10 @@ function trainingFixture(skill: string, initial: number, gainsNeeded: number, st
     const player = { worldX: 2981, worldZ: 3313, level: 0 };
     const withdrawn: { id: number; amount: number }[] = [];
     const deposits: number[] = [];
+    const depositRequests: { id: number; amount: number }[] = [];
+    const limits = { deposit: Infinity, withdraw: Infinity };
+    let firstSpin: number[] | undefined;
+    let bankVisits = 0;
     const drops: number[] = [];
     const route: [number, number, number][] = [];
     const climbs: number[] = [];
@@ -124,16 +128,19 @@ function trainingFixture(skill: string, initial: number, gainsNeeded: number, st
                 route.push([x, z, player.level]);
                 return success;
             },
-            openBank: async () => { open = true; return success; },
+            openBank: async () => { bankVisits++; open = true; return success; },
             closeBank: async () => { open = false; },
             depositItem: async ({ id }: { id: number }, amount = -1) => {
                 const items = inventory.filter(item => item.id === id);
-                for (const item of amount === -1 ? items : items.slice(0, amount)) {
+                const requested = amount === -1 ? items.length : amount;
+                const transferred = Math.min(requested, limits.deposit);
+                depositRequests.push({ id, amount });
+                for (const item of items.slice(0, transferred)) {
                     deposits.push(id);
                     bank[id] = (bank[id] ?? 0) + 1;
                     remove(item.slot);
                 }
-                return success;
+                return { success: requested === transferred, message: 'partial deposit' };
             },
             dropItem: async ({ id }: { id: number }) => {
                 for (const item of inventory.filter(item => item.id === id)) {
@@ -144,11 +151,13 @@ function trainingFixture(skill: string, initial: number, gainsNeeded: number, st
             },
             withdrawItem: async ({ id }: { id: number }, amount: number) => {
                 withdrawn.push({ id, amount });
-                bank[id] = bank[id]! - amount;
-                for (let index = 0; index < amount; index++) add(id);
-                return success;
+                const transferred = Math.min(amount, limits.withdraw);
+                bank[id] = bank[id]! - transferred;
+                for (let index = 0; index < transferred; index++) add(id);
+                return { success: amount === transferred, message: 'partial withdrawal' };
             },
             useItemOnLoc: async ({ id, slot }: { id: number; slot: number }) => {
+                firstSpin ??= inventory.map(item => item.id);
                 remove(slot);
                 add(id === 1779 ? 1777 : 1759);
                 gains++;
@@ -163,7 +172,10 @@ function trainingFixture(skill: string, initial: number, gainsNeeded: number, st
             dismissBlockingUI: async () => {},
         },
     } as unknown as QuestContext;
-    return { ctx, inventory, withdrawn, deposits, drops, route, climbs, picked: () => picked };
+    return {
+        ctx, inventory, withdrawn, deposits, depositRequests, drops, route, climbs, limits,
+        picked: () => picked, bankVisits: () => bankVisits, firstSpin: () => firstSpin,
+    };
 }
 
 test.each([0, 4, 35])('Crafting from Falador uses Seers’ Village with %i banked flax', async banked => {
@@ -294,4 +306,62 @@ test('standalone Fletching deposits one log to make room for a missing knife in 
     expect(run.withdrawn).toEqual([{ id: 946, amount: 1 }]);
     expect(observed.firstCut).toHaveLength(28);
     expect(observed.visits).toBe(1);
+});
+
+test('Fletching resumes a ready partial batch without opening the bank', async () => {
+    const run = trainingFixture('Fletching', 12, 1, [946, 1511, 1511], { 1511: 30 },
+        { label: 'Short Bow', item: 50, log: 1511 });
+
+    const observed = trackFletchingStart(run.ctx);
+    await createArtisanTrainer(run.ctx).trainFletching(13, { tree: 'normal', product: 'shortbow', mode: 'bank' });
+
+    expect(observed.firstCut).toEqual([946, 1511, 1511]);
+    expect(observed.visits).toBe(0);
+});
+
+test('Fletching retries only the remaining quantities after partial bank transfers', async () => {
+    const run = trainingFixture('Fletching', 12, 1, [946, 946, 946, 86, 86, 1511], { 1511: 3 },
+        { label: 'Short Bow', item: 50, log: 1511 });
+    run.limits.deposit = 1;
+    run.limits.withdraw = 2;
+
+    const observed = trackFletchingStart(run.ctx);
+    await createArtisanTrainer(run.ctx).trainFletching(13, { tree: 'normal', product: 'shortbow', mode: 'bank' });
+
+    expect(run.depositRequests).toEqual([{ id: 946, amount: 2 }, { id: 946, amount: 1 }, { id: 86, amount: -1 }, { id: 86, amount: -1 }]);
+    expect(run.withdrawn).toEqual([{ id: 1511, amount: 3 }, { id: 1511, amount: 1 }]);
+    expect(observed.firstCut).toEqual([946, 1511, 1511, 1511, 1511]);
+    expect(observed.visits).toBe(1);
+});
+
+test('Crafting banks old products once per type and tops up a partial flax load with available stock', async () => {
+    const run = trainingFixture('Crafting', 10, 1, [1779, 1777, 1777, 946, 1735], { 1779: 4 });
+
+    await createArtisanTrainer(run.ctx).trainStandaloneCrafting(11);
+
+    expect(run.depositRequests).toEqual([{ id: 1777, amount: -1 }, { id: 946, amount: -1 }, { id: 1735, amount: -1 }]);
+    expect(run.withdrawn).toEqual([{ id: 1779, amount: 4 }]);
+    expect(run.firstSpin()).toEqual(Array(5).fill(1779));
+    expect(run.picked()).toBe(0);
+    expect(run.bankVisits()).toBe(1);
+});
+
+test('Crafting uses a ready flax load and leaves the bank alone on resume', async () => {
+    const run = trainingFixture('Crafting', 10, 1, [1779], { 1779: 30 });
+
+    await createArtisanTrainer(run.ctx).trainStandaloneCrafting(11);
+
+    expect(run.firstSpin()).toEqual([1779]);
+    expect(run.bankVisits()).toBe(0);
+});
+
+test('Crafting reports a blocked deposit from its preparation phase before spinning', async () => {
+    const run = trainingFixture('Crafting', 10, 1, [1779, 995], {});
+    run.limits.deposit = 0;
+
+    await expect(createArtisanTrainer(run.ctx).trainStandaloneCrafting(11))
+        .rejects.toThrow('Crafting preparation for Flax: partial deposit');
+
+    expect(run.firstSpin()).toBeUndefined();
+    expect(run.ctx.sdk.isBankOpen()).toBe(false);
 });

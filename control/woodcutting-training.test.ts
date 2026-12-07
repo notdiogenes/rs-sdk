@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import type { BotWorldState, InventoryItem, NearbyLoc } from '../sdk/types';
 import { trainWoodcuttingAtGroves, workAtWoodcuttingGroves } from './tasks/woodcutting-training';
+import { createArtisanTrainer } from './tasks/quests/artisan-training';
 import type { QuestContext } from './tasks/quests/shared';
 import { rankWoodcuttingGroves, woodcuttingTrees, type WoodcuttingMode } from './woodcutting-routes';
 
@@ -39,6 +40,10 @@ function fixture(tree: 'magic' | 'yew', mode: WoodcuttingMode,
     const walks: [number, number, number][] = [];
     const chopped: [number, number, number][] = [];
     const deposits: number[] = [];
+    const depositRequests: [number, number][] = [];
+    const equipment: InventoryItem[] = [];
+    let firstCut: number[] | undefined;
+    let bankVisits = 0;
     const drops: number[] = [];
     let tick = 0;
     let gainAt = Infinity;
@@ -54,6 +59,9 @@ function fixture(tree: 'magic' | 'yew', mode: WoodcuttingMode,
             getSkill: () => ({ baseLevel: settings.level + Number(gains >= cuts), experience: gains }),
             getState: () => state,
             getInventory: () => inventory,
+            getEquipment: () => equipment,
+            getDialog: () => null,
+            sendUseItemOnItem: async () => ({ success: false, message: 'Tick action unavailable in fixture' }),
             getNearbyPlayers: () => {
                 const playerIsChopping = crowded === true || typeof crowded === 'number' && tick < crowded;
                 return playerIsChopping && player.worldX === first!.grove.x && player.worldZ === first!.grove.z
@@ -67,6 +75,7 @@ function fixture(tree: 'magic' | 'yew', mode: WoodcuttingMode,
                     remainingFailures--;
                     return { success: false, message: 'Temporary interaction failure' };
                 }
+                firstCut ??= inventory.map(item => item.id);
                 chopped.push([x, z, id]);
                 player.worldX = x + (farSide ? settings.size : 0);
                 player.worldZ = z;
@@ -101,12 +110,15 @@ function fixture(tree: 'magic' | 'yew', mode: WoodcuttingMode,
                 standing.splice(0, standing.length, { id: locId, x: x + 1, z, distance: 1, reachable: true } as NearbyLoc);
                 return result;
             },
-            openBank: async () => { bankOpen = true; return result; },
+            openBank: async () => { bankVisits++; bankOpen = true; return result; },
             closeBank: async () => { bankOpen = false; },
-            depositItem: async (item: InventoryItem) => {
+            depositItem: async (item: InventoryItem, amount: number) => {
                 expect(bankOpen).toBe(true);
-                deposits.push(...inventory.filter(entry => entry.id === item.id).map(entry => entry.id));
-                inventory = inventory.filter(entry => entry.id !== item.id);
+                depositRequests.push([item.id, amount]);
+                const items = inventory.filter(entry => entry.id === item.id);
+                const removed = amount === -1 ? items : items.slice(0, amount);
+                deposits.push(...removed.map(entry => entry.id));
+                inventory = inventory.filter(entry => !removed.includes(entry));
                 return result;
             },
             dropItem: async (item: InventoryItem) => {
@@ -116,7 +128,11 @@ function fixture(tree: 'magic' | 'yew', mode: WoodcuttingMode,
             },
         },
     } as unknown as QuestContext;
-    return { first: first!, second: second!, ctx, walks, chopped, deposits, drops, axe, tick: () => tick };
+    return {
+        first: first!, second: second!, ctx, walks, chopped, deposits, depositRequests, drops, axe, equipment,
+        firstCut: () => firstCut, bankVisits: () => bankVisits, tick: () => tick,
+        setBackpack: (ids: number[]) => { inventory = ids.map((id, slot) => ({ ...log(slot), id })); },
+    };
 }
 
 test('Woodcutting skips a crowded grove, banks the full log load, and returns to the fallback', async () => {
@@ -131,6 +147,7 @@ test('Woodcutting skips a crowded grove, banks the full log load, and returns to
     ]);
     expect(run.chopped).toEqual(Array(2).fill([fallback.x + 1, fallback.z, 1309]));
     expect(run.deposits).toEqual(Array(27).fill(1515));
+    expect(run.depositRequests).toEqual([[1515, -1]]);
     expect(run.tick()).toBeGreaterThanOrEqual(15);
     expect(run.drops).toEqual([]);
     expect(run.ctx.sdk.getInventory()).toContain(run.axe);
@@ -208,4 +225,35 @@ test('Woodcutting switches after a standing tree repeatedly fails interaction', 
         [run.second.grove.x, run.second.grove.z, 0],
     ]);
     expect(run.chopped).toEqual([[run.second.grove.x + 1, run.second.grove.z, 1309]]);
+});
+
+test.each(['bank', 'drop'] as const)('Woodcutting uses its equipped axe and banks startup surplus in %s mode', async mode => {
+    const run = fixture('yew', mode);
+    run.equipment.push({ ...run.axe, id: 1359 });
+    run.setBackpack([1351, 946, 1515, 1515, 995]);
+    await createArtisanTrainer(run.ctx).trainWoodcutting(61, { tree: 'yew', mode });
+
+    expect(run.firstCut()).toEqual([]);
+    expect(run.depositRequests).toEqual([[1351, -1], [946, -1], [1515, -1], [995, -1]]);
+    expect(run.bankVisits()).toBe(1);
+    expect(run.drops).toEqual([]);
+});
+
+test('a ready Woodcutting loadout skips the bank', async () => {
+    const run = fixture('yew', 'bank');
+    run.setBackpack([1351]);
+    await createArtisanTrainer(run.ctx).trainWoodcutting(61, { tree: 'yew', mode: 'bank' });
+
+    expect(run.firstCut()).toEqual([1351]);
+    expect(run.bankVisits()).toBe(0);
+});
+
+test('Woodcutting preserves only the enabled tick setup and deposits surplus by quantity', async () => {
+    const run = fixture('yew', 'drop');
+    run.setBackpack([1351, 946, 946, 1511, 1511, 1511, 1511, 1515, 1515]);
+    await createArtisanTrainer(run.ctx).trainWoodcutting(61, { tree: 'yew', mode: 'drop', tickManipulation: true });
+
+    expect(run.firstCut()).toEqual([1351, 946, 1511, 1511]);
+    expect(run.depositRequests).toEqual([[946, 1], [1511, 2], [1515, -1]]);
+    expect(run.drops).toEqual([]);
 });

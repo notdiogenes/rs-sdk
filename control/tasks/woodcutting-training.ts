@@ -4,8 +4,19 @@ import type { NearbyLoc, NearbyPlayer } from '../../sdk/types';
 import { minimumFletchingLevel } from '../fletching-selection';
 import { gnomeWoodcuttingBank, groveDistance, groveRadius, rankWoodcuttingGroves, woodcuttingTrees, type WoodcuttingSelection,
     type WoodcuttingTree, type WoodcuttingMode } from '../woodcutting-routes';
-import { changeFloor, makeQuestBankSpace, prepareQuestStep, questPhase, travel, type QuestContext } from './quests/shared';
+import { depositArtisanSurplus, withArtisanBank } from './artisan-bank';
+import { changeFloor, openNearestQuestBank, questPhase, travel, type QuestContext } from './quests/shared';
 import { findTickChopLog, tickChopInterval, woodcuttingTickChop, type TickChopRecipe } from './woodcutting-tick-chop';
+
+export const axes = [
+    { id: 1359, name: 'Rune axe' }, { id: 1357, name: 'Adamant axe' },
+    { id: 1355, name: 'Mithril axe' }, { id: 1361, name: 'Black axe' },
+    { id: 1353, name: 'Steel axe' }, { id: 1349, name: 'Iron axe' },
+    { id: 1351, name: 'Bronze axe' },
+];
+
+export const axeEquipped = ({ sdk }: QuestContext) => sdk.getEquipment().some(item => axes.some(axe => axe.id === item.id));
+export const carriedAxe = ({ sdk }: QuestContext) => axes.find(axe => sdk.getInventory().some(item => item.id === axe.id));
 
 const defaultTrees = ['normal', 'oak', 'willow'] as const;
 const cuttingAnimations = new Set([867, 869, 871, 873, 875, 877, 879]);
@@ -14,7 +25,7 @@ const tile = (player: { worldX: number; worldZ: number }) => ({ x: player.worldX
 const locKey = (loc: NearbyLoc) => `${loc.x}:${loc.z}`;
 export type WoodcuttingGrove = ReturnType<typeof rankWoodcuttingGroves>[number];
 type ChopMiss = { message?: string; felled: boolean };
-type HarvestOptions = { onFull?: (site: WoodcuttingGrove) => Promise<void>; tickManipulation?: true | TickChopRecipe };
+type HarvestOptions = { onFull?: (site: WoodcuttingGrove) => Promise<boolean>; tickManipulation?: true | TickChopRecipe };
 
 const recheckTicks = 3;
 const blockedGroveTicks = 15;
@@ -78,70 +89,64 @@ export async function openWoodcuttingBank(ctx: QuestContext, { bank }: Woodcutti
     if (!opened.success) throw new Error(opened.message);
 }
 
+const tickLogReserve = 2;
+
+export function woodcuttingLoadout(ctx: QuestContext, tickManipulation?: boolean) {
+    const axe = axeEquipped(ctx) ? undefined : carriedAxe(ctx)?.id;
+    const tickLog = tickManipulation ? findTickChopLog(ctx.sdk)?.logId : undefined;
+    return (id: number) => id === tickLog ? tickLogReserve : Number(id === axe || tickManipulation === true && id === 946);
+}
+
 export async function trainWoodcuttingAtGroves(ctx: QuestContext, selection: WoodcuttingSelection,
-    targetLevel: number, checkpoint: () => Promise<void>) {
+    targetLevel: number, checkpoint: () => Promise<void>, prepare?: (tree: WoodcuttingTree) => Promise<void>) {
     const { sdk, bot } = ctx;
     const { tree: requested, mode } = selection;
     const logs = new Set<number>((requested === 'auto' ? defaultTrees : [requested]).map(tree => woodcuttingTrees[tree].log));
     const level = () => sdk.getSkill('Woodcutting')?.baseLevel ?? 1;
     const full = () => sdk.getInventory().length >= 28;
-    const keepEquipment = selection.tickManipulation ? /^(?:coins|.* axe|knife)$/i : /^(?:coins|.* axe)$/i;
-    const reserve = 2;
-    const amountToUnload = (id: number) => sdk.getInventory().filter(item => item.id === id).length -
-        (selection.tickManipulation && findTickChopLog(sdk)?.logId === id ? reserve : 0);
 
     async function unload(site: WoodcuttingGrove) {
-        if (mode === 'bank') {
-            const { bank } = site;
-            questPhase('woodcutting-bank', { bank: bank.name, grove: site.grove.name }, `Bank logs at ${bank.name}`);
-            await openWoodcuttingBank(ctx, site);
-            try {
-                const carried = new Set(sdk.getInventory().filter(item => logs.has(item.id)).map(item => item.id));
-                for (const id of carried) {
-                    const item = sdk.getInventory().find(item => item.id === id);
-                    if (!item) continue;
-                    const amount = amountToUnload(id);
-                    if (amount <= 0) continue;
-                    const deposit = await bot.depositItem(item, selection.tickManipulation ? amount : -1);
-                    if (!deposit.success) throw new Error(deposit.message);
-                }
-                if (full()) await makeQuestBankSpace(ctx, 1, keepEquipment,
-                    item => selection.tickManipulation === true && findTickChopLog(sdk)?.logId === item.id);
-            } finally {
-                if (sdk.isBankOpen()) await bot.closeBank();
+        const keep = woodcuttingLoadout(ctx, selection.tickManipulation);
+        if (mode === 'drop') {
+            questPhase('woodcutting-drop', { grove: site.grove.name }, 'Drop the cut logs');
+            for (const id of logs) {
+                const carried = sdk.getInventory().filter(item => item.id === id);
+                const amount = carried.length - keep(id);
+                if (amount <= 0) continue;
+                const dropped = await bot.dropItem(carried[0]!, keep(id) ? amount : 'all');
+                if (!dropped.success) throw new Error(dropped.message);
             }
-            return;
+            if (!full()) return false;
         }
 
-        questPhase('woodcutting-drop', { grove: site.grove.name }, 'Drop the cut logs');
-        for (const id of logs) {
-            const item = sdk.getInventory().find(item => item.id === id);
-            if (!item) continue;
-            const amount = amountToUnload(id);
-            if (amount <= 0) continue;
-            const dropped = await bot.dropItem(item, selection.tickManipulation ? amount : 'all');
-            if (!dropped.success) throw new Error(dropped.message);
-        }
-        if (full()) throw new Error('The backpack is full and has no logs from the selected Woodcutting trees to drop.');
+        const { bank } = site;
+        questPhase('woodcutting-bank', { bank: bank.name, grove: site.grove.name }, `Bank Woodcutting supplies at ${bank.name}`);
+        await withArtisanBank(ctx, 'Woodcutting unload', () => openWoodcuttingBank(ctx, site),
+            () => depositArtisanSurplus(ctx, keep));
+        return true;
     }
 
     if (requested !== 'auto' && level() < woodcuttingTrees[requested].level) {
         throw new Error(`${woodcuttingTrees[requested].label} trees require Woodcutting ${woodcuttingTrees[requested].level}.`);
     }
+    const selectedTree = () => requested === 'auto'
+        ? defaultTrees.findLast(tree => woodcuttingTrees[tree].level <= level()) ?? 'normal'
+        : requested;
+    await prepare?.(selectedTree());
     while (level() < targetLevel) {
-        const tree: WoodcuttingTree = requested === 'auto'
-            ? defaultTrees.findLast(tree => woodcuttingTrees[tree].level <= level()) ?? 'normal'
-            : requested;
+        const tree = selectedTree();
         const next = requested === 'auto' && defaultTrees.find(tree => woodcuttingTrees[tree].level > level());
         const goal = next ? Math.min(targetLevel, woodcuttingTrees[next].level) : targetLevel;
         const minimum = minimumFletchingLevel({ tree, product: 'auto', mode });
         const needsSetupLogs = () => selection.tickManipulation === true && (sdk.getSkill('Fletching')?.level ?? 1) < minimum && !findTickChopLog(sdk);
         if (needsSetupLogs()) {
             questPhase('woodcutting-tick-setup', 'Gather normal logs for tick manipulation');
-            if (sdk.getInventory().length > 28 - reserve) {
-                await prepareQuestStep(ctx, { bank: 'nearest', slots: reserve, keep: keepEquipment });
+            if (sdk.getInventory().length > 28 - tickLogReserve) {
+                await withArtisanBank(ctx, 'Woodcutting tick setup', () => openNearestQuestBank(ctx),
+                    () => depositArtisanSurplus(ctx, woodcuttingLoadout(ctx, true)));
             }
-            const supplied = () => level() >= goal || sdk.getInventory().filter(item => item.id === woodcuttingTrees.normal.log).length >= reserve;
+            const supplied = () => level() >= goal ||
+                sdk.getInventory().filter(item => item.id === woodcuttingTrees.normal.log).length >= tickLogReserve;
             await workAtWoodcuttingGroves(ctx, 'normal', 'drop', supplied, checkpoint);
         }
         await workAtWoodcuttingGroves(ctx, tree, mode, () => level() >= goal || needsSetupLogs(), checkpoint, {
@@ -265,12 +270,8 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
             let needsTravel = true;
             while (!done()) {
                 current();
-                if (full() && mode === 'drop') await onFull?.(site);
+                if (full() && await onFull?.(site)) needsTravel = true;
                 try {
-                    if (full()) {
-                        await onFull?.(site);
-                        needsTravel = true;
-                    }
                     if (needsTravel) {
                         questPhase('woodcutting-grove', { tree, mode, grove: grove.name }, `Chop ${settings.label.toLowerCase()} trees at ${grove.name}`);
                         await leaveGnomeBank(ctx);
