@@ -96,6 +96,28 @@ function account(town: 'Lumbridge' | 'Ardougne', inventory: InventoryItem[], sto
     return { ctx, state, deposited, withdrawn, slotsBeforeWithdrawal, eaten, walks, trips, visits: () => visits };
 }
 
+test('low shark stock counts usable sharks across the bank and backpack and closes the bank before finishing', async () => {
+    const a = account('Ardougne', [item(385, 'Shark', 1), item(386, 'Shark', 50, 1), item(995, 'Coins', 10, 2)],
+        [item(385, 'Shark', 2), item(383, 'Raw shark', 100), item(379, 'Lobster', 100)]);
+    await expect(adventure(a.ctx).pickpocket('heroes', true, undefined, 3)).resolves.toEqual({ banked: 2, carried: 1 });
+    expect(a.state.bank.isOpen).toBe(false);
+    expect(a.deposited).toEqual([386, 995]);
+    expect(a.withdrawn).toEqual([]);
+});
+
+test('a shark-stock step restocks only cooked sharks', async () => {
+    const a = account('Ardougne', [], [item(379, 'Lobster', 10), item(385, 'Shark', 8, 1)]);
+    await expect(adventure(a.ctx).pickpocket('heroes', true, undefined, 0)).rejects.toThrow(finished);
+    expect(a.withdrawn).toEqual([{ id: 385, amount: 8, asNote: false }]);
+});
+
+test('a failed bank check waits for the next retry instead of completing the shark-stock step', async () => {
+    const a = account('Ardougne', []);
+    spyOn(a.ctx.bot, 'openBank').mockResolvedValueOnce({ success: false, message: 'Could not reach bank' });
+    a.ctx.sdk.waitForTicks = async () => { throw new Error('Waiting for the bank retry'); };
+    await expect(adventure(a.ctx).pickpocket('heroes', true, undefined, 0)).rejects.toThrow('Waiting for the bank retry');
+});
+
 test('banks carried items, withdraws unnoted food, and uses it to recover before pickpocketing', async () => {
     const a = account('Ardougne', [
         item(995, 'Coins', 1000), item(560, 'Death rune', 2, 1), item(565, 'Blood rune', 1, 2),

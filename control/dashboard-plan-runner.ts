@@ -3,7 +3,7 @@ import { Database } from 'bun:sqlite';
 import { join } from 'node:path';
 import type { BotWorldState } from '../sdk/types';
 import type { ControllerStatus } from './dashboard-activity';
-import { finished, nextWork, type Step, type Work } from './dashboard-plan';
+import { finished, nextWork, parsePlanRepeat, type ActivityRoutine, type PlanRepeat, type Step, type Work } from './dashboard-plan';
 import { activity, type ActivityId, type ActivityOptions } from './dashboard-task-catalog';
 import type { DashboardWorkerUpdates, WorkerRelease } from './dashboard-task-policy-contract';
 import type { ActiveTaskUpdate } from './dashboard-task-update';
@@ -18,13 +18,19 @@ export type Plan = {
     status: 'running' | 'paused' | 'blocked' | 'complete';
     work?: Work;
     message?: string;
+    repeat?: PlanRepeat;
+    cycles?: number;
+    repeatElapsedMs?: number;
+    cycleWorked?: boolean;
+    lastFinished?: Pick<Step, 'task' | 'finish'>;
 };
 
 export type PlanBackend = {
     status(): ControllerStatus;
     prepare(signal: AbortSignal): Promise<void>;
     observe(): Promise<BotWorldState | null>;
-    start(task: ActivityId, skill?: string, bankTarget?: number, options?: ActivityOptions, release?: WorkerRelease, meleeGoal?: MeleeGoal): Promise<void>;
+    start(task: ActivityId, skill?: string, bankTarget?: number, options?: ActivityOptions, release?: WorkerRelease,
+        meleeGoal?: MeleeGoal, sharkStockLimit?: number): Promise<void>;
     stop(): Promise<void>;
     stopForRuntimeMove?(runId: string): Promise<boolean>;
     activeUpdate?(): ActiveTaskUpdate | undefined;
@@ -84,12 +90,14 @@ function sameStep(first: Step | undefined, second: Step | undefined) {
 const workSkill = (work: Work) => work.finish.type === 'level' ? work.finish.skill : undefined;
 const workMeleeGoal = (work: Work) => work.finish.type === 'melee-levels' ? work.finish : undefined;
 const workBankTarget = (work: Work) => work.finish.type === 'bank-stock' ? work.finish.quantity : undefined;
+const workSharkStockLimit = (work: Work) => work.finish.type === 'shark-stock-low' ? work.finish.quantity : undefined;
 
 function sameLaunch(first: Work, second: Work) {
     const { finishOnEssenceExhausted: _firstFinishOption, ...firstOptions } = first.options ?? {};
     const { finishOnEssenceExhausted: _secondFinishOption, ...secondOptions } = second.options ?? {};
     return first.task === second.task && workSkill(first) === workSkill(second) &&
-        workBankTarget(first) === workBankTarget(second) && JSON.stringify(workMeleeGoal(first)) === JSON.stringify(workMeleeGoal(second)) &&
+        workBankTarget(first) === workBankTarget(second) && workSharkStockLimit(first) === workSharkStockLimit(second) &&
+        JSON.stringify(workMeleeGoal(first)) === JSON.stringify(workMeleeGoal(second)) &&
         sameOptions(firstOptions, secondOptions);
 }
 
@@ -97,8 +105,20 @@ function verifiedCompletion(work: Work, status: ControllerStatus) {
     const exit = status.lastTask;
     if (status.task || exit?.name !== work.task || exit.exitCode !== 0) return false;
     if (exit.completion === 'bank-stock') return work.finish.type === 'bank-stock';
+    if (exit.completion === 'shark-stock-low') return work.finish.type === 'shark-stock-low';
     const finishOnEssenceExhausted = !work.inserted && work.task === 'craft-body-runes' && work.options?.finishOnEssenceExhausted;
     return exit.completion === 'essence-exhausted' && (work.finish.type === 'essence-exhausted' || finishOnEssenceExhausted === true);
+}
+
+function repeatGoalReached(plan: Plan, state: BotWorldState) {
+    const repeat = plan.repeat;
+    if (repeat?.type === 'cycles' && (plan.cycles ?? 0) >= repeat.cycles) return `Completed ${repeat.cycles} ${repeat.cycles === 1 ? 'cycle' : 'cycles'}.`;
+    if (repeat?.type === 'minutes' && (plan.repeatElapsedMs ?? 0) >= repeat.minutes * 60_000) {
+        return `Reached ${repeat.minutes} minutes of active time.`;
+    }
+    if (repeat?.type === 'level' && state.skills.some(skill => skill.name === repeat.skill && skill.baseLevel >= repeat.level)) {
+        return `Reached ${repeat.skill} ${repeat.level}.`;
+    }
 }
 
 function assignmentMatches(check: () => boolean) {
@@ -110,9 +130,17 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
     updates?: Pick<DashboardWorkerUpdates, 'load' | 'current'>) {
     const db = new Database(join(directory, 'activity-plans.sqlite'), { create: true });
     db.exec('CREATE TABLE IF NOT EXISTS activity_plan (bot TEXT PRIMARY KEY COLLATE NOCASE, data TEXT NOT NULL)');
+    db.exec('CREATE TABLE IF NOT EXISTS activity_routine (name TEXT PRIMARY KEY COLLATE NOCASE, data TEXT NOT NULL)');
     const read = db.query<{ data: string }, [string]>('SELECT data FROM activity_plan WHERE bot = ?');
     const write = db.query('INSERT OR REPLACE INTO activity_plan (bot, data) VALUES (?, ?)');
     const remove = db.query('DELETE FROM activity_plan WHERE bot = ?');
+    const routines = db.query<{ data: string }, []>('SELECT data FROM activity_routine ORDER BY name');
+    const writeRoutine = db.query('INSERT OR REPLACE INTO activity_routine (name, data) VALUES (?, ?)');
+    const listRoutines = () => routines.all().map(({ data }) => JSON.parse(data) as ActivityRoutine);
+    function saveRoutine(routine: ActivityRoutine) {
+        writeRoutine.run(routine.name, JSON.stringify(routine));
+        return routine;
+    }
     const jobs = new Map<string, PlanJob>();
     const list = () => db.query<{ data: string }, []>('SELECT data FROM activity_plan ORDER BY bot').all()
         .map(({ data }) => readPlan(data));
@@ -127,7 +155,18 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
     }
 
     function advance(plan: Plan) {
-        plan.index++;
+        const completed = plan.steps[plan.index];
+        if (plan.repeat && completed) plan.lastFinished = { task: completed.task, finish: completed.finish };
+        let next = plan.index + 1;
+        if (plan.repeat && next === plan.steps.length) {
+            if (!plan.cycleWorked) {
+                throw new Error('Every activity in this cycle was already complete. Edit the repeat goal or add an activity with work remaining.');
+            }
+            plan.cycles = (plan.cycles ?? 0) + 1;
+            plan.cycleWorked = false;
+            if (plan.repeat.type !== 'cycles' || plan.cycles < plan.repeat.cycles) next = 0;
+        }
+        plan.index = next;
         plan.elapsedMs = 0;
         plan.work = undefined;
         saveRevision(plan);
@@ -358,6 +397,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         let owned = false;
         let nextLaunch: { release?: WorkerRelease } | undefined;
         let returningCommand: Extract<PendingTransition, { kind: 'command' }> | undefined;
+        let completionReason: string | undefined;
         try {
             backend = await backendFor(plan.bot, signal);
             job.backend = backend;
@@ -368,6 +408,8 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
             let missingSince = 0;
             while (plan.index < plan.steps.length) {
                 signal.throwIfAborted();
+                completionReason = repeatGoalReached(plan, state);
+                if (completionReason) break;
                 let step = plan.steps[plan.index]!;
                 let work: Work | null;
                 let release: WorkerRelease | undefined;
@@ -398,9 +440,13 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                 if (backend.status().task) throw new Error('Stop the current activity before running a plan.');
                 const launchedWork = { ...work };
                 const launchedRelease = release;
-                await backend.start(work.task, workSkill(work), workBankTarget(work), work.options, release, workMeleeGoal(work));
+                await backend.start(work.task, workSkill(work), workBankTarget(work), work.options, release, workMeleeGoal(work), workSharkStockLimit(work));
                 nextLaunch = undefined;
                 owned = true;
+                if (plan.repeat && !plan.cycleWorked) {
+                    plan.cycleWorked = true;
+                    save(plan);
+                }
                 returningCommand?.resolve();
                 returningCommand = undefined;
                 let lastLive = Date.now();
@@ -469,12 +515,21 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                         plan.work = work;
                         save(plan);
                     }
-                    if (status.task && !status.task.stopping && !work.inserted && work.finish.type === 'minutes') {
+                    const timedStep = !work.inserted && work.finish.type === 'minutes';
+                    const timedRepeat = plan.repeat?.type === 'minutes';
+                    if (status.task && !status.task.stopping && (timedStep || timedRepeat)) {
                         // Only charge intervals bounded by live game snapshots from this run.
-                        plan.elapsedMs += Math.max(0, now - previous);
+                        const elapsed = Math.max(0, now - previous);
+                        if (timedStep) plan.elapsedMs += elapsed;
+                        if (timedRepeat) plan.repeatElapsedMs = (plan.repeatElapsedMs ?? 0) + elapsed;
                         save(plan);
                     }
                     previous = now;
+                    const repeatDone = repeatGoalReached(plan, state);
+                    if (repeatDone && (!status.task || !backend.safeForUpdate || backend.safeForUpdate())) {
+                        completionReason = repeatDone;
+                        break;
+                    }
                     let done = false;
                     try {
                         done = (release?.value.finished ?? finished)(work, state, plan.elapsedMs);
@@ -532,9 +587,10 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                 signal.throwIfAborted();
                 plan.work = undefined;
                 save(plan);
+                if (completionReason) break;
             }
             plan.status = 'complete';
-            plan.message = undefined;
+            plan.message = completionReason ?? repeatGoalReached(plan, state);
             saveRevision(plan);
             returningCommand?.resolve();
         } catch (error) {
@@ -571,9 +627,10 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         return plan;
     }
 
-    function start(bot: string, steps: Step[]) {
+    function start(bot: string, steps: Step[], repeat?: PlanRepeat) {
         if (active(bot)) throw new Error('Pause the running plan before replacing it.');
         const plan = initial(bot, steps);
+        plan.repeat = parsePlanRepeat(repeat, steps);
         save(plan);
         return launch(plan);
     }
@@ -587,7 +644,8 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         return launch(plan);
     }
 
-    function update(bot: string, steps: Step[], expectedRevision: string, removedCompletedIndexes: readonly number[] = []) {
+    function update(bot: string, steps: Step[], expectedRevision: string, removedCompletedIndexes: readonly number[] = [],
+        repeat?: PlanRepeat | null) {
         const job = jobs.get(bot.toLowerCase());
         const plan = job?.plan ?? get(bot);
         if (job?.commandActive) throw new PlanEditConflict('A temporary command is active.');
@@ -605,12 +663,14 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         }
         const retained = removed.size ? plan.steps.filter((_, index) => !removed.has(index)) : plan.steps;
         const nextIndex = plan.index - removed.size;
+        const nextRepeat = steps.length ? parsePlanRepeat(repeat === undefined ? plan.repeat : repeat, steps) : undefined;
         for (let index = 0; index < nextIndex; index++) {
             if (!sameStep(retained[index], steps[index])) {
                 throw new PlanEditConflict('Completed activities cannot be changed.');
             }
         }
-        if (!removed.size && plan.steps.length === steps.length && steps.every((step, index) => sameStep(step, retained[index]))) return plan;
+        if (!removed.size && JSON.stringify(plan.repeat) === JSON.stringify(nextRepeat) &&
+            plan.steps.length === steps.length && steps.every((step, index) => sameStep(step, retained[index]))) return plan;
 
         const current = plan.steps[plan.index];
         const revised = steps[nextIndex];
@@ -621,7 +681,14 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
             revision: randomUUID(),
             index: nextIndex,
             steps: steps.map((step, index) => sameStep(step, retained[index]) ? retained[index]! : step),
+            repeat: nextRepeat,
         };
+        if (!nextRepeat || !plan.repeat) {
+            proposed.cycles = undefined;
+            proposed.repeatElapsedMs = undefined;
+            proposed.cycleWorked = nextRepeat && job?.backend?.status().task ? true : undefined;
+            proposed.lastFinished = undefined;
+        }
         if (current?.task !== revised?.task) proposed.elapsedMs = 0;
         if (!sameStep(current, revised)) {
             proposed.message = undefined;
@@ -710,7 +777,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         }
     }
 
-    return { get, list, active, activeUpdate, requestUpdate, requestRuntimeMove, cancelUpdate, start, resume, update, pause, handoffToAgent, clear, queueMining, restore,
+    return { get, list, listRoutines, saveRoutine, active, activeUpdate, requestUpdate, requestRuntimeMove, cancelUpdate, start, resume, update, pause, handoffToAgent, clear, queueMining, restore,
         runCommand, checkCommand: (bot: string) => { commandRun(bot); },
         supportsCompletedRemoval: true as const, supportsFinishOnEssenceExhausted: true as const, close: () => db.close() };
 }

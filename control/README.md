@@ -382,6 +382,20 @@ continuing. A blocked plan shows why it stopped and can be resumed. Open
 Edits to upcoming activities preserve the current task and credited time.
 For **Craft Body runes**, select **Also finish when rune essence runs out** to
 allow the step to finish early when the bank and backpack contain no essence.
+Use **Repeat** above the steps to run once, until stopped, or until a cycle
+count, active duration, or skill level is reached. Give each activity a finish
+condition in a repeating plan. Use **Save as routine** to name a draft and
+**Load routine** to preview and load it for another bot. When editing a running
+plan, the header shows the live activity and the footer describes the effect of
+saving the draft.
+
+For a shark restocking routine, add **Fish and cook sharks** with a **Bank total**
+finish, then **Pickpocket** with **Cooked shark stock runs low**. Pickpocketing
+banks loot and checks the total of cooked sharks in the bank and backpack during
+restocking. Choose a remaining count below the fishing target. When the step
+finishes, the repeat rule can start another cycle. Cycle count and credited time
+persist with the plan.
+
 Use **Remove** on a completed activity, then save to remove it from the plan.
 Removing completed activities preserves the current task and credited time.
 A change to the current activity can also keep its task running when it needs

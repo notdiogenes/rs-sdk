@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ScriptContext } from '../sdk/runner';
 import type { BotWorldState } from '../sdk/types';
-import { checkStepCompatibility, finished, nextWork, parseSteps, type Finish } from './dashboard-plan';
+import { checkStepCompatibility, finished, nextWork, parseSteps, type ActivityRoutine, type Finish } from './dashboard-plan';
 import { createPlanManager, PlanEditConflict, type PlanBackend } from './dashboard-plan-runner';
 import { dashboardRoster } from './dashboard-roster';
 import { dashboardRuntimeGroups } from './dashboard-runtime-groups';
@@ -323,6 +323,7 @@ test('the public catalog offers exactly the finish conditions accepted for each 
             complete: { type: 'complete' }, minutes: { type: 'minutes', minutes: 30 },
             level: { type: 'level', skill: entry.trains?.[0] ?? 'Fishing', level: Math.max(40, entry.minimumFinishLevel ?? 1) },
             'bank-stock': { type: 'bank-stock', quantity: 250 },
+            'shark-stock-low': { type: 'shark-stock-low', quantity: 0 },
             'essence-exhausted': { type: 'essence-exhausted' }, forever: { type: 'forever' },
         };
         for (const finish of Object.values(finishes)) {
@@ -404,6 +405,26 @@ test('the plan API requires worker support before exposing or accepting the esse
     expect(craft(upgraded.catalog)?.options).toContainEqual({
         id: 'finishOnEssenceExhausted', type: 'checkbox', label: expect.any(String),
     });
+});
+
+test('the plan API saves named routines and rejects repeat plans with an indefinite step', async () => {
+    const routines: ActivityRoutine[] = [];
+    const runtime = {
+        botRoster: {}, plans: { listRoutines: () => routines, saveRoutine: (routine: ActivityRoutine) => {
+            routines.push(routine);
+            return routine;
+        } },
+        demo: { allowed: async () => true }, sessions: { authenticate: async () => undefined },
+    } as unknown as DashboardWorkerApiRuntime;
+    const request = (body?: object) => handleWorkerRequest(new Request('https://fleet.test/bots/activity?view=plan',
+        body && { method: 'POST', body: JSON.stringify(body) }), runtime);
+    const draft = { action: 'save-routine', name: 'Shark restock', repeat: { type: 'forever' } };
+    const pickpocket = { task: 'pickpocket-heroes', finish: { type: 'shark-stock-low', quantity: 4 } };
+    expect((await request({ ...draft, steps: [{ ...pickpocket, finish: { type: 'forever' } }] })).status).toBe(400);
+    expect((await request({ ...draft, steps: [pickpocket] })).status).toBe(200);
+    expect(await (await request()).json()).toMatchObject({ routines: [{
+        name: 'Shark restock', repeat: { type: 'forever' }, steps: [{ ...pickpocket, options: { banking: true } }],
+    }] });
 });
 
 test('an empty runecrafting bank closes cleanly without needing a talisman', async () => {

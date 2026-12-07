@@ -1,4 +1,4 @@
-import { auditOperation } from '../../sdk/audit-trace';
+import { auditEvent, auditOperation } from '../../sdk/audit-trace';
 import { runScript } from '../../sdk/runner';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { adventure, type PickpocketTarget } from './adventure';
@@ -21,7 +21,12 @@ const result = await runScript(withTaskUpdateCheckpoints(async (ctx, checkpoint)
             if (target === 'men') await leaveTutorial(ctx);
             else await ctx.sdk.waitForReady();
         }, () => ({ outcome: 'ready' }));
-    await adventure(ctx, checkpoint).pickpocket(target, process.env.RS_ACTIVITY_PICKPOCKET_BANKING === '1');
+    const rawLimit = process.env.RS_ACTIVITY_SHARK_STOCK_LIMIT;
+    const limit = rawLimit ? Number(rawLimit) : undefined;
+    if (limit !== undefined && (!Number.isSafeInteger(limit) || limit < 0 || limit > 100_000)) throw new Error('Invalid shark stock threshold.');
+    const bank = limit !== undefined || process.env.RS_ACTIVITY_PICKPOCKET_BANKING === '1';
+    const stock = await adventure(ctx, checkpoint).pickpocket(target, bank, undefined, limit);
+    if (stock) auditEvent('milestone', 'pickpocket-shark-stock-low', { ...stock, limit });
 }), { printState: false });
 
 if (!result.success) process.exitCode = 1;

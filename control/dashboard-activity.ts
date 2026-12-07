@@ -10,7 +10,8 @@ export type ControllerStatus = {
         agentRun?: boolean;
         recovery?: { since: string; resumeAt: number };
     } | null;
-    lastTask?: { name: string; exitCode: number; finishedAt: string; completion?: 'essence-exhausted' | 'bank-stock'; updateId?: string; agentRun?: boolean } | null;
+    lastTask?: { name: string; exitCode: number; finishedAt: string; completion?: 'essence-exhausted' | 'bank-stock' | 'shark-stock-low';
+        updateId?: string; agentRun?: boolean } | null;
 };
 
 export function controllerRequest(path: string, authorization: string, payload?: object, signal?: AbortSignal) {

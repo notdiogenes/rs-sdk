@@ -59,6 +59,7 @@ type Task = Process & {
     finishedScript?: boolean;
     completion?: NonNullable<ControllerStatus['lastTask']>['completion'];
     bankTarget?: number;
+    sharkStockLimit?: number;
     settled?: Promise<void>;
     runId: string;
     revision?: string;
@@ -183,6 +184,12 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                                 entry.name === 'mining-bank-target-confirmed' && entry.target === running.bankTarget &&
                                 Number.isSafeInteger(entry.banked) && entry.banked >= running.bankTarget) {
                                 running.completion = 'bank-stock';
+                            }
+                            if (running.sharkStockLimit !== undefined && entry.kind === 'milestone' &&
+                                entry.name === 'pickpocket-shark-stock-low' && entry.limit === running.sharkStockLimit &&
+                                Number.isSafeInteger(entry.banked) && entry.banked >= 0 && Number.isSafeInteger(entry.carried) &&
+                                entry.carried >= 0 && entry.banked + entry.carried <= running.sharkStockLimit) {
+                                running.completion = 'shark-stock-low';
                             }
                             const label = taskActivityLabel(entry);
                             if (label && monitorEvents.at(-1)?.label !== label) {
@@ -389,9 +396,9 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     }
 
     async function startTask(bot: string, name: DemoTaskName, {
-        planned = false, skill, bankTarget, meleeGoal, options, release, checkLaunch, followAssignment = false, agentRun = false,
+        planned = false, skill, bankTarget, sharkStockLimit, meleeGoal, options, release, checkLaunch, followAssignment = false, agentRun = false,
     }: {
-        planned?: boolean; skill?: string; bankTarget?: number; meleeGoal?: MeleeGoal; options?: ActivityOptions;
+        planned?: boolean; skill?: string; bankTarget?: number; sharkStockLimit?: number; meleeGoal?: MeleeGoal; options?: ActivityOptions;
         release?: WorkerRelease; checkLaunch?: () => void; followAssignment?: boolean; agentRun?: boolean;
     }) {
         const activeClient = client;
@@ -425,7 +432,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             } while (!matchesRuntime(placedClient, group));
             if (!canLaunch(bot, agentRun)) throw new Error('This bot’s control mode does not allow this launch.');
             auditId = audit?.begin(bot, name, launchRevision ?? null, scriptSha, [credentials.password, token]);
-            const activityEnv = (selected?.value.taskEnvironment ?? taskEnvironment)(skill, bankTarget, options, meleeGoal);
+            const activityEnv = (selected?.value.taskEnvironment ?? taskEnvironment)(skill, bankTarget, options, meleeGoal, sharkStockLimit);
             const env = {
                 ...process.env, ...activityEnv, BOT_USERNAME: credentials.username, PASSWORD: credentials.password,
                 SERVER: 'rs-sdk.maxbittker.com', SHOW_CHAT: 'false', GATEWAY_DIRECT: 'false',
@@ -450,7 +457,8 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             throw error;
         }
         const running: Task = {
-            bot, auditId, process: child, startedAt: new Date().toISOString(), name, activity: definition.label, bankTarget, skill, release: selected,
+            bot, auditId, process: child, startedAt: new Date().toISOString(), name, activity: definition.label,
+            bankTarget, sharkStockLimit, skill, release: selected,
             runId: auditId ?? randomUUID(), revision: launchRevision, script: definition.script, update, agentRun: agentRun || undefined,
             standalone: planned || agentRun ? undefined : {
                 task: name, finish: { type: definition.usage === 'once' ? 'complete' : 'forever' },
@@ -885,11 +893,12 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 observation = { state: sample.state, at: Date.now() - sample.stateAge };
                 return sample.state;
             },
-            async start(name: ActivityId, skill?: string, bankTarget?: number, options?: ActivityOptions, release?: WorkerRelease, meleeGoal?: MeleeGoal) {
+            async start(name: ActivityId, skill?: string, bankTarget?: number, options?: ActivityOptions, release?: WorkerRelease,
+                meleeGoal?: MeleeGoal, sharkStockLimit?: number) {
                 if (!client || task || busy || startingPlanTask) throw new Error('The managed client is busy.');
                 if (standaloneUpdate?.stillAssigned) standaloneUpdate.cancelled = true;
                 startingPlanTask = true;
-                try { await startTask(bot, name, { planned: true, skill, bankTarget, meleeGoal, options, release, followAssignment: true }); }
+                try { await startTask(bot, name, { planned: true, skill, bankTarget, sharkStockLimit, meleeGoal, options, release, followAssignment: true }); }
                 finally { startingPlanTask = false; }
             },
             stop: () => planCommand(bot, 'task/stop', true),

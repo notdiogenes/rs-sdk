@@ -12,6 +12,7 @@ export type Finish =
     | { type: 'complete' }
     | { type: 'essence-exhausted' }
     | { type: 'bank-stock'; quantity: number }
+    | { type: 'shark-stock-low'; quantity: number }
     | { type: 'minutes'; minutes: number }
     | { type: 'level'; skill: TrainingSkill; level: number }
     | { type: 'forever' };
@@ -66,6 +67,7 @@ function pickpocket(target: string, ...requirements: Requirement[]): Activity {
     return {
         label: `Pickpocket ${target}`, category: 'Thieving', usage: 'repeatable', script: 'pickpocket.ts',
         trains: ['Thieving'], options: pickpocketOptions, selectors: [{ label: 'Target', value: target }],
+        finishModes: ['minutes', 'level', 'shark-stock-low', 'forever'],
         ...(requirements.length > 0 && { requirements }),
     };
 }

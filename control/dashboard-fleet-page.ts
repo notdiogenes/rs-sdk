@@ -528,7 +528,8 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <button type="button" id="agent-activity-audit">Audit history</button></div>
 </form></dialog>
 <dialog id="plan-dialog" aria-labelledby="plan-title"><form class="dialog-body" id="plan-form">
-  <div class="dialog-header plan-header"><h2 id="plan-title">Activity plan</h2><button type="button" id="plan-close" autofocus>Close</button></div>
+  <div class="dialog-header plan-header"><div><h2 id="plan-title">Activity plan</h2><p id="plan-live" hidden></p></div>
+    <button type="button" id="plan-close" autofocus>Close</button></div>
   <div class="plan-content">
     <div id="plan-new-bot-fields" hidden>
       <label>Bot name <input id="plan-bot-name" maxlength="12" pattern="[A-Za-z0-9 ]{1,12}" placeholder="Random name" autocomplete="off"></label>
@@ -537,13 +538,16 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     </div>
     <button type="button" id="register-bot-open" aria-haspopup="dialog" aria-controls="register-bot-dialog" hidden>Register existing bot</button>
     <p id="plan-error" role="status" aria-live="polite"></p>
-    <p id="plan-edit-status" role="status" aria-live="polite" aria-atomic="true"></p>
     <div id="plan-review-settings" hidden></div>
-    <ol id="plan-steps" aria-label="Activity steps"></ol>
+    <div id="plan-repeat" hidden></div>
+    <div class="plan-editor"><ol id="plan-steps" aria-label="Activity steps"></ol><div id="plan-step-details"></div></div>
   </div>
   <div class="plan-toolbar">
-    <button type="button" id="plan-add">Add activity</button>
+    <p id="plan-edit-status" role="status" aria-live="polite" aria-atomic="true"></p>
+    <button type="button" id="plan-add" aria-haspopup="dialog" aria-controls="plan-picker-dialog">Add activity</button>
     <button type="button" id="plan-copy" aria-haspopup="dialog" aria-controls="plan-copy-dialog" hidden>Copy from bot</button>
+    <button type="button" id="plan-load-routine" aria-haspopup="dialog" aria-controls="plan-copy-dialog" hidden>Load routine</button>
+    <button type="button" id="plan-save-routine" aria-haspopup="dialog" aria-controls="plan-routine-dialog" hidden>Save as routine</button>
     <div class="plan-toolbar-actions">
       <button type="button" id="plan-cancel-edit" hidden>Cancel edits</button>
       <button type="button" id="plan-clear" hidden>Clear plan</button>
@@ -553,15 +557,32 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     </div>
   </div>
 </form></dialog>
+<dialog id="plan-picker-dialog" aria-labelledby="plan-picker-title"><form class="dialog-body">
+  <div class="dialog-header"><h2 id="plan-picker-title">Add activity</h2></div>
+  <p id="plan-picker-position"></p>
+  <label>Search activities <input id="plan-picker-search" type="search" autocomplete="off" autofocus></label>
+  <label>Activity <select id="plan-picker-options" size="8" required></select></label>
+  <p id="plan-picker-status" role="status"></p>
+  <div class="dialog-actions"><button type="button" id="plan-picker-cancel">Cancel</button>
+    <button type="submit" id="plan-picker-submit" disabled>Add activity</button></div>
+</form></dialog>
 <dialog id="plan-copy-dialog" aria-labelledby="plan-copy-title"><form class="dialog-body">
   <div class="dialog-header"><h2 id="plan-copy-title">Copy activity plan</h2></div>
-  <label>Source bot <select id="plan-copy-source" required autofocus></select></label>
+  <label><span id="plan-copy-label">Source bot</span> <select id="plan-copy-source" required autofocus></select></label>
   <p id="plan-copy-detail"></p>
+  <div id="plan-copy-preview" hidden></div>
   <p id="plan-copy-status" role="status"></p>
   <div class="dialog-actions">
     <button type="button" id="plan-copy-cancel">Cancel</button>
-    <button type="submit" id="plan-copy-submit">Copy to draft</button>
+    <button type="submit" id="plan-copy-submit" disabled>Copy to draft</button>
   </div>
+</form></dialog>
+<dialog id="plan-routine-dialog" aria-labelledby="plan-routine-title"><form class="dialog-body">
+  <div class="dialog-header"><h2 id="plan-routine-title">Save as routine</h2></div>
+  <label>Routine name <input id="plan-routine-name" maxlength="64" required autofocus></label>
+  <p id="plan-routine-status" role="status"></p>
+  <div class="dialog-actions"><button type="button" id="plan-routine-cancel">Cancel</button>
+    <button type="submit" id="plan-routine-submit">Save routine</button></div>
 </form></dialog>
 <dialog id="register-bot-dialog" aria-labelledby="register-bot-title"><form class="dialog-body" autocomplete="off">
   <div class="dialog-header"><h2 id="register-bot-title">Register existing bot</h2><button type="button" id="register-bot-close">Close</button></div>

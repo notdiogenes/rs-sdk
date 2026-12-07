@@ -83,12 +83,18 @@ function fixture() {
         commitCheckpoint: (_run, id) => channel.commit(id),
         cancelCheckpoint: () => channel.cancel(),
     };
-    const manager = createPlanManager(directory, async () => backend, {
+    const open = () => createPlanManager(directory, async () => backend, {
         async load() { return settings.release; },
         current: () => builtInPolicy,
     });
+    let manager = open();
     return {
-        status, game, manager, started, settings, channel, messages, end,
+        status, game, get manager() { return manager; }, started, settings, channel, messages, end,
+        async reopen() {
+            await manager.pause(bot);
+            manager.close();
+            manager = open();
+        },
         stopped: () => stopped, manualStops: () => manualStops,
         async close() {
             settings.stopGate = undefined;
@@ -98,6 +104,52 @@ function fixture() {
         },
     };
 }
+
+test('saved shark routines resume the current cycle and stop after the requested cycles', async () => {
+    const run = fixture();
+    const steps = parseSteps([
+        { task: 'fish-sharks-cook', finish: { type: 'bank-stock', quantity: 250 } },
+        { task: 'pickpocket-men', finish: { type: 'shark-stock-low', quantity: 0 } },
+    ]);
+    const routine = { name: 'Sharks and pickpocketing', steps, repeat: { type: 'cycles', cycles: 2 } } as const;
+    try {
+        run.manager.saveRoutine(routine);
+        run.manager.start(bot, steps, routine.repeat);
+        await until(() => run.started.length === 1);
+        run.end({ completion: 'bank-stock' });
+        await until(() => run.started.length === 2);
+        run.end({ completion: 'shark-stock-low' });
+        await until(() => run.started.length === 3);
+        expect(run.manager.get(bot)).toMatchObject({ cycles: 1, index: 0 });
+
+        await run.reopen();
+        expect(run.manager.listRoutines()).toEqual([routine]);
+        run.manager.resume(bot);
+        await until(() => run.started.length === 4);
+        run.end({ completion: 'bank-stock' });
+        await until(() => run.started.length === 5);
+        run.end({ completion: 'shark-stock-low' });
+        await until(() => run.manager.get(bot)?.status === 'complete');
+        expect(run.started.map(entry => entry.task)).toEqual([
+            'fish-sharks-cook', 'pickpocket-men', 'fish-sharks-cook', 'fish-sharks-cook', 'pickpocket-men',
+        ]);
+        expect(run.manager.get(bot)).toMatchObject({ cycles: 2, index: 2, message: 'Completed 2 cycles.' });
+    } finally { await run.close(); }
+}, 30_000);
+
+test('a repeat level goal can end the plan during an active step', async () => {
+    const run = fixture();
+    run.settings.safe = true;
+    try {
+        run.manager.start(bot, parseSteps([{ task: 'pickpocket-men', finish: { type: 'minutes', minutes: 30 } }]),
+            { type: 'level', skill: 'Thieving', level: 80 });
+        await until(() => run.started.length === 1);
+        run.game.skills = [{ name: 'Thieving', baseLevel: 80, level: 80, experience: 1 }];
+        await until(() => run.manager.get(bot)?.status === 'complete');
+        expect(run.manager.get(bot)?.message).toBe('Reached Thieving 80.');
+        expect(run.manualStops()).toBe(1);
+    } finally { await run.close(); }
+}, 10_000);
 
 test('a safe group move re-arms on reassignment and keeps task release and credited time', async () => {
     const run = fixture();

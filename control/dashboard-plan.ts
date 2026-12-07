@@ -11,6 +11,12 @@ import { activity, activityIds, activityOptionsFor, finishModesFor, initialSetti
 export type { Finish } from './dashboard-task-catalog';
 export type Step = { task: ActivityId; finish: Finish; requirements: Requirement[]; options?: ActivityOptions; configurationVersion?: number };
 export type Work = { task: ActivityId; finish: Finish; inserted: boolean; reason?: string; options?: ActivityOptions };
+export type PlanRepeat =
+    | { type: 'forever' }
+    | { type: 'cycles'; cycles: number }
+    | { type: 'minutes'; minutes: number }
+    | { type: 'level'; skill: TrainingSkill; level: number };
+export type ActivityRoutine = { name: string; steps: Step[]; repeat?: PlanRepeat };
 
 export class PlanConfigurationConflict extends Error {
     constructor(message: string) {
@@ -27,6 +33,23 @@ const isSkill = (value: unknown): value is TrainingSkill =>
 function fields(value: unknown): Record<string, unknown> {
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Expected a plan step or requirement.');
     return value as Record<string, unknown>;
+}
+
+export function parsePlanRepeat(value: unknown, steps: readonly Step[]): PlanRepeat | undefined {
+    if (value == null) return;
+    const repeat = fields(value);
+    if (steps.some(step => step.finish.type === 'forever')) {
+        throw new Error('Give every activity a finish condition before repeating the plan.');
+    }
+    if (repeat.type === 'forever') return { type: 'forever' };
+    if (repeat.type === 'level' && isSkill(repeat.skill) && isLevel(repeat.level)) {
+        return { type: 'level', skill: repeat.skill, level: repeat.level };
+    }
+    if (repeat.type === 'cycles' && typeof repeat.cycles === 'number' && Number.isSafeInteger(repeat.cycles) &&
+        repeat.cycles >= 1 && repeat.cycles <= 10_000) return { type: 'cycles', cycles: repeat.cycles };
+    if (repeat.type === 'minutes' && typeof repeat.minutes === 'number' && Number.isSafeInteger(repeat.minutes) &&
+        repeat.minutes >= 1 && repeat.minutes <= 10_080) return { type: 'minutes', minutes: repeat.minutes };
+    throw new Error('Choose a valid repeat goal. Use 1–10,000 cycles, 1–10,080 minutes, or a skill level from 1 to 99.');
 }
 
 function parseRequirement(value: unknown): Requirement {
@@ -71,6 +94,13 @@ export function parseSteps(value: unknown): Step[] {
                     return { ...step, finish: { type: 'bank-stock', quantity: ending.quantity } };
                 }
                 break;
+            case 'shark-stock-low':
+                if (typeof ending.quantity === 'number' && Number.isSafeInteger(ending.quantity) &&
+                    ending.quantity >= 0 && ending.quantity <= 100_000) {
+                    return { ...step, finish: { type: 'shark-stock-low', quantity: ending.quantity },
+                        options: { ...enabled, banking: true } };
+                }
+                throw new Error('Choose a low-stock threshold of 0–100,000 cooked sharks.');
             case 'minutes':
                 if (typeof ending.minutes === 'number' && Number.isSafeInteger(ending.minutes) &&
                     ending.minutes >= 1 && ending.minutes <= 10_080) {
@@ -127,7 +157,8 @@ export function finished(work: Work, state: BotWorldState, elapsedMs: number) {
             (!!state.player && state.player.level === 0 && gnomeAgilityObstacle(state.player) === gnomeCourse.log);
     }
     if (finish.type === 'minutes') return elapsedMs >= finish.minutes * 60_000;
-    if (finish.type === 'forever' || finish.type === 'essence-exhausted' || finish.type === 'bank-stock') return false;
+    if (finish.type === 'forever' || finish.type === 'essence-exhausted' || finish.type === 'bank-stock' ||
+        finish.type === 'shark-stock-low') return false;
     return work.task === 'skip-tutorial' ? !!state.player && inTutorialDestination(state.player.worldX, state.player.worldZ, state.player.level)
         : questComplete(state, work.task);
 }

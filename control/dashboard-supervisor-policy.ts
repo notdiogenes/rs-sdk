@@ -18,11 +18,19 @@ export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNull
         plans: {
             get: bot => call('plan', bot),
             list: () => call('listPlans'),
-            start: (bot, steps) => call('startPlan', bot, steps),
+            async listRoutines() {
+                try { return await call('listActivityRoutines'); }
+                catch (error) {
+                    // The supervisor can load this release before the runtime is restarted.
+                    if (!(error instanceof Error) || error.message !== 'Incompatible Fleet Desk runtime operation.') throw error;
+                }
+            },
+            saveRoutine: routine => call('saveActivityRoutine', routine),
+            start: (bot, steps, repeat) => call('startPlan', bot, steps, repeat),
             pause: bot => call('pausePlan', bot),
             resume: bot => call('resumePlan', bot),
             clear: (bot, revision) => call('clearPlan', bot, revision),
-            update: (bot, steps, revision, removed) => call('updatePlan', bot, steps, revision, removed),
+            update: (bot, steps, revision, removed, repeat) => call('updatePlan', bot, steps, revision, removed, repeat),
             queueMining: (bot, step) => call('queueMining', bot, step),
             activeUpdate: bot => call('activeUpdate', bot),
             requestUpdate: (bot, index, planRevision, runId, release, mode, reviewed) =>

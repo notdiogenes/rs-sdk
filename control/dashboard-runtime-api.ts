@@ -1,5 +1,5 @@
 import type { createDashboardRuntime } from './dashboard-runtime';
-import type { Step } from './dashboard-plan';
+import type { ActivityRoutine, PlanRepeat, Step } from './dashboard-plan';
 import type { RuntimeGroup } from './dashboard-runtime-groups';
 import type { RelaunchMode } from './dashboard-worker-api';
 import type { FleetCommand } from './dashboard-commands';
@@ -49,7 +49,10 @@ export function dashboardRuntimeOperations(runtime: Execution) {
         monitorEvents: (since: number) => runtime.managedWorkers().flatMap(worker => worker.monitorTimeline(since)),
         diagnostics: diagnostics.read,
         botDiagnostics: runtime.botDiagnostics,
-        bank: (bot: string) => ({ bank: recordStats(bot).bank }),
+        bank: (bot: string) => {
+            const { bank, skills, journal } = recordStats(bot);
+            return { bank, skills, journal };
+        },
         banks: recordStats.bankOverview,
         inventory: async (bot: string) => runtime.inventory(await profile(bot)),
         equipment: async (bot: string) => runtime.equipment(await profile(bot)),
@@ -72,9 +75,11 @@ export function dashboardRuntimeOperations(runtime: Execution) {
             encodeResponse(await runtime.handleBotActivity(decodeRequest(request), bot, session ?? undefined)),
         plan: plans.get,
         listPlans: plans.list,
-        startPlan: (bot: string, steps: Step[]) => {
+        listActivityRoutines: plans.listRoutines,
+        saveActivityRoutine: (routine: ActivityRoutine) => plans.saveRoutine(routine),
+        startPlan: (bot: string, steps: Step[], repeat?: PlanRepeat) => {
             checkPlanControl(bot, true);
-            return plans.start(bot, steps);
+            return plans.start(bot, steps, repeat);
         },
         resumePlan: (bot: string) => {
             checkPlanControl(bot, true);
@@ -88,9 +93,9 @@ export function dashboardRuntimeOperations(runtime: Execution) {
             checkPlanControl(bot);
             return plans.clear(bot, revision);
         },
-        updatePlan: (bot: string, steps: Step[], revision: string, removed?: readonly number[]) => {
+        updatePlan: (bot: string, steps: Step[], revision: string, removed?: readonly number[], repeat?: PlanRepeat | null) => {
             checkPlanControl(bot);
-            return plans.update(bot, steps, revision, removed ?? undefined);
+            return plans.update(bot, steps, revision, removed ?? undefined, repeat);
         },
         queueMining: (bot: string, step: Step) => {
             checkPlanControl(bot);

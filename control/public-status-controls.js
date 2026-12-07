@@ -2971,20 +2971,35 @@
     const planDialog = document.querySelector('#plan-dialog');
     const planForm = planDialog.querySelector('form');
     const planTitle = planDialog.querySelector('#plan-title');
+    const planLive = planDialog.querySelector('#plan-live');
     const planName = planDialog.querySelector('#plan-bot-name');
     const planNewBotFields = planDialog.querySelector('#plan-new-bot-fields');
     const planGroup = planDialog.querySelector('#plan-bot-group');
     const planError = planDialog.querySelector('#plan-error');
     const planSteps = planDialog.querySelector('#plan-steps');
+    const planStepDetails = planDialog.querySelector('#plan-step-details');
+    const planRepeat = planDialog.querySelector('#plan-repeat');
     const planReviewSettings = planDialog.querySelector('#plan-review-settings');
     const planAdd = planDialog.querySelector('#plan-add');
     const planCopy = planDialog.querySelector('#plan-copy');
+    const planLoadRoutine = planDialog.querySelector('#plan-load-routine');
+    const planSaveRoutine = planDialog.querySelector('#plan-save-routine');
+    const planPicker = document.querySelector('#plan-picker-dialog');
+    const planPickerSearch = planPicker.querySelector('#plan-picker-search');
+    const planPickerOptions = planPicker.querySelector('#plan-picker-options');
+    const planPickerSubmit = planPicker.querySelector('#plan-picker-submit');
     const planCopyDialog = document.querySelector('#plan-copy-dialog');
     const planCopySource = planCopyDialog.querySelector('#plan-copy-source');
     const planCopyDetail = planCopyDialog.querySelector('#plan-copy-detail');
+    const planCopyPreview = planCopyDialog.querySelector('#plan-copy-preview');
     const planCopyStatus = planCopyDialog.querySelector('#plan-copy-status');
     const planCopyCancel = planCopyDialog.querySelector('#plan-copy-cancel');
     const planCopySubmit = planCopyDialog.querySelector('#plan-copy-submit');
+    const planRoutineDialog = document.querySelector('#plan-routine-dialog');
+    const planRoutineName = planRoutineDialog.querySelector('#plan-routine-name');
+    const planRoutineStatus = planRoutineDialog.querySelector('#plan-routine-status');
+    const planRoutineCancel = planRoutineDialog.querySelector('#plan-routine-cancel');
+    const planRoutineSubmit = planRoutineDialog.querySelector('#plan-routine-submit');
     const planEdit = planDialog.querySelector('#plan-edit');
     const planNew = planDialog.querySelector('#plan-new');
     const planCancelEdit = planDialog.querySelector('#plan-cancel-edit');
@@ -3012,6 +3027,14 @@
     let planCanFinishOnEssenceExhausted;
     let planCatalog = [];
     let planSkills = [];
+    let routines;
+    let draftRepeat = null;
+    let planSharkBank;
+    let planObserved;
+    let pickerSelection;
+    let copySourceKind;
+    let copyPreview;
+    let copyVersion = 0;
     let draft = [];
     let expandedPlanStep = null;
     let editing = null;
@@ -3067,6 +3090,7 @@
         return entry ? displayActivityLabel(entry) : id === 'skip-tutorial' ? 'Skip Tutorial Island' : id;
     };
     const checkboxOptionsFor = (task, finish) => (metaFor(task)?.options ?? []).filter(option => option.type === 'checkbox' &&
+        (option.id !== 'banking' || finish?.type !== 'shark-stock-low') &&
         (option.id !== 'finishOnEssenceExhausted' || finish?.type !== 'essence-exhausted') &&
         (option.id !== 'rangedTraining' || !finish || finish.type === 'minutes' || finish.type === 'forever'));
     const playerOptionsFor = task => (metaFor(task)?.options ?? []).filter(option => option.type === 'player');
@@ -3080,11 +3104,33 @@
     const bankItem = meta => meta?.bankStockItem ?? meta?.stockTargetItem;
     const finishLabel = (finish, stockItem) => finish.type === 'level' ? `Until ${finish.skill} ${finish.level}`
         : finish.type === 'melee-levels' ? (Object.entries(finish.levels ?? {}).map(([skill, level]) => skill + ' ' + level).join(' · ') || 'Choose a target') + ' · ' + (finish.style || 'Balanced')
-        : finish.type === 'minutes' ? `${finish.minutes} min`
+        : finish.type === 'minutes' ? (Number.isFinite(finish.minutes) ? `${finish.minutes} min` : 'Set duration')
         : finish.type === 'essence-exhausted' ? 'Until rune essence runs out'
+        : finish.type === 'shark-stock-low' ? (Number.isFinite(finish.quantity) ? `Until ${finish.quantity.toLocaleString()} or fewer cooked sharks` : 'Set shark stock threshold')
         : finish.type === 'bank-stock' ? `Until ${(Number.isFinite(finish.quantity) ? finish.quantity.toLocaleString('en-US') : '…')} ${stockItem ? stockItem + ' ' : ''}in bank`
-        : finish.type === 'forever' ? 'Indefinite grind' : 'Until complete';
+        : finish.type === 'forever' ? 'Until stopped · Final step' : 'Until complete';
     const requirementLabel = req => req.type === 'quest' ? labelFor(req.task) : `${req.skill} ${req.level}`;
+
+    function pendingRequirements(step) {
+        const requirements = [...(metaFor(step.task)?.requirements ?? []), ...step.requirements];
+        return [...new Set(requirements.filter(req => {
+            if (req.type === 'level') {
+                const observed = planObserved?.levels?.[req.skill];
+                return Number.isFinite(observed) && observed < req.level;
+            }
+            const observed = planObserved?.quests?.[metaFor(req.task)?.journal];
+            return observed && observed !== 'complete';
+        }).map(requirementLabel))];
+    }
+
+    function sharkBankProgress(step) {
+        if (!planSharkBank || !(step.finish.type === 'shark-stock-low' ||
+            step.finish.type === 'bank-stock' && bankItem(metaFor(step.task)) === 'cooked sharks')) return '';
+        const count = planSharkBank.count.toLocaleString();
+        const progress = step.finish.type === 'bank-stock'
+            ? `${count} / ${step.finish.quantity.toLocaleString()} cooked sharks in bank` : `${count} cooked sharks last seen in bank`;
+        return `${progress} · ${labelTime(planSharkBank.at)}`;
+    }
 
     function node(tag, text, className) {
         const element = document.createElement(tag);
@@ -3106,6 +3152,18 @@
         const field = node('label', label);
         input.setAttribute('aria-label', label);
         field.append(input);
+        if (input.type === 'number') {
+            const error = node('small', '', 'plan-field-error');
+            const showError = () => {
+                const invalid = !input.validity.valid;
+                input.setAttribute('aria-invalid', String(invalid));
+                setText(error, invalid ? input.validationMessage : '');
+            };
+            input.addEventListener('input', showError);
+            input.addEventListener('invalid', showError);
+            field.append(error);
+            showError();
+        }
         return field;
     }
 
@@ -3178,15 +3236,11 @@
 
     const finishNames = {
         minutes: 'Time spent', level: 'Skill level', 'melee-levels': 'Melee level targets', 'bank-stock': 'Bank total',
-        'essence-exhausted': 'Rune essence runs out', forever: 'Indefinite grind', complete: 'Quest completion',
+        'essence-exhausted': 'Rune essence runs out', 'shark-stock-low': 'Cooked shark stock runs low',
+        forever: 'Until stopped', complete: 'Quest completion',
     };
-    const plannerFamilies = ['Mining', 'Fishing', 'Woodcutting', 'Fletching', 'Crafting', 'Thieving', 'Combat', 'Runecraft', 'Smithing', 'Quests'];
-    const compactPlan = window.matchMedia('(max-width:540px)');
-    compactPlan.addEventListener('change', () => {
-        for (const nav of planSteps.querySelectorAll('.plan-family-nav')) {
-            nav.setAttribute('aria-orientation', compactPlan.matches ? 'horizontal' : 'vertical');
-        }
-    });
+    const widePlan = window.matchMedia('(min-width:860px)');
+    widePlan.addEventListener('change', () => placePlanDetails());
 
     function finishModes(meta) {
         if (meta.finishModes) return meta.finishModes;
@@ -3203,10 +3257,11 @@
         if (type === 'melee-levels') return { type, levels: { Attack: 50, Strength: 50, Defence: 50, Hitpoints: 60 }, style: 'Balanced' };
         if (type === 'level') return { type, skill: meta.trains[0], level: Math.max(40, meta.minimumFinishLevel ?? 1) };
         if (type === 'bank-stock') return { type, quantity: 250 };
+        if (type === 'shark-stock-low') return { type, quantity: 0 };
         return { type };
     }
 
-    function defaultStep(task = metaFor('mine-iron-bank')?.id ?? planCatalog[0]?.id) {
+    function defaultStep(task) {
         const meta = metaFor(task);
         const modes = meta ? finishModes(meta) : ['complete'];
         const type = task === 'mine-iron-bank' && modes.includes('bank-stock') ? 'bank-stock' : modes[0];
@@ -3235,74 +3290,47 @@
         return row;
     }
 
+    function changePlanActivity(index, entry, focusKey) {
+        const step = draft[index];
+        if (!entry || !step) return;
+        if (entry.id !== step.task) {
+            const next = defaultStep(entry.id);
+            if (entry.category === metaFor(step.task)?.category && finishModes(entry).includes(step.finish.type) &&
+                (step.finish.type !== 'level' || entry.trains?.includes(step.finish.skill))) {
+                next.finish = step.finish.type === 'level'
+                    ? { ...step.finish, level: Math.max(step.finish.level, entry.minimumFinishLevel ?? 1) }
+                    : { ...step.finish };
+            }
+            next.requirements = step.requirements.filter(req => req.type !== 'quest' || req.task !== next.task);
+            for (const { id } of checkboxOptionsFor(next.task)) {
+                if (step.options?.[id] === true) (next.options ??= {})[id] = true;
+            }
+            expandedPlanStep = draft[index] = next;
+        }
+        renderPlan(index, focusKey);
+    }
+
     function renderActivitySelectors(step, index, meta) {
         const category = meta?.category;
-        const categories = [...new Set(planCatalog.map(entry => entry.category))];
-        const families = [...new Set([...plannerFamilies.filter(family => categories.includes(family)), ...categories])];
         const variants = planCatalog.filter(entry => entry.category === category);
         const layout = node('div', '', 'plan-layout');
-        const nav = node('nav', '', 'plan-family-nav');
-        nav.setAttribute('role', 'tablist');
-        nav.setAttribute('aria-label', 'Activity family');
-        nav.setAttribute('aria-orientation', compactPlan.matches ? 'horizontal' : 'vertical');
         const panel = node('div', '', 'plan-controls');
-        panel.id = 'plan-controls-' + index;
-        panel.setAttribute('role', 'tabpanel');
-
-        function choose(entry, focusKey) {
-            if (!entry) return;
-            if (entry.id !== step.task) {
-                const next = defaultStep(entry.id);
-                if (entry.category === category && finishModes(entry).includes(step.finish.type) &&
-                    (step.finish.type !== 'level' || entry.trains?.includes(step.finish.skill))) {
-                    next.finish = step.finish.type === 'level'
-                        ? { ...step.finish, level: Math.max(step.finish.level, entry.minimumFinishLevel ?? 1) }
-                        : { ...step.finish };
-                }
-                next.requirements = step.requirements.filter(req => req.type !== 'quest' || req.task !== next.task);
-                for (const { id } of checkboxOptionsFor(next.task)) {
-                    if (step.options?.[id] === true) (next.options ??= {})[id] = true;
-                }
-                expandedPlanStep = draft[index] = next;
-            }
-            renderPlan(index, focusKey);
-        }
-
-        families.forEach((family, position) => {
-            const tab = planButton(family, () => {
-                const first = family === 'Mining' ? metaFor('mine-iron-bank') : null;
-                choose(family === category ? meta : first ?? planCatalog.find(entry => entry.category === family), 'family');
-            });
-            tab.id = 'plan-family-' + index + '-' + position;
-            tab.setAttribute('role', 'tab');
-            tab.setAttribute('aria-controls', panel.id);
-            tab.setAttribute('aria-selected', String(family === category));
-            tab.tabIndex = family === category || (!category && position === 0) ? 0 : -1;
-            if (family === category) {
-                tab.dataset.focusKey = 'family';
-                panel.setAttribute('aria-labelledby', tab.id);
-            }
-            tab.addEventListener('keydown', event => {
-                const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
-                const offset = keys[event.key];
-                if (!offset && event.key !== 'Home' && event.key !== 'End') return;
-                event.preventDefault();
-                const next = event.key === 'Home' ? 0 : event.key === 'End' ? families.length - 1
-                    : (position + offset + families.length) % families.length;
-                nav.children[next].click();
-            });
-            nav.append(tab);
-        });
-        layout.append(nav, panel);
+        const choose = (entry, key) => changePlanActivity(index, entry, key);
+        layout.dataset.stepIndex = String(index);
+        layout.append(panel);
         if (!meta) {
-            panel.setAttribute('aria-label', 'Unavailable activity');
             const select = planSelect([['', 'Choose an activity'], ...planCatalog.map(entry => [entry.id, displayActivityLabel(entry)])], '',
-                task => choose(metaFor(task), 'family'));
+                task => choose(metaFor(task), 'change-task'));
             select.required = true;
             panel.append(planField('Replacement activity', select));
             return { layout, panel };
         }
-        panel.append(node('small', meta.usage === 'once' ? 'One-time quest' : 'Repeatable activity', 'plan-kind'));
+        const heading = node('div', '', 'plan-detail-header');
+        const replace = planButton('Change activity', () => openPlanPicker(index));
+        replace.dataset.focusKey = 'change-task';
+        replace.setAttribute('aria-haspopup', 'dialog');
+        heading.append(node('h3', displayActivityLabel(meta)), replace);
+        panel.append(heading);
         const fields = node('div', '', 'plan-step-head');
         const selectors = meta.selectors ?? [];
         const sameFields = selectors.length && variants.every(entry => entry.selectors?.length === selectors.length &&
@@ -3333,10 +3361,8 @@
                 task => choose(metaFor(task), 'activity'));
             select.dataset.focusKey = 'activity';
             fields.append(planField('Activity', select));
-        } else {
-            fields.append(node('p', displayActivityLabel(meta), 'plan-fixed'));
         }
-        panel.append(fields);
+        if (fields.childElementCount) panel.append(fields);
         if (category === 'Fishing') panel.append(node('p', 'Fish available at current levels, progressing to sharks.', 'plan-quantity-hint'));
         return { layout, panel };
     }
@@ -3426,8 +3452,8 @@
         }
         if (meta.usage === 'repeatable' || !finishModes(meta).includes(step.finish.type)) {
             const stopRow = node('div', '', 'plan-end');
-            const modes = finishModes(meta).filter(type => type !== 'forever' || index === draft.length - 1 ||
-                step.finish.type === 'forever');
+            const modes = finishModes(meta).filter(type => type !== 'forever' || step.finish.type === 'forever' ||
+                index === draft.length - 1 && !draftRepeat);
             if (modes.length > 1 || !modes.includes(step.finish.type)) {
                 const finish = planSelect(modes.map(type => [type, finishNames[type]]), step.finish.type, type => {
                     step.finish = defaultFinish(meta, type);
@@ -3473,12 +3499,17 @@
                 const label = item ? `${item[0].toUpperCase()}${item.slice(1)} in bank` : 'Quantity in bank';
                 stopRow.append(planField(label,
                     planNumber(step.finish.quantity, 1, 100000, value => { step.finish.quantity = value; })));
+            } else if (step.finish.type === 'shark-stock-low') {
+                stopRow.append(planField('Cooked sharks remaining',
+                    planNumber(step.finish.quantity, 0, 100000, value => { step.finish.quantity = value; })));
             }
             panel.append(stopRow);
             if (step.finish.type === 'melee-levels') {
                 panel.append(node('p', 'All specified base levels must be reached. Leave a level blank to skip it. If only Hitpoints remains, melee training continues.', 'plan-quantity-hint'));
             } else if (step.finish.type === 'bank-stock' && bankItem(meta)) {
                 panel.append(node('p', 'Includes ' + bankItem(meta) + ' already in the bank.', 'plan-quantity-hint'));
+            } else if (step.finish.type === 'shark-stock-low') {
+                panel.append(node('p', 'Banks loot and restocks with cooked sharks. Checks the total in the bank and backpack during restocking.', 'plan-quantity-hint'));
             } else if (step.finish.type === 'essence-exhausted') {
                 panel.append(node('p', 'Finishes when rune essence runs out in both inventory and bank.', 'plan-quantity-hint'));
             } else if (step.finish.type === 'forever') {
@@ -3507,8 +3538,68 @@
         return row;
     }
 
+    const repeatChoices = [['', 'Run once'], ['forever', 'Until stopped'], ['cycles', 'Until a cycle count'],
+        ['minutes', 'Until active time'], ['level', 'Until a skill level']];
+
+    function repeatLabel(repeat) {
+        if (!repeat) return 'Run once';
+        if (repeat.type === 'forever') return 'Repeat until stopped';
+        if (repeat.type === 'cycles') return `Run ${repeat.cycles} ${repeat.cycles === 1 ? 'cycle' : 'cycles'}`;
+        if (repeat.type === 'minutes') return `Repeat until ${repeat.minutes} active min`;
+        return `Repeat until ${repeat.skill} ${repeat.level}`;
+    }
+
+    function renderPlanRepeat() {
+        planRepeat.replaceChildren();
+        planRepeat.hidden = editing ? !routines || !!planReview : !planState?.repeat;
+        if (planRepeat.hidden) return;
+        if (!editing) {
+            const cycles = planState.cycles ?? 0;
+            const progress = planState.status === 'complete' ? `${cycles} complete` : `Cycle ${cycles + 1}`;
+            const time = planState.repeat.type === 'minutes' ? ` · ${Math.floor((planState.repeatElapsedMs ?? 0) / 60_000)} active min` : '';
+            planRepeat.append(node('strong', `${repeatLabel(planState.repeat)} · ${progress}${time}`));
+            const last = planState.lastFinished;
+            if (last) planRepeat.append(node('small', `${labelFor(last.task)} finished · ${finishLabel(last.finish, bankItem(metaFor(last.task)))}`, 'plan-step-summary'));
+            return;
+        }
+        const fields = node('div', '', 'plan-end');
+        const mode = planSelect(repeatChoices, draftRepeat?.type ?? '', type => {
+            draftRepeat = type === 'cycles' ? { type, cycles: 2 }
+                : type === 'minutes' ? { type, minutes: 60 }
+                : type === 'level' ? { type, skill: 'Thieving', level: 90 }
+                : type ? { type } : null;
+            renderPlan();
+            planRepeat.querySelector('select')?.focus();
+        });
+        fields.append(planField('Repeat', mode));
+        if (draftRepeat?.type === 'cycles') fields.append(planField('Cycles',
+            planNumber(draftRepeat.cycles, 1, 10000, value => { draftRepeat.cycles = value; })));
+        if (draftRepeat?.type === 'minutes') fields.append(planField('Active minutes',
+            planNumber(draftRepeat.minutes, 1, 10080, value => { draftRepeat.minutes = value; })));
+        if (draftRepeat?.type === 'level') fields.append(planField('Skill',
+            planSelect(planSkills.map(skill => [skill, skill]), draftRepeat.skill, value => { draftRepeat.skill = value; })),
+            planField('Target level', planNumber(draftRepeat.level, 1, 99, value => { draftRepeat.level = value; })));
+        planRepeat.append(fields);
+    }
+
+    function placePlanDetails() {
+        for (const layout of planForm.querySelectorAll('.plan-layout')) {
+            const parent = widePlan.matches ? planStepDetails : planSteps.children[Number(layout.dataset.stepIndex)];
+            if (parent && layout.parentElement !== parent) parent.append(layout);
+        }
+    }
+
+    function focusPlanStep(index, key) {
+        if (!key) return;
+        const selector = '[data-focus-key="' + key + '"]';
+        (planSteps.children[index]?.querySelector(selector) ??
+            planForm.querySelector(`#plan-step-layout-${index} ${selector}`))?.focus();
+    }
+
     function planDraftDirty() {
-        return editing === 'update' && (removedCompletedIndexes.length > 0 || JSON.stringify(draft) !== JSON.stringify(planEditBase.steps));
+        if (editing === 'new') return draft.length > 0;
+        return editing === 'update' && (removedCompletedIndexes.length > 0 || JSON.stringify(draft) !== JSON.stringify(planEditBase.steps) ||
+            JSON.stringify(draftRepeat) !== JSON.stringify(planEditBase.repeat ?? null));
     }
 
     function planEditMessage() {
@@ -3531,6 +3622,7 @@
         const nextStep = draft[draftCurrentIndex()];
         if (!nextStep) return 'Saving leaves no activities queued after the completed steps.';
         if (JSON.stringify(oldStep) === JSON.stringify(nextStep)) {
+            if (JSON.stringify(draftRepeat) !== JSON.stringify(planEditBase.repeat ?? null)) return 'After save, Fleet Desk will use the new repeat rule.';
             return removedCompletedIndexes.length ? 'Removing completed activities keeps the current activity running.'
                 : 'Changes to queued steps keep the current activity running.';
         }
@@ -3540,7 +3632,7 @@
             JSON.stringify(oldStep.finish) !== JSON.stringify(nextStep.finish)) return 'Saving will recheck these targets and may relaunch the current activity.';
         if (!oldStep || oldStep.task !== nextStep.task || skill(oldStep.finish) !== skill(nextStep.finish) ||
             bankTarget(oldStep.finish) !== bankTarget(nextStep.finish)) {
-            return 'Saving this change may stop the current task and start a different activity.';
+            return `After save · ${labelFor(nextStep.task)} · ${finishLabel(nextStep.finish, bankItem(metaFor(nextStep.task)))}. Fleet Desk may switch the running task.`;
         }
         const ammo = ammoOptionFor(nextStep.task);
         if ((ammo && isRangedStep(nextStep) && JSON.stringify(blockedAmmoFor(oldStep, ammo)) !== JSON.stringify(blockedAmmoFor(nextStep, ammo))) ||
@@ -3556,16 +3648,26 @@
     }
 
     function renderPlanActions() {
+        planDialog.dataset.editing = String(!!editing);
+        const running = planState?.status === 'running' && (planState.work ?? planState.steps[planState.index]);
+        setText(planLive, editing && running ? `Running now · ${labelFor(running.task)}` : '');
+        planLive.hidden = !planLive.textContent;
         planNewBotFields.hidden = !!planBot || !editing;
         planName.disabled = planNewBotFields.hidden || planSubmitting;
         planGroup.disabled = planName.disabled || (!newBotRuntimeGroups && !planGroup.value);
         registerBotOpen.hidden = !!planBot;
         registerBotOpen.disabled = planSubmitting || planCanRegisterExisting === undefined;
-        planSteps.inert = planSubmitting;
+        planSteps.inert = planStepDetails.inert = planRepeat.inert = planSubmitting;
         planAdd.hidden = !editing || !!planReview;
         planAdd.disabled = planSubmitting || draft.length >= 12;
         planCopy.hidden = !planBot || !editing || !!planReview || !planCopySources().length;
         planCopy.disabled = planSubmitting || planReloading || planConflict;
+        const invalidSteps = [planSteps, planStepDetails, planRepeat].some(section => section.querySelector('input:invalid, select:invalid'));
+        const invalidRepeat = !!draftRepeat && draft.some(step => step.finish.type === 'forever');
+        planLoadRoutine.hidden = !editing || !!planReview || !routines?.length;
+        planSaveRoutine.hidden = !editing || !!planReview || !routines;
+        planLoadRoutine.disabled = planSubmitting || planReloading || planConflict;
+        planSaveRoutine.disabled = planLoadRoutine.disabled || !draft.length || invalidSteps || invalidRepeat;
         planEdit.hidden = !!editing || !planState;
         planEdit.disabled = planSubmitting || planReloading;
         planEdit.textContent = planState?.status === 'complete' && !canEditCompletePlan() ? 'New plan' : 'Edit plan';
@@ -3580,15 +3682,17 @@
         const clearingCompletedPlan = planEditBase?.status === 'complete' && removedCompletedIndexes.length > 0;
         const clearingPlan = editing === 'update' && planCanClear && !draft.length;
         planSave.disabled = planSubmitting || planReloading || (!!editing && !draft.length && !clearingCompletedPlan && !clearingPlan) ||
+            (!!editing && (invalidSteps || invalidRepeat)) ||
             (planControlMode && (editing === 'new' || !editing && planState?.status !== 'running')) ||
             (editing === 'update' && ((!planDraftDirty() && !planReview) || planConflict));
         planSave.textContent = editing === 'update' ? planReview ? 'Save reviewed settings' : clearingPlan ? 'Clear plan' : 'Save changes' : editing ? planBot ? 'Start plan' : 'Create bot and start'
             : planState?.status === 'running' ? 'Pause plan' : 'Resume plan';
-        setText(planEditStatus, planEditMessage());
+        setText(planEditStatus, editing && invalidRepeat ? 'Give every activity a finish condition before repeating the plan.' : planEditMessage());
         setHidden(planEditStatus, !planEditStatus.textContent);
     }
 
     function renderPlan(focusIndex, focusKey) {
+        renderPlanRepeat();
         setHidden(planReviewSettings, !planReview || editing !== 'update');
         if (!planReviewSettings.hidden) {
             const saved = updateSettingsList(planReview.settings);
@@ -3605,6 +3709,7 @@
         if (!list.some((step, index) => step === expandedPlanStep && editable(index))) {
             expandedPlanStep = list.find((_, index) => editable(index));
         }
+        planStepDetails.replaceChildren();
         planSteps.replaceChildren(...list.map((step, index) => {
             const state = index < current ? 'done' : index === current ? 'current' : 'queued';
             const canEdit = editable(index);
@@ -3640,14 +3745,21 @@
             }
             if (editing !== 'new') {
                 row.dataset.stepState = state;
-                const marker = node('small', { done: 'Done', current: 'Current', queued: 'Queued' }[state], 'plan-kind plan-step-state');
+                const currentLabel = editing ? 'After save' : planState?.status === 'complete' ? 'Ended here' :
+                    planState?.status === 'running' ? 'Current' : 'Next';
+                const marker = node('small', { done: 'Done', current: currentLabel, queued: 'Queued' }[state], 'plan-kind plan-step-state');
                 marker.dataset.stepState = state;
                 row.prepend(marker);
             }
+            const progress = state === 'current' && !editing && sharkBankProgress(step);
+            if (progress) row.append(node('small', progress, 'plan-step-summary'));
+            const pending = state !== 'done' && pendingRequirements(step);
+            if (pending?.length) row.append(node('small', `Before starting · ${pending.join(' · ')}`, 'plan-step-summary'));
             return row;
         }));
+        placePlanDetails();
         renderPlanActions();
-        if (focusKey) planSteps.children[focusIndex]?.querySelector('[data-focus-key="' + focusKey + '"]')?.focus();
+        focusPlanStep(focusIndex, focusKey);
         if (!editing && planState) {
             const work = planState.work;
             const progress = work?.finish.type === 'minutes' ? ` · ${Math.floor(planState.elapsedMs / 60000)} of ${work.finish.minutes} min` : '';
@@ -3666,16 +3778,26 @@
             planCatalog = data.catalog;
             planSkills = data.skills;
             planState = data.plan;
+            routines = data.routines;
+            planSharkBank = data.sharkBank;
+            planObserved = data.observed;
             planCanRemoveCompleted = data.canRemoveCompleted === true;
             planCanClear = data.canClearPlan === true;
             planControlMode = data.controlMode === 'agent' ? 'Agent control' : data.manualControl ? 'Manual control' : '';
             planCanRegisterExisting = data.canRegisterExisting === true;
             if (!planBot) setNewBotGroups(data.runtimeGroups);
             planCanFinishOnEssenceExhausted = data.canFinishOnEssenceExhausted;
+            if (editing && !initialLoad && !planReloading) {
+                if (editing === 'update' && planState?.revision !== planEditBase.revision) planConflict = true;
+                renderPlanActions();
+                if (planState?.status === 'running') planWatch = setTimeout(() => void refreshPlan(version), 3000);
+                return;
+            }
             let reviewChanged = false;
             if (initialLoad || !planState && !editing) {
                 editing = planState ? null : 'new';
-                draft = editing && !planBot ? [defaultStep()] : [];
+                draft = [];
+                draftRepeat = null;
                 planError.textContent = planBot && !planState ? 'No saved plan.' : '';
                 if (planReview) {
                     if (planState?.revision === planReview.planRevision && planReview.index >= planState.index &&
@@ -3713,7 +3835,9 @@
         planControlMode = '';
         planCanRegisterExisting = undefined;
         planCanFinishOnEssenceExhausted = undefined;
+        routines = planSharkBank = planObserved = undefined;
         draft = [];
+        draftRepeat = null;
         editing = planEditBase = null;
         removedCompletedIndexes = [];
         planChanged = planConflict = planSubmitting = planReloading = planSaved = false;
@@ -3732,7 +3856,8 @@
         planVersion++;
         editing = replacing ? 'new' : 'update';
         planEditBase = replacing ? null : planState;
-        draft = replacing ? [defaultStep()] : structuredClone(planState.steps);
+        draft = replacing ? [] : structuredClone(planState.steps);
+        draftRepeat = replacing ? null : structuredClone(planState.repeat ?? null);
         removedCompletedIndexes = [];
         if (planReview) {
             const step = draft[planReview.index];
@@ -3746,8 +3871,12 @@
         planConflict = planSaved = false;
         planError.textContent = '';
         renderPlan();
-        const expanded = planSteps.querySelector('.plan-layout:not([hidden])');
-        (expanded?.querySelector('[role="tab"][aria-selected="true"]') ?? expanded?.querySelector('select') ?? planAdd).focus();
+        const expanded = planForm.querySelector('.plan-layout:not([hidden])');
+        (expanded?.querySelector('[data-focus-key="change-task"]') ?? expanded?.querySelector('select') ?? planAdd).focus();
+        if (planState.status === 'running') {
+            const version = planVersion;
+            planWatch = setTimeout(() => void refreshPlan(version), 3000);
+        }
     }
 
     onButtonClick('#new-bot, [data-plan-bot]', async button => {
@@ -4360,61 +4489,164 @@
         }
     });
 
-    planAdd.addEventListener('click', () => {
-        expandedPlanStep = defaultStep(planCatalog[0]?.id);
+    function renderPickerOptions() {
+        const query = planPickerSearch.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        const options = new Map();
+        for (const entry of planCatalog) {
+            const searchable = [entry.label, entry.category, ...(entry.selectors ?? []).map(selector => selector.value)].join(' ').toLowerCase();
+            if (!query.every(word => searchable.includes(word))) continue;
+            let group = options.get(entry.category);
+            if (!group) {
+                group = document.createElement('optgroup');
+                group.label = entry.category;
+                options.set(entry.category, group);
+            }
+            group.append(new Option(displayActivityLabel(entry), entry.id));
+        }
+        planPickerOptions.replaceChildren(...options.values());
+        planPickerOptions.selectedIndex = -1;
+        planPickerSubmit.disabled = true;
+        setText(planPicker.querySelector('#plan-picker-status'), options.size ? '' : 'No matching activities.');
+    }
+
+    function openPlanPicker(replaceIndex) {
         const last = draft.length - 1;
         const min = planEditBase ? draftCurrentIndex() : 0;
         const index = last >= min && draft[last]?.finish.type === 'forever' ? last : draft.length;
-        draft.splice(index, 0, expandedPlanStep);
-        renderPlan(index, 'family');
+        const replacing = replaceIndex !== undefined;
+        pickerSelection = { index: replacing ? replaceIndex : index, replacing };
+        const action = replacing ? 'Change activity' : 'Add activity';
+        setText(planPicker.querySelector('#plan-picker-title'), action);
+        setText(planPickerSubmit, action);
+        setText(planPicker.querySelector('#plan-picker-position'), replacing ? `Replace ${labelFor(draft[replaceIndex].task)}` :
+            index < draft.length ? `Insert before ${labelFor(draft[index].task)}` : 'Add to the end of the plan');
+        planPickerSearch.value = '';
+        renderPickerOptions();
+        planPicker.showModal();
+    }
+
+    planAdd.addEventListener('click', () => openPlanPicker());
+    planPickerSearch.addEventListener('input', renderPickerOptions);
+    planPickerOptions.addEventListener('change', () => { planPickerSubmit.disabled = !planPickerOptions.value; });
+    planPicker.querySelector('#plan-picker-cancel').addEventListener('click', () => planPicker.close());
+    planPicker.querySelector('form').addEventListener('submit', event => {
+        event.preventDefault();
+        const entry = metaFor(planPickerOptions.value);
+        if (!entry || planPickerSubmit.disabled) return;
+        const { index, replacing } = pickerSelection;
+        planPicker.close();
+        if (replacing) changePlanActivity(index, entry, 'change-task');
+        else {
+            expandedPlanStep = defaultStep(entry.id);
+            draft.splice(index, 0, expandedPlanStep);
+            renderPlan(index, 'change-task');
+        }
     });
-    planCopy.addEventListener('click', () => {
-        planCopySource.replaceChildren(new Option('Choose a bot', ''),
-            ...planCopySources().map(({ name }) => new Option(name, name)));
+
+    function openPlanCopy(kind) {
+        copySourceKind = kind;
+        copyVersion++;
+        copyPreview = undefined;
+        const fromRoutine = kind === 'routine';
+        setText(planCopyDialog.querySelector('#plan-copy-title'), fromRoutine ? 'Load routine' : 'Copy activity plan');
+        setText(planCopyDialog.querySelector('#plan-copy-label'), fromRoutine ? 'Routine' : 'Source bot');
+        setText(planCopySubmit, fromRoutine ? 'Load into draft' : 'Copy to draft');
+        planCopySource.replaceChildren(new Option(fromRoutine ? 'Choose a routine' : 'Choose a bot', ''),
+            ...(fromRoutine ? routines : planCopySources()).map(({ name }) => new Option(name, name)));
+        planCopyPreview.hidden = true;
+        planCopySubmit.disabled = true;
         const firstEditable = planEditBase ? draftCurrentIndex() : 0;
-        setText(planCopyDetail, draft.length > firstEditable ? 'This replaces the editable activities in your draft.' : '');
+        const replaced = draft.slice(firstEditable).map(step => labelFor(step.task));
+        setText(planCopyDetail, replaced.length ? `Replaces ${replaced.length === 1 ? 'this step' : 'these steps'} in your draft · ${replaced.join(' · ')}` : '');
         setHidden(planCopyDetail, !planCopyDetail.textContent);
         setText(planCopyStatus, '');
         planCopyDialog.showModal();
-    });
+    }
+
+    planCopy.addEventListener('click', () => openPlanCopy('bot'));
+    planLoadRoutine.addEventListener('click', () => openPlanCopy('routine'));
     planCopyCancel.addEventListener('click', () => planCopyDialog.close());
-    planCopyDialog.addEventListener('cancel', event => {
-        if (planCopySubmit.disabled) event.preventDefault();
-    });
-    planCopyDialog.querySelector('form').addEventListener('submit', async event => {
-        event.preventDefault();
-        if (planCopySubmit.disabled || !planCopySource.value) return;
+    planCopySource.addEventListener('change', async () => {
         const source = planCopySource.value;
-        planCopySubmit.disabled = planCopyCancel.disabled = planCopySource.disabled = true;
-        setText(planCopyStatus, `Loading ${source}’s plan…`);
+        const version = ++copyVersion;
+        planCopyPreview.hidden = true;
+        planCopySubmit.disabled = true;
+        copyPreview = undefined;
+        setText(planCopyStatus, source ? 'Loading steps…' : '');
+        if (!source) return;
         try {
-            const { plan } = await request(planUrl(source));
-            if (!plan?.steps.length) throw new Error(`${source} has no activities to copy.`);
+            const preview = copySourceKind === 'routine' ? routines.find(routine => routine.name === source) : (await request(planUrl(source))).plan;
+            if (!planCopyDialog.open || copyVersion !== version) return;
+            if (!preview?.steps.length) throw new Error(`${source} has no activities to copy.`);
             const firstEditable = planEditBase ? draftCurrentIndex() : 0;
-            if (firstEditable + plan.steps.length > 12) {
-                throw new Error('The copied activities and completed activities exceed the 12-activity limit.');
-            }
-            draft = [...draft.slice(0, firstEditable), ...plan.steps];
-            planCopyDialog.close();
-            setText(planError, `Copied activities from ${source}. Review them before saving.`);
-            renderPlan(firstEditable, 'heading');
+            const list = node('ol');
+            for (const step of preview.steps) list.append(node('li', `${labelFor(step.task)} · ${finishLabel(step.finish, bankItem(metaFor(step.task)))}`));
+            planCopyPreview.replaceChildren(node('strong', repeatLabel(preview.repeat)), list);
+            planCopyPreview.hidden = false;
+            if (firstEditable + preview.steps.length > 12) throw new Error('These steps and the completed steps exceed the 12-activity limit.');
+            copyPreview = preview;
+            setText(planCopyStatus, '');
+            planCopySubmit.disabled = false;
         } catch (error) {
-            setText(planCopyStatus, error.message);
-        } finally {
-            planCopySubmit.disabled = planCopyCancel.disabled = planCopySource.disabled = false;
+            if (planCopyDialog.open && copyVersion === version) setText(planCopyStatus, error.message);
         }
     });
-    planSteps.addEventListener('invalid', event => {
+    planCopyDialog.querySelector('form').addEventListener('submit', event => {
+        event.preventDefault();
+        if (planCopySubmit.disabled || !copyPreview) return;
+        const firstEditable = planEditBase ? draftCurrentIndex() : 0;
+        draft = [...draft.slice(0, firstEditable), ...structuredClone(copyPreview.steps)];
+        draftRepeat = structuredClone(copyPreview.repeat ?? null);
+        expandedPlanStep = draft[firstEditable];
+        setText(planError, `Loaded ${planCopySource.value} into the draft.`);
+        planCopyDialog.close();
+        renderPlan(firstEditable, 'heading');
+    });
+
+    planSaveRoutine.addEventListener('click', () => {
+        planRoutineName.value = '';
+        planRoutineSubmit.disabled = true;
+        setText(planRoutineStatus, '');
+        setText(planRoutineSubmit, 'Save routine');
+        planRoutineDialog.showModal();
+    });
+    planRoutineName.addEventListener('input', () => {
+        const name = planRoutineName.value.trim();
+        const existing = routines?.some(routine => routine.name.toLowerCase() === name.toLowerCase());
+        setText(planRoutineSubmit, existing ? 'Update routine' : 'Save routine');
+        planRoutineSubmit.disabled = !name;
+    });
+    planRoutineCancel.addEventListener('click', () => planRoutineDialog.close());
+    planRoutineDialog.addEventListener('cancel', event => { if (planRoutineCancel.disabled) event.preventDefault(); });
+    planRoutineDialog.querySelector('form').addEventListener('submit', async event => {
+        event.preventDefault();
+        const name = planRoutineName.value.trim();
+        if (!name || planRoutineSubmit.disabled) return;
+        planRoutineSubmit.disabled = planRoutineCancel.disabled = planRoutineName.disabled = true;
+        try {
+            const result = await request(planUrl(null), { action: 'save-routine', name, steps: draft, repeat: draftRepeat });
+            routines = result.routines;
+            planRoutineDialog.close();
+            setText(planError, `Saved ${result.routine.name}.`);
+            renderPlanActions();
+        } catch (error) {
+            setText(planRoutineStatus, error.message);
+        } finally {
+            planRoutineSubmit.disabled = planRoutineCancel.disabled = planRoutineName.disabled = false;
+        }
+    });
+
+    planForm.addEventListener('invalid', event => {
         // Native validation must be able to focus an invalid input in a collapsed step.
-        if (event.target !== planSteps.querySelector('input:invalid, select:invalid')) return;
+        if (event.target !== planForm.querySelector('input:invalid, select:invalid')) return;
         event.target.closest('details')?.setAttribute('open', '');
         const layout = event.target.closest('.plan-layout');
         if (!layout?.hidden) return;
-        const row = layout.closest('.plan-step');
-        expandedPlanStep = draft[Array.from(planSteps.children).indexOf(row)];
-        for (const panel of planSteps.querySelectorAll('.plan-layout')) {
+        expandedPlanStep = draft[Number(layout.dataset.stepIndex)];
+        for (const panel of planForm.querySelectorAll('.plan-layout')) {
             panel.hidden = panel !== layout;
-            panel.closest('.plan-step').querySelector('.plan-step-label').setAttribute('aria-expanded', String(!panel.hidden));
+            planSteps.children[Number(panel.dataset.stepIndex)]?.querySelector('.plan-step-label')
+                ?.setAttribute('aria-expanded', String(!panel.hidden));
         }
     }, true);
     planEdit.addEventListener('click', () => beginPlanEdit(planState?.status === 'complete' && !canEditCompletePlan()));
@@ -4427,6 +4659,7 @@
         planConflict = false;
         planReloading = true;
         draft = [];
+        draftRepeat = null;
         const version = ++planVersion;
         renderPlan();
         planError.textContent = 'Loading the saved plan…';
@@ -4467,6 +4700,7 @@
             ...(planReview && { reviewedStep: planReview.index, reviewedRevision: planReview.revision }) }
             : editing ? { action, steps: draft, ...(!planBot ? { name: planName.value.trim(),
                 ...(planGroup.value && { groupId: planGroup.value }) } : {}) } : { action };
+        if (editing && routines && !planReview) payload.repeat = draftRepeat;
         await submitPlan(payload);
     });
     planClear.addEventListener('click', () => {
@@ -4518,11 +4752,13 @@
                     planBot = error.createdBot;
                     planTitle.textContent = `Activity plan · ${planBot}`;
                     const unsaved = draft;
+                    const unsavedRepeat = draftRepeat;
                     await refreshPlan(version, true);
                     if (version !== planVersion) return;
                     if (!planState) {
                         editing = 'new';
                         draft = unsaved;
+                        draftRepeat = unsavedRepeat;
                         renderPlan();
                     }
                 }
