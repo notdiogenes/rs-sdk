@@ -475,8 +475,6 @@ dialog h3{margin-top:12px}
 #plan-step-details .plan-layout{margin:0;border:1px solid var(--line);border-radius:8px;background:#25221e;padding:14px 16px}
 #plan-repeat .plan-end{align-items:end}
 #plan-repeat select,#plan-repeat input{min-height:36px}
-#plan-picker-options{width:100%;max-width:100%}
-#plan-picker-options option{padding:4px 6px}
 #plan-copy-preview{display:grid;gap:8px;max-height:40dvh;overflow:auto}
 #plan-copy-preview p,#plan-copy-preview ol{margin:0}
 #plan-copy-preview li{padding:4px 0}
@@ -495,7 +493,14 @@ dialog h3{margin-top:12px}
 .plan-step-label{border:0;background:transparent;color:inherit;font-weight:700;text-align:left;padding:0}
 .plan-step-label:hover{text-decoration:underline}
 .plan-step-summary{display:block;color:var(--muted);font-size:12px;margin-top:3px}
-.plan-layout{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.plan-layout{display:grid;grid-template-columns:minmax(92px,112px) minmax(0,1fr);gap:14px;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.plan-family-nav{display:flex;flex-direction:column;align-self:start;gap:2px}
+.plan-family-nav button{text-align:left;white-space:nowrap}
+.plan-family-nav button[aria-selected=true]{border-color:#66634e;background:#34352a;color:#f7efd9}
+.plan-section{margin:8px 0 0;padding:8px 0 0;min-width:0;border:0;border-top:1px solid var(--line)}
+.plan-section legend{padding-right:8px;font-weight:650;font-size:13px;color:#dbcead}
+.plan-condition{display:grid;gap:6px;margin-bottom:8px}
+.plan-quest-filter{margin-bottom:8px}
 .plan-detail-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .plan-detail-header h3{margin:0;font-size:16px}
 .plan-controls{min-width:0}
@@ -538,6 +543,9 @@ dialog h3{margin-top:12px}
   .plan-step{padding:9px}
   .plan-step-head>label{flex-basis:100%}
   .plan-order{margin-left:auto}
+  .plan-layout{grid-template-columns:minmax(0,1fr);gap:10px}
+  .plan-family-nav{flex-direction:row;flex-wrap:wrap}
+  .plan-family-nav button{padding:5px 8px}
   .plan-controls .plan-step-head>label{flex:1 1 6rem}
   .plan-toolbar button{min-height:38px;font-size:14px}
 }

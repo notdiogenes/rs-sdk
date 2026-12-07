@@ -41,6 +41,27 @@ function dashboardAudit(directory: string, clock = Date.now) {
     };
 }
 
+test('records a confirmed plan finish once even after the task run closes', () => {
+    const directory = mkdtempSync(join(process.cwd(), '.audit-plan-finish-'));
+    const audit = dashboardAudit(directory);
+    try {
+        const task = 'fish-sharks-cook' as const;
+        const runId = audit.begin('Scout', task, null, null, []);
+        audit.finish(runId, 0, false);
+        const record = { runId, task, finish: { type: 'bank-stock', quantity: 250 } as const, stepIndex: 1, planRevision: 'plan-1',
+            at: Date.now(), source: 'verified bank stock', observed: 251, items: [385] };
+        audit.recordPlanFinish(record);
+        audit.recordPlanFinish(record);
+        const events = audit.detail(new URLSearchParams({ run: runId, kind: 'milestone' })).events;
+        expect(events?.filter(event => event.name === 'plan-step-finished')).toMatchObject([{
+            data: { target: record.finish, observed: 251, items: [385], stepIndex: 1, planRevision: 'plan-1' },
+        }]);
+    } finally {
+        audit.close();
+        rmSync(directory, { recursive: true, force: true });
+    }
+});
+
 test('renders one bot activity control and hosts diagnostics inside the audit dialog', () => {
     const html = fleetPage({
         nonce: 'fixture', questCatalog: [], fleetStyle: '', controls: '', refreshSeconds: 15, displayTimeZone: 'America/New_York',

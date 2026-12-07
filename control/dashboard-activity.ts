@@ -1,3 +1,5 @@
+export type TaskCompletionProof = { runId: string; at: number; observed: number; items?: number[] };
+
 export type ControllerStatus = {
     bot: string | null;
     tasks: string[];
@@ -11,7 +13,7 @@ export type ControllerStatus = {
         recovery?: { since: string; resumeAt: number };
     } | null;
     lastTask?: { name: string; exitCode: number; finishedAt: string; completion?: 'essence-exhausted' | 'bank-stock' | 'shark-stock-low';
-        updateId?: string; agentRun?: boolean } | null;
+        proof?: TaskCompletionProof; updateId?: string; agentRun?: boolean } | null;
 };
 
 export function controllerRequest(path: string, authorization: string, payload?: object, signal?: AbortSignal) {

@@ -54,6 +54,8 @@ test('the ranged loadout excludes regular and poisoned rune arrows by default an
     expect(rangedLoadouts(items, 40).map(kit => kit.ammo.id).sort()).toEqual([806, 882]);
     expect(rangedLoadouts(items, 40, ['bronze-dart', 'rune-arrow']).map(kit => kit.ammo.id)).toEqual([882]);
     expect(rangedLoadouts(items, 40, []).map(kit => kit.ammo.id)).toEqual(expect.arrayContaining([892, 893, 2540]));
+    expect(rangedLoadouts(items, 40, undefined, ['bronze-arrow']).map(kit => kit.ammo.id)).toEqual([882]);
+    expect(rangedLoadouts(items, 40, undefined, ['bronze-dart']).map(kit => kit.ammo.id)).toEqual([806]);
 });
 
 test('blocked worn ammo is ineligible and cannot displace compatible banked arrows', () => {

@@ -75,6 +75,7 @@ export function dashboardRuntimeOperations(runtime: Execution) {
             encodeResponse(await runtime.handleBotActivity(decodeRequest(request), bot, session ?? undefined)),
         plan: plans.get,
         listPlans: plans.list,
+        planFinishRulesVersion: plans.finishRulesVersion,
         listActivityRoutines: plans.listRoutines,
         saveActivityRoutine: (routine: ActivityRoutine) => plans.saveRoutine(routine),
         startPlan: (bot: string, steps: Step[], repeat?: PlanRepeat) => {

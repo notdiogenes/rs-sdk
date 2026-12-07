@@ -5,8 +5,9 @@ import { gnomeAgilityObstacle, gnomeCourse } from './gnome-agility-course';
 import type { BotWorldState } from '../sdk/types';
 import { meleeGoalMet, parseMeleeGoal } from './melee-training';
 import { upgradeActivityOptions } from './dashboard-activity-compatibility';
-import { activity, activityIds, activityOptionsFor, finishModesFor, initialSettingsVersion, isActivity, inTutorialDestination, onTutorial, parseActivityOptions, trainingSkills,
-    type ActivityId, type ActivityOptions, type Finish, type Requirement, type TrainingSkill } from './dashboard-task-catalog';
+import { activity, activityIds, activityOptionsFor, finishContract, finishModesFor, initialSettingsVersion, isActivity, inTutorialDestination,
+    onTutorial, parseActivityOptions, trainingSkills,
+    type ActivityId, type ActivityOptions, type Finish, type FinishCondition, type Requirement, type TrainingSkill } from './dashboard-task-catalog';
 
 export type { Finish } from './dashboard-task-catalog';
 export type Step = { task: ActivityId; finish: Finish; requirements: Requirement[]; options?: ActivityOptions; configurationVersion?: number };
@@ -17,6 +18,14 @@ export type PlanRepeat =
     | { type: 'minutes'; minutes: number }
     | { type: 'level'; skill: TrainingSkill; level: number };
 export type ActivityRoutine = { name: string; steps: Step[]; repeat?: PlanRepeat };
+
+export function finishConditions(finish: Finish): FinishCondition[] {
+    return [finish, ...finish.anyOf ?? []];
+}
+
+export function finishConditionOf<T extends FinishCondition['type']>(finish: Finish, type: T) {
+    return finishConditions(finish).find(condition => condition.type === type) as Extract<FinishCondition, { type: T }> | undefined;
+}
 
 export class PlanConfigurationConflict extends Error {
     constructor(message: string) {
@@ -63,6 +72,90 @@ function parseRequirement(value: unknown): Requirement {
     throw new Error('Choose a supported quest or a skill level between 1 and 99.');
 }
 
+function inRange(value: unknown, { min, max }: { min: number; max: number }): value is number {
+    return typeof value === 'number' && Number.isSafeInteger(value) && value >= min && value <= max;
+}
+
+function parseFinishCondition(ending: Record<string, unknown>, task: ActivityId, ranged?: boolean): FinishCondition {
+    const meta = activity(task);
+    const modes = finishModesFor(meta);
+    const limits = finishContract.conditions;
+    switch (modes.find(mode => mode === ending.type)) {
+        case 'melee-levels':
+            if (ranged) throw new Error('Choose a Ranged target for this training method.');
+            return parseMeleeGoal(ending);
+        case 'complete': return { type: 'complete' };
+        case 'essence-exhausted': return { type: 'essence-exhausted' };
+        case 'forever': return { type: 'forever' };
+        case 'bank-stock':
+            if (inRange(ending.quantity, limits['bank-stock'].quantity)) return { type: 'bank-stock', quantity: ending.quantity };
+            break;
+        case 'shark-stock-low':
+            if (inRange(ending.quantity, limits['shark-stock-low'].quantity)) return { type: 'shark-stock-low', quantity: ending.quantity };
+            throw new Error('Choose a low-stock threshold of 0–100,000 cooked sharks.');
+        case 'minutes':
+            if (inRange(ending.minutes, limits.minutes.minutes)) return { type: 'minutes', minutes: ending.minutes };
+            break;
+        case 'level':
+            if (isSkill(ending.skill) && meta.trains?.includes(ending.skill) && isLevel(ending.level)) {
+                if (ranged !== undefined && (ending.skill === 'Ranged') !== ranged) {
+                    throw new Error('Choose a skill for the selected training method.');
+                }
+                if (meta.minimumFinishLevel !== undefined && ending.level < meta.minimumFinishLevel) {
+                    throw new Error(`Choose a target of ${ending.skill} ${meta.minimumFinishLevel} or higher for ${meta.label}.`);
+                }
+                return { type: 'level', skill: ending.skill, level: ending.level };
+            }
+            break;
+    }
+    if (modes.length === 1 && modes[0] === 'bank-stock') throw new Error(`Choose a target of 1–100,000 ${meta.bankStockItem} in the bank.`);
+    throw new Error('Choose a valid finish condition for each activity. Durations must be 1–10,080 minutes.');
+}
+
+function parseStepFinish(task: ActivityId, raw: unknown, options: ActivityOptions | undefined, final: boolean) {
+    const fieldsForFinish = fields(raw);
+    const { version, anyOf } = fieldsForFinish;
+    if ((version !== undefined || anyOf !== undefined) && version !== finishContract.version) {
+        throw new Error('This finish rule uses an unsupported schema version.');
+    }
+    const modern = version === finishContract.version;
+    const combat = activity(task).options?.some(option => option.id === 'meleeStyle');
+    const ranged = modern && combat ? options?.rangedTraining === true : undefined;
+    if (modern && ((ranged && options?.meleeStyle) || (!ranged && (options?.allowedRangedAmmo || options?.blockedRangedAmmo)) ||
+        (options?.allowedRangedAmmo && options?.blockedRangedAmmo))) throw new Error('Choose settings for the active combat method and ammo policy.');
+    const primary = parseFinishCondition(fieldsForFinish, task, ranged);
+    if (primary.type === 'forever' && !final) throw new Error('An indefinite grind must be the final activity.');
+    if (anyOf !== undefined && (!Array.isArray(anyOf) || anyOf.length > finishContract.maxAlternates)) {
+        throw new Error(`Choose up to ${finishContract.maxAlternates} alternate finish conditions.`);
+    }
+    const alternates = (Array.isArray(anyOf) ? anyOf : []).map(rawAlternate => {
+        const alternate = fields(rawAlternate);
+        if (alternate.anyOf !== undefined || alternate.version !== undefined || alternate.type === 'forever') {
+            throw new Error('Choose a single supported condition for each alternate.');
+        }
+        return parseFinishCondition(alternate, task, ranged);
+    });
+    if (modern && options?.finishOnEssenceExhausted && primary.type !== 'essence-exhausted' &&
+        !alternates.some(condition => condition.type === 'essence-exhausted')) alternates.push({ type: 'essence-exhausted' });
+    const conditions = [primary, ...alternates];
+    const types = new Set(conditions.map(condition => condition.type === 'melee-levels' ? 'level' : condition.type));
+    if (types.size !== conditions.length || alternates.length > finishContract.maxAlternates) {
+        throw new Error('Choose each finish condition once.');
+    }
+    const enabled = { ...options };
+    if (types.has('shark-stock-low')) enabled.banking = true;
+    if (modern) {
+        delete enabled.finishOnEssenceExhausted;
+        for (const condition of conditions) {
+            if (condition.type !== 'melee-levels') continue;
+            if (condition.style && condition.style !== 'Balanced') enabled.meleeStyle ??= condition.style;
+            delete condition.style;
+        }
+    }
+    const finish: Finish = modern ? { ...primary, version, ...(alternates.length && { anyOf: alternates }) } : primary;
+    return { finish, options: Object.keys(enabled).length ? enabled : undefined };
+}
+
 export function parseSteps(value: unknown): Step[] {
     if (!Array.isArray(value) || !value.length || value.length > 12) throw new Error('Add between 1 and 12 activities.');
     return value.map((entry, index) => {
@@ -73,53 +166,12 @@ export function parseSteps(value: unknown): Step[] {
         if (!Array.isArray(requirements) || requirements.length > 4) throw new Error('Use at most four requirements per activity.');
         const parsed = requirements.map(parseRequirement);
         if (parsed.some(req => req.type === 'quest' && req.task === task)) throw new Error('A quest cannot require itself.');
-        const ending = fields(finish);
         const meta = activity(task);
-        const enabled = parseActivityOptions(task, options);
-        const step = {
+        const parsedFinish = parseStepFinish(task, finish, parseActivityOptions(task, options), index === value.length - 1);
+        return {
             task, requirements: parsed, configurationVersion: meta.settingsVersion ?? initialSettingsVersion,
-            ...(enabled && { options: enabled }),
+            ...(parsedFinish.options && { options: parsedFinish.options }), finish: parsedFinish.finish,
         };
-        const modes = finishModesFor(meta);
-        switch (modes.find(mode => mode === ending.type)) {
-            case 'melee-levels': return { ...step, finish: parseMeleeGoal(ending) };
-            case 'complete': return { ...step, finish: { type: 'complete' } };
-            case 'essence-exhausted': return { ...step, finish: { type: 'essence-exhausted' } };
-            case 'forever':
-                if (index !== value.length - 1) throw new Error('An indefinite grind must be the final activity.');
-                return { ...step, finish: { type: 'forever' } };
-            case 'bank-stock':
-                if (typeof ending.quantity === 'number' && Number.isSafeInteger(ending.quantity) &&
-                    ending.quantity >= 1 && ending.quantity <= 100_000) {
-                    return { ...step, finish: { type: 'bank-stock', quantity: ending.quantity } };
-                }
-                break;
-            case 'shark-stock-low':
-                if (typeof ending.quantity === 'number' && Number.isSafeInteger(ending.quantity) &&
-                    ending.quantity >= 0 && ending.quantity <= 100_000) {
-                    return { ...step, finish: { type: 'shark-stock-low', quantity: ending.quantity },
-                        options: { ...enabled, banking: true } };
-                }
-                throw new Error('Choose a low-stock threshold of 0–100,000 cooked sharks.');
-            case 'minutes':
-                if (typeof ending.minutes === 'number' && Number.isSafeInteger(ending.minutes) &&
-                    ending.minutes >= 1 && ending.minutes <= 10_080) {
-                    return { ...step, finish: { type: 'minutes', minutes: ending.minutes } };
-                }
-                break;
-            case 'level':
-                if (isSkill(ending.skill) && meta.trains?.includes(ending.skill) && isLevel(ending.level)) {
-                    if (meta.minimumFinishLevel !== undefined && ending.level < meta.minimumFinishLevel) {
-                        throw new Error(`Choose a target of ${ending.skill} ${meta.minimumFinishLevel} or higher for ${meta.label}.`);
-                    }
-                    return { ...step, finish: { type: 'level', skill: ending.skill, level: ending.level } };
-                }
-                break;
-        }
-        if (modes.length === 1 && modes[0] === 'bank-stock') {
-            throw new Error(`Choose a target of 1–100,000 ${meta.bankStockItem} in the bank.`);
-        }
-        throw new Error('Choose a valid finish condition for each activity. Durations must be 1–10,080 minutes.');
     });
 }
 
@@ -148,8 +200,7 @@ function questComplete(state: BotWorldState, id: ActivityId) {
     return progress === 'complete';
 }
 
-export function finished(work: Work, state: BotWorldState, elapsedMs: number) {
-    const finish = work.finish;
+function conditionMet(finish: FinishCondition, work: Work, state: BotWorldState, elapsedMs: number) {
     if (finish.type === 'melee-levels') return meleeGoalMet(finish, state.skills);
     if (finish.type === 'level') {
         if (skillLevel(state, finish.skill) < finish.level) return false;
@@ -161,6 +212,19 @@ export function finished(work: Work, state: BotWorldState, elapsedMs: number) {
         finish.type === 'shark-stock-low') return false;
     return work.task === 'skip-tutorial' ? !!state.player && inTutorialDestination(state.player.worldX, state.player.worldZ, state.player.level)
         : questComplete(state, work.task);
+}
+
+export function matchedFinish(work: Work, state: BotWorldState, elapsedMs: number) {
+    let waiting: unknown;
+    for (const condition of finishConditions(work.finish)) {
+        try { if (conditionMet(condition, work, state, elapsedMs)) return condition; }
+        catch (error) { waiting ??= error; }
+    }
+    if (waiting) throw waiting;
+}
+
+export function finished(work: Work, state: BotWorldState, elapsedMs: number) {
+    return !!matchedFinish(work, state, elapsedMs);
 }
 
 function met(req: Requirement, state: BotWorldState) {

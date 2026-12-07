@@ -1,4 +1,4 @@
-import { meleeStylePreferences, meleeTargetSkills, type MeleeGoal } from './melee-training';
+import { meleeStylePreference, meleeStylePreferences, meleeTargetSkills, type MeleeLevels, type MeleeStylePreference } from './melee-training';
 import { miningResources, miningSelection, type MiningTask } from './mining-routes';
 import { woodcuttingSelection, woodcuttingTrees, type WoodcuttingTask } from './woodcutting-routes';
 import { fletchingProducts, fletchingSelection, fletchingTasks, minimumFletchingLevel, type FletchingTask } from './fletching-selection';
@@ -7,8 +7,8 @@ import { defaultBlockedRangedAmmo, rangedAmmoChoices } from './ranged-training-a
 
 export const trainingSkills = ['Hitpoints', 'Thieving', 'Attack', 'Strength', 'Defence', 'Ranged', 'Runecraft', 'Mining', 'Fishing', 'Cooking', 'Agility', 'Fletching', 'Smithing', 'Woodcutting', 'Crafting'] as const;
 export type TrainingSkill = typeof trainingSkills[number];
-export type Finish =
-    | MeleeGoal
+export type FinishCondition =
+    | (MeleeLevels & { style?: MeleeStylePreference })
     | { type: 'complete' }
     | { type: 'essence-exhausted' }
     | { type: 'bank-stock'; quantity: number }
@@ -17,6 +17,24 @@ export type Finish =
     | { type: 'level'; skill: TrainingSkill; level: number }
     | { type: 'forever' };
 
+export const finishContract = {
+    version: 1,
+    maxAlternates: 2,
+    conditions: {
+        minutes: { label: 'Time spent', evidence: 'credited activity time', minutes: { min: 1, max: 10_080, default: 30 } },
+        level: { label: 'Skill level', evidence: 'base level', level: { min: 1, max: 99, default: 40 } },
+        'melee-levels': { label: 'Skill level', evidence: 'base levels', level: { min: 1, max: 99 } },
+        'bank-stock': { label: 'Bank total', evidence: 'verified bank stock', quantity: { min: 1, max: 100_000, default: 250 } },
+        'essence-exhausted': { label: 'Rune essence runs out', evidence: 'verified restock check', supply: 'Rune essence', locations: ['bank', 'backpack'] },
+        'shark-stock-low': { label: 'Cooked shark stock runs low', evidence: 'verified restock check', supply: 'Cooked sharks',
+            locations: ['bank', 'backpack'], quantity: { min: 0, max: 100_000, default: 0 } },
+        forever: { label: 'Until stopped' },
+        complete: { label: 'Task complete', evidence: 'activity state' },
+    } satisfies Record<FinishCondition['type'], { label: string } & Record<string, unknown>>,
+} as const;
+
+export type Finish = FinishCondition & { version?: typeof finishContract.version; anyOf?: FinishCondition[] };
+
 export type Requirement =
     | { type: 'level'; skill: TrainingSkill; level: number }
     | { type: 'quest'; task: string };
@@ -24,9 +42,12 @@ export type Requirement =
 type CheckboxOption = 'banking' | 'finishOnEssenceExhausted' | 'arravBlackArm' | 'rangedTraining' | 'tickManipulation';
 type ActivityOption = { id: CheckboxOption; type: 'checkbox'; label: string }
     | { id: 'arravPartner'; type: 'player'; label: string }
-    | { id: 'blockedRangedAmmo'; type: 'multiple'; label: string;
+    | { id: 'meleeStyle'; type: 'choice'; label: string; choices: readonly MeleeStylePreference[] }
+    | { id: 'blockedRangedAmmo' | 'allowedRangedAmmo'; type: 'multiple'; label: string;
         choices: readonly { value: string; label: string }[]; defaults: readonly string[] };
-export type ActivityOptions = Partial<Record<CheckboxOption, true>> & { arravPartner?: string; blockedRangedAmmo?: string[] };
+export type ActivityOptions = Partial<Record<CheckboxOption, true>> & {
+    arravPartner?: string; meleeStyle?: MeleeStylePreference; blockedRangedAmmo?: string[]; allowedRangedAmmo?: string[];
+};
 export type ActivitySettingsContract = {
     settingsVersion?: number;
     /** Each migration preserves behavior when moving from its key to the next settings version. */
@@ -44,6 +65,8 @@ const tickManipulationOptions = [
     { id: 'tickManipulation', type: 'checkbox', label: 'Use tick manipulation when chopping' },
 ] satisfies readonly ActivityOption[];
 
+const meleeStyleOption = { id: 'meleeStyle', type: 'choice', label: 'Melee style', choices: meleeStylePreferences } satisfies ActivityOption;
+
 type Activity = ActivitySettingsContract & {
     label: string;
     category: 'Quests' | 'Combat' | 'Thieving' | 'Runecraft' | 'Mining' | 'Fishing' | 'Smithing' | 'Agility' | 'Woodcutting' | 'Crafting' | 'Fletching' | 'Setup' | 'Legacy';
@@ -51,6 +74,7 @@ type Activity = ActivitySettingsContract & {
     script: string;
     selectors?: readonly { label: string; value: string }[];
     bankStockItem?: string;
+    bankStockIds?: readonly number[];
     finishModes?: readonly Finish['type'][];
     requirements?: Requirement[];
     trains?: readonly TrainingSkill[];
@@ -82,6 +106,7 @@ function sharkFishing(label: string, location: 'Catherby' | 'Fishing Guild', coo
         label, category: 'Fishing', usage: 'repeatable', script: 'fish-sharks.ts',
         trains: cook ? ['Fishing', 'Cooking'] : ['Fishing'],
         bankStockItem: cook ? 'cooked sharks' : 'raw sharks',
+        bankStockIds: [cook ? 385 : 383],
         selectors: [{ label: 'Location', value: location }, { label: 'Catch handling', value: cook ? 'Cook' : 'Keep raw' }],
         ...(requirements.length > 0 && { requirements }),
     };
@@ -97,7 +122,8 @@ const miningActivities = Object.fromEntries<Activity>(miningTasks.map(id => {
         label: mode === 'bank' ? `Mine and bank ${name.toLowerCase()}` : `Powermine ${name.toLowerCase()}`,
         category: 'Mining', usage: 'repeatable', script: 'mine-resources.ts', trains: ['Mining'],
         selectors: [{ label: 'Resource', value: name }, { label: 'Method', value: mode === 'bank' ? 'Bank the yield' : 'Powermine' }],
-        ...(mode === 'bank' && { bankStockItem: ores.has(resource) ? `${resource} ore` : name.toLowerCase() }),
+        ...(mode === 'bank' && { bankStockItem: ores.has(resource) ? `${resource} ore` : name.toLowerCase(),
+            bankStockIds: miningResources[resource].items }),
     } satisfies Activity];
 })) as Record<MiningTask, Activity>;
 
@@ -294,14 +320,17 @@ export const activityCatalog = {
         label: 'Train melee on cows', category: 'Combat', usage: 'repeatable', script: 'train-cows.ts',
         finishModes: ['minutes', 'level', 'melee-levels', 'forever'],
         requirements: [level('Hitpoints', 15)], trains: ['Attack', 'Strength', 'Defence'],
+        options: [meleeStyleOption],
     },
     'train-hill-giants': {
         label: 'Train combat on Hill Giants', category: 'Combat', usage: 'repeatable', script: 'train-hill-giants.ts',
         finishModes: ['minutes', 'level', 'melee-levels', 'forever'],
         requirements: [level('Hitpoints', 15)], trains: ['Attack', 'Strength', 'Defence', 'Ranged'],
         options: [
+            meleeStyleOption,
             { id: 'rangedTraining', type: 'checkbox', label: 'Use Ranged for timed or indefinite training' },
             { id: 'blockedRangedAmmo', type: 'multiple', label: 'Blocked ammo', choices: rangedAmmoChoices, defaults: defaultBlockedRangedAmmo },
+            { id: 'allowedRangedAmmo', type: 'multiple', label: 'Allowed ammo', choices: rangedAmmoChoices, defaults: [] },
         ],
     },
     'kill-chaos-druids': {
@@ -325,7 +354,7 @@ export const activityCatalog = {
     ...miningActivities,
     'smelt-mithril-falador': {
         label: 'Smelt mithril bars in Falador', category: 'Smithing', usage: 'repeatable',
-        script: 'smelt-mithril-falador.ts', bankStockItem: 'mithril bars', finishModes: ['bank-stock'],
+        script: 'smelt-mithril-falador.ts', bankStockItem: 'mithril bars', bankStockIds: [2359], finishModes: ['bank-stock'],
     },
     'fish-sharks': sharkFishing('Fish sharks', 'Catherby', false),
     'fish-sharks-cook': sharkFishing('Fish sharks and cook them', 'Catherby', true),
@@ -348,6 +377,10 @@ export function activityOptionsFor(task: ActivityId, values?: Readonly<Record<st
         const value = values?.[option.id];
         if (option.type === 'checkbox' && value === true) enabled[option.id] = true;
         if (option.type === 'player' && typeof value === 'string' && hostedBotName.test(value.trim())) enabled[option.id] = value.trim();
+        if (option.type === 'choice') {
+            const choice = meleeStylePreference(value);
+            if (choice) enabled[option.id] = choice;
+        }
         if (option.type === 'multiple' && Array.isArray(value)) {
             enabled[option.id] = option.choices.filter(choice => value.includes(choice.value)).map(choice => choice.value);
         }
@@ -365,7 +398,9 @@ export function parseActivityOptions(task: ActivityId, value: unknown): Activity
         if (!option) throw new Error(`Choose a valid option for this activity. "${id}" is unavailable.`);
         const valid = option.type === 'multiple'
             ? Array.isArray(enabled) && enabled.length <= option.choices.length &&
+                (option.id !== 'allowedRangedAmmo' || enabled.length > 0) &&
                 enabled.every(value => option.choices.some(choice => choice.value === value))
+            : option.type === 'choice' ? option.choices.some(choice => enabled === choice)
             : option.type === 'player' ? typeof enabled === 'string' && hostedBotName.test(enabled.trim()) : typeof enabled === 'boolean';
         if (!valid) {
             throw new Error(`Choose a valid option value for "${id}".`);

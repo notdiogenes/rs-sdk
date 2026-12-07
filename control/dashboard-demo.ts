@@ -58,6 +58,7 @@ type Task = Process & {
     recovery?: { since: string; resumeAt: number };
     finishedScript?: boolean;
     completion?: NonNullable<ControllerStatus['lastTask']>['completion'];
+    proof?: NonNullable<ControllerStatus['lastTask']>['proof'];
     bankTarget?: number;
     sharkStockLimit?: number;
     settled?: Promise<void>;
@@ -124,7 +125,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     let client: ManagedClient | undefined;
     let task: Task | undefined;
     let clientExit: Exit | null = null;
-    let taskExit: (Exit & { name: DemoTaskName; completion?: Task['completion']; updateId?: string; agentRun?: boolean }) | null = null;
+    let taskExit: (Exit & { name: DemoTaskName; completion?: Task['completion']; proof?: Task['proof']; updateId?: string; agentRun?: boolean }) | null = null;
     let busy = false;
     let taskStopped = false;
     let startingPlanTask = false;
@@ -179,17 +180,21 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                             if ((running.name === 'craft-body-runes' || running.name === 'craft-law-runes') && entry.kind === 'milestone' &&
                                 entry.name === 'runecraft-essence-exhausted' && entry.essence === 0 && entry.bankEssence === 0) {
                                 running.completion = 'essence-exhausted';
+                                running.proof = { runId: running.runId, at: Date.now(), observed: 0 };
                             }
                             if (running.bankTarget !== undefined && entry.kind === 'milestone' &&
                                 entry.name === 'mining-bank-target-confirmed' && entry.target === running.bankTarget &&
                                 Number.isSafeInteger(entry.banked) && entry.banked >= running.bankTarget) {
                                 running.completion = 'bank-stock';
+                                const items = Array.isArray(entry.items) ? entry.items : Number.isSafeInteger(entry.item) ? [entry.item] : undefined;
+                                running.proof = { runId: running.runId, at: Date.now(), observed: entry.banked, ...(items && { items }) };
                             }
                             if (running.sharkStockLimit !== undefined && entry.kind === 'milestone' &&
                                 entry.name === 'pickpocket-shark-stock-low' && entry.limit === running.sharkStockLimit &&
                                 Number.isSafeInteger(entry.banked) && entry.banked >= 0 && Number.isSafeInteger(entry.carried) &&
                                 entry.carried >= 0 && entry.banked + entry.carried <= running.sharkStockLimit) {
                                 running.completion = 'shark-stock-low';
+                                running.proof = { runId: running.runId, at: Date.now(), observed: entry.banked + entry.carried, items: [385] };
                             }
                             const label = taskActivityLabel(entry);
                             if (label && monitorEvents.at(-1)?.label !== label) {
@@ -478,7 +483,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             await readEvents;
             const checkpoint = running.update.state().checkpoint;
             const updateId = exitCode === 0 && checkpoint?.phase === 'accepted' ? checkpoint.id : undefined;
-            taskExit = { name, exitCode, at: new Date().toISOString(), completion: running.completion, updateId, agentRun: running.agentRun };
+            taskExit = { name, exitCode, at: new Date().toISOString(), completion: running.completion, proof: running.proof, updateId, agentRun: running.agentRun };
             if (task === running) task = undefined;
             event('task-exited', { exitCode });
             if (auditId) {
@@ -526,7 +531,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             task: task ? { name: task.name, startedAt: task.startedAt, stopping: Boolean(task.stopping), activity: task.activity, recovery: task.recovery,
                 agentRun: task.agentRun } : null,
             lastTask: taskExit && !taskStopped ? { name: taskExit.name, exitCode: taskExit.exitCode,
-                finishedAt: taskExit.at, completion: taskExit.completion, updateId: taskExit.updateId, agentRun: taskExit.agentRun } : null,
+                finishedAt: taskExit.at, completion: taskExit.completion, proof: taskExit.proof, updateId: taskExit.updateId, agentRun: taskExit.agentRun } : null,
         };
     }
 

@@ -3,8 +3,9 @@ import { Database } from 'bun:sqlite';
 import { join } from 'node:path';
 import type { BotWorldState } from '../sdk/types';
 import type { ControllerStatus } from './dashboard-activity';
-import { finished, nextWork, parsePlanRepeat, type ActivityRoutine, type PlanRepeat, type Step, type Work } from './dashboard-plan';
-import { activity, type ActivityId, type ActivityOptions } from './dashboard-task-catalog';
+import { finishConditionOf, finished, matchedFinish, nextWork, parsePlanRepeat, PlanConfigurationConflict,
+    type ActivityRoutine, type PlanRepeat, type Step, type Work } from './dashboard-plan';
+import { activity, finishContract, type ActivityId, type ActivityOptions, type FinishCondition } from './dashboard-task-catalog';
 import type { DashboardWorkerUpdates, WorkerRelease } from './dashboard-task-policy-contract';
 import type { ActiveTaskUpdate } from './dashboard-task-update';
 import type { MeleeGoal } from './melee-training';
@@ -22,7 +23,13 @@ export type Plan = {
     cycles?: number;
     repeatElapsedMs?: number;
     cycleWorked?: boolean;
-    lastFinished?: Pick<Step, 'task' | 'finish'>;
+    lastFinished?: PlanFinishRecord;
+    evidenceWait?: string;
+};
+
+export type PlanFinishRecord = {
+    task: ActivityId; finish: FinishCondition; stepIndex: number; planRevision: string; runId?: string;
+    observed?: number | string | Record<string, number>; items?: readonly number[]; source?: string; at: number;
 };
 
 export type PlanBackend = {
@@ -87,10 +94,13 @@ function sameStep(first: Step | undefined, second: Step | undefined) {
         (first.configurationVersion ?? 1) === (second.configurationVersion ?? 1);
 }
 
-const workSkill = (work: Work) => work.finish.type === 'level' ? work.finish.skill : undefined;
-const workMeleeGoal = (work: Work) => work.finish.type === 'melee-levels' ? work.finish : undefined;
-const workBankTarget = (work: Work) => work.finish.type === 'bank-stock' ? work.finish.quantity : undefined;
-const workSharkStockLimit = (work: Work) => work.finish.type === 'shark-stock-low' ? work.finish.quantity : undefined;
+const workSkill = (work: Work) => finishConditionOf(work.finish, 'level')?.skill;
+function workMeleeGoal(work: Work): MeleeGoal | undefined {
+    const goal = finishConditionOf(work.finish, 'melee-levels');
+    return goal && { type: goal.type, levels: goal.levels, style: work.options?.meleeStyle ?? goal.style ?? 'Balanced' };
+}
+const workBankTarget = (work: Work) => finishConditionOf(work.finish, 'bank-stock')?.quantity;
+const workSharkStockLimit = (work: Work) => finishConditionOf(work.finish, 'shark-stock-low')?.quantity;
 
 function sameLaunch(first: Work, second: Work) {
     const { finishOnEssenceExhausted: _firstFinishOption, ...firstOptions } = first.options ?? {};
@@ -101,13 +111,37 @@ function sameLaunch(first: Work, second: Work) {
         sameOptions(firstOptions, secondOptions);
 }
 
-function verifiedCompletion(work: Work, status: ControllerStatus) {
+function verifiedCompletion(work: Work, status: ControllerStatus, runId?: string) {
     const exit = status.lastTask;
-    if (status.task || exit?.name !== work.task || exit.exitCode !== 0) return false;
-    if (exit.completion === 'bank-stock') return work.finish.type === 'bank-stock';
-    if (exit.completion === 'shark-stock-low') return work.finish.type === 'shark-stock-low';
-    const finishOnEssenceExhausted = !work.inserted && work.task === 'craft-body-runes' && work.options?.finishOnEssenceExhausted;
-    return exit.completion === 'essence-exhausted' && (work.finish.type === 'essence-exhausted' || finishOnEssenceExhausted === true);
+    if (status.task || exit?.name !== work.task || exit.exitCode !== 0 || !exit.completion) return;
+    const condition = finishConditionOf(work.finish, exit.completion);
+    if (condition) {
+        const proof = exit.proof;
+        if (work.finish.version && !proof) return;
+        if (proof) {
+            if (runId && runId !== proof.runId || !Number.isSafeInteger(proof.observed) || proof.observed < 0) return;
+            if (condition.type === 'bank-stock') {
+                const expected = activity(work.task).bankStockIds;
+                if (proof.observed < condition.quantity || expected && (proof.items || work.finish.version) &&
+                    (expected.length !== proof.items?.length || !expected.every(item => proof.items?.includes(item)))) return;
+            }
+            if (condition.type === 'shark-stock-low' && (proof.observed > condition.quantity ||
+                proof.items?.length !== 1 || proof.items[0] !== 385)) return;
+            if (condition.type === 'essence-exhausted' && proof.observed !== 0) return;
+        }
+        return condition;
+    }
+    if (exit.completion === 'essence-exhausted' && !work.inserted && work.task === 'craft-body-runes' && work.options?.finishOnEssenceExhausted) {
+        return { type: 'essence-exhausted' } as const;
+    }
+}
+
+function worldFinishObserved(condition: FinishCondition, state: BotWorldState, elapsedMs: number) {
+    if (condition.type === 'minutes') return Math.floor(elapsedMs / 60_000);
+    if (condition.type === 'level') return state.skills.find(skill => skill.name === condition.skill)?.baseLevel;
+    if (condition.type === 'melee-levels') return Object.fromEntries(state.skills.flatMap(skill =>
+        Object.hasOwn(condition.levels, skill.name) ? [[skill.name, skill.baseLevel]] : []));
+    if (condition.type === 'complete') return 'complete';
 }
 
 function repeatGoalReached(plan: Plan, state: BotWorldState) {
@@ -127,7 +161,7 @@ function assignmentMatches(check: () => boolean) {
 }
 
 export function createPlanManager(directory: string, backendFor: (bot: string, signal: AbortSignal) => Promise<PlanBackend>,
-    updates?: Pick<DashboardWorkerUpdates, 'load' | 'current'>) {
+    updates?: Pick<DashboardWorkerUpdates, 'load' | 'current'>, reportFinish?: (record: PlanFinishRecord) => void) {
     const db = new Database(join(directory, 'activity-plans.sqlite'), { create: true });
     db.exec('CREATE TABLE IF NOT EXISTS activity_plan (bot TEXT PRIMARY KEY COLLATE NOCASE, data TEXT NOT NULL)');
     db.exec('CREATE TABLE IF NOT EXISTS activity_routine (name TEXT PRIMARY KEY COLLATE NOCASE, data TEXT NOT NULL)');
@@ -154,9 +188,14 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         save(plan);
     }
 
-    function advance(plan: Plan) {
+    function advance(plan: Plan, condition?: FinishCondition, evidence?: Pick<PlanFinishRecord, 'observed' | 'items' | 'runId' | 'at'>) {
         const completed = plan.steps[plan.index];
-        if (plan.repeat && completed) plan.lastFinished = { task: completed.task, finish: completed.finish };
+        const rule = condition && finishContract.conditions[condition.type];
+        const record = completed && {
+            task: completed.task, finish: condition ?? completed.finish, stepIndex: plan.index, planRevision: plan.revision,
+            source: rule && 'evidence' in rule ? rule.evidence : undefined,
+            at: Date.now(), ...evidence,
+        };
         let next = plan.index + 1;
         if (plan.repeat && next === plan.steps.length) {
             if (!plan.cycleWorked) {
@@ -169,7 +208,25 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         plan.index = next;
         plan.elapsedMs = 0;
         plan.work = undefined;
+        plan.evidenceWait = undefined;
+        plan.lastFinished = record;
         saveRevision(plan);
+        if (record?.runId && reportFinish) {
+            try { reportFinish(record); } catch (error) { console.error('Could not audit a completed plan step.', error); }
+        }
+    }
+
+    function advanceOnExit(plan: Plan, work: Work, status: ControllerStatus, runId?: string) {
+        const condition = verifiedCompletion(work, status, runId);
+        if (!condition) return false;
+        advance(plan, condition, status.lastTask?.proof);
+        return true;
+    }
+
+    function setEvidenceWait(plan: Plan, message?: string) {
+        if (plan.evidenceWait === message) return;
+        plan.evidenceWait = message;
+        save(plan);
     }
 
     const active = (bot: string) => jobs.has(bot.toLowerCase()) || get(bot)?.status === 'running';
@@ -418,11 +475,15 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                     signal.throwIfAborted();
                     // A plan edit can arrive while a new revision is loading.
                     if (step !== plan.steps[plan.index]) continue;
+                    if (step.finish.version && release && release.value.finishRulesVersion !== step.finish.version) {
+                        throw new PlanConfigurationConflict('The activity release does not support this finish rule version. Review Activity updates.');
+                    }
                     work = (release?.value.nextWork ?? nextWork)(step, state, plan.elapsedMs);
                     missingSince = 0;
                 } catch (error) {
                     signal.throwIfAborted();
                     if (error instanceof Error && error.name === 'PlanConfigurationConflict') throw error;
+                    setEvidenceWait(plan, 'Waiting for evidence from the game client.');
                     missingSince ||= Date.now();
                     if (Date.now() - missingSince > 20_000) throw error;
                     await Bun.sleep(interval);
@@ -431,9 +492,12 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                 }
                 if (!work) {
                     nextLaunch = undefined;
-                    advance(plan);
+                    const requested = { task: step.task, finish: step.finish, inserted: false };
+                    const condition = matchedFinish(requested, state, plan.elapsedMs);
+                    advance(plan, condition, condition && { at: Date.now(), observed: worldFinishObserved(condition, state, plan.elapsedMs) });
                     continue;
                 }
+                setEvidenceWait(plan);
                 plan.work = work;
                 save(plan);
                 signal.throwIfAborted();
@@ -441,6 +505,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                 const launchedWork = { ...work };
                 const launchedRelease = release;
                 await backend.start(work.task, workSkill(work), workBankTarget(work), work.options, release, workMeleeGoal(work), workSharkStockLimit(work));
+                const runId = backend.activeUpdate?.()?.runId;
                 nextLaunch = undefined;
                 owned = true;
                 if (plan.repeat && !plan.cycleWorked) {
@@ -466,6 +531,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                     const revised = plan.steps[plan.index];
                     if (!revised) break;
                     if (!snapshot?.player) {
+                        setEvidenceWait(plan, 'Waiting for fresh game state to verify the finish condition.');
                         cancelSupersededRuntimeMove(job);
                         const pending = job.pending;
                         if (pending?.kind === 'command' && pending.signal.aborted && !checkpointClosing(job)) cancelPending(job);
@@ -475,8 +541,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                             const applied = await applyPending(job, backend, status);
                             if (applied) {
                                 if (applied.kind === 'command') command = applied;
-                                if (verifiedCompletion(work, backend.status())) advance(plan);
-                                else nextLaunch = { release: launchedRelease };
+                                if (!advanceOnExit(plan, work, backend.status(), runId)) nextLaunch = { release: launchedRelease };
                                 break;
                             }
                         }
@@ -493,6 +558,9 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                             updatedRelease = await updates?.load();
                             signal.throwIfAborted();
                             if (revised !== plan.steps[plan.index]) continue;
+                            if (revised.finish.version && updatedRelease && updatedRelease.value.finishRulesVersion !== revised.finish.version) {
+                                throw new PlanConfigurationConflict('The activity release does not support this finish rule version. Review Activity updates.');
+                            }
                             replacement = (updatedRelease?.value.nextWork ?? nextWork)(revised, state, plan.elapsedMs);
                             missingEditSince = 0;
                         } catch (error) {
@@ -504,18 +572,21 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                             continue;
                         }
                         if (!replacement) {
-                            advance(plan);
+                            const requested = { task: revised.task, finish: revised.finish, inserted: false };
+                            const condition = matchedFinish(requested, state, plan.elapsedMs);
+                            advance(plan, condition, condition && { at: now, observed: worldFinishObserved(condition, state, plan.elapsedMs),
+                                ...(work.task === revised.task && { runId }) });
                             break;
                         }
                         if (!sameLaunch(launchedWork, replacement)) break;
-                        if (work.finish.type !== 'minutes' || work.inserted) previous = now;
+                        if (!finishConditionOf(work.finish, 'minutes') || work.inserted) previous = now;
                         step = revised;
                         work = replacement;
                         release = updatedRelease;
                         plan.work = work;
                         save(plan);
                     }
-                    const timedStep = !work.inserted && work.finish.type === 'minutes';
+                    const timedStep = !work.inserted && !!finishConditionOf(work.finish, 'minutes');
                     const timedRepeat = plan.repeat?.type === 'minutes';
                     if (status.task && !status.task.stopping && (timedStep || timedRepeat)) {
                         // Only charge intervals bounded by live game snapshots from this run.
@@ -530,39 +601,42 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                         completionReason = repeatDone;
                         break;
                     }
-                    let done = false;
+                    let done: FinishCondition | undefined;
                     try {
-                        done = (release?.value.finished ?? finished)(work, state, plan.elapsedMs);
+                        if ((release?.value.finished ?? finished)(work, state, plan.elapsedMs)) {
+                            done = matchedFinish(work, state, plan.elapsedMs) ?? work.finish;
+                        }
                         missingFinishSince = 0;
                     } catch (error) {
                         missingFinishSince ||= now;
+                        setEvidenceWait(plan, 'Waiting for evidence to verify the finish condition.');
                         if (now - missingFinishSince > 20_000) throw error;
                     }
-                    if (done && (work.finish.type !== 'complete' || !status.task)) {
-                        if (!work.inserted) advance(plan);
+                    if (done && (done.type !== 'complete' || !status.task) &&
+                        (!work.finish.version || !status.task || !backend.safeForUpdate || backend.safeForUpdate())) {
+                        if (!work.inserted) advance(plan, done, { at: now, runId, observed: worldFinishObserved(done, state, plan.elapsedMs) });
                         break;
                     }
-                    if (job.pending?.kind === 'runtime' && verifiedCompletion(work, status)) {
-                        advance(plan);
+                    if (status.task && !missingFinishSince) setEvidenceWait(plan, done ? 'Waiting for a safe handoff.' : undefined);
+                    if (job.pending?.kind === 'runtime' && advanceOnExit(plan, work, status, runId)) {
                         break;
                     }
                     const applied = await applyPending(job, backend, status);
                     if (applied) {
                         if (applied.kind === 'command') command = applied;
-                        if (applied.kind !== 'release' && verifiedCompletion(work, backend.status())) advance(plan);
-                        else nextLaunch = { release: applied.kind === 'release' ? applied.release : launchedRelease };
+                        if (applied.kind === 'release' || !advanceOnExit(plan, work, backend.status(), runId)) {
+                            nextLaunch = { release: applied.kind === 'release' ? applied.release : launchedRelease };
+                        }
                         break;
                     }
                     if (!status.task) {
                         const exit = status.lastTask;
-                        if (verifiedCompletion(work, status)) {
-                            advance(plan);
-                            break;
-                        }
+                        if (advanceOnExit(plan, work, status, runId)) break;
                         if (exit?.name === work.task && exit.exitCode !== 0) {
                             throw new Error(`${(release?.value.activity ?? activity)(work.task).label} exited with code ${exit.exitCode}.`);
                         }
                         endedAt ||= now;
+                        setEvidenceWait(plan, 'Waiting for the activity to report verified completion.');
                         if (now - endedAt > 7500) {
                             throw new Error(`${(release?.value.activity ?? activity)(work.task).label} exited before the finish condition was verified.`);
                         }
@@ -590,6 +664,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                 if (completionReason) break;
             }
             plan.status = 'complete';
+            plan.evidenceWait = undefined;
             plan.message = completionReason ?? repeatGoalReached(plan, state);
             saveRevision(plan);
             returningCommand?.resolve();
@@ -600,8 +675,9 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                 // A concurrent pause must drain the exact stop already in
                 // progress before considering the ordinary stop path.
                 const result = await moving.stopped;
-                if (signal.aborted && result.ok && plan.index === moving.index &&
-                    plan.work && backend && verifiedCompletion(plan.work, backend.status())) advance(plan);
+                if (signal.aborted && result.ok && plan.index === moving.index && plan.work && backend) {
+                    advanceOnExit(plan, plan.work, backend.status(), moving.runId);
+                }
             }
             cancelPending(job);
             if (!job.agentHandoff && owned && backend?.status().task) {
@@ -614,6 +690,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                 }
             }
             plan.status = signal.aborted ? 'paused' : 'blocked';
+            plan.evidenceWait = undefined;
             plan.message = signal.aborted ? undefined : error instanceof Error ? error.message : 'The plan stopped unexpectedly.';
             saveRevision(plan);
         }
@@ -777,7 +854,8 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         }
     }
 
-    return { get, list, listRoutines, saveRoutine, active, activeUpdate, requestUpdate, requestRuntimeMove, cancelUpdate, start, resume, update, pause, handoffToAgent, clear, queueMining, restore,
+    return { get, list, listRoutines, saveRoutine, finishRulesVersion: () => finishContract.version,
+        active, activeUpdate, requestUpdate, requestRuntimeMove, cancelUpdate, start, resume, update, pause, handoffToAgent, clear, queueMining, restore,
         runCommand, checkCommand: (bot: string) => { commandRun(bot); },
         supportsCompletedRemoval: true as const, supportsFinishOnEssenceExhausted: true as const, close: () => db.close() };
 }

@@ -338,22 +338,27 @@ then **Register existing bot**. Select its runtime group there too. Fleet Desk
 saves the profile and assignment and leaves the account offline. Open its
 card to assign an activity plan when ready.
 
-Choose an activity family in the plan editor, then select the resource, target,
+Choose an activity family from the plan editor sidebar, then select the resource, target,
 or method for that step. For example, choose **Mining**, **Iron**, and the
 banking method, then set a bank total of 250. The target includes iron ore
 already in the bank. Fishing can target raw sharks or cooked sharks according
 to the catch handling selected. Each step offers its supported finish conditions.
 
-For one melee step with several minimum levels, select **Combat → Train melee on cows → Melee level targets**.
-The editor starts at Attack 50, Strength 50, Defence 50 and Hitpoints 60. Change or clear individual
-levels as needed. The step finishes after every specified **base level** is reached. Balanced
+For one melee step with several minimum levels, select **Combat**, choose the training activity, and set
+the finish condition to **Skill level**. The editor starts at Attack 50, Strength 50, Defence 50 and
+Hitpoints 60. Change or clear individual levels as needed. The step finishes after every specified
+**base level** is reached. **Melee style** is a training setting for level, timed and indefinite steps. Balanced
 prioritizes the lowest-XP unfinished melee skill. A preferred Accurate, Aggressive or Defensive
 style prioritizes its skill while it still needs training. Controlled prefers shared melee XP when
 available. If only Hitpoints remains, the bot continues melee combat and can exceed the other minimums.
 The usual food and low-health recovery checks still use current HP.
 
-The corresponding finish object is `{"type":"melee-levels","levels":{"Attack":50,"Strength":50,"Defence":50,"Hitpoints":60},"style":"Balanced"}`.
-Standalone cow training accepts the same JSON in `RS_ACTIVITY_MELEE_GOAL`.
+For a Ranged activity, choose **Ranged** as the combat method and select an ammo policy. **Auto-select compatible ammo**
+uses the activity's default blocks. Add or remove blocked types as needed. **Use only selected ammo** requires at least
+one allowed type. These controls are available across the method's supported finish conditions.
+
+The versioned melee finish object is `{"version":1,"type":"melee-levels","levels":{"Attack":50,"Strength":50,"Defence":50,"Hitpoints":60}}`.
+Choose an optional preference using `options.meleeStyle`, for example `"Defensive"`.
 
 Plans are ordered. Quests finish when the live journal confirms completion.
 Toolkit quest ports carry an **Unverified** tag in the quest picker and on plan
@@ -380,8 +385,10 @@ After a service restart, an active plan reconnects and checks live state before
 continuing. A blocked plan shows why it stopped and can be resumed. Open
 **View plan** and choose **Edit plan** to change a saved plan while it runs.
 Edits to upcoming activities preserve the current task and credited time.
-For **Craft Body runes**, select **Also finish when rune essence runs out** to
-allow the step to finish early when the bank and backpack contain no essence.
+Use **Add alternate finish** to choose another supported condition. The step advances when any
+selected finish is verified. For example, with **Craft Body runes**, choose **Time spent** and add
+**Rune essence runs out** to finish early when both the bank and backpack contain no essence.
+The versioned rule uses `{"version":1,"type":"minutes","minutes":30,"anyOf":[{"type":"essence-exhausted"}]}`.
 Use **Repeat** above the steps to run once, until stopped, or until a cycle
 count, active duration, or skill level is reached. Give each activity a finish
 condition in a repeating plan. Use **Save as routine** to name a draft and

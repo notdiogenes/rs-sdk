@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { dashboardAuditInsights } from './dashboard-audit-insights';
 import { auditDay, auditKinds, auditRetentionDays, safeAuditName } from './dashboard-audit-schema';
+import type { PlanFinishRecord } from './dashboard-plan-runner';
 
 export { auditRetentionDays } from './dashboard-audit-schema';
 
@@ -194,7 +195,27 @@ export function dashboardAudit(directory: string, clock = Date.now) {
         active.delete(id);
     });
 
-    return { begin, append, finish, prune, close: () => db.close() };
+    const appendPlanFinish = db.transaction((record: PlanFinishRecord) => {
+        const id = record.runId;
+        if (!id) return;
+        const data: AuditEvent = { kind: 'milestone', name: 'plan-step-finished', condition: record.finish.type,
+            target: record.finish, observed: record.observed, evidenceSource: record.source, observedAt: record.at,
+            items: record.items, stepIndex: record.stepIndex, planRevision: record.planRevision };
+        const previous = db.query('SELECT 1 FROM audit_events WHERE run_id = ? AND name = ?').get(id, data.name);
+        if (previous) return;
+        if (active.has(id)) append(id, data);
+        else if (db.query('SELECT 1 FROM audit_runs WHERE id = ?').get(id)) {
+            const last = db.query<{ phase: string }, [string]>('SELECT phase FROM audit_events WHERE run_id = ? ORDER BY id DESC LIMIT 1').get(id);
+            insert.run(id, clock(), last?.phase ?? 'startup', data.kind, data.name, encode(data, []));
+            count.run(id);
+        }
+    });
+
+    function recordPlanFinish(record: PlanFinishRecord) {
+        appendPlanFinish(record);
+    }
+
+    return { begin, append, finish, recordPlanFinish, prune, close: () => db.close() };
 }
 
 export type DashboardAudit = ReturnType<typeof dashboardAudit>;

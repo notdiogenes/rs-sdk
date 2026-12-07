@@ -8,7 +8,7 @@ import { pickUpCombatProjectile, scanCombatProjectiles } from '../combat-project
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { meleeEquipmentUpgrades, rangedEquipment, rangedTrainingStyle, stackableLoot } from '../melee-equipment';
 import { meleeFood } from '../melee-food';
-import { meleeGoalMet, meleeSkills, meleeTrainingStyle, parseMeleeGoal, type MeleeGoal } from '../melee-training';
+import { meleeGoalMet, meleeSkills, meleeStylePreference, meleeTrainingStyle, parseMeleeGoal, type MeleeGoal } from '../melee-training';
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
 const trainingBank = { ...bankLocations.west, level: 0 };
@@ -45,8 +45,10 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
     const { sdk, bot } = context;
     await sdk.waitForReady();
     const equipment = meleeEquipmentUpgrades(context, rangedTraining);
+    const preference = meleeStylePreference(process.env.RS_ACTIVITY_MELEE_STYLE);
     const ranged = rangedTraining ? rangedEquipment(context, process.env.RS_ACTIVITY_BLOCKED_RANGED_AMMO
-        ? JSON.parse(process.env.RS_ACTIVITY_BLOCKED_RANGED_AMMO) : undefined) : undefined;
+        ? JSON.parse(process.env.RS_ACTIVITY_BLOCKED_RANGED_AMMO) : undefined,
+        process.env.RS_ACTIVITY_ALLOWED_RANGED_AMMO ? JSON.parse(process.env.RS_ACTIVITY_ALLOWED_RANGED_AMMO) : undefined) : undefined;
     const food = meleeFood(context);
     const count = (id: number) => countItems(sdk.getInventory(), id);
     const player = () => {
@@ -445,9 +447,9 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
             await equipBest();
             const state = sdk.getState()!;
             const focus = meleeSkills.find(skill => skill === process.env.RS_ACTIVITY_SKILL);
+            const trainingGoal = goal ?? { ...defaultGoal, ...(focus && { levels: { [focus]: 99 } }), style: preference ?? defaultGoal.style };
             const style = ranged ? rangedTrainingStyle(state.combatStyle)
-                : meleeTrainingStyle(goal ?? (focus ? { ...defaultGoal, levels: { [focus]: 99 } } : defaultGoal),
-                    state.skills, state.combatStyle);
+                : meleeTrainingStyle(trainingGoal, state.skills, state.combatStyle);
             if (!style || (ranged && !ranged.projectile())) throw new Error('No equipped Ranged weapon with compatible ammunition.');
             if (style.index !== state.combatStyle?.currentStyle) {
                 phase('hill-giant-style', `Selecting the ${style.type.toLowerCase()} ${ranged ? 'Ranged' : 'melee'} style`);

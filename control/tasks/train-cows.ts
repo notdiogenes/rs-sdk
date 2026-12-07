@@ -3,7 +3,7 @@ import { withExecutionDeadline } from '../../sdk/execution-context';
 import { runScript, type ScriptContext } from '../../sdk/runner';
 import { readFileSync } from 'node:fs';
 import { reportTaskActivity } from '../dashboard-task-activity';
-import { meleeGoalMet, meleeSkills as melee, meleeTargetSkills, meleeTrainingStyle, parseMeleeGoal, type MeleeGoal } from '../melee-training';
+import { meleeGoalMet, meleeSkills as melee, meleeStylePreference, meleeTargetSkills, meleeTrainingStyle, parseMeleeGoal, type MeleeGoal } from '../melee-training';
 import type { GroundItem, NearbyNpc } from '../../sdk/types';
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
@@ -37,6 +37,9 @@ function isStackable(name: string, count: number) {
 
 export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCheckpoint,
     goal: MeleeGoal | undefined = process.env.RS_ACTIVITY_MELEE_GOAL ? parseMeleeGoal(JSON.parse(process.env.RS_ACTIVITY_MELEE_GOAL)) : undefined) {
+    const preference = meleeStylePreference(process.env.RS_ACTIVITY_MELEE_STYLE);
+    const trainingGoal: MeleeGoal | undefined = goal ?? (preference ? { type: 'melee-levels', style: preference,
+        levels: focus ? { [focus]: 99 } : {} } : undefined);
     let current = '';
     const phase = (name: string) => {
         if (!auditEnabled || current === name) return;
@@ -232,12 +235,12 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
         if (goalReached()) return;
         const state = sdk.getState();
         const combat = state?.combatStyle;
-        const legacySkill = goal ? undefined : before.find(s => s.name === focus) ??
+        const legacySkill = trainingGoal ? undefined : before.find(s => s.name === focus) ??
             before.filter(s => s.baseLevel < 99).sort((a, b) => a.experience - b.experience)[0] ?? before[0];
-        const style = goal ? meleeTrainingStyle(goal, state?.skills ?? [], combat)
+        const style = trainingGoal ? meleeTrainingStyle(trainingGoal, state?.skills ?? [], combat)
             : combat?.styles.find(s => legacySkill && s.trainsSkills.includes(legacySkill.name));
         if (!style) throw new Error('No combat style for ' + legacySkill?.name);
-        const training = goal ? style.trainsSkills.join('/') : legacySkill?.name;
+        const training = trainingGoal ? style.trainsSkills.join('/') : legacySkill?.name;
         if (combat?.currentStyle !== style.index) {
             phase('combat-style');
             reportTaskActivity(/^(accurate|aggressive|controlled|defensive)$/i.test(style.type)

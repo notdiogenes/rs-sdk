@@ -538,13 +538,14 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     </div>
     <button type="button" id="register-bot-open" aria-haspopup="dialog" aria-controls="register-bot-dialog" hidden>Register existing bot</button>
     <p id="plan-error" role="status" aria-live="polite"></p>
+    <p id="plan-evidence" class="plan-step-summary" hidden></p>
     <div id="plan-review-settings" hidden></div>
     <div id="plan-repeat" hidden></div>
     <div class="plan-editor"><ol id="plan-steps" aria-label="Activity steps"></ol><div id="plan-step-details"></div></div>
   </div>
   <div class="plan-toolbar">
     <p id="plan-edit-status" role="status" aria-live="polite" aria-atomic="true"></p>
-    <button type="button" id="plan-add" aria-haspopup="dialog" aria-controls="plan-picker-dialog">Add activity</button>
+    <button type="button" id="plan-add">Add activity</button>
     <button type="button" id="plan-copy" aria-haspopup="dialog" aria-controls="plan-copy-dialog" hidden>Copy from bot</button>
     <button type="button" id="plan-load-routine" aria-haspopup="dialog" aria-controls="plan-copy-dialog" hidden>Load routine</button>
     <button type="button" id="plan-save-routine" aria-haspopup="dialog" aria-controls="plan-routine-dialog" hidden>Save as routine</button>
@@ -556,15 +557,6 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
       <button type="submit" id="plan-save">Start plan</button>
     </div>
   </div>
-</form></dialog>
-<dialog id="plan-picker-dialog" aria-labelledby="plan-picker-title"><form class="dialog-body">
-  <div class="dialog-header"><h2 id="plan-picker-title">Add activity</h2></div>
-  <p id="plan-picker-position"></p>
-  <label>Search activities <input id="plan-picker-search" type="search" autocomplete="off" autofocus></label>
-  <label>Activity <select id="plan-picker-options" size="8" required></select></label>
-  <p id="plan-picker-status" role="status"></p>
-  <div class="dialog-actions"><button type="button" id="plan-picker-cancel">Cancel</button>
-    <button type="submit" id="plan-picker-submit" disabled>Add activity</button></div>
 </form></dialog>
 <dialog id="plan-copy-dialog" aria-labelledby="plan-copy-title"><form class="dialog-body">
   <div class="dialog-header"><h2 id="plan-copy-title">Copy activity plan</h2></div>

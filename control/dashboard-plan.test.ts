@@ -427,6 +427,40 @@ test('the plan API saves named routines and rejects repeat plans with an indefin
     }] });
 });
 
+test('versioned finish rules preserve legacy options and validate alternate conditions against the training method', () => {
+    const [runes] = parseSteps([{ task: 'craft-body-runes', finish: { type: 'minutes', minutes: 30, version: 1 },
+        options: { finishOnEssenceExhausted: true } }]);
+    expect(runes?.finish).toEqual({ type: 'minutes', minutes: 30, version: 1, anyOf: [{ type: 'essence-exhausted' }] });
+    expect(runes?.options).toBeUndefined();
+    const [melee] = parseSteps([{ task: 'train-cows', finish: { type: 'melee-levels', version: 1,
+        levels: { Attack: 50, Hitpoints: 45 }, style: 'Aggressive', anyOf: [{ type: 'minutes', minutes: 30 }] } }]);
+    expect(melee?.options).toEqual({ meleeStyle: 'Aggressive' });
+    expect(melee?.finish).toEqual({ type: 'melee-levels', version: 1, levels: { Attack: 50, Hitpoints: 45 }, anyOf: [{ type: 'minutes', minutes: 30 }] });
+    const work = nextWork(melee!, world(70, 80))!;
+    expect(finished(work, world(70, 80), 30 * 60_000)).toBe(true);
+    expect(() => parseSteps([{ task: 'train-hill-giants', options: { rangedTraining: true, allowedRangedAmmo: [] },
+        finish: { type: 'forever', version: 1 } }])).toThrow('allowedRangedAmmo');
+    expect(() => parseSteps([{ task: 'train-hill-giants', options: { rangedTraining: true, allowedRangedAmmo: ['bronze-arrow'] },
+        finish: { type: 'level', version: 1, skill: 'Attack', level: 50 } }])).toThrow('selected training method');
+    expect(() => parseSteps([{ task: 'craft-body-runes', finish: { type: 'minutes', version: 1, minutes: 30,
+        anyOf: [{ type: 'minutes', minutes: 45 }] } }])).toThrow('each finish condition once');
+    expect(parseSteps([{ task: 'pickpocket-heroes', finish: { type: 'shark-stock-low', version: 1, quantity: 4 } }])[0]?.finish)
+        .toEqual({ type: 'shark-stock-low', version: 1, quantity: 4 });
+});
+
+test('the plan API advertises the shared finish contract only when its runtime supports that version', async () => {
+    const runtime = {
+        botProfile: async () => ({ name: 'Bot' }), botRoster: {}, plans: { get: () => null },
+        demo: { allowed: async () => true }, sessions: { authenticate: async () => undefined },
+    } as unknown as DashboardWorkerApiRuntime;
+    const request = (body?: object) => handleWorkerRequest(new Request('https://fleet.test/bots/activity?view=plan&bot=Bot',
+        body && { method: 'POST', body: JSON.stringify(body) }), runtime);
+    expect((await (await request()).json()).finishContract).toBeUndefined();
+    expect((await request({ action: 'start', steps: [{ task: 'train-cows', finish: { type: 'minutes', minutes: 30, version: 1 } }] })).status).toBe(503);
+    runtime.plans.finishRulesVersion = () => 1;
+    expect((await (await request()).json()).finishContract).toMatchObject({ version: 1, conditions: { minutes: { minutes: { min: 1 } } } });
+});
+
 test('an empty runecrafting bank closes cleanly without needing a talisman', async () => {
     const game = world(80, 99);
     game.inventory = [];

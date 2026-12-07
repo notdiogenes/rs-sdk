@@ -5,11 +5,16 @@ export const meleeTargetSkills = [...meleeSkills, 'Hitpoints'] as const;
 export const meleeStylePreferences = ['Balanced', 'Accurate', 'Aggressive', 'Defensive', 'Controlled'] as const;
 type MeleeSkill = typeof meleeSkills[number];
 type TargetSkill = typeof meleeTargetSkills[number];
-export type MeleeGoal = {
+export type MeleeStylePreference = typeof meleeStylePreferences[number];
+export type MeleeLevels = {
     type: 'melee-levels';
     levels: Partial<Record<TargetSkill, number>>;
-    style: typeof meleeStylePreferences[number];
 };
+export type MeleeGoal = MeleeLevels & { style: MeleeStylePreference };
+
+export function meleeStylePreference(value: unknown) {
+    return meleeStylePreferences.find(option => option === value);
+}
 
 export function parseMeleeGoal(value: unknown): MeleeGoal {
     if (!value || typeof value !== 'object' || !('type' in value) || value.type !== 'melee-levels' ||
@@ -29,7 +34,7 @@ export function parseMeleeGoal(value: unknown): MeleeGoal {
         }
         levels[skill] = level;
     }
-    const style = 'style' in value ? meleeStylePreferences.find(option => option === value.style) : 'Balanced';
+    const style = 'style' in value ? meleeStylePreference(value.style) : 'Balanced';
     if (!style) throw new Error('Choose a supported melee style preference.');
     return { type: 'melee-levels', levels, style };
 }
@@ -40,12 +45,12 @@ function stat(skills: readonly SkillState[], name: TargetSkill) {
     return data;
 }
 
-function belowTarget(goal: MeleeGoal, skills: readonly SkillState[], name: TargetSkill) {
+function belowTarget(goal: MeleeLevels, skills: readonly SkillState[], name: TargetSkill) {
     const target = goal.levels[name];
     return target !== undefined && stat(skills, name).baseLevel < target;
 }
 
-export function meleeGoalMet(goal: MeleeGoal, skills: readonly SkillState[]) {
+export function meleeGoalMet(goal: MeleeLevels, skills: readonly SkillState[]) {
     return !meleeTargetSkills.some(skill => belowTarget(goal, skills, skill));
 }
 

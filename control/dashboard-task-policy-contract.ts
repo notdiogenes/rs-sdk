@@ -7,6 +7,7 @@ export const workerPolicyVersion = 4;
 
 export type DashboardTaskPolicy = {
     workerPolicyVersion: typeof workerPolicyVersion;
+    finishRulesVersion?: number;
     activity: typeof activity;
     activityIds: typeof activityIds;
     isActivity: typeof isActivity;

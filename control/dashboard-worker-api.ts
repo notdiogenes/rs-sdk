@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { checkStepCompatibility, parsePlanRepeat, parseSteps, type ActivityRoutine, type Step } from './dashboard-plan';
 import { handleActivityUpdates, type ActivityUpdateSource, type StandaloneUpdates } from './dashboard-activity-updates';
-import { planCatalog, trainingSkills } from './dashboard-task-catalog';
+import { finishContract, planCatalog, trainingSkills } from './dashboard-task-catalog';
 import type { dashboardDemo } from './dashboard-demo';
 import type { dashboardRuntimeGroups, RuntimeGroup } from './dashboard-runtime-groups';
 import type { dashboardDiagnostics } from './dashboard-diagnostics';
@@ -37,6 +37,7 @@ export type DashboardWorkerApiRuntime = {
         'activeUpdate' | 'requestUpdate' | 'cancelUpdate'> &
         Partial<Pick<ReturnType<typeof createPlanManager>, 'clear' | 'saveRoutine' | 'supportsCompletedRemoval' | 'supportsFinishOnEssenceExhausted'>>> & {
             listRoutines?(): Awaitable<ActivityRoutine[] | undefined>;
+            finishRulesVersion?(): Awaitable<number | undefined>;
         };
     controlMode?: {
         current(bot: string): Awaitable<ControlMode>;
@@ -210,8 +211,10 @@ async function handlePlan(request: Request, name: string | null, session: string
         const profile = name === null ? null : await botProfile(name);
         if (name !== null && !profile) return reply({ error: 'Bot profile not found.' }, 404);
         const routines = await plans.listRoutines?.();
+        const sharedFinish = await plans.finishRulesVersion?.() === finishContract.version;
         const catalog = planCatalog.map(entry => ({ ...entry,
-            options: canFinishOnEssenceExhausted ? entry.options : entry.options?.filter(option => option.id !== 'finishOnEssenceExhausted'),
+            options: entry.options?.filter(option => (canFinishOnEssenceExhausted || option.id !== 'finishOnEssenceExhausted') &&
+                (sharedFinish || option.id !== 'meleeStyle' && option.id !== 'allowedRangedAmmo')),
             finishModes: routines ? entry.finishModes : entry.finishModes.filter(mode => mode !== 'shark-stock-low'),
         }));
         const plan = profile && await plans.get(profile.name);
@@ -219,7 +222,7 @@ async function handlePlan(request: Request, name: string | null, session: string
         let sharkBank: { count: number; at: number } | undefined;
         if (observed?.bank?.items) sharkBank = { count: observed.bank.items.find(item => item.id === 385)?.count ?? 0, at: observed.bank.at };
         const mode = profile && await controlMode?.current(profile.name);
-        return reply({ catalog, skills: trainingSkills, plan, routines, sharkBank,
+        return reply({ catalog, skills: trainingSkills, plan, routines, sharkBank, finishContract: sharedFinish ? finishContract : undefined,
             observed: observed && { levels: observed.skills?.levels, quests: observed.journal?.progress },
             canRemoveCompleted, canRegisterExisting, canFinishOnEssenceExhausted, canClearPlan: typeof plans.clear === 'function',
             manualControl: mode ? mode !== 'managed' : undefined, controlMode: mode ?? undefined,
@@ -228,6 +231,11 @@ async function handlePlan(request: Request, name: string | null, session: string
     if (request.method !== 'POST') return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET, POST' } });
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== 'object') return reply({ error: 'Invalid activity plan.' }, 400);
+    if (Array.isArray(body.steps) && body.steps.some((step: Partial<Step> | null) => step?.finish?.version !== undefined ||
+        step?.finish?.anyOf !== undefined || step?.options?.meleeStyle !== undefined || step?.options?.allowedRangedAmmo !== undefined) &&
+        await plans.finishRulesVersion?.() !== finishContract.version) {
+        return reply({ error: 'Restart the Fleet Desk runtime to enable the shared finish rules.' }, 503);
+    }
     if (!canFinishOnEssenceExhausted && Array.isArray(body.steps) &&
         body.steps.some((step: Partial<Step> | null) => step?.options?.finishOnEssenceExhausted === true)) {
         return reply({ error: 'Restart the Fleet Desk worker from Updates to enable finishing on essence exhaustion.' }, 503);

@@ -198,7 +198,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         const banked = bank.items.filter(item => products.includes(item.id)).reduce((sum, item) => sum + item.count, 0);
         remaining = Math.max(0, bankTarget - banked);
         if (remaining) auditEvent('milestone', 'mining-bank-target-progress', { resource, banked, target: bankTarget, remaining });
-        else reportBankStockTarget(banked, bankTarget, { resource, remaining });
+        else reportBankStockTarget(banked, bankTarget, { resource, items: products, remaining });
         return remaining === 0;
     }
 

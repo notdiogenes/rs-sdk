@@ -18,6 +18,12 @@ export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNull
         plans: {
             get: bot => call('plan', bot),
             list: () => call('listPlans'),
+            async finishRulesVersion() {
+                try { return await call('planFinishRulesVersion'); }
+                catch (error) {
+                    if (!(error instanceof Error) || error.message !== 'Incompatible Fleet Desk runtime operation.') throw error;
+                }
+            },
             async listRoutines() {
                 try { return await call('listActivityRoutines'); }
                 catch (error) {

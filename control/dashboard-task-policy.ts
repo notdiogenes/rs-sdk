@@ -1,16 +1,19 @@
 import { checkStepCompatibility, finished, nextWork } from './dashboard-plan';
-import { activity, activityIds, isActivity, type ActivityOptions } from './dashboard-task-catalog';
+import { activity, activityIds, finishContract, isActivity, type ActivityOptions } from './dashboard-task-catalog';
 import type { MeleeGoal } from './melee-training';
 
 export { workerPolicyVersion } from './dashboard-task-policy-contract';
 export { activity, activityIds, isActivity, checkStepCompatibility, finished, nextWork };
+export const finishRulesVersion = finishContract.version;
 
 export function taskEnvironment(skill?: string, bankTarget?: number, options?: ActivityOptions, meleeGoal?: MeleeGoal,
     sharkStockLimit?: number): Record<`RS_ACTIVITY_${string}`, string> {
     return {
         RS_ACTIVITY_MELEE_GOAL: meleeGoal ? JSON.stringify(meleeGoal) : '',
+        RS_ACTIVITY_MELEE_STYLE: options?.meleeStyle ?? '',
         RS_ACTIVITY_RANGED_TRAINING: options?.rangedTraining ? '1' : '',
         RS_ACTIVITY_BLOCKED_RANGED_AMMO: options?.blockedRangedAmmo ? JSON.stringify(options.blockedRangedAmmo) : '',
+        RS_ACTIVITY_ALLOWED_RANGED_AMMO: options?.allowedRangedAmmo ? JSON.stringify(options.allowedRangedAmmo) : '',
         RS_ACTIVITY_SKILL: skill ?? '',
         RS_ACTIVITY_BANK_TARGET: bankTarget === undefined ? '' : String(bankTarget),
         RS_ACTIVITY_PICKPOCKET_BANKING: options?.banking ? '1' : '',

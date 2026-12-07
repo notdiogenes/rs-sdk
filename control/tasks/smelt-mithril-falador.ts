@@ -224,7 +224,7 @@ export async function smeltMithrilFalador(ctx: ScriptContext, checkpoint?: TaskC
     const banked = stored(mithrilBar);
     await closeBank();
     auditEvent('milestone', 'mithril-smelting-complete', { banked, smelted: banked - startingBars });
-    if (target !== undefined) reportBankStockTarget(banked, target);
+    if (target !== undefined) reportBankStockTarget(banked, target, { item: mithrilBar });
 }
 
 if (import.meta.main) {

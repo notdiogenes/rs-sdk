@@ -137,6 +137,44 @@ test('saved shark routines resume the current cycle and stop after the requested
     } finally { await run.close(); }
 }, 30_000);
 
+test('an alternate bank finish requires the selected items and the current run’s evidence', async () => {
+    const run = fixture();
+    const steps = parseSteps(Array.from({ length: 2 }, () => ({ task: 'fish-sharks-cook', finish: { type: 'minutes', minutes: 30, version: 1,
+        anyOf: [{ type: 'bank-stock', quantity: 250 }] } })));
+    const proof = (runId: string, item: number) => ({ runId, items: [item], observed: 251, at: Date.now() });
+    try {
+        run.manager.start(bot, steps);
+        await until(() => run.started.length === 1);
+        run.end({ completion: 'bank-stock', proof: proof('run:1', 383) });
+        await until(() => run.manager.get(bot)?.evidenceWait?.includes('verified completion') === true);
+        expect(run.manager.get(bot)?.index).toBe(0);
+        run.status.lastTask!.proof = proof('run:1', 385);
+        await until(() => run.started.length === 2);
+        expect(run.manager.get(bot)?.lastFinished).toMatchObject({ finish: { type: 'bank-stock', quantity: 250 }, observed: 251, runId: 'run:1' });
+        run.end({ completion: 'bank-stock', proof: proof('run:1', 385) });
+        await until(() => run.manager.get(bot)?.evidenceWait?.includes('verified completion') === true);
+        expect(run.manager.get(bot)?.index).toBe(1);
+        run.status.lastTask!.proof = proof('run:2', 385);
+        await until(() => run.manager.get(bot)?.status === 'complete');
+        expect(run.manager.get(bot)?.lastFinished).toMatchObject({ stepIndex: 1, runId: 'run:2' });
+    } finally { await run.close(); }
+}, 25_000);
+
+test('a verified level finish waits for a safe handoff and saves the observed base level', async () => {
+    const run = fixture();
+    try {
+        run.game.skills = [{ name: 'Thieving', baseLevel: 49, level: 50, experience: 1 }];
+        run.manager.start(bot, parseSteps([{ task: 'pickpocket-men', finish: { type: 'level', skill: 'Thieving', level: 50, version: 1 } }]));
+        await until(() => run.started.length === 1);
+        run.game.skills[0]!.baseLevel = 50;
+        await until(() => run.manager.get(bot)?.evidenceWait === 'Waiting for a safe handoff.');
+        expect(run.manualStops()).toBe(0);
+        run.settings.safe = true;
+        await until(() => run.manager.get(bot)?.status === 'complete');
+        expect(run.manager.get(bot)?.lastFinished).toMatchObject({ observed: 50, source: 'base level', runId: 'run:1' });
+    } finally { await run.close(); }
+}, 15_000);
+
 test('a repeat level goal can end the plan during an active step', async () => {
     const run = fixture();
     run.settings.safe = true;

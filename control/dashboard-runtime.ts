@@ -100,7 +100,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
     }, () => managedWorkers().reduce((count, worker) => count + worker.livePlannerWorkers(),
         pathfinding?.toolkit?.monitoredProcess() ? 1 : 0));
     const botRoster = dashboardRoster(botsDir, runtimeDir);
-    const plans = createPlanManager(runtimeDir, planBackend, updates);
+    const plans = createPlanManager(runtimeDir, planBackend, updates, audit.recordPlanFinish);
     const recordActivity = dashboardLastActivity(runtimeDir);
     const readState = dashboardStateReader();
     const sessions = dashboardSessions(runtimeDir, async () => {

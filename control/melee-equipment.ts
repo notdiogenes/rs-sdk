@@ -154,14 +154,21 @@ function weaponFamily(name: string) {
     if (/\b(?:dart|knife|javelin|thrownaxe)(?:\(p\))?$/i.test(name)) return 'thrown';
 }
 
-export function rangedLoadouts(items: readonly RangedItem[], level: number, blockedAmmo: readonly string[] = defaultBlockedRangedAmmo): RangedLoadout[] {
+export function rangedLoadouts(items: readonly RangedItem[], level: number, blockedAmmo: readonly string[] = defaultBlockedRangedAmmo,
+    allowedAmmo?: readonly string[]): RangedLoadout[] {
     const blocked = new Set(blockedAmmo);
+    const allowed = allowedAmmo && new Set(allowedAmmo);
+    const permitted = (item: RangedItem) => {
+        const key = rangedAmmoKey(item.name);
+        return allowed ? allowed.has(key) : !blocked.has(key);
+    };
     const stock = new Map<number, RangedItem>();
     for (const item of items) {
-        if (item.count <= 0 || blocked.has(rangedAmmoKey(item.name))) continue;
+        if (item.count <= 0) continue;
         stock.set(item.id, { ...item, count: item.count + (stock.get(item.id)?.count ?? 0) });
     }
     const ammo = [...stock.values()].flatMap(item => {
+        if (!permitted(item)) return [];
         const family = ammoFamily(item.name);
         const page = family && itemPage(item.name);
         return page && /\*\*Equipable\*\*\s*\|\s*Yes — Ammo/.test(page)
@@ -178,7 +185,7 @@ export function rangedLoadouts(items: readonly RangedItem[], level: number, bloc
         const speed = stat(page, 'Attack Speed') || 4;
         const score = (bonus: number) => (64 + accuracy) * (64 + bonus) / speed;
         if (family === 'thrown') {
-            return [{ weapon, ammo: weapon, thrown: true, score: score(stat(page, 'Range Bonus')) }];
+            return permitted(weapon) ? [{ weapon, ammo: weapon, thrown: true, score: score(stat(page, 'Range Bonus')) }] : [];
         }
         return ammo.filter(entry => entry.family === family && entry.requirement <= requirement)
             .map(entry => ({ weapon, ammo: entry.item, thrown: false, score: score(entry.bonus) }));
@@ -190,17 +197,18 @@ export function rangedTrainingStyle(combat: CombatStyleState | undefined) {
     return styles?.find(style => style.type === 'Rapid') ?? styles?.[0];
 }
 
-export function rangedEquipment({ sdk, bot }: ScriptContext, blockedAmmo: readonly string[] = defaultBlockedRangedAmmo) {
+export function rangedEquipment({ sdk, bot }: ScriptContext, blockedAmmo: readonly string[] = defaultBlockedRangedAmmo,
+    allowedAmmo?: readonly string[]) {
     const level = () => sdk.getSkill('Ranged')?.baseLevel ?? 0;
     const equipped = () => sdk.getEquipment().filter(item => item.slot === weaponSlot || item.slot === ammoSlot);
     const usable = () => sdk.getInventory().filter(item => item.optionsWithIndex.some(option => equipmentOption.test(option.text)));
     const held = () => [...equipped(), ...usable()];
-    const loadout = (bank: readonly RangedItem[] = []) => rangedLoadouts([...held(), ...bank], level(), blockedAmmo)[0];
-    const projectile = () => rangedLoadouts(equipped(), level(), blockedAmmo)[0]?.ammo;
+    const loadout = (bank: readonly RangedItem[] = []) => rangedLoadouts([...held(), ...bank], level(), blockedAmmo, allowedAmmo)[0];
+    const projectile = () => rangedLoadouts(equipped(), level(), blockedAmmo, allowedAmmo)[0]?.ammo;
 
     function upgrade(item: RangedItem) {
         const current = loadout();
-        return rangedLoadouts([...held(), item], level(), blockedAmmo).some(candidate =>
+        return rangedLoadouts([...held(), item], level(), blockedAmmo, allowedAmmo).some(candidate =>
             (candidate.weapon.id === item.id || candidate.ammo.id === item.id) && candidate.score > (current?.score ?? 0));
     }
 
