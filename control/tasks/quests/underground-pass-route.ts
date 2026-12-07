@@ -120,7 +120,7 @@ export async function waitForEffect(ctx: QuestContext, done: Effect, timeout = 6
 
 export async function effect(ctx: QuestContext, step: string, target: object,
     send: () => Promise<{ success: boolean; message: string }>, done: Effect, options: {
-        dialogs?: RegExp[]; timeout?: number; settled?: Effect;
+        dialogs?: RegExp[]; timeout?: number; settled?: Effect; auditPrefix?: string;
     } = {}) {
     const before = ctx.sdk.getState();
     const life = position(ctx).lifeId;
@@ -144,7 +144,7 @@ export async function effect(ctx: QuestContext, step: string, target: object,
     }
     const observed = done();
     const after = ctx.sdk.getState();
-    auditEvent(observed ? 'check' : 'setback', `upass-${step}`, {
+    auditEvent(observed ? 'check' : 'setback', `${options.auditPrefix ?? 'upass'}-${step}`, {
         ...target, result, observed, elapsedMs: Math.round(performance.now() - start),
         before: auditFrame(before), after: auditFrame(after), feedback: auditFeedback(after, before?.tick ?? 0),
     });
@@ -152,7 +152,7 @@ export async function effect(ctx: QuestContext, step: string, target: object,
 }
 
 export async function loc(ctx: QuestContext, step: string, location: Location, done: Effect, options: {
-    op?: number; item?: number; dialogs?: RegExp[]; timeout?: number; settled?: Effect;
+    op?: number; item?: number; dialogs?: RegExp[]; timeout?: number; settled?: Effect; auditPrefix?: string;
 } = {}) {
     const [x, z, id] = location;
     const op = options.op ?? 1;

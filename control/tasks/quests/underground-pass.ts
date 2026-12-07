@@ -837,6 +837,14 @@ async function finishQuest(ctx: QuestContext) {
     await ctx.bot.closeInterface();
 }
 
+/** Revisit the unlocked cavern using the route from the completed quest. */
+export async function reachCompletedPassCavern(ctx: QuestContext) {
+    requireEffect(readQuest(ctx, journal) === 'complete', 'The Underground Pass journal must be complete.');
+    if (position(ctx).worldZ < 4000) await enterPass(ctx);
+    if (inUpperPass(ctx)) await firstWell(ctx, true);
+    if (inOuterPass(ctx)) await middlePass(ctx, true);
+}
+
 async function undergroundPass(ctx: QuestContext) {
     if (at(ctx, othainianBridgeEdge, 1) && position(ctx).hp < 30) await restAwayFromOthainian(ctx);
     phase(ctx, 'preflight', 'Checking Underground Pass requirements');
