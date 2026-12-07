@@ -69,12 +69,14 @@ async function confirm(ctx: QuestContext, expected: Stage) {
 }
 
 async function talkTo(ctx: QuestContext, npcId: number, choices: RegExp[] = []) {
-    if (!ctx.sdk.getDialog()?.isOpen) {
+    for (let attempt = 0; !ctx.sdk.getDialog()?.isOpen; attempt++) {
         const world = await ctx.sdk.waitForCondition(s => s.nearbyNpcs.some(npc => npc.id === npcId && npc.reachable !== false), 12_000);
         const npc = world.nearbyNpcs.filter(entry => entry.id === npcId && entry.reachable !== false)
             .sort((a, b) => a.distance - b.distance)[0]!;
-        requireEffect(await act(ctx, 'talk-to-npc', { npcId, index: npc.index }, () => ctx.sdk.sendInteractNpc(npc.index),
-            () => ctx.sdk.getDialog()?.isOpen === true, { timeout: 10_000 }), `NPC ${npcId} did not open dialogue.`);
+        if (await act(ctx, 'talk-to-npc', { npcId, index: npc.index }, () => ctx.sdk.sendInteractNpc(npc.index),
+            () => ctx.sdk.getDialog()?.isOpen === true, { timeout: 10_000 })) break;
+        requireEffect(attempt === 0, `NPC ${npcId} did not open dialogue.`);
+        await ctx.sdk.waitForTicks(2);
     }
     await continueDialog(ctx, choices, 40);
 }
@@ -350,10 +352,16 @@ async function finish(ctx: QuestContext) {
     await lathas(ctx);
     requireEffect(await waitForEffect(ctx, () => readQuest(ctx, journal) === 'complete' &&
         (ctx.sdk.getState()?.questPoints ?? 0) >= points + 3, 15_000), 'Regicide completion or the three quest points were not received.');
+    return Stage.Complete;
+}
+
+async function closeReward(ctx: QuestContext) {
+    await ctx.sdk.waitForTicks(2);
     await ctx.bot.closeInterface();
     if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx, [], 40);
     await ctx.bot.closeInterface();
-    return Stage.Complete;
+    requireEffect(await waitForEffect(ctx, () => ctx.sdk.getState()?.modalOpen === false &&
+        ctx.sdk.getDialog()?.isOpen !== true), 'Regicide still has a reward window or dialogue open.');
 }
 
 async function regicide(ctx: QuestContext) {
@@ -436,4 +444,4 @@ async function regicide(ctx: QuestContext) {
     }
 }
 
-if (import.meta.main) await runToolkitQuest('Regicide', journal, regicide, null);
+if (import.meta.main) await runToolkitQuest('Regicide', journal, regicide, null, closeReward);

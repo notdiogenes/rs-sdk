@@ -5,18 +5,20 @@ import { itemNamed, journalText, prepareQuestStep, questLog, questPhase, readQue
 import { questFood } from './quest-combat';
 
 export async function runToolkitQuest(quest: string, journal: number, body: (ctx: QuestContext) => Promise<void>,
-    timeout: number | null = 1_800_000) {
+    timeout: number | null = 1_800_000, afterComplete?: (ctx: QuestContext) => Promise<void>) {
     const result = await runScript(async ctx => {
         await ctx.sdk.waitForReady();
         questPhase('quest-journal-preflight', 'Checking the quest journal');
         await waitForQuestJournal(ctx, journal, 'available', 12_000);
         if (readQuest(ctx, journal) === 'complete') {
+            await afterComplete?.(ctx);
             questLog('quest-already-complete', { quest });
             return;
         }
         await ctx.bot.closeInterface();
         await body(ctx);
         await waitForQuestJournal(ctx, journal, 'complete', 12_000);
+        await afterComplete?.(ctx);
         questLog('quest-complete', { quest, evidence: 'journal' });
     }, { printState: false, timeout: timeout ?? undefined });
     if (!result.success) {
