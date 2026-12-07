@@ -1,0 +1,859 @@
+{
+  "engineCheckout": "754a38f6f3040b797905358de2f4e9dde57359e8",
+  "gameRevision": 289,
+  "tickMs": 400,
+  "bunVersion": "1.3.14",
+  "liteBackend": "TypeScript",
+  "scriptSha256": {
+    "control/tasks/quests/regicide.ts": "d4a3dff391452c406fd6c315283590e73bbb4888876c33a3cdd4b7efcd1c6372",
+    "control/tasks/quests/regicide-route.ts": "d466072b4ad10c33fa0c81c7a06889bc2601062b7bbc1892758b6dbfea7dc7c3",
+    "control/tasks/quests/regicide-supplies.ts": "09cd766311fa2a4924b2b9292d442646704fd9e8cb9c779b5ac92b5d3de5bf03",
+    "control/tasks/quests/toolkit-quest.ts": "f6f27d6d0b9d7f77666ccdb1b31d45c35bf40f7c5f87c5b1b486370a009333bb",
+    "control/tasks/quests/underground-pass.ts": "afe7d85246aed96f1e85628c12e92a8cbd5c70bb4dd612838e87d556c3771278",
+    "control/tasks/quests/underground-pass-route.ts": "0c6e4f0b689588cd6fd8266896d6837b01339ac09782c41ee550a65036d78c4e",
+    "control/tasks/quests/underground-pass-supplies.ts": "ea5118c10187a9b4158c8e0c663a52a4b48d9cf401ffbe91e07e610309207fab"
+  },
+  "runs": [
+    {
+      "profile": "stocked",
+      "account": "registock2",
+      "plannedOffsetSeconds": 0,
+      "launchUtc": "2026-12-07T11:17:30.959Z",
+      "startingState": {
+        "name": "registock2",
+        "firstTick": 7,
+        "tick": 9,
+        "quest": "not-started",
+        "undergroundPass": "complete",
+        "questPoints": 9,
+        "location": [
+          2615,
+          3332,
+          0
+        ],
+        "hp": 95,
+        "maxHp": 95,
+        "combatLevel": 119,
+        "skills": [
+          [
+            "Attack",
+            95
+          ],
+          [
+            "Defence",
+            90
+          ],
+          [
+            "Strength",
+            95
+          ],
+          [
+            "Hitpoints",
+            95
+          ],
+          [
+            "Ranged",
+            65
+          ],
+          [
+            "Prayer",
+            90
+          ],
+          [
+            "Magic",
+            1
+          ],
+          [
+            "Cooking",
+            70
+          ],
+          [
+            "Woodcutting",
+            1
+          ],
+          [
+            "Fletching",
+            1
+          ],
+          [
+            "Fishing",
+            1
+          ],
+          [
+            "Firemaking",
+            1
+          ],
+          [
+            "Crafting",
+            35
+          ],
+          [
+            "Smithing",
+            1
+          ],
+          [
+            "Mining",
+            60
+          ],
+          [
+            "Herblore",
+            1
+          ],
+          [
+            "Agility",
+            90
+          ],
+          [
+            "Thieving",
+            85
+          ],
+          [
+            "Stat18",
+            1
+          ],
+          [
+            "Stat19",
+            1
+          ],
+          [
+            "Runecraft",
+            1
+          ]
+        ],
+        "inventory": [
+          {
+            "id": 841,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 952,
+            "count": 1
+          },
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 2446,
+            "count": 1
+          },
+          {
+            "id": 2446,
+            "count": 1
+          },
+          {
+            "id": 1759,
+            "count": 1
+          },
+          {
+            "id": 1759,
+            "count": 1
+          },
+          {
+            "id": 1759,
+            "count": 1
+          },
+          {
+            "id": 1759,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 882,
+            "count": 150
+          }
+        ],
+        "equipment": [
+          {
+            "slot": 0,
+            "id": 1163,
+            "count": 1
+          },
+          {
+            "slot": 3,
+            "id": 1333,
+            "count": 1
+          },
+          {
+            "slot": 4,
+            "id": 1113,
+            "count": 1
+          },
+          {
+            "slot": 5,
+            "id": 1201,
+            "count": 1
+          },
+          {
+            "slot": 7,
+            "id": 1079,
+            "count": 1
+          },
+          {
+            "slot": 9,
+            "id": 1059,
+            "count": 1
+          }
+        ],
+        "bank": [
+          {
+            "id": 995,
+            "count": 5000
+          },
+          {
+            "id": 453,
+            "count": 60
+          },
+          {
+            "id": 3211,
+            "count": 6
+          },
+          {
+            "id": 233,
+            "count": 1
+          },
+          {
+            "id": 1931,
+            "count": 6
+          },
+          {
+            "id": 1759,
+            "count": 20
+          },
+          {
+            "id": 385,
+            "count": 60
+          },
+          {
+            "id": 954,
+            "count": 50
+          },
+          {
+            "id": 882,
+            "count": 250
+          },
+          {
+            "id": 2446,
+            "count": 8
+          },
+          {
+            "id": 952,
+            "count": 2
+          },
+          {
+            "id": 590,
+            "count": 2
+          }
+        ]
+      },
+      "seededVarps": {
+        "68": 16,
+        "101": 4,
+        "161": 10,
+        "162": 510432,
+        "165": 29
+      },
+      "status": "running",
+      "exitCode": null
+    },
+    {
+      "profile": "eligible-empty-bank",
+      "account": "regiempty2",
+      "plannedOffsetSeconds": 12,
+      "launchUtc": "2026-12-07T11:17:42.963Z",
+      "startingState": {
+        "name": "regiempty2",
+        "firstTick": 7,
+        "tick": 9,
+        "quest": "not-started",
+        "undergroundPass": "complete",
+        "questPoints": 9,
+        "location": [
+          2615,
+          3332,
+          0
+        ],
+        "hp": 99,
+        "maxHp": 99,
+        "combatLevel": 125,
+        "skills": [
+          [
+            "Attack",
+            99
+          ],
+          [
+            "Defence",
+            99
+          ],
+          [
+            "Strength",
+            99
+          ],
+          [
+            "Hitpoints",
+            99
+          ],
+          [
+            "Ranged",
+            65
+          ],
+          [
+            "Prayer",
+            90
+          ],
+          [
+            "Magic",
+            1
+          ],
+          [
+            "Cooking",
+            70
+          ],
+          [
+            "Woodcutting",
+            1
+          ],
+          [
+            "Fletching",
+            1
+          ],
+          [
+            "Fishing",
+            1
+          ],
+          [
+            "Firemaking",
+            1
+          ],
+          [
+            "Crafting",
+            35
+          ],
+          [
+            "Smithing",
+            1
+          ],
+          [
+            "Mining",
+            60
+          ],
+          [
+            "Herblore",
+            1
+          ],
+          [
+            "Agility",
+            95
+          ],
+          [
+            "Thieving",
+            92
+          ],
+          [
+            "Stat18",
+            1
+          ],
+          [
+            "Stat19",
+            1
+          ],
+          [
+            "Runecraft",
+            1
+          ]
+        ],
+        "inventory": [],
+        "equipment": [],
+        "bank": []
+      },
+      "seededVarps": {
+        "68": 16,
+        "101": 4,
+        "161": 10,
+        "162": 510432,
+        "165": 29
+      },
+      "status": "running",
+      "exitCode": null
+    },
+    {
+      "profile": "full-backpack",
+      "account": "regipacked2",
+      "plannedOffsetSeconds": 25,
+      "launchUtc": "2026-12-07T11:17:55.961Z",
+      "startingState": {
+        "name": "regipacked2",
+        "firstTick": 7,
+        "tick": 9,
+        "quest": "not-started",
+        "undergroundPass": "complete",
+        "questPoints": 9,
+        "location": [
+          2615,
+          3332,
+          0
+        ],
+        "hp": 95,
+        "maxHp": 95,
+        "combatLevel": 119,
+        "skills": [
+          [
+            "Attack",
+            95
+          ],
+          [
+            "Defence",
+            90
+          ],
+          [
+            "Strength",
+            95
+          ],
+          [
+            "Hitpoints",
+            95
+          ],
+          [
+            "Ranged",
+            65
+          ],
+          [
+            "Prayer",
+            90
+          ],
+          [
+            "Magic",
+            1
+          ],
+          [
+            "Cooking",
+            70
+          ],
+          [
+            "Woodcutting",
+            1
+          ],
+          [
+            "Fletching",
+            1
+          ],
+          [
+            "Fishing",
+            1
+          ],
+          [
+            "Firemaking",
+            1
+          ],
+          [
+            "Crafting",
+            35
+          ],
+          [
+            "Smithing",
+            1
+          ],
+          [
+            "Mining",
+            60
+          ],
+          [
+            "Herblore",
+            1
+          ],
+          [
+            "Agility",
+            90
+          ],
+          [
+            "Thieving",
+            85
+          ],
+          [
+            "Stat18",
+            1
+          ],
+          [
+            "Stat19",
+            1
+          ],
+          [
+            "Runecraft",
+            1
+          ]
+        ],
+        "inventory": [
+          {
+            "id": 841,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 952,
+            "count": 1
+          },
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 2446,
+            "count": 1
+          },
+          {
+            "id": 2446,
+            "count": 1
+          },
+          {
+            "id": 1759,
+            "count": 1
+          },
+          {
+            "id": 1759,
+            "count": 1
+          },
+          {
+            "id": 1759,
+            "count": 1
+          },
+          {
+            "id": 1759,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 882,
+            "count": 150
+          },
+          {
+            "id": 1935,
+            "count": 1
+          },
+          {
+            "id": 1935,
+            "count": 1
+          },
+          {
+            "id": 1935,
+            "count": 1
+          },
+          {
+            "id": 1935,
+            "count": 1
+          },
+          {
+            "id": 1935,
+            "count": 1
+          }
+        ],
+        "equipment": [
+          {
+            "slot": 0,
+            "id": 1163,
+            "count": 1
+          },
+          {
+            "slot": 3,
+            "id": 1333,
+            "count": 1
+          },
+          {
+            "slot": 4,
+            "id": 1113,
+            "count": 1
+          },
+          {
+            "slot": 5,
+            "id": 1201,
+            "count": 1
+          },
+          {
+            "slot": 7,
+            "id": 1079,
+            "count": 1
+          },
+          {
+            "slot": 9,
+            "id": 1059,
+            "count": 1
+          }
+        ],
+        "bank": [
+          {
+            "id": 995,
+            "count": 5000
+          },
+          {
+            "id": 453,
+            "count": 60
+          },
+          {
+            "id": 3211,
+            "count": 6
+          },
+          {
+            "id": 233,
+            "count": 1
+          },
+          {
+            "id": 1931,
+            "count": 6
+          },
+          {
+            "id": 1759,
+            "count": 20
+          },
+          {
+            "id": 385,
+            "count": 60
+          },
+          {
+            "id": 954,
+            "count": 50
+          },
+          {
+            "id": 882,
+            "count": 250
+          },
+          {
+            "id": 2446,
+            "count": 8
+          },
+          {
+            "id": 952,
+            "count": 2
+          },
+          {
+            "id": 590,
+            "count": 2
+          }
+        ]
+      },
+      "seededVarps": {
+        "68": 16,
+        "101": 4,
+        "161": 10,
+        "162": 510432,
+        "165": 29
+      },
+      "status": "running",
+      "exitCode": null
+    },
+    {
+      "profile": "ineligible-level-3",
+      "account": "registart2",
+      "plannedOffsetSeconds": 38,
+      "launchUtc": "2026-12-07T11:18:08.961Z",
+      "startingState": {
+        "name": "registart2",
+        "firstTick": 7,
+        "tick": 9,
+        "quest": "not-started",
+        "undergroundPass": "not-started",
+        "questPoints": 0,
+        "location": [
+          2615,
+          3332,
+          0
+        ],
+        "hp": 10,
+        "maxHp": 10,
+        "combatLevel": 3,
+        "skills": [
+          [
+            "Attack",
+            1
+          ],
+          [
+            "Defence",
+            1
+          ],
+          [
+            "Strength",
+            1
+          ],
+          [
+            "Hitpoints",
+            10
+          ],
+          [
+            "Ranged",
+            1
+          ],
+          [
+            "Prayer",
+            1
+          ],
+          [
+            "Magic",
+            1
+          ],
+          [
+            "Cooking",
+            1
+          ],
+          [
+            "Woodcutting",
+            1
+          ],
+          [
+            "Fletching",
+            1
+          ],
+          [
+            "Fishing",
+            1
+          ],
+          [
+            "Firemaking",
+            1
+          ],
+          [
+            "Crafting",
+            1
+          ],
+          [
+            "Smithing",
+            1
+          ],
+          [
+            "Mining",
+            1
+          ],
+          [
+            "Herblore",
+            1
+          ],
+          [
+            "Agility",
+            1
+          ],
+          [
+            "Thieving",
+            1
+          ],
+          [
+            "Stat18",
+            1
+          ],
+          [
+            "Stat19",
+            1
+          ],
+          [
+            "Runecraft",
+            1
+          ]
+        ],
+        "inventory": [],
+        "equipment": [],
+        "bank": []
+      },
+      "seededVarps": {},
+      "status": "expected-prerequisite-block",
+      "exitCode": 1
+    }
+  ],
+  "replays": []
+}
