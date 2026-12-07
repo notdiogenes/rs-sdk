@@ -24,9 +24,10 @@ test.each(['bank', 'drop'] as const)('Yew groves stay within Seers’ Village an
 
 function fixture(tree: 'magic' | 'yew', mode: WoodcuttingMode,
     { crowded = false, swingTicks = 1, cuts = 1, respawnTicks = 0, failedDispatches = 0, farSide = false,
-        otherSpecies = false }: {
+        otherSpecies = false, fletchingLevel = 1, bankReceipt = 'immediate' }: {
         crowded?: boolean | number; swingTicks?: number; cuts?: number; respawnTicks?: number;
         failedDispatches?: number; farSide?: boolean; otherSpecies?: boolean;
+        fletchingLevel?: number; bankReceipt?: 'immediate' | 'delayed' | 'missing';
     } = {}) {
     const settings = woodcuttingTrees[tree];
     const [first, second] = rankWoodcuttingGroves(tree, mode, origin);
@@ -51,12 +52,21 @@ function fixture(tree: 'magic' | 'yew', mode: WoodcuttingMode,
     let remainingFailures = failedDispatches;
     let gains = 0;
     let bankOpen = false;
-    const state = { player, nearbyLocs: standing, get tick() { return tick; } };
+    let waitsForBank = 0;
+    const stock = new Map<number, number>();
+    const pending = new Map<number, number>();
+    const credit = (bank: Map<number, number>, id: number, amount: number) => bank.set(id, (bank.get(id) ?? 0) + amount);
+    const bankItems = () => [...stock].map(([id, count]) => ({ id, count }));
+    const state = {
+        player, nearbyLocs: standing, get tick() { return tick; },
+        get bank() { return { isOpen: bankOpen, items: bankItems() }; },
+    };
     const result = { success: true };
     const locId = settings.locs[0];
     const ctx = {
         sdk: {
-            getSkill: () => ({ baseLevel: settings.level + Number(gains >= cuts), experience: gains }),
+            getSkill: (skill: string) => skill === 'Fletching' ? { level: fletchingLevel }
+                : { baseLevel: settings.level + Number(gains >= cuts), experience: gains },
             getState: () => state,
             getInventory: () => inventory,
             getEquipment: () => equipment,
@@ -101,6 +111,14 @@ function fixture(tree: 'magic' | 'yew', mode: WoodcuttingMode,
                 }
             },
             isBankOpen: () => bankOpen,
+            getBankItems: bankItems,
+            waitForCondition: async (predicate: (next: typeof state) => boolean) => {
+                waitsForBank++;
+                for (const [id, count] of pending) credit(stock, id, count);
+                pending.clear();
+                if (predicate(state)) return state;
+                throw new Error('Bank deposit was not observed');
+            },
         },
         bot: {
             dismissBlockingUI: async () => {},
@@ -118,6 +136,7 @@ function fixture(tree: 'magic' | 'yew', mode: WoodcuttingMode,
                 const items = inventory.filter(entry => entry.id === item.id);
                 const removed = amount === -1 ? items : items.slice(0, amount);
                 deposits.push(...removed.map(entry => entry.id));
+                if (bankReceipt !== 'missing') credit(bankReceipt === 'delayed' ? pending : stock, item.id, removed.length);
                 inventory = inventory.filter(entry => !removed.includes(entry));
                 return result;
             },
@@ -131,6 +150,7 @@ function fixture(tree: 'magic' | 'yew', mode: WoodcuttingMode,
     return {
         first: first!, second: second!, ctx, walks, chopped, deposits, depositRequests, drops, axe, equipment,
         firstCut: () => firstCut, bankVisits: () => bankVisits, tick: () => tick,
+        stock, waitsForBank: () => waitsForBank,
         setBackpack: (ids: number[]) => { inventory = ids.map((id, slot) => ({ ...log(slot), id })); },
     };
 }
@@ -256,4 +276,58 @@ test('Woodcutting preserves only the enabled tick setup and deposits surplus by 
     expect(run.firstCut()).toEqual([1351, 946, 1511, 1511]);
     expect(run.depositRequests).toEqual([[946, 1], [1511, 2], [1515, -1]]);
     expect(run.drops).toEqual([]);
+});
+
+test('a saved bank total already met finishes before preparing tools or chopping', async () => {
+    const run = fixture('yew', 'bank');
+    run.stock.set(1515, 250);
+    run.setBackpack([1517]);
+
+    await createArtisanTrainer(run.ctx).trainWoodcutting(Infinity, { tree: 'yew', mode: 'bank', tickManipulation: true }, 250);
+
+    expect(run.bankVisits()).toBe(1);
+    expect(run.ctx.sdk.isBankOpen()).toBe(false);
+    expect(run.chopped).toEqual([]);
+    expect(run.depositRequests).toEqual([]);
+});
+
+test('Woodcutting credits existing stock and verifies the final partial load before finishing', async () => {
+    const run = fixture('yew', 'bank', { bankReceipt: 'delayed' });
+    run.stock.set(1515, 248);
+    run.stock.set(1517, 350);
+    run.setBackpack([1351]);
+
+    await createArtisanTrainer(run.ctx).trainWoodcutting(Infinity, { tree: 'yew', mode: 'bank' }, 250);
+
+    const { bank, grove } = run.first;
+    expect(run.walks).toEqual([[bank.x, bank.z, 0], [grove.x, grove.z, 0], [bank.x, bank.z, 0]]);
+    expect(run.chopped).toHaveLength(2);
+    expect(run.depositRequests).toEqual([[1515, -1]]);
+    expect(run.stock.get(1515)).toBe(250);
+    expect(run.waitsForBank()).toBe(1);
+});
+
+test('the final Woodcutting deposit excludes the two carried tick manipulation logs', async () => {
+    const run = fixture('yew', 'bank', { fletchingLevel: 65 });
+    run.stock.set(1515, 249);
+    run.setBackpack([1351, 946, 1515, 1515]);
+
+    await createArtisanTrainer(run.ctx).trainWoodcutting(Infinity, { tree: 'yew', mode: 'bank', tickManipulation: true }, 250);
+
+    expect(run.chopped).toHaveLength(1);
+    expect(run.depositRequests).toEqual([[1515, 1]]);
+    expect(run.ctx.sdk.getInventory().filter(item => item.id === 1515)).toHaveLength(2);
+    expect(run.stock.get(1515)).toBe(250);
+});
+
+test('an inventory decrease alone cannot verify completion of a Woodcutting bank target', async () => {
+    const run = fixture('yew', 'bank', { bankReceipt: 'missing' });
+    run.stock.set(1515, 249);
+    run.setBackpack([1351]);
+
+    await expect(createArtisanTrainer(run.ctx).trainWoodcutting(Infinity, { tree: 'yew', mode: 'bank' }, 250))
+        .rejects.toThrow('Woodcutting unload: Could not verify 250 yew logs in the bank after depositing.');
+    expect(run.chopped).toHaveLength(1);
+    expect(run.stock.get(1515)).toBe(249);
+    expect(run.ctx.sdk.isBankOpen()).toBe(false);
 });

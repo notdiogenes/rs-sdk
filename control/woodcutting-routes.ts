@@ -13,6 +13,12 @@ export type WoodcuttingTree = keyof typeof woodcuttingTrees;
 export type WoodcuttingMode = 'bank' | 'drop';
 export type WoodcuttingSelection = { tree: WoodcuttingTree | 'auto'; mode: WoodcuttingMode; tickManipulation?: boolean };
 export type WoodcuttingTask = `chop-${WoodcuttingTree}-${WoodcuttingMode}` | 'train-woodcutting-drop';
+export function woodcuttingBankItem({ tree, mode }: WoodcuttingSelection) {
+    if (tree === 'auto' || mode !== 'bank') return;
+    const { log, label } = woodcuttingTrees[tree];
+    return { id: log, name: tree === 'normal' ? 'logs' : label.toLowerCase() + ' logs' };
+}
+
 type Grove = { trees: number; grove: NamedTile; bank: NamedTile & { stairs?: Tile } };
 
 const { ardougne, draynor, east, seers, west, yanille } = bankLocations;

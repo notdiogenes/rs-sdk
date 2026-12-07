@@ -7,7 +7,7 @@ import { fletchingChoices, fletchingOutputIds, minimumFletchingLevel, type Fletc
 import { backpackSpace, depositArtisanSurplus, hasArtisanSurplus, withArtisanBank, withdrawArtisanStock } from '../artisan-bank';
 import {
     axeEquipped, axes, carriedAxe, openWoodcuttingBank, trainWoodcuttingAtGroves, woodcuttingLoadout,
-    workAtWoodcuttingGroves, type WoodcuttingGrove,
+    workAtWoodcuttingGroves, type WoodcuttingBankCheck, type WoodcuttingGrove,
 } from '../woodcutting-training';
 import type { TaskCheckpoint } from '../update-checkpoint';
 import { questSkill } from './quest-combat';
@@ -148,11 +148,14 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         }
     }
 
-    async function trainWoodcutting(target: number, selection?: WoodcuttingSelection) {
+    async function trainWoodcutting(target: number, selection?: WoodcuttingSelection, bankTarget?: number) {
         if (level('Woodcutting') >= target) return;
         announceTraining('Woodcutting', target);
         if (selection) {
-            return trainWoodcuttingAtGroves(ctx, selection, target, checkpoint, tree => prepareWoodcutting(selection, tree));
+            return trainWoodcuttingAtGroves(ctx, selection, target, checkpoint, {
+                bankTarget,
+                prepare: (tree, checkBank) => prepareWoodcutting(selection, tree, checkBank),
+            });
         }
         await ensureAxe();
         while (level('Woodcutting') < target) {
@@ -165,10 +168,11 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         }
     }
 
-    async function prepareWoodcutting(selection: WoodcuttingSelection, tree: WoodcuttingTree) {
+    async function prepareWoodcutting(selection: WoodcuttingSelection, tree: WoodcuttingTree,
+        checkBank?: WoodcuttingBankCheck) {
         const needsKnife = () => selection.tickManipulation === true && !count(knife.id);
         const keep = () => woodcuttingLoadout(ctx, selection.tickManipulation);
-        if (hasAxe() && !needsKnife() && !hasArtisanSurplus(ctx, keep())) return;
+        if (!checkBank && hasAxe() && !needsKnife() && !hasArtisanSurplus(ctx, keep())) return;
 
         questPhase('woodcutting-prepare', 'Bank surplus items and prepare the Woodcutting backpack');
         const open = () => {
@@ -180,14 +184,19 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
             return openNearestQuestBank(ctx);
         };
 
+        let targetMet = false;
         await withArtisanBank(ctx, 'Woodcutting preparation', open, async () => {
             const retained = keep();
             // Keep purchase money available until the axe has been secured.
-            await depositArtisanSurplus(ctx, id => id === 995 && !hasAxe() ? Infinity : retained(id));
+            const deposit = () => depositArtisanSurplus(ctx, id => id === 995 && !hasAxe() ? Infinity : retained(id));
+            if (checkBank) targetMet = await checkBank(deposit);
+            else await deposit();
+            if (targetMet) return;
             if (!hasAxe()) await withdrawAxe();
             if (needsKnife()) await withdrawArtisanStock(ctx, knife.id, 1);
             if (hasAxe()) await depositArtisanSurplus(ctx, keep());
         });
+        if (targetMet) return;
         try {
             if (!hasAxe()) await buyAxe();
             if (needsKnife()) await pickUpKnife();

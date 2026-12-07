@@ -35,6 +35,7 @@ test('a mining route release changes mining tasks without flagging fishing', () 
     const bankStock = ['control/tasks/bank-stock.ts'];
     expect(activityAffected('fish-sharks-guild-cook', bankStock)).toBe(true);
     expect(activityAffected('mine-iron-bank', bankStock)).toBe(true);
+    expect(activityAffected('chop-yew-bank', bankStock)).toBe(true);
     expect(activityAffected('smelt-mithril-falador', bankStock)).toBe(true);
     expect(activityAffected('craft-body-runes', bankStock)).toBe(false);
     const smithingTraining = 'control/tasks/mithril-smithing-training.ts';

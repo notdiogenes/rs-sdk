@@ -25,7 +25,12 @@ const result = await runScript(withTaskUpdateCheckpoints(async (ctx, checkpoint)
     // Fleet Desk monitors the finish condition for planned runs.
     const targetLevel = process.env.RS_PLANNED === '1' ? Infinity : 99;
     switch (skill) {
-        case 'Woodcutting': return trainer.trainWoodcutting(targetLevel, { ...woodcuttingSelection(task), tickManipulation });
+        case 'Woodcutting': {
+            const quantity = process.env.RS_ACTIVITY_BANK_TARGET;
+            const bankTarget = quantity ? Number(quantity) : undefined;
+            return trainer.trainWoodcutting(bankTarget === undefined ? targetLevel : Infinity,
+                { ...woodcuttingSelection(task), tickManipulation }, bankTarget);
+        }
         case 'Fletching':
             if (task !== 'train-fletching' && !isFletchingTask(task)) throw new Error('Choose a supported Fletching activity.');
             return trainer.trainFletching(targetLevel, { ...fletchingSelection(task), tickManipulation });

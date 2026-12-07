@@ -1,6 +1,6 @@
 import { meleeStylePreference, meleeStylePreferences, meleeTargetSkills, type MeleeLevels, type MeleeStylePreference } from './melee-training';
 import { miningResources, miningSelection, type MiningTask } from './mining-routes';
-import { woodcuttingSelection, woodcuttingTrees, type WoodcuttingTask } from './woodcutting-routes';
+import { woodcuttingBankItem, woodcuttingSelection, woodcuttingTrees, type WoodcuttingTask } from './woodcutting-routes';
 import { fletchingProducts, fletchingSelection, fletchingTasks, minimumFletchingLevel, type FletchingTask } from './fletching-selection';
 import { hostedBotName } from './hosted-bot';
 import { defaultBlockedRangedAmmo, rangedAmmoChoices } from './ranged-training-ammo';
@@ -134,14 +134,17 @@ const woodcuttingTasks: WoodcuttingTask[] = [
 ];
 
 function woodcuttingActivity(task: WoodcuttingTask | 'train-woodcutting'): Activity {
-    const { tree, mode } = woodcuttingSelection(task);
+    const selection = woodcuttingSelection(task);
+    const { tree, mode } = selection;
     const settings = tree === 'auto' ? undefined : woodcuttingTrees[tree];
+    const stock = woodcuttingBankItem(selection);
     const method = mode === 'bank' ? 'Chop and bank' : 'Chop and drop';
     const label = task === 'train-woodcutting' ? 'Train Woodcutting'
         : settings ? `${method} ${settings.label.toLowerCase()} logs` : 'Train Woodcutting and drop logs';
     return {
         label, category: 'Woodcutting', usage: 'repeatable', script: 'train-artisan.ts',
-        trains: ['Woodcutting'], finishModes: ['level', 'minutes', 'forever'],
+        trains: ['Woodcutting'], finishModes: ['level', 'minutes', ...(stock ? ['bank-stock'] as const : []), 'forever'],
+        ...(stock && { bankStockItem: stock.name, bankStockIds: [stock.id] }),
         options: tickManipulationOptions,
         selectors: [{ label: 'Tree', value: settings?.label ?? 'Automatic' }, { label: 'Method', value: method }],
         ...(settings && settings.level > 1 && {
