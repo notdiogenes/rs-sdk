@@ -6128,7 +6128,11 @@
           1
         ],
         "hp": 80,
-        "regicideVarp": 15
+        "regicideVarp": 15,
+        "inventorySlots": 21,
+        "equipmentSlots": 5,
+        "bankSlots": 11,
+        "coins": 15000
       }
     },
     {
@@ -6773,7 +6777,11 @@
           0
         ],
         "hp": 95,
-        "regicideVarp": 10
+        "regicideVarp": 10,
+        "inventorySlots": 23,
+        "equipmentSlots": 6,
+        "bankSlots": 12,
+        "coins": 0
       },
       "postStopState": {
         "tick": 47,
@@ -9991,7 +9999,11 @@
             0
           ],
           "hp": 93,
-          "regicideVarp": 2
+          "regicideVarp": 2,
+          "inventorySlots": 24,
+          "equipmentSlots": 0,
+          "bankSlots": 0,
+          "coins": 729
         },
         {
           "account": "regipacked4",
@@ -10004,7 +10016,11 @@
             0
           ],
           "hp": 69,
-          "regicideVarp": 11
+          "regicideVarp": 11,
+          "inventorySlots": 25,
+          "equipmentSlots": 5,
+          "bankSlots": 13,
+          "coins": 0
         },
         {
           "account": "registart4",
@@ -10017,7 +10033,11 @@
             0
           ],
           "hp": 10,
-          "regicideVarp": 0
+          "regicideVarp": 0,
+          "inventorySlots": 0,
+          "equipmentSlots": 0,
+          "bankSlots": 0,
+          "coins": 0
         },
         {
           "account": "registock4",
@@ -10030,7 +10050,11 @@
             0
           ],
           "hp": 92,
-          "regicideVarp": 11
+          "regicideVarp": 11,
+          "inventorySlots": 27,
+          "equipmentSlots": 5,
+          "bankSlots": 13,
+          "coins": 0
         }
       ]
     },
@@ -10049,7 +10073,11 @@
               0
             ],
             "hp": 99,
-            "regicideVarp": 2
+            "regicideVarp": 2,
+            "inventorySlots": 9,
+            "equipmentSlots": 0,
+            "bankSlots": 0,
+            "coins": 1
           },
           {
             "account": "regipacked4",
@@ -10062,7 +10090,11 @@
               0
             ],
             "hp": 95,
-            "regicideVarp": 2
+            "regicideVarp": 2,
+            "inventorySlots": 25,
+            "equipmentSlots": 5,
+            "bankSlots": 13,
+            "coins": 0
           },
           {
             "account": "registart4",
@@ -10075,7 +10107,11 @@
               0
             ],
             "hp": 10,
-            "regicideVarp": 0
+            "regicideVarp": 0,
+            "inventorySlots": 0,
+            "equipmentSlots": 0,
+            "bankSlots": 0,
+            "coins": 0
           },
           {
             "account": "registock4",
@@ -10088,7 +10124,11 @@
               0
             ],
             "hp": 95,
-            "regicideVarp": 2
+            "regicideVarp": 2,
+            "inventorySlots": 25,
+            "equipmentSlots": 5,
+            "bankSlots": 12,
+            "coins": 0
           }
         ]
       }
@@ -12340,16 +12380,16 @@
             "log": "registock5-attempt-2.log",
             "revision": "1e692ec58a237616aed43c560dfae6f91526c70a",
             "startedUtc": "2026-12-07T12:18:34.499Z",
-            "phase": "regicide-iorwerth",
-            "lastStage": 3,
+            "phase": "regicide-forest-supplies",
+            "lastStage": 11,
             "elapsedSeconds": null,
             "latestState": {
-              "tick": 2246,
+              "tick": 3501,
               "player": {
-                "x": 2249,
-                "z": 3186,
+                "x": 2196,
+                "z": 3250,
                 "plane": 0,
-                "hp": 74,
+                "hp": 76,
                 "inCombat": false
               },
               "questPoints": 9,
@@ -12459,6 +12499,176 @@
                 "expected": 3,
                 "observed": 3,
                 "tick": 2168
+              },
+              {
+                "kind": "check",
+                "name": "regicide-journal-handoff",
+                "expected": 4,
+                "observed": 4,
+                "tick": 2377
+              },
+              {
+                "kind": "check",
+                "name": "regicide-journal-handoff",
+                "expected": 5,
+                "observed": 5,
+                "tick": 2525
+              },
+              {
+                "kind": "check",
+                "name": "regicide-journal-handoff",
+                "expected": 6,
+                "observed": 6,
+                "tick": 2819
+              },
+              {
+                "kind": "check",
+                "name": "regicide-search-footprints",
+                "id": 3941,
+                "observed": true,
+                "elapsedMs": 394,
+                "after": {
+                  "tick": 2833,
+                  "player": {
+                    "x": 2241,
+                    "z": 3150,
+                    "plane": 0,
+                    "hp": 80,
+                    "inCombat": false
+                  },
+                  "questPoints": 9,
+                  "modal": -1,
+                  "dialog": false
+                }
+              },
+              {
+                "kind": "check",
+                "name": "regicide-journal-handoff",
+                "expected": 7,
+                "observed": 7,
+                "tick": 2839
+              },
+              {
+                "kind": "check",
+                "name": "regicide-journal-handoff",
+                "expected": 8,
+                "observed": 8,
+                "tick": 2868
+              },
+              {
+                "kind": "check",
+                "name": "regicide-challenge-tyras-guard",
+                "id": 3998,
+                "observed": true,
+                "elapsedMs": 2403,
+                "after": {
+                  "tick": 2999,
+                  "player": {
+                    "x": 2188,
+                    "z": 3171,
+                    "plane": 0,
+                    "hp": 71,
+                    "inCombat": true
+                  },
+                  "questPoints": 9,
+                  "modal": -1,
+                  "dialog": false
+                }
+              },
+              {
+                "kind": "check",
+                "name": "quest-combat-overhead",
+                "outcome": "complete",
+                "message": "Activated protect_from_melee",
+                "prayer": "protect_from_melee",
+                "prayerPoints": 90
+              },
+              {
+                "kind": "milestone",
+                "name": "combat-defeat-observed",
+                "tick": 3199
+              },
+              {
+                "kind": "check",
+                "name": "regicide-enter-tyras-camp",
+                "id": 3998,
+                "observed": true,
+                "elapsedMs": 811,
+                "after": {
+                  "tick": 3210,
+                  "player": {
+                    "x": 2188,
+                    "z": 3168,
+                    "plane": 0,
+                    "hp": 73,
+                    "inCombat": true
+                  },
+                  "questPoints": 9,
+                  "modal": -1,
+                  "dialog": false
+                }
+              },
+              {
+                "kind": "setback",
+                "name": "regicide-journal-lag",
+                "expected": 10,
+                "observed": 9,
+                "tick": 3216
+              },
+              {
+                "kind": "check",
+                "name": "regicide-journal-handoff",
+                "expected": 10,
+                "observed": 10,
+                "tick": 3224
+              },
+              {
+                "kind": "check",
+                "name": "regicide-journal-handoff",
+                "expected": 11,
+                "observed": 11,
+                "tick": 3453
+              },
+              {
+                "kind": "check",
+                "name": "regicide-weave-cloth",
+                "id": 787,
+                "item": 1759,
+                "observed": true,
+                "elapsedMs": 2001,
+                "after": {
+                  "tick": 3468,
+                  "player": {
+                    "x": 2199,
+                    "z": 3249,
+                    "plane": 0,
+                    "hp": 76,
+                    "inCombat": false
+                  },
+                  "questPoints": 9,
+                  "modal": -1,
+                  "dialog": false
+                }
+              },
+              {
+                "kind": "check",
+                "name": "regicide-pick-up-item",
+                "id": 3216,
+                "observed": true,
+                "elapsedMs": 776,
+                "after": {
+                  "tick": 3487,
+                  "player": {
+                    "x": 2205,
+                    "z": 3257,
+                    "plane": 0,
+                    "hp": 76,
+                    "inCombat": false
+                  },
+                  "questPoints": 9,
+                  "modal": -1,
+                  "dialog": false
+                }
               }
             ],
             "exitCode": null,
@@ -12467,13 +12677,14 @@
             "alreadyCompleteObserved": false,
             "failure": null,
             "latestInventoryObservation": {
-              "tick": 2198,
+              "tick": 3463,
               "counts": {
                 "590": 1,
+                "841": 1,
                 "882": 149,
                 "952": 1,
                 "954": 2,
-                "2446": 2
+                "2446": 1
               }
             }
           }
@@ -13050,14 +13261,14 @@
             "log": "regiempty5-attempt-2.log",
             "revision": "1e692ec58a237616aed43c560dfae6f91526c70a",
             "startedUtc": "2026-12-07T12:19:04.623Z",
-            "phase": "quest-earn-coins",
+            "phase": "upass-food",
             "lastStage": 2,
             "elapsedSeconds": null,
             "latestState": {
-              "tick": 2244,
+              "tick": 3497,
               "player": {
-                "x": 2570,
-                "z": 3381,
+                "x": 2592,
+                "z": 3300,
                 "plane": 0,
                 "hp": 99,
                 "inCombat": false
@@ -13195,6 +13406,60 @@
                   "modal": -1,
                   "dialog": false
                 }
+              },
+              {
+                "kind": "milestone",
+                "name": "quest-coins-earned",
+                "carried": 85,
+                "target": 83
+              },
+              {
+                "kind": "check",
+                "name": "upass-supply-purchase",
+                "id": 841,
+                "obtained": 1,
+                "quantity": 1,
+                "outstanding": 0,
+                "message": "Bought Shortbow x1"
+              },
+              {
+                "kind": "milestone",
+                "name": "quest-coins-earned",
+                "carried": 19,
+                "target": 17
+              },
+              {
+                "kind": "check",
+                "name": "upass-supply-purchase",
+                "id": 882,
+                "obtained": 15,
+                "quantity": 15,
+                "outstanding": 0,
+                "message": "Bought Bronze arrow x15"
+              },
+              {
+                "kind": "milestone",
+                "name": "quest-coins-earned",
+                "carried": 76,
+                "target": 76
+              },
+              {
+                "kind": "check",
+                "name": "upass-supply-purchase",
+                "id": 954,
+                "obtained": 3,
+                "quantity": 3,
+                "outstanding": 0,
+                "message": "Bought Rope x3"
+              },
+              {
+                "kind": "check",
+                "name": "upass-supply-purchase",
+                "id": 590,
+                "obtained": 1,
+                "quantity": 1,
+                "outstanding": 0,
+                "message": "Bought Tinderbox x1"
               }
             ],
             "exitCode": null,
@@ -13203,10 +13468,14 @@
             "alreadyCompleteObserved": false,
             "failure": null,
             "latestInventoryObservation": {
-              "tick": 2199,
+              "tick": 3463,
               "counts": {
                 "179": 3,
-                "995": 1
+                "590": 1,
+                "841": 1,
+                "882": 15,
+                "954": 3,
+                "995": 5
               }
             }
           }
@@ -13925,16 +14194,16 @@
             "log": "regipacked5-attempt-1.log",
             "revision": "1e692ec58a237616aed43c560dfae6f91526c70a",
             "startedUtc": "2026-12-07T12:21:06.350Z",
-            "phase": "regicide-tracker-pendant",
-            "lastStage": 4,
+            "phase": "regicide-chemist",
+            "lastStage": 11,
             "elapsedSeconds": null,
             "latestState": {
-              "tick": 2246,
+              "tick": 3501,
               "player": {
-                "x": 2209,
-                "z": 3208,
+                "x": 2303,
+                "z": 3216,
                 "plane": 0,
-                "hp": 76,
+                "hp": 77,
                 "inCombat": false
               },
               "questPoints": 9,
@@ -14044,6 +14313,190 @@
                 "expected": 4,
                 "observed": 4,
                 "tick": 2190
+              },
+              {
+                "kind": "check",
+                "name": "regicide-journal-handoff",
+                "expected": 5,
+                "observed": 5,
+                "tick": 2339
+              },
+              {
+                "kind": "check",
+                "name": "regicide-journal-handoff",
+                "expected": 6,
+                "observed": 6,
+                "tick": 2633
+              },
+              {
+                "kind": "check",
+                "name": "regicide-search-footprints",
+                "id": 3941,
+                "observed": true,
+                "elapsedMs": 395,
+                "after": {
+                  "tick": 2646,
+                  "player": {
+                    "x": 2241,
+                    "z": 3150,
+                    "plane": 0,
+                    "hp": 80,
+                    "inCombat": false
+                  },
+                  "questPoints": 9,
+                  "modal": -1,
+                  "dialog": false
+                }
+              },
+              {
+                "kind": "check",
+                "name": "regicide-journal-handoff",
+                "expected": 7,
+                "observed": 7,
+                "tick": 2652
+              },
+              {
+                "kind": "check",
+                "name": "regicide-journal-handoff",
+                "expected": 8,
+                "observed": 8,
+                "tick": 2681
+              },
+              {
+                "kind": "check",
+                "name": "quest-combat-overhead",
+                "outcome": "complete",
+                "message": "Activated protect_from_melee",
+                "prayer": "protect_from_melee",
+                "prayerPoints": 90
+              },
+              {
+                "kind": "milestone",
+                "name": "combat-defeat-observed",
+                "tick": 2911
+              },
+              {
+                "kind": "check",
+                "name": "regicide-enter-tyras-camp",
+                "id": 3998,
+                "observed": true,
+                "elapsedMs": 1211,
+                "after": {
+                  "tick": 2922,
+                  "player": {
+                    "x": 2188,
+                    "z": 3168,
+                    "plane": 0,
+                    "hp": 81,
+                    "inCombat": true
+                  },
+                  "questPoints": 9,
+                  "modal": -1,
+                  "dialog": false
+                }
+              },
+              {
+                "kind": "setback",
+                "name": "regicide-journal-lag",
+                "expected": 10,
+                "observed": 9,
+                "tick": 2928
+              },
+              {
+                "kind": "check",
+                "name": "regicide-journal-handoff",
+                "expected": 10,
+                "observed": 10,
+                "tick": 2936
+              },
+              {
+                "kind": "check",
+                "name": "regicide-journal-handoff",
+                "expected": 11,
+                "observed": 11,
+                "tick": 3176
+              },
+              {
+                "kind": "check",
+                "name": "regicide-weave-cloth",
+                "id": 787,
+                "item": 1759,
+                "observed": true,
+                "elapsedMs": 2041,
+                "after": {
+                  "tick": 3191,
+                  "player": {
+                    "x": 2199,
+                    "z": 3249,
+                    "plane": 0,
+                    "hp": 74,
+                    "inCombat": false
+                  },
+                  "questPoints": 9,
+                  "modal": -1,
+                  "dialog": false
+                }
+              },
+              {
+                "kind": "check",
+                "name": "regicide-pick-up-item",
+                "id": 3216,
+                "observed": true,
+                "elapsedMs": 769,
+                "after": {
+                  "tick": 3210,
+                  "player": {
+                    "x": 2205,
+                    "z": 3257,
+                    "plane": 0,
+                    "hp": 74,
+                    "inCombat": false
+                  },
+                  "questPoints": 9,
+                  "modal": -1,
+                  "dialog": false
+                }
+              },
+              {
+                "kind": "check",
+                "name": "regicide-take-sulphur",
+                "id": 3964,
+                "observed": true,
+                "elapsedMs": 742,
+                "after": {
+                  "tick": 3350,
+                  "player": {
+                    "x": 2256,
+                    "z": 3127,
+                    "plane": 0,
+                    "hp": 76,
+                    "inCombat": false
+                  },
+                  "questPoints": 9,
+                  "modal": -1,
+                  "dialog": false
+                }
+              },
+              {
+                "kind": "check",
+                "name": "regicide-fill-barrel",
+                "id": 3975,
+                "item": 3216,
+                "observed": true,
+                "elapsedMs": 780,
+                "after": {
+                  "tick": 3367,
+                  "player": {
+                    "x": 2263,
+                    "z": 3128,
+                    "plane": 0,
+                    "hp": 76,
+                    "inCombat": false
+                  },
+                  "questPoints": 9,
+                  "modal": -1,
+                  "dialog": false
+                }
               }
             ],
             "exitCode": null,
@@ -14052,13 +14505,14 @@
             "alreadyCompleteObserved": false,
             "failure": null,
             "latestInventoryObservation": {
-              "tick": 2197,
+              "tick": 3460,
               "counts": {
                 "590": 1,
+                "841": 1,
                 "882": 149,
                 "952": 1,
                 "954": 2,
-                "2446": 2
+                "2446": 1
               }
             }
           }
@@ -14402,7 +14856,11 @@
               0
             ],
             "hp": 99,
-            "regicideVarp": 2
+            "regicideVarp": 2,
+            "inventorySlots": 6,
+            "equipmentSlots": 0,
+            "bankSlots": 0,
+            "coins": 1
           },
           {
             "account": "regipacked5",
@@ -14415,7 +14873,11 @@
               0
             ],
             "hp": 95,
-            "regicideVarp": 2
+            "regicideVarp": 2,
+            "inventorySlots": 25,
+            "equipmentSlots": 5,
+            "bankSlots": 13,
+            "coins": 0
           },
           {
             "account": "registart5",
@@ -14428,7 +14890,11 @@
               0
             ],
             "hp": 10,
-            "regicideVarp": 0
+            "regicideVarp": 0,
+            "inventorySlots": 0,
+            "equipmentSlots": 0,
+            "bankSlots": 0,
+            "coins": 0
           },
           {
             "account": "registock5",
@@ -14441,7 +14907,84 @@
               0
             ],
             "hp": 95,
-            "regicideVarp": 2
+            "regicideVarp": 2,
+            "inventorySlots": 25,
+            "equipmentSlots": 5,
+            "bankSlots": 12,
+            "coins": 0
+          }
+        ]
+      },
+      {
+        "tick": 3000,
+        "files": [
+          {
+            "account": "regiempty5",
+            "version": 10,
+            "size": 1756,
+            "sha256": "3dc43e3053ac9e734a883be86e1e7f5bce31901571f1622cd080eb0cd07a7d96",
+            "location": [
+              2608,
+              3331,
+              0
+            ],
+            "hp": 99,
+            "regicideVarp": 2,
+            "inventorySlots": 11,
+            "equipmentSlots": 0,
+            "bankSlots": 0,
+            "coins": 4
+          },
+          {
+            "account": "regipacked5",
+            "version": 10,
+            "size": 1814,
+            "sha256": "4a82919d797041b1964410d28fcbc8f128b8466b491c776f68418bdb4cd8af02",
+            "location": [
+              2217,
+              3157,
+              0
+            ],
+            "hp": 82,
+            "regicideVarp": 10,
+            "inventorySlots": 26,
+            "equipmentSlots": 5,
+            "bankSlots": 13,
+            "coins": 0
+          },
+          {
+            "account": "registart5",
+            "version": 10,
+            "size": 1707,
+            "sha256": "8c52b9856cace0beec30b2fc8279f7ad68f1ada17db0c88400d05045b7b37166",
+            "location": [
+              2615,
+              3332,
+              0
+            ],
+            "hp": 10,
+            "regicideVarp": 0,
+            "inventorySlots": 0,
+            "equipmentSlots": 0,
+            "bankSlots": 0,
+            "coins": 0
+          },
+          {
+            "account": "registock5",
+            "version": 10,
+            "size": 1820,
+            "sha256": "80bae4962ccce011fd576257f75ba140c3713732092a931bab312c5e9c99084d",
+            "location": [
+              2189,
+              3173,
+              0
+            ],
+            "hp": 71,
+            "regicideVarp": 8,
+            "inventorySlots": 26,
+            "equipmentSlots": 5,
+            "bankSlots": 12,
+            "coins": 0
           }
         ]
       }
@@ -14462,7 +15005,11 @@
             0
           ],
           "hp": 99,
-          "regicideVarp": 2
+          "regicideVarp": 2,
+          "inventorySlots": 9,
+          "equipmentSlots": 0,
+          "bankSlots": 0,
+          "coins": 1
         },
         {
           "account": "regipacked2",
@@ -14475,7 +15022,11 @@
             0
           ],
           "hp": 68,
-          "regicideVarp": 2
+          "regicideVarp": 2,
+          "inventorySlots": 25,
+          "equipmentSlots": 5,
+          "bankSlots": 13,
+          "coins": 0
         },
         {
           "account": "registock2",
@@ -14488,7 +15039,11 @@
             0
           ],
           "hp": 95,
-          "regicideVarp": 2
+          "regicideVarp": 2,
+          "inventorySlots": 26,
+          "equipmentSlots": 5,
+          "bankSlots": 12,
+          "coins": 0
         }
       ]
     },
@@ -14506,7 +15061,11 @@
             0
           ],
           "hp": 97,
-          "regicideVarp": 2
+          "regicideVarp": 2,
+          "inventorySlots": 16,
+          "equipmentSlots": 0,
+          "bankSlots": 0,
+          "coins": 5
         },
         {
           "account": "regipacked2",
@@ -14519,7 +15078,11 @@
             0
           ],
           "hp": 75,
-          "regicideVarp": 10
+          "regicideVarp": 10,
+          "inventorySlots": 26,
+          "equipmentSlots": 5,
+          "bankSlots": 13,
+          "coins": 0
         },
         {
           "account": "registart2",
@@ -14532,7 +15095,11 @@
             0
           ],
           "hp": 10,
-          "regicideVarp": 0
+          "regicideVarp": 0,
+          "inventorySlots": 0,
+          "equipmentSlots": 0,
+          "bankSlots": 0,
+          "coins": 0
         },
         {
           "account": "registock2",
@@ -14545,7 +15112,11 @@
             0
           ],
           "hp": 67,
-          "regicideVarp": 8
+          "regicideVarp": 8,
+          "inventorySlots": 25,
+          "equipmentSlots": 5,
+          "bankSlots": 12,
+          "coins": 0
         }
       ]
     },
@@ -14563,7 +15134,11 @@
             0
           ],
           "hp": 89,
-          "regicideVarp": 2
+          "regicideVarp": 2,
+          "inventorySlots": 24,
+          "equipmentSlots": 0,
+          "bankSlots": 0,
+          "coins": 1320
         },
         {
           "account": "regipacked2",
@@ -14576,7 +15151,11 @@
             0
           ],
           "hp": 82,
-          "regicideVarp": 11
+          "regicideVarp": 11,
+          "inventorySlots": 27,
+          "equipmentSlots": 5,
+          "bankSlots": 14,
+          "coins": 0
         },
         {
           "account": "registart2",
@@ -14589,7 +15168,11 @@
             0
           ],
           "hp": 10,
-          "regicideVarp": 0
+          "regicideVarp": 0,
+          "inventorySlots": 0,
+          "equipmentSlots": 0,
+          "bankSlots": 0,
+          "coins": 0
         },
         {
           "account": "registock2",
@@ -14602,7 +15185,11 @@
             0
           ],
           "hp": 72,
-          "regicideVarp": 11
+          "regicideVarp": 11,
+          "inventorySlots": 27,
+          "equipmentSlots": 5,
+          "bankSlots": 13,
+          "coins": 0
         }
       ]
     },
@@ -14620,7 +15207,11 @@
             0
           ],
           "hp": 92,
-          "regicideVarp": 2
+          "regicideVarp": 2,
+          "inventorySlots": 24,
+          "equipmentSlots": 0,
+          "bankSlots": 0,
+          "coins": 2238
         },
         {
           "account": "regipacked2",
@@ -14633,7 +15224,11 @@
             0
           ],
           "hp": 65,
-          "regicideVarp": 11
+          "regicideVarp": 11,
+          "inventorySlots": 22,
+          "equipmentSlots": 5,
+          "bankSlots": 14,
+          "coins": 0
         },
         {
           "account": "registart2",
@@ -14646,7 +15241,11 @@
             0
           ],
           "hp": 10,
-          "regicideVarp": 0
+          "regicideVarp": 0,
+          "inventorySlots": 0,
+          "equipmentSlots": 0,
+          "bankSlots": 0,
+          "coins": 0
         },
         {
           "account": "registock2",
@@ -14659,7 +15258,11 @@
             0
           ],
           "hp": 57,
-          "regicideVarp": 11
+          "regicideVarp": 11,
+          "inventorySlots": 22,
+          "equipmentSlots": 5,
+          "bankSlots": 13,
+          "coins": 0
         }
       ]
     }
@@ -14678,7 +15281,11 @@
           0
         ],
         "hp": 81,
-        "regicideVarp": 2
+        "regicideVarp": 2,
+        "inventorySlots": 24,
+        "equipmentSlots": 0,
+        "bankSlots": 0,
+        "coins": 3306
       },
       {
         "account": "regipacked2",
@@ -14691,7 +15298,11 @@
           1
         ],
         "hp": 85,
-        "regicideVarp": 15
+        "regicideVarp": 15,
+        "inventorySlots": 22,
+        "equipmentSlots": 5,
+        "bankSlots": 14,
+        "coins": 15000
       },
       {
         "account": "registart2",
@@ -14704,7 +15315,11 @@
           0
         ],
         "hp": 10,
-        "regicideVarp": 0
+        "regicideVarp": 0,
+        "inventorySlots": 0,
+        "equipmentSlots": 0,
+        "bankSlots": 0,
+        "coins": 0
       },
       {
         "account": "registock2",
@@ -14717,7 +15332,11 @@
           1
         ],
         "hp": 59,
-        "regicideVarp": 15
+        "regicideVarp": 15,
+        "inventorySlots": 22,
+        "equipmentSlots": 5,
+        "bankSlots": 13,
+        "coins": 15000
       }
     ]
   },
