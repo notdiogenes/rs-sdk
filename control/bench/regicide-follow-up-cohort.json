@@ -866,16 +866,16 @@
           "log": "registock2-attempt-1.log",
           "revision": "c5af954c26233a94adbbe211438b41aac2345552",
           "startedUtc": "2026-12-07T11:39:54.992Z",
-          "phase": "regicide-forest-supplies",
+          "phase": "regicide-chemist",
           "lastStage": 11,
           "elapsedSeconds": null,
           "latestState": {
-            "tick": 3757,
+            "tick": 4704,
             "player": {
-              "x": 2222,
-              "z": 3182,
+              "x": 2871,
+              "z": 3431,
               "plane": 0,
-              "hp": 65,
+              "hp": 74,
               "inCombat": false
             },
             "questPoints": 9,
@@ -966,6 +966,67 @@
                   "z": 3257,
                   "plane": 0,
                   "hp": 64,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-take-sulphur",
+              "id": 3964,
+              "observed": true,
+              "elapsedMs": 777,
+              "after": {
+                "tick": 3806,
+                "player": {
+                  "x": 2256,
+                  "z": 3127,
+                  "plane": 0,
+                  "hp": 65,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-fill-barrel",
+              "id": 3975,
+              "item": 3216,
+              "observed": true,
+              "elapsedMs": 803,
+              "after": {
+                "tick": 3823,
+                "player": {
+                  "x": 2263,
+                  "z": 3128,
+                  "plane": 0,
+                  "hp": 65,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-leave-arandar",
+              "id": 3945,
+              "observed": true,
+              "elapsedMs": 790,
+              "after": {
+                "tick": 4263,
+                "player": {
+                  "x": 2385,
+                  "z": 3335,
+                  "plane": 0,
+                  "hp": 70,
                   "inCombat": false
                 },
                 "questPoints": 9,
@@ -1106,17 +1167,17 @@
           "log": "regiempty2.log",
           "revision": "754a38f6f3040b797905358de2f4e9dde57359e8",
           "startedUtc": "2026-12-07T11:17:42.963Z",
-          "phase": "upass-market-coins",
+          "phase": "quest-earn-coins",
           "lastStage": 2,
           "elapsedSeconds": null,
           "latestState": {
-            "tick": 3757,
+            "tick": 4700,
             "player": {
-              "x": 2643,
-              "z": 3311,
+              "x": 2568,
+              "z": 3383,
               "plane": 0,
-              "hp": 93,
-              "inCombat": true
+              "hp": 90,
+              "inCombat": false
             },
             "questPoints": 9,
             "modal": -1,
@@ -1394,7 +1455,14 @@
           "finishedUtc": null,
           "completionObserved": false,
           "alreadyCompleteObserved": false,
-          "failure": null
+          "failure": null,
+          "latestMarketCoinGain": {
+            "id": 23,
+            "gained": 50,
+            "carried": 1155,
+            "target": 4290,
+            "message": "Pickpocketed Knight of Ardougne"
+          }
         }
       ]
     },
@@ -2246,12 +2314,12 @@
           "lastStage": 11,
           "elapsedSeconds": null,
           "latestState": {
-            "tick": 3756,
+            "tick": 4697,
             "player": {
-              "x": 2336,
-              "z": 3241,
+              "x": 3005,
+              "z": 3330,
               "plane": 0,
-              "hp": 75,
+              "hp": 84,
               "inCombat": false
             },
             "questPoints": 9,
@@ -2383,6 +2451,46 @@
                   "z": 3128,
                   "plane": 0,
                   "hp": 80,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-leave-arandar",
+              "id": 3945,
+              "observed": true,
+              "elapsedMs": 674,
+              "after": {
+                "tick": 3966,
+                "player": {
+                  "x": 2385,
+                  "z": 3335,
+                  "plane": 0,
+                  "hp": 77,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-collect-still-output",
+              "id": 3221,
+              "observed": true,
+              "elapsedMs": 519,
+              "after": {
+                "tick": 4629,
+                "player": {
+                  "x": 2927,
+                  "z": 3213,
+                  "plane": 0,
+                  "hp": 83,
                   "inCombat": false
                 },
                 "questPoints": 9,
@@ -2936,19 +3044,19 @@
           "log": "regimater2-attempt-1.log",
           "revision": "754a38f6f3040b797905358de2f4e9dde57359e8",
           "startedUtc": "2026-12-07T11:20:12.237Z",
-          "phase": "regicide-iorwerth-letter",
-          "lastStage": 12,
-          "elapsedSeconds": null,
+          "phase": "regicide-reward",
+          "lastStage": 14,
+          "elapsedSeconds": 1694.363,
           "latestState": {
-            "tick": 3342,
+            "tick": 4127,
             "player": {
-              "x": 2202,
-              "z": 3237,
-              "plane": 0,
+              "x": 2578,
+              "z": 3293,
+              "plane": 1,
               "hp": 79,
               "inCombat": false
             },
-            "questPoints": 9,
+            "questPoints": 12,
             "modal": -1,
             "dialog": false
           },
@@ -3376,15 +3484,1295 @@
               "expected": 12,
               "observed": 12,
               "tick": 3166
+            },
+            {
+              "kind": "check",
+              "name": "regicide-journal-handoff",
+              "expected": 13,
+              "observed": 13,
+              "tick": 3395
+            },
+            {
+              "kind": "check",
+              "name": "regicide-leave-arandar",
+              "id": 3945,
+              "observed": true,
+              "elapsedMs": 772,
+              "after": {
+                "tick": 3890,
+                "player": {
+                  "x": 2385,
+                  "z": 3335,
+                  "plane": 0,
+                  "hp": 77,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-journal-handoff",
+              "expected": 14,
+              "observed": 14,
+              "tick": 4081
+            },
+            {
+              "kind": "milestone",
+              "name": "script-finish",
+              "outcome": "complete",
+              "elapsedMs": 1694191
             }
           ],
-          "exitCode": null,
-          "finishedUtc": null,
+          "exitCode": 0,
+          "finishedUtc": "2026-12-07T11:48:26.600Z",
+          "completionObserved": true,
+          "alreadyCompleteObserved": false,
+          "failure": null,
+          "finalState": {
+            "tick": 4127,
+            "revision": 5685,
+            "player": {
+              "x": 2578,
+              "z": 3293,
+              "plane": 1,
+              "hp": 79,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "rejected": 434,
+            "questPoints": 12,
+            "skills": [
+              {
+                "name": "Attack",
+                "xp": 757613,
+                "level": 95
+              },
+              {
+                "name": "Defence",
+                "xp": 534888,
+                "level": 90
+              },
+              {
+                "name": "Strength",
+                "xp": 756613,
+                "level": 95
+              },
+              {
+                "name": "Hitpoints",
+                "xp": 756940,
+                "level": 95
+              },
+              {
+                "name": "Ranged",
+                "xp": 93971,
+                "level": 65
+              },
+              {
+                "name": "Prayer",
+                "xp": 534888,
+                "level": 90
+              },
+              {
+                "name": "Magic",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Cooking",
+                "xp": 133980,
+                "level": 70
+              },
+              {
+                "name": "Woodcutting",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Fletching",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Fishing",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Firemaking",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Crafting",
+                "xp": 10847,
+                "level": 35
+              },
+              {
+                "name": "Smithing",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Mining",
+                "xp": 66193,
+                "level": 60
+              },
+              {
+                "name": "Herblore",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Agility",
+                "xp": 878713,
+                "level": 97
+              },
+              {
+                "name": "Thieving",
+                "xp": 378302,
+                "level": 85
+              },
+              {
+                "name": "Stat18",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Stat19",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Runecraft",
+                "xp": 0,
+                "level": 1
+              }
+            ],
+            "inventory": [
+              {
+                "id": 3230,
+                "name": "Big book of bangs",
+                "count": 1
+              },
+              {
+                "id": 841,
+                "name": "Shortbow",
+                "count": 1
+              },
+              {
+                "id": 995,
+                "name": "Coins",
+                "count": 15000
+              },
+              {
+                "id": 954,
+                "name": "Rope",
+                "count": 1
+              },
+              {
+                "id": 954,
+                "name": "Rope",
+                "count": 1
+              },
+              {
+                "id": 952,
+                "name": "Spade",
+                "count": 1
+              },
+              {
+                "id": 590,
+                "name": "Tinderbox",
+                "count": 1
+              },
+              {
+                "id": 2446,
+                "name": "Antipoison(4)",
+                "count": 1
+              },
+              {
+                "id": 2446,
+                "name": "Antipoison(4)",
+                "count": 1
+              },
+              {
+                "id": 882,
+                "name": "Bronze arrow",
+                "count": 14
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 1201,
+                "name": "Rune kiteshield",
+                "count": 1
+              },
+              {
+                "id": 960,
+                "name": "Plank",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 233,
+                "name": "Pestle and mortar",
+                "count": 1
+              }
+            ],
+            "equipment": [
+              {
+                "id": 1163,
+                "name": "Rune full helm"
+              },
+              {
+                "id": 1333,
+                "name": "Rune scimitar"
+              },
+              {
+                "id": 1113,
+                "name": "Rune chainbody"
+              },
+              {
+                "id": 1079,
+                "name": "Rune platelegs"
+              },
+              {
+                "id": 1059,
+                "name": "Leather gloves"
+              }
+            ],
+            "journal": [
+              [
+                "7352",
+                "complete"
+              ],
+              [
+                "7372",
+                "complete"
+              ],
+              [
+                "8576",
+                "complete"
+              ],
+              [
+                "9927",
+                "complete"
+              ]
+            ]
+          }
+        },
+        {
+          "log": "regimater2-attempt-2.log",
+          "revision": "c5af954c26233a94adbbe211438b41aac2345552",
+          "startedUtc": "2026-12-07T11:48:35.447Z",
+          "phase": "quest-journal-preflight",
+          "lastStage": null,
+          "elapsedSeconds": 1.501,
+          "latestState": {
+            "tick": 4153,
+            "player": {
+              "x": 2578,
+              "z": 3293,
+              "plane": 1,
+              "hp": 79,
+              "inCombat": false
+            },
+            "questPoints": 12,
+            "modal": -1,
+            "dialog": false
+          },
+          "handoffs": [
+            {
+              "kind": "check",
+              "name": "quest-journal-available",
+              "expected": "available",
+              "component": 8576,
+              "status": "complete",
+              "outcome": "complete",
+              "after": {
+                "tick": 4153,
+                "player": {
+                  "x": 2578,
+                  "z": 3293,
+                  "plane": 1,
+                  "hp": 79,
+                  "inCombat": false
+                },
+                "questPoints": 12,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "milestone",
+              "name": "script-finish",
+              "outcome": "complete",
+              "elapsedMs": 1372
+            }
+          ],
+          "exitCode": 0,
+          "finishedUtc": "2026-12-07T11:48:36.948Z",
+          "completionObserved": false,
+          "alreadyCompleteObserved": true,
+          "failure": null,
+          "finalState": {
+            "tick": 4153,
+            "revision": 5711,
+            "player": {
+              "x": 2578,
+              "z": 3293,
+              "plane": 1,
+              "hp": 79,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "rejected": 434,
+            "questPoints": 12,
+            "skills": [
+              {
+                "name": "Attack",
+                "xp": 757613,
+                "level": 95
+              },
+              {
+                "name": "Defence",
+                "xp": 534888,
+                "level": 90
+              },
+              {
+                "name": "Strength",
+                "xp": 756613,
+                "level": 95
+              },
+              {
+                "name": "Hitpoints",
+                "xp": 756940,
+                "level": 95
+              },
+              {
+                "name": "Ranged",
+                "xp": 93971,
+                "level": 65
+              },
+              {
+                "name": "Prayer",
+                "xp": 534888,
+                "level": 90
+              },
+              {
+                "name": "Magic",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Cooking",
+                "xp": 133980,
+                "level": 70
+              },
+              {
+                "name": "Woodcutting",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Fletching",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Fishing",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Firemaking",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Crafting",
+                "xp": 10847,
+                "level": 35
+              },
+              {
+                "name": "Smithing",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Mining",
+                "xp": 66193,
+                "level": 60
+              },
+              {
+                "name": "Herblore",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Agility",
+                "xp": 878713,
+                "level": 97
+              },
+              {
+                "name": "Thieving",
+                "xp": 378302,
+                "level": 85
+              },
+              {
+                "name": "Stat18",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Stat19",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Runecraft",
+                "xp": 0,
+                "level": 1
+              }
+            ],
+            "inventory": [
+              {
+                "id": 3230,
+                "name": "Big book of bangs",
+                "count": 1
+              },
+              {
+                "id": 841,
+                "name": "Shortbow",
+                "count": 1
+              },
+              {
+                "id": 995,
+                "name": "Coins",
+                "count": 15000
+              },
+              {
+                "id": 954,
+                "name": "Rope",
+                "count": 1
+              },
+              {
+                "id": 954,
+                "name": "Rope",
+                "count": 1
+              },
+              {
+                "id": 952,
+                "name": "Spade",
+                "count": 1
+              },
+              {
+                "id": 590,
+                "name": "Tinderbox",
+                "count": 1
+              },
+              {
+                "id": 2446,
+                "name": "Antipoison(4)",
+                "count": 1
+              },
+              {
+                "id": 2446,
+                "name": "Antipoison(4)",
+                "count": 1
+              },
+              {
+                "id": 882,
+                "name": "Bronze arrow",
+                "count": 14
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 1201,
+                "name": "Rune kiteshield",
+                "count": 1
+              },
+              {
+                "id": 960,
+                "name": "Plank",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 233,
+                "name": "Pestle and mortar",
+                "count": 1
+              }
+            ],
+            "equipment": [
+              {
+                "id": 1163,
+                "name": "Rune full helm"
+              },
+              {
+                "id": 1333,
+                "name": "Rune scimitar"
+              },
+              {
+                "id": 1113,
+                "name": "Rune chainbody"
+              },
+              {
+                "id": 1079,
+                "name": "Rune platelegs"
+              },
+              {
+                "id": 1059,
+                "name": "Leather gloves"
+              }
+            ],
+            "journal": [
+              [
+                "7352",
+                "complete"
+              ],
+              [
+                "7372",
+                "complete"
+              ],
+              [
+                "8576",
+                "complete"
+              ],
+              [
+                "9927",
+                "complete"
+              ]
+            ]
+          }
+        }
+      ],
+      "postCompletion": {
+        "tick": 4134,
+        "inGame": true,
+        "questPoints": 12,
+        "modalOpen": false,
+        "modalInterface": -1,
+        "journal": "complete",
+        "dialogOpen": false
+      },
+      "postRerun": {
+        "tick": 4189,
+        "inGame": true,
+        "questPoints": 12,
+        "modalOpen": false,
+        "modalInterface": -1,
+        "journal": "complete",
+        "dialogOpen": false
+      },
+      "savedProfileSha256": "e9d8df359dee058aef33f14156b9e5e74258ba7e92f9525ff2af8553a3970089"
+    },
+    {
+      "profile": "camp gate setup check",
+      "account": "regigate3",
+      "classification": "invalid checkpoint setup",
+      "expectedJournal": "in-progress",
+      "observedJournal": "not-started",
+      "startingTick": 2,
+      "reason": "The standard fixture writer allocates 309 player variables, so it omitted Regicide variable 328."
+    },
+    {
+      "profile": "camp gate journal lag",
+      "account": "regigate4",
+      "fixture": {
+        "profile": "regicide-gate-replay",
+        "name": "regigate4",
+        "position": {
+          "x": 2187,
+          "z": 3171,
+          "level": 0
+        },
+        "skills": {
+          "Agility": 90,
+          "Crafting": 35,
+          "Ranged": 65,
+          "Thieving": 85,
+          "Attack": 95,
+          "Strength": 95,
+          "Defence": 90,
+          "Hitpoints": 95,
+          "Prayer": 90,
+          "Mining": 60,
+          "Cooking": 70
+        },
+        "varps": {
+          "68": 16,
+          "101": 4,
+          "161": 10,
+          "162": 510432,
+          "165": 29,
+          "328": 9
+        },
+        "inventory": [
+          {
+            "id": 841,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 954,
+            "count": 1
+          },
+          {
+            "id": 952,
+            "count": 1
+          },
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 2446,
+            "count": 1
+          },
+          {
+            "id": 2446,
+            "count": 1
+          },
+          {
+            "id": 1759,
+            "count": 1
+          },
+          {
+            "id": 1759,
+            "count": 1
+          },
+          {
+            "id": 1759,
+            "count": 1
+          },
+          {
+            "id": 1759,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 385,
+            "count": 1
+          },
+          {
+            "id": 882,
+            "count": 150
+          }
+        ],
+        "bank": [
+          {
+            "id": 995,
+            "count": 5000
+          },
+          {
+            "id": 453,
+            "count": 60
+          },
+          {
+            "id": 3211,
+            "count": 6
+          },
+          {
+            "id": 233,
+            "count": 1
+          },
+          {
+            "id": 1931,
+            "count": 6
+          },
+          {
+            "id": 1759,
+            "count": 20
+          },
+          {
+            "id": 385,
+            "count": 60
+          },
+          {
+            "id": 954,
+            "count": 50
+          },
+          {
+            "id": 882,
+            "count": 250
+          },
+          {
+            "id": 2446,
+            "count": 8
+          },
+          {
+            "id": 952,
+            "count": 2
+          },
+          {
+            "id": 590,
+            "count": 2
+          }
+        ],
+        "equipment": [
+          {
+            "slot": 0,
+            "id": 1163,
+            "count": 1
+          },
+          {
+            "slot": 3,
+            "id": 1333,
+            "count": 1
+          },
+          {
+            "slot": 4,
+            "id": 1113,
+            "count": 1
+          },
+          {
+            "slot": 5,
+            "id": 1201,
+            "count": 1
+          },
+          {
+            "slot": 7,
+            "id": 1079,
+            "count": 1
+          },
+          {
+            "slot": 9,
+            "id": 1059,
+            "count": 1
+          }
+        ]
+      },
+      "startingTicks": [
+        2,
+        5
+      ],
+      "startingJournal": "in-progress",
+      "attempts": [
+        {
+          "log": "regigate4-attempt-1.log",
+          "revision": "c5af954c26233a94adbbe211438b41aac2345552",
+          "startedUtc": "2026-12-07T11:43:21.207Z",
+          "phase": "regicide-iorwerth-book",
+          "lastStage": 10,
+          "elapsedSeconds": 61.35,
+          "latestState": {
+            "tick": 47,
+            "player": {
+              "x": 2188,
+              "z": 3171,
+              "plane": 0,
+              "hp": 95,
+              "inCombat": false
+            },
+            "questPoints": 9,
+            "modal": -1,
+            "dialog": false
+          },
+          "handoffs": [
+            {
+              "kind": "check",
+              "name": "quest-journal-available",
+              "expected": "available",
+              "component": 8576,
+              "status": "in-progress",
+              "outcome": "complete",
+              "after": {
+                "tick": 17,
+                "player": {
+                  "x": 2187,
+                  "z": 3171,
+                  "plane": 0,
+                  "hp": 95,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "quest-journal-available",
+              "expected": "available",
+              "component": 9927,
+              "status": "complete",
+              "outcome": "complete",
+              "after": {
+                "tick": 17,
+                "player": {
+                  "x": 2187,
+                  "z": 3171,
+                  "plane": 0,
+                  "hp": 95,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-enter-tyras-camp",
+              "id": 3998,
+              "observed": true,
+              "elapsedMs": 837,
+              "after": {
+                "tick": 31,
+                "player": {
+                  "x": 2188,
+                  "z": 3168,
+                  "plane": 0,
+                  "hp": 95,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "setback",
+              "name": "regicide-journal-lag",
+              "expected": 10,
+              "observed": 9,
+              "tick": 37
+            },
+            {
+              "kind": "check",
+              "name": "regicide-journal-handoff",
+              "expected": 10,
+              "observed": 10,
+              "tick": 45
+            },
+            {
+              "kind": "failure",
+              "name": "script-finish",
+              "outcome": "failed",
+              "message": "Script interrupted by SIGTERM",
+              "elapsedMs": 61225
+            }
+          ],
+          "exitCode": 143,
+          "finishedUtc": "2026-12-07T11:44:22.557Z",
           "completionObserved": false,
           "alreadyCompleteObserved": false,
-          "failure": null
+          "failure": "Script interrupted by SIGTERM",
+          "finalState": {
+            "tick": 47,
+            "revision": 56,
+            "player": {
+              "x": 2188,
+              "z": 3171,
+              "plane": 0,
+              "hp": 95,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "rejected": 3,
+            "questPoints": 9,
+            "skills": [
+              {
+                "name": "Attack",
+                "xp": 756613,
+                "level": 95
+              },
+              {
+                "name": "Defence",
+                "xp": 534888,
+                "level": 90
+              },
+              {
+                "name": "Strength",
+                "xp": 756613,
+                "level": 95
+              },
+              {
+                "name": "Hitpoints",
+                "xp": 756613,
+                "level": 95
+              },
+              {
+                "name": "Ranged",
+                "xp": 93971,
+                "level": 65
+              },
+              {
+                "name": "Prayer",
+                "xp": 534888,
+                "level": 90
+              },
+              {
+                "name": "Magic",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Cooking",
+                "xp": 133230,
+                "level": 70
+              },
+              {
+                "name": "Woodcutting",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Fletching",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Fishing",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Firemaking",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Crafting",
+                "xp": 10847,
+                "level": 35
+              },
+              {
+                "name": "Smithing",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Mining",
+                "xp": 66193,
+                "level": 60
+              },
+              {
+                "name": "Herblore",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Agility",
+                "xp": 534888,
+                "level": 90
+              },
+              {
+                "name": "Thieving",
+                "xp": 378077,
+                "level": 85
+              },
+              {
+                "name": "Stat18",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Stat19",
+                "xp": 0,
+                "level": 1
+              },
+              {
+                "name": "Runecraft",
+                "xp": 0,
+                "level": 1
+              }
+            ],
+            "inventory": [
+              {
+                "id": 841,
+                "name": "Shortbow",
+                "count": 1
+              },
+              {
+                "id": 954,
+                "name": "Rope",
+                "count": 1
+              },
+              {
+                "id": 954,
+                "name": "Rope",
+                "count": 1
+              },
+              {
+                "id": 954,
+                "name": "Rope",
+                "count": 1
+              },
+              {
+                "id": 952,
+                "name": "Spade",
+                "count": 1
+              },
+              {
+                "id": 590,
+                "name": "Tinderbox",
+                "count": 1
+              },
+              {
+                "id": 2446,
+                "name": "Antipoison(4)",
+                "count": 1
+              },
+              {
+                "id": 2446,
+                "name": "Antipoison(4)",
+                "count": 1
+              },
+              {
+                "id": 1759,
+                "name": "Ball of wool",
+                "count": 1
+              },
+              {
+                "id": 1759,
+                "name": "Ball of wool",
+                "count": 1
+              },
+              {
+                "id": 1759,
+                "name": "Ball of wool",
+                "count": 1
+              },
+              {
+                "id": 1759,
+                "name": "Ball of wool",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 385,
+                "name": "Shark",
+                "count": 1
+              },
+              {
+                "id": 882,
+                "name": "Bronze arrow",
+                "count": 150
+              }
+            ],
+            "equipment": [
+              {
+                "id": 1163,
+                "name": "Rune full helm"
+              },
+              {
+                "id": 1333,
+                "name": "Rune scimitar"
+              },
+              {
+                "id": 1113,
+                "name": "Rune chainbody"
+              },
+              {
+                "id": 1201,
+                "name": "Rune kiteshield"
+              },
+              {
+                "id": 1079,
+                "name": "Rune platelegs"
+              },
+              {
+                "id": 1059,
+                "name": "Leather gloves"
+              }
+            ],
+            "journal": [
+              [
+                "7352",
+                "complete"
+              ],
+              [
+                "7372",
+                "complete"
+              ],
+              [
+                "8576",
+                "in-progress"
+              ],
+              [
+                "9927",
+                "complete"
+              ]
+            ]
+          }
         }
-      ]
+      ],
+      "classification": "checkpoint passed and then intentionally stopped",
+      "savedProfileSha256": "9dacd2646cb40ef97f81b589d0e8c8d1a0f10ff678871bc86a54bbbed94fcc15",
+      "postStopState": {
+        "tick": 47,
+        "inGame": true,
+        "modalOpen": false,
+        "questPoints": 9
+      }
     }
   ],
   "patchedCohort": {
@@ -3402,10 +4790,10 @@
     "runs": [
       {
         "profile": "stocked",
-        "account": "registock3",
+        "account": "registock4",
         "plannedOffsetSeconds": 0,
         "startingState": {
-          "name": "registock3",
+          "name": "registock4",
           "firstTick": 8,
           "tick": 10,
           "quest": "not-started",
@@ -3684,14 +5072,14 @@
         },
         "attempts": [
           {
-            "log": "registock3.log",
+            "log": "registock4.log",
             "revision": "c5af954c26233a94adbbe211438b41aac2345552",
-            "startedUtc": "2026-12-07T11:40:22.774Z",
+            "startedUtc": "2026-12-07T11:47:52.372Z",
             "phase": "regicide-courier",
             "lastStage": null,
             "elapsedSeconds": null,
             "latestState": {
-              "tick": 324,
+              "tick": 220,
               "player": {
                 "x": 2615,
                 "z": 3332,
@@ -3712,7 +5100,7 @@
                 "status": "not-started",
                 "outcome": "complete",
                 "after": {
-                  "tick": 24,
+                  "tick": 18,
                   "player": {
                     "x": 2615,
                     "z": 3332,
@@ -3733,7 +5121,7 @@
                 "status": "complete",
                 "outcome": "complete",
                 "after": {
-                  "tick": 24,
+                  "tick": 18,
                   "player": {
                     "x": 2615,
                     "z": 3332,
@@ -3758,10 +5146,10 @@
       },
       {
         "profile": "eligible-empty-bank",
-        "account": "regiempty3",
+        "account": "regiempty4",
         "plannedOffsetSeconds": 12,
         "startingState": {
-          "name": "regiempty3",
+          "name": "regiempty4",
           "firstTick": 8,
           "tick": 10,
           "quest": "not-started",
@@ -3867,14 +5255,14 @@
         },
         "attempts": [
           {
-            "log": "regiempty3.log",
+            "log": "regiempty4.log",
             "revision": "c5af954c26233a94adbbe211438b41aac2345552",
-            "startedUtc": "2026-12-07T11:40:34.776Z",
+            "startedUtc": "2026-12-07T11:48:04.374Z",
             "phase": "regicide-courier",
             "lastStage": null,
             "elapsedSeconds": null,
             "latestState": {
-              "tick": 304,
+              "tick": 249,
               "player": {
                 "x": 2615,
                 "z": 3332,
@@ -3895,7 +5283,7 @@
                 "status": "not-started",
                 "outcome": "complete",
                 "after": {
-                  "tick": 54,
+                  "tick": 49,
                   "player": {
                     "x": 2615,
                     "z": 3332,
@@ -3916,7 +5304,7 @@
                 "status": "complete",
                 "outcome": "complete",
                 "after": {
-                  "tick": 54,
+                  "tick": 49,
                   "player": {
                     "x": 2615,
                     "z": 3332,
@@ -3941,12 +5329,12 @@
       },
       {
         "profile": "full-backpack",
-        "account": "regipacked3",
+        "account": "regipacked4",
         "plannedOffsetSeconds": 25,
         "startingState": {
-          "name": "regipacked3",
-          "firstTick": 8,
-          "tick": 10,
+          "name": "regipacked4",
+          "firstTick": 9,
+          "tick": 11,
           "quest": "not-started",
           "undergroundPass": "complete",
           "questPoints": 9,
@@ -4243,14 +5631,14 @@
         },
         "attempts": [
           {
-            "log": "regipacked3.log",
+            "log": "regipacked4.log",
             "revision": "c5af954c26233a94adbbe211438b41aac2345552",
-            "startedUtc": "2026-12-07T11:40:47.777Z",
+            "startedUtc": "2026-12-07T11:48:17.375Z",
             "phase": "regicide-courier",
             "lastStage": null,
             "elapsedSeconds": null,
             "latestState": {
-              "tick": 336,
+              "tick": 232,
               "player": {
                 "x": 2615,
                 "z": 3332,
@@ -4271,7 +5659,7 @@
                 "status": "not-started",
                 "outcome": "complete",
                 "after": {
-                  "tick": 85,
+                  "tick": 82,
                   "player": {
                     "x": 2615,
                     "z": 3332,
@@ -4292,7 +5680,7 @@
                 "status": "complete",
                 "outcome": "complete",
                 "after": {
-                  "tick": 85,
+                  "tick": 82,
                   "player": {
                     "x": 2615,
                     "z": 3332,
@@ -4317,12 +5705,12 @@
       },
       {
         "profile": "ineligible-level-3",
-        "account": "registart3",
+        "account": "registart4",
         "plannedOffsetSeconds": 38,
         "startingState": {
-          "name": "registart3",
-          "firstTick": 8,
-          "tick": 10,
+          "name": "registart4",
+          "firstTick": 9,
+          "tick": 11,
           "quest": "not-started",
           "undergroundPass": "not-started",
           "questPoints": 0,
@@ -4426,14 +5814,14 @@
         },
         "attempts": [
           {
-            "log": "registart3.log",
+            "log": "registart4.log",
             "revision": "c5af954c26233a94adbbe211438b41aac2345552",
-            "startedUtc": "2026-12-07T11:41:00.777Z",
+            "startedUtc": "2026-12-07T11:48:30.374Z",
             "phase": "regicide-preflight",
             "lastStage": null,
-            "elapsedSeconds": 1.078,
+            "elapsedSeconds": 1.698,
             "latestState": {
-              "tick": 117,
+              "tick": 114,
               "player": {
                 "x": 2615,
                 "z": 3332,
@@ -4454,7 +5842,7 @@
                 "status": "not-started",
                 "outcome": "complete",
                 "after": {
-                  "tick": 117,
+                  "tick": 114,
                   "player": {
                     "x": 2615,
                     "z": 3332,
@@ -4475,7 +5863,7 @@
                 "status": "not-started",
                 "outcome": "complete",
                 "after": {
-                  "tick": 117,
+                  "tick": 114,
                   "player": {
                     "x": 2615,
                     "z": 3332,
@@ -4493,17 +5881,17 @@
                 "name": "script-finish",
                 "outcome": "failed",
                 "message": "Regicide requires a completed Underground Pass journal.",
-                "elapsedMs": 945
+                "elapsedMs": 1580
               }
             ],
             "exitCode": 1,
-            "finishedUtc": "2026-12-07T11:41:01.855Z",
+            "finishedUtc": "2026-12-07T11:48:32.072Z",
             "completionObserved": false,
             "alreadyCompleteObserved": false,
             "failure": "Regicide requires a completed Underground Pass journal.",
             "finalState": {
-              "tick": 117,
-              "revision": 119,
+              "tick": 114,
+              "revision": 116,
               "player": {
                 "x": 2615,
                 "z": 3332,
@@ -4632,6 +6020,1188 @@
       }
     ]
   },
+  "rejectedRestoredFixture": {
+    "account": "regipacked3",
+    "observedJournal": "in-progress",
+    "tick": 4,
+    "reason": "The restored account loaded an in-progress journal. The supervisor stopped before launching any controller."
+  },
+  "interruptedPatchedCohort": {
+    "revision": "c5af954c26233a94adbbe211438b41aac2345552",
+    "logDirectory": "regicide-bench.ND4HvL",
+    "reason": "Client state stopped arriving during the isolated replay.",
+    "attempts": [
+      {
+        "account": "registock3",
+        "log": "registock3.log",
+        "revision": "c5af954c26233a94adbbe211438b41aac2345552",
+        "startedUtc": "2026-12-07T11:40:22.774Z",
+        "phase": "regicide-courier",
+        "lastStage": null,
+        "elapsedSeconds": 226.696,
+        "latestState": {
+          "tick": 468,
+          "player": {
+            "x": 2615,
+            "z": 3332,
+            "plane": 0,
+            "hp": 95,
+            "inCombat": false
+          },
+          "questPoints": 9,
+          "modal": -1,
+          "dialog": false
+        },
+        "handoffs": [
+          {
+            "kind": "check",
+            "name": "quest-journal-available",
+            "expected": "available",
+            "component": 8576,
+            "status": "not-started",
+            "outcome": "complete",
+            "after": {
+              "tick": 24,
+              "player": {
+                "x": 2615,
+                "z": 3332,
+                "plane": 0,
+                "hp": 95,
+                "inCombat": false
+              },
+              "questPoints": 9,
+              "modal": -1,
+              "dialog": false
+            }
+          },
+          {
+            "kind": "check",
+            "name": "quest-journal-available",
+            "expected": "available",
+            "component": 9927,
+            "status": "complete",
+            "outcome": "complete",
+            "after": {
+              "tick": 24,
+              "player": {
+                "x": 2615,
+                "z": 3332,
+                "plane": 0,
+                "hp": 95,
+                "inCombat": false
+              },
+              "questPoints": 9,
+              "modal": -1,
+              "dialog": false
+            }
+          },
+          {
+            "kind": "failure",
+            "name": "script-finish",
+            "outcome": "failed",
+            "message": "waitForTicks(5) safety timeout - no state updates received",
+            "elapsedMs": 204208
+          }
+        ],
+        "exitCode": 1,
+        "finishedUtc": "2026-12-07T11:44:09.470Z",
+        "completionObserved": false,
+        "alreadyCompleteObserved": false,
+        "failure": "waitForTicks(5) safety timeout - no state updates received",
+        "finalState": {
+          "tick": 468,
+          "revision": 470,
+          "player": {
+            "x": 2615,
+            "z": 3332,
+            "plane": 0,
+            "hp": 95,
+            "inCombat": false
+          },
+          "modal": -1,
+          "dialog": false,
+          "rejected": 0,
+          "questPoints": 9,
+          "skills": [
+            {
+              "name": "Attack",
+              "xp": 756613,
+              "level": 95
+            },
+            {
+              "name": "Defence",
+              "xp": 534888,
+              "level": 90
+            },
+            {
+              "name": "Strength",
+              "xp": 756613,
+              "level": 95
+            },
+            {
+              "name": "Hitpoints",
+              "xp": 756613,
+              "level": 95
+            },
+            {
+              "name": "Ranged",
+              "xp": 93971,
+              "level": 65
+            },
+            {
+              "name": "Prayer",
+              "xp": 534888,
+              "level": 90
+            },
+            {
+              "name": "Magic",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Cooking",
+              "xp": 133230,
+              "level": 70
+            },
+            {
+              "name": "Woodcutting",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Fletching",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Fishing",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Firemaking",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Crafting",
+              "xp": 10847,
+              "level": 35
+            },
+            {
+              "name": "Smithing",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Mining",
+              "xp": 66193,
+              "level": 60
+            },
+            {
+              "name": "Herblore",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Agility",
+              "xp": 534888,
+              "level": 90
+            },
+            {
+              "name": "Thieving",
+              "xp": 378077,
+              "level": 85
+            },
+            {
+              "name": "Stat18",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Stat19",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Runecraft",
+              "xp": 0,
+              "level": 1
+            }
+          ],
+          "inventory": [
+            {
+              "id": 841,
+              "name": "Shortbow",
+              "count": 1
+            },
+            {
+              "id": 954,
+              "name": "Rope",
+              "count": 1
+            },
+            {
+              "id": 954,
+              "name": "Rope",
+              "count": 1
+            },
+            {
+              "id": 954,
+              "name": "Rope",
+              "count": 1
+            },
+            {
+              "id": 952,
+              "name": "Spade",
+              "count": 1
+            },
+            {
+              "id": 590,
+              "name": "Tinderbox",
+              "count": 1
+            },
+            {
+              "id": 2446,
+              "name": "Antipoison(4)",
+              "count": 1
+            },
+            {
+              "id": 2446,
+              "name": "Antipoison(4)",
+              "count": 1
+            },
+            {
+              "id": 1759,
+              "name": "Ball of wool",
+              "count": 1
+            },
+            {
+              "id": 1759,
+              "name": "Ball of wool",
+              "count": 1
+            },
+            {
+              "id": 1759,
+              "name": "Ball of wool",
+              "count": 1
+            },
+            {
+              "id": 1759,
+              "name": "Ball of wool",
+              "count": 1
+            },
+            {
+              "id": 385,
+              "name": "Shark",
+              "count": 1
+            },
+            {
+              "id": 385,
+              "name": "Shark",
+              "count": 1
+            },
+            {
+              "id": 385,
+              "name": "Shark",
+              "count": 1
+            },
+            {
+              "id": 385,
+              "name": "Shark",
+              "count": 1
+            },
+            {
+              "id": 385,
+              "name": "Shark",
+              "count": 1
+            },
+            {
+              "id": 385,
+              "name": "Shark",
+              "count": 1
+            },
+            {
+              "id": 385,
+              "name": "Shark",
+              "count": 1
+            },
+            {
+              "id": 385,
+              "name": "Shark",
+              "count": 1
+            },
+            {
+              "id": 385,
+              "name": "Shark",
+              "count": 1
+            },
+            {
+              "id": 385,
+              "name": "Shark",
+              "count": 1
+            },
+            {
+              "id": 882,
+              "name": "Bronze arrow",
+              "count": 150
+            }
+          ],
+          "equipment": [
+            {
+              "id": 1163,
+              "name": "Rune full helm"
+            },
+            {
+              "id": 1333,
+              "name": "Rune scimitar"
+            },
+            {
+              "id": 1113,
+              "name": "Rune chainbody"
+            },
+            {
+              "id": 1201,
+              "name": "Rune kiteshield"
+            },
+            {
+              "id": 1079,
+              "name": "Rune platelegs"
+            },
+            {
+              "id": 1059,
+              "name": "Leather gloves"
+            }
+          ],
+          "journal": [
+            [
+              "7352",
+              "complete"
+            ],
+            [
+              "7372",
+              "complete"
+            ],
+            [
+              "9927",
+              "complete"
+            ]
+          ]
+        }
+      },
+      {
+        "account": "regiempty3",
+        "log": "regiempty3.log",
+        "revision": "c5af954c26233a94adbbe211438b41aac2345552",
+        "startedUtc": "2026-12-07T11:40:34.776Z",
+        "phase": "regicide-courier",
+        "lastStage": null,
+        "elapsedSeconds": 214.684,
+        "latestState": {
+          "tick": 468,
+          "player": {
+            "x": 2615,
+            "z": 3332,
+            "plane": 0,
+            "hp": 99,
+            "inCombat": false
+          },
+          "questPoints": 9,
+          "modal": -1,
+          "dialog": false
+        },
+        "handoffs": [
+          {
+            "kind": "check",
+            "name": "quest-journal-available",
+            "expected": "available",
+            "component": 8576,
+            "status": "not-started",
+            "outcome": "complete",
+            "after": {
+              "tick": 54,
+              "player": {
+                "x": 2615,
+                "z": 3332,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "questPoints": 9,
+              "modal": -1,
+              "dialog": false
+            }
+          },
+          {
+            "kind": "check",
+            "name": "quest-journal-available",
+            "expected": "available",
+            "component": 9927,
+            "status": "complete",
+            "outcome": "complete",
+            "after": {
+              "tick": 54,
+              "player": {
+                "x": 2615,
+                "z": 3332,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "questPoints": 9,
+              "modal": -1,
+              "dialog": false
+            }
+          },
+          {
+            "kind": "failure",
+            "name": "script-finish",
+            "outcome": "failed",
+            "message": "waitForTicks(5) safety timeout - no state updates received",
+            "elapsedMs": 192227
+          }
+        ],
+        "exitCode": 1,
+        "finishedUtc": "2026-12-07T11:44:09.460Z",
+        "completionObserved": false,
+        "alreadyCompleteObserved": false,
+        "failure": "waitForTicks(5) safety timeout - no state updates received",
+        "finalState": {
+          "tick": 468,
+          "revision": 470,
+          "player": {
+            "x": 2615,
+            "z": 3332,
+            "plane": 0,
+            "hp": 99,
+            "inCombat": false
+          },
+          "modal": -1,
+          "dialog": false,
+          "rejected": 0,
+          "questPoints": 9,
+          "skills": [
+            {
+              "name": "Attack",
+              "xp": 998458,
+              "level": 99
+            },
+            {
+              "name": "Defence",
+              "xp": 998458,
+              "level": 99
+            },
+            {
+              "name": "Strength",
+              "xp": 998458,
+              "level": 99
+            },
+            {
+              "name": "Hitpoints",
+              "xp": 998458,
+              "level": 99
+            },
+            {
+              "name": "Ranged",
+              "xp": 93971,
+              "level": 65
+            },
+            {
+              "name": "Prayer",
+              "xp": 534888,
+              "level": 90
+            },
+            {
+              "name": "Magic",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Cooking",
+              "xp": 133230,
+              "level": 70
+            },
+            {
+              "name": "Woodcutting",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Fletching",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Fishing",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Firemaking",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Crafting",
+              "xp": 10847,
+              "level": 35
+            },
+            {
+              "name": "Smithing",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Mining",
+              "xp": 66193,
+              "level": 60
+            },
+            {
+              "name": "Herblore",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Agility",
+              "xp": 756613,
+              "level": 95
+            },
+            {
+              "name": "Thieving",
+              "xp": 614489,
+              "level": 92
+            },
+            {
+              "name": "Stat18",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Stat19",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Runecraft",
+              "xp": 0,
+              "level": 1
+            }
+          ],
+          "inventory": [],
+          "equipment": [],
+          "journal": [
+            [
+              "7352",
+              "complete"
+            ],
+            [
+              "7372",
+              "complete"
+            ],
+            [
+              "9927",
+              "complete"
+            ]
+          ]
+        }
+      },
+      {
+        "account": "regipacked3",
+        "log": "regipacked3.log",
+        "revision": "c5af954c26233a94adbbe211438b41aac2345552",
+        "startedUtc": "2026-12-07T11:40:47.777Z",
+        "phase": "regicide-commission",
+        "lastStage": 1,
+        "elapsedSeconds": 201.794,
+        "latestState": {
+          "tick": 468,
+          "player": {
+            "x": 2608,
+            "z": 3306,
+            "plane": 0,
+            "hp": 95,
+            "inCombat": false
+          },
+          "questPoints": 9,
+          "modal": -1,
+          "dialog": false
+        },
+        "handoffs": [
+          {
+            "kind": "check",
+            "name": "quest-journal-available",
+            "expected": "available",
+            "component": 8576,
+            "status": "not-started",
+            "outcome": "complete",
+            "after": {
+              "tick": 85,
+              "player": {
+                "x": 2615,
+                "z": 3332,
+                "plane": 0,
+                "hp": 95,
+                "inCombat": false
+              },
+              "questPoints": 9,
+              "modal": -1,
+              "dialog": false
+            }
+          },
+          {
+            "kind": "check",
+            "name": "quest-journal-available",
+            "expected": "available",
+            "component": 9927,
+            "status": "complete",
+            "outcome": "complete",
+            "after": {
+              "tick": 85,
+              "player": {
+                "x": 2615,
+                "z": 3332,
+                "plane": 0,
+                "hp": 95,
+                "inCombat": false
+              },
+              "questPoints": 9,
+              "modal": -1,
+              "dialog": false
+            }
+          },
+          {
+            "kind": "check",
+            "name": "regicide-journal-handoff",
+            "expected": 1,
+            "observed": 1,
+            "tick": 443
+          },
+          {
+            "kind": "failure",
+            "name": "script-finish",
+            "outcome": "failed",
+            "message": "Could not travel to 2570, 3295 on floor 0: Cannot walk to (2570, 3295): no fresh world state",
+            "elapsedMs": 201570
+          }
+        ],
+        "exitCode": 1,
+        "finishedUtc": "2026-12-07T11:44:09.571Z",
+        "completionObserved": false,
+        "alreadyCompleteObserved": false,
+        "failure": "Could not travel to 2570, 3295 on floor 0: Cannot walk to (2570, 3295): no fresh world state",
+        "finalState": {
+          "tick": 468,
+          "revision": 486,
+          "player": {
+            "x": 2608,
+            "z": 3306,
+            "plane": 0,
+            "hp": 95,
+            "inCombat": false
+          },
+          "modal": -1,
+          "dialog": false,
+          "rejected": 0,
+          "questPoints": 9,
+          "skills": [
+            {
+              "name": "Attack",
+              "xp": 756613,
+              "level": 95
+            },
+            {
+              "name": "Defence",
+              "xp": 534888,
+              "level": 90
+            },
+            {
+              "name": "Strength",
+              "xp": 756613,
+              "level": 95
+            },
+            {
+              "name": "Hitpoints",
+              "xp": 756613,
+              "level": 95
+            },
+            {
+              "name": "Ranged",
+              "xp": 93971,
+              "level": 65
+            },
+            {
+              "name": "Prayer",
+              "xp": 534888,
+              "level": 90
+            },
+            {
+              "name": "Magic",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Cooking",
+              "xp": 133230,
+              "level": 70
+            },
+            {
+              "name": "Woodcutting",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Fletching",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Fishing",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Firemaking",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Crafting",
+              "xp": 10847,
+              "level": 35
+            },
+            {
+              "name": "Smithing",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Mining",
+              "xp": 66193,
+              "level": 60
+            },
+            {
+              "name": "Herblore",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Agility",
+              "xp": 534888,
+              "level": 90
+            },
+            {
+              "name": "Thieving",
+              "xp": 378077,
+              "level": 85
+            },
+            {
+              "name": "Stat18",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Stat19",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Runecraft",
+              "xp": 0,
+              "level": 1
+            }
+          ],
+          "inventory": [
+            {
+              "id": 841,
+              "name": "Shortbow",
+              "count": 1
+            },
+            {
+              "id": 954,
+              "name": "Rope",
+              "count": 1
+            },
+            {
+              "id": 954,
+              "name": "Rope",
+              "count": 1
+            },
+            {
+              "id": 954,
+              "name": "Rope",
+              "count": 1
+            },
+            {
+              "id": 952,
+              "name": "Spade",
+              "count": 1
+            },
+            {
+              "id": 590,
+              "name": "Tinderbox",
+              "count": 1
+            },
+            {
+              "id": 2446,
+              "name": "Antipoison(4)",
+              "count": 1
+            },
+            {
+              "id": 2446,
+              "name": "Antipoison(4)",
+              "count": 1
+            },
+            {
+              "id": 1759,
+              "name": "Ball of wool",
+              "count": 1
+            },
+            {
+              "id": 1759,
+              "name": "Ball of wool",
+              "count": 1
+            },
+            {
+              "id": 1759,
+              "name": "Ball of wool",
+              "count": 1
+            },
+            {
+              "id": 1759,
+              "name": "Ball of wool",
+              "count": 1
+            },
+            {
+              "id": 385,
+              "name": "Shark",
+              "count": 1
+            },
+            {
+              "id": 385,
+              "name": "Shark",
+              "count": 1
+            },
+            {
+              "id": 385,
+              "name": "Shark",
+              "count": 1
+            },
+            {
+              "id": 385,
+              "name": "Shark",
+              "count": 1
+            },
+            {
+              "id": 385,
+              "name": "Shark",
+              "count": 1
+            },
+            {
+              "id": 385,
+              "name": "Shark",
+              "count": 1
+            },
+            {
+              "id": 385,
+              "name": "Shark",
+              "count": 1
+            },
+            {
+              "id": 385,
+              "name": "Shark",
+              "count": 1
+            },
+            {
+              "id": 385,
+              "name": "Shark",
+              "count": 1
+            },
+            {
+              "id": 385,
+              "name": "Shark",
+              "count": 1
+            },
+            {
+              "id": 882,
+              "name": "Bronze arrow",
+              "count": 150
+            },
+            {
+              "id": 3206,
+              "name": "King's message",
+              "count": 1
+            },
+            {
+              "id": 1935,
+              "name": "Jug",
+              "count": 1
+            },
+            {
+              "id": 1935,
+              "name": "Jug",
+              "count": 1
+            },
+            {
+              "id": 1935,
+              "name": "Jug",
+              "count": 1
+            },
+            {
+              "id": 1935,
+              "name": "Jug",
+              "count": 1
+            }
+          ],
+          "equipment": [
+            {
+              "id": 1163,
+              "name": "Rune full helm"
+            },
+            {
+              "id": 1333,
+              "name": "Rune scimitar"
+            },
+            {
+              "id": 1113,
+              "name": "Rune chainbody"
+            },
+            {
+              "id": 1201,
+              "name": "Rune kiteshield"
+            },
+            {
+              "id": 1079,
+              "name": "Rune platelegs"
+            },
+            {
+              "id": 1059,
+              "name": "Leather gloves"
+            }
+          ],
+          "journal": [
+            [
+              "7352",
+              "complete"
+            ],
+            [
+              "7372",
+              "complete"
+            ],
+            [
+              "8576",
+              "in-progress"
+            ],
+            [
+              "9927",
+              "complete"
+            ]
+          ]
+        }
+      },
+      {
+        "account": "registart3",
+        "log": "registart3.log",
+        "revision": "c5af954c26233a94adbbe211438b41aac2345552",
+        "startedUtc": "2026-12-07T11:41:00.777Z",
+        "phase": "regicide-preflight",
+        "lastStage": null,
+        "elapsedSeconds": 1.078,
+        "latestState": {
+          "tick": 117,
+          "player": {
+            "x": 2615,
+            "z": 3332,
+            "plane": 0,
+            "hp": 10,
+            "inCombat": false
+          },
+          "questPoints": 0,
+          "modal": -1,
+          "dialog": false
+        },
+        "handoffs": [
+          {
+            "kind": "check",
+            "name": "quest-journal-available",
+            "expected": "available",
+            "component": 8576,
+            "status": "not-started",
+            "outcome": "complete",
+            "after": {
+              "tick": 117,
+              "player": {
+                "x": 2615,
+                "z": 3332,
+                "plane": 0,
+                "hp": 10,
+                "inCombat": false
+              },
+              "questPoints": 0,
+              "modal": -1,
+              "dialog": false
+            }
+          },
+          {
+            "kind": "check",
+            "name": "quest-journal-available",
+            "expected": "available",
+            "component": 9927,
+            "status": "not-started",
+            "outcome": "complete",
+            "after": {
+              "tick": 117,
+              "player": {
+                "x": 2615,
+                "z": 3332,
+                "plane": 0,
+                "hp": 10,
+                "inCombat": false
+              },
+              "questPoints": 0,
+              "modal": -1,
+              "dialog": false
+            }
+          },
+          {
+            "kind": "failure",
+            "name": "script-finish",
+            "outcome": "failed",
+            "message": "Regicide requires a completed Underground Pass journal.",
+            "elapsedMs": 945
+          }
+        ],
+        "exitCode": 1,
+        "finishedUtc": "2026-12-07T11:41:01.855Z",
+        "completionObserved": false,
+        "alreadyCompleteObserved": false,
+        "failure": "Regicide requires a completed Underground Pass journal.",
+        "finalState": {
+          "tick": 117,
+          "revision": 119,
+          "player": {
+            "x": 2615,
+            "z": 3332,
+            "plane": 0,
+            "hp": 10,
+            "inCombat": false
+          },
+          "modal": -1,
+          "dialog": false,
+          "rejected": 0,
+          "questPoints": 0,
+          "skills": [
+            {
+              "name": "Attack",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Defence",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Strength",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Hitpoints",
+              "xp": 980,
+              "level": 10
+            },
+            {
+              "name": "Ranged",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Prayer",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Magic",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Cooking",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Woodcutting",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Fletching",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Fishing",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Firemaking",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Crafting",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Smithing",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Mining",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Herblore",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Agility",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Thieving",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Stat18",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Stat19",
+              "xp": 0,
+              "level": 1
+            },
+            {
+              "name": "Runecraft",
+              "xp": 0,
+              "level": 1
+            }
+          ],
+          "inventory": [],
+          "equipment": [],
+          "journal": []
+        }
+      }
+    ]
+  },
   "originalWorldAutosaves": [
     {
       "tick": 1500,
@@ -4680,8 +7250,9 @@
     }
   ],
   "checks": {
-    "questTests": "158 pass, 0 fail",
+    "originalQuestTests": "158 pass, 0 fail",
     "typecheck": "passed",
-    "typecheckWebclient": "passed"
+    "typecheckWebclient": "passed",
+    "patchedQuestTests": "158 pass, 0 fail"
   }
 }
