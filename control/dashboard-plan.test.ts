@@ -415,6 +415,7 @@ test('the plan API saves named routines and rejects repeat plans with an indefin
             return routine;
         } },
         demo: { allowed: async () => true }, sessions: { authenticate: async () => undefined },
+        invalidateSnapshot() {}, isPlanEditConflict: (error: unknown) => error instanceof PlanEditConflict,
     } as unknown as DashboardWorkerApiRuntime;
     const request = (body?: object) => handleWorkerRequest(new Request('https://fleet.test/bots/activity?view=plan',
         body && { method: 'POST', body: JSON.stringify(body) }), runtime);

@@ -1,5 +1,5 @@
 import type { createDashboardRuntime } from './dashboard-runtime';
-import type { ActivityRoutine, PlanRepeat, Step } from './dashboard-plan';
+import type { ActivityRoutine, PlanRepeat, RoutineLink, Step } from './dashboard-plan';
 import type { RuntimeGroup } from './dashboard-runtime-groups';
 import type { RelaunchMode } from './dashboard-worker-api';
 import type { FleetCommand } from './dashboard-commands';
@@ -76,11 +76,12 @@ export function dashboardRuntimeOperations(runtime: Execution) {
         plan: plans.get,
         listPlans: plans.list,
         planFinishRulesVersion: plans.finishRulesVersion,
+        planRoutineLinks: plans.routineLinks,
         listActivityRoutines: plans.listRoutines,
-        saveActivityRoutine: (routine: ActivityRoutine) => plans.saveRoutine(routine),
-        startPlan: (bot: string, steps: Step[], repeat?: PlanRepeat) => {
+        saveActivityRoutine: (routine: ActivityRoutine, expectedRevision?: string | null) => plans.saveRoutine(routine, expectedRevision),
+        startPlan: (bot: string, steps: Step[], repeat?: PlanRepeat, routine?: RoutineLink) => {
             checkPlanControl(bot, true);
-            return plans.start(bot, steps, repeat);
+            return plans.start(bot, steps, repeat, routine);
         },
         resumePlan: (bot: string) => {
             checkPlanControl(bot, true);
@@ -94,9 +95,9 @@ export function dashboardRuntimeOperations(runtime: Execution) {
             checkPlanControl(bot);
             return plans.clear(bot, revision);
         },
-        updatePlan: (bot: string, steps: Step[], revision: string, removed?: readonly number[], repeat?: PlanRepeat | null) => {
+        updatePlan: (bot: string, steps: Step[], revision: string, removed?: readonly number[], repeat?: PlanRepeat | null, routine?: RoutineLink) => {
             checkPlanControl(bot);
-            return plans.update(bot, steps, revision, removed ?? undefined, repeat);
+            return plans.update(bot, steps, revision, removed ?? undefined, repeat, routine);
         },
         queueMining: (bot: string, step: Step) => {
             checkPlanControl(bot);

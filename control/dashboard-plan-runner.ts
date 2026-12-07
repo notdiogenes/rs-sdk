@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { BotWorldState } from '../sdk/types';
 import type { ControllerStatus } from './dashboard-activity';
 import { finishConditionOf, finished, matchedFinish, nextWork, parsePlanRepeat, PlanConfigurationConflict,
-    type ActivityRoutine, type PlanRepeat, type Step, type Work } from './dashboard-plan';
+    type ActivityRoutine, type PlanRepeat, type RoutineLink, type Step, type Work } from './dashboard-plan';
 import { activity, finishContract, type ActivityId, type ActivityOptions, type FinishCondition } from './dashboard-task-catalog';
 import type { DashboardWorkerUpdates, WorkerRelease } from './dashboard-task-policy-contract';
 import type { ActiveTaskUpdate } from './dashboard-task-update';
@@ -20,6 +20,7 @@ export type Plan = {
     work?: Work;
     message?: string;
     repeat?: PlanRepeat;
+    routine?: RoutineLink;
     cycles?: number;
     repeatElapsedMs?: number;
     cycleWorked?: boolean;
@@ -169,12 +170,17 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
     const write = db.query('INSERT OR REPLACE INTO activity_plan (bot, data) VALUES (?, ?)');
     const remove = db.query('DELETE FROM activity_plan WHERE bot = ?');
     const routines = db.query<{ data: string }, []>('SELECT data FROM activity_routine ORDER BY name');
+    const readRoutine = db.query<{ data: string }, [string]>('SELECT data FROM activity_routine WHERE name = ?');
     const writeRoutine = db.query('INSERT OR REPLACE INTO activity_routine (name, data) VALUES (?, ?)');
-    const listRoutines = () => routines.all().map(({ data }) => JSON.parse(data) as ActivityRoutine);
-    function saveRoutine(routine: ActivityRoutine) {
-        writeRoutine.run(routine.name, JSON.stringify(routine));
-        return routine;
+    function decodeRoutine(data: string): ActivityRoutine & RoutineLink {
+        const routine = JSON.parse(data) as ActivityRoutine;
+        return { ...routine, revision: routine.revision ?? 'legacy' };
     }
+    const listRoutines = () => routines.all().map(({ data }) => decodeRoutine(data));
+    const getRoutine = (name: string) => {
+        const row = readRoutine.get(name);
+        return row && decodeRoutine(row.data);
+    };
     const jobs = new Map<string, PlanJob>();
     const list = () => db.query<{ data: string }, []>('SELECT data FROM activity_plan ORDER BY bot').all()
         .map(({ data }) => readPlan(data));
@@ -186,6 +192,79 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
     function saveRevision(plan: Plan) {
         plan.revision = randomUUID();
         save(plan);
+    }
+
+    function revisedRoutinePlan(plan: Plan, routine: ActivityRoutine & RoutineLink): Plan {
+        const steps = routine.steps.map((step, index) => sameStep(plan.steps[index], step) ? plan.steps[index]! : step);
+        const link = { name: routine.name, revision: routine.revision };
+        const repeat = routine.repeat;
+        const sameRepeat = JSON.stringify(repeat) === JSON.stringify(plan.repeat);
+        const sameSequence = steps.length === plan.steps.length && steps.every((step, index) => step === plan.steps[index]);
+        if (sameRepeat && sameSequence) return { ...plan, revision: randomUUID(), routine: link };
+
+        // Retain the completed prefix and re-evaluate the first edited activity.
+        const prefixChange = steps.findIndex((step, index) => index < plan.index && step !== plan.steps[index]);
+        let index = prefixChange === -1 ? Math.min(plan.index, steps.length) : prefixChange;
+        const sameRoutine = plan.routine?.name === routine.name;
+        const cycles = sameRoutine && repeat ? plan.cycles : undefined;
+        if (index === steps.length && repeat && (repeat.type !== 'cycles' || (cycles ?? 0) < repeat.cycles)) index = 0;
+        const keepsActivity = index === plan.index && steps[index]?.task === plan.steps[plan.index]?.task;
+        let status = plan.status;
+        if (status !== 'running') {
+            if (index >= steps.length) status = 'complete';
+            else if (status === 'complete') status = 'paused';
+        }
+        const workedThisCycle = sameRoutine && plan.cycleWorked || keepsActivity && (status === 'running' && !!plan.work ||
+            !plan.repeat && plan.index > 0);
+        return {
+            ...plan,
+            steps, index, status, repeat,
+            routine: link,
+            revision: randomUUID(),
+            elapsedMs: keepsActivity ? plan.elapsedMs : 0,
+            work: keepsActivity || status === 'running' ? plan.work : undefined,
+            message: status === plan.status && steps[index] === plan.steps[plan.index] && sameRepeat ? plan.message : undefined,
+            evidenceWait: keepsActivity ? plan.evidenceWait : undefined,
+            cycles,
+            repeatElapsedMs: sameRoutine && repeat ? plan.repeatElapsedMs : undefined,
+            cycleWorked: repeat && workedThisCycle ? true : undefined,
+        };
+    }
+
+    const saveRoutine = db.transaction((routine: ActivityRoutine, expectedRevision?: string | null): ActivityRoutine & RoutineLink => {
+        const existing = getRoutine(routine.name);
+        if (expectedRevision !== undefined && (existing?.revision ?? null) !== expectedRevision) {
+            throw new PlanEditConflict('This routine changed. Reload it before saving your edits.');
+        }
+        if (existing && JSON.stringify(routine.repeat) === JSON.stringify(existing.repeat) &&
+            routine.steps.length === existing.steps.length && routine.steps.every((step, index) => sameStep(step, existing.steps[index]))) {
+            return existing;
+        }
+        const saved = { ...routine, name: existing?.name ?? routine.name,
+            repeat: parsePlanRepeat(routine.repeat, routine.steps), revision: randomUUID() };
+        writeRoutine.run(saved.name, JSON.stringify(saved));
+        // The runner adopts the saved revision after any active transition drains.
+        for (const plan of list()) {
+            if (plan.routine?.name === saved.name && !jobs.has(plan.bot.toLowerCase())) save(revisedRoutinePlan(plan, saved));
+        }
+        return saved;
+    }).immediate as (routine: ActivityRoutine, expectedRevision?: string | null) => ActivityRoutine & RoutineLink;
+
+    function linkedRoutine(link: RoutineLink) {
+        const routine = getRoutine(link.name);
+        if (!routine || routine.revision !== link.revision) {
+            throw new PlanEditConflict('This routine changed. Reload it before applying it.');
+        }
+        return routine;
+    }
+
+    function syncRoutine(plan: Plan) {
+        if (!plan.routine) return;
+        const routine = getRoutine(plan.routine.name);
+        if (!routine || routine.revision === plan.routine.revision) return;
+        const revised = revisedRoutinePlan(plan, routine);
+        save(revised);
+        Object.assign(plan, revised);
     }
 
     function advance(plan: Plan, condition?: FinishCondition, evidence?: Pick<PlanFinishRecord, 'observed' | 'items' | 'runId' | 'at'>) {
@@ -463,8 +542,10 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
             await backend.prepare(signal);
             let state = await waitReady(backend, signal);
             let missingSince = 0;
-            while (plan.index < plan.steps.length) {
+            for (;;) {
                 signal.throwIfAborted();
+                syncRoutine(plan);
+                if (plan.index >= plan.steps.length) break;
                 completionReason = repeatGoalReached(plan, state);
                 if (completionReason) break;
                 let step = plan.steps[plan.index]!;
@@ -473,6 +554,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                 try {
                     release = nextLaunch ? nextLaunch.release : await updates?.load();
                     signal.throwIfAborted();
+                    syncRoutine(plan);
                     // A plan edit can arrive while a new revision is loading.
                     if (step !== plan.steps[plan.index]) continue;
                     if (step.finish.version && release && release.value.finishRulesVersion !== step.finish.version) {
@@ -528,6 +610,8 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                     signal.throwIfAborted();
                     const now = Date.now();
                     const status = backend.status();
+                    // Drain existing command and checkpoint transitions using the revision they acquired.
+                    if (!job.pending && !job.commandActive) syncRoutine(plan);
                     const revised = plan.steps[plan.index];
                     if (!revised) break;
                     if (!snapshot?.player) {
@@ -557,6 +641,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                         try {
                             updatedRelease = await updates?.load();
                             signal.throwIfAborted();
+                            if (!job.pending && !job.commandActive) syncRoutine(plan);
                             if (revised !== plan.steps[plan.index]) continue;
                             if (revised.finish.version && updatedRelease && updatedRelease.value.finishRulesVersion !== revised.finish.version) {
                                 throw new PlanConfigurationConflict('The activity release does not support this finish rule version. Review Activity updates.');
@@ -700,14 +785,19 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         const key = plan.bot.toLowerCase();
         const job: PlanJob = { plan, cancel: new AbortController(), done: Promise.resolve() };
         jobs.set(key, job);
-        job.done = run(job).finally(() => jobs.delete(key));
+        job.done = run(job).finally(() => {
+            jobs.delete(key);
+            syncRoutine(plan);
+        });
         return plan;
     }
 
-    function start(bot: string, steps: Step[], repeat?: PlanRepeat) {
+    function start(bot: string, steps: Step[], repeat?: PlanRepeat, link?: RoutineLink) {
         if (active(bot)) throw new Error('Pause the running plan before replacing it.');
-        const plan = initial(bot, steps);
-        plan.repeat = parsePlanRepeat(repeat, steps);
+        const routine = link && linkedRoutine(link);
+        const plan = initial(bot, routine?.steps ?? steps);
+        plan.repeat = routine ? routine.repeat : parsePlanRepeat(repeat, steps);
+        if (routine) plan.routine = { name: routine.name, revision: routine.revision };
         save(plan);
         return launch(plan);
     }
@@ -722,7 +812,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
     }
 
     function update(bot: string, steps: Step[], expectedRevision: string, removedCompletedIndexes: readonly number[] = [],
-        repeat?: PlanRepeat | null) {
+        repeat?: PlanRepeat | null, link?: RoutineLink) {
         const job = jobs.get(bot.toLowerCase());
         const plan = job?.plan ?? get(bot);
         if (job?.commandActive) throw new PlanEditConflict('A temporary command is active.');
@@ -732,6 +822,15 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         const checkpoint = job?.backend?.activeUpdate?.()?.checkpoint?.phase;
         if (job?.pending?.applying || checkpoint === 'committed' || checkpoint === 'accepted' || job && checkpointClosing(job)) {
             throw new PlanEditConflict('The activity is switching releases.');
+        }
+        if (link) {
+            const routine = linkedRoutine(link);
+            if (plan.routine?.name === routine.name && plan.routine.revision === routine.revision) return plan;
+            const proposed = revisedRoutinePlan(plan, routine);
+            save(proposed);
+            if (job) cancelPending(job);
+            Object.assign(plan, proposed);
+            return plan;
         }
         const removed = new Set(removedCompletedIndexes);
         if (removed.size !== removedCompletedIndexes.length || removedCompletedIndexes.some(index =>
@@ -845,6 +944,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
 
     function restore(manualControlEnabled?: (bot: string) => boolean) {
         for (const plan of list()) {
+            if (!jobs.has(plan.bot.toLowerCase())) syncRoutine(plan);
             if (plan.status !== 'running' || jobs.has(plan.bot.toLowerCase())) continue;
             if (manualControlEnabled?.(plan.bot)) {
                 plan.status = 'paused';
@@ -854,7 +954,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         }
     }
 
-    return { get, list, listRoutines, saveRoutine, finishRulesVersion: () => finishContract.version,
+    return { get, list, listRoutines, saveRoutine, finishRulesVersion: () => finishContract.version, routineLinks: () => true as const,
         active, activeUpdate, requestUpdate, requestRuntimeMove, cancelUpdate, start, resume, update, pause, handoffToAgent, clear, queueMining, restore,
         runCommand, checkCommand: (bot: string) => { commandRun(bot); },
         supportsCompletedRemoval: true as const, supportsFinishOnEssenceExhausted: true as const, close: () => db.close() };

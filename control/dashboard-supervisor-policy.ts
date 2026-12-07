@@ -24,6 +24,12 @@ export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNull
                     if (!(error instanceof Error) || error.message !== 'Incompatible Fleet Desk runtime operation.') throw error;
                 }
             },
+            async routineLinks() {
+                try { return await call('planRoutineLinks'); }
+                catch (error) {
+                    if (!(error instanceof Error) || error.message !== 'Incompatible Fleet Desk runtime operation.') throw error;
+                }
+            },
             async listRoutines() {
                 try { return await call('listActivityRoutines'); }
                 catch (error) {
@@ -31,12 +37,13 @@ export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNull
                     if (!(error instanceof Error) || error.message !== 'Incompatible Fleet Desk runtime operation.') throw error;
                 }
             },
-            saveRoutine: routine => call('saveActivityRoutine', routine),
-            start: (bot, steps, repeat) => call('startPlan', bot, steps, repeat),
+            saveRoutine: (routine, revision) => call('saveActivityRoutine', routine, revision),
+            start: (bot, steps, repeat, routine) => call('startPlan', bot, steps, repeat, routine),
             pause: bot => call('pausePlan', bot),
             resume: bot => call('resumePlan', bot),
             clear: (bot, revision) => call('clearPlan', bot, revision),
-            update: (bot, steps, revision, removed, repeat) => call('updatePlan', bot, steps, revision, removed, repeat),
+            update: (bot, steps, revision, removed, repeat, routine) =>
+                call('updatePlan', bot, steps, revision, removed, repeat, routine),
             queueMining: (bot, step) => call('queueMining', bot, step),
             activeUpdate: bot => call('activeUpdate', bot),
             requestUpdate: (bot, index, planRevision, runId, release, mode, reviewed) =>

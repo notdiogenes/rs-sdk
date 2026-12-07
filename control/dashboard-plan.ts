@@ -17,7 +17,8 @@ export type PlanRepeat =
     | { type: 'cycles'; cycles: number }
     | { type: 'minutes'; minutes: number }
     | { type: 'level'; skill: TrainingSkill; level: number };
-export type ActivityRoutine = { name: string; steps: Step[]; repeat?: PlanRepeat };
+export type RoutineLink = { name: string; revision: string };
+export type ActivityRoutine = { name: string; revision?: string; steps: Step[]; repeat?: PlanRepeat };
 
 export function finishConditions(finish: Finish): FinishCondition[] {
     return [finish, ...finish.anyOf ?? []];

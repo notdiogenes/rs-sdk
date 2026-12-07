@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import type { BotWorldState } from '../sdk/types';
 import { parseSteps } from './dashboard-plan';
-import { createPlanManager, type PlanBackend } from './dashboard-plan-runner';
+import { createPlanManager, PlanEditConflict, type PlanBackend } from './dashboard-plan-runner';
 import { taskUpdateChannel } from './dashboard-task-update';
 import * as builtInPolicy from './dashboard-worker-policy';
 
@@ -113,8 +113,8 @@ test('saved shark routines resume the current cycle and stop after the requested
     ]);
     const routine = { name: 'Sharks and pickpocketing', steps, repeat: { type: 'cycles', cycles: 2 } } as const;
     try {
-        run.manager.saveRoutine(routine);
-        run.manager.start(bot, steps, routine.repeat);
+        const saved = run.manager.saveRoutine(routine);
+        run.manager.start(bot, [], undefined, saved);
         await until(() => run.started.length === 1);
         run.end({ completion: 'bank-stock' });
         await until(() => run.started.length === 2);
@@ -123,7 +123,7 @@ test('saved shark routines resume the current cycle and stop after the requested
         expect(run.manager.get(bot)).toMatchObject({ cycles: 1, index: 0 });
 
         await run.reopen();
-        expect(run.manager.listRoutines()).toEqual([routine]);
+        expect(run.manager.listRoutines()).toEqual([saved]);
         run.manager.resume(bot);
         await until(() => run.started.length === 4);
         run.end({ completion: 'bank-stock' });
@@ -134,6 +134,51 @@ test('saved shark routines resume the current cycle and stop after the requested
             'fish-sharks-cook', 'pickpocket-men', 'fish-sharks-cook', 'fish-sharks-cook', 'pickpocket-men',
         ]);
         expect(run.manager.get(bot)).toMatchObject({ cycles: 2, index: 2, message: 'Completed 2 cycles.' });
+    } finally { await run.close(); }
+}, 30_000);
+
+test('an updated routine changes the finish conditions and repeat rule for every linked bot', async () => {
+    const run = fixture();
+    const steps = parseSteps([
+        { task: 'fish-sharks-cook', finish: { type: 'bank-stock', quantity: 250 } },
+        { task: 'pickpocket-men', finish: { type: 'shark-stock-low', quantity: 0 } },
+    ]);
+    const updatedSteps = parseSteps([steps[0], { task: 'pickpocket-men', finish: { type: 'shark-stock-low', quantity: 5 } }]);
+    try {
+        const saved = run.manager.saveRoutine({ name: 'Shark supply', steps, repeat: { type: 'forever' } }, null);
+        run.manager.start('Reserve', steps, saved.repeat);
+        const reserve = (await run.manager.pause('Reserve'))!;
+        run.manager.update('Reserve', [], reserve.revision, undefined, undefined, saved);
+        run.manager.start('Independent', steps, saved.repeat);
+        const independent = await run.manager.pause('Independent');
+        run.manager.start(bot, [], undefined, saved);
+        await until(() => run.started.length === 1);
+
+        const edited = run.manager.saveRoutine({ name: 'SHARK SUPPLY', steps: updatedSteps }, saved.revision);
+        expect(edited.name).toBe(saved.name);
+        expect(() => run.manager.saveRoutine(saved, saved.revision)).toThrow(PlanEditConflict);
+        expect(() => run.manager.start('Stale', [], undefined, saved)).toThrow(PlanEditConflict);
+        expect(run.manager.get('Independent')).toEqual(independent);
+        expect(run.manager.get('Reserve')).toMatchObject({ status: 'paused', steps: updatedSteps, routine: { revision: edited.revision } });
+        expect(run.manager.get('Reserve')?.repeat).toBeUndefined();
+        await until(() => run.manager.get(bot)?.routine?.revision === edited.revision);
+        expect(run.manager.get(bot)).toMatchObject({ status: 'running', index: 0, steps: updatedSteps });
+        expect(run.manager.get(bot)?.repeat).toBeUndefined();
+        expect(run.stopped()).toBe(0);
+
+        run.end({ completion: 'bank-stock' });
+        await until(() => run.started.length === 2);
+        run.end({ completion: 'shark-stock-low' });
+        await until(() => run.manager.get(bot)?.status === 'complete');
+        expect(run.started.map(entry => entry.task)).toEqual(['fish-sharks-cook', 'pickpocket-men']);
+
+        const repeating = run.manager.saveRoutine({ ...edited, repeat: { type: 'cycles', cycles: 3 } }, edited.revision);
+        await run.reopen();
+        expect(run.manager.get(bot)).toMatchObject({ status: 'paused', index: 0, routine: { revision: repeating.revision },
+            repeat: { type: 'cycles', cycles: 3 } });
+        expect(run.manager.get('Reserve')?.routine?.revision).toBe(repeating.revision);
+        expect(run.manager.get('Independent')).toEqual(independent);
+        expect(run.started).toHaveLength(2);
     } finally { await run.close(); }
 }, 30_000);
 

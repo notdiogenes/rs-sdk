@@ -456,7 +456,7 @@ dialog h3{margin-top:12px}
 .plan-header,.plan-toolbar{flex:none;padding:12px 18px;margin:0}
 .plan-header{align-items:center;border-bottom:1px solid var(--line)}
 .plan-header h2{font-size:clamp(20px,3.5vw,25px);letter-spacing:-.025em;overflow-wrap:anywhere}
-#plan-live{margin:4px 0 0;color:var(--muted);font-size:13px}
+#plan-live,#plan-routine-link{margin:4px 0 0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 .plan-content{display:grid;align-content:start;gap:11px;min-height:0;padding:14px 18px;overflow:auto;overscroll-behavior:contain}
 #plan-new-bot-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
 #plan-new-bot-fields label,#plan-new-bot-fields input,#plan-new-bot-fields select,#register-bot-group{min-width:0;width:100%}
@@ -470,7 +470,7 @@ dialog h3{margin-top:12px}
 #plan-error:empty,#plan-edit-status:empty{display:none}
 #plan-edit-status{flex-basis:100%;margin:0;border:1px solid #57503d;border-radius:8px;background:#2b271e;padding:7px 9px;color:#dbcead}
 .plan-editor{display:grid;gap:16px;align-items:start;min-width:0}
-.plan-editor:has(#plan-step-details:not(:empty)){grid-template-columns:minmax(240px,300px) minmax(0,1fr)}
+.plan-editor:has(#plan-step-details:not(:empty)){grid-template-columns:minmax(0,1fr) minmax(240px,300px)}
 #plan-step-details:empty{display:none}
 #plan-step-details .plan-layout{margin:0;border:1px solid var(--line);border-radius:8px;background:#25221e;padding:14px 16px}
 #plan-repeat .plan-end{align-items:end}

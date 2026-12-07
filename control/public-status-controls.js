@@ -2971,6 +2971,7 @@
     const planDialog = document.querySelector('#plan-dialog');
     const planForm = planDialog.querySelector('form');
     const planTitle = planDialog.querySelector('#plan-title');
+    const planRoutineLink = planDialog.querySelector('#plan-routine-link');
     const planLive = planDialog.querySelector('#plan-live');
     const planName = planDialog.querySelector('#plan-bot-name');
     const planNewBotFields = planDialog.querySelector('#plan-new-bot-fields');
@@ -3026,6 +3027,8 @@
     let planSkills = [];
     let sharedFinish;
     let routines;
+    let routineLinks = false;
+    let draftRoutine = null;
     let draftRepeat = null;
     let planSharkBank;
     let planObserved;
@@ -3097,8 +3100,11 @@
         : (step.finish.type === 'minutes' || step.finish.type === 'forever') && step.options?.rangedTraining === true;
     const blockedAmmoFor = (step, option) => step.options?.[option.id] ?? option.defaults;
     const questChoices = () => planCatalog.filter(entry => entry.category === 'Quests');
-    const draftCurrentIndex = () => planEditBase.index - removedCompletedIndexes.length;
+    const draftCurrentIndex = () => draftRoutine ? 0 : planEditBase.index - removedCompletedIndexes.length;
     const canEditCompletePlan = () => planCanRemoveCompleted && planState?.status === 'complete' && planState.steps.length > 0;
+    const changesRoutine = () => draftRoutine && (JSON.stringify(draft) !== JSON.stringify(draftRoutine.steps) ||
+        JSON.stringify(draftRepeat) !== JSON.stringify(draftRoutine.repeat ?? null));
+    const appliesRoutine = () => draftRoutine && (!planEditBase || planEditBase.routine?.name !== draftRoutine.name);
     const bankItem = meta => meta?.bankStockItem ?? meta?.stockTargetItem;
     const conditionLabel = (finish, stockItem) => finish.type === 'level' ? (Number.isFinite(finish.level) ? `Until ${finish.skill} ${finish.level}` : 'Set target level')
         : finish.type === 'melee-levels' ? (Object.entries(finish.levels ?? {}).map(([skill, level]) => skill + ' ' + level).join(' and ') || 'Choose a target')
@@ -3842,9 +3848,13 @@
 
     function renderPlanRepeat() {
         planRepeat.replaceChildren();
-        planRepeat.hidden = editing ? !routines || !!planReview : !planState?.repeat;
+        planRepeat.hidden = editing ? !routines || !!planReview : !planState?.repeat && !planState?.routine;
         if (planRepeat.hidden) return;
         if (!editing) {
+            if (!planState.repeat) {
+                planRepeat.append(node('strong', repeatLabel()));
+                return;
+            }
             const cycles = planState.cycles ?? 0;
             const progress = planState.status === 'complete' ? `${cycles} complete` : `Cycle ${cycles + 1}`;
             const time = planState.repeat.type === 'minutes' ? ` · ${Math.floor((planState.repeatElapsedMs ?? 0) / 60_000)} active min` : '';
@@ -3889,6 +3899,7 @@
     }
 
     function planDraftDirty() {
+        if (draftRoutine) return appliesRoutine() || changesRoutine();
         if (editing === 'new') return draft.length > 0;
         return editing === 'update' && (removedCompletedIndexes.length > 0 || JSON.stringify(draft) !== JSON.stringify(planEditBase.steps) ||
             JSON.stringify(draftRepeat) !== JSON.stringify(planEditBase.repeat ?? null));
@@ -3908,9 +3919,11 @@
     }
 
     function planEditMessage() {
+        if (planConflict) return 'Cancel edits to load the latest plan and routine.';
+        if (draftRoutine) return appliesRoutine() && !changesRoutine() ? 'This bot will use future updates to the routine.'
+            : 'Changes apply to all bots using this routine.';
         if (planControlMode && editing !== 'update') return 'Turn off ' + planControlMode + ' on the bot card to start or resume a plan.';
         if (editing !== 'update') return planSaved ? 'Changes saved.' : '';
-        if (planConflict) return 'Cancel edits to load the latest plan.';
         if (planReview) {
             if (planReview.state === 'queued') return 'Saving approves these settings for the next launch.';
             return planReview.checkpoint === 'unsupported' ? 'Pause this activity before saving reviewed settings.'
@@ -3957,6 +3970,9 @@
 
     function renderPlanActions() {
         planDialog.dataset.editing = String(!!editing);
+        const routine = editing ? draftRoutine ?? planEditBase?.routine : planState?.routine;
+        setText(planRoutineLink, routine ? `Routine · ${routine.name}` : '');
+        planRoutineLink.hidden = !routine;
         const running = planState?.status === 'running' && (planState.work ?? planState.steps[planState.index]);
         setText(planLive, editing && running ? `Running now · ${labelFor(running.task)}` : '');
         planLive.hidden = !planLive.textContent;
@@ -3968,34 +3984,37 @@
         planSteps.inert = planStepDetails.inert = planRepeat.inert = planSubmitting;
         planAdd.hidden = !editing || !!planReview;
         planAdd.disabled = planSubmitting || !!activityChoice || draft.length >= 12;
-        planCopy.hidden = !planBot || !editing || !!planReview || !planCopySources().length;
+        planCopy.hidden = !planBot || !editing || !!planReview || !!draftRoutine || !planCopySources().length;
         planCopy.disabled = planSubmitting || planReloading || planConflict;
         const invalidSteps = [planSteps, planStepDetails, planRepeat].some(section => section.querySelector('input:invalid, select:invalid')) ||
             !!editing && draft.slice(planEditBase ? draftCurrentIndex() : 0).some(step => !metaFor(step.task) ||
                 isRangedStep(step) && step.options?.allowedRangedAmmo?.length === 0);
         const invalidRepeat = !!draftRepeat && draft.some(step => step.finish.type === 'forever');
         planLoadRoutine.hidden = !editing || !!planReview || !routines?.length;
-        planSaveRoutine.hidden = !editing || !!planReview || !routines;
+        planSaveRoutine.hidden = !editing || !!planReview || !!draftRoutine || !routines;
         planLoadRoutine.disabled = planSubmitting || planReloading || planConflict;
         planSaveRoutine.disabled = planLoadRoutine.disabled || !!activityChoice || !draft.length || invalidSteps || invalidRepeat;
         planEdit.hidden = !!editing || !planState;
         planEdit.disabled = planSubmitting || planReloading;
-        planEdit.textContent = planState?.status === 'complete' && !canEditCompletePlan() ? 'New plan' : 'Edit plan';
+        planEdit.textContent = planState?.routine && routineLinks ? 'Edit routine' :
+            planState?.status === 'complete' && !canEditCompletePlan() ? 'New plan' : 'Edit plan';
         planNew.hidden = !!editing || !canEditCompletePlan();
         planNew.disabled = planSubmitting || planReloading;
-        planCancelEdit.hidden = !editing || (!planState && editing === 'new');
+        planCancelEdit.hidden = !editing || (!planState && editing === 'new' && !draftRoutine);
         planCancelEdit.disabled = planSubmitting;
         planClear.hidden = !planCanClear || !!editing || !planState;
         planClear.disabled = planSubmitting || planReloading;
         planClose.disabled = planSubmitting;
         planSave.hidden = !editing && (!planState || planState.status === 'complete');
         const clearingCompletedPlan = planEditBase?.status === 'complete' && removedCompletedIndexes.length > 0;
-        const clearingPlan = editing === 'update' && planCanClear && !draft.length;
+        const clearingPlan = editing === 'update' && !draftRoutine && planCanClear && !draft.length;
         planSave.disabled = planSubmitting || planReloading || !!activityChoice || (!!editing && !draft.length && !clearingCompletedPlan && !clearingPlan) ||
             (!!editing && (invalidSteps || invalidRepeat)) ||
-            (planControlMode && (editing === 'new' || !editing && planState?.status !== 'running')) ||
-            (editing === 'update' && ((!planDraftDirty() && !planReview) || planConflict));
-        planSave.textContent = editing === 'update' ? planReview ? 'Save reviewed settings' : clearingPlan ? 'Clear plan' : 'Save changes' : editing ? planBot ? 'Start plan' : 'Create bot and start'
+            (planControlMode && (editing === 'new' || !editing && planState?.status !== 'running')) || planConflict ||
+            (editing === 'update' && !planDraftDirty() && !planReview);
+        planSave.textContent = changesRoutine() ? 'Update shared routine'
+            : appliesRoutine() ? editing === 'update' ? 'Apply routine' : planBot ? 'Start routine' : 'Create bot and start'
+            : editing === 'update' ? planReview ? 'Save reviewed settings' : clearingPlan ? 'Clear plan' : 'Save changes' : editing ? planBot ? 'Start plan' : 'Create bot and start'
             : planState?.status === 'running' ? 'Pause plan' : 'Resume plan';
         setText(planEditStatus, editing && invalidRepeat ? 'Give every activity a finish condition before repeating the plan.' : planEditMessage());
         setHidden(planEditStatus, !planEditStatus.textContent);
@@ -4011,10 +4030,10 @@
             if (saved.childElementCount) planReviewSettings.append(node('small', 'Saved settings'), saved);
         }
         const list = editing ? draft : planState?.steps ?? [];
-        const current = planEditBase ? draftCurrentIndex() : planState?.index;
-        const completedIndexes = planEditBase?.steps.slice(0, planEditBase.index).map((_, index) => index)
+        const current = draftRoutine ? undefined : planEditBase ? draftCurrentIndex() : planState?.index;
+        const completedIndexes = draftRoutine ? [] : planEditBase?.steps.slice(0, planEditBase.index).map((_, index) => index)
             .filter(index => !removedCompletedIndexes.includes(index));
-        const editable = (index) => editing && (editing !== 'update' ||
+        const editable = (index) => editing && (!!draftRoutine || editing !== 'update' ||
             index >= current && (!planReview || index === planReview.index));
         if (!list.some((step, index) => step === expandedPlanStep && editable(index))) {
             expandedPlanStep = list.find((_, index) => editable(index));
@@ -4055,7 +4074,7 @@
                     if (blocked.length) row.append(node('small', `${ammo.label} · ${blocked.join(', ')}`));
                 }
             }
-            if (editing !== 'new') {
+            if (editing !== 'new' && !draftRoutine) {
                 row.dataset.stepState = state;
                 const currentLabel = editing ? 'After save' : planState?.status === 'complete' ? 'Ended here' :
                     planState?.status === 'running' ? 'Current' : 'Next';
@@ -4110,6 +4129,7 @@
             sharedFinish = data.finishContract;
             planState = data.plan;
             routines = data.routines;
+            routineLinks = data.routineLinks === true;
             planSharkBank = data.sharkBank;
             planObserved = data.observed;
             planCanRemoveCompleted = data.canRemoveCompleted === true;
@@ -4119,7 +4139,9 @@
             if (!planBot) setNewBotGroups(data.runtimeGroups);
             planCanFinishOnEssenceExhausted = data.canFinishOnEssenceExhausted;
             if (editing && !initialLoad && !planReloading) {
-                if (editing === 'update' && planState?.revision !== planEditBase.revision) planConflict = true;
+                if (draftRoutine) {
+                    if (routines?.find(routine => routine.name === draftRoutine.name)?.revision !== draftRoutine.revision) planConflict = true;
+                } else if (editing === 'update' && planState?.revision !== planEditBase.revision) planConflict = true;
                 renderPlanActions();
                 if (planState?.status === 'running') planWatch = setTimeout(() => void refreshPlan(version), 3000);
                 return;
@@ -4129,6 +4151,7 @@
                 editing = planState ? null : 'new';
                 draft = [];
                 draftRepeat = null;
+                draftRoutine = null;
                 planError.textContent = planBot && !planState ? 'No saved plan.' : '';
                 if (planReview) {
                     if (planState?.revision === planReview.planRevision && planReview.index >= planState.index &&
@@ -4168,6 +4191,8 @@
         planCanFinishOnEssenceExhausted = undefined;
         sharedFinish = undefined;
         routines = planSharkBank = planObserved = undefined;
+        routineLinks = false;
+        draftRoutine = null;
         draft = [];
         activityChoice = null;
         draftRepeat = null;
@@ -4190,8 +4215,9 @@
         editing = replacing ? 'new' : 'update';
         activityChoice = null;
         planEditBase = replacing ? null : planState;
-        draft = replacing ? [] : structuredClone(planState.steps);
-        draftRepeat = replacing ? null : structuredClone(planState.repeat ?? null);
+        draftRoutine = !replacing && !planReview && routineLinks && routines?.find(routine => routine.name === planState.routine?.name) || null;
+        draft = replacing ? [] : structuredClone((draftRoutine ?? planState).steps);
+        draftRepeat = replacing ? null : structuredClone((draftRoutine ?? planState).repeat ?? null);
         removedCompletedIndexes = [];
         if (planReview) {
             const step = draft[planReview.index];
@@ -4844,9 +4870,11 @@
             ...(fromRoutine ? routines : planCopySources()).map(({ name }) => new Option(name, name)));
         planCopyPreview.hidden = true;
         planCopySubmit.disabled = true;
-        const firstEditable = planEditBase ? draftCurrentIndex() : 0;
+        const linking = fromRoutine && routineLinks;
+        const firstEditable = !linking && planEditBase ? draftCurrentIndex() : 0;
         const replaced = draft.slice(firstEditable).map(step => labelFor(step.task));
-        setText(planCopyDetail, replaced.length ? `Replaces ${replaced.length === 1 ? 'this step' : 'these steps'} in your draft · ${replaced.join(' · ')}` : '');
+        setText(planCopyDetail, linking ? 'Apply a saved routine to keep this bot in sync with future edits.'
+            : replaced.length ? `Replaces ${replaced.length === 1 ? 'this step' : 'these steps'} in your draft · ${replaced.join(' · ')}` : '');
         setHidden(planCopyDetail, !planCopyDetail.textContent);
         setText(planCopyStatus, '');
         planCopyDialog.showModal();
@@ -4867,7 +4895,8 @@
             const preview = copySourceKind === 'routine' ? routines.find(routine => routine.name === source) : (await request(planUrl(source))).plan;
             if (!planCopyDialog.open || copyVersion !== version) return;
             if (!preview?.steps.length) throw new Error(`${source} has no activities to copy.`);
-            const firstEditable = planEditBase ? draftCurrentIndex() : 0;
+            const linking = copySourceKind === 'routine' && routineLinks;
+            const firstEditable = !linking && planEditBase ? draftCurrentIndex() : 0;
             const list = node('ol');
             for (const step of preview.steps) list.append(node('li', `${labelFor(step.task)} · ${stepFinishLabel(step)}`));
             planCopyPreview.replaceChildren(node('strong', repeatLabel(preview.repeat)), list);
@@ -4884,6 +4913,8 @@
         event.preventDefault();
         if (planCopySubmit.disabled || !copyPreview) return;
         activityChoice = null;
+        draftRoutine = copySourceKind === 'routine' && routineLinks ? copyPreview : null;
+        if (draftRoutine) removedCompletedIndexes = [];
         const firstEditable = planEditBase ? draftCurrentIndex() : 0;
         draft = [...draft.slice(0, firstEditable), ...structuredClone(copyPreview.steps)];
         draftRepeat = structuredClone(copyPreview.repeat ?? null);
@@ -4904,6 +4935,7 @@
         const name = planRoutineName.value.trim();
         const existing = routines?.some(routine => routine.name.toLowerCase() === name.toLowerCase());
         setText(planRoutineSubmit, existing ? 'Update routine' : 'Save routine');
+        setText(planRoutineStatus, existing && routineLinks ? 'Changes apply to all bots using this routine.' : '');
         planRoutineSubmit.disabled = !name;
     });
     planRoutineCancel.addEventListener('click', () => planRoutineDialog.close());
@@ -4914,8 +4946,11 @@
         if (!name || planRoutineSubmit.disabled) return;
         planRoutineSubmit.disabled = planRoutineCancel.disabled = planRoutineName.disabled = true;
         try {
-            const result = await request(planUrl(null), { action: 'save-routine', name, steps: submittedSteps(true), repeat: draftRepeat });
+            const existing = routines?.find(routine => routine.name.toLowerCase() === name.toLowerCase());
+            const result = await request(planUrl(null), { action: 'save-routine', name, steps: submittedSteps(true), repeat: draftRepeat,
+                ...(routineLinks && { expectedRoutineRevision: existing?.revision ?? null }) });
             routines = result.routines;
+            planChanged = true;
             planRoutineDialog.close();
             setText(planError, `Saved ${result.routine.name}.`);
             renderPlanActions();
@@ -4925,6 +4960,44 @@
             planRoutineSubmit.disabled = planRoutineCancel.disabled = planRoutineName.disabled = false;
         }
     });
+
+    async function saveSharedRoutine() {
+        clearTimeout(planWatch);
+        const version = ++planVersion;
+        planSubmitting = true;
+        renderPlanActions();
+        try {
+            const attaching = appliesRoutine();
+            const { name, revision } = draftRoutine;
+            const result = await request(planUrl(null), { action: 'save-routine', name, expectedRoutineRevision: revision,
+                steps: submittedSteps(true), repeat: draftRepeat });
+            if (version !== planVersion) return;
+            routines = result.routines;
+            planChanged = true;
+            planSaved = true;
+            if (attaching) {
+                draftRoutine = result.routine;
+                draft = structuredClone(draftRoutine.steps);
+                draftRepeat = structuredClone(draftRoutine.repeat ?? null);
+                renderPlan();
+            } else {
+                editing = planEditBase = draftRoutine = null;
+                await refreshPlan(version);
+            }
+            setText(planError, `Updated ${result.routine.name}.`);
+        } catch (error) {
+            if (version === planVersion) {
+                if (error.status === 409) planConflict = true;
+                setText(planError, error.message);
+            }
+        } finally {
+            if (version === planVersion) {
+                planSubmitting = false;
+                renderPlanActions();
+                if (!editing) planEdit.focus();
+            }
+        }
+    }
 
     planForm.addEventListener('invalid', event => {
         // Native validation must be able to focus an invalid input in a collapsed step.
@@ -4951,6 +5024,7 @@
         activityChoice = null;
         draft = [];
         draftRepeat = null;
+        draftRoutine = null;
         const version = ++planVersion;
         renderPlan();
         planError.textContent = 'Loading the saved plan…';
@@ -4974,7 +5048,7 @@
     planForm.addEventListener('submit', async event => {
         event.preventDefault();
         if (planSave.disabled || planSave.hidden) return;
-        if (editing === 'update' && planCanClear && !draft.length) {
+        if (editing === 'update' && !draftRoutine && planCanClear && !draft.length) {
             await clearPlan(planEditBase);
             return;
         }
@@ -4984,6 +5058,10 @@
             planError.textContent = 'Move the indefinite grind to the end of the plan.';
             return;
         }
+        if (changesRoutine()) {
+            await saveSharedRoutine();
+            return;
+        }
         const action = editing === 'update' ? 'update' : editing ? planBot ? 'start' : 'create'
             : planState.status === 'running' ? 'pause' : 'resume';
         const payload = action === 'update' ? { action, steps: submittedSteps(), expectedRevision: planEditBase.revision,
@@ -4991,7 +5069,11 @@
             ...(planReview && { reviewedStep: planReview.index, reviewedRevision: planReview.revision }) }
             : editing ? { action, steps: submittedSteps(), ...(!planBot ? { name: planName.value.trim(),
                 ...(planGroup.value && { groupId: planGroup.value }) } : {}) } : { action };
-        if (editing && routines && !planReview) payload.repeat = draftRepeat;
+        if (draftRoutine) {
+            payload.routine = { name: draftRoutine.name, revision: draftRoutine.revision };
+            delete payload.steps;
+            if (action === 'update') payload.expectedRevision = planState.revision;
+        } else if (editing && routines && !planReview) payload.repeat = draftRepeat;
         await submitPlan(payload);
     });
     planClear.addEventListener('click', () => {
@@ -5020,6 +5102,7 @@
             planTitle.textContent = `Activity plan · ${planBot}`;
             editing = action === 'clear' ? 'new' : null;
             planEditBase = null;
+            draftRoutine = null;
             if (action === 'clear') draft = [];
             removedCompletedIndexes = [];
             planReview = undefined;
@@ -5033,7 +5116,7 @@
             if (planState?.status === 'running') planWatch = setTimeout(() => void refreshPlan(version), 1500);
         } catch (error) {
             if (version === planVersion) {
-                if (action === 'update' && error.status === 409) planConflict = true;
+                if ((action === 'update' || payload.routine && !error.createdBot) && error.status === 409) planConflict = true;
                 if (action === 'clear' && error.status === 409) {
                     if (editing === 'update') planConflict = true;
                     else await refreshPlan(version);
@@ -5044,12 +5127,14 @@
                     planTitle.textContent = `Activity plan · ${planBot}`;
                     const unsaved = draft;
                     const unsavedRepeat = draftRepeat;
+                    const unsavedRoutine = draftRoutine;
                     await refreshPlan(version, true);
                     if (version !== planVersion) return;
                     if (!planState) {
                         editing = 'new';
                         draft = unsaved;
                         draftRepeat = unsavedRepeat;
+                        draftRoutine = unsavedRoutine;
                         renderPlan();
                     }
                 }

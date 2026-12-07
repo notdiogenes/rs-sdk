@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { checkStepCompatibility, parsePlanRepeat, parseSteps, type ActivityRoutine, type Step } from './dashboard-plan';
+import { checkStepCompatibility, parsePlanRepeat, parseSteps, type ActivityRoutine, type RoutineLink, type Step } from './dashboard-plan';
 import { handleActivityUpdates, type ActivityUpdateSource, type StandaloneUpdates } from './dashboard-activity-updates';
 import { finishContract, planCatalog, trainingSkills } from './dashboard-task-catalog';
 import type { dashboardDemo } from './dashboard-demo';
@@ -35,9 +35,11 @@ export type DashboardWorkerApiRuntime = {
     botRoster: Pick<ReturnType<typeof dashboardRoster>, 'create'> & Partial<Pick<ReturnType<typeof dashboardRoster>, 'register'>>;
     plans: RuntimeMethods<Pick<ReturnType<typeof createPlanManager>, 'get' | 'list' | 'pause' | 'resume' | 'start' | 'update' | 'queueMining' |
         'activeUpdate' | 'requestUpdate' | 'cancelUpdate'> &
-        Partial<Pick<ReturnType<typeof createPlanManager>, 'clear' | 'saveRoutine' | 'supportsCompletedRemoval' | 'supportsFinishOnEssenceExhausted'>>> & {
+        Partial<Pick<ReturnType<typeof createPlanManager>, 'clear' | 'supportsCompletedRemoval' | 'supportsFinishOnEssenceExhausted'>>> & {
             listRoutines?(): Awaitable<ActivityRoutine[] | undefined>;
+            saveRoutine?(routine: ActivityRoutine, expectedRevision?: string | null): Awaitable<ActivityRoutine>;
             finishRulesVersion?(): Awaitable<number | undefined>;
+            routineLinks?(): Awaitable<true | undefined>;
         };
     controlMode?: {
         current(bot: string): Awaitable<ControlMode>;
@@ -212,6 +214,7 @@ async function handlePlan(request: Request, name: string | null, session: string
         if (name !== null && !profile) return reply({ error: 'Bot profile not found.' }, 404);
         const routines = await plans.listRoutines?.();
         const sharedFinish = await plans.finishRulesVersion?.() === finishContract.version;
+        const routineLinks = await plans.routineLinks?.();
         const catalog = planCatalog.map(entry => ({ ...entry,
             options: entry.options?.filter(option => (canFinishOnEssenceExhausted || option.id !== 'finishOnEssenceExhausted') &&
                 (sharedFinish || option.id !== 'meleeStyle' && option.id !== 'allowedRangedAmmo')),
@@ -222,7 +225,7 @@ async function handlePlan(request: Request, name: string | null, session: string
         let sharkBank: { count: number; at: number } | undefined;
         if (observed?.bank?.items) sharkBank = { count: observed.bank.items.find(item => item.id === 385)?.count ?? 0, at: observed.bank.at };
         const mode = profile && await controlMode?.current(profile.name);
-        return reply({ catalog, skills: trainingSkills, plan, routines, sharkBank, finishContract: sharedFinish ? finishContract : undefined,
+        return reply({ catalog, skills: trainingSkills, plan, routines, routineLinks, sharkBank, finishContract: sharedFinish ? finishContract : undefined,
             observed: observed && { levels: observed.skills?.levels, quests: observed.journal?.progress },
             canRemoveCompleted, canRegisterExisting, canFinishOnEssenceExhausted, canClearPlan: typeof plans.clear === 'function',
             manualControl: mode ? mode !== 'managed' : undefined, controlMode: mode ?? undefined,
@@ -231,6 +234,23 @@ async function handlePlan(request: Request, name: string | null, session: string
     if (request.method !== 'POST') return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET, POST' } });
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== 'object') return reply({ error: 'Invalid activity plan.' }, 400);
+    let routineLink: RoutineLink | undefined;
+    if (body.routine !== undefined || body.expectedRoutineRevision !== undefined) {
+        if (!await plans.routineLinks?.()) return reply({ error: 'Restart the Fleet Desk runtime to link activity routines.' }, 503);
+        if (body.routine !== undefined) {
+            const { name, revision } = body.routine ?? {};
+            if (typeof name !== 'string' || !name.trim() || name.length > 64 || typeof revision !== 'string' || !revision ||
+                !['create', 'start', 'update'].includes(body.action) || body.reviewedStep !== undefined ||
+                body.removedCompletedIndexes !== undefined) {
+                return reply({ error: 'Choose a saved routine to apply.' }, 400);
+            }
+            routineLink = { name, revision };
+        }
+        if (body.expectedRoutineRevision !== undefined && body.expectedRoutineRevision !== null &&
+            (typeof body.expectedRoutineRevision !== 'string' || !body.expectedRoutineRevision)) {
+            return reply({ error: 'Reload the saved routine before updating it.' }, 400);
+        }
+    }
     if (Array.isArray(body.steps) && body.steps.some((step: Partial<Step> | null) => step?.finish?.version !== undefined ||
         step?.finish?.anyOf !== undefined || step?.options?.meleeStyle !== undefined || step?.options?.allowedRangedAmmo !== undefined) &&
         await plans.finishRulesVersion?.() !== finishContract.version) {
@@ -251,9 +271,11 @@ async function handlePlan(request: Request, name: string | null, session: string
         try {
             const steps = parseSteps(body.steps);
             const repeat = parsePlanRepeat(body.repeat, steps);
-            return reply({ routine: await plans.saveRoutine({ name, steps, repeat }), routines: await plans.listRoutines?.() }, 200);
+            const routine = await plans.saveRoutine({ name, steps, repeat }, body.expectedRoutineRevision);
+            await invalidateSnapshot();
+            return reply({ routine, routines: await plans.listRoutines?.() });
         } catch (error) {
-            return reply({ error: error instanceof Error ? error.message : 'Could not save the routine.' }, 400);
+            return reply({ error: error instanceof Error ? error.message : 'Could not save the routine.' }, isPlanEditConflict(error) ? 409 : 400);
         }
     }
     if (name === null) {
@@ -281,8 +303,14 @@ async function handlePlan(request: Request, name: string | null, session: string
         let profile: ManagedProfile | undefined;
         let placementSaved = false;
         try {
-            const steps = registering ? undefined : parseSteps(body.steps);
-            const repeat = steps && parsePlanRepeat(body.repeat, steps);
+            const steps = registering ? undefined : routineLink ? [] : parseSteps(body.steps);
+            const repeat = steps && !routineLink ? parsePlanRepeat(body.repeat, steps) : undefined;
+            if (routineLink) {
+                const { name, revision } = routineLink;
+                if (!(await plans.listRoutines?.())?.some(routine => routine.name === name && routine.revision === revision)) {
+                    return reply({ error: 'This routine changed. Reload it before applying it.' }, 409);
+                }
+            }
             const reservedName = (await demo.profile())?.name;
             if (registering) profile = await botRoster.register!(body.name, body.password, reservedName);
             // The live worker already saves spaced names through registration.
@@ -292,7 +320,7 @@ async function handlePlan(request: Request, name: string | null, session: string
             // Persist placement before the first plan can acquire a client, including its tutorial step.
             await runtimeGroups?.store.assign(profile.name, groupId);
             placementSaved = true;
-            const plan = steps && await plans.start(profile.name, steps, repeat);
+            const plan = steps && await plans.start(profile.name, steps, repeat, routineLink);
             await invalidateSnapshot();
             return registering ? reply({ bot: profile.name }, 201) : reply({ bot: profile.name, plan, canRemoveCompleted }, 202);
         } catch (error) {
@@ -318,8 +346,8 @@ async function handlePlan(request: Request, name: string | null, session: string
         if (body.action === 'pause') plan = await plans.pause(profile.name);
         else if (body.action === 'resume') plan = await plans.resume(profile.name);
         else if (body.action === 'start') {
-            const steps = parseSteps(body.steps);
-            plan = await plans.start(profile.name, steps, parsePlanRepeat(body.repeat, steps));
+            const steps = routineLink ? [] : parseSteps(body.steps);
+            plan = await plans.start(profile.name, steps, routineLink ? undefined : parsePlanRepeat(body.repeat, steps), routineLink);
         }
         else if (body.action === 'clear') {
             if (!plans.clear) return reply({ error: 'Restart the Fleet Desk worker from Updates to clear plans.' }, 503);
@@ -335,7 +363,9 @@ async function handlePlan(request: Request, name: string | null, session: string
             if (!saved || saved.revision !== body.expectedRevision) {
                 return reply({ error: 'The saved plan changed. Reload it before saving your edits.' }, 409);
             }
-            if (body.reviewedStep !== undefined) {
+            if (routineLink) {
+                plan = await plans.update(profile.name, [], saved.revision, undefined, undefined, routineLink);
+            } else if (body.reviewedStep !== undefined) {
                 if (body.removedCompletedIndexes !== undefined) {
                     return reply({ error: 'Save the reviewed settings before removing completed activities.' }, 400);
                 }

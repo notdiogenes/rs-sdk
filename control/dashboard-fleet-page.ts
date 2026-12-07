@@ -528,7 +528,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <button type="button" id="agent-activity-audit">Audit history</button></div>
 </form></dialog>
 <dialog id="plan-dialog" aria-labelledby="plan-title"><form class="dialog-body" id="plan-form">
-  <div class="dialog-header plan-header"><div><h2 id="plan-title">Activity plan</h2><p id="plan-live" hidden></p></div>
+  <div class="dialog-header plan-header"><div><h2 id="plan-title">Activity plan</h2><p id="plan-routine-link" hidden></p><p id="plan-live" hidden></p></div>
     <button type="button" id="plan-close" autofocus>Close</button></div>
   <div class="plan-content">
     <div id="plan-new-bot-fields" hidden>
@@ -541,7 +541,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <p id="plan-evidence" class="plan-step-summary" hidden></p>
     <div id="plan-review-settings" hidden></div>
     <div id="plan-repeat" hidden></div>
-    <div class="plan-editor"><ol id="plan-steps" aria-label="Activity steps"></ol><div id="plan-step-details"></div></div>
+    <div class="plan-editor"><div id="plan-step-details"></div><ol id="plan-steps" aria-label="Activity steps"></ol></div>
   </div>
   <div class="plan-toolbar">
     <p id="plan-edit-status" role="status" aria-live="polite" aria-atomic="true"></p>
