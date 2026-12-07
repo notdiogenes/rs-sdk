@@ -6,7 +6,7 @@ import { bankLocations } from '../bank-locations';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { meleeEquipmentUpgrades } from '../melee-equipment';
 import { meleeFood } from '../melee-food';
-import { planDruidSpawn, trackChaosDruidRespawns, type DruidPrediction } from './chaos-druid-respawns';
+import { druidStandRoute, planDruidSpawn, towerTravelTicks, trackChaosDruidRespawns, type DruidPrediction } from './chaos-druid-respawns';
 import { tileDistance, towerFloor, towerRoute, type TowerTile } from './chaos-druid-tower';
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
@@ -15,6 +15,8 @@ const door = { id: 2554, x: 2565, z: 3356, level: 0 };
 const insideDoor = { x: door.x - 1, z: door.z, level: door.level };
 const druid = 181;
 const maxStateAgeMs = 10_000;
+const initialFightTicks = 10;
+const minimumFightTicks = 5;
 const coin = 995;
 const vialOfWater = 227;
 const snapeGrass = 231;
@@ -42,6 +44,8 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
     const armedRespawns = new Map<number, number>();
     let staging: DruidPrediction | undefined;
     let supportsClientAttackWindow = true;
+    let timedFight: { index: number; startTick: number; defeated: boolean } | undefined;
+    const recentFightTicks: number[] = [];
     const lootRetryAt = new Map<string, number>();
     const respawns = trackChaosDruidRespawns(observation => {
         const state = sdk.getState();
@@ -67,6 +71,20 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
     function observeRespawns(state: BotWorldState) {
         const inside = insideTower(state);
         const nearby = state.nearbyNpcs.filter(npc => npc.id === druid);
+        if (timedFight) {
+            const fight = timedFight;
+            const target = nearby.find(npc => npc.index === fight.index);
+            const duration = state.tick - fight.startTick;
+            fight.defeated ||= target?.hp === 0 || state.combatEvents.some(event => event.type === 'kill' &&
+                event.targetType === 'npc' && event.targetIndex === fight.index && event.tick > fight.startTick);
+            if (!inside || duration < 0 || duration > 50 || (!target && !fight.defeated)) {
+                timedFight = undefined;
+            } else if (fight.defeated && !state.player!.combat.inCombat) {
+                recentFightTicks.push(duration);
+                if (recentFightTicks.length > 8) recentFightTicks.shift();
+                timedFight = undefined;
+            }
+        }
         respawns.observe(state.tick, inside ? nearby.flatMap(npc => {
             const tile = npcTile(npc);
             return towerFloor(tile.x, tile.z) ? [{ index: npc.index, ...tile }] : [];
@@ -93,8 +111,8 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
         auditEvent('state', 'chaos-druid-positions', { state: auditFrame(state), druids });
     }
 
-    function selectTarget(state: BotWorldState) {
-        if (!insideTower(state) || state.player!.combat.inCombat) return;
+    function availableTargets(state: BotWorldState) {
+        if (!insideTower(state) || state.player!.combat.inCombat) return [];
         const from = { x: state.player!.worldX, z: state.player!.worldZ };
         return state.nearbyNpcs.flatMap(npc => {
             if (npc.id !== druid || npc.hp === 0 || npc.inCombat || (retryAt.get(npc.index) ?? 0) > state.tick) return [];
@@ -103,19 +121,19 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
             const route = attack && towerRoute(from, tile, 1);
             if (!attack || !route || (!route.length && npc.reachable === false)) return [];
             return [{ npc, tile, route, opIndex: attack.opIndex, fresh: respawns.justRespawned(npc.index, state.tick) }];
-        }).sort((a, b) => a.route.length - b.route.length || Number(b.fresh) - Number(a.fresh))[0];
+        }).sort((a, b) => a.route.length - b.route.length || Number(b.fresh) - Number(a.fresh));
     }
 
     async function waitForTargetUpdate(before: BotWorldState) {
-        await sdk.waitForCondition(state => !insideTower(state) || state.tick !== before.tick || !!selectTarget(state), 6000);
+        await sdk.waitForCondition(state => state !== before, 6000);
     }
 
-    async function towerStep(step: TowerTile, purpose: 'attack' | 'spawn' | 'loot' | 'exit', index?: number) {
+    async function towerStep(step: TowerTile, purpose: 'loot' | 'exit') {
         const before = sdk.getState()!;
         const { worldX: x, worldZ: z } = player();
         const from = { x, z };
         if (!insideTower(before) || tileDistance(from, step) !== 1 || towerRoute(from, step)?.length !== 1) {
-            auditEvent('setback', 'chaos-druid-step-blocked', { purpose, index, step, state: auditFrame(before) });
+            auditEvent('setback', 'chaos-druid-step-blocked', { purpose, step, state: auditFrame(before) });
             return false;
         }
         const sent = await sdk.sendWalk(step.x, step.z, false);
@@ -124,7 +142,7 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
             state.tick >= before.tick + 2, 6000) : sdk.getState()!;
         const arrived = insideTower(after) && after.player!.worldX === step.x && after.player!.worldZ === step.z;
         auditEvent(arrived ? 'result' : 'setback', 'chaos-druid-tower-step', {
-            purpose, index, step, outcome: arrived ? 'arrived' : 'unconfirmed', message: sent.message,
+            purpose, step, outcome: arrived ? 'arrived' : 'unconfirmed', message: sent.message,
             before: auditFrame(before), after: auditFrame(after),
         });
         if (!sent.success && after.tick === before.tick) await sdk.waitForTicks(1);
@@ -296,7 +314,7 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
         const countBefore = count(item.id);
         const sent = await sdk.sendPickup(item.x, item.z, item.id);
         const after = sent.success ? await sdk.waitForCondition(state => !insideTower(state) ||
-            countItems(state.inventory, item.id) > countBefore || !!selectTarget(state) || state.tick >= before.tick + 2, 6000)
+            countItems(state.inventory, item.id) > countBefore || availableTargets(state).length > 0 || state.tick >= before.tick + 2, 6000)
             : sdk.getState()!;
         const gained = countItems(after.inventory, item.id) - countBefore;
         if (gained <= 0) lootRetryAt.set(key, after.tick + 3);
@@ -307,29 +325,29 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
         return true;
     }
 
-    async function attackFromInside(initial: NonNullable<ReturnType<typeof selectTarget>>) {
-        phase('chaos-druid-fight', 'Fighting a Chaos druid');
-        const step = initial.route[0];
-        if (step) {
-            const arrived = await towerStep(step, 'attack', initial.npc.index);
-            if (!arrived) retryAt.set(initial.npc.index, (sdk.getState()?.tick ?? 0) + 2);
-            return;
-        }
-
-        await bot.dismissBlockingUI();
-        const before = sdk.getState()!;
-        const target = selectTarget(before);
-        if (!target || target.route.length) return;
-        const index = target.npc.index;
-        auditEvent('intent', target.fresh ? 'chaos-druid-attack-on-respawn' : 'chaos-druid-attack', {
-            index, tile: target.tile, before: auditFrame(before),
-        });
-        const sent = await sdk.sendInteractNpc(index, target.opIndex);
-        await observeAttack(before, index, sent);
+    function fightTicks(npc: NearbyNpc) {
+        const recent = recentFightTicks.toSorted((a, b) => a - b);
+        const fullFight = recent.length < 3 ? initialFightTicks : recent[Math.ceil(recent.length * 0.75) - 1]!;
+        const fraction = npc.hp != null && npc.maxHp ? Math.min(1, npc.hp / npc.maxHp) : 1;
+        return Math.max(minimumFightTicks, Math.ceil(fullFight * fraction));
     }
 
-    async function observeAttack(before: BotWorldState, index: number, sent: ActionResult) {
+    async function attackFromInside(before: BotWorldState, target: ReturnType<typeof availableTargets>[number],
+        approachTicks: number, leaveBy?: number) {
+        phase('chaos-druid-fight', 'Fighting a Chaos druid');
+        const index = target.npc.index;
+        auditEvent('intent', target.fresh ? 'chaos-druid-attack-on-respawn' : 'chaos-druid-attack', {
+            index, tile: target.tile, approachSteps: target.route.length, leaveBy, before: auditFrame(before),
+        });
+        const sent = await sdk.sendInteractNpc(index, target.opIndex);
+        const fullFight = target.npc.hp == null || !target.npc.maxHp || target.npc.hp >= target.npc.maxHp;
+        await observeAttack(before, index, sent, { leaveBy, approachTicks, timeFight: fullFight });
+    }
+
+    async function observeAttack(before: BotWorldState, index: number, sent: ActionResult,
+        { leaveBy, approachTicks = 1, timeFight = true }: { leaveBy?: number; approachTicks?: number; timeFight?: boolean } = {}) {
         const dispatchedTick = typeof sent.data?.tick === 'number' ? sent.data.tick : before.tick;
+        const checkUntil = Math.min(leaveBy ?? Infinity, dispatchedTick + approachTicks + 2);
         const ownEvents = (state: BotWorldState) => state.combatEvents.filter(event => event.targetType === 'npc' &&
             event.targetIndex === index && (event.observationId !== undefined
                 ? event.observationId > (before.revision ?? before.tick) : event.tick > before.tick));
@@ -337,7 +355,8 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
             state.player.combat.targetType === 'npc' && state.player.combat.targetIndex === index;
         const after = sent.success ? await sdk.waitForCondition(state => !insideTower(state) || fighting(state) ||
             ownEvents(state).some(event => event.type === 'kill' || event.type === 'damage_dealt') ||
-            state.tick >= dispatchedTick + 3, 6000) : sdk.getState()!;
+            state.tick >= checkUntil, 6000) : sdk.getState();
+        if (!hasFreshPlayer(after)) throw new FreshPlayerStateError();
         const events = ownEvents(after);
         if (events.some(event => event.type === 'kill')) {
             auditEvent('milestone', 'chaos-druid-killed', { index, after: auditFrame(after) });
@@ -348,6 +367,8 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
                 feedback: auditFeedback(after, before.tick), after: auditFrame(after),
             });
             if (after.tick === before.tick) await sdk.waitForTicks(1);
+        } else if (timeFight && (!timedFight || timedFight.index !== index)) {
+            timedFight = { index, startTick: after.tick, defeated: false };
         }
     }
 
@@ -357,6 +378,7 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
             if (!healthy || sdk.getInventory().length >= 27 || (!stocked && !inTower())) await bankTrip();
             if (!inTower()) {
                 staging = undefined;
+                timedFight = undefined;
                 if (!await crossDoor(true)) await bankTrip();
                 continue;
             }
@@ -367,17 +389,39 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
                 continue;
             }
             await checkpoint?.();
-            const before = sdk.getState()!;
-            const from = { x: before.player!.worldX, z: before.player!.worldZ };
+            const before = sdk.getState();
+            if (!hasFreshPlayer(before)) throw new FreshPlayerStateError();
+            if (!insideTower(before) || before.player.combat.inCombat) continue;
+            if (before.dialog?.isOpen || before.modalOpen) {
+                await bot.dismissBlockingUI();
+                continue;
+            }
+            const from = { x: before.player.worldX, z: before.player.worldZ };
+            const running = (before.player.runEnergy ?? 0) > 0;
             const predictions = respawns.upcoming(before.tick);
-            const upcoming = planDruidSpawn(from, before.tick, predictions, staging);
-            const target = selectTarget(before);
-            if (target && (!upcoming || !target.route.length)) {
+            const upcoming = planDruidSpawn(from, before.tick, predictions, staging, running);
+            const pursuit = availableTargets(before).map(target => {
+                const approachTicks = Math.max(1, towerTravelTicks(target.route.length, running));
+                if (!upcoming || (target.fresh && target.npc.index === staging?.index && !target.route.length)) {
+                    return { target, approachTicks };
+                }
+                if (before.tick >= upcoming.departAt) return;
+                const back = druidStandRoute(target.route.at(-1) ?? from, upcoming.spawn);
+                if (!back) return;
+                const estimatedFightTicks = fightTicks(target.npc);
+                const returnTicks = towerTravelTicks(back.length, running);
+                const leaveBy = upcoming.armAt - returnTicks;
+                return before.tick + approachTicks + estimatedFightTicks <= leaveBy ?
+                    { target, leaveBy, approachTicks, estimatedFightTicks, returnTicks } : undefined;
+            }).find(pursuit => pursuit !== undefined);
+            if (pursuit) {
                 if (upcoming) auditEvent('result', 'chaos-druid-spawn-plan', {
-                    index: upcoming.index, reason: 'adjacent_target', targetIndex: target.npc.index, state: auditFrame(before),
+                    index: upcoming.index, reason: 'live_target_with_time', targetIndex: pursuit.target.npc.index,
+                    armAt: upcoming.armAt, departAt: upcoming.departAt, leaveBy: pursuit.leaveBy,
+                    approachTicks: pursuit.approachTicks, fightTicks: pursuit.estimatedFightTicks,
+                    returnTicks: pursuit.returnTicks, state: auditFrame(before),
                 });
-                staging = undefined;
-                await attackFromInside(target);
+                await attackFromInside(before, pursuit.target, pursuit.approachTicks, pursuit.leaveBy);
                 continue;
             }
 
@@ -385,9 +429,9 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
                 index: staging.index, reason: predictions.some(prediction => prediction.index === staging?.index) ?
                     'arrival_too_late' : 'prediction_ended', state: auditFrame(before),
             });
-            staging = upcoming;
-            if (upcoming) {
-                const { index, expectedAt, earliestAt, latestAt, spawn, route, arrivesAt } = upcoming;
+            staging = upcoming && before.tick >= upcoming.departAt ? upcoming : undefined;
+            if (staging && upcoming) {
+                const { index, expectedAt, earliestAt, latestAt, spawn, route, arrivesAt, departAt, armAt } = upcoming;
                 phase('chaos-druid-respawn', 'Waiting beside the next Chaos druid spawn');
                 const step = route[0];
                 if (!step && supportsClientAttackWindow && before.tick >= earliestAt - 1 &&
@@ -406,18 +450,34 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
                         await observeAttack(before, index, result);
                     } else if (/unknown action|unsupported/i.test(result.message)) {
                         supportsClientAttackWindow = false;
+                    } else if (result.reason === 'not_eligible' && before.tick < latestAt) {
+                        armedRespawns.delete(index);
+                        await waitForTargetUpdate(before);
                     }
                     continue;
                 }
                 if (step) {
+                    const destination = route.at(-1)!;
                     auditEvent('intent', 'chaos-druid-stage', {
-                        index, expectedAt, earliestAt, latestAt, arrivesAt, spawn, step, steps: route.length, before: auditFrame(before),
+                        index, expectedAt, earliestAt, latestAt, arrivesAt, departAt, armAt, spawn, step, destination,
+                        running, steps: route.length, before: auditFrame(before),
                         predictions: predictions.map(({ index, expectedAt, earliestAt, latestAt }) => ({ index, expectedAt, earliestAt, latestAt })),
                     });
-                    if (!await towerStep(step, 'spawn', index)) staging = undefined;
+                    const sent = await sdk.sendWalk(destination.x, destination.z, running);
+                    const after = sent.success ? await sdk.waitForCondition(state => !insideTower(state) ||
+                        tileDistance({ x: state.player!.worldX, z: state.player!.worldZ }, spawn) === 1 ||
+                        state.tick > arrivesAt, 6000) : sdk.getState();
+                    if (!hasFreshPlayer(after)) throw new FreshPlayerStateError();
+                    const arrived = insideTower(after) &&
+                        tileDistance({ x: after.player.worldX, z: after.player.worldZ }, spawn) === 1;
+                    auditEvent(arrived ? 'result' : 'setback', 'chaos-druid-stage-arrival', {
+                        index, armAt, arrivesAt, running, destination, arrived, before: auditFrame(before), after: auditFrame(after),
+                    });
+                    if (!arrived) staging = undefined;
+                    if (!sent.success && after.tick === before.tick) await sdk.waitForTicks(1);
                     continue;
                 }
-            } else if (await collectLoot(before)) {
+            } else if ((!upcoming || before.tick + 3 <= upcoming.departAt) && await collectLoot(before)) {
                 continue;
             } else {
                 phase('chaos-druid-search', 'Waiting for an available Chaos druid in the tower');
@@ -447,6 +507,7 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
                 await sdk.waitForCondition(hasFreshPlayer, maxStateAgeMs);
                 player();
                 staging = undefined;
+                timedFight = undefined;
                 auditEvent('result', 'chaos-druid-player-state-recovered', { state: auditFrame(sdk.getState()) });
             }
         }
