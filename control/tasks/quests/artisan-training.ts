@@ -461,7 +461,8 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         } else {
             await travel(ctx, ...wheelSite.tile, 0, 1);
         }
-        const wheel = await questLoc(ctx, /^spinning wheel$/i);
+        let wheel = await questLoc(ctx, /^spinning wheel$/i);
+        let missedSpin = false;
         while (!until()) {
             throwIfExecutionAborted();
             const item = find(input.id);
@@ -471,7 +472,15 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
             if (count(output) <= before) {
                 await sdk.waitForCondition(() => count(output) > before, 6_500, { expectedTimeout: true }).catch(() => null);
             }
-            if (count(output) <= before) throw new Error(`Could not verify spinning ${input.name}: ${result.message}`);
+            if (count(output) <= before) {
+                if (missedSpin || !find(input.id)) {
+                    throw new Error(`Could not verify spinning ${input.name}: ${result.message}`);
+                }
+                missedSpin = true;
+                wheel = await questLoc(ctx, /^spinning wheel$/i);
+                if (count(output) <= before) continue;
+            }
+            missedSpin = false;
             await sdk.waitForTicks(3);
             await checkpoint();
         }

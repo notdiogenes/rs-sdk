@@ -44,7 +44,8 @@ function trainingFixture(skill: string, initial: number, gainsNeeded: number, st
     const withdrawn: { id: number; amount: number }[] = [];
     const deposits: number[] = [];
     const depositRequests: { id: number; amount: number }[] = [];
-    const limits = { deposit: Infinity, withdraw: Infinity };
+    const limits = { deposit: Infinity, withdraw: Infinity, spinTimeouts: 0 };
+    let spinAttempts = 0;
     let firstSpin: number[] | undefined;
     let bankVisits = 0;
     const drops: number[] = [];
@@ -158,7 +159,11 @@ function trainingFixture(skill: string, initial: number, gainsNeeded: number, st
                 return { success: amount === transferred, message: 'partial withdrawal' };
             },
             useItemOnLoc: async ({ id, slot }: { id: number; slot: number }) => {
+                spinAttempts++;
                 firstSpin ??= inventory.map(item => item.id);
+                if (spinAttempts <= limits.spinTimeouts) {
+                    return { success: false, message: 'Timeout using Flax on Spinning wheel' };
+                }
                 remove(slot);
                 add(id === 1779 ? 1777 : 1759);
                 gains++;
@@ -176,6 +181,7 @@ function trainingFixture(skill: string, initial: number, gainsNeeded: number, st
     return {
         ctx, inventory, withdrawn, deposits, depositRequests, drops, route, climbs, limits,
         picked: () => picked, bankVisits: () => bankVisits, firstSpin: () => firstSpin,
+        spinAttempts: () => spinAttempts,
     };
 }
 
@@ -354,6 +360,26 @@ test('Crafting uses a ready flax load and leaves the bank alone on resume', asyn
 
     expect(run.firstSpin()).toEqual([1779]);
     expect(run.bankVisits()).toBe(0);
+});
+
+test('Crafting retries one unconfirmed spin and verifies that flax becomes bow string', async () => {
+    const run = trainingFixture('Crafting', 10, 1, [1779], {});
+    run.limits.spinTimeouts = 1;
+
+    await createArtisanTrainer(run.ctx).trainStandaloneCrafting(11);
+
+    expect(run.spinAttempts()).toBe(2);
+    expect(run.inventory.map(item => item.id)).toEqual([1777]);
+});
+
+test('Crafting still fails after two consecutive unconfirmed spins', async () => {
+    const run = trainingFixture('Crafting', 10, 1, [1779], {});
+    run.limits.spinTimeouts = 2;
+
+    await expect(createArtisanTrainer(run.ctx).trainStandaloneCrafting(11))
+        .rejects.toThrow('Could not verify spinning Flax');
+    expect(run.spinAttempts()).toBe(2);
+    expect(run.inventory.map(item => item.id)).toEqual([1779]);
 });
 
 test('Crafting reports a blocked deposit from its preparation phase before spinning', async () => {
