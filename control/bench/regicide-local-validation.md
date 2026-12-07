@@ -25,3 +25,25 @@ The focused replays used the normal quest entry point, Bun 1.3.14, TypeScript Li
 | `rgrevgate` | Recreated Tyras gate fixture at `(2187, 3171, 0)`, Regicide varp 328 set to 9 | Loaded an in-progress Regicide journal, crossed into camp, and verified stage 10 at tick 72. The controller was intentionally stopped after the handoff and exited 143. |
 
 The quest suite and save-generator regression passed 160 tests. The root typecheck passed. [Regicide tests](../tasks/quests/regicide.test.ts) · [Save regression](../../sdk/test/save-generator.test.ts)
+
+## Empty-bank travel preparation
+
+Use the [preparation bench](regicide-preparation.ts) with a disposable local members world, the TypeScript Lite client, and the normal Regicide controller. Match the seed profile to the engine's `NODE_PROFILE`. The seed sets eligible skills and the completed prerequisites, and starts with an untouched Regicide journal, an empty bank and backpack, empty equipment slots, and zero coins.
+
+From the repository root, seed a fresh account and attach its Lite client with a local `bot.env`. Run `start` beside the Ardougne bank, then reattach Lite and run `verify` after logout.
+
+```sh
+bun control/bench/regicide-preparation.ts seed rgprep01 regicide-prep
+bun --env-file=bots/rgprep01/bot.env control/bench/regicide-preparation.ts start rgprep01 regicide-prep
+bun --env-file=bots/rgprep01/bot.env control/bench/regicide-preparation.ts verify rgprep01 regicide-prep
+```
+
+1. Check the live empty bank and backpack, then wait for the natural courier and King Lathas's commission.
+2. Acquire four balls of wool, three antipoison doses, the shortbow, bronze arrows, rope, a tinderbox, a spade, a usable melee weapon, and eight meals through gameplay.
+3. If the complete 25-slot pack blocks the controller's four-slot check, bank the coin stack and resume the controller once. Confirm the Underground Pass cave landing and journal stage 2, then log out and verify the saved travel kit.
+
+Use `resume` for a saved stage-2 account on the surface. The bench records preparation through the cave entrance and saved-loadout verification at journal stage 2. [Issue #180](https://github.com/notdiogenes/rs-sdk/issues/180)
+
+On candidate `abc2b810`, `rgprep01` started from the verified empty bank. The normal controller confirmed the summons at tick 417 and the commission at tick 501. It earned its coins in-game and obtained the complete kit, including 15 arrows, three ropes, eight meals, and a mithril two-handed sword. It reached the final bank check with 25 occupied slots and exited 1 because only three were free.
+
+The preparation script resumed that account's saved profile, banked the 405 remaining coins, and confirmed the cave landing at `(2494, 9716, 0)`. After logout, `verify` read journal stage 2 at `(2492, 9716, 0)` with the same kit, eight meals, three antipoison doses, and four free slots. Two separate stocked Stage 2 fixtures also reached the cave with four free slots. The fixture that started with three free slots banked its coin stack during the initial bank check.
