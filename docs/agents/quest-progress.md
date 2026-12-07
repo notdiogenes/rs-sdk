@@ -46,7 +46,7 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | Plague City | Existing script | — | — | Unverified | — |
 | Priest in Peril | Untracked | — | — | — | — |
 | Prince Ali Rescue | Existing script | — | — | Unverified | — |
-| Regicide | Stage testing | 15/15 stages, 12/14 pairs | Pending user test | — | [#180](https://github.com/notdiogenes/rs-sdk/issues/180) |
+| Regicide | Fleet Desk trial | 15/15 stages, 14/14 pairs, 5/5 prep stages | Skipped at user request | Unverified | [#180](https://github.com/notdiogenes/rs-sdk/issues/180) |
 | Romeo & Juliet | Existing script | — | — | Verified | — |
 | Rune Mysteries Quest | Existing script | — | — | Verified | — |
 | Scorpion Catcher | Untracked | — | — | — | — |

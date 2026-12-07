@@ -22,6 +22,7 @@ import * as path from 'path';
 // Constants from PlayerLoading
 const SAV_MAGIC = 0x2004;
 const SAV_VERSION = 6;
+const DEFAULT_VARP_COUNT = 309;
 
 // Common inventory type IDs (from game config)
 export const InvTypes = {
@@ -242,7 +243,16 @@ class BinaryWriter {
  * Generate a save file with the given configuration
  */
 export function createSaveData(config: SaveConfig): Uint8Array {
-    const writer = new BinaryWriter(8192);
+    const varps: number[] = new Array(DEFAULT_VARP_COUNT).fill(0);
+    varps[281] = 1000; // Tutorial complete
+    for (const [id, value] of Object.entries(config.varps ?? {})) {
+        const index = Number(id);
+        // The legacy format stores a two-byte count and one value per index.
+        if (Number.isInteger(index) && index >= 0 && index < 0xffff) {
+            varps[index] = value;
+        }
+    }
+    const writer = new BinaryWriter(8192 + (varps.length - DEFAULT_VARP_COUNT) * 4);
 
     // Header
     writer.p2(SAV_MAGIC);
@@ -309,25 +319,10 @@ export function createSaveData(config: SaveConfig): Uint8Array {
         writer.p1(level); // Current level
     }
 
-    // Variables (varps) - write count of 309 (typical)
-    // Set tutorial progress (varp 281) to 1000 to mark tutorial complete
-    const varpCount = 309;
-    const varps = new Array(varpCount).fill(0);
-    varps[281] = 1000;  // Tutorial complete
-
-    // Apply custom varps if specified
-    if (config.varps) {
-        for (const [id, value] of Object.entries(config.varps)) {
-            const idx = parseInt(id);
-            if (idx >= 0 && idx < varpCount) {
-                varps[idx] = value;
-            }
-        }
-    }
-
-    writer.p2(varpCount);
-    for (let i = 0; i < varpCount; i++) {
-        writer.p4(varps[i]);
+    // Variables (varps)
+    writer.p2(varps.length);
+    for (const value of varps) {
+        writer.p4(value ?? 0);
     }
 
     // Inventories

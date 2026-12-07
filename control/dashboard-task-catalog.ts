@@ -309,6 +309,15 @@ export const activityCatalog = {
             level('Attack', 40), level('Strength', 40), level('Defence', 40), level('Hitpoints', 40),
         ],
     },
+    'regicide': {
+        label: 'Regicide', category: 'Quests', usage: 'once', script: 'quests/regicide.ts', journal: 8576,
+        verification: 'unverified',
+        requirements: [
+            { type: 'quest', task: 'underground-pass' }, level('Agility', 56), level('Crafting', 10),
+            level('Ranged', 25), level('Thieving', 50),
+            level('Attack', 40), level('Strength', 40), level('Defence', 40), level('Hitpoints', 40),
+        ],
+    },
     'death-plateau': {
         label: 'Death Plateau', category: 'Quests', usage: 'once', script: 'quests/death-plateau.ts', journal: 8438,
         verification: 'unverified',

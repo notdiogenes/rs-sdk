@@ -176,21 +176,24 @@ async function stockFood(ctx: QuestContext, total: number) {
     requireEffect(foodCount(ctx) >= total, `Underground Pass needs ${total} meals before entering. Acquired ${foodCount(ctx)}.`);
 }
 
-export async function prepareUndergroundPass(ctx: QuestContext) {
+export async function prepareUndergroundPass(ctx: QuestContext, {
+    preserve = [], meals: foodTarget = 14, includeBucket = true, bankSpareCoins = false,
+}: { preserve?: readonly number[]; meals?: number; includeBucket?: boolean; bankSpareCoins?: boolean } = {}) {
     if (questSkill(ctx, 'Hitpoints') < 40 || questSkill(ctx, 'Attack') < 40 || questSkill(ctx, 'Strength') < 40
         || questSkill(ctx, 'Defence') < 40) {
         throw new Error('Underground Pass melee route needs 40 Hitpoints and 40 Attack, Strength, and Defence for the trapped crossings and quest fights.');
     }
-    const carried = ctx.sdk.getInventory().filter(item => keepId.has(item.id));
+    const protectedItem = (item: { id: number }) => keepId.has(item.id) || preserve.includes(item.id);
+    const carried = ctx.sdk.getInventory().filter(protectedItem);
     const keep = new RegExp([...carried.map(item => itemNamed(item.name).source), food.source].join('|'), 'i');
     const tools = [
         { id: kit.bow, name: 'Shortbow', count: 1 }, { id: kit.arrows, name: 'Bronze arrow', count: 15 },
         { id: kit.rope, name: 'Rope', count: 3 },
         { id: kit.tinderbox, name: 'Tinderbox', count: 1 }, { id: kit.spade, name: 'Spade', count: 1 },
         { id: kit.bucket, name: 'Bucket', count: 1 },
-    ].filter(tool => !worn(ctx, tool.id));
-    const foodTarget = 14;
+    ].filter(tool => (includeBucket || tool.id !== kit.bucket) && !worn(ctx, tool.id));
     const surplusFood = (item: { name: string }) => food.test(item.name) && foodCount(ctx) > foodTarget;
+    const travelSurplus = (item: { id: number; name: string }) => surplusFood(item) || (bankSpareCoins && item.id === kit.coins);
     const storedFood = [385, 1891, 379, 329, 2309, 1901];
     const weapon = meleeWeapon(ctx);
     const needed = tools.some(tool => count(ctx, tool.id) < tool.count) || !weapon || foodCount(ctx) < foodTarget;
@@ -198,7 +201,7 @@ export async function prepareUndergroundPass(ctx: QuestContext) {
     if (needed || ctx.sdk.getInventory().length > 24) {
         const toolSlots = tools.reduce((slots, tool) => slots + (tool.id === kit.rope
             ? Math.max(0, tool.count - count(ctx, tool.id)) : Number(!count(ctx, tool.id))), 0);
-        await prepareQuestStep(ctx, { bank, slots: Math.max(4, toolSlots + Number(!weapon)), keep, bankIfNeeded: surplusFood, withdraw: [
+        await prepareQuestStep(ctx, { bank, slots: Math.max(4, toolSlots + Number(!weapon)), keep, bankIfNeeded: needed ? surplusFood : travelSurplus, withdraw: [
             ...tools,
             ...(!weapon ? [{ ...weapons[0]!, count: 1 }] : []),
         ] });
@@ -231,7 +234,7 @@ export async function prepareUndergroundPass(ctx: QuestContext) {
         rope: () => count(ctx, kit.rope) >= 3 || triedRopeSuppliers && count(ctx, kit.rope) >= 1,
         tinderbox: () => !!held(ctx, kit.tinderbox),
         spade: () => !!held(ctx, kit.spade),
-        bucket: () => !!held(ctx, kit.bucket),
+        bucket: () => !includeBucket || !!held(ctx, kit.bucket),
         weapon: () => !!meleeWeapon(ctx),
         food: () => foodCount(ctx) >= foodTarget,
         space: () => ctx.sdk.getInventory().length <= 24,
@@ -259,9 +262,9 @@ export async function prepareUndergroundPass(ctx: QuestContext) {
         food: { id: 'stock-meals', work: () => stockFood(ctx, foodTarget) },
         space: {
             id: 'bank-clutter', work: async () => {
-                const protectedItems = ctx.sdk.getInventory().filter(item => keepId.has(item.id));
+                const protectedItems = ctx.sdk.getInventory().filter(protectedItem);
                 const protect = new RegExp([...protectedItems.map(item => itemNamed(item.name).source), food.source].join('|'), 'i');
-                await prepareQuestStep(ctx, { bank, slots: 4, keep: protect, bankIfNeeded: surplusFood });
+                await prepareQuestStep(ctx, { bank, slots: 4, keep: protect, bankIfNeeded: travelSurplus });
             },
         },
     };

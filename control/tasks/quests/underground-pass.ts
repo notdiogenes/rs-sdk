@@ -204,7 +204,7 @@ export async function retreatForSwampRope(ctx: QuestContext) {
             'The drawbridge lever did not return the player to the entrance side.');
     }
     for (const { from, obstacle, to } of returnCrossings) {
-        if (onComponent(ctx, 0, from)) await climbRock(ctx, from, ...obstacle, to);
+        if (onComponent(ctx, 0, from)) await climbRock(ctx, from, obstacle[0], obstacle[1], to);
     }
     await exactWalk(ctx, caveStart);
     requireEffect(await loc(ctx, 'leave-to-resupply', caveExit, () => position(ctx).worldZ < 4000),
@@ -861,6 +861,14 @@ async function finishQuest(ctx: QuestContext) {
     await ctx.bot.closeInterface();
     if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx);
     await ctx.bot.closeInterface();
+}
+
+/** Revisit the unlocked cavern using the route from the completed quest. */
+export async function reachCompletedPassCavern(ctx: QuestContext) {
+    requireEffect(readQuest(ctx, journal) === 'complete', 'The Underground Pass journal must be complete.');
+    if (position(ctx).worldZ < 4000) await enterPass(ctx);
+    if (inUpperPass(ctx)) await firstWell(ctx, true);
+    if (inOuterPass(ctx)) await middlePass(ctx, true);
 }
 
 async function undergroundPass(ctx: QuestContext) {

@@ -266,7 +266,7 @@ test.each([
     ['dwarf-cannon', 7356, 'unverified'], ['demon-slayer', 7334, 'unverified'], ['knights-sword', 7346, 'unverified'],
     ['pirates-treasure', 7341, 'unverified'], ['prince-ali-rescue', 7342, 'unverified'], ['shield-of-arrav', 7345, 'unverified'],
     ['plague-city', 7372, 'unverified'], ['death-plateau', 8438, 'unverified'], ['troll-stronghold', 191, 'unverified'],
-    ['underground-pass', 9927, 'unverified'],
+    ['underground-pass', 9927, 'unverified'], ['regicide', 8576, 'unverified'],
 ] as const)(
     '%s uses journal %i for completion with a %s label', (task, journal, verification) => {
         expect(planCatalog.find(entry => entry.id === task)).toMatchObject({
@@ -279,12 +279,17 @@ test.each([
             state.skills.push({ name: 'Agility', baseLevel: 15, level: 15, experience: 2411 });
             state.questJournal![8438] = 'complete';
         }
-        if (task === 'underground-pass') {
-            state.questJournal![7352] = 'complete';
+        if (task === 'underground-pass' || task === 'regicide') {
+            state.questJournal![task === 'regicide' ? 9927 : 7352] = 'complete';
             for (const skill of ['Ranged', 'Thieving', 'Attack', 'Strength', 'Defence', 'Hitpoints']) {
                 state.skills = state.skills.filter(entry => entry.name !== skill);
                 state.skills.push({ name: skill, baseLevel: 50, level: 50, experience: 101333 });
             }
+        }
+        if (task === 'regicide') {
+            state.skills = state.skills.filter(entry => entry.name !== 'Agility' && entry.name !== 'Crafting');
+            state.skills.push({ name: 'Agility', baseLevel: 56, level: 56, experience: 184040 },
+                { name: 'Crafting', baseLevel: 10, level: 10, experience: 1154 });
         }
         state.questJournal![journal] = 'in-progress';
         if (task === 'prince-ali-rescue') {

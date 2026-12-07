@@ -247,6 +247,40 @@ test('a stocked preparation handoff with four free slots skips the bank', async 
     await prepareUndergroundPass(ctx);
 });
 
+test('Regicide frees the fourth travel slot by banking the spare coin stack', async () => {
+    const pack = [
+        { id: 3206, name: 'King’s message', count: 1 },
+        ...Array.from({ length: 4 }, () => ({ id: 1759, name: 'Ball of wool', count: 1 })),
+        ...Array.from({ length: 3 }, () => ({ id: 179, name: 'Antipoison(1)', count: 1 })),
+        { id: 841, name: 'Shortbow', count: 1 }, { id: 882, name: 'Bronze arrow', count: 15 },
+        ...Array.from({ length: 3 }, () => ({ id: 954, name: 'Rope', count: 1 })),
+        { id: 590, name: 'Tinderbox', count: 1 }, { id: 952, name: 'Spade', count: 1 },
+        { id: 1315, name: 'Mithril 2h sword', count: 1 },
+        ...Array.from({ length: 8 }, () => ({ id: 1891, name: 'Cake', count: 1 })),
+    ];
+    const coins = { id: 995, name: 'Coins', count: 405 };
+    const inventory = [coins, ...pack];
+    const banked: typeof pack = [];
+    const ctx = {
+        sdk: { getInventory: () => inventory, getEquipment: () => [], getSkill: () => ({ baseLevel: 85 }),
+            getState: () => ({ player: { hp: 32, maxHp: 90 } }), isBankOpen: () => true },
+        bot: {
+            async travelTo() { return { success: true }; },
+            async openBank() { return { success: true }; },
+            async depositItem(item: typeof coins) {
+                banked.push(...inventory.splice(inventory.indexOf(item), 1));
+                return { success: true };
+            },
+            async closeBank() { return { success: true }; },
+        },
+    } as unknown as QuestContext;
+
+    expect(inventory).toHaveLength(25);
+    await prepareUndergroundPass(ctx, { preserve: [3206, 1759, 179], meals: 8, includeBucket: false, bankSpareCoins: true });
+    expect(banked).toEqual([coins]);
+    expect(inventory).toEqual(pack);
+});
+
 test('orb recovery waits through the trap damage cooldown and natural healing', async () => {
     const player = { worldX: 2385, worldZ: 9685, level: 0, lifeId: 1, hp: 43, combat: { inCombat: true, targetType: 'none' } };
     let tick = 0;
