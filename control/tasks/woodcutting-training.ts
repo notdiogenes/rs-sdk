@@ -200,8 +200,9 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
             if (isChopping(state.player.animId)) lastActive = state.tick;
             if (state.tick - lastActive >= 24) return false;
             if (state.tick >= nextSwing) {
-                if (!await tickChop.swing(tree, prepared).catch(unavailable)) return false;
-                nextSwing = state.tick + tickChopInterval;
+                const swing = await tickChop.swing(tree, prepared).catch(unavailable);
+                if (!swing) return stumpAt(current(), tree);
+                nextSwing = Math.max(state.tick, swing.dispatchTick) + tickChopInterval;
             }
             await sdk.waitForCondition(next => next.tick > state.tick, 5000);
         }

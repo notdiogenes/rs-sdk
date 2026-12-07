@@ -649,8 +649,21 @@ export type NpcAppearanceAttack = {
     reason: string;
 };
 
+export type WoodcuttingSwingAction = {
+    type: 'woodcuttingSwing';
+    x: number;
+    z: number;
+    locId: number;
+    sourceSlot: number;
+    targetSlot: number;
+    itemId: number;
+    componentId: number;
+    reason: string;
+};
+
 export type BotAction =
     | NpcAppearanceAttack
+    | WoodcuttingSwingAction
     | { type: 'none'; reason: string }
     | { type: 'wait'; reason: string; ticks?: number }
     | { type: 'talkToNpc'; npcIndex: number; reason: string }

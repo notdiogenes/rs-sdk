@@ -1,4 +1,4 @@
-import type { AdjacentNpcAppearance, NpcAppearanceAttack, QuestJournal } from '../../../../sdk/types.js';
+import type { AdjacentNpcAppearance, NpcAppearanceAttack, QuestJournal, WoodcuttingSwingAction } from '../../../../sdk/types.js';
 import type { GEState } from '../../../../sdk/ge-types.js';
 // types.ts - Bot SDK Type Definitions
 // All interfaces, constants, and type definitions for the Bot SDK
@@ -500,6 +500,7 @@ export interface PacketLogEntry {
 // Domain logic lives in BotActions (sdk/actions.ts), not here
 export type BotAction =
     | NpcAppearanceAttack
+    | WoodcuttingSwingAction
     | { type: 'none'; reason: string }
     | { type: 'wait'; reason: string; ticks?: number }
     | { type: 'talkToNpc'; npcIndex: number; reason: string }

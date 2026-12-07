@@ -19,6 +19,7 @@ import type { SessionEnd, SessionOptions } from './session.js';
 import type { ActionResult } from '#/bot/ActionExecutor.js';
 import { BotActionQueue, type QueuedBotAction } from '#/bot/ActionQueue.js';
 import type { BotAction, BotWorldState } from '#/bot/types.js';
+import { dispatchWoodcuttingSwing } from '#/bot/woodcutting-swing.js';
 import type { LiteClient, ClientActionResult } from './LiteClient.js';
 import type { FleetBankFrame, FleetStateFrame } from '../../../../sdk/fleet-telemetry';
 import { parseInventoryCommand, prepareInventoryCommand,
@@ -458,7 +459,9 @@ export class LiteGatewayRunner {
             return;
         }
         this.lastScriptDispatchTick = this.serverTick;
-        const resultOrPromise = this.client.executeBotAction(action);
+        const resultOrPromise = action.type === 'woodcuttingSwing'
+            ? dispatchWoodcuttingSwing(action, this.client.collectBotState(this.serverTick), primitive => this.client.executeBotAction(primitive))
+            : this.client.executeBotAction(action);
 
         const complete = (result: ActionResult) => {
             if (this.actionQueue.active !== queued) return;

@@ -26,6 +26,7 @@ const accepted = (result: ActionResult) => {
 
 export function woodcuttingTickChop(sdk: BotSDK, recipe?: TickChopRecipe) {
     const components = new Map<string, number>();
+    let clientSwingSupported = true;
     const inventory = () => sdk.getInventory();
     const knife = () => inventory().find(item => item.id === knifeId);
     const log = (id: number) => inventory().find(item => item.id === id);
@@ -55,14 +56,27 @@ export function woodcuttingTickChop(sdk: BotSDK, recipe?: TickChopRecipe) {
         const tool = knife();
         const material = log(prepared.logId);
         if (!tool || !material) return false;
-        // Dispatch together, in client input order, before waiting for acknowledgements.
+        const tick = sdk.getState()?.tick ?? 0;
+        if (clientSwingSupported) {
+            const result = await sdk.sendWoodcuttingSwing({
+                x: target.x, z: target.z, locId: target.id, sourceSlot: tool.slot, targetSlot: material.slot,
+                itemId: material.id, componentId: prepared.component,
+            });
+            if (result.success) return { dispatchTick: Number.isSafeInteger(result.data?.dispatchTick) ? result.data.dispatchTick : tick };
+            if (result.reason === 'tree_unavailable' || result.reason === 'item_not_found' || result.reason === 'inventory_full') return false;
+            if (result.reason !== 'unsupported_action' && result.message !== 'Unknown action type: woodcuttingSwing') accepted(result);
+            clientSwingSupported = false;
+        }
+
+        // Older clients still accept the individual inputs.
         const actions = await Promise.all([
             sdk.sendUseItemOnItem(tool.slot, material.slot),
             sdk.sendClickComponent(prepared.component),
             sdk.sendInteractLoc(target.x, target.z, target.id, 1),
+            sdk.sendCloseModal(),
         ]);
         actions.forEach(accepted);
-        return true;
+        return { dispatchTick: tick };
     }
 
     return { prepare, swing };

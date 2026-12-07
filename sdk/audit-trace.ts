@@ -47,7 +47,7 @@ export function auditFrame(state: BotWorldState | null | undefined) {
 const traced = new Set([
     'walkTo', 'interactLoc', 'interactNpc', 'talkToNpc', 'pickupItem', 'useInventoryItem', 'useEquipmentItem',
     'useItemOnItem', 'useItemOnLoc', 'useItemOnNpc', 'clickDialogOption', 'clickComponent', 'clickComponentWithOption',
-    'bankDeposit', 'bankWithdraw', 'shopBuy', 'closeModal', 'setCombatStyle', 'spellOnNpc', 'togglePrayer',
+    'bankDeposit', 'bankWithdraw', 'shopBuy', 'closeModal', 'setCombatStyle', 'spellOnNpc', 'togglePrayer', 'woodcuttingSwing',
 ]);
 const keys = ['x', 'z', 'locId', 'npcIndex', 'itemId', 'slot', 'itemSlot', 'sourceSlot', 'targetSlot', 'optionIndex',
     'componentId', 'spellComponent', 'amount', 'style', 'prayerIndex', 'running'] as const;
@@ -79,6 +79,7 @@ export function auditDispatch(action: BotAction, context: NonNullable<ReturnType
     auditEvent('action', action.type, {
         ...context, elapsedMs, after: auditFrame(state), outcome: result?.success ? 'dispatched' : 'failed',
         reason: result?.reason, resultPhase: result?.phase,
+        ...(action.type === 'woodcuttingSwing' && { dispatchTick: result?.data?.dispatchTick }),
         message: result?.message,
     });
 }

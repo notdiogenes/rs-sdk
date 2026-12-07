@@ -10,6 +10,7 @@ import { GatewayConnection, type GatewayMessageHandler } from './GatewayConnecti
 import { OverlayUI } from './OverlayUI.js';
 import { BotActionQueue, type QueuedBotAction } from './ActionQueue.js';
 import type { ActionResult } from './ActionExecutor.js';
+import { dispatchWoodcuttingSwing } from './woodcutting-swing.js';
 
 // Global instance reference (set when overlay is created)
 let globalBotOverlay: BotOverlay | null = null;
@@ -205,7 +206,9 @@ export class BotOverlay implements GatewayMessageHandler {
         if (queued) {
             const action = queued.action;
             console.log(`[BotOverlay] Executing action: ${action.type}`);
-            const resultOrPromise = this.executor.execute(action);
+            const resultOrPromise = action.type === 'woodcuttingSwing'
+                ? dispatchWoodcuttingSwing(action, this.collectWorldState(), primitive => this.executor.execute(primitive))
+                : this.executor.execute(action);
 
             // Handle async actions if any
             if (resultOrPromise instanceof Promise) {
