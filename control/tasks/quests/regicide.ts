@@ -56,7 +56,13 @@ async function stage(ctx: QuestContext) {
 
 async function confirm(ctx: QuestContext, expected: Stage) {
     await ctx.sdk.waitForTicks(2);
-    const observed = await stage(ctx);
+    let observed = await stage(ctx);
+    // A crossing can move the player before its RuneScript updates the journal.
+    for (let retry = 0; observed < expected && retry < 2; retry++) {
+        auditEvent('setback', 'regicide-journal-lag', { expected, observed, tick: ctx.sdk.getState()?.tick });
+        await ctx.sdk.waitForTicks(4);
+        observed = await stage(ctx);
+    }
     auditEvent('check', 'regicide-journal-handoff', { expected, observed, tick: ctx.sdk.getState()?.tick });
     requireEffect(observed >= expected, `Expected Regicide journal stage ${expected}, observed ${observed}.`);
     return observed;
