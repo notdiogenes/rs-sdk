@@ -47,3 +47,26 @@ Use `resume` for a saved stage-2 account on the surface. The bench records prepa
 On candidate `abc2b810`, `rgprep01` started from the verified empty bank. The normal controller confirmed the summons at tick 417 and the commission at tick 501. It earned its coins in-game and obtained the complete kit, including 15 arrows, three ropes, eight meals, and a mithril two-handed sword. It reached the final bank check with 25 occupied slots and exited 1 because only three were free.
 
 The preparation script resumed that account's saved profile, banked the 405 remaining coins, and confirmed the cave landing at `(2494, 9716, 0)`. After logout, `verify` read journal stage 2 at `(2492, 9716, 0)` with the same kit, eight meals, three antipoison doses, and four free slots. Two separate stocked Stage 2 fixtures also reached the cave with four free slots. The fixture that started with three free slots banked its coin stack during the initial bank check.
+
+## Independent preparation stages
+
+Use a fresh local account for each attempt. Pass the same stage to `seed` and `run-stage`. The journal table in [Issue #180](https://github.com/notdiogenes/rs-sdk/issues/180) covers the natural courier and royal commission.
+
+| Stage | Seeded entry | Required completion |
+| --- | --- | --- |
+| `empty-bank` | Untouched Regicide journal at Ardougne bank, completed Underground Pass, eligible Agility and Crafting, empty bank, backpack, and equipment, and zero coins. | Read the live journal and skills and open the bank to confirm the empty start. |
+| `funding` | Journal stage 2 at Ardougne bank with only the King's message, empty bank and equipment, and zero coins. | Use the quest's coin source and earn at least nine coins, the wool funding target observed on the original empty-bank run. |
+| `supplies` | Journal stage 2 at Ardougne bank with nine coins, empty bank and equipment, and the stocked kit missing wool and the spade. | Run the quest's supply routine to acquire four balls of wool and the spade. Confirm the complete travel kit and journal stage 2. |
+| `packing` | Journal stage 2 at Ardougne bank with the stocked 24-slot kit plus a 405-coin stack. | Bank the coin stack, confirm the bank balance increased, keep the complete kit, and free the fourth slot. |
+| `cave-entry` | Journal stage 2 at Ardougne bank with the stocked kit and four free slots. | Observe the normal controller enter the Underground Pass cave at `(2494, 9716, 0)`, then verify the journal and packed kit after logout and reload. |
+
+For example, seed the packing fixture from the repository root, attach that account in Lite, then run the packing stage with its local `bot.env`.
+
+```sh
+bun control/bench/regicide-preparation.ts seed rgpack01 regicide-prep packing
+RS_ACTIVITY_AUDIT=1 bun --env-file=bots/rgpack01/bot.env control/bench/regicide-preparation.ts run-stage rgpack01 regicide-prep packing
+```
+
+For `cave-entry`, wait for Lite to report logout, reattach the same account, and run `verify` with the same save profile. Each stage's audit records the account and observed checkpoint. Track independent passes in Issue #180. Use `start` for the full empty-bank preparation path and `resume` for a saved stage-2 surface account.
+
+One independent local run per stage passed with game revision 289, TypeScript Lite, Bun 1.3.14, and the 400 ms tick. The funding fixture earned nine coins. The recovery fixture bought four balls of wool and picked up a spade, then confirmed the kit with a coin stack and three free slots. Packing banked the seeded 405 coins and left four free slots. Cave entry landed at `(2494, 9716, 0)`, and the reloaded account had the same kit and four free slots at journal stage 2. TypeScript and the 160 quest and save-generator tests passed.
