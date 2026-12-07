@@ -1,0 +1,76 @@
+# Quest progress
+
+This tracker covers the quests in the [game journal](../../server/content/scripts/player/interfaces/questlist.if). Fleet Desk status comes from the [task catalog](../../control/dashboard-task-catalog.ts). **Listed** tracks an entry in the catalog. **Verified** and **Unverified** reflect explicit catalog tags.
+
+For new quest work, follow [Quest Development](quest-development.md) and link the Issue with the fixtures, checksums, and pass and fail counts. Record **Ready for VPS test** after the local gates pass. Record **Go for production** after the user reports a successful end-to-end run on the same candidate.
+
+| Quest | Development stage | Local progress | VPS verification | Fleet Desk | Development Issue |
+| --- | --- | --- | --- | --- | --- |
+| Big Chompy Bird Hunting | Untracked | — | — | — | — |
+| Biohazard | Existing script | — | — | Unverified | — |
+| Black Knight's Fortress | Existing script | — | — | Listed | — |
+| Clock Tower | Untracked | — | — | — | — |
+| Cook's Assistant | Existing script | — | — | Verified | — |
+| Death Plateau | Existing script | — | — | Unverified | — |
+| Demon Slayer | Existing script | — | — | Unverified | — |
+| Digsite Quest | Untracked | — | — | — | — |
+| Doric's Quest | Existing script | — | — | Verified | — |
+| Dragon Slayer | Existing script | — | — | Listed | — |
+| Druidic Ritual | Existing script | — | — | Verified | — |
+| Dwarf Cannon | Existing script | — | — | Unverified | — |
+| Eadgar's Ruse | Untracked | — | — | — | — |
+| Elemental Workshop | Untracked | — | — | — | — |
+| Ernest the Chicken | Existing script | — | — | Verified | — |
+| Family Crest | Untracked | — | — | — | — |
+| Fight Arena | Untracked | — | — | — | — |
+| Fishing Contest | Untracked | — | — | — | — |
+| Gertrude's Cat | Untracked | — | — | — | — |
+| Goblin Diplomacy | Existing script | — | — | Listed | — |
+| Haunted Mine | Untracked | — | — | — | — |
+| Hazeel Cult | Untracked | — | — | — | — |
+| Hero's Quest | Untracked | — | — | — | — |
+| Holy Grail | Untracked | — | — | — | — |
+| Horror from the Deep | Untracked | — | — | — | — |
+| Imp Catcher | Existing script | — | — | Verified | — |
+| In Search of the Myreque | Untracked | — | — | — | — |
+| Jungle Potion | Untracked | — | — | — | — |
+| Legends Quest | Untracked | — | — | — | — |
+| Lost City | Existing script | — | — | Listed | — |
+| Merlin's Crystal | Untracked | — | — | — | — |
+| Monk's Friend | Untracked | — | — | — | — |
+| Monkey Madness | Untracked | — | — | — | — |
+| Murder Mystery | Untracked | — | — | — | — |
+| Nature Spirit | Untracked | — | — | — | — |
+| Observatory Quest | Untracked | — | — | — | — |
+| Pirate's Treasure | Existing script | — | — | Unverified | — |
+| Plague City | Existing script | — | — | Unverified | — |
+| Priest in Peril | Untracked | — | — | — | — |
+| Prince Ali Rescue | Existing script | — | — | Unverified | — |
+| Regicide | Stage testing | 1/15 stages, 0/14 pairs | Pending user test | — | [#180](https://github.com/notdiogenes/rs-sdk/issues/180) |
+| Romeo & Juliet | Existing script | — | — | Verified | — |
+| Rune Mysteries Quest | Existing script | — | — | Verified | — |
+| Scorpion Catcher | Untracked | — | — | — | — |
+| Sea Slug Quest | Untracked | — | — | — | — |
+| Shades of Mortton | Untracked | — | — | — | — |
+| Sheep Herder | Untracked | — | — | — | — |
+| Sheep Shearer | Existing script | — | — | Verified | — |
+| Shield of Arrav | Existing script | — | — | Unverified | — |
+| Shilo Village | Untracked | — | — | — | — |
+| Tai Bwo Wannai Trio | Untracked | — | — | — | — |
+| Temple of Ikov | Existing script | — | — | Unverified | — |
+| The Fremennik Trials | Untracked | — | — | — | — |
+| The Grand Tree | Untracked | — | — | — | — |
+| The Knight's Sword | Existing script | — | — | Unverified | — |
+| The Restless Ghost | Existing script | — | — | Verified | — |
+| The Tourist Trap | Existing script | — | — | Unverified | — |
+| Throne of Miscellania | Untracked | — | — | — | — |
+| Tree Gnome Village | Untracked | — | — | — | — |
+| Tribal Totem | Untracked | — | — | — | — |
+| Troll Romance | Untracked | — | — | — | — |
+| Troll Stronghold | Existing script | — | — | Unverified | — |
+| Underground Pass | Existing script | — | — | Unverified | — |
+| Vampire Slayer | Existing script | — | — | Listed | — |
+| Watch Tower | Untracked | — | — | — | — |
+| Waterfall Quest | Untracked | — | — | — | — |
+| Witch's House | Existing script | — | — | Listed | — |
+| Witch's Potion | Existing script | — | — | Verified | — |
