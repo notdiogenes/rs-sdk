@@ -310,7 +310,7 @@
         {
           "log": "registock2.log",
           "startedUtc": "2026-12-07T11:17:30.959Z",
-          "phase": "regicide-courier",
+          "phase": "upass-unicorn",
           "handoffs": [
             {
               "name": "quest-journal-available",
@@ -351,6 +351,18 @@
                 "modal": -1,
                 "dialog": false
               }
+            },
+            {
+              "name": "regicide-journal-handoff",
+              "expected": 1,
+              "observed": 1,
+              "tick": 1133
+            },
+            {
+              "name": "regicide-journal-handoff",
+              "expected": 2,
+              "observed": 2,
+              "tick": 1217
             }
           ],
           "exitCode": null,
@@ -483,7 +495,7 @@
         {
           "log": "regiempty2.log",
           "startedUtc": "2026-12-07T11:17:42.963Z",
-          "phase": "regicide-wait-supply",
+          "phase": "quest-earn-coins",
           "handoffs": [
             {
               "name": "quest-journal-available",
@@ -552,6 +564,42 @@
               "observed": true,
               "after": {
                 "tick": 1048,
+                "player": {
+                  "x": 2467,
+                  "z": 3177,
+                  "plane": 0,
+                  "hp": 99,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "name": "regicide-pick-up-item",
+              "id": 179,
+              "observed": true,
+              "after": {
+                "tick": 1150,
+                "player": {
+                  "x": 2467,
+                  "z": 3177,
+                  "plane": 0,
+                  "hp": 99,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "name": "regicide-pick-up-item",
+              "id": 179,
+              "observed": true,
+              "after": {
+                "tick": 1252,
                 "player": {
                   "x": 2467,
                   "z": 3177,
@@ -888,7 +936,7 @@
         {
           "log": "regipacked2.log",
           "startedUtc": "2026-12-07T11:17:55.961Z",
-          "phase": "regicide-voyage",
+          "phase": "regicide-scouts",
           "handoffs": [
             {
               "name": "quest-journal-available",
@@ -941,6 +989,24 @@
               "expected": 2,
               "observed": 2,
               "tick": 922
+            },
+            {
+              "name": "regicide-exit-voyage-tunnel",
+              "id": 4007,
+              "observed": true,
+              "after": {
+                "tick": 1861,
+                "player": {
+                  "x": 2312,
+                  "z": 3216,
+                  "plane": 0,
+                  "hp": 72,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
             }
           ],
           "exitCode": null,
@@ -1460,7 +1526,7 @@
         {
           "log": "regimater2-attempt-1.log",
           "startedUtc": null,
-          "phase": "regicide-chemist",
+          "phase": "regicide-voyage",
           "handoffs": [
             {
               "name": "quest-journal-available",
@@ -1588,6 +1654,133 @@
                   "plane": 0,
                   "hp": 95,
                   "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "name": "regicide-collect-still-output",
+              "id": 3221,
+              "observed": true,
+              "after": {
+                "tick": 1299,
+                "player": {
+                  "x": 2927,
+                  "z": 3213,
+                  "plane": 0,
+                  "hp": 95,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "name": "regicide-heat-limestone",
+              "id": 2781,
+              "item": 3211,
+              "observed": true,
+              "after": {
+                "tick": 1410,
+                "player": {
+                  "x": 2974,
+                  "z": 3370,
+                  "plane": 0,
+                  "hp": 87,
+                  "inCombat": true
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "name": "regicide-combine-items",
+              "observed": true,
+              "resultId": 3214,
+              "after": {
+                "tick": 1412,
+                "player": {
+                  "x": 2974,
+                  "z": 3370,
+                  "plane": 0,
+                  "hp": 87,
+                  "inCombat": true
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "name": "regicide-combine-items",
+              "observed": true,
+              "resultId": 3215,
+              "after": {
+                "tick": 1414,
+                "player": {
+                  "x": 2974,
+                  "z": 3370,
+                  "plane": 0,
+                  "hp": 87,
+                  "inCombat": true
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "name": "regicide-combine-items",
+              "observed": true,
+              "resultId": 3223,
+              "after": {
+                "tick": 1416,
+                "player": {
+                  "x": 2974,
+                  "z": 3370,
+                  "plane": 0,
+                  "hp": 87,
+                  "inCombat": true
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "name": "regicide-combine-items",
+              "observed": true,
+              "resultId": 3218,
+              "after": {
+                "tick": 1418,
+                "player": {
+                  "x": 2974,
+                  "z": 3370,
+                  "plane": 0,
+                  "hp": 87,
+                  "inCombat": true
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "name": "regicide-combine-items",
+              "observed": true,
+              "resultId": 3219,
+              "after": {
+                "tick": 1420,
+                "player": {
+                  "x": 2974,
+                  "z": 3370,
+                  "plane": 0,
+                  "hp": 87,
+                  "inCombat": true
                 },
                 "questPoints": 9,
                 "modal": -1,
