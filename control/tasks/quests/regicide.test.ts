@@ -62,6 +62,45 @@ test('Regicide resumes the courier wait once after game ticks advance', async ()
     expect(courierWaits).toEqual([40, 42]);
 });
 
+test('Regicide closes the previous task’s bow menu before waiting for the courier', async () => {
+    const reachedCourier = new Error('Reached the courier wait');
+    const bowChoices = ['Make X', 'Make 10', 'Make 5', '\\n\\nYew Short Bow', 'Make X', 'Make 10', 'Make 5', '\n\nYew Long Bow'];
+    const openDialog = { isOpen: true, options: bowChoices.map((text, index) => ({ index: index + 1, text })) };
+    const state = {
+        tick: 40, inGame: true,
+        player: { worldX: 2615, worldZ: 3332, level: 0, lifeId: 1 },
+        questJournal: { [journal]: 'not-started', 9927: 'complete' },
+    };
+    let dialog: typeof openDialog | null = openDialog;
+    let closed = false;
+    const ctx = { sdk: {
+        getState: () => state,
+        getDialog: () => dialog,
+        getSkill: () => ({ baseLevel: 60 }),
+        getInventory: () => [],
+        sendCloseModal: async () => { closed = true; return { success: true, message: 'Closed modal' }; },
+        waitForCondition: async (ready: (candidate: typeof state) => boolean) => {
+            if (!ready(state)) {
+                expect(closed).toBe(true);
+                dialog = null;
+                expect(ready(state)).toBe(true);
+            }
+            return state;
+        },
+        waitForTicks: async (ticks: number) => {
+            expect(dialog).toBeNull();
+            expect(ticks).toBe(5);
+            throw reachedCourier;
+        },
+    } } as unknown as QuestContext;
+
+    await expect(runRegicide(ctx)).rejects.toBe(reachedCourier);
+    dialog = { isOpen: true, options: [{ index: 1, text: 'Choose the other quest branch' }] };
+    closed = false;
+    await expect(runRegicide(ctx)).rejects.toThrow('Unexpected quest choices');
+    expect(closed).toBe(false);
+});
+
 test('the Tyras Guard health reserve retreats before another attack without food', async () => {
     const guard = { id: 1203, index: 10, name: 'Tyras guard', hp: 110 } as NearbyNpc;
     const ctx = { sdk: {

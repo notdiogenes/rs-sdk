@@ -355,10 +355,25 @@ async function finish(ctx: QuestContext) {
     return Stage.Complete;
 }
 
+async function continueRegicideEntryDialog(ctx: QuestContext) {
+    const dialog = ctx.sdk.getDialog();
+    if (!dialog?.isOpen) return;
+    const labels = dialog.options.map(option => option.text.replace(/\\n/g, ' ').trim());
+    if (labels.some(label => /^make x$/i.test(label)) &&
+        labels.some(label => /(?:^| )short bow$/i.test(label)) && labels.some(label => /(?:^| )long bow$/i.test(label))) {
+        const closed = await ctx.sdk.sendCloseModal();
+        requireEffect(closed.success, closed.message);
+        requireEffect(await waitForEffect(ctx, () => ctx.sdk.getDialog()?.isOpen !== true),
+            'The leftover bow crafting menu did not close.');
+        return;
+    }
+    await continueDialog(ctx, [], 40);
+}
+
 async function closeReward(ctx: QuestContext) {
     await ctx.sdk.waitForTicks(2);
     await ctx.bot.closeInterface();
-    if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx, [], 40);
+    await continueRegicideEntryDialog(ctx);
     await ctx.bot.closeInterface();
     requireEffect(await waitForEffect(ctx, () => ctx.sdk.getState()?.modalOpen === false &&
         ctx.sdk.getDialog()?.isOpen !== true), 'Regicide still has a reward window or dialogue open.');
@@ -370,7 +385,7 @@ async function regicide(ctx: QuestContext) {
     requireEffect(readQuest(ctx, undergroundPassJournal) === 'complete', 'Regicide requires a completed Underground Pass journal.');
     requireEffect(questSkill(ctx, 'Agility') >= 56 && questSkill(ctx, 'Crafting') >= 10,
         'Regicide requires 56 Agility and 10 Crafting.');
-    if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx, [], 40);
+    await continueRegicideEntryDialog(ctx);
     let current = inCatapultScene(ctx) ? await waitForCatapultLanding(ctx) : await stage(ctx);
     while (current < Stage.Complete) {
         switch (current) {
