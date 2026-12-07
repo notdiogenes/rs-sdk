@@ -4,19 +4,24 @@ export const fletchingProducts = {
     shafts: { label: 'Arrow shafts', option: 'arrow shaft' },
     shortbow: { label: 'Unstrung shortbows', option: 'shortbow' },
     longbow: { label: 'Unstrung longbows', option: 'longbow' },
+    'strung-shortbow': { label: 'Strung shortbows', unstrung: 'shortbow' },
+    'strung-longbow': { label: 'Strung longbows', unstrung: 'longbow' },
 } as const;
 
 type Product = keyof typeof fletchingProducts;
+type StrungProduct = 'strung-shortbow' | 'strung-longbow';
+type CutProduct = Exclude<Product, StrungProduct>;
 type Recipe = { level: number; item: number };
-type Recipes = Partial<Record<Product, Recipe>>;
+type BowRecipe = Recipe & { strung: number };
+type Recipes = Record<'shortbow' | 'longbow', BowRecipe> & { shafts?: Recipe };
 
 export const fletchingRecipes: Record<WoodcuttingTree, Recipes> = {
-    normal: { shafts: { level: 1, item: 52 }, shortbow: { level: 5, item: 50 }, longbow: { level: 10, item: 48 } },
-    oak: { shortbow: { level: 20, item: 54 }, longbow: { level: 25, item: 56 } },
-    willow: { shortbow: { level: 35, item: 60 }, longbow: { level: 40, item: 58 } },
-    maple: { shortbow: { level: 50, item: 64 }, longbow: { level: 55, item: 62 } },
-    yew: { shortbow: { level: 65, item: 68 }, longbow: { level: 70, item: 66 } },
-    magic: { shortbow: { level: 80, item: 72 }, longbow: { level: 85, item: 70 } },
+    normal: { shafts: { level: 1, item: 52 }, shortbow: { level: 5, item: 50, strung: 841 }, longbow: { level: 10, item: 48, strung: 839 } },
+    oak: { shortbow: { level: 20, item: 54, strung: 843 }, longbow: { level: 25, item: 56, strung: 845 } },
+    willow: { shortbow: { level: 35, item: 60, strung: 849 }, longbow: { level: 40, item: 58, strung: 847 } },
+    maple: { shortbow: { level: 50, item: 64, strung: 853 }, longbow: { level: 55, item: 62, strung: 851 } },
+    yew: { shortbow: { level: 65, item: 68, strung: 857 }, longbow: { level: 70, item: 66, strung: 855 } },
+    magic: { shortbow: { level: 80, item: 72, strung: 861 }, longbow: { level: 85, item: 70, strung: 859 } },
 };
 
 export type FletchingSelection = {
@@ -31,10 +36,11 @@ export type FletchingTask = `fletch-${FletchingSelection['tree']}-${FletchingSel
 const modes = ['bank', 'drop'] as const;
 const automaticTrees = ['maple', 'willow', 'oak', 'normal'] as const;
 const products = ['longbow', 'shortbow', 'shafts'] as const;
+const strungProducts = ['strung-shortbow', 'strung-longbow'] as const;
 export const fletchingTasks: readonly FletchingTask[] = [
     'fletch-auto-auto-drop',
     ...(Object.keys(fletchingRecipes) as WoodcuttingTree[]).flatMap(tree =>
-        (['auto', ...Object.keys(fletchingRecipes[tree])] as FletchingSelection['product'][]).flatMap(product =>
+        (['auto', ...Object.keys(fletchingRecipes[tree]) as CutProduct[], ...strungProducts] as const).flatMap(product =>
             modes.map(mode => `fletch-${tree}-${product}-${mode}` as const),
         ),
     ),
@@ -46,17 +52,40 @@ export function isFletchingTask(task: string): task is FletchingTask {
 
 export function fletchingSelection(task: FletchingTask | 'train-fletching'): FletchingSelection {
     if (task === 'train-fletching') return { tree: 'auto', product: 'auto', mode: 'bank' };
-    const [, tree, product, mode] = task.split('-') as [string, FletchingSelection['tree'], FletchingSelection['product'], WoodcuttingMode];
-    return { tree, product, mode };
+    const [, tree, ...parts] = task.split('-');
+    const mode = parts.pop() as WoodcuttingMode;
+    return { tree: tree as FletchingSelection['tree'], product: parts.join('-') as FletchingSelection['product'], mode };
 }
 
-export function minimumFletchingLevel({ tree, product }: FletchingSelection): number {
+function isStrungProduct(product: FletchingSelection['product']): product is StrungProduct {
+    return product === 'strung-shortbow' || product === 'strung-longbow';
+}
+
+export function fletchingStringingRecipe({ tree, product }: FletchingSelection) {
+    if (tree === 'auto' || !isStrungProduct(product)) return;
+    const bow = fletchingProducts[product].unstrung;
+    const { level, item, strung } = fletchingRecipes[tree][bow];
+    return { tree, log: woodcuttingTrees[tree].log, cut: bow, level, unstrung: item, item: strung };
+}
+
+export function fletchingProductName({ tree, product }: FletchingSelection) {
+    if (tree === 'auto' || product === 'auto') return;
+    if (product === 'shafts') return 'arrow shafts';
+    const logs = woodcuttingTrees[tree].label.toLowerCase();
+    if (isStrungProduct(product)) return `strung ${logs} ${fletchingProducts[product].unstrung}s`;
+    return `unstrung ${logs} ${product}s`;
+}
+
+export function minimumFletchingLevel(selection: FletchingSelection): number {
+    const { tree, product } = selection;
     if (tree === 'auto') return 1;
+    if (isStrungProduct(product)) return fletchingStringingRecipe(selection)!.level;
     return product === 'auto' ? Math.min(...Object.values(fletchingRecipes[tree]).map(recipe => recipe.level))
         : fletchingRecipes[tree][product]!.level;
 }
 
 export function fletchingChoices({ tree, product }: FletchingSelection, level: number) {
+    if (isStrungProduct(product)) return [];
     const species = tree === 'auto' ? automaticTrees : [tree];
     const requested = product === 'auto' ? products : [product];
     return species.flatMap(tree => {
@@ -66,7 +95,12 @@ export function fletchingChoices({ tree, product }: FletchingSelection, level: n
     });
 }
 
-export function fletchingOutputIds({ tree, product }: FletchingSelection) {
+export function fletchingOutputIds(selection: FletchingSelection) {
+    const { tree, product } = selection;
+    if (isStrungProduct(product)) {
+        const recipe = fletchingStringingRecipe(selection);
+        return new Set(recipe ? [recipe.item] : []);
+    }
     const species = tree === 'auto' ? automaticTrees : [tree];
     return new Set(species.flatMap(tree => (product === 'auto' ? products : [product]).flatMap(product => {
         const recipe = fletchingRecipes[tree][product];
@@ -74,12 +108,10 @@ export function fletchingOutputIds({ tree, product }: FletchingSelection) {
     })));
 }
 
-export function fletchingBankItem({ tree, product, mode }: FletchingSelection) {
+export function fletchingBankItem(selection: FletchingSelection) {
+    const { tree, product, mode } = selection;
     if (mode !== 'bank' || tree === 'auto' || product === 'auto') return;
-    const recipe = fletchingRecipes[tree][product];
-    if (!recipe) return;
-    return {
-        id: recipe.item,
-        name: product === 'shafts' ? 'arrow shafts' : `unstrung ${woodcuttingTrees[tree].label.toLowerCase()} ${product}s`,
-    };
+    const id = isStrungProduct(product) ? fletchingStringingRecipe(selection)?.item : fletchingRecipes[tree][product]?.item;
+    const name = fletchingProductName(selection);
+    if (id !== undefined && name) return { id, name };
 }

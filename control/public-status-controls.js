@@ -3659,6 +3659,7 @@
             fields.append(planField('Activity', select));
         }
         if (fields.childElementCount) panel.append(fields);
+        if (meta.plannerNote) panel.append(node('p', meta.plannerNote, 'plan-quantity-hint'));
         if (category === 'Fishing') panel.append(node('p', 'Fish available at current levels, progressing to sharks.', 'plan-quantity-hint'));
         return { layout, panel };
     }

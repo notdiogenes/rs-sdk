@@ -133,6 +133,13 @@ test('Fletching exposes valid log, product and method combinations with product 
     const magic = entries.find(entry => entry.id === 'fletch-magic-longbow-bank');
     expect(magic?.selectors.map(selector => selector.value)).toEqual(['Magic', 'Unstrung longbows', 'Fletch and bank']);
     expect(magic?.bankStockIds).toEqual([70]);
+    const strung = entries.find(entry => entry.id === 'fletch-magic-strung-longbow-bank');
+    expect(strung?.selectors.map(selector => selector.value)).toEqual(['Magic', 'Strung longbows', 'Fletch and bank']);
+    expect(strung?.bankStockIds).toEqual([859]);
+    expect(strung?.requirements).toEqual([{ type: 'level', skill: 'Fletching', level: 85 }]);
+    const combinedFinish = { type: 'bank-stock', quantity: 25, version: 1, anyOf: [{ type: 'minutes', minutes: 30 }] } satisfies Finish;
+    expect(parseSteps([{ task: strung!.id, finish: combinedFinish }])[0]?.finish).toEqual(combinedFinish);
+    expect(() => parseSteps([{ task: 'fletch-magic-strung-longbow-drop', finish: combinedFinish }])).toThrow('valid finish condition');
     expect(entries.find(entry => entry.id === 'fletch-normal-shafts-drop')?.selectors.map(selector => selector.value))
         .toEqual(['Normal', 'Arrow shafts', 'Fletch and drop']);
     expect(entries.filter(entry => entry.selectors[1]?.value === 'Arrow shafts').map(entry => entry.selectors[0]?.value))

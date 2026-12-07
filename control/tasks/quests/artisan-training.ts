@@ -4,7 +4,8 @@ import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { nextRequirement, type RequirementSource } from '../../requirements';
 import { rankWoodcuttingGroves, woodcuttingTrees, type WoodcuttingSelection, type WoodcuttingTree } from '../../woodcutting-routes';
 import { craftingMethods, type CraftingMethod } from '../../crafting-selection';
-import { fletchingBankItem, fletchingChoices, fletchingOutputIds, minimumFletchingLevel, type FletchingSelection } from '../../fletching-selection';
+import { fletchingBankItem, fletchingChoices, fletchingOutputIds, fletchingProductName, fletchingStringingRecipe, minimumFletchingLevel,
+    type FletchingSelection } from '../../fletching-selection';
 import { artisanBankGoal, backpackSpace, depositArtisanSurplus, hasArtisanSurplus, withArtisanBank, withdrawArtisanStock } from '../artisan-bank';
 import {
     axeEquipped, axes, carriedAxe, openWoodcuttingBank, trainWoodcuttingAtGroves, woodcuttingLoadout,
@@ -227,6 +228,18 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         return xp('Fletching') > before;
     }
 
+    async function stringBow(unstrungId: number, bowId: number) {
+        await bot.dismissBlockingUI();
+        const bow = find(unstrungId);
+        const bowString = find(string.id);
+        if (!bow || !bowString) throw new Error('Bow stringing requires a matching unstrung bow and a bow string.');
+        const before = count(bowId);
+        const action = await sdk.sendUseItemOnItem(bowString.slot, bow.slot);
+        if (!action.success) return false;
+        await sdk.waitForCondition(() => count(bowId) > before, 6_000, { expectedTimeout: true }).catch(() => null);
+        return count(bowId) > before;
+    }
+
     async function pickUpKnife() {
         const site: Tile = atDraynor ? [3224, 3202] : [2700, 3407];
         await groundItem(ctx, /^knife$/i, ...site);
@@ -239,6 +252,19 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
             await prepareQuestStep(ctx, { ...bankOptions, bank: 'nearest', slots: 1 });
             await pickUpKnife();
         }
+    }
+
+    async function openFletchingBank(grove?: WoodcuttingGrove) {
+        if (grove) {
+            try {
+                await openWoodcuttingBank(ctx, grove);
+                return;
+            } catch (error) {
+                throwIfExecutionAborted();
+                auditEvent('setback', 'fletching-grove-bank-unavailable', { bank: grove.bank.name, message: String(error) });
+            }
+        }
+        await openNearestQuestBank(ctx);
     }
 
     async function trainSelectedFletching(target: number, selection: FletchingSelection, bankTarget?: number) {
@@ -263,18 +289,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         }
 
         async function bankForFletching(choices: Choices, phase: string) {
-            await withArtisanBank(ctx, phase, async () => {
-                if (grove && selection.mode === 'bank') {
-                    try {
-                        await openWoodcuttingBank(ctx, grove);
-                        return;
-                    } catch (error) {
-                        throwIfExecutionAborted();
-                        auditEvent('setback', 'fletching-grove-bank-unavailable', { bank: grove.bank.name, message: String(error) });
-                    }
-                }
-                await openNearestQuestBank(ctx);
-            }, async () => {
+            await withArtisanBank(ctx, phase, () => openFletchingBank(selection.mode === 'bank' ? grove : undefined), async () => {
                 const keep = loadout(choices);
                 const deposit = () => depositArtisanSurplus(ctx, keep);
                 if (stock) {
@@ -378,10 +393,107 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         stock?.report();
     }
 
+    async function trainStrungBows(target: number, selection: FletchingSelection,
+        recipe: NonNullable<ReturnType<typeof fletchingStringingRecipe>>, bankTarget?: number) {
+        const { tree, log, cut, level: minimum, unstrung, item } = recipe;
+        if (level('Fletching') < minimum) throw new Error(`This product requires Fletching ${minimum}.`);
+        const product = fletchingProductName(selection)!;
+        const stock = artisanBankGoal(ctx, fletchingBankItem(selection), bankTarget);
+        const readyToString = () => count(string.id) > 0 && count(unstrung) > 0;
+        const readyToCut = () => count(string.id) > 0 && count(log) > 0 && count(knife.id) > 0;
+        const canGather = () => level('Woodcutting') >= woodcuttingTrees[tree].level;
+        let grove: WoodcuttingGrove | undefined;
+        let firstBankCheck = !!stock;
+        let misses = 0;
+
+        const openBank = () => openFletchingBank(selection.mode === 'bank' ? grove : undefined);
+
+        async function restock() {
+            let harvesting = false;
+            let needsKnife = false;
+            await withArtisanBank(ctx, 'Fletching bow supplies', openBank, async () => {
+                const axe = canGather() && !axeEquipped(ctx) ? carriedAxe(ctx) : undefined;
+                const deposit = () => depositArtisanSurplus(ctx, id => {
+                    if (id === unstrung || id === log || id === string.id) return Infinity;
+                    return Number(id === knife.id || id === axe?.id);
+                });
+                if (stock) {
+                    if (await stock.check(deposit)) return;
+                } else await deposit();
+
+                const bank = sdk.getBankItems();
+                const available = (id: number) => count(id) + (bank.find(item => item.id === id)?.count ?? 0);
+                const strings = available(string.id);
+                if (!strings) throw new Error(`No bow strings left in the backpack or bank for ${product}.`);
+                const bows = available(unstrung);
+                const logs = available(log);
+                harvesting = bows + logs === 0;
+                if (harvesting && !canGather()) {
+                    throw new Error(`No matching unstrung bows or logs are banked. Cutting ${woodcuttingTrees[tree].label.toLowerCase()} trees requires Woodcutting ${woodcuttingTrees[tree].level}.`);
+                }
+                // Each bow needs two slots. Reserve a knife slot only for batches that need logs.
+                const harvestSlots = 28 - 1 - Number(!axeEquipped(ctx));
+                const pairs = harvesting ? Math.min(strings, Math.floor(harvestSlots / 2))
+                    : Math.max(Math.min(strings, bows, 14), Math.min(strings, bows + logs, 13));
+                const unstrungTarget = Math.min(pairs, bows);
+                const logTarget = harvesting ? 0 : pairs - unstrungTarget;
+                needsKnife = harvesting || logTarget > 0;
+                const load = new Map([[string.id, pairs], [unstrung, unstrungTarget], [log, logTarget], [knife.id, Number(needsKnife)]]);
+                if (harvesting && axe) load.set(axe.id, 1);
+                await depositArtisanSurplus(ctx, id => load.get(id) ?? 0);
+                if (harvesting && !hasAxe()) await withdrawAxe();
+                for (const [id, quantity] of load) await withdrawArtisanStock(ctx, id, quantity - count(id));
+            });
+            if (needsKnife && !count(knife.id)) await pickUpKnife();
+            return harvesting;
+        }
+
+        while (!stock?.met() && level('Fletching') < target) {
+            throwIfExecutionAborted();
+            if (firstBankCheck || stock?.readyToBank() || !readyToString() && !readyToCut()) {
+                firstBankCheck = false;
+                const harvesting = await restock();
+                if (stock?.met()) break;
+                if (harvesting) {
+                    if (!hasAxe()) {
+                        await buyAxe();
+                        continue;
+                    }
+                    grove = await workAtWoodcuttingGroves(ctx, tree, selection.mode,
+                        () => count(log) + count(unstrung) >= count(string.id) || !free(), checkpoint, {
+                            tickManipulation: selection.tickManipulation ? { logId: log, product: cut } : undefined,
+                        });
+                }
+            }
+
+            const before = count(item);
+            let progressed = false;
+            if (readyToString()) progressed = await stringBow(unstrung, item);
+            else if (readyToCut()) {
+                progressed = await fletchLog(log, cut);
+                if (progressed && readyToString()) progressed = await stringBow(unstrung, item);
+            } else throw new Error(`Could not load matching bow materials for ${product}.`);
+            if (progressed) {
+                misses = 0;
+                const produced = count(item) - before;
+                if (selection.mode === 'drop' && produced > 0) {
+                    const dropped = await bot.dropItem(find(item)!, produced);
+                    if (!dropped.success) throw new Error(dropped.message);
+                }
+                await checkpoint();
+            } else if (++misses >= 3) throw new Error(`Could not confirm Fletching progress for ${product}.`);
+            else await sdk.waitForTicks(3);
+        }
+        stock?.report();
+    }
+
     async function trainFletching(target: number, selection?: FletchingSelection, bankTarget?: number) {
         if (level('Fletching') >= target) return;
         announceTraining('Fletching', target);
-        if (selection) return trainSelectedFletching(target, selection, bankTarget);
+        if (selection) {
+            const stringing = fletchingStringingRecipe(selection);
+            return stringing ? trainStrungBows(target, selection, stringing, bankTarget) : trainSelectedFletching(target, selection, bankTarget);
+        }
         await ensureKnife();
         let banked: readonly { id: number; count: number }[] | undefined;
         let misses = 0;
@@ -623,10 +735,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
             },
             string: () => spinFlax(() => met('string'), 1),
             bow: async () => {
-                await bot.dismissBlockingUI();
-                const action = await sdk.sendUseItemOnItem(find(string.id)!.slot, find(unstrung.id)!.slot);
-                if (!action.success) throw new Error(action.message);
-                await sdk.waitForCondition(() => met('bow'), 6_000);
+                if (!await stringBow(unstrung.id, shortbow)) throw new Error('Could not confirm that the yew shortbow was strung.');
             },
         };
         while (!met('bow')) {

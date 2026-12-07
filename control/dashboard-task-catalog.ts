@@ -1,7 +1,8 @@
 import { baseLevelRange, meleeStylePreference, meleeStylePreferences, meleeTargetSkills, type MeleeLevels, type MeleeStylePreference } from './melee-training';
 import { miningResources, miningSelection, type MiningTask } from './mining-routes';
 import { woodcuttingBankItem, woodcuttingSelection, woodcuttingTrees, type WoodcuttingTask } from './woodcutting-routes';
-import { fletchingBankItem, fletchingProducts, fletchingSelection, fletchingTasks, minimumFletchingLevel, type FletchingTask } from './fletching-selection';
+import { fletchingBankItem, fletchingProductName, fletchingProducts, fletchingSelection, fletchingStringingRecipe, fletchingTasks,
+    minimumFletchingLevel, type FletchingTask } from './fletching-selection';
 import { craftingMethods, type CraftingMethod } from './crafting-selection';
 import { hostedBotName } from './hosted-bot';
 import { defaultBlockedRangedAmmo, rangedAmmoChoices } from './ranged-training-ammo';
@@ -75,6 +76,7 @@ type Activity = ActivitySettingsContract & {
     usage: 'once' | 'repeatable';
     script: string;
     selectors?: readonly { label: string; value: string }[];
+    plannerNote?: string;
     bankStockItem?: string;
     bankStockIds?: readonly number[];
     finishModes?: readonly Finish['type'][];
@@ -171,13 +173,13 @@ function fletchingActivity(task: FletchingTask | 'train-fletching'): Activity {
     const result = product === 'auto' ? 'Automatic' : fletchingProducts[product].label;
     const method = mode === 'bank' ? 'Fletch and bank' : 'Fletch and drop';
     const stock = fletchingBankItem(selection);
-    const material = logs.toLowerCase();
-    const output = product === 'auto' ? `${material} logs` : product === 'shafts' ? 'arrow shafts' : `unstrung ${material} ${product}s`;
+    const output = fletchingProductName(selection) ?? `${logs.toLowerCase()} logs`;
     return {
         label: automatic ? 'Train Fletching' : tree === 'auto' ? 'Train Fletching and drop products' : `${method} ${output}`,
         category: 'Fletching', usage: 'repeatable', script: 'train-artisan.ts',
         trains: ['Fletching'], finishModes: ['level', 'minutes', ...(stock ? ['bank-stock'] as const : []), 'forever'],
         ...(stock && { bankStockItem: stock.name, bankStockIds: [stock.id] }),
+        ...(fletchingStringingRecipe(selection) && { plannerNote: 'Uses bow strings from the backpack or bank. Matching unstrung bows are used first.' }),
         options: tickManipulationOptions,
         selectors: [{ label: 'Logs', value: logs }, { label: 'Product', value: result }, { label: 'Method', value: method }],
         ...(minimum > 1 && { requirements: [level('Fletching', minimum)], minimumFinishLevel: minimum + 1 }),

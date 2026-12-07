@@ -103,9 +103,11 @@ function trainingFixture(skill: string, initial: number, gainsNeeded: number, st
             getDialog: () => ({ options: [{ text: product?.label ?? '15 Arrow Shafts', index: 4 }] }),
             sendUseItemOnItem: async (source: number, target: number) => {
                 if (inventory.find(item => item.slot === source)?.id === 1777) {
+                    expect(inventory.find(item => item.slot === target)?.id).toBe(68);
                     remove(source);
                     remove(target);
                     add(857);
+                    if (skill === 'Fletching') gains++;
                 } else {
                     logSlot = target;
                 }
@@ -144,8 +146,10 @@ function trainingFixture(skill: string, initial: number, gainsNeeded: number, st
                 }
                 return { success: requested === transferred, message: 'partial deposit' };
             },
-            dropItem: async ({ id }: { id: number }) => {
-                for (const item of inventory.filter(item => item.id === id)) {
+            dropItem: async ({ id }: { id: number }, amount: number | 'all' = 'all') => {
+                const matching = inventory.filter(item => item.id === id);
+                const quantity = amount === 'all' || amount === -1 ? matching.length : amount;
+                for (const item of matching.slice(0, quantity)) {
                     drops.push(id);
                     remove(item.slot);
                 }
@@ -406,6 +410,29 @@ test('a banked Fletching goal skips tool preparation and credits the final parti
     expect(run.deposits).toEqual([64, 64]);
     expect(bank[64]).toBe(250);
     expect(run.ctx.sdk.isBankOpen()).toBe(false);
+});
+
+test('stringing checks already banked bows and fits fourteen pairs without withdrawing a knife', async () => {
+    const selection = { tree: 'yew', product: 'strung-shortbow', mode: 'bank' } as const;
+    const ready = trainingFixture('Fletching', 65, 1, [], { 857: 14 });
+    await createArtisanTrainer(ready.ctx).trainFletching(Infinity, selection, 14);
+    expect(ready.withdrawn).toEqual([]);
+
+    const bank = { 68: 20, 946: 1 };
+    const run = trainingFixture('Fletching', 65, 14, Array(28).fill(1777), bank);
+    await createArtisanTrainer(run.ctx).trainFletching(Infinity, selection, 14);
+    expect(run.withdrawn).toEqual([{ id: 68, amount: 14 }]);
+    expect(run.deposits).toEqual([...Array(14).fill(1777), ...Array(14).fill(857)]);
+    expect(run.ctx.sdk.getBankItems().find(item => item.id === 857)?.count).toBe(14);
+    expect(run.ctx.sdk.isBankOpen()).toBe(false);
+});
+
+test('stringing in drop mode drops the newly made bow and retains the finished bows already held', async () => {
+    const run = trainingFixture('Fletching', 65, 1, [68, 1777, 857, 857], {});
+    await createArtisanTrainer(run.ctx).trainFletching(66, { tree: 'yew', product: 'strung-shortbow', mode: 'drop' });
+    expect(run.drops).toEqual([857]);
+    expect(run.ctx.sdk.getInventory().map(item => item.id)).toEqual([857, 857]);
+    expect(run.bankVisits()).toBe(0);
 });
 
 test('fixed-method Crafting counts only the selected output and banks the final partial load', async () => {
