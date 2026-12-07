@@ -14,7 +14,7 @@ type Filters = [number, string | null, string | null, string | null, string | nu
 export function readDashboardAuditInsights(db: Database, { since, bot, task, phase, revision }: Scope) {
     const cohort = `WITH runs AS (
         SELECT * FROM audit_runs WHERE started_at >= ? AND (? IS NULL OR bot = ?) AND (? IS NULL OR task = ?)
-        AND (? IS NULL OR revision LIKE ?)
+        AND (? IS NULL OR revision LIKE ?) AND status <> 'plan-check'
     )`;
     const revisionPattern = revision && revision + '%';
     const phaseFilters: Filters = [since, bot, bot, task, task, revision, revisionPattern, phase, phase];

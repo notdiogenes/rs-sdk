@@ -13,7 +13,7 @@ export type ControllerStatus = {
         recovery?: { since: string; resumeAt: number };
     } | null;
     lastTask?: { name: string; exitCode: number; finishedAt: string; completion?: import('./dashboard-supply-finish').SupplyFinishType | 'bank-stock';
-        proof?: TaskCompletionProof; updateId?: string; agentRun?: boolean } | null;
+        proof?: TaskCompletionProof; runId?: string; updateId?: string; agentRun?: boolean } | null;
 };
 
 export function controllerRequest(path: string, authorization: string, payload?: object, signal?: AbortSignal) {

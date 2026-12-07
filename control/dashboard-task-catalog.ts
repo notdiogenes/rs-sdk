@@ -1,11 +1,12 @@
-import { meleeStylePreference, meleeStylePreferences, meleeTargetSkills, type MeleeLevels, type MeleeStylePreference } from './melee-training';
+import { baseLevelRange, meleeStylePreference, meleeStylePreferences, meleeTargetSkills, type MeleeLevels, type MeleeStylePreference } from './melee-training';
 import { miningResources, miningSelection, type MiningTask } from './mining-routes';
 import { woodcuttingBankItem, woodcuttingSelection, woodcuttingTrees, type WoodcuttingTask } from './woodcutting-routes';
 import { fletchingBankItem, fletchingProducts, fletchingSelection, fletchingTasks, minimumFletchingLevel, type FletchingTask } from './fletching-selection';
 import { craftingMethods, type CraftingMethod } from './crafting-selection';
 import { hostedBotName } from './hosted-bot';
 import { defaultBlockedRangedAmmo, rangedAmmoChoices } from './ranged-training-ammo';
-import { supplyFinishRules, type SupplyFinish } from './dashboard-supply-finish';
+import { bankStockFinishRule, supplyFinishRules, type SupplyFinish } from './dashboard-supply-finish';
+import type { bankLocations } from './bank-locations';
 
 export const trainingSkills = ['Hitpoints', 'Thieving', 'Attack', 'Strength', 'Defence', 'Ranged', 'Runecraft', 'Mining', 'Fishing', 'Cooking', 'Agility', 'Fletching', 'Smithing', 'Woodcutting', 'Crafting'] as const;
 export type TrainingSkill = typeof trainingSkills[number];
@@ -23,11 +24,11 @@ export const finishContract = {
     maxAlternates: 2,
     conditions: {
         minutes: { label: 'Time spent', evidence: 'credited activity time', unit: 'minutes', baseline: 'step-start',
-            minutes: { min: 1, max: 10_080, default: 30 } },
-        level: { label: 'Skill level', evidence: 'base level', unit: 'levels', baseline: 'absolute', level: { min: 1, max: 99, default: 40 } },
-        'melee-levels': { label: 'Skill level', evidence: 'base levels', unit: 'levels', baseline: 'absolute', level: { min: 1, max: 99 } },
-        'bank-stock': { label: 'Bank total', evidence: 'verified bank stock', unit: 'items', baseline: 'absolute',
-            quantity: { min: 1, max: 100_000, default: 250 } },
+            minutes: { min: 1, max: 10_080, default: 30 }, help: 'Credited activity time includes travel and recovery.' },
+        level: { label: 'Skill level', evidence: 'base level', unit: 'levels', baseline: 'absolute', level: { ...baseLevelRange, default: 40 } },
+        'melee-levels': { label: 'Skill level', evidence: 'base levels', unit: 'levels', baseline: 'absolute', level: baseLevelRange,
+            defaults: { Attack: 50, Strength: 50, Defence: 50, Hitpoints: 60 }, help: 'Finish when all entered base levels are reached.' },
+        'bank-stock': bankStockFinishRule,
         ...supplyFinishRules,
         forever: { label: 'Until stopped' },
         complete: { label: 'Task complete', evidence: 'activity state' },
@@ -77,6 +78,8 @@ type Activity = ActivitySettingsContract & {
     bankStockItem?: string;
     bankStockIds?: readonly number[];
     finishModes?: readonly Finish['type'][];
+    defaultFinish?: Finish['type'];
+    finishAt?: 'gnome-lap-start' | { bank: keyof typeof bankLocations; depositOutput?: true };
     requirements?: Requirement[];
     trains?: readonly TrainingSkill[];
     prerequisiteTraining?: false;
@@ -125,6 +128,7 @@ const miningActivities = Object.fromEntries<Activity>(miningTasks.map(id => {
         selectors: [{ label: 'Resource', value: name }, { label: 'Method', value: mode === 'bank' ? 'Bank the yield' : 'Powermine' }],
         ...(mode === 'bank' && { bankStockItem: ores.has(resource) ? `${resource} ore` : name.toLowerCase(),
             bankStockIds: miningResources[resource].items }),
+        ...(id === 'mine-iron-bank' && { defaultFinish: 'bank-stock' }),
     } satisfies Activity];
 })) as Record<MiningTask, Activity>;
 
@@ -329,6 +333,7 @@ export const activityCatalog = {
     'train-agility-gnome': {
         label: 'Train Agility at Gnome Stronghold', category: 'Agility', usage: 'repeatable', script: 'train-agility-gnome.ts',
         trains: ['Agility'], finishModes: ['level', 'minutes', 'forever'],
+        finishAt: 'gnome-lap-start',
     },
     'train-hitpoints': {
         label: 'Train Hitpoints', category: 'Combat', usage: 'repeatable', script: 'train-hitpoints.ts', trains: ['Hitpoints'],
@@ -369,12 +374,14 @@ export const activityCatalog = {
         label: 'Craft Law runes on Entrana', category: 'Runecraft', usage: 'repeatable', script: 'craft-law-runes.ts',
         trains: ['Runecraft'], prerequisiteTraining: false,
         requirements: [level('Runecraft', 54)], minimumFinishLevel: 55, finishModes: ['essence-exhausted', 'minutes', 'level', 'forever'],
+        finishAt: { bank: 'draynor' },
     },
     ...miningActivities,
     'smelt-mithril-falador': {
         label: 'Smelt mithril bars in Falador', category: 'Smithing', usage: 'repeatable',
         script: 'smelt-mithril-falador.ts', bankStockItem: 'mithril bars', bankStockIds: [2359],
         trains: ['Smithing'], prerequisiteTraining: false, minimumFinishLevel: 50, finishModes: ['bank-stock', 'minutes', 'level', 'forever'],
+        finishAt: { bank: 'falador', depositOutput: true },
     },
     'fish-sharks': sharkFishing('Fish sharks', 'Catherby', false),
     'fish-sharks-cook': sharkFishing('Fish sharks and cook them', 'Catherby', true),
@@ -447,7 +454,7 @@ export const planCatalog = activityIds.flatMap(id => {
     const selectors = meta.selectors ?? (meta.category === 'Quests' ? [{ label: 'Quest', value: meta.label }]
         : meta.category === 'Combat' ? [{ label: 'Training activity', value: meta.label }] : []);
     return [{
-        id, ...meta, selectors, finishModes,
+        id, ...meta, selectors, finishModes, defaultFinish: meta.defaultFinish ?? finishModes[0],
         ...(finishModes.includes('melee-levels') && { meleeTraining: { skills: meleeTargetSkills, styles: meleeStylePreferences } }),
         settingsVersion: meta.settingsVersion ?? initialSettingsVersion,
         // Older dashboard versions interpret this field as a mandatory bank target.

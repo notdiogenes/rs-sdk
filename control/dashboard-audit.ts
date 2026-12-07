@@ -48,6 +48,10 @@ export function dashboardAudit(directory: string, clock = Date.now) {
         );
         CREATE INDEX IF NOT EXISTS audit_events_run ON audit_events(run_id, id DESC);
         CREATE INDEX IF NOT EXISTS audit_events_run_name ON audit_events(run_id, name, id DESC);
+        CREATE TABLE IF NOT EXISTS audit_plan_finishes (
+            id TEXT PRIMARY KEY, run_id TEXT NOT NULL REFERENCES audit_runs(id) ON DELETE CASCADE
+        );
+        CREATE INDEX IF NOT EXISTS audit_plan_finishes_run ON audit_plan_finishes(run_id);
         CREATE TABLE IF NOT EXISTS audit_phases (
             run_id TEXT NOT NULL REFERENCES audit_runs(id) ON DELETE CASCADE, phase TEXT NOT NULL,
             visits INTEGER NOT NULL DEFAULT 0, duration_ms INTEGER NOT NULL DEFAULT 0,
@@ -109,6 +113,9 @@ export function dashboardAudit(directory: string, clock = Date.now) {
     db.query(`UPDATE audit_runs SET status = 'interrupted',
         ended_at = COALESCE((SELECT MAX(at) FROM audit_events WHERE run_id = audit_runs.id), started_at)
         WHERE status = 'running'`).run();
+    db.query(`UPDATE audit_runs SET status = 'plan-check' WHERE status = 'succeeded' AND revision IS NULL
+        AND exit_code IS NULL AND EXISTS (SELECT 1 FROM audit_events WHERE run_id = audit_runs.id
+            AND name = 'plan-step-finished' AND json_extract(data, '$.preflight') = 1)`).run();
     prune();
 
     function begin(bot: string, task: string, revision: string | null, scriptSha: string | null, secrets: readonly string[]) {
@@ -200,18 +207,24 @@ export function dashboardAudit(directory: string, clock = Date.now) {
         if (!id) {
             if (!record.bot || !record.preflight) return;
             const key = createHash('sha256').update(JSON.stringify([record.bot, record.planRevision, record.stepIndex, record.at])).digest('hex');
-            id = `${key.slice(0, 8)}-${key.slice(8, 12)}-${key.slice(12, 16)}-${key.slice(16, 20)}-${key.slice(20, 32)}`;
+            id = record.completionId ?? `${key.slice(0, 8)}-${key.slice(8, 12)}-${key.slice(12, 16)}-${key.slice(16, 20)}-${key.slice(20, 32)}`;
             db.query(`INSERT OR IGNORE INTO audit_runs (id, bot, task, started_at, ended_at, status)
-                VALUES (?, ?, ?, ?, ?, 'succeeded')`).run(id, record.bot, record.task, record.at, record.at);
+                VALUES (?, ?, ?, ?, ?, 'plan-check')`).run(id, record.bot, record.task, record.at, record.at);
         }
-        const data: AuditEvent = { kind: 'milestone', name: 'plan-step-finished', condition: record.finish.type,
+        if (!db.query('SELECT 1 FROM audit_runs WHERE id = ?').get(id)) {
+            if (record.completionId && record.at >= clock() - auditRetentionDays * auditDay) throw new Error('The plan finish run is unavailable.');
+            return;
+        }
+        if (record.completionId && !db.query('INSERT OR IGNORE INTO audit_plan_finishes (id, run_id) VALUES (?, ?)')
+            .run(record.completionId, id).changes) return;
+        const data: AuditEvent = { kind: 'milestone', name: record.preflight && record.completionId ? 'plan-check' : 'plan-step-finished',
+            completionId: record.completionId, condition: record.finish.type,
             target: record.finish, observed: record.observed, evidenceSource: record.source, observedAt: record.at,
             items: record.items, stepIndex: record.stepIndex, planRevision: record.planRevision,
             ...(record.preflight && { preflight: true }) };
-        const previous = db.query('SELECT 1 FROM audit_events WHERE run_id = ? AND name = ?').get(id, data.name);
-        if (previous) return;
+        if (!record.completionId && db.query('SELECT 1 FROM audit_events WHERE run_id = ? AND name = ?').get(id, data.name)) return;
         if (active.has(id)) append(id, data);
-        else if (db.query('SELECT 1 FROM audit_runs WHERE id = ?').get(id)) {
+        else {
             const last = db.query<{ phase: string }, [string]>('SELECT phase FROM audit_events WHERE run_id = ? ORDER BY id DESC LIMIT 1').get(id);
             insert.run(id, record.preflight ? record.at : clock(), last?.phase ?? (record.preflight ? 'preflight' : 'startup'),
                 data.kind, data.name, encode(data, []));

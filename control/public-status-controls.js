@@ -1224,7 +1224,7 @@
     const auditPercent = value => Number.isFinite(value) ? `${num.format(Math.round(value * 1000) / 10)}%` : '—';
     const auditRevisionLabel = revision => revision
         ? `<code title="${escape(revision)}">${escape(revision.slice(0, 10))}</code>` : 'Unreported';
-    const auditStatusLabel = status => `<span class="audit-status-badge" data-status="${escape(status)}">${escape(status)}</span>`;
+    const auditStatusLabel = status => `<span class="audit-status-badge" data-status="${escape(status)}">${escape(status === 'plan-check' ? 'Plan check' : status)}</span>`;
     const auditTrace = (label, run, phase = '', event = '', kind = '') => run
         ? `<button type="button" class="audit-link" data-audit-run="${escape(run)}" data-audit-phase="${escape(phase ?? '')}"
             data-audit-event="${escape(event)}" data-audit-kind="${escape(kind)}">${escape(label)}</button>`
@@ -3270,17 +3270,18 @@
     function defaultFinish(meta, type) {
         const rule = sharedFinish?.conditions[type];
         if (type === 'minutes') return { type, minutes: rule?.minutes.default ?? 30 };
-        if (type === 'melee-levels') return { type, levels: { Attack: 50, Strength: 50, Defence: 50, Hitpoints: 60 }, style: 'Balanced' };
+        if (type === 'melee-levels') return { type, levels: { ...(rule?.defaults ?? { Attack: 50, Strength: 50, Defence: 50, Hitpoints: 60 }) }, style: 'Balanced' };
         if (type === 'level') return { type, skill: meta.trains[0], level: Math.max(rule?.level.default ?? 40, meta.minimumFinishLevel ?? 1) };
-        if (type === 'bank-stock') return { type, quantity: rule?.quantity.default ?? 250 };
-        if (type === 'shark-stock-low') return { type, quantity: rule?.quantity.default ?? 0 };
+        if (rule?.quantity) return { type, quantity: rule.quantity.default };
+        if (type === 'bank-stock') return { type, quantity: 250 };
+        if (type === 'shark-stock-low') return { type, quantity: 0 };
         return { type };
     }
 
     function defaultStep(task) {
         const meta = metaFor(task);
         const modes = meta ? finishModes(meta) : ['complete'];
-        const type = task === 'mine-iron-bank' && modes.includes('bank-stock') ? 'bank-stock' : modes[0];
+        const type = meta?.defaultFinish ?? (task === 'mine-iron-bank' && modes.includes('bank-stock') ? 'bank-stock' : modes[0]);
         return { task, requirements: [], finish: defaultFinish(meta, type) };
     }
 
@@ -3399,7 +3400,6 @@
                     rule.minutes = value;
                     save();
                 })));
-                row.append(node('p', 'Credited activity time includes travel and recovery.', 'plan-quantity-hint'));
             } else if (selected && rule.type === 'level') {
                 const skills = ranged ? ['Ranged'] : meta.trains;
                 if (skills.length > 1) fields.append(planField('Skill', planSelect(skills.map(skill => [skill, skill]), rule.skill, value => {
@@ -3429,19 +3429,16 @@
                     levels.append(planField(skill + ' target', input));
                 }
                 validateTargets();
-                row.append(levels, error, node('p', 'Finish when all entered base levels are reached.', 'plan-quantity-hint'));
-            } else if (selected && (rule.type === 'bank-stock' || rule.type === 'shark-stock-low')) {
-                const item = bankItem(meta) ?? spec.supply ?? 'items';
-                const label = item[0].toUpperCase() + item.slice(1) + (rule.type === 'bank-stock' ? ' in bank' : ' remaining');
+                row.append(levels, error);
+            } else if (selected && spec.quantity) {
+                const item = spec.supply ?? bankItem(meta) ?? 'items';
+                const label = item[0].toUpperCase() + item.slice(1) + (spec.supply ? ' remaining' : ' in bank');
                 fields.append(planField(label, planNumber(rule.quantity, spec.quantity.min, spec.quantity.max, value => {
                     rule.quantity = value;
                     save();
                 })));
-                row.append(node('p', rule.type === 'bank-stock' ? 'Includes stock already in the bank. Fleet Desk confirms any final deposit.' :
-                    'Checks the bank and backpack during restocking.', 'plan-quantity-hint'));
-            } else if (selected && rule.type === 'essence-exhausted') {
-                row.append(node('p', 'Checks Rune essence in the bank and backpack after restocking.', 'plan-quantity-hint'));
             }
+            if (selected && spec.help) row.append(node('p', spec.help, 'plan-quantity-hint'));
             if (position) fields.append(planButton('Remove', () => {
                 if (rule.type) values.set(rule.type, structuredClone(rule));
                 rules.splice(position, 1);

@@ -3,6 +3,7 @@ import type { CombatStyleState, SkillState } from '../sdk/types';
 export const meleeSkills = ['Attack', 'Strength', 'Defence'] as const;
 export const meleeTargetSkills = [...meleeSkills, 'Hitpoints'] as const;
 export const meleeStylePreferences = ['Balanced', 'Accurate', 'Aggressive', 'Defensive', 'Controlled'] as const;
+export const baseLevelRange = { min: 1, max: 99 } as const;
 type MeleeSkill = typeof meleeSkills[number];
 type TargetSkill = typeof meleeTargetSkills[number];
 export type MeleeStylePreference = typeof meleeStylePreferences[number];
@@ -29,7 +30,7 @@ export function parseMeleeGoal(value: unknown): MeleeGoal {
     for (const skill of meleeTargetSkills) {
         if (!Object.hasOwn(raw, skill)) continue;
         const level = raw[skill];
-        if (typeof level !== 'number' || !Number.isInteger(level) || level < 1 || level > 99) {
+        if (typeof level !== 'number' || !Number.isInteger(level) || level < baseLevelRange.min || level > baseLevelRange.max) {
             throw new Error('Choose a minimum ' + skill + ' level between 1 and 99.');
         }
         levels[skill] = level;

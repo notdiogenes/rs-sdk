@@ -13,6 +13,9 @@ import { activity, activityIds, activityOptionsFor, finishContract, finishModesF
 export type { Finish } from './dashboard-task-catalog';
 export type Step = { task: ActivityId; finish: Finish; requirements: Requirement[]; options?: ActivityOptions; configurationVersion?: number };
 export type Work = { task: ActivityId; finish: Finish; inserted: boolean; reason?: string; options?: ActivityOptions };
+export type VerifiedFinish = { condition: FinishCondition; observed: FinishObservation; source: string; items?: readonly number[] };
+export type FinishBaselines = Record<string, FinishObservation>;
+type StepDecision = { work: Work } | { completion: VerifiedFinish };
 export type PlanRepeat =
     | { type: 'forever' }
     | { type: 'cycles'; cycles: number }
@@ -22,7 +25,8 @@ export type RoutineLink = { name: string; revision: string };
 export type ActivityRoutine = { name: string; revision?: string; steps: Step[]; repeat?: PlanRepeat };
 
 export function finishConditions(finish: Finish): FinishCondition[] {
-    return [finish, ...finish.anyOf ?? []];
+    const { version: _version, anyOf, ...primary } = finish;
+    return [primary, ...anyOf ?? []];
 }
 
 export function finishConditionOf<T extends FinishCondition['type']>(finish: Finish, type: T) {
@@ -83,19 +87,22 @@ type Condition<Type extends FinishKind> = Extract<FinishCondition, { type: Type 
 type FinishObservation = number | string | Record<string, number>;
 type FinishRule<Type extends FinishKind> = {
     parse(ending: Record<string, unknown>, meta: ReturnType<typeof activity>, ranged?: boolean): Condition<Type> | undefined;
-    observe?(condition: Condition<Type>, work: Work, state: BotWorldState, elapsedMs: number): FinishObservation | undefined;
+    baseline?(condition: Condition<Type>, state: BotWorldState): FinishObservation;
+    observe?(condition: Condition<Type>, work: Work, state: BotWorldState, elapsedMs: number,
+        baseline?: FinishObservation): FinishObservation | undefined;
 };
 
-function atFinishPoint(work: Work, state: BotWorldState) {
+export function atFinishPoint(work: Work, state: BotWorldState) {
+    const meta = activity(work.task);
+    const finish = meta.finishAt;
+    if (!finish) return true;
     const player = state.player;
-    if (work.task === 'train-agility-gnome') {
+    if (finish === 'gnome-lap-start') {
         return !!player && player.level === 0 && gnomeAgilityObstacle(player) === gnomeCourse.log;
     }
-    const bank = work.task === 'craft-law-runes' ? bankLocations.draynor :
-        work.task === 'smelt-mithril-falador' ? bankLocations.falador : undefined;
-    if (!bank) return true;
+    const bank = bankLocations[finish.bank];
     if (!player || player.level !== 0 || Math.max(Math.abs(player.worldX - bank.x), Math.abs(player.worldZ - bank.z)) > 4) return false;
-    const outputs = work.task === 'smelt-mithril-falador' ? activity(work.task).bankStockIds : undefined;
+    const outputs = finish.depositOutput ? meta.bankStockIds : undefined;
     return !outputs || Array.isArray(state.inventory) && !outputs.some(id => state.inventory.some(item => item.id === id && item.count > 0));
 }
 
@@ -136,13 +143,15 @@ const finishRules: { [Type in FinishKind]: FinishRule<Type> } = {
         parse(ending) {
             if (inRange(ending.minutes, finishContract.conditions.minutes.minutes)) return { type: 'minutes', minutes: ending.minutes };
         },
-        observe(condition, work, state, elapsedMs) {
-            if (elapsedMs >= condition.minutes * 60_000 && atFinishPoint(work, state)) return Math.floor(elapsedMs / 60_000);
+        baseline: () => 0,
+        observe(condition, work, state, elapsedMs, baseline) {
+            const minutes = Math.floor((elapsedMs - (typeof baseline === 'number' ? baseline : 0)) / 60_000);
+            if (minutes >= condition.minutes && atFinishPoint(work, state)) return minutes;
         },
     },
     level: {
         parse(ending, meta, ranged) {
-            if (isSkill(ending.skill) && meta.trains?.includes(ending.skill) && isLevel(ending.level)) {
+            if (isSkill(ending.skill) && meta.trains?.includes(ending.skill) && inRange(ending.level, finishContract.conditions.level.level)) {
                 if (ranged !== undefined && (ending.skill === 'Ranged') !== ranged) {
                     throw new Error('Choose a skill for the selected training method.');
                 }
@@ -257,22 +266,47 @@ function questComplete(state: BotWorldState, id: ActivityId) {
     return progress === 'complete';
 }
 
-export function observedFinish(finish: FinishCondition, work: Work, state: BotWorldState, elapsedMs: number) {
-    const observe = finishRules[finish.type].observe as FinishRule<FinishKind>['observe'];
-    return observe?.(finish, work, state, elapsedMs);
+export function finishEvidence(condition: FinishCondition, observed: FinishObservation, items?: readonly number[]): VerifiedFinish {
+    const rule = finishContract.conditions[condition.type];
+    return { condition, observed, source: 'evidence' in rule ? rule.evidence : 'activity state', ...(items && { items }) };
 }
 
-export function matchedFinish(work: Work, state: BotWorldState, elapsedMs: number) {
+const baselineKey = (condition: FinishCondition) => JSON.stringify(condition);
+
+export function captureFinishBaselines(work: Work, state: BotWorldState, previous?: FinishBaselines): FinishBaselines | undefined {
+    const baselines: FinishBaselines = {};
+    for (const condition of finishConditions(work.finish)) {
+        const capture = finishRules[condition.type].baseline as FinishRule<FinishKind>['baseline'];
+        if (!capture) continue;
+        const key = baselineKey(condition);
+        baselines[key] = previous?.[key] ?? capture(condition, state);
+    }
+    return Object.keys(baselines).length ? baselines : undefined;
+}
+
+export function evaluateFinish(work: Work, state: BotWorldState, elapsedMs: number, baselines?: FinishBaselines,
+    checkBank = false): VerifiedFinish | undefined {
     let waiting: unknown;
     for (const condition of finishConditions(work.finish)) {
-        try { if (observedFinish(condition, work, state, elapsedMs) !== undefined) return condition; }
-        catch (error) { waiting ??= error; }
+        try {
+            if (checkBank && condition.type === 'bank-stock' && state.bank?.isOpen) {
+                const ids = activity(work.task).bankStockIds;
+                if (!ids?.length || !Array.isArray(state.bank.items)) continue;
+                const stock = state.bank.items.filter(item => ids.includes(item.id));
+                if (stock.some(item => !Number.isSafeInteger(item.count) || item.count < 0)) continue;
+                const observed = stock.reduce((total, item) => total + item.count, 0);
+                if (Number.isSafeInteger(observed) && observed >= condition.quantity) return finishEvidence(condition, observed, ids);
+            }
+            const observe = finishRules[condition.type].observe as FinishRule<FinishKind>['observe'];
+            const observed = observe?.(condition, work, state, elapsedMs, baselines?.[baselineKey(condition)]);
+            if (observed !== undefined) return finishEvidence(condition, observed);
+        } catch (error) { waiting ??= error; }
     }
     if (waiting) throw waiting;
 }
 
 export function finished(work: Work, state: BotWorldState, elapsedMs: number) {
-    return !!matchedFinish(work, state, elapsedMs);
+    return !!evaluateFinish(work, state, elapsedMs);
 }
 
 function met(req: Requirement, state: BotWorldState) {
@@ -280,17 +314,21 @@ function met(req: Requirement, state: BotWorldState) {
         : isActivity(req.task) && questComplete(state, req.task);
 }
 
-export function nextWork(saved: Step, state: BotWorldState, elapsedMs = 0): Work | null {
+export function evaluateStep(saved: Step, state: BotWorldState, elapsedMs = 0, baselines?: FinishBaselines): StepDecision {
     const compatibility = checkStepCompatibility(saved);
     if (compatibility.status === 'review') throw new PlanConfigurationConflict(compatibility.reason);
     const { step } = compatibility;
     const player = state.player;
     if (!player) throw new Error('Waiting for live player data.');
     if (onTutorial(player.worldX, player.worldZ)) {
-        return { task: 'skip-tutorial', finish: { type: 'complete' }, inserted: true, reason: 'Leave Tutorial Island' };
+        return { work: { task: 'skip-tutorial', finish: { type: 'complete' }, inserted: true, reason: 'Leave Tutorial Island' } };
     }
-    const requested: Work = { task: step.task, finish: step.finish, inserted: false, ...(step.options && { options: step.options }) };
-    if (finished(requested, state, elapsedMs)) return null;
+    const finish = step.options?.finishOnEssenceExhausted && !finishConditionOf(step.finish, 'essence-exhausted')
+        ? { ...step.finish, anyOf: [...step.finish.anyOf ?? [], { type: 'essence-exhausted' } as const] }
+        : step.finish;
+    const requested: Work = { task: step.task, finish, inserted: false, ...(step.options && { options: step.options }) };
+    const completion = evaluateFinish(requested, state, elapsedMs, baselines, true);
+    if (completion) return { completion };
 
     function sources(req: Requirement, visited: ReadonlySet<string>): RequirementSource<Requirement, Work>[] {
         if (req.type === 'quest') {
@@ -330,7 +368,7 @@ export function nextWork(saved: Step, state: BotWorldState, elapsedMs = 0): Work
 
     // Meet fixed requirements in catalog order, then any requirements added by the user.
     const missing = [...(activity(step.task).requirements ?? []), ...step.requirements].find(req => !met(req, state));
-    if (!missing) return requested;
+    if (!missing) return { work: requested };
     const prerequisite = nextRequirement(missing, {
         key: req => req.type === 'level' ? `${req.skill}:${req.level}` : `quest:${req.task}`,
         met: req => met(req, state), sources,
@@ -345,5 +383,10 @@ export function nextWork(saved: Step, state: BotWorldState, elapsedMs = 0): Work
         task = 'fletch-auto-auto-drop';
     }
     const options = activityOptionsFor(task, step.options);
-    return { ...prerequisite, task, ...(options && { options }) };
+    return { work: { ...prerequisite, task, ...(options && { options }) } };
+}
+
+export function nextWork(saved: Step, state: BotWorldState, elapsedMs = 0): Work | null {
+    const result = evaluateStep(saved, state, elapsedMs);
+    return 'work' in result ? result.work : null;
 }

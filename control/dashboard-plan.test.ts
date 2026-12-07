@@ -10,7 +10,7 @@ import { dashboardRoster } from './dashboard-roster';
 import { dashboardRuntimeGroups } from './dashboard-runtime-groups';
 import { dashboardSessions } from './dashboard-session';
 import { planCatalog } from './dashboard-task-catalog';
-import { supplyFinishObservation } from './dashboard-supply-finish';
+import { bankStockObservation, supplyFinishObservation } from './dashboard-supply-finish';
 import { handleWorkerRequest, type DashboardWorkerApiRuntime } from './dashboard-worker-api';
 import * as builtInPolicy from './dashboard-worker-policy';
 import { botCredentials } from './hosted-bot';
@@ -368,6 +368,14 @@ test('new timer finishes wait for an Agility lap, a Law rune bank return, or a d
     expect(check('smelt-mithril-falador')).toBe(false);
     state.inventory = [];
     expect(check('smelt-mithril-falador')).toBe(true);
+});
+
+test('bank finish proof reads the existing milestone forms and requires the exact stock and target', () => {
+    const legacy = { kind: 'milestone', name: 'mining-bank-target-confirmed', target: 250, banked: 251, item: 385 };
+    expect(bankStockObservation(legacy, 250, [385])).toEqual({ observed: 251, items: [385] });
+    expect(bankStockObservation({ ...legacy, items: [385] }, 250, [385])).toEqual({ observed: 251, items: [385] });
+    expect(bankStockObservation(legacy, 250, [383])).toBeUndefined();
+    expect(bankStockObservation({ ...legacy, banked: 249 }, 250, [385])).toBeUndefined();
 });
 
 test('supply finish proof requires counts from every declared location and the selected threshold', () => {
@@ -852,6 +860,7 @@ test('appends mining without stopping runecrafting and starts after confirmed es
         async start(name) {
             started.push(name);
             status.task = { name, startedAt: new Date().toISOString(), stopping: false };
+            return `run:${started.length}`;
         },
         async stop() { status.task = null; },
     };
@@ -865,7 +874,8 @@ test('appends mining without stopping runecrafting and starts after confirmed es
         expect(started).toEqual(['craft-body-runes']);
         expect(status.task?.name).toBe('craft-body-runes');
         status.task = null;
-        status.lastTask = { name: 'craft-body-runes', finishedAt: new Date().toISOString(), exitCode: 0, completion: 'essence-exhausted' };
+        status.lastTask = { name: 'craft-body-runes', finishedAt: new Date().toISOString(), exitCode: 0, completion: 'essence-exhausted',
+            proof: { runId: 'run:1', items: [1436], observed: 0, at: Date.now() } };
         await until(() => started.length === 2);
         expect(started[1]).toBe('mine-iron-bank');
         expect(manager.get('Pirate')?.index).toBe(1);
@@ -901,6 +911,7 @@ test('advances opted-in Runecraft steps on verified exhaustion while preserving 
             async start(name) {
                 started.push(name);
                 status.task = { name, startedAt: new Date().toISOString(), stopping: false };
+                return `${bot}:${started.length}`;
             },
             async stop() { status.task = null; },
         };
@@ -926,13 +937,14 @@ test('advances opted-in Runecraft steps on verified exhaustion while preserving 
         await until(() => manager.get(timer.bot)?.work?.options?.finishOnEssenceExhausted === true);
         expect(timer.status.task).toBe(activeTask);
         expect(timer.started).toEqual(['craft-body-runes']);
-        expect(manager.get(timer.bot)?.work?.finish).toEqual(timed);
+        expect(manager.get(timer.bot)?.work?.finish).toEqual({ ...timed, anyOf: [{ type: 'essence-exhausted' }] });
         expect(manager.get(timer.bot)!.elapsedMs).toBeGreaterThanOrEqual(before.elapsedMs);
 
-        for (const { status, unverified, failed } of fixtures) {
+        for (const { bot, status, unverified, failed } of fixtures) {
             status.task = null;
             status.lastTask = { name: 'craft-body-runes', finishedAt: new Date().toISOString(), exitCode: failed ? 1 : 0,
-                ...(unverified ? {} : { completion: 'essence-exhausted' }) };
+                completion: 'essence-exhausted',
+                ...(unverified ? {} : { proof: { runId: `${bot}:1`, items: [1436], observed: 0, at: Date.now() } }) };
         }
         await until(() => fixtures.every(({ bot, advances, started }) =>
             advances ? started.length === 2 : manager.get(bot)?.status === 'blocked'), 13_000);
@@ -1146,9 +1158,9 @@ test('keeps a running child on its release and launches the next step from the u
         const firstRevision = release.revision;
         release = { revision: 'b'.repeat(40), value: {
             ...builtInPolicy,
-            finished(...args: Parameters<typeof builtInPolicy.finished>) {
+            evaluateFinish(...args: NonNullable<Parameters<typeof builtInPolicy.evaluateFinish>>) {
                 newPolicyChecks++;
-                return builtInPolicy.finished(...args);
+                return builtInPolicy.evaluateFinish(...args);
             },
         } };
         const updatedAtTick = game.tick;

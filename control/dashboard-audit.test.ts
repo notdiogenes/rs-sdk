@@ -49,6 +49,7 @@ test('records a confirmed plan finish once even after the task run closes', () =
         const runId = audit.begin('Scout', task, null, null, []);
         audit.finish(runId, 0, false);
         const record = { runId, task, finish: { type: 'bank-stock', quantity: 250 } as const, stepIndex: 1, planRevision: 'plan-1',
+            completionId: '9c1247df-e595-4b44-92e4-52b2d8e77638',
             at: Date.now(), source: 'verified bank stock', observed: 251, items: [385] };
         audit.recordPlanFinish(record);
         audit.recordPlanFinish(record);
@@ -69,13 +70,14 @@ test('records verified startup finishes without requiring a child process', () =
         const record = {
             bot: 'Scout', task: 'cooks-assistant', finish: { type: 'complete' }, stepIndex: 0, planRevision: 'plan-preflight',
             at: Date.now(), source: 'activity state', observed: 'complete', preflight: true,
+            completionId: '99fb84c4-a9ba-4695-b1d9-35d4ea6cf6dc',
         } as const;
         audit.recordPlanFinish(record);
         audit.recordPlanFinish(record);
         const { runs } = audit.runs(new URLSearchParams({ mode: 'runs', bot: record.bot }));
-        expect(runs).toHaveLength(1);
+        expect(runs).toMatchObject([{ status: 'plan-check' }]);
         const details = audit.detail(new URLSearchParams({ run: runs![0]!.id }));
-        expect(details.events).toMatchObject([{ name: 'plan-step-finished', data: {
+        expect(details.events).toMatchObject([{ name: 'plan-check', data: {
             preflight: true, target: record.finish, observed: 'complete', stepIndex: 0,
         } }]);
     } finally {
@@ -587,6 +589,7 @@ test('reloads a committed Fleet Desk presentation while the same audit writer ke
             'public-status-controls.js', 'dashboard-fleet-stats.ts', 'dashboard-quests.ts', 'dashboard-task-catalog.ts', 'mining-routes.ts',
             'dashboard-audit-report.ts', 'dashboard-audit-insights-report.ts', 'dashboard-audit-schema.ts', 'bank-locations.ts',
             'dashboard-pickpocket-activity.ts', 'melee-training.ts', 'hosted-bot.ts',
+            'woodcutting-routes.ts', 'fletching-selection.ts', 'crafting-selection.ts', 'ranged-training-ammo.ts', 'dashboard-supply-finish.ts',
         ]) copyFileSync(join(import.meta.dir, file), join(source, file));
         git('init', '-q');
         git('add', 'control');

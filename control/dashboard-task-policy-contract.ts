@@ -1,4 +1,4 @@
-import type { checkStepCompatibility, finished, nextWork } from './dashboard-plan';
+import type { checkStepCompatibility, evaluateFinish, evaluateStep, finished, nextWork } from './dashboard-plan';
 import type { activity, activityIds, isActivity } from './dashboard-task-catalog';
 import type { taskEnvironment } from './dashboard-task-policy';
 
@@ -13,6 +13,8 @@ export type DashboardTaskPolicy = {
     isActivity: typeof isActivity;
     finished: typeof finished;
     nextWork: typeof nextWork;
+    evaluateFinish?: typeof evaluateFinish;
+    evaluateStep?: typeof evaluateStep;
     checkStepCompatibility: typeof checkStepCompatibility;
     taskEnvironment: typeof taskEnvironment;
 };
@@ -38,5 +40,7 @@ export function isTaskPolicy(value: unknown): value is DashboardTaskPolicy {
     return policy.workerPolicyVersion === workerPolicyVersion && Array.isArray(policy.activityIds) &&
         typeof policy.activity === 'function' && typeof policy.isActivity === 'function' &&
         typeof policy.finished === 'function' && typeof policy.nextWork === 'function' &&
+        (policy.evaluateFinish === undefined || typeof policy.evaluateFinish === 'function') &&
+        (policy.evaluateStep === undefined || typeof policy.evaluateStep === 'function') &&
         typeof policy.checkStepCompatibility === 'function' && typeof policy.taskEnvironment === 'function';
 }

@@ -1,9 +1,9 @@
-import { checkStepCompatibility, finished, nextWork } from './dashboard-plan';
+import { checkStepCompatibility, evaluateFinish, evaluateStep, finished, nextWork } from './dashboard-plan';
 import { activity, activityIds, finishContract, isActivity, type ActivityOptions } from './dashboard-task-catalog';
 import type { MeleeGoal } from './melee-training';
 
 export { workerPolicyVersion } from './dashboard-task-policy-contract';
-export { activity, activityIds, isActivity, checkStepCompatibility, finished, nextWork };
+export { activity, activityIds, isActivity, checkStepCompatibility, evaluateFinish, evaluateStep, finished, nextWork };
 export const finishRulesVersion = finishContract.version;
 
 export function taskEnvironment(skill?: string, bankTarget?: number, options?: ActivityOptions, meleeGoal?: MeleeGoal,

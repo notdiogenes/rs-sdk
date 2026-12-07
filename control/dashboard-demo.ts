@@ -12,13 +12,16 @@ import type { DashboardAudit } from './dashboard-audit';
 import type { MonitorProcess, MonitorSample } from './dashboard-monitor';
 import { taskActivityLabel } from './dashboard-task-activity';
 import { activity, activityIds, activityOptionsFor, isActivity, type ActivityId, type ActivityOptions } from './dashboard-task-catalog';
-import { isSupplyFinishType, supplyFinishObservation } from './dashboard-supply-finish';
+import { bankStockObservation, isSupplyFinishType, supplyFinishObservation } from './dashboard-supply-finish';
 import { taskEnvironment } from './dashboard-task-policy';
 import type { DashboardWorkerUpdates, WorkerRelease } from './dashboard-task-policy-contract';
 import { taskUpdateChannel } from './dashboard-task-update';
 import { isSafeTaskUpdateState } from './task-update-safety';
 import { nearbyCommandBank } from './bank-locations';
 import type { BotWorldState } from '../sdk/types';
+import { BotSDK } from '../sdk/index';
+import { BotActions } from '../sdk/actions';
+import { abortable, executionContext } from '../sdk/execution-context';
 import type { MeleeGoal } from './melee-training';
 import type { Step } from './dashboard-plan';
 import type { RuntimeGroup } from './dashboard-runtime-groups';
@@ -126,7 +129,8 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     let client: ManagedClient | undefined;
     let task: Task | undefined;
     let clientExit: Exit | null = null;
-    let taskExit: (Exit & { name: DemoTaskName; completion?: Task['completion']; proof?: Task['proof']; updateId?: string; agentRun?: boolean }) | null = null;
+    let taskExit: (Exit & { name: DemoTaskName; runId: string; completion?: Task['completion']; proof?: Task['proof'];
+        updateId?: string; agentRun?: boolean }) | null = null;
     let busy = false;
     let taskStopped = false;
     let startingPlanTask = false;
@@ -185,12 +189,12 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                                 running.completion = type;
                                 running.proof = { runId: running.runId, at: Date.now(), ...observation };
                             }
-                            if (running.bankTarget !== undefined && entry.kind === 'milestone' &&
-                                entry.name === 'mining-bank-target-confirmed' && entry.target === running.bankTarget &&
-                                Number.isSafeInteger(entry.banked) && entry.banked >= running.bankTarget) {
-                                running.completion = 'bank-stock';
-                                const items = Array.isArray(entry.items) ? entry.items : Number.isSafeInteger(entry.item) ? [entry.item] : undefined;
-                                running.proof = { runId: running.runId, at: Date.now(), observed: entry.banked, ...(items && { items }) };
+                            if (running.bankTarget !== undefined) {
+                                const observation = bankStockObservation(entry, running.bankTarget, activity(running.name).bankStockIds);
+                                if (observation) {
+                                    running.completion = 'bank-stock';
+                                    running.proof = { runId: running.runId, at: Date.now(), ...observation };
+                                }
                             }
                             const label = taskActivityLabel(entry);
                             if (label && monitorEvents.at(-1)?.label !== label) {
@@ -479,7 +483,8 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             await readEvents;
             const checkpoint = running.update.state().checkpoint;
             const updateId = exitCode === 0 && checkpoint?.phase === 'accepted' ? checkpoint.id : undefined;
-            taskExit = { name, exitCode, at: new Date().toISOString(), completion: running.completion, proof: running.proof, updateId, agentRun: running.agentRun };
+            taskExit = { name, exitCode, at: new Date().toISOString(), completion: running.completion, proof: running.proof,
+                runId: running.runId, updateId, agentRun: running.agentRun };
             if (task === running) task = undefined;
             event('task-exited', { exitCode });
             if (auditId) {
@@ -490,6 +495,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         }).catch(() => { event('task-observer-failed'); }).finally(async () => {
             await pinned?.release().catch(() => { event('task-release-cleanup-failed'); });
         });
+        return running.runId;
     }
 
     async function state(bot: string | null, allowUnregistered = false) {
@@ -527,7 +533,8 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             task: task ? { name: task.name, startedAt: task.startedAt, stopping: Boolean(task.stopping), activity: task.activity, recovery: task.recovery,
                 agentRun: task.agentRun } : null,
             lastTask: taskExit && !taskStopped ? { name: taskExit.name, exitCode: taskExit.exitCode,
-                finishedAt: taskExit.at, completion: taskExit.completion, proof: taskExit.proof, updateId: taskExit.updateId, agentRun: taskExit.agentRun } : null,
+                finishedAt: taskExit.at, completion: taskExit.completion, proof: taskExit.proof,
+                runId: taskExit.runId, updateId: taskExit.updateId, agentRun: taskExit.agentRun } : null,
         };
     }
 
@@ -894,12 +901,54 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 observation = { state: sample.state, at: Date.now() - sample.stateAge };
                 return sample.state;
             },
+            async readBank(signal: AbortSignal) {
+                const activeClient = client;
+                if (!activeClient || activeClient.stopping || activeClient.process.exitCode !== null ||
+                    task || busy || commandInProgress || startingPlanTask || offlining || !canLaunch(bot)) {
+                    throw new Error('Waiting for the managed client to read the bank total.');
+                }
+                startingPlanTask = true;
+                let sdk: BotSDK | undefined;
+                let opened = false;
+                try {
+                    const { username, password } = await botCredentials(bot, workingDir);
+                    const session = sdk = new BotSDK({ botUsername: username, password, gatewayUrl: 'wss://rs-sdk.maxbittker.com/gateway',
+                        connectionMode: 'control', autoLaunchBrowser: false, autoReconnect: false, showChat: false,
+                        connectTimeout: 5_000, readyTimeout: 5_000 });
+                    return await executionContext.run({ signal }, async () => {
+                        signal.throwIfAborted();
+                        await abortable(session.connect());
+                        const tick = session.getState()?.tick;
+                        const live = await session.waitForCondition(state => state.tick !== tick && state.inGame && !!state.player, 3_000);
+                        if (client !== activeClient || offlining || !canLaunch(bot)) throw new Error('The managed client changed while checking the bank.');
+                        if (live.bank.isOpen && isFreshBotState(session.getStateAge())) return live;
+                        const target = nearbyCommandBank(live);
+                        if (!target || !isSafeTaskUpdateState(live, session.getStateAge())) return null;
+                        const sent = target.kind === 'loc'
+                            ? await session.sendInteractLoc(target.loc.x, target.loc.z, target.loc.id, target.opIndex)
+                            : await session.sendInteractNpc(target.npc.index, target.opIndex);
+                        if (!sent.success) throw new Error('Could not open the nearby bank to verify the total.');
+                        opened = true;
+                        return session.waitForCondition(state => state.bank.isOpen && state.inGame && !!state.player, 4_000);
+                    });
+                } finally {
+                    try {
+                        if (sdk && opened && sdk.getState()?.bank.isOpen) {
+                            const result = await new BotActions(sdk).closeBank(2_000);
+                            if (!result.success) throw new Error('Could not close the bank after checking the total.');
+                        }
+                    } finally {
+                        try { await sdk?.disconnect(); }
+                        finally { startingPlanTask = false; }
+                    }
+                }
+            },
             async start(name: ActivityId, skill?: string, bankTarget?: number, options?: ActivityOptions, release?: WorkerRelease,
                 meleeGoal?: MeleeGoal, sharkStockLimit?: number) {
                 if (!client || task || busy || startingPlanTask) throw new Error('The managed client is busy.');
                 if (standaloneUpdate?.stillAssigned) standaloneUpdate.cancelled = true;
                 startingPlanTask = true;
-                try { await startTask(bot, name, { planned: true, skill, bankTarget, sharkStockLimit, meleeGoal, options, release, followAssignment: true }); }
+                try { return await startTask(bot, name, { planned: true, skill, bankTarget, sharkStockLimit, meleeGoal, options, release, followAssignment: true }); }
                 finally { startingPlanTask = false; }
             },
             stop: () => planCommand(bot, 'task/stop', true),

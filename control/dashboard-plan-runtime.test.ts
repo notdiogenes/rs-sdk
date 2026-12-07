@@ -1,14 +1,20 @@
 import { expect, test } from 'bun:test';
+import { Database } from 'bun:sqlite';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import type { BotWorldState } from '../sdk/types';
 import { parseSteps } from './dashboard-plan';
+import { activity, isActivity } from './dashboard-task-catalog';
+import { supplyFinishRules } from './dashboard-supply-finish';
+import { dashboardAudit } from './dashboard-audit';
+import { readDashboardAudit } from './dashboard-audit-report';
 import { createPlanManager, PlanEditConflict, type PlanBackend } from './dashboard-plan-runner';
 import { taskUpdateChannel } from './dashboard-task-update';
 import * as builtInPolicy from './dashboard-worker-policy';
+import type { WorkerRelease } from './dashboard-task-policy-contract';
 
 const bot = 'Scout';
-const originalRelease = { revision: 'runtime-original', value: builtInPolicy };
+const originalRelease: WorkerRelease = { revision: 'runtime-original', value: builtInPolicy };
 const laterRelease = { revision: 'unrelated-code-update', value: builtInPolicy };
 
 async function until(check: () => boolean, waitMs = 8000) {
@@ -36,10 +42,17 @@ function fixture() {
     let manualStops = 0;
     let stopping = false;
     let maskLastTask = false;
+    let target: number | undefined;
 
     function end(extra: Partial<NonNullable<typeof status.lastTask>> = {}) {
         if (!status.task) return;
-        status.lastTask = { name: status.task.name, exitCode: 0, finishedAt: new Date().toISOString(), ...extra };
+        const name = status.task.name;
+        const runId = `run:${started.length}`;
+        const { completion } = extra;
+        const items = completion === 'bank-stock' ? isActivity(name) && activity(name).bankStockIds :
+            completion && [supplyFinishRules[completion].item];
+        const proof = items && { runId, items: [...items], observed: completion === 'bank-stock' ? target! : 0, at: Date.now() };
+        status.lastTask = { name, runId, exitCode: 0, finishedAt: new Date().toISOString(), ...(proof && { proof }), ...extra };
         status.task = null;
     }
 
@@ -69,6 +82,8 @@ function fixture() {
             status.task = { name: task, startedAt: new Date().toISOString(), stopping: false };
             status.lastTask = null;
             maskLastTask = false;
+            target = _target;
+            return `run:${started.length}`;
         },
         stop: () => stop(false),
         async stopForRuntimeMove(runId) {
@@ -220,19 +235,109 @@ test('a verified level finish waits for a safe handoff and saves the observed ba
     } finally { await run.close(); }
 }, 15_000);
 
-test('a repeat level goal can end the plan during an active step', async () => {
+test('an older worker boolean does not finish a step, and an edited level goal still needs a safe handoff', async () => {
+    const run = fixture();
+    run.settings.release = { revision: 'legacy', value: {
+        ...builtInPolicy, evaluateFinish: undefined, evaluateStep: undefined, nextWork: () => null, finished: () => true,
+    } };
+    const steps = (level: number) => parseSteps([{ task: 'pickpocket-men', finish: { type: 'level', skill: 'Thieving', level } }]);
+    run.game.skills = [{ name: 'Thieving', baseLevel: 49, level: 49, experience: 1 }];
+    try {
+        run.manager.start(bot, steps(50));
+        await until(() => run.started.length === 1);
+        const tick = run.game.tick;
+        await until(() => run.game.tick > tick);
+        expect(run.manager.get(bot)).toMatchObject({ index: 0, status: 'running' });
+        const saved = run.manager.get(bot)!;
+        run.manager.update(bot, steps(49), saved.revision);
+        await until(() => run.manager.get(bot)?.evidenceWait === 'Waiting for a safe handoff.');
+        expect(run.manualStops()).toBe(0);
+        run.settings.safe = true;
+        await until(() => run.manager.get(bot)?.status === 'complete');
+        expect(run.manager.get(bot)?.lastFinished).toMatchObject({ observed: 49, finish: { type: 'level', level: 49 }, runId: 'run:1' });
+    } finally { await run.close(); }
+}, 16_000);
+
+test('a repeat level goal waits for the current Agility lap to finish', async () => {
     const run = fixture();
     run.settings.safe = true;
+    Object.assign(run.game.player!, { worldX: 2485, worldZ: 3420, level: 2 });
     try {
-        run.manager.start(bot, parseSteps([{ task: 'pickpocket-men', finish: { type: 'minutes', minutes: 30 } }]),
-            { type: 'level', skill: 'Thieving', level: 80 });
+        run.manager.start(bot, parseSteps([{ task: 'train-agility-gnome', finish: { type: 'minutes', minutes: 30 } }]),
+            { type: 'level', skill: 'Agility', level: 10 });
         await until(() => run.started.length === 1);
-        run.game.skills = [{ name: 'Thieving', baseLevel: 80, level: 80, experience: 1 }];
+        run.game.skills = [{ name: 'Agility', baseLevel: 10, level: 10, experience: 1 }];
+        await until(() => run.manager.get(bot)?.evidenceWait === 'Waiting for a safe handoff.');
+        expect(run.manualStops()).toBe(0);
+        Object.assign(run.game.player!, { worldX: 2484, worldZ: 3435, level: 0 });
         await until(() => run.manager.get(bot)?.status === 'complete');
-        expect(run.manager.get(bot)?.message).toBe('Reached Thieving 80.');
+        expect(run.manager.get(bot)?.message).toBe('Reached Agility 10.');
         expect(run.manualStops()).toBe(1);
     } finally { await run.close(); }
-}, 10_000);
+}, 15_000);
+
+test('replays verified startup checks once after an audit write failure and an empty repeat cycle', async () => {
+    const directory = mkdtempSync(join(process.cwd(), '.plan-outbox-test-'));
+    const audit = dashboardAudit(directory);
+    const reports = new Database(join(directory, 'activity-audit.sqlite'), { readonly: true });
+    const readAudit = (params: Record<string, string>) => readDashboardAudit(reports, Date.now(), new URLSearchParams(params));
+    const game = {
+        tick: 0, inGame: true, player: { worldX: 3222, worldZ: 3222, level: 0 }, skills: [],
+        bank: { isOpen: false, items: [{ id: 385, count: 900 }] },
+        questJournal: { [activity('cooks-assistant').journal!]: 'complete' },
+    } as unknown as BotWorldState;
+    let bankReads = 0;
+    let failAcknowledgement = true;
+    const backend: PlanBackend = {
+        status: () => ({ bot, tasks: [], client: { startedAt: new Date().toISOString(), stopping: false }, task: null }),
+        async prepare() {},
+        async observe() { game.tick++; return game; },
+        bankNearby: () => true,
+        async readBank() {
+            bankReads++;
+            return { ...game, bank: { ...game.bank, isOpen: true, items: [{ ...game.bank.items[0]!, count: 252 }] } };
+        },
+        async start() { throw new Error('Both goals are already met.'); },
+        async stop() {},
+    };
+    const open = () => createPlanManager(directory, async () => backend, undefined, record => {
+        audit.recordPlanFinish(record);
+        if (failAcknowledgement) throw new Error('Simulated lost audit acknowledgement');
+    });
+    let manager = open();
+    try {
+        manager.start(bot, parseSteps([
+            { task: 'fish-sharks-cook', finish: { type: 'bank-stock', quantity: 250 },
+                requirements: [{ type: 'level', skill: 'Fishing', level: 99 }] },
+            { task: 'cooks-assistant', finish: { type: 'complete' } },
+        ]), { type: 'forever' });
+        await until(() => manager.get(bot)?.status === 'blocked');
+        const completed = manager.get(bot)?.lastFinished!;
+        expect(completed).toMatchObject({ stepIndex: 1, observed: 'complete', preflight: true });
+        expect(bankReads).toBe(1);
+
+        manager.close();
+        failAcknowledgement = false;
+        manager = open();
+        manager.restore();
+        manager.resume(bot);
+        await until(() => manager.get(bot)?.status === 'blocked');
+        expect(manager.get(bot)?.lastFinished).toEqual(completed);
+        const report = readAudit({ bot });
+        const runs = report && 'runs' in report ? report.runs ?? [] : [];
+        expect(runs).toMatchObject([{ task: 'cooks-assistant', status: 'plan-check' }, { task: 'fish-sharks-cook', status: 'plan-check' }]);
+        expect(readAudit({ run: runs[1]!.id })).toMatchObject({
+            events: [{ name: 'plan-check', data: { observed: 252, items: [385], stepIndex: 0 } }],
+        });
+        expect(readAudit({ mode: 'insights', bot })).toMatchObject({ sample: { runs: 0 } });
+    } finally {
+        await manager.pause(bot);
+        manager.close();
+        reports.close();
+        audit.close();
+        rmSync(directory, { recursive: true, force: true });
+    }
+}, 12_000);
 
 test('a safe group move re-arms on reassignment and keeps task release and credited time', async () => {
     const run = fixture();
