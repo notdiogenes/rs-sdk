@@ -130,11 +130,11 @@ async function meetScouts(ctx: QuestContext) {
         }
         const current = await stage(ctx);
         if (current >= Stage.MetScouts) return current;
-        // Leaving and re-entering the map square schedules the scout after an interrupted scene.
-        await forestWalk(ctx, [2312, 3216], false);
-        requireEffect(await useLoc(ctx, 'reenter-voyage-tunnel', [2313, 3215, 4006], () => inUndergroundPass(ctx)),
-            'Could not return to the voyage tunnel to retry the scout scene.');
-        await enterIsafdar(ctx);
+        if (approach === 2) break;
+        // Both map squares schedule Idris on entry. Alternate between their clearings.
+        const clearing = position(ctx).worldX < 2304 ? [2312, 3216] as const : [2302, 3211] as const;
+        phase(ctx, 'scouts-retry', 'Moving to restart the scout scene', { clearing });
+        await forestWalk(ctx, clearing, false);
     }
     throw new Error('The elven scout scene did not advance the journal.');
 }
