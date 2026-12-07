@@ -113,7 +113,7 @@ function woodcuttingActivity(task: WoodcuttingTask | 'train-woodcutting'): Activ
         : settings ? `${method} ${settings.label.toLowerCase()} logs` : 'Train Woodcutting and drop logs';
     return {
         label, category: 'Woodcutting', usage: 'repeatable', script: 'train-artisan.ts',
-        trains: ['Woodcutting'], finishModes: ['level'],
+        trains: ['Woodcutting'], finishModes: ['level', 'minutes', 'forever'],
         options: tickManipulationOptions,
         selectors: [{ label: 'Tree', value: settings?.label ?? 'Automatic' }, { label: 'Method', value: method }],
         ...(settings && settings.level > 1 && {
@@ -139,7 +139,7 @@ function fletchingActivity(task: FletchingTask | 'train-fletching'): Activity {
     return {
         label: automatic ? 'Train Fletching' : tree === 'auto' ? 'Train Fletching and drop products' : `${method} ${output}`,
         category: 'Fletching', usage: 'repeatable', script: 'train-artisan.ts',
-        trains: ['Fletching'], finishModes: ['level'],
+        trains: ['Fletching'], finishModes: ['level', 'minutes', 'forever'],
         options: tickManipulationOptions,
         selectors: [{ label: 'Logs', value: logs }, { label: 'Product', value: result }, { label: 'Method', value: method }],
         ...(minimum > 1 && { requirements: [level('Fletching', minimum)], minimumFinishLevel: minimum + 1 }),
@@ -279,7 +279,7 @@ export const activityCatalog = {
     ...fletchingActivities,
     'train-crafting': {
         label: 'Train Crafting', category: 'Crafting', usage: 'repeatable', script: 'train-artisan.ts',
-        trains: ['Crafting'], finishModes: ['level'],
+        trains: ['Crafting'], finishModes: ['level', 'minutes', 'forever'],
     },
     'train-agility-gnome': {
         label: 'Train Agility at Gnome Stronghold', category: 'Agility', usage: 'repeatable', script: 'train-agility-gnome.ts',

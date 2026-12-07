@@ -22,13 +22,14 @@ reportTaskActivity(`Connect to the game for ${skill} training`);
 const result = await runScript(withTaskUpdateCheckpoints(async (ctx, checkpoint) => {
     await ctx.sdk.waitForReady();
     const trainer = createArtisanTrainer(ctx, { checkpoint });
-    // Fleet Desk owns the selected level and stops the child when live skill data reaches it.
+    // Fleet Desk monitors the finish condition for planned runs.
+    const targetLevel = process.env.RS_PLANNED === '1' ? Infinity : 99;
     switch (skill) {
-        case 'Woodcutting': return trainer.trainWoodcutting(99, { ...woodcuttingSelection(task), tickManipulation });
+        case 'Woodcutting': return trainer.trainWoodcutting(targetLevel, { ...woodcuttingSelection(task), tickManipulation });
         case 'Fletching':
             if (task !== 'train-fletching' && !isFletchingTask(task)) throw new Error('Choose a supported Fletching activity.');
-            return trainer.trainFletching(99, { ...fletchingSelection(task), tickManipulation });
-        case 'Crafting': return trainer.trainCrafting(99);
+            return trainer.trainFletching(targetLevel, { ...fletchingSelection(task), tickManipulation });
+        case 'Crafting': return trainer.trainCrafting(targetLevel);
         default: throw new Error('Unknown artisan training skill.');
     }
 }), { printState: false });
