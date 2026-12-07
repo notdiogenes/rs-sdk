@@ -123,6 +123,30 @@ test('Fletching exposes valid log, product and method combinations with product 
     expect(() => parseSteps([{ task, finish: { ...finish, level: 85 } }])).toThrow('Fletching 86 or higher');
 });
 
+test.each([
+    ['chop-yew-drop', 'train-woodcutting-drop', 'Woodcutting', 60],
+    ['fletch-yew-shortbow-drop', 'fletch-auto-auto-drop', 'Fletching', 65],
+] as const)('%s preserves opt-in tick manipulation from the catalog through worker launch', (task, prerequisite, skill, minimum) => {
+    const finish = { type: 'level', skill, level: minimum + 1 } as const;
+    const state = world(15, 20);
+    const skillState = { name: skill, baseLevel: minimum - 1, level: minimum - 1, experience: 0 };
+    state.skills.push(skillState);
+    expect(planCatalog.find(entry => entry.id === task)?.options).toContainEqual({
+        id: 'tickManipulation', type: 'checkbox', label: 'Use tick manipulation when chopping',
+    });
+    const [step] = parseSteps([{ task, finish, options: { tickManipulation: true } }]);
+    const prep = nextWork(step!, state);
+    expect(prep).toMatchObject({ task: prerequisite, options: { tickManipulation: true } });
+    expect(builtInPolicy.taskEnvironment(skill, undefined, prep?.options).RS_ACTIVITY_TICK_MANIPULATION).toBe('1');
+    skillState.baseLevel = minimum;
+    const direct = nextWork(step!, state);
+    expect(direct).toMatchObject({ task, inserted: false, options: { tickManipulation: true } });
+    expect(builtInPolicy.taskEnvironment(skill, undefined, direct?.options).RS_ACTIVITY_TICK_MANIPULATION).toBe('1');
+    const [unchecked] = parseSteps([{ task, finish, options: { tickManipulation: false } }]);
+    expect(unchecked?.options).toBeUndefined();
+    expect(builtInPolicy.taskEnvironment(skill, undefined, unchecked?.options).RS_ACTIVITY_TICK_MANIPULATION).toBe('');
+});
+
 test('a Paladin activity uses Knights up to 70 Thieving and then targets Paladins', () => {
     const [step] = parseSteps([{ task: 'pickpocket-paladins', finish: { type: 'minutes', minutes: 45 } }]);
     expect(nextWork(step!, world(69, 50))?.task).toBe('pickpocket-knights');

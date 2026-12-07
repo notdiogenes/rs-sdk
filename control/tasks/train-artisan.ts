@@ -13,6 +13,7 @@ if (!isActivity(task) || activity(task).script !== 'train-artisan.ts') {
 
 const [skill] = activity(task).trains ?? [];
 const requestedSkill = process.env.RS_ACTIVITY_SKILL;
+const tickManipulation = process.env.RS_ACTIVITY_TICK_MANIPULATION === '1';
 if (requestedSkill && requestedSkill !== skill) {
     throw new Error(`${activity(task).label} cannot train ${requestedSkill}.`);
 }
@@ -24,10 +25,10 @@ const result = await runScript(withTaskUpdateCheckpoints(async (ctx, checkpoint)
     // Fleet Desk monitors the finish condition for planned runs.
     const targetLevel = process.env.RS_PLANNED === '1' ? Infinity : 99;
     switch (skill) {
-        case 'Woodcutting': return trainer.trainWoodcutting(targetLevel, woodcuttingSelection(task));
+        case 'Woodcutting': return trainer.trainWoodcutting(targetLevel, { ...woodcuttingSelection(task), tickManipulation });
         case 'Fletching':
             if (task !== 'train-fletching' && !isFletchingTask(task)) throw new Error('Choose a supported Fletching activity.');
-            return trainer.trainFletching(targetLevel, fletchingSelection(task));
+            return trainer.trainFletching(targetLevel, { ...fletchingSelection(task), tickManipulation });
         case 'Crafting': return trainer.trainCrafting(targetLevel);
         default: throw new Error('Unknown artisan training skill.');
     }

@@ -1,9 +1,11 @@
 import { auditEvent } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import type { NearbyLoc, NearbyPlayer } from '../../sdk/types';
+import { minimumFletchingLevel } from '../fletching-selection';
 import { gnomeWoodcuttingBank, groveDistance, groveRadius, rankWoodcuttingGroves, woodcuttingTrees, type WoodcuttingSelection,
     type WoodcuttingTree, type WoodcuttingMode } from '../woodcutting-routes';
-import { changeFloor, makeQuestBankSpace, questPhase, travel, type QuestContext } from './quests/shared';
+import { changeFloor, makeQuestBankSpace, prepareQuestStep, questPhase, travel, type QuestContext } from './quests/shared';
+import { findTickChopLog, tickChopInterval, woodcuttingTickChop, type TickChopRecipe } from './woodcutting-tick-chop';
 
 const defaultTrees = ['normal', 'oak', 'willow'] as const;
 const cuttingAnimations = new Set([867, 869, 871, 873, 875, 877, 879]);
@@ -11,6 +13,8 @@ const isChopping = (animation?: number) => animation !== undefined && cuttingAni
 const tile = (player: { worldX: number; worldZ: number }) => ({ x: player.worldX, z: player.worldZ });
 const locKey = (loc: NearbyLoc) => `${loc.x}:${loc.z}`;
 export type WoodcuttingGrove = ReturnType<typeof rankWoodcuttingGroves>[number];
+type ChopMiss = { message?: string; felled: boolean };
+type HarvestOptions = { onFull?: (site: WoodcuttingGrove) => Promise<void>; tickManipulation?: true | TickChopRecipe };
 
 const recheckTicks = 3;
 const blockedGroveTicks = 15;
@@ -81,6 +85,10 @@ export async function trainWoodcuttingAtGroves(ctx: QuestContext, selection: Woo
     const logs = new Set<number>((requested === 'auto' ? defaultTrees : [requested]).map(tree => woodcuttingTrees[tree].log));
     const level = () => sdk.getSkill('Woodcutting')?.baseLevel ?? 1;
     const full = () => sdk.getInventory().length >= 28;
+    const keepEquipment = selection.tickManipulation ? /^(?:coins|.* axe|knife)$/i : /^(?:coins|.* axe)$/i;
+    const reserve = 2;
+    const amountToUnload = (id: number) => sdk.getInventory().filter(item => item.id === id).length -
+        (selection.tickManipulation && findTickChopLog(sdk)?.logId === id ? reserve : 0);
 
     async function unload(site: WoodcuttingGrove) {
         if (mode === 'bank') {
@@ -92,10 +100,13 @@ export async function trainWoodcuttingAtGroves(ctx: QuestContext, selection: Woo
                 for (const id of carried) {
                     const item = sdk.getInventory().find(item => item.id === id);
                     if (!item) continue;
-                    const deposit = await bot.depositItem(item);
+                    const amount = amountToUnload(id);
+                    if (amount <= 0) continue;
+                    const deposit = await bot.depositItem(item, selection.tickManipulation ? amount : -1);
                     if (!deposit.success) throw new Error(deposit.message);
                 }
-                if (full()) await makeQuestBankSpace(ctx, 1, /^(?:coins|.* axe)$/i);
+                if (full()) await makeQuestBankSpace(ctx, 1, keepEquipment,
+                    item => selection.tickManipulation === true && findTickChopLog(sdk)?.logId === item.id);
             } finally {
                 if (sdk.isBankOpen()) await bot.closeBank();
             }
@@ -106,7 +117,9 @@ export async function trainWoodcuttingAtGroves(ctx: QuestContext, selection: Woo
         for (const id of logs) {
             const item = sdk.getInventory().find(item => item.id === id);
             if (!item) continue;
-            const dropped = await bot.dropItem(item);
+            const amount = amountToUnload(id);
+            if (amount <= 0) continue;
+            const dropped = await bot.dropItem(item, selection.tickManipulation ? amount : 'all');
             if (!dropped.success) throw new Error(dropped.message);
         }
         if (full()) throw new Error('The backpack is full and has no logs from the selected Woodcutting trees to drop.');
@@ -121,12 +134,25 @@ export async function trainWoodcuttingAtGroves(ctx: QuestContext, selection: Woo
             : requested;
         const next = requested === 'auto' && defaultTrees.find(tree => woodcuttingTrees[tree].level > level());
         const goal = next ? Math.min(targetLevel, woodcuttingTrees[next].level) : targetLevel;
-        await workAtWoodcuttingGroves(ctx, tree, mode, () => level() >= goal, checkpoint, unload);
+        const minimum = minimumFletchingLevel({ tree, product: 'auto', mode });
+        const needsSetupLogs = () => selection.tickManipulation === true && (sdk.getSkill('Fletching')?.level ?? 1) < minimum && !findTickChopLog(sdk);
+        if (needsSetupLogs()) {
+            questPhase('woodcutting-tick-setup', 'Gather normal logs for tick manipulation');
+            if (sdk.getInventory().length > 28 - reserve) {
+                await prepareQuestStep(ctx, { bank: 'nearest', slots: reserve, keep: keepEquipment });
+            }
+            const supplied = () => level() >= goal || sdk.getInventory().filter(item => item.id === woodcuttingTrees.normal.log).length >= reserve;
+            await workAtWoodcuttingGroves(ctx, 'normal', 'drop', supplied, checkpoint);
+        }
+        await workAtWoodcuttingGroves(ctx, tree, mode, () => level() >= goal || needsSetupLogs(), checkpoint, {
+            onFull: unload,
+            tickManipulation: selection.tickManipulation ? true : undefined,
+        });
     }
 }
 
 export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: WoodcuttingTree, mode: WoodcuttingMode,
-    until: () => boolean, checkpoint: () => Promise<void>, onFull?: (site: WoodcuttingGrove) => Promise<void>) {
+    until: () => boolean, checkpoint: () => Promise<void>, { onFull, tickManipulation }: HarvestOptions = {}) {
     const { sdk, bot } = ctx;
     const settings = woodcuttingTrees[tree];
     const treeIds: readonly number[] = settings.locs;
@@ -135,6 +161,7 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
     const full = () => sdk.getInventory().length >= 28;
     const life = sdk.getState()?.player?.lifeId;
     const done = () => until() || (!onFull && full());
+    const tickChop = tickManipulation ? woodcuttingTickChop(sdk, tickManipulation === true ? undefined : tickManipulation) : undefined;
 
     function current() {
         throwIfExecutionAborted();
@@ -145,21 +172,71 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
         return { ...state, player: state.player };
     }
 
-    async function chop(tree: NearbyLoc) {
+    const stumpAt = (state: ReturnType<typeof current>, tree: NearbyLoc) =>
+        state.nearbyLocs.some(loc => stumpIds.includes(loc.id) && loc.x === tree.x && loc.z === tree.z);
+
+    async function chopWithTickManipulation(tree: NearbyLoc): Promise<boolean> {
+        if (!tickChop) return false;
+        const unavailable = (error: unknown) => {
+            current();
+            auditEvent('setback', 'woodcutting-tick-manipulation-unavailable', { tree: { x: tree.x, z: tree.z }, message: String(error) });
+        };
+        const prepared = await tickChop.prepare().catch(unavailable);
+        if (!prepared) return false;
+        let previousXp = xp();
+        let nextSwing = current().tick;
+        let lastActive = nextSwing;
+        auditEvent('decision', 'woodcutting-tick-manipulation', { tree: { x: tree.x, z: tree.z }, log: prepared.logId });
+        while (!done() && !full()) {
+            const state = current();
+            if (stumpAt(state, tree)) return true;
+            if (treeDistance(tile(state.player), tree, settings.size) > 1) return false;
+            const experience = xp();
+            if (experience > previousXp) {
+                previousXp = experience;
+                lastActive = state.tick;
+                await checkpoint();
+            }
+            if (isChopping(state.player.animId)) lastActive = state.tick;
+            if (state.tick - lastActive >= 24) return false;
+            if (state.tick >= nextSwing) {
+                const swing = await tickChop.swing(tree, prepared).catch(unavailable);
+                if (!swing) return stumpAt(current(), tree);
+                nextSwing = Math.max(state.tick, swing.dispatchTick) + tickChopInterval;
+            }
+            await sdk.waitForCondition(next => next.tick > state.tick, 5000);
+        }
+        return true;
+    }
+
+    async function chop(tree: NearbyLoc): Promise<ChopMiss | undefined> {
         await bot.dismissBlockingUI();
         const start = current();
         const before = xp();
-        const action = await sdk.sendInteractLoc(tree.x, tree.z, tree.id, 1);
-        if (!action.success) return { message: action.message, felled: false };
-        let lastActive = start.tick;
+        const sendChop = () => sdk.sendInteractLoc(tree.x, tree.z, tree.id, 1);
         let nearest = treeDistance(tile(start.player), tree, settings.size);
+        let tryTickChop = !!tickChop;
+        if (tryTickChop && nearest <= 1) {
+            tryTickChop = false;
+            if (await chopWithTickManipulation(tree)) return;
+        }
+        const action = await sendChop();
+        if (!action.success) return { message: action.message, felled: false };
+        let lastActive = current().tick;
         while (xp() <= before) {
             await sdk.waitForTicks(1);
             const state = current();
             if (xp() > before) break;
             const distance = treeDistance(tile(state.player), tree, settings.size);
-            if (distance <= 1 && state.nearbyLocs.some(loc => stumpIds.includes(loc.id) && loc.x === tree.x && loc.z === tree.z)) {
+            if (distance <= 1 && stumpAt(state, tree)) {
                 return { message: 'The tree was felled before a log was gained.', felled: true };
+            }
+            if (tryTickChop && distance <= 1 && isChopping(state.player.animId)) {
+                tryTickChop = false;
+                if (await chopWithTickManipulation(tree)) return;
+                const restarted = await sendChop();
+                if (!restarted.success) return { message: restarted.message, felled: false };
+                lastActive = current().tick;
             }
             // Magic trees can take many swings. Keep the action running while
             // the player is approaching the target or visibly chopping.

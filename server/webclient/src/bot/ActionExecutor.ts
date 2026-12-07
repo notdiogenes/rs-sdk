@@ -535,6 +535,7 @@ export function formatAction(action: BotAction): string {
         case 'interactPlayer': return `Interact player #${action.playerIndex} opt ${action.optionIndex}`;
         case 'talkToNpc': return `Talk to NPC #${action.npcIndex}`;
         case 'interactLoc': return `Interact loc ${action.locId} at (${action.x}, ${action.z})`;
+        case 'woodcuttingSwing': return `Chop loc ${action.locId} at (${action.x}, ${action.z}) with Fletching setup`;
         case 'useInventoryItem': return `Use inv slot ${action.slot} opt ${action.optionIndex}`;
         case 'dropItem': return `Drop slot ${action.slot}`;
         case 'pickupItem': return `Pickup item ${action.itemId} at (${action.x}, ${action.z})`;

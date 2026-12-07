@@ -193,13 +193,14 @@ export function nextWork(saved: Step, state: BotWorldState, elapsedMs = 0): Work
         met: req => met(req, state), sources,
     })?.source.work;
     if (!prerequisite) throw new Error('These quest or level requirements cannot be resolved.');
-    if (prerequisite.task === 'train-woodcutting' && activity(step.task).category === 'Woodcutting' &&
+    let task = prerequisite.task;
+    if (task === 'train-woodcutting' && activity(step.task).category === 'Woodcutting' &&
         woodcuttingSelection(step.task).mode === 'drop') {
-        return { ...prerequisite, task: 'train-woodcutting-drop' };
+        task = 'train-woodcutting-drop';
     }
-    if (prerequisite.task === 'train-fletching' && isFletchingTask(step.task) && fletchingSelection(step.task).mode === 'drop') {
-        return { ...prerequisite, task: 'fletch-auto-auto-drop' };
+    if (task === 'train-fletching' && isFletchingTask(step.task) && fletchingSelection(step.task).mode === 'drop') {
+        task = 'fletch-auto-auto-drop';
     }
-    const options = activityOptionsFor(prerequisite.task, step.options);
-    return options ? { ...prerequisite, options } : prerequisite;
+    const options = activityOptionsFor(task, step.options);
+    return { ...prerequisite, task, ...(options && { options }) };
 }

@@ -14,6 +14,7 @@ import type {
     BotWorldState,
     BotAction,
     NpcAppearanceAttack,
+    WoodcuttingSwingAction,
     ActionResult,
     SkillState,
     InventoryItem,
@@ -1165,6 +1166,11 @@ export class BotSDK {
     /** Interact with a location (tree, rock, door, etc). */
     async sendInteractLoc(x: number, z: number, locId: number, option: number = 1): Promise<ActionResult> {
         return this.sendAction({ type: 'interactLoc', x, z, locId, optionIndex: option, reason: 'SDK' });
+    }
+
+    /** Dispatch a Woodcutting swing and its Fletching setup and cancellation together in the client. */
+    async sendWoodcuttingSwing(swing: Omit<WoodcuttingSwingAction, 'type' | 'reason'>): Promise<ActionResult> {
+        return this.sendAction({ ...swing, type: 'woodcuttingSwing', reason: 'SDK' });
     }
 
     /** Interact with an NPC by index and option. */

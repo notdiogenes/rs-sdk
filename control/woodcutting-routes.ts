@@ -11,7 +11,7 @@ export const woodcuttingTrees = {
 
 export type WoodcuttingTree = keyof typeof woodcuttingTrees;
 export type WoodcuttingMode = 'bank' | 'drop';
-export type WoodcuttingSelection = { tree: WoodcuttingTree | 'auto'; mode: WoodcuttingMode };
+export type WoodcuttingSelection = { tree: WoodcuttingTree | 'auto'; mode: WoodcuttingMode; tickManipulation?: boolean };
 export type WoodcuttingTask = `chop-${WoodcuttingTree}-${WoodcuttingMode}` | 'train-woodcutting-drop';
 type Grove = { trees: number; grove: NamedTile; bank: NamedTile & { stairs?: Tile } };
 

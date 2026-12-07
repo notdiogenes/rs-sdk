@@ -13,6 +13,7 @@ export function taskEnvironment(skill?: string, bankTarget?: number, options?: A
         RS_ACTIVITY_SKILL: skill ?? '',
         RS_ACTIVITY_BANK_TARGET: bankTarget === undefined ? '' : String(bankTarget),
         RS_ACTIVITY_PICKPOCKET_BANKING: options?.banking ? '1' : '',
+        RS_ACTIVITY_TICK_MANIPULATION: options?.tickManipulation ? '1' : '',
         RS_ACTIVITY_ARRAV_PARTNER: options?.arravPartner ?? '',
         RS_ACTIVITY_ARRAV_BLACK_ARM: options?.arravBlackArm ? '1' : '',
     };
