@@ -877,16 +877,16 @@
           "log": "registock2-attempt-1.log",
           "revision": "c5af954c26233a94adbbe211438b41aac2345552",
           "startedUtc": "2026-12-07T11:39:54.992Z",
-          "phase": "regicide-voyage",
-          "lastStage": 11,
+          "phase": "regicide-iorwerth-letter",
+          "lastStage": 13,
           "elapsedSeconds": null,
           "latestState": {
-            "tick": 5525,
+            "tick": 7103,
             "player": {
-              "x": 2494,
-              "z": 9716,
+              "x": 2226,
+              "z": 3182,
               "plane": 0,
-              "hp": 74,
+              "hp": 48,
               "inCombat": false
             },
             "questPoints": 9,
@@ -1185,6 +1185,152 @@
                 "modal": -1,
                 "dialog": false
               }
+            },
+            {
+              "kind": "check",
+              "name": "upass-unicorn-cage-pipe",
+              "id": 3237,
+              "observed": true,
+              "elapsedMs": 5996,
+              "after": {
+                "tick": 5996,
+                "player": {
+                  "x": 2387,
+                  "z": 9605,
+                  "plane": 0,
+                  "hp": 57,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-exit-voyage-tunnel",
+              "id": 4007,
+              "observed": true,
+              "elapsedMs": 417,
+              "after": {
+                "tick": 6263,
+                "player": {
+                  "x": 2312,
+                  "z": 3216,
+                  "plane": 0,
+                  "hp": 60,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "milestone",
+              "name": "combat-defeat-observed",
+              "tick": 6378
+            },
+            {
+              "kind": "milestone",
+              "name": "combat-defeat-observed",
+              "tick": 6404
+            },
+            {
+              "kind": "check",
+              "name": "regicide-pick-up-item",
+              "id": 3226,
+              "observed": true,
+              "elapsedMs": 1979,
+              "after": {
+                "tick": 6409,
+                "player": {
+                  "x": 2240,
+                  "z": 3162,
+                  "plane": 0,
+                  "hp": 61,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-cook-rabbit",
+              "id": 2732,
+              "item": 3226,
+              "observed": true,
+              "elapsedMs": 1590,
+              "after": {
+                "tick": 6518,
+                "player": {
+                  "x": 2195,
+                  "z": 3254,
+                  "plane": 0,
+                  "hp": 62,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-give-rabbit",
+              "id": 3228,
+              "observed": true,
+              "elapsedMs": 4400,
+              "after": {
+                "tick": 6734,
+                "player": {
+                  "x": 2183,
+                  "z": 3183,
+                  "plane": 0,
+                  "hp": 54,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-launch-quest-barrel",
+              "id": 3976,
+              "item": 3219,
+              "observed": true,
+              "elapsedMs": 12420,
+              "after": {
+                "tick": 6769,
+                "player": {
+                  "x": 2314,
+                  "z": 4550,
+                  "plane": 0,
+                  "hp": 54,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-journal-handoff",
+              "expected": 12,
+              "observed": 12,
+              "tick": 6787
+            },
+            {
+              "kind": "check",
+              "name": "regicide-journal-handoff",
+              "expected": 13,
+              "observed": 13,
+              "tick": 7016
             }
           ],
           "exitCode": null,
@@ -1193,15 +1339,15 @@
           "alreadyCompleteObserved": false,
           "failure": null,
           "latestInventoryObservation": {
-            "tick": 5514,
+            "tick": 7081,
             "counts": {
+              "179": 1,
               "590": 1,
               "841": 1,
-              "882": 15,
+              "882": 14,
               "952": 1,
-              "954": 3,
-              "2446": 1,
-              "3219": 1
+              "954": 2,
+              "2446": 1
             }
           }
         }
@@ -1335,12 +1481,12 @@
           "lastStage": 2,
           "elapsedSeconds": null,
           "latestState": {
-            "tick": 5524,
+            "tick": 7102,
             "player": {
-              "x": 2569,
-              "z": 3383,
+              "x": 2571,
+              "z": 3384,
               "plane": 0,
-              "hp": 90,
+              "hp": 86,
               "inCombat": false
             },
             "questPoints": 9,
@@ -1621,7 +1767,7 @@
           "alreadyCompleteObserved": false,
           "failure": null,
           "latestInventoryObservation": {
-            "tick": 5515,
+            "tick": 7081,
             "counts": {
               "179": 3,
               "590": 1,
@@ -1629,7 +1775,7 @@
               "882": 15,
               "952": 1,
               "954": 3,
-              "995": 1875
+              "995": 2754
             }
           },
           "latestMarketCoinGain": {
@@ -2497,16 +2643,16 @@
           "log": "regipacked2-attempt-1.log",
           "revision": "754a38f6f3040b797905358de2f4e9dde57359e8",
           "startedUtc": "2026-12-07T11:38:00.706Z",
-          "phase": "upass-trap-grid",
-          "lastStage": 11,
+          "phase": "regicide-iorwerth-letter",
+          "lastStage": 13,
           "elapsedSeconds": null,
           "latestState": {
-            "tick": 5528,
+            "tick": 7103,
             "player": {
-              "x": 2467,
-              "z": 9677,
+              "x": 2356,
+              "z": 3290,
               "plane": 0,
-              "hp": 84,
+              "hp": 76,
               "inCombat": false
             },
             "questPoints": 9,
@@ -2805,6 +2951,152 @@
                 "modal": -1,
                 "dialog": false
               }
+            },
+            {
+              "kind": "check",
+              "name": "upass-unicorn-cage-pipe",
+              "id": 3237,
+              "observed": true,
+              "elapsedMs": 6006,
+              "after": {
+                "tick": 5717,
+                "player": {
+                  "x": 2387,
+                  "z": 9605,
+                  "plane": 0,
+                  "hp": 62,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-exit-voyage-tunnel",
+              "id": 4007,
+              "observed": true,
+              "elapsedMs": 413,
+              "after": {
+                "tick": 5984,
+                "player": {
+                  "x": 2312,
+                  "z": 3216,
+                  "plane": 0,
+                  "hp": 65,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "milestone",
+              "name": "combat-defeat-observed",
+              "tick": 6098
+            },
+            {
+              "kind": "milestone",
+              "name": "combat-defeat-observed",
+              "tick": 6120
+            },
+            {
+              "kind": "check",
+              "name": "regicide-pick-up-item",
+              "id": 3226,
+              "observed": true,
+              "elapsedMs": 1588,
+              "after": {
+                "tick": 6124,
+                "player": {
+                  "x": 2245,
+                  "z": 3160,
+                  "plane": 0,
+                  "hp": 66,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-cook-rabbit",
+              "id": 2732,
+              "item": 3226,
+              "observed": true,
+              "elapsedMs": 1599,
+              "after": {
+                "tick": 6240,
+                "player": {
+                  "x": 2195,
+                  "z": 3254,
+                  "plane": 0,
+                  "hp": 67,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-give-rabbit",
+              "id": 3228,
+              "observed": true,
+              "elapsedMs": 4021,
+              "after": {
+                "tick": 6444,
+                "player": {
+                  "x": 2183,
+                  "z": 3181,
+                  "plane": 0,
+                  "hp": 69,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-launch-quest-barrel",
+              "id": 3976,
+              "item": 3219,
+              "observed": true,
+              "elapsedMs": 12413,
+              "after": {
+                "tick": 6479,
+                "player": {
+                  "x": 2314,
+                  "z": 4550,
+                  "plane": 0,
+                  "hp": 69,
+                  "inCombat": false
+                },
+                "questPoints": 9,
+                "modal": -1,
+                "dialog": false
+              }
+            },
+            {
+              "kind": "check",
+              "name": "regicide-journal-handoff",
+              "expected": 12,
+              "observed": 12,
+              "tick": 6498
+            },
+            {
+              "kind": "check",
+              "name": "regicide-journal-handoff",
+              "expected": 13,
+              "observed": 13,
+              "tick": 6727
             }
           ],
           "exitCode": null,
@@ -2813,14 +3105,14 @@
           "alreadyCompleteObserved": false,
           "failure": null,
           "latestInventoryObservation": {
-            "tick": 5517,
+            "tick": 7080,
             "counts": {
               "590": 1,
+              "841": 1,
               "882": 14,
               "952": 1,
               "954": 2,
-              "2446": 2,
-              "3219": 1
+              "2446": 2
             }
           }
         }
@@ -5456,16 +5748,16 @@
             "log": "registock4.log",
             "revision": "c5af954c26233a94adbbe211438b41aac2345552",
             "startedUtc": "2026-12-07T11:47:52.372Z",
-            "phase": "regicide-voyage",
+            "phase": "regicide-scouts",
             "lastStage": 2,
-            "elapsedSeconds": null,
+            "elapsedSeconds": 814.032,
             "latestState": {
-              "tick": 1088,
+              "tick": 2049,
               "player": {
-                "x": 2587,
-                "z": 3310,
+                "x": 2312,
+                "z": 3216,
                 "plane": 0,
-                "hp": 95,
+                "hp": 73,
                 "inCombat": false
               },
               "questPoints": 9,
@@ -5528,6 +5820,457 @@
                 "expected": 2,
                 "observed": 2,
                 "tick": 1063
+              },
+              {
+                "kind": "check",
+                "name": "upass-unicorn-cage-pipe",
+                "id": 3237,
+                "observed": true,
+                "elapsedMs": 5996,
+                "after": {
+                  "tick": 1650,
+                  "player": {
+                    "x": 2387,
+                    "z": 9605,
+                    "plane": 0,
+                    "hp": 70,
+                    "inCombat": false
+                  },
+                  "questPoints": 9,
+                  "modal": -1,
+                  "dialog": false
+                }
+              },
+              {
+                "kind": "check",
+                "name": "regicide-exit-voyage-tunnel",
+                "id": 4007,
+                "observed": true,
+                "elapsedMs": 427,
+                "after": {
+                  "tick": 1917,
+                  "player": {
+                    "x": 2312,
+                    "z": 3216,
+                    "plane": 0,
+                    "hp": 73,
+                    "inCombat": false
+                  },
+                  "questPoints": 9,
+                  "modal": -1,
+                  "dialog": false
+                }
+              },
+              {
+                "kind": "setback",
+                "name": "regicide-reenter-voyage-tunnel",
+                "id": 4006,
+                "observed": false,
+                "elapsedMs": 8032,
+                "after": {
+                  "tick": 2049,
+                  "player": {
+                    "x": 2312,
+                    "z": 3216,
+                    "plane": 0,
+                    "hp": 73,
+                    "inCombat": false
+                  },
+                  "questPoints": 9,
+                  "modal": -1,
+                  "dialog": false
+                }
+              },
+              {
+                "kind": "failure",
+                "name": "script-finish",
+                "outcome": "failed",
+                "message": "Could not return to the voyage tunnel to retry the scout scene.",
+                "elapsedMs": 813866
+              }
+            ],
+            "exitCode": 1,
+            "finishedUtc": "2026-12-07T12:01:26.404Z",
+            "completionObserved": false,
+            "alreadyCompleteObserved": false,
+            "failure": "Could not return to the voyage tunnel to retry the scout scene.",
+            "latestInventoryObservation": {
+              "tick": 2035,
+              "counts": {
+                "590": 1,
+                "882": 149,
+                "952": 1,
+                "954": 2,
+                "2446": 2
+              }
+            },
+            "finalState": {
+              "tick": 2049,
+              "revision": 2452,
+              "player": {
+                "x": 2312,
+                "z": 3216,
+                "plane": 0,
+                "hp": 73,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 41,
+              "questPoints": 9,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 756613,
+                  "level": 95
+                },
+                {
+                  "name": "Defence",
+                  "xp": 534888,
+                  "level": 90
+                },
+                {
+                  "name": "Strength",
+                  "xp": 756613,
+                  "level": 95
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 756613,
+                  "level": 95
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 93971,
+                  "level": 65
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 534888,
+                  "level": 90
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 133230,
+                  "level": 70
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 10847,
+                  "level": 35
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 66193,
+                  "level": 60
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 534963,
+                  "level": 90
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 378302,
+                  "level": 85
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 1333,
+                  "name": "Rune scimitar",
+                  "count": 1
+                },
+                {
+                  "id": 954,
+                  "name": "Rope",
+                  "count": 1
+                },
+                {
+                  "id": 954,
+                  "name": "Rope",
+                  "count": 1
+                },
+                {
+                  "id": 952,
+                  "name": "Spade",
+                  "count": 1
+                },
+                {
+                  "id": 590,
+                  "name": "Tinderbox",
+                  "count": 1
+                },
+                {
+                  "id": 2446,
+                  "name": "Antipoison(4)",
+                  "count": 1
+                },
+                {
+                  "id": 2446,
+                  "name": "Antipoison(4)",
+                  "count": 1
+                },
+                {
+                  "id": 1759,
+                  "name": "Ball of wool",
+                  "count": 1
+                },
+                {
+                  "id": 1759,
+                  "name": "Ball of wool",
+                  "count": 1
+                },
+                {
+                  "id": 1759,
+                  "name": "Ball of wool",
+                  "count": 1
+                },
+                {
+                  "id": 1759,
+                  "name": "Ball of wool",
+                  "count": 1
+                },
+                {
+                  "id": 385,
+                  "name": "Shark",
+                  "count": 1
+                },
+                {
+                  "id": 385,
+                  "name": "Shark",
+                  "count": 1
+                },
+                {
+                  "id": 385,
+                  "name": "Shark",
+                  "count": 1
+                },
+                {
+                  "id": 385,
+                  "name": "Shark",
+                  "count": 1
+                },
+                {
+                  "id": 385,
+                  "name": "Shark",
+                  "count": 1
+                },
+                {
+                  "id": 385,
+                  "name": "Shark",
+                  "count": 1
+                },
+                {
+                  "id": 385,
+                  "name": "Shark",
+                  "count": 1
+                },
+                {
+                  "id": 385,
+                  "name": "Shark",
+                  "count": 1
+                },
+                {
+                  "id": 385,
+                  "name": "Shark",
+                  "count": 1
+                },
+                {
+                  "id": 385,
+                  "name": "Shark",
+                  "count": 1
+                },
+                {
+                  "id": 882,
+                  "name": "Bronze arrow",
+                  "count": 149
+                },
+                {
+                  "id": 3206,
+                  "name": "King's message",
+                  "count": 1
+                },
+                {
+                  "id": 1201,
+                  "name": "Rune kiteshield",
+                  "count": 1
+                },
+                {
+                  "id": 960,
+                  "name": "Plank",
+                  "count": 1
+                }
+              ],
+              "equipment": [
+                {
+                  "id": 1163,
+                  "name": "Rune full helm"
+                },
+                {
+                  "id": 841,
+                  "name": "Shortbow"
+                },
+                {
+                  "id": 1113,
+                  "name": "Rune chainbody"
+                },
+                {
+                  "id": 1079,
+                  "name": "Rune platelegs"
+                },
+                {
+                  "id": 1059,
+                  "name": "Leather gloves"
+                }
+              ],
+              "journal": [
+                [
+                  "7352",
+                  "complete"
+                ],
+                [
+                  "7372",
+                  "complete"
+                ],
+                [
+                  "8576",
+                  "in-progress"
+                ],
+                [
+                  "9927",
+                  "complete"
+                ]
+              ]
+            }
+          },
+          {
+            "log": "registock4-attempt-1.log",
+            "revision": "4736056f2345ed6c0b9a1e81179de5ae2eeb6061",
+            "startedUtc": "2026-12-07T12:03:14.564Z",
+            "phase": "regicide-iorwerth",
+            "lastStage": 3,
+            "elapsedSeconds": null,
+            "latestState": {
+              "tick": 2660,
+              "player": {
+                "x": 2197,
+                "z": 3240,
+                "plane": 0,
+                "hp": 80,
+                "inCombat": false
+              },
+              "questPoints": 9,
+              "modal": -1,
+              "dialog": false
+            },
+            "handoffs": [
+              {
+                "kind": "check",
+                "name": "quest-journal-available",
+                "expected": "available",
+                "component": 8576,
+                "status": "in-progress",
+                "outcome": "complete",
+                "after": {
+                  "tick": 2325,
+                  "player": {
+                    "x": 2312,
+                    "z": 3216,
+                    "plane": 0,
+                    "hp": 76,
+                    "inCombat": false
+                  },
+                  "questPoints": 9,
+                  "modal": -1,
+                  "dialog": false
+                }
+              },
+              {
+                "kind": "check",
+                "name": "quest-journal-available",
+                "expected": "available",
+                "component": 9927,
+                "status": "complete",
+                "outcome": "complete",
+                "after": {
+                  "tick": 2325,
+                  "player": {
+                    "x": 2312,
+                    "z": 3216,
+                    "plane": 0,
+                    "hp": 76,
+                    "inCombat": false
+                  },
+                  "questPoints": 9,
+                  "modal": -1,
+                  "dialog": false
+                }
+              },
+              {
+                "kind": "phase",
+                "name": "regicide-scouts-retry",
+                "clearing": [
+                  2302,
+                  3211
+                ]
+              },
+              {
+                "kind": "check",
+                "name": "regicide-journal-handoff",
+                "expected": 3,
+                "observed": 3,
+                "tick": 2512
               }
             ],
             "exitCode": null,
@@ -5536,13 +6279,12 @@
             "alreadyCompleteObserved": false,
             "failure": null,
             "latestInventoryObservation": {
-              "tick": 1074,
+              "tick": 2627,
               "counts": {
                 "590": 1,
-                "841": 1,
-                "882": 150,
+                "882": 149,
                 "952": 1,
-                "954": 3,
+                "954": 2,
                 "2446": 2
               }
             }
@@ -5668,16 +6410,16 @@
             "lastStage": 2,
             "elapsedSeconds": null,
             "latestState": {
-              "tick": 1081,
+              "tick": 2661,
               "player": {
-                "x": 2614,
-                "z": 3294,
+                "x": 2623,
+                "z": 3335,
                 "plane": 0,
                 "hp": 99,
                 "inCombat": false
               },
               "questPoints": 9,
-              "modal": 3824,
+              "modal": -1,
               "dialog": false
             },
             "handoffs": [
@@ -5749,6 +6491,96 @@
                 "id": 1759,
                 "bought": 4,
                 "outstanding": 0
+              },
+              {
+                "kind": "check",
+                "name": "regicide-pick-up-item",
+                "id": 179,
+                "observed": true,
+                "elapsedMs": 1207,
+                "after": {
+                  "tick": 1213,
+                  "player": {
+                    "x": 2467,
+                    "z": 3177,
+                    "plane": 0,
+                    "hp": 99,
+                    "inCombat": false
+                  },
+                  "questPoints": 9,
+                  "modal": -1,
+                  "dialog": false
+                }
+              },
+              {
+                "kind": "check",
+                "name": "regicide-pick-up-item",
+                "id": 179,
+                "observed": true,
+                "elapsedMs": 750,
+                "after": {
+                  "tick": 1315,
+                  "player": {
+                    "x": 2467,
+                    "z": 3177,
+                    "plane": 0,
+                    "hp": 99,
+                    "inCombat": false
+                  },
+                  "questPoints": 9,
+                  "modal": -1,
+                  "dialog": false
+                }
+              },
+              {
+                "kind": "check",
+                "name": "regicide-pick-up-item",
+                "id": 179,
+                "observed": true,
+                "elapsedMs": 788,
+                "after": {
+                  "tick": 1417,
+                  "player": {
+                    "x": 2467,
+                    "z": 3177,
+                    "plane": 0,
+                    "hp": 99,
+                    "inCombat": false
+                  },
+                  "questPoints": 9,
+                  "modal": -1,
+                  "dialog": false
+                }
+              },
+              {
+                "kind": "milestone",
+                "name": "quest-coins-earned",
+                "carried": 85,
+                "target": 83
+              },
+              {
+                "kind": "check",
+                "name": "upass-supply-purchase",
+                "id": 841,
+                "obtained": 1,
+                "quantity": 1,
+                "outstanding": 0,
+                "message": "Bought Shortbow x1"
+              },
+              {
+                "kind": "milestone",
+                "name": "quest-coins-earned",
+                "carried": 19,
+                "target": 17
+              },
+              {
+                "kind": "check",
+                "name": "upass-supply-purchase",
+                "id": 882,
+                "obtained": 15,
+                "quantity": 15,
+                "outstanding": 0,
+                "message": "Bought Bronze arrow x15"
               }
             ],
             "exitCode": null,
@@ -5757,9 +6589,12 @@
             "alreadyCompleteObserved": false,
             "failure": null,
             "latestInventoryObservation": {
-              "tick": 1053,
+              "tick": 2617,
               "counts": {
-                "995": 9
+                "179": 3,
+                "841": 1,
+                "882": 15,
+                "995": 4
               }
             }
           }
@@ -6073,16 +6908,16 @@
             "log": "regipacked4.log",
             "revision": "c5af954c26233a94adbbe211438b41aac2345552",
             "startedUtc": "2026-12-07T11:48:17.375Z",
-            "phase": "regicide-commission",
-            "lastStage": 1,
+            "phase": "regicide-tracker-pendant",
+            "lastStage": 5,
             "elapsedSeconds": null,
             "latestState": {
-              "tick": 1090,
+              "tick": 2663,
               "player": {
-                "x": 2592,
-                "z": 3298,
+                "x": 2197,
+                "z": 3239,
                 "plane": 0,
-                "hp": 95,
+                "hp": 54,
                 "inCombat": false
               },
               "questPoints": 9,
@@ -6138,6 +6973,74 @@
                 "expected": 1,
                 "observed": 1,
                 "tick": 1055
+              },
+              {
+                "kind": "check",
+                "name": "regicide-journal-handoff",
+                "expected": 2,
+                "observed": 2,
+                "tick": 1146
+              },
+              {
+                "kind": "check",
+                "name": "upass-unicorn-cage-pipe",
+                "id": 3237,
+                "observed": true,
+                "elapsedMs": 5980,
+                "after": {
+                  "tick": 1818,
+                  "player": {
+                    "x": 2387,
+                    "z": 9605,
+                    "plane": 0,
+                    "hp": 69,
+                    "inCombat": false
+                  },
+                  "questPoints": 9,
+                  "modal": -1,
+                  "dialog": false
+                }
+              },
+              {
+                "kind": "check",
+                "name": "regicide-exit-voyage-tunnel",
+                "id": 4007,
+                "observed": true,
+                "elapsedMs": 401,
+                "after": {
+                  "tick": 2086,
+                  "player": {
+                    "x": 2312,
+                    "z": 3216,
+                    "plane": 0,
+                    "hp": 72,
+                    "inCombat": false
+                  },
+                  "questPoints": 9,
+                  "modal": -1,
+                  "dialog": false
+                }
+              },
+              {
+                "kind": "check",
+                "name": "regicide-journal-handoff",
+                "expected": 3,
+                "observed": 3,
+                "tick": 2142
+              },
+              {
+                "kind": "check",
+                "name": "regicide-journal-handoff",
+                "expected": 4,
+                "observed": 4,
+                "tick": 2366
+              },
+              {
+                "kind": "check",
+                "name": "regicide-journal-handoff",
+                "expected": 5,
+                "observed": 5,
+                "tick": 2514
               }
             ],
             "exitCode": null,
@@ -6146,13 +7049,12 @@
             "alreadyCompleteObserved": false,
             "failure": null,
             "latestInventoryObservation": {
-              "tick": 1086,
+              "tick": 2650,
               "counts": {
                 "590": 1,
-                "841": 1,
-                "882": 150,
+                "882": 149,
                 "952": 1,
-                "954": 3,
+                "954": 2,
                 "2446": 2
               }
             }
@@ -6478,6 +7380,65 @@
           }
         ],
         "status": "expected-prerequisite-block"
+      }
+    ],
+    "worldAutosaves": [
+      {
+        "tick": 1500,
+        "files": [
+          {
+            "account": "regiempty4",
+            "version": 10,
+            "size": 1748,
+            "sha256": "800a799e1bba20d65f6f395936bbdd1d2ae305e044f5fb0e6e6f3bbbd513a947",
+            "location": [
+              2562,
+              3260,
+              0
+            ],
+            "hp": 99,
+            "regicideVarp": 2
+          },
+          {
+            "account": "regipacked4",
+            "version": 10,
+            "size": 1793,
+            "sha256": "e8ad44a6d00583f866402d8fa93cd396b5030e656f26920655618ee9fe09f880",
+            "location": [
+              2434,
+              9720,
+              0
+            ],
+            "hp": 95,
+            "regicideVarp": 2
+          },
+          {
+            "account": "registart4",
+            "version": 10,
+            "size": 1707,
+            "sha256": "e9ab3c3646d803a8265196db8a48cb1ad2040f06f077581e57b08930f7f1b640",
+            "location": [
+              2615,
+              3332,
+              0
+            ],
+            "hp": 10,
+            "regicideVarp": 0
+          },
+          {
+            "account": "registock4",
+            "version": 10,
+            "size": 1792,
+            "sha256": "e5ffce75e9cdb13e09a71654495d47bb32d6e9e866fca759d41c807e18119390",
+            "location": [
+              2453,
+              9677,
+              0
+            ],
+            "hp": 95,
+            "regicideVarp": 2
+          }
+        ]
       }
     ]
   },
@@ -7851,12 +8812,109 @@
           "regicideVarp": 11
         }
       ]
+    },
+    {
+      "tick": 6000,
+      "files": [
+        {
+          "account": "regiempty2",
+          "version": 10,
+          "size": 1840,
+          "sha256": "6dc46780b845e44be74f6a0dee7faade8a4bc8f851484cc1ed3bd26c53f7368e",
+          "location": [
+            2571,
+            3384,
+            0
+          ],
+          "hp": 92,
+          "regicideVarp": 2
+        },
+        {
+          "account": "regipacked2",
+          "version": 10,
+          "size": 1890,
+          "sha256": "16d0cc25c827cdb0395217fa1b65424560552043713a16df07a4dc50a07ba572",
+          "location": [
+            2302,
+            3211,
+            0
+          ],
+          "hp": 65,
+          "regicideVarp": 11
+        },
+        {
+          "account": "registart2",
+          "version": 10,
+          "size": 1773,
+          "sha256": "efd7a7480d049dea4c1585195d735b601c01b211b5fb3c4b384c0f043897454b",
+          "location": [
+            2615,
+            3332,
+            0
+          ],
+          "hp": 10,
+          "regicideVarp": 0
+        },
+        {
+          "account": "registock2",
+          "version": 10,
+          "size": 1889,
+          "sha256": "56ddbb169b1384f7f42b827a5d8416869d5f43a73449d01dbda0571b99108354",
+          "location": [
+            2419,
+            9605,
+            0
+          ],
+          "hp": 57,
+          "regicideVarp": 11
+        }
+      ]
     }
   ],
   "checks": {
     "originalQuestTests": "158 pass, 0 fail",
     "typecheck": "passed",
     "typecheckWebclient": "passed",
-    "patchedQuestTests": "158 pass, 0 fail"
+    "patchedQuestTests": "158 pass, 0 fail",
+    "patchedFullCheck": {
+      "exitCode": 1,
+      "summary": [
+        "(fail) restarts the Fleet Desk web listener while the Unix supervisor keeps recording the same run [2.40ms]",
+        "(fail) reloads a committed Fleet Desk presentation while the same audit writer keeps a run active [76.24ms]",
+        "(fail) (unnamed) [5000.12ms]",
+        "(fail) (unnamed) [5005.92ms]",
+        "(fail) restarts the Fleet Desk web listener while the Unix supervisor keeps recording the same run [2.40ms]",
+        "(fail) reloads a committed Fleet Desk presentation while the same audit writer keeps a run active [76.24ms]",
+        "(fail) (unnamed) [5000.12ms]",
+        "(fail) (unnamed) [5005.92ms]",
+        " 796 pass",
+        " 4 fail"
+      ]
+    },
+    "isolatedReruns": {
+      "action-encoding": {
+        "exitCode": 0,
+        "summary": [
+          " 12 pass",
+          " 0 fail"
+        ]
+      },
+      "cycles": {
+        "exitCode": 0,
+        "summary": [
+          " 3 pass",
+          " 0 fail"
+        ]
+      },
+      "dashboard-audit": {
+        "exitCode": 1,
+        "summary": [
+          "(fail) restarts the Fleet Desk web listener while the Unix supervisor keeps recording the same run [3.03ms]",
+          "(fail) reloads a committed Fleet Desk presentation while the same audit writer keeps a run active [71.18ms]",
+          " 12 pass",
+          " 2 fail"
+        ]
+      }
+    }
   }
 }
