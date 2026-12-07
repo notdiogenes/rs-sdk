@@ -10,7 +10,7 @@ import {
 } from './regicide-supplies';
 import { changeFloor, continueDialog, journalText, prepareQuestStep, readQuest, travel, waitForQuestJournal, walk, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitFight } from './toolkit-quest';
-import { at, exactWalk, held, makeRoom, position, recoverHealth, requireEffect, travelOutOfWestArdougne, waitForEffect, worn } from './underground-pass-route';
+import { at, exactWalk, food, held, makeRoom, position, recoverHealth, requireEffect, travelOutOfWestArdougne, waitForEffect, worn } from './underground-pass-route';
 import { equip, meleeWeapon } from './underground-pass-supplies';
 
 export const journal = 8576;
@@ -165,7 +165,10 @@ async function enterTyrasCamp(ctx: QuestContext, current: Stage) {
         const weapon = meleeWeapon(ctx);
         requireEffect(weapon, 'Regicide needs a usable melee weapon for the Tyras Guard.');
         await equip(ctx, weapon.id);
-        await recoverHealth(ctx, Math.min(position(ctx).maxHp, 35), { waitForRegeneration: true });
+        const maxHp = position(ctx).maxHp;
+        const retreatAt = Math.min(34, maxHp - 8);
+        requireEffect(ctx.sdk.findInventoryItem(food), 'Regicide needs food before challenging the Tyras Guard.');
+        await recoverHealth(ctx, Math.min(maxHp, retreatAt + 15), { waitForRegeneration: true });
         while (current === Stage.FollowTracks) {
             const findGuard = () => ctx.sdk.getNearbyNpcs().find(npc => npc.id === 1203 && npc.hp !== 0 && npc.reachable !== false);
             if (!findGuard()) {
@@ -174,7 +177,13 @@ async function enterTyrasCamp(ctx: QuestContext, current: Stage) {
             }
             if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx, [], 40);
             const guard = findGuard();
-            if (guard) await withQuestProtection(ctx, ['protect_from_melee'], () => toolkitFight(ctx, guard, undefined, { persistent: true }));
+            if (guard) await withQuestProtection(ctx, ['protect_from_melee'], () => toolkitFight(ctx, guard, undefined, {
+                meals: food, persistent: true,
+                survival: { healAt: Math.min(maxHp - 3, retreatAt + 15), retreatAt, retreat: async () => {
+                    phase(ctx, 'guard-retreat', 'Leaving the Tyras Guard to recover');
+                    await exactWalk(ctx, [2202, 3181]);
+                } },
+            }));
             await ctx.sdk.waitForTicks(3);
             current = await stage(ctx);
             if (current === Stage.FollowTracks) {

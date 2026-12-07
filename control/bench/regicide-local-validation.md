@@ -1,0 +1,16 @@
+# Regicide local validation
+
+The [Regicide controller](../tasks/quests/regicide.ts) was exercised with the TypeScript Lite runner, Bun 1.3.14, and a local members world on game revision 289 at the default 400 ms tick. The engine and maps came from [e71c652](https://github.com/notdiogenes/rs-sdk/commit/e71c65218c430c857cc6cfdd85bda5d87243187f). The two journal-start fixtures had Plague City, Biohazard, and Underground Pass complete. [Quest development guide](../../docs/agents/quest-development.md)
+
+| Local fixture | Start | Observed result |
+| --- | --- | --- |
+| `regifull` | Untouched Regicide journal, stocked bank and backpack, Ardougne | The first controller stopped when client state stopped arriving. The resumed controller confirmed the courier at tick 1108 and the commission at tick 1192. It crossed the drawbridge, descended the first well, and reached the lower cavern at tick 2214. |
+| `regiempty` | Untouched Regicide journal, empty bank, backpack, and equipment, zero coins, Ardougne | Confirmed the courier and commission, earned coins, and bought four balls of wool. The first supply run reached a path search failure on the way to Jiminua. The replay picked up three doses of antipoison item `179` at `(2467, 3177)`, including two respawns. |
+| `regipipe` | Commissioned, at the Underground Pass temple doors | The first attempt opened the temple doors. The replay approached the repaired well from `(2010, 4711, 1)`, landed at `(2343, 9622, 0)`, exited at `(2312, 3216, 0)`, then confirmed the scouts, Lord Iorwerth, and the tracker in the journal. |
+| `regipits` | Met scouts, at a pit landing at `(2354, 9656, 0)` | The climb arrived at `(2267, 3201, 0)` after the controller's state observation timed out. |
+| `regicheck` | Commissioned, at the Isafdar entrance | Confirmed the scout, pendant, and footprints handoffs. A resumed controller engaged Tyras's guard and observed hits and XP. The controller stopped on a state update timeout during combat, and the account was later observed at the respawn tile. |
+| `registill` | Received the book, at the Rimmington still with tar, coal, and later quest items | Consumed nine coal, closed the still, observed item `3221`, and assembled item `3219` from the stocked components. |
+| `regicat` | Received the book, outside the catapult with a prepared barrel and cooked rabbit | The first launch observed a temporary staging tile before the journal advanced. The replay observed the guard accept the rabbit, the scene move to `(2314, 4550, 0)`, and journal stage 12 at tick 88 after returning to Isafdar. Lord Iorwerth's letter advanced the journal to stage 13 at tick 317. |
+| `regireturn` | Received Lord Iorwerth's letter, outside Ardougne Castle | Completed Arianwyn's dialogue and the handoff to King Lathas. The journal was complete, quest points increased from 9 to 12, and the controller exited 0. A second invocation exited 0 with the same quest points. |
+
+The local quest suite passed 158 tests. The root and webclient typechecks passed. The broader `bun run check` reported Fleet Desk runtime test failures and was interrupted during host contention. The stocked and empty-bank runs still need completion from their untouched journals. Fleet Desk verification remains pending. [Quest controller](../tasks/quests/regicide.ts) · [Quest tests](../tasks/quests/regicide.test.ts)
