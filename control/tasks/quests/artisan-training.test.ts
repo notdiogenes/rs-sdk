@@ -66,6 +66,7 @@ function trainingFixture(skill: string, initial: number, gainsNeeded: number, st
         if (index < 0) throw new Error('Tried to consume an empty inventory slot');
         inventory.splice(index, 1);
     }
+    const bankItems = () => Object.entries(bank).map(([id, count]) => ({ id: Number(id), count, name: names[Number(id)] }));
 
     const ctx = {
         sdk: {
@@ -75,8 +76,8 @@ function trainingFixture(skill: string, initial: number, gainsNeeded: number, st
                 baseLevel: name === skill ? initial + Number(gains >= gainsNeeded) : 1,
                 experience: name === skill ? gains : 0,
             }),
-            getState: () => ({ player: { ...player } }),
-            getBankItems: () => Object.entries(bank).map(([id, count]) => ({ id: Number(id), count, name: names[Number(id)] })),
+            getState: () => ({ player: { ...player }, bank: { isOpen: open, items: bankItems() } }),
+            getBankItems: bankItems,
             isBankOpen: () => open,
             scanNearbyLocs: async () => [
                 { id: 2646, name: 'Flax', x: 2743, z: 3444, distance: 1, optionsWithIndex: [{ text: 'Pick', opIndex: 1 }] },
@@ -363,5 +364,30 @@ test('Crafting reports a blocked deposit from its preparation phase before spinn
         .rejects.toThrow('Crafting preparation for Flax: partial deposit');
 
     expect(run.firstSpin()).toBeUndefined();
+    expect(run.ctx.sdk.isBankOpen()).toBe(false);
+});
+
+test('a banked Fletching goal skips tool preparation and credits the final partial load', async () => {
+    const method = { tree: 'maple', product: 'shortbow', mode: 'bank' } as const;
+    const product = { label: 'Maple Short Bow', item: 64, log: 1517 };
+    const ready = trainingFixture('Fletching', 55, 10, [], { 64: 250 }, product);
+    await createArtisanTrainer(ready.ctx).trainFletching(Infinity, method, 250);
+    expect(ready.withdrawn).toEqual([]);
+    expect(ready.deposits).toEqual([]);
+    const bank = { 64: 248, 1517: 12 };
+    const run = trainingFixture('Fletching', 55, 10, [946], bank, product);
+    await createArtisanTrainer(run.ctx).trainFletching(Infinity, method, 250);
+    expect(run.deposits).toEqual([64, 64]);
+    expect(bank[64]).toBe(250);
+    expect(run.ctx.sdk.isBankOpen()).toBe(false);
+});
+
+test('fixed-method Crafting counts only the selected output and banks the final partial load', async () => {
+    const bank = { 1759: 500, 1777: 249, 1779: 10 };
+    const run = trainingFixture('Crafting', 10, 10, [], bank);
+    await createArtisanTrainer(run.ctx).trainStandaloneCrafting(Infinity, 'spin-flax-bank', 250);
+    expect(run.deposits).toEqual([1777]);
+    expect(bank[1777]).toBe(250);
+    expect(bank[1759]).toBe(500);
     expect(run.ctx.sdk.isBankOpen()).toBe(false);
 });

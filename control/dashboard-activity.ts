@@ -12,7 +12,7 @@ export type ControllerStatus = {
         agentRun?: boolean;
         recovery?: { since: string; resumeAt: number };
     } | null;
-    lastTask?: { name: string; exitCode: number; finishedAt: string; completion?: 'essence-exhausted' | 'bank-stock' | 'shark-stock-low';
+    lastTask?: { name: string; exitCode: number; finishedAt: string; completion?: import('./dashboard-supply-finish').SupplyFinishType | 'bank-stock';
         proof?: TaskCompletionProof; updateId?: string; agentRun?: boolean } | null;
 };
 

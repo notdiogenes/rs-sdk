@@ -3,12 +3,13 @@ import { Database } from 'bun:sqlite';
 import { join } from 'node:path';
 import type { BotWorldState } from '../sdk/types';
 import type { ControllerStatus } from './dashboard-activity';
-import { finishConditionOf, finished, matchedFinish, nextWork, parsePlanRepeat, PlanConfigurationConflict,
+import { finishConditionOf, finished, matchedFinish, nextWork, observedFinish, parsePlanRepeat, PlanConfigurationConflict,
     type ActivityRoutine, type PlanRepeat, type RoutineLink, type Step, type Work } from './dashboard-plan';
 import { activity, finishContract, type ActivityId, type ActivityOptions, type FinishCondition } from './dashboard-task-catalog';
 import type { DashboardWorkerUpdates, WorkerRelease } from './dashboard-task-policy-contract';
 import type { ActiveTaskUpdate } from './dashboard-task-update';
 import type { MeleeGoal } from './melee-training';
+import { isSupplyFinishType, supplyFinishLimit, supplyFinishRules } from './dashboard-supply-finish';
 
 export type Plan = {
     bot: string;
@@ -30,6 +31,7 @@ export type Plan = {
 
 export type PlanFinishRecord = {
     task: ActivityId; finish: FinishCondition; stepIndex: number; planRevision: string; runId?: string;
+    bot?: string; preflight?: true;
     observed?: number | string | Record<string, number>; items?: readonly number[]; source?: string; at: number;
 };
 
@@ -126,23 +128,17 @@ function verifiedCompletion(work: Work, status: ControllerStatus, runId?: string
                 if (proof.observed < condition.quantity || expected && (proof.items || work.finish.version) &&
                     (expected.length !== proof.items?.length || !expected.every(item => proof.items?.includes(item)))) return;
             }
-            if (condition.type === 'shark-stock-low' && (proof.observed > condition.quantity ||
-                proof.items?.length !== 1 || proof.items[0] !== 385)) return;
-            if (condition.type === 'essence-exhausted' && proof.observed !== 0) return;
+            if (condition.type !== 'bank-stock') {
+                const rule = supplyFinishRules[condition.type];
+                if (proof.observed > supplyFinishLimit(condition) || (proof.items || 'quantity' in rule) &&
+                    (proof.items?.length !== 1 || proof.items[0] !== rule.item)) return;
+            }
         }
         return condition;
     }
     if (exit.completion === 'essence-exhausted' && !work.inserted && work.task === 'craft-body-runes' && work.options?.finishOnEssenceExhausted) {
         return { type: 'essence-exhausted' } as const;
     }
-}
-
-function worldFinishObserved(condition: FinishCondition, state: BotWorldState, elapsedMs: number) {
-    if (condition.type === 'minutes') return Math.floor(elapsedMs / 60_000);
-    if (condition.type === 'level') return state.skills.find(skill => skill.name === condition.skill)?.baseLevel;
-    if (condition.type === 'melee-levels') return Object.fromEntries(state.skills.flatMap(skill =>
-        Object.hasOwn(condition.levels, skill.name) ? [[skill.name, skill.baseLevel]] : []));
-    if (condition.type === 'complete') return 'complete';
 }
 
 function repeatGoalReached(plan: Plan, state: BotWorldState) {
@@ -267,11 +263,16 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         Object.assign(plan, revised);
     }
 
-    function advance(plan: Plan, condition?: FinishCondition, evidence?: Pick<PlanFinishRecord, 'observed' | 'items' | 'runId' | 'at'>) {
+    function auditFinish(record?: PlanFinishRecord) {
+        if (!record || (!record.runId && !record.preflight)) return;
+        try { reportFinish?.(record); } catch (error) { console.error('Could not audit a completed plan step.', error); }
+    }
+
+    function advance(plan: Plan, condition?: FinishCondition, evidence?: Pick<PlanFinishRecord, 'observed' | 'items' | 'runId' | 'at' | 'preflight'>) {
         const completed = plan.steps[plan.index];
         const rule = condition && finishContract.conditions[condition.type];
         const record = completed && {
-            task: completed.task, finish: condition ?? completed.finish, stepIndex: plan.index, planRevision: plan.revision,
+            bot: plan.bot, task: completed.task, finish: condition ?? completed.finish, stepIndex: plan.index, planRevision: plan.revision,
             source: rule && 'evidence' in rule ? rule.evidence : undefined,
             at: Date.now(), ...evidence,
         };
@@ -290,9 +291,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         plan.evidenceWait = undefined;
         plan.lastFinished = record;
         saveRevision(plan);
-        if (record?.runId && reportFinish) {
-            try { reportFinish(record); } catch (error) { console.error('Could not audit a completed plan step.', error); }
-        }
+        auditFinish(record);
     }
 
     function advanceOnExit(plan: Plan, work: Work, status: ControllerStatus, runId?: string) {
@@ -576,7 +575,9 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                     nextLaunch = undefined;
                     const requested = { task: step.task, finish: step.finish, inserted: false };
                     const condition = matchedFinish(requested, state, plan.elapsedMs);
-                    advance(plan, condition, condition && { at: Date.now(), observed: worldFinishObserved(condition, state, plan.elapsedMs) });
+                    advance(plan, condition, condition && {
+                        at: Date.now(), preflight: true, observed: observedFinish(condition, requested, state, plan.elapsedMs),
+                    });
                     continue;
                 }
                 setEvidenceWait(plan);
@@ -659,7 +660,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                         if (!replacement) {
                             const requested = { task: revised.task, finish: revised.finish, inserted: false };
                             const condition = matchedFinish(requested, state, plan.elapsedMs);
-                            advance(plan, condition, condition && { at: now, observed: worldFinishObserved(condition, state, plan.elapsedMs),
+                            advance(plan, condition, condition && { at: now, observed: observedFinish(condition, requested, state, plan.elapsedMs),
                                 ...(work.task === revised.task && { runId }) });
                             break;
                         }
@@ -699,7 +700,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                     }
                     if (done && (done.type !== 'complete' || !status.task) &&
                         (!work.finish.version || !status.task || !backend.safeForUpdate || backend.safeForUpdate())) {
-                        if (!work.inserted) advance(plan, done, { at: now, runId, observed: worldFinishObserved(done, state, plan.elapsedMs) });
+                        if (!work.inserted) advance(plan, done, { at: now, runId, observed: observedFinish(done, work, state, plan.elapsedMs) });
                         break;
                     }
                     if (status.task && !missingFinishSince) setEvidenceWait(plan, done ? 'Waiting for a safe handoff.' : undefined);
@@ -719,6 +720,14 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                         if (advanceOnExit(plan, work, status, runId)) break;
                         if (exit?.name === work.task && exit.exitCode !== 0) {
                             throw new Error(`${(release?.value.activity ?? activity)(work.task).label} exited with code ${exit.exitCode}.`);
+                        }
+                        if (exit?.name === work.task && exit.exitCode === 0) {
+                            if (exit.completion && isSupplyFinishType(exit.completion) && !finishConditionOf(work.finish, exit.completion)) {
+                                throw new Error(`${supplyFinishRules[exit.completion].supply} depleted before the selected finish condition.`);
+                            }
+                            if (work.task === 'smelt-mithril-falador' && !finishConditionOf(work.finish, 'bank-stock')) {
+                                throw new Error('Mithril smelting used the available ore and coal before the selected finish condition.');
+                            }
                         }
                         endedAt ||= now;
                         setEvidenceWait(plan, 'Waiting for the activity to report verified completion.');
@@ -944,6 +953,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
 
     function restore(manualControlEnabled?: (bot: string) => boolean) {
         for (const plan of list()) {
+            auditFinish(plan.lastFinished);
             if (!jobs.has(plan.bot.toLowerCase())) syncRoutine(plan);
             if (plan.status !== 'running' || jobs.has(plan.bot.toLowerCase())) continue;
             if (manualControlEnabled?.(plan.bot)) {

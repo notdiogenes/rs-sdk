@@ -3285,6 +3285,7 @@
     }
 
     const levelKind = type => type === 'melee-levels' ? 'level' : type;
+    const finishDraftValues = new WeakMap();
     const meleeStyleFor = step => step.options?.meleeStyle ?? [step.finish, ...step.finish.anyOf ?? []]
         .find(rule => rule.type === 'melee-levels')?.style ?? 'Balanced';
 
@@ -3369,9 +3370,14 @@
             return true;
         });
         const alternateModes = available.filter(type => type !== 'forever');
+        const values = finishDraftValues.get(step) ?? new Map();
+        finishDraftValues.set(step, values);
         const selectRule = (position, type) => {
-            rules[position] = defaultFinish(meta, type);
+            const previous = rules[position];
+            if (previous.type) values.set(previous.type, structuredClone(previous));
+            rules[position] = values.has(type) ? structuredClone(values.get(type)) : defaultFinish(meta, type);
             if (type === 'level' && ranged) rules[position].skill = 'Ranged';
+            if (type === 'level' && !ranged && !meta.trains.includes(rules[position].skill)) rules[position] = defaultFinish(meta, type);
             saveFinishRules(step, rules, ranged);
             renderPlan(index, 'finish-' + position);
         };
@@ -3437,6 +3443,7 @@
                 row.append(node('p', 'Checks Rune essence in the bank and backpack after restocking.', 'plan-quantity-hint'));
             }
             if (position) fields.append(planButton('Remove', () => {
+                if (rule.type) values.set(rule.type, structuredClone(rule));
                 rules.splice(position, 1);
                 save();
                 renderPlan(index, 'finish-' + (position - 1));

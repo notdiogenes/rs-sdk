@@ -10,6 +10,7 @@ import { dashboardRoster } from './dashboard-roster';
 import { dashboardRuntimeGroups } from './dashboard-runtime-groups';
 import { dashboardSessions } from './dashboard-session';
 import { planCatalog } from './dashboard-task-catalog';
+import { supplyFinishObservation } from './dashboard-supply-finish';
 import { handleWorkerRequest, type DashboardWorkerApiRuntime } from './dashboard-worker-api';
 import * as builtInPolicy from './dashboard-worker-policy';
 import { botCredentials } from './hosted-bot';
@@ -125,9 +126,13 @@ test('a fixed-tree banking step supports a bank target alongside time and tick m
 
 test('Fletching exposes valid log, product and method combinations with product prerequisites', () => {
     const entries = planCatalog.filter(entry => entry.category === 'Fletching');
-    for (const entry of entries) expect(entry.finishModes).toEqual(['level', 'minutes', 'forever']);
+    for (const entry of entries) {
+        const fixedBanking = entry.id.endsWith('-bank') && !entry.id.includes('-auto-');
+        expect(entry.finishModes).toEqual(['level', 'minutes', ...(fixedBanking ? ['bank-stock'] as const : []), 'forever']);
+    }
     const magic = entries.find(entry => entry.id === 'fletch-magic-longbow-bank');
     expect(magic?.selectors.map(selector => selector.value)).toEqual(['Magic', 'Unstrung longbows', 'Fletch and bank']);
+    expect(magic?.bankStockIds).toEqual([70]);
     expect(entries.find(entry => entry.id === 'fletch-normal-shafts-drop')?.selectors.map(selector => selector.value))
         .toEqual(['Normal', 'Arrow shafts', 'Fletch and drop']);
     expect(entries.filter(entry => entry.selectors[1]?.value === 'Arrow shafts').map(entry => entry.selectors[0]?.value))
@@ -326,17 +331,53 @@ test('Shield of Arrav preserves a named partner and gang through plan parsing an
     expect(() => parseSteps([{ task: 'witchs-potion', finish, options: { arravPartner: 'A Partner' } }])).toThrow('unavailable');
 });
 
-test('accepts bank totals for mining in banking mode and requires a bar target for mithril smelting', () => {
+test('accepts bank totals for banking methods and preserves mithril bar targets', () => {
     const finish = { type: 'bank-stock', quantity: 6000 } as const;
     expect(parseSteps([{ task: 'mine-coal-bank', finish }])[0]?.finish).toEqual(finish);
     expect(() => parseSteps([{ task: 'mine-coal-power', finish }])).toThrow('valid finish condition');
     expect(() => parseSteps([{ task: 'mine-iron-bank', finish: { ...finish, quantity: 0 } }])).toThrow('valid finish condition');
     const task = 'smelt-mithril-falador';
-    expect(planCatalog.find(entry => entry.id === task)?.stockTargetItem).toBe('mithril bars');
+    expect(planCatalog.find(entry => entry.id === task)?.bankStockItem).toBe('mithril bars');
     const [step] = parseSteps([{ task, finish }]);
     expect(nextWork(step!, world(1, 10))).toMatchObject({ task, finish, inserted: false });
-    expect(() => parseSteps([{ task, finish: { type: 'forever' } }])).toThrow('target of 1–100,000 mithril bars');
-    expect(() => parseSteps([{ task, finish: { ...finish, quantity: 0 } }])).toThrow('target of 1–100,000 mithril bars');
+    expect(parseSteps([{ task, finish: { type: 'forever' } }])[0]?.finish.type).toBe('forever');
+    expect(() => parseSteps([{ task, finish: { ...finish, quantity: 0 } }])).toThrow('valid finish condition');
+    expect(parseSteps([{ task: 'spin-flax-bank', finish }])[0]?.finish).toEqual(finish);
+    expect(planCatalog.find(entry => entry.id === 'spin-wool-bank')?.bankStockIds).toEqual([1759]);
+    expect(planCatalog.find(entry => entry.id === 'spin-flax-bank')?.bankStockIds).toEqual([1777]);
+    expect(() => parseSteps([{ task: 'train-crafting', finish }])).toThrow('valid finish condition');
+});
+
+test('new timer finishes wait for an Agility lap, a Law rune bank return, or a deposited smelting batch', () => {
+    const finish = { type: 'minutes', minutes: 1, version: 1 } as const;
+    const state = world(50, 50);
+    state.inventory = [];
+    const check = (task: 'train-agility-gnome' | 'craft-law-runes' | 'smelt-mithril-falador') => {
+        const [step] = parseSteps([{ task, finish }]);
+        return finished({ task, finish: step!.finish, inserted: false }, state, 60_000);
+    };
+    Object.assign(state.player!, { worldX: 2485, worldZ: 3420, level: 2 });
+    expect(check('train-agility-gnome')).toBe(false);
+    Object.assign(state.player!, { worldX: 2484, worldZ: 3435, level: 0 });
+    expect(check('train-agility-gnome')).toBe(true);
+    expect(check('craft-law-runes')).toBe(false);
+    Object.assign(state.player!, { worldX: 3092, worldZ: 3243 });
+    expect(check('craft-law-runes')).toBe(true);
+    Object.assign(state.player!, { worldX: 3012, worldZ: 3355 });
+    state.inventory = [{ id: 2359, count: 1 } as BotWorldState['inventory'][number]];
+    expect(check('smelt-mithril-falador')).toBe(false);
+    state.inventory = [];
+    expect(check('smelt-mithril-falador')).toBe(true);
+});
+
+test('supply finish proof requires counts from every declared location and the selected threshold', () => {
+    const essence = { kind: 'milestone', name: 'runecraft-essence-exhausted', bankEssence: 0, essence: 0 };
+    expect(supplyFinishObservation('essence-exhausted', essence)).toEqual({ observed: 0, items: [1436] });
+    expect(supplyFinishObservation('essence-exhausted', { ...essence, bankEssence: undefined })).toBeUndefined();
+    const sharks = { kind: 'milestone', name: 'pickpocket-shark-stock-low', banked: 2, carried: 1, limit: 3 };
+    expect(supplyFinishObservation('shark-stock-low', sharks, 3)).toEqual({ observed: 3, items: [385] });
+    expect(supplyFinishObservation('shark-stock-low', sharks, 2)).toBeUndefined();
+    expect(supplyFinishObservation('shark-stock-low', { ...sharks, carried: 2 }, 3)).toBeUndefined();
 });
 
 test('the public catalog offers exactly the finish conditions accepted for each activity', () => {

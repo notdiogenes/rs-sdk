@@ -6,6 +6,7 @@ import { bankLocations } from '../bank-locations';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { meleeEquipmentUpgrades } from '../melee-equipment';
 import { meleeFood } from '../melee-food';
+import { meleeSkills, meleeStylePreference, meleeTrainingStyle, parseMeleeGoal, type MeleeGoal } from '../melee-training';
 import { planDruidSpawn, trackChaosDruidRespawns, type DruidPrediction } from './chaos-druid-respawns';
 import { tileDistance, towerFloor, towerRoute, type TowerTile } from './chaos-druid-tower';
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
@@ -30,9 +31,14 @@ class FreshPlayerStateError extends Error {
 const isStackableLoot = (item: GroundItem) => item.id === coin || rune.test(item.name);
 const isLoot = (item: GroundItem) => isStackableLoot(item) || item.id === vialOfWater || item.id === snapeGrass || herb.test(item.name);
 
-export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskCheckpoint) {
+export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskCheckpoint,
+    goal = process.env.RS_ACTIVITY_MELEE_GOAL ? parseMeleeGoal(JSON.parse(process.env.RS_ACTIVITY_MELEE_GOAL)) : undefined) {
     const { sdk, bot } = context;
     await sdk.waitForReady();
+    const preference = meleeStylePreference(process.env.RS_ACTIVITY_MELEE_STYLE);
+    const skill = meleeSkills.find(name => name === process.env.RS_ACTIVITY_SKILL);
+    const training: MeleeGoal | undefined = goal ?? (preference || skill
+        ? { type: 'melee-levels', style: preference ?? 'Balanced', levels: skill ? { [skill]: 99 } : {} } : undefined);
     const equipment = meleeEquipmentUpgrades(context);
     const food = meleeFood(context);
     const lifeId = sdk.getState()?.player?.lifeId;
@@ -367,6 +373,15 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
                 continue;
             }
             await checkpoint?.();
+            if (training) {
+                const state = sdk.getState()!;
+                const style = meleeTrainingStyle(training, state.skills, state.combatStyle);
+                if (style && state.combatStyle?.currentStyle !== style.index) {
+                    const changed = await sdk.sendSetCombatStyle(style.index);
+                    if (!changed.success) throw new Error(changed.message);
+                    await sdk.waitForCondition(next => next.combatStyle?.currentStyle === style.index, 6_000);
+                }
+            }
             const before = sdk.getState()!;
             const from = { x: before.player!.worldX, z: before.player!.worldZ };
             const predictions = respawns.upcoming(before.tick);

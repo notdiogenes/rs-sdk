@@ -73,3 +73,13 @@ export function fletchingOutputIds({ tree, product }: FletchingSelection) {
         return recipe ? [recipe.item] : [];
     })));
 }
+
+export function fletchingBankItem({ tree, product, mode }: FletchingSelection) {
+    if (mode !== 'bank' || tree === 'auto' || product === 'auto') return;
+    const recipe = fletchingRecipes[tree][product];
+    if (!recipe) return;
+    return {
+        id: recipe.item,
+        name: product === 'shafts' ? 'arrow shafts' : `unstrung ${woodcuttingTrees[tree].label.toLowerCase()} ${product}s`,
+    };
+}

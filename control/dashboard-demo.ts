@@ -12,6 +12,7 @@ import type { DashboardAudit } from './dashboard-audit';
 import type { MonitorProcess, MonitorSample } from './dashboard-monitor';
 import { taskActivityLabel } from './dashboard-task-activity';
 import { activity, activityIds, activityOptionsFor, isActivity, type ActivityId, type ActivityOptions } from './dashboard-task-catalog';
+import { isSupplyFinishType, supplyFinishObservation } from './dashboard-supply-finish';
 import { taskEnvironment } from './dashboard-task-policy';
 import type { DashboardWorkerUpdates, WorkerRelease } from './dashboard-task-policy-contract';
 import { taskUpdateChannel } from './dashboard-task-update';
@@ -177,10 +178,12 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                             if (entry.kind === 'milestone' && entry.name === 'script-finish' && entry.outcome === 'complete') {
                                 running.finishedScript = true;
                             }
-                            if ((running.name === 'craft-body-runes' || running.name === 'craft-law-runes') && entry.kind === 'milestone' &&
-                                entry.name === 'runecraft-essence-exhausted' && entry.essence === 0 && entry.bankEssence === 0) {
-                                running.completion = 'essence-exhausted';
-                                running.proof = { runId: running.runId, at: Date.now(), observed: 0 };
+                            for (const type of activity(running.name).finishModes ?? []) {
+                                if (!isSupplyFinishType(type)) continue;
+                                const observation = supplyFinishObservation(type, entry, running.sharkStockLimit);
+                                if (!observation) continue;
+                                running.completion = type;
+                                running.proof = { runId: running.runId, at: Date.now(), ...observation };
                             }
                             if (running.bankTarget !== undefined && entry.kind === 'milestone' &&
                                 entry.name === 'mining-bank-target-confirmed' && entry.target === running.bankTarget &&
@@ -188,13 +191,6 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                                 running.completion = 'bank-stock';
                                 const items = Array.isArray(entry.items) ? entry.items : Number.isSafeInteger(entry.item) ? [entry.item] : undefined;
                                 running.proof = { runId: running.runId, at: Date.now(), observed: entry.banked, ...(items && { items }) };
-                            }
-                            if (running.sharkStockLimit !== undefined && entry.kind === 'milestone' &&
-                                entry.name === 'pickpocket-shark-stock-low' && entry.limit === running.sharkStockLimit &&
-                                Number.isSafeInteger(entry.banked) && entry.banked >= 0 && Number.isSafeInteger(entry.carried) &&
-                                entry.carried >= 0 && entry.banked + entry.carried <= running.sharkStockLimit) {
-                                running.completion = 'shark-stock-low';
-                                running.proof = { runId: running.runId, at: Date.now(), observed: entry.banked + entry.carried, items: [385] };
                             }
                             const label = taskActivityLabel(entry);
                             if (label && monitorEvents.at(-1)?.label !== label) {

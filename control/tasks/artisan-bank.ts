@@ -1,6 +1,8 @@
 import { countItems } from '../../sdk/action-quantity';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
-import type { InventoryItem } from '../../sdk/types';
+import type { BotWorldState, InventoryItem } from '../../sdk/types';
+import { finishContract } from '../dashboard-task-catalog';
+import { reportBankStockTarget } from './bank-stock';
 import type { QuestContext } from './quests/shared';
 
 type RetainedQuantity = (id: number) => number;
@@ -31,6 +33,49 @@ export async function depositArtisanSurplus({ sdk, bot }: QuestContext, keep: Re
             held = remaining;
         }
     }
+}
+
+export function artisanBankGoal({ sdk }: QuestContext, item: { id: number; name: string } | undefined, target: number | undefined) {
+    if (target === undefined) return;
+    const { min, max } = finishContract.conditions['bank-stock'].quantity;
+    if (!item || !Number.isSafeInteger(target) || target < min || target > max) {
+        throw new Error('Choose a banking method with a fixed output and a valid bank target.');
+    }
+    const { id, name } = item;
+    let observed = 0;
+    const met = () => observed >= target;
+    const held = () => countItems(sdk.getInventory(), id);
+    const banked = (state: BotWorldState | null) => {
+        if (!state?.bank?.isOpen) throw new Error(`Open the bank before checking the ${name} total.`);
+        return state.bank.items.find(entry => entry.id === id)?.count ?? 0;
+    };
+    return {
+        met,
+        readyToBank: (reserved = 0) => held() - reserved >= target - observed,
+        async check(deposit: () => Promise<void>) {
+            observed = banked(sdk.getState());
+            if (met()) return true;
+            const before = held();
+            await deposit();
+            const expected = observed + before - held();
+            observed = banked(sdk.getState());
+            if (observed < expected) {
+                const confirmed = await sdk.waitForCondition(state => state.bank.isOpen && banked(state) >= expected, 5_000)
+                    .catch(error => {
+                        throwIfExecutionAborted();
+                        throw new Error(`Could not verify ${expected} ${name} in the bank after depositing.`, { cause: error });
+                    });
+                observed = banked(confirmed);
+            }
+            return met();
+        },
+        report() {
+            if (!met()) return;
+            throwIfExecutionAborted();
+            if (sdk.isBankOpen()) throw new Error(`${name} bank total reached, but the bank did not close.`);
+            reportBankStockTarget(observed, target, { items: [id] });
+        },
+    };
 }
 
 // The artisan recipes and tools withdrawn here are unstackable.

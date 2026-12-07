@@ -1,13 +1,11 @@
 import { countItems } from '../../sdk/action-quantity';
 import { auditEvent } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
-import type { BotWorldState, NearbyLoc, NearbyPlayer } from '../../sdk/types';
-import { finishContract } from '../dashboard-task-catalog';
+import type { NearbyLoc, NearbyPlayer } from '../../sdk/types';
 import { minimumFletchingLevel } from '../fletching-selection';
 import { gnomeWoodcuttingBank, groveDistance, groveRadius, rankWoodcuttingGroves, woodcuttingBankItem, woodcuttingTrees, type WoodcuttingSelection,
     type WoodcuttingTree, type WoodcuttingMode } from '../woodcutting-routes';
-import { depositArtisanSurplus, withArtisanBank } from './artisan-bank';
-import { reportBankStockTarget } from './bank-stock';
+import { artisanBankGoal, depositArtisanSurplus, withArtisanBank } from './artisan-bank';
 import { changeFloor, openNearestQuestBank, questPhase, travel, type QuestContext } from './quests/shared';
 import { findTickChopLog, tickChopInterval, woodcuttingTickChop, type TickChopRecipe } from './woodcutting-tick-chop';
 
@@ -118,45 +116,14 @@ export async function trainWoodcuttingAtGroves(ctx: QuestContext, selection: Woo
     const full = () => sdk.getInventory().length >= 28;
 
     const bankItem = woodcuttingBankItem(selection);
-    const { min, max } = finishContract.conditions['bank-stock'].quantity;
-    const stock = bankItem && bankTarget !== undefined ? { target: bankTarget, item: bankItem, observed: 0 } : undefined;
-    if (bankTarget !== undefined && (!stock || !Number.isSafeInteger(bankTarget) || bankTarget < min || bankTarget > max)) {
-        throw new Error('A Woodcutting bank total requires a specific tree, Chop and bank, and a valid target quantity.');
-    }
-    const stockMet = () => !!stock && stock.observed >= stock.target;
-    const bankable = () => {
-        if (!stock) return false;
-        const { id } = stock.item;
-        return countItems(sdk.getInventory(), id) - woodcuttingLoadout(ctx, selection.tickManipulation)(id) >=
-            stock.target - stock.observed;
-    };
+    const stock = artisanBankGoal(ctx, bankItem, bankTarget);
+    const stockMet = () => stock?.met() === true;
+    const bankable = () => !!bankItem && stock?.readyToBank(woodcuttingLoadout(ctx, selection.tickManipulation)(bankItem.id)) === true;
 
     async function depositAndCheckStock(deposit: () => Promise<void>) {
-        if (!stock) {
-            await deposit();
-            return false;
-        }
-        const { id, name } = stock.item;
-        const banked = (state: BotWorldState | null) => {
-            if (!state?.bank?.isOpen) throw new Error('Open the bank before checking the Woodcutting bank total.');
-            return state.bank.items.find(item => item.id === id)?.count ?? 0;
-        };
-
-        stock.observed = banked(sdk.getState());
-        if (stockMet()) return true;
-        const before = countItems(sdk.getInventory(), id);
+        if (stock) return stock.check(deposit);
         await deposit();
-        const expected = stock.observed + before - countItems(sdk.getInventory(), id);
-        stock.observed = banked(sdk.getState());
-        if (stock.observed < expected) {
-            const confirmed = await sdk.waitForCondition(state => state.bank.isOpen && banked(state) >= expected, 5_000)
-                .catch(error => {
-                    throwIfExecutionAborted();
-                    throw new Error(`Could not verify ${expected} ${name} in the bank after depositing.`, { cause: error });
-                });
-            stock.observed = banked(confirmed);
-        }
-        return stockMet();
+        return false;
     }
 
     async function unload(site: WoodcuttingGrove) {
@@ -216,11 +183,7 @@ export async function trainWoodcuttingAtGroves(ctx: QuestContext, selection: Woo
             tickManipulation: selection.tickManipulation ? true : undefined,
         });
     }
-    if (stock && stockMet()) {
-        throwIfExecutionAborted();
-        if (sdk.isBankOpen()) throw new Error('Woodcutting bank total reached, but the bank did not close.');
-        reportBankStockTarget(stock.observed, stock.target, { items: [stock.item.id] });
-    }
+    stock?.report();
 }
 
 export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: WoodcuttingTree, mode: WoodcuttingMode,

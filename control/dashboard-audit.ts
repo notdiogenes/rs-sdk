@@ -1,6 +1,6 @@
 import { Database } from 'bun:sqlite';
 import { join } from 'node:path';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { dashboardAuditInsights } from './dashboard-audit-insights';
 import { auditDay, auditKinds, auditRetentionDays, safeAuditName } from './dashboard-audit-schema';
 import type { PlanFinishRecord } from './dashboard-plan-runner';
@@ -196,17 +196,25 @@ export function dashboardAudit(directory: string, clock = Date.now) {
     });
 
     const appendPlanFinish = db.transaction((record: PlanFinishRecord) => {
-        const id = record.runId;
-        if (!id) return;
+        let id = record.runId;
+        if (!id) {
+            if (!record.bot || !record.preflight) return;
+            const key = createHash('sha256').update(JSON.stringify([record.bot, record.planRevision, record.stepIndex, record.at])).digest('hex');
+            id = `${key.slice(0, 8)}-${key.slice(8, 12)}-${key.slice(12, 16)}-${key.slice(16, 20)}-${key.slice(20, 32)}`;
+            db.query(`INSERT OR IGNORE INTO audit_runs (id, bot, task, started_at, ended_at, status)
+                VALUES (?, ?, ?, ?, ?, 'succeeded')`).run(id, record.bot, record.task, record.at, record.at);
+        }
         const data: AuditEvent = { kind: 'milestone', name: 'plan-step-finished', condition: record.finish.type,
             target: record.finish, observed: record.observed, evidenceSource: record.source, observedAt: record.at,
-            items: record.items, stepIndex: record.stepIndex, planRevision: record.planRevision };
+            items: record.items, stepIndex: record.stepIndex, planRevision: record.planRevision,
+            ...(record.preflight && { preflight: true }) };
         const previous = db.query('SELECT 1 FROM audit_events WHERE run_id = ? AND name = ?').get(id, data.name);
         if (previous) return;
         if (active.has(id)) append(id, data);
         else if (db.query('SELECT 1 FROM audit_runs WHERE id = ?').get(id)) {
             const last = db.query<{ phase: string }, [string]>('SELECT phase FROM audit_events WHERE run_id = ? ORDER BY id DESC LIMIT 1').get(id);
-            insert.run(id, clock(), last?.phase ?? 'startup', data.kind, data.name, encode(data, []));
+            insert.run(id, record.preflight ? record.at : clock(), last?.phase ?? (record.preflight ? 'preflight' : 'startup'),
+                data.kind, data.name, encode(data, []));
             count.run(id);
         }
     });

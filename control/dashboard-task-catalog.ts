@@ -1,18 +1,19 @@
 import { meleeStylePreference, meleeStylePreferences, meleeTargetSkills, type MeleeLevels, type MeleeStylePreference } from './melee-training';
 import { miningResources, miningSelection, type MiningTask } from './mining-routes';
 import { woodcuttingBankItem, woodcuttingSelection, woodcuttingTrees, type WoodcuttingTask } from './woodcutting-routes';
-import { fletchingProducts, fletchingSelection, fletchingTasks, minimumFletchingLevel, type FletchingTask } from './fletching-selection';
+import { fletchingBankItem, fletchingProducts, fletchingSelection, fletchingTasks, minimumFletchingLevel, type FletchingTask } from './fletching-selection';
+import { craftingMethods, type CraftingMethod } from './crafting-selection';
 import { hostedBotName } from './hosted-bot';
 import { defaultBlockedRangedAmmo, rangedAmmoChoices } from './ranged-training-ammo';
+import { supplyFinishRules, type SupplyFinish } from './dashboard-supply-finish';
 
 export const trainingSkills = ['Hitpoints', 'Thieving', 'Attack', 'Strength', 'Defence', 'Ranged', 'Runecraft', 'Mining', 'Fishing', 'Cooking', 'Agility', 'Fletching', 'Smithing', 'Woodcutting', 'Crafting'] as const;
 export type TrainingSkill = typeof trainingSkills[number];
 export type FinishCondition =
     | (MeleeLevels & { style?: MeleeStylePreference })
     | { type: 'complete' }
-    | { type: 'essence-exhausted' }
+    | SupplyFinish
     | { type: 'bank-stock'; quantity: number }
-    | { type: 'shark-stock-low'; quantity: number }
     | { type: 'minutes'; minutes: number }
     | { type: 'level'; skill: TrainingSkill; level: number }
     | { type: 'forever' };
@@ -21,13 +22,13 @@ export const finishContract = {
     version: 1,
     maxAlternates: 2,
     conditions: {
-        minutes: { label: 'Time spent', evidence: 'credited activity time', minutes: { min: 1, max: 10_080, default: 30 } },
-        level: { label: 'Skill level', evidence: 'base level', level: { min: 1, max: 99, default: 40 } },
-        'melee-levels': { label: 'Skill level', evidence: 'base levels', level: { min: 1, max: 99 } },
-        'bank-stock': { label: 'Bank total', evidence: 'verified bank stock', quantity: { min: 1, max: 100_000, default: 250 } },
-        'essence-exhausted': { label: 'Rune essence runs out', evidence: 'verified restock check', supply: 'Rune essence', locations: ['bank', 'backpack'] },
-        'shark-stock-low': { label: 'Cooked shark stock runs low', evidence: 'verified restock check', supply: 'Cooked sharks',
-            locations: ['bank', 'backpack'], quantity: { min: 0, max: 100_000, default: 0 } },
+        minutes: { label: 'Time spent', evidence: 'credited activity time', unit: 'minutes', baseline: 'step-start',
+            minutes: { min: 1, max: 10_080, default: 30 } },
+        level: { label: 'Skill level', evidence: 'base level', unit: 'levels', baseline: 'absolute', level: { min: 1, max: 99, default: 40 } },
+        'melee-levels': { label: 'Skill level', evidence: 'base levels', unit: 'levels', baseline: 'absolute', level: { min: 1, max: 99 } },
+        'bank-stock': { label: 'Bank total', evidence: 'verified bank stock', unit: 'items', baseline: 'absolute',
+            quantity: { min: 1, max: 100_000, default: 250 } },
+        ...supplyFinishRules,
         forever: { label: 'Until stopped' },
         complete: { label: 'Task complete', evidence: 'activity state' },
     } satisfies Record<FinishCondition['type'], { label: string } & Record<string, unknown>>,
@@ -165,12 +166,14 @@ function fletchingActivity(task: FletchingTask | 'train-fletching'): Activity {
     const logs = tree === 'auto' ? 'Automatic' : woodcuttingTrees[tree].label;
     const result = product === 'auto' ? 'Automatic' : fletchingProducts[product].label;
     const method = mode === 'bank' ? 'Fletch and bank' : 'Fletch and drop';
+    const stock = fletchingBankItem(selection);
     const material = logs.toLowerCase();
     const output = product === 'auto' ? `${material} logs` : product === 'shafts' ? 'arrow shafts' : `unstrung ${material} ${product}s`;
     return {
         label: automatic ? 'Train Fletching' : tree === 'auto' ? 'Train Fletching and drop products' : `${method} ${output}`,
         category: 'Fletching', usage: 'repeatable', script: 'train-artisan.ts',
-        trains: ['Fletching'], finishModes: ['level', 'minutes', 'forever'],
+        trains: ['Fletching'], finishModes: ['level', 'minutes', ...(stock ? ['bank-stock'] as const : []), 'forever'],
+        ...(stock && { bankStockItem: stock.name, bankStockIds: [stock.id] }),
         options: tickManipulationOptions,
         selectors: [{ label: 'Logs', value: logs }, { label: 'Product', value: result }, { label: 'Method', value: method }],
         ...(minimum > 1 && { requirements: [level('Fletching', minimum)], minimumFinishLevel: minimum + 1 }),
@@ -180,6 +183,18 @@ function fletchingActivity(task: FletchingTask | 'train-fletching'): Activity {
 
 const fletchingActivities = Object.fromEntries(fletchingTasks.map(task => [task, fletchingActivity(task)])) as
     Record<FletchingTask, Activity>;
+
+function craftingActivity(method?: CraftingMethod): Activity {
+    const selected = method && craftingMethods[method];
+    return {
+        label: selected ? `${selected.label} and bank` : 'Train Crafting',
+        category: 'Crafting', usage: 'repeatable', script: 'train-artisan.ts', trains: ['Crafting'],
+        selectors: [{ label: 'Method', value: selected ? selected.label : 'Automatic' }],
+        finishModes: ['level', 'minutes', ...(selected ? ['bank-stock'] as const : []), 'forever'],
+        ...(selected && { bankStockItem: selected.item.name, bankStockIds: [selected.item.id], prerequisiteTraining: false }),
+        ...(selected && selected.level > 1 && { requirements: [level('Crafting', selected.level)], minimumFinishLevel: selected.level + 1 }),
+    };
+}
 
 export const activityCatalog = {
     'lost-city': {
@@ -308,13 +323,12 @@ export const activityCatalog = {
     ...woodcuttingActivities,
     'train-fletching': fletchingActivity('train-fletching'),
     ...fletchingActivities,
-    'train-crafting': {
-        label: 'Train Crafting', category: 'Crafting', usage: 'repeatable', script: 'train-artisan.ts',
-        trains: ['Crafting'], finishModes: ['level', 'minutes', 'forever'],
-    },
+    'train-crafting': craftingActivity(),
+    'spin-wool-bank': craftingActivity('spin-wool-bank'),
+    'spin-flax-bank': craftingActivity('spin-flax-bank'),
     'train-agility-gnome': {
         label: 'Train Agility at Gnome Stronghold', category: 'Agility', usage: 'repeatable', script: 'train-agility-gnome.ts',
-        trains: ['Agility'], finishModes: ['level'],
+        trains: ['Agility'], finishModes: ['level', 'minutes', 'forever'],
     },
     'train-hitpoints': {
         label: 'Train Hitpoints', category: 'Combat', usage: 'repeatable', script: 'train-hitpoints.ts', trains: ['Hitpoints'],
@@ -338,7 +352,8 @@ export const activityCatalog = {
     },
     'kill-chaos-druids': {
         label: 'Kill Chaos druids in Ardougne', category: 'Combat', usage: 'repeatable', script: 'kill-chaos-druids.ts',
-        finishModes: ['minutes', 'forever'], requirements: [level('Thieving', 46)], trains: ['Attack', 'Strength', 'Defence'],
+        finishModes: ['minutes', 'level', 'melee-levels', 'forever'],
+        requirements: [level('Thieving', 46)], trains: ['Attack', 'Strength', 'Defence'], options: [meleeStyleOption],
     },
     'pickpocket-men': pickpocket('Men'),
     'pickpocket-guards': pickpocket('Guards', level('Thieving', 40)),
@@ -352,12 +367,14 @@ export const activityCatalog = {
     },
     'craft-law-runes': {
         label: 'Craft Law runes on Entrana', category: 'Runecraft', usage: 'repeatable', script: 'craft-law-runes.ts',
-        requirements: [level('Runecraft', 54)], finishModes: ['essence-exhausted', 'forever'],
+        trains: ['Runecraft'], prerequisiteTraining: false,
+        requirements: [level('Runecraft', 54)], minimumFinishLevel: 55, finishModes: ['essence-exhausted', 'minutes', 'level', 'forever'],
     },
     ...miningActivities,
     'smelt-mithril-falador': {
         label: 'Smelt mithril bars in Falador', category: 'Smithing', usage: 'repeatable',
-        script: 'smelt-mithril-falador.ts', bankStockItem: 'mithril bars', bankStockIds: [2359], finishModes: ['bank-stock'],
+        script: 'smelt-mithril-falador.ts', bankStockItem: 'mithril bars', bankStockIds: [2359],
+        trains: ['Smithing'], prerequisiteTraining: false, minimumFinishLevel: 50, finishModes: ['bank-stock', 'minutes', 'level', 'forever'],
     },
     'fish-sharks': sharkFishing('Fish sharks', 'Catherby', false),
     'fish-sharks-cook': sharkFishing('Fish sharks and cook them', 'Catherby', true),

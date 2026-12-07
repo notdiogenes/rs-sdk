@@ -2,6 +2,7 @@ import { fletchingSelection, isFletchingTask } from './fletching-selection';
 import { woodcuttingSelection } from './woodcutting-routes';
 import { nextRequirement, type RequirementSource } from './requirements';
 import { gnomeAgilityObstacle, gnomeCourse } from './gnome-agility-course';
+import { bankLocations } from './bank-locations';
 import type { BotWorldState } from '../sdk/types';
 import { meleeGoalMet, parseMeleeGoal } from './melee-training';
 import { upgradeActivityOptions } from './dashboard-activity-compatibility';
@@ -77,27 +78,70 @@ function inRange(value: unknown, { min, max }: { min: number; max: number }): va
     return typeof value === 'number' && Number.isSafeInteger(value) && value >= min && value <= max;
 }
 
-function parseFinishCondition(ending: Record<string, unknown>, task: ActivityId, ranged?: boolean): FinishCondition {
-    const meta = activity(task);
-    const modes = finishModesFor(meta);
-    const limits = finishContract.conditions;
-    switch (modes.find(mode => mode === ending.type)) {
-        case 'melee-levels':
+type FinishKind = FinishCondition['type'];
+type Condition<Type extends FinishKind> = Extract<FinishCondition, { type: Type }>;
+type FinishObservation = number | string | Record<string, number>;
+type FinishRule<Type extends FinishKind> = {
+    parse(ending: Record<string, unknown>, meta: ReturnType<typeof activity>, ranged?: boolean): Condition<Type> | undefined;
+    observe?(condition: Condition<Type>, work: Work, state: BotWorldState, elapsedMs: number): FinishObservation | undefined;
+};
+
+function atFinishPoint(work: Work, state: BotWorldState) {
+    const player = state.player;
+    if (work.task === 'train-agility-gnome') {
+        return !!player && player.level === 0 && gnomeAgilityObstacle(player) === gnomeCourse.log;
+    }
+    const bank = work.task === 'craft-law-runes' ? bankLocations.draynor :
+        work.task === 'smelt-mithril-falador' ? bankLocations.falador : undefined;
+    if (!bank) return true;
+    if (!player || player.level !== 0 || Math.max(Math.abs(player.worldX - bank.x), Math.abs(player.worldZ - bank.z)) > 4) return false;
+    const outputs = work.task === 'smelt-mithril-falador' ? activity(work.task).bankStockIds : undefined;
+    return !outputs || Array.isArray(state.inventory) && !outputs.some(id => state.inventory.some(item => item.id === id && item.count > 0));
+}
+
+const finishRules: { [Type in FinishKind]: FinishRule<Type> } = {
+    'melee-levels': {
+        parse(ending, _meta, ranged) {
             if (ranged) throw new Error('Choose a Ranged target for this training method.');
             return parseMeleeGoal(ending);
-        case 'complete': return { type: 'complete' };
-        case 'essence-exhausted': return { type: 'essence-exhausted' };
-        case 'forever': return { type: 'forever' };
-        case 'bank-stock':
-            if (inRange(ending.quantity, limits['bank-stock'].quantity)) return { type: 'bank-stock', quantity: ending.quantity };
-            break;
-        case 'shark-stock-low':
-            if (inRange(ending.quantity, limits['shark-stock-low'].quantity)) return { type: 'shark-stock-low', quantity: ending.quantity };
+        },
+        observe(condition, _work, state) {
+            if (meleeGoalMet(condition, state.skills)) return Object.fromEntries(state.skills.flatMap(skill =>
+                Object.hasOwn(condition.levels, skill.name) ? [[skill.name, skill.baseLevel]] : []));
+        },
+    },
+    complete: {
+        parse: () => ({ type: 'complete' }),
+        observe(_condition, work, state) {
+            const complete = work.task === 'skip-tutorial'
+                ? !!state.player && inTutorialDestination(state.player.worldX, state.player.worldZ, state.player.level)
+                : questComplete(state, work.task);
+            return complete ? 'complete' : undefined;
+        },
+    },
+    'essence-exhausted': { parse: () => ({ type: 'essence-exhausted' }) },
+    forever: { parse: () => ({ type: 'forever' }) },
+    'bank-stock': {
+        parse(ending) {
+            if (inRange(ending.quantity, finishContract.conditions['bank-stock'].quantity)) return { type: 'bank-stock', quantity: ending.quantity };
+        },
+    },
+    'shark-stock-low': {
+        parse(ending) {
+            if (inRange(ending.quantity, finishContract.conditions['shark-stock-low'].quantity)) return { type: 'shark-stock-low', quantity: ending.quantity };
             throw new Error('Choose a low-stock threshold of 0–100,000 cooked sharks.');
-        case 'minutes':
-            if (inRange(ending.minutes, limits.minutes.minutes)) return { type: 'minutes', minutes: ending.minutes };
-            break;
-        case 'level':
+        },
+    },
+    minutes: {
+        parse(ending) {
+            if (inRange(ending.minutes, finishContract.conditions.minutes.minutes)) return { type: 'minutes', minutes: ending.minutes };
+        },
+        observe(condition, work, state, elapsedMs) {
+            if (elapsedMs >= condition.minutes * 60_000 && atFinishPoint(work, state)) return Math.floor(elapsedMs / 60_000);
+        },
+    },
+    level: {
+        parse(ending, meta, ranged) {
             if (isSkill(ending.skill) && meta.trains?.includes(ending.skill) && isLevel(ending.level)) {
                 if (ranged !== undefined && (ending.skill === 'Ranged') !== ranged) {
                     throw new Error('Choose a skill for the selected training method.');
@@ -107,8 +151,20 @@ function parseFinishCondition(ending: Record<string, unknown>, task: ActivityId,
                 }
                 return { type: 'level', skill: ending.skill, level: ending.level };
             }
-            break;
-    }
+        },
+        observe(condition, work, state) {
+            const observed = skillLevel(state, condition.skill);
+            if (observed >= condition.level && atFinishPoint(work, state)) return observed;
+        },
+    },
+};
+
+function parseFinishCondition(ending: Record<string, unknown>, task: ActivityId, ranged?: boolean): FinishCondition {
+    const meta = activity(task);
+    const modes = finishModesFor(meta);
+    const type = modes.find(mode => mode === ending.type);
+    const parsed = type && finishRules[type].parse(ending, meta, ranged);
+    if (parsed) return parsed;
     if (modes.length === 1 && modes[0] === 'bank-stock') throw new Error(`Choose a target of 1–100,000 ${meta.bankStockItem} in the bank.`);
     throw new Error('Choose a valid finish condition for each activity. Durations must be 1–10,080 minutes.');
 }
@@ -201,24 +257,15 @@ function questComplete(state: BotWorldState, id: ActivityId) {
     return progress === 'complete';
 }
 
-function conditionMet(finish: FinishCondition, work: Work, state: BotWorldState, elapsedMs: number) {
-    if (finish.type === 'melee-levels') return meleeGoalMet(finish, state.skills);
-    if (finish.type === 'level') {
-        if (skillLevel(state, finish.skill) < finish.level) return false;
-        return work.task !== 'train-agility-gnome' ||
-            (!!state.player && state.player.level === 0 && gnomeAgilityObstacle(state.player) === gnomeCourse.log);
-    }
-    if (finish.type === 'minutes') return elapsedMs >= finish.minutes * 60_000;
-    if (finish.type === 'forever' || finish.type === 'essence-exhausted' || finish.type === 'bank-stock' ||
-        finish.type === 'shark-stock-low') return false;
-    return work.task === 'skip-tutorial' ? !!state.player && inTutorialDestination(state.player.worldX, state.player.worldZ, state.player.level)
-        : questComplete(state, work.task);
+export function observedFinish(finish: FinishCondition, work: Work, state: BotWorldState, elapsedMs: number) {
+    const observe = finishRules[finish.type].observe as FinishRule<FinishKind>['observe'];
+    return observe?.(finish, work, state, elapsedMs);
 }
 
 export function matchedFinish(work: Work, state: BotWorldState, elapsedMs: number) {
     let waiting: unknown;
     for (const condition of finishConditions(work.finish)) {
-        try { if (conditionMet(condition, work, state, elapsedMs)) return condition; }
+        try { if (observedFinish(condition, work, state, elapsedMs) !== undefined) return condition; }
         catch (error) { waiting ??= error; }
     }
     if (waiting) throw waiting;

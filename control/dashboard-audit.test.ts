@@ -62,6 +62,28 @@ test('records a confirmed plan finish once even after the task run closes', () =
     }
 });
 
+test('records verified startup finishes without requiring a child process', () => {
+    const directory = mkdtempSync(join(process.cwd(), '.audit-plan-preflight-'));
+    const audit = dashboardAudit(directory);
+    try {
+        const record = {
+            bot: 'Scout', task: 'cooks-assistant', finish: { type: 'complete' }, stepIndex: 0, planRevision: 'plan-preflight',
+            at: Date.now(), source: 'activity state', observed: 'complete', preflight: true,
+        } as const;
+        audit.recordPlanFinish(record);
+        audit.recordPlanFinish(record);
+        const { runs } = audit.runs(new URLSearchParams({ mode: 'runs', bot: record.bot }));
+        expect(runs).toHaveLength(1);
+        const details = audit.detail(new URLSearchParams({ run: runs![0]!.id }));
+        expect(details.events).toMatchObject([{ name: 'plan-step-finished', data: {
+            preflight: true, target: record.finish, observed: 'complete', stepIndex: 0,
+        } }]);
+    } finally {
+        audit.close();
+        rmSync(directory, { recursive: true, force: true });
+    }
+});
+
 test('renders one bot activity control and hosts diagnostics inside the audit dialog', () => {
     const html = fleetPage({
         nonce: 'fixture', questCatalog: [], fleetStyle: '', controls: '', refreshSeconds: 15, displayTimeZone: 'America/New_York',
