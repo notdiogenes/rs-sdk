@@ -1,0 +1,383 @@
+{
+  "publishedController": "a456cac3b27caa69f72c379a1b7ea275b8c2df34",
+  "publishedBench": "aab1571886528c30809534c785498eb5a432058b",
+  "benchTree": "836dd8729b2a07b206329132d37f8b3c8597dbb8",
+  "engineCheckout": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+  "gameRevision": 289,
+  "bun": "1.3.14",
+  "tickMs": 400,
+  "campaignSeed": 7368,
+  "candidateChecksums": {
+    "control/tasks/quests/merlins-crystal.ts": "c5e01799321db39b45aab3c2b8ac9bf574c24b730d5f11bf3e979b251bb1378b",
+    "control/tasks/quests/merlins-crystal-supplies.ts": "729a0d7e2929953c2561b6c4aebe4bfb1c079d119659f7bbbc2753541d8d24ef",
+    "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+    "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+    "control/tasks/quests/quest-combat.ts": "0f6ef99e267d405b1cf428441594479d6840c398dab1b0a279743c4cb2c88356",
+    "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+    "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+    "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+  },
+  "suiteChecksums": {
+    "suite.json": "8f293b1ad0fee792f3f93038546963692c467b51792ecc1ed68a87a0863aa20e",
+    "adapter.py": "f9a258cf40af043794d8f19d6cfcfc5a7d2cc8599436b5548b173113d46252b2",
+    "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+    "runner/main.py": "615a49f795b1dfb386cf944b639e3775997d1ae352b1680574a3713943ec12d4",
+    "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+    "runner/local_game.py": "d3dea04d16cd76c588e8f79512b081c6e23c3600566826541b40abd1b58d2da4",
+    "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+    "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+  },
+  "originalEmptyBankRunnerSha256": "e672cc6541357b286775f670e433c9929a882ec9e50c93f5a9135ac0ce9a13f3",
+  "replays": [
+    {
+      "fixture": "clean",
+      "fixtureSeed": 277383163542664,
+      "outcome": "pass",
+      "freshGatePasses": 0,
+      "startedAt": "2026-12-08T11:37:15.469995+00:00",
+      "finishedAt": "2026-12-08T11:37:46.724281+00:00",
+      "initialSaveSha256": "6ec494bffc0745e27f8a9a637a8ef78951a48c1528f7515e116bf06d5dc18310",
+      "sourceCommit": "af6d8a4dbba5e3249c672068595bee5faa43cc26",
+      "controllerExit": 75,
+      "handoffTick": 50,
+      "final": {
+        "journal": "not-started",
+        "items": {
+          "28": 1,
+          "379": 3,
+          "590": 1,
+          "1925": 1,
+          "2309": 1
+        },
+        "worn": {
+          "0": 1161,
+          "3": 1430,
+          "4": 1123,
+          "5": 1199,
+          "7": 1073
+        }
+      },
+      "reloaded": {
+        "journal": "not-started",
+        "items": {
+          "28": 1,
+          "379": 3,
+          "590": 1,
+          "1925": 1,
+          "2309": 1
+        },
+        "worn": {
+          "0": 1161,
+          "3": 1430,
+          "4": 1123,
+          "5": 1199,
+          "7": 1073
+        }
+      },
+      "persistence": {
+        "journalStage": 0,
+        "componentBits": 0,
+        "questPoints": 0,
+        "liveTile": [
+          2807,
+          3441,
+          0
+        ],
+        "reloadedTile": [
+          2807,
+          3441,
+          0
+        ]
+      },
+      "checkpointSaveSha256": "60099a3c8a980ab4daae4b66bd6bff2689dbdc10095304d8e4cd236e3c400e34"
+    },
+    {
+      "fixture": "i02-prepare",
+      "fixtureSeed": 218842368782695,
+      "outcome": "fail",
+      "freshGatePasses": 0,
+      "startedAt": "2026-12-08T11:29:47.878233+00:00",
+      "finishedAt": "2026-12-08T11:42:50.468057+00:00",
+      "initialSaveSha256": "540afd15f4f79f5e996744dd87205b04b8c6d4c04a754ef24113d7bea278f20c",
+      "sourceCommit": "e42ff24cc857832c13ee1f7fbf0d7eca1167ba4e",
+      "controllerExit": 75,
+      "handoffTick": 1735,
+      "final": {
+        "journal": "not-started",
+        "items": {
+          "28": 1,
+          "590": 1,
+          "995": 20,
+          "1891": 3,
+          "1925": 1,
+          "2309": 1
+        },
+        "worn": {
+          "3": 1420
+        }
+      },
+      "acquisition": {
+        "seededBankSlots": 0,
+        "seededBackpackSlots": 0,
+        "seededEquipmentSlots": 0,
+        "seededCoins": 0,
+        "funded": [
+          {
+            "target": 249,
+            "coins": 249
+          }
+        ],
+        "pickedUp": {
+          "28": {
+            "x": 2807,
+            "z": 3450
+          },
+          "1925": {
+            "x": 2766,
+            "z": 3441
+          }
+        },
+        "purchases": {
+          "1420": {
+            "shop": "^Flynn$",
+            "stock": 4,
+            "quantity": 1,
+            "coinsSpent": 63
+          },
+          "590": {
+            "shop": "^Arhein$",
+            "stock": 2,
+            "quantity": 1,
+            "coinsSpent": 1
+          },
+          "2309": {
+            "shop": "^Baker$",
+            "stock": 10,
+            "quantity": 1,
+            "coinsSpent": 12
+          },
+          "1891": {
+            "shop": "^Baker$",
+            "stock": 3,
+            "quantity": 3,
+            "coinsSpent": 153
+          }
+        }
+      },
+      "error": "Lite attachment did not produce advancing game ticks",
+      "checkpointSaveSha256": "e91a4d32213c703e02d65bb7e5600a485b8fc24f8e1d5873b9f81ecfe700266c",
+      "independentReload": {
+        "loadout": {
+          "journal": "not-started",
+          "items": {
+            "28": 1,
+            "590": 1,
+            "995": 20,
+            "1891": 3,
+            "1925": 1,
+            "2309": 1
+          },
+          "worn": {
+            "3": 1420
+          }
+        },
+        "persistence": {
+          "journalStage": 0,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2653,
+            3311,
+            0
+          ],
+          "reloadedTile": [
+            2653,
+            3311,
+            0
+          ]
+        }
+      }
+    }
+  ],
+  "focusedSupplyAndReloadReplay": {
+    "fixture": "clean",
+    "fixtureSeed": 277383163542664,
+    "outcome": "pass",
+    "freshGatePasses": 0,
+    "startedAt": "2026-12-08T11:37:15.480281+00:00",
+    "finishedAt": "2026-12-08T11:38:57.387171+00:00",
+    "initialSaveSha256": "4b013aa13dc6c95a2af7e85c41b1578fe0af7d058ba618761b4266f292ff6b26",
+    "sourceCommit": "af6d8a4dbba5e3249c672068595bee5faa43cc26",
+    "controllerExit": 75,
+    "handoffTick": 222,
+    "final": {
+      "journal": "not-started",
+      "items": {
+        "28": 1,
+        "590": 1,
+        "995": 17,
+        "1891": 3,
+        "1925": 1,
+        "2309": 1
+      },
+      "worn": {
+        "3": 1420
+      }
+    },
+    "reloaded": {
+      "journal": "not-started",
+      "items": {
+        "28": 1,
+        "590": 1,
+        "995": 17,
+        "1891": 3,
+        "1925": 1,
+        "2309": 1
+      },
+      "worn": {
+        "3": 1420
+      }
+    },
+    "persistence": {
+      "journalStage": 0,
+      "componentBits": 0,
+      "questPoints": 0,
+      "liveTile": [
+        2651,
+        3315,
+        0
+      ],
+      "reloadedTile": [
+        2651,
+        3315,
+        0
+      ]
+    },
+    "checkpointSaveSha256": "b3cc17a7fe70b070f213d3e54bb189d8d9cd7a4e8d37d47c3c2a41c5500e0e2f"
+  },
+  "earlierReplays": [
+    {
+      "fixture": "i02-prepare",
+      "fixtureSeed": 218842368782695,
+      "outcome": "fail",
+      "freshGatePasses": 0,
+      "startedAt": "2026-12-08T11:17:54.493572+00:00",
+      "finishedAt": "2026-12-08T11:22:52.372062+00:00",
+      "initialSaveSha256": "420a54f836fbc1b056437d52617769a1cdea4485e57b205f81ee16157332544b",
+      "sourceCommit": "3d10f6a971a5cfe61006bc6583d39547f7717db6",
+      "controllerExit": 1,
+      "error": "Unexpected controller exit 1",
+      "candidate": "3d10f6a971a5cfe61006bc6583d39547f7717db6",
+      "pickupFailures": 46,
+      "firstPickupFailure": {
+        "kind": "setback",
+        "name": "quest-ground-item-failed",
+        "item": "Iron mace",
+        "id": 1420,
+        "x": 2675,
+        "z": 3299,
+        "attempt": 1,
+        "message": "Cannot reach Iron mace - path blocked"
+      },
+      "milestones": [
+        {
+          "kind": "error",
+          "name": "merlins-crystal-controller",
+          "message": "Could not find /^Iron mace$/i near 2675, 3299"
+        }
+      ]
+    },
+    {
+      "fixture": "i02-prepare",
+      "fixtureSeed": 218842368782695,
+      "outcome": "fail",
+      "freshGatePasses": 0,
+      "startedAt": "2026-12-08T11:24:13.690648+00:00",
+      "finishedAt": "2026-12-08T11:33:46.231623+00:00",
+      "initialSaveSha256": "e4fe7485b33a3340e2f160433860ae9c5a36f4a189e5c1189ecdd5bcd11bfeae",
+      "sourceCommit": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+      "controllerExit": 1,
+      "error": "Unexpected controller exit 1",
+      "candidate": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+      "milestones": [
+        {
+          "kind": "milestone",
+          "name": "quest-coins-earned",
+          "target": 249,
+          "carried": 249
+        },
+        {
+          "kind": "milestone",
+          "name": "merlins-crystal-supply-bought",
+          "shop": "^Flynn$",
+          "id": 1420,
+          "stock": 4,
+          "quantity": 1,
+          "coinsSpent": 63
+        },
+        {
+          "kind": "error",
+          "name": "merlins-crystal-controller",
+          "message": "Could not travel to 2807, 3450 on floor 0: The fixed-transition route search reached its budget."
+        }
+      ]
+    },
+    {
+      "fixture": "clean",
+      "fixtureSeed": 277383163542664,
+      "outcome": "fail",
+      "freshGatePasses": 0,
+      "startedAt": "2026-12-08T11:31:23.774769+00:00",
+      "finishedAt": "2026-12-08T11:34:18.642598+00:00",
+      "initialSaveSha256": "32ef69376f89a5496706a448fe7f2a1199da7cbb41b7da0328ffe67ef79b0e81",
+      "sourceCommit": "e42ff24cc857832c13ee1f7fbf0d7eca1167ba4e",
+      "controllerExit": 75,
+      "handoffTick": 218,
+      "final": {
+        "journal": "not-started",
+        "items": {
+          "28": 1,
+          "590": 1,
+          "995": 17,
+          "1891": 3,
+          "1925": 1,
+          "2309": 1
+        },
+        "worn": {
+          "3": 1420
+        }
+      },
+      "error": "Lite attachment did not produce advancing game ticks",
+      "candidate": "e42ff24cc857832c13ee1f7fbf0d7eca1167ba4e",
+      "milestones": [
+        {
+          "kind": "milestone",
+          "name": "merlins-crystal-supply-bought",
+          "shop": "^Arhein$",
+          "id": 590,
+          "stock": 2,
+          "quantity": 1,
+          "coinsSpent": 1
+        },
+        {
+          "kind": "milestone",
+          "name": "merlins-crystal-supply-bought",
+          "shop": "^Baker$",
+          "id": 2309,
+          "stock": 10,
+          "quantity": 1,
+          "coinsSpent": 12
+        },
+        {
+          "kind": "milestone",
+          "name": "merlins-crystal-supply-bought",
+          "shop": "^Baker$",
+          "id": 1891,
+          "stock": 3,
+          "quantity": 3,
+          "coinsSpent": 153
+        }
+      ]
+    }
+  ]
+}

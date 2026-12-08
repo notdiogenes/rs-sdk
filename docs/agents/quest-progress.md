@@ -36,7 +36,7 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | Jungle Potion | Untracked | — | — | — | — |
 | Legends Quest | Untracked | — | — | — | — |
 | Lost City | Existing script | — | — | Listed | — |
-| Merlin's Crystal | Project kickoff | 0/10 per checkpoint and pair | Pending | — | [#184](https://github.com/notdiogenes/rs-sdk/issues/184) |
+| Merlin's Crystal | Controller through outbound crate | [Preparation replays](../../control/bench/projects/merlins-crystal/preparation-replays.json) · 0/10 fresh per checkpoint and pair | Pending | — | [#184](https://github.com/notdiogenes/rs-sdk/issues/184) |
 | Monk's Friend | Untracked | — | — | — | — |
 | Monkey Madness | Untracked | — | — | — | — |
 | Murder Mystery | Untracked | — | — | — | — |
