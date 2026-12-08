@@ -6,6 +6,8 @@
 
 [Reports by test](test-reports/README.md) link the observed outcomes and saved-state checks to the individual run records.
 
+Open the **Stage report** link in a checkpoint’s issue row for its test results, failure analysis, and retest evidence. [Issue #184](https://github.com/notdiogenes/rs-sdk/issues/184#readiness)
+
 The controller implements preparation, the three Camelot conversations, boarding the outbound crate, landing at the Keep, reaching Sir Mordred's room, hearing Morgan's rescue instructions after the fight and exiting through the Keep's west door. The fixture planner covers 24 checkpoints, 24 adjacent pairs and one end-to-end cohort. [Project workflow](../../../../docs/agents/script-project.md)
 
 The standalone Keep door exit passed eleven independently seeded gameplay fixtures. Each verified the outside tile and journal stage 4 after the engine saved the account during graceful shutdown and the client reloaded. [Keep door exit runs](leave-keep-door-runs.json)
