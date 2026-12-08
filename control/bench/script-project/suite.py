@@ -188,7 +188,7 @@ Replace this note with links pinned to the published suite, its development bran
 
 {tables}
 
-Link the run JSON in **Evidence** and the Markdown postmortem in **Stage report** on the same row. Use `stage-reports/<cohort-id>.md` for the report. Include every test outcome for that cohort, the fresh gate result, earlier failures, and what changed and passed on rerun.
+Link the run JSON in **Evidence** and the Markdown postmortem in **Stage report** on the same row. Use `stage-reports/<cohort-id>.md` for the report. For each test, explain the sourced runtime condition it represents, how the fixture creates it, the expected recovery, and the exact observed outcome. Describe earlier failures, the recorded cause, and what the retest verified.
 
 Run paired checkpoints after their individual cohorts pass on the same candidate. Record both handoffs under one controller invocation.
 
