@@ -52,6 +52,13 @@ class ScriptSuiteTest(unittest.TestCase):
                 issue = (project / "ISSUE.md").read_text()
                 self.assertIn("Prepared kit → Observed work result", issue)
                 self.assertIn("0/10", issue)
+                stage_heading = "Journal and scene stages" if kind == "quest" else "Activity checkpoints"
+                sections = dict(section.split("\n", 1) for section in issue.split("\n### ")[1:])
+                self.assertIn("| `prepare` | 🟡 Pending | prep |", sections["Preparation and supply checkpoints"])
+                self.assertIn(f"| `work` | 🟡 Pending | {spec['checkpoints'][1]['kind']} |", sections[stage_heading])
+                self.assertIn("| `prepare--work` | 🟡 Pending | pair |", sections["Overlapping checkpoint pairs"])
+                self.assertIn("| `end-to-end` | 🟡 Pending | lifecycle |", sections["Completion and rerun"])
+                self.assertIn("\n## Test reports\n", issue)
                 with self.assertRaisesRegex(ValueError, "already exists"):
                     bootstrap(spec, Path(scratch))
                 self.assertEqual((project / "ISSUE.md").read_text(), issue)
