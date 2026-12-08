@@ -141,6 +141,20 @@ RITUAL_STIMULI = {
     "R02": ["state-released", "state-released"],
     "C01": ["incorrect-words-forwarded"],
 }
+CRYSTAL_LOWER_APPROACH = (2767, 3492, 1)
+CRYSTAL_LOWER_ALTERNATE = (2768, 3491, 1)
+CRYSTAL_PRIMARY = (2767, 3492, 2)
+CRYSTAL_ALTERNATE = (2768, 3492, 2)
+CRYSTAL_STRIKE_TILES = {CRYSTAL_PRIMARY, CRYSTAL_ALTERNATE}
+CRYSTAL_STIMULI = {
+    "N01": ["climb-rejected"],
+    "N02": ["climb-acknowledged-without-effect"],
+    "T01": ["crystal-hidden"],
+    "D01": ["state-released", "stale-merlin-continue"],
+    "A01": ["sword-acknowledged-without-effect", "sword-rejected"],
+    "R01": ["release-before-acknowledgment"],
+    "R02": ["state-released", "state-released"],
+}
 MORDRED_BLOCK = "merlins-crystal-combat-loadout"
 MORGAN_ASK = "Tell me how to untrap Merlin and I might."
 MORGAN_DONE = "OK I will go do all that."
@@ -1015,6 +1029,136 @@ def verify_binding(events, initial, live, case, entry_stage, entry_bits, fault):
     return proof
 
 
+def verify_crystal_release(events, initial, live, case, config, fault):
+    def named(name):
+        return [event for event in events if event["name"] == name]
+
+    handoffs = named("merlins-crystal-handoff")
+    require(len(handoffs) == 1 and handoffs[0]["step"] == "free-merlin" and handoffs[0]["journalStage"] == 6 and
+            handoffs[0] == events[-1], "The controller did not stop at the crystal handoff")
+    require(tile(live) in CRYSTAL_STRIKE_TILES and not live["dialog"]["isOpen"] and live["modalInterface"] == -1 and
+            live["questPoints"] == initial["questPoints"] and not live["player"]["isDead"] and
+            live["player"]["lifeId"] == initial["player"]["lifeId"], "The handoff changed protected state or left Merlin's UI open")
+    journals = [event for event in named("quest-journal-read") if event.get("component") == 7368]
+    require(journals and "Now that Merlin is freed" in journals[-1]["tail"], "The controller did not read Merlin's release in the journal")
+    stage = config["varps"][str(ARTHUR)]
+    dispatches = [event for event in named("useItemOnLoc") if event["parameters"]["locId"] == 62]
+    strikes = named("merlins-crystal-strike")
+    effects = named("merlins-crystal-shattered")
+    observed = named("merlins-crystal-crystal-observed")
+    climbs = named("merlins-crystal-tower-climb")
+    landings = named("merlins-crystal-tower-landing")
+    continuations = []
+    require(handoffs[0]["evidence"]["resumed"] == (stage == 6), "The controller confused a fresh release with a resume")
+    if stage == 5:
+        require(len(dispatches) == len(effects) == len(observed) == 1 and not observed[0]["present"] and
+                "shatters under the force of Excalibur" in (effects[0].get("message") or ""),
+                "Expected one successful shatter and an empty crystal tile")
+        dispatch = dispatches[0]
+        require(dispatch["outcome"] == "dispatched" and dispatch["item"]["id"] == 35 and
+                (dispatch["parameters"]["x"], dispatch["parameters"]["z"]) == (2767, 3493) and
+                audit_tile(dispatch["before"]) in CRYSTAL_STRIKE_TILES,
+                "The real operation did not apply Excalibur to the crystal on plane 2")
+        continuations = [event for event in events[events.index(effects[0]) + 1:] if event["name"] == "clickDialogOption"
+                         and event["outcome"] == "dispatched"]
+        require(len(continuations) == 4 and all(event["option"] == "Click here to continue" for event in continuations),
+                "The four Merlin pages did not close through their own Continue actions")
+        require(len(strikes) == (3 if fault == "A01" else 1), "Unexpected count of sword attempts")
+    else:
+        require(not any((strikes, dispatches, effects, observed, climbs, landings)), "The journal 6 resume repeated a crystal operation")
+
+    carried = item_counts(initial["inventory"])
+    equipped = item_counts(initial["equipment"])
+    final = item_counts(live["inventory"])
+    picked = named("merlins-crystal-sword-ready")
+    proof = {"entryJournal": stage, "climbs": climbs, "landings": landings, "strikes": strikes, "dispatches": dispatches,
+             "effects": effects, "observedCrystal": observed, "continues": continuations, "finalJournal": journals[-1]["tail"]}
+    if fault == "I02":
+        from_bank = item_counts(config.get("bank", []))[35] == 1
+        source = "equipment" if equipped[35] else "bank" if from_bank else "beggar"
+        require(len(picked) == 1 and picked[0]["source"] == source and final[35] == 1,
+                "The controller did not recover the one Excalibur from the planned source")
+        carried[35] += 1
+        if source == "equipment":
+            equipped[35] -= 1
+            removed = [event for event in named("useEquipmentItem") if event["outcome"] == "dispatched"]
+            require(len(removed) == 1 and removed[0]["parameters"]["slot"] == 3, "The worn sword was not removed from its slot once")
+            proof["unequip"] = removed[0]
+        deposits = [event for event in named("bankDeposit") if event["outcome"] == "dispatched"]
+        require(len(deposits) == int(case["id"] == "worn-sword-full-pack"), "Unexpected banking while restoring the sword")
+        if deposits:
+            clutter = carried - final
+            require(sum(clutter.values()) == 1 and next(iter(clutter)) in {1947, 1965} and len(live["inventory"]) == 28,
+                    "Banking the full pack did not retain the protected items")
+            carried.subtract(clutter)
+            proof["deposit"] = {"action": deposits[0], "items": dict(clutter)}
+        if source == "bank":
+            withdrawals = [event for event in named("bankWithdraw") if event["outcome"] == "dispatched"]
+            planned = named("quest-bank-withdrawals")
+            require(len(withdrawals) == len(planned) == 1 and withdrawals[0]["parameters"]["amount"] == 1 and
+                    planned[0]["supplies"] == [{"id": 35, "name": "Excalibur", "count": 1}],
+                    "The bank did not supply the exact sword")
+            proof["withdrawal"] = withdrawals[0]
+        if source == "beggar":
+            bought = named("merlins-crystal-replacement-bread")
+            beggar = named("merlins-crystal-replacement-beggar")
+            traded = named("merlins-crystal-replacement-exchanged")
+            require(len(bought) == len(beggar) == len(traded) == 1 and bought[0]["itemId"] == 2309 and
+                    0 < bought[0]["coinsSpent"] <= carried[995] and traded[0]["paidItem"] == 2309 and
+                    events.index(bought[0]) < events.index(beggar[0]) < events.index(traded[0]) < events.index(picked[0]),
+                    "The repeat test did not buy and exchange one loaf of bread for the sword")
+            require(final[2309] == 0, "The bread exchange left its payment in the backpack")
+            carried[995] -= bought[0]["coinsSpent"]
+            spent = {rune: carried[rune] - final[rune] for rune in (555, 556, 563)}
+            require(all(amount >= 0 for amount in spent.values()), "The recovery unexpectedly added runes")
+            carried.subtract(spent)
+            proof["replacement"] = {"purchase": bought[0], "beggar": beggar[0], "trade": traded[0], "runesSpent": spent}
+        proof["swordSource"] = picked[0]
+    else:
+        require(not picked, "The controller looked for a replacement sword while one was held")
+    require(final == carried and item_counts(live["equipment"]) == equipped, "The release changed unrelated inventory or equipment")
+    if fault == "I01":
+        slots = {"two-free": 26, "one-free": 27, "full": 28}[case["values"]["pack"]]
+        require(len(initial["inventory"]) == len(live["inventory"]) == slots, "The inventory did not exercise the required capacity")
+        proof["occupiedSlots"] = slots
+    if case["id"] == "from-thrantax-handoff":
+        require([(event["from"], event["to"], audit_tile(event["state"])) for event in landings] ==
+                [(0, 1, (2769, 3492, 1)), (1, 2, CRYSTAL_PRIMARY)], "The ritual handoff did not exercise both tower climbs")
+    if fault in CRYSTAL_STIMULI:
+        stimuli = named("merlins-crystal-release-stimulus")
+        require([event["effect"] for event in stimuli] == CRYSTAL_STIMULI[fault] and
+                all(event["scenario"] == fault for event in stimuli), f"Missing or unexpected {fault} release stimulus")
+        proof["stimuli"] = stimuli
+        if fault in ("N01", "N02"):
+            require([audit_tile(event["state"]) for event in climbs] == [CRYSTAL_LOWER_APPROACH, CRYSTAL_LOWER_ALTERNATE] and
+                    len(landings) == 1 and audit_tile(landings[0]["state"]) == (*CRYSTAL_LOWER_ALTERNATE[:2], 2),
+                    "The upper ladder did not retry from the alternate plane 1 approach")
+        if fault == "T01":
+            require(stimuli[0]["locId"] == 62 and audit_tile(dispatches[0]["before"]) == CRYSTAL_ALTERNATE,
+                    "The crystal scan did not recover on the alternate approach")
+        if fault == "A01":
+            require(strikes[0]["success"] and not strikes[1]["success"] and strikes[1]["reason"] == "client_rejected" and
+                    strikes[2]["success"] and [audit_tile(event["state"]) for event in strikes] ==
+                    [CRYSTAL_PRIMARY, CRYSTAL_ALTERNATE, CRYSTAL_PRIMARY],
+                    "The ineffective sword results did not lead to a verified retry")
+        if fault == "R01":
+            require(not strikes[0]["success"] and strikes[0]["reason"] == "timeout" and
+                    stimuli[0]["committed"]["tick"] > stimuli[0]["before"]["tick"] and
+                    "shatters under the force of Excalibur" in stimuli[0]["message"],
+                    "The real shatter did not precede the withheld action result")
+        if fault == "D01":
+            require(stimuli[0]["phase"] == "first-merlin-page" and stimuli[0]["heldFrames"] > 0 and
+                    stimuli[1]["reason"] == "stale_dialog", "The delayed Merlin page did not exercise its stale guard")
+        if fault == "R02":
+            require([event["phase"] for event in stimuli] == ["before-sword-use", "first-merlin-page"] and
+                    all(event["heldFrames"] > 0 and event["toTick"] > event["fromTick"] for event in stimuli) and
+                    stimuli[0]["toTick"] <= dispatches[0]["before"]["tick"] < stimuli[1]["toTick"] <= continuations[0]["before"]["tick"],
+                    "The state holds did not straddle the sword action and Merlin dialogue")
+    if fault == "Q01":
+        proof["cutAtTick"] = handoffs[0]["tick"]
+    return proof
+
+
 def exercise(game, case, initial):
     config = seed_config(case)
     verify_entry(initial, config)
@@ -1040,9 +1184,12 @@ def exercise(game, case, initial):
     jeweller_fault = fault["id"] if jeweller and fault and fault["at"] == "climb-jeweller" else None
     thrantax = case["steps"] == ["bind-thrantax"]
     thrantax_fault = fault["id"] if thrantax and fault and fault["at"] == "bind-thrantax" else None
+    crystal_release = case["steps"] == ["free-merlin"]
+    crystal_fault = fault["id"] if crystal_release and fault and fault["at"] == "free-merlin" else None
     scenario = "decline" if case["id"] == "declined-morgan-retry" else fight_fault
     if fault and not (empty_bank or landing_fault or mordred_fault or fight_fault or exit_fault
-                      or return_fault or catherby_fault or candle_fault or excalibur_fault or jeweller_fault or thrantax_fault):
+                      or return_fault or catherby_fault or candle_fault or excalibur_fault or jeweller_fault
+                      or thrantax_fault or crystal_fault):
         raise RuntimeError(f"Fixture {case['id']} requires the planned {fault['id']} runtime stimulus")
     if empty_bank:
         require(not any(config.get(key) for key in ("bank", "inventory", "equipment", "coins")),
@@ -1072,6 +1219,10 @@ def exercise(game, case, initial):
         entry_stage, initial_bits = start_vars.get(ARTHUR, 0), start_vars.get(COMPONENTS, 0)
         require(entry_stage in (4, 5) and entry_stage == config["varps"][str(ARTHUR)] and
                 initial_bits == config["varps"][str(COMPONENTS)], "The ritual loaded the wrong journal or flags")
+    if crystal_release:
+        start_vars = saved_vars(game.directory / "initial.sav")
+        require(start_vars.get(ARTHUR) == config["varps"][str(ARTHUR)] in (5, 6) and
+                start_vars.get(COMPONENTS, 0) == config["varps"][str(COMPONENTS)], "The crystal loaded the wrong journal or flags")
 
     last = case["steps"][-1]
     terminal = last in FINAL_STEPS
@@ -1115,6 +1266,9 @@ def exercise(game, case, initial):
         env["RS_MERLINS_THRANTAX_FAULT"] = thrantax_fault
         if thrantax_fault == "D01":
             env["RS_MERLINS_THRANTAX_ORDER"] = case["values"]["choice-order"]
+    if crystal_fault in CRYSTAL_STIMULI:
+        preload.append(PROJECT / "crystal-faults.ts")
+        env["RS_MERLINS_CRYSTAL_FAULT"] = crystal_fault
     controller = game.start_script(MANIFEST["script"], preload=preload, env=env)
     code = controller.wait(timeout=1800)
     if fight and case["outcome"] == "block":
@@ -1209,6 +1363,13 @@ def exercise(game, case, initial):
         result["thrantaxBinding"] = proof
         if thrantax_fault:
             result["faults"] = {thrantax_fault: proof}
+    if crystal_release:
+        proof = verify_crystal_release(audit, initial, live, case, config, crystal_fault)
+        result["crystalRelease"] = proof
+        # Wait for the world to finish persisting before copying the checkpoint.
+        result["restartWorldAtCheckpoint"] = True
+        if crystal_fault:
+            result["faults"] = {crystal_fault: proof}
     if last in ("reach-mordred", "spare-mordred") and live["player"]["combat"]["inCombat"]:
         # The game can keep logout locked after the final combat action.
         checkpoint_tile = tile(live)
@@ -1323,4 +1484,9 @@ def verify_reload(game, case, live, reloaded):
         require(bits == config["varps"].get(str(COMPONENTS), 0) & ~3, "Binding changed an unrelated quest component")
         require(variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0),
                 "Binding changed the saved crate destination")
+    if last == "free-merlin":
+        require(tile(live) == tile(reloaded) and tile(live) in CRYSTAL_STRIKE_TILES,
+                "The save did not reload on a verified crystal approach")
+        require(bits == 0 and variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0),
+                "The release did not preserve the crate destination or clear the component flags")
     return {"saved-checkpoint": checkpoint}

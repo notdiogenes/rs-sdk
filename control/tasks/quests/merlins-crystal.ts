@@ -5,8 +5,9 @@ import { Spells } from '../../../sdk/spells';
 import type { BotWorldState } from '../../../sdk/types';
 import { merlinsLoadoutReady, prepareMerlinsCrystal } from './merlins-crystal-supplies';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood } from './quest-combat';
-import { changeFloor, continueDialog, journalText, prepareQuestStep, questPhase, readQuest, talk, travel, walk, waitForQuestJournal, type QuestContext } from './shared';
+import { buyQuestSupply, changeFloor, continueDialog, journalText, prepareQuestStep, questPhase, readQuest, talk, travel, walk, waitForQuestJournal, type QuestContext } from './shared';
 import { toolkitLoc } from './toolkit-quest';
+import { ensureQuestCoins } from './quest-world-supplies';
 
 const journal = 7368;
 const title = /^Merlin's Crystal$/i;
@@ -71,6 +72,18 @@ const bindingAltar = [3239, 3608] as const;
 const thrantaxId = 238;
 const bindingWords = /^snarthon candtrick termanto$/i;
 const ritualPages = /suddenly a mighty spirit|what were those magic words|snarthon|candtrick|termanto|graaa+|grant thee a boon|wish to free merlin|the deed is done|snarthtrick|candato|termon|snarthanto|candon|termtrick/i;
+const excalibur = { id: 35, name: 'Excalibur', count: 1 };
+const breadForSword = { id: 2309, name: 'Bread', count: 1 };
+const jewellerDoor = { id: 59, tile: [3016, 3246] as const, approach: [3018, 3248] as const };
+const crystal = { id: 62, tile: [2767, 3493] as const, plane: 2 };
+const crystalApproaches = [[2767, 3492], [2768, 3492]] as const;
+const crystalLadders = [
+    { tile: [2769, 3493], approaches: [[2769, 3492], [2768, 3493]] },
+    { tile: [2767, 3491], approaches: [[2767, 3492], [2768, 3491]] },
+] as const;
+const merlinScene = /thank you! thank you! thank you!|not fun being trapped in a giant crystal|go speak to King Arthur, I.m sure he.ll reward you|you have set Merlin free|already freed Merlin from the crystal/i;
+const shatterText = /and it shatters under the force of Excalibur/i;
+const retainCrystalSupplies = /^(?:Excalibur|Bat bones|(?:Lit )?Black candle|Bread|Coins)$/i;
 const journalTextByStage = [
     [6, /now that Merlin is freed/i],
     [5, /using Excalibur on the crystal/i],
@@ -981,25 +994,200 @@ async function bindThrantax(ctx: QuestContext) {
     throw new Error("Thrantax remained unbound after the ritual retries.");
 }
 
+function inCrystalRoom(state: BotWorldState) {
+    return state.player?.level === crystal.plane &&
+        Math.max(Math.abs(state.player.worldX - crystal.tile[0]), Math.abs(state.player.worldZ - crystal.tile[1])) <= 2;
+}
+
+function releasingMerlin(state: BotWorldState) {
+    return inCrystalRoom(state) && state.dialog.isOpen && merlinScene.test(questDialogueText(state));
+}
+
+async function crossCrystalLadder(ctx: QuestContext, from: 0 | 1 | 2, direction: 'up' | 'down') {
+    const { sdk } = ctx;
+    const to = from + (direction === 'up' ? 1 : -1);
+    const ladder = from === 0 || to === 0 ? crystalLadders[0] : crystalLadders[1];
+    const id = direction === 'up' ? 1747 : 1746;
+    for (let attempt = 0; attempt < 4; attempt++) {
+        const approach = ladder.approaches[attempt % 2 === 0 ? 0 : 1];
+        const onLanding = (state: BotWorldState) => atTile(state, approach, to);
+        try {
+            await travel(ctx, approach[0], approach[1], 0, from);
+            const loc = await toolkitLoc(ctx, ladder.tile[0], ladder.tile[1], [id]);
+            const state = await sdk.waitForTicks(1);
+            if (!atTile(state, approach, from) || state.player?.isDead) throw new Error("Left the ladder approach.");
+            const sent = await sdk.sendInteractLoc(loc.x, loc.z, id, 1);
+            auditEvent('check', 'merlins-crystal-tower-climb', { id, from, to, tile: ladder.tile,
+                success: sent.success, reason: sent.reason, state: auditState(state) });
+            const arrived = await sdk.waitForCondition(onLanding, sent.success || sent.reason === 'timeout' ? 4_000 : 900,
+                { expectedTimeout: true });
+            auditEvent('check', 'merlins-crystal-tower-landing', { id, from, to, state: auditState(arrived) });
+            return;
+        } catch (error) {
+            throwIfExecutionAborted();
+            const fresh = await sdk.waitForTicks(1);
+            if (onLanding(fresh)) {
+                auditEvent('check', 'merlins-crystal-tower-landing', { id, from, to, state: auditState(fresh) });
+                return;
+            }
+            if (attempt === 3 || fresh.player?.isDead || fresh.player?.level !== from) throw error;
+            auditEvent('setback', 'merlins-crystal-tower-retry', { id, from, attempt: attempt + 1,
+                message: String(error), state: auditState(fresh) });
+        }
+    }
+}
+
+async function leaveCrystalTower(ctx: QuestContext) {
+    const floor = ctx.sdk.getState()?.player?.level;
+    if (floor === 2 && inCrystalRoom(ctx.sdk.getState()!)) await crossCrystalLadder(ctx, 2, 'down');
+    if (ctx.sdk.getState()?.player?.level === 1) await crossCrystalLadder(ctx, 1, 'down');
+}
+
+async function replaceCrystalSword(ctx: QuestContext) {
+    const { sdk } = ctx;
+    if (!ritualCount(sdk.getState()!, breadForSword.id)) {
+        await ensureQuestCoins(ctx, 15, { bank: 'nearest', slots: 1, keep: retainCrystalSupplies });
+        if (sdk.getInventory().length === 28) {
+            await prepareQuestStep(ctx, { bank: 'nearest', slots: 1, keep: retainCrystalSupplies });
+        }
+        await travel(ctx, 2654, 3311, 3);
+        const coins = ritualCount(sdk.getState()!, 995);
+        await buyQuestSupply(ctx, /^Baker$/i, breadForSword.name, 15);
+        const bought = await sdk.waitForTicks(1);
+        auditEvent('check', 'merlins-crystal-replacement-bread', { itemId: breadForSword.id,
+            coinsSpent: coins - ritualCount(bought, 995), state: auditState(bought) });
+    }
+    const offer = await requestExcalibur(ctx);
+    if (!offer) throw new Error("The Lady of the Lake detected an owned Excalibur.");
+    await travel(ctx, ...jewellerDoor.approach, 0);
+    const door = await toolkitLoc(ctx, ...jewellerDoor.tile, [jewellerDoor.id]);
+    const before = sdk.getState()!;
+    const offered = await sdk.sendInteractLoc(door.x, door.z, door.id, 1);
+    if (!offered.success) throw new Error(offered.message);
+    const scene = await sdk.waitForCondition(next => next.dialog.isOpen &&
+        /family and I are starving|spare me a simple loaf of bread|have you got any bread/i.test(questDialogueText(next)), 5_000);
+    auditEvent('check', 'merlins-crystal-replacement-beggar', { doorId: door.id, text: questDialogueText(scene),
+        state: auditState(scene) });
+    await continueDialog(ctx, [/^yes certainly\.$/i, /^yes, here you go\.$/i], 14);
+    const replaced = await sdk.waitForCondition(next => ritualCount(next, excalibur.id) === 1 &&
+        ritualCount(next, breadForSword.id) === ritualCount(before, breadForSword.id) - 1, 5_000);
+    auditEvent('check', 'merlins-crystal-replacement-exchanged', { itemId: excalibur.id, paidItem: breadForSword.id,
+        state: auditState(replaced) });
+}
+
+async function readyCrystalSword(ctx: QuestContext) {
+    const { bot, sdk } = ctx;
+    if (sdk.getInventory().some(item => item.id === excalibur.id)) return;
+    const worn = sdk.getEquipment().find(item => item.id === excalibur.id);
+    if (!worn || sdk.getInventory().length === 28) {
+        await leaveCrystalTower(ctx);
+        await prepareQuestStep(ctx, { bank: 'nearest', keep: retainCrystalSupplies, slots: 1,
+            withdraw: worn ? [] : [excalibur], selectWithdrawals: worn ? undefined : stock =>
+                stock.some(item => item.id === excalibur.id) ? [excalibur] : [breadForSword] });
+    }
+    if (worn) {
+        const takenOff = await bot.unequipItem(worn);
+        if (!takenOff.success) throw new Error(takenOff.message);
+    }
+    const needsReplacement = !sdk.getInventory().some(item => item.id === excalibur.id);
+    if (needsReplacement) await replaceCrystalSword(ctx);
+    const ready = await sdk.waitForTicks(1);
+    if (!ready.inventory.some(item => item.id === excalibur.id) ||
+        ready.equipment.some(item => item.id === excalibur.id)) throw new Error("Excalibur is missing from the backpack.");
+    auditEvent('check', 'merlins-crystal-sword-ready', { itemId: excalibur.id,
+        source: worn ? 'equipment' : needsReplacement ? 'beggar' : 'bank', state: auditState(ready) });
+}
+
+async function shatterMerlinsCrystal(ctx: QuestContext) {
+    const { sdk } = ctx;
+    for (let attempt = 0; attempt < 4; attempt++) {
+        const approach = crystalApproaches[attempt % 2 === 0 ? 0 : 1];
+        try {
+            await travel(ctx, approach[0], approach[1], 0, crystal.plane);
+            const target = await toolkitLoc(ctx, ...crystal.tile, [crystal.id]);
+            const ready = await sdk.waitForTicks(1);
+            const sword = ready.inventory.find(item => item.id === excalibur.id);
+            if (!sword || !atTile(ready, approach, crystal.plane) || ready.player?.isDead) {
+                throw new Error("The crystal needs a living player with Excalibur on its floor.");
+            }
+            const previous = ready.gameMessages.at(-1)?.observationId ?? 0;
+            const sent = await sdk.sendUseItemOnLoc(sword.slot, target.x, target.z, target.id);
+            auditEvent('check', 'merlins-crystal-strike', { itemId: sword.id, locId: target.id, target: crystal.tile,
+                slot: sword.slot, success: sent.success, reason: sent.reason, state: auditState(ready) });
+            const scene = await sdk.waitForCondition(next => releasingMerlin(next) || next.gameMessages.some(message =>
+                message.type === 0 && !message.sender &&
+                (message.observationId === undefined ? message.tick > ready.tick : message.observationId > previous) &&
+                shatterText.test(message.text)), sent.success || sent.reason === 'timeout' ? 5_000 : 900, { expectedTimeout: true });
+            auditEvent('check', 'merlins-crystal-shattered', { locId: target.id, state: auditState(scene),
+                text: questDialogueText(scene), message: scene.gameMessages.find(message => shatterText.test(message.text))?.text });
+            return;
+        } catch (error) {
+            throwIfExecutionAborted();
+            const fresh = await sdk.waitForTicks(1);
+            if (releasingMerlin(fresh)) {
+                auditEvent('check', 'merlins-crystal-shattered', { locId: crystal.id, state: auditState(fresh),
+                    text: questDialogueText(fresh) });
+                return;
+            }
+            if (fresh.player?.isDead) throw error;
+            if (await stage(ctx) === 6) {
+                auditEvent('check', 'merlins-crystal-shattered', { locId: crystal.id, state: auditState(sdk.getState()!),
+                    journalStage: 6 });
+                return;
+            }
+            if (attempt === 3) throw error;
+            auditEvent('setback', 'merlins-crystal-strike-retry', { attempt: attempt + 1, message: String(error), state: auditState(fresh) });
+        }
+    }
+}
+
+async function freeMerlin(ctx: QuestContext, current: number) {
+    const { sdk } = ctx;
+    questPhase('merlins-crystal-free-merlin', 'Freeing Merlin from the crystal');
+    if (current === 5) {
+        await readyCrystalSword(ctx);
+        const floor = sdk.getState()?.player?.level;
+        if (floor === 0) await crossCrystalLadder(ctx, 0, 'up');
+        if (sdk.getState()?.player?.level === 1) await crossCrystalLadder(ctx, 1, 'up');
+        await shatterMerlinsCrystal(ctx);
+    }
+    let scene = await sdk.waitForTicks(1);
+    if (current === 5 && !scene.dialog.isOpen) {
+        scene = await sdk.waitForCondition(releasingMerlin, 3_000, { expectedTimeout: true }).catch(() => {
+            throwIfExecutionAborted();
+            return sdk.getState()!;
+        });
+    }
+    if (releasingMerlin(scene) || scene.dialog.isWaiting) await continueDialog(ctx, [], 12);
+    if (current === 5) {
+        const present = (await sdk.scanNearbyLocs(4)).some(loc => loc.id === crystal.id && loc.level === crystal.plane &&
+            loc.x === crystal.tile[0] && loc.z === crystal.tile[1]);
+        auditEvent('check', 'merlins-crystal-crystal-observed', { locId: crystal.id, present, state: auditState(sdk.getState()!) });
+    }
+    const savedStage = await stage(ctx);
+    const ready = await sdk.waitForTicks(1);
+    if (savedStage !== 6 || !inCrystalRoom(ready) || ready.dialog.isOpen || ready.dialog.isWaiting ||
+        ready.modalInterface !== -1 || ready.player?.isDead) throw new Error("Could not verify Merlin's release in the journal.");
+    handoff(ready, 'free-merlin', 6, { crystalId: crystal.id, swordId: excalibur.id, resumed: current === 6 });
+}
+
 const run = await runScript(async ctx => {
     const { bot, sdk } = ctx;
     await sdk.waitForReady();
     await waitForQuestJournal(ctx, journal, 'available', 15_000);
     const route = process.env.RS_MERLINS_BENCH_ROUTE;
-    if (route === 'bind-thrantax' || !route && ritualArea(sdk.getState(), 8)) {
-        const bound = await bindThrantax(ctx);
-        handoff(bound, 'bind-thrantax', 5, { symbol: ritualSymbol, words: bindingWords.source });
-        throw new Error("Merlin's Crystal is implemented through binding Thrantax.");
-    }
+    const entry = sdk.getState()!;
+    const activeRitual = ritualArea(entry, 8) && ritualDialogue(entry);
+    const activeRelease = releasingMerlin(entry);
     const activeCrate = route !== 'board-return' && insideCrate(sdk.getState()) && sdk.getDialog()?.isOpen;
     if (activeCrate) {
         questPhase('merlins-crystal-land-keep', "Resuming the crate scene");
         await leaveCrate(ctx);
     }
-    await bot.closeInterface();
+    if (!activeRitual && !activeRelease) await bot.closeInterface();
     const beforeJournal = sdk.getState();
     const activeMorgan = inKeep(beforeJournal) && beforeJournal?.player?.level === 2 && morganDialogue(beforeJournal);
-    let current = activeMorgan ? 3 : await stage(ctx);
+    let current = activeMorgan ? 3 : activeRitual || route === 'bind-thrantax' ? 4 : activeRelease ? 6 : await stage(ctx);
     if (current === 7) return;
     if (current === 0) {
         await prepareMerlinsCrystal(ctx);
@@ -1029,6 +1217,11 @@ const run = await runScript(async ctx => {
         handoff(spared, 'spare-mordred', current);
     }
     const position = sdk.getState();
+    if (current === 4 && (route === 'bind-thrantax' || !route && ritualArea(position, 8))) {
+        const bound = await bindThrantax(ctx);
+        current = 5;
+        handoff(bound, 'bind-thrantax', current, { symbol: ritualSymbol, words: bindingWords.source });
+    }
     if (current === 4) {
         if (route === 'climb-jeweller' || !route && insideJeweller(position)) {
             const upstairs = await climbJeweller(ctx);
@@ -1059,7 +1252,8 @@ const run = await runScript(async ctx => {
             handoff(requested, 'request-candle', current, { npcId: candleMakerId, waxRequest: true });
         }
     }
-    throw new Error("Merlin's Crystal is implemented through the jeweller's ladder and Thrantax binding.");
+    if (current === 5 || current === 6 && inCrystalRoom(sdk.getState()!)) await freeMerlin(ctx, current);
+    throw new Error("Merlin's Crystal is implemented through freeing Merlin.");
 }, { printState: false, timeout: 20 * 60_000 });
 
 if (!run.success) {
