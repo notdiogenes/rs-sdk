@@ -1,5 +1,7 @@
 # Quest Bench Fixtures
 
+For Regicide, use the [Issue #182 bench](../../control/bench/regicide-182/README.md) for the exact prep and courier fixtures, fault triggers, receipt assertions, and commands. The [published fixture records](../../control/bench/regicide-182/receipts.json) give the per-account inputs and observations for the reported runs.
+
 ## Launch a local cohort
 
 Prepare the accounts and attach their local Lite clients. From the repository root, pass the quest script basename without `.ts`, followed by one `account:offset-seconds` argument per account. Choose offsets for the contention being tested.
