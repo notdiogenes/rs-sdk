@@ -58,6 +58,12 @@ class ScriptSuiteTest(unittest.TestCase):
                 self.assertIn(f"| `work` | 🟡 Pending | {spec['checkpoints'][1]['kind']} |", sections[stage_heading])
                 self.assertIn("| `prepare--work` | 🟡 Pending | pair |", sections["Overlapping checkpoint pairs"])
                 self.assertIn("| `end-to-end` | 🟡 Pending | lifecycle |", sections["Completion and rerun"])
+                for section in sections.values():
+                    self.assertIn("| Evidence | Stage report |", section)
+                    rows = [line for line in section.splitlines() if line.startswith("| `")]
+                    self.assertTrue(rows)
+                    self.assertTrue(all(row.endswith("| — | — |") for row in rows))
+                self.assertIn("`stage-reports/<cohort-id>.md`", issue)
                 self.assertIn("\n## Test reports\n", issue)
                 with self.assertRaisesRegex(ValueError, "already exists"):
                     bootstrap(spec, Path(scratch))
