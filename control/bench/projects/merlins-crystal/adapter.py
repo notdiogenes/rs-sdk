@@ -188,6 +188,19 @@ GAWAIN_STIMULI = {
     "R01": ["follow-up-before-acknowledgment"],
     "R02": ["state-released", "state-released"],
 }
+LANCELOT_INQUIRY = "Any ideas on how to get into Morgan Le Faye's stronghold?"
+LANCELOT_APPROACHES = {(2759, 3515, 1), (2759, 3514, 1)}
+LANCELOT_STAIRS = (2750, 3510, 0)
+LANCELOT_LANDING = (2750, 3513, 1)
+LANCELOT_STIMULI = {
+    "N01": ["climb-rejected"],
+    "N02": ["climb-acknowledged-without-effect"],
+    "T01": ["lancelot-hidden", "lancelot-restored"],
+    "D01": ["state-released", "stale-inquiry-choice"],
+    "A01": ["inquiry-acknowledged-without-effect", "inquiry-rejected"],
+    "R01": ["sea-entrance-before-acknowledgment"],
+    "R02": ["state-released", "state-released"],
+}
 MORDRED_BLOCK = "merlins-crystal-combat-loadout"
 MORGAN_ASK = "Tell me how to untrap Merlin and I might."
 MORGAN_DONE = "OK I will go do all that."
@@ -1397,6 +1410,81 @@ def verify_gawain(events, initial, live, fault):
     return proof
 
 
+def verify_lancelot(events, initial, live, fault):
+    def named(name):
+        return [event for event in events if event["name"] == name]
+
+    marks = named("merlins-crystal-handoff")
+    require(len(marks) == 1 and marks[0]["step"] == "lancelot" and marks[0]["journalStage"] == 3 and marks[0] == events[-1],
+            "The controller did not stop at the Lancelot handoff")
+    require(live["questJournal"] == initial["questJournal"] and live["questJournal"].get(JOURNAL) == "in-progress" and
+            live["questJournal"].get(GRAIL_JOURNAL) == "not-started" and live["questPoints"] == initial["questPoints"] and
+            live["player"]["lifeId"] == initial["player"]["lifeId"] and not live["player"]["isDead"] and live["player"]["level"] == 1,
+            "Lancelot changed another quest, points, player life, or plane")
+    require(item_counts(live["inventory"]) == item_counts(initial["inventory"]) and
+            item_counts(live["equipment"]) == item_counts(initial["equipment"]) and live["modalInterface"] == -1 and
+            not live["dialog"]["isOpen"] and not live["dialog"]["isWaiting"], "Lancelot changed items or left dialogue open")
+    journals = named("quest-journal-read")
+    require(len(journals) == 2 and all(event["outcome"] == "complete" and event["component"] == 7368 for event in journals) and
+            "impenetrable fortress south of here" in journals[0]["tail"] and "enter with a delivery by sea" in journals[1]["tail"],
+            "The controller did not verify the stage 2 and stage 3 journal text")
+    talks = named("talkToNpc")
+    require(len(talks) == 1 and talks[0]["target"]["id"] == 239 and talks[0]["outcome"] == "dispatched" and
+            audit_tile(talks[0]["before"]) in LANCELOT_APPROACHES, "Expected one Talk-to on Sir Lancelot from a mapped upstairs approach")
+    choices = [event for event in named("clickDialogOption") if event["outcome"] == "dispatched"]
+    proceed = "Click here to continue"
+    require([event["option"] for event in choices] == [proceed, LANCELOT_INQUIRY] + [proceed] * 5 and
+            events.index(journals[0]) < events.index(talks[0]) < events.index(choices[0]) < events.index(choices[-1]) <
+            events.index(journals[1]) < events.index(marks[0]), "The inquiry or delivery briefing did not finish in order")
+    pages = named("merlins-crystal-lancelot-page")
+    require(len(pages) == 7 + (2 if fault == "A01" else 1 if fault == "D01" else 0) and
+            "deliveries by boat from Catherby" in pages[-1]["page"], "The controller did not finish the Catherby delivery page")
+    proof = {"talk": talks[0], "choices": choices, "attempts": pages, "journalReads": journals, "handoffTick": marks[0]["tick"]}
+    climbs = [event for event in named("interactLoc") if event["parameters"]["locId"] == 1725 and event["outcome"] == "dispatched"]
+    if initial["player"]["level"] == 0:
+        require(len(climbs) == 1 and climbs[0]["parameters"]["optionIndex"] == 1 and
+                (climbs[0]["parameters"]["x"], climbs[0]["parameters"]["z"]) == LANCELOT_STAIRS[:2],
+                "The ground-floor account did not dispatch one climb via the mapped staircase")
+        landing = next((event["before"] for event in events[events.index(climbs[0]) + 1:events.index(talks[0])]
+                        if event.get("before") and event["before"].get("player") and audit_tile(event["before"]) == LANCELOT_LANDING), None)
+        require(landing is not None, "The climb did not produce the mapped upstairs landing before Talk-to")
+        proof.update({"climb": climbs[0], "landing": landing})
+    else:
+        require(not climbs, "An upstairs fixture used the ground-floor staircase")
+    if fault in LANCELOT_STIMULI:
+        stimuli = named("merlins-crystal-lancelot-stimulus")
+        require([event["effect"] for event in stimuli] == LANCELOT_STIMULI[fault] and
+                all(event["scenario"] == fault for event in stimuli), f"Missing or unexpected {fault} Lancelot stimulus")
+        proof["stimuli"] = stimuli
+        if fault in ("N01", "N02"):
+            require(stimuli[0]["locId"] == 1725 and tuple(stimuli[0]["stair"]) == LANCELOT_STAIRS[:2] and
+                    stimuli[0]["before"]["player"]["plane"] == 0 and
+                    stimuli[0]["before"]["tick"] < climbs[0]["before"]["tick"] < proof["landing"]["tick"],
+                    "The staircase stimulus did not precede the verified climb and landing")
+        if fault == "T01":
+            require(stimuli[0]["npcIndex"] == stimuli[1]["npcIndex"] == talks[0]["parameters"]["npcIndex"] and
+                    stimuli[0]["before"]["tick"] < stimuli[1]["before"]["tick"], "The controller did not reacquire Sir Lancelot")
+        if fault == "D01":
+            require(stimuli[0]["phase"] == "first-lancelot-inquiry" and stimuli[0]["heldFrames"] > 0 and
+                    stimuli[1]["reason"] == "stale_dialog", "Lancelot's menu did not reject the expired guard")
+        if fault == "A01":
+            inquiries = [event for event in pages if event["choice"] == LANCELOT_INQUIRY]
+            require([event["success"] for event in inquiries] == [True, False, True] and
+                    inquiries[1]["reason"] == "client_rejected" and stimuli[0]["pageId"] == stimuli[1]["pageId"],
+                    "The two ineffective responses did not leave Lancelot's inquiry menu available")
+        if fault == "R01":
+            timeouts = [event for event in pages if event.get("reason") == "timeout"]
+            require(len(timeouts) == 1 and "big rock sticking out into the sea" in timeouts[0]["page"] and
+                    "There are two ways in that I know of" in stimuli[0]["text"] and
+                    stimuli[0]["accepted"]["tick"] > stimuli[0]["before"]["tick"], "The route page did not precede the synthetic timeout")
+        if fault == "R02":
+            require([event["phase"] for event in stimuli] == ["first-lancelot-inquiry", "first-sea-entrance-page"] and
+                    all(event["heldFrames"] > 0 and event["toTick"] > event["fromTick"] for event in stimuli) and
+                    stimuli[0]["toTick"] <= choices[1]["before"]["tick"] and stimuli[1]["toTick"] <= choices[-2]["before"]["tick"],
+                    "The held frames did not bracket the inquiry and the first route page")
+    return proof
+
+
 def exercise(game, case, initial):
     config = seed_config(case)
     verify_entry(initial, config)
@@ -1430,10 +1518,12 @@ def exercise(game, case, initial):
     acceptance_fault = fault["id"] if acceptance and fault and fault["at"] == "start" else None
     gawain = case["steps"] == ["gawain"]
     gawain_fault = fault["id"] if gawain and fault and fault["at"] == "gawain" else None
+    lancelot = case["steps"] == ["lancelot"]
+    lancelot_fault = fault["id"] if lancelot and fault and fault["at"] == "lancelot" else None
     scenario = "decline" if case["id"] == "declined-morgan-retry" else fight_fault
     if fault and not (empty_bank or landing_fault or mordred_fault or fight_fault or exit_fault
                       or return_fault or catherby_fault or candle_fault or excalibur_fault or jeweller_fault
-                      or thrantax_fault or crystal_fault or reward_fault or acceptance_fault or gawain_fault):
+                      or thrantax_fault or crystal_fault or reward_fault or acceptance_fault or gawain_fault or lancelot_fault):
         raise RuntimeError(f"Fixture {case['id']} requires the planned {fault['id']} runtime stimulus")
     if empty_bank:
         require(not any(config.get(key) for key in ("bank", "inventory", "equipment", "coins")),
@@ -1479,6 +1569,10 @@ def exercise(game, case, initial):
         start_vars = saved_vars(game.directory / "initial.sav")
         require(start_vars.get(ARTHUR, 0) == 1 and start_vars.get(COMPONENTS, 0) == start_vars.get(GRAIL, 0) == 0,
                 "Gawain must start with King Arthur's accepted quest and clean component flags")
+    if lancelot:
+        start_vars = saved_vars(game.directory / "initial.sav")
+        require(start_vars.get(ARTHUR, 0) == 2 and start_vars.get(COMPONENTS, 0) == start_vars.get(GRAIL, 0) == 0,
+                "Lancelot must start after Gawain's briefing with clean component flags")
 
     last = case["steps"][-1]
     terminal = last in FINAL_STEPS
@@ -1534,6 +1628,9 @@ def exercise(game, case, initial):
     if gawain_fault in GAWAIN_STIMULI:
         preload.append(PROJECT / "gawain-faults.ts")
         env["RS_MERLINS_GAWAIN_FAULT"] = gawain_fault
+    if lancelot_fault in LANCELOT_STIMULI:
+        preload.append(PROJECT / "lancelot-faults.ts")
+        env["RS_MERLINS_LANCELOT_FAULT"] = lancelot_fault
     controller = game.start_script(MANIFEST["script"], preload=preload, env=env)
     code = controller.wait(timeout=1800)
     if fight and case["outcome"] == "block":
@@ -1665,6 +1762,12 @@ def exercise(game, case, initial):
         result["restartWorldAtCheckpoint"] = True
         if gawain_fault:
             result["faults"] = {gawain_fault: proof}
+    if lancelot:
+        proof = verify_lancelot(audit, initial, live, lancelot_fault)
+        result["lancelotBriefing"] = proof
+        result["restartWorldAtCheckpoint"] = True
+        if lancelot_fault:
+            result["faults"] = {lancelot_fault: proof}
     if last in ("reach-mordred", "spare-mordred") and live["player"]["combat"]["inCombat"]:
         # The game can keep logout locked after the final combat action.
         checkpoint_tile = tile(live)
@@ -1803,5 +1906,12 @@ def verify_reload(game, case, live, reloaded):
                 "Gawain reload changed position, component flags, or interface state")
         require(variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0),
                 "Gawain changed the saved crate destination")
+        checkpoint["grailStage"] = variables.get(GRAIL, 0)
+    if last == "lancelot":
+        require(tile(live) == tile(reloaded) and reloaded["player"]["level"] == 1 and
+                bits == config["varps"].get(str(COMPONENTS), 0) and reloaded["modalInterface"] == -1 and not reloaded["dialog"]["isOpen"],
+                "Lancelot reload changed position, component flags, or interface state")
+        require(variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0),
+                "Lancelot changed the saved crate destination")
         checkpoint["grailStage"] = variables.get(GRAIL, 0)
     return {"saved-checkpoint": checkpoint}

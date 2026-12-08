@@ -2047,7 +2047,8 @@
     "crystal-faults.ts",
     "reward-faults.ts",
     "start-faults.ts",
-    "gawain-faults.ts"
+    "gawain-faults.ts",
+    "lancelot-faults.ts"
   ],
   "faultRecipes": {
     "H01": {
@@ -2315,11 +2316,11 @@
           "reloadChecks": ["saved-checkpoint"],
           "dimensions": {"approach": ["mapped", "alternate"]} },
         { "id": "n01-lancelot", "outcome": "pass",
-          "fixture": {"start": "lancelot", "save": {"position": {"x": 2759, "z": 3515, "level": 0}}, "fault": {"id": "N01", "at": "lancelot"}},
+          "fixture": {"start": "lancelot", "save": {"position": {"x": 2759, "z": 3515, "level": 0}}, "fault": {"id": "N01", "at": "lancelot", "stimulus": "Reject the first Climb-up on Camelot staircase 1725.", "expected": "Verify an actual ascent and Lancelot’s complete briefing on plane 1."}},
           "scenarios": ["N01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "n02-lancelot", "outcome": "pass",
-          "fixture": {"start": "lancelot", "fault": {"id": "N02", "at": "lancelot"}},
+          "fixture": {"start": "lancelot", "save": {"position": {"x": 2759, "z": 3515, "level": 0}}, "fault": {"id": "N02", "at": "lancelot", "stimulus": "Acknowledge the first Climb-up without forwarding it.", "expected": "Detect the unchanged floor, complete the staircase transition, and save journal 3."}},
           "scenarios": ["N02"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "t01-lancelot", "outcome": "pass",
@@ -2335,7 +2336,7 @@
           "scenarios": ["A01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "r01-lancelot", "outcome": "pass",
-          "fixture": {"start": "lancelot", "fault": {"id": "R01", "at": "lancelot", "stimulus": "Commit the game effect and delay the success observation.", "expected": "Record the first durable effect, reconcile fresh state, and verify zero duplicate effects."}},
+          "fixture": {"start": "lancelot", "fault": {"id": "R01", "at": "lancelot", "stimulus": "Forward the Continue that advances the journal, then withhold its result after the sea-entrance page appears.", "expected": "Finish both route pages without repeating the inquiry and verify journal 3."}},
           "scenarios": ["R01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "r02-lancelot", "outcome": "pass",
