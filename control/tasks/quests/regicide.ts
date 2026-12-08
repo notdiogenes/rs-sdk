@@ -107,16 +107,18 @@ async function waitForCourier(ctx: QuestContext) {
         'The courier updated the journal, but the King’s message was not observed in the backpack.');
 }
 
-async function confirmCourier(ctx: QuestContext) {
+async function confirmAfterDialogue(ctx: QuestContext, expected: Stage.Summoned | Stage.Commissioned) {
     try {
-        return await confirm(ctx, Stage.Summoned);
+        return await confirm(ctx, expected);
     } catch (error) {
         throwIfExecutionAborted();
-        if (readQuest(ctx, journal) !== 'in-progress' || !held(ctx, items.summons)) throw error;
-        auditEvent('setback', 'regicide-courier-journal-retry', {
+        if (readQuest(ctx, journal) !== 'in-progress' || (expected === Stage.Summoned && !held(ctx, items.summons))) {
+            throw error;
+        }
+        auditEvent('setback', expected === Stage.Summoned ? 'regicide-courier-journal-retry' : 'regicide-commission-journal-retry', {
             tick: ctx.sdk.getState()?.tick, reason: error instanceof Error ? error.message : String(error),
         });
-        return confirm(ctx, Stage.Summoned);
+        return confirm(ctx, expected);
     }
 }
 
@@ -411,12 +413,12 @@ async function regicide(ctx: QuestContext) {
         switch (current) {
             case Stage.WaitingForCourier:
                 await waitForCourier(ctx);
-                current = await confirmCourier(ctx);
+                current = await confirmAfterDialogue(ctx, Stage.Summoned);
                 break;
             case Stage.Summoned:
                 phase(ctx, 'commission', 'Receiving King Lathas’s commission');
                 await lathas(ctx);
-                current = await confirm(ctx, Stage.Commissioned);
+                current = await confirmAfterDialogue(ctx, Stage.Commissioned);
                 break;
             case Stage.Commissioned:
                 current = await meetScouts(ctx);

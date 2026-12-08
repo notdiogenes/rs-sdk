@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if (($# < 2)); then
-    echo "Usage: bash $0 prep|stage-0 OUTPUT_DIR [fixture IDs ...]" >&2
+    echo "Usage: bash $0 prep|stage-0|stage-1 OUTPUT_DIR [fixture IDs ...]" >&2
     exit 2
 fi
 
@@ -19,6 +19,10 @@ case "$suite" in
     stage-0)
         worlds=(76 77)
         defaults=(7 1 6 11 12 13 2 3 4 5 8 9 10)
+        ;;
+    stage-1)
+        worlds=(78 79)
+        defaults=(1 2 3 4 5 6 7 8 9 10 11 12)
         ;;
     *) echo "Unknown Regicide bench suite: $suite" >&2; exit 2 ;;
 esac
@@ -45,6 +49,7 @@ export REGICIDE_BENCH_PROFILE_PREFIX=r182$(python3 -c 'import secrets; print(sec
 export REGICIDE_BENCH_ACCOUNT_TAG=${REGICIDE_BENCH_PROFILE_PREFIX: -3}
 export REGICIDE_STAGE0_SCHEDULE=fixtures
 export REGICIDE_STAGE0_BATCH=${REGICIDE_STAGE0_BATCH:-c}
+export REGICIDE_STAGE1_BATCH=${REGICIDE_STAGE1_BATCH:-a}
 export REGICIDE_PREP_BATCH=${REGICIDE_PREP_BATCH:-g}
 export REGICIDE_PREP_SEED=${REGICIDE_PREP_SEED:-18259261207}
 export PYTHONDONTWRITEBYTECODE=1
@@ -105,8 +110,9 @@ done
 
 world_list=$(IFS=,; echo "${worlds[*]}")
 code=0
-if [[ "$suite" == stage-0 ]]; then
-    REGICIDE_STAGE0_WORLDS=$world_list python3 -u "$bench/stage-0-run.py" "$@" || code=$?
+if [[ "$suite" == stage-* ]]; then
+    REGICIDE_JOURNAL_STAGE="${suite#stage-}" REGICIDE_JOURNAL_WORLDS=$world_list \
+        python3 -u "$bench/journal-run.py" "$@" || code=$?
 else
     REGICIDE_PREP_WORLDS=$world_list python3 -u "$bench/prep-182-run.py" "$@" || code=$?
 fi

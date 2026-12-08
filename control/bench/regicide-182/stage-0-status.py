@@ -7,7 +7,8 @@ import time
 from bench_common import output
 
 root = output
-directory = root/f"stage-0-182-{sys.argv[1]}"
+stage = sys.argv[2] if len(sys.argv) > 2 else "0"
+directory = root/f"stage-{stage}-182-{sys.argv[1]}"
 prefix = "[rs-activity-audit] "
 counts = Counter()
 active = {}

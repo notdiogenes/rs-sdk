@@ -16,17 +16,27 @@ import time
 from bench_common import output, engine, candidate, bun, profile_name, get_state, snapshot, stop
 
 root = Path(__file__).resolve().parent
-out = output / f"stage-0-182-{os.environ.get('REGICIDE_STAGE0_BATCH', 'a')}"
-worlds = [int(w) for w in os.environ["REGICIDE_STAGE0_WORLDS"].split(",")]
+start_stage = int(os.environ["REGICIDE_JOURNAL_STAGE"])
+batch = os.environ[f"REGICIDE_STAGE{start_stage}_BATCH"]
+out = output / f"stage-{start_stage}-182-{batch}"
+worlds = [int(w) for w in os.environ["REGICIDE_JOURNAL_WORLDS"].split(",")]
 spacing = threading.Lock()
 prefix = "[rs-activity-audit] "
 out.mkdir(exist_ok=False)
 
-fixtures = (
+stage_0_cases = (
     "minimum-eligible", "stocked", "one-slot", "full-pack", "inherited-menu-full",
     "client-stall", "delayed-courier", "stop-while-waiting", "stop-after-delivery",
     "reject-journal-read", "low-agility", "missing-prerequisite", "all-protected",
 )
+stage_1_cases = (
+    "first-floor", "ground-floor", "east-bank", "inherited-menu-full", "inherited-king-dialogue",
+    "reject-king-open", "stale-king-choice", "stop-after-commission", "reject-journal-read",
+    "dialogue-stall", "low-agility", "missing-prerequisite",
+)
+fixtures = stage_0_cases if start_stage == 0 else stage_1_cases
+starting_status = "not-started" if start_stage == 0 else "in-progress"
+checkpoint_phase = "summons-verified" if start_stage == 0 else "commission-verified"
 
 
 def counts(items):
@@ -36,9 +46,7 @@ def counts(items):
     return +result
 
 
-def input_for(index):
-    label = fixtures[index-1]
-    seed = 1826031200 + (ord(os.environ.get("REGICIDE_STAGE0_BATCH", "a"))-ord("a"))*100 + index
+def stage_0_input(index, seed):
     rng = random.Random(seed)
     pos = dict(x=2615, z=3332, level=0)
     levels = dict(Attack=65, Strength=65, Defence=65, Hitpoints=75, Agility=65 + index,
@@ -72,8 +80,44 @@ def input_for(index):
     if index == 13:
         inv = [954]*20 + [2309]*8
         block = "carried quest items fill the backpack"
-    return label, seed, dict(position=pos, skills=levels, inventory=[dict(id=i,count=1) for i in inv],
-                             equipment=[], bank=[], varps=varps), block
+    return dict(position=pos, skills=levels, inventory=[dict(id=i,count=1) for i in inv],
+                equipment=[], bank=[], varps=varps), block
+
+
+def stage_1_input(index, seed):
+    rng = random.Random(seed)
+    position = dict(x=2578, z=3293, level=1)
+    skills = dict(Attack=65, Strength=65, Defence=65, Hitpoints=75, Agility=56 + index,
+                  Crafting=10 + index, Fletching=95, Ranged=61, Thieving=65)
+    varps = {68:16, 101:4, 161:10, 162:510432, 165:29, 328:1}
+    inventory = [3206]
+    block = None
+    if index == 1:
+        skills.update(Agility=56, Crafting=10)
+    if index == 2:
+        position.update(x=2570, z=3295, level=0)
+    if index == 3:
+        position.update(x=2615, z=3332, level=0)
+    if index == 4:
+        inventory.extend([946, 1515, 954, 952] + [2309]*8 + [1925]*15)
+    if index in (5, 6, 7, 9, 10):
+        inventory.extend([954, 952] + [2309]*(index-3))
+    if index == 11:
+        skills["Agility"] = 55
+        block = "requires 56 Agility and 10 Crafting"
+    if index == 12:
+        varps[161] = 0
+        varps[162] = 0
+        block = "requires a completed Underground Pass journal"
+    rng.shuffle(inventory)
+    return dict(position=position, skills=skills, inventory=[dict(id=i,count=1) for i in inventory],
+                equipment=[], bank=[], varps=varps), block
+
+
+def input_for(index):
+    seed = 1826031200 + start_stage*10000 + (ord(batch)-ord("a"))*100 + index
+    config, block = (stage_0_input if start_stage == 0 else stage_1_input)(index, seed)
+    return fixtures[index-1], seed, config, block
 
 
 def json_lines(path):
@@ -99,7 +143,7 @@ def run_command(args, log, env, timeout=45):
 
 def run(index, world):
     case, seed, config, blocked = input_for(index)
-    account = "rg0" + os.environ.get("REGICIDE_STAGE0_BATCH", "a") + os.environ["REGICIDE_BENCH_ACCOUNT_TAG"] + f"{index:02}"
+    account = f"rg{start_stage}{batch}" + os.environ["REGICIDE_BENCH_ACCOUNT_TAG"] + f"{index:02}"
     path = out / f"{index:02}-{case}"
     path.mkdir()
     profile = engine/"server/engine/data/players"/profile_name(world)
@@ -115,7 +159,7 @@ def run(index, world):
                     RS_LITE_CACHE_DIR=str(output/f"world-{world}"/"cache"))
     cli = [bun, f"--env-file={env_file}"]
     row = dict(account=account, world=world)
-    report = dict(account=account, world=world, case=case, fixtureSeed=seed, expectedBlock=blocked,
+    report = dict(account=account, world=world, stage=start_stage, case=case, fixtureSeed=seed, expectedBlock=blocked,
                   sourceChecksums=checksums, startConfig=config, verdict="incomplete")
     lite = task = prior = None
     paused = False
@@ -145,8 +189,8 @@ def run(index, world):
 
     def start_task(log, fault=""):
         with log.open("x") as stream:
-            return subprocess.Popen([*cli, "--preload", root/"stage-0-gate.ts", "control/tasks/quests/regicide.ts"],
-                                    cwd=candidate, env=dict(env, REGICIDE_STAGE0_FAULT=fault),
+            return subprocess.Popen([*cli, "--preload", root/"journal-gate.ts", "control/tasks/quests/regicide.ts"],
+                                    cwd=candidate, env=dict(env, REGICIDE_JOURNAL_FAULT=fault),
                                     stdout=stream, stderr=subprocess.STDOUT)
 
     try:
@@ -157,29 +201,31 @@ def run(index, world):
         lite = boot_lite(path/"lite.log")
         start = live()
         report["startState"] = snapshot(start)
-        if start["questJournal"]["8576"] != "not-started" or counts(start["inventory"]) != counts(config["inventory"]):
-            raise RuntimeError("The attached account did not match its untouched seed")
+        if start["questJournal"]["8576"] != starting_status or counts(start["inventory"]) != counts(config["inventory"]):
+            raise RuntimeError("The attached account did not match its journal and inventory seed")
         report["courierTimer"] = next((x for x in json_lines(timer_file)
                                        if x.get("phase")=="courier-scheduled" and x["account"]==account), None)
-        if case == "inherited-menu-full":
+        if case in ("inherited-menu-full", "inherited-king-dialogue"):
+            mode = "leave-menu" if case == "inherited-menu-full" else "leave-king-dialogue"
+            evidence = "menu-open" if case == "inherited-menu-full" else "king-dialogue-open"
             with (path/"prior-task.log").open("x") as stream:
-                prior = subprocess.Popen([*cli, root/"prep-182-fixture.ts", "leave-menu"], cwd=candidate, env=env,
+                prior = subprocess.Popen([*cli, root/"prep-182-fixture.ts", mode], cwd=candidate, env=env,
                                          stdout=stream, stderr=subprocess.STDOUT)
             for _ in range(80):
-                fired = next((x for x in json_lines(path/"prior-task.log") if x.get("phase")=="menu-open"), None)
+                fired = next((x for x in json_lines(path/"prior-task.log") if x.get("phase")==evidence), None)
                 if fired:
                     break
                 time.sleep(.25)
             if not fired:
-                raise RuntimeError("Could not establish the inherited fletching menu")
+                raise RuntimeError("Could not establish the inherited interface")
             stop(prior)
             actual = get_state(row)
             if not actual or not (actual.get("dialog") or {}).get("isOpen"):
-                raise RuntimeError("The inherited menu did not survive the prior task exit")
-            report["priorMenu"] = {"tick": fired["tick"], "exitCode": prior.returncode}
+                raise RuntimeError("The inherited interface did not survive the prior task exit")
+            report["priorMenu"] = {"tick": fired["tick"], "exitCode": prior.returncode, "phase": evidence}
         log = path/"controller.log"
         task = start_task(log, case)
-        deadline = time.monotonic()+650
+        deadline = time.monotonic()+(650 if start_stage == 0 else 250)
         all_events = []
         completed_boundary = None
         while time.monotonic() < deadline:
@@ -187,8 +233,18 @@ def run(index, world):
             names = {e.get("name") for e in events}
             recovered = [e for e in events if e.get("name")=="regicide-state-recovered"]
             recovery_requests = sum(e.get("name")=="regicide-state-recovery" for e in events)
-            pauses = report.setdefault("pauses", []) if case=="client-stall" else []
-            if case=="client-stall" and "regicide-courier" in names and not paused and len(pauses)<2:
+            if case == "client-stall":
+                stall_ready = "regicide-courier" in names
+                max_pauses = 2
+            elif case == "dialogue-stall":
+                stall_ready = any(e.get("name")=="regicide-talk-to-npc" and e.get("npcId")==364 and e.get("observed")
+                                  for e in events)
+                max_pauses = 1
+            else:
+                stall_ready = False
+                max_pauses = 0
+            pauses = report.setdefault("pauses", []) if max_pauses else []
+            if stall_ready and not paused and len(pauses)<max_pauses:
                 state = get_state(row)
                 if not pauses or (recovered and state and state["tick"] >= recovered[-1]["tick"]+8):
                     lite.send_signal(signal.SIGSTOP)
@@ -199,6 +255,7 @@ def run(index, world):
                 lite.send_signal(signal.SIGCONT)
                 paused = False
                 pauses[-1]["durationSeconds"] = time.monotonic()-pause_started
+                pauses[-1]["recoveryRequested"] = recovery_requests > pauses[-1]["priorRequests"]
             if case == "stop-while-waiting" and "regicide-courier" in names and "restart" not in report:
                 world_state = get_state(row)
                 if not world_state or world_state["questJournal"]["8576"]!="not-started" or counts(world_state["inventory"])[3206]:
@@ -213,9 +270,10 @@ def run(index, world):
                 events = json_lines(log)
                 all_events.extend(events)
                 applied = next((e for e in events if e.get("phase")=="fault-applied"), None)
-                if case == "stop-after-delivery" and applied and "restart" not in report:
-                    if task.returncode!=143 or applied["messages"]!=1 or any(e.get("phase")=="boundary" for e in events):
-                        raise RuntimeError("Could not cut the committed delivery before journal verification")
+                if case in ("stop-after-delivery", "stop-after-commission") and applied and "restart" not in report:
+                    committed = applied["messages"]==1 if start_stage==0 else applied.get("commissioned")
+                    if task.returncode!=143 or not committed or any(e.get("phase")=="boundary" for e in events):
+                        raise RuntimeError("Could not stop after the game effect and before journal verification")
                     report["restart"] = applied
                     log = path/"resumed-controller.log"
                     task = start_task(log)
@@ -225,11 +283,11 @@ def run(index, world):
                 break
             time.sleep(.4)
         else:
-            raise RuntimeError("Courier fixture did not reach its observation boundary")
+            raise RuntimeError("Fixture did not reach its observation boundary")
         if blocked:
             log_text = log.read_text()
             final = get_state(row)
-            if task.returncode and blocked in log_text and final and final["questJournal"]["8576"]=="not-started" and (
+            if task.returncode and blocked in log_text and final and final["questJournal"]["8576"]==starting_status and (
                 counts(final["inventory"]) == counts(config["inventory"])
             ):
                 report["verdict"] = "expected-block"
@@ -238,44 +296,69 @@ def run(index, world):
             raise RuntimeError("Did not verify the expected prerequisite/packing block with preserved inventory")
         if task.returncode!=143 or not completed_boundary:
             failure = next((e.get("message") for e in reversed(all_events) if e.get("kind")=="failure"), None)
-            raise RuntimeError(f"Controller did not stop at stage 1: {failure or task.returncode}")
-        if any(e.get("name")=="regicide-commission" or e.get("name")=="regicide-journal-handoff" and e.get("expected")!=1
+            raise RuntimeError(f"Controller did not stop at stage {start_stage+1}: {failure or task.returncode}")
+        next_phase = "regicide-commission" if start_stage==0 else "regicide-voyage"
+        if any(e.get("name")==next_phase or e.get("name")=="regicide-journal-handoff" and e.get("expected")!=start_stage+1
                for e in all_events):
             raise RuntimeError("A later stage ran")
+        resumable = ("stop-after-delivery", "stop-after-commission", "inherited-king-dialogue", "dialogue-stall")
+        if completed_boundary["source"].startswith("resumed-") and case not in resumable:
+            raise RuntimeError("The bench reached a restart boundary without the planned restart")
         report["boundary"] = completed_boundary
         snapshots = [e for e in all_events if e.get("name")=="regicide-state-recovered"]
-        if case == "client-stall":
-            if len(snapshots)<2 or len(report["pauses"])!=2 or any(
-                p.get("durationSeconds",0)<8 for p in report["pauses"]
+        if max_pauses:
+            if len(snapshots)<max_pauses or len(report["pauses"])!=max_pauses or any(
+                not p.get("recoveryRequested") or (start_stage==0 and p.get("durationSeconds",0)<8)
+                for p in report["pauses"]
             ):
-                raise RuntimeError("Two confirmed state stalls and recoveries were required")
+                raise RuntimeError("The planned state stalls and recoveries were required")
             report["recovery"] = snapshots
         if case.startswith("stop-") and not report.get("restart"):
             raise RuntimeError("Planned interruption did not fire")
         if case == "reject-journal-read":
             rejected = [e for e in all_events if e.get("phase")=="fault-applied"]
-            if not rejected or not any(e.get("name")=="regicide-courier-journal-retry" for e in all_events):
+            retry_event = "regicide-courier-journal-retry" if start_stage==0 else "regicide-commission-journal-retry"
+            if not rejected or not any(e.get("name")==retry_event for e in all_events):
                 raise RuntimeError("The rejection and journal retry were not observed")
             report["journalRejection"] = rejected[-1]
         if case == "delayed-courier" and (report.get("courierTimer") or {}).get("scheduled")!=1200:
             raise RuntimeError("The intended delayed timer was not confirmed")
+        if start_stage==1:
+            interactions = [e for e in all_events if e.get("name")=="regicide-talk-to-npc" and e.get("npcId")==364]
+            if case != "inherited-king-dialogue" and not any(e.get("observed") for e in interactions):
+                raise RuntimeError("A real King Lathas dialogue handoff was required")
+            if config["position"]["level"]==0 and not any(
+                e.get("name")=="floor-change" and e.get("outcome")=="complete" for e in all_events
+            ):
+                raise RuntimeError("The castle stair landing was not observed")
+            if case in ("reject-king-open", "stale-king-choice"):
+                rejected = next((e for e in all_events if e.get("phase")=="fault-applied" and e.get("fault")==case), None)
+                retry = (any(not e.get("observed") for e in interactions) if case=="reject-king-open" else
+                         any(e.get("name")=="quest-dialogue-click-retry" for e in all_events))
+                if not rejected or not retry:
+                    raise RuntimeError("The intended interaction rejection and retry were not observed")
+                report["interactionRejection"] = rejected
         banked = Counter()
         for e in all_events:
             if e.get("name")=="bankDeposit" and e.get("outcome")=="dispatched":
                 banked[e["item"]["id"]] += e["parameters"]["amount"]
-        if banked != (Counter({1925:1}) if case in ("full-pack","inherited-menu-full") else Counter()):
-            raise RuntimeError(f"Unexpected bank changes at the summons checkpoint: {dict(banked)}")
+        if banked != (Counter({1925:1}) if start_stage==0 and case in ("full-pack","inherited-menu-full") else Counter()):
+            raise RuntimeError(f"Unexpected bank changes at the journal checkpoint: {dict(banked)}")
         if report.get("priorMenu") and any(e.get("name")=="clickDialogOption" and "Make" in (e.get("option") or "") for e in all_events):
             raise RuntimeError("An inherited recipe option was selected")
         report["banked"] = dict(banked)
         verify = path/"verify.log"
-        if run_command([*cli, root/"stage-0-state.ts"], verify, env, 60):
-            raise RuntimeError("Live summons verification failed")
-        observed = next((e for e in json_lines(verify) if e.get("phase")=="summons-verified"), None)
+        if run_command([*cli, root/"journal-state.ts"], verify, env, 60):
+            raise RuntimeError("Live journal verification failed")
+        observed = next((e for e in json_lines(verify) if e.get("phase")==checkpoint_phase), None)
+        granted = Counter({3206:1}) if start_stage==0 else Counter()
         if not observed or observed["dialogOpen"] or counts(observed["inventory"]) != (
-            counts(config["inventory"]) - banked + Counter({3206:1})
+            counts(config["inventory"]) - banked + granted
         ):
             raise RuntimeError("Live checkpoint did not preserve the expected inventory and interface state")
+        if start_stage==1 and (not observed["position"] or observed["position"][2]!=1 or
+                              max(abs(observed["position"][0]-2578),abs(observed["position"][1]-3293))>9):
+            raise RuntimeError("The commission checkpoint was outside the castle's first floor")
         report["observed"] = observed
         lite.wait(timeout=20)
         report["checkpointSaveSha256"] = sha256(save_path.read_bytes()).hexdigest()
@@ -283,12 +366,12 @@ def run(index, world):
         lite = boot_lite(path/"reload-lite.log")
         live()
         verify_saved = path/"verify-saved.log"
-        if run_command([*cli, root/"stage-0-state.ts"], verify_saved, env, 60):
-            raise RuntimeError("Saved summons verification failed")
-        saved = next((e for e in json_lines(verify_saved) if e.get("phase")=="summons-verified"), None)
-        keys = ("journalStage","journalText","inventory","equipment","questPoints","dialogOpen")
+        if run_command([*cli, root/"journal-state.ts"], verify_saved, env, 60):
+            raise RuntimeError("Saved journal verification failed")
+        saved = next((e for e in json_lines(verify_saved) if e.get("phase")==checkpoint_phase), None)
+        keys = ("journalStage","journalText","inventory","equipment","questPoints","dialogOpen","position")
         if not saved or any(observed.get(key)!=saved.get(key) for key in keys):
-            raise RuntimeError("Reloaded summons state differed from the observed checkpoint")
+            raise RuntimeError("Reloaded journal state differed from the observed checkpoint")
         report["saved"] = saved
         report["verdict"] = "verified"
     except Exception as error:
@@ -308,7 +391,7 @@ tracked = ["control/tasks/quests/"+name+".ts" for name in
             "underground-pass-supplies","quest-world-supplies")]
 checksums = {p:sha256((candidate/p).read_bytes()).hexdigest() for p in tracked}
 selected = [int(arg) for arg in sys.argv[1:]] or range(1,len(fixtures)+1)
-with ThreadPoolExecutor(max_workers=min(len(selected),int(os.environ.get("REGICIDE_STAGE0_PARALLEL","4")))) as pool:
+with ThreadPoolExecutor(max_workers=min(len(selected),int(os.environ.get("REGICIDE_JOURNAL_PARALLEL","4")))) as pool:
     pending = [pool.submit(run,index,worlds[(index-1)%len(worlds)]) for index in selected]
     results = [future.result() for future in pending]
 assert checksums == {p:sha256((candidate/p).read_bytes()).hexdigest() for p in tracked}

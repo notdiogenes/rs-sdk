@@ -28,6 +28,15 @@ if (mode === 'seed') {
             )) throw new Error('Fault did not open a fletching menu');
             console.log(JSON.stringify({ phase: 'menu-open', ...snapshot() }));
             await sdk.waitForTicks(1000);
+        } else if (mode === 'leave-king-dialogue') {
+            const king = sdk.getNearbyNpcs().find(npc => npc.id === 364 && npc.reachable !== false);
+            if (!king) throw new Error('The live King Lathas is missing');
+            const action = await sdk.sendInteractNpc(king.index);
+            if (!action.success || !await sdk.waitForCondition(state => state.dialog.isOpen, 8_000)) {
+                throw new Error('The previous task could not open the commission dialogue');
+            }
+            console.log(JSON.stringify({ phase: 'king-dialogue-open', npcId: king.id, ...snapshot() }));
+            await sdk.waitForTicks(1000);
         } else if (mode === 'route-probe') {
             const locs = await sdk.scanNearbyLocs(12);
             console.log(JSON.stringify({ phase: 'bank-scan', player: sdk.getState()?.player,
