@@ -1,0 +1,5238 @@
+{
+  "checkpoint": "light-candle",
+  "publishedCandidate": "70db1af8df1e3d67bf5fe346575bb8a8b1e55026",
+  "candidateTree": "660fccf8661c194c02453e070b89ca45f2a60c2a",
+  "campaign": {
+    "candidate": "1a94c74d84a11fc75cb9d3af472ae91ea325e64e",
+    "engine": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+    "bun": "1.3.14",
+    "liteBackend": "bun",
+    "tickMs": 400,
+    "campaignSeed": 10670732416008,
+    "candidateChecksums": {
+      "control/tasks/quests/merlins-crystal.ts": "a276d22c150f32b657ffa7dc24b67228be6576289f15f5015542dcf5e39b57c1",
+      "sdk/test/utils/save-generator.ts": "87321376e69297acf5c372b050f9514bfdc434352c9cc127d4beee2fedb81663",
+      "control/tasks/quests/merlins-crystal-supplies.ts": "0b3762be45f1bf24039c7c77d4c4ff670fea2d946c345f4c13603cad482c09c1",
+      "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+      "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+      "control/tasks/quests/quest-combat.ts": "fbc505269aed24e562a90de9330d58cf317c0c802c44e4199fd89fe372d8a60e",
+      "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+      "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+      "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+    },
+    "suiteChecksums": {
+      "suite.json": "61c277862d264620d4f111f60fd9bfe7a9e1f8c87627b2566565e80cd580dd2a",
+      "adapter.py": "26e2d7588b028ddeb86855729451ccfed8d2485b8c1f8d23622169b4039fc332",
+      "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+      "landing-faults.ts": "82f3bd1c1bc9b7d117fe079cb378514e8ad0fa66879fa091cb8bb49cd7bea45e",
+      "mordred-faults.ts": "91eccc435179e7eb95abd8717c450c8486264a45307d2f9ae20d003066943950",
+      "fight-faults.ts": "4d22e55cff6a5cd4659fc26f8b22bc562de1e5a5e47374f2f2f465189980cc5f",
+      "exit-faults.ts": "374649ab90a222484ab43bba3c52be1a9570f8e1147db2e7959743ad4e907e51",
+      "return-board-faults.ts": "5502a19a8d02977747eb0eb7b8425bd550f6d962a007bc70399cce7cbbd52313",
+      "catherby-faults.ts": "070ac09306cb099117ff1690107bccf2e7b32afb8936acbc7136b602e2396ce2",
+      "candle-faults.ts": "0f4923aad87d8f216b6a49fd5a3887783801f2773d4eadc465f29d69fe720f3c",
+      "excalibur-faults.ts": "efec100f0bcc9e4bd37077f4e4ccdd43ec8b58e9e607930c7dac166e4520aa88",
+      "jeweller-faults.ts": "ae538d6be6b7cd278a2e6d6de82930d36823e7d23669795bba065b8256ef8b1a",
+      "thrantax-faults.ts": "a7b26a457afccb7d92367d0d96fb1b94411853260176fc1c5c606f7b74951a57",
+      "crystal-faults.ts": "10423fae6d6850ab01ce11997ced5c145ffaf2aa0e7e86065f016bdadefcbe40",
+      "reward-faults.ts": "8f4ce4fda6faf523905c2653e42b49f7cf35a5e21625f0cd663d506f2bf9a5f9",
+      "start-faults.ts": "d1f9713332a1b45e5eee91d3b2d2a64ef499c9304cc3eb9fbca77f6b948adf9e",
+      "gawain-faults.ts": "46169719ebda4ea8ab83ed1293f97a7850799b437eba4dc4cb1c62c491f2ffcb",
+      "lancelot-faults.ts": "b02f8304a8e860375df6c970c0e2107aa07ccdc5dba9861dfd6753d86380429f",
+      "prepare-bank-faults.ts": "bfcffd135a6517669172e46d8f0c7b9876bc1d22678cb7f86fc74700b4559478",
+      "prepare-prior-task.ts": "75bd4e4e43262996baeb1f60847764b37f0907b4b167c2425637e98e54999101",
+      "bat-bones-faults.ts": "04c6c3e1fe53934b8dca9a6371b479d7708853f0f9a6f3b94388d0b5cb9e1772",
+      "wax-faults.ts": "29a51efca57ccc094b654bb182dc33c0815a770a242d6fdc4af5111ed2ae431b",
+      "trade-wax-faults.ts": "687ad6f236d5fabf890899a01806fad02508432cd94f67d1788ec9c7b3ce4d58",
+      "light-candle-faults.ts": "d990eb8e08f0543a30fbdbe28708d4886005fc16cb9eac62a1494b05b209f3bb",
+      "runner/main.py": "9b934cd2271232f38a6eb9ac7e569f3b4962b535b2ae438db2a3b9cd5d59d10c",
+      "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+      "runner/local_game.py": "8300bfddbdc101bd980a0d090937f618bacc27b784b8280be6830b635a537d96",
+      "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+      "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+    },
+    "verified": 11,
+    "expectedBlocks": 0,
+    "failures": 0,
+    "incomplete": 0,
+    "gate": "pass",
+    "freshGatePasses": 11,
+    "sourceRun": "merlins-light-campaign",
+    "independentAccounts": 11,
+    "gameRevisions": [
+      289
+    ],
+    "attempts": [
+      {
+        "case": "a01-light-candle",
+        "dimensions": {},
+        "scenario": "A01",
+        "seed": 71241862304249,
+        "outcome": "pass",
+        "controllerExits": [
+          75
+        ],
+        "startedAt": "2026-12-08T23:15:48.896929+00:00",
+        "finishedAt": "2026-12-08T23:16:14.867313+00:00",
+        "elapsedSeconds": 25.97,
+        "initialSaveSha256": "242021df9d82ebb29003064a4d2334f0c9a6a465459cad5191ee6db406e76ad1",
+        "initial": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 38,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "final": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 32,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "reloaded": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "proof": {
+          "alreadyLit": false,
+          "initialComponentBits": 0,
+          "unlitBefore": 1,
+          "unlitAfter": 0,
+          "litBefore": 0,
+          "litAfter": 1,
+          "tinderboxBefore": 1,
+          "tinderboxAfter": 1,
+          "cutAtTick": 32,
+          "uses": [
+            {
+              "kind": "action",
+              "name": "useItemOnItem",
+              "parameters": {
+                "sourceSlot": 0,
+                "targetSlot": 2
+              },
+              "item": {
+                "id": 590,
+                "name": "Tinderbox",
+                "count": 1
+              },
+              "before": {
+                "tick": 30,
+                "revision": 32,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "elapsedMs": 20,
+              "after": {
+                "tick": 30,
+                "revision": 32,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "outcome": "dispatched",
+              "resultPhase": "dispatch",
+              "message": "Using slot 0 on 2"
+            }
+          ],
+          "attempts": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-light-dispatch",
+              "attempt": 1,
+              "sourceId": 590,
+              "targetId": 38,
+              "sourceSlot": 0,
+              "targetSlot": 2,
+              "success": true,
+              "before": {
+                "tick": 12,
+                "revision": 14,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0,
+                "inventory": [
+                  {
+                    "id": 590,
+                    "name": "Tinderbox",
+                    "count": 1
+                  },
+                  {
+                    "id": 2309,
+                    "name": "Bread",
+                    "count": 1
+                  },
+                  {
+                    "id": 38,
+                    "name": "Black candle",
+                    "count": 1
+                  },
+                  {
+                    "id": 28,
+                    "name": "Insect repellent",
+                    "count": 1
+                  },
+                  {
+                    "id": 530,
+                    "name": "Bat bones",
+                    "count": 1
+                  }
+                ],
+                "equipment": [],
+                "journal": [
+                  [
+                    "7368",
+                    "in-progress"
+                  ]
+                ]
+              }
+            },
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-light-dispatch",
+              "attempt": 2,
+              "sourceId": 590,
+              "targetId": 38,
+              "sourceSlot": 0,
+              "targetSlot": 2,
+              "success": false,
+              "reason": "client_rejected",
+              "before": {
+                "tick": 21,
+                "revision": 23,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0,
+                "inventory": [
+                  {
+                    "id": 590,
+                    "name": "Tinderbox",
+                    "count": 1
+                  },
+                  {
+                    "id": 2309,
+                    "name": "Bread",
+                    "count": 1
+                  },
+                  {
+                    "id": 38,
+                    "name": "Black candle",
+                    "count": 1
+                  },
+                  {
+                    "id": 28,
+                    "name": "Insect repellent",
+                    "count": 1
+                  },
+                  {
+                    "id": 530,
+                    "name": "Bat bones",
+                    "count": 1
+                  }
+                ],
+                "equipment": [],
+                "journal": [
+                  [
+                    "7368",
+                    "in-progress"
+                  ]
+                ]
+              }
+            },
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-light-dispatch",
+              "attempt": 3,
+              "sourceId": 590,
+              "targetId": 38,
+              "sourceSlot": 0,
+              "targetSlot": 2,
+              "success": true,
+              "before": {
+                "tick": 30,
+                "revision": 32,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0,
+                "inventory": [
+                  {
+                    "id": 590,
+                    "name": "Tinderbox",
+                    "count": 1
+                  },
+                  {
+                    "id": 2309,
+                    "name": "Bread",
+                    "count": 1
+                  },
+                  {
+                    "id": 38,
+                    "name": "Black candle",
+                    "count": 1
+                  },
+                  {
+                    "id": 28,
+                    "name": "Insect repellent",
+                    "count": 1
+                  },
+                  {
+                    "id": 530,
+                    "name": "Bat bones",
+                    "count": 1
+                  }
+                ],
+                "equipment": [],
+                "journal": [
+                  [
+                    "7368",
+                    "in-progress"
+                  ]
+                ]
+              }
+            }
+          ],
+          "retries": [
+            {
+              "kind": "setback",
+              "name": "merlins-crystal-candle-light-retry",
+              "attempt": 1,
+              "reason": "candle inventory unchanged",
+              "state": {
+                "tick": 20,
+                "revision": 22,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0,
+                "inventory": [
+                  {
+                    "id": 590,
+                    "name": "Tinderbox",
+                    "count": 1
+                  },
+                  {
+                    "id": 2309,
+                    "name": "Bread",
+                    "count": 1
+                  },
+                  {
+                    "id": 38,
+                    "name": "Black candle",
+                    "count": 1
+                  },
+                  {
+                    "id": 28,
+                    "name": "Insect repellent",
+                    "count": 1
+                  },
+                  {
+                    "id": 530,
+                    "name": "Bat bones",
+                    "count": 1
+                  }
+                ],
+                "equipment": [],
+                "journal": [
+                  [
+                    "7368",
+                    "in-progress"
+                  ]
+                ]
+              }
+            },
+            {
+              "kind": "setback",
+              "name": "merlins-crystal-candle-light-retry",
+              "attempt": 2,
+              "reason": "client_rejected",
+              "state": {
+                "tick": 29,
+                "revision": 31,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0,
+                "inventory": [
+                  {
+                    "id": 590,
+                    "name": "Tinderbox",
+                    "count": 1
+                  },
+                  {
+                    "id": 2309,
+                    "name": "Bread",
+                    "count": 1
+                  },
+                  {
+                    "id": 38,
+                    "name": "Black candle",
+                    "count": 1
+                  },
+                  {
+                    "id": 28,
+                    "name": "Insect repellent",
+                    "count": 1
+                  },
+                  {
+                    "id": 530,
+                    "name": "Bat bones",
+                    "count": 1
+                  }
+                ],
+                "equipment": [],
+                "journal": [
+                  [
+                    "7368",
+                    "in-progress"
+                  ]
+                ]
+              }
+            }
+          ],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-light-stimulus",
+              "scenario": "A01",
+              "effect": "use-acknowledged-without-effect",
+              "before": {
+                "tick": 12,
+                "revision": 14,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "tinderbox": 1,
+              "unlit": 1,
+              "lit": 0
+            },
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-light-stimulus",
+              "scenario": "A01",
+              "effect": "use-rejected",
+              "before": {
+                "tick": 21,
+                "revision": 23,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "tinderbox": 1,
+              "unlit": 1,
+              "lit": 0
+            }
+          ],
+          "recovered": [],
+          "funded": [],
+          "purchases": [],
+          "withdrawals": [],
+          "buys": [],
+          "npcActions": [],
+          "startingFreeSlots": 23,
+          "finalFreeSlots": 23
+        },
+        "handoffTick": 32,
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2800,
+            3439,
+            0
+          ],
+          "reloadedTile": [
+            2800,
+            3439,
+            0
+          ],
+          "litBlackCandle": 1,
+          "unlitBlackCandle": 0,
+          "tinderbox": 1,
+          "initialComponentBits": 0
+        },
+        "checkpointSaveSha256": "96afb59f68cf765f5fd6514526f7566c833ab0a326ed0690fd5db636d8910967"
+      },
+      {
+        "case": "clean-already-lit",
+        "dimensions": {
+          "candle": "already-lit"
+        },
+        "scenario": "clean",
+        "seed": 21353229626841,
+        "outcome": "pass",
+        "controllerExits": [
+          75
+        ],
+        "startedAt": "2026-12-08T23:15:48.900198+00:00",
+        "finishedAt": "2026-12-08T23:16:06.407372+00:00",
+        "elapsedSeconds": 17.507,
+        "initialSaveSha256": "444098b2c4f35ebedf4c2738b2569477ee951ead1b350dfbd4ae6a49ae2173fe",
+        "initial": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 38,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "final": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 12,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 38,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "reloaded": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 38,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "proof": {
+          "alreadyLit": true,
+          "initialComponentBits": 0,
+          "unlitBefore": 1,
+          "unlitAfter": 1,
+          "litBefore": 1,
+          "litAfter": 1,
+          "tinderboxBefore": 1,
+          "tinderboxAfter": 1,
+          "cutAtTick": 12,
+          "uses": [],
+          "attempts": [],
+          "retries": [],
+          "stimuli": [],
+          "recovered": [],
+          "funded": [],
+          "purchases": [],
+          "withdrawals": [],
+          "buys": [],
+          "npcActions": [],
+          "startingFreeSlots": 22,
+          "finalFreeSlots": 22
+        },
+        "handoffTick": 12,
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2800,
+            3439,
+            0
+          ],
+          "reloadedTile": [
+            2800,
+            3439,
+            0
+          ],
+          "litBlackCandle": 1,
+          "unlitBlackCandle": 1,
+          "tinderbox": 1,
+          "initialComponentBits": 0
+        },
+        "checkpointSaveSha256": "fbc75dfa22995fe9dd058f75bba60d752d08395495531033897b1864ce1502cf"
+      },
+      {
+        "case": "i01-light-candle-one-free",
+        "dimensions": {
+          "pack": "one-free"
+        },
+        "scenario": "I01",
+        "seed": 246479643975351,
+        "outcome": "pass",
+        "controllerExits": [
+          75
+        ],
+        "startedAt": "2026-12-08T23:15:48.897724+00:00",
+        "finishedAt": "2026-12-08T23:16:07.820390+00:00",
+        "elapsedSeconds": 18.923,
+        "initialSaveSha256": "1557d99b8be5de65116f7d2a056880549dffe665219a99ae107b37d396f1a2aa",
+        "initial": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 38,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "final": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 14,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "reloaded": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "proof": {
+          "alreadyLit": false,
+          "initialComponentBits": 1,
+          "unlitBefore": 1,
+          "unlitAfter": 0,
+          "litBefore": 0,
+          "litAfter": 1,
+          "tinderboxBefore": 1,
+          "tinderboxAfter": 1,
+          "cutAtTick": 14,
+          "uses": [
+            {
+              "kind": "action",
+              "name": "useItemOnItem",
+              "parameters": {
+                "sourceSlot": 0,
+                "targetSlot": 2
+              },
+              "item": {
+                "id": 590,
+                "name": "Tinderbox",
+                "count": 1
+              },
+              "before": {
+                "tick": 12,
+                "revision": 14,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "elapsedMs": 20,
+              "after": {
+                "tick": 12,
+                "revision": 14,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "outcome": "dispatched",
+              "resultPhase": "dispatch",
+              "message": "Using slot 0 on 2"
+            }
+          ],
+          "attempts": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-light-dispatch",
+              "attempt": 1,
+              "sourceId": 590,
+              "targetId": 38,
+              "sourceSlot": 0,
+              "targetSlot": 2,
+              "success": true,
+              "before": {
+                "tick": 12,
+                "revision": 14,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0,
+                "inventory": [
+                  {
+                    "id": 590,
+                    "name": "Tinderbox",
+                    "count": 1
+                  },
+                  {
+                    "id": 2309,
+                    "name": "Bread",
+                    "count": 1
+                  },
+                  {
+                    "id": 38,
+                    "name": "Black candle",
+                    "count": 1
+                  },
+                  {
+                    "id": 28,
+                    "name": "Insect repellent",
+                    "count": 1
+                  },
+                  {
+                    "id": 530,
+                    "name": "Bat bones",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  }
+                ],
+                "equipment": [],
+                "journal": [
+                  [
+                    "7368",
+                    "in-progress"
+                  ]
+                ]
+              }
+            }
+          ],
+          "retries": [],
+          "stimuli": [],
+          "recovered": [],
+          "funded": [],
+          "purchases": [],
+          "withdrawals": [],
+          "buys": [],
+          "npcActions": [],
+          "startingFreeSlots": 1,
+          "finalFreeSlots": 1
+        },
+        "handoffTick": 14,
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 1,
+          "questPoints": 0,
+          "liveTile": [
+            2800,
+            3439,
+            0
+          ],
+          "reloadedTile": [
+            2800,
+            3439,
+            0
+          ],
+          "litBlackCandle": 1,
+          "unlitBlackCandle": 0,
+          "tinderbox": 1,
+          "initialComponentBits": 1
+        },
+        "checkpointSaveSha256": "5db1208d0916794270b1a09117921c9a3e54297d103d40fe12bc02d6fd84038d"
+      },
+      {
+        "case": "r02-light-candle",
+        "dimensions": {},
+        "scenario": "R02",
+        "seed": 79504616502619,
+        "outcome": "pass",
+        "controllerExits": [
+          75
+        ],
+        "startedAt": "2026-12-08T23:15:48.901002+00:00",
+        "finishedAt": "2026-12-08T23:16:12.215763+00:00",
+        "elapsedSeconds": 23.315,
+        "initialSaveSha256": "242021df9d82ebb29003064a4d2334f0c9a6a465459cad5191ee6db406e76ad1",
+        "initial": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 38,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "final": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 23,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "reloaded": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "proof": {
+          "alreadyLit": false,
+          "initialComponentBits": 0,
+          "unlitBefore": 1,
+          "unlitAfter": 0,
+          "litBefore": 0,
+          "litAfter": 1,
+          "tinderboxBefore": 1,
+          "tinderboxAfter": 1,
+          "cutAtTick": 23,
+          "uses": [
+            {
+              "kind": "action",
+              "name": "useItemOnItem",
+              "parameters": {
+                "sourceSlot": 0,
+                "targetSlot": 2
+              },
+              "item": {
+                "id": 590,
+                "name": "Tinderbox",
+                "count": 1
+              },
+              "before": {
+                "tick": 17,
+                "revision": 19,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "elapsedMs": 29,
+              "after": {
+                "tick": 17,
+                "revision": 19,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "outcome": "dispatched",
+              "resultPhase": "dispatch",
+              "message": "Using slot 0 on 2"
+            }
+          ],
+          "attempts": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-light-dispatch",
+              "attempt": 1,
+              "sourceId": 590,
+              "targetId": 38,
+              "sourceSlot": 0,
+              "targetSlot": 2,
+              "success": true,
+              "before": {
+                "tick": 17,
+                "revision": 19,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0,
+                "inventory": [
+                  {
+                    "id": 590,
+                    "name": "Tinderbox",
+                    "count": 1
+                  },
+                  {
+                    "id": 2309,
+                    "name": "Bread",
+                    "count": 1
+                  },
+                  {
+                    "id": 38,
+                    "name": "Black candle",
+                    "count": 1
+                  },
+                  {
+                    "id": 28,
+                    "name": "Insect repellent",
+                    "count": 1
+                  },
+                  {
+                    "id": 530,
+                    "name": "Bat bones",
+                    "count": 1
+                  }
+                ],
+                "equipment": [],
+                "journal": [
+                  [
+                    "7368",
+                    "in-progress"
+                  ]
+                ]
+              }
+            }
+          ],
+          "retries": [],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-light-stimulus",
+              "scenario": "R02",
+              "effect": "state-released",
+              "phase": "before-lighting",
+              "fromTick": 10,
+              "toTick": 15,
+              "heldFrames": 4,
+              "state": {
+                "tick": 15,
+                "revision": 17,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "tinderbox": 1,
+              "unlit": 1,
+              "lit": 0
+            },
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-light-stimulus",
+              "scenario": "R02",
+              "effect": "state-released",
+              "phase": "after-lighting",
+              "fromTick": 18,
+              "toTick": 23,
+              "heldFrames": 4,
+              "state": {
+                "tick": 23,
+                "revision": 26,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "tinderbox": 1,
+              "unlit": 0,
+              "lit": 1
+            }
+          ],
+          "recovered": [],
+          "funded": [],
+          "purchases": [],
+          "withdrawals": [],
+          "buys": [],
+          "npcActions": [],
+          "startingFreeSlots": 23,
+          "finalFreeSlots": 23
+        },
+        "handoffTick": 23,
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2800,
+            3439,
+            0
+          ],
+          "reloadedTile": [
+            2800,
+            3439,
+            0
+          ],
+          "litBlackCandle": 1,
+          "unlitBlackCandle": 0,
+          "tinderbox": 1,
+          "initialComponentBits": 0
+        },
+        "checkpointSaveSha256": "47860c8afdd769dda427fd4ec0d64ddd4a83a4ab0bd0ece162ee8829f81f21d3"
+      },
+      {
+        "case": "i02-light-candle-unstocked",
+        "dimensions": {
+          "tinderbox": "unstocked"
+        },
+        "scenario": "I02",
+        "seed": 203378827445809,
+        "outcome": "pass",
+        "controllerExits": [
+          75
+        ],
+        "startedAt": "2026-12-08T23:16:06.413723+00:00",
+        "finishedAt": "2026-12-08T23:16:48.686053+00:00",
+        "elapsedSeconds": 42.272,
+        "initialSaveSha256": "f9424343d6b1b2a6f568ae346fdff69697f81066034457193380c0560f33fe8b",
+        "initial": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 38,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "final": {
+          "tile": [
+            2803,
+            3431,
+            0
+          ],
+          "tick": 75,
+          "hp": 44,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            },
+            {
+              "id": 995,
+              "count": 2
+            },
+            {
+              "id": 590,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "reloaded": {
+          "tile": [
+            2803,
+            3431,
+            0
+          ],
+          "tick": 3,
+          "hp": 44,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            },
+            {
+              "id": 995,
+              "count": 2
+            },
+            {
+              "id": 590,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "proof": {
+          "alreadyLit": false,
+          "initialComponentBits": 0,
+          "unlitBefore": 1,
+          "unlitAfter": 0,
+          "litBefore": 0,
+          "litAfter": 1,
+          "tinderboxBefore": 0,
+          "tinderboxAfter": 1,
+          "cutAtTick": 75,
+          "uses": [
+            {
+              "kind": "action",
+              "name": "useItemOnItem",
+              "parameters": {
+                "sourceSlot": 5,
+                "targetSlot": 1
+              },
+              "item": {
+                "id": 590,
+                "name": "Tinderbox",
+                "count": 1
+              },
+              "before": {
+                "tick": 73,
+                "revision": 101,
+                "player": {
+                  "x": 2803,
+                  "z": 3431,
+                  "plane": 0,
+                  "hp": 44,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "elapsedMs": 19,
+              "after": {
+                "tick": 73,
+                "revision": 101,
+                "player": {
+                  "x": 2803,
+                  "z": 3431,
+                  "plane": 0,
+                  "hp": 44,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "outcome": "dispatched",
+              "resultPhase": "dispatch",
+              "message": "Using slot 5 on 1"
+            }
+          ],
+          "attempts": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-light-dispatch",
+              "attempt": 1,
+              "sourceId": 590,
+              "targetId": 38,
+              "sourceSlot": 5,
+              "targetSlot": 1,
+              "success": true,
+              "before": {
+                "tick": 73,
+                "revision": 101,
+                "player": {
+                  "x": 2803,
+                  "z": 3431,
+                  "plane": 0,
+                  "hp": 44,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0,
+                "inventory": [
+                  {
+                    "id": 2309,
+                    "name": "Bread",
+                    "count": 1
+                  },
+                  {
+                    "id": 38,
+                    "name": "Black candle",
+                    "count": 1
+                  },
+                  {
+                    "id": 28,
+                    "name": "Insect repellent",
+                    "count": 1
+                  },
+                  {
+                    "id": 530,
+                    "name": "Bat bones",
+                    "count": 1
+                  },
+                  {
+                    "id": 995,
+                    "name": "Coins",
+                    "count": 2
+                  },
+                  {
+                    "id": 590,
+                    "name": "Tinderbox",
+                    "count": 1
+                  }
+                ],
+                "equipment": [],
+                "journal": [
+                  [
+                    "7368",
+                    "in-progress"
+                  ]
+                ]
+              }
+            }
+          ],
+          "retries": [],
+          "stimuli": [],
+          "recovered": [
+            {
+              "kind": "milestone",
+              "name": "merlins-crystal-tinderbox-recovered",
+              "source": "arhein",
+              "state": {
+                "tick": 72,
+                "revision": 100,
+                "player": {
+                  "x": 2803,
+                  "z": 3431,
+                  "plane": 0,
+                  "hp": 44,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              }
+            }
+          ],
+          "funded": [
+            {
+              "kind": "milestone",
+              "name": "quest-coins-earned",
+              "target": 3,
+              "carried": 3
+            }
+          ],
+          "purchases": [
+            {
+              "kind": "milestone",
+              "name": "merlins-crystal-supply-bought",
+              "shop": "^Arhein$",
+              "id": 590,
+              "stock": 2,
+              "quantity": 1,
+              "coinsSpent": 1
+            }
+          ],
+          "withdrawals": [],
+          "buys": [
+            {
+              "kind": "action",
+              "name": "shopBuy",
+              "parameters": {
+                "slot": 4,
+                "amount": 1
+              },
+              "item": {
+                "id": 995,
+                "name": "Coins",
+                "count": 3
+              },
+              "before": {
+                "tick": 67,
+                "revision": 93,
+                "player": {
+                  "x": 2803,
+                  "z": 3431,
+                  "plane": 0,
+                  "hp": 44,
+                  "inCombat": false
+                },
+                "modal": 3824,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "elapsedMs": 21,
+              "after": {
+                "tick": 67,
+                "revision": 93,
+                "player": {
+                  "x": 2803,
+                  "z": 3431,
+                  "plane": 0,
+                  "hp": 44,
+                  "inCombat": false
+                },
+                "modal": 3824,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "outcome": "dispatched",
+              "resultPhase": "dispatch",
+              "message": "Buying from slot 4"
+            }
+          ],
+          "npcActions": [
+            {
+              "kind": "action",
+              "name": "interactNpc",
+              "parameters": {
+                "npcIndex": 4692,
+                "optionIndex": 3
+              },
+              "target": {
+                "id": 1,
+                "name": "Man",
+                "x": 2804,
+                "z": 3431,
+                "reachable": true
+              },
+              "option": "Pickpocket",
+              "before": {
+                "tick": 39,
+                "revision": 57,
+                "player": {
+                  "x": 2804,
+                  "z": 3432,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "elapsedMs": 38,
+              "after": {
+                "tick": 39,
+                "revision": 57,
+                "player": {
+                  "x": 2804,
+                  "z": 3432,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "outcome": "dispatched",
+              "resultPhase": "dispatch",
+              "message": "Interacting with NPC #4692"
+            },
+            {
+              "kind": "action",
+              "name": "interactNpc",
+              "parameters": {
+                "npcIndex": 4693,
+                "optionIndex": 3
+              },
+              "target": {
+                "id": 1,
+                "name": "Man",
+                "x": 2803,
+                "z": 3427,
+                "reachable": true
+              },
+              "option": "Pickpocket",
+              "before": {
+                "tick": 49,
+                "revision": 68,
+                "player": {
+                  "x": 2804,
+                  "z": 3431,
+                  "plane": 0,
+                  "hp": 44,
+                  "inCombat": true
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "elapsedMs": 25,
+              "after": {
+                "tick": 49,
+                "revision": 68,
+                "player": {
+                  "x": 2804,
+                  "z": 3431,
+                  "plane": 0,
+                  "hp": 44,
+                  "inCombat": true
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "outcome": "dispatched",
+              "resultPhase": "dispatch",
+              "message": "Interacting with NPC #4693"
+            },
+            {
+              "kind": "action",
+              "name": "interactNpc",
+              "parameters": {
+                "npcIndex": 4692,
+                "optionIndex": 3
+              },
+              "target": {
+                "id": 1,
+                "name": "Man",
+                "x": 2800,
+                "z": 3431,
+                "reachable": true
+              },
+              "option": "Pickpocket",
+              "before": {
+                "tick": 58,
+                "revision": 78,
+                "player": {
+                  "x": 2804,
+                  "z": 3431,
+                  "plane": 0,
+                  "hp": 44,
+                  "inCombat": true
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "elapsedMs": 21,
+              "after": {
+                "tick": 58,
+                "revision": 78,
+                "player": {
+                  "x": 2804,
+                  "z": 3431,
+                  "plane": 0,
+                  "hp": 44,
+                  "inCombat": true
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "outcome": "dispatched",
+              "resultPhase": "dispatch",
+              "message": "Interacting with NPC #4692"
+            },
+            {
+              "kind": "action",
+              "name": "interactNpc",
+              "parameters": {
+                "npcIndex": 4691,
+                "optionIndex": 3
+              },
+              "target": {
+                "id": 563,
+                "name": "Arhein",
+                "x": 2803,
+                "z": 3430,
+                "reachable": true
+              },
+              "option": "Trade",
+              "before": {
+                "tick": 65,
+                "revision": 90,
+                "player": {
+                  "x": 2802,
+                  "z": 3432,
+                  "plane": 0,
+                  "hp": 44,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "elapsedMs": 20,
+              "after": {
+                "tick": 65,
+                "revision": 90,
+                "player": {
+                  "x": 2802,
+                  "z": 3432,
+                  "plane": 0,
+                  "hp": 44,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "outcome": "dispatched",
+              "resultPhase": "dispatch",
+              "message": "Interacting with NPC #4691"
+            }
+          ],
+          "startingFreeSlots": 24,
+          "finalFreeSlots": 22
+        },
+        "handoffTick": 75,
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2803,
+            3431,
+            0
+          ],
+          "reloadedTile": [
+            2803,
+            3431,
+            0
+          ],
+          "litBlackCandle": 1,
+          "unlitBlackCandle": 0,
+          "tinderbox": 1,
+          "initialComponentBits": 0
+        },
+        "checkpointSaveSha256": "77751a3ff3876f71402a8160c4f99c65748a3dc0bd3db6f0bd919711576e15a3"
+      },
+      {
+        "case": "i01-light-candle-two-free",
+        "dimensions": {
+          "pack": "two-free"
+        },
+        "scenario": "I01",
+        "seed": 32210959058548,
+        "outcome": "pass",
+        "controllerExits": [
+          75
+        ],
+        "startedAt": "2026-12-08T23:16:07.827687+00:00",
+        "finishedAt": "2026-12-08T23:16:28.209895+00:00",
+        "elapsedSeconds": 20.382,
+        "initialSaveSha256": "82f7c8494c5ee67f04122761d96a2c3faac731557533e9a86d26cbd19904c415",
+        "initial": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 38,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "final": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 17,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "reloaded": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 4,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "proof": {
+          "alreadyLit": false,
+          "initialComponentBits": 1,
+          "unlitBefore": 1,
+          "unlitAfter": 0,
+          "litBefore": 0,
+          "litAfter": 1,
+          "tinderboxBefore": 1,
+          "tinderboxAfter": 1,
+          "cutAtTick": 17,
+          "uses": [
+            {
+              "kind": "action",
+              "name": "useItemOnItem",
+              "parameters": {
+                "sourceSlot": 0,
+                "targetSlot": 2
+              },
+              "item": {
+                "id": 590,
+                "name": "Tinderbox",
+                "count": 1
+              },
+              "before": {
+                "tick": 15,
+                "revision": 17,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "elapsedMs": 20,
+              "after": {
+                "tick": 15,
+                "revision": 17,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "outcome": "dispatched",
+              "resultPhase": "dispatch",
+              "message": "Using slot 0 on 2"
+            }
+          ],
+          "attempts": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-light-dispatch",
+              "attempt": 1,
+              "sourceId": 590,
+              "targetId": 38,
+              "sourceSlot": 0,
+              "targetSlot": 2,
+              "success": true,
+              "before": {
+                "tick": 15,
+                "revision": 17,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0,
+                "inventory": [
+                  {
+                    "id": 590,
+                    "name": "Tinderbox",
+                    "count": 1
+                  },
+                  {
+                    "id": 2309,
+                    "name": "Bread",
+                    "count": 1
+                  },
+                  {
+                    "id": 38,
+                    "name": "Black candle",
+                    "count": 1
+                  },
+                  {
+                    "id": 28,
+                    "name": "Insect repellent",
+                    "count": 1
+                  },
+                  {
+                    "id": 530,
+                    "name": "Bat bones",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  }
+                ],
+                "equipment": [],
+                "journal": [
+                  [
+                    "7368",
+                    "in-progress"
+                  ]
+                ]
+              }
+            }
+          ],
+          "retries": [],
+          "stimuli": [],
+          "recovered": [],
+          "funded": [],
+          "purchases": [],
+          "withdrawals": [],
+          "buys": [],
+          "npcActions": [],
+          "startingFreeSlots": 2,
+          "finalFreeSlots": 2
+        },
+        "handoffTick": 17,
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 1,
+          "questPoints": 0,
+          "liveTile": [
+            2800,
+            3439,
+            0
+          ],
+          "reloadedTile": [
+            2800,
+            3439,
+            0
+          ],
+          "litBlackCandle": 1,
+          "unlitBlackCandle": 0,
+          "tinderbox": 1,
+          "initialComponentBits": 1
+        },
+        "checkpointSaveSha256": "ec75d6fc2332e71150b8f4275323d4314ded0e8b912b0c7b2ce2d17312bc4686"
+      },
+      {
+        "case": "i01-light-candle-full",
+        "dimensions": {
+          "pack": "full"
+        },
+        "scenario": "I01",
+        "seed": 156599922350331,
+        "outcome": "pass",
+        "controllerExits": [
+          75
+        ],
+        "startedAt": "2026-12-08T23:16:12.219280+00:00",
+        "finishedAt": "2026-12-08T23:16:31.052024+00:00",
+        "elapsedSeconds": 18.833,
+        "initialSaveSha256": "d35eda093f767b9d7957f4a44f70dd8812ddee89884d15918be01f15c5dd1fce",
+        "initial": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 38,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "final": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 16,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "reloaded": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            },
+            {
+              "id": 1965,
+              "count": 1
+            },
+            {
+              "id": 1947,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "proof": {
+          "alreadyLit": false,
+          "initialComponentBits": 1,
+          "unlitBefore": 1,
+          "unlitAfter": 0,
+          "litBefore": 0,
+          "litAfter": 1,
+          "tinderboxBefore": 1,
+          "tinderboxAfter": 1,
+          "cutAtTick": 16,
+          "uses": [
+            {
+              "kind": "action",
+              "name": "useItemOnItem",
+              "parameters": {
+                "sourceSlot": 0,
+                "targetSlot": 2
+              },
+              "item": {
+                "id": 590,
+                "name": "Tinderbox",
+                "count": 1
+              },
+              "before": {
+                "tick": 14,
+                "revision": 16,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "elapsedMs": 25,
+              "after": {
+                "tick": 14,
+                "revision": 16,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "outcome": "dispatched",
+              "resultPhase": "dispatch",
+              "message": "Using slot 0 on 2"
+            }
+          ],
+          "attempts": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-light-dispatch",
+              "attempt": 1,
+              "sourceId": 590,
+              "targetId": 38,
+              "sourceSlot": 0,
+              "targetSlot": 2,
+              "success": true,
+              "before": {
+                "tick": 14,
+                "revision": 16,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0,
+                "inventory": [
+                  {
+                    "id": 590,
+                    "name": "Tinderbox",
+                    "count": 1
+                  },
+                  {
+                    "id": 2309,
+                    "name": "Bread",
+                    "count": 1
+                  },
+                  {
+                    "id": 38,
+                    "name": "Black candle",
+                    "count": 1
+                  },
+                  {
+                    "id": 28,
+                    "name": "Insect repellent",
+                    "count": 1
+                  },
+                  {
+                    "id": 530,
+                    "name": "Bat bones",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  },
+                  {
+                    "id": 1965,
+                    "name": "Cabbage",
+                    "count": 1
+                  },
+                  {
+                    "id": 1947,
+                    "name": "Grain",
+                    "count": 1
+                  }
+                ],
+                "equipment": [],
+                "journal": [
+                  [
+                    "7368",
+                    "in-progress"
+                  ]
+                ]
+              }
+            }
+          ],
+          "retries": [],
+          "stimuli": [],
+          "recovered": [],
+          "funded": [],
+          "purchases": [],
+          "withdrawals": [],
+          "buys": [],
+          "npcActions": [],
+          "startingFreeSlots": 0,
+          "finalFreeSlots": 0
+        },
+        "handoffTick": 16,
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 1,
+          "questPoints": 0,
+          "liveTile": [
+            2800,
+            3439,
+            0
+          ],
+          "reloadedTile": [
+            2800,
+            3439,
+            0
+          ],
+          "litBlackCandle": 1,
+          "unlitBlackCandle": 0,
+          "tinderbox": 1,
+          "initialComponentBits": 1
+        },
+        "checkpointSaveSha256": "a185d5621f4e8960be87328bb1c36c7297b03823f870d2bb0310bc201ff4714a"
+      },
+      {
+        "case": "r01-light-candle",
+        "dimensions": {},
+        "scenario": "R01",
+        "seed": 241554698484847,
+        "outcome": "pass",
+        "controllerExits": [
+          75
+        ],
+        "startedAt": "2026-12-08T23:16:14.872045+00:00",
+        "finishedAt": "2026-12-08T23:16:33.694707+00:00",
+        "elapsedSeconds": 18.823,
+        "initialSaveSha256": "8b5e5713479dd5e03f86d7558dd495ad8c25a3547b3dd9e91e0c1a08ecfd1d38",
+        "initial": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 38,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "final": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 16,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "reloaded": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "proof": {
+          "alreadyLit": false,
+          "initialComponentBits": 0,
+          "unlitBefore": 1,
+          "unlitAfter": 0,
+          "litBefore": 0,
+          "litAfter": 1,
+          "tinderboxBefore": 1,
+          "tinderboxAfter": 1,
+          "cutAtTick": 16,
+          "uses": [
+            {
+              "kind": "action",
+              "name": "useItemOnItem",
+              "parameters": {
+                "sourceSlot": 0,
+                "targetSlot": 2
+              },
+              "item": {
+                "id": 590,
+                "name": "Tinderbox",
+                "count": 1
+              },
+              "before": {
+                "tick": 14,
+                "revision": 16,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "elapsedMs": 23,
+              "after": {
+                "tick": 14,
+                "revision": 16,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "outcome": "dispatched",
+              "resultPhase": "dispatch",
+              "message": "Using slot 0 on 2"
+            }
+          ],
+          "attempts": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-light-dispatch",
+              "attempt": 1,
+              "sourceId": 590,
+              "targetId": 38,
+              "sourceSlot": 0,
+              "targetSlot": 2,
+              "success": false,
+              "reason": "timeout",
+              "before": {
+                "tick": 14,
+                "revision": 16,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0,
+                "inventory": [
+                  {
+                    "id": 590,
+                    "name": "Tinderbox",
+                    "count": 1
+                  },
+                  {
+                    "id": 2309,
+                    "name": "Bread",
+                    "count": 1
+                  },
+                  {
+                    "id": 38,
+                    "name": "Black candle",
+                    "count": 1
+                  },
+                  {
+                    "id": 28,
+                    "name": "Insect repellent",
+                    "count": 1
+                  },
+                  {
+                    "id": 530,
+                    "name": "Bat bones",
+                    "count": 1
+                  }
+                ],
+                "equipment": [],
+                "journal": [
+                  [
+                    "7368",
+                    "in-progress"
+                  ]
+                ]
+              }
+            }
+          ],
+          "retries": [],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-light-stimulus",
+              "scenario": "R01",
+              "effect": "candle-lit-before-acknowledgment",
+              "before": {
+                "tick": 14,
+                "revision": 16,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "committed": {
+                "tick": 16,
+                "revision": 19,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "tinderbox": 1,
+              "unlit": 0,
+              "lit": 1,
+              "reason": "timeout"
+            }
+          ],
+          "recovered": [],
+          "funded": [],
+          "purchases": [],
+          "withdrawals": [],
+          "buys": [],
+          "npcActions": [],
+          "startingFreeSlots": 23,
+          "finalFreeSlots": 23
+        },
+        "handoffTick": 16,
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2800,
+            3439,
+            0
+          ],
+          "reloadedTile": [
+            2800,
+            3439,
+            0
+          ],
+          "litBlackCandle": 1,
+          "unlitBlackCandle": 0,
+          "tinderbox": 1,
+          "initialComponentBits": 0
+        },
+        "checkpointSaveSha256": "6385136f7c510997e44341acf5a18ef83e6abf924d9567c56bf2158813deda2f"
+      },
+      {
+        "case": "i02-light-candle-banked",
+        "dimensions": {
+          "tinderbox": "banked"
+        },
+        "scenario": "I02",
+        "seed": 125131478899309,
+        "outcome": "pass",
+        "controllerExits": [
+          75
+        ],
+        "startedAt": "2026-12-08T23:16:28.214031+00:00",
+        "finishedAt": "2026-12-08T23:16:53.343463+00:00",
+        "elapsedSeconds": 25.129,
+        "initialSaveSha256": "5f4ccb4bc60c92def7acb7070d1fd89e1979a90747a4dac0f2175b44bc62cde7",
+        "initial": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 38,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "final": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 35,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            },
+            {
+              "id": 590,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "reloaded": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            },
+            {
+              "id": 590,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "proof": {
+          "alreadyLit": false,
+          "initialComponentBits": 0,
+          "unlitBefore": 1,
+          "unlitAfter": 0,
+          "litBefore": 0,
+          "litAfter": 1,
+          "tinderboxBefore": 0,
+          "tinderboxAfter": 1,
+          "cutAtTick": 35,
+          "uses": [
+            {
+              "kind": "action",
+              "name": "useItemOnItem",
+              "parameters": {
+                "sourceSlot": 4,
+                "targetSlot": 1
+              },
+              "item": {
+                "id": 590,
+                "name": "Tinderbox",
+                "count": 1
+              },
+              "before": {
+                "tick": 33,
+                "revision": 46,
+                "player": {
+                  "x": 2807,
+                  "z": 3441,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "elapsedMs": 21,
+              "after": {
+                "tick": 33,
+                "revision": 46,
+                "player": {
+                  "x": 2807,
+                  "z": 3441,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "outcome": "dispatched",
+              "resultPhase": "dispatch",
+              "message": "Using slot 4 on 1"
+            }
+          ],
+          "attempts": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-light-dispatch",
+              "attempt": 1,
+              "sourceId": 590,
+              "targetId": 38,
+              "sourceSlot": 4,
+              "targetSlot": 1,
+              "success": true,
+              "before": {
+                "tick": 33,
+                "revision": 46,
+                "player": {
+                  "x": 2807,
+                  "z": 3441,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0,
+                "inventory": [
+                  {
+                    "id": 2309,
+                    "name": "Bread",
+                    "count": 1
+                  },
+                  {
+                    "id": 38,
+                    "name": "Black candle",
+                    "count": 1
+                  },
+                  {
+                    "id": 28,
+                    "name": "Insect repellent",
+                    "count": 1
+                  },
+                  {
+                    "id": 530,
+                    "name": "Bat bones",
+                    "count": 1
+                  },
+                  {
+                    "id": 590,
+                    "name": "Tinderbox",
+                    "count": 1
+                  }
+                ],
+                "equipment": [],
+                "journal": [
+                  [
+                    "7368",
+                    "in-progress"
+                  ]
+                ]
+              }
+            }
+          ],
+          "retries": [],
+          "stimuli": [],
+          "recovered": [
+            {
+              "kind": "milestone",
+              "name": "merlins-crystal-tinderbox-recovered",
+              "source": "bank",
+              "state": {
+                "tick": 32,
+                "revision": 45,
+                "player": {
+                  "x": 2807,
+                  "z": 3441,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              }
+            }
+          ],
+          "funded": [],
+          "purchases": [],
+          "withdrawals": [
+            {
+              "kind": "action",
+              "name": "bankWithdraw",
+              "parameters": {
+                "slot": 0,
+                "amount": 1
+              },
+              "item": {
+                "id": 2309,
+                "name": "Bread",
+                "count": 1
+              },
+              "before": {
+                "tick": 27,
+                "revision": 38,
+                "player": {
+                  "x": 2807,
+                  "z": 3441,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": 5292,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "elapsedMs": 57,
+              "after": {
+                "tick": 27,
+                "revision": 38,
+                "player": {
+                  "x": 2807,
+                  "z": 3441,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": 5292,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "outcome": "dispatched",
+              "message": "Withdrawing from slot 0"
+            }
+          ],
+          "buys": [],
+          "npcActions": [],
+          "startingFreeSlots": 24,
+          "finalFreeSlots": 23
+        },
+        "handoffTick": 35,
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2807,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2807,
+            3441,
+            0
+          ],
+          "litBlackCandle": 1,
+          "unlitBlackCandle": 0,
+          "tinderbox": 1,
+          "initialComponentBits": 0
+        },
+        "checkpointSaveSha256": "14e8cc24ad0abdfec22c78e02cf902dcc9876f08a98eb3a344bc8878bfd52c74"
+      },
+      {
+        "case": "q01-light-candle",
+        "dimensions": {},
+        "scenario": "Q01",
+        "seed": 209395686267203,
+        "outcome": "pass",
+        "controllerExits": [
+          75
+        ],
+        "startedAt": "2026-12-08T23:16:31.057242+00:00",
+        "finishedAt": "2026-12-08T23:16:48.637311+00:00",
+        "elapsedSeconds": 17.58,
+        "initialSaveSha256": "dd48c9fcbc9f37db5a847b2b130e479724f2589514128d463758494b552269a3",
+        "initial": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 38,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "final": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 15,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "reloaded": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "proof": {
+          "alreadyLit": false,
+          "initialComponentBits": 0,
+          "unlitBefore": 1,
+          "unlitAfter": 0,
+          "litBefore": 0,
+          "litAfter": 1,
+          "tinderboxBefore": 1,
+          "tinderboxAfter": 1,
+          "cutAtTick": 15,
+          "uses": [
+            {
+              "kind": "action",
+              "name": "useItemOnItem",
+              "parameters": {
+                "sourceSlot": 0,
+                "targetSlot": 2
+              },
+              "item": {
+                "id": 590,
+                "name": "Tinderbox",
+                "count": 1
+              },
+              "before": {
+                "tick": 13,
+                "revision": 15,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "elapsedMs": 20,
+              "after": {
+                "tick": 13,
+                "revision": 15,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "outcome": "dispatched",
+              "resultPhase": "dispatch",
+              "message": "Using slot 0 on 2"
+            }
+          ],
+          "attempts": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-light-dispatch",
+              "attempt": 1,
+              "sourceId": 590,
+              "targetId": 38,
+              "sourceSlot": 0,
+              "targetSlot": 2,
+              "success": true,
+              "before": {
+                "tick": 13,
+                "revision": 15,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0,
+                "inventory": [
+                  {
+                    "id": 590,
+                    "name": "Tinderbox",
+                    "count": 1
+                  },
+                  {
+                    "id": 2309,
+                    "name": "Bread",
+                    "count": 1
+                  },
+                  {
+                    "id": 38,
+                    "name": "Black candle",
+                    "count": 1
+                  },
+                  {
+                    "id": 28,
+                    "name": "Insect repellent",
+                    "count": 1
+                  },
+                  {
+                    "id": 530,
+                    "name": "Bat bones",
+                    "count": 1
+                  }
+                ],
+                "equipment": [],
+                "journal": [
+                  [
+                    "7368",
+                    "in-progress"
+                  ]
+                ]
+              }
+            }
+          ],
+          "retries": [],
+          "stimuli": [],
+          "recovered": [],
+          "funded": [],
+          "purchases": [],
+          "withdrawals": [],
+          "buys": [],
+          "npcActions": [],
+          "startingFreeSlots": 23,
+          "finalFreeSlots": 23
+        },
+        "handoffTick": 15,
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2800,
+            3439,
+            0
+          ],
+          "reloadedTile": [
+            2800,
+            3439,
+            0
+          ],
+          "litBlackCandle": 1,
+          "unlitBlackCandle": 0,
+          "tinderbox": 1,
+          "initialComponentBits": 0
+        },
+        "checkpointSaveSha256": "6022aef9ddf3447a13fc6d99dd3aa2a3030b2076bb41b7426edadf2db5d9a3c5"
+      },
+      {
+        "case": "clean-unlit",
+        "dimensions": {
+          "candle": "unlit"
+        },
+        "scenario": "clean",
+        "seed": 91080505612724,
+        "outcome": "pass",
+        "controllerExits": [
+          75
+        ],
+        "startedAt": "2026-12-08T23:16:33.705828+00:00",
+        "finishedAt": "2026-12-08T23:16:49.913891+00:00",
+        "elapsedSeconds": 16.208,
+        "initialSaveSha256": "e6a12b53ebc37b12012c02972ae628b146b08d6972bc3bfbbf12157d5f7cc41b",
+        "initial": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 38,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "final": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 15,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "reloaded": {
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "in-progress",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "proof": {
+          "alreadyLit": false,
+          "initialComponentBits": 0,
+          "unlitBefore": 1,
+          "unlitAfter": 0,
+          "litBefore": 0,
+          "litAfter": 1,
+          "tinderboxBefore": 1,
+          "tinderboxAfter": 1,
+          "cutAtTick": 15,
+          "uses": [
+            {
+              "kind": "action",
+              "name": "useItemOnItem",
+              "parameters": {
+                "sourceSlot": 0,
+                "targetSlot": 2
+              },
+              "item": {
+                "id": 590,
+                "name": "Tinderbox",
+                "count": 1
+              },
+              "before": {
+                "tick": 13,
+                "revision": 15,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "elapsedMs": 24,
+              "after": {
+                "tick": 13,
+                "revision": 15,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "outcome": "dispatched",
+              "resultPhase": "dispatch",
+              "message": "Using slot 0 on 2"
+            }
+          ],
+          "attempts": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-light-dispatch",
+              "attempt": 1,
+              "sourceId": 590,
+              "targetId": 38,
+              "sourceSlot": 0,
+              "targetSlot": 2,
+              "success": true,
+              "before": {
+                "tick": 13,
+                "revision": 15,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0,
+                "inventory": [
+                  {
+                    "id": 590,
+                    "name": "Tinderbox",
+                    "count": 1
+                  },
+                  {
+                    "id": 2309,
+                    "name": "Bread",
+                    "count": 1
+                  },
+                  {
+                    "id": 38,
+                    "name": "Black candle",
+                    "count": 1
+                  },
+                  {
+                    "id": 28,
+                    "name": "Insect repellent",
+                    "count": 1
+                  },
+                  {
+                    "id": 530,
+                    "name": "Bat bones",
+                    "count": 1
+                  }
+                ],
+                "equipment": [],
+                "journal": [
+                  [
+                    "7368",
+                    "in-progress"
+                  ]
+                ]
+              }
+            }
+          ],
+          "retries": [],
+          "stimuli": [],
+          "recovered": [],
+          "funded": [],
+          "purchases": [],
+          "withdrawals": [],
+          "buys": [],
+          "npcActions": [],
+          "startingFreeSlots": 23,
+          "finalFreeSlots": 23
+        },
+        "handoffTick": 15,
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2800,
+            3439,
+            0
+          ],
+          "reloadedTile": [
+            2800,
+            3439,
+            0
+          ],
+          "litBlackCandle": 1,
+          "unlitBlackCandle": 0,
+          "tinderbox": 1,
+          "initialComponentBits": 0
+        },
+        "checkpointSaveSha256": "0b7cbbe13742cf55d1ec09901b0166ea9b8371531b835c6025668f5f7e21ffbd"
+      }
+    ]
+  },
+  "earlierCampaigns": [
+    {
+      "candidate": "978ef05ba96c350d429932ac26581a184c174b1e",
+      "engine": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+      "bun": "1.3.14",
+      "liteBackend": "bun",
+      "tickMs": 400,
+      "campaignSeed": 184032,
+      "candidateChecksums": {
+        "control/tasks/quests/merlins-crystal.ts": "58a43ecee83d0cb7fdb82e503021d92270543263df9ed8aadeab50beddd9295c",
+        "sdk/test/utils/save-generator.ts": "87321376e69297acf5c372b050f9514bfdc434352c9cc127d4beee2fedb81663",
+        "control/tasks/quests/merlins-crystal-supplies.ts": "97841a11734676bd10acdb012bba98136e6bfc1690a2491d183fed3aa19cf531",
+        "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+        "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+        "control/tasks/quests/quest-combat.ts": "fbc505269aed24e562a90de9330d58cf317c0c802c44e4199fd89fe372d8a60e",
+        "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+        "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+        "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+      },
+      "suiteChecksums": {
+        "suite.json": "af95de90af80b268cfc0d82bd105418055b0748d2f5dbfb87d5cdec46a015285",
+        "adapter.py": "82b0cefe4f8c9828399ef92beb8ab843291b26a0ff73b0295772400e66c482f6",
+        "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+        "landing-faults.ts": "82f3bd1c1bc9b7d117fe079cb378514e8ad0fa66879fa091cb8bb49cd7bea45e",
+        "mordred-faults.ts": "91eccc435179e7eb95abd8717c450c8486264a45307d2f9ae20d003066943950",
+        "fight-faults.ts": "4d22e55cff6a5cd4659fc26f8b22bc562de1e5a5e47374f2f2f465189980cc5f",
+        "exit-faults.ts": "374649ab90a222484ab43bba3c52be1a9570f8e1147db2e7959743ad4e907e51",
+        "return-board-faults.ts": "5502a19a8d02977747eb0eb7b8425bd550f6d962a007bc70399cce7cbbd52313",
+        "catherby-faults.ts": "070ac09306cb099117ff1690107bccf2e7b32afb8936acbc7136b602e2396ce2",
+        "candle-faults.ts": "0f4923aad87d8f216b6a49fd5a3887783801f2773d4eadc465f29d69fe720f3c",
+        "excalibur-faults.ts": "efec100f0bcc9e4bd37077f4e4ccdd43ec8b58e9e607930c7dac166e4520aa88",
+        "jeweller-faults.ts": "ae538d6be6b7cd278a2e6d6de82930d36823e7d23669795bba065b8256ef8b1a",
+        "thrantax-faults.ts": "a7b26a457afccb7d92367d0d96fb1b94411853260176fc1c5c606f7b74951a57",
+        "crystal-faults.ts": "10423fae6d6850ab01ce11997ced5c145ffaf2aa0e7e86065f016bdadefcbe40",
+        "reward-faults.ts": "8f4ce4fda6faf523905c2653e42b49f7cf35a5e21625f0cd663d506f2bf9a5f9",
+        "start-faults.ts": "d1f9713332a1b45e5eee91d3b2d2a64ef499c9304cc3eb9fbca77f6b948adf9e",
+        "gawain-faults.ts": "46169719ebda4ea8ab83ed1293f97a7850799b437eba4dc4cb1c62c491f2ffcb",
+        "lancelot-faults.ts": "b02f8304a8e860375df6c970c0e2107aa07ccdc5dba9861dfd6753d86380429f",
+        "prepare-bank-faults.ts": "bfcffd135a6517669172e46d8f0c7b9876bc1d22678cb7f86fc74700b4559478",
+        "prepare-prior-task.ts": "75bd4e4e43262996baeb1f60847764b37f0907b4b167c2425637e98e54999101",
+        "bat-bones-faults.ts": "04c6c3e1fe53934b8dca9a6371b479d7708853f0f9a6f3b94388d0b5cb9e1772",
+        "wax-faults.ts": "29a51efca57ccc094b654bb182dc33c0815a770a242d6fdc4af5111ed2ae431b",
+        "trade-wax-faults.ts": "687ad6f236d5fabf890899a01806fad02508432cd94f67d1788ec9c7b3ce4d58",
+        "runner/main.py": "9b934cd2271232f38a6eb9ac7e569f3b4962b535b2ae438db2a3b9cd5d59d10c",
+        "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+        "runner/local_game.py": "8300bfddbdc101bd980a0d090937f618bacc27b784b8280be6830b635a537d96",
+        "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+        "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+      },
+      "verified": 0,
+      "expectedBlocks": 0,
+      "failures": 1,
+      "incomplete": 0,
+      "gate": "fail",
+      "freshGatePasses": 0,
+      "sourceRun": "merlins-light-baseline",
+      "independentAccounts": 0,
+      "gameRevisions": [],
+      "attempts": [
+        {
+          "case": "clean",
+          "dimensions": {},
+          "scenario": "clean",
+          "seed": 86059083624122,
+          "outcome": "fail",
+          "controllerExits": [
+            1
+          ],
+          "startedAt": "2026-12-08T23:11:34.440825+00:00",
+          "finishedAt": "2026-12-08T23:11:43.505576+00:00",
+          "elapsedSeconds": 9.065,
+          "initialSaveSha256": "5ba0d71ec44f232936cd77e6e228dd436e92f5cf5f25bc004f7bdba37c18c874",
+          "initial": {
+            "tile": [
+              2800,
+              3439,
+              0
+            ],
+            "tick": 3,
+            "hp": 45,
+            "maxHp": 45,
+            "questPoints": 0,
+            "merlinJournal": "in-progress",
+            "grailJournal": "not-started",
+            "modal": -1,
+            "dialog": false,
+            "inventory": [
+              {
+                "id": 590,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 38,
+                "count": 1
+              },
+              {
+                "id": 28,
+                "count": 1
+              },
+              {
+                "id": 530,
+                "count": 1
+              }
+            ],
+            "equipment": []
+          },
+          "error": "Unexpected controller exit 1",
+          "observations": [
+            {
+              "kind": "action",
+              "name": "closeModal",
+              "parameters": {},
+              "before": {
+                "tick": 8,
+                "revision": 9,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": 8134,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "elapsedMs": 20,
+              "after": {
+                "tick": 8,
+                "revision": 9,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": 8134,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "outcome": "dispatched",
+              "resultPhase": "dispatch",
+              "message": "Closed modal"
+            },
+            {
+              "kind": "check",
+              "name": "merlins-crystal-handoff",
+              "step": "trade-wax",
+              "journalStage": 4,
+              "tick": 11,
+              "evidence": {
+                "npcId": 562,
+                "itemId": 38,
+                "state": {
+                  "tick": 11,
+                  "revision": 13,
+                  "player": {
+                    "x": 2800,
+                    "z": 3439,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0,
+                  "inventory": [
+                    {
+                      "id": 590,
+                      "name": "Tinderbox",
+                      "count": 1
+                    },
+                    {
+                      "id": 2309,
+                      "name": "Bread",
+                      "count": 1
+                    },
+                    {
+                      "id": 38,
+                      "name": "Black candle",
+                      "count": 1
+                    },
+                    {
+                      "id": 28,
+                      "name": "Insect repellent",
+                      "count": 1
+                    },
+                    {
+                      "id": 530,
+                      "name": "Bat bones",
+                      "count": 1
+                    }
+                  ],
+                  "equipment": [],
+                  "journal": [
+                    [
+                      "7368",
+                      "in-progress"
+                    ]
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "failure",
+              "name": "script-finish",
+              "outcome": "failed",
+              "elapsedMs": 3093,
+              "message": "Could not reach the King Arthur reward stage.",
+              "state": {
+                "tick": 11,
+                "revision": 13,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0,
+                "inventory": [
+                  {
+                    "id": 590,
+                    "name": "Tinderbox",
+                    "count": 1
+                  },
+                  {
+                    "id": 2309,
+                    "name": "Bread",
+                    "count": 1
+                  },
+                  {
+                    "id": 38,
+                    "name": "Black candle",
+                    "count": 1
+                  },
+                  {
+                    "id": 28,
+                    "name": "Insect repellent",
+                    "count": 1
+                  },
+                  {
+                    "id": 530,
+                    "name": "Bat bones",
+                    "count": 1
+                  }
+                ],
+                "equipment": [],
+                "journal": [
+                  [
+                    "7368",
+                    "in-progress"
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "questUnitTests": {
+      "passed": 168,
+      "failed": 0
+    },
+    "benchUnitTests": {
+      "passed": 7,
+      "skipped": 2,
+      "failed": 0
+    },
+    "rootTypecheck": {
+      "baselineRevision": "1c717e35eaaa2cd8ef99170f9c571ee1dabdee42",
+      "baselineErrors": 21,
+      "candidateErrors": 21,
+      "newDiagnosticsIgnoringLineNumbers": [],
+      "diagnostics": [
+        "control/tasks/quests/merlins-crystal.ts: error TS2556: A spread argument must either have a tuple type or be passed to a rest parameter.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2556: A spread argument must either have a tuple type or be passed to a rest parameter.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2345: Argument of type 'readonly [2778, 3401] | readonly [2779, 3400] | undefined' is not assignable to parameter of type 'readonly [number, number]'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'approach' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'approach' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2345: Argument of type 'readonly [2778, 3401] | readonly [2779, 3400] | undefined' is not assignable to parameter of type 'readonly [number, number]'."
+      ]
+    }
+  }
+}

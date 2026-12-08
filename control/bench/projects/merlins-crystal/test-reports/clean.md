@@ -67,6 +67,8 @@ These fixtures exercise the observed checkpoint or restart from a seeded save wi
 | `collect-wax` | `clean-uncleared` | Pass | Applied repellent once and used Take-from once. The gathering Continue led to the bucket swap by tick 26. | Journal 4 at `(2758, 3444, 0)` | 23.221 s | `1fa2055` · `280452110660900` | [Run record](../collect-wax-runs.json#L5981) |
 | `trade-wax` | `clean-pending` | Pass | One Talk-to and three Continue dispatches swapped wax 1→0 and candle 0→1 at tick 27. | Journal 4, candle 38, request clear at `(2800, 3439, 0)` | 28.251 s | `b75949f` · `242409089762272` | [Run record](../trade-wax-runs.json#L2998) |
 | `trade-wax` | `clean-already-exchanged` | Pass | The controller did not walk, talk, or continue dialogue. It left the spare wax count at one and the candle count at one. | Journal 4, candle 38, request clear at `(2800, 3439, 0)` | 16.838 s | `b75949f` · `197757151314906` | [Run record](../trade-wax-runs.json#L9459) |
+| `light-candle` | `clean-already-lit` | Pass | The controller made zero item uses and handed off at tick 12. The lit candle, spare unlit candle, and tinderbox each remained at one. | Journal 4, candle 32 and tinderbox 590 at `(2800, 3439, 0)` | 17.507 s | `70db1af` · `21353229626841` | [Run record](../light-candle-runs.json#L636) |
+| `light-candle` | `clean-unlit` | Pass | One real use at tick 13 changed unlit 1→0 and lit 0→1 by tick 15. The tinderbox remained at one. | Journal 4, candle 32 and tinderbox 590 at `(2800, 3439, 0)` | 16.208 s | `70db1af` · `91080505612724` | [Run record](../light-candle-runs.json#L4653) |
 
 ## Earlier attempts and replays
 
@@ -146,5 +148,6 @@ These fixtures exercise the observed checkpoint or restart from a seeded save wi
 | `collect-wax` | `clean-wax-carried` | Pass in failed campaign | Verified the wax swap and reloaded with the active request. | Journal 4 at `(2757, 3444, 0)` | 17.381 s | `38f6653` · `156213491586842` | [Run record](../collect-wax-runs.json#L16522) |
 | `trade-wax` | `clean` | Failed | The earlier controller left the carried wax untouched and exited at journal stage 4 without a trade handoff. | — | 14.250 s | `b1a6841` · `66263225687407` | [Run record](../trade-wax-runs.json#L9701) |
 | `trade-wax` | `clean` | Replay pass | The diagnostic replay completed the exchange and reloaded with one candle and the request cleared. | Journal 4, candle 38, request clear at `(2800, 3439, 0)` | 20.545 s | `b1a6841` · `66263225687407` | [Run record](../trade-wax-runs.json#L10236) |
+| `light-candle` | `clean` | Failed | The prior controller recorded the wax-exchange handoff, then exited at journal stage 4 without using the tinderbox. | — | 9.065 s | `978ef05` · `86059083624122` | [Run record](../light-candle-runs.json#L4994) |
 
 A dash in the reload or elapsed column indicates [information not in sources]. Use the linked record for campaign seeds and checksums.
