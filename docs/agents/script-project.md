@@ -1,0 +1,82 @@
+# Start a script project
+
+When the user says “let’s start a new script project” and describes what it should do, use this workflow. Apply it to quests, preparation, skill loops, combat, setup, and standalone activities.
+
+## Bootstrap from the description
+
+1. Find the normal entry point or choose the path for a new controller. Read the [task catalog](../../control/dashboard-task-catalog.ts), [plan finish rules](../../control/dashboard-plan.ts), [SDK actions](../../sdk/API.md), and relevant game scripts. Inspect related audit runs with the [hosted audit workflow](../../AGENTS.md#audit-hosted-activities-over-https) when available. For quests, follow [Quest Development](quest-development.md) and link the issue from [Quest progress](quest-progress.md).
+2. Write the project specification from those sources. Include each reachable prep, journal, scene, setup, work-cycle, and finish checkpoint that applies. Record its legal entry state, exact game effect, restart rule, and successor IDs. Include branches and script options with distinct effects and a self-edge for a repeatable checkpoint when the next cycle can begin from its own result. Record uncertainties in the issue so they stay visible.
+3. Run the initializer. It writes the issue, handoff README, manifest, and adapter under `control/bench/projects/<slug>/`. It includes individual checkpoints, every declared adjacent pair, and an end-to-end row. Running the initializer again with the same destination preserves the existing project.
+4. Flesh out the generated cases using [Fleet Desk bench coverage](fleet-desk-bench-suite.md). Derive the fixtures and adapter from the actual game and controller contract. Resolve scenario applicability per cohort, add a clean control and the relevant faults, and turn each known incident into a recorded replay. Use the [Regicide bench](https://github.com/notdiogenes/rs-sdk/blob/cae3de92ada49432cb7af4c61be1888370ac796a/control/bench/regicide-182/README.md) for examples of a real fixture, fault trigger, and saved checkpoint.
+5. Publish the project files on a branch and file the generated issue in this repo. Link the suite files at the published revision, the branch, and the issue from the handoff README. Include the exact local command for a checkpoint and what an agent needs to wire or rerun. The [GitHub issue template](../../.github/ISSUE_TEMPLATE/script-project.md) supports manual kickoff.
+6. Follow the requested test scope. When starting a stage, run its cohort and keep its evidence in the issue. Keep adjacent pairs pending until both individual checkpoints pass on the same checksums. Keep Fleet Desk and production verification subject to the user's requested scope.
+
+### Project specification
+
+This example covers the known setup activity and its observed result. A quest specification uses `"kind": "quest"` and includes its prep, journal, and scene checkpoints as applicable.
+
+```json
+{
+  "slug": "tutorial-exit",
+  "title": "Tutorial Island exit",
+  "goal": "Leave Tutorial Island and verify arrival on the Lumbridge surface.",
+  "kind": "activity",
+  "script": "control/tasks/skip-tutorial.ts",
+  "sources": [
+    "[Exit workflow](https://github.com/notdiogenes/rs-sdk/blob/main/control/tasks/tutorial.ts)",
+    "[Task catalog](https://github.com/notdiogenes/rs-sdk/blob/main/control/dashboard-task-catalog.ts)"
+  ],
+  "checksumFiles": ["control/tasks/tutorial.ts", "control/dashboard-task-catalog.ts", "sdk/runner.ts"],
+  "checkpoints": [
+    {
+      "id": "leave-island",
+      "kind": "setup",
+      "entry": "Player on Tutorial Island with an attached client",
+      "effect": "Player arrives on the Lumbridge surface",
+      "resume": "Rerun from Lumbridge and preserve the position",
+      "next": []
+    }
+  ]
+}
+```
+
+```sh
+python3 control/bench/script-project/main.py init /tmp/tutorial-exit.json
+python3 control/bench/script-project/main.py list control/bench/projects/tutorial-exit/suite.json
+python3 control/bench/script-project/main.py issue control/bench/projects/tutorial-exit/suite.json
+```
+
+## Make a cohort runnable
+
+Each cohort has ordered `steps`, `coverage`, and `cases`. Set a scenario to `"apply"` and attach its ID to at least one case, or give it an `{"inapplicable": "reason"}` with the task-specific reason. A `null` entry signals unfinished coverage. Replace the clean fixture's `null` input as well.
+
+Each case has a stable ID, `outcome` of `pass` or `block`, task-specific `fixture` data, `scenarios`, named live `checks`, and named `reloadChecks`. For a block, declare the specific `reason` and verify protected state. Use a separate case for each known incident, timing cut, and coupled scenario that needs a distinct expected result.
+
+Optional `dimensions` map aspects of the fixture to named values, such as `{"pack": ["empty", "full"], "ui": ["closed", "inherited"]}`. Optional `exclude` maps illegal combinations, such as `[{"pack": "empty", "ui": "inherited"}]` when establishing the menu requires held ingredients. The planner selects cases that cover every legal pair of values within each definition. Map the selected `values` and recorded `seed` to real fixture changes in the adapter. Check coverage across the cohort and retain explicit multi-condition failures.
+
+List candidate helpers in `checksumFiles` and adapter helpers or fault preloads in `adapterFiles`. Adapter paths are relative to the project directory. The adapter implements three functions.
+
+- `seed_config(case)` returns a [SaveConfig](../../sdk/test/utils/save-generator.ts) for the recorded case. Use the seed for legal variation and verify the actual starting state after attachment.
+- `exercise(game, case, initial)` uses `game.start_script(path, args, preload=..., env=..., log=...)` to launch the normal entry point on the disposable attached client. Use `game.state()` and `game.wait_for_state(predicate, timeout=...)` for state evidence. Stage boundaries and faults can use local preloads or prior-task helpers. Record the actual fault trigger, dispatch and observed effect, and the state preserved on restart or block. Stop the controller at the boundary. Each adjacent pair must observe both handoffs in one invocation.
+- `verify_reload(game, case, live, reloaded)` returns the named reload evidence after the runner logs out, saves, and reconnects. Compare the fields relevant to the checkpoint, including bank and quest journal proof where applicable.
+
+Return `outcome`, a dictionary of `checks` keyed by their declared names, and a `faults` dictionary keyed by each case's scenario IDs. For passes, return `handoffs` in order, with `step`, `tick`, and `evidence` for each observed game effect. For a deliberate interruption or boundary stop that exits nonzero, return `plannedStops` with the stop evidence keyed by its 1-based controller invocation number as a string. Return the declared `reason` for a block. Use assertions backed by live observations and include the observed values in the evidence.
+
+## Run and replay a campaign
+
+Use Python 3.9 or newer, the [Bun version pinned in CI](../../.github/workflows/ci.yml), and a prepared local engine checkout with dependencies and packed content. The [local fixture setup](quest-development.md#bring-up-a-playable-local-account) covers the engine build, game revision, and Lite client. Each case creates its own local world, account, profile, cache, and market database. For contention or mixed task switches, the adapter arranges the additional clients or plan execution in the disposable world. Keep raw saves, local credentials, and logs outside the repo. Publish sanitized evidence and durable fixture definitions.
+
+```sh
+suite=control/bench/projects/tutorial-exit/suite.json
+python3 control/bench/script-project/main.py run "$suite" leave-island /tmp/tutorial-exit-run \
+  --engine /path/to/packed-engine --candidate /path/to/controller-checkout
+python3 control/bench/script-project/main.py plan "$suite" leave-island --seed 123
+python3 control/bench/script-project/main.py run "$suite" leave-island /tmp/tutorial-exit-replay \
+  --engine /path/to/packed-engine --seed 123 --fixture-seed 456
+```
+
+Replay seeds in the example are placeholders. Use `campaignSeed` and the fixture's `seed` from the receipt. Use a new output directory for every run. The runner selects local ports for each fixture. Use `--jobs` to run up to four isolated cases concurrently or `--world` for a fixed port set on a serial run.
+
+`plan.json` records the full selection. Each case writes `receipt.json` with source checksums, initial and checkpoint save hashes, live and reloaded snapshots, fault observations, and script exits. `summary.json` reports the gate, fresh verified passes, expected blocks, failures, and incomplete cases. Fresh checkpoint and pair campaigns schedule at least ten positive attempts and every planned variant. The gate passes only when the entire campaign succeeds on the same candidate and suite checksums. A seeded replay records its result separately. Use the task's existing unit tests and the [shared logic, Fleet Desk, and end-to-end checks](fleet-desk-bench-suite.md#execution-and-release-evidence) alongside the local campaign.
+
+Run the bootstrap regressions with `python3 -m unittest discover -s control/bench/script-project`. To include the live smoke tests for a quest reward and a setup checkpoint, set `SCRIPT_BENCH_ENGINE` to the prepared engine checkout. Set `SCRIPT_BENCH_BUN` to select the Bun executable, `SCRIPT_BENCH_JOBS` for local concurrency, and `SCRIPT_BENCH_SMOKE_OUTPUT` to retain the smoke receipts.
