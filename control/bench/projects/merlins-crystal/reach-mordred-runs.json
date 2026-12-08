@@ -1,0 +1,1365 @@
+{
+  "publishedCandidate": "a4ffe985f476140efe3a89ee5bee56ad6d88deae",
+  "candidateTree": "52b84dd7c2c891fa220c818ad448f19f4786752a",
+  "checkpoint": "reach-mordred",
+  "gameRevisions": [
+    289
+  ],
+  "campaign": {
+    "candidate": "3d9e987883d7d69c92845e5899dbeb0d5cdddc2c",
+    "engine": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+    "bun": "1.3.14",
+    "tickMs": 400,
+    "campaignSeed": 259331122195087,
+    "candidateChecksums": {
+      "control/tasks/quests/merlins-crystal.ts": "c241551cbfbefc94f223d1ae81732e1e717f0c7335c69a53c204d6352b697928",
+      "sdk/test/utils/save-generator.ts": "87321376e69297acf5c372b050f9514bfdc434352c9cc127d4beee2fedb81663",
+      "control/tasks/quests/merlins-crystal-supplies.ts": "729a0d7e2929953c2561b6c4aebe4bfb1c079d119659f7bbbc2753541d8d24ef",
+      "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+      "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+      "control/tasks/quests/quest-combat.ts": "0f6ef99e267d405b1cf428441594479d6840c398dab1b0a279743c4cb2c88356",
+      "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+      "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+      "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+    },
+    "suiteChecksums": {
+      "suite.json": "c86850fbde23154ce48b5798503c6b8bb6a9f663625145c943570e93f05c1be1",
+      "adapter.py": "969ba30c54eb0d4d1f9f725307f820e4a6e88362d78b2d96178175a9cf141200",
+      "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+      "landing-faults.ts": "82f3bd1c1bc9b7d117fe079cb378514e8ad0fa66879fa091cb8bb49cd7bea45e",
+      "mordred-faults.ts": "91eccc435179e7eb95abd8717c450c8486264a45307d2f9ae20d003066943950",
+      "runner/main.py": "615a49f795b1dfb386cf944b639e3775997d1ae352b1680574a3713943ec12d4",
+      "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+      "runner/local_game.py": "d3dea04d16cd76c588e8f79512b081c6e23c3600566826541b40abd1b58d2da4",
+      "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+      "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+    },
+    "verified": 12,
+    "failures": 0,
+    "incomplete": 0,
+    "gate": "pass",
+    "freshGatePasses": 12,
+    "independentAccounts": 12,
+    "attempts": [
+      {
+        "case": "r02-reach-mordred",
+        "seed": 216135899552044,
+        "values": {},
+        "startedAt": "2026-12-08T12:15:06.036818+00:00",
+        "finishedAt": "2026-12-08T12:15:42.104722+00:00",
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2778,
+            3401,
+            0
+          ],
+          "hitpoints": 45,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "initialSaveSha256": "873d911d695e4de5c11e27e78a747900a0dead497fab481f08fd8b9610c42184",
+        "stairLandings": [
+          {
+            "x": 2769,
+            "z": 3407,
+            "plane": 1,
+            "hp": 45,
+            "inCombat": false
+          },
+          {
+            "x": 2769,
+            "z": 3401,
+            "plane": 2,
+            "hp": 45,
+            "inCombat": true
+          }
+        ],
+        "healing": [],
+        "stimuli": {
+          "R02": {
+            "landing": [
+              2769,
+              3403,
+              2
+            ],
+            "climbs": [
+              [
+                2769,
+                3407,
+                1
+              ],
+              [
+                2769,
+                3401,
+                2
+              ]
+            ],
+            "dispatches": [
+              [
+                2769,
+                3404,
+                1
+              ],
+              [
+                2769,
+                3398,
+                1
+              ]
+            ],
+            "stimuli": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-mordred-stimulus",
+                "scenario": "R02",
+                "effect": "state-released",
+                "phase": "before-approach",
+                "fromTick": 12,
+                "toTick": 16,
+                "heldFrames": 3,
+                "state": {
+                  "tick": 16,
+                  "revision": 18,
+                  "player": {
+                    "x": 2778,
+                    "z": 3401,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                }
+              },
+              {
+                "kind": "check",
+                "name": "merlins-crystal-mordred-stimulus",
+                "scenario": "R02",
+                "effect": "state-released",
+                "phase": "after-second-climb",
+                "fromTick": 36,
+                "toTick": 40,
+                "heldFrames": 3,
+                "state": {
+                  "tick": 40,
+                  "revision": 53,
+                  "player": {
+                    "x": 2769,
+                    "z": 3401,
+                    "plane": 2,
+                    "hp": 45,
+                    "inCombat": true
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 1,
+                  "questPoints": 0
+                }
+              }
+            ]
+          }
+        },
+        "handoffTick": 42,
+        "saveReadyTick": 58,
+        "final": {
+          "tick": 58,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 3,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2769,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2769,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "checkpointSaveSha256": "2505fd042dbc3cec8a835838b8f2ba9ee54f13332fbddf98ba35ba431df70331",
+        "outcome": "pass"
+      },
+      {
+        "case": "r01-reach-mordred",
+        "seed": 197197930995764,
+        "values": {},
+        "startedAt": "2026-12-08T12:15:06.036006+00:00",
+        "finishedAt": "2026-12-08T12:15:39.828381+00:00",
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2778,
+            3401,
+            0
+          ],
+          "hitpoints": 45,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "initialSaveSha256": "826630744abe3cee6d3d5c5f96d146ce3d07fd863d1ea13d1c91b9e7d1f13bbf",
+        "stairLandings": [
+          {
+            "x": 2769,
+            "z": 3407,
+            "plane": 1,
+            "hp": 44,
+            "inCombat": true
+          },
+          {
+            "x": 2769,
+            "z": 3401,
+            "plane": 2,
+            "hp": 44,
+            "inCombat": true
+          }
+        ],
+        "healing": [],
+        "stimuli": {
+          "R01": {
+            "landing": [
+              2769,
+              3403,
+              2
+            ],
+            "climbs": [
+              [
+                2769,
+                3407,
+                1
+              ],
+              [
+                2769,
+                3401,
+                2
+              ]
+            ],
+            "dispatches": [
+              [
+                2769,
+                3404,
+                1
+              ],
+              [
+                2769,
+                3398,
+                1
+              ]
+            ],
+            "stimuli": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-mordred-stimulus",
+                "scenario": "R01",
+                "effect": "landing-before-acknowledgment",
+                "before": {
+                  "tick": 22,
+                  "revision": 28,
+                  "player": {
+                    "x": 2769,
+                    "z": 3403,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": true
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 4,
+                  "questPoints": 0
+                },
+                "target": {
+                  "tile": [
+                    2769,
+                    3404
+                  ],
+                  "option": 1
+                },
+                "landed": {
+                  "tick": 23,
+                  "revision": 31,
+                  "player": {
+                    "x": 2769,
+                    "z": 3407,
+                    "plane": 1,
+                    "hp": 44,
+                    "inCombat": true
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 4,
+                  "questPoints": 0
+                }
+              }
+            ]
+          }
+        },
+        "handoffTick": 37,
+        "saveReadyTick": 53,
+        "final": {
+          "tick": 53,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 44,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 3,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2769,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2769,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "checkpointSaveSha256": "1f89dee17d9b484e8a0d499a2774284e5867ebd75507fe25d56789b575c5a87a",
+        "outcome": "pass"
+      },
+      {
+        "case": "c01-reach-mordred",
+        "seed": 7710072518752,
+        "values": {},
+        "startedAt": "2026-12-08T12:15:06.042435+00:00",
+        "finishedAt": "2026-12-08T12:15:40.203428+00:00",
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2778,
+            3401,
+            0
+          ],
+          "hitpoints": 12,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "initialSaveSha256": "fa3bac9df93b2f83d5721c9b8892110378fd033c45d725a743e168184ed3cd0d",
+        "stairLandings": [
+          {
+            "x": 2769,
+            "z": 3407,
+            "plane": 1,
+            "hp": 24,
+            "inCombat": true
+          },
+          {
+            "x": 2769,
+            "z": 3401,
+            "plane": 2,
+            "hp": 24,
+            "inCombat": true
+          }
+        ],
+        "healing": [
+          {
+            "kind": "milestone",
+            "name": "merlins-crystal-keep-healed",
+            "foodId": 379,
+            "before": 12,
+            "after": 24
+          }
+        ],
+        "stimuli": {
+          "C01": {
+            "landing": [
+              2769,
+              3403,
+              2
+            ],
+            "climbs": [
+              [
+                2769,
+                3407,
+                1
+              ],
+              [
+                2769,
+                3401,
+                2
+              ]
+            ],
+            "dispatches": [
+              [
+                2769,
+                3404,
+                1
+              ],
+              [
+                2769,
+                3398,
+                1
+              ]
+            ],
+            "healing": [
+              {
+                "kind": "milestone",
+                "name": "merlins-crystal-keep-healed",
+                "foodId": 379,
+                "before": 12,
+                "after": 24
+              }
+            ]
+          }
+        },
+        "handoffTick": 38,
+        "saveReadyTick": 54,
+        "final": {
+          "tick": 54,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 24,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 3,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2769,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2769,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "checkpointSaveSha256": "6201e4a4c8aa4e6dadea3f4760f9a461b18e7015ff313183c178fcc665d7a5e3",
+        "outcome": "pass"
+      },
+      {
+        "case": "a01-reach-mordred",
+        "seed": 165566227044523,
+        "values": {},
+        "startedAt": "2026-12-08T12:15:06.037382+00:00",
+        "finishedAt": "2026-12-08T12:15:47.169820+00:00",
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2778,
+            3401,
+            0
+          ],
+          "hitpoints": 45,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "initialSaveSha256": "873d911d695e4de5c11e27e78a747900a0dead497fab481f08fd8b9610c42184",
+        "stairLandings": [
+          {
+            "x": 2769,
+            "z": 3407,
+            "plane": 1,
+            "hp": 45,
+            "inCombat": false
+          },
+          {
+            "x": 2769,
+            "z": 3401,
+            "plane": 2,
+            "hp": 45,
+            "inCombat": true
+          }
+        ],
+        "healing": [],
+        "stimuli": {
+          "A01": {
+            "landing": [
+              2769,
+              3403,
+              2
+            ],
+            "climbs": [
+              [
+                2769,
+                3407,
+                1
+              ],
+              [
+                2769,
+                3401,
+                2
+              ]
+            ],
+            "dispatches": [
+              [
+                2769,
+                3404,
+                1
+              ],
+              [
+                2769,
+                3398,
+                1
+              ]
+            ],
+            "stimuli": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-mordred-stimulus",
+                "scenario": "A01",
+                "effect": "climb-acknowledged-without-effect",
+                "before": {
+                  "tick": 22,
+                  "revision": 28,
+                  "player": {
+                    "x": 2769,
+                    "z": 3403,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 1,
+                  "questPoints": 0
+                },
+                "target": {
+                  "tile": [
+                    2769,
+                    3404
+                  ],
+                  "option": 1
+                }
+              },
+              {
+                "kind": "check",
+                "name": "merlins-crystal-mordred-stimulus",
+                "scenario": "A01",
+                "effect": "climb-rejected",
+                "before": {
+                  "tick": 37,
+                  "revision": 45,
+                  "player": {
+                    "x": 2770,
+                    "z": 3403,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 2,
+                  "questPoints": 0
+                },
+                "target": {
+                  "tile": [
+                    2769,
+                    3404
+                  ],
+                  "option": 1
+                }
+              }
+            ]
+          }
+        },
+        "handoffTick": 56,
+        "saveReadyTick": 72,
+        "final": {
+          "tick": 72,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 3,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2769,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2769,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "checkpointSaveSha256": "2334b590ca5cde30984a18ba0686860a713b0af0c2e522ff1725e270e7831c12",
+        "outcome": "pass"
+      },
+      {
+        "case": "clean",
+        "seed": 55873310304733,
+        "values": {
+          "approach": "alternate"
+        },
+        "startedAt": "2026-12-08T12:15:39.837310+00:00",
+        "finishedAt": "2026-12-08T12:15:58.120798+00:00",
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2767,
+            3404,
+            1
+          ],
+          "hitpoints": 45,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "initialSaveSha256": "b21b1f1a9b9f023ae4ab774ad21bed047cf82945e011b86c6ac55e64852e6ef3",
+        "stairLandings": [
+          {
+            "x": 2769,
+            "z": 3401,
+            "plane": 2,
+            "hp": 45,
+            "inCombat": false
+          }
+        ],
+        "healing": [],
+        "stimuli": {},
+        "handoffTick": 20,
+        "saveReadyTick": null,
+        "final": {
+          "tick": 20,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 3,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2769,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2769,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "checkpointSaveSha256": "8b9cf55db03f0f69bf6232304893f6d1abecc8b347bd9c721eaa83b62aca8aef",
+        "outcome": "pass"
+      },
+      {
+        "case": "n02-reach-mordred",
+        "seed": 225188249477492,
+        "values": {},
+        "startedAt": "2026-12-08T12:15:40.206935+00:00",
+        "finishedAt": "2026-12-08T12:16:18.110069+00:00",
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2778,
+            3401,
+            0
+          ],
+          "hitpoints": 45,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "initialSaveSha256": "44ff4d1384a3176f5f107820e3434550a08232c28da65e2d76e8b43540d58ea6",
+        "stairLandings": [
+          {
+            "x": 2769,
+            "z": 3407,
+            "plane": 1,
+            "hp": 41,
+            "inCombat": true
+          },
+          {
+            "x": 2769,
+            "z": 3401,
+            "plane": 2,
+            "hp": 41,
+            "inCombat": true
+          }
+        ],
+        "healing": [],
+        "stimuli": {
+          "N02": {
+            "landing": [
+              2769,
+              3403,
+              2
+            ],
+            "climbs": [
+              [
+                2769,
+                3407,
+                1
+              ],
+              [
+                2769,
+                3401,
+                2
+              ]
+            ],
+            "dispatches": [
+              [
+                2769,
+                3404,
+                1
+              ],
+              [
+                2769,
+                3398,
+                1
+              ]
+            ],
+            "stimuli": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-mordred-stimulus",
+                "scenario": "N02",
+                "effect": "climb-acknowledged-without-effect",
+                "before": {
+                  "tick": 21,
+                  "revision": 27,
+                  "player": {
+                    "x": 2769,
+                    "z": 3403,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": true
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 3,
+                  "questPoints": 0
+                },
+                "target": {
+                  "tile": [
+                    2769,
+                    3404
+                  ],
+                  "option": 1
+                }
+              }
+            ]
+          }
+        },
+        "handoffTick": 50,
+        "saveReadyTick": 66,
+        "final": {
+          "tick": 66,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 41,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 3,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2769,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2769,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "checkpointSaveSha256": "eb2b74f1e3c799a7daa49bbc934f56f0fb5e5f9278fd3f41c8fb398a00568144",
+        "outcome": "pass"
+      },
+      {
+        "case": "t01-reach-mordred",
+        "seed": 241560290469791,
+        "values": {},
+        "startedAt": "2026-12-08T12:15:42.107771+00:00",
+        "finishedAt": "2026-12-08T12:16:16.396597+00:00",
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2778,
+            3401,
+            0
+          ],
+          "hitpoints": 45,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "initialSaveSha256": "01bcba21f2773d9f304521b52154ad42e6c49d17dd44f1413a3ffba1541a1ab9",
+        "stairLandings": [
+          {
+            "x": 2769,
+            "z": 3407,
+            "plane": 1,
+            "hp": 45,
+            "inCombat": true
+          },
+          {
+            "x": 2769,
+            "z": 3401,
+            "plane": 2,
+            "hp": 45,
+            "inCombat": true
+          }
+        ],
+        "healing": [],
+        "stimuli": {
+          "T01": {
+            "landing": [
+              2769,
+              3403,
+              2
+            ],
+            "climbs": [
+              [
+                2769,
+                3407,
+                1
+              ],
+              [
+                2769,
+                3401,
+                2
+              ]
+            ],
+            "dispatches": [
+              [
+                2769,
+                3404,
+                1
+              ],
+              [
+                2769,
+                3398,
+                1
+              ]
+            ],
+            "stimuli": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-mordred-stimulus",
+                "scenario": "T01",
+                "effect": "stairs-hidden",
+                "before": {
+                  "tick": 23,
+                  "revision": 29,
+                  "player": {
+                    "x": 2769,
+                    "z": 3403,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": true
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 1,
+                  "questPoints": 0
+                },
+                "stairId": 1722,
+                "tile": [
+                  2769,
+                  3404
+                ]
+              }
+            ]
+          }
+        },
+        "handoffTick": 42,
+        "saveReadyTick": 58,
+        "final": {
+          "tick": 58,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 3,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2769,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2769,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "checkpointSaveSha256": "49be0efdb4078c5d5f00f78b23ac570cfeef5147f9834705f20d8bd060f641e8",
+        "outcome": "pass"
+      },
+      {
+        "case": "n01-reach-mordred",
+        "seed": 174621281867535,
+        "values": {},
+        "startedAt": "2026-12-08T12:15:47.174320+00:00",
+        "finishedAt": "2026-12-08T12:16:16.705888+00:00",
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2767,
+            3404,
+            1
+          ],
+          "hitpoints": 45,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "initialSaveSha256": "bf858d7ca764ad3f40b99a8b69b2a3e2bd00b5d47458983860666f7da093ae92",
+        "stairLandings": [
+          {
+            "x": 2769,
+            "z": 3401,
+            "plane": 2,
+            "hp": 42,
+            "inCombat": true
+          }
+        ],
+        "healing": [],
+        "stimuli": {
+          "N01": {
+            "landing": [
+              2769,
+              3403,
+              2
+            ],
+            "climbs": [
+              [
+                2769,
+                3401,
+                2
+              ]
+            ],
+            "dispatches": [
+              [
+                2769,
+                3398,
+                1
+              ]
+            ],
+            "stimuli": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-mordred-stimulus",
+                "scenario": "N01",
+                "effect": "climb-rejected",
+                "before": {
+                  "tick": 16,
+                  "revision": 21,
+                  "player": {
+                    "x": 2769,
+                    "z": 3397,
+                    "plane": 1,
+                    "hp": 45,
+                    "inCombat": true
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 5,
+                  "questPoints": 0
+                },
+                "target": {
+                  "tile": [
+                    2769,
+                    3398
+                  ],
+                  "option": 1
+                }
+              }
+            ]
+          }
+        },
+        "handoffTick": 24,
+        "saveReadyTick": 43,
+        "final": {
+          "tick": 43,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 42,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 3,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2769,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2769,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "checkpointSaveSha256": "1fc3be5cda0301098352105b555a1d15dab6ddeef52edc4896479ee493a03b23",
+        "outcome": "pass"
+      },
+      {
+        "case": "room-restart",
+        "seed": 22171179721661,
+        "values": {},
+        "startedAt": "2026-12-08T12:15:58.124107+00:00",
+        "finishedAt": "2026-12-08T12:16:12.092319+00:00",
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "initialSaveSha256": "963913dbad83429a3deeaf61ca84fe69128d26a29cc28c1b95955aa2eb78c725",
+        "stairLandings": [],
+        "healing": [],
+        "stimuli": {},
+        "handoffTick": 10,
+        "saveReadyTick": null,
+        "final": {
+          "tick": 10,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 3,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2769,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2769,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "checkpointSaveSha256": "634c68f272000de73f0c86c3b740d3ec9746c24d6ce647ca39a1ab96ef560041",
+        "outcome": "pass"
+      },
+      {
+        "case": "upper-floor-restart",
+        "seed": 82609980645544,
+        "values": {},
+        "startedAt": "2026-12-08T12:16:12.095497+00:00",
+        "finishedAt": "2026-12-08T12:16:30.399940+00:00",
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2769,
+            3401,
+            2
+          ],
+          "hitpoints": 45,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "initialSaveSha256": "34ed6f9e77ca08cc16b2fdd1a74e4813933024ae9f4e630b53b761e219b08945",
+        "stairLandings": [],
+        "healing": [],
+        "stimuli": {},
+        "handoffTick": 13,
+        "saveReadyTick": null,
+        "final": {
+          "tick": 13,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 3,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2769,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2769,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "checkpointSaveSha256": "88f34d46ceaa41040a1ea8ab5f7976b21cef5d40df50353f58d460c07175aea9",
+        "outcome": "pass"
+      },
+      {
+        "case": "q01-reach-mordred",
+        "seed": 173434607319778,
+        "values": {},
+        "startedAt": "2026-12-08T12:16:16.406821+00:00",
+        "finishedAt": "2026-12-08T12:16:50.453485+00:00",
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2778,
+            3401,
+            0
+          ],
+          "hitpoints": 45,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "initialSaveSha256": "43d2d73eb66a6166891147fa346df42869818d78e243842765b3235c9d97a024",
+        "stairLandings": [
+          {
+            "x": 2769,
+            "z": 3407,
+            "plane": 1,
+            "hp": 45,
+            "inCombat": false
+          },
+          {
+            "x": 2769,
+            "z": 3401,
+            "plane": 2,
+            "hp": 45,
+            "inCombat": true
+          }
+        ],
+        "healing": [],
+        "stimuli": {
+          "Q01": {
+            "landing": [
+              2769,
+              3403,
+              2
+            ],
+            "climbs": [
+              [
+                2769,
+                3407,
+                1
+              ],
+              [
+                2769,
+                3401,
+                2
+              ]
+            ],
+            "dispatches": [
+              [
+                2769,
+                3404,
+                1
+              ],
+              [
+                2769,
+                3398,
+                1
+              ]
+            ],
+            "cutAtTick": 36
+          }
+        },
+        "handoffTick": 36,
+        "saveReadyTick": 52,
+        "final": {
+          "tick": 52,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 3,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2769,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2769,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "checkpointSaveSha256": "d7c4d8b103a06e851d10a44e2566dd2b7f77c54e9d0b27594d7b5f8d2600dd7f",
+        "outcome": "pass"
+      },
+      {
+        "case": "clean",
+        "seed": 48221540981745,
+        "values": {
+          "approach": "mapped"
+        },
+        "startedAt": "2026-12-08T12:16:16.708998+00:00",
+        "finishedAt": "2026-12-08T12:16:50.455328+00:00",
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2778,
+            3401,
+            0
+          ],
+          "hitpoints": 45,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "initialSaveSha256": "c9b2be6d1966edd27da5d5ee0fc0a76fa2be27053785527eafe1249e336d1ff4",
+        "stairLandings": [
+          {
+            "x": 2769,
+            "z": 3407,
+            "plane": 1,
+            "hp": 45,
+            "inCombat": true
+          },
+          {
+            "x": 2769,
+            "z": 3401,
+            "plane": 2,
+            "hp": 45,
+            "inCombat": true
+          }
+        ],
+        "healing": [],
+        "stimuli": {},
+        "handoffTick": 34,
+        "saveReadyTick": 51,
+        "final": {
+          "tick": 51,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 3,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2769,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2769,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "checkpointSaveSha256": "7027a1144d0998bcc164e5b6be962b8dcae161c112991c0fcfc255ffdf39761c",
+        "outcome": "pass"
+      }
+    ]
+  },
+  "earlierProbes": [
+    {
+      "approach": "mapped",
+      "seed": 228660763511580,
+      "outcome": "fail",
+      "handoff": {
+        "tick": 36,
+        "tile": [
+          2769,
+          3403,
+          2
+        ],
+        "hitpoints": 45,
+        "journal": "in-progress",
+        "questPoints": 0
+      },
+      "evidence": "The first logout dispatch did not disconnect the client within the 30-second save wait."
+    },
+    {
+      "approach": "alternate",
+      "seed": 277893405026912,
+      "outcome": "fail",
+      "handoff": {
+        "tick": 21,
+        "tile": [
+          2769,
+          3403,
+          2
+        ],
+        "hitpoints": 45,
+        "journal": "in-progress",
+        "questPoints": 0
+      },
+      "evidence": "The first logout dispatch did not disconnect the client within the 30-second save wait."
+    }
+  ]
+}

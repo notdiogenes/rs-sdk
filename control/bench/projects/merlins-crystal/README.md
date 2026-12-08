@@ -4,7 +4,9 @@
 
 [Quest controller](../../../tasks/quests/merlins-crystal.ts) · [Suite and starting saves](suite.json) · [Initial issue matrix](ISSUE.md) · [Fixture adapter](adapter.py) · [Local boundary preload](boundary.ts)
 
-The controller implements preparation, the three Camelot conversations, boarding the outbound crate and landing at the Keep. The fixture planner covers 24 checkpoints, 24 adjacent pairs and one end-to-end cohort. [Project workflow](../../../../docs/agents/script-project.md)
+The controller implements preparation, the three Camelot conversations, boarding the outbound crate, landing at the Keep and reaching Sir Mordred's room. The fixture planner covers 24 checkpoints, 24 adjacent pairs and one end-to-end cohort. [Project workflow](../../../../docs/agents/script-project.md)
+
+The standalone route to Sir Mordred passed all twelve independently seeded local runs. Every account reloaded in the room on plane 2 with journal stage 3. [Sir Mordred approach runs](reach-mordred-runs.json)
 
 The standalone Keep landing campaign passed on ten independent local accounts. Each saved account reloaded at the Keep with journal stage 3. [Keep landing runs](land-keep-runs.json)
 
