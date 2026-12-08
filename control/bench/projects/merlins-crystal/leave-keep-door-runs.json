@@ -1,0 +1,2195 @@
+{
+  "publishedCandidate": "65016b4cbac00d73a0ef707924d15e96b8bdae18",
+  "candidateTree": "6d9b92187265c406450face1ebb9ef117489bbe6",
+  "checkpoint": "leave-keep-door",
+  "gameRevisions": [
+    289
+  ],
+  "campaign": {
+    "candidate": "050c66b7fa267b719859e4f9462abdb662e411b5",
+    "engine": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+    "bun": "1.3.14",
+    "liteBackend": "bun",
+    "tickMs": 400,
+    "campaignSeed": 259004868472145,
+    "candidateChecksums": {
+      "control/tasks/quests/merlins-crystal.ts": "ce343bca99bf94736a67646db1bf9d7402d2d879ab46758fdf545b5d0ea0ba93",
+      "sdk/test/utils/save-generator.ts": "87321376e69297acf5c372b050f9514bfdc434352c9cc127d4beee2fedb81663",
+      "control/tasks/quests/merlins-crystal-supplies.ts": "729a0d7e2929953c2561b6c4aebe4bfb1c079d119659f7bbbc2753541d8d24ef",
+      "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+      "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+      "control/tasks/quests/quest-combat.ts": "fbc505269aed24e562a90de9330d58cf317c0c802c44e4199fd89fe372d8a60e",
+      "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+      "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+      "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+    },
+    "suiteChecksums": {
+      "suite.json": "5888bd9006bd5d059bf4ef03c07b6dfa86664aea5705fcf121efea481ecfd0ca",
+      "adapter.py": "28b413405326771dba62549a69aa717276c68a57ce6fd17adb5443ee060d33da",
+      "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+      "landing-faults.ts": "82f3bd1c1bc9b7d117fe079cb378514e8ad0fa66879fa091cb8bb49cd7bea45e",
+      "mordred-faults.ts": "91eccc435179e7eb95abd8717c450c8486264a45307d2f9ae20d003066943950",
+      "fight-faults.ts": "4d22e55cff6a5cd4659fc26f8b22bc562de1e5a5e47374f2f2f465189980cc5f",
+      "exit-faults.ts": "374649ab90a222484ab43bba3c52be1a9570f8e1147db2e7959743ad4e907e51",
+      "runner/main.py": "9b934cd2271232f38a6eb9ac7e569f3b4962b535b2ae438db2a3b9cd5d59d10c",
+      "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+      "runner/local_game.py": "8300bfddbdc101bd980a0d090937f618bacc27b784b8280be6830b635a537d96",
+      "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+      "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+    },
+    "verified": 11,
+    "expectedBlocks": 0,
+    "failures": 0,
+    "incomplete": 0,
+    "gate": "pass",
+    "freshGatePasses": 11,
+    "independentAccounts": 11,
+    "attempts": [
+      {
+        "case": "restart-exit-ground-floor",
+        "seed": 134987457567684,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T13:32:22.215284+00:00",
+        "finishedAt": "2026-12-08T13:32:43.068548+00:00",
+        "elapsedSeconds": 20.853,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2768,
+            3403,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 18,
+          "tile": [
+            2763,
+            3402,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2763,
+            3402,
+            0
+          ],
+          "reloadedTile": [
+            2763,
+            3402,
+            0
+          ],
+          "crateDestination": 45518153
+        },
+        "handoffTick": 18,
+        "checkpointReload": "graceful-world-restart",
+        "exitProof": {
+          "landing": [
+            2763,
+            3402,
+            0
+          ],
+          "descents": [],
+          "dispatches": [
+            [
+              71,
+              2763,
+              3402,
+              1,
+              [
+                2764,
+                3402,
+                0
+              ]
+            ]
+          ]
+        },
+        "controllerExit": 75,
+        "initialSaveSha256": "636097b868184fa84c7901b1319124868c139ed76d58238eb88f09e204a04e63",
+        "checkpointSaveSha256": "67cd284d58556d4eb62ed52c15cc08875fb5ea238857fd4783be6cdfdf29c79e"
+      },
+      {
+        "case": "r01-leave-keep-door",
+        "seed": 215596478914177,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T13:32:22.219565+00:00",
+        "finishedAt": "2026-12-08T13:32:52.529414+00:00",
+        "elapsedSeconds": 30.31,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 37,
+          "tile": [
+            2763,
+            3402,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2763,
+            3402,
+            0
+          ],
+          "reloadedTile": [
+            2763,
+            3402,
+            0
+          ],
+          "crateDestination": 45518153
+        },
+        "handoffTick": 37,
+        "checkpointReload": "graceful-world-restart",
+        "exitProof": {
+          "landing": [
+            2763,
+            3402,
+            0
+          ],
+          "descents": [
+            [
+              2769,
+              3397,
+              1
+            ],
+            [
+              2769,
+              3403,
+              0
+            ]
+          ],
+          "dispatches": [
+            [
+              1723,
+              2769,
+              3399,
+              1,
+              [
+                2769,
+                3401,
+                2
+              ]
+            ],
+            [
+              1723,
+              2769,
+              3405,
+              1,
+              [
+                2769,
+                3407,
+                1
+              ]
+            ],
+            [
+              71,
+              2763,
+              3402,
+              1,
+              [
+                2764,
+                3402,
+                0
+              ]
+            ]
+          ],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-keep-exit-stimulus",
+              "scenario": "R01",
+              "effect": "landing-before-acknowledgment",
+              "before": {
+                "tick": 34,
+                "revision": 45,
+                "player": {
+                  "x": 2764,
+                  "z": 3402,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": true
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "target": {
+                "id": 71,
+                "tile": [
+                  2763,
+                  3402
+                ],
+                "option": 1
+              },
+              "landed": {
+                "tick": 36,
+                "revision": 49,
+                "player": {
+                  "x": 2763,
+                  "z": 3402,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": true
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              }
+            }
+          ]
+        },
+        "controllerExit": 75,
+        "initialSaveSha256": "309ee480b5b30c404d29e203028dc855a7a084fc62e110e43a1de4486348139d",
+        "checkpointSaveSha256": "7c22b3b397786a1a04430238295c0eb05b7daadd80d1a6cac88b4756e59ae8ca"
+      },
+      {
+        "case": "n02-leave-keep-door",
+        "seed": 237280383734176,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T13:32:22.219980+00:00",
+        "finishedAt": "2026-12-08T13:32:56.914964+00:00",
+        "elapsedSeconds": 34.695,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 51,
+          "tile": [
+            2763,
+            3401,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2763,
+            3401,
+            0
+          ],
+          "reloadedTile": [
+            2763,
+            3401,
+            0
+          ],
+          "crateDestination": 45518153
+        },
+        "handoffTick": 51,
+        "checkpointReload": "graceful-world-restart",
+        "exitProof": {
+          "landing": [
+            2763,
+            3401,
+            0
+          ],
+          "descents": [
+            [
+              2769,
+              3397,
+              1
+            ],
+            [
+              2769,
+              3403,
+              0
+            ]
+          ],
+          "dispatches": [
+            [
+              1723,
+              2769,
+              3399,
+              1,
+              [
+                2769,
+                3401,
+                2
+              ]
+            ],
+            [
+              1723,
+              2769,
+              3405,
+              1,
+              [
+                2769,
+                3407,
+                1
+              ]
+            ],
+            [
+              72,
+              2763,
+              3401,
+              1,
+              [
+                2764,
+                3401,
+                0
+              ]
+            ]
+          ],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-keep-exit-stimulus",
+              "scenario": "N02",
+              "effect": "door-acknowledged-without-effect",
+              "before": {
+                "tick": 34,
+                "revision": 45,
+                "player": {
+                  "x": 2764,
+                  "z": 3402,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": true
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "target": {
+                "id": 71,
+                "tile": [
+                  2763,
+                  3402
+                ],
+                "option": 1
+              }
+            }
+          ]
+        },
+        "controllerExit": 75,
+        "initialSaveSha256": "a9773902d16153bbbdc9e8a38a0cb500c2b141a4cc559ac712e5cb5158a7ef04",
+        "checkpointSaveSha256": "27a7ff608ca670a6cbcae7fb268387e8166113fa9085ea721eef9da425676634"
+      },
+      {
+        "case": "clean",
+        "seed": 131607079776935,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T13:32:22.216082+00:00",
+        "finishedAt": "2026-12-08T13:32:52.515366+00:00",
+        "elapsedSeconds": 30.299,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 37,
+          "tile": [
+            2763,
+            3402,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2763,
+            3402,
+            0
+          ],
+          "reloadedTile": [
+            2763,
+            3402,
+            0
+          ],
+          "crateDestination": 45518153
+        },
+        "handoffTick": 37,
+        "checkpointReload": "graceful-world-restart",
+        "exitProof": {
+          "landing": [
+            2763,
+            3402,
+            0
+          ],
+          "descents": [
+            [
+              2769,
+              3397,
+              1
+            ],
+            [
+              2769,
+              3403,
+              0
+            ]
+          ],
+          "dispatches": [
+            [
+              1723,
+              2769,
+              3399,
+              1,
+              [
+                2769,
+                3401,
+                2
+              ]
+            ],
+            [
+              1723,
+              2769,
+              3405,
+              1,
+              [
+                2769,
+                3407,
+                1
+              ]
+            ],
+            [
+              71,
+              2763,
+              3402,
+              1,
+              [
+                2764,
+                3402,
+                0
+              ]
+            ]
+          ]
+        },
+        "controllerExit": 75,
+        "initialSaveSha256": "cfe7f35cc00b01ddc0f77389b710b3ac171c1f44a19aefd92e7b4582a6a196e2",
+        "checkpointSaveSha256": "26265ffe81f92e2a85a5590767048672a9dd5cf3256758f572b78382b0b3c639"
+      },
+      {
+        "case": "r02-leave-keep-door",
+        "seed": 132051126603350,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T13:32:43.072056+00:00",
+        "finishedAt": "2026-12-08T13:33:14.834419+00:00",
+        "elapsedSeconds": 31.762,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 39,
+          "tile": [
+            2763,
+            3402,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2763,
+            3402,
+            0
+          ],
+          "reloadedTile": [
+            2763,
+            3402,
+            0
+          ],
+          "crateDestination": 45518153
+        },
+        "handoffTick": 39,
+        "checkpointReload": "graceful-world-restart",
+        "exitProof": {
+          "landing": [
+            2763,
+            3402,
+            0
+          ],
+          "descents": [
+            [
+              2769,
+              3397,
+              1
+            ],
+            [
+              2769,
+              3403,
+              0
+            ]
+          ],
+          "dispatches": [
+            [
+              1723,
+              2769,
+              3399,
+              1,
+              [
+                2769,
+                3401,
+                2
+              ]
+            ],
+            [
+              1723,
+              2769,
+              3405,
+              1,
+              [
+                2769,
+                3407,
+                1
+              ]
+            ],
+            [
+              71,
+              2763,
+              3402,
+              1,
+              [
+                2764,
+                3402,
+                0
+              ]
+            ]
+          ],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-keep-exit-stimulus",
+              "scenario": "R02",
+              "effect": "state-released",
+              "phase": "before-door",
+              "fromTick": 31,
+              "toTick": 35,
+              "heldFrames": 3,
+              "state": {
+                "tick": 35,
+                "revision": 46,
+                "player": {
+                  "x": 2764,
+                  "z": 3402,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": true
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              }
+            },
+            {
+              "kind": "check",
+              "name": "merlins-crystal-keep-exit-stimulus",
+              "scenario": "R02",
+              "effect": "state-released",
+              "phase": "after-door",
+              "fromTick": 35,
+              "toTick": 39,
+              "heldFrames": 3,
+              "state": {
+                "tick": 39,
+                "revision": 52,
+                "player": {
+                  "x": 2763,
+                  "z": 3402,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": true
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              }
+            }
+          ]
+        },
+        "controllerExit": 75,
+        "initialSaveSha256": "99e7f625a44da5a83840dd250350b8b860abd00f2c3637df40d4c33e967807e5",
+        "checkpointSaveSha256": "5c94060066c4191a75ca9e20cf208444d295adb8d886ce14ad0a3590284b6a6e"
+      },
+      {
+        "case": "a01-leave-keep-door",
+        "seed": 110670836874114,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T13:32:52.519644+00:00",
+        "finishedAt": "2026-12-08T13:33:27.004394+00:00",
+        "elapsedSeconds": 34.485,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 55,
+          "tile": [
+            2763,
+            3402,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2763,
+            3402,
+            0
+          ],
+          "reloadedTile": [
+            2763,
+            3402,
+            0
+          ],
+          "crateDestination": 45518153
+        },
+        "handoffTick": 55,
+        "checkpointReload": "graceful-world-restart",
+        "exitProof": {
+          "landing": [
+            2763,
+            3402,
+            0
+          ],
+          "descents": [
+            [
+              2769,
+              3397,
+              1
+            ],
+            [
+              2769,
+              3403,
+              0
+            ]
+          ],
+          "dispatches": [
+            [
+              1723,
+              2769,
+              3399,
+              1,
+              [
+                2769,
+                3401,
+                2
+              ]
+            ],
+            [
+              1723,
+              2769,
+              3405,
+              1,
+              [
+                2769,
+                3407,
+                1
+              ]
+            ],
+            [
+              71,
+              2763,
+              3402,
+              1,
+              [
+                2764,
+                3402,
+                0
+              ]
+            ]
+          ],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-keep-exit-stimulus",
+              "scenario": "A01",
+              "effect": "door-acknowledged-without-effect",
+              "before": {
+                "tick": 33,
+                "revision": 44,
+                "player": {
+                  "x": 2764,
+                  "z": 3402,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": true
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 7,
+                "questPoints": 0
+              },
+              "target": {
+                "id": 71,
+                "tile": [
+                  2763,
+                  3402
+                ],
+                "option": 1
+              }
+            },
+            {
+              "kind": "check",
+              "name": "merlins-crystal-keep-exit-stimulus",
+              "scenario": "A01",
+              "effect": "door-rejected",
+              "before": {
+                "tick": 48,
+                "revision": 61,
+                "player": {
+                  "x": 2764,
+                  "z": 3401,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": true
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 8,
+                "questPoints": 0
+              },
+              "target": {
+                "id": 72,
+                "tile": [
+                  2763,
+                  3401
+                ],
+                "option": 1
+              }
+            }
+          ]
+        },
+        "controllerExit": 75,
+        "initialSaveSha256": "b57ff12eaeff95122f24b8ae6ab81b5592a9822a6d248da9e8e3a4f4fc9493ac",
+        "checkpointSaveSha256": "8cbc3bc6d7d3da5364ddc2a4384dcaf2f9e1f39db8144b6255db92334aba6ee7"
+      },
+      {
+        "case": "restart-exit-middle-floor",
+        "seed": 234365079463632,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T13:32:52.533312+00:00",
+        "finishedAt": "2026-12-08T13:33:16.165880+00:00",
+        "elapsedSeconds": 23.633,
+        "initial": {
+          "tick": 4,
+          "tile": [
+            2769,
+            3407,
+            1
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 24,
+          "tile": [
+            2763,
+            3402,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2763,
+            3402,
+            0
+          ],
+          "reloadedTile": [
+            2763,
+            3402,
+            0
+          ],
+          "crateDestination": 45518153
+        },
+        "handoffTick": 24,
+        "checkpointReload": "graceful-world-restart",
+        "exitProof": {
+          "landing": [
+            2763,
+            3402,
+            0
+          ],
+          "descents": [
+            [
+              2769,
+              3403,
+              0
+            ]
+          ],
+          "dispatches": [
+            [
+              1723,
+              2769,
+              3405,
+              1,
+              [
+                2769,
+                3407,
+                1
+              ]
+            ],
+            [
+              71,
+              2763,
+              3402,
+              1,
+              [
+                2764,
+                3402,
+                0
+              ]
+            ]
+          ]
+        },
+        "controllerExit": 75,
+        "initialSaveSha256": "72feae3df8b6e9f2dbcc2b37b86b877b180fd5ab72a382f4d486e2d27e2771ec",
+        "checkpointSaveSha256": "c913f2782245e1d2aa7625167aa751a70ebf3cecb8a81218da671dab10ed97c4"
+      },
+      {
+        "case": "restart-outside-keep",
+        "seed": 278061753712531,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T13:32:56.918362+00:00",
+        "finishedAt": "2026-12-08T13:33:15.132895+00:00",
+        "elapsedSeconds": 18.215,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2763,
+            3402,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 9,
+          "tile": [
+            2763,
+            3402,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2763,
+            3402,
+            0
+          ],
+          "reloadedTile": [
+            2763,
+            3402,
+            0
+          ],
+          "crateDestination": 45518153
+        },
+        "handoffTick": 9,
+        "checkpointReload": "graceful-world-restart",
+        "exitProof": {
+          "landing": [
+            2763,
+            3402,
+            0
+          ],
+          "descents": [],
+          "dispatches": []
+        },
+        "controllerExit": 75,
+        "initialSaveSha256": "97bb5feff939935cef52d803cc9a750e402c5b74a2dc7171c46764fa5b15763e",
+        "checkpointSaveSha256": "f469a8f3d407f6af98816d89f338222dfa0da9aec24f495670750b1ae94ea67d"
+      },
+      {
+        "case": "n01-leave-keep-door",
+        "seed": 277725109657629,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T13:33:14.837765+00:00",
+        "finishedAt": "2026-12-08T13:33:37.725402+00:00",
+        "elapsedSeconds": 22.888,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2765,
+            3401,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 23,
+          "tile": [
+            2763,
+            3401,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2763,
+            3401,
+            0
+          ],
+          "reloadedTile": [
+            2763,
+            3401,
+            0
+          ],
+          "crateDestination": 45518153
+        },
+        "handoffTick": 23,
+        "checkpointReload": "graceful-world-restart",
+        "exitProof": {
+          "landing": [
+            2763,
+            3401,
+            0
+          ],
+          "descents": [],
+          "dispatches": [
+            [
+              72,
+              2763,
+              3401,
+              1,
+              [
+                2764,
+                3401,
+                0
+              ]
+            ]
+          ],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-keep-exit-stimulus",
+              "scenario": "N01",
+              "effect": "door-rejected",
+              "before": {
+                "tick": 16,
+                "revision": 19,
+                "player": {
+                  "x": 2764,
+                  "z": 3402,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "target": {
+                "id": 71,
+                "tile": [
+                  2763,
+                  3402
+                ],
+                "option": 1
+              }
+            }
+          ]
+        },
+        "controllerExit": 75,
+        "initialSaveSha256": "9ffb1d0bcdccf3b1ac53a7bc0abff3de7bef1f70ab775e4cbc96fd44e568bf00",
+        "checkpointSaveSha256": "5bf65eff2f7276c91522bf2b4e7bffdb6e71b9e699896e1d146699531b924755"
+      },
+      {
+        "case": "t01-leave-keep-door",
+        "seed": 245982190281871,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T13:33:15.136266+00:00",
+        "finishedAt": "2026-12-08T13:33:45.043706+00:00",
+        "elapsedSeconds": 29.907,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 40,
+          "tile": [
+            2763,
+            3401,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2763,
+            3401,
+            0
+          ],
+          "reloadedTile": [
+            2763,
+            3401,
+            0
+          ],
+          "crateDestination": 45518153
+        },
+        "handoffTick": 40,
+        "checkpointReload": "graceful-world-restart",
+        "exitProof": {
+          "landing": [
+            2763,
+            3401,
+            0
+          ],
+          "descents": [
+            [
+              2769,
+              3397,
+              1
+            ],
+            [
+              2769,
+              3403,
+              0
+            ]
+          ],
+          "dispatches": [
+            [
+              1723,
+              2769,
+              3399,
+              1,
+              [
+                2769,
+                3401,
+                2
+              ]
+            ],
+            [
+              1723,
+              2769,
+              3405,
+              1,
+              [
+                2769,
+                3407,
+                1
+              ]
+            ],
+            [
+              72,
+              2763,
+              3401,
+              1,
+              [
+                2764,
+                3401,
+                0
+              ]
+            ]
+          ],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-keep-exit-stimulus",
+              "scenario": "T01",
+              "effect": "door-hidden",
+              "before": {
+                "tick": 33,
+                "revision": 44,
+                "player": {
+                  "x": 2764,
+                  "z": 3402,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "id": 71,
+              "tile": [
+                2763,
+                3402
+              ]
+            }
+          ]
+        },
+        "controllerExit": 75,
+        "initialSaveSha256": "f0f45ddbf1fe24f9e87c8bb61fe659c03b09c24ef18fbf231961f62a7da1d865",
+        "checkpointSaveSha256": "ab80f855aa9f34dfea71a5e77ecf155710b6e8032b7cd889714971b08d563fae"
+      },
+      {
+        "case": "q01-leave-keep-door",
+        "seed": 271497166036779,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T13:33:16.182417+00:00",
+        "finishedAt": "2026-12-08T13:33:44.235331+00:00",
+        "elapsedSeconds": 28.053,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 34,
+          "tile": [
+            2763,
+            3402,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2763,
+            3402,
+            0
+          ],
+          "reloadedTile": [
+            2763,
+            3402,
+            0
+          ],
+          "crateDestination": 45518153
+        },
+        "handoffTick": 34,
+        "checkpointReload": "graceful-world-restart",
+        "exitProof": {
+          "landing": [
+            2763,
+            3402,
+            0
+          ],
+          "descents": [
+            [
+              2769,
+              3397,
+              1
+            ],
+            [
+              2769,
+              3403,
+              0
+            ]
+          ],
+          "dispatches": [
+            [
+              1723,
+              2769,
+              3399,
+              1,
+              [
+                2769,
+                3401,
+                2
+              ]
+            ],
+            [
+              1723,
+              2769,
+              3405,
+              1,
+              [
+                2769,
+                3407,
+                1
+              ]
+            ],
+            [
+              71,
+              2763,
+              3402,
+              1,
+              [
+                2764,
+                3402,
+                0
+              ]
+            ]
+          ],
+          "cutAtTick": 34
+        },
+        "controllerExit": 75,
+        "initialSaveSha256": "6a652ee30bdbc33ff0ef8424355d24e7e2292ca9c161d2ebcdab62f92865ea47",
+        "checkpointSaveSha256": "a2e88d49292625ffebe62fca846ead1fa61b877ef58d1dab3d4fd90febb91842"
+      }
+    ]
+  },
+  "earlierCampaigns": [
+    {
+      "candidate": "d9deca24f250a92ded2accfc6456abb715dc7fd1",
+      "engine": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+      "bun": "1.3.14",
+      "liteBackend": "bun",
+      "tickMs": 400,
+      "campaignSeed": 99645750365162,
+      "candidateChecksums": {
+        "control/tasks/quests/merlins-crystal.ts": "3619a8e60ef7445fa3f3626ce2984cdb31df22e479dd939dcc031bd25e79d912",
+        "sdk/test/utils/save-generator.ts": "87321376e69297acf5c372b050f9514bfdc434352c9cc127d4beee2fedb81663",
+        "control/tasks/quests/merlins-crystal-supplies.ts": "729a0d7e2929953c2561b6c4aebe4bfb1c079d119659f7bbbc2753541d8d24ef",
+        "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+        "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+        "control/tasks/quests/quest-combat.ts": "fbc505269aed24e562a90de9330d58cf317c0c802c44e4199fd89fe372d8a60e",
+        "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+        "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+        "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+      },
+      "suiteChecksums": {
+        "suite.json": "5888bd9006bd5d059bf4ef03c07b6dfa86664aea5705fcf121efea481ecfd0ca",
+        "adapter.py": "0c8664e79db81247e6445b82ab40752c00316593a8382529c2d528ca809f2acb",
+        "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+        "landing-faults.ts": "82f3bd1c1bc9b7d117fe079cb378514e8ad0fa66879fa091cb8bb49cd7bea45e",
+        "mordred-faults.ts": "91eccc435179e7eb95abd8717c450c8486264a45307d2f9ae20d003066943950",
+        "fight-faults.ts": "4d22e55cff6a5cd4659fc26f8b22bc562de1e5a5e47374f2f2f465189980cc5f",
+        "exit-faults.ts": "9d5adcb210888b72673df09e142e24a72745fdd4fb57e89eb40b9c13b01b7fe9",
+        "runner/main.py": "615a49f795b1dfb386cf944b639e3775997d1ae352b1680574a3713943ec12d4",
+        "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+        "runner/local_game.py": "d3dea04d16cd76c588e8f79512b081c6e23c3600566826541b40abd1b58d2da4",
+        "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+        "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+      },
+      "verified": 2,
+      "expectedBlocks": 0,
+      "failures": 9,
+      "incomplete": 0,
+      "gate": "fail",
+      "freshGatePasses": 0,
+      "failedCases": [
+        {
+          "case": "clean",
+          "seed": 232476262204216,
+          "error": "A wrong, outside, or duplicate staircase or door interaction was dispatched",
+          "doorDispatchCount": 15,
+          "doorDispatches": [
+            {
+              "id": 71,
+              "before": {
+                "x": 2767,
+                "z": 3403,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": true
+              },
+              "tick": 32
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3402,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": true
+              },
+              "tick": 39
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3402,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": true
+              },
+              "tick": 59
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3401,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": true
+              },
+              "tick": 79
+            }
+          ],
+          "handoff": {
+            "tick": 323,
+            "journalStage": 4,
+            "player": {
+              "x": 2763,
+              "z": 3402,
+              "plane": 0,
+              "hp": 41,
+              "inCombat": true
+            }
+          }
+        },
+        {
+          "case": "restart-exit-ground-floor",
+          "seed": 15435744141319,
+          "error": "A wrong, outside, or duplicate staircase or door interaction was dispatched",
+          "doorDispatchCount": 15,
+          "doorDispatches": [
+            {
+              "id": 71,
+              "before": {
+                "x": 2766,
+                "z": 3403,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "tick": 17
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3402,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": true
+              },
+              "tick": 24
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3402,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": true
+              },
+              "tick": 44
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3401,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": true
+              },
+              "tick": 64
+            }
+          ],
+          "handoff": {
+            "tick": 308,
+            "journalStage": 4,
+            "player": {
+              "x": 2763,
+              "z": 3402,
+              "plane": 0,
+              "hp": 43,
+              "inCombat": false
+            }
+          }
+        },
+        {
+          "case": "r02-leave-keep-door",
+          "seed": 13369516357742,
+          "error": "A wrong, outside, or duplicate staircase or door interaction was dispatched",
+          "doorDispatchCount": 15,
+          "doorDispatches": [
+            {
+              "id": 71,
+              "before": {
+                "x": 2767,
+                "z": 3403,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": true
+              },
+              "tick": 33
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3402,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": true
+              },
+              "tick": 41
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3402,
+                "plane": 0,
+                "hp": 44,
+                "inCombat": true
+              },
+              "tick": 61
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3401,
+                "plane": 0,
+                "hp": 41,
+                "inCombat": true
+              },
+              "tick": 81
+            }
+          ],
+          "handoff": {
+            "tick": 325,
+            "journalStage": 4,
+            "player": {
+              "x": 2763,
+              "z": 3402,
+              "plane": 0,
+              "hp": 39,
+              "inCombat": true
+            }
+          }
+        },
+        {
+          "case": "n01-leave-keep-door",
+          "seed": 177355182863406,
+          "error": "A wrong, outside, or duplicate staircase or door interaction was dispatched",
+          "doorDispatchCount": 15,
+          "doorDispatches": [
+            {
+              "id": 71,
+              "before": {
+                "x": 2764,
+                "z": 3400,
+                "plane": 0,
+                "hp": 40,
+                "inCombat": true
+              },
+              "tick": 34
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3402,
+                "plane": 0,
+                "hp": 40,
+                "inCombat": true
+              },
+              "tick": 41
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3402,
+                "plane": 0,
+                "hp": 40,
+                "inCombat": false
+              },
+              "tick": 61
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3401,
+                "plane": 0,
+                "hp": 40,
+                "inCombat": false
+              },
+              "tick": 81
+            }
+          ],
+          "handoff": {
+            "tick": 326,
+            "journalStage": 4,
+            "player": {
+              "x": 2763,
+              "z": 3402,
+              "plane": 0,
+              "hp": 42,
+              "inCombat": false
+            }
+          }
+        },
+        {
+          "case": "restart-exit-middle-floor",
+          "seed": 121761292656297,
+          "error": "A wrong, outside, or duplicate staircase or door interaction was dispatched",
+          "doorDispatchCount": 15,
+          "doorDispatches": [
+            {
+              "id": 71,
+              "before": {
+                "x": 2767,
+                "z": 3403,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "tick": 17
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3402,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": true
+              },
+              "tick": 24
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3402,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "tick": 44
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3401,
+                "plane": 0,
+                "hp": 43,
+                "inCombat": true
+              },
+              "tick": 64
+            }
+          ],
+          "handoff": {
+            "tick": 308,
+            "journalStage": 4,
+            "player": {
+              "x": 2763,
+              "z": 3402,
+              "plane": 0,
+              "hp": 42,
+              "inCombat": true
+            }
+          }
+        },
+        {
+          "case": "n02-leave-keep-door",
+          "seed": 265801267017143,
+          "error": "A wrong, outside, or duplicate staircase or door interaction was dispatched",
+          "doorDispatchCount": 15,
+          "doorDispatches": [
+            {
+              "id": 71,
+              "before": {
+                "x": 2764,
+                "z": 3402,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": true
+              },
+              "tick": 53
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3402,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": true
+              },
+              "tick": 59
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3402,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "tick": 78
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3401,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "tick": 98
+            }
+          ],
+          "handoff": {
+            "tick": 343,
+            "journalStage": 4,
+            "player": {
+              "x": 2763,
+              "z": 3402,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            }
+          }
+        },
+        {
+          "case": "t01-leave-keep-door",
+          "seed": 253808213589523,
+          "error": "A wrong, outside, or duplicate staircase or door interaction was dispatched",
+          "doorDispatchCount": 15,
+          "doorDispatches": [
+            {
+              "id": 71,
+              "before": {
+                "x": 2767,
+                "z": 3403,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": true
+              },
+              "tick": 31
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3402,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": true
+              },
+              "tick": 38
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3402,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "tick": 58
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3401,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": true
+              },
+              "tick": 77
+            }
+          ],
+          "handoff": {
+            "tick": 322,
+            "journalStage": 4,
+            "player": {
+              "x": 2763,
+              "z": 3402,
+              "plane": 0,
+              "hp": 46,
+              "inCombat": false
+            }
+          }
+        },
+        {
+          "case": "q01-leave-keep-door",
+          "seed": 251359806232751,
+          "error": "A wrong, outside, or duplicate staircase or door interaction was dispatched",
+          "doorDispatchCount": 23,
+          "doorDispatches": [
+            {
+              "id": 71,
+              "before": {
+                "x": 2767,
+                "z": 3403,
+                "plane": 0,
+                "hp": 41,
+                "inCombat": true
+              },
+              "tick": 31
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3402,
+                "plane": 0,
+                "hp": 41,
+                "inCombat": true
+              },
+              "tick": 38
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3402,
+                "plane": 0,
+                "hp": 41,
+                "inCombat": true
+              },
+              "tick": 58
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3401,
+                "plane": 0,
+                "hp": 41,
+                "inCombat": true
+              },
+              "tick": 78
+            }
+          ],
+          "handoff": {
+            "tick": 482,
+            "journalStage": 4,
+            "player": {
+              "x": 2763,
+              "z": 3401,
+              "plane": 0,
+              "hp": 43,
+              "inCombat": true
+            }
+          }
+        },
+        {
+          "case": "r01-leave-keep-door",
+          "seed": 224956522072583,
+          "error": "A wrong, outside, or duplicate staircase or door interaction was dispatched",
+          "doorDispatchCount": 15,
+          "doorDispatches": [
+            {
+              "id": 71,
+              "before": {
+                "x": 2767,
+                "z": 3403,
+                "plane": 0,
+                "hp": 42,
+                "inCombat": true
+              },
+              "tick": 31
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3402,
+                "plane": 0,
+                "hp": 42,
+                "inCombat": true
+              },
+              "tick": 38
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3402,
+                "plane": 0,
+                "hp": 42,
+                "inCombat": true
+              },
+              "tick": 58
+            },
+            {
+              "id": 71,
+              "before": {
+                "x": 2763,
+                "z": 3401,
+                "plane": 0,
+                "hp": 42,
+                "inCombat": true
+              },
+              "tick": 78
+            }
+          ],
+          "handoff": {
+            "tick": 323,
+            "journalStage": 4,
+            "player": {
+              "x": 2763,
+              "z": 3402,
+              "plane": 0,
+              "hp": 43,
+              "inCombat": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "candidate": "d1bb6284c367a396447c8ad31de99ff0539d4815",
+      "engine": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+      "bun": "1.3.14",
+      "liteBackend": "bun",
+      "tickMs": 400,
+      "campaignSeed": 99645750365162,
+      "candidateChecksums": {
+        "control/tasks/quests/merlins-crystal.ts": "ce343bca99bf94736a67646db1bf9d7402d2d879ab46758fdf545b5d0ea0ba93",
+        "sdk/test/utils/save-generator.ts": "87321376e69297acf5c372b050f9514bfdc434352c9cc127d4beee2fedb81663",
+        "control/tasks/quests/merlins-crystal-supplies.ts": "729a0d7e2929953c2561b6c4aebe4bfb1c079d119659f7bbbc2753541d8d24ef",
+        "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+        "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+        "control/tasks/quests/quest-combat.ts": "fbc505269aed24e562a90de9330d58cf317c0c802c44e4199fd89fe372d8a60e",
+        "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+        "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+        "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+      },
+      "suiteChecksums": {
+        "suite.json": "5888bd9006bd5d059bf4ef03c07b6dfa86664aea5705fcf121efea481ecfd0ca",
+        "adapter.py": "0c8664e79db81247e6445b82ab40752c00316593a8382529c2d528ca809f2acb",
+        "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+        "landing-faults.ts": "82f3bd1c1bc9b7d117fe079cb378514e8ad0fa66879fa091cb8bb49cd7bea45e",
+        "mordred-faults.ts": "91eccc435179e7eb95abd8717c450c8486264a45307d2f9ae20d003066943950",
+        "fight-faults.ts": "4d22e55cff6a5cd4659fc26f8b22bc562de1e5a5e47374f2f2f465189980cc5f",
+        "exit-faults.ts": "374649ab90a222484ab43bba3c52be1a9570f8e1147db2e7959743ad4e907e51",
+        "runner/main.py": "615a49f795b1dfb386cf944b639e3775997d1ae352b1680574a3713943ec12d4",
+        "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+        "runner/local_game.py": "d3dea04d16cd76c588e8f79512b081c6e23c3600566826541b40abd1b58d2da4",
+        "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+        "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+      },
+      "verified": 0,
+      "expectedBlocks": 0,
+      "failures": 1,
+      "incomplete": 0,
+      "gate": "fail",
+      "freshGatePasses": 0,
+      "failedCases": [
+        {
+          "case": "clean",
+          "seed": 232476262204216,
+          "error": "Expected game state was not observed",
+          "doorDispatchCount": 1,
+          "doorDispatches": [
+            {
+              "id": 71,
+              "before": {
+                "x": 2764,
+                "z": 3402,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": true
+              },
+              "tick": 33
+            }
+          ],
+          "handoff": {
+            "tick": 35,
+            "journalStage": 4,
+            "player": {
+              "x": 2763,
+              "z": 3402,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "candidate": "d9e5e40dbc8a01d336045758d32881c128d4a84a",
+      "engine": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+      "bun": "1.3.14",
+      "liteBackend": "bun",
+      "tickMs": 400,
+      "campaignSeed": 419792212234,
+      "candidateChecksums": {
+        "control/tasks/quests/merlins-crystal.ts": "ce343bca99bf94736a67646db1bf9d7402d2d879ab46758fdf545b5d0ea0ba93",
+        "sdk/test/utils/save-generator.ts": "87321376e69297acf5c372b050f9514bfdc434352c9cc127d4beee2fedb81663",
+        "control/tasks/quests/merlins-crystal-supplies.ts": "729a0d7e2929953c2561b6c4aebe4bfb1c079d119659f7bbbc2753541d8d24ef",
+        "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+        "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+        "control/tasks/quests/quest-combat.ts": "fbc505269aed24e562a90de9330d58cf317c0c802c44e4199fd89fe372d8a60e",
+        "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+        "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+        "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+      },
+      "suiteChecksums": {
+        "suite.json": "5888bd9006bd5d059bf4ef03c07b6dfa86664aea5705fcf121efea481ecfd0ca",
+        "adapter.py": "7dcbe7d486479fc43ffc14b9843c70b165128586747aa9efc0b2d0c14b0e8be9",
+        "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+        "landing-faults.ts": "82f3bd1c1bc9b7d117fe079cb378514e8ad0fa66879fa091cb8bb49cd7bea45e",
+        "mordred-faults.ts": "91eccc435179e7eb95abd8717c450c8486264a45307d2f9ae20d003066943950",
+        "fight-faults.ts": "4d22e55cff6a5cd4659fc26f8b22bc562de1e5a5e47374f2f2f465189980cc5f",
+        "exit-faults.ts": "374649ab90a222484ab43bba3c52be1a9570f8e1147db2e7959743ad4e907e51",
+        "runner/main.py": "615a49f795b1dfb386cf944b639e3775997d1ae352b1680574a3713943ec12d4",
+        "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+        "runner/local_game.py": "d3dea04d16cd76c588e8f79512b081c6e23c3600566826541b40abd1b58d2da4",
+        "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+        "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+      },
+      "verified": 5,
+      "expectedBlocks": 0,
+      "failures": 6,
+      "incomplete": 0,
+      "gate": "fail",
+      "freshGatePasses": 0,
+      "failedCases": [
+        {
+          "case": "restart-outside-keep",
+          "seed": 48144273716913,
+          "error": "Expected game state was not observed",
+          "doorDispatchCount": 0,
+          "doorDispatches": [],
+          "handoff": {
+            "tick": 10,
+            "journalStage": 4,
+            "player": {
+              "x": 2763,
+              "z": 3402,
+              "plane": 0,
+              "hp": 42,
+              "inCombat": true
+            }
+          }
+        },
+        {
+          "case": "n02-leave-keep-door",
+          "seed": 198454562065179,
+          "error": "Expected game state was not observed",
+          "doorDispatchCount": 1,
+          "doorDispatches": [
+            {
+              "id": 72,
+              "before": {
+                "x": 2764,
+                "z": 3401,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "tick": 48
+            }
+          ],
+          "handoff": {
+            "tick": 50,
+            "journalStage": 4,
+            "player": {
+              "x": 2763,
+              "z": 3401,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            }
+          }
+        },
+        {
+          "case": "r01-leave-keep-door",
+          "seed": 203766092729238,
+          "error": "Expected game state was not observed",
+          "doorDispatchCount": 1,
+          "doorDispatches": [
+            {
+              "id": 71,
+              "before": {
+                "x": 2764,
+                "z": 3402,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "tick": 33
+            }
+          ],
+          "handoff": {
+            "tick": 36,
+            "journalStage": 4,
+            "player": {
+              "x": 2763,
+              "z": 3402,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            }
+          }
+        },
+        {
+          "case": "clean",
+          "seed": 227059848652496,
+          "error": "Expected game state was not observed",
+          "doorDispatchCount": 1,
+          "doorDispatches": [
+            {
+              "id": 71,
+              "before": {
+                "x": 2764,
+                "z": 3402,
+                "plane": 0,
+                "hp": 42,
+                "inCombat": true
+              },
+              "tick": 33
+            }
+          ],
+          "handoff": {
+            "tick": 35,
+            "journalStage": 4,
+            "player": {
+              "x": 2763,
+              "z": 3402,
+              "plane": 0,
+              "hp": 42,
+              "inCombat": true
+            }
+          }
+        },
+        {
+          "case": "n01-leave-keep-door",
+          "seed": 24500809524018,
+          "error": "Command '['/workspace/scratch/e51e255b5a16/merlins-tools/node_modules/@oven/bun-linux-x64/bin/bun', 'server/webclient/src/lite/runner.ts', 'sp5dfd23009']' timed out after 30 seconds",
+          "doorDispatchCount": 1,
+          "doorDispatches": [
+            {
+              "id": 72,
+              "before": {
+                "x": 2764,
+                "z": 3401,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "tick": 20
+            }
+          ],
+          "handoff": {
+            "tick": 22,
+            "journalStage": 4,
+            "player": {
+              "x": 2763,
+              "z": 3401,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": false
+            }
+          }
+        },
+        {
+          "case": "q01-leave-keep-door",
+          "seed": 264499046987541,
+          "error": "Expected game state was not observed",
+          "doorDispatchCount": 1,
+          "doorDispatches": [
+            {
+              "id": 71,
+              "before": {
+                "x": 2764,
+                "z": 3402,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": true
+              },
+              "tick": 34
+            }
+          ],
+          "handoff": {
+            "tick": 36,
+            "journalStage": 4,
+            "player": {
+              "x": 2763,
+              "z": 3402,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
