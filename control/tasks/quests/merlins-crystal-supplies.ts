@@ -1,3 +1,4 @@
+import { auditEvent } from '../../../sdk/audit-trace';
 import { questFood } from './quest-combat';
 import { ensureQuestCoins } from './quest-world-supplies';
 import { groundItem, prepareQuestStep, questPhase, travel, type QuestContext } from './shared';
@@ -8,8 +9,9 @@ const food = [
     { id: 379, name: 'Lobster' }, { id: 1891, name: 'Cake' },
     { id: 333, name: 'Trout' }, { id: 329, name: 'Salmon' }, { id: 361, name: 'Tuna' },
 ];
+const ironMace = { id: 1420, name: 'Iron mace' };
 const gear = [
-    { id: 1430, name: 'Adamant mace' }, { id: 1424, name: 'Steel mace' }, { id: 1420, name: 'Iron mace' },
+    { id: 1430, name: 'Adamant mace' }, { id: 1424, name: 'Steel mace' }, ironMace,
     { id: 1123, name: 'Adamant platebody' }, { id: 1073, name: 'Adamant platelegs' },
     { id: 1161, name: 'Adamant full helm' }, { id: 1199, name: 'Adamant kiteshield' },
 ];
@@ -19,6 +21,7 @@ const items = [
     { id: 28, name: 'Insect repellent' }, { id: 590, name: 'Tinderbox' },
 ];
 const minimumFood = 3;
+const coinsId = 995;
 
 const count = ({ sdk }: QuestContext, id: number) => sdk.getInventory()
     .reduce((total, item) => total + (item.id === id ? item.count : 0), 0);
@@ -45,8 +48,13 @@ async function buySupplies(ctx: QuestContext, npc: RegExp, tile: readonly [numbe
                 throw new Error(`Merlin's Crystal needs ${quantity} × ${name}; the shop has ${stock?.count ?? 0}.`);
             }
             const before = count(ctx, id);
+            const coins = count(ctx, coinsId);
             const bought = await bot.buyFromShop(stock, quantity);
-            if (count(ctx, id) < before + quantity) throw new Error(bought.message);
+            const received = count(ctx, id) - before;
+            if (received < quantity) throw new Error(bought.message);
+            auditEvent('milestone', 'merlins-crystal-supply-bought', {
+                shop: npc.source, id, stock: stock.count, quantity: received, coinsSpent: coins - count(ctx, coinsId),
+            });
         }
     } finally {
         await bot.closeShop();
@@ -94,8 +102,18 @@ export async function prepareMerlinsCrystal(ctx: QuestContext) {
         },
     });
 
-    if (!weapon(ctx) && !sdk.getInventory().some(item => maceIds.has(item.id))) {
-        await groundItem(ctx, /^Iron mace$/i, 2675, 3299);
+    const needsMace = !weapon(ctx) && !sdk.getInventory().some(item => maceIds.has(item.id));
+    const bread = () => Math.max(0, 1 - count(ctx, 2309));
+    const cake = () => Math.max(0, minimumFood - foodCount(ctx));
+    const tinderbox = () => Math.max(0, 1 - count(ctx, 590));
+    // Allow for price changes as each shop's stock is purchased.
+    const budget = 66 * Number(needsMace) + 15 * bread() + 55 * cake() + 3 * tinderbox();
+    if (budget > 0) {
+        const slots = items.filter(item => !count(ctx, item.id)).length + cake() + Number(needsMace) + Number(!count(ctx, coinsId));
+        await ensureQuestCoins(ctx, budget, { ...bankOptions, slots }, [[2803, 3431]], { revisitSources: true });
+    }
+    if (needsMace) {
+        await buySupplies(ctx, /^Flynn$/i, [2951, 3386], [{ ...ironMace, desired: () => 1 }]);
     }
     for (const { id } of gear) {
         const carried = sdk.getInventory().find(item => item.id === id);
@@ -104,20 +122,22 @@ export async function prepareMerlinsCrystal(ctx: QuestContext) {
         if (!equipped.success && maceIds.has(id)) throw new Error(equipped.message);
     }
 
-    await groundItem(ctx, /^Bucket$/i, 2766, 3441);
-    await groundItem(ctx, /^Insect repellent$/i, 2807, 3450);
+    if (!count(ctx, 28)) {
+        await travel(ctx, 2806, 3451, 0);
+        await groundItem(ctx, /^Insect repellent$/i, 2807, 3450);
+    }
+    if (tinderbox()) {
+        await buySupplies(ctx, /^Arhein$/i, [2803, 3430],
+            [{ id: 590, name: 'Tinderbox', desired: tinderbox }]);
+    }
+    if (!count(ctx, 1925)) {
+        await travel(ctx, 2766, 3441, 0);
+        await groundItem(ctx, /^Bucket$/i, 2766, 3441);
+    }
 
-    const bread = () => Math.max(0, 1 - count(ctx, 2309));
-    const cake = () => Math.max(0, minimumFood - foodCount(ctx));
     if (bread() || cake()) {
-        await ensureQuestCoins(ctx, 15 * bread() + 50 * cake(), bankOptions, [[2654, 3311]], { revisitSources: true });
         await buySupplies(ctx, /^Baker$/i, [2654, 3311],
             [{ id: 2309, name: 'Bread', desired: bread }, { id: 1891, name: 'Cake', desired: cake }]);
-    }
-    if (!count(ctx, 590)) {
-        await ensureQuestCoins(ctx, 3, bankOptions, [[2728, 3488]], { revisitSources: true });
-        await buySupplies(ctx, /^Arhein$/i, [2803, 3430],
-            [{ id: 590, name: 'Tinderbox', desired: () => Math.max(0, 1 - count(ctx, 590)) }]);
     }
     if (!merlinsLoadoutReady(ctx)) throw new Error('Merlin’s Crystal preparation ended with an incomplete loadout.');
 }

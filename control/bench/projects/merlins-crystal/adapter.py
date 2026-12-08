@@ -16,6 +16,9 @@ AUDIT_PREFIX = "[rs-activity-audit] "
 BOUNDARY_EXIT = 75
 FINAL_STEPS = {"claim-reward", "rerun-complete", "completion"}
 MISSING_ITEMS = {"repellent": 28, "bucket": 1925, "lit-candle": 32, "bat-bones": 530}
+PREPARATION_ITEMS = (2309, 1925, 28, 590)
+PREPARATION_FOOD = (329, 333, 361, 373, 379, 385, 1891, 1893, 1895, 2140, 2142)
+PREPARATION_MACES = {1420, 1424, 1430}
 
 JOURNAL_AFTER = {
     "start": 1, "gawain": 2, "lancelot": 3, "spare-mordred": 4,
@@ -85,22 +88,61 @@ def verify_entry(initial, config):
     require(initial["player"]["hp"] == expected_hp, "Live health differs from the fixture")
 
 
-def handoff_events(path):
+def audit_events(path):
     with path.open() as log:
         for line in log:
-            if not line.startswith(AUDIT_PREFIX):
-                continue
-            event = json.loads(line[len(AUDIT_PREFIX):])
-            if event.get("kind") == "check" and event.get("name") == "merlins-crystal-handoff":
-                yield event
+            if line.startswith(AUDIT_PREFIX):
+                yield json.loads(line[len(AUDIT_PREFIX):])
+
+
+def verify_preparation(state):
+    inventory = item_counts(state["inventory"])
+    supplies = {item: inventory[item] for item in PREPARATION_ITEMS}
+    meals = {item: inventory[item] for item in PREPARATION_FOOD if inventory[item]}
+    weapon = next((item["id"] for item in state["equipment"] if item["id"] in PREPARATION_MACES), None)
+    require(all(supplies.values()), "A required preparation supply is missing")
+    require(sum(meals.values()) >= 3, "Preparation requires at least three combat food items")
+    require(weapon is not None, "Preparation requires a worn mace")
+    return {"supplies": supplies, "food": meals, "equippedMace": weapon}
+
+
+def verify_empty_bank(events):
+    funded = []
+    picked_up = {}
+    purchases = {}
+    for event in events:
+        if event.get("name") == "merlins-crystal-handoff" and event.get("step") == "prepare":
+            break
+        if event.get("kind") != "milestone":
+            continue
+        if event["name"] == "quest-coins-earned":
+            funded.append({"target": event["target"], "coins": event["carried"]})
+        elif event["name"] == "quest-ground-item-picked":
+            picked_up[event["id"]] = {"x": event["x"], "z": event["z"]}
+        elif event["name"] == "merlins-crystal-supply-bought":
+            purchases[event["id"]] = {key: event[key] for key in ("shop", "stock", "quantity", "coinsSpent")}
+    require(funded and all(entry["coins"] >= entry["target"] > 0 for entry in funded),
+            "Missing evidence for in-game funding")
+    require({1925, 28} <= picked_up.keys(), "Missing the bucket or repellent pickup")
+    for item, shop, quantity in ((1420, "^Flynn$", 1), (2309, "^Baker$", 1), (1891, "^Baker$", 3), (590, "^Arhein$", 1)):
+        purchase = purchases.get(item)
+        require(purchase and purchase["shop"] == shop and purchase["stock"] >= quantity and
+                purchase["quantity"] == quantity and purchase["coinsSpent"] > 0,
+                f"Missing the funded shop purchase of item {item}")
+    return {"seededBankSlots": 0, "seededBackpackSlots": 0, "seededEquipmentSlots": 0, "seededCoins": 0,
+            "funded": funded, "pickedUp": picked_up, "purchases": purchases}
 
 
 def exercise(game, case, initial):
     config = seed_config(case)
     verify_entry(initial, config)
     fault = case["fixture"].get("fault")
-    if fault:
+    empty_bank = fault and fault["id"] == "I02" and fault["at"] == "prepare" and case["steps"][0] == "prepare"
+    if fault and not empty_bank:
         raise RuntimeError(f"Fixture {case['id']} requires the planned {fault['id']} runtime stimulus")
+    if empty_bank:
+        require(not any(config.get(key) for key in ("bank", "inventory", "equipment", "coins")),
+                "The empty-bank case requires an empty bank, backpack, equipment and coin purse")
 
     last = case["steps"][-1]
     terminal = last in FINAL_STEPS
@@ -114,7 +156,9 @@ def exercise(game, case, initial):
 
     expected_stage = config["varps"][str(ARTHUR)]
     recorded = []
-    events = iter(handoff_events(game.directory / "task.log"))
+    audit = list(audit_events(game.directory / "task.log"))
+    events = (event for event in audit
+              if event.get("kind") == "check" and event.get("name") == "merlins-crystal-handoff")
     for step in case["steps"]:
         mark = "claim-reward" if step == "completion" else step
         event = next((event for event in events if event.get("step") == mark), None)
@@ -124,10 +168,14 @@ def exercise(game, case, initial):
         evidence = event.get("evidence")
         require(type(event.get("tick")) is int and isinstance(evidence, dict) and evidence,
                 f"Missing game observation for {mark}")
+        if step == "prepare":
+            evidence = {**evidence, "verifiedLoadout": verify_preparation(evidence["state"])}
         recorded.append({"step": step, "tick": event["tick"], "evidence": evidence})
 
     live = game.state()
     require(live["questJournal"].get(JOURNAL) == journal_status(expected_stage), "Unexpected final live journal")
+    if last == "prepare":
+        verify_preparation(live)
     if terminal:
         gain = 0 if last == "rerun-complete" else 6
         require(live["questPoints"] - initial["questPoints"] == gain, "Unexpected quest-point delta")
@@ -137,6 +185,8 @@ def exercise(game, case, initial):
 
     result = {"outcome": "pass", "checks": {f"handoff-{i}": h for i, h in enumerate(recorded, 1)},
               "handoffs": recorded}
+    if empty_bank:
+        result["faults"] = {"I02": verify_empty_bank(audit)}
     if not terminal:
         result["plannedStops"] = {"1": {"step": last, "exit": code, "tick": recorded[-1]["tick"]}}
     return result
