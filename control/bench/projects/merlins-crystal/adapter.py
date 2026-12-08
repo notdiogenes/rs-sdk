@@ -11,6 +11,7 @@ from struct import unpack_from
 PROJECT = Path(__file__).resolve().parent
 MANIFEST = json.loads((PROJECT / "suite.json").read_text())
 JOURNAL = "7368"
+GRAIL_JOURNAL = "7364"
 ARTHUR, COMPONENTS, GRAIL = 14, 15, 5
 CRATE_DESTINATION = 16
 AUDIT_PREFIX = "[rs-activity-audit] "
@@ -153,6 +154,15 @@ CRYSTAL_STIMULI = {
     "D01": ["state-released", "stale-merlin-continue"],
     "A01": ["sword-acknowledged-without-effect", "sword-rejected"],
     "R01": ["release-before-acknowledgment"],
+    "R02": ["state-released", "state-released"],
+}
+REWARD_STIMULI = {
+    "N01": ["descent-rejected"],
+    "N02": ["descent-acknowledged-without-effect"],
+    "T01": ["arthur-hidden", "arthur-restored"],
+    "D01": ["state-released", "stale-arthur-continue"],
+    "A01": ["talk-acknowledged-without-effect", "talk-rejected"],
+    "R01": ["reward-before-acknowledgment"],
     "R02": ["state-released", "state-released"],
 }
 MORDRED_BLOCK = "merlins-crystal-combat-loadout"
@@ -1159,6 +1169,82 @@ def verify_crystal_release(events, initial, live, case, config, fault):
     return proof
 
 
+def verify_reward(events, initial, live, case, fault):
+    def named(name):
+        return [event for event in events if event["name"] == name]
+
+    marks = named("merlins-crystal-handoff")
+    require(len(marks) == 1 and marks[0]["step"] == "claim-reward" and marks[0]["journalStage"] == 7 and
+            not any(event["kind"] == "action" for event in events[events.index(marks[0]) + 1:]),
+            "Controller progress continued past the reward handoff")
+    require(live["questJournal"].get(JOURNAL) == "complete" and
+            live["questJournal"].get(GRAIL_JOURNAL) == initial["questJournal"].get(GRAIL_JOURNAL) == "not-started" and
+            live["questPoints"] - initial["questPoints"] == 6 and live["player"]["level"] == 0 and
+            live["player"]["lifeId"] == initial["player"]["lifeId"] and not live["player"]["isDead"],
+            "Reward state differs from the completed journal, six-point gain or protected Grail state")
+    require(item_counts(live["inventory"]) == item_counts(initial["inventory"]) and
+            item_counts(live["equipment"]) == item_counts(initial["equipment"]), "The reward changed inventory or equipment")
+    require(live["modalInterface"] == -1 and not live["dialog"]["isOpen"] and not live["dialog"]["isWaiting"],
+            "The reward left its interface or dialogue open")
+
+    talks = named("merlins-crystal-arthur-talk")
+    dispatched = named("talkToNpc")
+    require(len(talks) == (3 if fault == "A01" else 1) and len(dispatched) == 1 and
+            dispatched[0]["outcome"] == "dispatched" and dispatched[0]["target"]["id"] == 251,
+            "Expected one real Talk-to on King Arthur")
+    continues = [event for event in named("clickDialogOption") if event["outcome"] == "dispatched"]
+    require(len(continues) == 2 and all(event["option"] == "Click here to continue" for event in continues),
+            "The reward did not use the two expected Continue actions")
+    rewards = named("merlins-crystal-reward-observed")
+    require(len(rewards) == 1 and rewards[0]["modal"] == 297 and rewards[0]["pointsBefore"] == initial["questPoints"] and
+            rewards[0]["pointsAfter"] == live["questPoints"], "The real reward scroll or point delta was not observed")
+    closures = [event for event in named("closeModal") if event["before"]["modal"] == 297]
+    require(len(closures) == 1 and closures[0]["outcome"] == "dispatched" and
+            events.index(dispatched[0]) < events.index(continues[0]) < events.index(continues[1]) <
+            events.index(rewards[0]) < events.index(closures[0]) < events.index(marks[0]),
+            "The reward was not observed and closed before the handoff")
+    stairs = named("merlins-crystal-tower-climb")
+    landings = named("merlins-crystal-tower-landing")
+    proof = {"talks": talks, "dispatch": dispatched[0], "continues": continues, "climbs": stairs, "landings": landings,
+             "reward": rewards[0], "closure": closures[0], "handoffTick": marks[0]["tick"]}
+    if case["id"] == "from-crystal-handoff":
+        require([(event["from"], event["to"]) for event in landings] == [(2, 1), (1, 0)],
+                "The crystal handoff did not descend both ladders")
+    if fault in REWARD_STIMULI:
+        stimuli = named("merlins-crystal-reward-stimulus")
+        require([event["effect"] for event in stimuli] == REWARD_STIMULI[fault] and
+                all(event["scenario"] == fault for event in stimuli), f"Missing or unexpected {fault} reward stimulus")
+        proof["stimuli"] = stimuli
+        if fault in ("N01", "N02"):
+            require([audit_tile(event["state"]) for event in stairs] == [(2769, 3492, 1), (2768, 3493, 1)] and
+                    len(landings) == 1 and audit_tile(landings[0]["state"]) == (2768, 3493, 0),
+                    "The lower ladder did not recover from the alternate approach")
+        if fault == "T01":
+            require(stimuli[0]["npcIndex"] == stimuli[1]["npcIndex"] == dispatched[0]["parameters"]["npcIndex"] and
+                    stimuli[0]["before"]["tick"] < stimuli[1]["before"]["tick"],
+                    "The reward did not reacquire the hidden King Arthur")
+        if fault == "D01":
+            require(stimuli[0]["phase"] == "first-arthur-page" and stimuli[0]["heldFrames"] > 0 and
+                    stimuli[1]["reason"] == "stale_dialog", "The first Arthur page did not exercise its stale guard")
+        if fault == "A01":
+            require(talks[0]["success"] and not talks[1]["success"] and talks[1]["reason"] == "client_rejected" and
+                    talks[2]["success"], "The real talk did not recover from both failed responses")
+        if fault == "R01":
+            before, earned = stimuli[0]["before"], stimuli[0]["earned"]
+            require(before["questPoints"] == initial["questPoints"] and earned["questPoints"] == live["questPoints"] and
+                    earned["modal"] == 297 and stimuli[0]["grail"] == "not-started" and earned["tick"] > before["tick"] and
+                    "withheld" in rewards[0].get("receiptError", ""), "The reward did not commit before the missing receipt")
+        if fault == "R02":
+            require([event["phase"] for event in stimuli] == ["before-arthur-talk", "first-reward-scroll"] and
+                    all(event["heldFrames"] > 0 and event["toTick"] > event["fromTick"] for event in stimuli) and
+                    stimuli[0]["toTick"] <= dispatched[0]["before"]["tick"] and
+                    stimuli[1]["toTick"] <= closures[0]["before"]["tick"] and stimuli[1]["state"]["modal"] == 297,
+                    "The held frames did not bracket Arthur's talk and the scroll close")
+    if fault == "Q01":
+        require(initial["questPoints"] == 1 and live["questPoints"] == 7, "The reward did not preserve the prior point")
+    return proof
+
+
 def exercise(game, case, initial):
     config = seed_config(case)
     verify_entry(initial, config)
@@ -1186,10 +1272,12 @@ def exercise(game, case, initial):
     thrantax_fault = fault["id"] if thrantax and fault and fault["at"] == "bind-thrantax" else None
     crystal_release = case["steps"] == ["free-merlin"]
     crystal_fault = fault["id"] if crystal_release and fault and fault["at"] == "free-merlin" else None
+    reward = case["steps"] == ["claim-reward"]
+    reward_fault = fault["id"] if reward and fault and fault["at"] == "claim-reward" else None
     scenario = "decline" if case["id"] == "declined-morgan-retry" else fight_fault
     if fault and not (empty_bank or landing_fault or mordred_fault or fight_fault or exit_fault
                       or return_fault or catherby_fault or candle_fault or excalibur_fault or jeweller_fault
-                      or thrantax_fault or crystal_fault):
+                      or thrantax_fault or crystal_fault or reward_fault):
         raise RuntimeError(f"Fixture {case['id']} requires the planned {fault['id']} runtime stimulus")
     if empty_bank:
         require(not any(config.get(key) for key in ("bank", "inventory", "equipment", "coins")),
@@ -1223,6 +1311,10 @@ def exercise(game, case, initial):
         start_vars = saved_vars(game.directory / "initial.sav")
         require(start_vars.get(ARTHUR) == config["varps"][str(ARTHUR)] in (5, 6) and
                 start_vars.get(COMPONENTS, 0) == config["varps"][str(COMPONENTS)], "The crystal loaded the wrong journal or flags")
+    if reward:
+        start_vars = saved_vars(game.directory / "initial.sav")
+        require(start_vars.get(ARTHUR) == 6 and start_vars.get(COMPONENTS, 0) == start_vars.get(GRAIL, 0) == 0,
+                "The reward fixture must start with Merlin freed and Holy Grail untouched")
 
     last = case["steps"][-1]
     terminal = last in FINAL_STEPS
@@ -1269,6 +1361,9 @@ def exercise(game, case, initial):
     if crystal_fault in CRYSTAL_STIMULI:
         preload.append(PROJECT / "crystal-faults.ts")
         env["RS_MERLINS_CRYSTAL_FAULT"] = crystal_fault
+    if reward_fault in REWARD_STIMULI:
+        preload.append(PROJECT / "reward-faults.ts")
+        env["RS_MERLINS_REWARD_FAULT"] = reward_fault
     controller = game.start_script(MANIFEST["script"], preload=preload, env=env)
     code = controller.wait(timeout=1800)
     if fight and case["outcome"] == "block":
@@ -1370,6 +1465,24 @@ def exercise(game, case, initial):
         result["restartWorldAtCheckpoint"] = True
         if crystal_fault:
             result["faults"] = {crystal_fault: proof}
+    if reward:
+        proof = verify_reward(audit, initial, live, case, reward_fault)
+        if reward_fault == "R01":
+            repeat_code = game.start_script(MANIFEST["script"], log="reward-repeat.log").wait(timeout=60)
+            repeat_audit = list(audit_events(game.directory / "reward-repeat.log"))
+            after = game.state()
+            require(repeat_code == 0 and not any(e["kind"] == "action" for e in repeat_audit) and
+                    after["questPoints"] == live["questPoints"] and after["questJournal"] == live["questJournal"] and
+                    item_counts(after["inventory"]) == item_counts(live["inventory"]) and
+                    item_counts(after["equipment"]) == item_counts(live["equipment"]) and
+                    tile(after) == tile(live) and after["modalInterface"] == -1 and not after["dialog"]["isOpen"],
+                    "The same-account restart after the delayed receipt repeated or changed an effect")
+            proof["repeat"] = {"controllerExit": repeat_code, "actions": 0, "questPoints": after["questPoints"],
+                               "grail": after["questJournal"][GRAIL_JOURNAL], "tile": tile(after)}
+        result["rewardClaim"] = proof
+        result["restartWorldAtCheckpoint"] = True
+        if reward_fault:
+            result["faults"] = {reward_fault: proof}
     if last in ("reach-mordred", "spare-mordred") and live["player"]["combat"]["inCombat"]:
         # The game can keep logout locked after the final combat action.
         checkpoint_tile = tile(live)
@@ -1489,4 +1602,11 @@ def verify_reload(game, case, live, reloaded):
                 "The save did not reload on a verified crystal approach")
         require(bits == 0 and variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0),
                 "The release did not preserve the crate destination or clear the component flags")
+    if last == "claim-reward":
+        require(tile(live) == tile(reloaded) and bits == 0 and reloaded["modalInterface"] == -1 and
+                not reloaded["dialog"]["isOpen"] and reloaded["questJournal"].get(GRAIL_JOURNAL) == "not-started",
+                "The reward reload moved the player or changed the closed interface or Grail state")
+        require(variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0) and
+                variables.get(160, 0) == config["varps"].get("160", 0), "The reward changed unrelated saved progress")
+        checkpoint["grailStage"] = variables.get(GRAIL, 0)
     return {"saved-checkpoint": checkpoint}

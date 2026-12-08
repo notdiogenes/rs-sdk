@@ -2044,7 +2044,8 @@
     "excalibur-faults.ts",
     "jeweller-faults.ts",
     "thrantax-faults.ts",
-    "crystal-faults.ts"
+    "crystal-faults.ts",
+    "reward-faults.ts"
   ],
   "faultRecipes": {
     "H01": {
@@ -3600,12 +3601,16 @@
           "scenarios": [], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"],
           "dimensions": {"approach": ["mapped", "alternate"]} },
+        { "id": "from-crystal-handoff", "outcome": "pass",
+          "fixture": {"start": "claim-reward", "route": "claim-reward", "save": {"position": {"x": 2767, "z": 3492, "level": 2}}},
+          "scenarios": [], "checks": ["handoff-1"],
+          "reloadChecks": ["saved-checkpoint"] },
         { "id": "n01-claim-reward", "outcome": "pass",
-          "fixture": {"start": "claim-reward", "save": {"position": {"x": 2764, "z": 3514, "level": 0}}, "fault": {"id": "N01", "at": "claim-reward"}},
+          "fixture": {"start": "claim-reward", "save": {"position": {"x": 2767, "z": 3492, "level": 1}}, "fault": {"id": "N01", "at": "claim-reward", "stimulus": "Reject the first lower-ladder operation on plane 1.", "expected": "Descend from the other verified tile and report to King Arthur."}},
           "scenarios": ["N01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "n02-claim-reward", "outcome": "pass",
-          "fixture": {"start": "claim-reward", "fault": {"id": "N02", "at": "claim-reward"}},
+          "fixture": {"start": "claim-reward", "save": {"position": {"x": 2767, "z": 3492, "level": 1}}, "fault": {"id": "N02", "at": "claim-reward", "stimulus": "Acknowledge the lower-ladder operation with no game dispatch.", "expected": "Read the unchanged floor, descend on retry, and claim the reward."}},
           "scenarios": ["N02"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "t01-claim-reward", "outcome": "pass",
@@ -3629,7 +3634,7 @@
           "scenarios": ["R02"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "q01-claim-reward", "outcome": "pass",
-          "fixture": {"start": "claim-reward", "fault": {"id": "Q01", "at": "claim-reward"}},
+          "fixture": {"start": "claim-reward", "save": {"varps": {"160": 2}}, "fault": {"id": "Q01", "at": "claim-reward", "stimulus": "Start with Imp Catcher already complete and one quest point.", "expected": "Exit 0 with seven quest points, Merlin’s Crystal complete, and Holy Grail untouched."}},
           "scenarios": ["Q01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] }
       ]

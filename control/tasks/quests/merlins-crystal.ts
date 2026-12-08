@@ -84,6 +84,11 @@ const crystalLadders = [
 const merlinScene = /thank you! thank you! thank you!|not fun being trapped in a giant crystal|go speak to King Arthur, I.m sure he.ll reward you|you have set Merlin free|already freed Merlin from the crystal/i;
 const shatterText = /and it shatters under the force of Excalibur/i;
 const retainCrystalSupplies = /^(?:Excalibur|Bat bones|(?:Lit )?Black candle|Bread|Coins)$/i;
+const kingArthur = { id: 251, approaches: [[2764, 3515], [2764, 3514]] } as const;
+const grailJournal = 7364;
+const questScroll = 297;
+const rewardPoints = 6;
+const royalRewardPage = /have freed Merlin from his crystal|I dub thee a Knight Of The Round Table/i;
 const journalTextByStage = [
     [6, /now that Merlin is freed/i],
     [5, /using Excalibur on the crystal/i],
@@ -1171,6 +1176,79 @@ async function freeMerlin(ctx: QuestContext, current: number) {
     handoff(ready, 'free-merlin', 6, { crystalId: crystal.id, swordId: excalibur.id, resumed: current === 6 });
 }
 
+function claimingRoyalReward(state: BotWorldState) {
+    return state.dialog.isOpen && royalRewardPage.test(questDialogueText(state));
+}
+
+async function openRoyalReward(ctx: QuestContext) {
+    const { sdk } = ctx;
+    for (let attempt = 0; attempt < 4; attempt++) {
+        const approach = kingArthur.approaches[attempt % 2 === 0 ? 0 : 1];
+        try {
+            await travel(ctx, approach[0], approach[1], 0);
+            const target = sdk.getNearbyNpcs().find(npc => npc.id === kingArthur.id && npc.reachable !== false);
+            const state = await sdk.waitForTicks(1);
+            if (claimingRoyalReward(state)) return state;
+            if (!target || !state.nearbyNpcs.some(npc => npc.id === kingArthur.id && npc.index === target.index &&
+                npc.reachable !== false)) throw new Error("King Arthur is not reachable from the current observation.");
+            if (!atTile(state, approach) || state.player?.isDead || state.dialog.isOpen || state.dialog.isWaiting) {
+                throw new Error("The reward conversation is not ready to open.");
+            }
+            const sent = await sdk.sendTalkToNpc(target.index);
+            auditEvent('check', 'merlins-crystal-arthur-talk', { npcId: target.id, npcIndex: target.index,
+                success: sent.success, reason: sent.reason, state: auditState(state) });
+            return await sdk.waitForCondition(claimingRoyalReward, sent.success || sent.reason === 'timeout' ? 4_500 : 900,
+                { expectedTimeout: true });
+        } catch (error) {
+            throwIfExecutionAborted();
+            const fresh = await sdk.waitForTicks(1);
+            if (claimingRoyalReward(fresh)) return fresh;
+            if (attempt === 3 || fresh.player?.isDead || fresh.dialog.isOpen) throw error;
+            auditEvent('setback', 'merlins-crystal-arthur-retry', { attempt: attempt + 1,
+                message: String(error), state: auditState(fresh) });
+        }
+    }
+    throw new Error("Could not open King Arthur's reward conversation.");
+}
+
+async function closeRoyalReward({ sdk }: QuestContext) {
+    const state = sdk.getState()!;
+    if (state.modalInterface === questScroll || state.dialog.isOpen || state.dialog.isWaiting) {
+        await sdk.sendCloseModal();
+    }
+    return sdk.waitForCondition(next => next.modalInterface === -1 && !next.dialog.isOpen && !next.dialog.isWaiting, 5_000);
+}
+
+async function claimRoyalReward(ctx: QuestContext) {
+    const { sdk } = ctx;
+    questPhase('merlins-crystal-claim-reward', 'Claiming King Arthur’s reward');
+    const entry = sdk.getState()!;
+    const before = entry.questPoints;
+    if (before === undefined) throw new Error("Quest points are unavailable before King Arthur's reward.");
+    const grail = entry.questJournal?.[grailJournal];
+    const committed = (state: BotWorldState) => state.questJournal?.[journal] === 'complete' &&
+        state.questPoints === before + rewardPoints && state.questJournal?.[grailJournal] === grail;
+    if (!claimingRoyalReward(entry)) {
+        await leaveCrystalTower(ctx);
+        await openRoyalReward(ctx);
+    }
+    let receiptError: unknown;
+    try {
+        await continueDialog(ctx, [], 6);
+    } catch (error) {
+        throwIfExecutionAborted();
+        receiptError = error;
+    }
+    await sdk.waitForCondition(committed, 7_000).catch(error => { throw receiptError ?? error; });
+    const reward = await sdk.waitForTicks(1);
+    auditEvent('check', 'merlins-crystal-reward-observed', { npcId: kingArthur.id, pointsBefore: before,
+        pointsAfter: reward.questPoints, grail, modal: reward.modalInterface,
+        receiptError: receiptError === undefined ? undefined : String(receiptError), state: auditState(reward) });
+    const closed = await closeRoyalReward(ctx);
+    if (!committed(closed)) throw new Error("Could not verify the saved reward and unchanged Holy Grail journal.");
+    handoff(closed, 'claim-reward', 7, { npcId: kingArthur.id, pointsBefore: before, pointsAfter: closed.questPoints, grail });
+}
+
 const run = await runScript(async ctx => {
     const { bot, sdk } = ctx;
     await sdk.waitForReady();
@@ -1179,16 +1257,21 @@ const run = await runScript(async ctx => {
     const entry = sdk.getState()!;
     const activeRitual = ritualArea(entry, 8) && ritualDialogue(entry);
     const activeRelease = releasingMerlin(entry);
+    const activeReward = claimingRoyalReward(entry);
     const activeCrate = route !== 'board-return' && insideCrate(sdk.getState()) && sdk.getDialog()?.isOpen;
     if (activeCrate) {
         questPhase('merlins-crystal-land-keep', "Resuming the crate scene");
         await leaveCrate(ctx);
     }
-    if (!activeRitual && !activeRelease) await bot.closeInterface();
+    if (!activeRitual && !activeRelease && !activeReward && entry.modalInterface !== questScroll) await bot.closeInterface();
     const beforeJournal = sdk.getState();
     const activeMorgan = inKeep(beforeJournal) && beforeJournal?.player?.level === 2 && morganDialogue(beforeJournal);
-    let current = activeMorgan ? 3 : activeRitual || route === 'bind-thrantax' ? 4 : activeRelease ? 6 : await stage(ctx);
-    if (current === 7) return;
+    let current = activeMorgan ? 3 : activeRitual || route === 'bind-thrantax' ? 4
+        : (activeRelease || activeReward) && readQuest(ctx, journal) !== 'complete' ? 6 : await stage(ctx);
+    if (current === 7) {
+        if (activeReward || entry.modalInterface === questScroll) await closeRoyalReward(ctx);
+        return;
+    }
     if (current === 0) {
         await prepareMerlinsCrystal(ctx);
         handoff(sdk.getState()!, 'prepare', current, { loadout: true });
@@ -1252,8 +1335,12 @@ const run = await runScript(async ctx => {
             handoff(requested, 'request-candle', current, { npcId: candleMakerId, waxRequest: true });
         }
     }
-    if (current === 5 || current === 6 && inCrystalRoom(sdk.getState()!)) await freeMerlin(ctx, current);
-    throw new Error("Merlin's Crystal is implemented through freeing Merlin.");
+    if (current === 5 || current === 6 && (activeRelease || route !== 'claim-reward' && inCrystalRoom(sdk.getState()!))) {
+        await freeMerlin(ctx, current);
+        current = 6;
+    }
+    if (current !== 6) throw new Error("Could not reach the King Arthur reward stage.");
+    await claimRoyalReward(ctx);
 }, { printState: false, timeout: 20 * 60_000 });
 
 if (!run.success) {
