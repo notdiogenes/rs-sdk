@@ -1,0 +1,60 @@
+name: Merlin's Crystal local game probe
+on:
+  pull_request:
+    branches: [quest/merlins-crystal]
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    if: github.event.pull_request.head.ref == 'bench/merlins-crystal-five'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - name: Install locked dependencies
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "true"
+        run: |
+          bun install --frozen-lockfile
+          (cd server/engine && bun install --frozen-lockfile)
+          (cd server/webclient && bun install --frozen-lockfile)
+          (cd server/gateway && bun install --frozen-lockfile)
+      - name: Pack game content
+        working-directory: server/engine
+        env:
+          BUILD_VERIFY: "false"
+        run: bun run build
+      - name: Exercise the first standalone checkpoint
+        run: |
+          candidate="$PWD"
+          suite=control/bench/projects/merlins-crystal/suite.json
+          python3 control/bench/script-project/main.py run "$suite" prepare "$RUNNER_TEMP/merlins-prepare" \
+            --engine "$candidate" --candidate "$candidate" --seed 7368 --fixture-seed 277383163542664
+      - name: Summarize fixture evidence
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'merlins-prepare'
+          summary = root / 'summary.json'
+          if summary.exists():
+              print(summary.read_text())
+          for receipt in root.glob('*/receipt.json'):
+              data = json.loads(receipt.read_text())
+              print(json.dumps({k:data.get(k) for k in ('outcome','error','scriptExits','final','reloadChecks')}))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: merlins-prepare-probe
+          path: |
+            ${{ runner.temp }}/merlins-prepare/summary.json
+            ${{ runner.temp }}/merlins-prepare/*/receipt.json
+          if-no-files-found: warn
