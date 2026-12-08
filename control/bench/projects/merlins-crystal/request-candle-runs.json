@@ -1,0 +1,3381 @@
+{
+  "checkpoint": "request-candle",
+  "publishedCandidate": "b94d819573c0e3ba81540e79da98e83ab52bdea1",
+  "candidateTree": "86b1dbed31c984761256a8585d9299e2d4682330",
+  "campaign": {
+    "candidate": "f1a197a29f314212ee720d87aad9ab88346db05d",
+    "engine": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+    "bun": "1.3.14",
+    "liteBackend": "bun",
+    "tickMs": 400,
+    "campaignSeed": 114382991583566,
+    "candidateChecksums": {
+      "control/tasks/quests/merlins-crystal.ts": "a215997708cd578663e3a617190657d6835d64db0c5c4325641cbfcc2e7430e0",
+      "sdk/test/utils/save-generator.ts": "87321376e69297acf5c372b050f9514bfdc434352c9cc127d4beee2fedb81663",
+      "control/tasks/quests/merlins-crystal-supplies.ts": "729a0d7e2929953c2561b6c4aebe4bfb1c079d119659f7bbbc2753541d8d24ef",
+      "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+      "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+      "control/tasks/quests/quest-combat.ts": "fbc505269aed24e562a90de9330d58cf317c0c802c44e4199fd89fe372d8a60e",
+      "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+      "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+      "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+    },
+    "suiteChecksums": {
+      "suite.json": "d0ab374e9055a3ee3df9259361924dcea84f7bceca7b1b0c620d764db2e11e1a",
+      "adapter.py": "50a69078842d44e579c97680fcb977d861012319a112249f6c845e1980746534",
+      "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+      "landing-faults.ts": "82f3bd1c1bc9b7d117fe079cb378514e8ad0fa66879fa091cb8bb49cd7bea45e",
+      "mordred-faults.ts": "91eccc435179e7eb95abd8717c450c8486264a45307d2f9ae20d003066943950",
+      "fight-faults.ts": "4d22e55cff6a5cd4659fc26f8b22bc562de1e5a5e47374f2f2f465189980cc5f",
+      "exit-faults.ts": "374649ab90a222484ab43bba3c52be1a9570f8e1147db2e7959743ad4e907e51",
+      "return-board-faults.ts": "326cf0d117c306eede7cb8ef138c331a3ddcb1ac9cfd73d5f25f637e52eb4649",
+      "catherby-faults.ts": "070ac09306cb099117ff1690107bccf2e7b32afb8936acbc7136b602e2396ce2",
+      "candle-faults.ts": "0f4923aad87d8f216b6a49fd5a3887783801f2773d4eadc465f29d69fe720f3c",
+      "runner/main.py": "9b934cd2271232f38a6eb9ac7e569f3b4962b535b2ae438db2a3b9cd5d59d10c",
+      "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+      "runner/local_game.py": "8300bfddbdc101bd980a0d090937f618bacc27b784b8280be6830b635a537d96",
+      "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+      "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+    },
+    "verified": 11,
+    "expectedBlocks": 0,
+    "failures": 0,
+    "incomplete": 0,
+    "gate": "pass",
+    "freshGatePasses": 11,
+    "gameRevisions": [
+      289
+    ],
+    "independentAccounts": 11,
+    "attempts": [
+      {
+        "case": "r02-request-candle",
+        "seed": 223729483773882,
+        "scenario": "R02",
+        "outcome": "pass",
+        "startedAt": "2026-12-08T15:59:20.544779+00:00",
+        "finishedAt": "2026-12-08T15:59:52.080765+00:00",
+        "elapsedSeconds": 31.536,
+        "controllerExit": 75,
+        "initialSaveSha256": "668cadbaec79bba5d0c6e53ea94cdb84284c886d21d3819b60698f9ce10b2b30",
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "questPoints": 0
+        },
+        "proof": {
+          "initialComponents": 0,
+          "npcId": 562,
+          "talks": [
+            {
+              "tick": 13,
+              "npcIndex": 4690,
+              "tile": [
+                2800,
+                3439,
+                0
+              ]
+            },
+            {
+              "tick": 39,
+              "npcIndex": 4690,
+              "tile": [
+                2800,
+                3439,
+                0
+              ]
+            }
+          ],
+          "choices": [
+            "Click here to continue",
+            "Have you got any black candles?",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue"
+          ],
+          "reminder": {
+            "kind": "check",
+            "name": "merlins-crystal-wax-reminder",
+            "npcId": 562,
+            "pageId": "mxevx21c-0syiwik8tjl:22",
+            "observedTick": 45,
+            "text": "Have you got any wax yet?",
+            "wax": 0,
+            "state": {
+              "tick": 47,
+              "revision": 62,
+              "player": {
+                "x": 2800,
+                "z": 3439,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 0,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 590,
+                  "name": "Tinderbox",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 1925,
+                  "name": "Bucket",
+                  "count": 1
+                },
+                {
+                  "id": 28,
+                  "name": "Insect repellent",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "retries": [],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-stimulus",
+              "scenario": "R02",
+              "effect": "state-released",
+              "phase": "first-choice-frame",
+              "fromTick": 16,
+              "toTick": 21,
+              "heldFrames": 4,
+              "pageId": "mxevx21c-0syiwik8tjl:3",
+              "state": {
+                "tick": 21,
+                "revision": 25,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": true,
+                "rejected": 0,
+                "questPoints": 0
+              }
+            },
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-stimulus",
+              "scenario": "R02",
+              "effect": "state-released",
+              "phase": "first-reminder-frame",
+              "fromTick": 40,
+              "toTick": 45,
+              "heldFrames": 4,
+              "pageId": "mxevx21c-0syiwik8tjl:22",
+              "state": {
+                "tick": 45,
+                "revision": 59,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": true,
+                "rejected": 0,
+                "questPoints": 0
+              }
+            }
+          ]
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 2,
+          "questPoints": 0,
+          "liveTile": [
+            2800,
+            3439,
+            0
+          ],
+          "reloadedTile": [
+            2800,
+            3439,
+            0
+          ]
+        },
+        "handoffTick": 47,
+        "final": {
+          "tick": 47,
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "questPoints": 0
+        },
+        "checkpointSaveSha256": "551e2dfaf6272e4ac5dfb2553370cba5ae07398f533683a165945f15c51cad2f"
+      },
+      {
+        "case": "a01-request-candle",
+        "seed": 237755889949561,
+        "scenario": "A01",
+        "outcome": "pass",
+        "startedAt": "2026-12-08T15:59:20.545721+00:00",
+        "finishedAt": "2026-12-08T15:59:52.941688+00:00",
+        "elapsedSeconds": 32.396,
+        "controllerExit": 75,
+        "initialSaveSha256": "38e6eb960b73aec252a690b3417fc4022b7656b4c82b5f8ad5cc5b527d2d8a4d",
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "questPoints": 0
+        },
+        "proof": {
+          "initialComponents": 0,
+          "npcId": 562,
+          "talks": [
+            {
+              "tick": 12,
+              "npcIndex": 4690,
+              "tile": [
+                2800,
+                3439,
+                0
+              ]
+            },
+            {
+              "tick": 45,
+              "npcIndex": 4690,
+              "tile": [
+                2800,
+                3439,
+                0
+              ]
+            }
+          ],
+          "choices": [
+            "Click here to continue",
+            "Have you got any black candles?",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue"
+          ],
+          "reminder": {
+            "kind": "check",
+            "name": "merlins-crystal-wax-reminder",
+            "npcId": 562,
+            "pageId": "mxevx1xu-ptjy28vr95b:22",
+            "observedTick": 47,
+            "text": "Have you got any wax yet?",
+            "wax": 0,
+            "state": {
+              "tick": 49,
+              "revision": 64,
+              "player": {
+                "x": 2800,
+                "z": 3439,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 0,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 590,
+                  "name": "Tinderbox",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 1925,
+                  "name": "Bucket",
+                  "count": 1
+                },
+                {
+                  "id": 28,
+                  "name": "Insect repellent",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "retries": [
+            {
+              "kind": "setback",
+              "name": "merlins-crystal-candle-request-retry",
+              "attempt": 3,
+              "message": "Error: waitForCondition timed out"
+            },
+            {
+              "kind": "setback",
+              "name": "merlins-crystal-candle-request-retry",
+              "attempt": 4,
+              "message": "Error: Fixture intercepted the black candle choice"
+            }
+          ],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-stimulus",
+              "scenario": "A01",
+              "effect": "request-acknowledged-without-effect",
+              "before": {
+                "tick": 16,
+                "revision": 20,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": true,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "pageId": "mxevx1xu-ptjy28vr95b:3"
+            },
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-stimulus",
+              "scenario": "A01",
+              "effect": "request-rejected",
+              "before": {
+                "tick": 26,
+                "revision": 30,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": true,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "pageId": "mxevx1xu-ptjy28vr95b:3"
+            }
+          ]
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 2,
+          "questPoints": 0,
+          "liveTile": [
+            2800,
+            3439,
+            0
+          ],
+          "reloadedTile": [
+            2800,
+            3439,
+            0
+          ]
+        },
+        "handoffTick": 49,
+        "final": {
+          "tick": 49,
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "questPoints": 0
+        },
+        "checkpointSaveSha256": "568f932260f46ff59a82f548a625f748ebec41558b0b95b5df66e45abc437d3b"
+      },
+      {
+        "case": "t01-request-candle",
+        "seed": 126755421990888,
+        "scenario": "T01",
+        "outcome": "pass",
+        "startedAt": "2026-12-08T15:59:52.086327+00:00",
+        "finishedAt": "2026-12-08T16:00:16.907926+00:00",
+        "elapsedSeconds": 24.822,
+        "controllerExit": 75,
+        "initialSaveSha256": "d017eea10bd1bcfad29bc63b91ba3b7231d223476d7f9ccbfe3bc430a47d3977",
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "questPoints": 0
+        },
+        "proof": {
+          "initialComponents": 0,
+          "npcId": 562,
+          "talks": [
+            {
+              "tick": 12,
+              "npcIndex": 4690,
+              "tile": [
+                2800,
+                3439,
+                0
+              ]
+            },
+            {
+              "tick": 34,
+              "npcIndex": 4690,
+              "tile": [
+                2800,
+                3439,
+                0
+              ]
+            }
+          ],
+          "choices": [
+            "Click here to continue",
+            "Have you got any black candles?",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue"
+          ],
+          "reminder": {
+            "kind": "check",
+            "name": "merlins-crystal-wax-reminder",
+            "npcId": 562,
+            "pageId": "mxevxpbs-2sz9f6zrqzg:22",
+            "observedTick": 36,
+            "text": "Have you got any wax yet?",
+            "wax": 0,
+            "state": {
+              "tick": 38,
+              "revision": 53,
+              "player": {
+                "x": 2800,
+                "z": 3439,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 0,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 590,
+                  "name": "Tinderbox",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 1925,
+                  "name": "Bucket",
+                  "count": 1
+                },
+                {
+                  "id": 28,
+                  "name": "Insect repellent",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "retries": [
+            {
+              "kind": "setback",
+              "name": "merlins-crystal-candle-request-retry",
+              "attempt": 1,
+              "message": "Error: Fixture withheld the candle maker from the first Talk-to"
+            }
+          ],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-stimulus",
+              "scenario": "T01",
+              "effect": "candle-maker-unavailable",
+              "before": {
+                "tick": 11,
+                "revision": 13,
+                "player": {
+                  "x": 2800,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "npcId": 562,
+              "npcIndex": 4690
+            }
+          ]
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 2,
+          "questPoints": 0,
+          "liveTile": [
+            2800,
+            3439,
+            0
+          ],
+          "reloadedTile": [
+            2800,
+            3439,
+            0
+          ]
+        },
+        "handoffTick": 38,
+        "final": {
+          "tick": 38,
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "questPoints": 0
+        },
+        "checkpointSaveSha256": "854f36d3e5368c46f8059dda350941cf25cf3541b1a5b8682e41ed7e620dff0c"
+      },
+      {
+        "case": "d01-request-candle",
+        "seed": 183497344725533,
+        "scenario": "D01",
+        "outcome": "pass",
+        "startedAt": "2026-12-08T15:59:52.985327+00:00",
+        "finishedAt": "2026-12-08T16:00:18.427080+00:00",
+        "elapsedSeconds": 25.442,
+        "controllerExit": 75,
+        "initialSaveSha256": "1ff9808ae5632fa2e0b4d5ab6b7f2505613bb6413c0fadfef89fbf1ef142af81",
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "questPoints": 0
+        },
+        "proof": {
+          "initialComponents": 0,
+          "npcId": 562,
+          "talks": [
+            {
+              "tick": 12,
+              "npcIndex": 4690,
+              "tile": [
+                2800,
+                3439,
+                0
+              ]
+            },
+            {
+              "tick": 35,
+              "npcIndex": 4690,
+              "tile": [
+                2799,
+                3438,
+                0
+              ]
+            }
+          ],
+          "choices": [
+            "Click here to continue",
+            "Have you got any black candles?",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue"
+          ],
+          "reminder": {
+            "kind": "check",
+            "name": "merlins-crystal-wax-reminder",
+            "npcId": 562,
+            "pageId": "mxevxpv2-t821r1otg6:22",
+            "observedTick": 37,
+            "text": "Have you got any wax yet?",
+            "wax": 0,
+            "state": {
+              "tick": 39,
+              "revision": 55,
+              "player": {
+                "x": 2799,
+                "z": 3438,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 1,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 590,
+                  "name": "Tinderbox",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 1925,
+                  "name": "Bucket",
+                  "count": 1
+                },
+                {
+                  "id": 28,
+                  "name": "Insect repellent",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "retries": [
+            {
+              "kind": "setback",
+              "name": "merlins-crystal-candle-request-retry",
+              "attempt": 3,
+              "message": "Error: Dialogue changed before the click; read fresh state and choose again"
+            }
+          ],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-stimulus",
+              "scenario": "D01",
+              "effect": "stale-candle-choice",
+              "before": {
+                "tick": 16,
+                "revision": 20,
+                "player": {
+                  "x": 2799,
+                  "z": 3438,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": true,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "reason": "stale_dialog",
+              "success": false
+            }
+          ]
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 2,
+          "questPoints": 0,
+          "liveTile": [
+            2799,
+            3438,
+            0
+          ],
+          "reloadedTile": [
+            2799,
+            3438,
+            0
+          ]
+        },
+        "handoffTick": 39,
+        "final": {
+          "tick": 39,
+          "tile": [
+            2799,
+            3438,
+            0
+          ],
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "questPoints": 0
+        },
+        "checkpointSaveSha256": "5e0ba4a9acc91e8966cd8ea15d78ecbcc03966de3f9cfa9dea8d32a8e2a52bc2"
+      },
+      {
+        "case": "r01-request-candle",
+        "seed": 186427172628242,
+        "scenario": "R01",
+        "outcome": "pass",
+        "startedAt": "2026-12-08T16:00:16.911505+00:00",
+        "finishedAt": "2026-12-08T16:00:41.889538+00:00",
+        "elapsedSeconds": 24.978,
+        "controllerExit": 75,
+        "initialSaveSha256": "df07874b5c4969a42edf4d300dd22d9212ca6b5e08425fb1d9395c1d1157451d",
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "questPoints": 0
+        },
+        "proof": {
+          "initialComponents": 0,
+          "npcId": 562,
+          "talks": [
+            {
+              "tick": 11,
+              "npcIndex": 4690,
+              "tile": [
+                2800,
+                3439,
+                0
+              ]
+            },
+            {
+              "tick": 35,
+              "npcIndex": 4690,
+              "tile": [
+                2799,
+                3439,
+                0
+              ]
+            }
+          ],
+          "choices": [
+            "Click here to continue",
+            "Have you got any black candles?",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue"
+          ],
+          "reminder": {
+            "kind": "check",
+            "name": "merlins-crystal-wax-reminder",
+            "npcId": 562,
+            "pageId": "mxevy89t-nt45kaiacai:22",
+            "observedTick": 37,
+            "text": "Have you got any wax yet?",
+            "wax": 0,
+            "state": {
+              "tick": 39,
+              "revision": 54,
+              "player": {
+                "x": 2799,
+                "z": 3439,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 1,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 590,
+                  "name": "Tinderbox",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 1925,
+                  "name": "Bucket",
+                  "count": 1
+                },
+                {
+                  "id": 28,
+                  "name": "Insect repellent",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "retries": [
+            {
+              "kind": "setback",
+              "name": "merlins-crystal-candle-request-retry",
+              "attempt": 11,
+              "message": "Error: Fixture withheld the result after the wax offer completed"
+            }
+          ],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-candle-stimulus",
+              "scenario": "R01",
+              "effect": "request-dialogue-closed-before-acknowledgment",
+              "before": {
+                "tick": 32,
+                "revision": 44,
+                "player": {
+                  "x": 2799,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": true,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "finished": {
+                "tick": 34,
+                "revision": 47,
+                "player": {
+                  "x": 2799,
+                  "z": 3439,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "option": "Click here to continue"
+            }
+          ]
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 2,
+          "questPoints": 0,
+          "liveTile": [
+            2799,
+            3439,
+            0
+          ],
+          "reloadedTile": [
+            2799,
+            3439,
+            0
+          ]
+        },
+        "handoffTick": 39,
+        "final": {
+          "tick": 39,
+          "tile": [
+            2799,
+            3439,
+            0
+          ],
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "questPoints": 0
+        },
+        "checkpointSaveSha256": "edc80cb65c7643e5a988c66568d88e21c175103bea5f045e55c1c33b508436c3"
+      },
+      {
+        "case": "request-from-catherby-pier",
+        "seed": 153558192969978,
+        "scenario": "clean",
+        "outcome": "pass",
+        "startedAt": "2026-12-08T16:00:18.432162+00:00",
+        "finishedAt": "2026-12-08T16:00:47.665996+00:00",
+        "elapsedSeconds": 29.234,
+        "controllerExit": 75,
+        "initialSaveSha256": "8dffc3564eaefbe396556c6b0507d2ea83414d0f7738599af2ab5386fd3e99b7",
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "questPoints": 0
+        },
+        "proof": {
+          "initialComponents": 0,
+          "npcId": 562,
+          "talks": [
+            {
+              "tick": 22,
+              "npcIndex": 4690,
+              "tile": [
+                2800,
+                3439,
+                0
+              ]
+            },
+            {
+              "tick": 44,
+              "npcIndex": 4690,
+              "tile": [
+                2799,
+                3439,
+                0
+              ]
+            }
+          ],
+          "choices": [
+            "Click here to continue",
+            "Have you got any black candles?",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue"
+          ],
+          "reminder": {
+            "kind": "check",
+            "name": "merlins-crystal-wax-reminder",
+            "npcId": 562,
+            "pageId": "mxevy9g5-wohh601zamj:22",
+            "observedTick": 46,
+            "text": "Have you got any wax yet?",
+            "wax": 0,
+            "state": {
+              "tick": 48,
+              "revision": 71,
+              "player": {
+                "x": 2799,
+                "z": 3439,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 1,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 590,
+                  "name": "Tinderbox",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 1925,
+                  "name": "Bucket",
+                  "count": 1
+                },
+                {
+                  "id": 28,
+                  "name": "Insect repellent",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "retries": []
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 2,
+          "questPoints": 0,
+          "liveTile": [
+            2799,
+            3439,
+            0
+          ],
+          "reloadedTile": [
+            2799,
+            3439,
+            0
+          ]
+        },
+        "handoffTick": 48,
+        "final": {
+          "tick": 48,
+          "tile": [
+            2799,
+            3439,
+            0
+          ],
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "questPoints": 0
+        },
+        "checkpointSaveSha256": "666c3c0ec8c5478d1e09ec2c81e119105abd7c44a271f8176c7c0943d8dacb84"
+      },
+      {
+        "case": "request-preserving-other-components",
+        "seed": 248073322719264,
+        "scenario": "clean",
+        "outcome": "pass",
+        "startedAt": "2026-12-08T16:00:41.892635+00:00",
+        "finishedAt": "2026-12-08T16:01:06.292362+00:00",
+        "elapsedSeconds": 24.4,
+        "controllerExit": 75,
+        "initialSaveSha256": "3248d91b477d5622c96246cb165f30422db7a5b60de0354e7175051442e42aeb",
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "inventory": [],
+          "questPoints": 0
+        },
+        "proof": {
+          "initialComponents": 5,
+          "npcId": 562,
+          "talks": [
+            {
+              "tick": 11,
+              "npcIndex": 4690,
+              "tile": [
+                2800,
+                3439,
+                0
+              ]
+            },
+            {
+              "tick": 33,
+              "npcIndex": 4690,
+              "tile": [
+                2800,
+                3438,
+                0
+              ]
+            }
+          ],
+          "choices": [
+            "Click here to continue",
+            "Have you got any black candles?",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue"
+          ],
+          "reminder": {
+            "kind": "check",
+            "name": "merlins-crystal-wax-reminder",
+            "npcId": 562,
+            "pageId": "mxevyrrc-scwsza5264q:22",
+            "observedTick": 35,
+            "text": "Have you got any wax yet?",
+            "wax": 0,
+            "state": {
+              "tick": 37,
+              "revision": 52,
+              "player": {
+                "x": 2800,
+                "z": 3438,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 1,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "retries": []
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 7,
+          "questPoints": 0,
+          "liveTile": [
+            2800,
+            3438,
+            0
+          ],
+          "reloadedTile": [
+            2800,
+            3438,
+            0
+          ]
+        },
+        "handoffTick": 37,
+        "final": {
+          "tick": 37,
+          "tile": [
+            2800,
+            3438,
+            0
+          ],
+          "inventory": [],
+          "questPoints": 0
+        },
+        "checkpointSaveSha256": "65838b1993f33d390442a7c98d3e2ac602186a0b7cebfcb50387fdb0f1346ea3"
+      },
+      {
+        "case": "resume-active-wax-request",
+        "seed": 271518836325382,
+        "scenario": "clean",
+        "outcome": "pass",
+        "startedAt": "2026-12-08T16:00:47.669013+00:00",
+        "finishedAt": "2026-12-08T16:01:03.227889+00:00",
+        "elapsedSeconds": 15.559,
+        "controllerExit": 75,
+        "initialSaveSha256": "f90f92f921e8157a174cb50b3074553c9e770ce608d45b8e7e5bf4c24e6008ad",
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "questPoints": 0
+        },
+        "proof": {
+          "initialComponents": 2,
+          "npcId": 562,
+          "talks": [
+            {
+              "tick": 12,
+              "npcIndex": 4690,
+              "tile": [
+                2800,
+                3439,
+                0
+              ]
+            }
+          ],
+          "choices": [],
+          "reminder": {
+            "kind": "check",
+            "name": "merlins-crystal-wax-reminder",
+            "npcId": 562,
+            "pageId": "mxevyvul-79wrsd0r0tp:1",
+            "observedTick": 14,
+            "text": "Have you got any wax yet?",
+            "wax": 0,
+            "state": {
+              "tick": 16,
+              "revision": 20,
+              "player": {
+                "x": 2800,
+                "z": 3439,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 0,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 590,
+                  "name": "Tinderbox",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 1925,
+                  "name": "Bucket",
+                  "count": 1
+                },
+                {
+                  "id": 28,
+                  "name": "Insect repellent",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "retries": []
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 2,
+          "questPoints": 0,
+          "liveTile": [
+            2800,
+            3439,
+            0
+          ],
+          "reloadedTile": [
+            2800,
+            3439,
+            0
+          ]
+        },
+        "handoffTick": 16,
+        "final": {
+          "tick": 16,
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "questPoints": 0
+        },
+        "checkpointSaveSha256": "d599830ca8d71ca2f1685853d4fc5de502043b0a1d1bc64219910fea567501bb"
+      },
+      {
+        "case": "q01-request-candle",
+        "seed": 45821127139030,
+        "scenario": "Q01",
+        "outcome": "pass",
+        "startedAt": "2026-12-08T16:01:03.230571+00:00",
+        "finishedAt": "2026-12-08T16:01:28.358629+00:00",
+        "elapsedSeconds": 25.128,
+        "controllerExit": 75,
+        "initialSaveSha256": "da923fd85aca023e245c0245d17a3fd31773e3583ded1ca2efafdebe36e547e5",
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "questPoints": 0
+        },
+        "proof": {
+          "initialComponents": 0,
+          "npcId": 562,
+          "talks": [
+            {
+              "tick": 11,
+              "npcIndex": 4690,
+              "tile": [
+                2800,
+                3439,
+                0
+              ]
+            },
+            {
+              "tick": 33,
+              "npcIndex": 4690,
+              "tile": [
+                2800,
+                3438,
+                0
+              ]
+            }
+          ],
+          "choices": [
+            "Click here to continue",
+            "Have you got any black candles?",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue"
+          ],
+          "reminder": {
+            "kind": "check",
+            "name": "merlins-crystal-wax-reminder",
+            "npcId": 562,
+            "pageId": "mxevz826-wr0rx41b2r:22",
+            "observedTick": 35,
+            "text": "Have you got any wax yet?",
+            "wax": 0,
+            "state": {
+              "tick": 37,
+              "revision": 52,
+              "player": {
+                "x": 2800,
+                "z": 3438,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 1,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 590,
+                  "name": "Tinderbox",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 1925,
+                  "name": "Bucket",
+                  "count": 1
+                },
+                {
+                  "id": 28,
+                  "name": "Insect repellent",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "retries": [],
+          "cutAtTick": 37
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 2,
+          "questPoints": 0,
+          "liveTile": [
+            2800,
+            3438,
+            0
+          ],
+          "reloadedTile": [
+            2800,
+            3438,
+            0
+          ]
+        },
+        "handoffTick": 37,
+        "final": {
+          "tick": 37,
+          "tile": [
+            2800,
+            3438,
+            0
+          ],
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "questPoints": 0
+        },
+        "checkpointSaveSha256": "0a238d26403fa253152f0a18b5850ea531390084f777689583d35f5e6b58e6e6"
+      },
+      {
+        "case": "resume-request-carrying-wax",
+        "seed": 272955416565545,
+        "scenario": "clean",
+        "outcome": "pass",
+        "startedAt": "2026-12-08T16:01:06.297174+00:00",
+        "finishedAt": "2026-12-08T16:01:22.626453+00:00",
+        "elapsedSeconds": 16.329,
+        "controllerExit": 75,
+        "initialSaveSha256": "e2a7b6e3ed8b3bca4ff66015c638cdb4be6caf2de546bb9ec69798743d59bdb5",
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "inventory": [
+            {
+              "id": 30,
+              "count": 1
+            }
+          ],
+          "questPoints": 0
+        },
+        "proof": {
+          "initialComponents": 2,
+          "npcId": 562,
+          "talks": [
+            {
+              "tick": 12,
+              "npcIndex": 4690,
+              "tile": [
+                2800,
+                3439,
+                0
+              ]
+            }
+          ],
+          "choices": [],
+          "reminder": {
+            "kind": "check",
+            "name": "merlins-crystal-wax-reminder",
+            "npcId": 562,
+            "pageId": "mxevzafv-xhzsjh452al:1",
+            "observedTick": 14,
+            "text": "Have you got any wax yet?",
+            "wax": 1,
+            "state": {
+              "tick": 16,
+              "revision": 20,
+              "player": {
+                "x": 2799,
+                "z": 3439,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 1,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 30,
+                  "name": "Bucket of wax",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "retries": []
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 2,
+          "questPoints": 0,
+          "liveTile": [
+            2799,
+            3439,
+            0
+          ],
+          "reloadedTile": [
+            2799,
+            3439,
+            0
+          ]
+        },
+        "handoffTick": 16,
+        "final": {
+          "tick": 16,
+          "tile": [
+            2799,
+            3439,
+            0
+          ],
+          "inventory": [
+            {
+              "id": 30,
+              "count": 1
+            }
+          ],
+          "questPoints": 0
+        },
+        "checkpointSaveSha256": "6cf8eb249930fc97d1c2d0ef6bc1bf5fb5b8b149a15be6ff10b331233b49a8da"
+      },
+      {
+        "case": "clean",
+        "seed": 93592579731875,
+        "scenario": "clean",
+        "outcome": "pass",
+        "startedAt": "2026-12-08T16:01:22.629543+00:00",
+        "finishedAt": "2026-12-08T16:01:47.835473+00:00",
+        "elapsedSeconds": 25.206,
+        "controllerExit": 75,
+        "initialSaveSha256": "6715f2afae07df1975287ff85f05438b874fd56076ba049ac76394c16d9e87bb",
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "questPoints": 0
+        },
+        "proof": {
+          "initialComponents": 0,
+          "npcId": 562,
+          "talks": [
+            {
+              "tick": 11,
+              "npcIndex": 4690,
+              "tile": [
+                2800,
+                3439,
+                0
+              ]
+            },
+            {
+              "tick": 33,
+              "npcIndex": 4690,
+              "tile": [
+                2800,
+                3439,
+                0
+              ]
+            }
+          ],
+          "choices": [
+            "Click here to continue",
+            "Have you got any black candles?",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue"
+          ],
+          "reminder": {
+            "kind": "check",
+            "name": "merlins-crystal-wax-reminder",
+            "npcId": 562,
+            "pageId": "mxevzn7i-tumvk1wxmg:22",
+            "observedTick": 35,
+            "text": "Have you got any wax yet?",
+            "wax": 0,
+            "state": {
+              "tick": 37,
+              "revision": 52,
+              "player": {
+                "x": 2800,
+                "z": 3439,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 0,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 590,
+                  "name": "Tinderbox",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 1925,
+                  "name": "Bucket",
+                  "count": 1
+                },
+                {
+                  "id": 28,
+                  "name": "Insect repellent",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "retries": []
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 2,
+          "questPoints": 0,
+          "liveTile": [
+            2800,
+            3439,
+            0
+          ],
+          "reloadedTile": [
+            2800,
+            3439,
+            0
+          ]
+        },
+        "handoffTick": 37,
+        "final": {
+          "tick": 37,
+          "tile": [
+            2800,
+            3439,
+            0
+          ],
+          "inventory": [
+            {
+              "id": 590,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 28,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "questPoints": 0
+        },
+        "checkpointSaveSha256": "767800ab04c801c38d4cd7ec1da5fc0be957fe68d42daf86a72a883ca67a2a04"
+      }
+    ]
+  },
+  "earlierCampaigns": [],
+  "verification": {
+    "questUnitTests": {
+      "passed": 168,
+      "failed": 0
+    },
+    "benchUnitTests": {
+      "passed": 7,
+      "skipped": 2,
+      "failed": 0
+    },
+    "rootTypecheck": {
+      "baselineRevision": "96ae74edc18ab03a84cb65f3ba5c77c9bd7c7e8d",
+      "baselineErrors": 32,
+      "candidateErrors": 32,
+      "matchingDiagnosticsIgnoringLineNumbers": true,
+      "diagnostics": [
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2556: A spread argument must either have a tuple type or be passed to a rest parameter.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2556: A spread argument must either have a tuple type or be passed to a rest parameter.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2345: Argument of type 'readonly [2778, 3401] | readonly [2779, 3400] | undefined' is not assignable to parameter of type 'readonly [number, number]'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'approach' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'approach' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2345: Argument of type 'readonly [2778, 3401] | readonly [2779, 3400] | undefined' is not assignable to parameter of type 'readonly [number, number]'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2532: Object is possibly 'undefined'."
+      ]
+    }
+  }
+}

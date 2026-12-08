@@ -8,7 +8,9 @@
 
 Open the **Stage report** link in a checkpoint’s issue row for its test results, failure analysis, and retest evidence. [Issue #184](https://github.com/notdiogenes/rs-sdk/issues/184#readiness)
 
-The controller implements preparation, the three Camelot conversations, boarding the outbound crate, landing at the Keep, reaching Sir Mordred's room, hearing Morgan's rescue instructions after the fight and leaving through the Keep's west door or returning by crate to the Catherby pier. The fixture planner covers 24 checkpoints, 24 adjacent pairs and one end-to-end cohort. [Project workflow](../../../../docs/agents/script-project.md)
+The controller implements preparation, the three Camelot conversations, boarding the outbound crate, landing at the Keep, reaching Sir Mordred's room, hearing Morgan's rescue instructions after the fight and leaving through the Keep's west door or returning by crate to Catherby and confirming the candle maker’s wax request. The fixture planner covers 24 checkpoints, 24 adjacent pairs and one end-to-end cohort. [Project workflow](../../../../docs/agents/script-project.md)
+
+The standalone black candle request passed all 11 fresh fixtures. Each save retained the wax request flag. The resumed request with carried wax preserved the bucket. [Stage report](stage-reports/request-candle.md) · [Run JSON](request-candle-runs.json)
 
 The standalone Catherby landing passed all 11 independently seeded local fixtures. The interrupted voyage returned to the Keep, reboarded, and reached Catherby. [Stage report](stage-reports/land-catherby.md) · [Run JSON](land-catherby-runs.json)
 
