@@ -29,6 +29,7 @@
     "[SDK actions](https://github.com/notdiogenes/rs-sdk/blob/f028ed1ce1f9ff3b8ee82e94a85d9d9d296c61a7/sdk/API.md)"
   ],
   "checksumFiles": [
+    "sdk/test/utils/save-generator.ts",
     "control/tasks/quests/merlins-crystal-supplies.ts",
     "control/tasks/quests/shared.ts",
     "control/tasks/quests/toolkit-quest.ts",
@@ -904,7 +905,8 @@
       },
       "varps": {
         "14": 3,
-        "15": 0
+        "15": 0,
+        "16": 45518153
       },
       "skills": {
         "attack": 45,
@@ -2029,7 +2031,8 @@
   },
   "adapterFiles": [
     "boundary.ts",
-    "landing-faults.ts"
+    "landing-faults.ts",
+    "mordred-faults.ts"
   ],
   "faultRecipes": {
     "H01": {
@@ -2480,6 +2483,12 @@
           "scenarios": [], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"],
           "dimensions": {"approach": ["mapped", "alternate"]} },
+        { "id": "upper-floor-restart", "outcome": "pass",
+          "fixture": {"start": "reach-mordred", "save": {"position": {"x": 2769, "z": 3401, "level": 2}}},
+          "scenarios": [], "checks": ["handoff-1"], "reloadChecks": ["saved-checkpoint"] },
+        { "id": "room-restart", "outcome": "pass",
+          "fixture": {"start": "reach-mordred", "save": {"position": {"x": 2769, "z": 3403, "level": 2}}},
+          "scenarios": [], "checks": ["handoff-1"], "reloadChecks": ["saved-checkpoint"] },
         { "id": "n01-reach-mordred", "outcome": "pass",
           "fixture": {"start": "reach-mordred", "save": {"position": {"x": 2767, "z": 3404, "level": 1}}, "fault": {"id": "N01", "at": "reach-mordred"}},
           "scenarios": ["N01"], "checks": ["handoff-1"],
@@ -2505,7 +2514,7 @@
           "scenarios": ["R02"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "c01-reach-mordred", "outcome": "pass",
-          "fixture": {"start": "reach-mordred", "fault": {"id": "C01", "at": "reach-mordred"}},
+          "fixture": {"start": "reach-mordred", "save": {"currentHitpoints": 12}, "fault": {"id": "C01", "at": "reach-mordred", "stimulus": "Start at 12 of 45 Hitpoints with food at the Keep landing.", "expected": "Observe actual healing before the first movement and confirm arrival upstairs."}},
           "scenarios": ["C01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "q01-reach-mordred", "outcome": "pass",

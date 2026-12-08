@@ -3,7 +3,8 @@ import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { runScript } from '../../../sdk/runner';
 import type { BotWorldState } from '../../../sdk/types';
 import { merlinsLoadoutReady, prepareMerlinsCrystal } from './merlins-crystal-supplies';
-import { continueDialog, journalText, questPhase, readQuest, talk, travel, waitForQuestJournal, type QuestContext } from './shared';
+import { questFood } from './quest-combat';
+import { continueDialog, journalText, questPhase, readQuest, talk, travel, walk, waitForQuestJournal, type QuestContext } from './shared';
 import { toolkitLoc } from './toolkit-quest';
 
 const journal = 7368;
@@ -12,6 +13,11 @@ const yes = /^yes\.?$/i;
 const crateInterior = [2778, 9839] as const;
 const catherbyLanding = [2802, 3441] as const;
 const keepLanding = [2778, 3401] as const;
+const keepStairs = [
+    { plane: 0, tile: [2769, 3404], approach: [2769, 3403], landing: [2769, 3407] },
+    { plane: 1, tile: [2769, 3398], approach: [2769, 3397], landing: [2769, 3401] },
+] as const;
+const mordredRoom = [2769, 3403] as const;
 const journalTextByStage = [
     [6, /now that Merlin is freed/i],
     [5, /using Excalibur on the crystal/i],
@@ -39,9 +45,17 @@ async function stage(ctx: QuestContext) {
     return match[0];
 }
 
-function atTile(state: BotWorldState | null | undefined, [x, z]: readonly [number, number]) {
+function atTile(state: BotWorldState | null | undefined, [x, z]: readonly [number, number], plane = 0) {
     const player = state?.player;
-    return player?.worldX === x && player.worldZ === z && player.level === 0;
+    return player?.worldX === x && player.worldZ === z && player.level === plane;
+}
+
+function inKeep(state: BotWorldState | null | undefined) {
+    const p = state?.player;
+    if (!p || p.level > 2) return false;
+    const rooms = p.worldX >= 2764 && p.worldX <= 2775 && p.worldZ >= 3396 && p.worldZ <= 3407;
+    const entry = p.level === 0 && p.worldX >= 2776 && p.worldX <= 2778 && (p.worldZ === 3400 || p.worldZ === 3401);
+    return rooms || entry;
 }
 
 const insideCrate = (state: BotWorldState | null | undefined) => atTile(state, crateInterior);
@@ -172,6 +186,73 @@ async function landKeep(ctx: QuestContext) {
     return state;
 }
 
+async function healBeforeKeepWalk({ bot, sdk }: QuestContext) {
+    let player = sdk.getState()!.player!;
+    const minimum = Math.ceil(player.maxHp / 2);
+    while (player.hp < minimum) {
+        if (player.isDead) throw new Error("The player died in the Keep.");
+        const food = sdk.getInventory().find(item => item.id !== 2309 && questFood.test(item.name));
+        if (!food) throw new Error("The player needs food before continuing through the Keep.");
+        const before = player.hp;
+        const eaten = await bot.eatFood(food);
+        if (!eaten.success) throw new Error(eaten.message);
+        const healed = await sdk.waitForCondition(state => (state.player?.hp ?? 0) > before, 4_000);
+        player = healed.player!;
+        auditEvent('milestone', 'merlins-crystal-keep-healed', { foodId: food.id, before, after: player.hp });
+    }
+}
+
+async function climbKeepStairs(ctx: QuestContext, stairs: (typeof keepStairs)[number]) {
+    const { sdk } = ctx;
+    const arrived = (state: BotWorldState | null | undefined) => atTile(state, stairs.landing, stairs.plane + 1);
+    for (let attempt = 1; attempt <= 4; attempt++) {
+        const initial = await sdk.waitForTicks(1);
+        if (arrived(initial)) return initial;
+        try {
+            const approach = [stairs.approach[0] + (attempt - 1) % 2, stairs.approach[1]] as const;
+            await walk(ctx, ...approach, 0);
+            const ready = await sdk.waitForTicks(1);
+            if (arrived(ready)) return ready;
+            if (!atTile(ready, approach, stairs.plane)) throw new Error("The player did not reach the stairs' south approach.");
+            const staircase = await toolkitLoc(ctx, ...stairs.tile, [1722]);
+            const up = staircase.optionsWithIndex.find(option => /^climb-up$/i.test(option.text));
+            if (!up) throw new Error("The Keep staircase does not offer Climb-up.");
+            const action = await sdk.sendInteractLoc(staircase.x, staircase.z, staircase.id, up.opIndex);
+            if (!action.success) throw new Error(action.message);
+            return await sdk.waitForCondition(arrived, 4_000, { expectedTimeout: true });
+        } catch (error) {
+            throwIfExecutionAborted();
+            const fresh = await sdk.waitForTicks(1);
+            if (arrived(fresh)) return fresh;
+            if (attempt === 4 || fresh.player?.level !== stairs.plane || fresh.player.isDead) throw error;
+            auditEvent('setback', 'merlins-crystal-keep-stairs-retry', {
+                stairs: stairs.tile, plane: stairs.plane, attempt, message: String(error), state: auditState(fresh),
+            });
+        }
+    }
+    throw new Error("The Keep stairs did not produce the expected landing.");
+}
+
+async function reachMordred(ctx: QuestContext) {
+    const { sdk } = ctx;
+    questPhase('merlins-crystal-reach-mordred', "Reaching Sir Mordred's room");
+    let state = sdk.getState()!;
+    for (const stairs of keepStairs) {
+        if (state.player?.level !== stairs.plane) continue;
+        await healBeforeKeepWalk(ctx);
+        state = await climbKeepStairs(ctx, stairs);
+        auditEvent('milestone', 'merlins-crystal-keep-stairs-climbed', {
+            stairs: stairs.tile, fromPlane: stairs.plane, state: auditState(state),
+        });
+    }
+    if (state.player?.level !== 2) throw new Error("The player is outside Sir Mordred's floor.");
+    if (!atTile(state, mordredRoom, 2)) {
+        await healBeforeKeepWalk(ctx);
+        await walk(ctx, ...mordredRoom, 0);
+    }
+    return sdk.waitForCondition(observed => atTile(observed, mordredRoom, 2), 5_000);
+}
+
 const run = await runScript(async ctx => {
     const { bot, sdk } = ctx;
     await sdk.waitForReady();
@@ -194,15 +275,19 @@ const run = await runScript(async ctx => {
         handoff(sdk.getState()!, step, current, { journal });
     }
     if (current === 3) {
-        if (!activeCrate && !insideCrate(sdk.getState()) && !atTile(sdk.getState(), keepLanding)) {
+        if (!activeCrate && !insideCrate(sdk.getState()) && !inKeep(sdk.getState())) {
             if (!merlinsLoadoutReady(ctx)) await prepareMerlinsCrystal(ctx);
             const boarded = await boardOutbound(ctx);
             handoff(boarded, 'board-outbound', current, { crateId: 63, option: 2 });
         }
-        const landed = await landKeep(ctx);
-        handoff(landed, 'land-keep', current);
+        if (!inKeep(sdk.getState()) || atTile(sdk.getState(), keepLanding)) {
+            const landed = await landKeep(ctx);
+            handoff(landed, 'land-keep', current);
+        }
+        const reached = await reachMordred(ctx);
+        handoff(reached, 'reach-mordred', current);
     }
-    throw new Error("Merlin's Crystal is implemented through landing at the Keep.");
+    throw new Error("Merlin's Crystal is implemented through reaching Sir Mordred's room.");
 }, { printState: false, timeout: 20 * 60_000 });
 
 if (!run.success) {

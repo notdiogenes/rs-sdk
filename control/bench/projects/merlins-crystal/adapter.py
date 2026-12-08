@@ -24,12 +24,24 @@ CRATE_INTERIOR = (2778, 9839, 0)
 CATHERBY_LANDING = (2802, 3441, 0)
 KEEP_LANDING = (2778, 3401, 0)
 KEEP_DESTINATION, CATHERBY_DESTINATION = 45518153, 45911409
+MORDRED_ROOM = (2769, 3403, 2)
+KEEP_STAIR_TILES = ((2769, 3404), (2769, 3398))
+KEEP_STAIR_LANDINGS = ((2769, 3407, 1), (2769, 3401, 2))
+COMBAT_LOGOUT_TICKS = 16
 LANDING_STIMULI = {
     "N01": ["wall-rejected"],
     "N02": ["wall-acknowledged-without-effect"],
     "T01": ["wall-hidden"],
     "D01": ["stale-choice"],
     "A01": ["choice-acknowledged-without-effect", "choice-rejected"],
+    "R02": ["state-released", "state-released"],
+}
+MORDRED_STIMULI = {
+    "N01": ["climb-rejected"],
+    "N02": ["climb-acknowledged-without-effect"],
+    "T01": ["stairs-hidden"],
+    "A01": ["climb-acknowledged-without-effect", "climb-rejected"],
+    "R01": ["landing-before-acknowledgment"],
     "R02": ["state-released", "state-released"],
 }
 
@@ -97,7 +109,7 @@ def verify_entry(initial, config):
     require(item_counts(initial["inventory"]) == expected, "Live inventory differs from the fixture")
     require(item_counts(initial["equipment"]) == item_counts(config.get("equipment", [])),
             "Live equipment differs from the fixture")
-    expected_hp = config["skills"].get("hitpoints", 10)
+    expected_hp = config.get("currentHitpoints", config["skills"].get("hitpoints", 10))
     require(initial["player"]["hp"] == expected_hp, "Live health differs from the fixture")
 
 
@@ -196,6 +208,65 @@ def verify_keep_landing(events, initial, live, fault):
         require(len(choices) == 1, "The crate exit dispatched more than one valid Yes choice")
         return {"stimuli": stimuli, "validExitChoices": len(choices), "landing": KEEP_LANDING}
 
+def verify_mordred_arrival(events, initial, live, fault):
+    handoffs = [e for e in events if e.get("name") == "merlins-crystal-handoff" and e.get("step") == "reach-mordred"]
+    require(len(handoffs) == 1 and audit_tile(handoffs[0]["evidence"]["state"]) == tile(live) == MORDRED_ROOM,
+            "Expected one handoff on the exact tile in Sir Mordred's room")
+    require(any(npc["id"] == 247 for npc in live["nearbyNpcs"]), "Sir Mordred is missing from the seeded room")
+    require(live["questPoints"] == initial["questPoints"], "The route changed quest points")
+    require(item_counts(live["equipment"]) == item_counts(initial["equipment"]), "The route changed equipment")
+    require(not live["dialog"]["isOpen"] and live["modalInterface"] == -1, "An interface remains open")
+    require(not any(e.get("kind") == "action" and e["name"] in ("interactNpc", "attackNpc", "castSpellOnNpc")
+                    for e in events), "The controller interacted with an NPC")
+
+    climbs = [e for e in events if e["name"] == "merlins-crystal-keep-stairs-climbed"]
+    start_plane = tile(initial)[2]
+    require([e["fromPlane"] for e in climbs] == list(range(start_plane, 2)), "Keep floors were skipped or repeated")
+    require([audit_tile(e["state"]) for e in climbs] == list(KEEP_STAIR_LANDINGS[start_plane:]),
+            "An intermediate staircase landing was incorrect")
+    actions = [e for e in events if e["name"] == "interactLoc" and e.get("outcome") == "dispatched"
+               and e["parameters"].get("locId") == 1722]
+    dispatches = [(e["parameters"]["x"], e["parameters"]["z"], e["parameters"]["optionIndex"]) for e in actions]
+    expected = [(x, z, 1) for x, z in KEEP_STAIR_TILES[start_plane:]]
+    require(dispatches == expected, "The controller clicked the wrong staircase or repeated a successful climb")
+    require(all(audit_tile(e["before"])[2] == plane and audit_tile(e["before"])[1] == z - 1
+                for e, plane, (_, z, _) in zip(actions, range(start_plane, 2), expected)),
+            "A climb was dispatched from the wrong floor or approach")
+
+    heals = [e for e in events if e["name"] == "merlins-crystal-keep-healed"]
+    expected_inventory = item_counts(initial["inventory"])
+    for heal in heals:
+        expected_inventory[heal["foodId"]] -= 1
+    require(item_counts(live["inventory"]) == expected_inventory, "Inventory changed beyond observed healing")
+
+    proof = {"landing": MORDRED_ROOM, "climbs": [audit_tile(e["state"]) for e in climbs], "dispatches": dispatches}
+    if fault == "C01":
+        require(heals and heals[0]["before"] == initial["player"]["hp"] and heals[0]["after"] > heals[0]["before"],
+                "The low-health fixture did not observe food consumption and healing")
+        require(events.index(heals[0]) < events.index(actions[0]), "The controller climbed before healing")
+        proof["healing"] = heals
+    elif fault == "Q01":
+        require(events[-1] == handoffs[0], "The controller continued after observing the room")
+        proof["cutAtTick"] = handoffs[0]["tick"]
+    elif fault:
+        stimuli = [e for e in events if e["name"] == "merlins-crystal-mordred-stimulus" and e["scenario"] == fault]
+        require([e["effect"] for e in stimuli] == MORDRED_STIMULI[fault], f"Missing or unexpected {fault} evidence")
+        if fault == "N01":
+            require(audit_tile(stimuli[0]["before"]) == (2769, 3397, 1) and
+                    audit_tile(actions[0]["before"]) == (2770, 3397, 1), "The alternate south approach was not used")
+        if fault == "R01":
+            require(audit_tile(stimuli[0]["landed"]) == KEEP_STAIR_LANDINGS[0],
+                    "The first climb did not land before the acknowledgment was withheld")
+        if fault == "R02":
+            require([e["phase"] for e in stimuli] == ["before-approach", "after-second-climb"],
+                    "World-state frames were not held at both stair cuts")
+            require(all(e["heldFrames"] > 0 and e["toTick"] > e["fromTick"] for e in stimuli),
+                    "The controller did not recover from a frozen world state")
+            require([audit_tile(e["state"]) for e in stimuli] == [KEEP_LANDING, KEEP_STAIR_LANDINGS[1]],
+                    "The game was on unexpected tiles when state frames were released")
+        proof["stimuli"] = stimuli
+    return proof
+
 
 def exercise(game, case, initial):
     config = seed_config(case)
@@ -204,7 +275,9 @@ def exercise(game, case, initial):
     empty_bank = fault and fault["id"] == "I02" and fault["at"] == "prepare" and case["steps"][0] == "prepare"
     landing = case["steps"] == ["land-keep"]
     landing_fault = fault["id"] if landing and fault and fault["at"] == "land-keep" else None
-    if fault and not empty_bank and not landing_fault:
+    mordred = case["steps"] == ["reach-mordred"]
+    mordred_fault = fault["id"] if mordred and fault and fault["at"] == "reach-mordred" else None
+    if fault and not empty_bank and not landing_fault and not mordred_fault:
         raise RuntimeError(f"Fixture {case['id']} requires the planned {fault['id']} runtime stimulus")
     if empty_bank:
         require(not any(config.get(key) for key in ("bank", "inventory", "equipment", "coins")),
@@ -224,6 +297,9 @@ def exercise(game, case, initial):
     if landing_fault in LANDING_STIMULI:
         preload.append(PROJECT / "landing-faults.ts")
         env["RS_MERLINS_LANDING_FAULT"] = landing_fault
+    if mordred_fault in MORDRED_STIMULI:
+        preload.append(PROJECT / "mordred-faults.ts")
+        env["RS_MERLINS_MORDRED_FAULT"] = mordred_fault
     controller = game.start_script(MANIFEST["script"], preload=preload, env=env)
     code = controller.wait(timeout=1800)
     require(code == (0 if terminal else BOUNDARY_EXIT), f"Unexpected controller exit {code}")
@@ -265,6 +341,16 @@ def exercise(game, case, initial):
         proof = verify_keep_landing(audit, initial, live, landing_fault)
         if landing_fault:
             result["faults"] = {landing_fault: proof}
+    if mordred:
+        proof = verify_mordred_arrival(audit, initial, live, mordred_fault)
+        if mordred_fault:
+            result["faults"] = {mordred_fault: proof}
+    if last == "reach-mordred" and live["player"]["combat"]["inCombat"]:
+        # A Renegade Knight can leave a logout lock active after the player reaches plane 2.
+        ready = game.wait_for_state(
+            lambda state: tile(state) == MORDRED_ROOM and not state["player"]["combat"]["inCombat"]
+            and state["tick"] >= live["tick"] + COMBAT_LOGOUT_TICKS, timeout=18)
+        result["saveReadyTick"] = ready["tick"]
     if not terminal:
         result["plannedStops"] = {"1": {"step": last, "exit": code, "tick": recorded[-1]["tick"]}}
     return result
@@ -321,5 +407,10 @@ def verify_reload(game, case, live, reloaded):
         require(tile(live) == tile(reloaded) == KEEP_LANDING, "The Keep landing was not preserved across reload")
         require(variables.get(CRATE_DESTINATION) == KEEP_DESTINATION, "The saved crate destination is not the Keep")
         require(bits == config["varps"].get(str(COMPONENTS), 0), "The crate scene changed other component flags")
+        checkpoint["crateDestination"] = KEEP_DESTINATION
+    if last == "reach-mordred":
+        require(tile(live) == tile(reloaded) == MORDRED_ROOM, "The save did not reload in Sir Mordred's room")
+        require(variables.get(CRATE_DESTINATION) == KEEP_DESTINATION, "The route changed the saved crate destination")
+        require(bits == config["varps"].get(str(COMPONENTS), 0), "The route changed other quest component flags")
         checkpoint["crateDestination"] = KEEP_DESTINATION
     return {"saved-checkpoint": checkpoint}

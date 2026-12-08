@@ -156,6 +156,7 @@ export const Locations = {
 export interface SaveConfig {
     position?: { x: number; z: number; level?: number };
     skills?: Record<string, number>;  // Skill name -> level
+    currentHitpoints?: number;
     inventory?: Array<{ id: number; count: number }>;
     equipment?: Array<{ id: number; count: number; slot: number }>;
     bank?: Array<{ id: number; count: number }>;  // Bank items (up to 496 slots)
@@ -315,8 +316,12 @@ export function createSaveData(config: SaveConfig): Uint8Array {
             xp = getExpByLevel(10);
         }
 
+        const current = i === Skills.HITPOINTS ? config.currentHitpoints ?? level : level;
+        if (i === Skills.HITPOINTS && (!Number.isInteger(current) || current < 1 || current > level)) {
+            throw new Error('Current hitpoints must be an integer between 1 and the seeded Hitpoints level.');
+        }
         writer.p4(xp);   // Experience
-        writer.p1(level); // Current level
+        writer.p1(current);
     }
 
     // Variables (varps)
