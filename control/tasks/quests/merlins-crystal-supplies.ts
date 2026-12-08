@@ -1,4 +1,5 @@
 import { auditEvent } from '../../../sdk/audit-trace';
+import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { questFood } from './quest-combat';
 import { ensureQuestCoins } from './quest-world-supplies';
 import { groundItem, prepareQuestStep, questPhase, travel, type QuestContext } from './shared';
@@ -61,10 +62,9 @@ async function buySupplies(ctx: QuestContext, npc: RegExp, tile: readonly [numbe
     }
 }
 
-export async function prepareMerlinsCrystal(ctx: QuestContext) {
-    if (merlinsLoadoutReady(ctx)) return;
-    const { sdk, bot } = ctx;
-    questPhase('merlins-crystal-preparation', "Preparing for Merlin's Crystal");
+async function prepareBankLoadout(ctx: QuestContext) {
+    const { sdk } = ctx;
+    const startInventory = sdk.getInventory();
     const bankOptions = { bank, keep };
     const missing = items.filter(item => !count(ctx, item.id));
     const needsFood = Math.max(0, minimumFood - foodCount(ctx));
@@ -100,8 +100,44 @@ export async function prepareMerlinsCrystal(ctx: QuestContext) {
             }
             return result;
         },
+        observeBank: stock => {
+            const carried = sdk.getInventory();
+            const observed = new Set([...startInventory, ...carried].map(item => item.id));
+            auditEvent('check', 'merlins-crystal-preparation-bank', {
+                freeSlots: 28 - carried.length,
+                inventory: [...observed].map(id => ({ id, carried: count(ctx, id),
+                    banked: stock.filter(item => item.id === id).reduce((total, item) => total + item.count, 0) })),
+            });
+        },
     });
+}
 
+export async function prepareMerlinsCrystal(ctx: QuestContext) {
+    const { sdk, bot } = ctx;
+    const dialogue = sdk.getState()?.dialog;
+    if (dialogue?.isOpen || dialogue?.isWaiting) {
+        await sdk.sendCloseModal();
+        await sdk.waitForCondition(state => !state.dialog.isOpen && !state.dialog.isWaiting, 5_000);
+    }
+    if (merlinsLoadoutReady(ctx)) return;
+    questPhase('merlins-crystal-preparation', "Preparing for Merlin's Crystal");
+    const bankOptions = { bank, keep };
+    for (let attempt = 1; ; attempt++) {
+        const before = await sdk.waitForTicks(1);
+        try {
+            await prepareBankLoadout(ctx);
+            break;
+        } catch (error) {
+            throwIfExecutionAborted();
+            const current = await sdk.waitForTicks(1);
+            if (attempt === 3 || !current.player || current.player.isDead || current.player.lifeId !== before.player?.lifeId) {
+                throw error;
+            }
+            auditEvent('setback', 'merlins-crystal-preparation-bank-retry', {
+                attempt, tick: current.tick, reason: String(error),
+            });
+        }
+    }
     const needsMace = !weapon(ctx) && !sdk.getInventory().some(item => maceIds.has(item.id));
     const bread = () => Math.max(0, 1 - count(ctx, 2309));
     const cake = () => Math.max(0, minimumFood - foodCount(ctx));

@@ -21,6 +21,14 @@ MISSING_ITEMS = {"repellent": 28, "bucket": 1925, "lit-candle": 32, "bat-bones":
 PREPARATION_ITEMS = (2309, 1925, 28, 590)
 PREPARATION_FOOD = (329, 333, 361, 373, 379, 385, 1891, 1893, 1895, 2140, 2142)
 PREPARATION_MACES = {1420, 1424, 1430}
+PREPARATION_PRODUCTION_ITEMS = [946, 1511, 2309, 590, 28, 1925, 379] + [1947] * 10 + [1965] * 11
+PREPARATION_FLETCHING_STOCK = {946, 1511, 1947, 1965}
+PREPARATION_BANK_STIMULI = {
+    "T01": ["booth-unavailable", "booth-restored", "bucket-forwarded"],
+    "A01": ["bucket-acknowledged-without-effect", "bucket-rejected", "bucket-forwarded"],
+    "R01": ["bucket-received-before-acknowledgment"],
+    "R02": ["state-released", "bucket-forwarded", "state-released"],
+}
 CRATE_INTERIOR = (2778, 9839, 0)
 CATHERBY_LANDING = (2802, 3441, 0)
 OUTBOUND_CRATE = (2801, 3442, 0)
@@ -226,6 +234,11 @@ def seed_config(case):
     config["varps"].update(overrides.pop("varps", {}))
     config.update(overrides)
     values = case["values"]
+    if fixture.get("priorProduction") or values.get("loadout") == "production-pack":
+        config["inventory"] = [{"id": item, "count": 1} for item in PREPARATION_PRODUCTION_ITEMS]
+    if "bankBucketCount" in fixture:
+        bucket = next(item for item in config["bank"] if item["id"] == 1925)
+        bucket["count"] = fixture["bankBucketCount"]
     if values.get("approach") == "alternate":
         config["position"] = MANIFEST["fixtureAlternates"][start]
     if "missing" in values:
@@ -321,6 +334,116 @@ def verify_empty_bank(events):
                 f"Missing the funded shop purchase of item {item}")
     return {"seededBankSlots": 0, "seededBackpackSlots": 0, "seededEquipmentSlots": 0, "seededCoins": 0,
             "funded": funded, "pickedUp": picked_up, "purchases": purchases}
+
+
+def start_preparation_prior_task(game, fault, initial):
+    prefix = game.directory / "prior"
+    log = game.directory / "prior-task.log"
+    process = game.start_script(PROJECT / "prepare-prior-task.ts", log=log.name, env={
+        "RS_MERLINS_PREP_PRIOR_TASK": fault, "RS_MERLINS_PREP_SIGNALS": str(prefix),
+    })
+
+    def saw(name):
+        return any(e["name"] == name for e in audit_events(log))
+
+    held = game.wait_for_state(lambda s: s["dialog"]["isOpen"] and saw("merlins-crystal-preparation-prior-held"), timeout=30)
+    require(item_counts(held["inventory"]) == item_counts(initial["inventory"]) and len(held["inventory"]) == 28,
+            "The previous task changed the full backpack before the switch")
+    prefix.with_suffix(".cancel").touch()
+    stopped = game.wait_for_state(lambda s: saw("merlins-crystal-preparation-prior-stopped"), timeout=15)
+    require(stopped["dialog"]["isOpen"], "The production menu closed before the controller switch")
+    if fault == "H01":
+        require(process.wait(timeout=15) == 0, "The previous production process did not stop before the quest launch")
+    return process, prefix.with_suffix(".release"), log
+
+
+def verify_preparation_run(events, initial, live, config, fault, prior):
+    handoffs = [e for e in events if e["name"] == "merlins-crystal-handoff"]
+    require([e["step"] for e in handoffs] == ["prepare"] and events[-1] == handoffs[0],
+            "Preparation did not stop at its first loadout handoff")
+    handoff = handoffs[0]
+    require(handoff["journalStage"] == 0 and live["questJournal"].get(JOURNAL) == "not-started",
+            "Preparation advanced the Merlin's Crystal journal")
+    require(live["questJournal"].get(GRAIL_JOURNAL) == initial["questJournal"].get(GRAIL_JOURNAL) and
+            live["questPoints"] == initial["questPoints"] and live["player"]["lifeId"] == initial["player"]["lifeId"] and
+            not live["player"]["isDead"], "Preparation changed quest points, the Grail journal, or player life")
+    require(live["modalInterface"] == -1 and not live["dialog"]["isOpen"], "Preparation left an interface open")
+    require(audit_tile(handoff["evidence"]["state"]) == tile(live), "Preparation moved after the handoff")
+    loadout = verify_preparation(live)
+    require(verify_preparation(handoff["evidence"]["state"]) == loadout, "The handoff does not match the prepared loadout")
+    actions = [e for e in events if e.get("kind") == "action" and e.get("outcome") == "dispatched"]
+    require(not any(e.get("target", {}).get("name") == "King Arthur" for e in actions),
+            "Preparation started the quest acceptance stage")
+    bank_views = [e for e in events if e["name"] == "merlins-crystal-preparation-bank"]
+    require(len(bank_views) == 1, "The controller did not finish exactly one bank reconciliation")
+    bank = bank_views[0]
+    banked = Counter({e["id"]: e["banked"] for e in bank["inventory"]})
+    initial_bank = item_counts(config.get("bank", []))
+    initial_inventory = item_counts(initial["inventory"])
+    final_inventory = item_counts(live["inventory"])
+    deposited = {item: count - final_inventory[item] for item, count in initial_inventory.items()
+                 if item in PREPARATION_FLETCHING_STOCK and count > final_inventory[item]}
+    require(all(banked[item] - initial_bank[item] == count for item, count in deposited.items()),
+            "Backpack clutter was not deposited in the bank")
+    require(all(final_inventory[item] >= initial_inventory[item] for item in PREPARATION_ITEMS),
+            "Preparation lost a carried quest item")
+    retries = [e for e in events if e["name"] == "merlins-crystal-preparation-bank-retry"]
+    require(len(retries) == {"T01": 1, "A01": 2}.get(fault, 0), "Unexpected number of bank retries")
+    stimuli = [e for e in events if e["name"] == "merlins-crystal-preparation-stimulus"]
+    require([e["effect"] for e in stimuli] == PREPARATION_BANK_STIMULI.get(fault, []) and
+            all(e["scenario"] == fault for e in stimuli), "Missing or unexpected preparation bank stimulus")
+    if fault == "T01":
+        require(stimuli[0]["target"] == stimuli[1]["target"] and stimuli[0]["before"]["tick"] < retries[0]["tick"]
+                <= stimuli[1]["before"]["tick"], "The reopened bank did not use the same observed booth")
+    if fault == "A01":
+        require([e["carried"] for e in stimuli[:2]] == [0, 0] and stimuli[2]["attempt"] == 3 and
+                stimuli[2]["success"] and final_inventory[1925] == 1, "The ineffective bucket transfers were not reconciled")
+    if fault == "R01":
+        require(stimuli[0]["reason"] == "timeout" and stimuli[0]["carried"] == final_inventory[1925] == banked[1925] == 1,
+                "The committed withdrawal was duplicated or not confirmed")
+    if fault == "R02":
+        released = [e for e in stimuli if e["effect"] == "state-released"]
+        require([e["phase"] for e in released] == ["before-bank", "after-bucket-transfer"] and
+                [e["bucket"] for e in released] == [0, 1] and
+                all(e["heldFrames"] > 0 and e["toTick"] > e["fromTick"] for e in released),
+                "The controller did not recover after the planned world-state holds")
+    if fault == "I01":
+        require(deposited and bank["freeSlots"] >= 0 and final_inventory[379] == 3 and loadout["equippedMace"] == 1420,
+                "The capacity fixture did not bank clutter and preserve the carried weapon and food")
+    if fault == "C01":
+        require(initial_inventory[379] == 1 and final_inventory[379] == 3 and banked[379] == initial_bank[379] - 2 and
+                final_inventory[2309] == initial_inventory[2309] == 1, "The depleted reserve was not restored from bank stock")
+
+    proof = {"loadout": loadout, "cutAtTick": handoff["tick"], "startingFreeSlots": 28 - len(initial["inventory"]),
+             "finalFreeSlots": 28 - len(live["inventory"]), "bank": bank, "deposited": deposited,
+             "retries": retries, "stimuli": stimuli, "tile": tile(live)}
+    if fault == "I02":
+        proof["worldAcquisition"] = verify_empty_bank(events)
+    if fault in ("H01", "H02"):
+        process, _, log = prior
+        previous = list(audit_events(log))
+        prior_checks = [e for e in previous if e["name"].startswith("merlins-crystal-preparation-prior-")]
+        expected = ["held", "stopped"] + (["delivered"] if fault == "H02" else [])
+        require([e["name"].rsplit("-", 1)[-1] for e in prior_checks] == expected and process.returncode == 0,
+                "The previous production task and its held result did not settle as expected")
+        require([e["name"] for e in previous if e.get("kind") == "action" and e.get("outcome") == "dispatched"] ==
+                ["useItemOnItem"], "The previous task dispatched an action after opening the recipe menu")
+        closed = next((e for e in actions if e["name"] == "closeModal" and e["before"]["dialog"]), None)
+        require(closed and prior_checks[1]["state"]["tick"] <= closed["before"]["tick"] and prior_checks[0]["pack"] == 28,
+                "The quest did not clear the inherited full-backpack production menu after cancellation")
+        require(not any(e["name"] == "clickDialogOption" and "arrow shafts" in e.get("option", "").lower() for e in actions),
+                "The quest selected an inherited fletching recipe")
+        require(initial_inventory[1511] == final_inventory[1511] + deposited.get(1511, 0) and
+                next(s["experience"] for s in live["skills"] if s["name"] == "Fletching") ==
+                next(s["experience"] for s in initial["skills"] if s["name"] == "Fletching"),
+                "The previous production task consumed a log or gained Fletching experience")
+        if fault == "H02":
+            delivered = prior_checks[2]
+            require(delivered["priorAborted"] and not delivered["priorConnected"] and delivered["dispatchSuccessful"] and
+                    closed["before"]["tick"] < delivered["releaseTick"] < handoff["tick"],
+                    "The held response was not delivered to the cancelled task during preparation")
+        proof["priorTask"] = {"events": prior_checks, "closedMenu": closed, "exit": process.returncode}
+    return proof
 
 
 def audit_tile(frame):
@@ -1582,6 +1705,8 @@ def exercise(game, case, initial):
     config = seed_config(case)
     verify_entry(initial, config)
     fault = case["fixture"].get("fault")
+    preparation = case["steps"] == ["prepare"]
+    preparation_fault = fault["id"] if preparation and fault and fault["at"] == "prepare" else None
     empty_bank = fault and fault["id"] == "I02" and fault["at"] == "prepare" and case["steps"][0] == "prepare"
     outbound = case["steps"] == ["board-outbound"]
     outbound_fault = fault["id"] if outbound and fault and fault["at"] == "board-outbound" else None
@@ -1616,7 +1741,7 @@ def exercise(game, case, initial):
     lancelot = case["steps"] == ["lancelot"]
     lancelot_fault = fault["id"] if lancelot and fault and fault["at"] == "lancelot" else None
     scenario = "decline" if case["id"] == "declined-morgan-retry" else fight_fault
-    if fault and not (empty_bank or outbound_fault or landing_fault or mordred_fault or fight_fault or exit_fault
+    if fault and not (empty_bank or preparation_fault or outbound_fault or landing_fault or mordred_fault or fight_fault or exit_fault
                       or return_fault or catherby_fault or candle_fault or excalibur_fault or jeweller_fault
                       or thrantax_fault or crystal_fault or reward_fault or acceptance_fault or gawain_fault or lancelot_fault):
         raise RuntimeError(f"Fixture {case['id']} requires the planned {fault['id']} runtime stimulus")
@@ -1681,6 +1806,9 @@ def exercise(game, case, initial):
     if route:
         env["RS_MERLINS_BENCH_ROUTE"] = route
     preload = [PROJECT / "boundary.ts"]
+    if preparation_fault in PREPARATION_BANK_STIMULI:
+        preload.append(PROJECT / "prepare-bank-faults.ts")
+        env["RS_MERLINS_PREP_BANK_FAULT"] = preparation_fault
     if outbound_fault in BOARDING_STIMULI:
         preload.append(PROJECT / "return-board-faults.ts")
         env["RS_MERLINS_OUTBOUND_BOARD_FAULT"] = outbound_fault
@@ -1734,7 +1862,17 @@ def exercise(game, case, initial):
     if lancelot_fault in LANCELOT_STIMULI:
         preload.append(PROJECT / "lancelot-faults.ts")
         env["RS_MERLINS_LANCELOT_FAULT"] = lancelot_fault
+    prior = None
+    if preparation_fault in ("H01", "H02"):
+        prior = start_preparation_prior_task(game, preparation_fault, initial)
     controller = game.start_script(MANIFEST["script"], preload=preload, env=env)
+    if preparation_fault == "H02":
+        process, signal, _ = prior
+        bank_open = game.wait_for_state(lambda s: s["bank"]["isOpen"], timeout=30)
+        pending = signal.with_suffix(".pending")
+        pending.write_text(str(bank_open["tick"]))
+        pending.replace(signal)
+        require(process.wait(timeout=15) == 0, "The held prior-task result did not settle after quest dispatch")
     code = controller.wait(timeout=1800)
     if fight and case["outcome"] == "block":
         return verify_fight_block(list(audit_events(game.directory / "task.log")), initial, game.state(), code)
@@ -1776,8 +1914,14 @@ def exercise(game, case, initial):
 
     result = {"outcome": "pass", "checks": {f"handoff-{i}": h for i, h in enumerate(recorded, 1)},
               "handoffs": recorded}
-    if empty_bank:
+    if empty_bank and not preparation:
         result["faults"] = {"I02": verify_empty_bank(audit)}
+    if preparation:
+        proof = verify_preparation_run(audit, initial, live, config, preparation_fault, prior)
+        result["preparation"] = proof
+        result["restartWorldAtCheckpoint"] = True
+        if preparation_fault:
+            result["faults"] = {preparation_fault: proof}
     if outbound:
         proof = verify_outbound_boarding(audit, initial, live, outbound_fault, seeded_destination)
         result["outboundBoarding"] = proof
@@ -1937,6 +2081,11 @@ def verify_reload(game, case, live, reloaded):
     require(item_counts(live["equipment"]) == item_counts(reloaded["equipment"]), "Equipment changed across reload")
     checkpoint = {"journalStage": stage, "componentBits": bits, "questPoints": reloaded["questPoints"],
                   "liveTile": tile(live), "reloadedTile": tile(reloaded)}
+    if last == "prepare":
+        require(tile(live) == tile(reloaded) and reloaded["modalInterface"] == -1 and not reloaded["dialog"]["isOpen"],
+                "Preparation reloaded at a different tile or in an open interface")
+        require(bits == config["varps"].get(str(COMPONENTS), 0), "Preparation changed saved quest component flags")
+        checkpoint["preparedLoadout"] = verify_preparation(reloaded)
     if last == "board-outbound":
         require(tile(live) == tile(reloaded) == CRATE_INTERIOR, "The outbound crate interior was not preserved across reload")
         require(variables.get(CRATE_DESTINATION) == CATHERBY_DESTINATION, "The saved destination advanced beyond boarding")
