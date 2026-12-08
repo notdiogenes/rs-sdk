@@ -118,6 +118,14 @@ CATHERBY_STIMULI = {
     "R02": ["state-released", "state-released"],
 }
 CANDLE_MAKER, WAX_REQUEST_MASK = 562, 2
+WAX_BUCKET, UNLIT_BLACK_CANDLE = 30, 38
+TRADE_STIMULI = {
+    "T01": ["maker-unavailable", "maker-restored"],
+    "D01": ["stale-trade-answer"],
+    "A01": ["exchange-acknowledged-without-effect", "exchange-rejected"],
+    "R01": ["exchange-committed-before-acknowledgment"],
+    "R02": ["state-released", "state-released"],
+}
 CANDLE_CHOICE = "Have you got any black candles?"
 CANDLE_REMINDER = "Have you got any wax yet?"
 CANDLE_STIMULI = {
@@ -270,6 +278,9 @@ def seed_config(case):
         config["varps"][str(REPELLED_HIVE)] = 1
     if values.get("hive") == "wax-carried":
         config["inventory"] = [{**item, "id": 30} if item["id"] == 1925 else item for item in config["inventory"]]
+    if values.get("exchange") == "already-exchanged":
+        config["varps"][str(COMPONENTS)] &= ~WAX_REQUEST_MASK
+        config["inventory"].append({"id": UNLIT_BLACK_CANDLE, "count": 1})
     if "missing" in values:
         config["inventory"] = [item for item in config["inventory"] if item["id"] != MISSING_ITEMS[values["missing"]]]
     if "pack" in values:
@@ -596,6 +607,128 @@ def verify_wax_collection(events, initial, live, case, fault, repelled):
             "leaveDialogueOpen": cut["evidence"]["state"]["dialog"], "approach": approach, "approachRetries": approach_retries,
             "uses": uses, "takes": takes, "clicks": clicks, "ordered": ordered, "pages": pages, "retries": retries, "stimuli": stimuli,
             "recovered": recovered, "routeDoors": route_doors,
+            "startingFreeSlots": 28 - len(initial["inventory"]), "finalFreeSlots": 28 - len(live["inventory"])}
+
+
+def verify_wax_trade(events, initial, live, case, fault, initial_bits):
+    handoffs = [e for e in events if e["name"] == "merlins-crystal-handoff"]
+    require([e["step"] for e in handoffs] == ["trade-wax"] and events[-1] == handoffs[0],
+            "The controller did not stop at the wax exchange checkpoint")
+    cut = handoffs[0]
+    state = cut["evidence"]["state"]
+    require(cut["journalStage"] == 4 and cut["evidence"]["npcId"] == CANDLE_MAKER and
+            cut["evidence"]["itemId"] == UNLIT_BLACK_CANDLE and audit_tile(state) == tile(live) and
+            not state["dialog"] and state["modal"] == -1 and
+            not live["dialog"]["isOpen"] and not live["dialog"]["isWaiting"] and live["modalInterface"] == -1,
+            "The wax exchange did not stop at the verified closed dialogue")
+    require(live["questPoints"] == initial["questPoints"] and live["questJournal"] == initial["questJournal"] and
+            live["player"]["lifeId"] == initial["player"]["lifeId"] and not live["player"]["isDead"] and
+            item_counts(live["equipment"]) == item_counts(initial["equipment"]),
+            "The wax exchange changed the journal, quest points, life, or equipment")
+
+    before = item_counts(initial["inventory"])
+    resumed = case["values"].get("exchange") == "already-exchanged"
+    require(before[UNLIT_BLACK_CANDLE] == int(resumed) and before[WAX_BUCKET] == int(fault != "I02"),
+            "The fixture did not start with the expected candle and wax")
+    expected = before.copy()
+    if not resumed:
+        expected[WAX_BUCKET] = 0
+        expected[UNLIT_BLACK_CANDLE] = 1
+    require(item_counts(live["inventory"]) == item_counts(state["inventory"]) == expected,
+            "The exchange did not preserve the exact remaining inventory")
+
+    actions = [e for e in events if e["kind"] == "action" and e.get("outcome") == "dispatched"]
+    talks = [e for e in actions if e["name"] == "talkToNpc"]
+    clicks = [e for e in actions if e["name"] == "clickDialogOption"]
+    talk_attempts = [e for e in events if e["name"] == "merlins-crystal-wax-trade-talk"]
+    pages = [e for e in events if e["name"] == "merlins-crystal-wax-trade-page"]
+    retries = [e for e in events if e["name"] == "merlins-crystal-wax-trade-retry"]
+    stimuli = [e for e in events if e["name"] == "merlins-crystal-wax-trade-stimulus"]
+    recovered = [e for e in events if e["name"] == "merlins-crystal-trade-recovered-wax"]
+    pickups = [e for e in events if e["name"] == "quest-ground-item-picked"]
+    uses = [e for e in actions if e["name"] == "useItemOnLoc"]
+    locations = [e for e in actions if e["name"] == "interactLoc"]
+    require([e["effect"] for e in stimuli] == TRADE_STIMULI.get(fault, []) and
+            all(e["scenario"] == fault for e in stimuli), "Missing or unexpected wax exchange stimulus")
+    require(not any(e["name"] in ("interactNpc", "useItemOnNpc", "useItemOnItem",
+                                  "bankDeposit", "bankWithdraw", "shopBuy") for e in actions),
+            "The exchange used an unrelated NPC option, item, shop, or bank")
+
+    if resumed:
+        require(not (talks or clicks or talk_attempts or pages or retries) and tile(initial) == tile(live) and
+                not any(e["name"] == "walkTo" for e in actions), "A saved candle should resume without another trade")
+    else:
+        require(len(talks) == 1 and talks[0]["target"]["id"] == CANDLE_MAKER,
+                "Expected one real Talk-to dispatch to the candle maker")
+        require([e["success"] for e in talk_attempts] == ([False, True] if fault == "T01" else [True]) and
+                all(e["npcId"] == CANDLE_MAKER for e in talk_attempts), "Unexpected Talk-to attempts")
+        trade_clicks = [e for e in clicks if events.index(e) > events.index(talks[0])]
+        require(len(trade_clicks) == 3 and all(e.get("option") == "Click here to continue" for e in trade_clicks),
+                "Expected exactly three real Continue dispatches in the exchange")
+        page_order = ["reminder", "answer", "exchange"]
+        if fault == "D01":
+            page_order.insert(1, "answer")
+        if fault == "A01":
+            page_order.extend(["exchange", "exchange"])
+        require([e["page"] for e in pages] == page_order and pages[0]["success"] and
+                pages[-1]["success"] == (fault != "R01"), "Unexpected guarded exchange page sequence")
+        require(item_counts(pages[-1]["state"]["inventory"])[WAX_BUCKET] == 1 and
+                item_counts(pages[-1]["state"]["inventory"])[UNLIT_BLACK_CANDLE] == 0,
+                "The final exchange page was not reached with one wax bucket")
+
+    if fault == "I02":
+        takes = [e for e in locations if e["parameters"]["locId"] == WAX_HIVE[0]]
+        doors = [e for e in locations if e not in takes]
+        require(before[1925] == 0 and [(e["id"], e["x"], e["z"]) for e in pickups] == [(1925, 2766, 3441)] and
+                len(recovered) == 1 and recovered[0]["wax"] == 1 and
+                item_counts(recovered[0]["state"]["inventory"])[1925] == 0,
+                "The exchange did not recover a real bucket of wax")
+        require(len(uses) == len(takes) == 1 and uses[0]["item"]["id"] == 28 and
+                takes[0]["parameters"]["optionIndex"] == 1 and
+                all((e["parameters"]["locId"], e["parameters"]["x"], e["parameters"]["z"]) == WAX_HIVE for e in uses + takes) and
+                events.index(pickups[0]) < events.index(uses[0]) < events.index(takes[0]) <
+                events.index(recovered[0]) < events.index(talks[0]), "The exchange skipped the ordered wax recovery")
+        require(all(e.get("option") == "Open" and e["target"]["name"] in ("Door", "Gate") and
+                    events.index(e) < events.index(talks[0]) for e in doors) and len(clicks) == 5,
+                "The wax recovery used unexpected locations or dialogue")
+    else:
+        require(not (uses or locations or pickups or recovered) and len(clicks) == (0 if resumed else 3),
+                "The exchange used an unrelated location or dialogue")
+
+    expected_retries = {"T01": 1, "D01": 1, "A01": 2}
+    require(len(retries) == expected_retries.get(fault, 0), "The exchange retried unexpectedly")
+    if fault == "I01":
+        free = {"two-free": 2, "one-free": 1, "full": 0}[case["values"]["pack"]]
+        require(28 - len(initial["inventory"]) == 28 - len(live["inventory"]) == free,
+                "The exchange changed free backpack space")
+    if fault == "T01":
+        require(stimuli[0]["npcIndex"] == stimuli[1]["npcIndex"] == talks[0]["parameters"]["npcIndex"] and
+                events.index(stimuli[0]) < events.index(retries[0]) < events.index(stimuli[1]) < events.index(talks[0]),
+                "The controller did not retry after the candle maker became available")
+    if fault == "D01":
+        require(not stimuli[0]["success"] and stimuli[0]["reason"] == pages[1]["reason"] == "stale_dialog" and
+                not pages[1]["success"] and pages[2]["success"],
+                "The stale answer click did not leave a recoverable live page")
+    if fault == "A01":
+        require([(e["wax"], e["candle"]) for e in stimuli] == [(1, 0), (1, 0)] and
+                [e["success"] for e in pages if e["page"] == "exchange"] == [True, False, True] and
+                pages[-2]["reason"] == "client_rejected", "The controller did not reconcile both ineffective continuations")
+    if fault == "R01":
+        lost = stimuli[0]
+        require(lost["wax"] == 0 and lost["candle"] == 1 and lost["reason"] == pages[-1]["reason"] == "timeout" and
+                lost["before"]["tick"] <= lost["committed"]["tick"] <= cut["tick"],
+                "The controller did not reconcile the committed swap after its result timed out")
+    if fault == "R02":
+        require([e["phase"] for e in stimuli] == ["first-reminder-frame", "first-candle-frame"] and
+                [(e["wax"], e["candle"]) for e in stimuli] == [(1, 0), (0, 1)] and
+                all(e["heldFrames"] > 0 and e["toTick"] > e["fromTick"] for e in stimuli) and
+                stimuli[0]["toTick"] <= clicks[0]["before"]["tick"] and stimuli[1]["toTick"] <= cut["tick"],
+                "The exchange did not wait for refreshed state at both cuts")
+    return {"alreadyExchanged": resumed, "initialComponentBits": initial_bits, "waxBefore": before[WAX_BUCKET],
+            "waxAfter": expected[WAX_BUCKET], "candlesBefore": before[UNLIT_BLACK_CANDLE],
+            "candlesAfter": expected[UNLIT_BLACK_CANDLE], "cutAtTick": cut["tick"], "talks": talks,
+            "talkAttempts": talk_attempts, "clicks": clicks, "pages": pages, "retries": retries, "stimuli": stimuli,
+            "recovered": recovered, "pickups": pickups, "uses": uses, "locations": locations,
             "startingFreeSlots": 28 - len(initial["inventory"]), "finalFreeSlots": 28 - len(live["inventory"])}
 
 
@@ -1986,6 +2119,8 @@ def exercise(game, case, initial):
     bat_fault = fault["id"] if bat_bones and fault and fault["at"] == "collect-bat-bones" else None
     wax = case["steps"] == ["collect-wax"]
     wax_fault = fault["id"] if wax and fault and fault["at"] == "collect-wax" else None
+    trade = case["steps"] == ["trade-wax"]
+    trade_fault = fault["id"] if trade and fault and fault["at"] == "trade-wax" else None
     empty_bank = fault and fault["id"] == "I02" and fault["at"] == "prepare" and case["steps"][0] == "prepare"
     outbound = case["steps"] == ["board-outbound"]
     outbound_fault = fault["id"] if outbound and fault and fault["at"] == "board-outbound" else None
@@ -2020,7 +2155,7 @@ def exercise(game, case, initial):
     lancelot = case["steps"] == ["lancelot"]
     lancelot_fault = fault["id"] if lancelot and fault and fault["at"] == "lancelot" else None
     scenario = "decline" if case["id"] == "declined-morgan-retry" else fight_fault
-    if fault and not (empty_bank or preparation_fault or bat_fault or wax_fault or outbound_fault or landing_fault or mordred_fault or fight_fault or exit_fault
+    if fault and not (empty_bank or preparation_fault or bat_fault or wax_fault or trade_fault or outbound_fault or landing_fault or mordred_fault or fight_fault or exit_fault
                       or return_fault or catherby_fault or candle_fault or excalibur_fault or jeweller_fault
                       or thrantax_fault or crystal_fault or reward_fault or acceptance_fault or gawain_fault or lancelot_fault):
         raise RuntimeError(f"Fixture {case['id']} requires the planned {fault['id']} runtime stimulus")
@@ -2032,6 +2167,13 @@ def exercise(game, case, initial):
         repelled = case["values"].get("hive") == "repelled"
         require(start_vars.get(ARTHUR) == 4 and start_vars.get(COMPONENTS, 0) & WAX_REQUEST_MASK and
                 start_vars.get(REPELLED_HIVE, 0) == int(repelled), "Wax collection started without the expected saved request and hive state")
+    if trade:
+        start_vars = saved_vars(game.directory / "initial.sav")
+        trade_bits = start_vars.get(COMPONENTS, 0)
+        resumed_trade = case["values"].get("exchange") == "already-exchanged"
+        require(start_vars.get(ARTHUR) == 4 and trade_bits == config["varps"].get(str(COMPONENTS), 0) and
+                bool(trade_bits & WAX_REQUEST_MASK) == (not resumed_trade),
+                "The wax exchange started with the wrong saved journal or request")
     if outbound:
         start_vars = saved_vars(game.directory / "initial.sav")
         seeded_destination = start_vars.get(CRATE_DESTINATION, 0)
@@ -2086,13 +2228,16 @@ def exercise(game, case, initial):
     last = case["steps"][-1]
     terminal = last in FINAL_STEPS
     env = {} if terminal else {"RS_MERLINS_BENCH_BOUNDARY": last}
-    route = case["fixture"].get("route")
+    route = case["fixture"].get("route", "trade-wax" if trade else None)
     if route:
         env["RS_MERLINS_BENCH_ROUTE"] = route
     preload = [PROJECT / "boundary.ts"]
     if wax_fault in WAX_STIMULI:
         preload.append(PROJECT / "wax-faults.ts")
         env["RS_MERLINS_WAX_FAULT"] = wax_fault
+    if trade_fault in TRADE_STIMULI:
+        preload.append(PROJECT / "trade-wax-faults.ts")
+        env["RS_MERLINS_TRADE_WAX_FAULT"] = trade_fault
     if bat_fault in BAT_STIMULI:
         preload.append(PROJECT / "bat-bones-faults.ts")
         env["RS_MERLINS_BAT_BONES_FAULT"] = bat_fault
@@ -2224,6 +2369,12 @@ def exercise(game, case, initial):
         result["restartWorldAtCheckpoint"] = True
         if wax_fault:
             result["faults"] = {wax_fault: proof}
+    if trade:
+        proof = verify_wax_trade(audit, initial, live, case, trade_fault, trade_bits)
+        result["waxTrade"] = proof
+        result["restartWorldAtCheckpoint"] = True
+        if trade_fault:
+            result["faults"] = {trade_fault: proof}
     if outbound:
         proof = verify_outbound_boarding(audit, initial, live, outbound_fault, seeded_destination)
         result["outboundBoarding"] = proof
@@ -2406,6 +2557,19 @@ def verify_reload(game, case, live, reloaded):
         checkpoint["waxBucket"] = wax
         checkpoint["emptyBucket"] = item_counts(reloaded["inventory"])[1925]
         checkpoint["repelledHiveFlag"] = variables.get(REPELLED_HIVE, 0)
+    if case["steps"] == ["trade-wax"]:
+        inventory = item_counts(reloaded["inventory"])
+        resumed = case["values"].get("exchange") == "already-exchanged"
+        require(stage == 4 and inventory[UNLIT_BLACK_CANDLE] == 1 and inventory[WAX_BUCKET] == int(resumed) and
+                tile(live) == tile(reloaded) and reloaded["modalInterface"] == -1 and not reloaded["dialog"]["isOpen"],
+                "The exact wax exchange was not preserved on reload")
+        require(bits == config["varps"].get(str(COMPONENTS), 0) & ~WAX_REQUEST_MASK and
+                variables.get(REPELLED_HIVE, 0) == 0 and
+                variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0),
+                "The exchange changed an unrelated saved flag or left the wax request set")
+        checkpoint["waxBucket"] = inventory[WAX_BUCKET]
+        checkpoint["unlitBlackCandle"] = inventory[UNLIT_BLACK_CANDLE]
+        checkpoint["waxRequestActive"] = bool(bits & WAX_REQUEST_MASK)
     if last == "prepare":
         require(tile(live) == tile(reloaded) and reloaded["modalInterface"] == -1 and not reloaded["dialog"]["isOpen"],
                 "Preparation reloaded at a different tile or in an open interface")

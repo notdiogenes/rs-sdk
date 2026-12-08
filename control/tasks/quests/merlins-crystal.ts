@@ -23,6 +23,10 @@ const candleMakerId = 562;
 const askBlackCandle = /^have you got any black candles\?$/i;
 const waxReminder = /have you got any wax yet\?/i;
 const waxOffer = /if you can bring me a bucket\s+full of wax/i;
+const waxAnswer = /yes,\s+i have some now\./i;
+const waxExchange = /you exchange the wax with the candle maker for a black candle/i;
+const waxBucketId = 30;
+const unlitBlackCandleId = 38;
 const candleContinue = /^click here to continue$/i;
 const candleRequestPages = /would you be interested|have you got any black candles|black candles\?+|bad luck|i will pay good money|i still dunno|i'll supply you with a black candle/i;
 const ladyLake = [2924, 3405] as const;
@@ -662,6 +666,97 @@ async function requestBlackCandle(ctx: QuestContext) {
         }
     }
     throw new Error("The candle maker did not confirm the wax request.");
+}
+
+const candleTradeCount = (state: BotWorldState | null | undefined, id: number) =>
+    state?.inventory.reduce((total, item) => total + (item.id === id ? item.count : 0), 0) ?? 0;
+
+function waxTradePage(state: BotWorldState | null | undefined) {
+    if (!state?.dialog.isOpen || state.dialog.isWaiting) return;
+    const text = questDialogueText(state).replace(/\s+/g, ' ');
+    if (waxReminder.test(text)) return 'reminder';
+    if (waxAnswer.test(text)) return 'answer';
+    if (waxExchange.test(text)) return 'exchange';
+}
+
+async function closeWaxDialogue(ctx: QuestContext) {
+    const { sdk } = ctx;
+    const closed = await sdk.sendCloseModal();
+    if (!closed.success) throw new Error(closed.message);
+    await sdk.waitForCondition(state => !state.dialog.isOpen && !state.dialog.isWaiting && state.modalInterface === -1,
+        5_000, { expectedTimeout: true });
+}
+
+async function tradeMerlinsWax(ctx: QuestContext) {
+    const { bot, sdk } = ctx;
+    questPhase('merlins-crystal-trade-wax', 'Exchanging wax for a black candle');
+    let state = await sdk.waitForTicks(1);
+    if (candleTradeCount(state, unlitBlackCandleId)) return state;
+    if (candleTradeCount(state, 32)) throw new Error("The black candle is already lit.");
+    if (!candleTradeCount(state, waxBucketId)) {
+        state = await collectMerlinsWax(ctx);
+        auditEvent('milestone', 'merlins-crystal-trade-recovered-wax', {
+            wax: candleTradeCount(state, waxBucketId), state: auditState(state),
+        });
+    }
+    if (merlinsWaxPage(state) || nearMerlinsBeehives(state) && state.dialog.isWaiting) await closeWaxDialogue(ctx);
+    await travel(ctx, ...candleShop, 1);
+    const baseline = await sdk.waitForTicks(1);
+    const wax = candleTradeCount(baseline, waxBucketId);
+    const candles = candleTradeCount(baseline, unlitBlackCandleId);
+    if (!wax || !baseline.player || baseline.player.isDead) throw new Error("Bring a bucket of wax to the candle maker.");
+    const swapped = (fresh: BotWorldState | null | undefined) =>
+        candleTradeCount(fresh, waxBucketId) === wax - 1 && candleTradeCount(fresh, unlitBlackCandleId) === candles + 1;
+    const settled = (fresh: BotWorldState) => swapped(fresh) && !fresh.dialog.isOpen && !fresh.dialog.isWaiting &&
+        fresh.modalInterface === -1;
+    for (let attempt = 1; attempt <= 12; attempt++) {
+        const before = await sdk.waitForTicks(1);
+        if (!before.player || before.player.isDead || before.player.lifeId !== baseline.player.lifeId) {
+            throw new Error("Player life changed before the wax exchange.");
+        }
+        if (swapped(before)) {
+            return settled(before) ? before : sdk.waitForCondition(settled, 5_000, { expectedTimeout: true });
+        }
+        try {
+            if (candleTradeCount(before, waxBucketId) !== wax || candleTradeCount(before, unlitBlackCandleId) !== candles) {
+                throw new Error("The wax exchange changed the inventory by an unexpected amount.");
+            }
+            const page = waxTradePage(before);
+            if (page) {
+                const clicked = await sdk.clickDialogByText(candleContinue);
+                auditEvent('check', 'merlins-crystal-wax-trade-page', {
+                    page, pageId: before.dialog.pageId, success: clicked.success, reason: clicked.reason,
+                    state: auditState(before),
+                });
+                const observed = sdk.getState();
+                if (observed && swapped(observed)) {
+                    return settled(observed) ? observed : sdk.waitForCondition(settled, 5_000, { expectedTimeout: true });
+                }
+                if (!clicked.success && clicked.reason !== 'timeout') throw new Error(clicked.message);
+                const next = await sdk.waitForCondition(fresh => swapped(fresh) || !fresh.dialog.isWaiting &&
+                    (!fresh.dialog.isOpen || fresh.dialog.pageId !== before.dialog.pageId), 3_400, { expectedTimeout: true });
+                if (swapped(next)) return settled(next) ? next : sdk.waitForCondition(settled, 5_000, { expectedTimeout: true });
+                continue;
+            }
+            if (before.dialog.isWaiting) continue;
+            if (before.dialog.isOpen || before.modalInterface !== -1) {
+                throw new Error("The candle maker is showing a different dialogue. Confirm the wax request before exchanging.");
+            }
+            const maker = sdk.getNearbyNpcs().find(npc => npc.id === candleMakerId && npc.reachable !== false);
+            if (!maker) throw new Error("The candle maker is not reachable.");
+            const talked = await bot.talkTo(maker);
+            auditEvent('check', 'merlins-crystal-wax-trade-talk', {
+                npcId: maker.id, npcIndex: maker.index, success: talked.success, state: auditState(before),
+            });
+            if (!talked.success) throw new Error(talked.message);
+            await sdk.waitForCondition(fresh => swapped(fresh) || !!waxTradePage(fresh), 3_400, { expectedTimeout: true });
+        } catch (error) {
+            throwIfExecutionAborted();
+            if (attempt === 12) throw error;
+            auditEvent('setback', 'merlins-crystal-wax-trade-retry', { attempt, reason: String(error), state: auditState(sdk.getState()!) });
+        }
+    }
+    throw new Error("Could not verify the candle maker's wax exchange.");
 }
 
 function nearLadyLake(state: BotWorldState | null | undefined, distance: number) {
@@ -1361,9 +1456,10 @@ const run = await runScript(async ctx => {
         questPhase('merlins-crystal-land-keep', "Resuming the crate scene");
         await leaveCrate(ctx);
     }
-    if (nearMerlinsBeehives(entry) && merlinsWaxPage(entry)) {
-        await sdk.sendCloseModal();
-        await sdk.waitForCondition(state => !state.dialog.isOpen && !state.dialog.isWaiting, 5_000);
+    if (nearMerlinsBeehives(entry) && merlinsWaxPage(entry) ||
+        nearCandleShop(entry, 8) && waxTradePage(entry) &&
+            (candleTradeCount(entry, waxBucketId) || candleTradeCount(entry, unlitBlackCandleId))) {
+        await closeWaxDialogue(ctx);
     }
     if (!activeRitual && !activeRelease && !activeReward && !activeAcceptance && !activeGawain &&
         !activeLancelot && entry.modalInterface !== questScroll) {
@@ -1417,7 +1513,10 @@ const run = await runScript(async ctx => {
         current = 5;
         handoff(bound, 'bind-thrantax', current, { symbol: ritualSymbol, words: bindingWords.source });
     }
-    if (current === 4) {
+    let exchangeWax = current === 4 && (route === 'trade-wax' || !route &&
+        (candleTradeCount(position, waxBucketId) > 0 && !nearMerlinsBeehives(position) ||
+            nearCandleShop(position, 8) && candleTradeCount(position, unlitBlackCandleId) > 0));
+    if (current === 4 && !exchangeWax) {
         if (route === 'climb-jeweller' || !route && insideJeweller(position)) {
             const upstairs = await climbJeweller(ctx);
             handoff(upstairs, 'climb-jeweller', current, { ladderId: jewellerTransitions.up.id, npcId: ladyId });
@@ -1459,7 +1558,12 @@ const run = await runScript(async ctx => {
         if (route === 'collect-wax' || requestingCandle || !route && nearMerlinsBeehives(position)) {
             const collected = await collectMerlinsWax(ctx);
             handoff(collected, 'collect-wax', current, { hiveId: 68, itemId: 30 });
+            exchangeWax = true;
         }
+    }
+    if (exchangeWax) {
+        const exchanged = await tradeMerlinsWax(ctx);
+        handoff(exchanged, 'trade-wax', current, { npcId: candleMakerId, itemId: unlitBlackCandleId });
     }
     if (current === 5 || current === 6 && (activeRelease || route !== 'claim-reward' && inCrystalRoom(sdk.getState()!))) {
         await freeMerlin(ctx, current);
