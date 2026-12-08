@@ -119,6 +119,13 @@ CATHERBY_STIMULI = {
 }
 CANDLE_MAKER, WAX_REQUEST_MASK = 562, 2
 WAX_BUCKET, UNLIT_BLACK_CANDLE = 30, 38
+LIT_BLACK_CANDLE, TINDERBOX = 32, 590
+ARHEIN = 563
+LIGHT_STIMULI = {
+    "A01": ["use-acknowledged-without-effect", "use-rejected"],
+    "R01": ["candle-lit-before-acknowledgment"],
+    "R02": ["state-released", "state-released"],
+}
 TRADE_STIMULI = {
     "T01": ["maker-unavailable", "maker-restored"],
     "D01": ["stale-trade-answer"],
@@ -281,6 +288,10 @@ def seed_config(case):
     if values.get("exchange") == "already-exchanged":
         config["varps"][str(COMPONENTS)] &= ~WAX_REQUEST_MASK
         config["inventory"].append({"id": UNLIT_BLACK_CANDLE, "count": 1})
+    if values.get("candle") == "already-lit":
+        config["inventory"].append({"id": LIT_BLACK_CANDLE, "count": 1})
+    if values.get("tinderbox") == "banked":
+        config["bank"] = [{"id": TINDERBOX, "count": 1}]
     if "missing" in values:
         config["inventory"] = [item for item in config["inventory"] if item["id"] != MISSING_ITEMS[values["missing"]]]
     if "pack" in values:
@@ -730,6 +741,113 @@ def verify_wax_trade(events, initial, live, case, fault, initial_bits):
             "talkAttempts": talk_attempts, "clicks": clicks, "pages": pages, "retries": retries, "stimuli": stimuli,
             "recovered": recovered, "pickups": pickups, "uses": uses, "locations": locations,
             "startingFreeSlots": 28 - len(initial["inventory"]), "finalFreeSlots": 28 - len(live["inventory"])}
+
+
+def verify_candle_lighting(events, initial, live, case, fault, initial_bits):
+    handoffs = [e for e in events if e["name"] == "merlins-crystal-handoff"]
+    require([e["step"] for e in handoffs] == ["light-candle"] and events[-1] == handoffs[0],
+            "The controller did not stop at the candle lighting checkpoint")
+    cut = handoffs[0]
+    evidence = cut["evidence"]
+    state = evidence["state"]
+    require(cut["journalStage"] == 4 and evidence["sourceItemId"] == TINDERBOX and evidence["itemId"] == LIT_BLACK_CANDLE and
+            audit_tile(state) == tile(live) and state["modal"] == live["modalInterface"] == -1 and
+            not state["dialog"] and not live["dialog"]["isOpen"] and not live["dialog"]["isWaiting"],
+            "The candle lighting handoff left an open interface or mismatched the live position")
+    require(live["questPoints"] == initial["questPoints"] and live["questJournal"] == initial["questJournal"] and
+            live["player"]["lifeId"] == initial["player"]["lifeId"] and not live["player"]["isDead"] and
+            item_counts(live["equipment"]) == item_counts(initial["equipment"]),
+            "Candle lighting changed the journal, quest points, life, or equipment")
+
+    before = item_counts(initial["inventory"])
+    resumed = case["values"].get("candle") == "already-lit"
+    require(before[UNLIT_BLACK_CANDLE] == 1 and before[LIT_BLACK_CANDLE] == int(resumed) and
+            before[TINDERBOX] == int(fault != "I02"), "The lighting fixture loaded the wrong candle or tinderbox")
+    expected = before.copy()
+    if not resumed:
+        expected[UNLIT_BLACK_CANDLE] -= 1
+        expected[LIT_BLACK_CANDLE] += 1
+    actions = [e for e in events if e["kind"] == "action" and e.get("outcome") == "dispatched"]
+    uses = [e for e in actions if e["name"] == "useItemOnItem"]
+    attempts = [e for e in events if e["name"] == "merlins-crystal-candle-light-dispatch"]
+    retries = [e for e in events if e["name"] == "merlins-crystal-candle-light-retry"]
+    stimuli = [e for e in events if e["name"] == "merlins-crystal-candle-light-stimulus"]
+    recovered = [e for e in events if e["name"] == "merlins-crystal-tinderbox-recovered"]
+    funded = [e for e in events if e["name"] == "quest-coins-earned"]
+    purchases = [e for e in events if e["name"] == "merlins-crystal-supply-bought"]
+    withdrawals = [e for e in actions if e["name"] == "bankWithdraw"]
+    buys = [e for e in actions if e["name"] == "shopBuy"]
+    npc_actions = [e for e in actions if e["name"] == "interactNpc"]
+    require(not any(e["name"] in ("useItemOnLoc", "useItemOnNpc", "pickupItem", "talkToNpc", "bankDeposit")
+                    for e in actions), "Candle lighting dispatched an unrelated supply or interaction")
+    if fault == "I02":
+        expected[TINDERBOX] += 1
+        source = "bank" if case["values"]["tinderbox"] == "banked" else "arhein"
+        require([e["source"] for e in recovered] == [source] and len(uses) == 1 and
+                events.index(recovered[0]) < events.index(uses[0]), "The tinderbox was not reacquired before lighting")
+        if source == "bank":
+            require(len(withdrawals) == 1 and withdrawals[0]["parameters"]["amount"] == 1 and
+                    events.index(withdrawals[0]) < events.index(recovered[0]) and not (funded or purchases or buys),
+                    "The stocked-bank fixture did not withdraw one tinderbox without a shop visit")
+        else:
+            trade = [e for e in npc_actions if e.get("target", {}).get("id") == ARHEIN and e.get("option") == "Trade"]
+            require(len(funded) == len(purchases) == len(buys) == len(trade) == 1 and not withdrawals and
+                    funded[0]["carried"] >= funded[0]["target"] == 3 and purchases[0]["shop"] == "^Arhein$" and
+                    purchases[0]["id"] == TINDERBOX and purchases[0]["quantity"] == buys[0]["parameters"]["amount"] == 1 and
+                    0 < purchases[0]["coinsSpent"] <= funded[0]["carried"],
+                    "The unstocked-bank fixture did not earn and spend coins at Arhein's shop")
+            require(events.index(funded[0]) < events.index(trade[0]) < events.index(buys[0]) <
+                    events.index(purchases[0]) < events.index(recovered[0]), "The shop recovery evidence is out of order")
+            expected[995] += funded[0]["carried"] - purchases[0]["coinsSpent"]
+    else:
+        require(not (recovered or purchases or funded or withdrawals or buys or npc_actions) and tile(initial) == tile(live) and
+                not any(e["name"] in ("walkTo", "interactLoc", "clickDialogOption") for e in actions),
+                "The controller left the lighting tile or opened an unrelated interaction")
+    require(item_counts(live["inventory"]) == item_counts(state["inventory"]) == expected,
+            "Candle lighting did not preserve the exact inventory outside the swap and tool recovery")
+    require([e["effect"] for e in stimuli] == LIGHT_STIMULI.get(fault, []) and
+            all(e["scenario"] == fault for e in stimuli), "The expected lighting stimulus was not applied exactly once")
+    require(len(uses) == int(not resumed) and len(retries) == (2 if fault == "A01" else 0),
+            "The controller sent an unexpected number of real lighting operations or retries")
+    expected_attempts = [] if resumed else [True, False, True] if fault == "A01" else [fault != "R01"]
+    require([a["success"] for a in attempts] == expected_attempts and
+            all(a["sourceId"] == TINDERBOX and a["targetId"] == UNLIT_BLACK_CANDLE and
+                item_counts(a["before"]["inventory"])[TINDERBOX] == 1 and
+                item_counts(a["before"]["inventory"])[UNLIT_BLACK_CANDLE] == 1 and
+                item_counts(a["before"]["inventory"])[LIT_BLACK_CANDLE] == 0 for a in attempts),
+            "A lighting attempt used the wrong slots or lacked the unlit candle")
+    if uses:
+        require(uses[0]["item"]["id"] == TINDERBOX and uses[0]["parameters"]["sourceSlot"] == attempts[-1]["sourceSlot"] and
+                uses[0]["parameters"]["targetSlot"] == attempts[-1]["targetSlot"] and
+                events.index(uses[0]) < events.index(attempts[-1]) < events.index(cut),
+                "The real item-use packet did not match the scoped controller attempt")
+    if fault == "I01":
+        free = {"two-free": 2, "one-free": 1, "full": 0}[case["values"]["pack"]]
+        require(28 - len(initial["inventory"]) == 28 - len(live["inventory"]) == free,
+                "Lighting the candle changed free backpack space")
+    if fault == "A01":
+        require([(e["tinderbox"], e["unlit"], e["lit"]) for e in stimuli] == [(1, 1, 0), (1, 1, 0)] and
+                [e["reason"] for e in retries] == ["candle inventory unchanged", "client_rejected"],
+                "The two ineffective item uses did not leave the candle available for retry")
+    if fault == "R01":
+        committed = stimuli[0]
+        require((committed["tinderbox"], committed["unlit"], committed["lit"]) == (1, 0, 1) and
+                attempts[0]["reason"] == committed["reason"] == "timeout" and
+                committed["before"]["tick"] <= committed["committed"]["tick"] <= cut["tick"],
+                "The controller did not confirm the real swap after the dispatch result was lost")
+    if fault == "R02":
+        require([e["phase"] for e in stimuli] == ["before-lighting", "after-lighting"] and
+                [(e["tinderbox"], e["unlit"], e["lit"]) for e in stimuli] == [(1, 1, 0), (1, 0, 1)] and
+                all(e["heldFrames"] > 0 and e["toTick"] > e["fromTick"] for e in stimuli) and
+                stimuli[0]["toTick"] <= uses[0]["before"]["tick"] and stimuli[1]["toTick"] <= cut["tick"],
+                "The controller did not wait for fresh state before use and before the handoff")
+    return {"alreadyLit": resumed, "initialComponentBits": initial_bits, "unlitBefore": before[UNLIT_BLACK_CANDLE],
+            "unlitAfter": expected[UNLIT_BLACK_CANDLE], "litBefore": before[LIT_BLACK_CANDLE],
+            "litAfter": expected[LIT_BLACK_CANDLE], "tinderboxBefore": before[TINDERBOX], "tinderboxAfter": expected[TINDERBOX],
+            "cutAtTick": cut["tick"], "uses": uses, "attempts": attempts, "retries": retries, "stimuli": stimuli,
+            "recovered": recovered, "funded": funded, "purchases": purchases, "withdrawals": withdrawals, "buys": buys,
+            "npcActions": npc_actions, "startingFreeSlots": 28 - len(initial["inventory"]),
+            "finalFreeSlots": 28 - len(live["inventory"])}
 
 
 def verify_bat_bones(events, initial, live, fault):
@@ -2121,6 +2239,8 @@ def exercise(game, case, initial):
     wax_fault = fault["id"] if wax and fault and fault["at"] == "collect-wax" else None
     trade = case["steps"] == ["trade-wax"]
     trade_fault = fault["id"] if trade and fault and fault["at"] == "trade-wax" else None
+    lighting = case["steps"] == ["light-candle"]
+    light_fault = fault["id"] if lighting and fault and fault["at"] == "light-candle" else None
     empty_bank = fault and fault["id"] == "I02" and fault["at"] == "prepare" and case["steps"][0] == "prepare"
     outbound = case["steps"] == ["board-outbound"]
     outbound_fault = fault["id"] if outbound and fault and fault["at"] == "board-outbound" else None
@@ -2155,7 +2275,8 @@ def exercise(game, case, initial):
     lancelot = case["steps"] == ["lancelot"]
     lancelot_fault = fault["id"] if lancelot and fault and fault["at"] == "lancelot" else None
     scenario = "decline" if case["id"] == "declined-morgan-retry" else fight_fault
-    if fault and not (empty_bank or preparation_fault or bat_fault or wax_fault or trade_fault or outbound_fault or landing_fault or mordred_fault or fight_fault or exit_fault
+    if fault and not (empty_bank or preparation_fault or bat_fault or wax_fault or trade_fault or light_fault
+                      or outbound_fault or landing_fault or mordred_fault or fight_fault or exit_fault
                       or return_fault or catherby_fault or candle_fault or excalibur_fault or jeweller_fault
                       or thrantax_fault or crystal_fault or reward_fault or acceptance_fault or gawain_fault or lancelot_fault):
         raise RuntimeError(f"Fixture {case['id']} requires the planned {fault['id']} runtime stimulus")
@@ -2174,6 +2295,11 @@ def exercise(game, case, initial):
         require(start_vars.get(ARTHUR) == 4 and trade_bits == config["varps"].get(str(COMPONENTS), 0) and
                 bool(trade_bits & WAX_REQUEST_MASK) == (not resumed_trade),
                 "The wax exchange started with the wrong saved journal or request")
+    if lighting:
+        start_vars = saved_vars(game.directory / "initial.sav")
+        light_bits = start_vars.get(COMPONENTS, 0)
+        require(start_vars.get(ARTHUR) == 4 and light_bits == config["varps"].get(str(COMPONENTS), 0) and
+                not light_bits & WAX_REQUEST_MASK, "Candle lighting started without the saved exchange")
     if outbound:
         start_vars = saved_vars(game.directory / "initial.sav")
         seeded_destination = start_vars.get(CRATE_DESTINATION, 0)
@@ -2238,6 +2364,9 @@ def exercise(game, case, initial):
     if trade_fault in TRADE_STIMULI:
         preload.append(PROJECT / "trade-wax-faults.ts")
         env["RS_MERLINS_TRADE_WAX_FAULT"] = trade_fault
+    if light_fault in LIGHT_STIMULI:
+        preload.append(PROJECT / "light-candle-faults.ts")
+        env["RS_MERLINS_LIGHT_CANDLE_FAULT"] = light_fault
     if bat_fault in BAT_STIMULI:
         preload.append(PROJECT / "bat-bones-faults.ts")
         env["RS_MERLINS_BAT_BONES_FAULT"] = bat_fault
@@ -2375,6 +2504,12 @@ def exercise(game, case, initial):
         result["restartWorldAtCheckpoint"] = True
         if trade_fault:
             result["faults"] = {trade_fault: proof}
+    if lighting:
+        proof = verify_candle_lighting(audit, initial, live, case, light_fault, light_bits)
+        result["candleLighting"] = proof
+        result["restartWorldAtCheckpoint"] = True
+        if light_fault:
+            result["faults"] = {light_fault: proof}
     if outbound:
         proof = verify_outbound_boarding(audit, initial, live, outbound_fault, seeded_destination)
         result["outboundBoarding"] = proof
@@ -2570,6 +2705,20 @@ def verify_reload(game, case, live, reloaded):
         checkpoint["waxBucket"] = inventory[WAX_BUCKET]
         checkpoint["unlitBlackCandle"] = inventory[UNLIT_BLACK_CANDLE]
         checkpoint["waxRequestActive"] = bool(bits & WAX_REQUEST_MASK)
+    if case["steps"] == ["light-candle"]:
+        inventory = item_counts(reloaded["inventory"])
+        resumed = case["values"].get("candle") == "already-lit"
+        require(stage == 4 and inventory[LIT_BLACK_CANDLE] == inventory[TINDERBOX] == 1 and
+                inventory[UNLIT_BLACK_CANDLE] == int(resumed) and tile(live) == tile(reloaded) and
+                reloaded["modalInterface"] == -1 and not reloaded["dialog"]["isOpen"],
+                "The lit candle and its tinderbox were not preserved on reload")
+        require(bits == config["varps"].get(str(COMPONENTS), 0) and
+                variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0) and
+                variables.get(REPELLED_HIVE, 0) == config["varps"].get(str(REPELLED_HIVE), 0),
+                "Candle lighting changed saved quest flags")
+        checkpoint["litBlackCandle"] = inventory[LIT_BLACK_CANDLE]
+        checkpoint["unlitBlackCandle"] = inventory[UNLIT_BLACK_CANDLE]
+        checkpoint["tinderbox"] = inventory[TINDERBOX]
     if last == "prepare":
         require(tile(live) == tile(reloaded) and reloaded["modalInterface"] == -1 and not reloaded["dialog"]["isOpen"],
                 "Preparation reloaded at a different tile or in an open interface")

@@ -7,6 +7,11 @@ import { groundItem, prepareQuestStep, questPhase, travel, type QuestContext } f
 import { toolkitLoc } from './toolkit-quest';
 
 const bank = [2809, 3441] as const;
+const arhein = /^Arhein$/i;
+const arheinShop = [2803, 3430] as const;
+const catherbyCoinSource = [2803, 3431] as const;
+export const merlinsTinderboxId = 590;
+const tinderboxItem = { id: merlinsTinderboxId, name: 'Tinderbox' };
 const keep = /^(?:Coins|Bread|Bucket|Insect repellent|Tinderbox|.* mace|.* longsword|.* platebody|.* platelegs|.* full helm|.* kiteshield|Lobster|Cake|Bat bones|(?:Lit )?Black candle|Excalibur)$/i;
 const food = [
     { id: 379, name: 'Lobster' }, { id: 1891, name: 'Cake' },
@@ -21,7 +26,7 @@ const gear = [
 const maceIds = new Set(gear.slice(0, 3).map(item => item.id));
 const items = [
     { id: 2309, name: 'Bread' }, { id: 1925, name: 'Bucket' },
-    { id: 28, name: 'Insect repellent' }, { id: 590, name: 'Tinderbox' },
+    { id: 28, name: 'Insect repellent' }, tinderboxItem,
 ];
 const minimumFood = 3;
 const coinsId = 995;
@@ -156,12 +161,12 @@ export async function prepareMerlinsCrystal(ctx: QuestContext) {
     const needsMace = !weapon(ctx) && !sdk.getInventory().some(item => maceIds.has(item.id));
     const bread = () => Math.max(0, 1 - count(ctx, 2309));
     const cake = () => Math.max(0, minimumFood - foodCount(ctx));
-    const tinderbox = () => Math.max(0, 1 - count(ctx, 590));
+    const tinderbox = () => Math.max(0, 1 - count(ctx, merlinsTinderboxId));
     // Allow for price changes as each shop's stock is purchased.
     const budget = 66 * Number(needsMace) + 15 * bread() + 55 * cake() + 3 * tinderbox();
     if (budget > 0) {
         const slots = items.filter(item => !count(ctx, item.id)).length + cake() + Number(needsMace) + Number(!count(ctx, coinsId));
-        await ensureQuestCoins(ctx, budget, { ...bankOptions, slots }, [[2803, 3431]], { revisitSources: true });
+        await ensureQuestCoins(ctx, budget, { ...bankOptions, slots }, [catherbyCoinSource], { revisitSources: true });
     }
     if (needsMace) {
         await buySupplies(ctx, /^Flynn$/i, [2951, 3386], [{ ...ironMace, desired: () => 1 }]);
@@ -178,8 +183,7 @@ export async function prepareMerlinsCrystal(ctx: QuestContext) {
         await groundItem(ctx, /^Insect repellent$/i, 2807, 3450);
     }
     if (tinderbox()) {
-        await buySupplies(ctx, /^Arhein$/i, [2803, 3430],
-            [{ id: 590, name: 'Tinderbox', desired: tinderbox }]);
+        await buySupplies(ctx, arhein, arheinShop, [{ ...tinderboxItem, desired: tinderbox }]);
     }
     if (!count(ctx, 1925)) {
         await travel(ctx, 2766, 3441, 0);
@@ -191,6 +195,21 @@ export async function prepareMerlinsCrystal(ctx: QuestContext) {
             [{ id: 2309, name: 'Bread', desired: bread }, { id: 1891, name: 'Cake', desired: cake }]);
     }
     if (!merlinsLoadoutReady(ctx)) throw new Error('Merlin’s Crystal preparation ended with an incomplete loadout.');
+}
+
+export async function recoverMerlinsTinderbox(ctx: QuestContext) {
+    const bankOptions = { bank, keep: keepForBones };
+    await prepareQuestStep(ctx, { ...bankOptions, withdraw: [{ ...tinderboxItem, count: 1 }] });
+    const fromBank = count(ctx, merlinsTinderboxId) > 0;
+    if (!fromBank) {
+        const slots = 1 + Number(!count(ctx, coinsId));
+        await ensureQuestCoins(ctx, 3, { ...bankOptions, slots }, [catherbyCoinSource], { revisitSources: true });
+        await buySupplies(ctx, arhein, arheinShop, [{ ...tinderboxItem, desired: () => 1 }]);
+    }
+    const state = await ctx.sdk.waitForTicks(1);
+    if (!state.inventory.some(item => item.id === merlinsTinderboxId)) throw new Error("The tinderbox is still missing.");
+    auditEvent('milestone', 'merlins-crystal-tinderbox-recovered', { source: fromBank ? 'bank' : 'arhein', state: auditFrame(state) });
+    return state;
 }
 
 function atGroundTile(state: BotWorldState | null | undefined, [x, z]: readonly [number, number], tolerance = 0) {
