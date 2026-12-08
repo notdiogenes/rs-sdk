@@ -25,27 +25,29 @@ Link the normal entry point, catalog and finish rules, relevant game sources, au
 
 ### Preparation and supply checkpoints
 
-| Cohort | Status | Kind | Seeded entry | Required observations in order | Fresh passes | Expected blocks | Failures | Evidence |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| | 🟡 Pending | prep | | | 0/10 | 0 | 0 | — |
+| Cohort | Status | Kind | Seeded entry | Required observations in order | Fresh passes | Expected blocks | Failures | Evidence | Stage report |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | 🟡 Pending | prep | | | 0/10 | 0 | 0 | — | — |
 
 ### Quest or activity stages
 
-| Cohort | Status | Kind | Seeded entry | Required observations in order | Fresh passes | Expected blocks | Failures | Evidence |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| | 🟡 Pending | | | | 0/10 | 0 | 0 | — |
+| Cohort | Status | Kind | Seeded entry | Required observations in order | Fresh passes | Expected blocks | Failures | Evidence | Stage report |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | 🟡 Pending | | | | 0/10 | 0 | 0 | — | — |
 
 ### Overlapping checkpoint pairs
 
-| Cohort | Status | Kind | Seeded entry | Required observations in order | Fresh passes | Expected blocks | Failures | Evidence |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| | 🟡 Pending | pair | | | 0/10 | 0 | 0 | — |
+| Cohort | Status | Kind | Seeded entry | Required observations in order | Fresh passes | Expected blocks | Failures | Evidence | Stage report |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | 🟡 Pending | pair | | | 0/10 | 0 | 0 | — | — |
 
 ### Completion and rerun
 
-| Cohort | Status | Kind | Seeded entry | Required observations in order | Fresh passes | Expected blocks | Failures | Evidence |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `end-to-end` | 🟡 Pending | lifecycle | | | — | 0 | 0 | — |
+| Cohort | Status | Kind | Seeded entry | Required observations in order | Fresh passes | Expected blocks | Failures | Evidence | Stage report |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `end-to-end` | 🟡 Pending | lifecycle | | | — | 0 | 0 | — | — |
+
+Link the run JSON in **Evidence** and the Markdown postmortem in **Stage report** on the same row. Use `stage-reports/<cohort-id>.md` for the report. Include every test outcome for that cohort, the fresh gate result, earlier failures, and what changed and passed on rerun.
 
 ## Coverage and replay
 
@@ -62,7 +64,7 @@ Link one Markdown report per executed test for this script, using `test-reports/
 
 ## Evidence and readiness
 
-- [ ] Record candidate checksums and local receipts, and update the reports for the tests that ran.
+- [ ] Record candidate checksums and local receipts. Update the stage report and the reports for the tests that ran.
 - [ ] Verify all required individual cohorts and adjacent pairs.
 - [ ] Verify end-to-end completion and a safe rerun.
 - [ ] Record local and user-directed release verification.
