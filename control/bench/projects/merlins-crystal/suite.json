@@ -133,7 +133,7 @@
     {
       "id": "board-return",
       "kind": "scene",
-      "entry": "Journal 4; inside the Keep, with access to the plane-1 return crate.",
+      "entry": "Journal 4; inside the Keep, on its ground-level pier, or already inside the return crate.",
       "effect": "Enter return crate 64 and verify the crate interior (2778, 9839, 0).",
       "resume": "If already inside, finish the return scene; otherwise check the return crate's floor.",
       "next": [
@@ -1241,7 +1241,8 @@
       },
       "varps": {
         "14": 4,
-        "15": 0
+        "15": 0,
+        "16": 45518153
       },
       "skills": {
         "attack": 45,
@@ -2036,7 +2037,8 @@
     "landing-faults.ts",
     "mordred-faults.ts",
     "fight-faults.ts",
-    "exit-faults.ts"
+    "exit-faults.ts",
+    "return-board-faults.ts"
   ],
   "faultRecipes": {
     "H01": {
@@ -2680,7 +2682,7 @@
         "A01": "apply",
         "R01": "apply",
         "R02": "apply",
-        "C01": {"inapplicable": "No partner, combat or damage mechanic belongs to the selected handoff."},
+        "C01": "apply",
         "Q01": "apply",
         "S01": {"inapplicable": "This one-shot quest has no repeated skill cycle, configurable target or bank finish mode."},
         "V01": {"inapplicable": "The kickoff has no quest-specific worker asset beyond the standard packed local game."}
@@ -2690,8 +2692,20 @@
           "fixture": {"start": "board-return", "route": "board-return"},
           "scenarios": [], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
+        { "id": "return-from-middle-floor", "outcome": "pass",
+          "fixture": {"start": "board-return", "save": {"position": {"x": 2769, "z": 3407, "level": 1}}, "route": "board-return"},
+          "scenarios": [], "checks": ["handoff-1"],
+          "reloadChecks": ["saved-checkpoint"] },
+        { "id": "return-pier-old-destination", "outcome": "pass",
+          "fixture": {"start": "board-return", "save": {"position": {"x": 2778, "z": 3401, "level": 0}, "varps": {"16": 45911409}}},
+          "scenarios": [], "checks": ["handoff-1"],
+          "reloadChecks": ["saved-checkpoint"] },
+        { "id": "already-in-return-crate", "outcome": "pass",
+          "fixture": {"start": "board-return", "save": {"position": {"x": 2778, "z": 9839, "level": 0}}},
+          "scenarios": [], "checks": ["handoff-1"],
+          "reloadChecks": ["saved-checkpoint"] },
         { "id": "n01-board-return", "outcome": "pass",
-          "fixture": {"start": "board-return", "fault": {"id": "N01", "at": "board-return"}, "route": "board-return"},
+          "fixture": {"start": "board-return", "save": {"position": {"x": 2777, "z": 3400, "level": 0}}, "fault": {"id": "N01", "at": "board-return"}, "route": "board-return"},
           "scenarios": ["N01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "n02-board-return", "outcome": "pass",
@@ -2717,6 +2731,10 @@
         { "id": "r02-board-return", "outcome": "pass",
           "fixture": {"start": "board-return", "fault": {"id": "R02", "at": "board-return"}, "route": "board-return"},
           "scenarios": ["R02"], "checks": ["handoff-1"],
+          "reloadChecks": ["saved-checkpoint"] },
+        { "id": "c01-board-return", "outcome": "pass",
+          "fixture": {"start": "board-return", "save": {"position": {"x": 2769, "z": 3403, "level": 0}, "currentHitpoints": 12}, "fault": {"id": "C01", "at": "board-return", "stimulus": "Load a low-health character on the Keep ground floor.", "expected": "Observe healing before Hide-in and reload inside the return crate."}, "route": "board-return"},
+          "scenarios": ["C01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "q01-board-return", "outcome": "pass",
           "fixture": {"start": "board-return", "fault": {"id": "Q01", "at": "board-return"}, "route": "board-return"},

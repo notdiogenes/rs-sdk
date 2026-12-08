@@ -13,6 +13,12 @@ const yes = /^yes\.?$/i;
 const crateInterior = [2778, 9839] as const;
 const catherbyLanding = [2802, 3441] as const;
 const keepLanding = [2778, 3401] as const;
+const returnCrateTile = [2779, 3401] as const;
+const returnCrateId = 64;
+const returnCrateApproaches = [keepLanding, [2779, 3400]] as const;
+const pierKnightId = 237;
+const pierKnightFight = { name: 'Renegade Knight', hitpoints: 48, incomingHit: 5, minimumFood: 0, meleeLevel: 1 };
+const hideInCrate = /would you like to hide inside the crate/i;
 const keepStairs = [
     { plane: 0, tile: [2769, 3404], approach: [2769, 3403], landing: [2769, 3407] },
     { plane: 1, tile: [2769, 3398], approach: [2769, 3397], landing: [2769, 3401] },
@@ -77,11 +83,27 @@ function inKeep(state: BotWorldState | null | undefined) {
 const outsideKeepDoor = (state: BotWorldState | null | undefined) => keepDoor.some(door => atTile(state, door.landing));
 const insideCrate = (state: BotWorldState | null | undefined) => atTile(state, crateInterior);
 const leftCrate = (state: BotWorldState | null | undefined) => atTile(state, keepLanding) || atTile(state, catherbyLanding);
-function boardingNarration(state: BotWorldState | null | undefined) {
+function crateDialogueText(state: BotWorldState | null | undefined) {
     const dialog = state?.dialog;
-    if (!dialog?.isOpen) return false;
-    const text = [dialog.text, ...dialog.allComponents?.map(component => component.text) ?? []].join(' ');
-    return /you climb inside the crate and wait/i.test(text);
+    return dialog?.isOpen ? [dialog.text, ...dialog.allComponents?.map(component => component.text) ?? []].join(' ') : '';
+}
+
+function boardingNarration(state: BotWorldState | null | undefined) {
+    return /you climb inside the crate and wait/i.test(crateDialogueText(state));
+}
+
+function returnBoardingPage(state: BotWorldState) {
+    if (state.dialog?.isWaiting) return undefined;
+    const text = crateDialogueText(state);
+    if (hideInCrate.test(text)) return 'choice';
+    if (boardingNarration(state)) return 'boarding';
+    if (/the crate is empty/i.test(text)) return 'description';
+}
+
+function onKeepPier(state: BotWorldState | null | undefined) {
+    const player = state?.player;
+    return !!player && player.level === 0 && player.worldX >= 2777 && player.worldX <= 2780 &&
+        player.worldZ >= 3399 && player.worldZ <= 3402;
 }
 
 function handoff(state: BotWorldState, step: string, journalStage: number, evidence: object = {}) {
@@ -400,11 +422,8 @@ async function crossKeepExit(ctx: QuestContext, transitions: readonly KeepExitTr
     throw new Error("The Keep exit did not produce the expected landing.");
 }
 
-async function leaveKeepDoor(ctx: QuestContext) {
-    const { sdk } = ctx;
-    questPhase('merlins-crystal-leave-keep-door', "Leaving the Keep by its west door");
-    let state = sdk.getState()!;
-    if (outsideKeepDoor(state)) return state;
+async function descendKeep(ctx: QuestContext) {
+    let state = ctx.sdk.getState()!;
     for (const stairs of keepDescent) {
         if (state.player?.level !== stairs.plane) continue;
         state = await crossKeepExit(ctx, [stairs]);
@@ -412,14 +431,100 @@ async function leaveKeepDoor(ctx: QuestContext) {
             fromPlane: stairs.plane, id: stairs.id, state: auditState(state),
         });
     }
+}
+
+async function leaveKeepDoor(ctx: QuestContext) {
+    questPhase('merlins-crystal-leave-keep-door', "Leaving the Keep by its west door");
+    const state = ctx.sdk.getState()!;
+    if (outsideKeepDoor(state)) return state;
+    await descendKeep(ctx);
     return crossKeepExit(ctx, keepDoor);
+}
+
+async function clearPierAttacker(ctx: QuestContext, state: BotWorldState) {
+    const player = state.player;
+    if (!player || player.isDead) return;
+    const target = state.nearbyNpcs.find(npc => npc.id === pierKnightId && npc.hp !== 0 &&
+        npc.reachable !== false && npc.distance <= 2 &&
+        (player.combat.targetType === 'npc' && player.combat.targetIndex === npc.index ||
+            state.combatEvents.some(event => event.type === 'damage_taken' && event.sourceType === 'npc' &&
+                event.sourceIndex === npc.index && state.tick - event.tick <= 8)));
+    if (!target) return;
+    auditEvent('check', 'merlins-crystal-pier-attacker', {
+        target: target.index, id: target.id, state: auditState(state),
+        combatTarget: player.combat.targetIndex,
+        hit: state.combatEvents.findLast(event => event.type === 'damage_taken' &&
+            event.sourceType === 'npc' && event.sourceIndex === target.index && state.tick - event.tick <= 8),
+    });
+    await fightQuestNpc(ctx, target, pierKnightFight, planQuestFight(ctx, pierKnightFight, { meals: mordredMeals }), {
+        retreat: async () => { await leaveKeepDoor(ctx); }, meals: mordredMeals, maxAttempts: 350,
+    });
+    auditEvent('milestone', 'merlins-crystal-pier-clear', { target: target.index, state: auditState(ctx.sdk.getState()!) });
+}
+
+async function boardReturn(ctx: QuestContext) {
+    const { sdk } = ctx;
+    questPhase('merlins-crystal-board-return', "Boarding the Keep's return crate");
+    const initial = sdk.getState();
+    if (initial && insideCrate(initial)) return initial;
+    if (!inKeep(initial) && !onKeepPier(initial)) throw new Error("The return crate is on the Keep pier.");
+    await descendKeep(ctx);
+    await healBeforeKeepWalk(ctx);
+
+    let approachIndex = 0;
+    for (let attempt = 1; attempt <= 7; attempt++) {
+        const before = await sdk.waitForTicks(1);
+        if (insideCrate(before)) return before;
+        let promptSeen = !!returnBoardingPage(before);
+        try {
+            if (!before.dialog?.isOpen) {
+                const approach = returnCrateApproaches[approachIndex];
+                if (!atTile(before, approach)) await walk(ctx, approach[0], approach[1], 0);
+                const ready = await sdk.waitForTicks(1);
+                if (insideCrate(ready)) return ready;
+                if (!atTile(ready, approach)) throw new Error("Could not reach the return crate approach on the Keep pier.");
+                // Lite indexes the bridge crate on the map's raw plane. The game registers it on the pier below.
+                const opened = await sdk.sendInteractLoc(returnCrateTile[0], returnCrateTile[1], returnCrateId, 2);
+                if (!opened.success) throw new Error(opened.message);
+            }
+            let ready = await sdk.waitForCondition(state => insideCrate(state) || !!returnBoardingPage(state), 3_000,
+                { expectedTimeout: true });
+            for (let click = 0; click < 3; click++) {
+                if (insideCrate(ready)) return ready;
+                const page = returnBoardingPage(ready);
+                if (!page) throw new Error("The return crate prompt closed before boarding.");
+                promptSeen = true;
+                if (page === 'boarding') auditEvent('check', 'merlins-crystal-return-boarding-continue', { state: auditState(ready) });
+                const chosen = await sdk.clickDialogByText(page === 'choice' ? yes : /^click here to continue$/i);
+                if (!chosen.success) throw new Error(chosen.message);
+                const beforeClick = ready.tick;
+                ready = await sdk.waitForCondition(state => {
+                    const next = returnBoardingPage(state);
+                    return insideCrate(state) || !!next && next !== page || state.tick >= beforeClick + 2 && !state.dialog?.isOpen;
+                }, 4_000, { expectedTimeout: true });
+            }
+            if (insideCrate(ready)) return ready;
+            throw new Error("The return crate dialogue did not lead to boarding.");
+        } catch (error) {
+            throwIfExecutionAborted();
+            const fresh = await sdk.waitForTicks(1);
+            if (insideCrate(fresh)) return fresh;
+            if (attempt === 7 || !onKeepPier(fresh)) throw error;
+            // Retry a rejected crate interaction from the other side. A closed prompt can reopen in place.
+            if (!promptSeen) approachIndex = (approachIndex + 1) % returnCrateApproaches.length;
+            auditEvent('setback', 'merlins-crystal-return-boarding-retry', { attempt, message: String(error), state: auditState(fresh) });
+            if (promptSeen && !fresh.dialog?.isOpen) await clearPierAttacker(ctx, fresh);
+        }
+    }
+    throw new Error("The return crate did not move the player into its interior.");
 }
 
 const run = await runScript(async ctx => {
     const { bot, sdk } = ctx;
     await sdk.waitForReady();
     await waitForQuestJournal(ctx, journal, 'available', 15_000);
-    const activeCrate = insideCrate(sdk.getState()) && sdk.getDialog()?.isOpen;
+    const route = process.env.RS_MERLINS_BENCH_ROUTE;
+    const activeCrate = route !== 'board-return' && insideCrate(sdk.getState()) && sdk.getDialog()?.isOpen;
     if (activeCrate) {
         questPhase('merlins-crystal-land-keep', "Resuming the crate scene");
         await leaveCrate(ctx);
@@ -456,11 +561,15 @@ const run = await runScript(async ctx => {
         current = 4;
         handoff(spared, 'spare-mordred', current);
     }
-    if (current === 4 && (inKeep(sdk.getState()) || outsideKeepDoor(sdk.getState()))) {
+    const position = sdk.getState();
+    if (current === 4 && (route === 'board-return' || (route !== 'leave-keep-door' && (onKeepPier(position) || insideCrate(position))))) {
+        const boarded = await boardReturn(ctx);
+        handoff(boarded, 'board-return', current, { crateId: returnCrateId, option: 2 });
+    } else if (current === 4 && (inKeep(position) || outsideKeepDoor(position))) {
         const outside = await leaveKeepDoor(ctx);
         handoff(outside, 'leave-keep-door', current);
     }
-    throw new Error("Merlin's Crystal is implemented through the Keep door exit.");
+    throw new Error("Merlin's Crystal is implemented through the Keep door exit and return-crate boarding.");
 }, { printState: false, timeout: 20 * 60_000 });
 
 if (!run.success) {
