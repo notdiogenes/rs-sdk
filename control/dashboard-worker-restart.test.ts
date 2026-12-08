@@ -19,7 +19,7 @@ test('the web restart route requires a same-origin dashboard session and reports
         restart: () => { starts++; return new Promise(resolve => { finish = resolve; }); },
     }, {});
     const notNeeded = () => { throw new Error('This route runs independently of the worker'); };
-    const handle = dashboardWebHandler(notNeeded, notNeeded, notNeeded, [], undefined, restart);
+    const handle = dashboardWebHandler(notNeeded, notNeeded, notNeeded, [], sessions.authenticate, undefined, restart);
     try {
         const hash = await Bun.password.hash(password, { algorithm: 'argon2id' });
         await Bun.write(join(directory, 'password.json'), JSON.stringify({ hash, origin }));

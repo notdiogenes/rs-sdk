@@ -1077,6 +1077,10 @@
             });
             if (!response.ok) throw new Error('Fleet refresh failed');
             const next = new DOMParser().parseFromString(await response.text(), 'text/html');
+            if (next.querySelector('#dashboard-sign-in-page')) {
+                showSignInPage();
+                return;
+            }
             const nextScript = next.querySelector('script[data-revision]');
             if (!nextScript) throw new Error('Fleet presentation is unavailable');
             if (document.querySelector('dialog[open]:not(#updates-dialog)') || (updatesDialog.open && !afterChange)) return;
@@ -1117,6 +1121,15 @@
         }
     }
 
+    function showSignInPage() {
+        document.body.hidden = true;
+        window.location.reload();
+    }
+
+    window.addEventListener('pageshow', event => {
+        if (event.persisted) showSignInPage();
+    });
+
     function setSignedIn(value) {
         signedIn = value;
         account.textContent = value ? 'Sign out' : 'Sign in';
@@ -1125,6 +1138,7 @@
             void loadActivityUpdates();
             refreshCommands();
         } else {
+            showSignInPage();
             if (monitorDialog.open) monitorDialog.close();
             clearCommandMonitor();
             if (updatesDialog.open) updatesDialog.close();

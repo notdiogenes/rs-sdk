@@ -12,6 +12,8 @@ import type { Bot } from './public-status';
 import { dashboardWebHandler } from './dashboard-web';
 import { dashboardSessions } from './dashboard-session';
 
+const fixtureSession = async () => 'fixture-session';
+
 function dashboardAudit(directory: string, clock = Date.now) {
     const writer = recordDashboardAudit(directory, clock);
     const db = new Database(join(directory, 'activity-audit.sqlite'), { readonly: true });
@@ -98,6 +100,70 @@ test('renders one bot activity control and hosts diagnostics inside the audit di
     expect(html).not.toMatch(/data-detail=|data-diagnostics=|id="(?:fleet-details|dashboard-diagnostics)"/);
 });
 
+test('withholds the fleet snapshot and roster until a dashboard session is authenticated', async () => {
+    const directory = mkdtempSync(join(process.cwd(), '.fleet-sign-in-'));
+    const origin = 'https://127-0-0-1.sslip.io';
+    const password = 'local-fleet-auth-fixture';
+    const sessions = dashboardSessions(directory, async () => origin, join(directory, 'enrollment.json'));
+    const bot: Bot = { name: 'Private Scout', status: 'Offline', activity: 'Private activity', lastActivity: null };
+    let snapshots = 0;
+    let presentations = 0;
+    const handle = dashboardWebHandler(async request => {
+        const { pathname, searchParams } = new URL(request.url);
+        if (pathname === '/bots/activity') return sessions.handle(request, searchParams.get('session')!);
+        expect(pathname).toBe('/internal/fleet-snapshot');
+        snapshots++;
+        return Response.json({ bots: [bot], checkedAt: new Date().toISOString() });
+    }, async () => {
+        presentations++;
+        return { revision: 'fixture', fleetStyle: '', controls: '', fleetPage, auditDashboardLocation, readDashboardAudit };
+    }, () => { throw new Error('No task activity should be read'); }, [], sessions.authenticate);
+    const getFleet = (headers?: HeadersInit, method = 'GET') => handle(new Request(origin + '/bots', { method, headers }));
+    const postSession = (action: string, body: object, headers: Record<string, string> = {}) =>
+        handle(new Request(origin + '/bots/activity?session=' + action, {
+            method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body),
+        }));
+    const expectSignIn = async (response: Response) => {
+        expect(response.status).toBe(200);
+        expect(response.headers.get('Cache-Control')).toBe('no-store');
+        expect(response.headers.get('Set-Cookie')).toBeNull();
+        const html = await response.text();
+        expect(html).toContain('id="dashboard-sign-in-page"');
+        expect(html).not.toContain(bot.name);
+        expect(html).not.toContain(bot.activity);
+        expect(html).not.toContain('id="fleet-roster"');
+    };
+    try {
+        const hash = await Bun.password.hash(password, { algorithm: 'argon2id' });
+        await Bun.write(join(directory, 'password.json'), JSON.stringify({ hash, origin }));
+        await expectSignIn(await getFleet());
+        await expectSignIn(await getFleet({ Cookie: '__Secure-rs-sdk-dashboard=' + '0'.repeat(64) }));
+        await expectSignIn(await getFleet({ Authorization: 'Bearer fixture-api-credential' }));
+        expect(await (await getFleet(undefined, 'HEAD')).text()).toBe('');
+        expect(snapshots).toBe(0);
+        expect(presentations).toBe(0);
+
+        const login = await postSession('login', { password });
+        expect(login.status).toBe(200);
+        const cookie = login.headers.get('Set-Cookie')!;
+        const signedIn = { Cookie: cookie.split(';')[0]! };
+        const fleet = await getFleet(signedIn);
+        expect(fleet.status).toBe(200);
+        expect(fleet.headers.get('Cache-Control')).toBe('no-store');
+        expect(fleet.headers.get('Set-Cookie')).toBe(cookie);
+        expect(await fleet.text()).toContain(bot.name);
+        expect(snapshots).toBe(1);
+        expect(presentations).toBe(1);
+
+        expect((await postSession('logout', {}, signedIn)).status).toBe(200);
+        await expectSignIn(await getFleet(signedIn));
+        expect(snapshots).toBe(1);
+        expect(presentations).toBe(1);
+    } finally {
+        rmSync(directory, { recursive: true, force: true });
+    }
+});
+
 test('restarts the Fleet Desk web listener while the Unix supervisor keeps recording the same run', async () => {
     const directory = mkdtempSync(join(tmpdir(), 'fleet-web-'));
     const socket = join(directory, 'worker.sock');
@@ -127,12 +193,13 @@ test('restarts the Fleet Desk web listener while the Unix supervisor keeps recor
         port: 0, hostname: '127.0.0.1',
         fetch: dashboardWebHandler(request => fetch(request, { unix: socket, redirect: 'manual' }),
             async () => ({ revision: 'fixture', fleetStyle: '', controls: '', fleetPage, auditDashboardLocation, readDashboardAudit }),
-            () => reports, []),
+            () => reports, [], async request => request.headers.get('Cookie') === cookie ? cookie : undefined),
     });
     let web = startWeb();
     const request = (path: string, options?: RequestInit) => fetch(new URL(path, web.url), options);
     try {
         expect((await request('/bots')).status).toBe(200);
+        expect((await request('/bots', { headers: { Cookie: cookie } })).status).toBe(200);
         expect((await request('/internal/fleet-snapshot')).status).toBe(404);
         expect((await request('/bots/activity?view=inventory')).status).toBe(401);
         const inventory = await request('/bots/activity?view=inventory', { headers: { Cookie: cookie } });
@@ -171,7 +238,7 @@ test('renders named task activity with its own timestamp and ignores reports fro
     const handle = dashboardWebHandler(
         async () => Response.json({ bots: [bot], checkedAt: new Date(now).toISOString() }),
         async () => ({ revision: 'fixture', fleetStyle: '', controls: '', fleetPage, auditDashboardLocation, readDashboardAudit }),
-        () => reports, [],
+        () => reports, [], fixtureSession,
     );
     const render = async () => (await handle(new Request('https://fleet.test/bots'))).text();
     try {
@@ -263,7 +330,7 @@ test('shows active pickpocket recovery work as Running and passive recovery as I
     const handle = dashboardWebHandler(
         async () => Response.json({ bots: [bot], checkedAt: new Date(now).toISOString() }),
         async () => ({ revision: 'fixture', fleetStyle: '', controls: '', fleetPage, auditDashboardLocation, readDashboardAudit }),
-        () => reports, [],
+        () => reports, [], fixtureSession,
     );
     const render = async () => (await handle(new Request('https://fleet.test/bots'))).text();
     const report = (label: string) => recording.append(run, { kind: 'task-event', name: 'fleet-activity', label });
@@ -310,7 +377,7 @@ test('requests a sample newer than the timestamp displayed by the Fleet page', a
         requests.push(new URL(request.url).search);
         return Response.json({ bots: [], checkedAt });
     }, async () => ({ revision: 'fixture', fleetStyle: '', controls: '', fleetPage, auditDashboardLocation, readDashboardAudit }),
-    () => { throw new Error('No activity data to look up'); }, []);
+    () => { throw new Error('No activity data to look up'); }, [], fixtureSession);
     const url = 'https://fleet.test/bots';
     const after = Date.parse(checkedAt);
     const initial = await handle(new Request(url));
