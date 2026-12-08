@@ -10,6 +10,8 @@ Open the **Stage report** link in a checkpoint’s issue row for its test result
 
 The controller implements preparation, the three Camelot conversations, boarding the outbound crate, landing at the Keep, reaching Sir Mordred's room, hearing Morgan's rescue instructions after the fight and leaving through the Keep's west door or returning by crate to Catherby and confirming the candle maker’s wax request. It also activates the Lady of the Lake’s Excalibur test and verifies her scene upstairs in Port Sarim, binds Thrantax in Camelot, frees Merlin from the crystal, and claims King Arthur’s reward. The fixture planner covers 24 checkpoints, 24 adjacent pairs and one end-to-end cohort. [Project workflow](../../../../docs/agents/script-project.md)
 
+The standalone bread exchange gate passed all 16 fresh fixtures. Each account reloaded at journal stage 4 with Excalibur and the saved reward flag. The saved-reward control kept its spare loaf. [Stage report](stage-reports/give-bread.md) · [Run JSON](give-bread-runs.json)
+
 The standalone candle lighting gate passed all 11 fresh fixtures. Each account reloaded at journal stage 4 with one lit black candle and one tinderbox. The saved-candle control kept its spare unlit candle. [Stage report](stage-reports/light-candle.md) · [Run JSON](light-candle-runs.json)
 
 The standalone wax exchange gate passed all 12 fresh fixtures. Each account reloaded at journal stage 4 with one unlit black candle and the wax request cleared. The saved-candle control kept its spare wax. [Stage report](stage-reports/trade-wax.md) · [Run JSON](trade-wax-runs.json)
