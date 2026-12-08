@@ -2046,7 +2046,8 @@
     "thrantax-faults.ts",
     "crystal-faults.ts",
     "reward-faults.ts",
-    "start-faults.ts"
+    "start-faults.ts",
+    "gawain-faults.ts"
   ],
   "faultRecipes": {
     "H01": {
@@ -2255,11 +2256,11 @@
           "reloadChecks": ["saved-checkpoint"],
           "dimensions": {"approach": ["mapped", "alternate"]} },
         { "id": "n01-gawain", "outcome": "pass",
-          "fixture": {"start": "gawain", "save": {"position": {"x": 2763, "z": 3505, "level": 0}}, "fault": {"id": "N01", "at": "gawain"}},
+          "fixture": {"start": "gawain", "save": {"position": {"x": 2763, "z": 3505, "level": 0}}, "fault": {"id": "N01", "at": "gawain", "stimulus": "Reject the direct walk from the south approach to Gawain.", "expected": "Recover to a verified ground-floor approach before opening Gawain’s dialogue."}},
           "scenarios": ["N01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "n02-gawain", "outcome": "pass",
-          "fixture": {"start": "gawain", "fault": {"id": "N02", "at": "gawain"}},
+          "fixture": {"start": "gawain", "save": {"position": {"x": 2763, "z": 3505, "level": 0}}, "fault": {"id": "N02", "at": "gawain", "stimulus": "Acknowledge the first approach walk without forwarding it.", "expected": "Detect the unchanged tile, complete the approach, and verify journal 2."}},
           "scenarios": ["N02"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "t01-gawain", "outcome": "pass",
@@ -2275,7 +2276,7 @@
           "scenarios": ["A01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "r01-gawain", "outcome": "pass",
-          "fixture": {"start": "gawain", "fault": {"id": "R01", "at": "gawain", "stimulus": "Commit the game effect and delay the success observation.", "expected": "Record the first durable effect, reconcile fresh state, and verify zero duplicate effects."}},
+          "fixture": {"start": "gawain", "fault": {"id": "R01", "at": "gawain", "stimulus": "Forward the Continue that advances Gawain’s journal, then withhold its result after the follow-up menu appears.", "expected": "Select the thank-you option once, close the scene, and save journal 2."}},
           "scenarios": ["R01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "r02-gawain", "outcome": "pass",

@@ -84,13 +84,18 @@ const crystalLadders = [
 const merlinScene = /thank you! thank you! thank you!|not fun being trapped in a giant crystal|go speak to King Arthur, I.m sure he.ll reward you|you have set Merlin free|already freed Merlin from the crystal/i;
 const shatterText = /and it shatters under the force of Excalibur/i;
 const retainCrystalSupplies = /^(?:Excalibur|Bat bones|(?:Lit )?Black candle|Bread|Coins)$/i;
-const kingArthur = { id: 251, approaches: [[2764, 3515], [2764, 3514]] } as const;
+const kingArthur = { id: 251, name: 'King Arthur', key: 'arthur', approaches: [[2764, 3515], [2764, 3514]] } as const;
+const sirGawain = { id: 240, name: 'Sir Gawain', key: 'gawain', approaches: [[2763, 3506], [2763, 3505]] } as const;
+type CourtNpc = typeof kingArthur | typeof sirGawain;
 const grailJournal = 7364;
 const questScroll = 297;
 const rewardPoints = 6;
 const royalRewardPage = /have freed Merlin from his crystal|I dub thee a Knight Of The Round Table/i;
 const acceptArthurChoice = /^I want to become a Knight of the Round Table!$/i;
 const arthurOfferPages = /welcome to my court|I want to become a Knight of the Round Table|prove yourself worthy|my knights all appreciate a good quest|our current quest is to rescue Merlin|back in England|I will see what I can do then|talk to my knights if you need any help/i;
+const askGawain = /^Do you know how Merlin got trapped\?$/i;
+const thankGawain = /^Thank you for the information\.$/i;
+const gawainPages = /Sir Gawain\s+good day to you|do you know how Merlin got trapped|the work of the evil Morgan Le Faye|where could I find her|guarded by some renegade knights led by Sir Mordred|thank you for the information|it is the least I can do/i;
 const journalTextByStage = [
     [6, /now that Merlin is freed/i],
     [5, /using Excalibur on the crystal/i],
@@ -103,7 +108,7 @@ const castleDialogues = [
     { step: 'start', label: 'Accepting the quest from King Arthur', x: 2764, z: 3515, plane: 0, npc: /^King Arthur$/i,
         choices: [acceptArthurChoice] },
     { step: 'gawain', label: 'Asking Sir Gawain who trapped Merlin', x: 2763, z: 3506, plane: 0, npc: /^Sir Gawain$/i,
-        choices: [/know how Merlin got trapped/i, /thank you for the information/i] },
+        choices: [askGawain, thankGawain] },
     { step: 'lancelot', label: 'Asking Sir Lancelot about the Keep', x: 2759, z: 3515, plane: 1, npc: /^Sir Lancelot$/i,
         choices: [/how to get into Morgan Le Faye's stronghold/i] },
 ] as const;
@@ -1187,22 +1192,29 @@ function acceptingArthurQuest(state: BotWorldState) {
         state.dialog.options.some(option => acceptArthurChoice.test(option.text)));
 }
 
-async function openArthurDialogue(ctx: QuestContext, expectedPage: (state: BotWorldState) => boolean) {
+function talkingToGawain(state: BotWorldState) {
+    return state.player?.level === 0 && state.dialog.isOpen &&
+        Math.max(Math.abs(state.player.worldX - 2763), Math.abs(state.player.worldZ - 3506)) <= 8 &&
+        (gawainPages.test(questDialogueText(state).replace(/\s+/g, ' ')) ||
+            state.dialog.options.some(option => askGawain.test(option.text) || thankGawain.test(option.text)));
+}
+
+async function openCourtDialogue(ctx: QuestContext, npc: CourtNpc, expectedPage: (state: BotWorldState) => boolean) {
     const { sdk } = ctx;
     for (let attempt = 0; attempt < 4; attempt++) {
-        const approach = kingArthur.approaches[attempt % 2 === 0 ? 0 : 1];
+        const approach = npc.approaches[attempt % 2 === 0 ? 0 : 1];
         try {
             await travel(ctx, approach[0], approach[1], 0);
-            const target = sdk.getNearbyNpcs().find(npc => npc.id === kingArthur.id && npc.reachable !== false);
+            const target = sdk.getNearbyNpcs().find(entry => entry.id === npc.id && entry.reachable !== false);
             const state = await sdk.waitForTicks(1);
             if (expectedPage(state)) return state;
-            if (!target || !state.nearbyNpcs.some(npc => npc.id === kingArthur.id && npc.index === target.index &&
-                npc.reachable !== false)) throw new Error("King Arthur is not reachable from the current observation.");
+            if (!target || !state.nearbyNpcs.some(entry => entry.id === npc.id && entry.index === target.index &&
+                entry.reachable !== false)) throw new Error(`${npc.name} is not reachable from the current observation.`);
             if (!atTile(state, approach) || state.player?.isDead || state.dialog.isOpen || state.dialog.isWaiting) {
-                throw new Error("King Arthur's conversation is not ready to open.");
+                throw new Error(`${npc.name}'s conversation is not ready to open.`);
             }
             const sent = await sdk.sendTalkToNpc(target.index);
-            auditEvent('check', 'merlins-crystal-arthur-talk', { npcId: target.id, npcIndex: target.index,
+            auditEvent('check', `merlins-crystal-${npc.key}-talk`, { npcId: target.id, npcIndex: target.index,
                 success: sent.success, reason: sent.reason, state: auditState(state) });
             return await sdk.waitForCondition(expectedPage, sent.success || sent.reason === 'timeout' ? 4_500 : 900,
                 { expectedTimeout: true });
@@ -1211,18 +1223,18 @@ async function openArthurDialogue(ctx: QuestContext, expectedPage: (state: BotWo
             const fresh = await sdk.waitForTicks(1);
             if (expectedPage(fresh)) return fresh;
             if (attempt === 3 || fresh.player?.isDead || fresh.dialog.isOpen) throw error;
-            auditEvent('setback', 'merlins-crystal-arthur-retry', { attempt: attempt + 1,
+            auditEvent('setback', `merlins-crystal-${npc.key}-retry`, { attempt: attempt + 1,
                 message: String(error), state: auditState(fresh) });
         }
     }
-    throw new Error("Could not open King Arthur's conversation.");
+    throw new Error(`Could not open ${npc.name}'s conversation.`);
 }
 
-async function acceptArthurQuest(ctx: QuestContext) {
+async function finishCourtDialogue(ctx: QuestContext, npc: CourtNpc, expectedPage: (state: BotWorldState) => boolean,
+    expectedChoices: readonly RegExp[], auditStep: 'accept' | 'gawain') {
     const { sdk } = ctx;
-    questPhase('merlins-crystal-start', castleDialogues[0].label);
     let state = await sdk.waitForTicks(1);
-    if (!acceptingArthurQuest(state)) state = await openArthurDialogue(ctx, acceptingArthurQuest);
+    if (!expectedPage(state)) state = await openCourtDialogue(ctx, npc, expectedPage);
     for (let attempt = 0; attempt < 24; attempt++) {
         const dialog = state.dialog;
         if (!dialog.isOpen || dialog.isWaiting) {
@@ -1230,12 +1242,12 @@ async function acceptArthurQuest(ctx: QuestContext) {
             if (!state.dialog.isOpen && !state.dialog.isWaiting && readQuest(ctx, journal) === 'in-progress') break;
             continue;
         }
-        if (!acceptingArthurQuest(state)) throw new Error("Unexpected page during King Arthur's offer.");
-        const choice = dialog.options.find(option => acceptArthurChoice.test(option.text))
+        if (!expectedPage(state)) throw new Error(`Unexpected page during ${npc.name}'s conversation.`);
+        const choice = dialog.options.find(option => expectedChoices.some(expected => expected.test(option.text)))
             ?? dialog.options.find(option => candleContinue.test(option.text));
         if (!choice) throw new Error("The current offer page has no expected dialogue option.");
         const sent = await sdk.clickDialogByText(choice.text);
-        auditEvent('check', 'merlins-crystal-accept-page', { choice: choice.text, page: questDialogueText(state),
+        auditEvent('check', `merlins-crystal-${auditStep}-page`, { choice: choice.text, page: questDialogueText(state),
             success: sent.success, reason: sent.reason, state: auditState(state) });
         state = await sdk.waitForCondition(next => !next.dialog.isWaiting &&
             (!next.dialog.isOpen || next.dialog.pageId !== dialog.pageId),
@@ -1244,11 +1256,27 @@ async function acceptArthurQuest(ctx: QuestContext) {
             return sdk.getState()!;
         });
     }
-    if (state.dialog.isOpen || state.dialog.isWaiting || await stage(ctx) !== 1) {
+    if (state.dialog.isOpen || state.dialog.isWaiting) throw new Error(`${npc.name}'s conversation did not close.`);
+}
+
+async function acceptArthurQuest(ctx: QuestContext) {
+    const { sdk } = ctx;
+    questPhase('merlins-crystal-start', castleDialogues[0].label);
+    await finishCourtDialogue(ctx, kingArthur, acceptingArthurQuest, castleDialogues[0].choices, 'accept');
+    if (await stage(ctx) !== 1) {
         throw new Error("Could not verify the closed acceptance dialogue and journal stage 1.");
     }
     const accepted = await sdk.waitForTicks(1);
     handoff(accepted, 'start', 1, { npcId: kingArthur.id, journal });
+}
+
+async function askSirGawain(ctx: QuestContext) {
+    const { sdk } = ctx;
+    questPhase('merlins-crystal-gawain', castleDialogues[1].label);
+    await finishCourtDialogue(ctx, sirGawain, talkingToGawain, castleDialogues[1].choices, 'gawain');
+    if (await stage(ctx) !== 2) throw new Error("The journal did not record Sir Gawain's answer.");
+    const informed = await sdk.waitForTicks(1);
+    handoff(informed, 'gawain', 2, { npcId: sirGawain.id, journal });
 }
 
 async function closeRoyalReward({ sdk }: QuestContext) {
@@ -1270,7 +1298,7 @@ async function claimRoyalReward(ctx: QuestContext) {
         state.questPoints === before + rewardPoints && state.questJournal?.[grailJournal] === grail;
     if (!claimingRoyalReward(entry)) {
         await leaveCrystalTower(ctx);
-        await openArthurDialogue(ctx, claimingRoyalReward);
+        await openCourtDialogue(ctx, kingArthur, claimingRoyalReward);
     }
     let receiptError: unknown;
     try {
@@ -1299,17 +1327,18 @@ const run = await runScript(async ctx => {
     const activeRelease = releasingMerlin(entry);
     const activeReward = claimingRoyalReward(entry);
     const activeAcceptance = acceptingArthurQuest(entry);
+    const activeGawain = readQuest(ctx, journal) === 'in-progress' && talkingToGawain(entry);
     const activeCrate = route !== 'board-return' && insideCrate(sdk.getState()) && sdk.getDialog()?.isOpen;
     if (activeCrate) {
         questPhase('merlins-crystal-land-keep', "Resuming the crate scene");
         await leaveCrate(ctx);
     }
-    if (!activeRitual && !activeRelease && !activeReward && !activeAcceptance && entry.modalInterface !== questScroll) {
+    if (!activeRitual && !activeRelease && !activeReward && !activeAcceptance && !activeGawain && entry.modalInterface !== questScroll) {
         await bot.closeInterface();
     }
     const beforeJournal = sdk.getState();
     const activeMorgan = inKeep(beforeJournal) && beforeJournal?.player?.level === 2 && morganDialogue(beforeJournal);
-    let current = activeAcceptance ? 0 : activeMorgan ? 3 : activeRitual || route === 'bind-thrantax' ? 4
+    let current = activeAcceptance ? 0 : activeGawain ? 1 : activeMorgan ? 3 : activeRitual || route === 'bind-thrantax' ? 4
         : (activeRelease || activeReward) && readQuest(ctx, journal) !== 'complete' ? 6 : await stage(ctx);
     if (current === 7) {
         if (activeReward || entry.modalInterface === questScroll) await closeRoyalReward(ctx);
@@ -1322,6 +1351,10 @@ const run = await runScript(async ctx => {
         }
         await acceptArthurQuest(ctx);
         current = 1;
+    }
+    if (current === 1) {
+        await askSirGawain(ctx);
+        current = 2;
     }
     while (current < castleDialogues.length) {
         const step = castleDialogues[current].step;

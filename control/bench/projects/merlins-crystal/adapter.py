@@ -176,6 +176,18 @@ START_STIMULI = {
     "R01": ["journal-before-acknowledgment"],
     "R02": ["state-released", "state-released"],
 }
+GAWAIN_INQUIRY = "Do you know how Merlin got trapped?"
+GAWAIN_THANKS = "Thank you for the information."
+GAWAIN_APPROACHES = {(2763, 3506, 0), (2763, 3505, 0)}
+GAWAIN_STIMULI = {
+    "N01": ["walk-rejected"],
+    "N02": ["walk-acknowledged-without-effect"],
+    "T01": ["gawain-hidden", "gawain-restored"],
+    "D01": ["state-released", "stale-inquiry-choice"],
+    "A01": ["inquiry-acknowledged-without-effect", "inquiry-rejected"],
+    "R01": ["follow-up-before-acknowledgment"],
+    "R02": ["state-released", "state-released"],
+}
 MORDRED_BLOCK = "merlins-crystal-combat-loadout"
 MORGAN_ASK = "Tell me how to untrap Merlin and I might."
 MORGAN_DONE = "OK I will go do all that."
@@ -1322,6 +1334,69 @@ def verify_start(events, initial, live, fault):
     return proof
 
 
+def verify_gawain(events, initial, live, fault):
+    def named(name):
+        return [event for event in events if event["name"] == name]
+
+    marks = named("merlins-crystal-handoff")
+    require(len(marks) == 1 and marks[0]["step"] == "gawain" and marks[0]["journalStage"] == 2 and marks[0] == events[-1],
+            "The controller did not stop at the Gawain handoff")
+    require(live["questJournal"] == initial["questJournal"] and live["questJournal"].get(JOURNAL) == "in-progress" and
+            live["questJournal"].get(GRAIL_JOURNAL) == "not-started" and live["questPoints"] == initial["questPoints"] and
+            live["player"]["lifeId"] == initial["player"]["lifeId"] and not live["player"]["isDead"] and live["player"]["level"] == 0,
+            "Gawain changed another quest, points, player life, or plane")
+    require(item_counts(live["inventory"]) == item_counts(initial["inventory"]) and
+            item_counts(live["equipment"]) == item_counts(initial["equipment"]) and live["modalInterface"] == -1 and
+            not live["dialog"]["isOpen"] and not live["dialog"]["isWaiting"], "Gawain changed items or left dialogue open")
+    journals = named("quest-journal-read")
+    require(len(journals) == 2 and all(event["outcome"] == "complete" and event["component"] == 7368 for event in journals) and
+            "ask the other Knights" in journals[0]["tail"] and "impenetrable fortress south of here" in journals[1]["tail"],
+            "The controller did not verify the stage 1 and stage 2 journal text")
+    talks = named("talkToNpc")
+    require(len(talks) == 1 and talks[0]["target"]["id"] == 240 and talks[0]["outcome"] == "dispatched" and
+            audit_tile(talks[0]["before"]) in GAWAIN_APPROACHES, "Expected one Talk-to on Sir Gawain from a mapped approach")
+    choices = [event for event in named("clickDialogOption") if event["outcome"] == "dispatched"]
+    proceed = "Click here to continue"
+    require([event["option"] for event in choices] ==
+            [proceed, GAWAIN_INQUIRY, proceed, proceed, proceed, proceed, GAWAIN_THANKS, proceed, proceed] and
+            events.index(journals[0]) < events.index(talks[0]) < events.index(choices[0]) < events.index(choices[-1]) <
+            events.index(journals[1]) < events.index(marks[0]), "A choice differed from the inquiry and thank-you branch")
+    pages = named("merlins-crystal-gawain-page")
+    proof = {"talk": talks[0], "choices": choices, "attempts": pages, "journalReads": journals, "handoffTick": marks[0]["tick"]}
+    if fault in GAWAIN_STIMULI:
+        stimuli = named("merlins-crystal-gawain-stimulus")
+        require([event["effect"] for event in stimuli] == GAWAIN_STIMULI[fault] and
+                all(event["scenario"] == fault for event in stimuli), f"Missing or unexpected {fault} Gawain stimulus")
+        proof["stimuli"] = stimuli
+        if fault in ("N01", "N02"):
+            require(audit_tile(stimuli[0]["before"]) == (2763, 3505, 0) and stimuli[0]["requestedTile"] == [2763, 3506] and
+                    stimuli[0]["before"]["tick"] < talks[0]["before"]["tick"], "The walk fault did not reach the direct court approach")
+            proof["walks"] = named("walkTo")
+            proof["approachRetries"] = named("merlins-crystal-gawain-retry")
+        if fault == "T01":
+            require(stimuli[0]["npcIndex"] == stimuli[1]["npcIndex"] == talks[0]["parameters"]["npcIndex"] and
+                    stimuli[0]["before"]["tick"] < stimuli[1]["before"]["tick"], "The controller did not reacquire Sir Gawain")
+        if fault == "D01":
+            require(stimuli[0]["phase"] == "first-gawain-inquiry" and stimuli[0]["heldFrames"] > 0 and
+                    stimuli[1]["reason"] == "stale_dialog", "Gawain's inquiry menu did not reject the stale guard")
+        if fault == "A01":
+            inquiries = [event for event in pages if event["choice"] == GAWAIN_INQUIRY]
+            require([event["success"] for event in inquiries] == [True, False, True] and
+                    inquiries[1]["reason"] == "client_rejected" and stimuli[0]["pageId"] == stimuli[1]["pageId"],
+                    "The two ineffective responses did not leave Gawain's inquiry menu available")
+        if fault == "R01":
+            timeouts = [event for event in pages if event.get("reason") == "timeout"]
+            require(len(timeouts) == 1 and "led by Sir Mordred" in timeouts[0]["page"] and
+                    GAWAIN_THANKS in stimuli[0]["offered"] and stimuli[0]["accepted"]["tick"] > stimuli[0]["before"]["tick"],
+                    "The post-journal follow-up menu did not open before the withheld Continue result")
+        if fault == "R02":
+            require([event["phase"] for event in stimuli] == ["first-gawain-inquiry", "first-gawain-follow-up"] and
+                    all(event["heldFrames"] > 0 and event["toTick"] > event["fromTick"] for event in stimuli) and
+                    stimuli[0]["toTick"] <= choices[1]["before"]["tick"] and stimuli[1]["toTick"] <= choices[6]["before"]["tick"],
+                    "The held frames did not bracket both Gawain choices")
+    return proof
+
+
 def exercise(game, case, initial):
     config = seed_config(case)
     verify_entry(initial, config)
@@ -1353,10 +1428,12 @@ def exercise(game, case, initial):
     reward_fault = fault["id"] if reward and fault and fault["at"] == "claim-reward" else None
     acceptance = case["steps"] == ["start"]
     acceptance_fault = fault["id"] if acceptance and fault and fault["at"] == "start" else None
+    gawain = case["steps"] == ["gawain"]
+    gawain_fault = fault["id"] if gawain and fault and fault["at"] == "gawain" else None
     scenario = "decline" if case["id"] == "declined-morgan-retry" else fight_fault
     if fault and not (empty_bank or landing_fault or mordred_fault or fight_fault or exit_fault
                       or return_fault or catherby_fault or candle_fault or excalibur_fault or jeweller_fault
-                      or thrantax_fault or crystal_fault or reward_fault or acceptance_fault):
+                      or thrantax_fault or crystal_fault or reward_fault or acceptance_fault or gawain_fault):
         raise RuntimeError(f"Fixture {case['id']} requires the planned {fault['id']} runtime stimulus")
     if empty_bank:
         require(not any(config.get(key) for key in ("bank", "inventory", "equipment", "coins")),
@@ -1398,6 +1475,10 @@ def exercise(game, case, initial):
         start_vars = saved_vars(game.directory / "initial.sav")
         require(start_vars.get(ARTHUR, 0) == start_vars.get(COMPONENTS, 0) == start_vars.get(GRAIL, 0) == 0,
                 "Acceptance must start with an untouched journal and component flags")
+    if gawain:
+        start_vars = saved_vars(game.directory / "initial.sav")
+        require(start_vars.get(ARTHUR, 0) == 1 and start_vars.get(COMPONENTS, 0) == start_vars.get(GRAIL, 0) == 0,
+                "Gawain must start with King Arthur's accepted quest and clean component flags")
 
     last = case["steps"][-1]
     terminal = last in FINAL_STEPS
@@ -1450,6 +1531,9 @@ def exercise(game, case, initial):
     if acceptance_fault in START_STIMULI:
         preload.append(PROJECT / "start-faults.ts")
         env["RS_MERLINS_START_FAULT"] = acceptance_fault
+    if gawain_fault in GAWAIN_STIMULI:
+        preload.append(PROJECT / "gawain-faults.ts")
+        env["RS_MERLINS_GAWAIN_FAULT"] = gawain_fault
     controller = game.start_script(MANIFEST["script"], preload=preload, env=env)
     code = controller.wait(timeout=1800)
     if fight and case["outcome"] == "block":
@@ -1575,6 +1659,12 @@ def exercise(game, case, initial):
         result["restartWorldAtCheckpoint"] = True
         if acceptance_fault:
             result["faults"] = {acceptance_fault: proof}
+    if gawain:
+        proof = verify_gawain(audit, initial, live, gawain_fault)
+        result["gawainInquiry"] = proof
+        result["restartWorldAtCheckpoint"] = True
+        if gawain_fault:
+            result["faults"] = {gawain_fault: proof}
     if last in ("reach-mordred", "spare-mordred") and live["player"]["combat"]["inCombat"]:
         # The game can keep logout locked after the final combat action.
         checkpoint_tile = tile(live)
@@ -1706,5 +1796,12 @@ def verify_reload(game, case, live, reloaded):
                 "The acceptance reload changed position, component flags or interface state")
         require(variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0),
                 "Acceptance changed the saved crate destination")
+        checkpoint["grailStage"] = variables.get(GRAIL, 0)
+    if last == "gawain":
+        require(tile(live) == tile(reloaded) and bits == config["varps"].get(str(COMPONENTS), 0) and
+                reloaded["modalInterface"] == -1 and not reloaded["dialog"]["isOpen"],
+                "Gawain reload changed position, component flags, or interface state")
+        require(variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0),
+                "Gawain changed the saved crate destination")
         checkpoint["grailStage"] = variables.get(GRAIL, 0)
     return {"saved-checkpoint": checkpoint}
