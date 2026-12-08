@@ -17,6 +17,15 @@ const keepStairs = [
     { plane: 0, tile: [2769, 3404], approach: [2769, 3403], landing: [2769, 3407] },
     { plane: 1, tile: [2769, 3398], approach: [2769, 3397], landing: [2769, 3401] },
 ] as const;
+const keepDescent = [
+    { id: 1723, option: 'Climb-down', plane: 2, tile: [2769, 3399], approach: [2769, 3401], landing: [2769, 3397], landingPlane: 1 },
+    { id: 1723, option: 'Climb-down', plane: 1, tile: [2769, 3405], approach: [2769, 3407], landing: [2769, 3403], landingPlane: 0 },
+] as const;
+const keepDoor = [
+    { id: 71, option: 'Open', plane: 0, tile: [2763, 3402], approach: [2764, 3402], landing: [2763, 3402], landingPlane: 0 },
+    { id: 72, option: 'Open', plane: 0, tile: [2763, 3401], approach: [2764, 3401], landing: [2763, 3401], landingPlane: 0 },
+] as const;
+type KeepExitTransition = (typeof keepDescent)[number] | (typeof keepDoor)[number];
 const mordredRoom = [2769, 3403] as const;
 const mordredId = 247;
 const morganId = 248;
@@ -65,6 +74,7 @@ function inKeep(state: BotWorldState | null | undefined) {
     return rooms || entry;
 }
 
+const outsideKeepDoor = (state: BotWorldState | null | undefined) => keepDoor.some(door => atTile(state, door.landing));
 const insideCrate = (state: BotWorldState | null | undefined) => atTile(state, crateInterior);
 const leftCrate = (state: BotWorldState | null | undefined) => atTile(state, keepLanding) || atTile(state, catherbyLanding);
 function boardingNarration(state: BotWorldState | null | undefined) {
@@ -344,6 +354,67 @@ async function spareMordred(ctx: QuestContext) {
     throw new Error("Morgan's rescue instructions did not advance Merlin's Crystal.");
 }
 
+async function crossKeepExit(ctx: QuestContext, transitions: readonly KeepExitTransition[]) {
+    const { sdk } = ctx;
+    const arrived = (state: BotWorldState | null | undefined) =>
+        transitions.some(hop => atTile(state, hop.landing, hop.landingPlane));
+    for (let attempt = 1; attempt <= 4; attempt++) {
+        const hop = transitions[(attempt - 1) % transitions.length];
+        const initial = await sdk.waitForTicks(1);
+        if (arrived(initial)) return initial;
+        try {
+            const atApproach = (state: BotWorldState | null | undefined) => atTile(state, hop.approach, hop.plane);
+            if (!atApproach(initial)) {
+                if (hop.plane === 0) {
+                    // The door-aware walker can open the exit while approaching it.
+                    const movement = await sdk.sendWalk(hop.approach[0], hop.approach[1]);
+                    if (!movement.success) throw new Error(movement.message);
+                    await sdk.waitForCondition(state => atApproach(state) || arrived(state), 6_000, { expectedTimeout: true });
+                } else {
+                    await walk(ctx, hop.approach[0], hop.approach[1], 0);
+                }
+            }
+            const ready = await sdk.waitForTicks(1);
+            if (arrived(ready)) return ready;
+            const loc = await toolkitLoc(ctx, hop.tile[0], hop.tile[1], [hop.id]);
+            const option = loc.optionsWithIndex.find(entry => entry.text.toLowerCase() === hop.option.toLowerCase());
+            if (!option) throw new Error(`The Keep location does not offer ${hop.option}.`);
+            const before = sdk.getState();
+            if (before && arrived(before)) return before;
+            if (!atApproach(before) || before?.player?.isDead) {
+                throw new Error(`The player did not reach the inside approach for ${hop.option}.`);
+            }
+            const action = await sdk.sendInteractLoc(loc.x, loc.z, loc.id, option.opIndex);
+            if (!action.success) throw new Error(action.message);
+            return await sdk.waitForCondition(arrived, 4_000, { expectedTimeout: true });
+        } catch (error) {
+            throwIfExecutionAborted();
+            const fresh = await sdk.waitForTicks(1);
+            if (arrived(fresh)) return fresh;
+            if (attempt === 4 || fresh.player?.level !== hop.plane || fresh.player.isDead) throw error;
+            auditEvent('setback', 'merlins-crystal-keep-exit-retry', {
+                id: hop.id, attempt, message: String(error), state: auditState(fresh),
+            });
+        }
+    }
+    throw new Error("The Keep exit did not produce the expected landing.");
+}
+
+async function leaveKeepDoor(ctx: QuestContext) {
+    const { sdk } = ctx;
+    questPhase('merlins-crystal-leave-keep-door', "Leaving the Keep by its west door");
+    let state = sdk.getState()!;
+    if (outsideKeepDoor(state)) return state;
+    for (const stairs of keepDescent) {
+        if (state.player?.level !== stairs.plane) continue;
+        state = await crossKeepExit(ctx, [stairs]);
+        auditEvent('milestone', 'merlins-crystal-keep-stairs-descended', {
+            fromPlane: stairs.plane, id: stairs.id, state: auditState(state),
+        });
+    }
+    return crossKeepExit(ctx, keepDoor);
+}
+
 const run = await runScript(async ctx => {
     const { bot, sdk } = ctx;
     await sdk.waitForReady();
@@ -382,9 +453,14 @@ const run = await runScript(async ctx => {
     }
     if (current === 3) {
         const spared = await spareMordred(ctx);
-        handoff(spared, 'spare-mordred', 4);
+        current = 4;
+        handoff(spared, 'spare-mordred', current);
     }
-    throw new Error("Merlin's Crystal is implemented through Morgan Le Faye's rescue instructions.");
+    if (current === 4 && (inKeep(sdk.getState()) || outsideKeepDoor(sdk.getState()))) {
+        const outside = await leaveKeepDoor(ctx);
+        handoff(outside, 'leave-keep-door', current);
+    }
+    throw new Error("Merlin's Crystal is implemented through the Keep door exit.");
 }, { printState: false, timeout: 20 * 60_000 });
 
 if (!run.success) {

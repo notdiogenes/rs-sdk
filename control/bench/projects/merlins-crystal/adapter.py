@@ -27,6 +27,12 @@ KEEP_DESTINATION, CATHERBY_DESTINATION = 45518153, 45911409
 MORDRED_ROOM = (2769, 3403, 2)
 KEEP_STAIR_TILES = ((2769, 3404), (2769, 3398))
 KEEP_STAIR_LANDINGS = ((2769, 3407, 1), (2769, 3401, 2))
+KEEP_DESCENT = {
+    2: ((2769, 3399), (2769, 3401, 2), (2769, 3397, 1)),
+    1: ((2769, 3405), (2769, 3407, 1), (2769, 3403, 0)),
+}
+KEEP_DOOR = {71: ((2764, 3402, 0), (2763, 3402, 0)), 72: ((2764, 3401, 0), (2763, 3401, 0))}
+KEEP_EXIT_TILES = {outside for _, outside in KEEP_DOOR.values()}
 COMBAT_LOGOUT_TICKS = 16
 LANDING_STIMULI = {
     "N01": ["wall-rejected"],
@@ -52,6 +58,14 @@ FIGHT_STIMULI = {
     "decline": ["spared-without-instructions"],
     "A01": ["attack-acknowledged-without-effect", "attack-rejected"],
     "R01": ["journal-before-acknowledgment"],
+    "R02": ["state-released", "state-released"],
+}
+EXIT_STIMULI = {
+    "N01": ["door-rejected"],
+    "N02": ["door-acknowledged-without-effect"],
+    "T01": ["door-hidden"],
+    "A01": ["door-acknowledged-without-effect", "door-rejected"],
+    "R01": ["landing-before-acknowledgment"],
     "R02": ["state-released", "state-released"],
 }
 MORDRED_BLOCK = "merlins-crystal-combat-loadout"
@@ -372,6 +386,60 @@ def verify_mordred_fight(events, initial, live, scenario):
     return proof
 
 
+def verify_keep_exit(events, initial, live, fault):
+    handoffs = [e for e in events if e["name"] == "merlins-crystal-handoff"]
+    require([e["step"] for e in handoffs] == ["leave-keep-door"], "Expected only the Keep door exit handoff")
+    destination = tile(live)
+    require(destination in KEEP_EXIT_TILES and audit_tile(handoffs[0]["evidence"]["state"]) == destination,
+            "Expected an observed landing outside the west door")
+    require(not live["dialog"]["isOpen"] and live["modalInterface"] == -1, "An interface remains open")
+    require(not live["player"]["isDead"] and live["player"]["respawnCount"] == initial["player"]["respawnCount"],
+            "The player died during the Keep exit")
+    require(live["questPoints"] == initial["questPoints"], "The Keep exit changed quest points")
+    for key in ("inventory", "equipment"):
+        require(item_counts(live[key]) == item_counts(initial[key]), f"The Keep exit changed {key}")
+
+    planes = list(range(tile(initial)[2], 0, -1))
+    descents = [e for e in events if e["name"] == "merlins-crystal-keep-stairs-descended"]
+    require([(e["fromPlane"], e["id"], audit_tile(e["state"])) for e in descents] ==
+            [(plane, 1723, KEEP_DESCENT[plane][2]) for plane in planes], "Staircase landings were skipped or repeated")
+    actions = [e for e in events if e["kind"] == "action" and e["outcome"] == "dispatched"]
+    require(not any(e["name"] in ("interactNpc", "attackNpc", "castSpellOnNpc") for e in actions),
+            "The controller interacted with an NPC during the exit")
+    interactions = [e for e in actions if e["name"] == "interactLoc"]
+    door = next(id for id, (_, outside) in KEEP_DOOR.items() if outside == destination)
+    expected = [(1723, *KEEP_DESCENT[plane][0], 1, KEEP_DESCENT[plane][1]) for plane in planes]
+    if tile(initial) in KEEP_EXIT_TILES:
+        require(tile(initial) == destination and not any(e["name"] == "walkTo" for e in actions),
+                "The outside restart moved away from its saved tile")
+    else:
+        expected.append((door, *destination[:2], 1, KEEP_DOOR[door][0]))
+    dispatches = [(e["parameters"]["locId"], e["parameters"]["x"], e["parameters"]["z"],
+                   e["parameters"]["optionIndex"], audit_tile(e["before"])) for e in interactions]
+    require(dispatches == expected, "A wrong, outside, or duplicate staircase or door interaction was dispatched")
+
+    proof = {"landing": destination, "descents": [audit_tile(e["state"]) for e in descents], "dispatches": dispatches}
+    if fault == "Q01":
+        require(events[-1] == handoffs[0], "The controller continued after the first verified exit")
+        proof["cutAtTick"] = handoffs[0]["tick"]
+    elif fault:
+        stimuli = [e for e in events if e["name"] == "merlins-crystal-keep-exit-stimulus" and e["scenario"] == fault]
+        require([e["effect"] for e in stimuli] == EXIT_STIMULI[fault], f"Missing or unexpected {fault} exit stimulus")
+        if fault in ("N01", "N02", "T01"):
+            require(audit_tile(stimuli[0]["before"]) == KEEP_DOOR[71][0] and door == 72,
+                    "The controller did not recover on the other door leaf")
+        if fault == "R01":
+            require(audit_tile(stimuli[0]["landed"]) == destination, "The exit did not land before the response was withheld")
+        if fault == "R02":
+            require([e["phase"] for e in stimuli] == ["before-door", "after-door"], "The fixture missed a door timing cut")
+            require(all(e["heldFrames"] > 0 and e["toTick"] > e["fromTick"] for e in stimuli),
+                    "World state did not advance during the freeze")
+            require([audit_tile(e["state"]) for e in stimuli] == [KEEP_DOOR[door][0], destination],
+                    "The frozen state resumed on an unexpected tile")
+        proof["stimuli"] = stimuli
+    return proof
+
+
 def exercise(game, case, initial):
     config = seed_config(case)
     verify_entry(initial, config)
@@ -383,8 +451,10 @@ def exercise(game, case, initial):
     mordred_fault = fault["id"] if mordred and fault and fault["at"] == "reach-mordred" else None
     fight = case["steps"] == ["spare-mordred"]
     fight_fault = fault["id"] if fight and fault and fault["at"] == "spare-mordred" else None
+    keep_exit = case["steps"] == ["leave-keep-door"]
+    exit_fault = fault["id"] if keep_exit and fault and fault["at"] == "leave-keep-door" else None
     scenario = "decline" if case["id"] == "declined-morgan-retry" else fight_fault
-    if fault and not empty_bank and not landing_fault and not mordred_fault and not fight_fault:
+    if fault and not (empty_bank or landing_fault or mordred_fault or fight_fault or exit_fault):
         raise RuntimeError(f"Fixture {case['id']} requires the planned {fault['id']} runtime stimulus")
     if empty_bank:
         require(not any(config.get(key) for key in ("bank", "inventory", "equipment", "coins")),
@@ -410,6 +480,9 @@ def exercise(game, case, initial):
     if scenario in FIGHT_STIMULI:
         preload.append(PROJECT / "fight-faults.ts")
         env["RS_MERLINS_FIGHT_FAULT"] = scenario
+    if exit_fault in EXIT_STIMULI:
+        preload.append(PROJECT / "exit-faults.ts")
+        env["RS_MERLINS_EXIT_FAULT"] = exit_fault
     controller = game.start_script(MANIFEST["script"], preload=preload, env=env)
     code = controller.wait(timeout=1800)
     if fight and case["outcome"] == "block":
@@ -461,6 +534,12 @@ def exercise(game, case, initial):
         proof = verify_mordred_fight(audit, initial, live, scenario)
         if fight_fault:
             result["faults"] = {fight_fault: proof}
+    if keep_exit:
+        proof = verify_keep_exit(audit, initial, live, exit_fault)
+        result["keepExit"] = proof
+        result["restartWorldAtCheckpoint"] = True
+        if exit_fault:
+            result["faults"] = {exit_fault: proof}
     if last in ("reach-mordred", "spare-mordred") and live["player"]["combat"]["inCombat"]:
         # The game can keep logout locked after the final combat action.
         checkpoint_tile = tile(live)
@@ -535,5 +614,11 @@ def verify_reload(game, case, live, reloaded):
         require(in_mordred_room(reloaded) and tile(live) == tile(reloaded), "The save changed rooms after Mordred's fight")
         require(variables.get(CRATE_DESTINATION) == KEEP_DESTINATION, "Mordred's fight changed the saved crate destination")
         require(bits == config["varps"].get(str(COMPONENTS), 0), "Mordred's fight changed other quest component flags")
+        checkpoint["crateDestination"] = KEEP_DESTINATION
+    if last == "leave-keep-door":
+        require(tile(live) == tile(reloaded) and tile(reloaded) in KEEP_EXIT_TILES,
+                "The exact outside tile was not preserved across reload")
+        require(variables.get(CRATE_DESTINATION) == KEEP_DESTINATION, "The exit changed the saved crate destination")
+        require(bits == config["varps"].get(str(COMPONENTS), 0), "The exit changed other quest component flags")
         checkpoint["crateDestination"] = KEEP_DESTINATION
     return {"saved-checkpoint": checkpoint}

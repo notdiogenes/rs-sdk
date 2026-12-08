@@ -1129,7 +1129,8 @@
       },
       "varps": {
         "14": 4,
-        "15": 0
+        "15": 0,
+        "16": 45518153
       },
       "skills": {
         "attack": 45,
@@ -2034,7 +2035,8 @@
     "boundary.ts",
     "landing-faults.ts",
     "mordred-faults.ts",
-    "fight-faults.ts"
+    "fight-faults.ts",
+    "exit-faults.ts"
   ],
   "faultRecipes": {
     "H01": {
@@ -2625,8 +2627,17 @@
           "fixture": {"start": "leave-keep-door", "route": "leave-keep-door"},
           "scenarios": [], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
+        { "id": "restart-exit-middle-floor", "outcome": "pass",
+          "fixture": {"start": "leave-keep-door", "save": {"position": {"x": 2769, "z": 3407, "level": 1}}, "route": "leave-keep-door"},
+          "scenarios": [], "checks": ["handoff-1"], "reloadChecks": ["saved-checkpoint"] },
+        { "id": "restart-exit-ground-floor", "outcome": "pass",
+          "fixture": {"start": "leave-keep-door", "save": {"position": {"x": 2768, "z": 3403, "level": 0}}, "route": "leave-keep-door"},
+          "scenarios": [], "checks": ["handoff-1"], "reloadChecks": ["saved-checkpoint"] },
+        { "id": "restart-outside-keep", "outcome": "pass",
+          "fixture": {"start": "leave-keep-door", "save": {"position": {"x": 2763, "z": 3402, "level": 0}}, "route": "leave-keep-door"},
+          "scenarios": [], "checks": ["handoff-1"], "reloadChecks": ["saved-checkpoint"] },
         { "id": "n01-leave-keep-door", "outcome": "pass",
-          "fixture": {"start": "leave-keep-door", "fault": {"id": "N01", "at": "leave-keep-door"}, "route": "leave-keep-door"},
+          "fixture": {"start": "leave-keep-door", "save": {"position": {"x": 2765, "z": 3401, "level": 0}}, "fault": {"id": "N01", "at": "leave-keep-door"}, "route": "leave-keep-door"},
           "scenarios": ["N01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "n02-leave-keep-door", "outcome": "pass",

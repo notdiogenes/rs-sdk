@@ -81,6 +81,7 @@ class LocalGame:
         self.bot_env = directory / "bot.env"
         self.processes = []
         self.scripts = []
+        self.engine_process = None
         self.lite = None
         self.task_env = {
             "BOT_USERNAME": account,
@@ -101,6 +102,17 @@ class LocalGame:
         self.processes.append(process)
         return process
 
+    def _start_engine(self, log):
+        self.engine_process = self._spawn([self.bun, "src/app.ts"], self.engine / "server/engine", {
+            "NODE_PORT": str(self.engine_port), "WEB_PORT": str(self.web_port),
+            "WEB_MANAGEMENT_PORT": str(self.management_port), "HISCORES_WEB_PORT": str(self.hiscores_port),
+            "NODE_PROFILE": self.profile, "NODE_TICKRATE": str(TICK_MS), "NODE_MEMBERS": "true",
+            "NODE_RATELIMIT_DEVICE_LOGIN": "20", "LOGIN_SERVER": "false", "WEB_TRANSPORT_WORKER": "false",
+            "BUILD_VERIFY": "false", "BUILD_LIVE_RELOAD": "false",
+            "GE_DATABASE": str(self.directory / "market.sqlite"),
+        }, log)
+        return self.engine_process
+
     @contextmanager
     def started(self, config):
         ports = (self.engine_port, self.web_port, self.management_port, self.hiscores_port, self.gateway_port)
@@ -117,14 +129,7 @@ class LocalGame:
                                 self.directory / "seed-config.json"], self.candidate, {}, "seed.log")
             require(seed.wait(timeout=30) == 0, "Save generation failed; see seed.log")
             shutil.copyfile(self.save, self.directory / "initial.sav")
-            engine = self._spawn([self.bun, "src/app.ts"], self.engine / "server/engine", {
-                "NODE_PORT": str(self.engine_port), "WEB_PORT": str(self.web_port),
-                "WEB_MANAGEMENT_PORT": str(self.management_port), "HISCORES_WEB_PORT": str(self.hiscores_port),
-                "NODE_PROFILE": self.profile, "NODE_TICKRATE": str(TICK_MS), "NODE_MEMBERS": "true",
-                "NODE_RATELIMIT_DEVICE_LOGIN": "20", "LOGIN_SERVER": "false", "WEB_TRANSPORT_WORKER": "false",
-                "BUILD_VERIFY": "false", "BUILD_LIVE_RELOAD": "false",
-                "GE_DATABASE": str(self.directory / "market.sqlite"),
-            }, "engine.log")
+            engine = self._start_engine("engine.log")
             gateway = self._spawn([self.bun, "run", "gateway.ts"], self.engine / "server/gateway", {
                 "AGENT_PORT": str(self.gateway_port), "GATEWAY_HOSTNAME": "127.0.0.1", "LOGIN_SERVER": "false",
             }, "gateway.log")
@@ -179,10 +184,20 @@ class LocalGame:
         self.scripts.append(((self.candidate / script).resolve(), process, log))
         return process
 
-    def reload(self):
-        # A successful logout persists the save before the Lite client disconnects.
-        require(self.start_script(TOOLS / "logout.ts", (self.candidate,), log="logout.log").wait(timeout=30) == 0,
-                "Checkpoint logout failed; see logout.log")
-        self.lite.wait(timeout=30)
+    def reload(self, *, restart_world=False):
+        if restart_world:
+            # Graceful shutdown persists the real player even when combat holds the logout button.
+            self.engine_process.terminate()
+            require(self.engine_process.wait(timeout=30) == 0, "Checkpoint world shutdown failed; see engine.log")
+            stop(self.lite)
+        else:
+            require(self.start_script(TOOLS / "logout.ts", (self.candidate,), log="logout.log").wait(timeout=30) == 0,
+                    "Checkpoint logout failed; see logout.log")
+            self.lite.wait(timeout=30)
         shutil.copyfile(self.save, self.directory / "checkpoint.sav")
+        if restart_world:
+            engine = self._start_engine("reload-engine.log")
+            version = wait_for(lambda: read_json(f"http://127.0.0.1:{self.web_port}/api/version"),
+                               (engine,), 60, "Checkpoint world restart failed; see reload-engine.log")
+            require(version == self.version, "Game revision changed during checkpoint reload")
         return self.attach("reload-lite.log")

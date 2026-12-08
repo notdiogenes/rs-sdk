@@ -78,7 +78,7 @@ def run_fixture(args, spec, case, case_num, adapter, metadata, bun):
             live = game.state()
             require(live and live.get("inGame"), "Client left before the live checkpoint was recorded")
             receipt["final"] = snapshot(live)
-            reloaded = game.reload()
+            reloaded = game.reload(restart_world=result.get("restartWorldAtCheckpoint", False))
             receipt["reloaded"] = snapshot(reloaded)
             reload_evidence = adapter.verify_reload(game, case, live, reloaded)
             receipt["reloadChecks"] = reload_evidence
