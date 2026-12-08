@@ -61,8 +61,10 @@ test('Regicide packing banks clutter and verifies the transfer while keeping the
         },
     } as unknown as QuestContext;
 
+    expect(await packRegicideJourney(ctx, 1)).toEqual([{ id: 1925, count: 1 }]);
+    expect(carried).toHaveLength(27);
     expect(await packRegicideJourney(ctx)).toEqual([
-        { id: 946, count: 1 }, { id: 1515, count: 1 }, { id: 1925, count: 1 }, { id: 995, count: 405 },
+        { id: 946, count: 1 }, { id: 1515, count: 1 }, { id: 995, count: 405 },
     ]);
     expect(carried).toEqual(travelKit);
     expect(bank.get(995)).toBe(427);
@@ -78,7 +80,7 @@ test('the bank access check distinguishes the enclosed booth tile from the publi
     expect(() => requireArdougneBankAccess(ctx)).not.toThrow();
 });
 
-test('Regicide resumes the courier wait once after game ticks advance', async () => {
+test('Regicide resumes the courier wait after fresh ticks with a bounded recovery budget', async () => {
     const stalled = new Error('waitForTicks(5) safety timeout - no state updates received');
     const courierWaits: number[] = [];
     let state = {
@@ -93,7 +95,7 @@ test('Regicide resumes the courier wait once after game ticks advance', async ()
             getSkill: () => ({ baseLevel: 60 }),
             getInventory: () => [],
             waitForCondition: async (ready: (candidate: typeof state) => boolean) => {
-                if (!ready(state)) state = { ...state, tick: 41 };
+                if (!ready(state)) state = { ...state, tick: state.tick + 1 };
                 expect(ready(state)).toBe(true);
                 return state;
             },
@@ -103,15 +105,41 @@ test('Regicide resumes the courier wait once after game ticks advance', async ()
                     throw stalled;
                 }
                 expect(ticks).toBe(1);
-                expect(state.tick).toBe(41);
-                state = { ...state, tick: 42 };
+                expect(state.tick).toBe(courierWaits.at(-1)! + 1);
+                state = { ...state, tick: state.tick + 1 };
                 return state;
             },
         },
     } as unknown as QuestContext;
 
     await expect(runRegicide(ctx)).rejects.toBe(stalled);
-    expect(courierWaits).toEqual([40, 42]);
+    expect(courierWaits).toEqual([40, 42, 44, 46]);
+});
+
+test('the courier checkpoint requires the message even after the journal advances', async () => {
+    const state = {
+        tick: 40, inGame: true,
+        player: { worldX: 2615, worldZ: 3332, level: 0, lifeId: 1 },
+        questJournal: { [journal]: 'not-started', 9927: 'complete' },
+    };
+    const ctx = { sdk: {
+        getState: () => state,
+        getDialog: () => null,
+        getSkill: () => ({ baseLevel: 60 }),
+        getInventory: () => [],
+        async waitForCondition(ready: (candidate: typeof state) => boolean) {
+            if (ready(state)) return state;
+            throw new Error('Observation timed out');
+        },
+        async waitForTicks(ticks: number) {
+            expect(ticks).toBe(5);
+            state.tick += ticks;
+            state.questJournal[journal] = 'in-progress';
+            return state;
+        },
+    } } as unknown as QuestContext;
+
+    await expect(runRegicide(ctx)).rejects.toThrow('message was not observed in the backpack');
 });
 
 test('Regicide closes the previous task’s bow menu before waiting for the courier', async () => {

@@ -45,17 +45,17 @@ function surfaceKeep(ctx: QuestContext, travelKit: boolean) {
     return protectedItems.length ? new RegExp(protectedItems.map(item => itemNamed(item.name).source).join('|'), 'i') : undefined;
 }
 
-export async function packRegicideJourney(ctx: QuestContext) {
+export async function packRegicideJourney(ctx: QuestContext, freeSlots = 4) {
     const { bot, sdk } = ctx;
     const banked: { id: number; count: number }[] = [];
-    if (sdk.getInventory().length <= 24) return banked;
+    if (28 - sdk.getInventory().length >= freeSlots) return banked;
     requireArdougneBankAccess(ctx);
     await openNearestQuestBank(ctx);
     try {
         await sdk.waitForTicks(2);
         const before = sdk.getInventory();
         const bankBefore = new Map(sdk.getBankItems().map(item => [item.id, item.count]));
-        await makeQuestBankSpace(ctx, 4, surfaceKeep(ctx, true), undefined, item => item.id === kit.coins ||
+        await makeQuestBankSpace(ctx, freeSlots, surfaceKeep(ctx, true), undefined, item => item.id === kit.coins ||
             (food.test(item.name) && sdk.getInventory().filter(entry => food.test(entry.name)).length > 8));
         for (const id of new Set(before.map(item => item.id))) {
             const count = before.filter(item => item.id === id).reduce((total, item) => total + item.count, 0) - itemCount(ctx, id);

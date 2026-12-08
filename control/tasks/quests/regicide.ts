@@ -1,4 +1,5 @@
 import { auditEvent } from '../../../sdk/audit-trace';
+import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { questSkill, withQuestProtection } from './quest-combat';
 import {
     act, campGate, catapult, enterIsafdar, enterThroughArandar, feedbackAfter, forestWalk, inForestPit, itemCount,
@@ -6,7 +7,7 @@ import {
 } from './regicide-route';
 import {
     assembleBarrel, collectForestMaterials, distilTar, hasDistillate, hasLime, hasSulphur, items,
-    pickupRegicideItem, prepareCrafting, prepareJourney, prepareLime, weaveCloth,
+    packRegicideJourney, pickupRegicideItem, prepareCrafting, prepareJourney, prepareLime, weaveCloth,
 } from './regicide-supplies';
 import { changeFloor, continueDialog, journalText, prepareQuestStep, readQuest, travel, waitForQuestJournal, walk, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitFight } from './toolkit-quest';
@@ -94,7 +95,7 @@ async function lathas(ctx: QuestContext) {
 
 async function waitForCourier(ctx: QuestContext) {
     phase(ctx, 'courier', 'Waiting for King Lathas’s courier');
-    await prepareQuestStep(ctx, { bank: [2615, 3332], slots: 1 });
+    await packRegicideJourney(ctx, 1);
     const life = position(ctx).lifeId;
     while (readQuest(ctx, journal) === 'not-started') {
         requireEffect(position(ctx).lifeId === life, 'The player died while waiting for the Regicide courier.');
@@ -102,6 +103,21 @@ async function waitForCourier(ctx: QuestContext) {
         else await ctx.sdk.waitForTicks(5);
     }
     if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx, [], 40);
+    requireEffect(await waitForEffect(ctx, () => !!held(ctx, items.summons)),
+        'The courier updated the journal, but the King’s message was not observed in the backpack.');
+}
+
+async function confirmCourier(ctx: QuestContext) {
+    try {
+        return await confirm(ctx, Stage.Summoned);
+    } catch (error) {
+        throwIfExecutionAborted();
+        if (readQuest(ctx, journal) !== 'in-progress' || !held(ctx, items.summons)) throw error;
+        auditEvent('setback', 'regicide-courier-journal-retry', {
+            tick: ctx.sdk.getState()?.tick, reason: error instanceof Error ? error.message : String(error),
+        });
+        return confirm(ctx, Stage.Summoned);
+    }
 }
 
 async function reachForest(ctx: QuestContext, current: Stage) {
@@ -395,7 +411,7 @@ async function regicide(ctx: QuestContext) {
         switch (current) {
             case Stage.WaitingForCourier:
                 await waitForCourier(ctx);
-                current = await confirm(ctx, Stage.Summoned);
+                current = await confirmCourier(ctx);
                 break;
             case Stage.Summoned:
                 phase(ctx, 'commission', 'Receiving King Lathas’s commission');
@@ -464,25 +480,28 @@ async function regicide(ctx: QuestContext) {
 }
 
 export async function runRegicide(ctx: QuestContext) {
-    try {
-        await regicide(ctx);
-    } catch (error) {
-        if (!(error instanceof Error) ||
-            !/^waitForTicks\(\d+\) safety timeout - no state updates received$|: no fresh world state$/.test(error.message)) {
-            throw error;
+    for (let recoveries = 0; ; recoveries++) {
+        try {
+            await regicide(ctx);
+            return;
+        } catch (error) {
+            throwIfExecutionAborted();
+            const recoveryLimit = readQuest(ctx, journal) === 'not-started' ? 3 : 1;
+            if (recoveries >= recoveryLimit || !(error instanceof Error) ||
+                !/^waitForTicks\(\d+\) safety timeout - no state updates received$|: no fresh world state$/.test(error.message)) {
+                throw error;
+            }
+
+            const { sdk } = ctx;
+            const stalledTick = sdk.getState()?.tick;
+            phase(ctx, 'state-recovery', 'Waiting for fresh game state before resuming Regicide', {
+                stalledTick, error: error.message,
+            });
+            const fresh = await sdk.waitForCondition(s => s.inGame && !!s.player && s.tick !== stalledTick, 30_000);
+            const advancing = await sdk.waitForTicks(1);
+            auditEvent('check', 'regicide-state-recovered', { stalledTick, firstTick: fresh.tick, tick: advancing.tick });
+            // Re-read the journal and inventory before dispatching another quest action.
         }
-
-        const { sdk } = ctx;
-        const stalledTick = sdk.getState()?.tick;
-        phase(ctx, 'state-recovery', 'Waiting for fresh game state before resuming Regicide', {
-            stalledTick, error: error.message,
-        });
-        const fresh = await sdk.waitForCondition(s => s.inGame && !!s.player && s.tick !== stalledTick, 30_000);
-        const advancing = await sdk.waitForTicks(1);
-        auditEvent('check', 'regicide-state-recovered', { stalledTick, firstTick: fresh.tick, tick: advancing.tick });
-
-        // Re-read the journal and inventory before dispatching another quest action.
-        await regicide(ctx);
     }
 }
 
