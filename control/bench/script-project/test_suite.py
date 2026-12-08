@@ -2,9 +2,31 @@ import copy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
+from local_game import LocalGame
 from main import verify_outcome
 from suite import bootstrap, cohort_layout, load, plan
+
+
+class LocalGameTest(unittest.TestCase):
+    def test_attachment_starts_from_the_new_client_tick(self):
+        directory = Path(".")
+        game = LocalGame(directory, directory, "bun", directory, world=1, account="fixture")
+
+        def frame(tick, age):
+            return {"state": {"tick": tick, "inGame": True, "player": {"worldX": 2653}}, "stateAge": age}
+
+        def poll(callback, *_):
+            self.assertIsNone(callback())
+            self.assertIsNone(callback())
+            return callback()
+
+        responses = [frame(512, 1200), frame(1, 20), frame(3, 20)]
+        with patch.object(game, "_spawn"), patch("local_game.wait_for", side_effect=poll), \
+                patch("local_game.read_json", side_effect=responses), \
+                patch("local_game.time.monotonic", side_effect=[10, 10.25, 10.5, 11.5]):
+            self.assertEqual(game.attach("reload-lite.log")["tick"], 3)
 
 
 def specification(kind):
