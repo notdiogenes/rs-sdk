@@ -56,6 +56,8 @@ These fixtures exercise the observed checkpoint or restart from a seeded save wi
 | `gawain` | `clean-mapped` | Pass | From `(2763, 3506, 0)`, one Talk-to opened the scene. The controller selected the inquiry and thank-you options, then closed the dialogue and read stage 2. | Journal 2 at `(2762, 3505, 0)` | 28.455 s | `c530451` · `273259575092900` | [Run record](../gawain-runs.json#L18166) |
 | `lancelot` | `clean-mapped` | Pass | Started at `(2759, 3515, 1)`. One Talk-to opened the briefing, and both route pages finished. | Journal 3 at `(2759, 3514, 1)` | 28.559 s | `8db5862` · `264777689794454` | [Run record](../lancelot-runs.json#L71) |
 | `lancelot` | `clean-alternate` | Pass | Started at `(2759, 3515, 0)`. The staircase landed at `(2750, 3513, 1)` before one Talk-to and the complete briefing. | Journal 3 at `(2758, 3515, 1)` | 40.813 s | `8db5862` · `245388950145827` | [Run record](../lancelot-runs.json#L1600) |
+| `board-outbound` | `clean-alternate` | Pass | Hide-in dispatched from `(2801, 3441, 0)` at tick 15. The controller stopped inside at tick 22. | Journal 3 at `(2778, 9839, 0)` | 22.852 s | `de51959` · `258442333363639` | [Run record](../board-outbound-runs.json#L3230) |
+| `board-outbound` | `clean-mapped` | Pass | Hide-in dispatched from `(2802, 3441, 0)` at tick 13. The controller stopped inside at tick 21. | Journal 3 at `(2778, 9839, 0)` | 22.008 s | `de51959` · `210236385361974` | [Run record](../board-outbound-runs.json#L5476) |
 
 ## Earlier attempts and replays
 
@@ -115,5 +117,7 @@ These fixtures exercise the observed checkpoint or restart from a seeded save wi
 | `gawain` | `clean-mapped` | Replay pass | Verified Gawain’s briefing and journal 2 reload. | Journal 2 at `(2766, 3508, 0)` | 26.865 s | `e4cad4b` · `159257409030606` | [Run record](../gawain-runs.json#L20099) |
 | `lancelot` | `clean-mapped` | Replay pass | Verified Lancelot’s briefing and journal 3 reload. | Journal 3 at `(2758, 3517, 1)` | 26.189 s | `530c0f5` · `182947714507951` | [Run record](../lancelot-runs.json#L16298) |
 | `lancelot` | `clean-alternate` | Replay pass | Verified Lancelot’s briefing and journal 3 reload. | Journal 3 at `(2760, 3516, 1)` | 36.722 s | `530c0f5` · `77678167160766` | [Run record](../lancelot-runs.json#L16591) |
+| `board-outbound` | `clean-mapped` | Replay pass | Reached and reloaded inside the outbound crate with the Catherby destination. | Journal 3 at `(2778, 9839, 0)` | 18.525 s | `0bf3ad9` · `235233145939271` | [Run record](../board-outbound-runs.json#L12535) |
+| `board-outbound` | `clean-alternate` | Replay pass | Reached and reloaded inside the outbound crate with the Catherby destination. | Journal 3 at `(2778, 9839, 0)` | 17.354 s | `0bf3ad9` · `45475818395677` | [Run record](../board-outbound-runs.json#L12834) |
 
 A dash in the reload or elapsed column indicates [information not in sources]. Use the linked record for campaign seeds and checksums.
