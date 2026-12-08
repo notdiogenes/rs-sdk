@@ -118,6 +118,7 @@ def bootstrap(spec, projects):
             "- [Contract, fixture inputs, and coverage](suite.json)\n"
             "- [Initial issue body and replay commands](ISSUE.md)\n"
             "- [Adapter, fault cases, and receipt contract](../../../../docs/agents/script-project.md)\n"
+            "- Publish one Markdown report per executed test under `test-reports/` and link it in the tracking issue.\n"
         )
         staging.rename(project)
     return project
@@ -132,21 +133,42 @@ def issue_body(spec):
     catalog = {step["id"]: step for step in spec["checkpoints"]}
     base = f"control/bench/projects/{spec['slug']}/suite.json"
     command = f"python3 control/bench/script-project/main.py"
-    rows = []
+    stage_heading = "Journal and scene stages" if spec["kind"] == "quest" else "Activity checkpoints"
+    grouped_rows = {
+        "Preparation and supply checkpoints": [],
+        stage_heading: [],
+        "Overlapping checkpoint pairs": [],
+        "Completion and rerun": [],
+    }
     for key, (steps, entry) in cohort_layout(spec).items():
         if key == "end-to-end":
-            kind, effects, passes = "lifecycle", spec["goal"], "Pending"
+            kind, effects, passes = "lifecycle", spec["goal"], "—"
         else:
             kind = catalog[key]["kind"] if key in catalog else "pair"
             effects = " → ".join(catalog[step]["effect"] for step in steps)
-            passes = "0/10"
-        rows.append(f"| `{key}` | {kind} | {cell(entry)} | {cell(effects)} | {passes} | 0 | 0 | Pending |")
+            passes = f"0/{GATE}"
+        heading = {
+            "prep": "Preparation and supply checkpoints",
+            "pair": "Overlapping checkpoint pairs",
+            "finish": "Completion and rerun",
+            "lifecycle": "Completion and rerun",
+        }.get(kind, stage_heading)
+        grouped_rows[heading].append(
+            f"| `{key}` | 🟡 Pending | {kind} | {cell(entry)} | {cell(effects)} | {passes} | 0 | 0 | — |"
+        )
+    table_header = (
+        "| Cohort | Status | Kind | Seeded entry | Required observations in order | Fresh passes | Expected blocks | Failures | Evidence |\n"
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"
+    )
+    tables = "\n\n".join(
+        f"### {heading}\n\n{table_header}\n" + "\n".join(rows) for heading, rows in grouped_rows.items() if rows
+    )
     source_links = "\n".join(f"- {source}" for source in spec["sources"])
     return f"""## Script goal
 
 {spec['goal']}
 
-Normal entry point: `{spec['script']}`
+Use the normal entry point at `{spec['script']}`.
 
 ## Context and sources
 
@@ -154,11 +176,16 @@ Normal entry point: `{spec['script']}`
 
 Replace this note with links pinned to the published suite, its development branch, and its local setup guide.
 
-## Checkpoints and pairs
+## Readiness
 
-| Cohort | Kind | Seeded entry | Required observations in order | Fresh passes | Expected blocks | Failures | Evidence |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-{chr(10).join(rows)}
+| Gate | Status | Evidence |
+| --- | --- | --- |
+| Local verification | 🟡 Pending | — |
+| Release verification | 🟡 Pending | — |
+
+**Status** · 🟢 Passed the applicable gate · 🟡 Pending, ready, running, or waiting · 🔴 Failed, reset, or blocked
+
+{tables}
 
 Run paired checkpoints after their individual cohorts pass on the same candidate. Record both handoffs under one controller invocation.
 
@@ -172,9 +199,17 @@ Use the applicability matrix in `suite.json` to track each shared scenario. Link
 {command} run {base} <cohort> /tmp/{spec['slug']}-bench --engine /path/to/packed-engine
 ```
 
+## Test reports
+
+Link one Markdown report per executed test under `test-reports/`, including the clean control. Add results from later checkpoints and pairs to the same report for that test. Link the run JSON for each result.
+
+| Test | Report |
+| --- | --- |
+| Clean control | 🟡 Pending |
+
 ## Evidence and readiness
 
-- [ ] Record the candidate commit, script and helper checksums, engine revision, and receipt links.
+- [ ] Record the candidate commit, script and helper checksums, engine revision, and receipt links. Update the reports for the tests that ran.
 - [ ] Verify all required individual cohorts and adjacent pairs with ten fresh accounts on one candidate. Record expected blocks separately.
 - [ ] Run the local `end-to-end` cohort and verify completion, clean stop or next work cycle, and safe rerun.
 - [ ] Record local readiness and the user-directed Fleet Desk or production verification separately.
