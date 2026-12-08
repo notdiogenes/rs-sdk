@@ -2045,7 +2045,8 @@
     "jeweller-faults.ts",
     "thrantax-faults.ts",
     "crystal-faults.ts",
-    "reward-faults.ts"
+    "reward-faults.ts",
+    "start-faults.ts"
   ],
   "faultRecipes": {
     "H01": {
@@ -2195,11 +2196,11 @@
           "reloadChecks": ["saved-checkpoint"],
           "dimensions": {"approach": ["mapped", "alternate"]} },
         { "id": "n01-start", "outcome": "pass",
-          "fixture": {"start": "start", "save": {"position": {"x": 2764, "z": 3514, "level": 0}}, "fault": {"id": "N01", "at": "start"}},
+          "fixture": {"start": "start", "save": {"position": {"x": 2764, "z": 3514, "level": 0}}, "fault": {"id": "N01", "at": "start", "stimulus": "Reject the first walk from the alternate court tile toward Arthur.", "expected": "Confirm a reachable ground-floor approach before accepting the quest."}},
           "scenarios": ["N01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "n02-start", "outcome": "pass",
-          "fixture": {"start": "start", "fault": {"id": "N02", "at": "start"}},
+          "fixture": {"start": "start", "save": {"position": {"x": 2764, "z": 3514, "level": 0}}, "fault": {"id": "N02", "at": "start", "stimulus": "Acknowledge the first approach walk without forwarding it.", "expected": "Read the unchanged tile, recover the approach, and verify only journal stage 1."}},
           "scenarios": ["N02"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "t01-start", "outcome": "pass",
@@ -2215,7 +2216,7 @@
           "scenarios": ["A01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "r01-start", "outcome": "pass",
-          "fixture": {"start": "start", "fault": {"id": "R01", "at": "start", "stimulus": "Commit the game effect and delay the success observation.", "expected": "Record the first durable effect, reconcile fresh state, and verify zero duplicate effects."}},
+          "fixture": {"start": "start", "fault": {"id": "R01", "at": "start", "stimulus": "Forward the Continue that starts the quest and withhold its result once journal progress appears.", "expected": "Finish the already-advanced conversation without selecting the offer again, and save journal stage 1."}},
           "scenarios": ["R01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "r02-start", "outcome": "pass",

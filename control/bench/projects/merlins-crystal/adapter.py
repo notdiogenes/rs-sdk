@@ -165,6 +165,17 @@ REWARD_STIMULI = {
     "R01": ["reward-before-acknowledgment"],
     "R02": ["state-released", "state-released"],
 }
+START_CHOICE = "I want to become a Knight of the Round Table!"
+START_APPROACHES = {(2764, 3515, 0), (2764, 3514, 0)}
+START_STIMULI = {
+    "N01": ["walk-rejected"],
+    "N02": ["walk-acknowledged-without-effect"],
+    "T01": ["arthur-hidden", "arthur-restored"],
+    "D01": ["state-released", "stale-accept-choice"],
+    "A01": ["accept-acknowledged-without-effect", "accept-rejected"],
+    "R01": ["journal-before-acknowledgment"],
+    "R02": ["state-released", "state-released"],
+}
 MORDRED_BLOCK = "merlins-crystal-combat-loadout"
 MORGAN_ASK = "Tell me how to untrap Merlin and I might."
 MORGAN_DONE = "OK I will go do all that."
@@ -1245,6 +1256,72 @@ def verify_reward(events, initial, live, case, fault):
     return proof
 
 
+def verify_start(events, initial, live, fault):
+    def named(name):
+        return [event for event in events if event["name"] == name]
+
+    marks = named("merlins-crystal-handoff")
+    require([event["step"] for event in marks] == ["prepare", "start"] and
+            [event["journalStage"] for event in marks] == [0, 1] and marks[-1] == events[-1],
+            "The acceptance fixture did not stop at its journal 1 handoff")
+    require(not any(event["kind"] == "action" for event in events[:events.index(marks[0])]),
+            "The stocked start fixture performed preparation actions")
+    require(live["questJournal"].get(JOURNAL) == "in-progress" and initial["questJournal"].get(JOURNAL) == "not-started" and
+            live["questPoints"] == initial["questPoints"] and live["player"]["lifeId"] == initial["player"]["lifeId"] and
+            not live["player"]["isDead"] and live["player"]["level"] == 0 and
+            live["questJournal"].get(GRAIL_JOURNAL) == initial["questJournal"].get(GRAIL_JOURNAL) == "not-started",
+            "Acceptance changed points, player life, floor or Holy Grail unexpectedly")
+    require(item_counts(live["inventory"]) == item_counts(initial["inventory"]) and
+            item_counts(live["equipment"]) == item_counts(initial["equipment"]) and live["modalInterface"] == -1 and
+            not live["dialog"]["isOpen"] and not live["dialog"]["isWaiting"], "The acceptance changed gear or left its UI open")
+    journals = named("quest-journal-read")
+    require(len(journals) == 1 and journals[0]["outcome"] == "complete" and journals[0]["component"] == 7368 and
+            "ask the other Knights" in journals[0]["tail"], "The normal controller did not read the stage 1 journal")
+    talks = named("talkToNpc")
+    require(len(talks) == 1 and talks[0]["target"]["id"] == 251 and talks[0]["outcome"] == "dispatched" and
+            audit_tile(talks[0]["before"]) in START_APPROACHES, "Expected one Talk-to on King Arthur from a verified approach")
+    choices = [event for event in named("clickDialogOption") if event["outcome"] == "dispatched"]
+    require([e["option"] for e in choices] == ["Click here to continue", START_CHOICE] + ["Click here to continue"] * 7 and
+            events.index(talks[0]) < events.index(choices[0]) < events.index(choices[-1]) <
+            events.index(journals[0]) < events.index(marks[-1]), "The acceptance clicked an unexpected option or left pages unfinished")
+    attempts = named("merlins-crystal-accept-page")
+    proof = {"talk": talks[0], "choices": choices, "attempts": attempts, "journalRead": journals[0],
+             "handoffTick": marks[-1]["tick"]}
+    if fault in START_STIMULI:
+        stimuli = named("merlins-crystal-start-stimulus")
+        require([event["effect"] for event in stimuli] == START_STIMULI[fault] and
+                all(event["scenario"] == fault for event in stimuli), f"Missing or unexpected {fault} acceptance stimulus")
+        proof["stimuli"] = stimuli
+        if fault in ("N01", "N02"):
+            require(audit_tile(stimuli[0]["before"]) == (2764, 3514, 0) and stimuli[0]["requestedTile"] == [2764, 3515] and
+                    stimuli[0]["before"]["tick"] < talks[0]["before"]["tick"], "The walk fixture did not exercise the direct court approach")
+            proof["walks"] = named("walkTo")
+            proof["approachRetries"] = named("merlins-crystal-arthur-retry")
+        if fault == "T01":
+            require(stimuli[0]["npcIndex"] == stimuli[1]["npcIndex"] == talks[0]["parameters"]["npcIndex"] and
+                    stimuli[0]["before"]["tick"] < stimuli[1]["before"]["tick"], "The controller did not reacquire King Arthur")
+        if fault == "D01":
+            require(stimuli[0]["phase"] == "first-quest-choice" and stimuli[0]["heldFrames"] > 0 and
+                    stimuli[1]["reason"] == "stale_dialog", "The offer did not receive the stale-page rejection")
+        if fault == "A01":
+            offers = [event for event in attempts if event["choice"] == START_CHOICE]
+            require(len(offers) == 3 and [event["success"] for event in offers] == [True, False, True] and
+                    offers[1]["reason"] == "client_rejected" and all(s["journal"] == "not-started" for s in stimuli),
+                    "The ineffective responses did not retry the same uncommitted offer")
+        if fault == "R01":
+            timeouts = [event for event in attempts if event.get("reason") == "timeout"]
+            require(len(timeouts) == 1 and "Back in England" in timeouts[0]["page"] and
+                    stimuli[0]["journal"] == "in-progress" and stimuli[0]["accepted"]["tick"] > stimuli[0]["before"]["tick"],
+                    "The journal did not commit before the withheld Continue result")
+        if fault == "R02":
+            require([event["phase"] for event in stimuli] == ["first-quest-choice", "first-accepted-journal-page"] and
+                    all(event["heldFrames"] > 0 and event["toTick"] > event["fromTick"] for event in stimuli) and
+                    [event["journal"] for event in stimuli] == ["not-started", "in-progress"] and
+                    stimuli[0]["toTick"] <= choices[1]["before"]["tick"] and stimuli[1]["toTick"] <= choices[-2]["before"]["tick"],
+                    "The held frames did not bracket the offer selection and the accepted journal page")
+    return proof
+
+
 def exercise(game, case, initial):
     config = seed_config(case)
     verify_entry(initial, config)
@@ -1274,10 +1351,12 @@ def exercise(game, case, initial):
     crystal_fault = fault["id"] if crystal_release and fault and fault["at"] == "free-merlin" else None
     reward = case["steps"] == ["claim-reward"]
     reward_fault = fault["id"] if reward and fault and fault["at"] == "claim-reward" else None
+    acceptance = case["steps"] == ["start"]
+    acceptance_fault = fault["id"] if acceptance and fault and fault["at"] == "start" else None
     scenario = "decline" if case["id"] == "declined-morgan-retry" else fight_fault
     if fault and not (empty_bank or landing_fault or mordred_fault or fight_fault or exit_fault
                       or return_fault or catherby_fault or candle_fault or excalibur_fault or jeweller_fault
-                      or thrantax_fault or crystal_fault or reward_fault):
+                      or thrantax_fault or crystal_fault or reward_fault or acceptance_fault):
         raise RuntimeError(f"Fixture {case['id']} requires the planned {fault['id']} runtime stimulus")
     if empty_bank:
         require(not any(config.get(key) for key in ("bank", "inventory", "equipment", "coins")),
@@ -1315,6 +1394,10 @@ def exercise(game, case, initial):
         start_vars = saved_vars(game.directory / "initial.sav")
         require(start_vars.get(ARTHUR) == 6 and start_vars.get(COMPONENTS, 0) == start_vars.get(GRAIL, 0) == 0,
                 "The reward fixture must start with Merlin freed and Holy Grail untouched")
+    if acceptance:
+        start_vars = saved_vars(game.directory / "initial.sav")
+        require(start_vars.get(ARTHUR, 0) == start_vars.get(COMPONENTS, 0) == start_vars.get(GRAIL, 0) == 0,
+                "Acceptance must start with an untouched journal and component flags")
 
     last = case["steps"][-1]
     terminal = last in FINAL_STEPS
@@ -1364,6 +1447,9 @@ def exercise(game, case, initial):
     if reward_fault in REWARD_STIMULI:
         preload.append(PROJECT / "reward-faults.ts")
         env["RS_MERLINS_REWARD_FAULT"] = reward_fault
+    if acceptance_fault in START_STIMULI:
+        preload.append(PROJECT / "start-faults.ts")
+        env["RS_MERLINS_START_FAULT"] = acceptance_fault
     controller = game.start_script(MANIFEST["script"], preload=preload, env=env)
     code = controller.wait(timeout=1800)
     if fight and case["outcome"] == "block":
@@ -1483,6 +1569,12 @@ def exercise(game, case, initial):
         result["restartWorldAtCheckpoint"] = True
         if reward_fault:
             result["faults"] = {reward_fault: proof}
+    if acceptance:
+        proof = verify_start(audit, initial, live, acceptance_fault)
+        result["questAcceptance"] = proof
+        result["restartWorldAtCheckpoint"] = True
+        if acceptance_fault:
+            result["faults"] = {acceptance_fault: proof}
     if last in ("reach-mordred", "spare-mordred") and live["player"]["combat"]["inCombat"]:
         # The game can keep logout locked after the final combat action.
         checkpoint_tile = tile(live)
@@ -1608,5 +1700,11 @@ def verify_reload(game, case, live, reloaded):
                 "The reward reload moved the player or changed the closed interface or Grail state")
         require(variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0) and
                 variables.get(160, 0) == config["varps"].get("160", 0), "The reward changed unrelated saved progress")
+        checkpoint["grailStage"] = variables.get(GRAIL, 0)
+    if last == "start":
+        require(tile(live) == tile(reloaded) and bits == 0 and reloaded["modalInterface"] == -1 and not reloaded["dialog"]["isOpen"],
+                "The acceptance reload changed position, component flags or interface state")
+        require(variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0),
+                "Acceptance changed the saved crate destination")
         checkpoint["grailStage"] = variables.get(GRAIL, 0)
     return {"saved-checkpoint": checkpoint}
