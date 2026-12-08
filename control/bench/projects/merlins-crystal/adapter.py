@@ -93,6 +93,19 @@ CANDLE_STIMULI = {
     "R01": ["request-dialogue-closed-before-acknowledgment"],
     "R02": ["state-released", "state-released"],
 }
+LADY_OF_THE_LAKE, LAKE_TILE = 250, (2924, 3405, 0)
+EXCALIBUR_STARTED, EXCALIBUR_PROGRESS_MASK = 4, 28
+EXCALIBUR_OWNED = "excalibur-already-owned"
+EXCALIBUR_CHOICE = "I seek the sword Excalibur."
+EXCALIBUR_STIMULI = {
+    "N01": ["walk-rejected"],
+    "N02": ["walk-acknowledged-without-effect"],
+    "T01": ["lady-unavailable"],
+    "D01": ["stale-excalibur-choice"],
+    "A01": ["request-acknowledged-without-effect", "request-rejected"],
+    "R01": ["test-closed-before-acknowledgment"],
+    "R02": ["state-released", "state-released"],
+}
 MORDRED_BLOCK = "merlins-crystal-combat-loadout"
 MORGAN_ASK = "Tell me how to untrap Merlin and I might."
 MORGAN_DONE = "OK I will go do all that."
@@ -718,6 +731,83 @@ def verify_candle_request(events, initial, live, initial_bits, fault):
     return proof
 
 
+def verify_excalibur_request(events, initial, live, initial_bits, fault, ownership=None):
+    require(not live["dialog"]["isOpen"] and live["modalInterface"] == -1, "The Lady's dialogue remains open")
+    require(not live["player"]["isDead"] and live["player"]["lifeId"] == initial["player"]["lifeId"],
+            "The Excalibur request changed the player's life")
+    require(live["questPoints"] == initial["questPoints"], "The Excalibur request changed quest points")
+    for field in ("inventory", "equipment"):
+        require(item_counts(live[field]) == item_counts(initial[field]), f"The Excalibur request changed {field}")
+    x, z, plane = tile(live)
+    require(plane == LAKE_TILE[2] and max(abs(x - LAKE_TILE[0]), abs(z - LAKE_TILE[1])) <= 3,
+            "The checkpoint was not observed beside the Lady's lake")
+    actions = [e for e in events if e["kind"] == "action" and e.get("outcome") == "dispatched"]
+    talks = [e for e in actions if e["name"] in ("talkToNpc", "interactNpc")]
+    require(len(talks) == 1 and talks[0]["name"] == "talkToNpc" and
+            talks[0].get("target", {}).get("id") == LADY_OF_THE_LAKE, "Unexpected talks at the lake")
+    require(not any(e["name"] in ("useItemOnNpc", "pickupItem", "shopBuy", "bankDeposit", "bankWithdraw")
+                    for e in actions), "Excalibur activation issued an unrelated item action")
+    handoffs = [e for e in events if e["name"] == "merlins-crystal-handoff"]
+    clicks = [e for e in actions if e["name"] == "clickDialogOption"]
+    choices = [e.get("option") for e in clicks]
+    directions = [e for e in events if e["name"] == "merlins-crystal-excalibur-directions"]
+    endings = [e for e in events if e["name"] == "merlins-crystal-excalibur-test-closed"]
+    blocked = [e for e in events if e["name"] == "merlins-crystal-excalibur-already-owned"]
+    proof = {"initialComponents": initial_bits, "npcId": LADY_OF_THE_LAKE,
+             "talk": {"tick": talks[0]["before"]["tick"], "npcIndex": talks[0]["parameters"]["npcIndex"],
+                      "tile": audit_tile(talks[0]["before"])},
+             "choices": choices, "lakeTile": tile(live)}
+    if ownership:
+        require(len(blocked) == 1 and blocked[0]["options"] == ["Who are you?", "Good day."] and
+                not handoffs and not directions and not endings and choices == ["Click here to continue"],
+                "The sword owner's menu did not protect the existing sword or test")
+        require(any(e["name"] == "closeModal" and events.index(talks[0]) < events.index(e) < events.index(blocked[0])
+                    and e["before"]["dialog"] for e in actions), "The sword owner's menu was not closed")
+        return {**proof, "ownership": ownership, "observedMenu": blocked[0]["options"],
+                "blockedTick": blocked[0]["state"]["tick"]}
+
+    require([e["step"] for e in handoffs] == ["request-excalibur"] and
+            audit_tile(handoffs[0]["evidence"]["state"]) == tile(live) and not blocked,
+            "Expected exactly one Excalibur test activation at the lake")
+    require(choices == ["Click here to continue", EXCALIBUR_CHOICE] + ["Click here to continue"] * 8,
+            "The Lady's dialogue did not use the one expected sword choice")
+    require(len(directions) == len(endings) == 1 and "port sarim" in directions[0]["text"].lower() and
+            "upstairs room" in directions[0]["text"].lower() and not endings[0]["state"]["dialog"] and
+            events.index(clicks[1]) < events.index(directions[0]) < events.index(clicks[-1]) <
+            events.index(endings[0]) < events.index(handoffs[0]), "The test was not observed through its final page")
+    require(endings[0]["outcome"] == ("observed-after-timeout" if fault == "R01" else "dispatched"),
+            "Unexpected result for the Lady's final page")
+    proof.update({"directions": directions[0], "ending": endings[0],
+                  "retries": [e for e in events if e["name"] in ("merlins-crystal-excalibur-request-retry",
+                                                             "merlins-crystal-lake-approach-retry")]})
+    if fault == "Q01":
+        require(events[-1] == handoffs[0], "The controller continued after verifying the test")
+        proof["cutAtTick"] = handoffs[0]["tick"]
+    elif fault:
+        stimuli = [e for e in events if e["name"] == "merlins-crystal-excalibur-stimulus" and e["scenario"] == fault]
+        require([e["effect"] for e in stimuli] == EXCALIBUR_STIMULI[fault], f"Missing or unexpected {fault} Excalibur stimulus")
+        if fault in ("N01", "N02"):
+            walks = [e for e in actions if e["name"] == "walkTo" and
+                     events.index(stimuli[0]) < events.index(e) < events.index(talks[0])]
+            require(audit_tile(stimuli[0]["before"]) == tile(initial) and walks and
+                    proof["talk"]["tile"] != tile(initial), "The controller did not recover the lake approach")
+            proof["approach"] = [{"target": [e["parameters"]["x"], e["parameters"]["z"]],
+                                  "beforeTile": audit_tile(e["before"])} for e in walks]
+        if fault == "D01":
+            require(stimuli[0]["reason"] == "stale_dialog" and not stimuli[0]["success"], "The stale page was not rejected")
+        if fault == "R01":
+            require(stimuli[0]["before"]["dialog"] and not stimuli[0]["finished"]["dialog"] and
+                    stimuli[0]["finished"]["tick"] > stimuli[0]["before"]["tick"] and
+                    events.index(stimuli[0]) < events.index(endings[0]), "The timeout did not follow the completed scene")
+        if fault == "R02":
+            require([e["phase"] for e in stimuli] == ["first-request-choice-frame", "first-closed-test-frame"] and
+                    all(e["heldFrames"] > 0 and e["toTick"] > e["fromTick"] for e in stimuli) and
+                    stimuli[0]["state"]["dialog"] and not stimuli[1]["state"]["dialog"],
+                    "The fixture did not hold the menu and closing frames")
+        proof["stimuli"] = stimuli
+    return proof
+
+
 def exercise(game, case, initial):
     config = seed_config(case)
     verify_entry(initial, config)
@@ -737,9 +827,11 @@ def exercise(game, case, initial):
     catherby_fault = fault["id"] if catherby and fault and fault["at"] == "land-catherby" else None
     candle = case["steps"] == ["request-candle"]
     candle_fault = fault["id"] if candle and fault and fault["at"] == "request-candle" else None
+    excalibur = case["steps"] == ["request-excalibur"]
+    excalibur_fault = fault["id"] if excalibur and fault and fault["at"] == "request-excalibur" else None
     scenario = "decline" if case["id"] == "declined-morgan-retry" else fight_fault
     if fault and not (empty_bank or landing_fault or mordred_fault or fight_fault or exit_fault
-                      or return_fault or catherby_fault or candle_fault):
+                      or return_fault or catherby_fault or candle_fault or excalibur_fault):
         raise RuntimeError(f"Fixture {case['id']} requires the planned {fault['id']} runtime stimulus")
     if empty_bank:
         require(not any(config.get(key) for key in ("bank", "inventory", "equipment", "coins")),
@@ -754,6 +846,12 @@ def exercise(game, case, initial):
     if candle:
         initial_bits = saved_vars(game.directory / "initial.sav").get(COMPONENTS, 0)
         require(initial_bits == config["varps"].get(str(COMPONENTS), 0), "Unexpected initial candle request bits")
+    if excalibur:
+        initial_bits = saved_vars(game.directory / "initial.sav").get(COMPONENTS, 0)
+        require(initial_bits == config["varps"].get(str(COMPONENTS), 0), "Unexpected initial Excalibur test bits")
+        owned = [container for container in ("inventory", "equipment", "bank")
+                 if item_counts(config.get(container, []))[35]]
+        require(len(owned) == int(case["outcome"] == "block"), "The seeded sword ownership differs from the fixture outcome")
 
     last = case["steps"][-1]
     terminal = last in FINAL_STEPS
@@ -786,10 +884,18 @@ def exercise(game, case, initial):
     if candle_fault in CANDLE_STIMULI:
         preload.append(PROJECT / "candle-faults.ts")
         env["RS_MERLINS_CANDLE_FAULT"] = candle_fault
+    if excalibur_fault in EXCALIBUR_STIMULI:
+        preload.append(PROJECT / "excalibur-faults.ts")
+        env["RS_MERLINS_EXCALIBUR_FAULT"] = excalibur_fault
     controller = game.start_script(MANIFEST["script"], preload=preload, env=env)
     code = controller.wait(timeout=1800)
     if fight and case["outcome"] == "block":
         return verify_fight_block(list(audit_events(game.directory / "task.log")), initial, game.state(), code)
+    if excalibur and case["outcome"] == "block":
+        require(code == 0, "The character who already owned Excalibur did not stop cleanly")
+        proof = verify_excalibur_request(list(audit_events(game.directory / "task.log")), initial, game.state(),
+                                        initial_bits, None, owned[0])
+        return {"outcome": "block", "reason": EXCALIBUR_OWNED, "checks": {"protected-state": proof}}
     require(code == (0 if terminal else BOUNDARY_EXIT), f"Unexpected controller exit {code}")
 
     expected_stage = config["varps"][str(ARTHUR)]
@@ -860,6 +966,11 @@ def exercise(game, case, initial):
         result["candleRequest"] = proof
         if candle_fault:
             result["faults"] = {candle_fault: proof}
+    if excalibur:
+        proof = verify_excalibur_request(audit, initial, live, initial_bits, excalibur_fault)
+        result["excaliburRequest"] = proof
+        if excalibur_fault:
+            result["faults"] = {excalibur_fault: proof}
     if last in ("reach-mordred", "spare-mordred") and live["player"]["combat"]["inCombat"]:
         # The game can keep logout locked after the final combat action.
         checkpoint_tile = tile(live)
@@ -910,7 +1021,7 @@ def verify_reload(game, case, live, reloaded):
     require(variables.get(ARTHUR, 0) == stage, "Saved journal stage differs from the required handoff")
     bits = variables.get(COMPONENTS, 0)
     last = case["steps"][-1]
-    if last in COMPONENT_AFTER:
+    if last in COMPONENT_AFTER and case["outcome"] == "pass":
         mask, value = COMPONENT_AFTER[last]
         require(bits & mask == value, "Saved quest component bits differ from the required handoff")
     require(variables.get(GRAIL, 0) == 0, "Holy Grail advanced during Merlin's Crystal")
@@ -957,4 +1068,11 @@ def verify_reload(game, case, live, reloaded):
                 "The candle request changed other component bits")
         require(variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0),
                 "The candle request changed the saved crate destination")
+    if last == "request-excalibur":
+        entry = config["varps"].get(str(COMPONENTS), 0)
+        expected = entry if case["outcome"] == "block" else (entry & ~EXCALIBUR_PROGRESS_MASK) | EXCALIBUR_STARTED
+        require(bits == expected, "The Excalibur request did not preserve the unrelated component bits")
+        require(tile(live) == tile(reloaded), "The lake position changed across reload")
+        require(variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0),
+                "The Excalibur request changed the saved crate destination")
     return {"saved-checkpoint": checkpoint}

@@ -19,6 +19,12 @@ const waxReminder = /have you got any wax yet\?/i;
 const waxOffer = /if you can bring me a bucket\s+full of wax/i;
 const candleContinue = /^click here to continue$/i;
 const candleRequestPages = /would you be interested|have you got any black candles|black candles\?+|bad luck|i will pay good money|i still dunno|i'll supply you with a black candle/i;
+const ladyLake = [2924, 3405] as const;
+const ladyId = 250;
+const seekExcalibur = /^i seek the sword excalibur\.$/i;
+const ladyTestDirections = /travel to port sarim.*upstairs room of the jeweller/i;
+const ladyTestFinished = /that seems easy enough/i;
+const ladyTestPages = /good day to you|i seek the sword excalibur|artefact in my possession|not an artefact to be given away|one who is worthy and good|how am i meant to prove|i shall set a test for you/i;
 const keepLanding = [2778, 3401] as const;
 const returnCrateTile = [2779, 3401] as const;
 const returnCrateId = 64;
@@ -90,18 +96,18 @@ function inKeep(state: BotWorldState | null | undefined) {
 const outsideKeepDoor = (state: BotWorldState | null | undefined) => keepDoor.some(door => atTile(state, door.landing));
 const insideCrate = (state: BotWorldState | null | undefined) => atTile(state, crateInterior);
 const leftCrate = (state: BotWorldState | null | undefined) => atTile(state, keepLanding) || atTile(state, catherbyLanding);
-function crateDialogueText(state: BotWorldState | null | undefined) {
+function questDialogueText(state: BotWorldState | null | undefined) {
     const dialog = state?.dialog;
     return dialog?.isOpen ? [dialog.text, ...dialog.allComponents?.map(component => component.text) ?? []].join(' ') : '';
 }
 
 function boardingNarration(state: BotWorldState | null | undefined) {
-    return /you climb inside the crate and wait/i.test(crateDialogueText(state));
+    return /you climb inside the crate and wait/i.test(questDialogueText(state));
 }
 
 function returnBoardingPage(state: BotWorldState) {
     if (state.dialog?.isWaiting) return undefined;
-    const text = crateDialogueText(state);
+    const text = questDialogueText(state);
     if (hideInCrate.test(text)) return 'choice';
     if (boardingNarration(state)) return 'boarding';
     if (/the crate is empty/i.test(text)) return 'description';
@@ -558,7 +564,7 @@ async function requestBlackCandle(ctx: QuestContext) {
         if (!state.player || state.player.isDead) throw new Error("Lost the player before verifying the wax request.");
         try {
             const dialog = state.dialog;
-            const text = crateDialogueText(state).replace(/\s+/g, ' ');
+            const text = questDialogueText(state).replace(/\s+/g, ' ');
             if (dialog?.isWaiting) {
                 state = await sdk.waitForTicks(1);
                 continue;
@@ -602,6 +608,95 @@ async function requestBlackCandle(ctx: QuestContext) {
         }
     }
     throw new Error("The candle maker did not confirm the wax request.");
+}
+
+function nearLadyLake(state: BotWorldState | null | undefined, distance: number) {
+    const player = state?.player;
+    return !!player && player.level === 0 &&
+        Math.max(Math.abs(player.worldX - ladyLake[0]), Math.abs(player.worldZ - ladyLake[1])) <= distance;
+}
+
+async function approachLadyLake(ctx: QuestContext) {
+    for (let attempt = 1; ; attempt++) {
+        try {
+            await travel(ctx, ...ladyLake, 1);
+            return;
+        } catch (error) {
+            throwIfExecutionAborted();
+            if (attempt === 3) throw error;
+            auditEvent('setback', 'merlins-crystal-lake-approach-retry', { attempt, message: String(error) });
+            await ctx.sdk.waitForTicks(1);
+        }
+    }
+}
+
+async function requestExcalibur(ctx: QuestContext) {
+    const { bot, sdk } = ctx;
+    questPhase('merlins-crystal-request-excalibur', 'Requesting the Lady of the Lake’s test');
+    await approachLadyLake(ctx);
+    let state = await sdk.waitForTicks(1);
+    let directionsObserved = false;
+    for (let attempt = 1; attempt <= 24; attempt++) {
+        if (!state.player || state.player.isDead) throw new Error("Lost the player before completing the Lady's test request.");
+        try {
+            const dialog = state.dialog;
+            if (dialog.isWaiting) {
+                state = await sdk.waitForTicks(1);
+                continue;
+            }
+            if (!dialog.isOpen) {
+                const lady = sdk.getNearbyNpcs().find(npc => npc.id === ladyId);
+                if (!lady) throw new Error("The Lady of the Lake is not visible.");
+                const opened = await bot.talkTo(lady);
+                if (!opened.success) throw new Error(opened.message);
+                directionsObserved = false;
+                state = await sdk.waitForCondition(next => next.dialog.isOpen && !next.dialog.isWaiting, 4_000,
+                    { expectedTimeout: true });
+                continue;
+            }
+
+            const options = dialog.options.map(option => option.text);
+            const openingChoice = options.some(option => seekExcalibur.test(option));
+            if (!openingChoice && options.length === 2 && options.includes('Who are you?') && options.includes('Good day.')) {
+                const closed = await sdk.sendCloseModal();
+                if (!closed.success) throw new Error(closed.message);
+                const ready = await sdk.waitForCondition(next => !next.dialog.isOpen && next.modalInterface === -1, 4_000,
+                    { expectedTimeout: true });
+                auditEvent('check', 'merlins-crystal-excalibur-already-owned', { npcId: ladyId, options, state: auditState(ready) });
+                return null;
+            }
+
+            const text = questDialogueText(state).replace(/\s+/g, ' ');
+            const directions = ladyTestDirections.test(text);
+            const final = ladyTestFinished.test(text);
+            const choice = openingChoice ? seekExcalibur
+                : (directions || final || ladyTestPages.test(text)) && options.some(option => candleContinue.test(option))
+                    ? candleContinue : null;
+            if (!choice || final && !directionsObserved) throw new Error("The Lady of the Lake showed an unexpected test page.");
+            if (directions && !directionsObserved) {
+                directionsObserved = true;
+                auditEvent('check', 'merlins-crystal-excalibur-directions', { pageId: dialog.pageId, text, state: auditState(state) });
+            }
+            const chosen = await sdk.clickDialogByText(choice);
+            if (!chosen.success && !(final && chosen.reason === 'timeout')) throw new Error(chosen.message);
+            if (final) {
+                const ready = await sdk.waitForCondition(next => next.tick > state.tick && !next.dialog.isOpen &&
+                    !next.dialog.isWaiting && next.modalInterface === -1, 5_000, { expectedTimeout: true });
+                auditEvent('check', 'merlins-crystal-excalibur-test-closed', {
+                    finalPageId: dialog.pageId, outcome: chosen.success ? 'dispatched' : 'observed-after-timeout', state: auditState(ready),
+                });
+                return ready;
+            }
+            state = await sdk.waitForCondition(next => next.dialog.isOpen && !next.dialog.isWaiting &&
+                next.dialog.pageId !== dialog.pageId, 4_000, { expectedTimeout: true });
+        } catch (error) {
+            throwIfExecutionAborted();
+            if (attempt === 24) throw error;
+            auditEvent('setback', 'merlins-crystal-excalibur-request-retry', { attempt, message: String(error) });
+            state = await sdk.waitForTicks(1);
+        }
+    }
+    throw new Error("The Lady of the Lake's test dialogue did not finish.");
 }
 
 const run = await runScript(async ctx => {
@@ -648,6 +743,11 @@ const run = await runScript(async ctx => {
     }
     const position = sdk.getState();
     if (current === 4) {
+        if (route === 'request-excalibur' || !route && nearLadyLake(position, 12)) {
+            const test = await requestExcalibur(ctx);
+            if (!test) return;
+            handoff(test, 'request-excalibur', current, { npcId: ladyId, destination: 'Port Sarim jeweller' });
+        }
         const alternateRoute = route !== 'leave-keep-door';
         let returning = route === 'land-catherby' || alternateRoute &&
             route !== 'request-candle' && (atTile(position, catherbyLanding) || activeCrate && atTile(position, keepLanding));
@@ -668,7 +768,7 @@ const run = await runScript(async ctx => {
             handoff(requested, 'request-candle', current, { npcId: candleMakerId, waxRequest: true });
         }
     }
-    throw new Error("Merlin's Crystal is implemented through the Keep door exit and black candle request.");
+    throw new Error("Merlin's Crystal is implemented through the Keep exit, black candle request, and the Lady's test.");
 }, { printState: false, timeout: 20 * 60_000 });
 
 if (!run.success) {
