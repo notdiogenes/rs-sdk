@@ -4,11 +4,13 @@ Use this guide when implementing, fixing, or verifying an RS SDK quest script. V
 
 ## Open a quest development Issue
 
-Open one GitHub Issue for each new quest script and link it from [Quest progress](quest-progress.md). Give every journal stage a row with its entry state, fixture, observable completion criteria, and pass and fail counts. Give every overlapping pair a row with the first stage's fixture and both required handoffs. Include the candidate revision and checksums, links to run evidence, and a local readiness and production go/no-go status.
+Open one GitHub Issue for each new quest script and link it from the quest progress tracker. Use separate tables for preparation and supplies, journal and scene stages, overlapping pairs, and completion and rerun. Give each stage a row with its entry fixture, observable completion criteria, counts, and evidence. Give each pair a row with the first stage's fixture and both required handoffs. Show local and production readiness separately. [Quest progress](quest-progress.md) · [Issue template](../../.github/ISSUE_TEMPLATE/script-project.md)
 
-| Stage | Seeded entry | Completion criteria | Passes toward 10 | Failed attempts | Evidence |
-| --- | --- | --- | --- | --- | --- |
-| Journal stage ID | Tile, journal, inventory, equipment, and other required state | Next journal state and the relevant game effects | 0/10 | 0 | Fixture and run records |
+| Stage | Status | Seeded entry | Completion criteria | Fresh passes | Expected blocks | Failed attempts | Evidence |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Journal stage ID | 🟡 Pending | Tile, journal, inventory, equipment, and other required state | Next journal state and the relevant game effects | 0/10 | 0 | 0 | Fixture and run records |
+
+Use 🟢 for a passed gate, 🟡 for pending, ready, running, or waiting work, and 🔴 for a failed, reset, or blocked gate. Link the Markdown report for each executed test in the Issue and keep links to the raw run records in each report. [Test reporting workflow](script-project.md#publish-test-reports-and-update-the-issue)
 
 ## Count local stage and pair results
 
@@ -17,7 +19,7 @@ Open one GitHub Issue for each new quest script and link it from [Quest progress
 3. After both individual stages reach 10/10 on the same checksums, seed the first stage and run both stages in one controller invocation. Verify both handoffs with the state carried forward from the first stage. Apply the same 10/10 rule and reset behavior to each overlapping pair, such as stages 1 and 2, then 2 and 3, then 3 and 4.
 4. Replay applicable fallback cases and known failures on the candidate. Record the setback, the controller's recovery, and the next confirmed handoff. Record a completed-account rerun separately and verify it exits cleanly with the same quest points and no duplicate reward.
 
-For each attempt, record its fixture, checksums, start and finish times, exit code or planned stop, and final observed state. Record verified passes, partial results, failures, expected prerequisite blocks, and interruptions. Link evidence in the Issue as each row advances. See [Quest Bench Fixtures](quest-bench-fixtures.md) for local fixture setup.
+For each attempt, record its fixture, checksums, start and finish times, exit code or planned stop, and final observed state. Record verified passes, partial results, failures, expected prerequisite blocks, and interruptions. Update the issue row and append the result to the report for each test that ran. [Quest Bench Fixtures](quest-bench-fixtures.md) · [Test reporting workflow](script-project.md#publish-test-reports-and-update-the-issue)
 
 ## Bring up a playable local account
 
