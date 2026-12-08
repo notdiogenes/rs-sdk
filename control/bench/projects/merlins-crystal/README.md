@@ -10,6 +10,8 @@ Open the **Stage report** link in a checkpoint’s issue row for its test result
 
 The controller implements preparation, the three Camelot conversations, boarding the outbound crate, landing at the Keep, reaching Sir Mordred's room, hearing Morgan's rescue instructions after the fight and leaving through the Keep's west door or returning by crate to Catherby and confirming the candle maker’s wax request. It also activates the Lady of the Lake’s Excalibur test and verifies her scene upstairs in Port Sarim, binds Thrantax in Camelot, frees Merlin from the crystal, and claims King Arthur’s reward. The fixture planner covers 24 checkpoints, 24 adjacent pairs and one end-to-end cohort. [Project workflow](../../../../docs/agents/script-project.md)
 
+The standalone Sir Gawain briefing passed all 10 fresh fixtures. Each account reloaded with journal stage 2 after finishing Sir Gawain’s dialogue. [Stage report](stage-reports/gawain.md) · [Run JSON](gawain-runs.json)
+
 The standalone quest acceptance passed all 10 fresh fixtures. Each account reloaded with journal stage 1 after finishing King Arthur’s dialogue. [Stage report](stage-reports/start.md) · [Run JSON](start-runs.json)
 
 The standalone reward passed all 11 fresh fixtures. Each character reloaded with journal stage 7, six additional quest points, and Holy Grail untouched. [Stage report](stage-reports/claim-reward.md) · [Run JSON](claim-reward-runs.json)
