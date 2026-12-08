@@ -47,6 +47,9 @@ These fixtures exercise the observed checkpoint or restart from a seeded save wi
 | `free-merlin` | `clean-mapped` | Pass | Started on the crystal floor. One sword use shattered the crystal and four Continue actions closed Merlin’s dialogue. | Journal 6 at `(2767, 3492, 2)` | 24.275 s | `af1830d` · `275170152193681` | [Run record](../free-merlin-runs.json#L3260) |
 | `free-merlin` | `from-thrantax-handoff` | Pass | Started at the prior handoff at `(2778, 3515, 0)`. Verified both ladder landings and one crystal use. | Journal 6 at `(2767, 3492, 2)` | 48.020 s | `af1830d` · `160113242549282` | [Run record](../free-merlin-runs.json#L11082) |
 | `free-merlin` | `clean-alternate` | Pass | Started one floor below the chamber and climbed the upper ladder before the single shatter. | Journal 6 at `(2767, 3492, 2)` | 24.991 s | `af1830d` · `74722435424800` | [Run record](../free-merlin-runs.json#L13674) |
+| `claim-reward` | `from-crystal-handoff` | Pass | Descended both tower ladders from `(2767, 3492, 2)` before receiving the reward in Arthur’s court. | Journal 7 at `(2763, 3516, 0)` | 37.060 s | `61bbe42` · `131696076384621` | [Run record](../claim-reward-runs.json#L602) |
+| `claim-reward` | `clean-mapped` | Pass | Started at the mapped court approach and received six points after one Talk-to and two Continue clicks. | Journal 7 at `(2763, 3515, 0)` | 22.827 s | `61bbe42` · `264498945207692` | [Run record](../claim-reward-runs.json#L2115) |
+| `claim-reward` | `clean-alternate` | Pass | Started one tile south and confirmed the same reward, with Holy Grail still untouched. | Journal 7 at `(2764, 3515, 0)` | 22.919 s | `61bbe42` · `15767360114937` | [Run record](../claim-reward-runs.json#L2479) |
 
 ## Earlier attempts and replays
 
@@ -100,5 +103,7 @@ These fixtures exercise the observed checkpoint or restart from a seeded save wi
 | `free-merlin` | `from-thrantax-handoff` | Pass in failed campaign | Verified the individual release and journal 6 reload. | Journal 6 at `(2767, 3492, 2)` | 48.516 s | `8326851` · `214769845819287` | [Run record](../free-merlin-runs.json#L19396) |
 | `free-merlin` | `clean-mapped` | Pass in failed campaign | Verified the individual release and journal 6 reload. | Journal 6 at `(2767, 3492, 2)` | 22.285 s | `8326851` · `193189430674778` | [Run record](../free-merlin-runs.json#L20119) |
 | `free-merlin` | `already-freed-upstairs` | Pass in failed campaign | Verified the individual release and journal 6 reload. | Journal 6 at `(2767, 3492, 2)` | 20.906 s | `8326851` · `27865352175435` | [Run record](../free-merlin-runs.json#L20747) |
+| `claim-reward` | `clean-mapped` | Replay pass | Verified the individual six-point reward and journal 7 reload. | Journal 7 at `(2764, 3515, 0)` | 21.153 s | `ff368a0` · `88132040252880` | [Run record](../claim-reward-runs.json#L5007) |
+| `claim-reward` | `from-crystal-handoff` | Replay pass | Verified the individual six-point reward and journal 7 reload. | Journal 7 at `(2764, 3515, 0)` | 32.452 s | `ff368a0` · `208668931035612` | [Run record](../claim-reward-runs.json#L5150) |
 
 A dash in the reload or elapsed column indicates [information not in sources]. Use the linked record for campaign seeds and checksums.

@@ -8,7 +8,9 @@
 
 Open the **Stage report** link in a checkpoint’s issue row for its test results, failure analysis, and retest evidence. [Issue #184](https://github.com/notdiogenes/rs-sdk/issues/184#readiness)
 
-The controller implements preparation, the three Camelot conversations, boarding the outbound crate, landing at the Keep, reaching Sir Mordred's room, hearing Morgan's rescue instructions after the fight and leaving through the Keep's west door or returning by crate to Catherby and confirming the candle maker’s wax request. It also activates the Lady of the Lake’s Excalibur test and verifies her scene upstairs in Port Sarim, binds Thrantax in Camelot, and frees Merlin from the crystal. The fixture planner covers 24 checkpoints, 24 adjacent pairs and one end-to-end cohort. [Project workflow](../../../../docs/agents/script-project.md)
+The controller implements preparation, the three Camelot conversations, boarding the outbound crate, landing at the Keep, reaching Sir Mordred's room, hearing Morgan's rescue instructions after the fight and leaving through the Keep's west door or returning by crate to Catherby and confirming the candle maker’s wax request. It also activates the Lady of the Lake’s Excalibur test and verifies her scene upstairs in Port Sarim, binds Thrantax in Camelot, frees Merlin from the crystal, and claims King Arthur’s reward. The fixture planner covers 24 checkpoints, 24 adjacent pairs and one end-to-end cohort. [Project workflow](../../../../docs/agents/script-project.md)
+
+The standalone reward passed all 11 fresh fixtures. Each character reloaded with journal stage 7, six additional quest points, and Holy Grail untouched. [Stage report](stage-reports/claim-reward.md) · [Run JSON](claim-reward-runs.json)
 
 The standalone crystal release passed all 19 fresh fixtures. Each character reloaded in the crystal room with journal stage 6. [Stage report](stage-reports/free-merlin.md) · [Run JSON](free-merlin-runs.json)
 
