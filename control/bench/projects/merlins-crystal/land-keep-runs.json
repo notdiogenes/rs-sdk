@@ -1,0 +1,1524 @@
+{
+  "publishedCandidate": "5a36f8c7210f7bc453b77f4e0b79301eca35202c",
+  "candidateTree": "df7b7bd5c0b64c3f076a7de8c9e246ee2123aaa2",
+  "checkpoint": "land-keep",
+  "verifiedCampaign": {
+    "candidate": "533e691de8e35678a346ac7656fc47b4e6845b68",
+    "engine": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+    "bun": "1.3.14",
+    "tickMs": 400,
+    "campaignSeed": 183853510282968,
+    "candidateChecksums": {
+      "control/tasks/quests/merlins-crystal.ts": "5cc6d5934401a5f4d287c4584d9f9cd6218350413c8fa2499aad52bf799ae9fb",
+      "control/tasks/quests/merlins-crystal-supplies.ts": "729a0d7e2929953c2561b6c4aebe4bfb1c079d119659f7bbbc2753541d8d24ef",
+      "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+      "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+      "control/tasks/quests/quest-combat.ts": "0f6ef99e267d405b1cf428441594479d6840c398dab1b0a279743c4cb2c88356",
+      "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+      "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+      "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+    },
+    "suiteChecksums": {
+      "suite.json": "ae2e9608a19200231d420056fd548f74ea488dc6a3b58cd0a4449e007a6dcda0",
+      "adapter.py": "ad5eddd4ffae228aa446ebaabc3db8b373dff90151510722ae6111ae34c2dadf",
+      "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+      "landing-faults.ts": "82f3bd1c1bc9b7d117fe079cb378514e8ad0fa66879fa091cb8bb49cd7bea45e",
+      "runner/main.py": "615a49f795b1dfb386cf944b639e3775997d1ae352b1680574a3713943ec12d4",
+      "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+      "runner/local_game.py": "d3dea04d16cd76c588e8f79512b081c6e23c3600566826541b40abd1b58d2da4",
+      "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+      "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+    },
+    "verified": 10,
+    "failures": 0,
+    "incomplete": 0,
+    "gate": "pass",
+    "freshGatePasses": 10,
+    "independentAccounts": 10,
+    "attempts": [
+      {
+        "case": "d01-land-keep",
+        "seed": 192466447432113,
+        "startedAt": "2026-12-08T11:58:23.279034+00:00",
+        "finishedAt": "2026-12-08T11:58:44.750966+00:00",
+        "outcome": "pass",
+        "initial": {
+          "tile": [
+            2778,
+            9839,
+            0
+          ],
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "initialSaveSha256": "b09c38317c3dc74461c9e375d646c7d423d942a20b9283fa5507524d523f9d5e",
+        "controllerExit": 75,
+        "handoffTick": 21,
+        "stimuli": {
+          "D01": {
+            "stimuli": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-landing-stimulus",
+                "scenario": "D01",
+                "effect": "stale-choice",
+                "reason": "stale_dialog",
+                "success": false,
+                "before": {
+                  "tick": 14,
+                  "revision": 18,
+                  "player": {
+                    "x": 2778,
+                    "z": 9839,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                }
+              }
+            ],
+            "validExitChoices": 1,
+            "landing": [
+              2778,
+              3401,
+              0
+            ]
+          }
+        },
+        "saved": {
+          "journalStage": 3,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2778,
+            3401,
+            0
+          ],
+          "reloadedTile": [
+            2778,
+            3401,
+            0
+          ],
+          "crateDestination": 45518153
+        },
+        "checkpointSaveSha256": "2a2517e0b218e19338e5b8e54fff369b155ae7a97e34f9a5262189e44c3c3339"
+      },
+      {
+        "case": "r02-land-keep",
+        "seed": 77433919132020,
+        "startedAt": "2026-12-08T11:58:23.280515+00:00",
+        "finishedAt": "2026-12-08T11:58:49.257766+00:00",
+        "outcome": "pass",
+        "initial": {
+          "tile": [
+            2778,
+            9839,
+            0
+          ],
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "initialSaveSha256": "25904644e1fbe5cbf5b690b2df675ab2b959027ef6c9a955c268fb7005eed01c",
+        "controllerExit": 75,
+        "handoffTick": 26,
+        "stimuli": {
+          "R02": {
+            "stimuli": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-landing-stimulus",
+                "scenario": "R02",
+                "effect": "state-released",
+                "phase": "before-wall",
+                "fromTick": 12,
+                "toTick": 16,
+                "heldFrames": 3,
+                "state": {
+                  "tick": 16,
+                  "revision": 18,
+                  "player": {
+                    "x": 2778,
+                    "z": 9839,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                }
+              },
+              {
+                "kind": "check",
+                "name": "merlins-crystal-landing-stimulus",
+                "scenario": "R02",
+                "effect": "state-released",
+                "phase": "after-final-continue",
+                "fromTick": 20,
+                "toTick": 24,
+                "heldFrames": 3,
+                "state": {
+                  "tick": 24,
+                  "revision": 30,
+                  "player": {
+                    "x": 2778,
+                    "z": 3401,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                }
+              }
+            ],
+            "validExitChoices": 1,
+            "landing": [
+              2778,
+              3401,
+              0
+            ]
+          }
+        },
+        "saved": {
+          "journalStage": 3,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2778,
+            3401,
+            0
+          ],
+          "reloadedTile": [
+            2778,
+            3401,
+            0
+          ],
+          "crateDestination": 45518153
+        },
+        "checkpointSaveSha256": "a054409c879f394dda797ed2e66fa111ccc7c3a6e407827e7f26808b8f669ef1"
+      },
+      {
+        "case": "clean",
+        "seed": 205134208350279,
+        "startedAt": "2026-12-08T11:58:23.278325+00:00",
+        "finishedAt": "2026-12-08T11:58:45.740317+00:00",
+        "outcome": "pass",
+        "initial": {
+          "tile": [
+            2778,
+            9839,
+            0
+          ],
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "initialSaveSha256": "3e78c7f7b6550e06fad0ff2380ce49a1cb9a27ed0d5c552d28445467a1db7714",
+        "controllerExit": 75,
+        "handoffTick": 22,
+        "stimuli": {},
+        "saved": {
+          "journalStage": 3,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2778,
+            3401,
+            0
+          ],
+          "reloadedTile": [
+            2778,
+            3401,
+            0
+          ],
+          "crateDestination": 45518153
+        },
+        "checkpointSaveSha256": "3e78c7f7b6550e06fad0ff2380ce49a1cb9a27ed0d5c552d28445467a1db7714"
+      },
+      {
+        "case": "n01-land-keep",
+        "seed": 133493811582442,
+        "startedAt": "2026-12-08T11:58:23.282067+00:00",
+        "finishedAt": "2026-12-08T11:58:48.477409+00:00",
+        "outcome": "pass",
+        "initial": {
+          "tile": [
+            2778,
+            9839,
+            0
+          ],
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "initialSaveSha256": "4c542991f79ff155d83b43bb9d3377a273023c9e596e8a3de216210dcb207001",
+        "controllerExit": 75,
+        "handoffTick": 24,
+        "stimuli": {
+          "N01": {
+            "stimuli": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-landing-stimulus",
+                "scenario": "N01",
+                "effect": "wall-rejected",
+                "before": {
+                  "tick": 14,
+                  "revision": 16,
+                  "player": {
+                    "x": 2778,
+                    "z": 9839,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "wallId": 65,
+                "option": 1
+              }
+            ],
+            "validExitChoices": 1,
+            "landing": [
+              2778,
+              3401,
+              0
+            ]
+          }
+        },
+        "saved": {
+          "journalStage": 3,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2778,
+            3401,
+            0
+          ],
+          "reloadedTile": [
+            2778,
+            3401,
+            0
+          ],
+          "crateDestination": 45518153
+        },
+        "checkpointSaveSha256": "aa1eb318c159d9220149d015961d4bb130227d0722060bb820794749b52524e8"
+      },
+      {
+        "case": "q01-land-keep",
+        "seed": 259720987218420,
+        "startedAt": "2026-12-08T11:58:44.762988+00:00",
+        "finishedAt": "2026-12-08T11:59:07.006272+00:00",
+        "outcome": "pass",
+        "initial": {
+          "tile": [
+            2778,
+            9839,
+            0
+          ],
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "initialSaveSha256": "4ed01a2866b0e29cf4b85de4b42bede91f3f913bbe6ae62b32d360f517e98de3",
+        "controllerExit": 75,
+        "handoffTick": 20,
+        "stimuli": {
+          "Q01": {
+            "cutAtTick": 20,
+            "firstLanding": [
+              2778,
+              3401,
+              0
+            ]
+          }
+        },
+        "saved": {
+          "journalStage": 3,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2778,
+            3401,
+            0
+          ],
+          "reloadedTile": [
+            2778,
+            3401,
+            0
+          ],
+          "crateDestination": 45518153
+        },
+        "checkpointSaveSha256": "261372adbc858a63b27c6c6a7385b3899a60ed1af80f13a83ebd2396423ca744"
+      },
+      {
+        "case": "r01-land-keep",
+        "seed": 140348505768667,
+        "startedAt": "2026-12-08T11:58:45.744768+00:00",
+        "finishedAt": "2026-12-08T11:59:31.579384+00:00",
+        "outcome": "pass",
+        "initial": {
+          "tile": [
+            2778,
+            9839,
+            0
+          ],
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "initialSaveSha256": "2d279ca66704d1bf61084c55f7c9846f2f8a510d7a5937fa7afa54f6e993a935",
+        "controllerExit": 75,
+        "handoffTick": 78,
+        "stimuli": {
+          "R01": {
+            "seededDestination": 45911409,
+            "returned": [
+              2802,
+              3441,
+              0
+            ],
+            "reboarded": [
+              2778,
+              9839,
+              0
+            ],
+            "landing": [
+              2778,
+              3401,
+              0
+            ]
+          }
+        },
+        "saved": {
+          "journalStage": 3,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2778,
+            3401,
+            0
+          ],
+          "reloadedTile": [
+            2778,
+            3401,
+            0
+          ],
+          "crateDestination": 45518153
+        },
+        "checkpointSaveSha256": "27f1d2c6ce3af9d661d39d3fbf3d37eab0a7cb8436f8d372104b24c40e98e47d"
+      },
+      {
+        "case": "a01-land-keep",
+        "seed": 58617209845905,
+        "startedAt": "2026-12-08T11:58:48.480898+00:00",
+        "finishedAt": "2026-12-08T11:59:11.940875+00:00",
+        "outcome": "pass",
+        "initial": {
+          "tile": [
+            2778,
+            9839,
+            0
+          ],
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "initialSaveSha256": "5705c7a6a2dfc6c4be8ab0a0cedd3f6058fd16bf741233202df41d8aac1d080e",
+        "controllerExit": 75,
+        "handoffTick": 26,
+        "stimuli": {
+          "A01": {
+            "stimuli": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-landing-stimulus",
+                "scenario": "A01",
+                "effect": "choice-acknowledged-without-effect",
+                "before": {
+                  "tick": 15,
+                  "revision": 19,
+                  "player": {
+                    "x": 2778,
+                    "z": 9839,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "pageId": "mxenbpzn-3sh81ko07o:1"
+              },
+              {
+                "kind": "check",
+                "name": "merlins-crystal-landing-stimulus",
+                "scenario": "A01",
+                "effect": "choice-rejected",
+                "before": {
+                  "tick": 17,
+                  "revision": 21,
+                  "player": {
+                    "x": 2778,
+                    "z": 9839,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "pageId": "mxenbpzn-3sh81ko07o:1"
+              }
+            ],
+            "validExitChoices": 1,
+            "landing": [
+              2778,
+              3401,
+              0
+            ]
+          }
+        },
+        "saved": {
+          "journalStage": 3,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2778,
+            3401,
+            0
+          ],
+          "reloadedTile": [
+            2778,
+            3401,
+            0
+          ],
+          "crateDestination": 45518153
+        },
+        "checkpointSaveSha256": "3bcf6a0d936e02bd16cf8d08c94bfcab0c44d138af4bd420c01dd8ea277f81f8"
+      },
+      {
+        "case": "n02-land-keep",
+        "seed": 161923587813330,
+        "startedAt": "2026-12-08T11:58:49.262110+00:00",
+        "finishedAt": "2026-12-08T11:59:12.731823+00:00",
+        "outcome": "pass",
+        "initial": {
+          "tile": [
+            2778,
+            9839,
+            0
+          ],
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "initialSaveSha256": "e1335f9dac05202ea89c728cadf2a8a2c77e14245f09888ce25f81e4c0f6d914",
+        "controllerExit": 75,
+        "handoffTick": 29,
+        "stimuli": {
+          "N02": {
+            "stimuli": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-landing-stimulus",
+                "scenario": "N02",
+                "effect": "wall-acknowledged-without-effect",
+                "before": {
+                  "tick": 13,
+                  "revision": 15,
+                  "player": {
+                    "x": 2778,
+                    "z": 9839,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "wallId": 65,
+                "option": 1
+              }
+            ],
+            "validExitChoices": 1,
+            "landing": [
+              2778,
+              3401,
+              0
+            ]
+          }
+        },
+        "saved": {
+          "journalStage": 3,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2778,
+            3401,
+            0
+          ],
+          "reloadedTile": [
+            2778,
+            3401,
+            0
+          ],
+          "crateDestination": 45518153
+        },
+        "checkpointSaveSha256": "0c236cf7f3ffb8afad24852022b86dc226534845f364678232a927f404a3716b"
+      },
+      {
+        "case": "t01-land-keep",
+        "seed": 274595968210747,
+        "startedAt": "2026-12-08T11:59:07.009623+00:00",
+        "finishedAt": "2026-12-08T11:59:27.171712+00:00",
+        "outcome": "pass",
+        "initial": {
+          "tile": [
+            2778,
+            9839,
+            0
+          ],
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "initialSaveSha256": "24fc7ac8b81e6d5f78e9eaa8fe958e0cd1daf41b1ae67516fba4eec8d0627f7c",
+        "controllerExit": 75,
+        "handoffTick": 22,
+        "stimuli": {
+          "T01": {
+            "stimuli": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-landing-stimulus",
+                "scenario": "T01",
+                "effect": "wall-hidden",
+                "before": {
+                  "tick": 12,
+                  "revision": 14,
+                  "player": {
+                    "x": 2778,
+                    "z": 9839,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "wallId": 65
+              }
+            ],
+            "validExitChoices": 1,
+            "landing": [
+              2778,
+              3401,
+              0
+            ]
+          }
+        },
+        "saved": {
+          "journalStage": 3,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2778,
+            3401,
+            0
+          ],
+          "reloadedTile": [
+            2778,
+            3401,
+            0
+          ],
+          "crateDestination": 45518153
+        },
+        "checkpointSaveSha256": "9fe9baeb069ea55f419b8dacbdc3a7e1dbd0682f103fe023c2fd36665a00513e"
+      },
+      {
+        "case": "already-landed",
+        "seed": 132116877462114,
+        "startedAt": "2026-12-08T11:59:11.944364+00:00",
+        "finishedAt": "2026-12-08T11:59:27.222837+00:00",
+        "outcome": "pass",
+        "initial": {
+          "tile": [
+            2778,
+            3401,
+            0
+          ],
+          "journal": "in-progress",
+          "questPoints": 0
+        },
+        "initialSaveSha256": "09711b7fd46da841580250fcf35be044a5e8b7bc1357e5913bdc7eb98886baad",
+        "controllerExit": 75,
+        "handoffTick": 11,
+        "stimuli": {},
+        "saved": {
+          "journalStage": 3,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2778,
+            3401,
+            0
+          ],
+          "reloadedTile": [
+            2778,
+            3401,
+            0
+          ],
+          "crateDestination": 45518153
+        },
+        "checkpointSaveSha256": "299a80444545a95aac34f31a99d1857fde2a62ed5a93910530dbadbeef3d1183"
+      }
+    ]
+  },
+  "earlierCampaigns": [
+    {
+      "candidate": "f054bce5a81cdca988f0762b700bc5ee97517ace",
+      "engine": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+      "bun": "1.3.14",
+      "tickMs": 400,
+      "campaignSeed": 62047133873955,
+      "candidateChecksums": {
+        "control/tasks/quests/merlins-crystal.ts": "223361af6da67662ea6befcd11c0892b5dc9780f5f2f9c65db7c36d4ef2e9973",
+        "control/tasks/quests/merlins-crystal-supplies.ts": "729a0d7e2929953c2561b6c4aebe4bfb1c079d119659f7bbbc2753541d8d24ef",
+        "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+        "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+        "control/tasks/quests/quest-combat.ts": "0f6ef99e267d405b1cf428441594479d6840c398dab1b0a279743c4cb2c88356",
+        "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+        "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+        "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+      },
+      "suiteChecksums": {
+        "suite.json": "ae2e9608a19200231d420056fd548f74ea488dc6a3b58cd0a4449e007a6dcda0",
+        "adapter.py": "dec2775fc0618e4986c9c252d15214be97d4a717613e092af69e1617439adb67",
+        "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+        "landing-faults.ts": "3af83c0826a5d3614fc36f7bab52dd06bde9acc9e683816d2ae81b980b7490d8",
+        "runner/main.py": "615a49f795b1dfb386cf944b639e3775997d1ae352b1680574a3713943ec12d4",
+        "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+        "runner/local_game.py": "d3dea04d16cd76c588e8f79512b081c6e23c3600566826541b40abd1b58d2da4",
+        "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+        "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+      },
+      "verified": 0,
+      "failures": 10,
+      "incomplete": 0,
+      "gate": "fail",
+      "freshGatePasses": 0,
+      "independentAccounts": 10,
+      "attempts": [
+        {
+          "case": "q01-land-keep",
+          "seed": 132500234855607,
+          "startedAt": "2026-12-08T11:55:22.430639+00:00",
+          "finishedAt": "2026-12-08T11:55:33.183477+00:00",
+          "outcome": "fail",
+          "initial": {
+            "tile": [
+              2778,
+              9839,
+              0
+            ],
+            "journal": "in-progress",
+            "questPoints": 0
+          },
+          "initialSaveSha256": "23d5162218cecc1457769959e74c6f16cea1b641c10c48b103f3a26f3a4cafce",
+          "controllerExit": null,
+          "error": "Unexpected engine save format"
+        },
+        {
+          "case": "d01-land-keep",
+          "seed": 267616751522816,
+          "startedAt": "2026-12-08T11:55:22.434628+00:00",
+          "finishedAt": "2026-12-08T11:55:32.777179+00:00",
+          "outcome": "fail",
+          "initial": {
+            "tile": [
+              2778,
+              9839,
+              0
+            ],
+            "journal": "in-progress",
+            "questPoints": 0
+          },
+          "initialSaveSha256": "594ebb80b8e5fcae6494fac49b5ad55ff49d85ac2565a7a0b9186fedbe3495a1",
+          "controllerExit": null,
+          "error": "Unexpected engine save format"
+        },
+        {
+          "case": "r01-land-keep",
+          "seed": 118274195961717,
+          "startedAt": "2026-12-08T11:55:22.435502+00:00",
+          "finishedAt": "2026-12-08T11:55:33.190035+00:00",
+          "outcome": "fail",
+          "initial": {
+            "tile": [
+              2778,
+              9839,
+              0
+            ],
+            "journal": "in-progress",
+            "questPoints": 0
+          },
+          "initialSaveSha256": "24babb307e3658e8da8d897f0d074f98b7dffcb1ba2d57a684e927f9f5223bbf",
+          "controllerExit": null,
+          "error": "Unexpected engine save format"
+        },
+        {
+          "case": "already-landed",
+          "seed": 124977553596920,
+          "startedAt": "2026-12-08T11:55:22.432565+00:00",
+          "finishedAt": "2026-12-08T11:55:33.207464+00:00",
+          "outcome": "fail",
+          "initial": {
+            "tile": [
+              2778,
+              3401,
+              0
+            ],
+            "journal": "in-progress",
+            "questPoints": 0
+          },
+          "initialSaveSha256": "75562faa9cf4e1499cb63428c3f9215e1998f994e7328578a1bca8a0fe3207a1",
+          "controllerExit": null,
+          "error": "Unexpected engine save format"
+        },
+        {
+          "case": "clean",
+          "seed": 157787000863344,
+          "startedAt": "2026-12-08T11:55:32.778683+00:00",
+          "finishedAt": "2026-12-08T11:55:41.098533+00:00",
+          "outcome": "fail",
+          "initial": {
+            "tile": [
+              2778,
+              9839,
+              0
+            ],
+            "journal": "in-progress",
+            "questPoints": 0
+          },
+          "initialSaveSha256": "93f966fff74afdd54c0022c1795f6b4ca8bdf922cc163ee6df4466dfb13d6cf4",
+          "controllerExit": null,
+          "error": "Unexpected engine save format"
+        },
+        {
+          "case": "t01-land-keep",
+          "seed": 94756935297798,
+          "startedAt": "2026-12-08T11:55:33.185583+00:00",
+          "finishedAt": "2026-12-08T11:55:42.217757+00:00",
+          "outcome": "fail",
+          "initial": {
+            "tile": [
+              2778,
+              9839,
+              0
+            ],
+            "journal": "in-progress",
+            "questPoints": 0
+          },
+          "initialSaveSha256": "6bf5b94036b50d3054ed5a6b0b6077af9387d2d7ea462016d8b11b7b6ad264bf",
+          "controllerExit": null,
+          "error": "Unexpected engine save format"
+        },
+        {
+          "case": "n01-land-keep",
+          "seed": 23824363709053,
+          "startedAt": "2026-12-08T11:55:33.191620+00:00",
+          "finishedAt": "2026-12-08T11:55:42.133482+00:00",
+          "outcome": "fail",
+          "initial": {
+            "tile": [
+              2778,
+              9839,
+              0
+            ],
+            "journal": "in-progress",
+            "questPoints": 0
+          },
+          "initialSaveSha256": "ae5834cf45df54f303c5bffd3b89098e9ce69b6cce00f70523c45b0286409907",
+          "controllerExit": null,
+          "error": "Unexpected engine save format"
+        },
+        {
+          "case": "r02-land-keep",
+          "seed": 168797690481568,
+          "startedAt": "2026-12-08T11:55:33.212424+00:00",
+          "finishedAt": "2026-12-08T11:55:41.819500+00:00",
+          "outcome": "fail",
+          "initial": {
+            "tile": [
+              2778,
+              9839,
+              0
+            ],
+            "journal": "in-progress",
+            "questPoints": 0
+          },
+          "initialSaveSha256": "faa07c14e5f0edd6a2c7c72818602180d6842272feb7b3554c07f9d2d6cf14c7",
+          "controllerExit": null,
+          "error": "Unexpected engine save format"
+        },
+        {
+          "case": "n02-land-keep",
+          "seed": 115899179961145,
+          "startedAt": "2026-12-08T11:55:41.100349+00:00",
+          "finishedAt": "2026-12-08T11:55:51.832558+00:00",
+          "outcome": "fail",
+          "initial": {
+            "tile": [
+              2778,
+              9839,
+              0
+            ],
+            "journal": "in-progress",
+            "questPoints": 0
+          },
+          "initialSaveSha256": "62623fe94684bf8f6d87bfc4a995a77bee9a6adcba4438c5b4fe2b8a93296490",
+          "controllerExit": null,
+          "error": "Unexpected engine save format"
+        },
+        {
+          "case": "a01-land-keep",
+          "seed": 236461586459714,
+          "startedAt": "2026-12-08T11:55:41.821000+00:00",
+          "finishedAt": "2026-12-08T11:55:51.836323+00:00",
+          "outcome": "fail",
+          "initial": {
+            "tile": [
+              2778,
+              9839,
+              0
+            ],
+            "journal": "in-progress",
+            "questPoints": 0
+          },
+          "initialSaveSha256": "1e0fe4b1651db1224b4ce46db5a56927953dde1a2ac52fbc056a14166d7d852c",
+          "controllerExit": null,
+          "error": "Unexpected engine save format"
+        }
+      ]
+    },
+    {
+      "candidate": "df31c429665a3ab14b87081635fdc13ba3c3c986",
+      "engine": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+      "bun": "1.3.14",
+      "tickMs": 400,
+      "campaignSeed": 64286239076305,
+      "candidateChecksums": {
+        "control/tasks/quests/merlins-crystal.ts": "223361af6da67662ea6befcd11c0892b5dc9780f5f2f9c65db7c36d4ef2e9973",
+        "control/tasks/quests/merlins-crystal-supplies.ts": "729a0d7e2929953c2561b6c4aebe4bfb1c079d119659f7bbbc2753541d8d24ef",
+        "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+        "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+        "control/tasks/quests/quest-combat.ts": "0f6ef99e267d405b1cf428441594479d6840c398dab1b0a279743c4cb2c88356",
+        "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+        "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+        "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+      },
+      "suiteChecksums": {
+        "suite.json": "ae2e9608a19200231d420056fd548f74ea488dc6a3b58cd0a4449e007a6dcda0",
+        "adapter.py": "ad5eddd4ffae228aa446ebaabc3db8b373dff90151510722ae6111ae34c2dadf",
+        "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+        "landing-faults.ts": "3af83c0826a5d3614fc36f7bab52dd06bde9acc9e683816d2ae81b980b7490d8",
+        "runner/main.py": "615a49f795b1dfb386cf944b639e3775997d1ae352b1680574a3713943ec12d4",
+        "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+        "runner/local_game.py": "d3dea04d16cd76c588e8f79512b081c6e23c3600566826541b40abd1b58d2da4",
+        "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+        "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+      },
+      "verified": 9,
+      "failures": 1,
+      "incomplete": 0,
+      "gate": "fail",
+      "freshGatePasses": 0,
+      "independentAccounts": 10,
+      "attempts": [
+        {
+          "case": "n02-land-keep",
+          "seed": 83468315984138,
+          "startedAt": "2026-12-08T11:56:31.050140+00:00",
+          "finishedAt": "2026-12-08T11:56:55.511641+00:00",
+          "outcome": "pass",
+          "initial": {
+            "tile": [
+              2778,
+              9839,
+              0
+            ],
+            "journal": "in-progress",
+            "questPoints": 0
+          },
+          "initialSaveSha256": "8c765b0340fcbcb176fac0dc57542463a4d680d3eb4b9d88094c38073ba1324b",
+          "controllerExit": 75,
+          "handoffTick": 30,
+          "stimuli": {
+            "N02": {
+              "stimuli": [
+                {
+                  "kind": "check",
+                  "name": "merlins-crystal-landing-stimulus",
+                  "scenario": "N02",
+                  "effect": "wall-acknowledged-without-effect",
+                  "before": {
+                    "tick": 13,
+                    "revision": 15,
+                    "player": {
+                      "x": 2778,
+                      "z": 9839,
+                      "plane": 0,
+                      "hp": 45,
+                      "inCombat": false
+                    },
+                    "modal": -1,
+                    "dialog": false,
+                    "rejected": 0,
+                    "questPoints": 0
+                  },
+                  "wallId": 65,
+                  "option": 1
+                }
+              ],
+              "validExitChoices": 1,
+              "landing": [
+                2778,
+                3401,
+                0
+              ]
+            }
+          },
+          "saved": {
+            "journalStage": 3,
+            "componentBits": 0,
+            "questPoints": 0,
+            "liveTile": [
+              2778,
+              3401,
+              0
+            ],
+            "reloadedTile": [
+              2778,
+              3401,
+              0
+            ],
+            "crateDestination": 45518153
+          },
+          "checkpointSaveSha256": "e78105b17ac502a4ac7301515b47425137d83012ab405cf45fe526975b35e109"
+        },
+        {
+          "case": "r02-land-keep",
+          "seed": 143164825203019,
+          "startedAt": "2026-12-08T11:56:31.051070+00:00",
+          "finishedAt": "2026-12-08T11:56:49.590653+00:00",
+          "outcome": "fail",
+          "initial": {
+            "tile": [
+              2778,
+              9839,
+              0
+            ],
+            "journal": "in-progress",
+            "questPoints": 0
+          },
+          "initialSaveSha256": "bfc5a5f1c2529006fe64f9742bf4ca39ebe8e2f25735d73dba510918cc8e4e96",
+          "controllerExit": 75,
+          "error": "Missing or unexpected R02 evidence"
+        },
+        {
+          "case": "q01-land-keep",
+          "seed": 198869425534679,
+          "startedAt": "2026-12-08T11:56:31.051785+00:00",
+          "finishedAt": "2026-12-08T11:56:53.318115+00:00",
+          "outcome": "pass",
+          "initial": {
+            "tile": [
+              2778,
+              9839,
+              0
+            ],
+            "journal": "in-progress",
+            "questPoints": 0
+          },
+          "initialSaveSha256": "bfc5a5f1c2529006fe64f9742bf4ca39ebe8e2f25735d73dba510918cc8e4e96",
+          "controllerExit": 75,
+          "handoffTick": 22,
+          "stimuli": {
+            "Q01": {
+              "cutAtTick": 22,
+              "firstLanding": [
+                2778,
+                3401,
+                0
+              ]
+            }
+          },
+          "saved": {
+            "journalStage": 3,
+            "componentBits": 0,
+            "questPoints": 0,
+            "liveTile": [
+              2778,
+              3401,
+              0
+            ],
+            "reloadedTile": [
+              2778,
+              3401,
+              0
+            ],
+            "crateDestination": 45518153
+          },
+          "checkpointSaveSha256": "10e603548b9c0dd589cbfff856ab6aa8a1221979a70c190afd6ac24db9cd38ca"
+        },
+        {
+          "case": "n01-land-keep",
+          "seed": 248931188157793,
+          "startedAt": "2026-12-08T11:56:31.050377+00:00",
+          "finishedAt": "2026-12-08T11:56:53.623938+00:00",
+          "outcome": "pass",
+          "initial": {
+            "tile": [
+              2778,
+              9839,
+              0
+            ],
+            "journal": "in-progress",
+            "questPoints": 0
+          },
+          "initialSaveSha256": "68a329aeeb22b12a4190f88e8fee0231479b2e2fe5731409fa4a5fc4c4c60120",
+          "controllerExit": 75,
+          "handoffTick": 24,
+          "stimuli": {
+            "N01": {
+              "stimuli": [
+                {
+                  "kind": "check",
+                  "name": "merlins-crystal-landing-stimulus",
+                  "scenario": "N01",
+                  "effect": "wall-rejected",
+                  "before": {
+                    "tick": 14,
+                    "revision": 16,
+                    "player": {
+                      "x": 2778,
+                      "z": 9839,
+                      "plane": 0,
+                      "hp": 45,
+                      "inCombat": false
+                    },
+                    "modal": -1,
+                    "dialog": false,
+                    "rejected": 0,
+                    "questPoints": 0
+                  },
+                  "wallId": 65,
+                  "option": 1
+                }
+              ],
+              "validExitChoices": 1,
+              "landing": [
+                2778,
+                3401,
+                0
+              ]
+            }
+          },
+          "saved": {
+            "journalStage": 3,
+            "componentBits": 0,
+            "questPoints": 0,
+            "liveTile": [
+              2778,
+              3401,
+              0
+            ],
+            "reloadedTile": [
+              2778,
+              3401,
+              0
+            ],
+            "crateDestination": 45518153
+          },
+          "checkpointSaveSha256": "ea21213dc094be4ecc44c5e7ec85b20eeeb254b2c7aeeb5ec54085ed3d3dce34"
+        },
+        {
+          "case": "clean",
+          "seed": 39896068743360,
+          "startedAt": "2026-12-08T11:56:49.596231+00:00",
+          "finishedAt": "2026-12-08T11:57:08.639149+00:00",
+          "outcome": "pass",
+          "initial": {
+            "tile": [
+              2778,
+              9839,
+              0
+            ],
+            "journal": "in-progress",
+            "questPoints": 0
+          },
+          "initialSaveSha256": "d5962ea07b7f0767c823e05e4df3ae75d1b3d7929473869327aaaa7fee1e3b73",
+          "controllerExit": 75,
+          "handoffTick": 20,
+          "stimuli": {},
+          "saved": {
+            "journalStage": 3,
+            "componentBits": 0,
+            "questPoints": 0,
+            "liveTile": [
+              2778,
+              3401,
+              0
+            ],
+            "reloadedTile": [
+              2778,
+              3401,
+              0
+            ],
+            "crateDestination": 45518153
+          },
+          "checkpointSaveSha256": "1ba01c3ded800fa5b471dfbbee5835021c083ef110f8ab2d7b604dc03175deac"
+        },
+        {
+          "case": "a01-land-keep",
+          "seed": 245192732314547,
+          "startedAt": "2026-12-08T11:56:53.321641+00:00",
+          "finishedAt": "2026-12-08T11:57:13.158187+00:00",
+          "outcome": "pass",
+          "initial": {
+            "tile": [
+              2778,
+              9839,
+              0
+            ],
+            "journal": "in-progress",
+            "questPoints": 0
+          },
+          "initialSaveSha256": "244d98b12253a6f45a366b41766d08d9899324e9e94697a84e9692256169e48e",
+          "controllerExit": 75,
+          "handoffTick": 23,
+          "stimuli": {
+            "A01": {
+              "stimuli": [
+                {
+                  "kind": "check",
+                  "name": "merlins-crystal-landing-stimulus",
+                  "scenario": "A01",
+                  "effect": "choice-acknowledged-without-effect",
+                  "before": {
+                    "tick": 13,
+                    "revision": 17,
+                    "player": {
+                      "x": 2778,
+                      "z": 9839,
+                      "plane": 0,
+                      "hp": 45,
+                      "inCombat": false
+                    },
+                    "modal": -1,
+                    "dialog": true,
+                    "rejected": 0,
+                    "questPoints": 0
+                  },
+                  "pageId": "mxen986b-v5huqklbeje:1"
+                },
+                {
+                  "kind": "check",
+                  "name": "merlins-crystal-landing-stimulus",
+                  "scenario": "A01",
+                  "effect": "choice-rejected",
+                  "before": {
+                    "tick": 15,
+                    "revision": 19,
+                    "player": {
+                      "x": 2778,
+                      "z": 9839,
+                      "plane": 0,
+                      "hp": 45,
+                      "inCombat": false
+                    },
+                    "modal": -1,
+                    "dialog": true,
+                    "rejected": 0,
+                    "questPoints": 0
+                  },
+                  "pageId": "mxen986b-v5huqklbeje:1"
+                }
+              ],
+              "validExitChoices": 1,
+              "landing": [
+                2778,
+                3401,
+                0
+              ]
+            }
+          },
+          "saved": {
+            "journalStage": 3,
+            "componentBits": 0,
+            "questPoints": 0,
+            "liveTile": [
+              2778,
+              3401,
+              0
+            ],
+            "reloadedTile": [
+              2778,
+              3401,
+              0
+            ],
+            "crateDestination": 45518153
+          },
+          "checkpointSaveSha256": "2ebd54dffd2840ee989d8e8aba39054c19b713d942d701b55ed1c8dda0fb0407"
+        },
+        {
+          "case": "already-landed",
+          "seed": 61410781387466,
+          "startedAt": "2026-12-08T11:56:53.627279+00:00",
+          "finishedAt": "2026-12-08T11:57:08.643933+00:00",
+          "outcome": "pass",
+          "initial": {
+            "tile": [
+              2778,
+              3401,
+              0
+            ],
+            "journal": "in-progress",
+            "questPoints": 0
+          },
+          "initialSaveSha256": "225f919c11526dcdc6378f75e5576c82dca4d247874fb8f1b242185a7dafce73",
+          "controllerExit": 75,
+          "handoffTick": 11,
+          "stimuli": {},
+          "saved": {
+            "journalStage": 3,
+            "componentBits": 0,
+            "questPoints": 0,
+            "liveTile": [
+              2778,
+              3401,
+              0
+            ],
+            "reloadedTile": [
+              2778,
+              3401,
+              0
+            ],
+            "crateDestination": 45518153
+          },
+          "checkpointSaveSha256": "3edb35f128afa3cef58c0878ccd8808e9922e40add030eb5886aeedf67192fd1"
+        },
+        {
+          "case": "d01-land-keep",
+          "seed": 208725344656406,
+          "startedAt": "2026-12-08T11:56:55.516081+00:00",
+          "finishedAt": "2026-12-08T11:57:14.265880+00:00",
+          "outcome": "pass",
+          "initial": {
+            "tile": [
+              2778,
+              9839,
+              0
+            ],
+            "journal": "in-progress",
+            "questPoints": 0
+          },
+          "initialSaveSha256": "40f6c1145c1c1fcd9633b132bb763647709cd08169725dd2477d8910e2d46641",
+          "controllerExit": 75,
+          "handoffTick": 22,
+          "stimuli": {
+            "D01": {
+              "stimuli": [
+                {
+                  "kind": "check",
+                  "name": "merlins-crystal-landing-stimulus",
+                  "scenario": "D01",
+                  "effect": "stale-choice",
+                  "reason": "stale_dialog",
+                  "success": false,
+                  "before": {
+                    "tick": 15,
+                    "revision": 19,
+                    "player": {
+                      "x": 2778,
+                      "z": 9839,
+                      "plane": 0,
+                      "hp": 45,
+                      "inCombat": false
+                    },
+                    "modal": -1,
+                    "dialog": true,
+                    "rejected": 0,
+                    "questPoints": 0
+                  }
+                }
+              ],
+              "validExitChoices": 1,
+              "landing": [
+                2778,
+                3401,
+                0
+              ]
+            }
+          },
+          "saved": {
+            "journalStage": 3,
+            "componentBits": 0,
+            "questPoints": 0,
+            "liveTile": [
+              2778,
+              3401,
+              0
+            ],
+            "reloadedTile": [
+              2778,
+              3401,
+              0
+            ],
+            "crateDestination": 45518153
+          },
+          "checkpointSaveSha256": "2644bdb6e03d2409d09c8f93c80c7be256158f24c75cf7d2ab00b7c3f3c33df1"
+        },
+        {
+          "case": "t01-land-keep",
+          "seed": 240559125378041,
+          "startedAt": "2026-12-08T11:57:08.642549+00:00",
+          "finishedAt": "2026-12-08T11:57:27.540674+00:00",
+          "outcome": "pass",
+          "initial": {
+            "tile": [
+              2778,
+              9839,
+              0
+            ],
+            "journal": "in-progress",
+            "questPoints": 0
+          },
+          "initialSaveSha256": "bac0c7f449a3061b656d0e65a3b03cd2842dc4a995b055bf8446517e8fd1845f",
+          "controllerExit": 75,
+          "handoffTick": 22,
+          "stimuli": {
+            "T01": {
+              "stimuli": [
+                {
+                  "kind": "check",
+                  "name": "merlins-crystal-landing-stimulus",
+                  "scenario": "T01",
+                  "effect": "wall-hidden",
+                  "before": {
+                    "tick": 12,
+                    "revision": 14,
+                    "player": {
+                      "x": 2778,
+                      "z": 9839,
+                      "plane": 0,
+                      "hp": 45,
+                      "inCombat": false
+                    },
+                    "modal": -1,
+                    "dialog": false,
+                    "rejected": 0,
+                    "questPoints": 0
+                  },
+                  "wallId": 65
+                }
+              ],
+              "validExitChoices": 1,
+              "landing": [
+                2778,
+                3401,
+                0
+              ]
+            }
+          },
+          "saved": {
+            "journalStage": 3,
+            "componentBits": 0,
+            "questPoints": 0,
+            "liveTile": [
+              2778,
+              3401,
+              0
+            ],
+            "reloadedTile": [
+              2778,
+              3401,
+              0
+            ],
+            "crateDestination": 45518153
+          },
+          "checkpointSaveSha256": "f73acc7882176c9b194cac960f89b15d421cd5f45cbc5b48aac21c6cdf0bdfea"
+        },
+        {
+          "case": "r01-land-keep",
+          "seed": 1658932289152,
+          "startedAt": "2026-12-08T11:57:08.647402+00:00",
+          "finishedAt": "2026-12-08T11:57:57.450444+00:00",
+          "outcome": "pass",
+          "initial": {
+            "tile": [
+              2778,
+              9839,
+              0
+            ],
+            "journal": "in-progress",
+            "questPoints": 0
+          },
+          "initialSaveSha256": "31d240962e567fa85a573b83f8c26634af05b65dde5799e2602bed35db628638",
+          "controllerExit": 75,
+          "handoffTick": 92,
+          "stimuli": {
+            "R01": {
+              "seededDestination": 45911409,
+              "returned": [
+                2802,
+                3441,
+                0
+              ],
+              "reboarded": [
+                2778,
+                9839,
+                0
+              ],
+              "landing": [
+                2778,
+                3401,
+                0
+              ]
+            }
+          },
+          "saved": {
+            "journalStage": 3,
+            "componentBits": 0,
+            "questPoints": 0,
+            "liveTile": [
+              2778,
+              3401,
+              0
+            ],
+            "reloadedTile": [
+              2778,
+              3401,
+              0
+            ],
+            "crateDestination": 45518153
+          },
+          "checkpointSaveSha256": "4c1c27f435b7089c392946e3f7754caa4476cbcd4903a030a7afd6a5cc150baa"
+        }
+      ]
+    }
+  ]
+}

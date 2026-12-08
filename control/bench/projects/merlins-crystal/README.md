@@ -4,7 +4,9 @@
 
 [Quest controller](../../../tasks/quests/merlins-crystal.ts) · [Suite and starting saves](suite.json) · [Initial issue matrix](ISSUE.md) · [Fixture adapter](adapter.py) · [Local boundary preload](boundary.ts)
 
-The controller implements preparation, the three Camelot conversations, and boarding the outbound crate. The next controller checkpoint is `land-keep`. The fixture planner covers 24 checkpoints, 24 adjacent pairs and one end-to-end cohort. [Project workflow](../../../../docs/agents/script-project.md)
+The controller implements preparation, the three Camelot conversations, boarding the outbound crate and landing at the Keep. The fixture planner covers 24 checkpoints, 24 adjacent pairs and one end-to-end cohort. [Project workflow](../../../../docs/agents/script-project.md)
+
+The standalone Keep landing campaign passed on ten independent local accounts. Each saved account reloaded at the Keep with journal stage 3. [Keep landing runs](land-keep-runs.json)
 
 The preparation replay record contains the stocked and empty-bank results, the saved journal and loadout, code checksums, and the observed failures that led to the route and reload changes. Fresh stage and pair counts appear in the tracking issue. [Preparation replays](preparation-replays.json) · [Tracking issue #184](https://github.com/notdiogenes/rs-sdk/issues/184)
 
