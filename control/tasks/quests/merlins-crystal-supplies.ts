@@ -1,0 +1,123 @@
+import { questFood } from './quest-combat';
+import { ensureQuestCoins } from './quest-world-supplies';
+import { groundItem, prepareQuestStep, questPhase, travel, type QuestContext } from './shared';
+
+const bank = [2809, 3441] as const;
+const keep = /^(?:Coins|Bread|Bucket|Insect repellent|Tinderbox|.* mace|.* longsword|.* platebody|.* platelegs|.* full helm|.* kiteshield|Lobster|Cake|Bat bones|(?:Lit )?Black candle|Excalibur)$/i;
+const food = [
+    { id: 379, name: 'Lobster' }, { id: 1891, name: 'Cake' },
+    { id: 333, name: 'Trout' }, { id: 329, name: 'Salmon' }, { id: 361, name: 'Tuna' },
+];
+const gear = [
+    { id: 1430, name: 'Adamant mace' }, { id: 1424, name: 'Steel mace' }, { id: 1420, name: 'Iron mace' },
+    { id: 1123, name: 'Adamant platebody' }, { id: 1073, name: 'Adamant platelegs' },
+    { id: 1161, name: 'Adamant full helm' }, { id: 1199, name: 'Adamant kiteshield' },
+];
+const maceIds = new Set(gear.slice(0, 3).map(item => item.id));
+const items = [
+    { id: 2309, name: 'Bread' }, { id: 1925, name: 'Bucket' },
+    { id: 28, name: 'Insect repellent' }, { id: 590, name: 'Tinderbox' },
+];
+const minimumFood = 3;
+
+const count = ({ sdk }: QuestContext, id: number) => sdk.getInventory()
+    .reduce((total, item) => total + (item.id === id ? item.count : 0), 0);
+const foodCount = ({ sdk }: QuestContext) => sdk.getInventory()
+    .reduce((total, item) => total + (item.id !== 2309 && questFood.test(item.name) ? item.count : 0), 0);
+const weapon = ({ sdk }: QuestContext) => sdk.getEquipment().some(item => item.slot === 3 && maceIds.has(item.id));
+
+export function merlinsLoadoutReady(ctx: QuestContext) {
+    return weapon(ctx) && foodCount(ctx) >= minimumFood && items.every(item => count(ctx, item.id) >= 1);
+}
+
+async function buySupplies(ctx: QuestContext, npc: RegExp, tile: readonly [number, number],
+    supplies: readonly { id: number; name: string; desired: () => number }[]) {
+    await travel(ctx, ...tile, 3);
+    const { bot, sdk } = ctx;
+    const opened = await bot.openShop(npc);
+    if (!opened.success) throw new Error(opened.message);
+    try {
+        for (const { id, name, desired } of supplies) {
+            const quantity = desired();
+            if (quantity <= 0) continue;
+            const stock = sdk.getState()?.shop.shopItems.find(item => item.id === id);
+            if (!stock || stock.count < quantity || !Number.isFinite(stock.buyPrice)) {
+                throw new Error(`Merlin's Crystal needs ${quantity} × ${name}; the shop has ${stock?.count ?? 0}.`);
+            }
+            const before = count(ctx, id);
+            const bought = await bot.buyFromShop(stock, quantity);
+            if (count(ctx, id) < before + quantity) throw new Error(bought.message);
+        }
+    } finally {
+        await bot.closeShop();
+    }
+}
+
+export async function prepareMerlinsCrystal(ctx: QuestContext) {
+    if (merlinsLoadoutReady(ctx)) return;
+    const { sdk, bot } = ctx;
+    questPhase('merlins-crystal-preparation', "Preparing for Merlin's Crystal");
+    const bankOptions = { bank, keep };
+    const missing = items.filter(item => !count(ctx, item.id));
+    const needsFood = Math.max(0, minimumFood - foodCount(ctx));
+    const carriedMace = sdk.getInventory().some(item => maceIds.has(item.id));
+    await prepareQuestStep(ctx, {
+        ...bankOptions,
+        slots: missing.length + needsFood + Number(!carriedMace && !weapon(ctx)),
+        withdraw: missing.map(item => ({ ...item, count: 1 })),
+        selectWithdrawals: stock => {
+            const result = missing.map(item => ({ ...item, count: 1 }));
+            const existing = sdk.getEquipment();
+            let slots = 28 - sdk.getInventory().length - missing.length - needsFood;
+            if (!carriedMace && !weapon(ctx)) {
+                const preferred = gear.slice(0, 3).find(item => stock.some(entry => entry.id === item.id && entry.count > 0));
+                if (preferred) {
+                    result.push({ ...preferred, count: 1 });
+                    slots--;
+                }
+            }
+            for (const item of gear.slice(3)) {
+                if (slots <= 0 || count(ctx, item.id) || existing.some(entry => entry.id === item.id)) continue;
+                if (stock.some(entry => entry.id === item.id && entry.count > 0)) {
+                    result.push({ ...item, count: 1 });
+                    slots--;
+                }
+            }
+            let meals = needsFood;
+            for (const item of food) {
+                const available = stock.filter(entry => entry.id === item.id).reduce((sum, entry) => sum + entry.count, 0);
+                const quantity = Math.min(meals, available);
+                if (quantity > 0) result.push({ ...item, count: count(ctx, item.id) + quantity });
+                meals -= quantity;
+            }
+            return result;
+        },
+    });
+
+    if (!weapon(ctx) && !sdk.getInventory().some(item => maceIds.has(item.id))) {
+        await groundItem(ctx, /^Iron mace$/i, 2675, 3299);
+    }
+    for (const { id } of gear) {
+        const carried = sdk.getInventory().find(item => item.id === id);
+        if (!carried || maceIds.has(id) && weapon(ctx)) continue;
+        const equipped = await bot.equipItem(carried);
+        if (!equipped.success && maceIds.has(id)) throw new Error(equipped.message);
+    }
+
+    await groundItem(ctx, /^Bucket$/i, 2766, 3441);
+    await groundItem(ctx, /^Insect repellent$/i, 2807, 3450);
+
+    const bread = () => Math.max(0, 1 - count(ctx, 2309));
+    const cake = () => Math.max(0, minimumFood - foodCount(ctx));
+    if (bread() || cake()) {
+        await ensureQuestCoins(ctx, 15 * bread() + 50 * cake(), bankOptions, [[2654, 3311]], { revisitSources: true });
+        await buySupplies(ctx, /^Baker$/i, [2654, 3311],
+            [{ id: 2309, name: 'Bread', desired: bread }, { id: 1891, name: 'Cake', desired: cake }]);
+    }
+    if (!count(ctx, 590)) {
+        await ensureQuestCoins(ctx, 3, bankOptions, [[2728, 3488]], { revisitSources: true });
+        await buySupplies(ctx, /^Arhein$/i, [2803, 3430],
+            [{ id: 590, name: 'Tinderbox', desired: () => Math.max(0, 1 - count(ctx, 590)) }]);
+    }
+    if (!merlinsLoadoutReady(ctx)) throw new Error('Merlin’s Crystal preparation ended with an incomplete loadout.');
+}

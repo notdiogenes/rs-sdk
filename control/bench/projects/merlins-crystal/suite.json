@@ -29,6 +29,7 @@
     "[SDK actions](https://github.com/notdiogenes/rs-sdk/blob/f028ed1ce1f9ff3b8ee82e94a85d9d9d296c61a7/sdk/API.md)"
   ],
   "checksumFiles": [
+    "control/tasks/quests/merlins-crystal-supplies.ts",
     "control/tasks/quests/shared.ts",
     "control/tasks/quests/toolkit-quest.ts",
     "control/tasks/quests/quest-combat.ts",
@@ -319,51 +320,7 @@
         },
         {
           "id": 379,
-          "count": 1
-        },
-        {
-          "id": 379,
-          "count": 1
-        },
-        {
-          "id": 379,
-          "count": 1
-        },
-        {
-          "id": 379,
-          "count": 1
-        },
-        {
-          "id": 379,
-          "count": 1
-        },
-        {
-          "id": 379,
-          "count": 1
-        },
-        {
-          "id": 379,
-          "count": 1
-        },
-        {
-          "id": 379,
-          "count": 1
-        },
-        {
-          "id": 379,
-          "count": 1
-        },
-        {
-          "id": 379,
-          "count": 1
-        },
-        {
-          "id": 379,
-          "count": 1
-        },
-        {
-          "id": 379,
-          "count": 1
+          "count": 12
         },
         {
           "id": 590,
