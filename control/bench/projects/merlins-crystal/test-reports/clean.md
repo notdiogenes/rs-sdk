@@ -38,6 +38,9 @@ These fixtures exercise the observed checkpoint or restart from a seeded save wi
 | `request-excalibur` | `resume-test-at-the-lake` | Pass | The account started beside the Lady with component value 4. Completing the lake dialogue again left the value at 4. | Journal 4, component value 4 at `(2923, 3405, 0)` | 22.532 s | `af33f7b` · `143838042459443` | [Run record](../request-excalibur-runs.json#L2671) |
 | `request-excalibur` | `clean` | Pass | Selected the sword request once, completed the directions, and reloaded at the lake with the test started. | Journal 4, component value 4 at `(2925, 3405, 0)` | 23.405 s | `af33f7b` · `191311951543833` | [Run record](../request-excalibur-runs.json#L3064) |
 | `request-excalibur` | `excalibur-already-carried` | Expected block | One sword was in the backpack. The Lady withheld the request option, and the existing sword stayed in the backpack. | Journal 4, component value 28 at `(2924, 3405, 0)` | 15.546 s | `af33f7b` · `158850747893753` | [Run record](../request-excalibur-runs.json#L4303) |
+| `climb-jeweller` | `restart-upstairs-without-lady` | Pass | Descended once to `(3013, 3245, 0)` and climbed once to `(3013, 3245, 1)`. The Lady was visible upstairs and the save reloaded there after the dialogue. | Journal 4 at `(3013, 3245, 1)` | 24.819 s | `521ce1f` · `98716846562207` | [Run record](../climb-jeweller-runs.json#L519) |
+| `climb-jeweller` | `climb-preserving-other-components` | Pass | Climbed and finished the refusal with component value 7 and the saved Catherby destination preserved. | Journal 4 at `(3013, 3245, 1)` | 19.877 s | `521ce1f` · `175188390299389` | [Run record](../climb-jeweller-runs.json#L939) |
+| `climb-jeweller` | `clean` | Pass | Climbed once from inside the shop and completed the three upstairs dialogue pages. The original bread remained in the backpack. | Journal 4 at `(3013, 3245, 1)` | 19.796 s | `521ce1f` · `9986837965157` | [Run record](../climb-jeweller-runs.json#L1052) |
 
 ## Earlier attempts and replays
 
@@ -76,5 +79,8 @@ These fixtures exercise the observed checkpoint or restart from a seeded save wi
 | `board-return` | `already-in-return-crate` | Pass in failed campaign | The individual case verified boarding and reload. | Journal 4 at `(2778, 9839, 0)` | 18.725 s | `98f2427` · `94881555870495` | [Run record](../board-return-runs.json#L7023) |
 | `board-return` | `return-from-middle-floor` | Pass in failed campaign | The individual case verified boarding and reload. | Journal 4 at `(2778, 9839, 0)` | 23.559 s | `98f2427` · `132934142969627` | [Run record](../board-return-runs.json#L7210) |
 | `board-return` | `return-pier-old-destination` | Pass in failed campaign | The individual case verified boarding and reload. | Journal 4 at `(2778, 9839, 0)` | 19.596 s | `98f2427` · `188939767072786` | [Run record](../board-return-runs.json#L7248) |
+| `climb-jeweller` | `clean` | Failed | The ground-floor approach stayed on the south side of the brick wall. | — | 27.208 s | `130c90f` · `59773435476750` | [Run record](../climb-jeweller-runs.json#L4203) |
+| `climb-jeweller` | `restart-upstairs-without-lady` | Failed | Descended successfully. The walk to the initial south-side approach then timed out. | — | 15.541 s | `130c90f` · `15770362353569` | [Run record](../climb-jeweller-runs.json#L6254) |
+| `climb-jeweller` | `climb-preserving-other-components` | Failed | The ground-floor approach stayed on the south side of the brick wall. | — | 29.844 s | `130c90f` · `112433818150650` | [Run record](../climb-jeweller-runs.json#L8592) |
 
 A dash in the reload or elapsed column indicates [information not in sources]. Use the linked record for campaign seeds and checksums.
