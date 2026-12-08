@@ -13,6 +13,7 @@ import { dashboardWorkerRestart } from './dashboard-worker-restart';
 
 type CallSupervisor = (request: Request) => Promise<Response>;
 type LoadPresentation = ReturnType<typeof dashboardPresentation>;
+type Authenticate = ReturnType<typeof dashboardSessions>['authenticate'];
 type ReadPlan = (bot: string) => Plan | null;
 type Item = { id: number; slot: number; name: string; count: number };
 
@@ -31,6 +32,90 @@ function withItemSprites(snapshot: { items: Item[] }) {
 
 function jsonError(error: string, status: number) {
     return Response.json({ error }, { status, headers: noStore });
+}
+
+function signInPage(nonce: string) {
+    return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleet Desk · Sign in</title>
+<style>
+    :root{color-scheme:dark;font:16px/1.45 "Segoe UI",system-ui,sans-serif;color:#efeae0;background:#151412}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;box-sizing:border-box}
+    main{width:min(100%,380px);padding:24px;box-sizing:border-box;border:1px solid #39352e;border-radius:12px;background:#211f1b}
+    h1{margin:0 0 20px;font-size:24px}
+    form{display:grid;gap:10px}
+    input,button{font:inherit;color:inherit;background:#26231e;border:1px solid #544b3d;border-radius:7px;padding:9px 12px}
+    button{justify-self:start;color:#fae4bd;background:#3b3020;cursor:pointer}
+    input:focus-visible,button:focus-visible{outline:2px solid #e1b56b;outline-offset:2px}
+    button:disabled{opacity:.6;cursor:default}
+    p{margin:0;color:#cabcaa;font-size:14px}p:empty{display:none}
+</style>
+</head>
+<body>
+<main>
+    <h1>Fleet Desk</h1>
+    <form id="dashboard-sign-in-page" method="post">
+        <label for="dashboard-password">Dashboard password</label>
+        <input id="dashboard-password" type="password" autocomplete="current-password" required disabled>
+        <button type="submit" disabled>Sign in</button>
+        <p role="status"></p>
+    </form>
+</main>
+<script nonce="${nonce}" data-revision="">
+    const form = document.querySelector('#dashboard-sign-in-page');
+    const password = form.querySelector('input');
+    const submit = form.querySelector('button');
+    const message = form.querySelector('[role="status"]');
+    const setupCode = /^#setup=([a-f0-9]{64})$/.exec(location.hash)?.[1];
+    if (setupCode) history.replaceState(null, '', location.pathname + location.search);
+    let configured = true;
+
+    async function sessionRequest(action, payload) {
+        const response = await fetch('/bots/activity?session=' + action, {
+            cache: 'no-store', credentials: 'same-origin', redirect: 'error', signal: AbortSignal.timeout(15000),
+            ...(payload && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }),
+        });
+        const state = await response.json();
+        if (!response.ok) throw new Error(state.error || 'Dashboard sign-in is unavailable.');
+        return state;
+    }
+
+    sessionRequest('status').then(state => {
+        configured = state.configured;
+        if (!configured && !setupCode) {
+            message.textContent = 'Open your one-time dashboard setup link.';
+            return;
+        }
+        if (!configured) {
+            password.autocomplete = 'new-password';
+            password.minLength = 12;
+            submit.textContent = 'Set password and sign in';
+        }
+        password.disabled = submit.disabled = false;
+    }).catch(() => { message.textContent = 'Dashboard sign-in is temporarily unavailable.'; });
+
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (submit.disabled) return;
+        submit.disabled = true;
+        message.textContent = '';
+        try {
+            await sessionRequest(configured ? 'login' : 'setup',
+                configured ? { password: password.value } : { password: password.value, code: setupCode });
+            location.reload();
+        } catch (error) {
+            message.textContent = error.message;
+            submit.disabled = false;
+        } finally {
+            password.value = '';
+        }
+    });
+</script>
+</body>
+</html>`;
 }
 
 function trainingActivity(label: string, bot: string, readPlan: ReadPlan) {
@@ -60,7 +145,7 @@ async function supervisorRequest(path: string, request?: Request) {
 }
 
 export function dashboardWebHandler(worker: CallSupervisor, presentation: LoadPresentation,
-    auditDatabase: () => Database, questCatalog: QuestColumn[], readPlan: ReadPlan = () => null,
+    auditDatabase: () => Database, questCatalog: QuestColumn[], authenticate: Authenticate, readPlan: ReadPlan = () => null,
     restartWorker?: ReturnType<typeof dashboardWorkerRestart>) {
     const call = async (path: string, request?: Request) => worker(await supervisorRequest(path, request));
 
@@ -142,6 +227,19 @@ export function dashboardWebHandler(worker: CallSupervisor, presentation: LoadPr
         if (request.method !== 'GET' && request.method !== 'HEAD') {
             return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
         }
+        const nonce = crypto.randomUUID();
+        const headers: Record<string, string> = {
+            ...noStore,
+            Vary: 'Cookie',
+            'Content-Type': 'text/html; charset=utf-8',
+            'Content-Security-Policy': `default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; connect-src 'self'; img-src ${itemSpriteBase}; form-action 'none'; base-uri 'none'; frame-ancestors 'none'`,
+            'X-Content-Type-Options': 'nosniff',
+            'X-Robots-Tag': 'noindex',
+        };
+        const session = await authenticate(request).catch(() => undefined);
+        if (!session) return new Response(request.method === 'HEAD' ? null : signInPage(nonce), { headers });
+        headers['Set-Cookie'] = session;
+
         let data: Snapshot | undefined;
         const taskActivity = new Map<string, LastActivity>();
         let snapshotPath = '/internal/fleet-snapshot';
@@ -160,7 +258,6 @@ export function dashboardWebHandler(worker: CallSupervisor, presentation: LoadPr
                 }
             }
         } catch { /* Render the unavailable page until the supervisor is reachable. */ }
-        const nonce = crypto.randomUUID();
         const { fleetPage, fleetStyle, controls, revision } = await presentation();
         if (request.method === 'GET') {
             for (const bot of data?.bots ?? []) {
@@ -178,13 +275,7 @@ export function dashboardWebHandler(worker: CallSupervisor, presentation: LoadPr
             nonce, revision, data, taskActivity, questCatalog, fleetStyle, controls, refreshSeconds, displayTimeZone,
         }), {
             status: data ? 200 : 503,
-            headers: {
-                ...noStore,
-                'Content-Type': 'text/html; charset=utf-8',
-                'Content-Security-Policy': `default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; connect-src 'self'; img-src ${itemSpriteBase}; form-action 'none'; base-uri 'none'; frame-ancestors 'none'`,
-                'X-Content-Type-Options': 'nosniff',
-                'X-Robots-Tag': 'noindex',
-            },
+            headers,
         });
     };
 }
@@ -208,7 +299,7 @@ export async function startDashboardWeb(runtimeDir: string, worker: CallSupervis
         throw new Error('Dashboard enrollment is managed by the worker.');
     }, join(import.meta.dir, 'dashboard-enrollment.json'));
     const handle = dashboardWebHandler(worker, presentation, () =>
-        db ??= new Database(join(runtimeDir, 'activity-audit.sqlite'), { readonly: true }), questCatalog, readPlan,
+        db ??= new Database(join(runtimeDir, 'activity-audit.sqlite'), { readonly: true }), questCatalog, authenticate, readPlan,
         dashboardWorkerRestart(authenticate));
     return Bun.serve({ hostname: '127.0.0.1', port: 3721, maxRequestBodySize: 16_384, fetch: handle });
 }

@@ -74,7 +74,7 @@ after a push, or to finish a pending sync at service startup. Keep the sync
 checkout clean. After a push, check `git -C ~/rs-sdk-sync rev-parse HEAD` and
 `journalctl -u rs-sdk-github-sync -n 30` for the synced revision.
 
-## Optional public bot status page
+## Optional Fleet Desk dashboard
 
 With the HTTPS hostname and GitHub sync installed, run on Lightsail:
 
@@ -82,10 +82,10 @@ With the HTTPS hostname and GitHub sync installed, run on Lightsail:
 bash ~/rs-sdk-sync/control/install-public-status.sh
 ```
 
-The installer prints the public `/bots` URL. The page lists bots with a
-`bot.env` in the controller's `bots/` directory and shows their game status,
-activity, and current location. The Location column shows world X and Z and
-the map plane when available. It shows a dash for offline bots, stale data,
+The installer prints the Fleet Desk `/bots` URL. Sign in to view bot names,
+game status, activity, and current locations. The page lists bots with a
+`bot.env` in the controller's `bots/` directory. The Location column shows
+world X and Z and the map plane when available. It shows a dash for offline bots, stale data,
 or missing coordinates. Activity comes from a running task managed by the
 control API or from combat reported by the game client. If neither is
 available, the page says so. Stale or failed game checks appear as **Unknown**.
@@ -97,9 +97,9 @@ for clients that do not publish to Fleet Desk. Inventory and Diagnostics
 use the same state source. The service keeps the observation
 time across dashboard restarts and logouts and displays it in US Eastern time.
 A dash means no activity has been observed since tracking started.
-The page refreshes every 15 seconds while open. It serves only the public
-fields and runs in a separate service from the control API and gameplay
-processes.
+The dashboard refreshes every 15 seconds while open. Signed-out visitors see
+the sign-in form. The dashboard runs in a separate service from the control API
+and gameplay processes.
 
 The Fleet desk groups bots by recent game activity and connection or task
 issues. **Running** means combat is in progress or movement, XP gain, or
