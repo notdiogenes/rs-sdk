@@ -47,7 +47,7 @@ Link the normal entry point, catalog and finish rules, relevant game sources, au
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `end-to-end` | 🟡 Pending | lifecycle | | | — | 0 | 0 | — | — |
 
-Link the run JSON in **Evidence** and the Markdown postmortem in **Stage report** on the same row. Use `stage-reports/<cohort-id>.md` for the report. Include every test outcome for that cohort, the fresh gate result, earlier failures, and what changed and passed on rerun.
+Link the run JSON in **Evidence** and the Markdown postmortem in **Stage report** on the same row. Use `stage-reports/<cohort-id>.md` for the report. For each test, explain the sourced runtime condition it represents, how the fixture creates it, the expected recovery, and the exact observed outcome. Describe earlier failures, the recorded cause, and what the retest verified.
 
 ## Coverage and replay
 
