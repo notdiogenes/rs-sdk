@@ -8,7 +8,9 @@
 
 Open the **Stage report** link in a checkpoint’s issue row for its test results, failure analysis, and retest evidence. [Issue #184](https://github.com/notdiogenes/rs-sdk/issues/184#readiness)
 
-The controller implements preparation, the three Camelot conversations, boarding the outbound crate, landing at the Keep, reaching Sir Mordred's room, hearing Morgan's rescue instructions after the fight and leaving through the Keep's west door or returning by crate to Catherby and confirming the candle maker’s wax request. It also activates the Lady of the Lake’s Excalibur test and verifies her scene upstairs in Port Sarim. The fixture planner covers 24 checkpoints, 24 adjacent pairs and one end-to-end cohort. [Project workflow](../../../../docs/agents/script-project.md)
+The controller implements preparation, the three Camelot conversations, boarding the outbound crate, landing at the Keep, reaching Sir Mordred's room, hearing Morgan's rescue instructions after the fight and leaving through the Keep's west door or returning by crate to Catherby and confirming the candle maker’s wax request. It also activates the Lady of the Lake’s Excalibur test and verifies her scene upstairs in Port Sarim, and binds Thrantax in Camelot. The fixture planner covers 24 checkpoints, 24 adjacent pairs and one end-to-end cohort. [Project workflow](../../../../docs/agents/script-project.md)
+
+The standalone Thrantax binding passed all 19 fresh fixtures. Each account reloaded on the forced-step tile with journal stage 5. [Stage report](stage-reports/bind-thrantax.md) · [Run JSON](bind-thrantax-runs.json)
 
 The standalone jeweller ladder passed all 11 fresh fixtures. Each account reloaded on the mapped upstairs tile with the Lady’s test still active. [Stage report](stage-reports/climb-jeweller.md) · [Run JSON](climb-jeweller-runs.json)
 

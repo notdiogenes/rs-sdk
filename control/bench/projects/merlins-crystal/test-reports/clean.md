@@ -41,6 +41,8 @@ These fixtures exercise the observed checkpoint or restart from a seeded save wi
 | `climb-jeweller` | `restart-upstairs-without-lady` | Pass | Descended once to `(3013, 3245, 0)` and climbed once to `(3013, 3245, 1)`. The Lady was visible upstairs and the save reloaded there after the dialogue. | Journal 4 at `(3013, 3245, 1)` | 24.819 s | `521ce1f` · `98716846562207` | [Run record](../climb-jeweller-runs.json#L519) |
 | `climb-jeweller` | `climb-preserving-other-components` | Pass | Climbed and finished the refusal with component value 7 and the saved Catherby destination preserved. | Journal 4 at `(3013, 3245, 1)` | 19.877 s | `521ce1f` · `175188390299389` | [Run record](../climb-jeweller-runs.json#L939) |
 | `climb-jeweller` | `clean` | Pass | Climbed once from inside the shop and completed the three upstairs dialogue pages. The original bread remained in the backpack. | Journal 4 at `(3013, 3245, 1)` | 19.796 s | `521ce1f` · `9986837965157` | [Run record](../climb-jeweller-runs.json#L1052) |
+| `bind-thrantax` | `already-bound-at-camelot` | Pass | Read the journal 5 resume state and verified the saved tile without another drop or choice. | Journal 5 at `(2778, 3515, 0)` | 13.440 s | `ddaab77` · `273920670772894` | [Run record](../bind-thrantax-runs.json#L8441) |
+| `bind-thrantax` | `clean` | Pass | Summoned once, chose the learned phrase, and reloaded with Excalibur, the candle, and the bones intact. | Journal 5 at `(2778, 3515, 0)` | 26.942 s | `ddaab77` · `277810200959204` | [Run record](../bind-thrantax-runs.json#L11612) |
 
 ## Earlier attempts and replays
 
@@ -82,5 +84,6 @@ These fixtures exercise the observed checkpoint or restart from a seeded save wi
 | `climb-jeweller` | `clean` | Failed | The ground-floor approach stayed on the south side of the brick wall. | — | 27.208 s | `130c90f` · `59773435476750` | [Run record](../climb-jeweller-runs.json#L4203) |
 | `climb-jeweller` | `restart-upstairs-without-lady` | Failed | Descended successfully. The walk to the initial south-side approach then timed out. | — | 15.541 s | `130c90f` · `15770362353569` | [Run record](../climb-jeweller-runs.json#L6254) |
 | `climb-jeweller` | `climb-preserving-other-components` | Failed | The ground-floor approach stayed on the south side of the brick wall. | — | 29.844 s | `130c90f` · `112433818150650` | [Run record](../climb-jeweller-runs.json#L8592) |
+| `bind-thrantax` | `clean` | Replay pass | Summoned once, chose the learned phrase, and reloaded with Excalibur, the candle, and the bones intact. | Journal 5 at `(2778, 3515, 0)` | 28.976 s | `4585bdc` · `64617792399107` | [Run record](../bind-thrantax-runs.json#L12074) |
 
 A dash in the reload or elapsed column indicates [information not in sources]. Use the linked record for campaign seeds and checksums.
