@@ -163,7 +163,7 @@
     {
       "id": "request-candle",
       "kind": "scene",
-      "entry": "Journal 4; Catherby candle maker; candle request bit clear.",
+      "entry": "Journal 4 at the Catherby candle maker, with the wax request either pending or already recorded.",
       "effect": "Ask for a black candle and confirm the wax request on a fresh conversation or saved component bit 1.",
       "resume": "Read the next dialogue before choosing; an active wax request skips the opening choice.",
       "next": [
@@ -2039,7 +2039,8 @@
     "fight-faults.ts",
     "exit-faults.ts",
     "return-board-faults.ts",
-    "catherby-faults.ts"
+    "catherby-faults.ts",
+    "candle-faults.ts"
   ],
   "faultRecipes": {
     "H01": {
@@ -2881,8 +2882,8 @@
       "coverage": {
         "H01": {"inapplicable": "The prior production task switch is exercised at preparation."},
         "H02": {"inapplicable": "Prior-controller dispatch ownership is exercised at preparation."},
-        "N01": {"inapplicable": "This handoff uses the carried inventory or terminal journal from the seeded position."},
-        "N02": {"inapplicable": "This handoff uses the carried inventory or terminal journal from the seeded position."},
+        "N01": {"inapplicable": "The request is verified through dialogue with the candle maker in Catherby."},
+        "N02": {"inapplicable": "The request is verified through dialogue with the candle maker in Catherby."},
         "T01": "apply",
         "I01": {"inapplicable": "The handoff does not add an item or require an unequip slot."},
         "I02": {"inapplicable": "The selected handoff does not use a held consumable, tool or equipment prerequisite."},
@@ -2898,6 +2899,22 @@
       "cases": [
         { "id": "clean", "outcome": "pass",
           "fixture": {"start": "request-candle"},
+          "scenarios": [], "checks": ["handoff-1"],
+          "reloadChecks": ["saved-checkpoint"] },
+        { "id": "request-from-catherby-pier", "outcome": "pass",
+          "fixture": {"start": "request-candle", "save": {"position": {"x": 2802, "z": 3441, "level": 0}, "varps": {"16": 45911409}}, "route": "request-candle"},
+          "scenarios": [], "checks": ["handoff-1"],
+          "reloadChecks": ["saved-checkpoint"] },
+        { "id": "resume-active-wax-request", "outcome": "pass",
+          "fixture": {"start": "request-candle", "save": {"varps": {"15": 2}}},
+          "scenarios": [], "checks": ["handoff-1"],
+          "reloadChecks": ["saved-checkpoint"] },
+        { "id": "resume-request-carrying-wax", "outcome": "pass",
+          "fixture": {"start": "request-candle", "save": {"varps": {"15": 2}, "inventory": [{"id": 30, "count": 1}]}},
+          "scenarios": [], "checks": ["handoff-1"],
+          "reloadChecks": ["saved-checkpoint"] },
+        { "id": "request-preserving-other-components", "outcome": "pass",
+          "fixture": {"start": "request-candle", "save": {"varps": {"15": 5}, "inventory": []}},
           "scenarios": [], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "t01-request-candle", "outcome": "pass",

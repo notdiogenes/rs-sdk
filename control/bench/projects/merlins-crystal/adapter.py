@@ -83,6 +83,16 @@ CATHERBY_STIMULI = {
     "R01": ["landing-before-acknowledgment"],
     "R02": ["state-released", "state-released"],
 }
+CANDLE_MAKER, WAX_REQUEST_MASK = 562, 2
+CANDLE_CHOICE = "Have you got any black candles?"
+CANDLE_REMINDER = "Have you got any wax yet?"
+CANDLE_STIMULI = {
+    "T01": ["candle-maker-unavailable"],
+    "D01": ["stale-candle-choice"],
+    "A01": ["request-acknowledged-without-effect", "request-rejected"],
+    "R01": ["request-dialogue-closed-before-acknowledgment"],
+    "R02": ["state-released", "state-released"],
+}
 MORDRED_BLOCK = "merlins-crystal-combat-loadout"
 MORGAN_ASK = "Tell me how to untrap Merlin and I might."
 MORGAN_DONE = "OK I will go do all that."
@@ -646,6 +656,68 @@ def verify_catherby_landing(events, initial, live, seeded_destination, fault):
     return proof
 
 
+def verify_candle_request(events, initial, live, initial_bits, fault):
+    handoffs = [e for e in events if e["name"] == "merlins-crystal-handoff"]
+    require([e["step"] for e in handoffs] == ["request-candle"], "Expected only the black candle request handoff")
+    x, z, plane = tile(live)
+    require(audit_tile(handoffs[0]["evidence"]["state"]) == (x, z, plane) and plane == 0
+            and max(abs(x - 2800), abs(z - 3439)) <= 3, "The handoff is not at the Catherby candle shop")
+    require(not live["dialog"]["isOpen"] and live["modalInterface"] == -1, "The wax reminder remains open")
+    require(not live["player"]["isDead"] and live["player"]["lifeId"] == initial["player"]["lifeId"],
+            "The candle request changed the player's life")
+    require(live["questPoints"] == initial["questPoints"], "The candle request changed quest points")
+    for field in ("inventory", "equipment"):
+        require(item_counts(live[field]) == item_counts(initial[field]), f"The candle request changed {field}")
+
+    actions = [e for e in events if e["kind"] == "action" and e.get("outcome") == "dispatched"]
+    require(not any(e["name"] in ("shopBuy", "useItemOnNpc", "bankDeposit", "bankWithdraw", "pickupItem")
+                    for e in actions), "A candle request attempted a trade or unrelated inventory action")
+    talks = [e for e in actions if e["name"] in ("talkToNpc", "interactNpc")]
+    clicks = [e for e in actions if e["name"] == "clickDialogOption"]
+    resumed = bool(initial_bits & WAX_REQUEST_MASK)
+    require(len(talks) == (1 if resumed else 2) and all(e["name"] == "talkToNpc" and
+            e.get("target", {}).get("id") == CANDLE_MAKER for e in talks), "Unexpected candle maker conversations")
+    choices = [e.get("option") for e in clicks]
+    require(choices == ([] if resumed else ["Click here to continue", CANDLE_CHOICE] + ["Click here to continue"] * 8),
+            "The controller used an unexpected candle dialogue choice")
+    require(all(events.index(talks[0]) < events.index(event) < events.index(talks[-1]) for event in clicks),
+            "The controller advanced the wax reminder")
+
+    reminders = [e for e in events if e["name"] == "merlins-crystal-wax-reminder"]
+    require(len(reminders) == 1 and reminders[0]["text"] == CANDLE_REMINDER and
+            reminders[0]["npcId"] == CANDLE_MAKER and reminders[0]["pageId"] and
+            reminders[0]["wax"] == item_counts(initial["inventory"])[30], "The wax reminder was not observed")
+    require(any(e["name"] == "closeModal" and e["before"]["dialog"] and
+                events.index(talks[-1]) < events.index(e) < events.index(reminders[0]) for e in actions),
+            "The wax reminder was not closed after verification")
+    require(events.index(reminders[0]) < events.index(handoffs[0]), "The handoff preceded the wax reminder verification")
+    proof = {"initialComponents": initial_bits, "npcId": CANDLE_MAKER,
+             "talks": [{"tick": e["before"]["tick"], "npcIndex": e["parameters"]["npcIndex"],
+                        "tile": audit_tile(e["before"])} for e in talks],
+             "choices": choices, "reminder": reminders[0],
+             "retries": [e for e in events if e["name"] == "merlins-crystal-candle-request-retry"]}
+    if fault == "Q01":
+        require(events[-1] == handoffs[0], "The controller continued after verifying the candle request")
+        proof["cutAtTick"] = handoffs[0]["tick"]
+    elif fault:
+        stimuli = [e for e in events if e["name"] == "merlins-crystal-candle-stimulus" and e["scenario"] == fault]
+        require([e["effect"] for e in stimuli] == CANDLE_STIMULI[fault], f"Missing or unexpected {fault} candle stimulus")
+        if fault == "D01":
+            require(stimuli[0]["reason"] == "stale_dialog" and not stimuli[0]["success"],
+                    "The real guarded click did not reject the expired page ID")
+        if fault == "R01":
+            cut = stimuli[0]
+            require(cut["before"]["dialog"] and not cut["finished"]["dialog"] and
+                    cut["finished"]["tick"] > cut["before"]["tick"] and
+                    events.index(cut) < events.index(talks[-1]), "The timeout did not follow the committed dialogue")
+        if fault == "R02":
+            require([e["phase"] for e in stimuli] == ["first-choice-frame", "first-reminder-frame"] and
+                    all(e["heldFrames"] > 0 and e["toTick"] > e["fromTick"] and e["pageId"] for e in stimuli) and
+                    stimuli[1]["pageId"] == reminders[0]["pageId"], "The fixture did not hold both observed candle pages")
+        proof["stimuli"] = stimuli
+    return proof
+
+
 def exercise(game, case, initial):
     config = seed_config(case)
     verify_entry(initial, config)
@@ -663,8 +735,11 @@ def exercise(game, case, initial):
     return_fault = fault["id"] if return_boarding and fault and fault["at"] == "board-return" else None
     catherby = case["steps"] == ["land-catherby"]
     catherby_fault = fault["id"] if catherby and fault and fault["at"] == "land-catherby" else None
+    candle = case["steps"] == ["request-candle"]
+    candle_fault = fault["id"] if candle and fault and fault["at"] == "request-candle" else None
     scenario = "decline" if case["id"] == "declined-morgan-retry" else fight_fault
-    if fault and not (empty_bank or landing_fault or mordred_fault or fight_fault or exit_fault or return_fault or catherby_fault):
+    if fault and not (empty_bank or landing_fault or mordred_fault or fight_fault or exit_fault
+                      or return_fault or catherby_fault or candle_fault):
         raise RuntimeError(f"Fixture {case['id']} requires the planned {fault['id']} runtime stimulus")
     if empty_bank:
         require(not any(config.get(key) for key in ("bank", "inventory", "equipment", "coins")),
@@ -676,6 +751,9 @@ def exercise(game, case, initial):
     if return_boarding or catherby:
         seeded_destination = saved_vars(game.directory / "initial.sav").get(CRATE_DESTINATION)
         require(seeded_destination == config["varps"].get(str(CRATE_DESTINATION)), "Return start loaded the wrong destination")
+    if candle:
+        initial_bits = saved_vars(game.directory / "initial.sav").get(COMPONENTS, 0)
+        require(initial_bits == config["varps"].get(str(COMPONENTS), 0), "Unexpected initial candle request bits")
 
     last = case["steps"][-1]
     terminal = last in FINAL_STEPS
@@ -705,6 +783,9 @@ def exercise(game, case, initial):
     elif catherby_fault in LANDING_STIMULI:
         preload.append(PROJECT / "landing-faults.ts")
         env["RS_MERLINS_LANDING_FAULT"] = catherby_fault
+    if candle_fault in CANDLE_STIMULI:
+        preload.append(PROJECT / "candle-faults.ts")
+        env["RS_MERLINS_CANDLE_FAULT"] = candle_fault
     controller = game.start_script(MANIFEST["script"], preload=preload, env=env)
     code = controller.wait(timeout=1800)
     if fight and case["outcome"] == "block":
@@ -774,6 +855,11 @@ def exercise(game, case, initial):
         result["catherbyLanding"] = proof
         if catherby_fault:
             result["faults"] = {catherby_fault: proof}
+    if candle:
+        proof = verify_candle_request(audit, initial, live, initial_bits, candle_fault)
+        result["candleRequest"] = proof
+        if candle_fault:
+            result["faults"] = {candle_fault: proof}
     if last in ("reach-mordred", "spare-mordred") and live["player"]["combat"]["inCombat"]:
         # The game can keep logout locked after the final combat action.
         checkpoint_tile = tile(live)
@@ -865,4 +951,10 @@ def verify_reload(game, case, live, reloaded):
         require(variables.get(CRATE_DESTINATION) == CATHERBY_DESTINATION, "The saved crate destination is not Catherby")
         require(bits == config["varps"].get(str(COMPONENTS), 0), "The voyage changed other quest component flags")
         checkpoint["crateDestination"] = CATHERBY_DESTINATION
+    if last == "request-candle":
+        require(tile(live) == tile(reloaded), "The candle shop position changed across reload")
+        require(bits == (config["varps"].get(str(COMPONENTS), 0) | WAX_REQUEST_MASK),
+                "The candle request changed other component bits")
+        require(variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0),
+                "The candle request changed the saved crate destination")
     return {"saved-checkpoint": checkpoint}

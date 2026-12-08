@@ -12,6 +12,13 @@ const title = /^Merlin's Crystal$/i;
 const yes = /^yes\.?$/i;
 const crateInterior = [2778, 9839] as const;
 const catherbyLanding = [2802, 3441] as const;
+const candleShop = [2800, 3439] as const;
+const candleMakerId = 562;
+const askBlackCandle = /^have you got any black candles\?$/i;
+const waxReminder = /have you got any wax yet\?/i;
+const waxOffer = /if you can bring me a bucket\s+full of wax/i;
+const candleContinue = /^click here to continue$/i;
+const candleRequestPages = /would you be interested|have you got any black candles|black candles\?+|bad luck|i will pay good money|i still dunno|i'll supply you with a black candle/i;
 const keepLanding = [2778, 3401] as const;
 const returnCrateTile = [2779, 3401] as const;
 const returnCrateId = 64;
@@ -536,6 +543,67 @@ async function landCatherby(ctx: QuestContext) {
         !fresh.dialog?.isOpen && fresh.modalInterface === -1, 5_000, { expectedTimeout: true });
 }
 
+function nearCandleShop(state: BotWorldState | null | undefined, distance: number) {
+    const player = state?.player;
+    return !!player && player.level === 0 &&
+        Math.max(Math.abs(player.worldX - candleShop[0]), Math.abs(player.worldZ - candleShop[1])) <= distance;
+}
+
+async function requestBlackCandle(ctx: QuestContext) {
+    const { bot, sdk } = ctx;
+    questPhase('merlins-crystal-request-candle', 'Requesting a black candle');
+    await travel(ctx, ...candleShop, 1);
+    let state = await sdk.waitForTicks(1);
+    for (let attempt = 1; attempt <= 24; attempt++) {
+        if (!state.player || state.player.isDead) throw new Error("Lost the player before verifying the wax request.");
+        try {
+            const dialog = state.dialog;
+            const text = crateDialogueText(state).replace(/\s+/g, ' ');
+            if (dialog?.isWaiting) {
+                state = await sdk.waitForTicks(1);
+                continue;
+            }
+            if (!dialog?.isOpen) {
+                const maker = sdk.getNearbyNpcs().find(npc => npc.id === candleMakerId);
+                if (!maker) throw new Error("The candle maker is not visible.");
+                const opened = await bot.talkTo(maker);
+                if (!opened.success) throw new Error(opened.message);
+                state = await sdk.waitForCondition(next => next.dialog.isOpen && !next.dialog.isWaiting, 4_000,
+                    { expectedTimeout: true });
+                continue;
+            }
+            if (waxReminder.test(text)) {
+                const closed = await sdk.sendCloseModal();
+                if (!closed.success) throw new Error(closed.message);
+                const ready = await sdk.waitForCondition(next => !next.dialog.isOpen && next.modalInterface === -1, 4_000,
+                    { expectedTimeout: true });
+                auditEvent('check', 'merlins-crystal-wax-reminder', {
+                    npcId: candleMakerId, pageId: dialog.pageId, observedTick: state.tick,
+                    text: 'Have you got any wax yet?',
+                    wax: ready.inventory.reduce((count, item) => item.id === 30 ? count + item.count : count, 0),
+                    state: auditState(ready),
+                });
+                return ready;
+            }
+            const isOffer = waxOffer.test(text);
+            const choice = dialog.options.some(option => askBlackCandle.test(option.text)) ? askBlackCandle
+                : (isOffer || candleRequestPages.test(text)) && dialog.options.some(option => candleContinue.test(option.text))
+                    ? candleContinue : null;
+            if (!choice) throw new Error("The candle maker showed an unexpected request page.");
+            const chosen = await sdk.clickDialogByText(choice);
+            if (!chosen.success) throw new Error(chosen.message);
+            state = await sdk.waitForCondition(next => !next.dialog.isWaiting &&
+                (next.dialog.isOpen ? next.dialog.pageId !== dialog.pageId : isOffer), 4_000, { expectedTimeout: true });
+        } catch (error) {
+            throwIfExecutionAborted();
+            if (attempt === 24) throw error;
+            auditEvent('setback', 'merlins-crystal-candle-request-retry', { attempt, message: String(error) });
+            state = await sdk.waitForTicks(1);
+        }
+    }
+    throw new Error("The candle maker did not confirm the wax request.");
+}
+
 const run = await runScript(async ctx => {
     const { bot, sdk } = ctx;
     await sdk.waitForReady();
@@ -582,7 +650,7 @@ const run = await runScript(async ctx => {
     if (current === 4) {
         const alternateRoute = route !== 'leave-keep-door';
         let returning = route === 'land-catherby' || alternateRoute &&
-            (atTile(position, catherbyLanding) || activeCrate && atTile(position, keepLanding));
+            route !== 'request-candle' && (atTile(position, catherbyLanding) || activeCrate && atTile(position, keepLanding));
         if (!returning && (route === 'board-return' || alternateRoute && (onKeepPier(position) || insideCrate(position)))) {
             const boarded = await boardReturn(ctx);
             handoff(boarded, 'board-return', current, { crateId: returnCrateId, option: 2 });
@@ -595,8 +663,12 @@ const run = await runScript(async ctx => {
             const outside = await leaveKeepDoor(ctx);
             handoff(outside, 'leave-keep-door', current);
         }
+        if (returning || route === 'request-candle' || alternateRoute && nearCandleShop(position, 8)) {
+            const requested = await requestBlackCandle(ctx);
+            handoff(requested, 'request-candle', current, { npcId: candleMakerId, waxRequest: true });
+        }
     }
-    throw new Error("Merlin's Crystal is implemented through the Keep door exit and Catherby landing.");
+    throw new Error("Merlin's Crystal is implemented through the Keep door exit and black candle request.");
 }, { printState: false, timeout: 20 * 60_000 });
 
 if (!run.success) {
