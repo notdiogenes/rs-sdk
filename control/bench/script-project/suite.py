@@ -118,6 +118,7 @@ def bootstrap(spec, projects):
             "- [Contract, fixture inputs, and coverage](suite.json)\n"
             "- [Initial issue body and replay commands](ISSUE.md)\n"
             "- [Adapter, fault cases, and receipt contract](../../../../docs/agents/script-project.md)\n"
+            "- Link each stage postmortem under `stage-reports/` from its row in the tracking issue.\n"
             "- Publish one Markdown report per executed test under `test-reports/` and link it in the tracking issue.\n"
         )
         staging.rename(project)
@@ -154,11 +155,11 @@ def issue_body(spec):
             "lifecycle": "Completion and rerun",
         }.get(kind, stage_heading)
         grouped_rows[heading].append(
-            f"| `{key}` | 🟡 Pending | {kind} | {cell(entry)} | {cell(effects)} | {passes} | 0 | 0 | — |"
+            f"| `{key}` | 🟡 Pending | {kind} | {cell(entry)} | {cell(effects)} | {passes} | 0 | 0 | — | — |"
         )
     table_header = (
-        "| Cohort | Status | Kind | Seeded entry | Required observations in order | Fresh passes | Expected blocks | Failures | Evidence |\n"
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"
+        "| Cohort | Status | Kind | Seeded entry | Required observations in order | Fresh passes | Expected blocks | Failures | Evidence | Stage report |\n"
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"
     )
     tables = "\n\n".join(
         f"### {heading}\n\n{table_header}\n" + "\n".join(rows) for heading, rows in grouped_rows.items() if rows
@@ -187,6 +188,8 @@ Replace this note with links pinned to the published suite, its development bran
 
 {tables}
 
+Link the run JSON in **Evidence** and the Markdown postmortem in **Stage report** on the same row. Use `stage-reports/<cohort-id>.md` for the report. Include every test outcome for that cohort, the fresh gate result, earlier failures, and what changed and passed on rerun.
+
 Run paired checkpoints after their individual cohorts pass on the same candidate. Record both handoffs under one controller invocation.
 
 ## Coverage and replay
@@ -209,7 +212,7 @@ Link one Markdown report per executed test under `test-reports/`, including the 
 
 ## Evidence and readiness
 
-- [ ] Record the candidate commit, script and helper checksums, engine revision, and receipt links. Update the reports for the tests that ran.
+- [ ] Record the candidate commit, script and helper checksums, engine revision, and receipt links. Update the stage report and the reports for the tests that ran.
 - [ ] Verify all required individual cohorts and adjacent pairs with ten fresh accounts on one candidate. Record expected blocks separately.
 - [ ] Run the local `end-to-end` cohort and verify completion, clean stop or next work cycle, and safe rerun.
 - [ ] Record local readiness and the user-directed Fleet Desk or production verification separately.
