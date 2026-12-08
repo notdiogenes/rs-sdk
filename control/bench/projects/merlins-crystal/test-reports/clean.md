@@ -24,6 +24,9 @@ These fixtures exercise the observed checkpoint or restart from a seeded save wi
 | `board-return` | `return-from-middle-floor` | Pass | Descended the remaining staircase and boarded. | Journal 4 at `(2778, 9839, 0)` | 22.644 s | `46b454c` · `168433627010154` | [Run record](../board-return-runs.json#L545) |
 | `board-return` | `already-in-return-crate` | Pass | Recognized the saved interior without moving, clicking the crate, or advancing dialogue. | Journal 4 at `(2778, 9839, 0)` | 16.530 s | `46b454c` · `42626610318556` | [Run record](../board-return-runs.json#L2644) |
 | `board-return` | `return-pier-old-destination` | Pass | Started on the pier with Catherby saved and no route override. Hide-in boarded and reset the destination to the Keep. | Journal 4 at `(2778, 9839, 0)` | 20.837 s | `46b454c` · `275743327499910` | [Run record](../board-return-runs.json#L2708) |
+| `land-catherby` | `clean` | Pass | Opened wall 65 from the saved interior, accepted Yes once, and used Continue once to land in Catherby. | Journal 4 at `(2802, 3441, 0)` | 18.714 s | `fbce99e` · `129525743935827` | [Run record](../land-catherby-runs.json#L55) |
+| `land-catherby` | `already-ashore-at-catherby` | Pass | Recognized the saved landing without a move, location interaction, or crate dialogue click. | Journal 4 at `(2802, 3441, 0)` | 15.195 s | `fbce99e` · `234539257144110` | [Run record](../land-catherby-runs.json#L132) |
+| `land-catherby` | `interrupted-return-from-keep` | Pass | The wall returned the player to `(2778, 3401, 0)`. The controller used Hide-in on crate 64 once, observed the interior again, and dispatched 18 Continue clicks from reboarding through the Catherby exit. | Journal 4 at `(2802, 3441, 0)` | 39.705 s | `fbce99e` · `218248077952745` | [Run record](../land-catherby-runs.json#L821) |
 
 ## Earlier attempts and replays
 

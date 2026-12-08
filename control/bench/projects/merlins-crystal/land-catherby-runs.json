@@ -1,0 +1,1217 @@
+{
+  "checkpoint": "land-catherby",
+  "publishedCandidate": "fbce99e28e23eb62dbcae3ffd085517817b8c8e8",
+  "candidateTree": "2938807056e08bd3ad16754caf3ab71d17895fd4",
+  "campaign": {
+    "candidate": "8afcd4026938d6400a7d131b42ed2c1a35d0c386",
+    "engine": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+    "bun": "1.3.14",
+    "liteBackend": "bun",
+    "tickMs": 400,
+    "campaignSeed": 121747536691843,
+    "candidateChecksums": {
+      "control/tasks/quests/merlins-crystal.ts": "f5eb25144fe0d931eb670c1d5899d9a754b70722bec4b457b3645c04b3d38772",
+      "sdk/test/utils/save-generator.ts": "87321376e69297acf5c372b050f9514bfdc434352c9cc127d4beee2fedb81663",
+      "control/tasks/quests/merlins-crystal-supplies.ts": "729a0d7e2929953c2561b6c4aebe4bfb1c079d119659f7bbbc2753541d8d24ef",
+      "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+      "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+      "control/tasks/quests/quest-combat.ts": "fbc505269aed24e562a90de9330d58cf317c0c802c44e4199fd89fe372d8a60e",
+      "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+      "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+      "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+    },
+    "suiteChecksums": {
+      "suite.json": "c351d3de6d1a24dac26d83159d681bf20f653f4fbec4de4d266a076ce4e8f606",
+      "adapter.py": "ff670ff7ff805ff0c19e464002bae4233be748fe7491d8c379b4e67139bbb989",
+      "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+      "landing-faults.ts": "82f3bd1c1bc9b7d117fe079cb378514e8ad0fa66879fa091cb8bb49cd7bea45e",
+      "mordred-faults.ts": "91eccc435179e7eb95abd8717c450c8486264a45307d2f9ae20d003066943950",
+      "fight-faults.ts": "4d22e55cff6a5cd4659fc26f8b22bc562de1e5a5e47374f2f2f465189980cc5f",
+      "exit-faults.ts": "374649ab90a222484ab43bba3c52be1a9570f8e1147db2e7959743ad4e907e51",
+      "return-board-faults.ts": "326cf0d117c306eede7cb8ef138c331a3ddcb1ac9cfd73d5f25f637e52eb4649",
+      "catherby-faults.ts": "070ac09306cb099117ff1690107bccf2e7b32afb8936acbc7136b602e2396ce2",
+      "runner/main.py": "9b934cd2271232f38a6eb9ac7e569f3b4962b535b2ae438db2a3b9cd5d59d10c",
+      "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+      "runner/local_game.py": "8300bfddbdc101bd980a0d090937f618bacc27b784b8280be6830b635a537d96",
+      "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+      "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+    },
+    "verified": 11,
+    "expectedBlocks": 0,
+    "failures": 0,
+    "incomplete": 0,
+    "gate": "pass",
+    "freshGatePasses": 11,
+    "independentAccounts": 11,
+    "gameRevisions": [
+      289
+    ],
+    "attempts": [
+      {
+        "case": "clean",
+        "scenario": "clean",
+        "seed": 129525743935827,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T15:40:44.297422+00:00",
+        "finishedAt": "2026-12-08T15:41:03.011194+00:00",
+        "controllerExit": 75,
+        "elapsedSeconds": 18.714,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2778,
+            9839,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "initialSaveSha256": "ec288ecf8a125ec983cf04b5c41e7db98b2613ec7f383f61559c78216f0920b8",
+        "proof": {
+          "landing": [
+            2802,
+            3441,
+            0
+          ],
+          "seededDestination": 45911409,
+          "wallAndCrate": [
+            [
+              65,
+              2778,
+              9838,
+              1,
+              [
+                2778,
+                9839,
+                0
+              ]
+            ]
+          ],
+          "choices": [
+            "Yes.",
+            "Click here to continue"
+          ],
+          "voyageContinueCount": 1,
+          "returned": [],
+          "reboarded": []
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2802,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2802,
+            3441,
+            0
+          ],
+          "crateDestination": 45911409
+        },
+        "final": {
+          "tick": 21,
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "handoffTick": 21,
+        "checkpointSaveSha256": "29dea8f4b5bb1a88a0ce01ce0101d900890a8e7a9963f0a8ac854509e564d7ed"
+      },
+      {
+        "case": "already-ashore-at-catherby",
+        "scenario": "clean",
+        "seed": 234539257144110,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T15:40:44.298211+00:00",
+        "finishedAt": "2026-12-08T15:40:59.493212+00:00",
+        "controllerExit": 75,
+        "elapsedSeconds": 15.195,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "initialSaveSha256": "116448fa08aa1fd6bcaeb06ad9b711946e9298f9f0ccd89b54479d9f00df0039",
+        "proof": {
+          "landing": [
+            2802,
+            3441,
+            0
+          ],
+          "seededDestination": 45911409,
+          "wallAndCrate": [],
+          "choices": [],
+          "voyageContinueCount": 0,
+          "returned": [],
+          "reboarded": []
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2802,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2802,
+            3441,
+            0
+          ],
+          "crateDestination": 45911409
+        },
+        "final": {
+          "tick": 12,
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "handoffTick": 12,
+        "checkpointSaveSha256": "047bebbc3face942de8fdd304e37d145b171d891756ec634b861345c70b64297"
+      },
+      {
+        "case": "t01-land-catherby",
+        "scenario": "T01",
+        "seed": 3582794708752,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T15:40:59.496065+00:00",
+        "finishedAt": "2026-12-08T15:41:17.793162+00:00",
+        "controllerExit": 75,
+        "elapsedSeconds": 18.297,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2778,
+            9839,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "initialSaveSha256": "4ee86357d4122c422e770e2d036bc152e8d7a13aab5debfc8b3d1f1a4a202754",
+        "proof": {
+          "landing": [
+            2802,
+            3441,
+            0
+          ],
+          "seededDestination": 45911409,
+          "wallAndCrate": [
+            [
+              65,
+              2778,
+              9838,
+              1,
+              [
+                2778,
+                9839,
+                0
+              ]
+            ]
+          ],
+          "choices": [
+            "Yes.",
+            "Click here to continue"
+          ],
+          "voyageContinueCount": 1,
+          "returned": [],
+          "reboarded": [],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-landing-stimulus",
+              "scenario": "T01",
+              "effect": "wall-hidden",
+              "before": {
+                "tick": 12,
+                "revision": 14,
+                "player": {
+                  "x": 2778,
+                  "z": 9839,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "wallId": 65
+            }
+          ]
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2802,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2802,
+            3441,
+            0
+          ],
+          "crateDestination": 45911409
+        },
+        "final": {
+          "tick": 22,
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "handoffTick": 22,
+        "checkpointSaveSha256": "6aaf4d85d24a2774a8ded277394c0dbb33242fafa757b4d0ff0cfbcc1348a0ac"
+      },
+      {
+        "case": "d01-land-catherby",
+        "scenario": "D01",
+        "seed": 277066987058537,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T15:41:03.014595+00:00",
+        "finishedAt": "2026-12-08T15:41:21.650495+00:00",
+        "controllerExit": 75,
+        "elapsedSeconds": 18.636,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2778,
+            9839,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "initialSaveSha256": "663d505d31b5a9a29dfd3cdfe507a7278bd5bc548f6b7f673368606aaae41ec2",
+        "proof": {
+          "landing": [
+            2802,
+            3441,
+            0
+          ],
+          "seededDestination": 45911409,
+          "wallAndCrate": [
+            [
+              65,
+              2778,
+              9838,
+              1,
+              [
+                2778,
+                9839,
+                0
+              ]
+            ]
+          ],
+          "choices": [
+            "Yes.",
+            "Click here to continue"
+          ],
+          "voyageContinueCount": 1,
+          "returned": [],
+          "reboarded": [],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-landing-stimulus",
+              "scenario": "D01",
+              "effect": "stale-choice",
+              "reason": "stale_dialog",
+              "success": false,
+              "before": {
+                "tick": 15,
+                "revision": 19,
+                "player": {
+                  "x": 2778,
+                  "z": 9839,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": true,
+                "rejected": 0,
+                "questPoints": 0
+              }
+            }
+          ]
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2802,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2802,
+            3441,
+            0
+          ],
+          "crateDestination": 45911409
+        },
+        "final": {
+          "tick": 22,
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "handoffTick": 22,
+        "checkpointSaveSha256": "c40b70cfc078ae0609a37560c8a9d9d75326835f4e5e124f78d928a7276a50bb"
+      },
+      {
+        "case": "q01-land-catherby",
+        "scenario": "Q01",
+        "seed": 105259005851694,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T15:41:17.796984+00:00",
+        "finishedAt": "2026-12-08T15:41:35.380877+00:00",
+        "controllerExit": 75,
+        "elapsedSeconds": 17.584,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2778,
+            9839,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "initialSaveSha256": "ac3f1a784aa35e8989cb9d894c1488a0d2761050f1c580a7c45e2ec30350b285",
+        "proof": {
+          "landing": [
+            2802,
+            3441,
+            0
+          ],
+          "seededDestination": 45911409,
+          "wallAndCrate": [
+            [
+              65,
+              2778,
+              9838,
+              1,
+              [
+                2778,
+                9839,
+                0
+              ]
+            ]
+          ],
+          "choices": [
+            "Yes.",
+            "Click here to continue"
+          ],
+          "voyageContinueCount": 1,
+          "returned": [],
+          "reboarded": [],
+          "cutAtTick": 20
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2802,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2802,
+            3441,
+            0
+          ],
+          "crateDestination": 45911409
+        },
+        "final": {
+          "tick": 20,
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "handoffTick": 20,
+        "checkpointSaveSha256": "9f89a12697035e4cacc9afcd90ae66c600aeef2f093395210481ba18548e504d"
+      },
+      {
+        "case": "r02-land-catherby",
+        "scenario": "R02",
+        "seed": 106804945992177,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T15:41:21.654454+00:00",
+        "finishedAt": "2026-12-08T15:41:41.841624+00:00",
+        "controllerExit": 75,
+        "elapsedSeconds": 20.187,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2778,
+            9839,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "initialSaveSha256": "914f092f558d1e0e230937e89d6856360006df5decec09350fb269e25facf468",
+        "proof": {
+          "landing": [
+            2802,
+            3441,
+            0
+          ],
+          "seededDestination": 45911409,
+          "wallAndCrate": [
+            [
+              65,
+              2778,
+              9838,
+              1,
+              [
+                2778,
+                9839,
+                0
+              ]
+            ]
+          ],
+          "choices": [
+            "Yes.",
+            "Click here to continue"
+          ],
+          "voyageContinueCount": 1,
+          "returned": [],
+          "reboarded": [],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-catherby-stimulus",
+              "scenario": "R02",
+              "effect": "state-released",
+              "phase": "before-wall",
+              "fromTick": 11,
+              "toTick": 15,
+              "heldFrames": 3,
+              "state": {
+                "tick": 15,
+                "revision": 17,
+                "player": {
+                  "x": 2778,
+                  "z": 9839,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              }
+            },
+            {
+              "kind": "check",
+              "name": "merlins-crystal-catherby-stimulus",
+              "scenario": "R02",
+              "effect": "state-released",
+              "phase": "first-catherby-frame",
+              "fromTick": 19,
+              "toTick": 24,
+              "heldFrames": 4,
+              "state": {
+                "tick": 24,
+                "revision": 30,
+                "player": {
+                  "x": 2802,
+                  "z": 3441,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              }
+            }
+          ]
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2802,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2802,
+            3441,
+            0
+          ],
+          "crateDestination": 45911409
+        },
+        "final": {
+          "tick": 26,
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "handoffTick": 26,
+        "checkpointSaveSha256": "7b298b4dde6da87784ecb90bcfb8bdf52c6435ccd6a86b5f587c8219ae18fd79"
+      },
+      {
+        "case": "n01-land-catherby",
+        "scenario": "N01",
+        "seed": 152390591642431,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T15:41:35.386689+00:00",
+        "finishedAt": "2026-12-08T15:41:53.516776+00:00",
+        "controllerExit": 75,
+        "elapsedSeconds": 18.13,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2778,
+            9839,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "initialSaveSha256": "67e48675f7263afab1560082620179942069612f7ee916d21c293892cb80eaaa",
+        "proof": {
+          "landing": [
+            2802,
+            3441,
+            0
+          ],
+          "seededDestination": 45911409,
+          "wallAndCrate": [
+            [
+              65,
+              2778,
+              9838,
+              1,
+              [
+                2778,
+                9839,
+                0
+              ]
+            ]
+          ],
+          "choices": [
+            "Yes.",
+            "Click here to continue"
+          ],
+          "voyageContinueCount": 1,
+          "returned": [],
+          "reboarded": [],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-landing-stimulus",
+              "scenario": "N01",
+              "effect": "wall-rejected",
+              "before": {
+                "tick": 11,
+                "revision": 13,
+                "player": {
+                  "x": 2778,
+                  "z": 9839,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "wallId": 65,
+              "option": 1
+            }
+          ]
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2802,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2802,
+            3441,
+            0
+          ],
+          "crateDestination": 45911409
+        },
+        "final": {
+          "tick": 21,
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "handoffTick": 21,
+        "checkpointSaveSha256": "374dfb9c9d965ed6ca23aef287db39a006a22d5c1e01e56087a3bf2d3c8e8989"
+      },
+      {
+        "case": "r01-land-catherby",
+        "scenario": "R01",
+        "seed": 164945820199651,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T15:41:41.846104+00:00",
+        "finishedAt": "2026-12-08T15:41:59.126488+00:00",
+        "controllerExit": 75,
+        "elapsedSeconds": 17.28,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2778,
+            9839,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "initialSaveSha256": "aebb56a5a303df9d3f0ce38acd55ae5e9b7bcfacaa14201205eb234f7cd84a83",
+        "proof": {
+          "landing": [
+            2802,
+            3441,
+            0
+          ],
+          "seededDestination": 45911409,
+          "wallAndCrate": [
+            [
+              65,
+              2778,
+              9838,
+              1,
+              [
+                2778,
+                9839,
+                0
+              ]
+            ]
+          ],
+          "choices": [
+            "Yes.",
+            "Click here to continue"
+          ],
+          "voyageContinueCount": 1,
+          "returned": [],
+          "reboarded": [],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-catherby-stimulus",
+              "scenario": "R01",
+              "effect": "landing-before-acknowledgment",
+              "before": {
+                "tick": 16,
+                "revision": 21,
+                "player": {
+                  "x": 2778,
+                  "z": 9839,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": true,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "landed": {
+                "tick": 17,
+                "revision": 23,
+                "player": {
+                  "x": 2802,
+                  "z": 3441,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": true,
+                "rejected": 0,
+                "questPoints": 0
+              }
+            }
+          ]
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2802,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2802,
+            3441,
+            0
+          ],
+          "crateDestination": 45911409
+        },
+        "final": {
+          "tick": 19,
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "handoffTick": 18,
+        "checkpointSaveSha256": "cac339eaebf362806d7ed24086a424d53c78533e8c2d9068289106aa04b3eb27"
+      },
+      {
+        "case": "interrupted-return-from-keep",
+        "scenario": "clean",
+        "seed": 218248077952745,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T15:41:53.533566+00:00",
+        "finishedAt": "2026-12-08T15:42:33.238825+00:00",
+        "controllerExit": 75,
+        "elapsedSeconds": 39.705,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2778,
+            9839,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "initialSaveSha256": "bb124622a045f406bb2b405877545cc8e694c8e2ebe39756f222b919d5acde46",
+        "proof": {
+          "landing": [
+            2802,
+            3441,
+            0
+          ],
+          "seededDestination": 45518153,
+          "wallAndCrate": [
+            [
+              65,
+              2778,
+              9838,
+              1,
+              [
+                2778,
+                9839,
+                0
+              ]
+            ],
+            [
+              64,
+              2779,
+              3401,
+              2,
+              [
+                2778,
+                3401,
+                0
+              ]
+            ]
+          ],
+          "choices": [
+            "Yes.",
+            "Click here to continue",
+            "Click here to continue",
+            "Yes.",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Yes.",
+            "Click here to continue"
+          ],
+          "voyageContinueCount": 18,
+          "returned": [
+            [
+              2778,
+              3401,
+              0
+            ]
+          ],
+          "reboarded": [
+            [
+              2778,
+              9839,
+              0
+            ]
+          ]
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2802,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2802,
+            3441,
+            0
+          ],
+          "crateDestination": 45911409
+        },
+        "final": {
+          "tick": 71,
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "handoffTick": 71,
+        "checkpointSaveSha256": "445232c733a44e8ef3d4c9240ab2712020e8176206ae75cb0c9ace4e6f330469"
+      },
+      {
+        "case": "n02-land-catherby",
+        "scenario": "N02",
+        "seed": 253948368365146,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T15:41:59.130577+00:00",
+        "finishedAt": "2026-12-08T15:42:20.667792+00:00",
+        "controllerExit": 75,
+        "elapsedSeconds": 21.537,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2778,
+            9839,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "initialSaveSha256": "579284aac2daa80b07e2d7fc2949f077ed627db026b149771af25cf04980df9c",
+        "proof": {
+          "landing": [
+            2802,
+            3441,
+            0
+          ],
+          "seededDestination": 45911409,
+          "wallAndCrate": [
+            [
+              65,
+              2778,
+              9838,
+              1,
+              [
+                2778,
+                9839,
+                0
+              ]
+            ]
+          ],
+          "choices": [
+            "Yes.",
+            "Click here to continue"
+          ],
+          "voyageContinueCount": 1,
+          "returned": [],
+          "reboarded": [],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-landing-stimulus",
+              "scenario": "N02",
+              "effect": "wall-acknowledged-without-effect",
+              "before": {
+                "tick": 13,
+                "revision": 15,
+                "player": {
+                  "x": 2778,
+                  "z": 9839,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "wallId": 65,
+              "option": 1
+            }
+          ]
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2802,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2802,
+            3441,
+            0
+          ],
+          "crateDestination": 45911409
+        },
+        "final": {
+          "tick": 30,
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "handoffTick": 30,
+        "checkpointSaveSha256": "877c82ac206f5988b7d3ae2df1ddfd65c2c16839396dd32e5060a1a2c8344d69"
+      },
+      {
+        "case": "a01-land-catherby",
+        "scenario": "A01",
+        "seed": 113973516665291,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T15:42:20.670839+00:00",
+        "finishedAt": "2026-12-08T15:42:43.708810+00:00",
+        "controllerExit": 75,
+        "elapsedSeconds": 23.038,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2778,
+            9839,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "initialSaveSha256": "d66e699de18a324163710bb8b8fb6efed06cdd7da389e55b298f344c10022ac6",
+        "proof": {
+          "landing": [
+            2802,
+            3441,
+            0
+          ],
+          "seededDestination": 45911409,
+          "wallAndCrate": [
+            [
+              65,
+              2778,
+              9838,
+              1,
+              [
+                2778,
+                9839,
+                0
+              ]
+            ]
+          ],
+          "choices": [
+            "Yes.",
+            "Click here to continue"
+          ],
+          "voyageContinueCount": 1,
+          "returned": [],
+          "reboarded": [],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-landing-stimulus",
+              "scenario": "A01",
+              "effect": "choice-acknowledged-without-effect",
+              "before": {
+                "tick": 16,
+                "revision": 20,
+                "player": {
+                  "x": 2778,
+                  "z": 9839,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": true,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "pageId": "mxevb5mw-n3fbvtfui4f:1"
+            },
+            {
+              "kind": "check",
+              "name": "merlins-crystal-landing-stimulus",
+              "scenario": "A01",
+              "effect": "choice-rejected",
+              "before": {
+                "tick": 18,
+                "revision": 22,
+                "player": {
+                  "x": 2778,
+                  "z": 9839,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": true,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "pageId": "mxevb5mw-n3fbvtfui4f:1"
+            }
+          ]
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2802,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2802,
+            3441,
+            0
+          ],
+          "crateDestination": 45911409
+        },
+        "final": {
+          "tick": 27,
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "handoffTick": 27,
+        "checkpointSaveSha256": "fad48cf86cd9b48f74223a6624ecc2a2f6d702a12b4f0e6778b685e203d5fc33"
+      }
+    ]
+  },
+  "earlierCampaigns": [],
+  "verification": {
+    "questUnitTests": {
+      "passed": 168,
+      "failed": 0
+    },
+    "benchUnitTests": {
+      "passed": 7,
+      "skipped": 2,
+      "failed": 0
+    },
+    "rootTypecheck": {
+      "baselineRevision": "fc5733f840e051a7d6721508144d805f170cb01b",
+      "baselineErrors": 32,
+      "candidateErrors": 32,
+      "matchingDiagnosticsIgnoringLineNumbers": true,
+      "diagnostics": [
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2556: A spread argument must either have a tuple type or be passed to a rest parameter.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2556: A spread argument must either have a tuple type or be passed to a rest parameter.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2345: Argument of type 'readonly [2778, 3401] | readonly [2779, 3400] | undefined' is not assignable to parameter of type 'readonly [number, number]'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'approach' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'approach' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2345: Argument of type 'readonly [2778, 3401] | readonly [2779, 3400] | undefined' is not assignable to parameter of type 'readonly [number, number]'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2532: Object is possibly 'undefined'."
+      ]
+    }
+  }
+}
