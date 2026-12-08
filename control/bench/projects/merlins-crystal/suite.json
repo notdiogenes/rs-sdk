@@ -1017,7 +1017,8 @@
       },
       "varps": {
         "14": 3,
-        "15": 0
+        "15": 0,
+        "16": 45518153
       },
       "skills": {
         "attack": 45,
@@ -2032,7 +2033,8 @@
   "adapterFiles": [
     "boundary.ts",
     "landing-faults.ts",
-    "mordred-faults.ts"
+    "mordred-faults.ts",
+    "fight-faults.ts"
   ],
   "faultRecipes": {
     "H01": {
@@ -2561,7 +2563,7 @@
           "scenarios": ["T01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "i02-spare-mordred", "outcome": "pass",
-          "fixture": {"start": "spare-mordred", "fault": {"id": "I02", "at": "spare-mordred"}},
+          "fixture": {"start": "spare-mordred", "fallbackMace": 1424, "fault": {"id": "I02", "at": "spare-mordred", "stimulus": "Remove the equipped adamant mace and leave a carried steel mace.", "expected": "Equip the backup from the backpack before fighting and verify journal 4."}},
           "scenarios": ["I02"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "d01-spare-mordred", "outcome": "pass",
@@ -2581,7 +2583,7 @@
           "scenarios": ["R02"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "c01-spare-mordred", "outcome": "pass",
-          "fixture": {"start": "spare-mordred", "fault": {"id": "C01", "at": "spare-mordred"}},
+          "fixture": {"start": "spare-mordred", "save": {"currentHitpoints": 12}, "fault": {"id": "C01", "at": "spare-mordred", "stimulus": "Start at 12 of 45 Hitpoints with food in Mordred's room.", "expected": "Verify healing before the attack and the saved journal handoff."}},
           "scenarios": ["C01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "q01-spare-mordred", "outcome": "pass",

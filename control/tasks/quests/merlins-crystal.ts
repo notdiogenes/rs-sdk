@@ -3,8 +3,8 @@ import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { runScript } from '../../../sdk/runner';
 import type { BotWorldState } from '../../../sdk/types';
 import { merlinsLoadoutReady, prepareMerlinsCrystal } from './merlins-crystal-supplies';
-import { questFood } from './quest-combat';
-import { continueDialog, journalText, questPhase, readQuest, talk, travel, walk, waitForQuestJournal, type QuestContext } from './shared';
+import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood } from './quest-combat';
+import { changeFloor, continueDialog, journalText, questPhase, readQuest, talk, travel, walk, waitForQuestJournal, type QuestContext } from './shared';
 import { toolkitLoc } from './toolkit-quest';
 
 const journal = 7368;
@@ -18,6 +18,13 @@ const keepStairs = [
     { plane: 1, tile: [2769, 3398], approach: [2769, 3397], landing: [2769, 3401] },
 ] as const;
 const mordredRoom = [2769, 3403] as const;
+const mordredId = 247;
+const morganId = 248;
+const mordredFight = { name: 'Sir Mordred', hitpoints: 38, incomingHit: 4, minimumFood: 1, meleeLevel: 1 };
+const mordredMeals = new RegExp(`(?!bread$)${questFood.source}`, questFood.flags);
+const askMorgan = /^tell me how to untrap Merlin and I might\.?$/i;
+const finishMorgan = /^ok i will go do all that\.?$/i;
+const mordredLoadoutBlock = 'merlins-crystal-combat-loadout';
 const journalTextByStage = [
     [6, /now that Merlin is freed/i],
     [5, /using Excalibur on the crystal/i],
@@ -253,6 +260,90 @@ async function reachMordred(ctx: QuestContext) {
     return sdk.waitForCondition(observed => atTile(observed, mordredRoom, 2), 5_000);
 }
 
+function morganDialogue(state: BotWorldState | null | undefined) {
+    const dialog = state?.dialog;
+    return !!dialog?.isOpen && !!state && (state.nearbyNpcs.some(npc => npc.id === morganId) ||
+        dialog.options.some(option => askMorgan.test(option.text)) ||
+        [dialog.text, ...(dialog.allComponents ?? []).map(component => component.text)]
+            .some(text => /spare my son|Morgan Le Faye vanishes/i.test(text ?? '')));
+}
+
+async function prepareMordredFight(ctx: QuestContext) {
+    const { bot, sdk } = ctx;
+    try {
+        const plan = planQuestFight(ctx, mordredFight, { meals: mordredMeals });
+        if (plan.style === 'melee' && !sdk.getEquipment().some(item => item.slot === 3)) {
+            const mace = sdk.getInventory().find(item => /^(?:adamant|steel|iron) mace$/i.test(item.name));
+            if (!mace) throw new Error("Bring a melee weapon to the Keep.");
+            const equipped = await bot.equipItem(mace);
+            if (!equipped.success || !sdk.getEquipment().some(item => item.slot === 3 && item.id === mace.id)) {
+                throw new Error(equipped.message);
+            }
+            auditEvent('milestone', 'merlins-crystal-mordred-weapon', { id: mace.id, slot: 3, state: auditState(sdk.getState()!) });
+        }
+        return plan;
+    } catch (error) {
+        throwIfExecutionAborted();
+        auditEvent('check', mordredLoadoutBlock, { outcome: 'blocked', details: String(error), state: auditState(sdk.getState()!) });
+        throw new Error(`${mordredLoadoutBlock}: ${String(error)}`);
+    }
+}
+
+async function releaseMordredAfterOffer(ctx: QuestContext) {
+    const { sdk } = ctx;
+    const facing = sdk.getNearbyNpcs().find(npc => npc.id === mordredId && npc.targetIndex !== -1 && npc.distance <= 1);
+    if (!facing) return;
+    // Mordred keeps facing the player after Morgan leaves. Out of range he resumes his normal mode.
+    const stepBack = facing.x <= 2769 ? [2772, 3400] as const : [2767, 3400] as const;
+    await walk(ctx, ...stepBack, 0);
+    const released = await sdk.waitForCondition(state =>
+        !state.nearbyNpcs.some(npc => npc.index === facing.index && npc.id === mordredId && npc.targetIndex !== -1),
+    6_000);
+    auditEvent('milestone', 'merlins-crystal-mordred-released', {
+        npc: { index: facing.index, x: facing.x, z: facing.z }, steppedTo: stepBack, state: auditState(released),
+    });
+}
+
+async function spareMordred(ctx: QuestContext) {
+    const { sdk } = ctx;
+    const retreat = async () => {
+        await walk(ctx, 2769, 3401, 0);
+        await changeFloor(ctx, 'down', 2769, 3399, 0);
+    };
+    const offerOpen = () => morganDialogue(sdk.getState());
+    questPhase('merlins-crystal-spare-mordred', "Fighting Sir Mordred and hearing Morgan's instructions");
+    for (let attempt = 1; attempt <= 3; attempt++) {
+        await sdk.waitForTicks(1);
+        if (!offerOpen()) {
+            const plan = await prepareMordredFight(ctx);
+            await healBeforeKeepWalk(ctx);
+            const ready = await sdk.waitForCondition(state => morganDialogue(state) || !!availableQuestTarget(state, mordredId),
+                30_000);
+            const target = availableQuestTarget(ready, mordredId);
+            if (target && !morganDialogue(ready)) {
+                await fightQuestNpc(ctx, target, mordredFight, plan, {
+                    won: offerOpen, retreat, meals: mordredMeals, maxAttempts: 350,
+                });
+            }
+        }
+        const scene = await sdk.waitForCondition(morganDialogue, 8_000, { expectedTimeout: true }).catch(error => {
+            throwIfExecutionAborted();
+            if (!(error instanceof Error) || !/timed out/i.test(error.message)) throw error;
+            return null;
+        });
+        if (scene) {
+            auditEvent('milestone', 'merlins-crystal-morgan-arrived', { attempt, state: auditState(scene) });
+            await continueDialog(ctx, [askMorgan, finishMorgan], 24);
+        }
+        const current = await stage(ctx);
+        if (current === 4) return sdk.getState()!;
+        if (current !== 3) throw new Error("The journal changed unexpectedly during Morgan's scene.");
+        auditEvent('setback', 'merlins-crystal-morgan-retry', { attempt, journalStage: current, state: auditState(sdk.getState()!) });
+        if (scene && attempt < 3) await releaseMordredAfterOffer(ctx);
+    }
+    throw new Error("Morgan's rescue instructions did not advance Merlin's Crystal.");
+}
+
 const run = await runScript(async ctx => {
     const { bot, sdk } = ctx;
     await sdk.waitForReady();
@@ -263,7 +354,9 @@ const run = await runScript(async ctx => {
         await leaveCrate(ctx);
     }
     await bot.closeInterface();
-    let current = await stage(ctx);
+    const beforeJournal = sdk.getState();
+    const activeMorgan = inKeep(beforeJournal) && beforeJournal?.player?.level === 2 && morganDialogue(beforeJournal);
+    let current = activeMorgan ? 3 : await stage(ctx);
     if (current === 7) return;
     if (current === 0) {
         await prepareMerlinsCrystal(ctx);
@@ -274,7 +367,7 @@ const run = await runScript(async ctx => {
         current = await castleDialogue(ctx, current);
         handoff(sdk.getState()!, step, current, { journal });
     }
-    if (current === 3) {
+    if (current === 3 && !activeMorgan) {
         if (!activeCrate && !insideCrate(sdk.getState()) && !inKeep(sdk.getState())) {
             if (!merlinsLoadoutReady(ctx)) await prepareMerlinsCrystal(ctx);
             const boarded = await boardOutbound(ctx);
@@ -287,7 +380,11 @@ const run = await runScript(async ctx => {
         const reached = await reachMordred(ctx);
         handoff(reached, 'reach-mordred', current);
     }
-    throw new Error("Merlin's Crystal is implemented through reaching Sir Mordred's room.");
+    if (current === 3) {
+        const spared = await spareMordred(ctx);
+        handoff(spared, 'spare-mordred', 4);
+    }
+    throw new Error("Merlin's Crystal is implemented through Morgan Le Faye's rescue instructions.");
 }, { printState: false, timeout: 20 * 60_000 });
 
 if (!run.success) {

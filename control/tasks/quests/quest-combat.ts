@@ -50,12 +50,14 @@ export function questSpellSupplies(ctx: QuestContext, hitpoints: number) {
     return [...counts].map(([name, count]) => ({ name, count }));
 }
 
-export function planQuestFight(ctx: QuestContext, fight: Fight, options: { magicOnly?: boolean; reservedRunes?: Readonly<Record<string, number>> } = {}): FightPlan {
+export function planQuestFight(ctx: QuestContext, fight: Fight, options: {
+    magicOnly?: boolean; reservedRunes?: Readonly<Record<string, number>>; meals?: RegExp;
+} = {}): FightPlan {
     const { sdk } = ctx;
     const player = sdk.getState()?.player;
     const magic = questSkill(ctx, 'Magic');
     const defence = questSkill(ctx, 'Defence');
-    const food = sdk.countInventoryItems(questFood);
+    const food = sdk.countInventoryItems(options.meals ?? questFood);
     const minimumFood = fight.minimumFood + (fight.incomingHit === 0 ? 0 : defence < 35 ? 4 : defence < 60 ? 2 : 0);
     const reserve = fight.incomingHit * 2 + 2;
     const spells = combatSpells.filter(entry => entry.magic <= magic).map(spell => ({
@@ -126,10 +128,11 @@ export function availableQuestTarget(state: BotWorldState, npcType: number) {
 }
 
 export async function fightQuestNpc(ctx: QuestContext, target: NearbyNpc, fight: Fight, plan: FightPlan, {
-    retreat, won = () => false, protectedFromDamage = () => true, reposition,
+    retreat, won = () => false, protectedFromDamage = () => true, reposition, meals = questFood, maxAttempts = 175,
 }: {
     retreat: () => Promise<void>; won?: () => boolean; protectedFromDamage?: () => boolean;
     reposition?: (target: NearbyNpc, retry: number) => Promise<void>;
+    meals?: RegExp; maxAttempts?: number;
 }) {
     const { sdk, bot } = ctx;
     const reserve = fight.incomingHit * 2 + 2;
@@ -149,7 +152,7 @@ export async function fightQuestNpc(ctx: QuestContext, target: NearbyNpc, fight:
             { target: target.name, reason }, () => sdk.getState(), retreat, () => ({ outcome: 'complete' }));
         throw new Error(`${target.name}: ${reason}`);
     };
-    for (let attempt = 0; attempt < 175; attempt++) {
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
         if (won()) return;
         const state = sdk.getState();
         const player = state?.player;
@@ -169,7 +172,7 @@ export async function fightQuestNpc(ctx: QuestContext, target: NearbyNpc, fight:
         lastTargetHealth = npc.hp;
         const healAt = Math.min(player.maxHp - 3, Math.max(reserve + fight.incomingHit, Math.ceil(player.maxHp * 0.55)));
         if (player.hp <= healAt) {
-            const food = sdk.findInventoryItem(questFood);
+            const food = sdk.findInventoryItem(meals);
             if (food) {
                 const eaten = await auditOperation('quest-combat-eat', 'Restore Hitpoints before the next incoming hit',
                     { target: target.name, health: player.hp, reserve, food: food.name }, () => sdk.getState(),
