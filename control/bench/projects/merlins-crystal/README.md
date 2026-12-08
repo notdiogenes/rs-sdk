@@ -8,7 +8,9 @@
 
 Open the **Stage report** link in a checkpoint’s issue row for its test results, failure analysis, and retest evidence. [Issue #184](https://github.com/notdiogenes/rs-sdk/issues/184#readiness)
 
-The controller implements preparation, the three Camelot conversations, boarding the outbound crate, landing at the Keep, reaching Sir Mordred's room, hearing Morgan's rescue instructions after the fight and leaving through the Keep's west door or returning by crate to Catherby and confirming the candle maker’s wax request. The fixture planner covers 24 checkpoints, 24 adjacent pairs and one end-to-end cohort. [Project workflow](../../../../docs/agents/script-project.md)
+The controller implements preparation, the three Camelot conversations, boarding the outbound crate, landing at the Keep, reaching Sir Mordred's room, hearing Morgan's rescue instructions after the fight and leaving through the Keep's west door or returning by crate to Catherby and confirming the candle maker’s wax request. It also activates the Lady of the Lake’s Excalibur test. The fixture planner covers 24 checkpoints, 24 adjacent pairs and one end-to-end cohort. [Project workflow](../../../../docs/agents/script-project.md)
+
+The standalone Excalibur test request passed 11 fresh fixtures. The 3 sword ownership cases stopped on the opening menu and reloaded with their previous test progress. [Stage report](stage-reports/request-excalibur.md) · [Run JSON](request-excalibur-runs.json)
 
 The standalone black candle request passed all 11 fresh fixtures. Each save retained the wax request flag. The resumed request with carried wax preserved the bucket. [Stage report](stage-reports/request-candle.md) · [Run JSON](request-candle-runs.json)
 

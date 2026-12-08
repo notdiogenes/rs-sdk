@@ -1,0 +1,5304 @@
+{
+  "checkpoint": "request-excalibur",
+  "publishedCandidate": "af33f7bb64a000561e99bdd749d52ff8a674e25f",
+  "candidateTree": "2685c008c405bcced9a6a5e82827f34b1ded6fd2",
+  "campaign": {
+    "candidate": "05bc30a3762493ec18a678ecb347bdc7e99e5aa9",
+    "engine": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+    "bun": "1.3.14",
+    "liteBackend": "bun",
+    "tickMs": 400,
+    "campaignSeed": 187778620175636,
+    "candidateChecksums": {
+      "control/tasks/quests/merlins-crystal.ts": "7942bf1287d63e230bc530fa7c96cadb7174f9674c55ae9fe6c0f3ebada9f160",
+      "sdk/test/utils/save-generator.ts": "87321376e69297acf5c372b050f9514bfdc434352c9cc127d4beee2fedb81663",
+      "control/tasks/quests/merlins-crystal-supplies.ts": "729a0d7e2929953c2561b6c4aebe4bfb1c079d119659f7bbbc2753541d8d24ef",
+      "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+      "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+      "control/tasks/quests/quest-combat.ts": "fbc505269aed24e562a90de9330d58cf317c0c802c44e4199fd89fe372d8a60e",
+      "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+      "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+      "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+    },
+    "suiteChecksums": {
+      "suite.json": "217a765afc1a5e201e5b9bd173e431b79a81d939f519305ba6f34bdc190bd7dd",
+      "adapter.py": "5fe6f363d76eea4f173b708114d5e1ad7b67da5c1dd0bade925a08dd59813a42",
+      "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+      "landing-faults.ts": "82f3bd1c1bc9b7d117fe079cb378514e8ad0fa66879fa091cb8bb49cd7bea45e",
+      "mordred-faults.ts": "91eccc435179e7eb95abd8717c450c8486264a45307d2f9ae20d003066943950",
+      "fight-faults.ts": "4d22e55cff6a5cd4659fc26f8b22bc562de1e5a5e47374f2f2f465189980cc5f",
+      "exit-faults.ts": "374649ab90a222484ab43bba3c52be1a9570f8e1147db2e7959743ad4e907e51",
+      "return-board-faults.ts": "326cf0d117c306eede7cb8ef138c331a3ddcb1ac9cfd73d5f25f637e52eb4649",
+      "catherby-faults.ts": "070ac09306cb099117ff1690107bccf2e7b32afb8936acbc7136b602e2396ce2",
+      "candle-faults.ts": "0f4923aad87d8f216b6a49fd5a3887783801f2773d4eadc465f29d69fe720f3c",
+      "excalibur-faults.ts": "efec100f0bcc9e4bd37077f4e4ccdd43ec8b58e9e607930c7dac166e4520aa88",
+      "runner/main.py": "9b934cd2271232f38a6eb9ac7e569f3b4962b535b2ae438db2a3b9cd5d59d10c",
+      "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+      "runner/local_game.py": "8300bfddbdc101bd980a0d090937f618bacc27b784b8280be6830b635a537d96",
+      "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+      "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+    },
+    "verified": 11,
+    "expectedBlocks": 3,
+    "failures": 0,
+    "incomplete": 0,
+    "gate": "pass",
+    "freshGatePasses": 11,
+    "gameRevisions": [
+      289
+    ],
+    "independentAccounts": 14,
+    "attempts": [
+      {
+        "case": "n02-request-excalibur",
+        "seed": 73672021553967,
+        "scenario": "N02",
+        "outcome": "pass",
+        "startedAt": "2026-12-08T16:16:12.832552+00:00",
+        "finishedAt": "2026-12-08T16:16:40.061416+00:00",
+        "controllerExit": 75,
+        "elapsedSeconds": 27.229,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2926,
+            3408,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "initialSaveSha256": "b31564002b8c0131b8091fa4636c98764ebc7f130052236eb7c12c6a990dd3b3",
+        "handoffTick": 36,
+        "proof": {
+          "initialComponents": 0,
+          "npcId": 250,
+          "talk": {
+            "tick": 14,
+            "npcIndex": 5639,
+            "tile": [
+              2924,
+              3405,
+              0
+            ]
+          },
+          "choices": [
+            "Click here to continue",
+            "I seek the sword Excalibur.",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue"
+          ],
+          "lakeTile": [
+            2923,
+            3405,
+            0
+          ],
+          "directions": {
+            "kind": "check",
+            "name": "merlins-crystal-excalibur-directions",
+            "pageId": "mxewir54-wt38a7ptavr:18",
+            "text": " The Lady of the Lake First I need you to travel to Port Sarim. Then go to the upstairs room of the jeweller's shop there. Click here to continue",
+            "state": {
+              "tick": 32,
+              "revision": 44,
+              "player": {
+                "x": 2923,
+                "z": 3405,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": true,
+              "rejected": 1,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 32,
+                  "name": "Lit black candle",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "ending": {
+            "kind": "check",
+            "name": "merlins-crystal-excalibur-test-closed",
+            "finalPageId": "mxewir54-wt38a7ptavr:20",
+            "outcome": "dispatched",
+            "state": {
+              "tick": 36,
+              "revision": 50,
+              "player": {
+                "x": 2923,
+                "z": 3405,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 1,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 32,
+                  "name": "Lit black candle",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "retries": [],
+          "approach": [
+            {
+              "target": [
+                2924,
+                3405
+              ],
+              "beforeTile": [
+                2926,
+                3408,
+                0
+              ]
+            }
+          ],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-excalibur-stimulus",
+              "scenario": "N02",
+              "effect": "walk-acknowledged-without-effect",
+              "before": {
+                "tick": 10,
+                "revision": 12,
+                "player": {
+                  "x": 2926,
+                  "z": 3408,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "requestedTile": [
+                2926,
+                3407
+              ]
+            }
+          ]
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 4,
+          "questPoints": 0,
+          "liveTile": [
+            2923,
+            3405,
+            0
+          ],
+          "reloadedTile": [
+            2923,
+            3405,
+            0
+          ]
+        },
+        "final": {
+          "tick": 36,
+          "tile": [
+            2923,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "checkpointSaveSha256": "c0894cc314704b7a10fa5fd1a0c3a9e676739b8d9cfb6fa354048c80bbea219b"
+      },
+      {
+        "case": "t01-request-excalibur",
+        "seed": 192751396807830,
+        "scenario": "T01",
+        "outcome": "pass",
+        "startedAt": "2026-12-08T16:16:12.833394+00:00",
+        "finishedAt": "2026-12-08T16:16:40.012392+00:00",
+        "controllerExit": 75,
+        "elapsedSeconds": 27.179,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2924,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "initialSaveSha256": "0815b631f038177774521a65c16dd60204aeca34d1bca7e4dc5852bc72aafc86",
+        "handoffTick": 35,
+        "proof": {
+          "initialComponents": 0,
+          "npcId": 250,
+          "talk": {
+            "tick": 13,
+            "npcIndex": 5639,
+            "tile": [
+              2924,
+              3405,
+              0
+            ]
+          },
+          "choices": [
+            "Click here to continue",
+            "I seek the sword Excalibur.",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue"
+          ],
+          "lakeTile": [
+            2924,
+            3404,
+            0
+          ],
+          "directions": {
+            "kind": "check",
+            "name": "merlins-crystal-excalibur-directions",
+            "pageId": "mxewiqzx-s6nwdb6efxe:18",
+            "text": " The Lady of the Lake First I need you to travel to Port Sarim. Then go to the upstairs room of the jeweller's shop there. Click here to continue",
+            "state": {
+              "tick": 31,
+              "revision": 42,
+              "player": {
+                "x": 2924,
+                "z": 3404,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": true,
+              "rejected": 1,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 32,
+                  "name": "Lit black candle",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "ending": {
+            "kind": "check",
+            "name": "merlins-crystal-excalibur-test-closed",
+            "finalPageId": "mxewiqzx-s6nwdb6efxe:20",
+            "outcome": "dispatched",
+            "state": {
+              "tick": 35,
+              "revision": 48,
+              "player": {
+                "x": 2924,
+                "z": 3404,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 1,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 32,
+                  "name": "Lit black candle",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "retries": [
+            {
+              "kind": "setback",
+              "name": "merlins-crystal-excalibur-request-retry",
+              "attempt": 1,
+              "message": "Error: Fixture withheld the Lady from the first Talk-to"
+            }
+          ],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-excalibur-stimulus",
+              "scenario": "T01",
+              "effect": "lady-unavailable",
+              "before": {
+                "tick": 12,
+                "revision": 14,
+                "player": {
+                  "x": 2924,
+                  "z": 3405,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "npcId": 250,
+              "npcIndex": 5639
+            }
+          ]
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 4,
+          "questPoints": 0,
+          "liveTile": [
+            2924,
+            3404,
+            0
+          ],
+          "reloadedTile": [
+            2924,
+            3404,
+            0
+          ]
+        },
+        "final": {
+          "tick": 35,
+          "tile": [
+            2924,
+            3404,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "checkpointSaveSha256": "7f06cda9b85650d2bc122fbb6a3d9b29e8bd35a4435a8151407982d423b75ec5"
+      },
+      {
+        "case": "excalibur-already-banked",
+        "seed": 37232422341592,
+        "scenario": "clean",
+        "outcome": "block",
+        "startedAt": "2026-12-08T16:16:40.017148+00:00",
+        "finishedAt": "2026-12-08T16:16:56.855785+00:00",
+        "controllerExit": 0,
+        "elapsedSeconds": 16.839,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2924,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "initialSaveSha256": "23bea423cb2694b17dfc65cba42c375b7b8439b351a80505d012266569e17c58",
+        "reason": "excalibur-already-owned",
+        "proof": {
+          "initialComponents": 28,
+          "npcId": 250,
+          "talk": {
+            "tick": 11,
+            "npcIndex": 5639,
+            "tile": [
+              2924,
+              3405,
+              0
+            ]
+          },
+          "choices": [
+            "Click here to continue"
+          ],
+          "lakeTile": [
+            2925,
+            3405,
+            0
+          ],
+          "ownership": "bank",
+          "observedMenu": [
+            "Who are you?",
+            "Good day."
+          ],
+          "blockedTick": 17
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 28,
+          "questPoints": 0,
+          "liveTile": [
+            2925,
+            3405,
+            0
+          ],
+          "reloadedTile": [
+            2925,
+            3405,
+            0
+          ]
+        },
+        "final": {
+          "tick": 17,
+          "tile": [
+            2925,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "checkpointSaveSha256": "c94e354bc48001388117b187a513b2a6b553c5b2e464826ae855c2d7000f761f"
+      },
+      {
+        "case": "request-preserving-other-components",
+        "seed": 74942032440071,
+        "scenario": "clean",
+        "outcome": "pass",
+        "startedAt": "2026-12-08T16:16:40.064701+00:00",
+        "finishedAt": "2026-12-08T16:17:03.552239+00:00",
+        "controllerExit": 75,
+        "elapsedSeconds": 23.488,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2924,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "initialSaveSha256": "7d4966feb468556a9b2441865bfe2bdb9293ab3357cf0aefd413913efaa6f1ee",
+        "handoffTick": 34,
+        "proof": {
+          "initialComponents": 3,
+          "npcId": 250,
+          "talk": {
+            "tick": 12,
+            "npcIndex": 5639,
+            "tile": [
+              2924,
+              3405,
+              0
+            ]
+          },
+          "choices": [
+            "Click here to continue",
+            "I seek the sword Excalibur.",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue"
+          ],
+          "lakeTile": [
+            2924,
+            3405,
+            0
+          ],
+          "directions": {
+            "kind": "check",
+            "name": "merlins-crystal-excalibur-directions",
+            "pageId": "mxewjawr-ux0cho8725t:18",
+            "text": " The Lady of the Lake First I need you to travel to Port Sarim. Then go to the upstairs room of the jeweller's shop there. Click here to continue",
+            "state": {
+              "tick": 30,
+              "revision": 41,
+              "player": {
+                "x": 2924,
+                "z": 3405,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": true,
+              "rejected": 0,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 32,
+                  "name": "Lit black candle",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "ending": {
+            "kind": "check",
+            "name": "merlins-crystal-excalibur-test-closed",
+            "finalPageId": "mxewjawr-ux0cho8725t:20",
+            "outcome": "dispatched",
+            "state": {
+              "tick": 34,
+              "revision": 47,
+              "player": {
+                "x": 2924,
+                "z": 3405,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 0,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 32,
+                  "name": "Lit black candle",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "retries": []
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 7,
+          "questPoints": 0,
+          "liveTile": [
+            2924,
+            3405,
+            0
+          ],
+          "reloadedTile": [
+            2924,
+            3405,
+            0
+          ]
+        },
+        "final": {
+          "tick": 34,
+          "tile": [
+            2924,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "checkpointSaveSha256": "84318613deacceb6c7c4f2dfc4fc12c824ec55dc698f8ea138aef3fb120f9953"
+      },
+      {
+        "case": "r01-request-excalibur",
+        "seed": 108457960569947,
+        "scenario": "R01",
+        "outcome": "pass",
+        "startedAt": "2026-12-08T16:16:56.859262+00:00",
+        "finishedAt": "2026-12-08T16:17:19.380814+00:00",
+        "controllerExit": 75,
+        "elapsedSeconds": 22.522,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2924,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "initialSaveSha256": "1a63ec3b9e27ea088c6d2fae4f5dfe26c3d07cacfc13f2552f4456288c693fa6",
+        "handoffTick": 34,
+        "proof": {
+          "initialComponents": 0,
+          "npcId": 250,
+          "talk": {
+            "tick": 12,
+            "npcIndex": 5639,
+            "tile": [
+              2924,
+              3405,
+              0
+            ]
+          },
+          "choices": [
+            "Click here to continue",
+            "I seek the sword Excalibur.",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue"
+          ],
+          "lakeTile": [
+            2924,
+            3405,
+            0
+          ],
+          "directions": {
+            "kind": "check",
+            "name": "merlins-crystal-excalibur-directions",
+            "pageId": "mxewjnth-yqcemgwg95q:18",
+            "text": " The Lady of the Lake First I need you to travel to Port Sarim. Then go to the upstairs room of the jeweller's shop there. Click here to continue",
+            "state": {
+              "tick": 30,
+              "revision": 41,
+              "player": {
+                "x": 2924,
+                "z": 3405,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": true,
+              "rejected": 0,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 32,
+                  "name": "Lit black candle",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "ending": {
+            "kind": "check",
+            "name": "merlins-crystal-excalibur-test-closed",
+            "finalPageId": "mxewjnth-yqcemgwg95q:20",
+            "outcome": "observed-after-timeout",
+            "state": {
+              "tick": 34,
+              "revision": 47,
+              "player": {
+                "x": 2924,
+                "z": 3405,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 0,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 32,
+                  "name": "Lit black candle",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "retries": [],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-excalibur-stimulus",
+              "scenario": "R01",
+              "effect": "test-closed-before-acknowledgment",
+              "before": {
+                "tick": 32,
+                "revision": 44,
+                "player": {
+                  "x": 2924,
+                  "z": 3405,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": true,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "finished": {
+                "tick": 34,
+                "revision": 47,
+                "player": {
+                  "x": 2924,
+                  "z": 3405,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              }
+            }
+          ]
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 4,
+          "questPoints": 0,
+          "liveTile": [
+            2924,
+            3405,
+            0
+          ],
+          "reloadedTile": [
+            2924,
+            3405,
+            0
+          ]
+        },
+        "final": {
+          "tick": 34,
+          "tile": [
+            2924,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "checkpointSaveSha256": "ed4bd9363e18390296afd5842ac4c3cf80e4d795ce9a39eb5c8eb71b54a8fb18"
+      },
+      {
+        "case": "n01-request-excalibur",
+        "seed": 13065201878640,
+        "scenario": "N01",
+        "outcome": "pass",
+        "startedAt": "2026-12-08T16:17:03.556418+00:00",
+        "finishedAt": "2026-12-08T16:17:53.171203+00:00",
+        "controllerExit": 75,
+        "elapsedSeconds": 49.615,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2928,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "initialSaveSha256": "fe4d7c3262efdcabdeffb46b9bd4c8b15c86e9fb3d53289e1d91056c7d91f316",
+        "handoffTick": 102,
+        "proof": {
+          "initialComponents": 0,
+          "npcId": 250,
+          "talk": {
+            "tick": 80,
+            "npcIndex": 5639,
+            "tile": [
+              2924,
+              3405,
+              0
+            ]
+          },
+          "choices": [
+            "Click here to continue",
+            "I seek the sword Excalibur.",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue"
+          ],
+          "lakeTile": [
+            2925,
+            3405,
+            0
+          ],
+          "directions": {
+            "kind": "check",
+            "name": "merlins-crystal-excalibur-directions",
+            "pageId": "mxewjt18-zpj0p0aoopm:18",
+            "text": " The Lady of the Lake First I need you to travel to Port Sarim. Then go to the upstairs room of the jeweller's shop there. Click here to continue",
+            "state": {
+              "tick": 98,
+              "revision": 143,
+              "player": {
+                "x": 2925,
+                "z": 3405,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": true,
+              "rejected": 1,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 32,
+                  "name": "Lit black candle",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "ending": {
+            "kind": "check",
+            "name": "merlins-crystal-excalibur-test-closed",
+            "finalPageId": "mxewjt18-zpj0p0aoopm:20",
+            "outcome": "dispatched",
+            "state": {
+              "tick": 102,
+              "revision": 149,
+              "player": {
+                "x": 2925,
+                "z": 3405,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 1,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 32,
+                  "name": "Lit black candle",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "retries": [],
+          "approach": [
+            {
+              "target": [
+                2928,
+                3409
+              ],
+              "beforeTile": [
+                2928,
+                3405,
+                0
+              ]
+            },
+            {
+              "target": [
+                2930,
+                3411
+              ],
+              "beforeTile": [
+                2928,
+                3407,
+                0
+              ]
+            },
+            {
+              "target": [
+                2931,
+                3411
+              ],
+              "beforeTile": [
+                2928,
+                3409,
+                0
+              ]
+            },
+            {
+              "target": [
+                2932,
+                3412
+              ],
+              "beforeTile": [
+                2930,
+                3411,
+                0
+              ]
+            },
+            {
+              "target": [
+                2933,
+                3412
+              ],
+              "beforeTile": [
+                2931,
+                3411,
+                0
+              ]
+            },
+            {
+              "target": [
+                2934,
+                3413
+              ],
+              "beforeTile": [
+                2931,
+                3411,
+                0
+              ]
+            },
+            {
+              "target": [
+                2936,
+                3413
+              ],
+              "beforeTile": [
+                2933,
+                3412,
+                0
+              ]
+            },
+            {
+              "target": [
+                2936,
+                3422
+              ],
+              "beforeTile": [
+                2935,
+                3413,
+                0
+              ]
+            },
+            {
+              "target": [
+                2935,
+                3423
+              ],
+              "beforeTile": [
+                2936,
+                3421,
+                0
+              ]
+            },
+            {
+              "target": [
+                2934,
+                3423
+              ],
+              "beforeTile": [
+                2936,
+                3422,
+                0
+              ]
+            },
+            {
+              "target": [
+                2933,
+                3424
+              ],
+              "beforeTile": [
+                2936,
+                3422,
+                0
+              ]
+            },
+            {
+              "target": [
+                2918,
+                3424
+              ],
+              "beforeTile": [
+                2934,
+                3423,
+                0
+              ]
+            },
+            {
+              "target": [
+                2913,
+                3429
+              ],
+              "beforeTile": [
+                2920,
+                3424,
+                0
+              ]
+            },
+            {
+              "target": [
+                2905,
+                3429
+              ],
+              "beforeTile": [
+                2914,
+                3428,
+                0
+              ]
+            },
+            {
+              "target": [
+                2904,
+                3428
+              ],
+              "beforeTile": [
+                2907,
+                3429,
+                0
+              ]
+            },
+            {
+              "target": [
+                2900,
+                3428
+              ],
+              "beforeTile": [
+                2905,
+                3429,
+                0
+              ]
+            },
+            {
+              "target": [
+                2897,
+                3427
+              ],
+              "beforeTile": [
+                2897,
+                3428,
+                0
+              ]
+            },
+            {
+              "target": [
+                2900,
+                3427
+              ],
+              "beforeTile": [
+                2897,
+                3428,
+                0
+              ]
+            },
+            {
+              "target": [
+                2901,
+                3428
+              ],
+              "beforeTile": [
+                2898,
+                3427,
+                0
+              ]
+            },
+            {
+              "target": [
+                2911,
+                3428
+              ],
+              "beforeTile": [
+                2900,
+                3427,
+                0
+              ]
+            },
+            {
+              "target": [
+                2912,
+                3429
+              ],
+              "beforeTile": [
+                2910,
+                3428,
+                0
+              ]
+            },
+            {
+              "target": [
+                2916,
+                3429
+              ],
+              "beforeTile": [
+                2911,
+                3428,
+                0
+              ]
+            },
+            {
+              "target": [
+                2917,
+                3428
+              ],
+              "beforeTile": [
+                2915,
+                3429,
+                0
+              ]
+            },
+            {
+              "target": [
+                2922,
+                3428
+              ],
+              "beforeTile": [
+                2916,
+                3429,
+                0
+              ]
+            },
+            {
+              "target": [
+                2925,
+                3425
+              ],
+              "beforeTile": [
+                2920,
+                3428,
+                0
+              ]
+            },
+            {
+              "target": [
+                2933,
+                3425
+              ],
+              "beforeTile": [
+                2924,
+                3426,
+                0
+              ]
+            },
+            {
+              "target": [
+                2936,
+                3422
+              ],
+              "beforeTile": [
+                2931,
+                3425,
+                0
+              ]
+            },
+            {
+              "target": [
+                2936,
+                3413
+              ],
+              "beforeTile": [
+                2935,
+                3423,
+                0
+              ]
+            },
+            {
+              "target": [
+                2932,
+                3413
+              ],
+              "beforeTile": [
+                2936,
+                3414,
+                0
+              ]
+            },
+            {
+              "target": [
+                2924,
+                3405
+              ],
+              "beforeTile": [
+                2934,
+                3413,
+                0
+              ]
+            }
+          ],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-excalibur-stimulus",
+              "scenario": "N01",
+              "effect": "walk-rejected",
+              "before": {
+                "tick": 11,
+                "revision": 13,
+                "player": {
+                  "x": 2928,
+                  "z": 3405,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "requestedTile": [
+                2928,
+                3406
+              ]
+            }
+          ]
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 4,
+          "questPoints": 0,
+          "liveTile": [
+            2925,
+            3405,
+            0
+          ],
+          "reloadedTile": [
+            2925,
+            3405,
+            0
+          ]
+        },
+        "final": {
+          "tick": 102,
+          "tile": [
+            2925,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "checkpointSaveSha256": "aa25a95b6c4dc231a2ebe8cbc8ab84d89021c72a9d20ceab904c976415e36e21"
+      },
+      {
+        "case": "excalibur-already-equipped",
+        "seed": 260290771717793,
+        "scenario": "clean",
+        "outcome": "block",
+        "startedAt": "2026-12-08T16:17:19.384227+00:00",
+        "finishedAt": "2026-12-08T16:17:35.630909+00:00",
+        "controllerExit": 0,
+        "elapsedSeconds": 16.247,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2924,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": [
+            {
+              "id": 35,
+              "slot": 3
+            }
+          ]
+        },
+        "initialSaveSha256": "bb688eefc1d749663b555ead8a2a522ad4610f8f95f4647b078ced878f3b2ad9",
+        "reason": "excalibur-already-owned",
+        "proof": {
+          "initialComponents": 28,
+          "npcId": 250,
+          "talk": {
+            "tick": 12,
+            "npcIndex": 5639,
+            "tile": [
+              2924,
+              3405,
+              0
+            ]
+          },
+          "choices": [
+            "Click here to continue"
+          ],
+          "lakeTile": [
+            2923,
+            3405,
+            0
+          ],
+          "ownership": "equipment",
+          "observedMenu": [
+            "Who are you?",
+            "Good day."
+          ],
+          "blockedTick": 18
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 28,
+          "questPoints": 0,
+          "liveTile": [
+            2923,
+            3405,
+            0
+          ],
+          "reloadedTile": [
+            2923,
+            3405,
+            0
+          ]
+        },
+        "final": {
+          "tick": 18,
+          "tile": [
+            2923,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": [
+            {
+              "id": 35,
+              "slot": 3
+            }
+          ]
+        },
+        "checkpointSaveSha256": "08e776350e59325e59ba4bfbcda794e29af94f22aeb0f423b65d286dd9cd0619"
+      },
+      {
+        "case": "resume-test-at-the-lake",
+        "seed": 143838042459443,
+        "scenario": "clean",
+        "outcome": "pass",
+        "startedAt": "2026-12-08T16:17:35.634639+00:00",
+        "finishedAt": "2026-12-08T16:17:58.166667+00:00",
+        "controllerExit": 75,
+        "elapsedSeconds": 22.532,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2924,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "initialSaveSha256": "0db22f9c473483fa6c36674f793bd6c9b79f32c3ef75a6eb8af687f428fbc478",
+        "handoffTick": 33,
+        "proof": {
+          "initialComponents": 4,
+          "npcId": 250,
+          "talk": {
+            "tick": 11,
+            "npcIndex": 5639,
+            "tile": [
+              2924,
+              3405,
+              0
+            ]
+          },
+          "choices": [
+            "Click here to continue",
+            "I seek the sword Excalibur.",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue"
+          ],
+          "lakeTile": [
+            2923,
+            3405,
+            0
+          ],
+          "directions": {
+            "kind": "check",
+            "name": "merlins-crystal-excalibur-directions",
+            "pageId": "mxewkhvr-u6rgxd35w6:18",
+            "text": " The Lady of the Lake First I need you to travel to Port Sarim. Then go to the upstairs room of the jeweller's shop there. Click here to continue",
+            "state": {
+              "tick": 29,
+              "revision": 40,
+              "player": {
+                "x": 2923,
+                "z": 3405,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": true,
+              "rejected": 1,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 32,
+                  "name": "Lit black candle",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "ending": {
+            "kind": "check",
+            "name": "merlins-crystal-excalibur-test-closed",
+            "finalPageId": "mxewkhvr-u6rgxd35w6:20",
+            "outcome": "dispatched",
+            "state": {
+              "tick": 33,
+              "revision": 46,
+              "player": {
+                "x": 2923,
+                "z": 3405,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 1,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 32,
+                  "name": "Lit black candle",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "retries": []
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 4,
+          "questPoints": 0,
+          "liveTile": [
+            2923,
+            3405,
+            0
+          ],
+          "reloadedTile": [
+            2923,
+            3405,
+            0
+          ]
+        },
+        "final": {
+          "tick": 33,
+          "tile": [
+            2923,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "checkpointSaveSha256": "c04d780311caaa2c972c493c8b2ca144521b1b0db87668d5f3e3bde32aaeb425"
+      },
+      {
+        "case": "clean",
+        "seed": 191311951543833,
+        "scenario": "clean",
+        "outcome": "pass",
+        "startedAt": "2026-12-08T16:17:53.175743+00:00",
+        "finishedAt": "2026-12-08T16:18:16.580742+00:00",
+        "controllerExit": 75,
+        "elapsedSeconds": 23.405,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2924,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "initialSaveSha256": "97f80f4cb1ff988531aedf0c922a7e891820abba33f15219e59a3bac283320f4",
+        "handoffTick": 34,
+        "proof": {
+          "initialComponents": 0,
+          "npcId": 250,
+          "talk": {
+            "tick": 12,
+            "npcIndex": 5639,
+            "tile": [
+              2924,
+              3405,
+              0
+            ]
+          },
+          "choices": [
+            "Click here to continue",
+            "I seek the sword Excalibur.",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue"
+          ],
+          "lakeTile": [
+            2925,
+            3405,
+            0
+          ],
+          "directions": {
+            "kind": "check",
+            "name": "merlins-crystal-excalibur-directions",
+            "pageId": "mxewkvb7-jfqpmy1sdgs:18",
+            "text": " The Lady of the Lake First I need you to travel to Port Sarim. Then go to the upstairs room of the jeweller's shop there. Click here to continue",
+            "state": {
+              "tick": 30,
+              "revision": 41,
+              "player": {
+                "x": 2925,
+                "z": 3405,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": true,
+              "rejected": 1,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 32,
+                  "name": "Lit black candle",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "ending": {
+            "kind": "check",
+            "name": "merlins-crystal-excalibur-test-closed",
+            "finalPageId": "mxewkvb7-jfqpmy1sdgs:20",
+            "outcome": "dispatched",
+            "state": {
+              "tick": 34,
+              "revision": 47,
+              "player": {
+                "x": 2925,
+                "z": 3405,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 1,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 32,
+                  "name": "Lit black candle",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "retries": []
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 4,
+          "questPoints": 0,
+          "liveTile": [
+            2925,
+            3405,
+            0
+          ],
+          "reloadedTile": [
+            2925,
+            3405,
+            0
+          ]
+        },
+        "final": {
+          "tick": 34,
+          "tile": [
+            2925,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "checkpointSaveSha256": "050707249a971354e7355c5ba039768b67ed9bd490ebb17bce222d9dfe856c0d"
+      },
+      {
+        "case": "a01-request-excalibur",
+        "seed": 51621036354570,
+        "scenario": "A01",
+        "outcome": "pass",
+        "startedAt": "2026-12-08T16:17:58.169722+00:00",
+        "finishedAt": "2026-12-08T16:18:26.137236+00:00",
+        "controllerExit": 75,
+        "elapsedSeconds": 27.968,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2924,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "initialSaveSha256": "7efe96bcc897fc26320ef1da6970fd5decd440fb2b4ac9827fddcbcb9fc01f85",
+        "handoffTick": 47,
+        "proof": {
+          "initialComponents": 0,
+          "npcId": 250,
+          "talk": {
+            "tick": 13,
+            "npcIndex": 5639,
+            "tile": [
+              2924,
+              3405,
+              0
+            ]
+          },
+          "choices": [
+            "Click here to continue",
+            "I seek the sword Excalibur.",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue"
+          ],
+          "lakeTile": [
+            2925,
+            3405,
+            0
+          ],
+          "directions": {
+            "kind": "check",
+            "name": "merlins-crystal-excalibur-directions",
+            "pageId": "mxewkzc0-kn8esqfs3n:18",
+            "text": " The Lady of the Lake First I need you to travel to Port Sarim. Then go to the upstairs room of the jeweller's shop there. Click here to continue",
+            "state": {
+              "tick": 43,
+              "revision": 54,
+              "player": {
+                "x": 2925,
+                "z": 3405,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": true,
+              "rejected": 1,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 32,
+                  "name": "Lit black candle",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "ending": {
+            "kind": "check",
+            "name": "merlins-crystal-excalibur-test-closed",
+            "finalPageId": "mxewkzc0-kn8esqfs3n:20",
+            "outcome": "dispatched",
+            "state": {
+              "tick": 47,
+              "revision": 60,
+              "player": {
+                "x": 2925,
+                "z": 3405,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 1,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 32,
+                  "name": "Lit black candle",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "retries": [
+            {
+              "kind": "setback",
+              "name": "merlins-crystal-excalibur-request-retry",
+              "attempt": 3,
+              "message": "Error: waitForCondition timed out"
+            },
+            {
+              "kind": "setback",
+              "name": "merlins-crystal-excalibur-request-retry",
+              "attempt": 4,
+              "message": "Error: Fixture intercepted the Excalibur choice"
+            }
+          ],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-excalibur-stimulus",
+              "scenario": "A01",
+              "effect": "request-acknowledged-without-effect",
+              "before": {
+                "tick": 17,
+                "revision": 21,
+                "player": {
+                  "x": 2925,
+                  "z": 3405,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": true,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "pageId": "mxewkzc0-kn8esqfs3n:3"
+            },
+            {
+              "kind": "check",
+              "name": "merlins-crystal-excalibur-stimulus",
+              "scenario": "A01",
+              "effect": "request-rejected",
+              "before": {
+                "tick": 28,
+                "revision": 32,
+                "player": {
+                  "x": 2925,
+                  "z": 3405,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": true,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "pageId": "mxewkzc0-kn8esqfs3n:3"
+            }
+          ]
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 4,
+          "questPoints": 0,
+          "liveTile": [
+            2925,
+            3405,
+            0
+          ],
+          "reloadedTile": [
+            2925,
+            3405,
+            0
+          ]
+        },
+        "final": {
+          "tick": 47,
+          "tile": [
+            2925,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "checkpointSaveSha256": "bfb7c8775aa876e0bcef2e3fab2f89881e0cf72d15df6e9bb55e6a21cfcb660d"
+      },
+      {
+        "case": "q01-request-excalibur",
+        "seed": 71239176892413,
+        "scenario": "Q01",
+        "outcome": "pass",
+        "startedAt": "2026-12-08T16:18:16.584997+00:00",
+        "finishedAt": "2026-12-08T16:18:39.071544+00:00",
+        "controllerExit": 75,
+        "elapsedSeconds": 22.487,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2924,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "initialSaveSha256": "74996ca8dc2932a0d0530c1c9ffb8ec2bce191c296aea0c224f3bfeb4c0efe95",
+        "handoffTick": 34,
+        "proof": {
+          "initialComponents": 0,
+          "npcId": 250,
+          "talk": {
+            "tick": 12,
+            "npcIndex": 5639,
+            "tile": [
+              2924,
+              3405,
+              0
+            ]
+          },
+          "choices": [
+            "Click here to continue",
+            "I seek the sword Excalibur.",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue"
+          ],
+          "lakeTile": [
+            2924,
+            3405,
+            0
+          ],
+          "directions": {
+            "kind": "check",
+            "name": "merlins-crystal-excalibur-directions",
+            "pageId": "mxewldc6-4d3j9w9499n:18",
+            "text": " The Lady of the Lake First I need you to travel to Port Sarim. Then go to the upstairs room of the jeweller's shop there. Click here to continue",
+            "state": {
+              "tick": 30,
+              "revision": 41,
+              "player": {
+                "x": 2924,
+                "z": 3405,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": true,
+              "rejected": 0,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 32,
+                  "name": "Lit black candle",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "ending": {
+            "kind": "check",
+            "name": "merlins-crystal-excalibur-test-closed",
+            "finalPageId": "mxewldc6-4d3j9w9499n:20",
+            "outcome": "dispatched",
+            "state": {
+              "tick": 34,
+              "revision": 47,
+              "player": {
+                "x": 2924,
+                "z": 3405,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 0,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 32,
+                  "name": "Lit black candle",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "retries": [],
+          "cutAtTick": 34
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 4,
+          "questPoints": 0,
+          "liveTile": [
+            2924,
+            3405,
+            0
+          ],
+          "reloadedTile": [
+            2924,
+            3405,
+            0
+          ]
+        },
+        "final": {
+          "tick": 34,
+          "tile": [
+            2924,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "checkpointSaveSha256": "0a27a249f2ea9d20f09f9c500f267da23a1a6f553bd559fdfb3cb094c043e898"
+      },
+      {
+        "case": "excalibur-already-carried",
+        "seed": 158850747893753,
+        "scenario": "clean",
+        "outcome": "block",
+        "startedAt": "2026-12-08T16:18:26.140797+00:00",
+        "finishedAt": "2026-12-08T16:18:41.687097+00:00",
+        "controllerExit": 0,
+        "elapsedSeconds": 15.546,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2924,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "35": 1
+          },
+          "equipment": []
+        },
+        "initialSaveSha256": "a7798ef7e5a369ac73ebd07142d807dc1429dcf6154c3f65e2685c1b31e14572",
+        "reason": "excalibur-already-owned",
+        "proof": {
+          "initialComponents": 28,
+          "npcId": 250,
+          "talk": {
+            "tick": 12,
+            "npcIndex": 5639,
+            "tile": [
+              2924,
+              3405,
+              0
+            ]
+          },
+          "choices": [
+            "Click here to continue"
+          ],
+          "lakeTile": [
+            2924,
+            3405,
+            0
+          ],
+          "ownership": "inventory",
+          "observedMenu": [
+            "Who are you?",
+            "Good day."
+          ],
+          "blockedTick": 18
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 28,
+          "questPoints": 0,
+          "liveTile": [
+            2924,
+            3405,
+            0
+          ],
+          "reloadedTile": [
+            2924,
+            3405,
+            0
+          ]
+        },
+        "final": {
+          "tick": 18,
+          "tile": [
+            2924,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "35": 1
+          },
+          "equipment": []
+        },
+        "checkpointSaveSha256": "046c4c15e36c7dd8d2b4b135418b8b6606ce380b115c0f0ebc24b3fcf5a5c4cf"
+      },
+      {
+        "case": "r02-request-excalibur",
+        "seed": 65237016384803,
+        "scenario": "R02",
+        "outcome": "pass",
+        "startedAt": "2026-12-08T16:18:39.075858+00:00",
+        "finishedAt": "2026-12-08T16:19:05.539831+00:00",
+        "controllerExit": 75,
+        "elapsedSeconds": 26.464,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2924,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "initialSaveSha256": "59839a86ffbf6778519adaba543b8bd506233ceed2f0ca245643e5e62101436d",
+        "handoffTick": 42,
+        "proof": {
+          "initialComponents": 0,
+          "npcId": 250,
+          "talk": {
+            "tick": 12,
+            "npcIndex": 5639,
+            "tile": [
+              2924,
+              3405,
+              0
+            ]
+          },
+          "choices": [
+            "Click here to continue",
+            "I seek the sword Excalibur.",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue"
+          ],
+          "lakeTile": [
+            2924,
+            3405,
+            0
+          ],
+          "directions": {
+            "kind": "check",
+            "name": "merlins-crystal-excalibur-directions",
+            "pageId": "mxewluwi-rujxz7fipm:18",
+            "text": " The Lady of the Lake First I need you to travel to Port Sarim. Then go to the upstairs room of the jeweller's shop there. Click here to continue",
+            "state": {
+              "tick": 34,
+              "revision": 45,
+              "player": {
+                "x": 2924,
+                "z": 3405,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": true,
+              "rejected": 0,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 32,
+                  "name": "Lit black candle",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "ending": {
+            "kind": "check",
+            "name": "merlins-crystal-excalibur-test-closed",
+            "finalPageId": "mxewluwi-rujxz7fipm:20",
+            "outcome": "dispatched",
+            "state": {
+              "tick": 42,
+              "revision": 55,
+              "player": {
+                "x": 2924,
+                "z": 3405,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 0,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 32,
+                  "name": "Lit black candle",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "retries": [],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-excalibur-stimulus",
+              "scenario": "R02",
+              "effect": "state-released",
+              "phase": "first-request-choice-frame",
+              "fromTick": 15,
+              "toTick": 20,
+              "heldFrames": 4,
+              "pageId": "mxewluwi-rujxz7fipm:3",
+              "state": {
+                "tick": 20,
+                "revision": 24,
+                "player": {
+                  "x": 2924,
+                  "z": 3405,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": true,
+                "rejected": 0,
+                "questPoints": 0
+              }
+            },
+            {
+              "kind": "check",
+              "name": "merlins-crystal-excalibur-stimulus",
+              "scenario": "R02",
+              "effect": "state-released",
+              "phase": "first-closed-test-frame",
+              "fromTick": 37,
+              "toTick": 42,
+              "heldFrames": 4,
+              "state": {
+                "tick": 42,
+                "revision": 55,
+                "player": {
+                  "x": 2924,
+                  "z": 3405,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              }
+            }
+          ]
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 4,
+          "questPoints": 0,
+          "liveTile": [
+            2924,
+            3405,
+            0
+          ],
+          "reloadedTile": [
+            2924,
+            3405,
+            0
+          ]
+        },
+        "final": {
+          "tick": 42,
+          "tile": [
+            2924,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "checkpointSaveSha256": "804821b49cfffd5791b4eda816070474b07f0304f71dfe12450cc8a0bf5785c4"
+      },
+      {
+        "case": "d01-request-excalibur",
+        "seed": 246548364582256,
+        "scenario": "D01",
+        "outcome": "pass",
+        "startedAt": "2026-12-08T16:18:41.690275+00:00",
+        "finishedAt": "2026-12-08T16:19:05.281916+00:00",
+        "controllerExit": 75,
+        "elapsedSeconds": 23.592,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2924,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "initialSaveSha256": "87d3d8d9e9a37046d2296a95e2cb05656f57e637848f25288f6ff16f604effd1",
+        "handoffTick": 36,
+        "proof": {
+          "initialComponents": 0,
+          "npcId": 250,
+          "talk": {
+            "tick": 13,
+            "npcIndex": 5639,
+            "tile": [
+              2924,
+              3405,
+              0
+            ]
+          },
+          "choices": [
+            "Click here to continue",
+            "I seek the sword Excalibur.",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue",
+            "Click here to continue"
+          ],
+          "lakeTile": [
+            2924,
+            3405,
+            0
+          ],
+          "directions": {
+            "kind": "check",
+            "name": "merlins-crystal-excalibur-directions",
+            "pageId": "mxewlwwc-dmjx4jvbft7:18",
+            "text": " The Lady of the Lake First I need you to travel to Port Sarim. Then go to the upstairs room of the jeweller's shop there. Click here to continue",
+            "state": {
+              "tick": 32,
+              "revision": 44,
+              "player": {
+                "x": 2924,
+                "z": 3405,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": true,
+              "rejected": 0,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 32,
+                  "name": "Lit black candle",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "ending": {
+            "kind": "check",
+            "name": "merlins-crystal-excalibur-test-closed",
+            "finalPageId": "mxewlwwc-dmjx4jvbft7:20",
+            "outcome": "dispatched",
+            "state": {
+              "tick": 36,
+              "revision": 50,
+              "player": {
+                "x": 2924,
+                "z": 3405,
+                "plane": 0,
+                "hp": 45,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 0,
+              "questPoints": 0,
+              "skills": [
+                {
+                  "name": "Attack",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Defence",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Strength",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Hitpoints",
+                  "xp": 22767,
+                  "level": 45
+                },
+                {
+                  "name": "Ranged",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Prayer",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Magic",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Cooking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Woodcutting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fletching",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Fishing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Firemaking",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Crafting",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Smithing",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Mining",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Herblore",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Agility",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Thieving",
+                  "xp": 359,
+                  "level": 5
+                },
+                {
+                  "name": "Stat18",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Stat19",
+                  "xp": 0,
+                  "level": 1
+                },
+                {
+                  "name": "Runecraft",
+                  "xp": 0,
+                  "level": 1
+                }
+              ],
+              "inventory": [
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 32,
+                  "name": "Lit black candle",
+                  "count": 1
+                },
+                {
+                  "id": 530,
+                  "name": "Bat bones",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "7368",
+                  "in-progress"
+                ]
+              ]
+            }
+          },
+          "retries": [
+            {
+              "kind": "setback",
+              "name": "merlins-crystal-excalibur-request-retry",
+              "attempt": 3,
+              "message": "Error: Dialogue changed before the click; read fresh state and choose again"
+            }
+          ],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-excalibur-stimulus",
+              "scenario": "D01",
+              "effect": "stale-excalibur-choice",
+              "before": {
+                "tick": 17,
+                "revision": 21,
+                "player": {
+                  "x": 2924,
+                  "z": 3405,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": true,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "reason": "stale_dialog",
+              "success": false
+            }
+          ]
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 4,
+          "questPoints": 0,
+          "liveTile": [
+            2924,
+            3405,
+            0
+          ],
+          "reloadedTile": [
+            2924,
+            3405,
+            0
+          ]
+        },
+        "final": {
+          "tick": 36,
+          "tile": [
+            2924,
+            3405,
+            0
+          ],
+          "questPoints": 0,
+          "inventory": {
+            "2309": 1,
+            "32": 1,
+            "530": 1
+          },
+          "equipment": []
+        },
+        "checkpointSaveSha256": "8439d880b78aa2e91e96f5454fb7141159795aeb1fd7c1925708bcb87b0919e6"
+      }
+    ]
+  },
+  "earlierCampaigns": [],
+  "verification": {
+    "questUnitTests": {
+      "passed": 168,
+      "failed": 0
+    },
+    "benchUnitTests": {
+      "passed": 7,
+      "skipped": 2,
+      "failed": 0
+    },
+    "rootTypecheck": {
+      "baselineRevision": "e6bc50b91e09e3ae9f5c2f345001c7414cc50f48",
+      "baselineErrors": 32,
+      "candidateErrors": 32,
+      "matchingDiagnosticsIgnoringLineNumbers": true,
+      "diagnostics": [
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'visit' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2556: A spread argument must either have a tuple type or be passed to a rest parameter.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2556: A spread argument must either have a tuple type or be passed to a rest parameter.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2345: Argument of type 'readonly [2778, 3401] | readonly [2779, 3400] | undefined' is not assignable to parameter of type 'readonly [number, number]'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'approach' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'approach' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2345: Argument of type 'readonly [2778, 3401] | readonly [2779, 3400] | undefined' is not assignable to parameter of type 'readonly [number, number]'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2532: Object is possibly 'undefined'."
+      ]
+    }
+  }
+}
