@@ -2028,7 +2028,8 @@
     }
   },
   "adapterFiles": [
-    "boundary.ts"
+    "boundary.ts",
+    "landing-faults.ts"
   ],
   "faultRecipes": {
     "H01": {
@@ -2416,8 +2417,12 @@
           "fixture": {"start": "land-keep"},
           "scenarios": [], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
+        { "id": "already-landed", "outcome": "pass",
+          "fixture": {"start": "land-keep", "save": {"position": {"x": 2778, "z": 3401, "level": 0}}},
+          "scenarios": [], "checks": ["handoff-1"],
+          "reloadChecks": ["saved-checkpoint"] },
         { "id": "n01-land-keep", "outcome": "pass",
-          "fixture": {"start": "land-keep", "fault": {"id": "N01", "at": "land-keep"}},
+          "fixture": {"start": "land-keep", "fault": {"id": "N01", "at": "land-keep", "stimulus": "Reject the first Climb-out from the single-tile crate.", "expected": "Retry the wall from the same tile and observe one landing."}},
           "scenarios": ["N01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "n02-land-keep", "outcome": "pass",

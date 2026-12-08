@@ -12,6 +12,7 @@ PROJECT = Path(__file__).resolve().parent
 MANIFEST = json.loads((PROJECT / "suite.json").read_text())
 JOURNAL = "7368"
 ARTHUR, COMPONENTS, GRAIL = 14, 15, 5
+CRATE_DESTINATION = 16
 AUDIT_PREFIX = "[rs-activity-audit] "
 BOUNDARY_EXIT = 75
 FINAL_STEPS = {"claim-reward", "rerun-complete", "completion"}
@@ -19,6 +20,18 @@ MISSING_ITEMS = {"repellent": 28, "bucket": 1925, "lit-candle": 32, "bat-bones":
 PREPARATION_ITEMS = (2309, 1925, 28, 590)
 PREPARATION_FOOD = (329, 333, 361, 373, 379, 385, 1891, 1893, 1895, 2140, 2142)
 PREPARATION_MACES = {1420, 1424, 1430}
+CRATE_INTERIOR = (2778, 9839, 0)
+CATHERBY_LANDING = (2802, 3441, 0)
+KEEP_LANDING = (2778, 3401, 0)
+KEEP_DESTINATION, CATHERBY_DESTINATION = 45518153, 45911409
+LANDING_STIMULI = {
+    "N01": ["wall-rejected"],
+    "N02": ["wall-acknowledged-without-effect"],
+    "T01": ["wall-hidden"],
+    "D01": ["stale-choice"],
+    "A01": ["choice-acknowledged-without-effect", "choice-rejected"],
+    "R02": ["state-released", "state-released"],
+}
 
 JOURNAL_AFTER = {
     "start": 1, "gawain": 2, "lancelot": 3, "spare-mordred": 4,
@@ -133,16 +146,73 @@ def verify_empty_bank(events):
             "funded": funded, "pickedUp": picked_up, "purchases": purchases}
 
 
+def audit_tile(frame):
+    player = frame["player"]
+    return player["x"], player["z"], player["plane"]
+
+
+def verify_keep_landing(events, initial, live, fault):
+    handoffs = [e for e in events if e.get("name") == "merlins-crystal-handoff" and e.get("step") == "land-keep"]
+    require(len(handoffs) == 1, "Expected exactly one Keep landing handoff")
+    require(audit_tile(handoffs[0]["evidence"]["state"]) == tile(live) == KEEP_LANDING,
+            "The controller and game state must both show the exact Keep landing")
+    require(not live["dialog"]["isOpen"] and live["modalInterface"] == -1, "The crate dialogue is still open")
+    require(live["questPoints"] == initial["questPoints"], "The crate scene changed quest points")
+    for field in ("inventory", "equipment"):
+        require(item_counts(live[field]) == item_counts(initial[field]), f"The crate scene changed {field}")
+
+    operations = [e["parameters"] for e in events
+                  if e.get("name") == "interactLoc" and e.get("outcome") == "dispatched"]
+    walls = [op for op in operations if op.get("locId") == 65 and op.get("optionIndex") == 1]
+    boards = [op for op in operations if op.get("locId") == 63 and op.get("optionIndex") == 2]
+    require(len(walls) == int(tile(initial) != KEEP_LANDING), "Unexpected number of crate-wall dispatches")
+    require(len(boards) == int(fault == "R01"), "Unexpected number of outbound boarding dispatches")
+
+    if fault == "R01":
+        returned = [audit_tile(e["state"]) for e in events if e["name"] == "merlins-crystal-returned-to-catherby"]
+        reboarded = [audit_tile(e["state"]) for e in events if e["name"] == "merlins-crystal-reboarded-outbound"]
+        require(returned == [CATHERBY_LANDING] and reboarded == [CRATE_INTERIOR],
+                "The interrupted trip did not return to Catherby and reboard once")
+        return {"seededDestination": CATHERBY_DESTINATION, "returned": returned[0], "reboarded": reboarded[0],
+                "landing": KEEP_LANDING}
+    if fault == "Q01":
+        require(events[-1] == handoffs[0], "The checkpoint process continued after observing the Keep landing")
+        return {"cutAtTick": handoffs[0]["tick"], "firstLanding": KEEP_LANDING}
+    if fault:
+        stimuli = [e for e in events if e["name"] == "merlins-crystal-landing-stimulus" and e["scenario"] == fault]
+        require([e["effect"] for e in stimuli] == LANDING_STIMULI[fault], f"Missing or unexpected {fault} evidence")
+        if fault == "D01":
+            require(stimuli[0]["reason"] == "stale_dialog" and not stimuli[0]["success"],
+                    "The sent stale dialogue guard was not rejected")
+        if fault == "R02":
+            require([e["phase"] for e in stimuli] == ["before-wall", "after-final-continue"],
+                    "World state was not held at both crate cuts")
+            require(all(e["heldFrames"] > 0 and e["toTick"] > e["fromTick"] for e in stimuli),
+                    "The reload did not recover from held world-state frames")
+            require([audit_tile(e["state"]) for e in stimuli] == [CRATE_INTERIOR, KEEP_LANDING],
+                    "Unexpected tiles when world-state frames were released")
+        choices = [e for e in events if e.get("name") == "clickDialogOption" and e.get("outcome") == "dispatched"
+                   and e.get("option") == "Yes."]
+        require(len(choices) == 1, "The crate exit dispatched more than one valid Yes choice")
+        return {"stimuli": stimuli, "validExitChoices": len(choices), "landing": KEEP_LANDING}
+
+
 def exercise(game, case, initial):
     config = seed_config(case)
     verify_entry(initial, config)
     fault = case["fixture"].get("fault")
     empty_bank = fault and fault["id"] == "I02" and fault["at"] == "prepare" and case["steps"][0] == "prepare"
-    if fault and not empty_bank:
+    landing = case["steps"] == ["land-keep"]
+    landing_fault = fault["id"] if landing and fault and fault["at"] == "land-keep" else None
+    if fault and not empty_bank and not landing_fault:
         raise RuntimeError(f"Fixture {case['id']} requires the planned {fault['id']} runtime stimulus")
     if empty_bank:
         require(not any(config.get(key) for key in ("bank", "inventory", "equipment", "coins")),
                 "The empty-bank case requires an empty bank, backpack, equipment and coin purse")
+    if landing:
+        destination = saved_vars(game.directory / "initial.sav").get(CRATE_DESTINATION)
+        require(destination == (CATHERBY_DESTINATION if landing_fault == "R01" else KEEP_DESTINATION),
+                "Unexpected crate destination in the initial save")
 
     last = case["steps"][-1]
     terminal = last in FINAL_STEPS
@@ -150,7 +220,11 @@ def exercise(game, case, initial):
     route = case["fixture"].get("route")
     if route:
         env["RS_MERLINS_BENCH_ROUTE"] = route
-    controller = game.start_script(MANIFEST["script"], preload=[PROJECT / "boundary.ts"], env=env)
+    preload = [PROJECT / "boundary.ts"]
+    if landing_fault in LANDING_STIMULI:
+        preload.append(PROJECT / "landing-faults.ts")
+        env["RS_MERLINS_LANDING_FAULT"] = landing_fault
+    controller = game.start_script(MANIFEST["script"], preload=preload, env=env)
     code = controller.wait(timeout=1800)
     require(code == (0 if terminal else BOUNDARY_EXIT), f"Unexpected controller exit {code}")
 
@@ -187,19 +261,26 @@ def exercise(game, case, initial):
               "handoffs": recorded}
     if empty_bank:
         result["faults"] = {"I02": verify_empty_bank(audit)}
+    if landing:
+        proof = verify_keep_landing(audit, initial, live, landing_fault)
+        if landing_fault:
+            result["faults"] = {landing_fault: proof}
     if not terminal:
         result["plannedStops"] = {"1": {"step": last, "exit": code, "tick": recorded[-1]["tick"]}}
     return result
 
 
 def saved_vars(path):
-    """Read permanent player variables from the engine's v10 checkpoint save."""
+    """Read player variables from a v6 fixture or v10 engine checkpoint."""
     data = path.read_bytes()
-    require(unpack_from(">HH", data) == (0x2004, 10), "Unexpected engine save format")
+    magic, version = unpack_from(">HH", data)
+    require(magic == 0x2004 and version in (6, 10), "Unexpected engine save format")
     # Position, appearance, energy and playtime, then 21 XP/level pairs.
     count_offset = 4 + 5 + 13 + 2 + 4 + 21 * 5
     (count,) = unpack_from(">H", data, count_offset)
     offset = count_offset + 2
+    if version == 6:
+        return dict(enumerate(unpack_from(f">{count}I", data, offset)))
     variables = {}
     for _ in range(count):
         (varp,) = unpack_from(">H", data, offset)
@@ -234,5 +315,11 @@ def verify_reload(game, case, live, reloaded):
     require(live["questPoints"] == reloaded["questPoints"], "Quest points changed across reload")
     require(item_counts(live["inventory"]) == item_counts(reloaded["inventory"]), "Inventory changed across reload")
     require(item_counts(live["equipment"]) == item_counts(reloaded["equipment"]), "Equipment changed across reload")
-    return {"saved-checkpoint": {"journalStage": stage, "componentBits": bits, "questPoints": reloaded["questPoints"],
-                                 "liveTile": tile(live), "reloadedTile": tile(reloaded)}}
+    checkpoint = {"journalStage": stage, "componentBits": bits, "questPoints": reloaded["questPoints"],
+                  "liveTile": tile(live), "reloadedTile": tile(reloaded)}
+    if last == "land-keep":
+        require(tile(live) == tile(reloaded) == KEEP_LANDING, "The Keep landing was not preserved across reload")
+        require(variables.get(CRATE_DESTINATION) == KEEP_DESTINATION, "The saved crate destination is not the Keep")
+        require(bits == config["varps"].get(str(COMPONENTS), 0), "The crate scene changed other component flags")
+        checkpoint["crateDestination"] = KEEP_DESTINATION
+    return {"saved-checkpoint": checkpoint}
