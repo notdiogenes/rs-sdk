@@ -519,6 +519,23 @@ async function boardReturn(ctx: QuestContext) {
     throw new Error("The return crate did not move the player into its interior.");
 }
 
+async function landCatherby(ctx: QuestContext) {
+    const { sdk } = ctx;
+    let state = sdk.getState()!;
+    questPhase('merlins-crystal-land-catherby', 'Landing at Catherby');
+    if (insideCrate(state)) state = await leaveCrate(ctx);
+    if (atTile(state, keepLanding)) {
+        auditEvent('setback', 'merlins-crystal-return-interrupted-at-keep', { state: auditState(state) });
+        const reboarded = await boardReturn(ctx);
+        auditEvent('milestone', 'merlins-crystal-reboarded-return', { state: auditState(reboarded) });
+        questPhase('merlins-crystal-land-catherby', 'Finishing the return voyage to Catherby');
+        state = await leaveCrate(ctx);
+    }
+    if (!atTile(state, catherbyLanding)) throw new Error("The return crate did not land at Catherby.");
+    return sdk.waitForCondition(fresh => atTile(fresh, catherbyLanding) && !fresh.player?.isDead &&
+        !fresh.dialog?.isOpen && fresh.modalInterface === -1, 5_000, { expectedTimeout: true });
+}
+
 const run = await runScript(async ctx => {
     const { bot, sdk } = ctx;
     await sdk.waitForReady();
@@ -562,14 +579,24 @@ const run = await runScript(async ctx => {
         handoff(spared, 'spare-mordred', current);
     }
     const position = sdk.getState();
-    if (current === 4 && (route === 'board-return' || (route !== 'leave-keep-door' && (onKeepPier(position) || insideCrate(position))))) {
-        const boarded = await boardReturn(ctx);
-        handoff(boarded, 'board-return', current, { crateId: returnCrateId, option: 2 });
-    } else if (current === 4 && (inKeep(position) || outsideKeepDoor(position))) {
-        const outside = await leaveKeepDoor(ctx);
-        handoff(outside, 'leave-keep-door', current);
+    if (current === 4) {
+        const alternateRoute = route !== 'leave-keep-door';
+        let returning = route === 'land-catherby' || alternateRoute &&
+            (atTile(position, catherbyLanding) || activeCrate && atTile(position, keepLanding));
+        if (!returning && (route === 'board-return' || alternateRoute && (onKeepPier(position) || insideCrate(position)))) {
+            const boarded = await boardReturn(ctx);
+            handoff(boarded, 'board-return', current, { crateId: returnCrateId, option: 2 });
+            returning = true;
+        }
+        if (returning) {
+            const landed = await landCatherby(ctx);
+            handoff(landed, 'land-catherby', current);
+        } else if (inKeep(position) || outsideKeepDoor(position)) {
+            const outside = await leaveKeepDoor(ctx);
+            handoff(outside, 'leave-keep-door', current);
+        }
     }
-    throw new Error("Merlin's Crystal is implemented through the Keep door exit and return-crate boarding.");
+    throw new Error("Merlin's Crystal is implemented through the Keep door exit and Catherby landing.");
 }, { printState: false, timeout: 20 * 60_000 });
 
 if (!run.success) {

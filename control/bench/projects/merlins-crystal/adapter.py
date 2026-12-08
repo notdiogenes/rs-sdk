@@ -79,6 +79,10 @@ RETURN_BOARD_STIMULI = {
     "R01": ["interior-before-acknowledgment"],
     "R02": ["state-released", "state-released"],
 }
+CATHERBY_STIMULI = {
+    "R01": ["landing-before-acknowledgment"],
+    "R02": ["state-released", "state-released"],
+}
 MORDRED_BLOCK = "merlins-crystal-combat-loadout"
 MORGAN_ASK = "Tell me how to untrap Merlin and I might."
 MORGAN_DONE = "OK I will go do all that."
@@ -560,6 +564,88 @@ def verify_return_boarding(events, initial, live, fault):
     return proof
 
 
+def verify_catherby_landing(events, initial, live, seeded_destination, fault):
+    handoffs = [e for e in events if e["name"] == "merlins-crystal-handoff"]
+    require([e["step"] for e in handoffs] == ["land-catherby"], "Expected only the Catherby landing handoff")
+    require(audit_tile(handoffs[0]["evidence"]["state"]) == tile(live) == CATHERBY_LANDING,
+            "The controller and live state must both show the exact Catherby landing")
+    require(not live["dialog"]["isOpen"] and live["modalInterface"] == -1, "The crate dialogue remains open")
+    require(not live["player"]["isDead"] and live["player"]["lifeId"] == initial["player"]["lifeId"],
+            "The return voyage changed the player's life")
+    require(live["questPoints"] == initial["questPoints"], "The return voyage changed quest points")
+    for field in ("inventory", "equipment"):
+        require(item_counts(live[field]) == item_counts(initial[field]), f"The return voyage changed {field}")
+
+    actions = [e for e in events if e["kind"] == "action" and e["outcome"] == "dispatched"]
+    require(not any(e["name"] in ("pickupItem", "interactNpc", "spellOnNpc", "useItemOnNpc") for e in actions),
+            "The controller interacted with an unrelated target during the return voyage")
+    operations = [e for e in actions if e["name"] == "interactLoc"]
+    locations = [(e["parameters"]["locId"], e["parameters"]["x"], e["parameters"]["z"],
+                  e["parameters"]["optionIndex"], audit_tile(e["before"])) for e in operations]
+    boarded_again = seeded_destination == KEEP_DESTINATION
+    ashore = tile(initial) == CATHERBY_LANDING
+    require(len(locations) == (0 if ashore else 2 if boarded_again else 1),
+            "Unexpected number of wall or crate dispatches")
+    if not ashore:
+        require(locations[0] == (65, 2778, 9838, 1, CRATE_INTERIOR), "The exit used an unexpected wall")
+    if boarded_again:
+        require(locations[1] == (64, *RETURN_CRATE[:2], 2, KEEP_LANDING),
+                "The interrupted voyage never used the mapped return crate on the Keep pier")
+    moves = [e for e in actions if e["name"] == "walkTo"]
+    require(not moves, "The controller used movement instead of a crate transition")
+
+    returned = [e for e in events if e["name"] == "merlins-crystal-return-interrupted-at-keep"]
+    reboarded = [e for e in events if e["name"] == "merlins-crystal-reboarded-return"]
+    require([audit_tile(e["state"]) for e in returned] == ([KEEP_LANDING] if boarded_again else []) and
+            [audit_tile(e["state"]) for e in reboarded] == ([CRATE_INTERIOR] if boarded_again else []),
+            "Unexpected return to the Keep or reboarding")
+    dialogue = [e for e in actions if e["name"] == "clickDialogOption"]
+    choices = [e.get("option") for e in dialogue]
+    require(not any(audit_tile(e["before"]) == CATHERBY_LANDING for e in dialogue),
+            "A dialogue action was sent after landing")
+    allowed = ("Yes.", "Click here to continue")
+    if boarded_again:
+        require(events.index(operations[0]) < events.index(returned[0]) < events.index(operations[1]) <
+                events.index(reboarded[0]) < events.index(handoffs[0]), "Interrupted voyage events were out of order")
+        require(choices.count("Yes.") == 3 and choices[-2:] == list(allowed) and all(c in allowed for c in choices),
+                "The interrupted voyage did not accept the two exits and one boarding choice")
+        continue_count = len([e for e in dialogue if events.index(e) > events.index(reboarded[0]) and
+                              e["option"] == "Click here to continue"])
+        require(continue_count >= 16, "Reboarding did not traverse the return narration")
+    else:
+        require(choices == ([] if ashore else list(allowed)), "The crate exit used an unexpected choice")
+        continue_count = choices.count("Click here to continue")
+
+    proof = {"landing": CATHERBY_LANDING, "seededDestination": seeded_destination, "wallAndCrate": locations,
+             "choices": choices, "voyageContinueCount": continue_count,
+             "returned": [audit_tile(e["state"]) for e in returned],
+             "reboarded": [audit_tile(e["state"]) for e in reboarded]}
+    if fault == "Q01":
+        require(events[-1] == handoffs[0], "The controller continued after observing the Catherby landing")
+        proof["cutAtTick"] = handoffs[0]["tick"]
+    elif fault in CATHERBY_STIMULI:
+        stimuli = [e for e in events if e["name"] == "merlins-crystal-catherby-stimulus" and e["scenario"] == fault]
+        require([e["effect"] for e in stimuli] == CATHERBY_STIMULI[fault], f"Missing or unexpected {fault} stimulus")
+        if fault == "R01":
+            require(audit_tile(stimuli[0]["before"]) == CRATE_INTERIOR and
+                    audit_tile(stimuli[0]["landed"]) == CATHERBY_LANDING, "The timed-out Continue did not land first")
+        else:
+            require([e["phase"] for e in stimuli] == ["before-wall", "first-catherby-frame"] and
+                    [audit_tile(e["state"]) for e in stimuli] == [CRATE_INTERIOR, CATHERBY_LANDING] and
+                    all(e["toTick"] > e["fromTick"] and e["heldFrames"] > 0 for e in stimuli),
+                    "The fixture did not hold both advancing state streams around the landing")
+        proof["stimuli"] = stimuli
+    elif fault:
+        stimuli = [e for e in events if e["name"] == "merlins-crystal-landing-stimulus" and e["scenario"] == fault]
+        require([e["effect"] for e in stimuli] == LANDING_STIMULI[fault], f"Missing or unexpected {fault} stimulus")
+        require(all(audit_tile(e["before"]) == CRATE_INTERIOR for e in stimuli), "The stimulus ran outside the crate")
+        if fault == "D01":
+            require(stimuli[0]["reason"] == "stale_dialog" and not stimuli[0]["success"],
+                    "The sent stale dialogue guard was not rejected")
+        proof["stimuli"] = stimuli
+    return proof
+
+
 def exercise(game, case, initial):
     config = seed_config(case)
     verify_entry(initial, config)
@@ -575,8 +661,10 @@ def exercise(game, case, initial):
     exit_fault = fault["id"] if keep_exit and fault and fault["at"] == "leave-keep-door" else None
     return_boarding = case["steps"] == ["board-return"]
     return_fault = fault["id"] if return_boarding and fault and fault["at"] == "board-return" else None
+    catherby = case["steps"] == ["land-catherby"]
+    catherby_fault = fault["id"] if catherby and fault and fault["at"] == "land-catherby" else None
     scenario = "decline" if case["id"] == "declined-morgan-retry" else fight_fault
-    if fault and not (empty_bank or landing_fault or mordred_fault or fight_fault or exit_fault or return_fault):
+    if fault and not (empty_bank or landing_fault or mordred_fault or fight_fault or exit_fault or return_fault or catherby_fault):
         raise RuntimeError(f"Fixture {case['id']} requires the planned {fault['id']} runtime stimulus")
     if empty_bank:
         require(not any(config.get(key) for key in ("bank", "inventory", "equipment", "coins")),
@@ -585,7 +673,7 @@ def exercise(game, case, initial):
         destination = saved_vars(game.directory / "initial.sav").get(CRATE_DESTINATION)
         require(destination == (CATHERBY_DESTINATION if landing_fault == "R01" else KEEP_DESTINATION),
                 "Unexpected crate destination in the initial save")
-    if return_boarding:
+    if return_boarding or catherby:
         seeded_destination = saved_vars(game.directory / "initial.sav").get(CRATE_DESTINATION)
         require(seeded_destination == config["varps"].get(str(CRATE_DESTINATION)), "Return start loaded the wrong destination")
 
@@ -611,6 +699,12 @@ def exercise(game, case, initial):
     if return_fault in RETURN_BOARD_STIMULI:
         preload.append(PROJECT / "return-board-faults.ts")
         env["RS_MERLINS_RETURN_BOARD_FAULT"] = return_fault
+    if catherby_fault in CATHERBY_STIMULI:
+        preload.append(PROJECT / "catherby-faults.ts")
+        env["RS_MERLINS_CATHERBY_FAULT"] = catherby_fault
+    elif catherby_fault in LANDING_STIMULI:
+        preload.append(PROJECT / "landing-faults.ts")
+        env["RS_MERLINS_LANDING_FAULT"] = catherby_fault
     controller = game.start_script(MANIFEST["script"], preload=preload, env=env)
     code = controller.wait(timeout=1800)
     if fight and case["outcome"] == "block":
@@ -675,6 +769,11 @@ def exercise(game, case, initial):
         result["restartWorldAtCheckpoint"] = True
         if return_fault:
             result["faults"] = {return_fault: proof}
+    if catherby:
+        proof = verify_catherby_landing(audit, initial, live, seeded_destination, catherby_fault)
+        result["catherbyLanding"] = proof
+        if catherby_fault:
+            result["faults"] = {catherby_fault: proof}
     if last in ("reach-mordred", "spare-mordred") and live["player"]["combat"]["inCombat"]:
         # The game can keep logout locked after the final combat action.
         checkpoint_tile = tile(live)
@@ -761,4 +860,9 @@ def verify_reload(game, case, live, reloaded):
         require(variables.get(CRATE_DESTINATION) == KEEP_DESTINATION, "The return voyage moved the saved destination beyond boarding")
         require(bits == config["varps"].get(str(COMPONENTS), 0), "Boarding changed other quest component flags")
         checkpoint["crateDestination"] = KEEP_DESTINATION
+    if last == "land-catherby":
+        require(tile(live) == tile(reloaded) == CATHERBY_LANDING, "The Catherby landing was not preserved across reload")
+        require(variables.get(CRATE_DESTINATION) == CATHERBY_DESTINATION, "The saved crate destination is not Catherby")
+        require(bits == config["varps"].get(str(COMPONENTS), 0), "The voyage changed other quest component flags")
+        checkpoint["crateDestination"] = CATHERBY_DESTINATION
     return {"saved-checkpoint": checkpoint}
