@@ -14,6 +14,9 @@ const title = /^Merlin's Crystal$/i;
 const yes = /^yes\.?$/i;
 const crateInterior = [2778, 9839] as const;
 const catherbyLanding = [2802, 3441] as const;
+const outboundCrateId = 63;
+const outboundCrateTile = [2801, 3442] as const;
+const outboundApproaches = [catherbyLanding, [2801, 3441]] as const;
 const candleShop = [2800, 3439] as const;
 const candleMakerId = 562;
 const askBlackCandle = /^have you got any black candles\?$/i;
@@ -142,7 +145,7 @@ function boardingNarration(state: BotWorldState | null | undefined) {
     return /you climb inside the crate and wait/i.test(questDialogueText(state));
 }
 
-function returnBoardingPage(state: BotWorldState) {
+function crateBoardingPage(state: BotWorldState) {
     if (state.dialog?.isWaiting) return undefined;
     const text = questDialogueText(state);
     if (hideInCrate.test(text)) return 'choice';
@@ -163,43 +166,61 @@ function handoff(state: BotWorldState, step: string, journalStage: number, evide
 }
 
 async function boardOutbound(ctx: QuestContext) {
-    const { sdk, bot } = ctx;
+    const { sdk } = ctx;
     questPhase('merlins-crystal-board-outbound', "Boarding the crate in Catherby");
-    for (let attempt = 0; attempt < 3; attempt++) {
-        await sdk.waitForReady();
-        if (insideCrate(sdk.getState())) return sdk.getState()!;
+    const initial = await sdk.waitForTicks(1);
+    if (insideCrate(initial)) return initial;
+    if (!initial.dialog.isOpen && !initial.dialog.isWaiting) await healBeforeKeepWalk(ctx);
+
+    let approachIndex = atTile(initial, outboundApproaches[1]) ? 1 : 0;
+    for (let attempt = 1; attempt <= 7; attempt++) {
+        const before = await sdk.waitForTicks(1);
+        if (insideCrate(before)) return before;
+        let promptSeen = !!crateBoardingPage(before);
         try {
-            if (!boardingNarration(sdk.getState())) {
-                if (!sdk.getDialog()?.isOpen) {
-                    await travel(ctx, 2801, 3442, 3);
-                    const crate = await toolkitLoc(ctx, 2801, 3442, [63]);
-                    await bot.interactLoc(crate, 2);
+            if (!before.dialog.isOpen && !before.dialog.isWaiting) {
+                const approach = outboundApproaches[approachIndex === 0 ? 0 : 1];
+                if (!atTile(before, approach)) await travel(ctx, approach[0], approach[1], 0);
+                const ready = await sdk.waitForTicks(1);
+                if (insideCrate(ready)) return ready;
+                if (!atTile(ready, approach) || ready.player?.isDead) {
+                    throw new Error("Could not reach the outbound crate approach on the Catherby pier.");
                 }
-                await continueDialog(ctx, [], 8, yes);
-                if (sdk.getDialog()?.options.some(option => yes.test(option.text))) {
-                    const selected = await sdk.clickDialogByText(yes);
-                    if (!selected.success && selected.reason !== 'stale_dialog' && selected.reason !== 'no_dialog') {
-                        throw new Error(selected.message);
-                    }
+                if (!ready.dialog.isOpen && !ready.dialog.isWaiting) {
+                    const crate = await toolkitLoc(ctx, ...outboundCrateTile, [outboundCrateId]);
+                    const opened = await sdk.sendInteractLoc(crate.x, crate.z, crate.id, 2);
+                    auditEvent('check', 'merlins-crystal-outbound-hide', { crateId: crate.id, option: 2,
+                        success: opened.success, reason: opened.reason, state: auditState(ready) });
+                    if (!opened.success && opened.reason !== 'timeout') throw new Error(opened.message);
                 }
             }
-            const ready = await sdk.waitForCondition(state => insideCrate(state) || boardingNarration(state), 5_000,
+            let ready = await sdk.waitForCondition(state => insideCrate(state) || !!crateBoardingPage(state), 3_000,
                 { expectedTimeout: true });
-            if (insideCrate(ready)) return ready;
-            const continued = await sdk.clickDialogByText(/^click here to continue$/i);
-            if (!continued.success && continued.reason !== 'stale_dialog' && continued.reason !== 'no_dialog') {
-                throw new Error(continued.message);
+            for (let click = 0; click < 3; click++) {
+                if (insideCrate(ready)) return ready;
+                const page = crateBoardingPage(ready);
+                if (!page) throw new Error("The outbound crate prompt closed before boarding.");
+                promptSeen = true;
+                const chosen = await sdk.clickDialogByText(page === 'choice' ? yes : candleContinue);
+                auditEvent('check', 'merlins-crystal-outbound-page', { page,
+                    success: chosen.success, reason: chosen.reason, state: auditState(ready) });
+                const beforeClick = ready.tick;
+                ready = await sdk.waitForCondition(state => {
+                    const next = crateBoardingPage(state);
+                    return insideCrate(state) || !!next && next !== page ||
+                        state.tick >= beforeClick + 2 && !state.dialog.isOpen && !state.dialog.isWaiting;
+                }, chosen.success || chosen.reason === 'timeout' ? 4_000 : 900, { expectedTimeout: true });
             }
-            const observed = await sdk.waitForCondition(insideCrate, 5_000, { expectedTimeout: true }).catch(() => null);
-            if (observed) return observed;
+            if (insideCrate(ready)) return ready;
+            throw new Error("The outbound crate dialogue did not lead to boarding.");
         } catch (error) {
             throwIfExecutionAborted();
-            if (insideCrate(sdk.getState())) return sdk.getState()!;
-            if (attempt === 2) throw error;
-            auditEvent('setback', 'merlins-crystal-crate-retry', { attempt: attempt + 1, message: String(error) });
-            continue;
+            const fresh = await sdk.waitForTicks(1);
+            if (insideCrate(fresh)) return fresh;
+            if (attempt === 7 || fresh.player?.isDead) throw error;
+            if (!promptSeen && !crateBoardingPage(fresh)) approachIndex = approachIndex === 0 ? 1 : 0;
+            auditEvent('setback', 'merlins-crystal-outbound-retry', { attempt, message: String(error), state: auditState(fresh) });
         }
-        auditEvent('setback', 'merlins-crystal-crate-not-boarded', { attempt: attempt + 1, crateId: 63 });
     }
     throw new Error("The Catherby crate did not move the player into its interior.");
 }
@@ -502,7 +523,7 @@ async function boardReturn(ctx: QuestContext) {
     for (let attempt = 1; attempt <= 7; attempt++) {
         const before = await sdk.waitForTicks(1);
         if (insideCrate(before)) return before;
-        let promptSeen = !!returnBoardingPage(before);
+        let promptSeen = !!crateBoardingPage(before);
         try {
             if (!before.dialog?.isOpen) {
                 const approach = returnCrateApproaches[approachIndex];
@@ -514,11 +535,11 @@ async function boardReturn(ctx: QuestContext) {
                 const opened = await sdk.sendInteractLoc(returnCrateTile[0], returnCrateTile[1], returnCrateId, 2);
                 if (!opened.success) throw new Error(opened.message);
             }
-            let ready = await sdk.waitForCondition(state => insideCrate(state) || !!returnBoardingPage(state), 3_000,
+            let ready = await sdk.waitForCondition(state => insideCrate(state) || !!crateBoardingPage(state), 3_000,
                 { expectedTimeout: true });
             for (let click = 0; click < 3; click++) {
                 if (insideCrate(ready)) return ready;
-                const page = returnBoardingPage(ready);
+                const page = crateBoardingPage(ready);
                 if (!page) throw new Error("The return crate prompt closed before boarding.");
                 promptSeen = true;
                 if (page === 'boarding') auditEvent('check', 'merlins-crystal-return-boarding-continue', { state: auditState(ready) });
@@ -526,7 +547,7 @@ async function boardReturn(ctx: QuestContext) {
                 if (!chosen.success) throw new Error(chosen.message);
                 const beforeClick = ready.tick;
                 ready = await sdk.waitForCondition(state => {
-                    const next = returnBoardingPage(state);
+                    const next = crateBoardingPage(state);
                     return insideCrate(state) || !!next && next !== page || state.tick >= beforeClick + 2 && !state.dialog?.isOpen;
                 }, 4_000, { expectedTimeout: true });
             }
@@ -1353,7 +1374,7 @@ const run = await runScript(async ctx => {
         if (!activeCrate && !insideCrate(sdk.getState()) && !inKeep(sdk.getState())) {
             if (!merlinsLoadoutReady(ctx)) await prepareMerlinsCrystal(ctx);
             const boarded = await boardOutbound(ctx);
-            handoff(boarded, 'board-outbound', current, { crateId: 63, option: 2 });
+            handoff(boarded, 'board-outbound', current, { crateId: outboundCrateId, option: 2 });
         }
         if (!inKeep(sdk.getState()) || atTile(sdk.getState(), keepLanding)) {
             const landed = await landKeep(ctx);

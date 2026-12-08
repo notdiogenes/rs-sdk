@@ -2,10 +2,14 @@ import { auditEvent, auditFrame } from '../../../../sdk/audit-trace';
 import { BotSDK } from '../../../../sdk';
 import type { ActionResult, BotAction, BotWorldState } from '../../../../sdk/types';
 
-const scenario = process.env.RS_MERLINS_RETURN_BOARD_FAULT;
+const outbound = process.env.RS_MERLINS_OUTBOUND_BOARD_FAULT;
+const scenario = outbound ?? process.env.RS_MERLINS_RETURN_BOARD_FAULT;
+const route = outbound
+    ? { crateId: 63, approach: [2802, 3441], name: 'outbound' }
+    : { crateId: 64, approach: [2778, 3401], name: 'return-board' };
 
 function observe(effect: string, details: object) {
-    auditEvent('check', 'merlins-crystal-return-board-stimulus', { scenario, effect, ...details });
+    auditEvent('check', `merlins-crystal-${route.name}-stimulus`, { scenario, effect, ...details });
 }
 
 type SDKHooks = {
@@ -55,7 +59,8 @@ if (scenario) {
         BotSDK.prototype.waitForTicks = function (ticks) {
             const state = this.getState();
             const player = state?.player;
-            if (!heldBefore && state && player?.level === 0 && player.worldX === 2778 && player.worldZ === 3401) {
+            if (!heldBefore && state && player?.level === 0 &&
+                player.worldX === route.approach[0] && player.worldZ === route.approach[1]) {
                 heldBefore = true;
                 hold('before-hide-in', state.tick);
             }
@@ -69,7 +74,7 @@ if (scenario) {
             throw new Error('A boarding action was issued while the fixture was holding state.');
         }
         const state = this.getState();
-        if (action.type === 'interactLoc' && action.locId === 64 && action.optionIndex === 2) {
+        if (action.type === 'interactLoc' && action.locId === route.crateId && action.optionIndex === 2) {
             hideAttempts++;
             const target = { id: action.locId, tile: [action.x, action.z], option: action.optionIndex };
             const before = auditFrame(state);
@@ -93,7 +98,8 @@ if (scenario) {
             if (/^yes\.?$/i.test(choice?.text ?? '')) {
                 yesAttempts++;
                 if (scenario === 'D01' && yesAttempts === 1) {
-                    const result = await send.call(this, { ...action, guard: { ...action.guard, pageId: 'expired-return-crate-prompt' } });
+                    const pageId = outbound ? 'expired-outbound-crate-prompt' : 'expired-return-crate-prompt';
+                    const result = await send.call(this, { ...action, guard: { ...action.guard, pageId } });
                     observe('stale-boarding-choice', { reason: result.reason, before: auditFrame(state) });
                     return result;
                 }

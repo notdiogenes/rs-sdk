@@ -23,6 +23,8 @@ PREPARATION_FOOD = (329, 333, 361, 373, 379, 385, 1891, 1893, 1895, 2140, 2142)
 PREPARATION_MACES = {1420, 1424, 1430}
 CRATE_INTERIOR = (2778, 9839, 0)
 CATHERBY_LANDING = (2802, 3441, 0)
+OUTBOUND_CRATE = (2801, 3442, 0)
+OUTBOUND_APPROACHES = (CATHERBY_LANDING, (2801, 3441, 0))
 KEEP_LANDING = (2778, 3401, 0)
 KEEP_DESTINATION, CATHERBY_DESTINATION = 45518153, 45911409
 MORDRED_ROOM = (2769, 3403, 2)
@@ -71,7 +73,7 @@ EXIT_STIMULI = {
     "R01": ["landing-before-acknowledgment"],
     "R02": ["state-released", "state-released"],
 }
-RETURN_BOARD_STIMULI = {
+BOARDING_STIMULI = {
     "N01": ["hide-in-rejected"],
     "N02": ["hide-in-acknowledged-without-effect"],
     "T01": ["crate-unavailable", "crate-restored"],
@@ -324,6 +326,97 @@ def verify_empty_bank(events):
 def audit_tile(frame):
     player = frame["player"]
     return player["x"], player["z"], player["plane"]
+
+
+def verify_outbound_boarding(events, initial, live, fault, seeded_destination):
+    handoffs = [e for e in events if e["name"] == "merlins-crystal-handoff"]
+    require([e["step"] for e in handoffs] == ["board-outbound"], "Expected only the outbound boarding handoff")
+    handoff = handoffs[0]
+    require(audit_tile(handoff["evidence"]["state"]) == tile(live) == CRATE_INTERIOR,
+            "The outbound crate interior was not observed")
+    require(not live["player"]["isDead"] and live["player"]["respawnCount"] == initial["player"]["respawnCount"],
+            "Boarding changed the player's life")
+    require(live["questPoints"] == initial["questPoints"] and
+            live["questJournal"].get(GRAIL_JOURNAL) == initial["questJournal"].get(GRAIL_JOURNAL),
+            "Boarding changed quest points or the Holy Grail journal")
+    require(item_counts(live["equipment"]) == item_counts(initial["equipment"]), "Boarding changed equipment")
+
+    actions = [e for e in events if e.get("kind") == "action" and e.get("outcome") == "dispatched"]
+    require(not any(e["name"] in ("interactNpc", "attackNpc", "spellOnNpc", "castSpellOnNpc") for e in actions),
+            "Boarding dispatched an NPC interaction")
+    locations = [e for e in actions if e["name"] == "interactLoc"]
+    require([e["parameters"] for e in locations] ==
+            [{"locId": 63, "x": OUTBOUND_CRATE[0], "z": OUTBOUND_CRATE[1], "optionIndex": 2}],
+            "Expected one real Hide-in dispatch at the outbound crate")
+    hide = locations[0]
+    first_approach = tile(initial)
+    require(first_approach in OUTBOUND_APPROACHES, "Fixture did not start at a mapped approach")
+    dispatched_from = audit_tile(hide["before"])
+    expected_approach = first_approach
+    if fault in ("N01", "N02", "T01"):
+        expected_approach = OUTBOUND_APPROACHES[1 - OUTBOUND_APPROACHES.index(first_approach)]
+    require(dispatched_from == expected_approach, "Hide-in dispatched from the wrong approach")
+    dialogue = [e for e in actions if e["name"] == "clickDialogOption"]
+    require([e.get("option") for e in dialogue] == ["Click here to continue", "Yes.", "Click here to continue"],
+            "Expected one boarding dialogue sequence")
+    require(all(audit_tile(e["before"]) in OUTBOUND_APPROACHES for e in dialogue),
+            "A dialogue action advanced the voyage")
+
+    heals = [e for e in events if e["name"] == "merlins-crystal-keep-healed"]
+    expected_inventory = item_counts(initial["inventory"])
+    if fault == "C01":
+        require(len(heals) == 1 and heals[0]["foodId"] == 379 and
+                heals[0]["before"] == initial["player"]["hp"] == 12 and heals[0]["after"] == 24 and
+                events.index(heals[0]) < events.index(hide) and live["player"]["hp"] >= 24,
+                "The player did not recover from 12 to 24 HP with one lobster before boarding")
+        expected_inventory[379] -= 1
+    else:
+        require(not heals, "Boarding consumed food in a full-health fixture")
+    require(item_counts(live["inventory"]) == expected_inventory, "Boarding changed inventory beyond verified healing")
+
+    pages = [e for e in events if e["name"] == "merlins-crystal-outbound-page"]
+    requests = [e for e in events if e["name"] == "merlins-crystal-outbound-hide"]
+    retries = [e for e in events if e["name"] == "merlins-crystal-outbound-retry"]
+    expected_pages = ["description", "choice", "boarding"]
+    if fault in ("D01", "A01"):
+        expected_pages[1:1] = ["choice"] * (1 if fault == "D01" else 2)
+    require([e["page"] for e in pages] == expected_pages, "Unexpected guarded boarding page sequence")
+    require(len(requests) == 1 + int(fault in ("N01", "N02", "T01")) and requests[-1]["success"],
+            "Unexpected number or result of Hide-in requests")
+    require(not any(e["name"] in ("merlins-crystal-land-keep", "merlins-crystal-outbound-voyage") for e in events),
+            "The controller advanced to the landing stage")
+    stimuli = [e for e in events if e["name"] == "merlins-crystal-outbound-stimulus"]
+    require([e["effect"] for e in stimuli] == BOARDING_STIMULI.get(fault, []) and
+            all(e["scenario"] == fault for e in stimuli), "Missing or unexpected outbound boarding stimulus")
+    if fault in ("N01", "N02", "T01"):
+        require(audit_tile(stimuli[0]["before"]) == first_approach and len(retries) == 1,
+                "The first Hide-in fixture did not lead to a retry")
+        if fault == "T01":
+            require(audit_tile(stimuli[1]["before"]) == expected_approach,
+                    "The crate response was not restored at the other approach")
+    if fault == "D01":
+        require(stimuli[0]["reason"] == pages[1].get("reason") == "stale_dialog" and len(retries) == 1,
+                "The expired Yes was not rejected and retried")
+    if fault == "A01":
+        require([e["success"] for e in pages if e["page"] == "choice"] == [True, False, True] and
+                pages[2].get("reason") == "client_rejected" and len(retries) == 2,
+                "The controller did not reconcile the two ineffective choice responses")
+    if fault == "R01":
+        require(seeded_destination == KEEP_DESTINATION and audit_tile(stimuli[0]["boarded"]) == CRATE_INTERIOR and
+                not pages[-1]["success"] and pages[-1].get("reason") == "timeout" and not retries,
+                "The player did not board before the timeout or the controller repeated boarding")
+    if fault == "R02":
+        require([e["phase"] for e in stimuli] == ["before-hide-in", "after-boarding-continue"] and
+                [audit_tile(e["state"]) for e in stimuli] == [CATHERBY_LANDING, CRATE_INTERIOR] and
+                all(e["heldFrames"] > 0 and e["toTick"] > e["fromTick"] for e in stimuli) and
+                stimuli[0]["toTick"] <= hide["before"]["tick"] and stimuli[1]["toTick"] <= handoff["tick"],
+                "The fixture missed a timing hold or boarding advanced during a hold")
+    if fault == "Q01":
+        require(events[-1] == handoff, "The controller continued after the interior handoff")
+
+    return {"interior": CRATE_INTERIOR, "seededDestination": seeded_destination, "cutAtTick": handoff["tick"],
+            "hide": hide, "dialogue": dialogue, "pages": pages, "requests": requests,
+            "retries": retries, "healing": heals, "stimuli": stimuli}
 
 
 def verify_keep_landing(events, initial, live, fault):
@@ -662,7 +755,7 @@ def verify_return_boarding(events, initial, live, fault):
                 "The low-health fixture did not use a lobster and recover before boarding")
     elif fault:
         stimuli = [e for e in events if e["name"] == "merlins-crystal-return-board-stimulus" and e["scenario"] == fault]
-        require([e["effect"] for e in stimuli] == RETURN_BOARD_STIMULI[fault], f"Missing or unexpected {fault} boarding stimulus")
+        require([e["effect"] for e in stimuli] == BOARDING_STIMULI[fault], f"Missing or unexpected {fault} boarding stimulus")
         if fault in ("N01", "N02", "T01"):
             require(audit_tile(stimuli[0]["before"]) == RETURN_APPROACHES[0], "The first Hide-in used the wrong approach")
         if fault == "T01":
@@ -1490,6 +1583,8 @@ def exercise(game, case, initial):
     verify_entry(initial, config)
     fault = case["fixture"].get("fault")
     empty_bank = fault and fault["id"] == "I02" and fault["at"] == "prepare" and case["steps"][0] == "prepare"
+    outbound = case["steps"] == ["board-outbound"]
+    outbound_fault = fault["id"] if outbound and fault and fault["at"] == "board-outbound" else None
     landing = case["steps"] == ["land-keep"]
     landing_fault = fault["id"] if landing and fault and fault["at"] == "land-keep" else None
     mordred = case["steps"] == ["reach-mordred"]
@@ -1521,13 +1616,18 @@ def exercise(game, case, initial):
     lancelot = case["steps"] == ["lancelot"]
     lancelot_fault = fault["id"] if lancelot and fault and fault["at"] == "lancelot" else None
     scenario = "decline" if case["id"] == "declined-morgan-retry" else fight_fault
-    if fault and not (empty_bank or landing_fault or mordred_fault or fight_fault or exit_fault
+    if fault and not (empty_bank or outbound_fault or landing_fault or mordred_fault or fight_fault or exit_fault
                       or return_fault or catherby_fault or candle_fault or excalibur_fault or jeweller_fault
                       or thrantax_fault or crystal_fault or reward_fault or acceptance_fault or gawain_fault or lancelot_fault):
         raise RuntimeError(f"Fixture {case['id']} requires the planned {fault['id']} runtime stimulus")
     if empty_bank:
         require(not any(config.get(key) for key in ("bank", "inventory", "equipment", "coins")),
                 "The empty-bank case requires an empty bank, backpack, equipment and coin purse")
+    if outbound:
+        start_vars = saved_vars(game.directory / "initial.sav")
+        seeded_destination = start_vars.get(CRATE_DESTINATION, 0)
+        require(start_vars.get(ARTHUR) == 3 and seeded_destination == config["varps"].get(str(CRATE_DESTINATION), 0),
+                "Outbound boarding requires journal stage 3 and the fixture's starting destination")
     if landing:
         destination = saved_vars(game.directory / "initial.sav").get(CRATE_DESTINATION)
         require(destination == (CATHERBY_DESTINATION if landing_fault == "R01" else KEEP_DESTINATION),
@@ -1581,6 +1681,9 @@ def exercise(game, case, initial):
     if route:
         env["RS_MERLINS_BENCH_ROUTE"] = route
     preload = [PROJECT / "boundary.ts"]
+    if outbound_fault in BOARDING_STIMULI:
+        preload.append(PROJECT / "return-board-faults.ts")
+        env["RS_MERLINS_OUTBOUND_BOARD_FAULT"] = outbound_fault
     if landing_fault in LANDING_STIMULI:
         preload.append(PROJECT / "landing-faults.ts")
         env["RS_MERLINS_LANDING_FAULT"] = landing_fault
@@ -1593,7 +1696,7 @@ def exercise(game, case, initial):
     if exit_fault in EXIT_STIMULI:
         preload.append(PROJECT / "exit-faults.ts")
         env["RS_MERLINS_EXIT_FAULT"] = exit_fault
-    if return_fault in RETURN_BOARD_STIMULI:
+    if return_fault in BOARDING_STIMULI:
         preload.append(PROJECT / "return-board-faults.ts")
         env["RS_MERLINS_RETURN_BOARD_FAULT"] = return_fault
     if catherby_fault in CATHERBY_STIMULI:
@@ -1675,6 +1778,12 @@ def exercise(game, case, initial):
               "handoffs": recorded}
     if empty_bank:
         result["faults"] = {"I02": verify_empty_bank(audit)}
+    if outbound:
+        proof = verify_outbound_boarding(audit, initial, live, outbound_fault, seeded_destination)
+        result["outboundBoarding"] = proof
+        result["restartWorldAtCheckpoint"] = True
+        if outbound_fault:
+            result["faults"] = {outbound_fault: proof}
     if landing:
         proof = verify_keep_landing(audit, initial, live, landing_fault)
         if landing_fault:
@@ -1828,6 +1937,11 @@ def verify_reload(game, case, live, reloaded):
     require(item_counts(live["equipment"]) == item_counts(reloaded["equipment"]), "Equipment changed across reload")
     checkpoint = {"journalStage": stage, "componentBits": bits, "questPoints": reloaded["questPoints"],
                   "liveTile": tile(live), "reloadedTile": tile(reloaded)}
+    if last == "board-outbound":
+        require(tile(live) == tile(reloaded) == CRATE_INTERIOR, "The outbound crate interior was not preserved across reload")
+        require(variables.get(CRATE_DESTINATION) == CATHERBY_DESTINATION, "The saved destination advanced beyond boarding")
+        require(bits == config["varps"].get(str(COMPONENTS), 0), "Boarding changed other quest component flags")
+        checkpoint["crateDestination"] = CATHERBY_DESTINATION
     if last == "land-keep":
         require(tile(live) == tile(reloaded) == KEEP_LANDING, "The Keep landing was not preserved across reload")
         require(variables.get(CRATE_DESTINATION) == KEEP_DESTINATION, "The saved crate destination is not the Keep")
