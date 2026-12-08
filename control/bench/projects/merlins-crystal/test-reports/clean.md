@@ -54,6 +54,8 @@ These fixtures exercise the observed checkpoint or restart from a seeded save wi
 | `start` | `clean-mapped` | Pass | From `(2764, 3515, 0)`, one Talk-to and one selection of the offer opened the quest. The controller finished Arthur’s pages and read the stage 1 journal. | Journal 1 at `(2765, 3513, 0)` | 23.588 s | `cff902b` · `2015708041767` | [Run record](../start-runs.json#L18163) |
 | `gawain` | `clean-alternate` | Pass | From `(2763, 3505, 0)`, one Talk-to opened the scene. The controller selected the inquiry and thank-you options, then closed the dialogue and read stage 2. | Journal 2 at `(2762, 3506, 0)` | 27.639 s | `c530451` · `154820083899137` | [Run record](../gawain-runs.json#L10562) |
 | `gawain` | `clean-mapped` | Pass | From `(2763, 3506, 0)`, one Talk-to opened the scene. The controller selected the inquiry and thank-you options, then closed the dialogue and read stage 2. | Journal 2 at `(2762, 3505, 0)` | 28.455 s | `c530451` · `273259575092900` | [Run record](../gawain-runs.json#L18166) |
+| `lancelot` | `clean-mapped` | Pass | Started at `(2759, 3515, 1)`. One Talk-to opened the briefing, and both route pages finished. | Journal 3 at `(2759, 3514, 1)` | 28.559 s | `8db5862` · `264777689794454` | [Run record](../lancelot-runs.json#L71) |
+| `lancelot` | `clean-alternate` | Pass | Started at `(2759, 3515, 0)`. The staircase landed at `(2750, 3513, 1)` before one Talk-to and the complete briefing. | Journal 3 at `(2758, 3515, 1)` | 40.813 s | `8db5862` · `245388950145827` | [Run record](../lancelot-runs.json#L1600) |
 
 ## Earlier attempts and replays
 
@@ -111,5 +113,7 @@ These fixtures exercise the observed checkpoint or restart from a seeded save wi
 | `claim-reward` | `from-crystal-handoff` | Replay pass | Verified the individual six-point reward and journal 7 reload. | Journal 7 at `(2764, 3515, 0)` | 32.452 s | `ff368a0` · `208668931035612` | [Run record](../claim-reward-runs.json#L5150) |
 | `start` | `clean-mapped` | Replay pass | Verified the King Arthur acceptance and journal 1 reload. | Journal 1 at `(2764, 3514, 0)` | 24.302 s | `f190629` · `106357198784497` | [Run record](../start-runs.json#L20049) |
 | `gawain` | `clean-mapped` | Replay pass | Verified Gawain’s briefing and journal 2 reload. | Journal 2 at `(2766, 3508, 0)` | 26.865 s | `e4cad4b` · `159257409030606` | [Run record](../gawain-runs.json#L20099) |
+| `lancelot` | `clean-mapped` | Replay pass | Verified Lancelot’s briefing and journal 3 reload. | Journal 3 at `(2758, 3517, 1)` | 26.189 s | `530c0f5` · `182947714507951` | [Run record](../lancelot-runs.json#L16298) |
+| `lancelot` | `clean-alternate` | Replay pass | Verified Lancelot’s briefing and journal 3 reload. | Journal 3 at `(2760, 3516, 1)` | 36.722 s | `530c0f5` · `77678167160766` | [Run record](../lancelot-runs.json#L16591) |
 
 A dash in the reload or elapsed column indicates [information not in sources]. Use the linked record for campaign seeds and checksums.
