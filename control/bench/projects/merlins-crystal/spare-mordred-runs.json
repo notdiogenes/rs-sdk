@@ -1,0 +1,1434 @@
+{
+  "publishedCandidate": "51b246e933af1a95bf836990c1189855c0f6e317",
+  "candidateTree": "2367b852814e9d2eb11d90c35b1ea315613180ec",
+  "checkpoint": "spare-mordred",
+  "gameRevisions": [
+    289
+  ],
+  "campaign": {
+    "candidate": "3ea72578e31efe0e0b698bd37d794435a79762b1",
+    "engine": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+    "bun": "1.3.14",
+    "tickMs": 400,
+    "campaignSeed": 258714262311066,
+    "candidateChecksums": {
+      "control/tasks/quests/merlins-crystal.ts": "0603117aea46bc566137b0df470270693268d33151aae0a080e35493fbc08f7b",
+      "sdk/test/utils/save-generator.ts": "87321376e69297acf5c372b050f9514bfdc434352c9cc127d4beee2fedb81663",
+      "control/tasks/quests/merlins-crystal-supplies.ts": "729a0d7e2929953c2561b6c4aebe4bfb1c079d119659f7bbbc2753541d8d24ef",
+      "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+      "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+      "control/tasks/quests/quest-combat.ts": "fbc505269aed24e562a90de9330d58cf317c0c802c44e4199fd89fe372d8a60e",
+      "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+      "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+      "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+    },
+    "suiteChecksums": {
+      "suite.json": "3ce668fecd2009543f37cf35e917ab6fc77eac9971300e9d38ff01766aa138c6",
+      "adapter.py": "d066ef9dc5baee64a2f82279219e7968bc9a8bf6a1cfe1c238274e194b4c1383",
+      "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+      "landing-faults.ts": "82f3bd1c1bc9b7d117fe079cb378514e8ad0fa66879fa091cb8bb49cd7bea45e",
+      "mordred-faults.ts": "91eccc435179e7eb95abd8717c450c8486264a45307d2f9ae20d003066943950",
+      "fight-faults.ts": "4d22e55cff6a5cd4659fc26f8b22bc562de1e5a5e47374f2f2f465189980cc5f",
+      "runner/main.py": "615a49f795b1dfb386cf944b639e3775997d1ae352b1680574a3713943ec12d4",
+      "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+      "runner/local_game.py": "d3dea04d16cd76c588e8f79512b081c6e23c3600566826541b40abd1b58d2da4",
+      "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+      "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+    },
+    "verified": 13,
+    "expectedBlocks": 1,
+    "failures": 0,
+    "incomplete": 0,
+    "gate": "pass",
+    "freshGatePasses": 13,
+    "independentAccounts": 14,
+    "attempts": [
+      {
+        "case": "clean",
+        "seed": 49612120810862,
+        "outcome": "pass",
+        "values": {
+          "approach": "mapped"
+        },
+        "startedAt": "2026-12-08T13:01:32.874952+00:00",
+        "finishedAt": "2026-12-08T13:02:44.879728+00:00",
+        "elapsedSeconds": 72.005,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 142,
+          "tile": [
+            2768,
+            3403,
+            2
+          ],
+          "hitpoints": 34,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2768,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2768,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "stimuli": {},
+        "initialSaveSha256": "fdad8ce923019ab247c1e5f1bbae9f41f41d3e8e0ef49950d8f6485ae9122214",
+        "checkpointSaveSha256": "367684babce1d13985036bc4142ea833afd359aee438fba03f430d004e3f2d91",
+        "controllerExit": 75,
+        "handoffTick": 142,
+        "attackDispatches": 4,
+        "morganChoices": [
+          "Tell me how to untrap Merlin and I might.",
+          "OK I will go do all that."
+        ]
+      },
+      {
+        "case": "n02-spare-mordred",
+        "seed": 167663246392965,
+        "outcome": "pass",
+        "values": {},
+        "startedAt": "2026-12-08T13:01:32.880034+00:00",
+        "finishedAt": "2026-12-08T13:02:58.145535+00:00",
+        "elapsedSeconds": 85.266,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 174,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 36,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2769,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2769,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "stimuli": {
+          "N02": {
+            "attacks": 5,
+            "choices": [
+              "Tell me how to untrap Merlin and I might.",
+              "OK I will go do all that."
+            ],
+            "offers": 1,
+            "room": [
+              2769,
+              3403,
+              2
+            ],
+            "stimuli": [
+              {
+                "operationId": 1,
+                "intent": "Damage the quest target with the prepared combat style",
+                "kind": "check",
+                "name": "merlins-crystal-fight-stimulus",
+                "scenario": "N02",
+                "effect": "attack-acknowledged-without-effect",
+                "before": {
+                  "tick": 14,
+                  "revision": 16,
+                  "player": {
+                    "x": 2769,
+                    "z": 3403,
+                    "plane": 2,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "id": 247
+              }
+            ]
+          }
+        },
+        "initialSaveSha256": "b07266b7e92aab9a7e190391f58a20f3a50b4435dfd5fc7aa0b231076a1725b1",
+        "checkpointSaveSha256": "2def65dfd6adeedb679d9e2e3d6a0c5ceabb857ad817eb436b13fb4a8d154ad7",
+        "controllerExit": 75,
+        "handoffTick": 174,
+        "attackDispatches": 5,
+        "morganChoices": [
+          "Tell me how to untrap Merlin and I might.",
+          "OK I will go do all that."
+        ]
+      },
+      {
+        "case": "clean",
+        "seed": 172495907868239,
+        "outcome": "pass",
+        "values": {
+          "approach": "alternate"
+        },
+        "startedAt": "2026-12-08T13:01:32.873999+00:00",
+        "finishedAt": "2026-12-08T13:02:56.024198+00:00",
+        "elapsedSeconds": 83.15,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2769,
+            3404,
+            2
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 168,
+          "tile": [
+            2768,
+            3403,
+            2
+          ],
+          "hitpoints": 37,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2768,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2768,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "stimuli": {},
+        "initialSaveSha256": "0b34098542ff1793be78ee133c8563fec397084ca4830c929885bfab4f58dfdb",
+        "checkpointSaveSha256": "5fa575b5f6ca6d8f5326d4951cf9fe959985904cab13badd838e42df6ddd6bf6",
+        "controllerExit": 75,
+        "handoffTick": 168,
+        "attackDispatches": 4,
+        "morganChoices": [
+          "Tell me how to untrap Merlin and I might.",
+          "OK I will go do all that."
+        ]
+      },
+      {
+        "case": "a01-spare-mordred",
+        "seed": 265355528806598,
+        "outcome": "pass",
+        "values": {},
+        "startedAt": "2026-12-08T13:01:32.874768+00:00",
+        "finishedAt": "2026-12-08T13:02:49.595430+00:00",
+        "elapsedSeconds": 76.721,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 154,
+          "tile": [
+            2770,
+            3403,
+            2
+          ],
+          "hitpoints": 42,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2770,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2770,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "stimuli": {
+          "A01": {
+            "attacks": 3,
+            "choices": [
+              "Tell me how to untrap Merlin and I might.",
+              "OK I will go do all that."
+            ],
+            "offers": 1,
+            "room": [
+              2770,
+              3403,
+              2
+            ],
+            "stimuli": [
+              {
+                "operationId": 1,
+                "intent": "Damage the quest target with the prepared combat style",
+                "kind": "check",
+                "name": "merlins-crystal-fight-stimulus",
+                "scenario": "A01",
+                "effect": "attack-acknowledged-without-effect",
+                "before": {
+                  "tick": 13,
+                  "revision": 15,
+                  "player": {
+                    "x": 2769,
+                    "z": 3403,
+                    "plane": 2,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "id": 247
+              },
+              {
+                "operationId": 2,
+                "intent": "Damage the quest target with the prepared combat style",
+                "kind": "check",
+                "name": "merlins-crystal-fight-stimulus",
+                "scenario": "A01",
+                "effect": "attack-rejected",
+                "before": {
+                  "tick": 20,
+                  "revision": 22,
+                  "player": {
+                    "x": 2769,
+                    "z": 3403,
+                    "plane": 2,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "id": 247
+              }
+            ]
+          }
+        },
+        "initialSaveSha256": "1fadaf93ab4cebdd74629f32ab1872611eaa4fbcadbc974803f470c47edc1cee",
+        "checkpointSaveSha256": "8c0cf32887d3cbcf53f9d202ff54b3cc1f55665ab6b5b85add186c31dc2960ef",
+        "controllerExit": 75,
+        "handoffTick": 154,
+        "attackDispatches": 3,
+        "morganChoices": [
+          "Tell me how to untrap Merlin and I might.",
+          "OK I will go do all that."
+        ]
+      },
+      {
+        "case": "c01-spare-mordred",
+        "seed": 188110778191670,
+        "outcome": "pass",
+        "values": {},
+        "startedAt": "2026-12-08T13:02:44.883286+00:00",
+        "finishedAt": "2026-12-08T13:04:13.023295+00:00",
+        "elapsedSeconds": 88.14,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 12,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 195,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 37,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2769,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2769,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "stimuli": {
+          "C01": {
+            "attacks": 6,
+            "choices": [
+              "Tell me how to untrap Merlin and I might.",
+              "OK I will go do all that."
+            ],
+            "offers": 1,
+            "room": [
+              2769,
+              3403,
+              2
+            ],
+            "healing": {
+              "kind": "milestone",
+              "name": "merlins-crystal-keep-healed",
+              "foodId": 379,
+              "before": 12,
+              "after": 24
+            }
+          }
+        },
+        "initialSaveSha256": "dc47785514f83ff4401c2a2cc63d3dfff2975febc3dc838cbb82f5f86e6913b1",
+        "checkpointSaveSha256": "87fd6bc6ce38a43508232f3b40e142776cf808038727bd9ae99b24f6fce4e8ec",
+        "controllerExit": 75,
+        "handoffTick": 195,
+        "attackDispatches": 6,
+        "morganChoices": [
+          "Tell me how to untrap Merlin and I might.",
+          "OK I will go do all that."
+        ]
+      },
+      {
+        "case": "declined-morgan-retry",
+        "seed": 137611480922013,
+        "outcome": "pass",
+        "values": {},
+        "startedAt": "2026-12-08T13:02:49.598777+00:00",
+        "finishedAt": "2026-12-08T13:04:57.550357+00:00",
+        "elapsedSeconds": 127.952,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 292,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 31,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2769,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2769,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "stimuli": {
+          "D01": {
+            "attacks": 13,
+            "choices": [
+              "Ok then.",
+              "Tell me how to untrap Merlin and I might.",
+              "OK I will go do all that."
+            ],
+            "offers": 2,
+            "room": [
+              2769,
+              3403,
+              2
+            ],
+            "steppedBackTo": [
+              2767,
+              3400
+            ],
+            "stimuli": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-fight-stimulus",
+                "scenario": "decline",
+                "effect": "spared-without-instructions",
+                "used": "Ok then.",
+                "requested": "Tell me how to untrap Merlin and I might.",
+                "success": true
+              }
+            ]
+          }
+        },
+        "initialSaveSha256": "38add91788bf0b289f637bc8b499938bd99a69cc652784abea4ec4a437d77cb0",
+        "checkpointSaveSha256": "c39b1bc3a22cf088ca8141a2a0710616b5cd24c691cc40770397ecef3439273e",
+        "controllerExit": 75,
+        "handoffTick": 292,
+        "attackDispatches": 13,
+        "morganChoices": [
+          "Ok then.",
+          "Tell me how to untrap Merlin and I might.",
+          "OK I will go do all that."
+        ]
+      },
+      {
+        "case": "r02-spare-mordred",
+        "seed": 34263754864293,
+        "outcome": "pass",
+        "values": {},
+        "startedAt": "2026-12-08T13:02:56.027029+00:00",
+        "finishedAt": "2026-12-08T13:04:08.651135+00:00",
+        "elapsedSeconds": 72.624,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 156,
+          "tile": [
+            2769,
+            3402,
+            2
+          ],
+          "hitpoints": 40,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2769,
+            3402,
+            2
+          ],
+          "reloadedTile": [
+            2769,
+            3402,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "stimuli": {
+          "R02": {
+            "attacks": 3,
+            "choices": [
+              "Tell me how to untrap Merlin and I might.",
+              "OK I will go do all that."
+            ],
+            "offers": 1,
+            "room": [
+              2769,
+              3402,
+              2
+            ],
+            "stimuli": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-fight-stimulus",
+                "scenario": "R02",
+                "effect": "state-released",
+                "phase": "before-fight",
+                "fromTick": 12,
+                "toTick": 17,
+                "heldFrames": 4,
+                "state": {
+                  "tick": 17,
+                  "revision": 19,
+                  "player": {
+                    "x": 2769,
+                    "z": 3403,
+                    "plane": 2,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "morganVisible": false
+              },
+              {
+                "kind": "check",
+                "name": "merlins-crystal-fight-stimulus",
+                "scenario": "R02",
+                "effect": "state-released",
+                "phase": "morgan-offer",
+                "fromTick": 116,
+                "toTick": 122,
+                "heldFrames": 5,
+                "state": {
+                  "tick": 122,
+                  "revision": 127,
+                  "player": {
+                    "x": 2769,
+                    "z": 3402,
+                    "plane": 2,
+                    "hp": 40,
+                    "inCombat": true
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 186,
+                  "questPoints": 0
+                },
+                "morganVisible": true
+              }
+            ]
+          }
+        },
+        "initialSaveSha256": "3435677dbffeebf3fd837801637737bdf20102d2c603e6328ba4238f94dec094",
+        "checkpointSaveSha256": "768399d3f1ae8421ef644e74ec1bb6c4a2f575f72e8ec05cc69eb317a06bb34d",
+        "controllerExit": 75,
+        "handoffTick": 156,
+        "attackDispatches": 3,
+        "morganChoices": [
+          "Tell me how to untrap Merlin and I might.",
+          "OK I will go do all that."
+        ]
+      },
+      {
+        "case": "t01-spare-mordred",
+        "seed": 148480935010278,
+        "outcome": "pass",
+        "values": {},
+        "startedAt": "2026-12-08T13:02:58.149609+00:00",
+        "finishedAt": "2026-12-08T13:04:18.040935+00:00",
+        "elapsedSeconds": 79.891,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 175,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 26,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2769,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2769,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "stimuli": {
+          "T01": {
+            "attacks": 7,
+            "choices": [
+              "Tell me how to untrap Merlin and I might.",
+              "OK I will go do all that."
+            ],
+            "offers": 1,
+            "room": [
+              2769,
+              3403,
+              2
+            ],
+            "stimuli": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-fight-stimulus",
+                "scenario": "T01",
+                "effect": "target-hidden",
+                "id": 247,
+                "state": {
+                  "tick": 13,
+                  "revision": 15,
+                  "player": {
+                    "x": 2769,
+                    "z": 3403,
+                    "plane": 2,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                }
+              },
+              {
+                "kind": "check",
+                "name": "merlins-crystal-fight-stimulus",
+                "scenario": "T01",
+                "effect": "target-visible",
+                "id": 247,
+                "state": {
+                  "tick": 17,
+                  "revision": 19,
+                  "player": {
+                    "x": 2769,
+                    "z": 3403,
+                    "plane": 2,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                }
+              }
+            ]
+          }
+        },
+        "initialSaveSha256": "ca5fdbbe9c0c81c8824505ba79c66699f4de11a4c948c64603bee6c017ed02b3",
+        "checkpointSaveSha256": "0fbe8c3c0b6d3dd4bd67bf32be7a415cc82d9c4c386e5e3c52ed8ace1fddbdb0",
+        "controllerExit": 75,
+        "handoffTick": 175,
+        "attackDispatches": 7,
+        "morganChoices": [
+          "Tell me how to untrap Merlin and I might.",
+          "OK I will go do all that."
+        ]
+      },
+      {
+        "case": "r01-spare-mordred",
+        "seed": 31564957829218,
+        "outcome": "pass",
+        "values": {},
+        "startedAt": "2026-12-08T13:04:08.654042+00:00",
+        "finishedAt": "2026-12-08T13:05:09.009755+00:00",
+        "elapsedSeconds": 60.356,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 128,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 36,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2769,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2769,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "stimuli": {
+          "R01": {
+            "attacks": 2,
+            "choices": [
+              "Tell me how to untrap Merlin and I might.",
+              "OK I will go do all that."
+            ],
+            "offers": 1,
+            "room": [
+              2769,
+              3403,
+              2
+            ],
+            "stimuli": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-fight-stimulus",
+                "scenario": "R01",
+                "effect": "journal-before-acknowledgment",
+                "stage": 4,
+                "fromTick": 123,
+                "toTick": 126
+              }
+            ]
+          }
+        },
+        "initialSaveSha256": "66ac2f6cbd1ada929a3c899443eefae5c63f23b15bf047976a7fb3e37c929107",
+        "checkpointSaveSha256": "4cee5705893a5a029f30e11d47225db9cd762e9c74ed763800c9cf977316d830",
+        "controllerExit": 75,
+        "handoffTick": 128,
+        "attackDispatches": 2,
+        "morganChoices": [
+          "Tell me how to untrap Merlin and I might.",
+          "OK I will go do all that."
+        ]
+      },
+      {
+        "case": "q01-spare-mordred",
+        "seed": 196954831460748,
+        "outcome": "pass",
+        "values": {},
+        "startedAt": "2026-12-08T13:04:13.026103+00:00",
+        "finishedAt": "2026-12-08T13:05:21.174627+00:00",
+        "elapsedSeconds": 68.149,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 145,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 38,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2769,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2769,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "stimuli": {
+          "Q01": {
+            "attacks": 4,
+            "choices": [
+              "Tell me how to untrap Merlin and I might.",
+              "OK I will go do all that."
+            ],
+            "offers": 1,
+            "room": [
+              2769,
+              3403,
+              2
+            ],
+            "cutAtTick": 145
+          }
+        },
+        "initialSaveSha256": "461048cc1f25ae13babee08f1da0c75c28905fc33ca81a9e0a1d8a273c4358cb",
+        "checkpointSaveSha256": "f94a58fbfaf638758dd0a7c98c88dac0868522dfd55d99f9a9816dea4e0cbe9b",
+        "controllerExit": 75,
+        "handoffTick": 145,
+        "attackDispatches": 4,
+        "morganChoices": [
+          "Tell me how to untrap Merlin and I might.",
+          "OK I will go do all that."
+        ]
+      },
+      {
+        "case": "i02-spare-mordred",
+        "seed": 256873227822929,
+        "outcome": "pass",
+        "values": {},
+        "startedAt": "2026-12-08T13:04:18.044151+00:00",
+        "finishedAt": "2026-12-08T13:05:21.120525+00:00",
+        "elapsedSeconds": 63.076,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 132,
+          "tile": [
+            2768,
+            3403,
+            2
+          ],
+          "hitpoints": 41,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2768,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2768,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "stimuli": {
+          "I02": {
+            "attacks": 2,
+            "choices": [
+              "Tell me how to untrap Merlin and I might.",
+              "OK I will go do all that."
+            ],
+            "offers": 1,
+            "room": [
+              2768,
+              3403,
+              2
+            ],
+            "equippedBackup": 1424
+          }
+        },
+        "initialSaveSha256": "e46858cd9d0a54d74f8662d765feea0b4f3a9caa8e9069aa32196c3ea3ef81e5",
+        "checkpointSaveSha256": "a674e91df6a2059a7ea3e98e5214f26e5af9dac05cf5e5beacb25d7d3651443c",
+        "controllerExit": 75,
+        "handoffTick": 132,
+        "attackDispatches": 2,
+        "morganChoices": [
+          "Tell me how to untrap Merlin and I might.",
+          "OK I will go do all that."
+        ]
+      },
+      {
+        "case": "n01-spare-mordred",
+        "seed": 243250563179813,
+        "outcome": "pass",
+        "values": {},
+        "startedAt": "2026-12-08T13:04:57.553471+00:00",
+        "finishedAt": "2026-12-08T13:06:38.872644+00:00",
+        "elapsedSeconds": 101.319,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2769,
+            3404,
+            2
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 221,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 35,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2769,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2769,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "stimuli": {
+          "N01": {
+            "attacks": 12,
+            "choices": [
+              "Tell me how to untrap Merlin and I might.",
+              "OK I will go do all that."
+            ],
+            "offers": 1,
+            "room": [
+              2769,
+              3403,
+              2
+            ],
+            "stimuli": [
+              {
+                "operationId": 1,
+                "intent": "Damage the quest target with the prepared combat style",
+                "kind": "check",
+                "name": "merlins-crystal-fight-stimulus",
+                "scenario": "N01",
+                "effect": "attack-rejected",
+                "before": {
+                  "tick": 14,
+                  "revision": 17,
+                  "player": {
+                    "x": 2769,
+                    "z": 3403,
+                    "plane": 2,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 1,
+                  "questPoints": 0
+                },
+                "id": 247
+              }
+            ]
+          }
+        },
+        "initialSaveSha256": "cc35d29de377dd89c2c9a814f7c82cc7b5af48863970bff09c2636c72937c51b",
+        "checkpointSaveSha256": "88098b4eecc05a66f0e24a47aa8da72fb53e1011b53a0f0e5b600b86ec7707bc",
+        "controllerExit": 75,
+        "handoffTick": 221,
+        "attackDispatches": 12,
+        "morganChoices": [
+          "Tell me how to untrap Merlin and I might.",
+          "OK I will go do all that."
+        ]
+      },
+      {
+        "case": "starter-combat-block",
+        "seed": 196925799791867,
+        "outcome": "block",
+        "values": {},
+        "startedAt": "2026-12-08T13:05:09.013507+00:00",
+        "finishedAt": "2026-12-08T13:05:26.119482+00:00",
+        "elapsedSeconds": 17.106,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 10,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 13,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 10,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 3,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2769,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2769,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "stimuli": {
+          "C01": {
+            "block": {
+              "kind": "check",
+              "name": "merlins-crystal-combat-loadout",
+              "outcome": "blocked",
+              "details": "Error: Sir Mordred loadout needs more than 10 maximum Hitpoints; 5 food items (carrying 0)",
+              "state": {
+                "tick": 13,
+                "revision": 15,
+                "player": {
+                  "x": 2769,
+                  "z": 3403,
+                  "plane": 2,
+                  "hp": 10,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0,
+                "skills": [
+                  {
+                    "name": "Attack",
+                    "xp": 0,
+                    "level": 1
+                  },
+                  {
+                    "name": "Defence",
+                    "xp": 0,
+                    "level": 1
+                  },
+                  {
+                    "name": "Strength",
+                    "xp": 0,
+                    "level": 1
+                  },
+                  {
+                    "name": "Hitpoints",
+                    "xp": 980,
+                    "level": 10
+                  },
+                  {
+                    "name": "Ranged",
+                    "xp": 0,
+                    "level": 1
+                  },
+                  {
+                    "name": "Prayer",
+                    "xp": 0,
+                    "level": 1
+                  },
+                  {
+                    "name": "Magic",
+                    "xp": 0,
+                    "level": 1
+                  },
+                  {
+                    "name": "Cooking",
+                    "xp": 0,
+                    "level": 1
+                  },
+                  {
+                    "name": "Woodcutting",
+                    "xp": 0,
+                    "level": 1
+                  },
+                  {
+                    "name": "Fletching",
+                    "xp": 0,
+                    "level": 1
+                  },
+                  {
+                    "name": "Fishing",
+                    "xp": 0,
+                    "level": 1
+                  },
+                  {
+                    "name": "Firemaking",
+                    "xp": 0,
+                    "level": 1
+                  },
+                  {
+                    "name": "Crafting",
+                    "xp": 0,
+                    "level": 1
+                  },
+                  {
+                    "name": "Smithing",
+                    "xp": 0,
+                    "level": 1
+                  },
+                  {
+                    "name": "Mining",
+                    "xp": 0,
+                    "level": 1
+                  },
+                  {
+                    "name": "Herblore",
+                    "xp": 0,
+                    "level": 1
+                  },
+                  {
+                    "name": "Agility",
+                    "xp": 0,
+                    "level": 1
+                  },
+                  {
+                    "name": "Thieving",
+                    "xp": 0,
+                    "level": 1
+                  },
+                  {
+                    "name": "Stat18",
+                    "xp": 0,
+                    "level": 1
+                  },
+                  {
+                    "name": "Stat19",
+                    "xp": 0,
+                    "level": 1
+                  },
+                  {
+                    "name": "Runecraft",
+                    "xp": 0,
+                    "level": 1
+                  }
+                ],
+                "inventory": [],
+                "equipment": [],
+                "journal": [
+                  [
+                    "7368",
+                    "in-progress"
+                  ]
+                ]
+              }
+            },
+            "tile": [
+              2769,
+              3403,
+              2
+            ],
+            "hitpoints": 10,
+            "attacks": 0
+          }
+        },
+        "initialSaveSha256": "641a1ad42bd1e03d5121d98ff86a4718f1b1526aaff75890c61a0656a38475aa",
+        "checkpointSaveSha256": "c1e5e98f47bb4b3b391ece47b5ed7780f519860221a5cb5270da6d525dd80108",
+        "controllerExit": 1,
+        "reason": "merlins-crystal-combat-loadout"
+      },
+      {
+        "case": "d01-spare-mordred",
+        "seed": 196861932170213,
+        "outcome": "pass",
+        "values": {},
+        "startedAt": "2026-12-08T13:05:21.123485+00:00",
+        "finishedAt": "2026-12-08T13:06:22.586234+00:00",
+        "elapsedSeconds": 61.463,
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2769,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "final": {
+          "tick": 126,
+          "tile": [
+            2768,
+            3403,
+            2
+          ],
+          "hitpoints": 45,
+          "questPoints": 0
+        },
+        "saved": {
+          "journalStage": 4,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2768,
+            3403,
+            2
+          ],
+          "reloadedTile": [
+            2768,
+            3403,
+            2
+          ],
+          "crateDestination": 45518153
+        },
+        "stimuli": {
+          "D01": {
+            "attacks": 3,
+            "choices": [
+              "Tell me how to untrap Merlin and I might.",
+              "OK I will go do all that."
+            ],
+            "offers": 1,
+            "room": [
+              2768,
+              3403,
+              2
+            ],
+            "stimuli": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-fight-stimulus",
+                "scenario": "D01",
+                "effect": "state-released",
+                "phase": "morgan-offer",
+                "fromTick": 86,
+                "toTick": 91,
+                "heldFrames": 4,
+                "state": {
+                  "tick": 91,
+                  "revision": 96,
+                  "player": {
+                    "x": 2768,
+                    "z": 3403,
+                    "plane": 2,
+                    "hp": 45,
+                    "inCombat": true
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 140,
+                  "questPoints": 0
+                },
+                "morganVisible": true
+              }
+            ]
+          }
+        },
+        "initialSaveSha256": "57c33aff124ba20917cc2f282b2861294f59935153fc8c84ab83f8bd9167c2e0",
+        "checkpointSaveSha256": "f61cce4f95090884bdab27aaf376b9da3543182f988874249fe29921bc367058",
+        "controllerExit": 75,
+        "handoffTick": 126,
+        "attackDispatches": 3,
+        "morganChoices": [
+          "Tell me how to untrap Merlin and I might.",
+          "OK I will go do all that."
+        ]
+      }
+    ]
+  },
+  "earlierCampaigns": [
+    {
+      "candidate": "d13f12c607c07e7233acabc17e804795ceb72b9f",
+      "candidateChecksums": {
+        "control/tasks/quests/merlins-crystal.ts": "b788cedc2eab75499e7468987f4b33cbbba004aa26229ffb1136c6e8d54ca79b",
+        "sdk/test/utils/save-generator.ts": "87321376e69297acf5c372b050f9514bfdc434352c9cc127d4beee2fedb81663",
+        "control/tasks/quests/merlins-crystal-supplies.ts": "729a0d7e2929953c2561b6c4aebe4bfb1c079d119659f7bbbc2753541d8d24ef",
+        "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+        "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+        "control/tasks/quests/quest-combat.ts": "438c623b7256e8af2368f552c6354749abd0048d1766a2f5c4ebb49ccf371f5b",
+        "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+        "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+        "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+      },
+      "suiteChecksums": {
+        "suite.json": "3ce668fecd2009543f37cf35e917ab6fc77eac9971300e9d38ff01766aa138c6",
+        "adapter.py": "d434c39a9eda26fdcd3b820be6496564d5b729e50b1dff8ad6f4bacd5be6f169",
+        "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+        "landing-faults.ts": "82f3bd1c1bc9b7d117fe079cb378514e8ad0fa66879fa091cb8bb49cd7bea45e",
+        "mordred-faults.ts": "91eccc435179e7eb95abd8717c450c8486264a45307d2f9ae20d003066943950",
+        "fight-faults.ts": "4d22e55cff6a5cd4659fc26f8b22bc562de1e5a5e47374f2f2f465189980cc5f",
+        "runner/main.py": "615a49f795b1dfb386cf944b639e3775997d1ae352b1680574a3713943ec12d4",
+        "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+        "runner/local_game.py": "d3dea04d16cd76c588e8f79512b081c6e23c3600566826541b40abd1b58d2da4",
+        "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+        "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+      },
+      "campaignSeed": 154451329727138,
+      "verified": 11,
+      "expectedBlocks": 1,
+      "failures": 2,
+      "incomplete": 0,
+      "gate": "fail",
+      "freshGatePasses": 0,
+      "failedCases": [
+        {
+          "case": "declined-morgan-retry",
+          "seed": 105494880073629,
+          "error": "Unexpected controller exit 1",
+          "controllerError": "waitForCondition timed out"
+        },
+        {
+          "case": "n01-spare-mordred",
+          "seed": 221348560748768,
+          "error": "Unexpected controller exit 1",
+          "controllerError": "Sir Mordred: the fight exceeded its action budget"
+        }
+      ]
+    }
+  ]
+}

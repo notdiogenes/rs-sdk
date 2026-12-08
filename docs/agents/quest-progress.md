@@ -36,7 +36,7 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | Jungle Potion | Untracked | — | — | — | — |
 | Legends Quest | Untracked | — | — | — | — |
 | Lost City | Existing script | — | — | Listed | — |
-| Merlin's Crystal | Controller through Sir Mordred's room | [Reach Mordred 12/12 fresh](../../control/bench/projects/merlins-crystal/reach-mordred-runs.json) · [Keep landing 10/10 fresh](../../control/bench/projects/merlins-crystal/land-keep-runs.json) · [Preparation replays](../../control/bench/projects/merlins-crystal/preparation-replays.json) | Pending | — | [#184](https://github.com/notdiogenes/rs-sdk/issues/184) |
+| Merlin's Crystal | Controller through Morgan's rescue instructions | [Mordred fight 13/13 fresh](../../control/bench/projects/merlins-crystal/spare-mordred-runs.json) · [Reach Mordred 12/12 fresh](../../control/bench/projects/merlins-crystal/reach-mordred-runs.json) · [Keep landing 10/10 fresh](../../control/bench/projects/merlins-crystal/land-keep-runs.json) · [Preparation replays](../../control/bench/projects/merlins-crystal/preparation-replays.json) | Pending | — | [#184](https://github.com/notdiogenes/rs-sdk/issues/184) |
 | Monk's Friend | Untracked | — | — | — | — |
 | Monkey Madness | Untracked | — | — | — | — |
 | Murder Mystery | Untracked | — | — | — | — |
