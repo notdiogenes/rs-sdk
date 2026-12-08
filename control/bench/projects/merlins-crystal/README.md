@@ -42,6 +42,8 @@ The standalone route to Sir Mordred passed all twelve independently seeded local
 
 The standalone Keep landing campaign passed on ten independent local accounts. Each saved account reloaded at the Keep with journal stage 3. [Keep landing runs](land-keep-runs.json)
 
+The initial preparation gate passed all 14 fresh fixtures. Each account reloaded with journal stage 0, food, a worn mace, bread, a tinderbox, repellent, and a bucket. The empty-bank account earned its coins and sourced the entire kit in game. [Stage report](stage-reports/prepare.md) · [Run JSON](prepare-runs.json)
+
 The preparation replay record contains the stocked and empty-bank results, the saved journal and loadout, code checksums, and the observed failures that led to the route and reload changes. Fresh stage and pair counts appear in the tracking issue. [Preparation replays](preparation-replays.json) · [Tracking issue #184](https://github.com/notdiogenes/rs-sdk/issues/184)
 
 ## Quest contract

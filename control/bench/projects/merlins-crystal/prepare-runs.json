@@ -1,0 +1,5762 @@
+{
+  "checkpoint": "prepare",
+  "publishedCandidate": "3768ddb7cc45042fbb677b9c5f7b9594b398b525",
+  "candidateTree": "d83d9c60128fbf703f11bc786432963d06301844",
+  "campaign": {
+    "candidate": "981d6be3133ca3e0627e04e7a99fc4bd1f141e46",
+    "engine": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+    "bun": "1.3.14",
+    "liteBackend": "bun",
+    "tickMs": 400,
+    "campaignSeed": 81199025277287,
+    "candidateChecksums": {
+      "control/tasks/quests/merlins-crystal.ts": "965cee00627715436145a3679167d8b3b563aafa743e7ab86a95081d4d245c9f",
+      "sdk/test/utils/save-generator.ts": "87321376e69297acf5c372b050f9514bfdc434352c9cc127d4beee2fedb81663",
+      "control/tasks/quests/merlins-crystal-supplies.ts": "311bc1de62378bffa2c8a27e9cc6ccb16df56b6b37b484c33be461c5bd4cb5b3",
+      "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+      "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+      "control/tasks/quests/quest-combat.ts": "fbc505269aed24e562a90de9330d58cf317c0c802c44e4199fd89fe372d8a60e",
+      "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+      "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+      "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+    },
+    "suiteChecksums": {
+      "suite.json": "18340f7eba1f848a26b007bb2fa6abb8a55e1de979809b7489b8478c5f1c320b",
+      "adapter.py": "c11855ed35e911c6e867b718564ad6d0327ac12d79879db445f06acbb339f5c1",
+      "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+      "landing-faults.ts": "82f3bd1c1bc9b7d117fe079cb378514e8ad0fa66879fa091cb8bb49cd7bea45e",
+      "mordred-faults.ts": "91eccc435179e7eb95abd8717c450c8486264a45307d2f9ae20d003066943950",
+      "fight-faults.ts": "4d22e55cff6a5cd4659fc26f8b22bc562de1e5a5e47374f2f2f465189980cc5f",
+      "exit-faults.ts": "374649ab90a222484ab43bba3c52be1a9570f8e1147db2e7959743ad4e907e51",
+      "return-board-faults.ts": "5502a19a8d02977747eb0eb7b8425bd550f6d962a007bc70399cce7cbbd52313",
+      "catherby-faults.ts": "070ac09306cb099117ff1690107bccf2e7b32afb8936acbc7136b602e2396ce2",
+      "candle-faults.ts": "0f4923aad87d8f216b6a49fd5a3887783801f2773d4eadc465f29d69fe720f3c",
+      "excalibur-faults.ts": "efec100f0bcc9e4bd37077f4e4ccdd43ec8b58e9e607930c7dac166e4520aa88",
+      "jeweller-faults.ts": "ae538d6be6b7cd278a2e6d6de82930d36823e7d23669795bba065b8256ef8b1a",
+      "thrantax-faults.ts": "a7b26a457afccb7d92367d0d96fb1b94411853260176fc1c5c606f7b74951a57",
+      "crystal-faults.ts": "10423fae6d6850ab01ce11997ced5c145ffaf2aa0e7e86065f016bdadefcbe40",
+      "reward-faults.ts": "8f4ce4fda6faf523905c2653e42b49f7cf35a5e21625f0cd663d506f2bf9a5f9",
+      "start-faults.ts": "d1f9713332a1b45e5eee91d3b2d2a64ef499c9304cc3eb9fbca77f6b948adf9e",
+      "gawain-faults.ts": "46169719ebda4ea8ab83ed1293f97a7850799b437eba4dc4cb1c62c491f2ffcb",
+      "lancelot-faults.ts": "b02f8304a8e860375df6c970c0e2107aa07ccdc5dba9861dfd6753d86380429f",
+      "prepare-bank-faults.ts": "bfcffd135a6517669172e46d8f0c7b9876bc1d22678cb7f86fc74700b4559478",
+      "prepare-prior-task.ts": "75bd4e4e43262996baeb1f60847764b37f0907b4b167c2425637e98e54999101",
+      "runner/main.py": "9b934cd2271232f38a6eb9ac7e569f3b4962b535b2ae438db2a3b9cd5d59d10c",
+      "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+      "runner/local_game.py": "8300bfddbdc101bd980a0d090937f618bacc27b784b8280be6830b635a537d96",
+      "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+      "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+    },
+    "verified": 14,
+    "expectedBlocks": 0,
+    "failures": 0,
+    "incomplete": 0,
+    "gate": "pass",
+    "freshGatePasses": 14,
+    "sourceRun": "merlins-prep-campaign",
+    "independentAccounts": 14,
+    "gameRevisions": [
+      289
+    ],
+    "attempts": [
+      {
+        "case": "clean-bank-only",
+        "dimensions": {
+          "loadout": "bank-only"
+        },
+        "scenario": "clean",
+        "seed": 6207396252099,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T21:17:51.143394+00:00",
+        "finishedAt": "2026-12-08T21:18:26.948128+00:00",
+        "elapsedSeconds": 35.805,
+        "scriptExits": [
+          {
+            "script": "merlins-crystal.ts",
+            "log": "task.log",
+            "exit": 75
+          }
+        ],
+        "initialSaveSha256": "6d7e5452028216c36d6a96a849fb90568b74337dcad8bea3dd35ae8dfa13ef68",
+        "initial": {
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 0,
+          "inventory": {},
+          "equipment": {}
+        },
+        "final": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 50,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 7,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "1925": 1,
+            "2309": 1
+          },
+          "equipment": {
+            "0": 1161,
+            "3": 1430,
+            "4": 1123,
+            "5": 1199,
+            "7": 1073
+          }
+        },
+        "reloaded": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 7,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "1925": 1,
+            "2309": 1
+          },
+          "equipment": {
+            "0": 1161,
+            "3": 1430,
+            "4": 1123,
+            "5": 1199,
+            "7": 1073
+          }
+        },
+        "handoffTick": 50,
+        "proof": {
+          "loadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1430
+          },
+          "cutAtTick": 50,
+          "startingFreeSlots": 28,
+          "finalFreeSlots": 21,
+          "bank": {
+            "kind": "check",
+            "name": "merlins-crystal-preparation-bank",
+            "freeSlots": 16,
+            "inventory": [
+              {
+                "id": 2309,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1925,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 28,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 590,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1430,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1123,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1073,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1161,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1199,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 379,
+                "carried": 3,
+                "banked": 9
+              }
+            ]
+          },
+          "deposited": {},
+          "retries": [],
+          "stimuli": [],
+          "tile": [
+            2807,
+            3441,
+            0
+          ]
+        },
+        "saved": {
+          "journalStage": 0,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2807,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2807,
+            3441,
+            0
+          ],
+          "preparedLoadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1430
+          }
+        },
+        "checkpointSaveSha256": "ca2bd75ce26f99814bf353d0d005e780cddd56c7830e3cf0342a4408edd42d54"
+      },
+      {
+        "case": "a01-prepare",
+        "dimensions": {},
+        "scenario": "A01",
+        "seed": 192526329097984,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T21:17:51.144359+00:00",
+        "finishedAt": "2026-12-08T21:18:40.830680+00:00",
+        "elapsedSeconds": 49.686,
+        "scriptExits": [
+          {
+            "script": "merlins-crystal.ts",
+            "log": "task.log",
+            "exit": 75
+          }
+        ],
+        "initialSaveSha256": "336389f9f6d4f4675177a6b6ab0662d3f45bb75ba5ce9c22f50327966b735c4e",
+        "initial": {
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 0,
+          "inventory": {},
+          "equipment": {}
+        },
+        "final": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 86,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 7,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "1925": 1,
+            "2309": 1
+          },
+          "equipment": {
+            "0": 1161,
+            "3": 1430,
+            "4": 1123,
+            "5": 1199,
+            "7": 1073
+          }
+        },
+        "reloaded": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 7,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "1925": 1,
+            "2309": 1
+          },
+          "equipment": {
+            "0": 1161,
+            "3": 1430,
+            "4": 1123,
+            "5": 1199,
+            "7": 1073
+          }
+        },
+        "handoffTick": 86,
+        "proof": {
+          "loadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1430
+          },
+          "cutAtTick": 86,
+          "startingFreeSlots": 28,
+          "finalFreeSlots": 21,
+          "bank": {
+            "kind": "check",
+            "name": "merlins-crystal-preparation-bank",
+            "freeSlots": 16,
+            "inventory": [
+              {
+                "id": 2309,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1925,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 28,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 590,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1430,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1123,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1073,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1161,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1199,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 379,
+                "carried": 3,
+                "banked": 9
+              }
+            ]
+          },
+          "deposited": {},
+          "retries": [
+            {
+              "kind": "setback",
+              "name": "merlins-crystal-preparation-bank-retry",
+              "attempt": 1,
+              "tick": 33,
+              "reason": "Error: Could not withdraw Bucket: Timeout waiting for Bucket to be withdrawn"
+            },
+            {
+              "kind": "setback",
+              "name": "merlins-crystal-preparation-bank-retry",
+              "attempt": 2,
+              "tick": 51,
+              "reason": "Error: Could not withdraw Bucket: Timeout waiting for Bucket to be withdrawn"
+            }
+          ],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-preparation-stimulus",
+              "scenario": "A01",
+              "effect": "bucket-acknowledged-without-effect",
+              "before": {
+                "tick": 18,
+                "revision": 26,
+                "player": {
+                  "x": 2807,
+                  "z": 3441,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": 5292,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "bucket": 1925,
+              "carried": 0,
+              "requested": 1
+            },
+            {
+              "kind": "check",
+              "name": "merlins-crystal-preparation-stimulus",
+              "scenario": "A01",
+              "effect": "bucket-rejected",
+              "before": {
+                "tick": 36,
+                "revision": 46,
+                "player": {
+                  "x": 2807,
+                  "z": 3441,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": 5292,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "bucket": 1925,
+              "carried": 0,
+              "requested": 1
+            },
+            {
+              "kind": "check",
+              "name": "merlins-crystal-preparation-stimulus",
+              "scenario": "A01",
+              "effect": "bucket-forwarded",
+              "before": {
+                "tick": 54,
+                "revision": 66,
+                "player": {
+                  "x": 2807,
+                  "z": 3441,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": 5292,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "attempt": 3,
+              "bucket": 1925,
+              "requested": 1,
+              "success": true
+            }
+          ],
+          "tile": [
+            2807,
+            3441,
+            0
+          ]
+        },
+        "saved": {
+          "journalStage": 0,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2807,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2807,
+            3441,
+            0
+          ],
+          "preparedLoadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1430
+          }
+        },
+        "checkpointSaveSha256": "74c72d4c30ee9eeb944bb63ed02bcbaad71968c8169152615db1cf3384773c0e"
+      },
+      {
+        "case": "t01-prepare",
+        "dimensions": {},
+        "scenario": "T01",
+        "seed": 273711239484934,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T21:17:51.145898+00:00",
+        "finishedAt": "2026-12-08T21:18:36.487960+00:00",
+        "elapsedSeconds": 45.342,
+        "scriptExits": [
+          {
+            "script": "merlins-crystal.ts",
+            "log": "task.log",
+            "exit": 75
+          }
+        ],
+        "initialSaveSha256": "74734cb8b8f95598e7d1d355b6fc57dc49eac15ba3ba5a4e2551371d5d37ff04",
+        "initial": {
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 0,
+          "inventory": {},
+          "equipment": {}
+        },
+        "final": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 77,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 7,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "1925": 1,
+            "2309": 1
+          },
+          "equipment": {
+            "0": 1161,
+            "3": 1430,
+            "4": 1123,
+            "5": 1199,
+            "7": 1073
+          }
+        },
+        "reloaded": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 7,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "1925": 1,
+            "2309": 1
+          },
+          "equipment": {
+            "0": 1161,
+            "3": 1430,
+            "4": 1123,
+            "5": 1199,
+            "7": 1073
+          }
+        },
+        "handoffTick": 77,
+        "proof": {
+          "loadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1430
+          },
+          "cutAtTick": 77,
+          "startingFreeSlots": 28,
+          "finalFreeSlots": 21,
+          "bank": {
+            "kind": "check",
+            "name": "merlins-crystal-preparation-bank",
+            "freeSlots": 16,
+            "inventory": [
+              {
+                "id": 2309,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1925,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 28,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 590,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1430,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1123,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1073,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1161,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1199,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 379,
+                "carried": 3,
+                "banked": 9
+              }
+            ]
+          },
+          "deposited": {},
+          "retries": [
+            {
+              "kind": "setback",
+              "name": "merlins-crystal-preparation-bank-retry",
+              "attempt": 1,
+              "tick": 41,
+              "reason": "Error: Timeout waiting for bank interface to open"
+            }
+          ],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-preparation-stimulus",
+              "scenario": "T01",
+              "effect": "booth-unavailable",
+              "target": {
+                "id": 2213,
+                "x": 2807,
+                "z": 3442,
+                "name": "Bank booth",
+                "option": 2
+              },
+              "before": {
+                "tick": 15,
+                "revision": 22,
+                "player": {
+                  "x": 2808,
+                  "z": 3440,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              }
+            },
+            {
+              "kind": "check",
+              "name": "merlins-crystal-preparation-stimulus",
+              "scenario": "T01",
+              "effect": "booth-restored",
+              "target": {
+                "id": 2213,
+                "x": 2807,
+                "z": 3442,
+                "name": "Bank booth",
+                "option": 2
+              },
+              "before": {
+                "tick": 42,
+                "revision": 49,
+                "player": {
+                  "x": 2807,
+                  "z": 3441,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              }
+            },
+            {
+              "kind": "check",
+              "name": "merlins-crystal-preparation-stimulus",
+              "scenario": "T01",
+              "effect": "bucket-forwarded",
+              "before": {
+                "tick": 46,
+                "revision": 55,
+                "player": {
+                  "x": 2807,
+                  "z": 3441,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": 5292,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "attempt": 1,
+              "bucket": 1925,
+              "requested": 1,
+              "success": true
+            }
+          ],
+          "tile": [
+            2807,
+            3441,
+            0
+          ]
+        },
+        "saved": {
+          "journalStage": 0,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2807,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2807,
+            3441,
+            0
+          ],
+          "preparedLoadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1430
+          }
+        },
+        "checkpointSaveSha256": "b784289e9f48ba4d7af3893f310ee054075c5e80f5a4c2ca56ce37fa7732358f"
+      },
+      {
+        "case": "q01-prepare",
+        "dimensions": {},
+        "scenario": "Q01",
+        "seed": 245530497490137,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T21:18:26.957055+00:00",
+        "finishedAt": "2026-12-08T21:19:00.512228+00:00",
+        "elapsedSeconds": 33.555,
+        "scriptExits": [
+          {
+            "script": "merlins-crystal.ts",
+            "log": "task.log",
+            "exit": 75
+          }
+        ],
+        "initialSaveSha256": "308f9333e48fa6662987b9458ea01eb1254894f4b15a36590b061cd5524d2a6a",
+        "initial": {
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 0,
+          "inventory": {},
+          "equipment": {}
+        },
+        "final": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 51,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 7,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "1925": 1,
+            "2309": 1
+          },
+          "equipment": {
+            "0": 1161,
+            "3": 1430,
+            "4": 1123,
+            "5": 1199,
+            "7": 1073
+          }
+        },
+        "reloaded": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 4,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 7,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "1925": 1,
+            "2309": 1
+          },
+          "equipment": {
+            "0": 1161,
+            "3": 1430,
+            "4": 1123,
+            "5": 1199,
+            "7": 1073
+          }
+        },
+        "handoffTick": 51,
+        "proof": {
+          "loadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1430
+          },
+          "cutAtTick": 51,
+          "startingFreeSlots": 28,
+          "finalFreeSlots": 21,
+          "bank": {
+            "kind": "check",
+            "name": "merlins-crystal-preparation-bank",
+            "freeSlots": 16,
+            "inventory": [
+              {
+                "id": 2309,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1925,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 28,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 590,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1430,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1123,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1073,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1161,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1199,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 379,
+                "carried": 3,
+                "banked": 9
+              }
+            ]
+          },
+          "deposited": {},
+          "retries": [],
+          "stimuli": [],
+          "tile": [
+            2807,
+            3441,
+            0
+          ]
+        },
+        "saved": {
+          "journalStage": 0,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2807,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2807,
+            3441,
+            0
+          ],
+          "preparedLoadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1430
+          }
+        },
+        "checkpointSaveSha256": "0217615d64fb649f8ab6337467f8e1283fcbd7f1d973b0bb68d8fc13af4360ab"
+      },
+      {
+        "case": "clean-production-pack",
+        "dimensions": {
+          "loadout": "production-pack"
+        },
+        "scenario": "clean",
+        "seed": 229640360882507,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T21:18:36.491698+00:00",
+        "finishedAt": "2026-12-08T21:19:01.279295+00:00",
+        "elapsedSeconds": 24.788,
+        "scriptExits": [
+          {
+            "script": "merlins-crystal.ts",
+            "log": "task.log",
+            "exit": 75
+          }
+        ],
+        "initialSaveSha256": "1cf6e8e28aca5c6e2508d36ece9735b7492ec738fd5f7e0c67d0b429cad7f4b7",
+        "initial": {
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "tick": 4,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 28,
+          "inventory": {
+            "28": 1,
+            "379": 1,
+            "590": 1,
+            "946": 1,
+            "1511": 1,
+            "1925": 1,
+            "1947": 10,
+            "1965": 11,
+            "2309": 1
+          },
+          "equipment": {}
+        },
+        "final": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 32,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 27,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "946": 1,
+            "1511": 1,
+            "1925": 1,
+            "1947": 10,
+            "1965": 8,
+            "2309": 1
+          },
+          "equipment": {
+            "3": 1430
+          }
+        },
+        "reloaded": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 27,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "946": 1,
+            "1511": 1,
+            "1925": 1,
+            "1947": 10,
+            "1965": 8,
+            "2309": 1
+          },
+          "equipment": {
+            "3": 1430
+          }
+        },
+        "handoffTick": 32,
+        "proof": {
+          "loadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1430
+          },
+          "cutAtTick": 32,
+          "startingFreeSlots": 0,
+          "finalFreeSlots": 1,
+          "bank": {
+            "kind": "check",
+            "name": "merlins-crystal-preparation-bank",
+            "freeSlots": 0,
+            "inventory": [
+              {
+                "id": 946,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1511,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 2309,
+                "carried": 1,
+                "banked": 1
+              },
+              {
+                "id": 590,
+                "carried": 1,
+                "banked": 1
+              },
+              {
+                "id": 28,
+                "carried": 1,
+                "banked": 1
+              },
+              {
+                "id": 1925,
+                "carried": 1,
+                "banked": 1
+              },
+              {
+                "id": 379,
+                "carried": 3,
+                "banked": 10
+              },
+              {
+                "id": 1947,
+                "carried": 10,
+                "banked": 0
+              },
+              {
+                "id": 1965,
+                "carried": 8,
+                "banked": 3
+              },
+              {
+                "id": 1430,
+                "carried": 1,
+                "banked": 0
+              }
+            ]
+          },
+          "deposited": {
+            "1965": 3
+          },
+          "retries": [],
+          "stimuli": [],
+          "tile": [
+            2807,
+            3441,
+            0
+          ]
+        },
+        "saved": {
+          "journalStage": 0,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2807,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2807,
+            3441,
+            0
+          ],
+          "preparedLoadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1430
+          }
+        },
+        "checkpointSaveSha256": "8c571ad57e93b6e7f84bc92413b53c6fd0bbc51fdf7b4f0f2bc6b9ba4f48e622"
+      },
+      {
+        "case": "i01-prepare-full",
+        "dimensions": {
+          "pack": "full"
+        },
+        "scenario": "I01",
+        "seed": 168486136400756,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T21:18:40.834150+00:00",
+        "finishedAt": "2026-12-08T21:19:06.911080+00:00",
+        "elapsedSeconds": 26.077,
+        "scriptExits": [
+          {
+            "script": "merlins-crystal.ts",
+            "log": "task.log",
+            "exit": 75
+          }
+        ],
+        "initialSaveSha256": "76d863a44e08fdc1786a0a32943fecc413ecfebbddf8efd56b663a35c9b4187b",
+        "initial": {
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 28,
+          "inventory": {
+            "379": 1,
+            "590": 1,
+            "1420": 1,
+            "1947": 14,
+            "1965": 10,
+            "2309": 1
+          },
+          "equipment": {}
+        },
+        "final": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 36,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 27,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "1925": 1,
+            "1947": 14,
+            "1965": 6,
+            "2309": 1
+          },
+          "equipment": {
+            "3": 1420
+          }
+        },
+        "reloaded": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 27,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "1925": 1,
+            "1947": 14,
+            "1965": 6,
+            "2309": 1
+          },
+          "equipment": {
+            "3": 1420
+          }
+        },
+        "handoffTick": 36,
+        "proof": {
+          "loadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1420
+          },
+          "cutAtTick": 36,
+          "startingFreeSlots": 0,
+          "finalFreeSlots": 1,
+          "bank": {
+            "kind": "check",
+            "name": "merlins-crystal-preparation-bank",
+            "freeSlots": 0,
+            "inventory": [
+              {
+                "id": 2309,
+                "carried": 1,
+                "banked": 1
+              },
+              {
+                "id": 590,
+                "carried": 1,
+                "banked": 1
+              },
+              {
+                "id": 1420,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 379,
+                "carried": 3,
+                "banked": 10
+              },
+              {
+                "id": 1947,
+                "carried": 14,
+                "banked": 0
+              },
+              {
+                "id": 1965,
+                "carried": 6,
+                "banked": 4
+              },
+              {
+                "id": 1925,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 28,
+                "carried": 1,
+                "banked": 0
+              }
+            ]
+          },
+          "deposited": {
+            "1965": 4
+          },
+          "retries": [],
+          "stimuli": [],
+          "tile": [
+            2807,
+            3441,
+            0
+          ]
+        },
+        "saved": {
+          "journalStage": 0,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2807,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2807,
+            3441,
+            0
+          ],
+          "preparedLoadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1420
+          }
+        },
+        "checkpointSaveSha256": "464e0e681f9ac5d41b199d6e208689da9070202f02f4822975b0d6f7683efaed"
+      },
+      {
+        "case": "i01-prepare-one-free",
+        "dimensions": {
+          "pack": "one-free"
+        },
+        "scenario": "I01",
+        "seed": 142691638475511,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T21:19:00.515138+00:00",
+        "finishedAt": "2026-12-08T21:19:27.426120+00:00",
+        "elapsedSeconds": 26.911,
+        "scriptExits": [
+          {
+            "script": "merlins-crystal.ts",
+            "log": "task.log",
+            "exit": 75
+          }
+        ],
+        "initialSaveSha256": "adc20dd7116372e013ce4d8ebfa88b0f50831ecc3b4e92989c5abfff2a254c55",
+        "initial": {
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 27,
+          "inventory": {
+            "379": 1,
+            "590": 1,
+            "1420": 1,
+            "1947": 11,
+            "1965": 12,
+            "2309": 1
+          },
+          "equipment": {}
+        },
+        "final": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 34,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 27,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "1925": 1,
+            "1947": 8,
+            "1965": 12,
+            "2309": 1
+          },
+          "equipment": {
+            "3": 1420
+          }
+        },
+        "reloaded": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 27,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "1925": 1,
+            "1947": 8,
+            "1965": 12,
+            "2309": 1
+          },
+          "equipment": {
+            "3": 1420
+          }
+        },
+        "handoffTick": 34,
+        "proof": {
+          "loadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1420
+          },
+          "cutAtTick": 34,
+          "startingFreeSlots": 1,
+          "finalFreeSlots": 1,
+          "bank": {
+            "kind": "check",
+            "name": "merlins-crystal-preparation-bank",
+            "freeSlots": 0,
+            "inventory": [
+              {
+                "id": 2309,
+                "carried": 1,
+                "banked": 1
+              },
+              {
+                "id": 590,
+                "carried": 1,
+                "banked": 1
+              },
+              {
+                "id": 1420,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 379,
+                "carried": 3,
+                "banked": 10
+              },
+              {
+                "id": 1947,
+                "carried": 8,
+                "banked": 3
+              },
+              {
+                "id": 1965,
+                "carried": 12,
+                "banked": 0
+              },
+              {
+                "id": 1925,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 28,
+                "carried": 1,
+                "banked": 0
+              }
+            ]
+          },
+          "deposited": {
+            "1947": 3
+          },
+          "retries": [],
+          "stimuli": [],
+          "tile": [
+            2807,
+            3441,
+            0
+          ]
+        },
+        "saved": {
+          "journalStage": 0,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2807,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2807,
+            3441,
+            0
+          ],
+          "preparedLoadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1420
+          }
+        },
+        "checkpointSaveSha256": "78c27dde1789dff9354e6c28af3873ac27faba07be0bab8e69b71ce217e7b2ba"
+      },
+      {
+        "case": "i01-prepare-two-free",
+        "dimensions": {
+          "pack": "two-free"
+        },
+        "scenario": "I01",
+        "seed": 223252757279682,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T21:19:01.284414+00:00",
+        "finishedAt": "2026-12-08T21:19:26.265504+00:00",
+        "elapsedSeconds": 24.981,
+        "scriptExits": [
+          {
+            "script": "merlins-crystal.ts",
+            "log": "task.log",
+            "exit": 75
+          }
+        ],
+        "initialSaveSha256": "5b248b3c439da7b0a97d894e015ae3a54a005bf35e2c60a7eae3c8d27f4d441f",
+        "initial": {
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 26,
+          "inventory": {
+            "379": 1,
+            "590": 1,
+            "1420": 1,
+            "1947": 11,
+            "1965": 11,
+            "2309": 1
+          },
+          "equipment": {}
+        },
+        "final": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 32,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 27,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "1925": 1,
+            "1947": 11,
+            "1965": 9,
+            "2309": 1
+          },
+          "equipment": {
+            "3": 1420
+          }
+        },
+        "reloaded": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 27,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "1925": 1,
+            "1947": 11,
+            "1965": 9,
+            "2309": 1
+          },
+          "equipment": {
+            "3": 1420
+          }
+        },
+        "handoffTick": 32,
+        "proof": {
+          "loadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1420
+          },
+          "cutAtTick": 32,
+          "startingFreeSlots": 2,
+          "finalFreeSlots": 1,
+          "bank": {
+            "kind": "check",
+            "name": "merlins-crystal-preparation-bank",
+            "freeSlots": 0,
+            "inventory": [
+              {
+                "id": 2309,
+                "carried": 1,
+                "banked": 1
+              },
+              {
+                "id": 590,
+                "carried": 1,
+                "banked": 1
+              },
+              {
+                "id": 1420,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 379,
+                "carried": 3,
+                "banked": 10
+              },
+              {
+                "id": 1947,
+                "carried": 11,
+                "banked": 0
+              },
+              {
+                "id": 1965,
+                "carried": 9,
+                "banked": 2
+              },
+              {
+                "id": 1925,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 28,
+                "carried": 1,
+                "banked": 0
+              }
+            ]
+          },
+          "deposited": {
+            "1965": 2
+          },
+          "retries": [],
+          "stimuli": [],
+          "tile": [
+            2807,
+            3441,
+            0
+          ]
+        },
+        "saved": {
+          "journalStage": 0,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2807,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2807,
+            3441,
+            0
+          ],
+          "preparedLoadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1420
+          }
+        },
+        "checkpointSaveSha256": "6eaa230d26b488ac7f9188ad9d5cb13fd8ed344a0a4df09f166b2874a80bf8f8"
+      },
+      {
+        "case": "h02-prepare",
+        "dimensions": {},
+        "scenario": "H02",
+        "seed": 104927591776678,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T21:19:06.917375+00:00",
+        "finishedAt": "2026-12-08T21:19:35.398273+00:00",
+        "elapsedSeconds": 28.481,
+        "scriptExits": [
+          {
+            "script": "prepare-prior-task.ts",
+            "log": "prior-task.log",
+            "exit": 0
+          },
+          {
+            "script": "merlins-crystal.ts",
+            "log": "task.log",
+            "exit": 75
+          }
+        ],
+        "initialSaveSha256": "704ca65685bbf0c13f860de58700357eccf215e6aee502d2c402c10fa5fbe118",
+        "initial": {
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 28,
+          "inventory": {
+            "28": 1,
+            "379": 1,
+            "590": 1,
+            "946": 1,
+            "1511": 1,
+            "1925": 1,
+            "1947": 10,
+            "1965": 11,
+            "2309": 1
+          },
+          "equipment": {}
+        },
+        "final": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 42,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 27,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "946": 1,
+            "1511": 1,
+            "1925": 1,
+            "1947": 10,
+            "1965": 8,
+            "2309": 1
+          },
+          "equipment": {
+            "3": 1430
+          }
+        },
+        "reloaded": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 27,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "946": 1,
+            "1511": 1,
+            "1925": 1,
+            "1947": 10,
+            "1965": 8,
+            "2309": 1
+          },
+          "equipment": {
+            "3": 1430
+          }
+        },
+        "handoffTick": 42,
+        "proof": {
+          "loadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1430
+          },
+          "cutAtTick": 42,
+          "startingFreeSlots": 0,
+          "finalFreeSlots": 1,
+          "bank": {
+            "kind": "check",
+            "name": "merlins-crystal-preparation-bank",
+            "freeSlots": 0,
+            "inventory": [
+              {
+                "id": 946,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1511,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 2309,
+                "carried": 1,
+                "banked": 1
+              },
+              {
+                "id": 590,
+                "carried": 1,
+                "banked": 1
+              },
+              {
+                "id": 28,
+                "carried": 1,
+                "banked": 1
+              },
+              {
+                "id": 1925,
+                "carried": 1,
+                "banked": 1
+              },
+              {
+                "id": 379,
+                "carried": 3,
+                "banked": 10
+              },
+              {
+                "id": 1947,
+                "carried": 10,
+                "banked": 0
+              },
+              {
+                "id": 1965,
+                "carried": 8,
+                "banked": 3
+              },
+              {
+                "id": 1430,
+                "carried": 1,
+                "banked": 0
+              }
+            ]
+          },
+          "deposited": {
+            "1965": 3
+          },
+          "retries": [],
+          "stimuli": [],
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "priorTask": {
+            "events": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-preparation-prior-held",
+                "scenario": "H02",
+                "before": {
+                  "tick": 7,
+                  "revision": 7,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "menu": {
+                  "tick": 9,
+                  "revision": 10,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "options": [
+                  "Make X",
+                  "Make 10",
+                  "Make 5",
+                  "\\n\\n\\n\\n15 Arrow Shafts",
+                  "Make X",
+                  "Make 10",
+                  "Make 5",
+                  "\\n\\n\\n\\nShort Bow",
+                  "Make X",
+                  "Make 10",
+                  "Make 5",
+                  "\\n\\n\\n\\nLong Bow"
+                ],
+                "action": "useItemOnItem",
+                "dispatchSuccessful": true,
+                "pack": 28
+              },
+              {
+                "kind": "check",
+                "name": "merlins-crystal-preparation-prior-stopped",
+                "state": {
+                  "tick": 9,
+                  "revision": 10,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "cancelled": true
+              },
+              {
+                "kind": "check",
+                "name": "merlins-crystal-preparation-prior-delivered",
+                "state": {
+                  "tick": 14,
+                  "revision": 15,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "releaseTick": 27,
+                "priorConnected": false,
+                "priorAborted": true,
+                "dispatchSuccessful": true
+              }
+            ],
+            "closedMenu": {
+              "kind": "action",
+              "name": "closeModal",
+              "parameters": {},
+              "before": {
+                "tick": 15,
+                "revision": 16,
+                "player": {
+                  "x": 2802,
+                  "z": 3441,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": true,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "elapsedMs": 12,
+              "after": {
+                "tick": 15,
+                "revision": 16,
+                "player": {
+                  "x": 2802,
+                  "z": 3441,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": true,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "outcome": "dispatched",
+              "resultPhase": "dispatch",
+              "message": "Closed modal"
+            },
+            "exit": 0,
+            "actionTrace": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-preparation-prior-held",
+                "scenario": "H02",
+                "before": {
+                  "tick": 7,
+                  "revision": 7,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "menu": {
+                  "tick": 9,
+                  "revision": 10,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "options": [
+                  "Make X",
+                  "Make 10",
+                  "Make 5",
+                  "\\n\\n\\n\\n15 Arrow Shafts",
+                  "Make X",
+                  "Make 10",
+                  "Make 5",
+                  "\\n\\n\\n\\nShort Bow",
+                  "Make X",
+                  "Make 10",
+                  "Make 5",
+                  "\\n\\n\\n\\nLong Bow"
+                ],
+                "action": "useItemOnItem",
+                "dispatchSuccessful": true,
+                "pack": 28
+              },
+              {
+                "kind": "check",
+                "name": "merlins-crystal-preparation-prior-stopped",
+                "state": {
+                  "tick": 9,
+                  "revision": 10,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "cancelled": true
+              },
+              {
+                "kind": "check",
+                "name": "merlins-crystal-preparation-prior-delivered",
+                "state": {
+                  "tick": 14,
+                  "revision": 15,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "releaseTick": 27,
+                "priorConnected": false,
+                "priorAborted": true,
+                "dispatchSuccessful": true
+              },
+              {
+                "kind": "action",
+                "name": "useItemOnItem",
+                "parameters": {
+                  "sourceSlot": 0,
+                  "targetSlot": 1
+                },
+                "item": {
+                  "id": 946,
+                  "name": "Knife",
+                  "count": 1
+                },
+                "before": {
+                  "tick": 7,
+                  "revision": 7,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "elapsedMs": 16,
+                "after": {
+                  "tick": 7,
+                  "revision": 7,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "outcome": "dispatched",
+                "resultPhase": "dispatch",
+                "message": "Using slot 0 on 1"
+              },
+              {
+                "kind": "action",
+                "name": "clickDialogOption",
+                "parameters": {
+                  "optionIndex": 4
+                },
+                "option": "\\n\\n\\n\\n15 Arrow Shafts",
+                "before": {
+                  "tick": 14,
+                  "revision": 15,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "elapsedMs": 0,
+                "after": {
+                  "tick": 14,
+                  "revision": 15,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "outcome": "failed"
+              }
+            ]
+          }
+        },
+        "saved": {
+          "journalStage": 0,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2807,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2807,
+            3441,
+            0
+          ],
+          "preparedLoadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1430
+          }
+        },
+        "checkpointSaveSha256": "fe9e578a0b0e628652a396ca2a259b0299ca603cd45ac6b8fd0ea3ab432f3f13"
+      },
+      {
+        "case": "r02-prepare",
+        "dimensions": {},
+        "scenario": "R02",
+        "seed": 140469225191618,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T21:19:26.269263+00:00",
+        "finishedAt": "2026-12-08T21:20:02.537931+00:00",
+        "elapsedSeconds": 36.269,
+        "scriptExits": [
+          {
+            "script": "merlins-crystal.ts",
+            "log": "task.log",
+            "exit": 75
+          }
+        ],
+        "initialSaveSha256": "154df3ebb2a136afb49c67a56637432e724a3f71b54c4ec712eec0db33fd73f5",
+        "initial": {
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 0,
+          "inventory": {},
+          "equipment": {}
+        },
+        "final": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 57,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 7,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "1925": 1,
+            "2309": 1
+          },
+          "equipment": {
+            "0": 1161,
+            "3": 1430,
+            "4": 1123,
+            "5": 1199,
+            "7": 1073
+          }
+        },
+        "reloaded": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 7,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "1925": 1,
+            "2309": 1
+          },
+          "equipment": {
+            "0": 1161,
+            "3": 1430,
+            "4": 1123,
+            "5": 1199,
+            "7": 1073
+          }
+        },
+        "handoffTick": 57,
+        "proof": {
+          "loadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1430
+          },
+          "cutAtTick": 57,
+          "startingFreeSlots": 28,
+          "finalFreeSlots": 21,
+          "bank": {
+            "kind": "check",
+            "name": "merlins-crystal-preparation-bank",
+            "freeSlots": 16,
+            "inventory": [
+              {
+                "id": 2309,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1925,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 28,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 590,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1430,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1123,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1073,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1161,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1199,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 379,
+                "carried": 3,
+                "banked": 9
+              }
+            ]
+          },
+          "deposited": {},
+          "retries": [],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-preparation-stimulus",
+              "scenario": "R02",
+              "effect": "state-released",
+              "phase": "before-bank",
+              "fromTick": 7,
+              "toTick": 11,
+              "heldFrames": 3,
+              "state": {
+                "tick": 11,
+                "revision": 11,
+                "player": {
+                  "x": 2802,
+                  "z": 3441,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "bucket": 0
+            },
+            {
+              "kind": "check",
+              "name": "merlins-crystal-preparation-stimulus",
+              "scenario": "R02",
+              "effect": "bucket-forwarded",
+              "before": {
+                "tick": 22,
+                "revision": 30,
+                "player": {
+                  "x": 2807,
+                  "z": 3441,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": 5292,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "attempt": 1,
+              "bucket": 1925,
+              "requested": 1,
+              "success": true
+            },
+            {
+              "kind": "check",
+              "name": "merlins-crystal-preparation-stimulus",
+              "scenario": "R02",
+              "effect": "state-released",
+              "phase": "after-bucket-transfer",
+              "fromTick": 23,
+              "toTick": 28,
+              "heldFrames": 4,
+              "state": {
+                "tick": 28,
+                "revision": 37,
+                "player": {
+                  "x": 2807,
+                  "z": 3441,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": 5292,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "bucket": 1
+            }
+          ],
+          "tile": [
+            2807,
+            3441,
+            0
+          ]
+        },
+        "saved": {
+          "journalStage": 0,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2807,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2807,
+            3441,
+            0
+          ],
+          "preparedLoadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1430
+          }
+        },
+        "checkpointSaveSha256": "722bfe7f5d128972ad4e4b07f044938ca19204172365fada060867d27fb68336"
+      },
+      {
+        "case": "c01-prepare",
+        "dimensions": {},
+        "scenario": "C01",
+        "seed": 242055018754373,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T21:19:27.438795+00:00",
+        "finishedAt": "2026-12-08T21:19:59.029276+00:00",
+        "elapsedSeconds": 31.59,
+        "scriptExits": [
+          {
+            "script": "merlins-crystal.ts",
+            "log": "task.log",
+            "exit": 75
+          }
+        ],
+        "initialSaveSha256": "f06c8989c2c4c69b9fba87373eefc2189fe5aca65e60c9c8cb35bfdb35bc02c9",
+        "initial": {
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 2,
+          "inventory": {
+            "379": 1,
+            "2309": 1
+          },
+          "equipment": {}
+        },
+        "final": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 47,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 7,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "1925": 1,
+            "2309": 1
+          },
+          "equipment": {
+            "0": 1161,
+            "3": 1430,
+            "4": 1123,
+            "5": 1199,
+            "7": 1073
+          }
+        },
+        "reloaded": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 7,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "1925": 1,
+            "2309": 1
+          },
+          "equipment": {
+            "0": 1161,
+            "3": 1430,
+            "4": 1123,
+            "5": 1199,
+            "7": 1073
+          }
+        },
+        "handoffTick": 47,
+        "proof": {
+          "loadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1430
+          },
+          "cutAtTick": 47,
+          "startingFreeSlots": 26,
+          "finalFreeSlots": 21,
+          "bank": {
+            "kind": "check",
+            "name": "merlins-crystal-preparation-bank",
+            "freeSlots": 16,
+            "inventory": [
+              {
+                "id": 379,
+                "carried": 3,
+                "banked": 10
+              },
+              {
+                "id": 2309,
+                "carried": 1,
+                "banked": 1
+              },
+              {
+                "id": 1925,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 28,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 590,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1430,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1123,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1073,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1161,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1199,
+                "carried": 1,
+                "banked": 0
+              }
+            ]
+          },
+          "deposited": {},
+          "retries": [],
+          "stimuli": [],
+          "tile": [
+            2807,
+            3441,
+            0
+          ]
+        },
+        "saved": {
+          "journalStage": 0,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2807,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2807,
+            3441,
+            0
+          ],
+          "preparedLoadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1430
+          }
+        },
+        "checkpointSaveSha256": "6b528489c11adb567a2eeec642979c2006a7f25d164c7bc71aa66b761537320d"
+      },
+      {
+        "case": "h01-prepare",
+        "dimensions": {},
+        "scenario": "H01",
+        "seed": 186346557615160,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T21:19:35.407929+00:00",
+        "finishedAt": "2026-12-08T21:20:02.907935+00:00",
+        "elapsedSeconds": 27.5,
+        "scriptExits": [
+          {
+            "script": "prepare-prior-task.ts",
+            "log": "prior-task.log",
+            "exit": 0
+          },
+          {
+            "script": "merlins-crystal.ts",
+            "log": "task.log",
+            "exit": 75
+          }
+        ],
+        "initialSaveSha256": "eab0da0d76ddfea2a5972e320bb5bbe46cc9ef7b95eae1f014a7faa1e8d267a6",
+        "initial": {
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 28,
+          "inventory": {
+            "28": 1,
+            "379": 1,
+            "590": 1,
+            "946": 1,
+            "1511": 1,
+            "1925": 1,
+            "1947": 10,
+            "1965": 11,
+            "2309": 1
+          },
+          "equipment": {}
+        },
+        "final": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 39,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 27,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "946": 1,
+            "1511": 1,
+            "1925": 1,
+            "1947": 10,
+            "1965": 8,
+            "2309": 1
+          },
+          "equipment": {
+            "3": 1430
+          }
+        },
+        "reloaded": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 27,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "946": 1,
+            "1511": 1,
+            "1925": 1,
+            "1947": 10,
+            "1965": 8,
+            "2309": 1
+          },
+          "equipment": {
+            "3": 1430
+          }
+        },
+        "handoffTick": 39,
+        "proof": {
+          "loadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1430
+          },
+          "cutAtTick": 39,
+          "startingFreeSlots": 0,
+          "finalFreeSlots": 1,
+          "bank": {
+            "kind": "check",
+            "name": "merlins-crystal-preparation-bank",
+            "freeSlots": 0,
+            "inventory": [
+              {
+                "id": 946,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1511,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 2309,
+                "carried": 1,
+                "banked": 1
+              },
+              {
+                "id": 590,
+                "carried": 1,
+                "banked": 1
+              },
+              {
+                "id": 28,
+                "carried": 1,
+                "banked": 1
+              },
+              {
+                "id": 1925,
+                "carried": 1,
+                "banked": 1
+              },
+              {
+                "id": 379,
+                "carried": 3,
+                "banked": 10
+              },
+              {
+                "id": 1947,
+                "carried": 10,
+                "banked": 0
+              },
+              {
+                "id": 1965,
+                "carried": 8,
+                "banked": 3
+              },
+              {
+                "id": 1430,
+                "carried": 1,
+                "banked": 0
+              }
+            ]
+          },
+          "deposited": {
+            "1965": 3
+          },
+          "retries": [],
+          "stimuli": [],
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "priorTask": {
+            "events": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-preparation-prior-held",
+                "scenario": "H01",
+                "before": {
+                  "tick": 7,
+                  "revision": 7,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "menu": {
+                  "tick": 9,
+                  "revision": 10,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "options": [
+                  "Make X",
+                  "Make 10",
+                  "Make 5",
+                  "\\n\\n\\n\\n15 Arrow Shafts",
+                  "Make X",
+                  "Make 10",
+                  "Make 5",
+                  "\\n\\n\\n\\nShort Bow",
+                  "Make X",
+                  "Make 10",
+                  "Make 5",
+                  "\\n\\n\\n\\nLong Bow"
+                ],
+                "action": "useItemOnItem",
+                "dispatchSuccessful": true,
+                "pack": 28
+              },
+              {
+                "kind": "check",
+                "name": "merlins-crystal-preparation-prior-stopped",
+                "state": {
+                  "tick": 9,
+                  "revision": 10,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "cancelled": true
+              }
+            ],
+            "closedMenu": {
+              "kind": "action",
+              "name": "closeModal",
+              "parameters": {},
+              "before": {
+                "tick": 12,
+                "revision": 13,
+                "player": {
+                  "x": 2802,
+                  "z": 3441,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": true,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "elapsedMs": 16,
+              "after": {
+                "tick": 12,
+                "revision": 13,
+                "player": {
+                  "x": 2802,
+                  "z": 3441,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": true,
+                "rejected": 0,
+                "questPoints": 0
+              },
+              "outcome": "dispatched",
+              "resultPhase": "dispatch",
+              "message": "Closed modal"
+            },
+            "exit": 0,
+            "actionTrace": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-preparation-prior-held",
+                "scenario": "H01",
+                "before": {
+                  "tick": 7,
+                  "revision": 7,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "menu": {
+                  "tick": 9,
+                  "revision": 10,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "options": [
+                  "Make X",
+                  "Make 10",
+                  "Make 5",
+                  "\\n\\n\\n\\n15 Arrow Shafts",
+                  "Make X",
+                  "Make 10",
+                  "Make 5",
+                  "\\n\\n\\n\\nShort Bow",
+                  "Make X",
+                  "Make 10",
+                  "Make 5",
+                  "\\n\\n\\n\\nLong Bow"
+                ],
+                "action": "useItemOnItem",
+                "dispatchSuccessful": true,
+                "pack": 28
+              },
+              {
+                "kind": "check",
+                "name": "merlins-crystal-preparation-prior-stopped",
+                "state": {
+                  "tick": 9,
+                  "revision": 10,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "cancelled": true
+              },
+              {
+                "kind": "action",
+                "name": "useItemOnItem",
+                "parameters": {
+                  "sourceSlot": 0,
+                  "targetSlot": 1
+                },
+                "item": {
+                  "id": 946,
+                  "name": "Knife",
+                  "count": 1
+                },
+                "before": {
+                  "tick": 7,
+                  "revision": 7,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "elapsedMs": 13,
+                "after": {
+                  "tick": 7,
+                  "revision": 7,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "outcome": "dispatched",
+                "resultPhase": "dispatch",
+                "message": "Using slot 0 on 1"
+              },
+              {
+                "kind": "action",
+                "name": "clickDialogOption",
+                "parameters": {
+                  "optionIndex": 4
+                },
+                "option": "\\n\\n\\n\\n15 Arrow Shafts",
+                "before": {
+                  "tick": 9,
+                  "revision": 10,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "elapsedMs": 0,
+                "after": {
+                  "tick": 9,
+                  "revision": 10,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "outcome": "failed"
+              }
+            ]
+          }
+        },
+        "saved": {
+          "journalStage": 0,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2807,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2807,
+            3441,
+            0
+          ],
+          "preparedLoadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1430
+          }
+        },
+        "checkpointSaveSha256": "58e3c6722dad3ef6388edce067753d55022bd1df62ffe43e809205a3920961a3"
+      },
+      {
+        "case": "r01-prepare",
+        "dimensions": {},
+        "scenario": "R01",
+        "seed": 126011563943163,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T21:19:59.032760+00:00",
+        "finishedAt": "2026-12-08T21:20:30.690747+00:00",
+        "elapsedSeconds": 31.658,
+        "scriptExits": [
+          {
+            "script": "merlins-crystal.ts",
+            "log": "task.log",
+            "exit": 75
+          }
+        ],
+        "initialSaveSha256": "b3f2813c134d615216fbc0338259aac61a781d75aa87ab2815142722cfa141ff",
+        "initial": {
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 0,
+          "inventory": {},
+          "equipment": {}
+        },
+        "final": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 50,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 7,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "1925": 1,
+            "2309": 1
+          },
+          "equipment": {
+            "0": 1161,
+            "3": 1430,
+            "4": 1123,
+            "5": 1199,
+            "7": 1073
+          }
+        },
+        "reloaded": {
+          "tile": [
+            2807,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 7,
+          "inventory": {
+            "28": 1,
+            "379": 3,
+            "590": 1,
+            "1925": 1,
+            "2309": 1
+          },
+          "equipment": {
+            "0": 1161,
+            "3": 1430,
+            "4": 1123,
+            "5": 1199,
+            "7": 1073
+          }
+        },
+        "handoffTick": 50,
+        "proof": {
+          "loadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1430
+          },
+          "cutAtTick": 50,
+          "startingFreeSlots": 28,
+          "finalFreeSlots": 21,
+          "bank": {
+            "kind": "check",
+            "name": "merlins-crystal-preparation-bank",
+            "freeSlots": 16,
+            "inventory": [
+              {
+                "id": 2309,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1925,
+                "carried": 1,
+                "banked": 1
+              },
+              {
+                "id": 28,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 590,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1430,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1123,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1073,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1161,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 1199,
+                "carried": 1,
+                "banked": 0
+              },
+              {
+                "id": 379,
+                "carried": 3,
+                "banked": 9
+              }
+            ]
+          },
+          "deposited": {},
+          "retries": [],
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-preparation-stimulus",
+              "scenario": "R01",
+              "effect": "bucket-received-before-acknowledgment",
+              "before": {
+                "tick": 19,
+                "revision": 28,
+                "player": {
+                  "x": 2807,
+                  "z": 3441,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": 5292,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "received": {
+                "tick": 21,
+                "revision": 31,
+                "player": {
+                  "x": 2807,
+                  "z": 3441,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": 5292,
+                "dialog": false,
+                "rejected": 1,
+                "questPoints": 0
+              },
+              "bucket": 1925,
+              "carried": 1,
+              "reason": "timeout"
+            }
+          ],
+          "tile": [
+            2807,
+            3441,
+            0
+          ]
+        },
+        "saved": {
+          "journalStage": 0,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2807,
+            3441,
+            0
+          ],
+          "reloadedTile": [
+            2807,
+            3441,
+            0
+          ],
+          "preparedLoadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "379": 3
+            },
+            "equippedMace": 1430
+          }
+        },
+        "checkpointSaveSha256": "178a9cbb550e5114969088a6ae2b8f1c2cf95b9eafae852cd48da592caf60850"
+      },
+      {
+        "case": "i02-prepare",
+        "dimensions": {},
+        "scenario": "I02",
+        "seed": 175217432892571,
+        "outcome": "pass",
+        "startedAt": "2026-12-08T21:20:02.542308+00:00",
+        "finishedAt": "2026-12-08T21:30:37.611642+00:00",
+        "elapsedSeconds": 635.069,
+        "scriptExits": [
+          {
+            "script": "merlins-crystal.ts",
+            "log": "task.log",
+            "exit": 75
+          }
+        ],
+        "initialSaveSha256": "30e91a5056a832bb448c2a0dd346f60734d157626b8af7b7f1ddb508d833a1bd",
+        "initial": {
+          "tile": [
+            2802,
+            3441,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 0,
+          "inventory": {},
+          "equipment": {}
+        },
+        "final": {
+          "tile": [
+            2656,
+            3314,
+            0
+          ],
+          "tick": 1551,
+          "hp": 38,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 8,
+          "inventory": {
+            "28": 1,
+            "590": 1,
+            "995": 20,
+            "1891": 3,
+            "1925": 1,
+            "2309": 1
+          },
+          "equipment": {
+            "3": 1420
+          }
+        },
+        "reloaded": {
+          "tile": [
+            2656,
+            3314,
+            0
+          ],
+          "tick": 3,
+          "hp": 38,
+          "maxHp": 45,
+          "questPoints": 0,
+          "merlinJournal": "not-started",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventorySlots": 8,
+          "inventory": {
+            "28": 1,
+            "590": 1,
+            "995": 20,
+            "1891": 3,
+            "1925": 1,
+            "2309": 1
+          },
+          "equipment": {
+            "3": 1420
+          }
+        },
+        "handoffTick": 1551,
+        "proof": {
+          "loadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "1891": 3
+            },
+            "equippedMace": 1420
+          },
+          "cutAtTick": 1551,
+          "startingFreeSlots": 28,
+          "finalFreeSlots": 20,
+          "bank": {
+            "kind": "check",
+            "name": "merlins-crystal-preparation-bank",
+            "freeSlots": 28,
+            "inventory": []
+          },
+          "deposited": {},
+          "retries": [],
+          "stimuli": [],
+          "tile": [
+            2656,
+            3314,
+            0
+          ],
+          "worldAcquisition": {
+            "seededBankSlots": 0,
+            "seededBackpackSlots": 0,
+            "seededEquipmentSlots": 0,
+            "seededCoins": 0,
+            "funded": [
+              {
+                "target": 249,
+                "coins": 249
+              }
+            ],
+            "pickedUp": {
+              "28": {
+                "x": 2807,
+                "z": 3450
+              },
+              "1925": {
+                "x": 2766,
+                "z": 3441
+              }
+            },
+            "purchases": {
+              "1420": {
+                "shop": "^Flynn$",
+                "stock": 4,
+                "quantity": 1,
+                "coinsSpent": 63
+              },
+              "590": {
+                "shop": "^Arhein$",
+                "stock": 2,
+                "quantity": 1,
+                "coinsSpent": 1
+              },
+              "2309": {
+                "shop": "^Baker$",
+                "stock": 10,
+                "quantity": 1,
+                "coinsSpent": 12
+              },
+              "1891": {
+                "shop": "^Baker$",
+                "stock": 3,
+                "quantity": 3,
+                "coinsSpent": 153
+              }
+            }
+          }
+        },
+        "saved": {
+          "journalStage": 0,
+          "componentBits": 0,
+          "questPoints": 0,
+          "liveTile": [
+            2656,
+            3314,
+            0
+          ],
+          "reloadedTile": [
+            2656,
+            3314,
+            0
+          ],
+          "preparedLoadout": {
+            "supplies": {
+              "2309": 1,
+              "1925": 1,
+              "28": 1,
+              "590": 1
+            },
+            "food": {
+              "1891": 3
+            },
+            "equippedMace": 1420
+          }
+        },
+        "checkpointSaveSha256": "295d3c8d78fabc248676e446b9c1c14fb83af83df6048b4858584e3958151de4"
+      }
+    ]
+  },
+  "earlierCampaigns": [
+    {
+      "candidate": "1a7572c916cad6616819351a2ce504a18b034e84",
+      "engine": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+      "bun": "1.3.14",
+      "liteBackend": "bun",
+      "tickMs": 400,
+      "campaignSeed": 28184,
+      "candidateChecksums": {
+        "control/tasks/quests/merlins-crystal.ts": "965cee00627715436145a3679167d8b3b563aafa743e7ab86a95081d4d245c9f",
+        "sdk/test/utils/save-generator.ts": "87321376e69297acf5c372b050f9514bfdc434352c9cc127d4beee2fedb81663",
+        "control/tasks/quests/merlins-crystal-supplies.ts": "729a0d7e2929953c2561b6c4aebe4bfb1c079d119659f7bbbc2753541d8d24ef",
+        "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+        "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+        "control/tasks/quests/quest-combat.ts": "fbc505269aed24e562a90de9330d58cf317c0c802c44e4199fd89fe372d8a60e",
+        "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+        "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+        "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+      },
+      "suiteChecksums": {
+        "suite.json": "ab29eba20475a31005e73648677d8cf6b0916833235e55b8ada2217923a2c49f",
+        "adapter.py": "8e2807aa9da43892194f9a088e6e3841505923490f12aa6026b29ffc555cb09e",
+        "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+        "landing-faults.ts": "82f3bd1c1bc9b7d117fe079cb378514e8ad0fa66879fa091cb8bb49cd7bea45e",
+        "mordred-faults.ts": "91eccc435179e7eb95abd8717c450c8486264a45307d2f9ae20d003066943950",
+        "fight-faults.ts": "4d22e55cff6a5cd4659fc26f8b22bc562de1e5a5e47374f2f2f465189980cc5f",
+        "exit-faults.ts": "374649ab90a222484ab43bba3c52be1a9570f8e1147db2e7959743ad4e907e51",
+        "return-board-faults.ts": "5502a19a8d02977747eb0eb7b8425bd550f6d962a007bc70399cce7cbbd52313",
+        "catherby-faults.ts": "070ac09306cb099117ff1690107bccf2e7b32afb8936acbc7136b602e2396ce2",
+        "candle-faults.ts": "0f4923aad87d8f216b6a49fd5a3887783801f2773d4eadc465f29d69fe720f3c",
+        "excalibur-faults.ts": "efec100f0bcc9e4bd37077f4e4ccdd43ec8b58e9e607930c7dac166e4520aa88",
+        "jeweller-faults.ts": "ae538d6be6b7cd278a2e6d6de82930d36823e7d23669795bba065b8256ef8b1a",
+        "thrantax-faults.ts": "a7b26a457afccb7d92367d0d96fb1b94411853260176fc1c5c606f7b74951a57",
+        "crystal-faults.ts": "10423fae6d6850ab01ce11997ced5c145ffaf2aa0e7e86065f016bdadefcbe40",
+        "reward-faults.ts": "8f4ce4fda6faf523905c2653e42b49f7cf35a5e21625f0cd663d506f2bf9a5f9",
+        "start-faults.ts": "d1f9713332a1b45e5eee91d3b2d2a64ef499c9304cc3eb9fbca77f6b948adf9e",
+        "gawain-faults.ts": "46169719ebda4ea8ab83ed1293f97a7850799b437eba4dc4cb1c62c491f2ffcb",
+        "lancelot-faults.ts": "b02f8304a8e860375df6c970c0e2107aa07ccdc5dba9861dfd6753d86380429f",
+        "runner/main.py": "9b934cd2271232f38a6eb9ac7e569f3b4962b535b2ae438db2a3b9cd5d59d10c",
+        "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+        "runner/local_game.py": "8300bfddbdc101bd980a0d090937f618bacc27b784b8280be6830b635a537d96",
+        "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+        "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+      },
+      "verified": 1,
+      "expectedBlocks": 0,
+      "failures": 0,
+      "incomplete": 0,
+      "gate": "replay",
+      "freshGatePasses": 0,
+      "sourceRun": "merlins-prep-baseline-empty",
+      "independentAccounts": 1,
+      "gameRevisions": [
+        289
+      ],
+      "attempts": [
+        {
+          "case": "i02-prepare",
+          "dimensions": {},
+          "scenario": "I02",
+          "seed": 126706737725116,
+          "outcome": "pass",
+          "startedAt": "2026-12-08T21:10:00.015123+00:00",
+          "finishedAt": "2026-12-08T21:20:37.019635+00:00",
+          "elapsedSeconds": 637.005,
+          "scriptExits": [
+            {
+              "script": "merlins-crystal.ts",
+              "log": "task.log",
+              "exit": 75
+            },
+            {
+              "script": "logout.ts",
+              "log": "logout.log",
+              "exit": 0
+            }
+          ],
+          "initialSaveSha256": "45c7a39ebfb1728489101de6f953d559340e1684d749dc2952723dad5ce90f77",
+          "initial": {
+            "tile": [
+              2802,
+              3441,
+              0
+            ],
+            "tick": 3,
+            "hp": 45,
+            "maxHp": 45,
+            "questPoints": 0,
+            "merlinJournal": "not-started",
+            "grailJournal": "not-started",
+            "modal": -1,
+            "dialog": false,
+            "inventorySlots": 0,
+            "inventory": {},
+            "equipment": {}
+          },
+          "final": {
+            "tile": [
+              2655,
+              3313,
+              0
+            ],
+            "tick": 1564,
+            "hp": 29,
+            "maxHp": 45,
+            "questPoints": 0,
+            "merlinJournal": "not-started",
+            "grailJournal": "not-started",
+            "modal": -1,
+            "dialog": false,
+            "inventorySlots": 8,
+            "inventory": {
+              "28": 1,
+              "590": 1,
+              "995": 20,
+              "1891": 3,
+              "1925": 1,
+              "2309": 1
+            },
+            "equipment": {
+              "3": 1420
+            }
+          },
+          "reloaded": {
+            "tile": [
+              2655,
+              3313,
+              0
+            ],
+            "tick": 3,
+            "hp": 29,
+            "maxHp": 45,
+            "questPoints": 0,
+            "merlinJournal": "not-started",
+            "grailJournal": "not-started",
+            "modal": -1,
+            "dialog": false,
+            "inventorySlots": 8,
+            "inventory": {
+              "28": 1,
+              "590": 1,
+              "995": 20,
+              "1891": 3,
+              "1925": 1,
+              "2309": 1
+            },
+            "equipment": {
+              "3": 1420
+            }
+          },
+          "handoffTick": 1564,
+          "proof": {
+            "seededBankSlots": 0,
+            "seededBackpackSlots": 0,
+            "seededEquipmentSlots": 0,
+            "seededCoins": 0,
+            "funded": [
+              {
+                "target": 249,
+                "coins": 249
+              }
+            ],
+            "pickedUp": {
+              "28": {
+                "x": 2807,
+                "z": 3450
+              },
+              "1925": {
+                "x": 2766,
+                "z": 3441
+              }
+            },
+            "purchases": {
+              "1420": {
+                "shop": "^Flynn$",
+                "stock": 4,
+                "quantity": 1,
+                "coinsSpent": 63
+              },
+              "590": {
+                "shop": "^Arhein$",
+                "stock": 2,
+                "quantity": 1,
+                "coinsSpent": 1
+              },
+              "2309": {
+                "shop": "^Baker$",
+                "stock": 10,
+                "quantity": 1,
+                "coinsSpent": 12
+              },
+              "1891": {
+                "shop": "^Baker$",
+                "stock": 3,
+                "quantity": 3,
+                "coinsSpent": 153
+              }
+            }
+          },
+          "saved": {
+            "journalStage": 0,
+            "componentBits": 0,
+            "questPoints": 0,
+            "liveTile": [
+              2655,
+              3313,
+              0
+            ],
+            "reloadedTile": [
+              2655,
+              3313,
+              0
+            ]
+          },
+          "checkpointSaveSha256": "9547482dbabe8382d9eb1cd8cd2b61e714e77aed5306bdd43b90254690cc4566"
+        }
+      ]
+    },
+    {
+      "candidate": "ae7e140a0f42234191c2188553b899e6fda4057d",
+      "engine": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+      "bun": "1.3.14",
+      "liteBackend": "bun",
+      "tickMs": 400,
+      "campaignSeed": 364184,
+      "candidateChecksums": {
+        "control/tasks/quests/merlins-crystal.ts": "965cee00627715436145a3679167d8b3b563aafa743e7ab86a95081d4d245c9f",
+        "sdk/test/utils/save-generator.ts": "87321376e69297acf5c372b050f9514bfdc434352c9cc127d4beee2fedb81663",
+        "control/tasks/quests/merlins-crystal-supplies.ts": "020edba98853c1f46fd5df05d99485f7a0da42a51f45536c3030b15db1fdc51e",
+        "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+        "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+        "control/tasks/quests/quest-combat.ts": "fbc505269aed24e562a90de9330d58cf317c0c802c44e4199fd89fe372d8a60e",
+        "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+        "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+        "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+      },
+      "suiteChecksums": {
+        "suite.json": "18340f7eba1f848a26b007bb2fa6abb8a55e1de979809b7489b8478c5f1c320b",
+        "adapter.py": "1903e21b65fbd4e956f2d332cc04f69734b6d167410c181e9c96140346497ab0",
+        "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+        "landing-faults.ts": "82f3bd1c1bc9b7d117fe079cb378514e8ad0fa66879fa091cb8bb49cd7bea45e",
+        "mordred-faults.ts": "91eccc435179e7eb95abd8717c450c8486264a45307d2f9ae20d003066943950",
+        "fight-faults.ts": "4d22e55cff6a5cd4659fc26f8b22bc562de1e5a5e47374f2f2f465189980cc5f",
+        "exit-faults.ts": "374649ab90a222484ab43bba3c52be1a9570f8e1147db2e7959743ad4e907e51",
+        "return-board-faults.ts": "5502a19a8d02977747eb0eb7b8425bd550f6d962a007bc70399cce7cbbd52313",
+        "catherby-faults.ts": "070ac09306cb099117ff1690107bccf2e7b32afb8936acbc7136b602e2396ce2",
+        "candle-faults.ts": "0f4923aad87d8f216b6a49fd5a3887783801f2773d4eadc465f29d69fe720f3c",
+        "excalibur-faults.ts": "efec100f0bcc9e4bd37077f4e4ccdd43ec8b58e9e607930c7dac166e4520aa88",
+        "jeweller-faults.ts": "ae538d6be6b7cd278a2e6d6de82930d36823e7d23669795bba065b8256ef8b1a",
+        "thrantax-faults.ts": "a7b26a457afccb7d92367d0d96fb1b94411853260176fc1c5c606f7b74951a57",
+        "crystal-faults.ts": "10423fae6d6850ab01ce11997ced5c145ffaf2aa0e7e86065f016bdadefcbe40",
+        "reward-faults.ts": "8f4ce4fda6faf523905c2653e42b49f7cf35a5e21625f0cd663d506f2bf9a5f9",
+        "start-faults.ts": "d1f9713332a1b45e5eee91d3b2d2a64ef499c9304cc3eb9fbca77f6b948adf9e",
+        "gawain-faults.ts": "46169719ebda4ea8ab83ed1293f97a7850799b437eba4dc4cb1c62c491f2ffcb",
+        "lancelot-faults.ts": "b02f8304a8e860375df6c970c0e2107aa07ccdc5dba9861dfd6753d86380429f",
+        "prepare-bank-faults.ts": "bfcffd135a6517669172e46d8f0c7b9876bc1d22678cb7f86fc74700b4559478",
+        "prepare-prior-task.ts": "708ea538503f1c3cd11a41c1e13123368066ba515af6ae38f0788f4568445100",
+        "runner/main.py": "9b934cd2271232f38a6eb9ac7e569f3b4962b535b2ae438db2a3b9cd5d59d10c",
+        "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+        "runner/local_game.py": "8300bfddbdc101bd980a0d090937f618bacc27b784b8280be6830b635a537d96",
+        "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+        "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+      },
+      "verified": 1,
+      "expectedBlocks": 0,
+      "failures": 0,
+      "incomplete": 0,
+      "gate": "replay",
+      "freshGatePasses": 0,
+      "sourceRun": "merlins-prep-probe-a01",
+      "independentAccounts": 1,
+      "gameRevisions": [
+        289
+      ],
+      "attempts": [
+        {
+          "case": "a01-prepare",
+          "dimensions": {},
+          "scenario": "A01",
+          "seed": 80757117261749,
+          "outcome": "pass",
+          "startedAt": "2026-12-08T21:15:58.512895+00:00",
+          "finishedAt": "2026-12-08T21:16:46.603787+00:00",
+          "elapsedSeconds": 48.091,
+          "scriptExits": [
+            {
+              "script": "merlins-crystal.ts",
+              "log": "task.log",
+              "exit": 75
+            }
+          ],
+          "initialSaveSha256": "1168c141dd6a3aff876f84963da264c3f98ca4a3aad6096b61d9e89a6185003e",
+          "initial": {
+            "tile": [
+              2802,
+              3441,
+              0
+            ],
+            "tick": 3,
+            "hp": 45,
+            "maxHp": 45,
+            "questPoints": 0,
+            "merlinJournal": "not-started",
+            "grailJournal": "not-started",
+            "modal": -1,
+            "dialog": false,
+            "inventorySlots": 0,
+            "inventory": {},
+            "equipment": {}
+          },
+          "final": {
+            "tile": [
+              2807,
+              3441,
+              0
+            ],
+            "tick": 86,
+            "hp": 45,
+            "maxHp": 45,
+            "questPoints": 0,
+            "merlinJournal": "not-started",
+            "grailJournal": "not-started",
+            "modal": -1,
+            "dialog": false,
+            "inventorySlots": 7,
+            "inventory": {
+              "28": 1,
+              "379": 3,
+              "590": 1,
+              "1925": 1,
+              "2309": 1
+            },
+            "equipment": {
+              "0": 1161,
+              "3": 1430,
+              "4": 1123,
+              "5": 1199,
+              "7": 1073
+            }
+          },
+          "reloaded": {
+            "tile": [
+              2807,
+              3441,
+              0
+            ],
+            "tick": 3,
+            "hp": 45,
+            "maxHp": 45,
+            "questPoints": 0,
+            "merlinJournal": "not-started",
+            "grailJournal": "not-started",
+            "modal": -1,
+            "dialog": false,
+            "inventorySlots": 7,
+            "inventory": {
+              "28": 1,
+              "379": 3,
+              "590": 1,
+              "1925": 1,
+              "2309": 1
+            },
+            "equipment": {
+              "0": 1161,
+              "3": 1430,
+              "4": 1123,
+              "5": 1199,
+              "7": 1073
+            }
+          },
+          "handoffTick": 86,
+          "proof": {
+            "loadout": {
+              "supplies": {
+                "2309": 1,
+                "1925": 1,
+                "28": 1,
+                "590": 1
+              },
+              "food": {
+                "379": 3
+              },
+              "equippedMace": 1430
+            },
+            "cutAtTick": 86,
+            "startingFreeSlots": 28,
+            "finalFreeSlots": 21,
+            "bank": {
+              "kind": "check",
+              "name": "merlins-crystal-preparation-bank",
+              "freeSlots": 16,
+              "inventory": [
+                {
+                  "id": 2309,
+                  "carried": 1,
+                  "banked": 0
+                },
+                {
+                  "id": 1925,
+                  "carried": 1,
+                  "banked": 0
+                },
+                {
+                  "id": 28,
+                  "carried": 1,
+                  "banked": 0
+                },
+                {
+                  "id": 590,
+                  "carried": 1,
+                  "banked": 0
+                },
+                {
+                  "id": 1430,
+                  "carried": 1,
+                  "banked": 0
+                },
+                {
+                  "id": 1123,
+                  "carried": 1,
+                  "banked": 0
+                },
+                {
+                  "id": 1073,
+                  "carried": 1,
+                  "banked": 0
+                },
+                {
+                  "id": 1161,
+                  "carried": 1,
+                  "banked": 0
+                },
+                {
+                  "id": 1199,
+                  "carried": 1,
+                  "banked": 0
+                },
+                {
+                  "id": 379,
+                  "carried": 3,
+                  "banked": 9
+                }
+              ]
+            },
+            "deposited": {},
+            "retries": [
+              {
+                "kind": "setback",
+                "name": "merlins-crystal-preparation-bank-retry",
+                "attempt": 1,
+                "tick": 34,
+                "reason": "Error: Could not withdraw Bucket: Timeout waiting for Bucket to be withdrawn"
+              },
+              {
+                "kind": "setback",
+                "name": "merlins-crystal-preparation-bank-retry",
+                "attempt": 2,
+                "tick": 52,
+                "reason": "Error: Could not withdraw Bucket: Timeout waiting for Bucket to be withdrawn"
+              }
+            ],
+            "stimuli": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-preparation-stimulus",
+                "scenario": "A01",
+                "effect": "bucket-acknowledged-without-effect",
+                "before": {
+                  "tick": 19,
+                  "revision": 27,
+                  "player": {
+                    "x": 2807,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": 5292,
+                  "dialog": false,
+                  "rejected": 1,
+                  "questPoints": 0
+                },
+                "bucket": 1925,
+                "carried": 0,
+                "requested": 1
+              },
+              {
+                "kind": "check",
+                "name": "merlins-crystal-preparation-stimulus",
+                "scenario": "A01",
+                "effect": "bucket-rejected",
+                "before": {
+                  "tick": 37,
+                  "revision": 47,
+                  "player": {
+                    "x": 2807,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": 5292,
+                  "dialog": false,
+                  "rejected": 1,
+                  "questPoints": 0
+                },
+                "bucket": 1925,
+                "carried": 0,
+                "requested": 1
+              },
+              {
+                "kind": "check",
+                "name": "merlins-crystal-preparation-stimulus",
+                "scenario": "A01",
+                "effect": "bucket-forwarded",
+                "before": {
+                  "tick": 55,
+                  "revision": 67,
+                  "player": {
+                    "x": 2807,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": 5292,
+                  "dialog": false,
+                  "rejected": 1,
+                  "questPoints": 0
+                },
+                "attempt": 3,
+                "bucket": 1925,
+                "requested": 1,
+                "success": true
+              }
+            ],
+            "tile": [
+              2807,
+              3441,
+              0
+            ]
+          },
+          "saved": {
+            "journalStage": 0,
+            "componentBits": 0,
+            "questPoints": 0,
+            "liveTile": [
+              2807,
+              3441,
+              0
+            ],
+            "reloadedTile": [
+              2807,
+              3441,
+              0
+            ],
+            "preparedLoadout": {
+              "supplies": {
+                "2309": 1,
+                "1925": 1,
+                "28": 1,
+                "590": 1
+              },
+              "food": {
+                "379": 3
+              },
+              "equippedMace": 1430
+            }
+          },
+          "checkpointSaveSha256": "c985c3f80ae20df644d8dccd3ab74ba49d761562609d1b135a7ff7791660b75c"
+        }
+      ]
+    },
+    {
+      "candidate": "ae7e140a0f42234191c2188553b899e6fda4057d",
+      "engine": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+      "bun": "1.3.14",
+      "liteBackend": "bun",
+      "tickMs": 400,
+      "campaignSeed": 364184,
+      "candidateChecksums": {
+        "control/tasks/quests/merlins-crystal.ts": "965cee00627715436145a3679167d8b3b563aafa743e7ab86a95081d4d245c9f",
+        "sdk/test/utils/save-generator.ts": "87321376e69297acf5c372b050f9514bfdc434352c9cc127d4beee2fedb81663",
+        "control/tasks/quests/merlins-crystal-supplies.ts": "020edba98853c1f46fd5df05d99485f7a0da42a51f45536c3030b15db1fdc51e",
+        "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+        "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+        "control/tasks/quests/quest-combat.ts": "fbc505269aed24e562a90de9330d58cf317c0c802c44e4199fd89fe372d8a60e",
+        "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+        "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+        "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+      },
+      "suiteChecksums": {
+        "suite.json": "18340f7eba1f848a26b007bb2fa6abb8a55e1de979809b7489b8478c5f1c320b",
+        "adapter.py": "1903e21b65fbd4e956f2d332cc04f69734b6d167410c181e9c96140346497ab0",
+        "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+        "landing-faults.ts": "82f3bd1c1bc9b7d117fe079cb378514e8ad0fa66879fa091cb8bb49cd7bea45e",
+        "mordred-faults.ts": "91eccc435179e7eb95abd8717c450c8486264a45307d2f9ae20d003066943950",
+        "fight-faults.ts": "4d22e55cff6a5cd4659fc26f8b22bc562de1e5a5e47374f2f2f465189980cc5f",
+        "exit-faults.ts": "374649ab90a222484ab43bba3c52be1a9570f8e1147db2e7959743ad4e907e51",
+        "return-board-faults.ts": "5502a19a8d02977747eb0eb7b8425bd550f6d962a007bc70399cce7cbbd52313",
+        "catherby-faults.ts": "070ac09306cb099117ff1690107bccf2e7b32afb8936acbc7136b602e2396ce2",
+        "candle-faults.ts": "0f4923aad87d8f216b6a49fd5a3887783801f2773d4eadc465f29d69fe720f3c",
+        "excalibur-faults.ts": "efec100f0bcc9e4bd37077f4e4ccdd43ec8b58e9e607930c7dac166e4520aa88",
+        "jeweller-faults.ts": "ae538d6be6b7cd278a2e6d6de82930d36823e7d23669795bba065b8256ef8b1a",
+        "thrantax-faults.ts": "a7b26a457afccb7d92367d0d96fb1b94411853260176fc1c5c606f7b74951a57",
+        "crystal-faults.ts": "10423fae6d6850ab01ce11997ced5c145ffaf2aa0e7e86065f016bdadefcbe40",
+        "reward-faults.ts": "8f4ce4fda6faf523905c2653e42b49f7cf35a5e21625f0cd663d506f2bf9a5f9",
+        "start-faults.ts": "d1f9713332a1b45e5eee91d3b2d2a64ef499c9304cc3eb9fbca77f6b948adf9e",
+        "gawain-faults.ts": "46169719ebda4ea8ab83ed1293f97a7850799b437eba4dc4cb1c62c491f2ffcb",
+        "lancelot-faults.ts": "b02f8304a8e860375df6c970c0e2107aa07ccdc5dba9861dfd6753d86380429f",
+        "prepare-bank-faults.ts": "bfcffd135a6517669172e46d8f0c7b9876bc1d22678cb7f86fc74700b4559478",
+        "prepare-prior-task.ts": "708ea538503f1c3cd11a41c1e13123368066ba515af6ae38f0788f4568445100",
+        "runner/main.py": "9b934cd2271232f38a6eb9ac7e569f3b4962b535b2ae438db2a3b9cd5d59d10c",
+        "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+        "runner/local_game.py": "8300bfddbdc101bd980a0d090937f618bacc27b784b8280be6830b635a537d96",
+        "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+        "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+      },
+      "verified": 1,
+      "expectedBlocks": 0,
+      "failures": 0,
+      "incomplete": 0,
+      "gate": "replay",
+      "freshGatePasses": 0,
+      "sourceRun": "merlins-prep-probe-r02",
+      "independentAccounts": 1,
+      "gameRevisions": [
+        289
+      ],
+      "attempts": [
+        {
+          "case": "r02-prepare",
+          "dimensions": {},
+          "scenario": "R02",
+          "seed": 271450076346150,
+          "outcome": "pass",
+          "startedAt": "2026-12-08T21:15:58.487755+00:00",
+          "finishedAt": "2026-12-08T21:16:33.658003+00:00",
+          "elapsedSeconds": 35.17,
+          "scriptExits": [
+            {
+              "script": "merlins-crystal.ts",
+              "log": "task.log",
+              "exit": 75
+            }
+          ],
+          "initialSaveSha256": "a6f506da383ed21485f6a7e71c52e8281c52326de03ea6170820c534fb00c057",
+          "initial": {
+            "tile": [
+              2802,
+              3441,
+              0
+            ],
+            "tick": 3,
+            "hp": 45,
+            "maxHp": 45,
+            "questPoints": 0,
+            "merlinJournal": "not-started",
+            "grailJournal": "not-started",
+            "modal": -1,
+            "dialog": false,
+            "inventorySlots": 0,
+            "inventory": {},
+            "equipment": {}
+          },
+          "final": {
+            "tile": [
+              2807,
+              3441,
+              0
+            ],
+            "tick": 56,
+            "hp": 45,
+            "maxHp": 45,
+            "questPoints": 0,
+            "merlinJournal": "not-started",
+            "grailJournal": "not-started",
+            "modal": -1,
+            "dialog": false,
+            "inventorySlots": 7,
+            "inventory": {
+              "28": 1,
+              "379": 3,
+              "590": 1,
+              "1925": 1,
+              "2309": 1
+            },
+            "equipment": {
+              "0": 1161,
+              "3": 1430,
+              "4": 1123,
+              "5": 1199,
+              "7": 1073
+            }
+          },
+          "reloaded": {
+            "tile": [
+              2807,
+              3441,
+              0
+            ],
+            "tick": 3,
+            "hp": 45,
+            "maxHp": 45,
+            "questPoints": 0,
+            "merlinJournal": "not-started",
+            "grailJournal": "not-started",
+            "modal": -1,
+            "dialog": false,
+            "inventorySlots": 7,
+            "inventory": {
+              "28": 1,
+              "379": 3,
+              "590": 1,
+              "1925": 1,
+              "2309": 1
+            },
+            "equipment": {
+              "0": 1161,
+              "3": 1430,
+              "4": 1123,
+              "5": 1199,
+              "7": 1073
+            }
+          },
+          "handoffTick": 56,
+          "proof": {
+            "loadout": {
+              "supplies": {
+                "2309": 1,
+                "1925": 1,
+                "28": 1,
+                "590": 1
+              },
+              "food": {
+                "379": 3
+              },
+              "equippedMace": 1430
+            },
+            "cutAtTick": 56,
+            "startingFreeSlots": 28,
+            "finalFreeSlots": 21,
+            "bank": {
+              "kind": "check",
+              "name": "merlins-crystal-preparation-bank",
+              "freeSlots": 16,
+              "inventory": [
+                {
+                  "id": 2309,
+                  "carried": 1,
+                  "banked": 0
+                },
+                {
+                  "id": 1925,
+                  "carried": 1,
+                  "banked": 0
+                },
+                {
+                  "id": 28,
+                  "carried": 1,
+                  "banked": 0
+                },
+                {
+                  "id": 590,
+                  "carried": 1,
+                  "banked": 0
+                },
+                {
+                  "id": 1430,
+                  "carried": 1,
+                  "banked": 0
+                },
+                {
+                  "id": 1123,
+                  "carried": 1,
+                  "banked": 0
+                },
+                {
+                  "id": 1073,
+                  "carried": 1,
+                  "banked": 0
+                },
+                {
+                  "id": 1161,
+                  "carried": 1,
+                  "banked": 0
+                },
+                {
+                  "id": 1199,
+                  "carried": 1,
+                  "banked": 0
+                },
+                {
+                  "id": 379,
+                  "carried": 3,
+                  "banked": 9
+                }
+              ]
+            },
+            "deposited": {},
+            "retries": [],
+            "stimuli": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-preparation-stimulus",
+                "scenario": "R02",
+                "effect": "state-released",
+                "phase": "before-bank",
+                "fromTick": 7,
+                "toTick": 11,
+                "heldFrames": 3,
+                "state": {
+                  "tick": 11,
+                  "revision": 11,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "bucket": 0
+              },
+              {
+                "kind": "check",
+                "name": "merlins-crystal-preparation-stimulus",
+                "scenario": "R02",
+                "effect": "bucket-forwarded",
+                "before": {
+                  "tick": 22,
+                  "revision": 31,
+                  "player": {
+                    "x": 2807,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": 5292,
+                  "dialog": false,
+                  "rejected": 1,
+                  "questPoints": 0
+                },
+                "attempt": 1,
+                "bucket": 1925,
+                "requested": 1,
+                "success": true
+              },
+              {
+                "kind": "check",
+                "name": "merlins-crystal-preparation-stimulus",
+                "scenario": "R02",
+                "effect": "state-released",
+                "phase": "after-bucket-transfer",
+                "fromTick": 23,
+                "toTick": 27,
+                "heldFrames": 3,
+                "state": {
+                  "tick": 27,
+                  "revision": 37,
+                  "player": {
+                    "x": 2807,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": 5292,
+                  "dialog": false,
+                  "rejected": 1,
+                  "questPoints": 0
+                },
+                "bucket": 1
+              }
+            ],
+            "tile": [
+              2807,
+              3441,
+              0
+            ]
+          },
+          "saved": {
+            "journalStage": 0,
+            "componentBits": 0,
+            "questPoints": 0,
+            "liveTile": [
+              2807,
+              3441,
+              0
+            ],
+            "reloadedTile": [
+              2807,
+              3441,
+              0
+            ],
+            "preparedLoadout": {
+              "supplies": {
+                "2309": 1,
+                "1925": 1,
+                "28": 1,
+                "590": 1
+              },
+              "food": {
+                "379": 3
+              },
+              "equippedMace": 1430
+            }
+          },
+          "checkpointSaveSha256": "411d4393c3533dd79ad3ac2b2e889da19902cd9d243182de9eeb3905255664d3"
+        }
+      ]
+    },
+    {
+      "candidate": "ae7e140a0f42234191c2188553b899e6fda4057d",
+      "engine": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+      "bun": "1.3.14",
+      "liteBackend": "bun",
+      "tickMs": 400,
+      "campaignSeed": 364184,
+      "candidateChecksums": {
+        "control/tasks/quests/merlins-crystal.ts": "965cee00627715436145a3679167d8b3b563aafa743e7ab86a95081d4d245c9f",
+        "sdk/test/utils/save-generator.ts": "87321376e69297acf5c372b050f9514bfdc434352c9cc127d4beee2fedb81663",
+        "control/tasks/quests/merlins-crystal-supplies.ts": "020edba98853c1f46fd5df05d99485f7a0da42a51f45536c3030b15db1fdc51e",
+        "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+        "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+        "control/tasks/quests/quest-combat.ts": "fbc505269aed24e562a90de9330d58cf317c0c802c44e4199fd89fe372d8a60e",
+        "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+        "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+        "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+      },
+      "suiteChecksums": {
+        "suite.json": "18340f7eba1f848a26b007bb2fa6abb8a55e1de979809b7489b8478c5f1c320b",
+        "adapter.py": "1903e21b65fbd4e956f2d332cc04f69734b6d167410c181e9c96140346497ab0",
+        "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+        "landing-faults.ts": "82f3bd1c1bc9b7d117fe079cb378514e8ad0fa66879fa091cb8bb49cd7bea45e",
+        "mordred-faults.ts": "91eccc435179e7eb95abd8717c450c8486264a45307d2f9ae20d003066943950",
+        "fight-faults.ts": "4d22e55cff6a5cd4659fc26f8b22bc562de1e5a5e47374f2f2f465189980cc5f",
+        "exit-faults.ts": "374649ab90a222484ab43bba3c52be1a9570f8e1147db2e7959743ad4e907e51",
+        "return-board-faults.ts": "5502a19a8d02977747eb0eb7b8425bd550f6d962a007bc70399cce7cbbd52313",
+        "catherby-faults.ts": "070ac09306cb099117ff1690107bccf2e7b32afb8936acbc7136b602e2396ce2",
+        "candle-faults.ts": "0f4923aad87d8f216b6a49fd5a3887783801f2773d4eadc465f29d69fe720f3c",
+        "excalibur-faults.ts": "efec100f0bcc9e4bd37077f4e4ccdd43ec8b58e9e607930c7dac166e4520aa88",
+        "jeweller-faults.ts": "ae538d6be6b7cd278a2e6d6de82930d36823e7d23669795bba065b8256ef8b1a",
+        "thrantax-faults.ts": "a7b26a457afccb7d92367d0d96fb1b94411853260176fc1c5c606f7b74951a57",
+        "crystal-faults.ts": "10423fae6d6850ab01ce11997ced5c145ffaf2aa0e7e86065f016bdadefcbe40",
+        "reward-faults.ts": "8f4ce4fda6faf523905c2653e42b49f7cf35a5e21625f0cd663d506f2bf9a5f9",
+        "start-faults.ts": "d1f9713332a1b45e5eee91d3b2d2a64ef499c9304cc3eb9fbca77f6b948adf9e",
+        "gawain-faults.ts": "46169719ebda4ea8ab83ed1293f97a7850799b437eba4dc4cb1c62c491f2ffcb",
+        "lancelot-faults.ts": "b02f8304a8e860375df6c970c0e2107aa07ccdc5dba9861dfd6753d86380429f",
+        "prepare-bank-faults.ts": "bfcffd135a6517669172e46d8f0c7b9876bc1d22678cb7f86fc74700b4559478",
+        "prepare-prior-task.ts": "708ea538503f1c3cd11a41c1e13123368066ba515af6ae38f0788f4568445100",
+        "runner/main.py": "9b934cd2271232f38a6eb9ac7e569f3b4962b535b2ae438db2a3b9cd5d59d10c",
+        "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+        "runner/local_game.py": "8300bfddbdc101bd980a0d090937f618bacc27b784b8280be6830b635a537d96",
+        "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+        "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+      },
+      "verified": 0,
+      "expectedBlocks": 0,
+      "failures": 1,
+      "incomplete": 0,
+      "gate": "fail",
+      "freshGatePasses": 0,
+      "sourceRun": "merlins-prep-probe-h02",
+      "independentAccounts": 0,
+      "gameRevisions": [],
+      "attempts": [
+        {
+          "case": "h02-prepare",
+          "dimensions": {},
+          "scenario": "H02",
+          "seed": 45759550728565,
+          "outcome": "fail",
+          "startedAt": "2026-12-08T21:15:58.489070+00:00",
+          "finishedAt": "2026-12-08T21:16:15.958194+00:00",
+          "elapsedSeconds": 17.469,
+          "scriptExits": [
+            {
+              "script": "prepare-prior-task.ts",
+              "log": "prior-task.log",
+              "exit": 1
+            },
+            {
+              "script": "merlins-crystal.ts",
+              "log": "task.log",
+              "exit": 143
+            }
+          ],
+          "initialSaveSha256": "a1d893911b710fe99182333fb497c1cba6d7895ac5604a724785ff86dfbc3069",
+          "initial": {
+            "tile": [
+              2802,
+              3441,
+              0
+            ],
+            "tick": 3,
+            "hp": 45,
+            "maxHp": 45,
+            "questPoints": 0,
+            "merlinJournal": "not-started",
+            "grailJournal": "not-started",
+            "modal": -1,
+            "dialog": false,
+            "inventorySlots": 28,
+            "inventory": {
+              "28": 1,
+              "379": 1,
+              "590": 1,
+              "946": 1,
+              "1511": 1,
+              "1925": 1,
+              "1947": 10,
+              "1965": 11,
+              "2309": 1
+            },
+            "equipment": {}
+          },
+          "error": "The held prior-task result did not settle after quest dispatch",
+          "observations": {
+            "task.log": [
+              {
+                "kind": "phase",
+                "name": "merlins-crystal-preparation"
+              }
+            ],
+            "prior-connection": [
+              "[BotSDK] Pre-empted by another controller - disabling auto-reconnect",
+              "[Runner] Bot client disconnected - aborting script"
+            ],
+            "prior-task.log": [
+              {
+                "kind": "check",
+                "name": "merlins-crystal-preparation-prior-held",
+                "scenario": "H02",
+                "before": {
+                  "tick": 7,
+                  "revision": 7,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "menu": {
+                  "tick": 9,
+                  "revision": 10,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "options": [
+                  "Make X",
+                  "Make 10",
+                  "Make 5",
+                  "\\n\\n\\n\\n15 Arrow Shafts",
+                  "Make X",
+                  "Make 10",
+                  "Make 5",
+                  "\\n\\n\\n\\nShort Bow",
+                  "Make X",
+                  "Make 10",
+                  "Make 5",
+                  "\\n\\n\\n\\nLong Bow"
+                ],
+                "action": "useItemOnItem",
+                "dispatchSuccessful": true,
+                "pack": 28
+              },
+              {
+                "kind": "check",
+                "name": "merlins-crystal-preparation-prior-stopped",
+                "state": {
+                  "tick": 9,
+                  "revision": 10,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "cancelled": true
+              },
+              {
+                "kind": "check",
+                "name": "merlins-crystal-preparation-prior-delivered",
+                "state": {
+                  "tick": 12,
+                  "revision": 13,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "priorAborted": true,
+                "dispatchSuccessful": true
+              },
+              {
+                "kind": "action",
+                "name": "useItemOnItem",
+                "parameters": {
+                  "sourceSlot": 0,
+                  "targetSlot": 1
+                },
+                "item": {
+                  "id": 946,
+                  "name": "Knife",
+                  "count": 1
+                },
+                "before": {
+                  "tick": 7,
+                  "revision": 7,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "elapsedMs": 18,
+                "after": {
+                  "tick": 7,
+                  "revision": 7,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "outcome": "dispatched",
+                "resultPhase": "dispatch",
+                "message": "Using slot 0 on 1"
+              },
+              {
+                "kind": "action",
+                "name": "clickDialogOption",
+                "parameters": {
+                  "optionIndex": 4
+                },
+                "option": "\\n\\n\\n\\n15 Arrow Shafts",
+                "before": {
+                  "tick": 12,
+                  "revision": 13,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "elapsedMs": 0,
+                "after": {
+                  "tick": 12,
+                  "revision": 13,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "outcome": "failed"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "candidate": "981d6be3133ca3e0627e04e7a99fc4bd1f141e46",
+      "engine": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+      "bun": "1.3.14",
+      "liteBackend": "bun",
+      "tickMs": 400,
+      "campaignSeed": 364184,
+      "candidateChecksums": {
+        "control/tasks/quests/merlins-crystal.ts": "965cee00627715436145a3679167d8b3b563aafa743e7ab86a95081d4d245c9f",
+        "sdk/test/utils/save-generator.ts": "87321376e69297acf5c372b050f9514bfdc434352c9cc127d4beee2fedb81663",
+        "control/tasks/quests/merlins-crystal-supplies.ts": "311bc1de62378bffa2c8a27e9cc6ccb16df56b6b37b484c33be461c5bd4cb5b3",
+        "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+        "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+        "control/tasks/quests/quest-combat.ts": "fbc505269aed24e562a90de9330d58cf317c0c802c44e4199fd89fe372d8a60e",
+        "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+        "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+        "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+      },
+      "suiteChecksums": {
+        "suite.json": "18340f7eba1f848a26b007bb2fa6abb8a55e1de979809b7489b8478c5f1c320b",
+        "adapter.py": "c11855ed35e911c6e867b718564ad6d0327ac12d79879db445f06acbb339f5c1",
+        "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+        "landing-faults.ts": "82f3bd1c1bc9b7d117fe079cb378514e8ad0fa66879fa091cb8bb49cd7bea45e",
+        "mordred-faults.ts": "91eccc435179e7eb95abd8717c450c8486264a45307d2f9ae20d003066943950",
+        "fight-faults.ts": "4d22e55cff6a5cd4659fc26f8b22bc562de1e5a5e47374f2f2f465189980cc5f",
+        "exit-faults.ts": "374649ab90a222484ab43bba3c52be1a9570f8e1147db2e7959743ad4e907e51",
+        "return-board-faults.ts": "5502a19a8d02977747eb0eb7b8425bd550f6d962a007bc70399cce7cbbd52313",
+        "catherby-faults.ts": "070ac09306cb099117ff1690107bccf2e7b32afb8936acbc7136b602e2396ce2",
+        "candle-faults.ts": "0f4923aad87d8f216b6a49fd5a3887783801f2773d4eadc465f29d69fe720f3c",
+        "excalibur-faults.ts": "efec100f0bcc9e4bd37077f4e4ccdd43ec8b58e9e607930c7dac166e4520aa88",
+        "jeweller-faults.ts": "ae538d6be6b7cd278a2e6d6de82930d36823e7d23669795bba065b8256ef8b1a",
+        "thrantax-faults.ts": "a7b26a457afccb7d92367d0d96fb1b94411853260176fc1c5c606f7b74951a57",
+        "crystal-faults.ts": "10423fae6d6850ab01ce11997ced5c145ffaf2aa0e7e86065f016bdadefcbe40",
+        "reward-faults.ts": "8f4ce4fda6faf523905c2653e42b49f7cf35a5e21625f0cd663d506f2bf9a5f9",
+        "start-faults.ts": "d1f9713332a1b45e5eee91d3b2d2a64ef499c9304cc3eb9fbca77f6b948adf9e",
+        "gawain-faults.ts": "46169719ebda4ea8ab83ed1293f97a7850799b437eba4dc4cb1c62c491f2ffcb",
+        "lancelot-faults.ts": "b02f8304a8e860375df6c970c0e2107aa07ccdc5dba9861dfd6753d86380429f",
+        "prepare-bank-faults.ts": "bfcffd135a6517669172e46d8f0c7b9876bc1d22678cb7f86fc74700b4559478",
+        "prepare-prior-task.ts": "75bd4e4e43262996baeb1f60847764b37f0907b4b167c2425637e98e54999101",
+        "runner/main.py": "9b934cd2271232f38a6eb9ac7e569f3b4962b535b2ae438db2a3b9cd5d59d10c",
+        "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+        "runner/local_game.py": "8300bfddbdc101bd980a0d090937f618bacc27b784b8280be6830b635a537d96",
+        "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+        "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+      },
+      "verified": 1,
+      "expectedBlocks": 0,
+      "failures": 0,
+      "incomplete": 0,
+      "gate": "replay",
+      "freshGatePasses": 0,
+      "sourceRun": "merlins-prep-probe-h02-fixed",
+      "independentAccounts": 1,
+      "gameRevisions": [
+        289
+      ],
+      "attempts": [
+        {
+          "case": "h02-prepare",
+          "dimensions": {},
+          "scenario": "H02",
+          "seed": 45759550728565,
+          "outcome": "pass",
+          "startedAt": "2026-12-08T21:18:24.608298+00:00",
+          "finishedAt": "2026-12-08T21:18:51.763997+00:00",
+          "elapsedSeconds": 27.156,
+          "scriptExits": [
+            {
+              "script": "prepare-prior-task.ts",
+              "log": "prior-task.log",
+              "exit": 0
+            },
+            {
+              "script": "merlins-crystal.ts",
+              "log": "task.log",
+              "exit": 75
+            }
+          ],
+          "initialSaveSha256": "962cf47f582dd38f31b981dbb701d3402257bbe747e545e9bee2013089f50556",
+          "initial": {
+            "tile": [
+              2802,
+              3441,
+              0
+            ],
+            "tick": 3,
+            "hp": 45,
+            "maxHp": 45,
+            "questPoints": 0,
+            "merlinJournal": "not-started",
+            "grailJournal": "not-started",
+            "modal": -1,
+            "dialog": false,
+            "inventorySlots": 28,
+            "inventory": {
+              "28": 1,
+              "379": 1,
+              "590": 1,
+              "946": 1,
+              "1511": 1,
+              "1925": 1,
+              "1947": 10,
+              "1965": 11,
+              "2309": 1
+            },
+            "equipment": {}
+          },
+          "final": {
+            "tile": [
+              2807,
+              3441,
+              0
+            ],
+            "tick": 41,
+            "hp": 45,
+            "maxHp": 45,
+            "questPoints": 0,
+            "merlinJournal": "not-started",
+            "grailJournal": "not-started",
+            "modal": -1,
+            "dialog": false,
+            "inventorySlots": 27,
+            "inventory": {
+              "28": 1,
+              "379": 3,
+              "590": 1,
+              "946": 1,
+              "1511": 1,
+              "1925": 1,
+              "1947": 10,
+              "1965": 8,
+              "2309": 1
+            },
+            "equipment": {
+              "3": 1430
+            }
+          },
+          "reloaded": {
+            "tile": [
+              2807,
+              3441,
+              0
+            ],
+            "tick": 3,
+            "hp": 45,
+            "maxHp": 45,
+            "questPoints": 0,
+            "merlinJournal": "not-started",
+            "grailJournal": "not-started",
+            "modal": -1,
+            "dialog": false,
+            "inventorySlots": 27,
+            "inventory": {
+              "28": 1,
+              "379": 3,
+              "590": 1,
+              "946": 1,
+              "1511": 1,
+              "1925": 1,
+              "1947": 10,
+              "1965": 8,
+              "2309": 1
+            },
+            "equipment": {
+              "3": 1430
+            }
+          },
+          "handoffTick": 41,
+          "proof": {
+            "loadout": {
+              "supplies": {
+                "2309": 1,
+                "1925": 1,
+                "28": 1,
+                "590": 1
+              },
+              "food": {
+                "379": 3
+              },
+              "equippedMace": 1430
+            },
+            "cutAtTick": 41,
+            "startingFreeSlots": 0,
+            "finalFreeSlots": 1,
+            "bank": {
+              "kind": "check",
+              "name": "merlins-crystal-preparation-bank",
+              "freeSlots": 0,
+              "inventory": [
+                {
+                  "id": 946,
+                  "carried": 1,
+                  "banked": 0
+                },
+                {
+                  "id": 1511,
+                  "carried": 1,
+                  "banked": 0
+                },
+                {
+                  "id": 2309,
+                  "carried": 1,
+                  "banked": 1
+                },
+                {
+                  "id": 590,
+                  "carried": 1,
+                  "banked": 1
+                },
+                {
+                  "id": 28,
+                  "carried": 1,
+                  "banked": 1
+                },
+                {
+                  "id": 1925,
+                  "carried": 1,
+                  "banked": 1
+                },
+                {
+                  "id": 379,
+                  "carried": 3,
+                  "banked": 10
+                },
+                {
+                  "id": 1947,
+                  "carried": 10,
+                  "banked": 0
+                },
+                {
+                  "id": 1965,
+                  "carried": 8,
+                  "banked": 3
+                },
+                {
+                  "id": 1430,
+                  "carried": 1,
+                  "banked": 0
+                }
+              ]
+            },
+            "deposited": {
+              "1965": 3
+            },
+            "retries": [],
+            "stimuli": [],
+            "tile": [
+              2807,
+              3441,
+              0
+            ],
+            "priorTask": {
+              "events": [
+                {
+                  "kind": "check",
+                  "name": "merlins-crystal-preparation-prior-held",
+                  "scenario": "H02",
+                  "before": {
+                    "tick": 7,
+                    "revision": 7,
+                    "player": {
+                      "x": 2802,
+                      "z": 3441,
+                      "plane": 0,
+                      "hp": 45,
+                      "inCombat": false
+                    },
+                    "modal": -1,
+                    "dialog": false,
+                    "rejected": 0,
+                    "questPoints": 0
+                  },
+                  "menu": {
+                    "tick": 9,
+                    "revision": 10,
+                    "player": {
+                      "x": 2802,
+                      "z": 3441,
+                      "plane": 0,
+                      "hp": 45,
+                      "inCombat": false
+                    },
+                    "modal": -1,
+                    "dialog": true,
+                    "rejected": 0,
+                    "questPoints": 0
+                  },
+                  "options": [
+                    "Make X",
+                    "Make 10",
+                    "Make 5",
+                    "\\n\\n\\n\\n15 Arrow Shafts",
+                    "Make X",
+                    "Make 10",
+                    "Make 5",
+                    "\\n\\n\\n\\nShort Bow",
+                    "Make X",
+                    "Make 10",
+                    "Make 5",
+                    "\\n\\n\\n\\nLong Bow"
+                  ],
+                  "action": "useItemOnItem",
+                  "dispatchSuccessful": true,
+                  "pack": 28
+                },
+                {
+                  "kind": "check",
+                  "name": "merlins-crystal-preparation-prior-stopped",
+                  "state": {
+                    "tick": 9,
+                    "revision": 10,
+                    "player": {
+                      "x": 2802,
+                      "z": 3441,
+                      "plane": 0,
+                      "hp": 45,
+                      "inCombat": false
+                    },
+                    "modal": -1,
+                    "dialog": true,
+                    "rejected": 0,
+                    "questPoints": 0
+                  },
+                  "cancelled": true
+                },
+                {
+                  "kind": "check",
+                  "name": "merlins-crystal-preparation-prior-delivered",
+                  "state": {
+                    "tick": 13,
+                    "revision": 14,
+                    "player": {
+                      "x": 2802,
+                      "z": 3441,
+                      "plane": 0,
+                      "hp": 45,
+                      "inCombat": false
+                    },
+                    "modal": -1,
+                    "dialog": true,
+                    "rejected": 0,
+                    "questPoints": 0
+                  },
+                  "releaseTick": 26,
+                  "priorConnected": false,
+                  "priorAborted": true,
+                  "dispatchSuccessful": true
+                }
+              ],
+              "closedMenu": {
+                "kind": "action",
+                "name": "closeModal",
+                "parameters": {},
+                "before": {
+                  "tick": 14,
+                  "revision": 15,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "elapsedMs": 15,
+                "after": {
+                  "tick": 14,
+                  "revision": 15,
+                  "player": {
+                    "x": 2802,
+                    "z": 3441,
+                    "plane": 0,
+                    "hp": 45,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 0,
+                  "questPoints": 0
+                },
+                "outcome": "dispatched",
+                "resultPhase": "dispatch",
+                "message": "Closed modal"
+              },
+              "exit": 0,
+              "actionTrace": [
+                {
+                  "kind": "check",
+                  "name": "merlins-crystal-preparation-prior-held",
+                  "scenario": "H02",
+                  "before": {
+                    "tick": 7,
+                    "revision": 7,
+                    "player": {
+                      "x": 2802,
+                      "z": 3441,
+                      "plane": 0,
+                      "hp": 45,
+                      "inCombat": false
+                    },
+                    "modal": -1,
+                    "dialog": false,
+                    "rejected": 0,
+                    "questPoints": 0
+                  },
+                  "menu": {
+                    "tick": 9,
+                    "revision": 10,
+                    "player": {
+                      "x": 2802,
+                      "z": 3441,
+                      "plane": 0,
+                      "hp": 45,
+                      "inCombat": false
+                    },
+                    "modal": -1,
+                    "dialog": true,
+                    "rejected": 0,
+                    "questPoints": 0
+                  },
+                  "options": [
+                    "Make X",
+                    "Make 10",
+                    "Make 5",
+                    "\\n\\n\\n\\n15 Arrow Shafts",
+                    "Make X",
+                    "Make 10",
+                    "Make 5",
+                    "\\n\\n\\n\\nShort Bow",
+                    "Make X",
+                    "Make 10",
+                    "Make 5",
+                    "\\n\\n\\n\\nLong Bow"
+                  ],
+                  "action": "useItemOnItem",
+                  "dispatchSuccessful": true,
+                  "pack": 28
+                },
+                {
+                  "kind": "check",
+                  "name": "merlins-crystal-preparation-prior-stopped",
+                  "state": {
+                    "tick": 9,
+                    "revision": 10,
+                    "player": {
+                      "x": 2802,
+                      "z": 3441,
+                      "plane": 0,
+                      "hp": 45,
+                      "inCombat": false
+                    },
+                    "modal": -1,
+                    "dialog": true,
+                    "rejected": 0,
+                    "questPoints": 0
+                  },
+                  "cancelled": true
+                },
+                {
+                  "kind": "check",
+                  "name": "merlins-crystal-preparation-prior-delivered",
+                  "state": {
+                    "tick": 13,
+                    "revision": 14,
+                    "player": {
+                      "x": 2802,
+                      "z": 3441,
+                      "plane": 0,
+                      "hp": 45,
+                      "inCombat": false
+                    },
+                    "modal": -1,
+                    "dialog": true,
+                    "rejected": 0,
+                    "questPoints": 0
+                  },
+                  "releaseTick": 26,
+                  "priorConnected": false,
+                  "priorAborted": true,
+                  "dispatchSuccessful": true
+                },
+                {
+                  "kind": "action",
+                  "name": "useItemOnItem",
+                  "parameters": {
+                    "sourceSlot": 0,
+                    "targetSlot": 1
+                  },
+                  "item": {
+                    "id": 946,
+                    "name": "Knife",
+                    "count": 1
+                  },
+                  "before": {
+                    "tick": 7,
+                    "revision": 7,
+                    "player": {
+                      "x": 2802,
+                      "z": 3441,
+                      "plane": 0,
+                      "hp": 45,
+                      "inCombat": false
+                    },
+                    "modal": -1,
+                    "dialog": false,
+                    "rejected": 0,
+                    "questPoints": 0
+                  },
+                  "elapsedMs": 11,
+                  "after": {
+                    "tick": 7,
+                    "revision": 7,
+                    "player": {
+                      "x": 2802,
+                      "z": 3441,
+                      "plane": 0,
+                      "hp": 45,
+                      "inCombat": false
+                    },
+                    "modal": -1,
+                    "dialog": false,
+                    "rejected": 0,
+                    "questPoints": 0
+                  },
+                  "outcome": "dispatched",
+                  "resultPhase": "dispatch",
+                  "message": "Using slot 0 on 1"
+                },
+                {
+                  "kind": "action",
+                  "name": "clickDialogOption",
+                  "parameters": {
+                    "optionIndex": 4
+                  },
+                  "option": "\\n\\n\\n\\n15 Arrow Shafts",
+                  "before": {
+                    "tick": 13,
+                    "revision": 14,
+                    "player": {
+                      "x": 2802,
+                      "z": 3441,
+                      "plane": 0,
+                      "hp": 45,
+                      "inCombat": false
+                    },
+                    "modal": -1,
+                    "dialog": true,
+                    "rejected": 0,
+                    "questPoints": 0
+                  },
+                  "elapsedMs": 0,
+                  "after": {
+                    "tick": 13,
+                    "revision": 14,
+                    "player": {
+                      "x": 2802,
+                      "z": 3441,
+                      "plane": 0,
+                      "hp": 45,
+                      "inCombat": false
+                    },
+                    "modal": -1,
+                    "dialog": true,
+                    "rejected": 0,
+                    "questPoints": 0
+                  },
+                  "outcome": "failed"
+                }
+              ]
+            }
+          },
+          "saved": {
+            "journalStage": 0,
+            "componentBits": 0,
+            "questPoints": 0,
+            "liveTile": [
+              2807,
+              3441,
+              0
+            ],
+            "reloadedTile": [
+              2807,
+              3441,
+              0
+            ],
+            "preparedLoadout": {
+              "supplies": {
+                "2309": 1,
+                "1925": 1,
+                "28": 1,
+                "590": 1
+              },
+              "food": {
+                "379": 3
+              },
+              "equippedMace": 1430
+            }
+          },
+          "checkpointSaveSha256": "0721d1102b24e9614b5b432e95fce2e9e37db3f0f0a174753ca17352f35a05b0"
+        }
+      ]
+    }
+  ],
+  "historicalReplays": "https://github.com/notdiogenes/rs-sdk/blob/d6ee92cfda88ede1ff2fb41f247536cdb071fc8f/control/bench/projects/merlins-crystal/preparation-replays.json",
+  "verification": {
+    "questUnitTests": {
+      "passed": 168,
+      "failed": 0
+    },
+    "benchUnitTests": {
+      "passed": 7,
+      "skipped": 2,
+      "failed": 0
+    },
+    "rootTypecheck": {
+      "baselineRevision": "0196f6343573f90b87b7ce259ecc27fa97fa19d2",
+      "baselineErrors": 21,
+      "candidateErrors": 21,
+      "newDiagnosticsIgnoringLineNumbers": [],
+      "diagnostics": [
+        "control/tasks/quests/merlins-crystal.ts: error TS2556: A spread argument must either have a tuple type or be passed to a rest parameter.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2556: A spread argument must either have a tuple type or be passed to a rest parameter.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2345: Argument of type 'readonly [2778, 3401] | readonly [2779, 3400] | undefined' is not assignable to parameter of type 'readonly [number, number]'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2345: Argument of type 'readonly [2778, 3401] | readonly [2779, 3400] | undefined' is not assignable to parameter of type 'readonly [number, number]'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'approach' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'approach' is possibly 'undefined'."
+      ]
+    }
+  }
+}

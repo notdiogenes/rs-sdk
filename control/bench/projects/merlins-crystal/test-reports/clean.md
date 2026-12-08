@@ -58,6 +58,8 @@ These fixtures exercise the observed checkpoint or restart from a seeded save wi
 | `lancelot` | `clean-alternate` | Pass | Started at `(2759, 3515, 0)`. The staircase landed at `(2750, 3513, 1)` before one Talk-to and the complete briefing. | Journal 3 at `(2758, 3515, 1)` | 40.813 s | `8db5862` · `245388950145827` | [Run record](../lancelot-runs.json#L1600) |
 | `board-outbound` | `clean-alternate` | Pass | Hide-in dispatched from `(2801, 3441, 0)` at tick 15. The controller stopped inside at tick 22. | Journal 3 at `(2778, 9839, 0)` | 22.852 s | `de51959` · `258442333363639` | [Run record](../board-outbound-runs.json#L3230) |
 | `board-outbound` | `clean-mapped` | Pass | Hide-in dispatched from `(2802, 3441, 0)` at tick 13. The controller stopped inside at tick 21. | Journal 3 at `(2778, 9839, 0)` | 22.008 s | `de51959` · `210236385361974` | [Run record](../board-outbound-runs.json#L5476) |
+| `prepare` | `clean-bank-only` | Pass | The controller drew the four supplies and three lobsters from the bank, then equipped adamant mace 1430. | Journal 0 at `(2807, 3441, 0)` | 35.805 s | `3768ddb` · `6207396252099` | [Run record](../prepare-runs.json#L70) |
+| `prepare` | `clean-production-pack` | Pass | The controller banked 3 × cabbage (1965) to fit the food and mace, and preserved the carried quest items. | Journal 0 at `(2807, 3441, 0)` | 24.788 s | `3768ddb` · `229640360882507` | [Run record](../prepare-runs.json#L1079) |
 
 ## Earlier attempts and replays
 
