@@ -25,6 +25,15 @@ const seekExcalibur = /^i seek the sword excalibur\.$/i;
 const ladyTestDirections = /travel to port sarim.*upstairs room of the jeweller/i;
 const ladyTestFinished = /that seems easy enough/i;
 const ladyTestPages = /good day to you|i seek the sword excalibur|artefact in my possession|not an artefact to be given away|one who is worthy and good|how am i meant to prove|i shall set a test for you/i;
+const jewellerLadder = [3013, 3244] as const;
+const jewellerLanding = [3013, 3245] as const;
+const jewellerApproaches = [[3014, 3244], jewellerLanding] as const;
+const jewellerRefusal = /am here for excalibur|don't think you are worthy enough|come back when you are a better person/i;
+const jewellerLastPage = /come back when you are a better person/i;
+const jewellerTransitions = {
+    up: { id: 60, option: 'Climb-up', plane: 0, targetPlane: 1, approaches: jewellerApproaches },
+    down: { id: 1746, option: 'Climb-down', plane: 1, targetPlane: 0, approaches: [jewellerLanding] },
+} as const;
 const keepLanding = [2778, 3401] as const;
 const returnCrateTile = [2779, 3401] as const;
 const returnCrateId = 64;
@@ -699,6 +708,110 @@ async function requestExcalibur(ctx: QuestContext) {
     throw new Error("The Lady of the Lake's test dialogue did not finish.");
 }
 
+function insideJeweller(state: BotWorldState | null | undefined, plane?: number) {
+    const player = state?.player;
+    return !!player && (plane === undefined ? player.level <= 1 : player.level === plane) &&
+        player.worldX >= 3013 && player.worldX <= 3015 && player.worldZ >= 3244 && player.worldZ <= 3248;
+}
+
+function upstairsLady(state: BotWorldState) {
+    return insideJeweller(state, 1) && state.nearbyNpcs.find(npc => npc.id === ladyId &&
+        Math.max(Math.abs((npc.tileX ?? npc.x) - 3012), Math.abs((npc.tileZ ?? npc.z) - 3248)) <= 2);
+}
+
+async function crossJewellerLadder(ctx: QuestContext, direction: 'up' | 'down') {
+    const { sdk } = ctx;
+    const hop = jewellerTransitions[direction];
+    const landed = (state: BotWorldState | null | undefined) => atTile(state, jewellerLanding, hop.targetPlane);
+    for (let attempt = 1; attempt <= 4; attempt++) {
+        const before = await sdk.waitForTicks(1);
+        if (landed(before)) return before;
+        if (!insideJeweller(before, hop.plane) || before.player?.isDead) {
+            throw new Error("The jeweller's ladder must be approached from inside the shop.");
+        }
+        const approach = hop.approaches[(attempt - 1) % hop.approaches.length] ?? jewellerLanding;
+        try {
+            if (!atTile(before, approach, hop.plane)) {
+                const movement = await sdk.sendWalk(approach[0], approach[1]);
+                if (!movement.success) throw new Error(movement.message);
+                await sdk.waitForCondition(next => atTile(next, approach, hop.plane), 4_000, { expectedTimeout: true });
+            }
+            const ladder = await toolkitLoc(ctx, ...jewellerLadder, [hop.id]);
+            const option = ladder.optionsWithIndex.find(entry => entry.text.toLowerCase() === hop.option.toLowerCase());
+            const ready = sdk.getState();
+            if (ready && landed(ready)) return ready;
+            if (!option || !atTile(ready, approach, hop.plane) || ready?.player?.isDead) {
+                throw new Error("The mapped ladder option is unavailable from this tile.");
+            }
+            const climbed = await sdk.sendInteractLoc(ladder.x, ladder.z, ladder.id, option.opIndex);
+            if (!climbed.success) throw new Error(climbed.message);
+            return await sdk.waitForCondition(landed, 5_000, { expectedTimeout: true });
+        } catch (error) {
+            throwIfExecutionAborted();
+            const fresh = await sdk.waitForTicks(1);
+            if (landed(fresh)) return fresh;
+            if (attempt === 4 || !insideJeweller(fresh, hop.plane) || fresh.player?.isDead) throw error;
+            auditEvent('setback', 'merlins-crystal-jeweller-ladder-retry', {
+                attempt, direction, message: String(error), state: auditState(fresh),
+            });
+        }
+    }
+    throw new Error("The jeweller's ladder did not reach the expected floor.");
+}
+
+async function finishJewellerRefusal(ctx: QuestContext, state: BotWorldState) {
+    const { sdk } = ctx;
+    for (let attempt = 1; attempt <= 12; attempt++) {
+        const page = state.dialog;
+        if (page.isWaiting) {
+            state = await sdk.waitForTicks(1);
+            continue;
+        }
+        if (!page.isOpen && state.modalInterface === -1) return state;
+        const text = questDialogueText(state).replace(/\s+/g, ' ');
+        if (!jewellerRefusal.test(text)) throw new Error("An unexpected dialogue blocked the jeweller's ladder stage.");
+        const clicked = await sdk.clickDialogByText(candleContinue);
+        try {
+            if (!clicked.success) throw new Error(clicked.message);
+            state = await sdk.waitForCondition(next => !next.dialog.isWaiting && (next.dialog.isOpen
+                ? next.dialog.pageId !== page.pageId : jewellerLastPage.test(text)), 4_000, { expectedTimeout: true });
+        } catch (error) {
+            throwIfExecutionAborted();
+            if (attempt === 12) throw error;
+            auditEvent('setback', 'merlins-crystal-jeweller-dialogue-retry', {
+                attempt, reason: clicked.reason, message: String(error), state: auditState(state),
+            });
+            state = await sdk.waitForTicks(1);
+        }
+    }
+    throw new Error("The upstairs conversation did not close.");
+}
+
+async function climbJeweller(ctx: QuestContext) {
+    const { sdk } = ctx;
+    questPhase('merlins-crystal-climb-jeweller', "Climbing the Port Sarim jeweller's ladder");
+    let state = await sdk.waitForTicks(1);
+    if (insideJeweller(state, 1) && (!atTile(state, jewellerLanding, 1) || !upstairsLady(state))) {
+        state = await crossJewellerLadder(ctx, 'down');
+        auditEvent('check', 'merlins-crystal-jeweller-resumed-from-ground', { state: auditState(state) });
+    }
+    const climbed = !atTile(state, jewellerLanding, 1);
+    if (climbed) {
+        state = await crossJewellerLadder(ctx, 'up');
+        auditEvent('check', 'merlins-crystal-jeweller-upstairs', { state: auditState(state) });
+    }
+    const observed = await sdk.waitForCondition(next => atTile(next, jewellerLanding, 1) && !!upstairsLady(next) &&
+        (!climbed || next.dialog.isOpen && jewellerRefusal.test(questDialogueText(next))), 6_000, { expectedTimeout: true });
+    const ready = await finishJewellerRefusal(ctx, observed);
+    const lady = upstairsLady(ready);
+    if (!lady || !atTile(ready, jewellerLanding, 1)) throw new Error("The Lady was no longer visible on the upstairs landing.");
+    auditEvent('check', 'merlins-crystal-jeweller-lady-observed', {
+        npcId: lady.id, npcIndex: lady.index, npcTile: [lady.tileX ?? lady.x, lady.tileZ ?? lady.z, 1],
+        observedDialogue: observed.dialog.isOpen, state: auditState(ready),
+    });
+    return ready;
+}
+
 const run = await runScript(async ctx => {
     const { bot, sdk } = ctx;
     await sdk.waitForReady();
@@ -743,6 +856,10 @@ const run = await runScript(async ctx => {
     }
     const position = sdk.getState();
     if (current === 4) {
+        if (route === 'climb-jeweller' || !route && insideJeweller(position)) {
+            const upstairs = await climbJeweller(ctx);
+            handoff(upstairs, 'climb-jeweller', current, { ladderId: jewellerTransitions.up.id, npcId: ladyId });
+        }
         if (route === 'request-excalibur' || !route && nearLadyLake(position, 12)) {
             const test = await requestExcalibur(ctx);
             if (!test) return;
@@ -768,7 +885,7 @@ const run = await runScript(async ctx => {
             handoff(requested, 'request-candle', current, { npcId: candleMakerId, waxRequest: true });
         }
     }
-    throw new Error("Merlin's Crystal is implemented through the Keep exit, black candle request, and the Lady's test.");
+    throw new Error("Merlin's Crystal is implemented through the Keep exit, black candle request, and jeweller's ladder.");
 }, { printState: false, timeout: 20 * 60_000 });
 
 if (!run.success) {

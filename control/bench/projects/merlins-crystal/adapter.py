@@ -106,6 +106,20 @@ EXCALIBUR_STIMULI = {
     "R01": ["test-closed-before-acknowledgment"],
     "R02": ["state-released", "state-released"],
 }
+JEWELLER_LADDER = (3013, 3244)
+JEWELLER_UPSTAIRS = (3013, 3245, 1)
+JEWELLER_GROUND = (3013, 3245, 0)
+JEWELLER_PRIMARY_APPROACH = (3014, 3244, 0)
+JEWELLER_SECONDARY_APPROACH = JEWELLER_GROUND
+JEWELLER_STIMULI = {
+    "N01": ["climb-rejected"],
+    "N02": ["climb-acknowledged-without-effect"],
+    "T01": ["ladder-hidden"],
+    "D01": ["stale-upstairs-continue"],
+    "A01": ["continue-acknowledged-without-effect", "continue-rejected"],
+    "R01": ["upstairs-before-acknowledgment"],
+    "R02": ["state-released", "state-released"],
+}
 MORDRED_BLOCK = "merlins-crystal-combat-loadout"
 MORGAN_ASK = "Tell me how to untrap Merlin and I might."
 MORGAN_DONE = "OK I will go do all that."
@@ -808,6 +822,83 @@ def verify_excalibur_request(events, initial, live, initial_bits, fault, ownersh
     return proof
 
 
+def verify_jeweller_climb(events, initial, live, initial_bits, fault):
+    handoffs = [e for e in events if e["name"] == "merlins-crystal-handoff"]
+    require([e["step"] for e in handoffs] == ["climb-jeweller"], "Expected exactly the jeweller ladder handoff")
+    require(audit_tile(handoffs[0]["evidence"]["state"]) == tile(live) == JEWELLER_UPSTAIRS,
+            "The controller and live state must show the exact upstairs landing")
+    require(not live["dialog"]["isOpen"] and live["modalInterface"] == -1, "The Lady's upstairs dialogue remains open")
+    require(not live["player"]["isDead"] and live["player"]["lifeId"] == initial["player"]["lifeId"] and
+            live["questPoints"] == initial["questPoints"], "The ladder changed player life or quest points")
+    for field in ("inventory", "equipment"):
+        require(item_counts(live[field]) == item_counts(initial[field]), f"The ladder changed {field}")
+
+    actions = [e for e in events if e["kind"] == "action" and e.get("outcome") == "dispatched"]
+    require(not any(e["name"] in ("interactNpc", "talkToNpc", "useItemOnNpc", "pickupItem", "shopBuy")
+                    for e in actions), "The ladder stage performed an NPC or item action")
+    climbs = [e for e in actions if e["name"] == "interactLoc"]
+    ops = [(e["parameters"]["locId"], e["parameters"]["x"], e["parameters"]["z"],
+            e["parameters"]["optionIndex"], audit_tile(e["before"])) for e in climbs]
+    resumed = tile(initial)[2] == 1
+    require(len(ops) == (2 if resumed else 1), "Unexpected number of jeweller ladder interactions")
+    require(ops[-1][:4] == (60, *JEWELLER_LADDER, 1) and
+            ops[-1][4] in (JEWELLER_PRIMARY_APPROACH, JEWELLER_SECONDARY_APPROACH),
+            "The controller did not use Climb-up on the mapped ground ladder")
+    if resumed:
+        require(ops[0] == (1746, *JEWELLER_LADDER, 1, JEWELLER_UPSTAIRS), "The upstairs restart used the wrong descent")
+    recoveries = [e for e in events if e["name"] == "merlins-crystal-jeweller-resumed-from-ground"]
+    require([audit_tile(e["state"]) for e in recoveries] == ([JEWELLER_GROUND] if resumed else []),
+            "The upstairs restart did not reach the ground before retrying")
+
+    landings = [e for e in events if e["name"] == "merlins-crystal-jeweller-upstairs"]
+    observations = [e for e in events if e["name"] == "merlins-crystal-jeweller-lady-observed"]
+    require(len(landings) == len(observations) == 1 and audit_tile(landings[0]["state"]) == JEWELLER_UPSTAIRS,
+            "The controller did not observe the Lady at the mapped upstairs landing")
+    observed = observations[0]
+    require(observed["observedDialogue"] and observed["npcId"] == LADY_OF_THE_LAKE and
+            any(npc["id"] == LADY_OF_THE_LAKE and npc["index"] == observed["npcIndex"] for npc in live["nearbyNpcs"]),
+            "The upstairs encounter with the Lady was not confirmed in live state")
+    clicks = [e for e in actions if e["name"] == "clickDialogOption"]
+    require([e.get("option") for e in clicks] == ["Click here to continue"] * 3 and
+            all(audit_tile(e["before"]) == JEWELLER_UPSTAIRS for e in clicks),
+            "The upstairs refusal used an unexpected choice or location")
+    require(events.index(climbs[-1]) < events.index(landings[0]) < events.index(clicks[0]) <
+            events.index(clicks[-1]) < events.index(observed) < events.index(handoffs[0]),
+            "The upstairs dialogue and handoff were recorded out of order")
+    proof = {"initialComponents": initial_bits, "climbs": ops, "upstairs": audit_tile(landings[0]["state"]),
+             "landingTick": landings[0]["state"]["tick"],
+             "lady": {"npcId": observed["npcId"], "npcIndex": observed["npcIndex"], "tile": observed["npcTile"],
+                      "tick": observed["state"]["tick"]},
+             "continueTicks": [e["before"]["tick"] for e in clicks], "resumedFromGround": bool(recoveries),
+             "retries": [e for e in events if e["name"] in ("merlins-crystal-jeweller-ladder-retry",
+                                                          "merlins-crystal-jeweller-dialogue-retry")]}
+    if fault == "Q01":
+        require(events[-1] == handoffs[0], "The controller continued after verifying the upstairs checkpoint")
+        proof["cutAtTick"] = handoffs[0]["tick"]
+    elif fault:
+        stimuli = [e for e in events if e["name"] == "merlins-crystal-jeweller-stimulus" and e["scenario"] == fault]
+        require([e["effect"] for e in stimuli] == JEWELLER_STIMULI[fault], f"Missing or unexpected {fault} ladder stimulus")
+        if fault in ("N01", "N02", "T01"):
+            cut = stimuli[0]
+            require(audit_tile(cut.get("before") or cut["state"]) == JEWELLER_PRIMARY_APPROACH and
+                    ops[-1][4] == JEWELLER_SECONDARY_APPROACH, "The controller did not recover through the other ladder approach")
+        if fault == "D01":
+            require(stimuli[0]["reason"] == "stale_dialog" and not stimuli[0]["success"],
+                    "The real guard did not reject the expired upstairs page")
+        if fault == "R01":
+            cut = stimuli[0]
+            require(audit_tile(cut["before"]) == JEWELLER_PRIMARY_APPROACH and audit_tile(cut["upstairs"]) == JEWELLER_UPSTAIRS
+                    and cut["upstairs"]["tick"] > cut["before"]["tick"] and events.index(cut) < events.index(landings[0]),
+                    "The timeout did not follow the observed plane change")
+        if fault == "R02":
+            require([e["phase"] for e in stimuli] == ["before-ladder", "first-upstairs-frame"] and
+                    [audit_tile(e["state"]) for e in stimuli] == [JEWELLER_PRIMARY_APPROACH, JEWELLER_UPSTAIRS] and
+                    all(e["heldFrames"] > 0 and e["toTick"] > e["fromTick"] for e in stimuli),
+                    "The fixture did not hold the advancing state before and after the climb")
+        proof["stimuli"] = stimuli
+    return proof
+
+
 def exercise(game, case, initial):
     config = seed_config(case)
     verify_entry(initial, config)
@@ -829,9 +920,11 @@ def exercise(game, case, initial):
     candle_fault = fault["id"] if candle and fault and fault["at"] == "request-candle" else None
     excalibur = case["steps"] == ["request-excalibur"]
     excalibur_fault = fault["id"] if excalibur and fault and fault["at"] == "request-excalibur" else None
+    jeweller = case["steps"] == ["climb-jeweller"]
+    jeweller_fault = fault["id"] if jeweller and fault and fault["at"] == "climb-jeweller" else None
     scenario = "decline" if case["id"] == "declined-morgan-retry" else fight_fault
     if fault and not (empty_bank or landing_fault or mordred_fault or fight_fault or exit_fault
-                      or return_fault or catherby_fault or candle_fault or excalibur_fault):
+                      or return_fault or catherby_fault or candle_fault or excalibur_fault or jeweller_fault):
         raise RuntimeError(f"Fixture {case['id']} requires the planned {fault['id']} runtime stimulus")
     if empty_bank:
         require(not any(config.get(key) for key in ("bank", "inventory", "equipment", "coins")),
@@ -852,6 +945,10 @@ def exercise(game, case, initial):
         owned = [container for container in ("inventory", "equipment", "bank")
                  if item_counts(config.get(container, []))[35]]
         require(len(owned) == int(case["outcome"] == "block"), "The seeded sword ownership differs from the fixture outcome")
+    if jeweller:
+        initial_bits = saved_vars(game.directory / "initial.sav").get(COMPONENTS, 0)
+        require(initial_bits == config["varps"].get(str(COMPONENTS), 0) and
+                initial_bits & EXCALIBUR_STARTED and not initial_bits & 16, "The initial Lady's test must be active and incomplete")
 
     last = case["steps"][-1]
     terminal = last in FINAL_STEPS
@@ -887,6 +984,9 @@ def exercise(game, case, initial):
     if excalibur_fault in EXCALIBUR_STIMULI:
         preload.append(PROJECT / "excalibur-faults.ts")
         env["RS_MERLINS_EXCALIBUR_FAULT"] = excalibur_fault
+    if jeweller_fault in JEWELLER_STIMULI:
+        preload.append(PROJECT / "jeweller-faults.ts")
+        env["RS_MERLINS_JEWELLER_FAULT"] = jeweller_fault
     controller = game.start_script(MANIFEST["script"], preload=preload, env=env)
     code = controller.wait(timeout=1800)
     if fight and case["outcome"] == "block":
@@ -971,6 +1071,11 @@ def exercise(game, case, initial):
         result["excaliburRequest"] = proof
         if excalibur_fault:
             result["faults"] = {excalibur_fault: proof}
+    if jeweller:
+        proof = verify_jeweller_climb(audit, initial, live, initial_bits, jeweller_fault)
+        result["jewellerClimb"] = proof
+        if jeweller_fault:
+            result["faults"] = {jeweller_fault: proof}
     if last in ("reach-mordred", "spare-mordred") and live["player"]["combat"]["inCombat"]:
         # The game can keep logout locked after the final combat action.
         checkpoint_tile = tile(live)
@@ -1075,4 +1180,9 @@ def verify_reload(game, case, live, reloaded):
         require(tile(live) == tile(reloaded), "The lake position changed across reload")
         require(variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0),
                 "The Excalibur request changed the saved crate destination")
+    if last == "climb-jeweller":
+        require(tile(live) == tile(reloaded) == JEWELLER_UPSTAIRS, "The upstairs landing changed across reload")
+        require(bits == config["varps"].get(str(COMPONENTS), 0), "The ladder changed the saved test flags")
+        require(variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0),
+                "The ladder changed the saved crate destination")
     return {"saved-checkpoint": checkpoint}

@@ -214,9 +214,9 @@
     {
       "id": "climb-jeweller",
       "kind": "scene",
-      "entry": "Journal 4; Lady's test active; Port Sarim jeweller ground floor.",
-      "effect": "Climb ladder 60 and observe the jeweller upstairs, with the test still active.",
-      "resume": "Check the plane and finish the conversation, then return to the entrance.",
+      "entry": "Journal 4 with the Lady's test active, inside the Port Sarim jeweller on plane 0 or 1.",
+      "effect": "Climb ladder 60, verify the Lady upstairs and finish her dialogue with the test still active.",
+      "resume": "Finish the visible upstairs scene. If the Lady is absent after reload, descend and climb again to recover the scene.",
       "next": [
         "give-bread"
       ]
@@ -1762,8 +1762,8 @@
     },
     "climb-jeweller": {
       "position": {
-        "x": 3013,
-        "z": 3243,
+        "x": 3014,
+        "z": 3244,
         "level": 0
       },
       "varps": {
@@ -2041,7 +2041,8 @@
     "return-board-faults.ts",
     "catherby-faults.ts",
     "candle-faults.ts",
-    "excalibur-faults.ts"
+    "excalibur-faults.ts",
+    "jeweller-faults.ts"
   ],
   "faultRecipes": {
     "H01": {
@@ -3228,8 +3229,16 @@
           "fixture": {"start": "climb-jeweller", "route": "climb-jeweller"},
           "scenarios": [], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
+        { "id": "restart-upstairs-without-lady", "outcome": "pass",
+          "fixture": {"start": "climb-jeweller", "save": {"position": {"x": 3013, "z": 3245, "level": 1}}, "route": "climb-jeweller"},
+          "scenarios": [], "checks": ["handoff-1"],
+          "reloadChecks": ["saved-checkpoint"] },
+        { "id": "climb-preserving-other-components", "outcome": "pass",
+          "fixture": {"start": "climb-jeweller", "save": {"varps": {"15": 7, "16": 45911409}}},
+          "scenarios": [], "checks": ["handoff-1"],
+          "reloadChecks": ["saved-checkpoint"] },
         { "id": "n01-climb-jeweller", "outcome": "pass",
-          "fixture": {"start": "climb-jeweller", "fault": {"id": "N01", "at": "climb-jeweller"}, "route": "climb-jeweller"},
+          "fixture": {"start": "climb-jeweller", "save": {"position": {"x": 3014, "z": 3245, "level": 0}}, "fault": {"id": "N01", "at": "climb-jeweller"}, "route": "climb-jeweller"},
           "scenarios": ["N01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "n02-climb-jeweller", "outcome": "pass",
