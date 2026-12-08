@@ -120,6 +120,27 @@ JEWELLER_STIMULI = {
     "R01": ["upstairs-before-acknowledgment"],
     "R02": ["state-released", "state-released"],
 }
+RITUAL_SYMBOL = (2780, 3515, 0)
+RITUAL_ALTERNATE = (2779, 3515, 0)
+RITUAL_LANDING = (2778, 3515, 0)
+RITUAL_WORDS = "Snarthon Candtrick Termanto"
+RITUAL_WRONG = "Snarthtrick Candanto Termon"
+RITUAL_OTHER = "Snarthanto Candon Termtrick"
+RITUAL_ORDERS = {
+    "first": [RITUAL_WORDS, RITUAL_WRONG, RITUAL_OTHER],
+    "second": [RITUAL_WRONG, RITUAL_WORDS, RITUAL_OTHER],
+    "third": [RITUAL_OTHER, RITUAL_WRONG, RITUAL_WORDS],
+}
+RITUAL_STIMULI = {
+    "N01": ["bones-drop-rejected"],
+    "N02": ["bones-acknowledged-without-effect"],
+    "T01": ["spirit-hidden"],
+    "D01": ["state-released", "stale-words-choice"],
+    "A01": ["words-acknowledged-without-effect", "words-rejected"],
+    "R01": ["binding-before-acknowledgment"],
+    "R02": ["state-released", "state-released"],
+    "C01": ["incorrect-words-forwarded"],
+}
 MORDRED_BLOCK = "merlins-crystal-combat-loadout"
 MORGAN_ASK = "Tell me how to untrap Merlin and I might."
 MORGAN_DONE = "OK I will go do all that."
@@ -899,6 +920,101 @@ def verify_jeweller_climb(events, initial, live, initial_bits, fault):
     return proof
 
 
+def verify_binding(events, initial, live, case, entry_stage, entry_bits, fault):
+    handoffs = [e for e in events if e["name"] == "merlins-crystal-handoff"]
+    require([e["step"] for e in handoffs] == ["bind-thrantax"] and handoffs[0]["journalStage"] == 5 and
+            audit_tile(handoffs[0]["evidence"]["state"]) == tile(live) == RITUAL_LANDING,
+            "Expected the journal 5 handoff on the forced step west of the symbol")
+    require(not live["dialog"]["isOpen"] and live["modalInterface"] == -1, "The ritual dialogue remains open")
+    require(live["player"]["lifeId"] == initial["player"]["lifeId"] and not live["player"]["isDead"] and
+            live["questPoints"] == initial["questPoints"], "The ritual changed the player's life or quest points")
+    require(item_counts(live["equipment"]) == item_counts(initial["equipment"]), "The ritual changed equipment")
+    require(not any(npc["id"] == 238 for npc in live["nearbyNpcs"]), "Thrantax remained in the scene after binding")
+
+    inventory = item_counts(initial["inventory"])
+    missing = case["fixture"].get("missing")
+    if fault == "C01" or missing == "lit-candle":
+        inventory[38] -= 1
+        if missing == "lit-candle":
+            inventory[32] += 1
+    if missing == "bat-bones":
+        inventory[530] += 1
+    learned = not entry_bits & 1 and entry_stage == 4
+    if learned:
+        inventory[563] -= 1
+        inventory[556] -= 5
+    require(item_counts(live["inventory"]) == inventory, "The ritual inventory differs from the expected scoped recovery")
+    require(inventory[35] == 1 and inventory[32] == 1 and inventory[530] == 1,
+            "The bound checkpoint did not retain its ritual items and Excalibur")
+
+    actions = [e for e in events if e["kind"] == "action" and e.get("outcome") == "dispatched"]
+    require(not any(e["name"] in ("interactNpc", "talkToNpc", "useItemOnNpc", "useItemOnLoc", "pickupItem", "shopBuy")
+                    for e in actions), "The binding dispatched an unrelated NPC, crystal, or pickup action")
+    drops = [e for e in events if e["name"] == "merlins-crystal-ritual-drop"]
+    summons = [e for e in events if e["name"] == "merlins-crystal-ritual-summoned"]
+    choices = [e for e in actions if e["name"] == "clickDialogOption" and e.get("option") in RITUAL_ORDERS["first"]]
+    require([e["option"] for e in choices] == ([] if entry_stage == 5 else
+            [RITUAL_WRONG, RITUAL_WORDS] if fault == "C01" else [RITUAL_WORDS]), "Unexpected dispatched binding words")
+    require(len(summons) == (0 if entry_stage == 5 else 2 if fault == "C01" else 1) and
+            all(audit_tile(e["state"]) == RITUAL_LANDING for e in summons), "Unexpected number or location of real summons")
+    require(len(drops) == len(summons) + int(fault in ("N01", "N02")) and
+            all(e["itemId"] == 530 and audit_tile(e["state"]) in (RITUAL_SYMBOL, RITUAL_ALTERNATE) for e in drops),
+            "The bones drop did not stay within the verified symbol area")
+    if choices:
+        require(events.index(summons[-1]) < events.index(choices[-1]) < events.index(handoffs[0]),
+                "Binding events occurred out of order")
+    altar = [e for e in events if e["name"] == "merlins-crystal-binding-words-read"]
+    restored = [e for e in events if e["name"] == "merlins-crystal-ritual-candle-lit"]
+    bank = [e for e in events if e["name"] == "merlins-crystal-ritual-bank-supplies"]
+    require(len(altar) == int(learned) and all(e["altarId"] == 61 for e in altar), "Unexpected altar visit in the ritual")
+    require(len(restored) == int(fault == "C01" or missing == "lit-candle"), "Missing or unexpected candle relight")
+    require([e["items"] for e in bank] == ([[530]] if missing == "bat-bones" else []), "Unexpected bank recovery")
+    proof = {"entryJournal": entry_stage, "entryComponents": entry_bits, "drops": drops,
+             "summonTicks": [e["state"]["tick"] for e in summons],
+             "choices": [{"word": e["option"], "tick": e["before"]["tick"], "index": e["parameters"]["optionIndex"]} for e in choices],
+             "menus": [e for e in events if e["name"] == "merlins-crystal-binding-choice"],
+             "altar": altar, "relit": restored, "bank": bank,
+             "retries": [e for e in events if e["name"] in ("merlins-crystal-binding-dialogue-retry",
+                                                          "merlins-crystal-ritual-summon-retry")]}
+    if fault == "I01":
+        require(len(initial["inventory"]) == {"two-free": 26, "one-free": 27, "full": 28}[case["values"]["pack"]],
+                "The capacity fixture loaded the wrong backpack")
+        proof["occupiedSlots"] = len(initial["inventory"])
+    if fault == "Q01":
+        require(events[-1] == handoffs[0], "The controller continued after the bound handoff")
+        proof["cutAtTick"] = handoffs[0]["tick"]
+    if fault == "C01":
+        loss = [e for e in events if e["name"] == "merlins-crystal-ritual-candle-lost"]
+        retreat = [e for e in events if e["name"] == "merlins-crystal-ritual-retreated"]
+        require(len(loss) == len(retreat) == 1 and loss[0]["litBefore"] == 1 and loss[0]["litAfter"] == 0 and
+                loss[0].get("npc", {}).get("id") == 238 and
+                (loss[0]["npc"]["inCombat"] or loss[0]["npc"]["targetIndex"] >= 0) and retreat[0]["journalStage"] == 4 and
+                events.index(loss[0]) < events.index(retreat[0]) < events.index(restored[0]) < events.index(summons[1]),
+                "The incorrect branch did not demonstrate a hostile spirit and safe recovery")
+        proof.update({"candleLoss": loss[0], "retreat": retreat[0]})
+    if fault in RITUAL_STIMULI:
+        stimuli = [e for e in events if e["name"] == "merlins-crystal-thrantax-stimulus" and e["scenario"] == fault]
+        require([e["effect"] for e in stimuli] == RITUAL_STIMULI[fault], f"Missing or unexpected {fault} ritual stimulus")
+        if fault in ("N01", "N02"):
+            require(audit_tile(stimuli[0]["before"]) == RITUAL_SYMBOL and audit_tile(drops[-1]["state"]) == RITUAL_ALTERNATE,
+                    "The failed drop did not recover through the other verified approach")
+        if fault == "D01":
+            permutation = RITUAL_ORDERS[case["values"]["choice-order"]]
+            require(stimuli[0]["offered"] == permutation and stimuli[0]["heldFrames"] > 0 and
+                    all(e["offered"] == permutation for e in proof["menus"]) and stimuli[1]["reason"] == "stale_dialog",
+                    "The delayed menu order or stale-page guard was not verified")
+        if fault == "R01":
+            require(stimuli[0]["completed"]["tick"] >= stimuli[0]["before"]["tick"] and
+                    audit_tile(stimuli[0]["completed"]) == RITUAL_LANDING, "The binding was not observed before the timeout")
+        if fault == "R02":
+            require([e["phase"] for e in stimuli] == ["before-bones-drop", "first-forced-step-frame"] and
+                    [audit_tile(e["state"]) for e in stimuli] == [RITUAL_SYMBOL, RITUAL_LANDING] and
+                    all(e["heldFrames"] > 0 and e["toTick"] > e["fromTick"] for e in stimuli),
+                    "The fixture missed the state holds before and after the forced step")
+        proof["stimuli"] = stimuli
+    return proof
+
+
 def exercise(game, case, initial):
     config = seed_config(case)
     verify_entry(initial, config)
@@ -922,9 +1038,11 @@ def exercise(game, case, initial):
     excalibur_fault = fault["id"] if excalibur and fault and fault["at"] == "request-excalibur" else None
     jeweller = case["steps"] == ["climb-jeweller"]
     jeweller_fault = fault["id"] if jeweller and fault and fault["at"] == "climb-jeweller" else None
+    thrantax = case["steps"] == ["bind-thrantax"]
+    thrantax_fault = fault["id"] if thrantax and fault and fault["at"] == "bind-thrantax" else None
     scenario = "decline" if case["id"] == "declined-morgan-retry" else fight_fault
     if fault and not (empty_bank or landing_fault or mordred_fault or fight_fault or exit_fault
-                      or return_fault or catherby_fault or candle_fault or excalibur_fault or jeweller_fault):
+                      or return_fault or catherby_fault or candle_fault or excalibur_fault or jeweller_fault or thrantax_fault):
         raise RuntimeError(f"Fixture {case['id']} requires the planned {fault['id']} runtime stimulus")
     if empty_bank:
         require(not any(config.get(key) for key in ("bank", "inventory", "equipment", "coins")),
@@ -949,6 +1067,11 @@ def exercise(game, case, initial):
         initial_bits = saved_vars(game.directory / "initial.sav").get(COMPONENTS, 0)
         require(initial_bits == config["varps"].get(str(COMPONENTS), 0) and
                 initial_bits & EXCALIBUR_STARTED and not initial_bits & 16, "The initial Lady's test must be active and incomplete")
+    if thrantax:
+        start_vars = saved_vars(game.directory / "initial.sav")
+        entry_stage, initial_bits = start_vars.get(ARTHUR, 0), start_vars.get(COMPONENTS, 0)
+        require(entry_stage in (4, 5) and entry_stage == config["varps"][str(ARTHUR)] and
+                initial_bits == config["varps"][str(COMPONENTS)], "The ritual loaded the wrong journal or flags")
 
     last = case["steps"][-1]
     terminal = last in FINAL_STEPS
@@ -987,6 +1110,11 @@ def exercise(game, case, initial):
     if jeweller_fault in JEWELLER_STIMULI:
         preload.append(PROJECT / "jeweller-faults.ts")
         env["RS_MERLINS_JEWELLER_FAULT"] = jeweller_fault
+    if thrantax_fault in RITUAL_STIMULI:
+        preload.append(PROJECT / "thrantax-faults.ts")
+        env["RS_MERLINS_THRANTAX_FAULT"] = thrantax_fault
+        if thrantax_fault == "D01":
+            env["RS_MERLINS_THRANTAX_ORDER"] = case["values"]["choice-order"]
     controller = game.start_script(MANIFEST["script"], preload=preload, env=env)
     code = controller.wait(timeout=1800)
     if fight and case["outcome"] == "block":
@@ -1076,6 +1204,11 @@ def exercise(game, case, initial):
         result["jewellerClimb"] = proof
         if jeweller_fault:
             result["faults"] = {jeweller_fault: proof}
+    if thrantax:
+        proof = verify_binding(audit, initial, live, case, entry_stage, initial_bits, thrantax_fault)
+        result["thrantaxBinding"] = proof
+        if thrantax_fault:
+            result["faults"] = {thrantax_fault: proof}
     if last in ("reach-mordred", "spare-mordred") and live["player"]["combat"]["inCombat"]:
         # The game can keep logout locked after the final combat action.
         checkpoint_tile = tile(live)
@@ -1185,4 +1318,9 @@ def verify_reload(game, case, live, reloaded):
         require(bits == config["varps"].get(str(COMPONENTS), 0), "The ladder changed the saved test flags")
         require(variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0),
                 "The ladder changed the saved crate destination")
+    if last == "bind-thrantax":
+        require(tile(live) == tile(reloaded) == RITUAL_LANDING, "The saved ritual handoff moved across reload")
+        require(bits == config["varps"].get(str(COMPONENTS), 0) & ~3, "Binding changed an unrelated quest component")
+        require(variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0),
+                "Binding changed the saved crate destination")
     return {"saved-checkpoint": checkpoint}

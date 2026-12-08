@@ -1,10 +1,11 @@
 import { auditEvent, auditState } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { runScript } from '../../../sdk/runner';
+import { Spells } from '../../../sdk/spells';
 import type { BotWorldState } from '../../../sdk/types';
 import { merlinsLoadoutReady, prepareMerlinsCrystal } from './merlins-crystal-supplies';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood } from './quest-combat';
-import { changeFloor, continueDialog, journalText, questPhase, readQuest, talk, travel, walk, waitForQuestJournal, type QuestContext } from './shared';
+import { changeFloor, continueDialog, journalText, prepareQuestStep, questPhase, readQuest, talk, travel, walk, waitForQuestJournal, type QuestContext } from './shared';
 import { toolkitLoc } from './toolkit-quest';
 
 const journal = 7368;
@@ -62,6 +63,14 @@ const mordredMeals = new RegExp(`(?!bread$)${questFood.source}`, questFood.flags
 const askMorgan = /^tell me how to untrap Merlin and I might\.?$/i;
 const finishMorgan = /^ok i will go do all that\.?$/i;
 const mordredLoadoutBlock = 'merlins-crystal-combat-loadout';
+const ritualSymbol = [2780, 3515] as const;
+const ritualApproaches = [ritualSymbol, [2779, 3515]] as const;
+const ritualRetreat = [2768, 3515] as const;
+const ritualLanding = [2778, 3515] as const;
+const bindingAltar = [3239, 3608] as const;
+const thrantaxId = 238;
+const bindingWords = /^snarthon candtrick termanto$/i;
+const ritualPages = /suddenly a mighty spirit|what were those magic words|snarthon|candtrick|termanto|graaa+|grant thee a boon|wish to free merlin|the deed is done|snarthtrick|candato|termon|snarthanto|candon|termtrick/i;
 const journalTextByStage = [
     [6, /now that Merlin is freed/i],
     [5, /using Excalibur on the crystal/i],
@@ -812,11 +821,176 @@ async function climbJeweller(ctx: QuestContext) {
     return ready;
 }
 
+function ritualArea(state: BotWorldState | null | undefined, radius: number) {
+    const player = state?.player;
+    return !!player && player.level === 0 &&
+        Math.max(Math.abs(player.worldX - ritualSymbol[0]), Math.abs(player.worldZ - ritualSymbol[1])) <= radius;
+}
+
+function ritualDialogue(state: BotWorldState) {
+    return state.dialog.isOpen && (state.dialog.options.some(option => bindingWords.test(option.text)) ||
+        ritualPages.test(questDialogueText(state)));
+}
+
+function ritualCount(state: BotWorldState, id: number) {
+    return state.inventory.reduce((total, item) => total + (item.id === id ? item.count : 0), 0);
+}
+
+async function restoreRitualSupplies(ctx: QuestContext) {
+    const { sdk } = ctx;
+    const before = sdk.getState()!;
+    const spare = before.inventory.find(item => item.id === 38);
+    const tinderbox = before.inventory.find(item => item.id === 590);
+    if (!ritualCount(before, 32) && spare && tinderbox) {
+        const sent = await sdk.sendUseItemOnItem(tinderbox.slot, spare.slot);
+        if (!sent.success) throw new Error(sent.message);
+        const lit = await sdk.waitForCondition(state => ritualCount(state, 32) === 1 &&
+            ritualCount(state, 38) === ritualCount(before, 38) - 1, 5_000);
+        auditEvent('check', 'merlins-crystal-ritual-candle-lit', { state: auditState(lit) });
+    }
+    const supplies = [{ name: 'Lit black candle', id: 32, count: 1 }, { name: 'Bat bones', id: 530, count: 1 }];
+    const missing = supplies.filter(item => !ritualCount(sdk.getState()!, item.id));
+    if (!missing.length) return;
+    await prepareQuestStep(ctx, { bank: [2725, 3493], withdraw: missing });
+    const ready = sdk.getState()!;
+    if (missing.some(item => !ritualCount(ready, item.id))) throw new Error("The ritual supplies are missing from your backpack and bank.");
+    auditEvent('check', 'merlins-crystal-ritual-bank-supplies', { items: missing.map(item => item.id), state: auditState(ready) });
+}
+
+async function learnRitualWords(ctx: QuestContext) {
+    const { sdk } = ctx;
+    await travel(ctx, bindingAltar[0], bindingAltar[1] - 1, 1);
+    const altar = await toolkitLoc(ctx, ...bindingAltar, [61]);
+    const action = await sdk.sendInteractLoc(altar.x, altar.z, altar.id, 2);
+    if (!action.success) throw new Error(action.message);
+    const words = await sdk.waitForCondition(state => /snarthon candtrick termanto/i.test(questDialogueText(state)), 5_000);
+    auditEvent('check', 'merlins-crystal-binding-words-read', { altarId: altar.id, state: auditState(words) });
+    await continueDialog(ctx, [], 2);
+    const learned = await journalText(ctx, journal, title);
+    if (!/magic words from the Chaos Altar memorised/i.test(learned)) throw new Error("The journal did not record the binding words.");
+    const current = sdk.getState()!;
+    if (ritualCount(current, 563) && ritualCount(current, 556) >= 5 && (sdk.getSkill('Magic')?.level ?? 0) >= 45) {
+        const sent = await sdk.sendClickComponent(Spells.CAMELOT_TELEPORT);
+        if (!sent.success) throw new Error(sent.message);
+        const arrived = await sdk.waitForCondition(state => ritualArea(state, 65), 10_000);
+        auditEvent('check', 'merlins-crystal-binding-returned-to-camelot', { state: auditState(arrived) });
+    }
+}
+
+async function summonThrantax(ctx: QuestContext) {
+    const { sdk } = ctx;
+    for (let attempt = 1; attempt <= 4; attempt++) {
+        const state = await sdk.waitForTicks(1);
+        if (ritualDialogue(state)) return state;
+        const approach = ritualApproaches[(attempt - 1) % ritualApproaches.length] ?? ritualSymbol;
+        try {
+            if (!atTile(state, approach)) await travel(ctx, approach[0], approach[1], 0);
+            const ready = await sdk.waitForTicks(1);
+            if (ritualDialogue(ready)) return ready;
+            const bones = ready.inventory.find(item => item.id === 530);
+            if (!bones || !ritualCount(ready, 32) || !atTile(ready, approach) || ready.player?.isDead) {
+                throw new Error("Thrantax requires the ritual tile, bat bones and a lit black candle.");
+            }
+            const sent = await sdk.sendDropItem(bones.slot);
+            auditEvent('check', 'merlins-crystal-ritual-drop', { itemId: bones.id, slot: bones.slot,
+                success: sent.success, reason: sent.reason, state: auditState(ready) });
+            if (!sent.success) throw new Error(sent.message);
+            const scene = await sdk.waitForCondition(ritualDialogue, 5_000, { expectedTimeout: true });
+            auditEvent('check', 'merlins-crystal-ritual-summoned', { state: auditState(scene) });
+            return scene;
+        } catch (error) {
+            throwIfExecutionAborted();
+            const fresh = await sdk.waitForTicks(1);
+            if (ritualDialogue(fresh)) return fresh;
+            if (attempt === 4) throw error;
+            auditEvent('setback', 'merlins-crystal-ritual-summon-retry', { attempt, message: String(error), state: auditState(fresh) });
+        }
+    }
+    throw new Error("The ritual did not summon Thrantax.");
+}
+
+async function finishThrantaxDialogue(ctx: QuestContext, state: BotWorldState) {
+    const { sdk } = ctx;
+    for (let attempt = 1; attempt <= 24; attempt++) {
+        if (state.dialog.isWaiting) {
+            state = await sdk.waitForTicks(1);
+            continue;
+        }
+        if (!state.dialog.isOpen) return state;
+        const dialog = state.dialog;
+        const text = questDialogueText(state);
+        const selected = dialog.options.find(option => bindingWords.test(option.text));
+        if (!selected && !ritualPages.test(text)) throw new Error("An unexpected dialogue interrupted the binding ritual.");
+        if (selected) {
+            auditEvent('check', 'merlins-crystal-binding-choice', { pageId: dialog.pageId, option: selected.text, index: selected.index,
+                offered: dialog.options.map(option => option.text), state: auditState(state) });
+        }
+        const chosen = await sdk.clickDialogByText(selected ? bindingWords : candleContinue);
+        try {
+            if (!chosen.success) throw new Error(chosen.message);
+            state = await sdk.waitForCondition(next => !next.dialog.isWaiting &&
+                (!next.dialog.isOpen || next.dialog.pageId !== dialog.pageId), 4_000, { expectedTimeout: true });
+        } catch (error) {
+            throwIfExecutionAborted();
+            if (attempt === 24) throw error;
+            auditEvent('setback', 'merlins-crystal-binding-dialogue-retry', { attempt, reason: chosen.reason, message: String(error) });
+            state = await sdk.waitForTicks(1);
+        }
+    }
+    throw new Error("Thrantax's dialogue did not finish.");
+}
+
+async function bindThrantax(ctx: QuestContext) {
+    const { sdk } = ctx;
+    questPhase('merlins-crystal-bind-thrantax', 'Binding Thrantax at Camelot');
+    let state = sdk.getState()!;
+    if (!ritualDialogue(state)) {
+        const text = await journalText(ctx, journal, title);
+        if (journalTextByStage[1][1].test(text)) return sdk.getState()!;
+        if (!journalTextByStage[2][1].test(text)) throw new Error("The ritual requires Morgan's rescue instructions.");
+        if (!/magic words from the Chaos Altar memorised/i.test(text)) await learnRitualWords(ctx);
+    }
+    for (let attempt = 1; attempt <= 3; attempt++) {
+        state = sdk.getState()!;
+        if (!ritualDialogue(state)) {
+            await restoreRitualSupplies(ctx);
+            state = await summonThrantax(ctx);
+        }
+        const litBefore = ritualCount(state, 32);
+        const settled = await finishThrantaxDialogue(ctx, state);
+        if (ritualCount(settled, 32) < litBefore) {
+            const hostile = await sdk.waitForTicks(1);
+            const npc = hostile.nearbyNpcs.find(npc => npc.id === thrantaxId);
+            auditEvent('setback', 'merlins-crystal-ritual-candle-lost', { attempt, litBefore, litAfter: ritualCount(hostile, 32),
+                npc: npc && { id: npc.id, index: npc.index, inCombat: npc.inCombat, targetIndex: npc.targetIndex },
+                state: auditState(hostile) });
+            await travel(ctx, ...ritualRetreat, 1);
+            const retryStage = await stage(ctx);
+            if (retryStage !== 4) throw new Error("The interrupted ritual changed the expected journal.");
+            auditEvent('check', 'merlins-crystal-ritual-retreated', { journalStage: retryStage, state: auditState(sdk.getState()!) });
+            await sdk.waitForTicks(Math.max(0, state.tick + 104 - (sdk.getState()?.tick ?? 0)));
+            continue;
+        }
+        if (await stage(ctx) !== 5) throw new Error("The journal did not confirm Thrantax's binding.");
+        const reached = sdk.getState()!;
+        if (!atTile(reached, ritualLanding) || reached.dialog.isOpen || reached.player?.isDead) {
+            throw new Error("The ritual did not stop at the expected Camelot handoff.");
+        }
+        return reached;
+    }
+    throw new Error("Thrantax remained unbound after the ritual retries.");
+}
+
 const run = await runScript(async ctx => {
     const { bot, sdk } = ctx;
     await sdk.waitForReady();
     await waitForQuestJournal(ctx, journal, 'available', 15_000);
     const route = process.env.RS_MERLINS_BENCH_ROUTE;
+    if (route === 'bind-thrantax' || !route && ritualArea(sdk.getState(), 8)) {
+        const bound = await bindThrantax(ctx);
+        handoff(bound, 'bind-thrantax', 5, { symbol: ritualSymbol, words: bindingWords.source });
+        throw new Error("Merlin's Crystal is implemented through binding Thrantax.");
+    }
     const activeCrate = route !== 'board-return' && insideCrate(sdk.getState()) && sdk.getDialog()?.isOpen;
     if (activeCrate) {
         questPhase('merlins-crystal-land-keep', "Resuming the crate scene");
@@ -885,7 +1059,7 @@ const run = await runScript(async ctx => {
             handoff(requested, 'request-candle', current, { npcId: candleMakerId, waxRequest: true });
         }
     }
-    throw new Error("Merlin's Crystal is implemented through the Keep exit, black candle request, and jeweller's ladder.");
+    throw new Error("Merlin's Crystal is implemented through the jeweller's ladder and Thrantax binding.");
 }, { printState: false, timeout: 20 * 60_000 });
 
 if (!run.success) {
