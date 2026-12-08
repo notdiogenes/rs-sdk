@@ -21,6 +21,10 @@ const questItems = new Set([598, 942, 1033, 1035, 1409, 2529, ...Array.from({ le
 const keepId = new Set([...Object.values(kit), ...weapons.map(w => w.id), ...questItems]);
 const count = ({ sdk }: QuestContext, id: number) => sdk.getInventory().reduce((sum, item) => sum + (item.id === id ? item.count : 0), 0);
 
+export function keepPassTravelItem(item: { id: number; name: string }, includeBucket = true) {
+    return (keepId.has(item.id) && (includeBucket || item.id !== kit.bucket)) || food.test(item.name);
+}
+
 export function meleeWeapon(ctx: QuestContext) {
     return weapons.find(w => held(ctx, w.id) || worn(ctx, w.id));
 }
@@ -177,13 +181,14 @@ async function stockFood(ctx: QuestContext, total: number) {
 }
 
 export async function prepareUndergroundPass(ctx: QuestContext, {
-    preserve = [], meals: foodTarget = 14, includeBucket = true, bankSpareCoins = false,
-}: { preserve?: readonly number[]; meals?: number; includeBucket?: boolean; bankSpareCoins?: boolean } = {}) {
+    preserve = [], meals: foodTarget = 14, includeBucket = true, bankSpareCoins = false, pack,
+}: { preserve?: readonly number[]; meals?: number; includeBucket?: boolean; bankSpareCoins?: boolean;
+    pack?: () => Promise<unknown> } = {}) {
     if (questSkill(ctx, 'Hitpoints') < 40 || questSkill(ctx, 'Attack') < 40 || questSkill(ctx, 'Strength') < 40
         || questSkill(ctx, 'Defence') < 40) {
         throw new Error('Underground Pass melee route needs 40 Hitpoints and 40 Attack, Strength, and Defence for the trapped crossings and quest fights.');
     }
-    const protectedItem = (item: { id: number }) => keepId.has(item.id) || preserve.includes(item.id);
+    const protectedItem = (item: { id: number; name: string }) => keepPassTravelItem(item, includeBucket) || preserve.includes(item.id);
     const carried = ctx.sdk.getInventory().filter(protectedItem);
     const keep = new RegExp([...carried.map(item => itemNamed(item.name).source), food.source].join('|'), 'i');
     const tools = [
@@ -198,7 +203,7 @@ export async function prepareUndergroundPass(ctx: QuestContext, {
     const weapon = meleeWeapon(ctx);
     const needed = tools.some(tool => count(ctx, tool.id) < tool.count) || !weapon || foodCount(ctx) < foodTarget;
     // Four free slots cover the entrance and bridge pickups. Later stages make room for their own items.
-    if (needed || ctx.sdk.getInventory().length > 24) {
+    if (needed || (!pack && ctx.sdk.getInventory().length > 24)) {
         const toolSlots = tools.reduce((slots, tool) => slots + (tool.id === kit.rope
             ? Math.max(0, tool.count - count(ctx, tool.id)) : Number(!count(ctx, tool.id))), 0);
         await prepareQuestStep(ctx, { bank, slots: Math.max(4, toolSlots + Number(!weapon)), keep, bankIfNeeded: needed ? surplusFood : travelSurplus, withdraw: [
@@ -262,6 +267,10 @@ export async function prepareUndergroundPass(ctx: QuestContext, {
         food: { id: 'stock-meals', work: () => stockFood(ctx, foodTarget) },
         space: {
             id: 'bank-clutter', work: async () => {
+                if (pack) {
+                    await pack();
+                    return;
+                }
                 const protectedItems = ctx.sdk.getInventory().filter(protectedItem);
                 const protect = new RegExp([...protectedItems.map(item => itemNamed(item.name).source), food.source].join('|'), 'i');
                 await prepareQuestStep(ctx, { bank, slots: 4, keep: protect, bankIfNeeded: travelSurplus });

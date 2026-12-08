@@ -8,10 +8,10 @@ import { runScript } from '../../sdk/runner';
 import { createSaveData } from '../../sdk/test/utils/save-generator';
 import { questSkill } from '../tasks/quests/quest-combat';
 import { ensureQuestCoins } from '../tasks/quests/quest-world-supplies';
-import { journal, stageFromJournal } from '../tasks/quests/regicide';
-import { items, prepareJourney } from '../tasks/quests/regicide-supplies';
-import { journalText, readQuest, travel, waitForQuestJournal, type QuestContext } from '../tasks/quests/shared';
-import { food, position, requireEffect, worn } from '../tasks/quests/underground-pass-route';
+import { closeRegicideBowMenu, journal, stageFromJournal } from '../tasks/quests/regicide';
+import { items, packRegicideJourney, prepareJourney } from '../tasks/quests/regicide-supplies';
+import { journalText, openNearestQuestBank, readQuest, waitForQuestJournal, type QuestContext } from '../tasks/quests/shared';
+import { food, position, requireArdougneBankAccess, requireEffect, worn } from '../tasks/quests/underground-pass-route';
 import { kit, meleeWeapon } from '../tasks/quests/underground-pass-supplies';
 
 const [, , mode, account, profile = 'main', stageArg] = process.argv;
@@ -51,8 +51,7 @@ async function checkEmptyBank(ctx: QuestContext, commissioned: boolean) {
         sdk.getEquipment().length === 0,
         commissioned ? 'The commissioned fixture requires only the King’s message and no equipment.'
             : 'The preparation fixture requires an empty backpack and empty equipment slots.');
-    const opened = await bot.openBank();
-    requireEffect(opened.success, opened.message);
+    await openNearestQuestBank(ctx);
     try {
         await sdk.waitForTicks(2);
         requireEffect(sdk.isBankOpen() && !sdk.getBankItems().length, 'The live bank must be open and empty.');
@@ -131,16 +130,11 @@ function checkKit(ctx: QuestContext) {
     return { inventory, meals, doses };
 }
 
-function packingCoinStack(inventory: ReturnType<typeof checkKit>['inventory']) {
-    const coinStack = inventory.find(item => item.id === kit.coins);
-    requireEffect(inventory.length === 25 && coinStack && coinStack.count > 0,
-        'Packing recovery requires the complete kit and a coin stack occupying the last needed slot.');
-    return coinStack;
-}
-
 async function fundTravelKit(ctx: QuestContext) {
+    await ctx.sdk.waitForReady();
+    requireArdougneBankAccess(ctx);
     await checkEmptyBank(ctx, true);
-    await ensureQuestCoins(ctx, woolBudget, { bank: [bank.x, bank.z] },
+    await ensureQuestCoins(ctx, woolBudget, null,
         [[2614, 3318], [2567, 3384]], { revisitSources: true });
     const coins = ctx.sdk.countInventoryItems(/^coins$/i);
     requireEffect(coins >= woolBudget && await currentStage(ctx) === 2, 'Supply funding did not reach its target at journal stage 2.');
@@ -150,9 +144,6 @@ async function fundTravelKit(ctx: QuestContext) {
 async function acquireTravelKit(ctx: QuestContext) {
     await checkCommissionedSurface(ctx);
     const before = ctx.sdk.getInventory();
-    requireEffect(before.some(item => item.id === kit.coins && item.count >= woolBudget) &&
-        !before.some(item => item.id === items.wool || item.id === kit.spade),
-    'The supply recovery fixture requires purchase funds and must be missing wool and the spade.');
     audit('supply-recovery-start', { tick: ctx.sdk.getState()?.tick, journalStage: 2,
         inventory: before.map(({ id, count }) => ({ id, count })) });
     let packingBlocked = false;
@@ -163,7 +154,6 @@ async function acquireTravelKit(ctx: QuestContext) {
         packingBlocked = true;
     }
     const { inventory, meals, doses } = checkKit(ctx);
-    if (packingBlocked) packingCoinStack(inventory);
     requireEffect(await currentStage(ctx) === 2, 'Supply acquisition must leave the Regicide journal at stage 2.');
     audit('travel-kit-acquired', {
         tick: ctx.sdk.getState()?.tick, journalStage: 2, packingBlocked, meals, doses, freeSlots: 28 - inventory.length,
@@ -171,27 +161,22 @@ async function acquireTravelKit(ctx: QuestContext) {
     });
 }
 
-async function bankPackingCoins(ctx: QuestContext) {
+async function verifyPacking(ctx: QuestContext) {
     const { bot, sdk } = ctx;
+    await sdk.waitForReady();
+    await closeRegicideBowMenu(ctx);
+    const closed = await bot.closeInterface();
+    requireEffect(closed.success, closed.message);
     await checkCommissionedSurface(ctx);
-    const { inventory } = checkKit(ctx);
-    const coinStack = packingCoinStack(inventory);
-    await travel(ctx, bank.x, bank.z, 3);
-    const opened = await bot.openBank();
-    requireEffect(opened.success && sdk.isBankOpen(), opened.message);
-    try {
-        const bankCoins = () => sdk.getBankItems().find(item => item.id === kit.coins)?.count ?? 0;
-        const before = bankCoins();
-        const deposited = await bot.depositItem(coinStack, coinStack.count);
-        requireEffect(deposited.success && await sdk.waitForCondition(() =>
-            bankCoins() === before + coinStack.count && sdk.getInventory().length === 24, 6_000),
-        'The bank did not receive the coin stack and free the fourth slot.');
-        checkKit(ctx);
-        audit('packing-coins-banked', { coins: coinStack.count, freeSlots: 4, tick: sdk.getState()?.tick });
-    } finally {
-        const closed = await bot.closeBank();
-        requireEffect(closed.success, closed.message);
-    }
+    checkKit(ctx);
+    const banked = await packRegicideJourney(ctx);
+    const { inventory, meals, doses } = checkKit(ctx);
+    requireEffect(inventory.length <= 24, 'Regicide packing did not free the required four slots.');
+    const tick = sdk.getState()?.tick;
+    const freeSlots = 28 - inventory.length;
+    const coins = banked.find(item => item.id === kit.coins)?.count;
+    if (coins) audit('packing-coins-banked', { coins, freeSlots, tick });
+    audit('packing-verified', { banked, inventory, meals, doses, freeSlots, tick });
 }
 
 async function verifyLoadoutAndLogout(ctx: QuestContext) {
@@ -217,7 +202,7 @@ const stageActions = {
     'empty-bank': (ctx: QuestContext) => checkEmptyBank(ctx, false),
     funding: fundTravelKit,
     supplies: acquireTravelKit,
-    packing: bankPackingCoins,
+    packing: verifyPacking,
 } as const;
 
 requireEffect(/^(seed|start|resume|verify|run-stage)$/.test(mode ?? '') && /^[a-z][a-z0-9]{2,11}$/.test(account ?? '') &&
@@ -262,6 +247,7 @@ if (mode === 'seed') {
     } else if (mode === 'run-stage') {
         requireEffect((await runScript(async ctx => {
             await checkCommissionedSurface(ctx);
+            requireArdougneBankAccess(ctx);
             const { inventory } = checkKit(ctx);
             requireEffect(inventory.length <= 24, 'The cave entry fixture requires four free backpack slots.');
         }, { printState: false })).success, 'Cave entry preflight failed.');
@@ -273,7 +259,7 @@ if (mode === 'seed') {
             const preflight = mode === 'start' ? (ctx: QuestContext) => checkEmptyBank(ctx, false) : checkCommissionedSurface;
             requireEffect((await runScript(preflight, { printState: false })).success, 'Preparation preflight failed.');
             if (!await runToCave()) {
-                requireEffect((await runScript(bankPackingCoins, { printState: false })).success, 'Preparation packing recovery failed.');
+                requireEffect((await runScript(verifyPacking, { printState: false })).success, 'Preparation packing recovery failed.');
                 requireEffect(await runToCave(), 'Preparation still needs four free backpack slots after banking coins.');
             }
         }

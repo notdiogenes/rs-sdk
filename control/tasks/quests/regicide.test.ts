@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import type { NearbyNpc } from '../../../sdk/types';
+import type { InventoryItem, NearbyNpc } from '../../../sdk/types';
 import { journal, runRegicide, stageFromJournal } from './regicide';
+import { packRegicideJourney } from './regicide-supplies';
 import type { QuestContext } from './shared';
 import { toolkitFight } from './toolkit-quest';
+import { requireArdougneBankAccess } from './underground-pass-route';
 
 describe('Regicide journal recovery', () => {
     const tracker = 'The tracker didn\'t trust me and asked for some proof that I had been sent by Lord Iorwerth.';
@@ -24,6 +26,56 @@ describe('Regicide journal recovery', () => {
     test('unexpected text fails before it can dispatch a stage', () => {
         expect(() => stageFromJournal('This is another quest journal.')).toThrow('Could not identify the Regicide journal stage');
     });
+});
+
+test('Regicide packing banks clutter and verifies the transfer while keeping the travel kit', async () => {
+    const carried = [
+        [3206, 'King’s message'], [841, 'Shortbow'], [882, 'Bronze arrow', 15],
+        [590, 'Tinderbox'], [952, 'Spade'], [1315, 'Mithril 2h sword'],
+        ...Array.from({ length: 3 }, () => [954, 'Rope']),
+        ...Array.from({ length: 3 }, () => [179, 'Antipoison(1)']),
+        ...Array.from({ length: 4 }, () => [1759, 'Ball of wool']),
+        ...Array.from({ length: 8 }, () => [2309, 'Bread']),
+        [946, 'Knife'], [1515, 'Yew logs'], [1925, 'Bucket'], [995, 'Coins', 405],
+    ].map(([id, name, count], slot) => ({ id, name, count: count ?? 1, slot, optionsWithIndex: [] })) as InventoryItem[];
+    const travelKit = carried.slice(0, 24);
+    const bank = new Map<number, number>([[995, 22]]);
+    let isOpen = false;
+    const ctx = {
+        sdk: {
+            getState: () => ({ player: { level: 0, worldX: 2615, worldZ: 3332 } }),
+            getInventory: () => [...carried],
+            getBankItems: () => [...bank].map(([id, count]) => ({ id, count })),
+            isBankOpen: () => isOpen,
+            waitForTicks: async () => {},
+            waitForCondition: async (check: () => boolean) => check(),
+        },
+        bot: {
+            openBank: async () => { isOpen = true; return { success: true }; },
+            closeBank: async () => { isOpen = false; return { success: true }; },
+            depositItem: async (item: InventoryItem, count: number) => {
+                carried.splice(carried.indexOf(item), 1);
+                bank.set(item.id, (bank.get(item.id) ?? 0) + count);
+                return { success: true };
+            },
+        },
+    } as unknown as QuestContext;
+
+    expect(await packRegicideJourney(ctx)).toEqual([
+        { id: 946, count: 1 }, { id: 1515, count: 1 }, { id: 1925, count: 1 }, { id: 995, count: 405 },
+    ]);
+    expect(carried).toEqual(travelKit);
+    expect(bank.get(995)).toBe(427);
+    expect(isOpen).toBe(false);
+    expect(await packRegicideJourney(ctx)).toEqual([]);
+});
+
+test('the bank access check distinguishes the enclosed booth tile from the public aisle', () => {
+    const player = { level: 0, worldX: 2615, worldZ: 3330 };
+    const ctx = { sdk: { getState: () => ({ player }) } } as unknown as QuestContext;
+    expect(() => requireArdougneBankAccess(ctx)).toThrow('behind the Ardougne bank booths');
+    player.worldZ = 3332;
+    expect(() => requireArdougneBankAccess(ctx)).not.toThrow();
 });
 
 test('Regicide resumes the courier wait once after game ticks advance', async () => {

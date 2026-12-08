@@ -3,12 +3,12 @@ import { questFood } from './quest-combat';
 import { buyQuestSupply, groundItem, prepareQuestStep, questPhase, travel, walk, type QuestContext, type QuestStepSupplies } from './shared';
 import { toolkitLoc } from './toolkit-quest';
 
-export async function ensureQuestCoins(ctx: QuestContext, target: number, bank: QuestStepSupplies = {},
+export async function ensureQuestCoins(ctx: QuestContext, target: number, bank: QuestStepSupplies | null = {},
     nearbySpots: readonly (readonly [number, number])[] = [], { revisitSources = false } = {}) {
     const { bot, sdk } = ctx;
     const held = () => sdk.countInventoryItems(/^coins$/i);
     if (held() >= target) return;
-    await prepareQuestStep(ctx, { ...bank, withdraw: [{ name: 'Coins', count: target }] });
+    if (bank) await prepareQuestStep(ctx, { ...bank, withdraw: [{ name: 'Coins', count: target }] });
     if (held() >= target) return;
     questPhase('quest-earn-coins', { target, carried: held() }, `Earning ${target} coins for quest supplies`);
     const life = sdk.getState()!.player!.lifeId;

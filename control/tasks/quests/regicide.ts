@@ -355,9 +355,9 @@ async function finish(ctx: QuestContext) {
     return Stage.Complete;
 }
 
-async function continueRegicideEntryDialog(ctx: QuestContext) {
+export async function closeRegicideBowMenu(ctx: QuestContext) {
     const dialog = ctx.sdk.getDialog();
-    if (!dialog?.isOpen) return;
+    if (!dialog?.isOpen) return false;
     const labels = dialog.options.map(option => option.text.replace(/\\n/g, ' ').trim());
     if (labels.some(label => /^make x$/i.test(label)) &&
         labels.some(label => /(?:^| )short bow$/i.test(label)) && labels.some(label => /(?:^| )long bow$/i.test(label))) {
@@ -365,9 +365,13 @@ async function continueRegicideEntryDialog(ctx: QuestContext) {
         requireEffect(closed.success, closed.message);
         requireEffect(await waitForEffect(ctx, () => ctx.sdk.getDialog()?.isOpen !== true),
             'The leftover bow crafting menu did not close.');
-        return;
+        return true;
     }
-    await continueDialog(ctx, [], 40);
+    return false;
+}
+
+async function continueRegicideEntryDialog(ctx: QuestContext) {
+    if (ctx.sdk.getDialog()?.isOpen && !await closeRegicideBowMenu(ctx)) await continueDialog(ctx, [], 40);
 }
 
 async function closeReward(ctx: QuestContext) {

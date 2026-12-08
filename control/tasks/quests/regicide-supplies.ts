@@ -1,10 +1,10 @@
 import { auditEvent } from '../../../sdk/audit-trace';
 import { ensureQuestCoins } from './quest-world-supplies';
 import { questSkill } from './quest-combat';
-import { itemNamed, prepareQuestStep, travel, type QuestContext } from './shared';
+import { itemNamed, makeQuestBankSpace, openNearestQuestBank, prepareQuestStep, travel, type QuestContext } from './shared';
 import { act, forestWalk, itemCount, phase, useLoc } from './regicide-route';
-import { held, makeRoom, position, requireEffect, worn, type Tile } from './underground-pass-route';
-import { equip, prepareUndergroundPass } from './underground-pass-supplies';
+import { food, held, makeRoom, position, requireArdougneBankAccess, requireEffect, worn, type Tile } from './underground-pass-route';
+import { equip, keepPassTravelItem, kit, prepareUndergroundPass } from './underground-pass-supplies';
 
 export const items = {
     summons: 3206, letter: 3207, pendant: 3208, sulphur: 3209, limestone: 3211, quicklime: 3213,
@@ -39,16 +39,46 @@ export function hasDistillate(ctx: QuestContext) {
 const handProtection = (ctx: QuestContext) => ctx.sdk.getEquipment().some(item => item.slot === 9);
 const doses = (ctx: QuestContext) => ctx.sdk.getInventory().reduce((sum, item) => sum + (poisonDoses.get(item.id) ?? 0), 0);
 
-function surfaceSupplies(ctx: QuestContext, supplies: readonly { id: number; name: string; count: number }[], slots = 0) {
-    const inventory = ctx.sdk.getInventory();
-    const keep = inventory.filter(item => questItems.has(item.id) || poisonDoses.has(item.id) || item.id === items.wool)
-        .map(item => itemNamed(item.name).source);
-    return prepareQuestStep(ctx, { bank, slots, keep: keep.length ? new RegExp(keep.join('|'), 'i') : undefined,
+function surfaceKeep(ctx: QuestContext, travelKit: boolean) {
+    const protectedItems = ctx.sdk.getInventory().filter(item => questItems.has(item.id) || poisonDoses.has(item.id) ||
+        item.id === items.wool || (travelKit && keepPassTravelItem(item, false)));
+    return protectedItems.length ? new RegExp(protectedItems.map(item => itemNamed(item.name).source).join('|'), 'i') : undefined;
+}
+
+export async function packRegicideJourney(ctx: QuestContext) {
+    const { bot, sdk } = ctx;
+    const banked: { id: number; count: number }[] = [];
+    if (sdk.getInventory().length <= 24) return banked;
+    requireArdougneBankAccess(ctx);
+    await openNearestQuestBank(ctx);
+    try {
+        await sdk.waitForTicks(2);
+        const before = sdk.getInventory();
+        const bankBefore = new Map(sdk.getBankItems().map(item => [item.id, item.count]));
+        await makeQuestBankSpace(ctx, 4, surfaceKeep(ctx, true), undefined, item => item.id === kit.coins ||
+            (food.test(item.name) && sdk.getInventory().filter(entry => food.test(entry.name)).length > 8));
+        for (const id of new Set(before.map(item => item.id))) {
+            const count = before.filter(item => item.id === id).reduce((total, item) => total + item.count, 0) - itemCount(ctx, id);
+            if (count > 0) banked.push({ id, count });
+        }
+        const observed = await sdk.waitForCondition(() => sdk.isBankOpen() && banked.every(({ id, count }) =>
+            sdk.getBankItems().find(item => item.id === id)?.count === (bankBefore.get(id) ?? 0) + count), 6_000);
+        requireEffect(observed, 'The bank did not receive the items removed from the backpack.');
+        return banked;
+    } finally {
+        const closed = await bot.closeBank();
+        requireEffect(closed.success, closed.message);
+    }
+}
+
+function surfaceSupplies(ctx: QuestContext, supplies: readonly { id: number; name: string; count: number }[], slots = 0, travelKit = false) {
+    return prepareQuestStep(ctx, { bank: travelKit ? 'nearest' : bank, slots, keep: surfaceKeep(ctx, travelKit),
         withdraw: supplies });
 }
 
 async function buy(ctx: QuestContext, source: typeof aemad, id: number, target: number) {
     const qty = () => itemCount(ctx, id);
+    let misses = 0;
     while (qty() < target) {
         await travel(ctx, ...source.tile, 3);
         const opened = await ctx.bot.openShop(source.npc);
@@ -62,8 +92,10 @@ async function buy(ctx: QuestContext, source: typeof aemad, id: number, target: 
                 if (itemCount(ctx, 995) >= price) {
                     const before = qty();
                     const result = await ctx.bot.buyFromShop(stock, amount);
+                    if (qty() === before) await ctx.sdk.waitForTicks(3);
                     auditEvent('check', 'regicide-shop-supply', { id, before, bought: qty() - before, outstanding: target - qty(), result });
-                    requireEffect(qty() > before, `The shop did not provide item ${id}. ${result.message}`);
+                    misses = qty() > before ? 0 : misses + 1;
+                    requireEffect(misses < 3, `The shop did not provide item ${id} after three attempts. ${result.message}`);
                     continue;
                 }
             }
@@ -73,6 +105,7 @@ async function buy(ctx: QuestContext, source: typeof aemad, id: number, target: 
         if (price) {
             await ensureQuestCoins(ctx, price, { bank }, [[2614, 3318], [2567, 3384]], { revisitSources: true });
         } else {
+            requireEffect(++misses < 12, `The shop did not restock required item ${id}.`);
             phase(ctx, 'restock', `Waiting for ${id} to restock`, { item: id, outstanding: target - qty(), source: source.tile });
             await ctx.sdk.waitForTicks(20);
         }
@@ -100,22 +133,25 @@ async function groundSupply(ctx: QuestContext, id: number, tile: Tile, count = 1
 }
 
 export async function prepareJourney(ctx: QuestContext, needCloth: boolean) {
+    requireArdougneBankAccess(ctx);
     requireEffect(questSkill(ctx, 'Ranged') >= 25 && questSkill(ctx, 'Thieving') >= 50,
         'This route through the completed Underground Pass needs 25 Ranged and 50 Thieving.');
     const wool = needCloth && !anyHeld(ctx, items.cloth, items.fusedBarrel);
+    const woolDeficit = wool ? Math.max(0, 4 - itemCount(ctx, items.wool)) : 0;
     const supplies = [
-        ...(wool ? [{ id: items.wool, name: 'Ball of wool', count: 4 }] : []),
+        ...(woolDeficit ? [{ id: items.wool, name: 'Ball of wool', count: 4 }] : []),
         ...(doses(ctx) < 3 ? [{ id: 2446, name: 'Antipoison(4)', count: 1 }, { id: 175, name: 'Antipoison(3)', count: 1 }] : []),
     ];
-    if (supplies.length) await surfaceSupplies(ctx, supplies, 4);
+    if (supplies.length) await surfaceSupplies(ctx, supplies, Math.max(woolDeficit, doses(ctx) < 3 ? 1 : 0), true);
     if (wool && itemCount(ctx, items.wool) < 4) await buy(ctx, aemad, items.wool, 4);
     if (doses(ctx) < 3) {
         const deficit = 3 - doses(ctx);
-        await surfaceSupplies(ctx, [], deficit);
+        await surfaceSupplies(ctx, [], deficit, true);
         await groundSupply(ctx, 179, antipoisonSpawn, itemCount(ctx, 179) + deficit);
     }
     await prepareUndergroundPass(ctx, {
-        meals: 8, preserve: [...questItems, ...poisonDoses.keys(), items.wool], includeBucket: false, bankSpareCoins: true,
+        meals: 8, preserve: [...questItems, ...poisonDoses.keys(), items.wool], includeBucket: false,
+        bankSpareCoins: true, pack: () => packRegicideJourney(ctx),
     });
 }
 

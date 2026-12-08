@@ -168,9 +168,17 @@ export function requireEffect(observed: unknown, message: string): asserts obser
     if (!observed) throw new Error(message);
 }
 
+export function requireArdougneBankAccess(ctx: QuestContext) {
+    const p = position(ctx);
+    // The booth row and the adjoining walls enclose the staff side of this bank.
+    requireEffect(p.level !== 0 || p.worldZ !== 3330 || p.worldX < 2613 || p.worldX > 2621,
+        'The account is behind the Ardougne bank booths. The saved tile has no accessible exit.');
+}
+
 export async function cityGate(ctx: QuestContext, west: boolean) {
     const crossed = () => west ? position(ctx).worldX <= 2556 : position(ctx).worldX >= 2559;
     if (crossed()) return;
+    if (west) requireArdougneBankAccess(ctx);
     await travel(ctx, west ? 2559 : 2556, 3300, 0);
     const gate: Location = west ? [2558, 3300, 2049] : [2557, 3300, 2048];
     requireEffect(await loc(ctx, 'ardougne-gate', gate, crossed), 'The West Ardougne gate did not cross.');
