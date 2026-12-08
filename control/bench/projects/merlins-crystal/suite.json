@@ -1460,7 +1460,7 @@
     "collect-bat-bones": {
       "position": {
         "x": 2752,
-        "z": 3410,
+        "z": 3424,
         "level": 0
       },
       "varps": {
@@ -2050,7 +2050,8 @@
     "gawain-faults.ts",
     "lancelot-faults.ts",
     "prepare-bank-faults.ts",
-    "prepare-prior-task.ts"
+    "prepare-prior-task.ts",
+    "bat-bones-faults.ts"
   ],
   "faultRecipes": {
     "H01": {
@@ -2844,7 +2845,8 @@
         { "id": "clean", "outcome": "pass",
           "fixture": {"start": "collect-bat-bones"},
           "scenarios": [], "checks": ["handoff-1"],
-          "reloadChecks": ["saved-checkpoint"] },
+          "reloadChecks": ["saved-checkpoint"],
+          "dimensions": {"bones": ["missing", "carried"]} },
         { "id": "n01-collect-bat-bones", "outcome": "pass",
           "fixture": {"start": "collect-bat-bones", "fault": {"id": "N01", "at": "collect-bat-bones"}},
           "scenarios": ["N01"], "checks": ["handoff-1"],
@@ -2863,7 +2865,7 @@
           "reloadChecks": ["saved-checkpoint"],
           "dimensions": {"pack": ["two-free", "one-free", "full"]} },
         { "id": "i02-collect-bat-bones", "outcome": "pass",
-          "fixture": {"start": "collect-bat-bones", "fault": {"id": "I02", "at": "collect-bat-bones"}},
+          "fixture": {"start": "collect-bat-bones", "fallbackMace": 1424, "fault": {"id": "I02", "at": "collect-bat-bones", "stimulus": "Remove the worn adamant mace and carry one steel mace.", "expected": "Equip the carried steel mace before engaging a Giant bat, then recover its bones."}},
           "scenarios": ["I02"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "a01-collect-bat-bones", "outcome": "pass",
@@ -2871,7 +2873,7 @@
           "scenarios": ["A01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "r01-collect-bat-bones", "outcome": "pass",
-          "fixture": {"start": "collect-bat-bones", "fault": {"id": "R01", "at": "collect-bat-bones", "stimulus": "Commit the game effect and delay the success observation.", "expected": "Record the first durable effect, reconcile fresh state, and verify zero duplicate effects."}},
+          "fixture": {"start": "collect-bat-bones", "fault": {"id": "R01", "at": "collect-bat-bones", "stimulus": "Forward the real pickup, observe item 530 in the backpack, and return a timeout.", "expected": "Use the inventory proof and stop without a second pickup or fight."}},
           "scenarios": ["R01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "r02-collect-bat-bones", "outcome": "pass",
@@ -2879,7 +2881,7 @@
           "scenarios": ["R02"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "c01-collect-bat-bones", "outcome": "pass",
-          "fixture": {"start": "collect-bat-bones", "fault": {"id": "C01", "at": "collect-bat-bones"}},
+          "fixture": {"start": "collect-bat-bones", "save": {"currentHitpoints": 12}, "fault": {"id": "C01", "at": "collect-bat-bones", "stimulus": "Start at 12 of 45 Hitpoints with food and quest bread.", "expected": "Restore health with carried combat food before the first attack and preserve the bread."}},
           "scenarios": ["C01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "q01-collect-bat-bones", "outcome": "pass",

@@ -31,6 +31,16 @@ PREPARATION_BANK_STIMULI = {
 }
 CRATE_INTERIOR = (2778, 9839, 0)
 CATHERBY_LANDING = (2802, 3441, 0)
+BAT_TYPE, BAT_BONES = 78, 530
+BAT_APPROACHES = ((2752, 3410, 0), (2753, 3411, 0))
+BAT_STIMULI = {
+    "N01": ["walk-rejected"],
+    "N02": ["walk-acknowledged-without-effect"],
+    "T01": ["bats-hidden", "bats-restored"],
+    "A01": ["pickup-acknowledged-without-effect", "pickup-rejected"],
+    "R01": ["bones-received-before-acknowledgment"],
+    "R02": ["state-released", "state-released"],
+}
 OUTBOUND_CRATE = (2801, 3442, 0)
 OUTBOUND_APPROACHES = (CATHERBY_LANDING, (2801, 3441, 0))
 KEEP_LANDING = (2778, 3401, 0)
@@ -241,6 +251,8 @@ def seed_config(case):
         bucket["count"] = fixture["bankBucketCount"]
     if values.get("approach") == "alternate":
         config["position"] = MANIFEST["fixtureAlternates"][start]
+    if values.get("bones") == "carried":
+        config["inventory"].append({"id": BAT_BONES, "count": 1})
     if "missing" in values:
         config["inventory"] = [item for item in config["inventory"] if item["id"] != MISSING_ITEMS[values["missing"]]]
     if "pack" in values:
@@ -449,6 +461,133 @@ def verify_preparation_run(events, initial, live, config, fault, prior):
 def audit_tile(frame):
     player = frame["player"]
     return player["x"], player["z"], player["plane"]
+
+
+def verify_bat_bones(events, initial, live, fault):
+    handoffs = [e for e in events if e["name"] == "merlins-crystal-handoff"]
+    require([e["step"] for e in handoffs] == ["collect-bat-bones"] and events[-1] == handoffs[0],
+            "Expected the controller to stop at the bat-bones handoff")
+    cut = handoffs[0]
+    require(audit_tile(cut["evidence"]["state"]) == tile(live) and cut["evidence"]["itemId"] == BAT_BONES and
+            not live["dialog"]["isOpen"] and live["modalInterface"] == -1, "The observed bat-bones checkpoint changed")
+    require(cut["journalStage"] == 4 and live["questPoints"] == initial["questPoints"] and
+            live["questJournal"].get(GRAIL_JOURNAL) == initial["questJournal"].get(GRAIL_JOURNAL) and
+            live["player"]["lifeId"] == initial["player"]["lifeId"] and not live["player"]["isDead"],
+            "Collection changed the journal, quest points, or player life")
+    inventory = item_counts(initial["inventory"])
+    equipment = item_counts(initial["equipment"])
+    already_carried = inventory[BAT_BONES] > 0
+    actions = [e for e in events if e.get("kind") == "action" and e.get("outcome") == "dispatched"]
+    attacks = [e for e in actions if e["name"] == "interactNpc" and e.get("option") == "Attack"]
+    pickups = [e for e in actions if e["name"] == "pickupItem"]
+    targets = [e for e in events if e["name"] == "merlins-crystal-bat-target"]
+    redirects = [e for e in events if e["name"] == "merlins-crystal-bat-redirect"]
+    defeats = [e for e in events if e["name"] == "combat-defeat-observed" and e.get("targetId") == BAT_TYPE]
+    observations = [e for e in events if e["name"] == "merlins-crystal-bat-pickup"]
+    retry = [e for e in events if e["name"] == "merlins-crystal-bat-approach-retry"]
+    arrives = [e for e in events if e["name"] == "merlins-crystal-bat-approach"]
+    journal_retries = [e for e in events if e["name"] == "merlins-crystal-bat-journal-retry"]
+    require(len(journal_retries) <= 1 and all(audit_tile(e["after"]) == (2752, 3424, 0) and
+            not e["after"]["player"]["inCombat"] and any(read["name"] == "quest-journal-read" and read["outcome"] == "complete"
+            for read in events[events.index(e) + 1:]) for e in journal_retries),
+            "The interrupted journal read did not recover at the safe tile")
+    require(not any((e.get("target") or {}).get("id") in (250, 251, 562) for e in actions),
+            "The controller dispatched an interaction for a different quest checkpoint")
+    if already_carried:
+        require(not attacks and not pickups and not targets and not redirects and not defeats and not observations and
+                not any(e["name"] == "walkTo" for e in actions) and tile(initial) == tile(live),
+                "An already-stocked backpack caused a second collection")
+    else:
+        require(targets and len(defeats) == len(pickups) == 1 and attacks,
+                "Expected a Giant bat target, one defeat, and one real pickup")
+        defeated, picked = defeats[0], pickups[0]
+        indexes = [e["index"] for e in targets]
+        require(all(e["id"] == BAT_TYPE for e in targets) and defeated["targetIndex"] == indexes[-1] and
+                all(e["target"]["id"] == BAT_TYPE and e["parameters"]["npcIndex"] in indexes for e in attacks),
+                "The attack and confirmed defeat did not match the selected Giant bat")
+        require([(e["from"], e["to"]) for e in redirects] == list(zip(indexes, indexes[1:])) and
+                all(e["hit"]["tick"] <= e["state"]["tick"] <= e["hit"]["tick"] + 10 and
+                    e["to"] == (e["hit"]["sourceIndex"] if e["hit"]["type"] == "damage_taken" else e["hit"]["targetIndex"])
+                    for e in redirects), "A target switch had no verified combat observation")
+        require(picked["parameters"]["itemId"] == BAT_BONES and
+                [(e["itemId"], e["x"], e["z"]) for e in observations] ==
+                [(BAT_BONES, picked["parameters"]["x"], picked["parameters"]["z"])] * (3 if fault == "A01" else 1) and
+                defeated["tick"] <= picked["before"]["tick"] <= observations[-1]["state"]["tick"] <= cut["tick"] and
+                observations[-1]["acquired"], "The controller did not pick up the verified defeat's bone drop")
+        inventory[BAT_BONES] += 1
+
+    bank = [e for e in events if e["name"] == "merlins-crystal-bat-bank-space"]
+    if len(initial["inventory"]) == 28 and not already_carried:
+        require(fault == "I01" and len(bank) == 1 and bank[0]["before"] == 28 and bank[0]["after"] == 27 and
+                len(bank[0]["banked"]) == 1 and bank[0]["banked"][0]["id"] in (1947, 1965) and
+                bank[0]["banked"][0]["count"] == 1, "The full pack did not bank one unprotected filler")
+        inventory[bank[0]["banked"][0]["id"]] -= 1
+    else:
+        require(not bank, "The controller visited the bank despite available backpack space")
+    weapons = [e for e in events if e["name"] == "merlins-crystal-bat-weapon"]
+    if fault == "I02":
+        require([e["itemId"] for e in weapons] == [1424] and
+                weapons[0]["state"]["tick"] <= attacks[0]["before"]["tick"], "The available steel mace was not equipped before combat")
+        inventory[1424] -= 1
+        equipment[1424] += 1
+    else:
+        require(not weapons, "Collection unexpectedly equipped a backup weapon")
+
+    meals = {e["operationId"]: e for e in events if e["name"] == "quest-combat-eat" and e["kind"] == "intent"}
+    eaten = [e for e in events if e["name"] == "quest-combat-eat" and e["kind"] == "result" and e["outcome"] == "complete"]
+    healing = []
+    for event in eaten:
+        meal = meals[event["operationId"]]
+        require(meal["parameters"]["food"] == "Lobster", "Combat consumed a protected item instead of a lobster")
+        inventory[379] -= 1
+        healing.append({"food": "Lobster", "before": meal["before"], "after": event["after"]})
+    if fault == "C01":
+        loadout = next(e for e in events if e["name"] == "quest-combat-loadout" and e["boss"] == "Giant bat")
+        starting_hp = initial["player"]["hp"]
+        first_attack = attacks[0]["before"]
+        require(starting_hp == 12 and healing and
+                healing[0]["before"]["player"]["hp"] <= starting_hp < healing[0]["after"]["player"]["hp"] and
+                healing[0]["after"]["tick"] <= first_attack["tick"] and
+                first_attack["player"]["hp"] > max(starting_hp, loadout["reserve"]),
+                "Low-health collection did not recover with food before the first attack")
+    require(item_counts(live["inventory"]) == inventory and item_counts(live["equipment"]) == equipment and
+            item_counts(cut["evidence"]["state"]["inventory"]) == inventory, "Collection changed the pack beyond verified transfers")
+
+    stimuli = [e for e in events if e["name"] == "merlins-crystal-bat-stimulus"]
+    require([e["effect"] for e in stimuli] == BAT_STIMULI.get(fault, []) and
+            all(e["scenario"] == fault for e in stimuli), "Missing or unexpected bat-bones stimulus")
+    if fault in ("N01", "N02"):
+        require(len(retry) == len(arrives) == 1 and tuple(stimuli[0]["destination"]) == BAT_APPROACHES[0] and
+                audit_tile(retry[0]["before"]) == audit_tile(retry[0]["after"]) == audit_tile(stimuli[0]["before"]) and
+                audit_tile(arrives[0]["landed"]) == BAT_APPROACHES[1] and
+                arrives[0]["landed"]["tick"] <= attacks[0]["before"]["tick"],
+                "The route dispatched combat without verifying the alternate approach")
+    if fault == "T01":
+        hidden, visible = stimuli
+        waits = [e for e in events if e["name"] == "merlins-crystal-bat-wait"]
+        require(waits and set(hidden["targets"]) & set(visible["targets"]) and
+                hidden["state"]["tick"] <= waits[0]["state"]["tick"] < visible["state"]["tick"] <= attacks[0]["before"]["tick"],
+                "The controller did not wait for the Giant bats to return to the live roster")
+    if fault == "A01":
+        require([e["carried"] for e in stimuli] == [0, 0] and
+                [e["acquired"] for e in observations] == [False, False, True] and
+                [e["success"] for e in observations] == [False, False, True],
+                "The controller did not reconcile the two ineffective pickup responses")
+    if fault == "R01":
+        require(stimuli[0]["carried"] == inventory[BAT_BONES] == 1 and
+                stimuli[0]["received"]["tick"] <= cut["tick"] and not observations[0]["success"] and observations[0]["acquired"],
+                "The controller did not accept the committed pickup after the missing result")
+    if fault == "R02":
+        require([e["phase"] for e in stimuli] == ["before-combat", "after-pickup"] and
+                [e["carried"] for e in stimuli] == [0, 1] and
+                all(e["heldFrames"] > 0 and e["toTick"] > e["fromTick"] for e in stimuli) and
+                stimuli[0]["toTick"] <= attacks[0]["before"]["tick"] and stimuli[1]["toTick"] <= cut["tick"],
+                "Collection did not verify fresh state after both observation holds")
+    return {"alreadyCarried": already_carried, "boneCount": inventory[BAT_BONES], "cutAtTick": cut["tick"],
+            "targets": targets, "defeats": defeats, "attacks": attacks, "pickups": pickups, "observations": observations,
+            "approaches": arrives, "approachRetries": retry, "redirects": redirects, "stimuli": stimuli, "bank": bank,
+            "startingFreeSlots": 28 - len(initial["inventory"]), "finalFreeSlots": 28 - len(live["inventory"]),
+            "weapons": weapons, "healing": healing, "journalRetries": journal_retries}
 
 
 def verify_outbound_boarding(events, initial, live, fault, seeded_destination):
@@ -1707,6 +1846,8 @@ def exercise(game, case, initial):
     fault = case["fixture"].get("fault")
     preparation = case["steps"] == ["prepare"]
     preparation_fault = fault["id"] if preparation and fault and fault["at"] == "prepare" else None
+    bat_bones = case["steps"] == ["collect-bat-bones"]
+    bat_fault = fault["id"] if bat_bones and fault and fault["at"] == "collect-bat-bones" else None
     empty_bank = fault and fault["id"] == "I02" and fault["at"] == "prepare" and case["steps"][0] == "prepare"
     outbound = case["steps"] == ["board-outbound"]
     outbound_fault = fault["id"] if outbound and fault and fault["at"] == "board-outbound" else None
@@ -1741,7 +1882,7 @@ def exercise(game, case, initial):
     lancelot = case["steps"] == ["lancelot"]
     lancelot_fault = fault["id"] if lancelot and fault and fault["at"] == "lancelot" else None
     scenario = "decline" if case["id"] == "declined-morgan-retry" else fight_fault
-    if fault and not (empty_bank or preparation_fault or outbound_fault or landing_fault or mordred_fault or fight_fault or exit_fault
+    if fault and not (empty_bank or preparation_fault or bat_fault or outbound_fault or landing_fault or mordred_fault or fight_fault or exit_fault
                       or return_fault or catherby_fault or candle_fault or excalibur_fault or jeweller_fault
                       or thrantax_fault or crystal_fault or reward_fault or acceptance_fault or gawain_fault or lancelot_fault):
         raise RuntimeError(f"Fixture {case['id']} requires the planned {fault['id']} runtime stimulus")
@@ -1806,6 +1947,9 @@ def exercise(game, case, initial):
     if route:
         env["RS_MERLINS_BENCH_ROUTE"] = route
     preload = [PROJECT / "boundary.ts"]
+    if bat_fault in BAT_STIMULI:
+        preload.append(PROJECT / "bat-bones-faults.ts")
+        env["RS_MERLINS_BAT_BONES_FAULT"] = bat_fault
     if preparation_fault in PREPARATION_BANK_STIMULI:
         preload.append(PROJECT / "prepare-bank-faults.ts")
         env["RS_MERLINS_PREP_BANK_FAULT"] = preparation_fault
@@ -1922,6 +2066,12 @@ def exercise(game, case, initial):
         result["restartWorldAtCheckpoint"] = True
         if preparation_fault:
             result["faults"] = {preparation_fault: proof}
+    if bat_bones:
+        proof = verify_bat_bones(audit, initial, live, bat_fault)
+        result["batBones"] = proof
+        result["restartWorldAtCheckpoint"] = True
+        if bat_fault:
+            result["faults"] = {bat_fault: proof}
     if outbound:
         proof = verify_outbound_boarding(audit, initial, live, outbound_fault, seeded_destination)
         result["outboundBoarding"] = proof
@@ -2081,6 +2231,15 @@ def verify_reload(game, case, live, reloaded):
     require(item_counts(live["equipment"]) == item_counts(reloaded["equipment"]), "Equipment changed across reload")
     checkpoint = {"journalStage": stage, "componentBits": bits, "questPoints": reloaded["questPoints"],
                   "liveTile": tile(live), "reloadedTile": tile(reloaded)}
+    if last == "collect-bat-bones":
+        bones = item_counts(reloaded["inventory"])[BAT_BONES]
+        destination = CATHERBY_DESTINATION if "land-catherby" in case["steps"] else config["varps"].get(str(CRATE_DESTINATION), 0)
+        require(stage == 4 and bones > 0 and tile(live) == tile(reloaded) and reloaded["modalInterface"] == -1 and
+                not reloaded["dialog"]["isOpen"], "The bat-bones checkpoint was not preserved on reload")
+        require(bits == config["varps"].get(str(COMPONENTS), 0) and
+                variables.get(CRATE_DESTINATION, 0) == destination,
+                "Collection changed saved component flags or the crate destination")
+        checkpoint["batBones"] = bones
     if last == "prepare":
         require(tile(live) == tile(reloaded) and reloaded["modalInterface"] == -1 and not reloaded["dialog"]["isOpen"],
                 "Preparation reloaded at a different tile or in an open interface")

@@ -3,7 +3,7 @@ import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { runScript } from '../../../sdk/runner';
 import { Spells } from '../../../sdk/spells';
 import type { BotWorldState } from '../../../sdk/types';
-import { merlinsLoadoutReady, prepareMerlinsCrystal } from './merlins-crystal-supplies';
+import { collectMerlinsBatBones, merlinsLoadoutReady, nearMerlinsBatGround, prepareMerlinsCrystal } from './merlins-crystal-supplies';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood } from './quest-combat';
 import { buyQuestSupply, changeFloor, continueDialog, journalText, prepareQuestStep, questPhase, readQuest, travel, walk, waitForQuestJournal, type QuestContext } from './shared';
 import { toolkitLoc } from './toolkit-quest';
@@ -114,7 +114,25 @@ async function stage(ctx: QuestContext) {
     const status = readQuest(ctx, journal);
     if (status === 'not-started') return 0;
     if (status === 'complete') return 7;
-    const text = await journalText(ctx, journal, title);
+    const { sdk } = ctx;
+    const before = sdk.getState();
+    let text: string;
+    try {
+        text = await journalText(ctx, journal, title);
+    } catch (error) {
+        throwIfExecutionAborted();
+        const state = sdk.getState();
+        const player = state?.player;
+        if (!(error instanceof Error) || error.message !== 'waitForCondition timed out' ||
+            !state || !player || player.isDead || player.worldX >= 2763 || !nearMerlinsBatGround(state) ||
+            player.lifeId !== before?.player?.lifeId ||
+            !(player.combat.inCombat || before?.player?.combat.inCombat)) throw error;
+        await travel(ctx, 2752, 3424, 0);
+        const sheltered = await sdk.waitForCondition(fresh => !!fresh.player && fresh.player.lifeId === player.lifeId &&
+            !fresh.player.isDead && !fresh.player.combat.inCombat, 15_000);
+        auditEvent('setback', 'merlins-crystal-bat-journal-retry', { before: auditState(state), after: auditState(sheltered) });
+        text = await journalText(ctx, journal, title);
+    }
     const match = journalTextByStage.find(([, pattern]) => pattern.test(text));
     if (!match) throw new Error("Could not identify the current Merlin's Crystal journal stage.");
     return match[0];
@@ -1405,6 +1423,8 @@ const run = await runScript(async ctx => {
             handoff(test, 'request-excalibur', current, { npcId: ladyId, destination: 'Port Sarim jeweller' });
         }
         const alternateRoute = route !== 'leave-keep-door';
+        let collectBones = route === 'collect-bat-bones' || !route &&
+            (nearMerlinsBatGround(position) || nearCandleShop(position, 12));
         let returning = route === 'land-catherby' || alternateRoute &&
             route !== 'request-candle' && (atTile(position, catherbyLanding) || activeCrate && atTile(position, keepLanding));
         if (!returning && (route === 'board-return' || alternateRoute && (onKeepPier(position) || insideCrate(position)))) {
@@ -1415,11 +1435,17 @@ const run = await runScript(async ctx => {
         if (returning) {
             const landed = await landCatherby(ctx);
             handoff(landed, 'land-catherby', current);
+            collectBones = true;
         } else if (inKeep(position) || outsideKeepDoor(position)) {
             const outside = await leaveKeepDoor(ctx);
             handoff(outside, 'leave-keep-door', current);
+            collectBones = true;
         }
-        if (returning || route === 'request-candle' || alternateRoute && nearCandleShop(position, 8)) {
+        if (collectBones) {
+            const stocks = await collectMerlinsBatBones(ctx);
+            handoff(stocks, 'collect-bat-bones', current, { itemId: 530 });
+        }
+        if (collectBones || route === 'request-candle' || alternateRoute && nearCandleShop(position, 8)) {
             const requested = await requestBlackCandle(ctx);
             handoff(requested, 'request-candle', current, { npcId: candleMakerId, waxRequest: true });
         }
