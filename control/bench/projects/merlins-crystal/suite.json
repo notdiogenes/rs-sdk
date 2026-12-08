@@ -2054,7 +2054,8 @@
     "bat-bones-faults.ts",
     "wax-faults.ts",
     "trade-wax-faults.ts",
-    "light-candle-faults.ts"
+    "light-candle-faults.ts",
+    "give-bread-faults.ts"
   ],
   "faultRecipes": {
     "H01": {
@@ -3314,6 +3315,10 @@
           "scenarios": [], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"],
           "dimensions": {"approach": ["mapped", "alternate"]} },
+        { "id": "resume-with-excalibur", "outcome": "pass",
+          "fixture": {"start": "give-bread", "save": {"varps": {"15": 20}, "inventory": [{"id": 2309, "count": 1}, {"id": 32, "count": 1}, {"id": 530, "count": 1}, {"id": 35, "count": 1}]}},
+          "scenarios": [], "checks": ["handoff-1"],
+          "reloadChecks": ["saved-checkpoint"] },
         { "id": "n01-give-bread", "outcome": "pass",
           "fixture": {"start": "give-bread", "save": {"position": {"x": 3013, "z": 3245, "level": 1}}, "fault": {"id": "N01", "at": "give-bread"}, "route": "give-bread"},
           "scenarios": ["N01"], "checks": ["handoff-1"],
@@ -3327,12 +3332,12 @@
           "scenarios": ["T01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "i01-give-bread", "outcome": "pass",
-          "fixture": {"start": "give-bread", "fault": {"id": "I01", "at": "give-bread", "stimulus": "Fill the pack around the bread payment.", "expected": "The exchange frees the bread slot and awards exactly one Excalibur."}, "route": "give-bread"},
+          "fixture": {"start": "give-bread", "save": {"varps": {"15": 5}}, "fault": {"id": "I01", "at": "give-bread", "stimulus": "Fill the pack around the bread payment and seed the altar-words flag.", "expected": "The exchange frees the bread slot, awards exactly one Excalibur, and preserves the altar-words flag."}, "route": "give-bread"},
           "scenarios": ["I01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"],
           "dimensions": {"pack": ["two-free", "one-free", "full"]} },
         { "id": "i02-give-bread", "outcome": "pass",
-          "fixture": {"start": "give-bread", "save": {"inventory": [{"id": 32, "count": 1}, {"id": 530, "count": 1}]}, "fault": {"id": "I02", "at": "give-bread", "stimulus": "Show up after the first beggar conversation with no bread.", "expected": "Source bread, reopen the door to reacquire the beggar and verify one exchange."}, "route": "give-bread"},
+          "fixture": {"start": "give-bread", "save": {"varps": {"15": 12}, "inventory": [{"id": 32, "count": 1}, {"id": 530, "count": 1}]}, "fault": {"id": "I02", "at": "give-bread", "stimulus": "Start with the saved refusal flag, an empty bank, and neither coins nor bread in the backpack.", "expected": "Earn coins, buy bread, reopen the door, talk to the respawned beggar, and verify one exchange."}, "route": "give-bread"},
           "scenarios": ["I02"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "d01-give-bread", "outcome": "pass",
@@ -3344,7 +3349,7 @@
           "scenarios": ["A01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "r01-give-bread", "outcome": "pass",
-          "fixture": {"start": "give-bread", "fault": {"id": "R01", "at": "give-bread", "stimulus": "Commit the game effect and delay the success observation.", "expected": "Record the first durable effect, reconcile fresh state, and verify zero duplicate effects."}, "route": "give-bread"},
+          "fixture": {"start": "give-bread", "fault": {"id": "R01", "at": "give-bread", "stimulus": "Forward Continue on the Lady’s last page and return a timeout after the sword is awarded.", "expected": "Recognize the sword and the consumed loaf without clicking again."}, "route": "give-bread"},
           "scenarios": ["R01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "r02-give-bread", "outcome": "pass",
@@ -3356,7 +3361,7 @@
           "scenarios": ["Q01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "beggar-retry-with-bread", "outcome": "pass",
-          "fixture": {"start": "give-bread", "save": {"varps": {"15": 12}}, "fault": {"id": "D01", "at": "give-bread", "stimulus": "Seed the saved declined-bread bit and reopen the door.", "expected": "Talk to the respawned beggar and observe the single bread-for-sword trade."}},
+          "fixture": {"start": "give-bread", "save": {"varps": {"15": 12}}, "fault": {"id": "D01", "at": "give-bread", "stimulus": "Seed the saved refusal, reopen the door, and invalidate the first retry-offer guard.", "expected": "Talk to the respawned beggar, recover from the stale guard, and observe one bread-for-sword trade."}},
           "scenarios": ["D01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] }
       ]

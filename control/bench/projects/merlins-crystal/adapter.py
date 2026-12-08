@@ -144,6 +144,21 @@ CANDLE_STIMULI = {
 }
 LADY_OF_THE_LAKE, LAKE_TILE = 250, (2924, 3405, 0)
 EXCALIBUR_STARTED, EXCALIBUR_PROGRESS_MASK = 4, 28
+BEGGAR_DECLINED, EXCALIBUR_REWARDED = 8, 16
+BEGGAR, BREAD, EXCALIBUR = 252, 2309, 35
+BREAD_DOOR = (59, 3016, 3246)
+BREAD_DOOR_INSIDE = (3015, 3246, 0)
+BREAD_DOOR_OUTSIDE = (3016, 3246, 0)
+BREAD_APPROACHES = ((3017, 3246, 0), (3017, 3247, 0))
+BREAD_STIMULI = {
+    "N01": ["descent-rejected"],
+    "N02": ["walk-acknowledged-without-effect"],
+    "T01": ["jeweller-door-hidden", "jeweller-door-restored"],
+    "D01": ["stale-bread-offer"],
+    "A01": ["offer-acknowledged-without-effect", "offer-rejected"],
+    "R01": ["reward-committed-before-acknowledgment"],
+    "R02": ["state-released", "state-released"],
+}
 EXCALIBUR_OWNED = "excalibur-already-owned"
 EXCALIBUR_CHOICE = "I seek the sword Excalibur."
 EXCALIBUR_STIMULI = {
@@ -847,6 +862,188 @@ def verify_candle_lighting(events, initial, live, case, fault, initial_bits):
             "cutAtTick": cut["tick"], "uses": uses, "attempts": attempts, "retries": retries, "stimuli": stimuli,
             "recovered": recovered, "funded": funded, "purchases": purchases, "withdrawals": withdrawals, "buys": buys,
             "npcActions": npc_actions, "startingFreeSlots": 28 - len(initial["inventory"]),
+            "finalFreeSlots": 28 - len(live["inventory"])}
+
+
+def verify_bread_exchange(events, initial, live, case, fault, initial_bits):
+    def recorded(name):
+        return [event for event in events if event["name"] == name]
+
+    handoffs = recorded("merlins-crystal-handoff")
+    require([e["step"] for e in handoffs] == ["give-bread"] and events[-1] == handoffs[0],
+            "The controller did not stop at the bread exchange")
+    cut = handoffs[0]
+    handoff = cut["evidence"]
+    state = handoff["state"]
+    require(cut["journalStage"] == 4 and handoff["itemId"] == EXCALIBUR and handoff["paymentItemId"] == BREAD and
+            audit_tile(state) == tile(live) and tile(live)[2] == 0 and state["modal"] == live["modalInterface"] == -1 and
+            not state["dialog"] and not live["dialog"]["isOpen"] and not live["dialog"]["isWaiting"],
+            "The bread exchange did not leave a closed ground-floor checkpoint")
+    require(live["questPoints"] == initial["questPoints"] and live["questJournal"] == initial["questJournal"] and
+            live["player"]["lifeId"] == initial["player"]["lifeId"] and not live["player"]["isDead"] and
+            item_counts(live["equipment"]) == item_counts(initial["equipment"]),
+            "The bread exchange changed the journal, quest points, player life, or equipment")
+
+    initial_inventory = item_counts(initial["inventory"])
+    expected = initial_inventory.copy()
+    resumed = bool(initial_bits & EXCALIBUR_REWARDED)
+    declined = bool(initial_bits & BEGGAR_DECLINED)
+    require(initial_inventory[EXCALIBUR] == int(resumed) and initial_inventory[BREAD] == int(fault != "I02"),
+            "The bread or sword fixture inventory differs from the saved progress")
+    if not resumed:
+        expected[BREAD] = 0
+        expected[EXCALIBUR] = 1
+    actions = [e for e in events if e["kind"] == "action" and e.get("outcome") == "dispatched"]
+    locations = [e for e in actions if e["name"] == "interactLoc"]
+    doors = [e for e in locations if e["parameters"]["locId"] == BREAD_DOOR[0]]
+    descents = [e for e in locations if e["parameters"]["locId"] == 1746]
+    talks = [e for e in actions if e["name"] == "talkToNpc"]
+    scene_start = events.index(doors[0]) if doors else 0
+    dialog_clicks = [e for e in actions if e["name"] == "clickDialogOption"]
+    recovery_clicks = [e for e in dialog_clicks if events.index(e) < scene_start]
+    clicks = [e for e in dialog_clicks if events.index(e) >= scene_start]
+    offers = [e for e in clicks if e.get("option") in ("Yes certainly.", "Yes, here you go.")]
+    shops = [e for e in actions if e["name"] == "shopBuy"]
+    pages = recorded("merlins-crystal-bread-page")
+    door_attempts = recorded("merlins-crystal-bread-door")
+    crossing_back = recorded("merlins-crystal-bread-exit-for-beggar")
+    beggar = recorded("merlins-crystal-bread-beggar")
+    ground = recorded("merlins-crystal-bread-ground")
+    walk_retries = recorded("merlins-crystal-bread-walk-retry")
+    ladder_retries = recorded("merlins-crystal-jeweller-ladder-retry")
+    retries = recorded("merlins-crystal-bread-retry")
+    recovered = recorded("merlins-crystal-bread-recovered")
+    funding = recorded("quest-coins-earned")
+    stimuli = recorded("merlins-crystal-bread-stimulus")
+
+    require([e["effect"] for e in stimuli] == BREAD_STIMULI.get(fault, []) and
+            all(e["scenario"] == fault for e in stimuli), "The required bread exchange stimulus was not applied")
+    require(not any(e["name"] in ("useItemOnLoc", "useItemOnNpc", "useItemOnItem", "pickupItem", "bankDeposit", "bankWithdraw")
+                    for e in actions), "The bread exchange used an unrelated supply or action")
+    other_locations = [e for e in locations if e not in doors and e not in descents]
+    require(not other_locations or fault == "I02", "The bread exchange opened a location outside supply recovery")
+    bank_access = [e for e in other_locations if e.get("target", {}).get("name") == "Bank booth"]
+    travel_doors = [e for e in other_locations if e not in bank_access]
+    require(all(e.get("option") in ("Bank", "Use-quickly") and
+                (e["parameters"]["locId"], e["parameters"]["x"], e["parameters"]["z"]) == (2213, 3091, 3245)
+                for e in bank_access) and
+            all(e.get("option") == "Open" and e["target"]["name"] in ("Door", "Gate") for e in travel_doors) and
+            all(events.index(e) < events.index(doors[0]) for e in other_locations),
+            "The bread exchange opened an unverified bank booth or travel door")
+
+    if fault == "I02":
+        trades = [e for e in actions if e["name"] == "interactNpc" and e.get("option") == "Trade"]
+        pickpockets = [e for e in actions if e["name"] == "interactNpc" and e.get("option") == "Pickpocket" and
+                       e.get("target", {}).get("name") in ("Man", "Woman")]
+        require(len(recovered) == len(funding) == len(shops) == 1 and
+                bank_access and len(trades) == 1 and trades[0]["target"]["id"] == 571 and
+                recovered[0]["source"] == "baker" and shops[0]["parameters"]["amount"] == 1 and
+                initial_inventory[995] == 0 and funding[0]["carried"] >= funding[0]["target"] == 15 and
+                0 < recovered[0]["coinsSpent"] <= funding[0]["carried"] and
+                item_counts(recovered[0]["state"]["inventory"])[BREAD] == 1,
+                "The missing loaf was not bought after earning coins")
+        require(events.index(funding[0]) < events.index(trades[0]) < events.index(shops[0]) <
+                events.index(recovered[0]) < events.index(doors[0]),
+                "The purchase did not precede returning to the beggar")
+        require(pickpockets and all(e.get("option") == "Click here to continue" and
+                                   events.index(pickpockets[0]) < events.index(e) < events.index(trades[0])
+                                   for e in recovery_clicks),
+                "A pre-exchange Continue was outside the pickpocketing sequence")
+        expected[995] += funding[0]["carried"] - recovered[0]["coinsSpent"]
+    else:
+        require(not (recovered or funding or shops or recovery_clicks) and not any(e["name"] == "interactNpc" for e in actions),
+                "The cook, bank or another NPC was used without missing bread")
+    require(item_counts(live["inventory"]) == item_counts(state["inventory"]) == expected,
+            "The bread exchange changed unrelated items or did not exchange exactly one loaf")
+
+    require(len(descents) == len(ground) == int(tile(initial)[2] == 1), "Unexpected ladder descent")
+    if descents:
+        p = descents[0]["parameters"]
+        require((p["x"], p["z"], p["optionIndex"]) == (*JEWELLER_LADDER, 1) and
+                audit_tile(descents[0]["before"])[2] == 1 and audit_tile(ground[0]["state"]) == JEWELLER_GROUND and
+                events.index(descents[0]) < events.index(ground[0]) < events.index(doors[0]),
+                "The ladder did not reach the mapped ground landing before opening the door")
+    if resumed:
+        require(not (doors or talks or clicks or pages or door_attempts or crossing_back or beggar or retries) and tile(initial) == tile(live) and
+                not any(e["name"] == "walkTo" for e in actions), "An already rewarded save opened another exchange")
+    else:
+        require(len(doors) == len(door_attempts) == 1 + len(crossing_back) and len(crossing_back) <= int(declined) and
+                all(e["success"] for e in door_attempts) and
+                all((e["parameters"]["x"], e["parameters"]["z"], e["parameters"]["optionIndex"]) == (*BREAD_DOOR[1:], 1) and
+                    e.get("option") == "Open" for e in doors), "The jeweller door opened without the required route proof")
+        require(len(talks) == len(beggar) == int(declined), "The saved refusal used the wrong scene entry")
+        if declined:
+            require(talks[0]["target"]["id"] == beggar[0]["npcId"] == BEGGAR and beggar[0]["success"] and
+                    events.index(doors[0]) < events.index(talks[0]) < events.index(offers[0]),
+                    "The controller did not talk to the beggar spawned by the reopened door")
+        if crossing_back:
+            leave = crossing_back[0]
+            require(leave["npcId"] == BEGGAR and not leave["reachable"] and leave["npcIndex"] == beggar[0]["npcIndex"] and
+                    audit_tile(leave["state"]) == audit_tile(doors[1]["before"]) == BREAD_DOOR_INSIDE and
+                    audit_tile(talks[0]["before"]) == BREAD_DOOR_OUTSIDE and
+                    events.index(doors[0]) < events.index(leave) < events.index(doors[1]) < events.index(talks[0]),
+                    "The return crossing did not restore access to the same beggar")
+        offer_choice = "Yes, here you go." if declined else "Yes certainly."
+        require([e.get("option") for e in offers] == [offer_choice] and len(clicks) == (8 if declined else 9) and
+                all(e.get("option") in (offer_choice, "Click here to continue") for e in clicks),
+                "The controller did not make one real offer and complete the intended pages")
+        offer_attempts = 1 + (2 if fault == "A01" else int(fault == "D01"))
+        order = ["request"] * (1 if declined else 2) + ["offer"] * offer_attempts + ["request", "payment"] + ["paid"] * 4
+        require([e["page"] for e in pages] == order and "here is excalibur" in pages[-1]["text"].lower() and
+                all(item_counts(e["state"]["inventory"])[BREAD] == int(e["page"] != "paid") and
+                    item_counts(e["state"]["inventory"])[EXCALIBUR] == 0 for e in pages),
+                "The guarded dialogue did not record the separate payment and award")
+
+    require(len(retries) == {"T01": 1, "D01": 1, "A01": 2}.get(fault, 0) and
+            len(walk_retries) == int(fault == "N02") and len(ladder_retries) == int(fault == "N01"),
+            "The controller did not exercise the expected bounded retries")
+    if fault == "N01":
+        initial_climb = stimuli[0]
+        require(initial_climb["target"] == [1746, *JEWELLER_LADDER, 1] and ladder_retries[0]["direction"] == "down" and
+                initial_climb["before"]["tick"] <= ladder_retries[0]["state"]["tick"] < descents[0]["before"]["tick"],
+                "The controller did not retry the withheld descent from upstairs")
+    if fault == "N02":
+        retry = walk_retries[0]
+        require(tuple(stimuli[0]["destination"]) == BREAD_APPROACHES[0][:2] and
+                audit_tile(retry["before"]) == audit_tile(retry["after"]) == tile(initial) and
+                audit_tile(doors[0]["before"]) == BREAD_APPROACHES[1],
+                "A successful walk acknowledgment without movement did not lead to the alternate approach")
+    if fault == "T01":
+        require(all(tuple(e["target"]) == (*BREAD_DOOR, 0) for e in stimuli) and
+                events.index(stimuli[0]) < events.index(retries[0]) < events.index(stimuli[1]) < events.index(doors[0]),
+                "The missing door was not reacquired before the real Open")
+    if fault == "I01":
+        free = {"two-free": 2, "one-free": 1, "full": 0}[case["values"]["pack"]]
+        require(28 - len(initial["inventory"]) == 28 - len(live["inventory"]) == free,
+                "The exchange changed the number of free slots")
+    offer_pages = [e for e in pages if e["page"] == "offer"]
+    if fault == "D01":
+        require(not stimuli[0]["success"] and stimuli[0]["reason"] == offer_pages[0]["reason"] == "stale_dialog" and
+                [e["success"] for e in offer_pages] == [False, True], "The stale offer was not recovered with a guarded click")
+    if fault == "A01":
+        require([(e["bread"], e["swords"]) for e in stimuli] == [(1, 0), (1, 0)] and
+                [e["success"] for e in offer_pages] == [True, False, True] and offer_pages[1]["reason"] == "client_rejected",
+                "The ineffective and rejected offers did not lead to a single successful dispatch")
+    if fault == "R01":
+        award = stimuli[0]
+        require((award["bread"], award["swords"]) == (0, 1) and not pages[-1]["success"] and
+                pages[-1]["reason"] == award["reason"] == "timeout" and award["committed"]["tick"] <= cut["tick"],
+                "The controller did not recognize the award after its result was withheld")
+    if fault == "R02":
+        require([e["phase"] for e in stimuli] == ["first-offer-frame", "first-sword-frame"] and
+                [(e["bread"], e["swords"]) for e in stimuli] == [(1, 0), (0, 1)] and
+                all(e["heldFrames"] > 0 and e["toTick"] > e["fromTick"] for e in stimuli) and
+                stimuli[0]["toTick"] <= offers[0]["before"]["tick"] and stimuli[1]["toTick"] <= cut["tick"],
+                "The offer or handoff preceded the fresh state release")
+    return {"initialComponentBits": initial_bits, "wasDeclined": declined, "alreadyRewarded": resumed,
+            "breadBefore": initial_inventory[BREAD], "breadAfter": expected[BREAD], "swordBefore": initial_inventory[EXCALIBUR],
+            "swordAfter": expected[EXCALIBUR], "cutAtTick": cut["tick"], "doors": doors, "doorAttempts": door_attempts,
+            "crossingBack": crossing_back,
+            "descents": descents, "ground": ground, "talks": talks, "beggar": beggar, "clicks": clicks,
+            "recoveryClicks": recovery_clicks, "pages": pages,
+            "retries": retries, "walkRetries": walk_retries, "ladderRetries": ladder_retries, "stimuli": stimuli,
+            "recovered": recovered, "funding": funding, "shops": shops, "bankAccess": bank_access, "travelDoors": travel_doors,
+            "startingFreeSlots": 28 - len(initial["inventory"]),
             "finalFreeSlots": 28 - len(live["inventory"])}
 
 
@@ -2262,6 +2459,8 @@ def exercise(game, case, initial):
     excalibur_fault = fault["id"] if excalibur and fault and fault["at"] == "request-excalibur" else None
     jeweller = case["steps"] == ["climb-jeweller"]
     jeweller_fault = fault["id"] if jeweller and fault and fault["at"] == "climb-jeweller" else None
+    bread_exchange = case["steps"] == ["give-bread"]
+    bread_fault = fault["id"] if bread_exchange and fault and fault["at"] == "give-bread" else None
     thrantax = case["steps"] == ["bind-thrantax"]
     thrantax_fault = fault["id"] if thrantax and fault and fault["at"] == "bind-thrantax" else None
     crystal_release = case["steps"] == ["free-merlin"]
@@ -2277,7 +2476,7 @@ def exercise(game, case, initial):
     scenario = "decline" if case["id"] == "declined-morgan-retry" else fight_fault
     if fault and not (empty_bank or preparation_fault or bat_fault or wax_fault or trade_fault or light_fault
                       or outbound_fault or landing_fault or mordred_fault or fight_fault or exit_fault
-                      or return_fault or catherby_fault or candle_fault or excalibur_fault or jeweller_fault
+                      or return_fault or catherby_fault or candle_fault or excalibur_fault or jeweller_fault or bread_fault
                       or thrantax_fault or crystal_fault or reward_fault or acceptance_fault or gawain_fault or lancelot_fault):
         raise RuntimeError(f"Fixture {case['id']} requires the planned {fault['id']} runtime stimulus")
     if empty_bank:
@@ -2325,6 +2524,12 @@ def exercise(game, case, initial):
         initial_bits = saved_vars(game.directory / "initial.sav").get(COMPONENTS, 0)
         require(initial_bits == config["varps"].get(str(COMPONENTS), 0) and
                 initial_bits & EXCALIBUR_STARTED and not initial_bits & 16, "The initial Lady's test must be active and incomplete")
+    if bread_exchange:
+        start_vars = saved_vars(game.directory / "initial.sav")
+        bread_bits = start_vars.get(COMPONENTS, 0)
+        require(start_vars.get(ARTHUR) == 4 and bread_bits == config["varps"].get(str(COMPONENTS), 0) and
+                bread_bits & EXCALIBUR_STARTED and bool(bread_bits & EXCALIBUR_REWARDED) ==
+                (case["id"] == "resume-with-excalibur"), "The saved Lady's test does not match the bread exchange fixture")
     if thrantax:
         start_vars = saved_vars(game.directory / "initial.sav")
         entry_stage, initial_bits = start_vars.get(ARTHUR, 0), start_vars.get(COMPONENTS, 0)
@@ -2406,6 +2611,9 @@ def exercise(game, case, initial):
     if jeweller_fault in JEWELLER_STIMULI:
         preload.append(PROJECT / "jeweller-faults.ts")
         env["RS_MERLINS_JEWELLER_FAULT"] = jeweller_fault
+    if bread_fault in BREAD_STIMULI:
+        preload.append(PROJECT / "give-bread-faults.ts")
+        env["RS_MERLINS_GIVE_BREAD_FAULT"] = bread_fault
     if thrantax_fault in RITUAL_STIMULI:
         preload.append(PROJECT / "thrantax-faults.ts")
         env["RS_MERLINS_THRANTAX_FAULT"] = thrantax_fault
@@ -2561,6 +2769,12 @@ def exercise(game, case, initial):
         result["jewellerClimb"] = proof
         if jeweller_fault:
             result["faults"] = {jeweller_fault: proof}
+    if bread_exchange:
+        proof = verify_bread_exchange(audit, initial, live, case, bread_fault, bread_bits)
+        result["breadExchange"] = proof
+        result["restartWorldAtCheckpoint"] = True
+        if bread_fault:
+            result["faults"] = {bread_fault: proof}
     if thrantax:
         proof = verify_binding(audit, initial, live, case, entry_stage, initial_bits, thrantax_fault)
         result["thrantaxBinding"] = proof
@@ -2778,6 +2992,19 @@ def verify_reload(game, case, live, reloaded):
         require(bits == config["varps"].get(str(COMPONENTS), 0), "The ladder changed the saved test flags")
         require(variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0),
                 "The ladder changed the saved crate destination")
+    if case["steps"] == ["give-bread"]:
+        inventory = item_counts(reloaded["inventory"])
+        entry_bits = config["varps"].get(str(COMPONENTS), 0)
+        require(stage == 4 and inventory[EXCALIBUR] == 1 and inventory[BREAD] == int(bool(entry_bits & EXCALIBUR_REWARDED)) and
+                tile(live) == tile(reloaded) and tile(reloaded)[2] == 0 and reloaded["modalInterface"] == -1 and
+                not reloaded["dialog"]["isOpen"], "Reload did not preserve the ground-floor sword exchange")
+        require(bits == entry_bits | EXCALIBUR_REWARDED and
+                variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0) and
+                variables.get(REPELLED_HIVE, 0) == config["varps"].get(str(REPELLED_HIVE), 0),
+                "The bread exchange changed a saved flag other than the sword reward")
+        checkpoint["bread"] = inventory[BREAD]
+        checkpoint["excalibur"] = inventory[EXCALIBUR]
+        checkpoint["rewarded"] = bool(bits & EXCALIBUR_REWARDED)
     if last == "bind-thrantax":
         require(tile(live) == tile(reloaded) == RITUAL_LANDING, "The saved ritual handoff moved across reload")
         require(bits == config["varps"].get(str(COMPONENTS), 0) & ~3, "Binding changed an unrelated quest component")

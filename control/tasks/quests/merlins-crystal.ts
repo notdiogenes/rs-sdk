@@ -84,6 +84,13 @@ const ritualPages = /suddenly a mighty spirit|what were those magic words|snarth
 const excalibur = { id: 35, name: 'Excalibur', count: 1 };
 const breadForSword = { id: 2309, name: 'Bread', count: 1 };
 const jewellerDoor = { id: 59, tile: [3016, 3246] as const, approach: [3018, 3248] as const };
+const breadDoorApproach = [3017, 3246] as const;
+const alternateBreadApproach = [3017, 3247] as const;
+const jewellerDoorInside = [3015, 3246] as const;
+const beggarId = 252;
+const acceptBreadOffer = /^(?:yes certainly\.|yes, here you go\.)$/i;
+const breadRequestText = /family and i are starving|spare me a simple loaf of bread|have you got any bread for me yet|yes, certainly\.|yes, here you go\./i;
+const breadRewardText = /the beggar has turned into the lady of the lake|you have passed my test|here is excalibur, guard it well/i;
 const crystal = { id: 62, tile: [2767, 3493] as const, plane: 2 };
 const crystalApproaches = [[2767, 3492], [2768, 3492]] as const;
 const crystalLadders = [
@@ -1206,19 +1213,178 @@ async function leaveCrystalTower(ctx: QuestContext) {
     if (ctx.sdk.getState()?.player?.level === 1) await crossCrystalLadder(ctx, 1, 'down');
 }
 
+async function buyMerlinsBread(ctx: QuestContext) {
+    const { sdk } = ctx;
+    await ensureQuestCoins(ctx, 15, { bank: 'nearest', slots: 1, keep: retainCrystalSupplies });
+    if (sdk.getInventory().length === 28) {
+        await prepareQuestStep(ctx, { bank: 'nearest', slots: 1, keep: retainCrystalSupplies });
+    }
+    await travel(ctx, 2654, 3311, 3);
+    const coins = ritualCount(sdk.getState()!, 995);
+    await buyQuestSupply(ctx, /^Baker$/i, breadForSword.name, 15);
+    const state = await sdk.waitForTicks(1);
+    return { coinsSpent: coins - ritualCount(state, 995), state };
+}
+
+function nearJewellerDoor(state: BotWorldState | null | undefined, radius: number) {
+    const player = state?.player;
+    return !!player && player.level === 0 && Math.max(Math.abs(player.worldX - jewellerDoor.tile[0]),
+        Math.abs(player.worldZ - jewellerDoor.tile[1])) <= radius;
+}
+
+function breadPage(state: BotWorldState | null | undefined) {
+    if (!nearJewellerDoor(state, 5) || !state?.dialog.isOpen || state.dialog.isWaiting) return;
+    const text = questDialogueText(state).replace(/\s+/g, ' ').trim();
+    if (state.dialog.options.some(option => acceptBreadOffer.test(option.text))) return { kind: 'offer', text };
+    if (!state.dialog.options.some(option => candleContinue.test(option.text))) return;
+    if (/you give bread to the beggar/i.test(text)) return { kind: 'payment', text };
+    if (breadRewardText.test(text) || /thank you very much/i.test(text) &&
+        state.nearbyNpcs.some(npc => npc.id === beggarId)) return { kind: 'paid', text };
+    if (breadRequestText.test(text)) return { kind: 'request', text };
+}
+
+function nearbyBreadBeggar(state: BotWorldState) {
+    return state.nearbyNpcs.find(npc => npc.id === beggarId &&
+        Math.max(Math.abs((npc.tileX ?? npc.x) - jewellerDoor.tile[0]),
+            Math.abs((npc.tileZ ?? npc.z) - jewellerDoor.tile[1])) <= 2);
+}
+
+async function approachBreadDoor(ctx: QuestContext) {
+    const { sdk } = ctx;
+    if (insideJeweller(sdk.getState(), 0)) return;
+    if (!nearJewellerDoor(sdk.getState(), 6)) await travel(ctx, ...breadDoorApproach, 4);
+    const approaches = [breadDoorApproach, alternateBreadApproach];
+    for (const destination of approaches) {
+        const before = await sdk.waitForTicks(1);
+        if (atTile(before, destination)) return;
+        try {
+            const sent = await sdk.sendWalk(destination[0], destination[1]);
+            if (!sent.success) throw new Error(sent.message);
+            await sdk.waitForCondition(next => atTile(next, destination), 3_800, { expectedTimeout: true });
+            return;
+        } catch (error) {
+            throwIfExecutionAborted();
+            if (destination === alternateBreadApproach) throw error;
+            auditEvent('setback', 'merlins-crystal-bread-walk-retry', { destination, reason: String(error),
+                before: auditState(before), after: auditState(sdk.getState()!) });
+        }
+    }
+}
+
+async function giveBreadForExcalibur(ctx: QuestContext) {
+    const { bot, sdk } = ctx;
+    questPhase('merlins-crystal-give-bread', "Giving the Port Sarim beggar a loaf of bread");
+    let entry = await sdk.waitForTicks(1);
+    const life = entry.player?.lifeId;
+    const alive = (state: BotWorldState) => !!state.player && !state.player.isDead && state.player.lifeId === life;
+    const closed = (state: BotWorldState) => !state.dialog.isOpen && !state.dialog.isWaiting && state.modalInterface === -1;
+    if (!alive(entry)) throw new Error("No living player available to offer bread.");
+    if (ritualCount(entry, excalibur.id)) return closed(entry) ? entry : sdk.waitForCondition(closed, 5_000);
+    if (insideJeweller(entry, 1)) {
+        entry = await crossJewellerLadder(ctx, 'down');
+        auditEvent('check', 'merlins-crystal-bread-ground', { state: auditState(entry) });
+    }
+    const inherited = breadPage(entry);
+    if (!inherited && !ritualCount(entry, breadForSword.id)) {
+        await prepareQuestStep(ctx, { bank: 'nearest', keep: retainCrystalSupplies, withdraw: [breadForSword] });
+        const banked = ritualCount(sdk.getState()!, breadForSword.id) > 0;
+        const stocked = banked ? { coinsSpent: 0, state: await sdk.waitForTicks(1) } : await buyMerlinsBread(ctx);
+        entry = stocked.state;
+        auditEvent('milestone', 'merlins-crystal-bread-recovered', { source: banked ? 'bank' : 'baker',
+            coinsSpent: stocked.coinsSpent, state: auditState(entry) });
+    }
+    const expectedBread = ritualCount(entry, breadForSword.id) - (inherited?.kind === 'paid' ? 0 : 1);
+    if (expectedBread < 0) throw new Error("Bring a loaf of bread before making the offer.");
+    if (!inherited) await approachBreadDoor(ctx);
+    const completed = (state: BotWorldState) => alive(state) && closed(state) &&
+        ritualCount(state, breadForSword.id) === expectedBread && ritualCount(state, excalibur.id) === 1;
+    const arrived = (state: BotWorldState) => !!breadPage(state) || !state.dialog.isWaiting && !!nearbyBreadBeggar(state);
+
+    let setbacks = 0;
+    let openedDoor = false;
+    let crossedBack = false;
+    for (let attempt = 1; attempt <= 24; attempt++) {
+        const before = await sdk.waitForTicks(1);
+        if (!alive(before)) throw new Error("Player life changed during the bread exchange.");
+        if (completed(before)) return before;
+        const page = breadPage(before);
+        try {
+            if (page) {
+                if (page.kind === 'offer' && ritualCount(before, breadForSword.id) !== expectedBread + 1) {
+                    throw new Error("The loaf of bread is no longer available for the offer.");
+                }
+                const clicked = await sdk.clickDialogByText(page.kind === 'offer' ? acceptBreadOffer : candleContinue);
+                auditEvent('check', 'merlins-crystal-bread-page', { page: page.kind, text: page.text, pageId: before.dialog.pageId,
+                    success: clicked.success, reason: clicked.reason, state: auditState(before) });
+                const observed = sdk.getState();
+                if (observed && completed(observed)) return observed;
+                if (!clicked.success && clicked.reason !== 'timeout') throw new Error(clicked.message);
+                const progressed = await sdk.waitForCondition(next => completed(next) || !next.dialog.isWaiting &&
+                    (!next.dialog.isOpen || next.dialog.pageId !== before.dialog.pageId), 3_800, { expectedTimeout: true });
+                if (completed(progressed)) return progressed;
+                setbacks = 0;
+                continue;
+            }
+            if (before.dialog.isWaiting) continue;
+            if (!closed(before) || ritualCount(before, breadForSword.id) !== expectedBread + 1) {
+                throw new Error("The beggar's exchange closed before the reward was verified.");
+            }
+            const beggar = openedDoor ? nearbyBreadBeggar(before) : undefined;
+            if (beggar && beggar.reachable !== false) {
+                const talked = await bot.talkTo(beggar);
+                auditEvent('check', 'merlins-crystal-bread-beggar', { npcId: beggar.id, npcIndex: beggar.index,
+                    success: talked.success, state: auditState(before) });
+                if (!talked.success) throw new Error(talked.message);
+                await sdk.waitForCondition(next => !!breadPage(next), 4_500, { expectedTimeout: true });
+            } else {
+                if (beggar && !atTile(before, jewellerDoorInside)) {
+                    throw new Error("The beggar is temporarily out of reach.");
+                }
+                if (beggar && crossedBack) throw new Error("Could not return outside to the beggar.");
+                const door = await toolkitLoc(ctx, ...jewellerDoor.tile, [jewellerDoor.id]);
+                if (beggar) {
+                    auditEvent('check', 'merlins-crystal-bread-exit-for-beggar', {
+                        npcId: beggar.id, npcIndex: beggar.index, reachable: beggar.reachable, state: auditState(before),
+                    });
+                }
+                const opened = await sdk.sendInteractLoc(door.x, door.z, door.id, 1);
+                auditEvent('check', 'merlins-crystal-bread-door', { id: door.id, tile: jewellerDoor.tile,
+                    success: opened.success, reason: opened.reason, state: auditState(before) });
+                if (!opened.success && opened.reason !== 'timeout') throw new Error(opened.message);
+                if (beggar) {
+                    await sdk.waitForCondition(next => atTile(next, jewellerDoor.tile) &&
+                        nearbyBreadBeggar(next)?.index === beggar.index && nearbyBreadBeggar(next)?.reachable !== false,
+                    4_500, { expectedTimeout: true });
+                    crossedBack = true;
+                    setbacks = 0;
+                    continue;
+                }
+                const observed = await sdk.waitForCondition(arrived, 4_500, { expectedTimeout: true });
+                if (!breadPage(observed)) {
+                    // The scripted crossing can still be in flight when the beggar first appears.
+                    const settled = await sdk.waitForTicks(2);
+                    if (atTile(settled, jewellerDoorInside)) await sdk.waitForTicks(3);
+                }
+                openedDoor = true;
+            }
+            setbacks = 0;
+        } catch (error) {
+            throwIfExecutionAborted();
+            const fresh = sdk.getState();
+            if (fresh && completed(fresh)) return fresh;
+            if (++setbacks === 4) throw error;
+            auditEvent('setback', 'merlins-crystal-bread-retry', { attempt, reason: String(error), state: fresh && auditState(fresh) });
+        }
+    }
+    throw new Error("Could not verify the bread-for-Excalibur exchange.");
+}
+
 async function replaceCrystalSword(ctx: QuestContext) {
     const { sdk } = ctx;
     if (!ritualCount(sdk.getState()!, breadForSword.id)) {
-        await ensureQuestCoins(ctx, 15, { bank: 'nearest', slots: 1, keep: retainCrystalSupplies });
-        if (sdk.getInventory().length === 28) {
-            await prepareQuestStep(ctx, { bank: 'nearest', slots: 1, keep: retainCrystalSupplies });
-        }
-        await travel(ctx, 2654, 3311, 3);
-        const coins = ritualCount(sdk.getState()!, 995);
-        await buyQuestSupply(ctx, /^Baker$/i, breadForSword.name, 15);
-        const bought = await sdk.waitForTicks(1);
+        const bought = await buyMerlinsBread(ctx);
         auditEvent('check', 'merlins-crystal-replacement-bread', { itemId: breadForSword.id,
-            coinsSpent: coins - ritualCount(bought, 995), state: auditState(bought) });
+            coinsSpent: bought.coinsSpent, state: auditState(bought.state) });
     }
     const offer = await requestExcalibur(ctx);
     if (!offer) throw new Error("The Lady of the Lake detected an owned Excalibur.");
@@ -1489,7 +1655,11 @@ const run = await runScript(async ctx => {
     await sdk.waitForReady();
     await waitForQuestJournal(ctx, journal, 'available', 15_000);
     const route = process.env.RS_MERLINS_BENCH_ROUTE;
-    const entry = sdk.getState()!;
+    let entry = sdk.getState()!;
+    if (nearJewellerDoor(entry, 5) && entry.dialog.isWaiting) {
+        entry = await sdk.waitForCondition(next => !next.dialog.isWaiting, 5_000);
+    }
+    const activeBread = readQuest(ctx, journal) === 'in-progress' && !!breadPage(entry);
     const activeRitual = ritualArea(entry, 8) && ritualDialogue(entry);
     const activeRelease = releasingMerlin(entry);
     const activeReward = claimingRoyalReward(entry);
@@ -1506,13 +1676,13 @@ const run = await runScript(async ctx => {
             (candleTradeCount(entry, waxBucketId) || candleTradeCount(entry, unlitBlackCandleId))) {
         await closeWaxDialogue(ctx);
     }
-    if (!activeRitual && !activeRelease && !activeReward && !activeAcceptance && !activeGawain &&
+    if (!activeBread && !activeRitual && !activeRelease && !activeReward && !activeAcceptance && !activeGawain &&
         !activeLancelot && entry.modalInterface !== questScroll) {
         await bot.closeInterface();
     }
     const beforeJournal = sdk.getState();
     const activeMorgan = inKeep(beforeJournal) && beforeJournal?.player?.level === 2 && morganDialogue(beforeJournal);
-    let current = activeAcceptance ? 0 : activeGawain ? 1 : activeLancelot ? 2 : activeMorgan ? 3 : activeRitual || route === 'bind-thrantax' ? 4
+    let current = activeAcceptance ? 0 : activeGawain ? 1 : activeLancelot ? 2 : activeMorgan ? 3 : activeBread || activeRitual || route === 'bind-thrantax' ? 4
         : (activeRelease || activeReward) && readQuest(ctx, journal) !== 'complete' ? 6 : await stage(ctx);
     if (current === 7) {
         if (activeReward || entry.modalInterface === questScroll) await closeRoyalReward(ctx);
@@ -1558,19 +1728,23 @@ const run = await runScript(async ctx => {
         current = 5;
         handoff(bound, 'bind-thrantax', current, { symbol: ritualSymbol, words: bindingWords.source });
     }
+    let giveBread = current === 4 && (route === 'give-bread' || activeBread || !route &&
+        nearJewellerDoor(position, 5) && !insideJeweller(position));
     const lightCandle = current === 4 && (route === 'light-candle' || !route && nearCandleShop(position, 8) &&
         (candleTradeCount(position, unlitBlackCandleId) > 0 || candleTradeCount(position, litBlackCandleId) > 0));
-    let exchangeWax = current === 4 && (route === 'trade-wax' || !route && !lightCandle &&
+    let exchangeWax = current === 4 && (route === 'trade-wax' || !route && !lightCandle && !giveBread &&
         candleTradeCount(position, waxBucketId) > 0 && !nearMerlinsBeehives(position));
-    if (current === 4 && !exchangeWax && !lightCandle) {
+    if (current === 4 && !exchangeWax && !lightCandle && !giveBread) {
         if (route === 'climb-jeweller' || !route && insideJeweller(position)) {
             const upstairs = await climbJeweller(ctx);
             handoff(upstairs, 'climb-jeweller', current, { ladderId: jewellerTransitions.up.id, npcId: ladyId });
+            giveBread = !route;
         }
         if (route === 'request-excalibur' || !route && nearLadyLake(position, 12)) {
             const test = await requestExcalibur(ctx);
             if (!test) return;
             handoff(test, 'request-excalibur', current, { npcId: ladyId, destination: 'Port Sarim jeweller' });
+            giveBread = !route;
         }
         const alternateRoute = route !== 'leave-keep-door';
         let collectBones = route === 'collect-bat-bones' || !route &&
@@ -1614,6 +1788,10 @@ const run = await runScript(async ctx => {
     if (lightCandle || exchangeWax) {
         const lit = await lightMerlinsCandle(ctx);
         handoff(lit, 'light-candle', current, { sourceItemId: merlinsTinderboxId, itemId: litBlackCandleId });
+    }
+    if (giveBread) {
+        const sword = await giveBreadForExcalibur(ctx);
+        handoff(sword, 'give-bread', current, { itemId: excalibur.id, paymentItemId: breadForSword.id });
     }
     if (current === 5 || current === 6 && (activeRelease || route !== 'claim-reward' && inCrystalRoom(sdk.getState()!))) {
         await freeMerlin(ctx, current);
