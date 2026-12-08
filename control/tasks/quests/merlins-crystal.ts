@@ -3,7 +3,8 @@ import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { runScript } from '../../../sdk/runner';
 import { Spells } from '../../../sdk/spells';
 import type { BotWorldState } from '../../../sdk/types';
-import { collectMerlinsBatBones, merlinsLoadoutReady, nearMerlinsBatGround, prepareMerlinsCrystal } from './merlins-crystal-supplies';
+import { collectMerlinsBatBones, collectMerlinsWax, merlinsLoadoutReady, merlinsWaxPage, nearMerlinsBatGround,
+    nearMerlinsBeehives, prepareMerlinsCrystal } from './merlins-crystal-supplies';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood } from './quest-combat';
 import { buyQuestSupply, changeFloor, continueDialog, journalText, prepareQuestStep, questPhase, readQuest, travel, walk, waitForQuestJournal, type QuestContext } from './shared';
 import { toolkitLoc } from './toolkit-quest';
@@ -1360,6 +1361,10 @@ const run = await runScript(async ctx => {
         questPhase('merlins-crystal-land-keep', "Resuming the crate scene");
         await leaveCrate(ctx);
     }
+    if (nearMerlinsBeehives(entry) && merlinsWaxPage(entry)) {
+        await sdk.sendCloseModal();
+        await sdk.waitForCondition(state => !state.dialog.isOpen && !state.dialog.isWaiting, 5_000);
+    }
     if (!activeRitual && !activeRelease && !activeReward && !activeAcceptance && !activeGawain &&
         !activeLancelot && entry.modalInterface !== questScroll) {
         await bot.closeInterface();
@@ -1445,9 +1450,15 @@ const run = await runScript(async ctx => {
             const stocks = await collectMerlinsBatBones(ctx);
             handoff(stocks, 'collect-bat-bones', current, { itemId: 530 });
         }
-        if (collectBones || route === 'request-candle' || alternateRoute && nearCandleShop(position, 8)) {
+        const requestingCandle = collectBones || route === 'request-candle' ||
+            alternateRoute && nearCandleShop(position, 8);
+        if (requestingCandle && route !== 'collect-wax') {
             const requested = await requestBlackCandle(ctx);
             handoff(requested, 'request-candle', current, { npcId: candleMakerId, waxRequest: true });
+        }
+        if (route === 'collect-wax' || requestingCandle || !route && nearMerlinsBeehives(position)) {
+            const collected = await collectMerlinsWax(ctx);
+            handoff(collected, 'collect-wax', current, { hiveId: 68, itemId: 30 });
         }
     }
     if (current === 5 || current === 6 && (activeRelease || route !== 'claim-reward' && inCrystalRoom(sdk.getState()!))) {

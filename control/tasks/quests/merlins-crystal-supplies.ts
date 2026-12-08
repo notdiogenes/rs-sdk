@@ -4,6 +4,7 @@ import type { BotWorldState } from '../../../sdk/types';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood } from './quest-combat';
 import { ensureQuestCoins } from './quest-world-supplies';
 import { groundItem, prepareQuestStep, questPhase, travel, type QuestContext } from './shared';
+import { toolkitLoc } from './toolkit-quest';
 
 const bank = [2809, 3441] as const;
 const keep = /^(?:Coins|Bread|Bucket|Insect repellent|Tinderbox|.* mace|.* longsword|.* platebody|.* platelegs|.* full helm|.* kiteshield|Lobster|Cake|Bat bones|(?:Lit )?Black candle|Excalibur)$/i;
@@ -31,6 +32,12 @@ const batRetreat = [2752, 3413] as const;
 const batFight = { name: 'Giant bat', hitpoints: 32, incomingHit: 4, minimumFood: 1, meleeLevel: 1 };
 const batMeals = new RegExp(`(?!bread$)${questFood.source}`, questFood.flags);
 const keepForBones = new RegExp(`${keep.source}|${questFood.source}|^Bucket of wax$`, 'i');
+const hive = { id: 68, tile: [2759, 3444] } as const;
+const hiveApproaches = [[2757, 3444], [2757, 3445]] as const;
+const waxBucket = 30;
+const emptyBucket = 1925;
+const repellent = 28;
+const beeSting = /bees fly out of the hive and sting you/i;
 
 const count = ({ sdk }: QuestContext, id: number) => sdk.getInventory()
     .reduce((total, item) => total + (item.id === id ? item.count : 0), 0);
@@ -186,14 +193,156 @@ export async function prepareMerlinsCrystal(ctx: QuestContext) {
     if (!merlinsLoadoutReady(ctx)) throw new Error('Merlin’s Crystal preparation ended with an incomplete loadout.');
 }
 
-function atBatApproach(state: BotWorldState | null | undefined, [x, z]: readonly [number, number], tolerance = 0) {
+function atGroundTile(state: BotWorldState | null | undefined, [x, z]: readonly [number, number], tolerance = 0) {
     const player = state?.player;
     return !!player && !player.isDead && player.level === 0 &&
         Math.max(Math.abs(x - player.worldX), Math.abs(z - player.worldZ)) <= tolerance;
 }
 
+export function nearMerlinsBeehives(state: BotWorldState | null | undefined) {
+    return atGroundTile(state, hive.tile, 10);
+}
+
+function merlinsWaxText(state: BotWorldState) {
+    return [state.dialog.text, ...(state.dialog.allComponents?.map(component => component.text) ?? [])]
+        .join(' ').replace(/\s+/g, ' ');
+}
+
+export function merlinsWaxPage(state: BotWorldState | null | undefined) {
+    if (!state?.dialog.isOpen || state.dialog.isWaiting) return;
+    const text = merlinsWaxText(state);
+    if (/you pour insect repellent on the beehive/i.test(text) &&
+        /bees leaving the hive|bees have already left/i.test(text)) return 'repelled';
+    if (/you try to get some wax from the beehive/i.test(text)) return 'gather';
+    if (/you get some wax from the hive|bees fly back to the hive/i.test(text)) return 'collected';
+}
+
+const countIn = (state: BotWorldState | null | undefined, id: number) =>
+    state?.inventory.reduce((total, item) => total + (item.id === id ? item.count : 0), 0) ?? 0;
+
+async function reachMerlinsBeehive(ctx: QuestContext) {
+    const { sdk } = ctx;
+    for (const approach of hiveApproaches) {
+        const before = await sdk.waitForTicks(1);
+        if (hiveApproaches.some(tile => atGroundTile(before, tile))) return;
+        try {
+            if (atGroundTile(before, approach, 6)) {
+                const movement = await sdk.sendWalk(approach[0], approach[1]);
+                if (!movement.success) throw new Error(movement.message);
+            } else {
+                await travel(ctx, approach[0], approach[1], 0);
+            }
+            const landed = await sdk.waitForCondition(state => atGroundTile(state, approach), 3_400,
+                { expectedTimeout: true });
+            auditEvent('check', 'merlins-crystal-wax-approach', { approach, before: auditFrame(before), landed: auditFrame(landed) });
+            return;
+        } catch (error) {
+            throwIfExecutionAborted();
+            const fresh = await sdk.waitForTicks(1);
+            if (!fresh.player || fresh.player.isDead || fresh.player.lifeId !== before.player?.lifeId) throw error;
+            auditEvent('setback', 'merlins-crystal-wax-approach-retry', {
+                approach, reason: String(error), before: auditFrame(before), after: auditFrame(fresh),
+            });
+        }
+    }
+    throw new Error("Could not verify an approach to the Merlin's Crystal beehive.");
+}
+
+async function prepareWaxTools(ctx: QuestContext) {
+    const { sdk } = ctx;
+    const missing = items.filter(item => (item.id === emptyBucket || item.id === repellent) && !count(ctx, item.id));
+    if (missing.length > 28 - sdk.getInventory().length) {
+        await prepareQuestStep(ctx, { bank, keep: keepForBones, slots: missing.length,
+            withdraw: missing.map(item => ({ ...item, count: 1 })) });
+    }
+    if (!count(ctx, repellent)) {
+        await travel(ctx, 2806, 3451, 0);
+        await groundItem(ctx, /^Insect repellent$/i, 2807, 3450);
+    }
+    if (!count(ctx, emptyBucket)) {
+        await travel(ctx, 2766, 3441, 0);
+        await groundItem(ctx, /^Bucket$/i, 2766, 3441);
+    }
+}
+
+export async function collectMerlinsWax(ctx: QuestContext) {
+    const { sdk, bot } = ctx;
+    questPhase('merlins-crystal-collect-wax', 'Collecting wax from the beehive');
+    const initial = await sdk.waitForTicks(1);
+    if (countIn(initial, waxBucket)) return initial;
+    await prepareWaxTools(ctx);
+    await reachMerlinsBeehive(ctx);
+    const empty = count(ctx, emptyBucket);
+    const wax = count(ctx, waxBucket);
+    const swapped = (state: BotWorldState | null | undefined) =>
+        countIn(state, emptyBucket) === empty - 1 && countIn(state, waxBucket) === wax + 1;
+    let primed = false;
+    for (let attempt = 1; attempt <= 12; attempt++) {
+        const before = await sdk.waitForTicks(1);
+        if (!before.player || before.player.isDead || before.player.lifeId !== initial.player?.lifeId) {
+            throw new Error('Player life changed while collecting wax.');
+        }
+        if (swapped(before)) return before;
+        try {
+            const page = merlinsWaxPage(before);
+            if (page === 'repelled' || page === 'gather') {
+                if (page === 'repelled') primed = true;
+                const chosen = await sdk.clickDialogByText(/^click here to continue$/i);
+                auditEvent('check', 'merlins-crystal-wax-page', {
+                    page, text: merlinsWaxText(before), success: chosen.success, reason: chosen.reason, state: auditFrame(before),
+                });
+                const current = sdk.getState();
+                if (current && swapped(current)) return current;
+                if (!chosen.success && chosen.reason !== 'timeout') throw new Error(chosen.message);
+                const observed = await sdk.waitForCondition(state => swapped(state) || !state.dialog.isWaiting &&
+                    (!state.dialog.isOpen || state.dialog.pageId !== before.dialog.pageId), 3_000, { expectedTimeout: true });
+                if (swapped(observed)) return observed;
+                continue;
+            }
+            if (before.dialog.isWaiting) continue;
+            if (before.dialog.isOpen || before.modalInterface !== -1) {
+                throw new Error('Wax collection is waiting for the expected beehive dialogue.');
+            }
+            if (before.player.hp <= 2) {
+                const food = sdk.getInventory().find(item => item.id !== 2309 && questFood.test(item.name));
+                if (!food) throw new Error('More than two Hitpoints are required before the next beehive action.');
+                const healed = await bot.eatFood(food);
+                if (!healed.success) throw new Error(healed.message);
+                continue;
+            }
+            const loc = await toolkitLoc(ctx, ...hive.tile, [hive.id]);
+            if (loc.reachable === false) throw new Error('The mapped beehive is currently unreachable.');
+            const repellentItem = sdk.getInventory().find(item => item.id === repellent);
+            if (!repellentItem || count(ctx, emptyBucket) !== empty || count(ctx, waxBucket) !== wax) {
+                throw new Error('The wax collection supplies changed before the action could be verified.');
+            }
+            const intent = primed ? 'take-from' : 'repel';
+            const sent = primed ? await sdk.sendInteractLoc(loc.x, loc.z, loc.id, 1)
+                : await sdk.sendUseItemOnLoc(repellentItem.slot, loc.x, loc.z, loc.id);
+            auditEvent('check', 'merlins-crystal-wax-dispatch', {
+                intent, hiveId: loc.id, tile: [loc.x, loc.z], success: sent.success, reason: sent.reason, state: auditFrame(before),
+            });
+            if (!sent.success && sent.reason !== 'timeout') throw new Error(sent.message);
+            const stung = (state: BotWorldState) => state.gameMessages.some(message => message.tick >= before.tick &&
+                message.type === 0 && !message.sender && beeSting.test(message.text));
+            const observed = await sdk.waitForCondition(state => swapped(state) || !!merlinsWaxPage(state) || stung(state),
+                3_400, { expectedTimeout: true });
+            if (swapped(observed)) return observed;
+            if (stung(observed) && !merlinsWaxPage(observed)) {
+                primed = false;
+                auditEvent('setback', 'merlins-crystal-wax-sting', { state: auditFrame(observed), attempt });
+            }
+        } catch (error) {
+            throwIfExecutionAborted();
+            if (attempt === 12) throw error;
+            auditEvent('setback', 'merlins-crystal-wax-retry', { attempt, reason: String(error), state: auditFrame(sdk.getState()) });
+        }
+    }
+    throw new Error('The beehive did not produce a verified bucket of wax.');
+}
+
 export function nearMerlinsBatGround(state: BotWorldState | null | undefined) {
-    return atBatApproach(state, batApproaches[0], 18);
+    return atGroundTile(state, batApproaches[0], 18);
 }
 
 function carriedBones(state: BotWorldState | null | undefined) {
@@ -224,15 +373,15 @@ async function reachBatGround(ctx: QuestContext) {
     const { sdk } = ctx;
     for (const approach of batApproaches) {
         const before = await sdk.waitForTicks(1);
-        if (batApproaches.some(tile => atBatApproach(before, tile))) return;
+        if (batApproaches.some(tile => atGroundTile(before, tile))) return;
         try {
-            if (atBatApproach(before, approach, 14)) {
+            if (atGroundTile(before, approach, 14)) {
                 const ordered = await sdk.sendWalk(approach[0], approach[1]);
                 if (!ordered.success) throw new Error(ordered.message);
             } else {
                 await travel(ctx, approach[0], approach[1], 0);
             }
-            const landed = await sdk.waitForCondition(state => atBatApproach(state, approach), 3_400,
+            const landed = await sdk.waitForCondition(state => atGroundTile(state, approach), 3_400,
                 { expectedTimeout: true });
             auditEvent('check', 'merlins-crystal-bat-approach', {
                 approach, before: auditFrame(before), landed: auditFrame(landed),

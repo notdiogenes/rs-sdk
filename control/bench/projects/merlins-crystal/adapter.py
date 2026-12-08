@@ -32,6 +32,19 @@ PREPARATION_BANK_STIMULI = {
 CRATE_INTERIOR = (2778, 9839, 0)
 CATHERBY_LANDING = (2802, 3441, 0)
 BAT_TYPE, BAT_BONES = 78, 530
+WAX_HIVE = (68, 2759, 3444)
+WAX_APPROACHES = ((2757, 3444, 0), (2757, 3445, 0))
+REPELLED_HIVE = 9
+WAX_STIMULI = {
+    "N01": ["walk-rejected"],
+    "N02": ["walk-acknowledged-without-effect"],
+    "T01": ["hive-hidden", "hive-restored"],
+    "D01": ["stale-gathering-page"],
+    "A01": ["take-acknowledged-without-effect", "take-rejected"],
+    "R01": ["wax-committed-before-acknowledgment"],
+    "R02": ["state-released", "state-released"],
+    "C01": ["untreated-hive-stung"],
+}
 BAT_APPROACHES = ((2752, 3410, 0), (2753, 3411, 0))
 BAT_STIMULI = {
     "N01": ["walk-rejected"],
@@ -253,6 +266,10 @@ def seed_config(case):
         config["position"] = MANIFEST["fixtureAlternates"][start]
     if values.get("bones") == "carried":
         config["inventory"].append({"id": BAT_BONES, "count": 1})
+    if values.get("hive") == "repelled":
+        config["varps"][str(REPELLED_HIVE)] = 1
+    if values.get("hive") == "wax-carried":
+        config["inventory"] = [{**item, "id": 30} if item["id"] == 1925 else item for item in config["inventory"]]
     if "missing" in values:
         config["inventory"] = [item for item in config["inventory"] if item["id"] != MISSING_ITEMS[values["missing"]]]
     if "pack" in values:
@@ -461,6 +478,125 @@ def verify_preparation_run(events, initial, live, config, fault, prior):
 def audit_tile(frame):
     player = frame["player"]
     return player["x"], player["z"], player["plane"]
+
+
+def verify_wax_collection(events, initial, live, case, fault, repelled):
+    handoffs = [e for e in events if e["name"] == "merlins-crystal-handoff"]
+    require([e["step"] for e in handoffs] == ["collect-wax"] and events[-1] == handoffs[0],
+            "The controller did not stop at the wax checkpoint")
+    cut = handoffs[0]
+    require(cut["journalStage"] == 4 and cut["evidence"]["itemId"] == 30 and
+            cut["evidence"]["hiveId"] == WAX_HIVE[0] and audit_tile(cut["evidence"]["state"]) == tile(live),
+            "The wax handoff did not match the live position and item")
+    require(live["questPoints"] == initial["questPoints"] and
+            live["questJournal"].get(GRAIL_JOURNAL) == initial["questJournal"].get(GRAIL_JOURNAL) and
+            live["player"]["lifeId"] == initial["player"]["lifeId"] and not live["player"]["isDead"],
+            "Collection changed quest points, Holy Grail, or the player's life")
+    require(item_counts(live["equipment"]) == item_counts(initial["equipment"]), "Collection changed worn equipment")
+    before = item_counts(initial["inventory"])
+    expected = before.copy()
+    actions = [e for e in events if e.get("kind") == "action" and e.get("outcome") == "dispatched"]
+    uses = [e for e in actions if e["name"] == "useItemOnLoc"]
+    locations = [e for e in actions if e["name"] == "interactLoc"]
+    takes = [e for e in locations if e["parameters"]["locId"] == WAX_HIVE[0]]
+    route_doors = [e for e in locations if e["parameters"]["locId"] != WAX_HIVE[0]]
+    require(not route_doors or fault == "I02" and uses and
+            all(e.get("option") == "Open" and e["target"]["name"] in ("Door", "Gate") and
+                events.index(e) < events.index(uses[0]) for e in route_doors),
+            "The controller interacted with an unrelated location outside tool recovery")
+    clicks = [e for e in actions if e["name"] == "clickDialogOption"]
+    ordered = [e for e in events if e["name"] == "merlins-crystal-wax-dispatch"]
+    pages = [e for e in events if e["name"] == "merlins-crystal-wax-page"]
+    approach = [e for e in events if e["name"] == "merlins-crystal-wax-approach"]
+    approach_retries = [e for e in events if e["name"] == "merlins-crystal-wax-approach-retry"]
+    retries = [e for e in events if e["name"] == "merlins-crystal-wax-retry"]
+    recovered = [e for e in events if e["name"] == "quest-ground-item-picked"]
+    require(not any(e["name"] in ("interactNpc", "talkToNpc", "bankDeposit", "bankWithdraw", "shopBuy") for e in actions),
+            "Wax collection used a shop, bank, or NPC interaction")
+
+    if fault == "I02":
+        item, source = (28, (2807, 3450)) if case["values"]["missing"] == "repellent" else (1925, (2766, 3441))
+        require(before[item] == 0 and [(e["id"], (e["x"], e["z"])) for e in recovered] == [(item, source)],
+                "The missing tool was not recovered from its real ground spawn")
+        expected[item] += 1
+    else:
+        require(not recovered, "Wax collection picked up an additional item")
+
+    if before[30]:
+        require(not uses and not takes and not clicks and not ordered and not pages and
+                not any(e["name"] == "walkTo" for e in actions) and tile(initial) == tile(live),
+                "An already-carried wax bucket should finish without using the hive")
+    else:
+        require(len(uses) == 1 and len(takes) == 1 + int(fault == "C01") and len(clicks) == 2,
+                "Expected one real repellent application, one treated Take-from, and two Continue operations")
+        use = uses[0]
+        take = takes[-1]
+        require(all((e["parameters"]["locId"], e["parameters"]["x"], e["parameters"]["z"]) == WAX_HIVE
+                    for e in uses + takes) and all(e["parameters"]["optionIndex"] == 1 for e in takes) and
+                use["item"]["id"] == 28, "The controller did not apply the repellent and Take-from to the mapped hive")
+        require(all(e.get("option") == "Click here to continue" for e in clicks) and
+                events.index(use) < events.index(clicks[0]) < events.index(take) < events.index(clicks[1]),
+                "The controller advanced dialogue out of the beehive sequence")
+        require([e["page"] for e in pages] == (["repelled", "gather", "gather"] if fault == "D01" else ["repelled", "gather"])
+                and pages[0]["success"], "Unexpected confirmed beehive dialogue")
+        require(("already left" in pages[0]["text"]) == repelled,
+                "The repellent page did not confirm the seeded hive state")
+        require(len(ordered) == 2 + (2 if fault == "A01" else int(fault == "C01")) and
+                ordered[0]["intent"] == "repel" and ordered[-1]["intent"] == "take-from" and ordered[-1]["success"],
+                "Unexpected requested hive operations")
+        expected[1925] -= 1
+        expected[30] += 1
+    require(item_counts(live["inventory"]) == expected and item_counts(cut["evidence"]["state"]["inventory"]) == expected,
+            "The wax exchange did not preserve the exact remaining inventory")
+    if fault == "I01":
+        free = {"two-free": 2, "one-free": 1, "full": 0}[case["values"]["pack"]]
+        require(28 - len(initial["inventory"]) == 28 - len(live["inventory"]) == free,
+                "The bucket swap did not preserve available backpack space")
+
+    stimuli = [e for e in events if e["name"] == "merlins-crystal-wax-stimulus"]
+    require([e["effect"] for e in stimuli] == WAX_STIMULI.get(fault, []) and
+            all(e["scenario"] == fault for e in stimuli), "Missing or unexpected wax stimulus")
+    if fault in ("N01", "N02"):
+        require(len(approach_retries) == len(approach) == 1 and tuple(stimuli[0]["destination"]) == WAX_APPROACHES[0] and
+                audit_tile(approach_retries[0]["before"]) == audit_tile(approach_retries[0]["after"]) == tile(initial) and
+                audit_tile(approach[0]["landed"]) == WAX_APPROACHES[1] and
+                audit_tile(uses[0]["before"]) == WAX_APPROACHES[1],
+                "The controller did not verify the alternate approach before applying repellent")
+    if fault == "T01":
+        first, second = stimuli
+        require(first["hive"] == second["hive"] and len(retries) == 1 and
+                first["state"]["tick"] <= retries[0]["state"]["tick"] <= second["state"]["tick"] <= uses[0]["before"]["tick"],
+                "The controller did not reacquire the missing hive")
+    if fault == "D01":
+        require(stimuli[0]["reason"] == pages[1]["reason"] == "stale_dialog" and
+                not pages[1]["success"] and pages[2]["success"] and len(retries) == 1,
+                "The gathering click was not rejected as stale and recovered")
+    if fault == "A01":
+        require([e["wax"] for e in stimuli] == [0, 0] and [e["empty"] for e in stimuli] == [1, 1] and
+                [e["success"] for e in ordered if e["intent"] == "take-from"] == [True, False, True] and len(retries) == 2,
+                "The two ineffective gather requests were not reconciled")
+    if fault == "R01":
+        require(stimuli[0]["empty"] == 0 and stimuli[0]["wax"] == 1 and not pages[-1]["success"] and
+                pages[-1]["reason"] == "timeout" and stimuli[0]["committed"]["tick"] <= cut["tick"] and not retries,
+                "The committed wax swap was duplicated or unverified after the timeout")
+    if fault == "R02":
+        require([e["phase"] for e in stimuli] == ["before-repellent", "after-swap"] and
+                [(e["empty"], e["wax"]) for e in stimuli] == [(1, 0), (0, 1)] and
+                all(e["heldFrames"] > 0 and e["toTick"] > e["fromTick"] for e in stimuli) and
+                stimuli[0]["toTick"] <= uses[0]["before"]["tick"] and stimuli[1]["toTick"] <= cut["tick"],
+                "The controller did not wait for refreshed state after both timing cuts")
+    if fault == "C01":
+        sting = stimuli[0]
+        require(events.index(takes[0]) < events.index(uses[0]) and not ordered[0]["success"] and
+                sting["before"]["player"]["hp"] - sting["hurt"]["player"]["hp"] == 2 and
+                sting["emptyBefore"] == sting["emptyAfter"] == 1 and sting["wax"] == 0 and len(retries) == 1,
+                "The untreated sting did not preserve the bucket and recover through repellent")
+    return {"alreadyCarried": bool(before[30]), "seededRepelled": repelled, "waxCount": expected[30],
+            "beforeEmpty": before[1925], "afterEmpty": expected[1925], "cutAtTick": cut["tick"],
+            "leaveDialogueOpen": cut["evidence"]["state"]["dialog"], "approach": approach, "approachRetries": approach_retries,
+            "uses": uses, "takes": takes, "clicks": clicks, "ordered": ordered, "pages": pages, "retries": retries, "stimuli": stimuli,
+            "recovered": recovered, "routeDoors": route_doors,
+            "startingFreeSlots": 28 - len(initial["inventory"]), "finalFreeSlots": 28 - len(live["inventory"])}
 
 
 def verify_bat_bones(events, initial, live, fault):
@@ -1848,6 +1984,8 @@ def exercise(game, case, initial):
     preparation_fault = fault["id"] if preparation and fault and fault["at"] == "prepare" else None
     bat_bones = case["steps"] == ["collect-bat-bones"]
     bat_fault = fault["id"] if bat_bones and fault and fault["at"] == "collect-bat-bones" else None
+    wax = case["steps"] == ["collect-wax"]
+    wax_fault = fault["id"] if wax and fault and fault["at"] == "collect-wax" else None
     empty_bank = fault and fault["id"] == "I02" and fault["at"] == "prepare" and case["steps"][0] == "prepare"
     outbound = case["steps"] == ["board-outbound"]
     outbound_fault = fault["id"] if outbound and fault and fault["at"] == "board-outbound" else None
@@ -1882,13 +2020,18 @@ def exercise(game, case, initial):
     lancelot = case["steps"] == ["lancelot"]
     lancelot_fault = fault["id"] if lancelot and fault and fault["at"] == "lancelot" else None
     scenario = "decline" if case["id"] == "declined-morgan-retry" else fight_fault
-    if fault and not (empty_bank or preparation_fault or bat_fault or outbound_fault or landing_fault or mordred_fault or fight_fault or exit_fault
+    if fault and not (empty_bank or preparation_fault or bat_fault or wax_fault or outbound_fault or landing_fault or mordred_fault or fight_fault or exit_fault
                       or return_fault or catherby_fault or candle_fault or excalibur_fault or jeweller_fault
                       or thrantax_fault or crystal_fault or reward_fault or acceptance_fault or gawain_fault or lancelot_fault):
         raise RuntimeError(f"Fixture {case['id']} requires the planned {fault['id']} runtime stimulus")
     if empty_bank:
         require(not any(config.get(key) for key in ("bank", "inventory", "equipment", "coins")),
                 "The empty-bank case requires an empty bank, backpack, equipment and coin purse")
+    if wax:
+        start_vars = saved_vars(game.directory / "initial.sav")
+        repelled = case["values"].get("hive") == "repelled"
+        require(start_vars.get(ARTHUR) == 4 and start_vars.get(COMPONENTS, 0) & WAX_REQUEST_MASK and
+                start_vars.get(REPELLED_HIVE, 0) == int(repelled), "Wax collection started without the expected saved request and hive state")
     if outbound:
         start_vars = saved_vars(game.directory / "initial.sav")
         seeded_destination = start_vars.get(CRATE_DESTINATION, 0)
@@ -1947,6 +2090,9 @@ def exercise(game, case, initial):
     if route:
         env["RS_MERLINS_BENCH_ROUTE"] = route
     preload = [PROJECT / "boundary.ts"]
+    if wax_fault in WAX_STIMULI:
+        preload.append(PROJECT / "wax-faults.ts")
+        env["RS_MERLINS_WAX_FAULT"] = wax_fault
     if bat_fault in BAT_STIMULI:
         preload.append(PROJECT / "bat-bones-faults.ts")
         env["RS_MERLINS_BAT_BONES_FAULT"] = bat_fault
@@ -2072,6 +2218,12 @@ def exercise(game, case, initial):
         result["restartWorldAtCheckpoint"] = True
         if bat_fault:
             result["faults"] = {bat_fault: proof}
+    if wax:
+        proof = verify_wax_collection(audit, initial, live, case, wax_fault, repelled)
+        result["waxCollection"] = proof
+        result["restartWorldAtCheckpoint"] = True
+        if wax_fault:
+            result["faults"] = {wax_fault: proof}
     if outbound:
         proof = verify_outbound_boarding(audit, initial, live, outbound_fault, seeded_destination)
         result["outboundBoarding"] = proof
@@ -2240,6 +2392,20 @@ def verify_reload(game, case, live, reloaded):
                 variables.get(CRATE_DESTINATION, 0) == destination,
                 "Collection changed saved component flags or the crate destination")
         checkpoint["batBones"] = bones
+    if last == "collect-wax":
+        wax = item_counts(reloaded["inventory"])[30]
+        expected_bits = config["varps"].get(str(COMPONENTS), 0)
+        if "request-candle" in case["steps"]:
+            expected_bits |= WAX_REQUEST_MASK
+        require(stage == 4 and wax > 0 and tile(live) == tile(reloaded) and
+                not reloaded["dialog"]["isOpen"] and reloaded["modalInterface"] == -1,
+                "The wax checkpoint was not preserved across reload")
+        require(bits == expected_bits and bits & WAX_REQUEST_MASK and variables.get(REPELLED_HIVE, 0) == 0 and
+                variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0),
+                "The wax swap changed saved quest flags or failed to reset the hive")
+        checkpoint["waxBucket"] = wax
+        checkpoint["emptyBucket"] = item_counts(reloaded["inventory"])[1925]
+        checkpoint["repelledHiveFlag"] = variables.get(REPELLED_HIVE, 0)
     if last == "prepare":
         require(tile(live) == tile(reloaded) and reloaded["modalInterface"] == -1 and not reloaded["dialog"]["isOpen"],
                 "Preparation reloaded at a different tile or in an open interface")
