@@ -1303,7 +1303,11 @@ def verify_bat_bones(events, initial, live, fault, *, from_keep_exit=False):
         loadout = next(e for e in events if e["name"] == "quest-combat-loadout" and e["boss"] == "Giant bat")
         starting_hp = initial["player"]["hp"]
         first_attack = attacks[0]["before"]
-        starts_low = 0 < starting_hp <= loadout["reserve"] if from_keep_exit else starting_hp == 12
+        # The paired fixture still seeds 12 HP. Natural damage or recovery can change
+        # that value during the door leg before the first collection observation.
+        maximum_health = loadout["maximumHealth"]
+        heal_threshold = min(maximum_health - 3, max(loadout["reserve"] + 4, (55 * maximum_health + 99) // 100))
+        starts_low = 0 < starting_hp <= heal_threshold if from_keep_exit else starting_hp == 12
         require(starts_low and healing and
                 healing[0]["before"]["player"]["hp"] <= starting_hp < healing[0]["after"]["player"]["hp"] and
                 healing[0]["after"]["tick"] <= first_attack["tick"] and
