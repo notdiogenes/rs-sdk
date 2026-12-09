@@ -18,6 +18,7 @@ const snapshots: Record<string, string> = {
     'land-catherby': 'merlins-crystal-pair-landed-catherby',
     'collect-bat-bones': 'merlins-crystal-pair-collected-bones',
     'request-candle': 'merlins-crystal-pair-requested-candle',
+    'collect-wax': 'merlins-crystal-pair-collected-wax',
 };
 const snapshot = pairHandoff && snapshots[pairHandoff];
 
