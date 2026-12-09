@@ -1720,10 +1720,25 @@ async function askSirLancelot(ctx: QuestContext) {
 
 async function closeRoyalReward({ sdk }: QuestContext) {
     const state = sdk.getState()!;
-    if (state.modalInterface === questScroll || state.dialog.isOpen || state.dialog.isWaiting) {
+    if (state.modalInterface !== -1 || state.dialog.isOpen || state.dialog.isWaiting) {
         await sdk.sendCloseModal();
     }
     return sdk.waitForCondition(next => next.modalInterface === -1 && !next.dialog.isOpen && !next.dialog.isWaiting, 5_000);
+}
+
+async function finishCompletedRerun(ctx: QuestContext, entry: BotWorldState) {
+    const { sdk } = ctx;
+    questPhase('merlins-crystal-rerun-complete', 'Verifying the completed Merlin’s Crystal journal');
+    await sdk.waitForTicks(1);
+    const finished = await closeRoyalReward(ctx);
+    if (finished.questJournal?.[journal] !== 'complete' ||
+        finished.questPoints !== entry.questPoints ||
+        finished.questJournal?.[grailJournal] !== entry.questJournal?.[grailJournal]) {
+        throw new Error("The completed quest or Holy Grail state changed during the rerun.");
+    }
+    handoff(finished, 'rerun-complete', 7, {
+        journal, questPoints: finished.questPoints, grail: finished.questJournal?.[grailJournal],
+    });
 }
 
 async function claimRoyalReward(ctx: QuestContext) {
@@ -1762,6 +1777,7 @@ const run = await runScript(async ctx => {
     await waitForQuestJournal(ctx, journal, 'available', 15_000);
     const route = process.env.RS_MERLINS_BENCH_ROUTE;
     let entry = sdk.getState()!;
+    if (entry.questJournal?.[journal] === 'complete') return finishCompletedRerun(ctx, entry);
     if ((nearJewellerDoor(entry, 5) || nearBindingAltar(entry, 4)) && entry.dialog.isWaiting) {
         entry = await sdk.waitForCondition(next => !next.dialog.isWaiting, 5_000);
     }
@@ -1792,10 +1808,7 @@ const run = await runScript(async ctx => {
     let current = activeAcceptance ? 0 : activeGawain ? 1 : activeLancelot ? 2 : activeMorgan ? 3
         : activeAltar || activeBread || activeRitual || route === 'bind-thrantax' ? 4
         : (activeRelease || activeReward) && readQuest(ctx, journal) !== 'complete' ? 6 : await stage(ctx);
-    if (current === 7) {
-        if (activeReward || entry.modalInterface === questScroll) await closeRoyalReward(ctx);
-        return;
-    }
+    if (current === 7) return finishCompletedRerun(ctx, sdk.getState()!);
     if (current === 0) {
         if (!activeAcceptance) {
             await prepareMerlinsCrystal(ctx);

@@ -2056,7 +2056,8 @@
     "trade-wax-faults.ts",
     "light-candle-faults.ts",
     "give-bread-faults.ts",
-    "altar-faults.ts"
+    "altar-faults.ts",
+    "completed-rerun.ts"
   ],
   "faultRecipes": {
     "H01": {
@@ -3689,7 +3690,7 @@
           "scenarios": [], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "r02-rerun-complete", "outcome": "pass",
-          "fixture": {"start": "rerun-complete", "fault": {"id": "R02", "at": "rerun-complete"}},
+          "fixture": {"start": "rerun-complete", "fault": {"id": "R02", "at": "rerun-complete", "stimulus": "Temporarily omit the completed Merlin’s Crystal journal entry from live snapshots, then hold the next fresh tick.", "expected": "Wait for both releases, dispatch no actions, and exit cleanly with six points and Holy Grail untouched."}},
           "scenarios": ["R02"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "q01-rerun-complete", "outcome": "pass",

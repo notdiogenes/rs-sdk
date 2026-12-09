@@ -14,6 +14,7 @@ JOURNAL = "7368"
 GRAIL_JOURNAL = "7364"
 ARTHUR, COMPONENTS, GRAIL = 14, 15, 5
 CRATE_DESTINATION = 16
+RERUN_SAVED_VARS = (ARTHUR, COMPONENTS, CRATE_DESTINATION, GRAIL, 160)
 AUDIT_PREFIX = "[rs-activity-audit] "
 BOUNDARY_EXIT = 75
 FINAL_STEPS = {"claim-reward", "rerun-complete", "completion"}
@@ -1167,6 +1168,49 @@ def verify_altar_reading(events, initial, live, fault, initial_bits):
             "reads": reads, "clicks": clicks, "walks": walks, "checks": checks, "continues": continues,
             "inscription": observed, "journal": journals, "verification": verified[0], "walkRetries": walk_retries,
             "checkRetries": check_retries, "continueRetries": continue_retries, "stimuli": stimuli}
+
+
+def verify_completed_rerun(events, initial, live, fault):
+    handoffs = [e for e in events if e["name"] == "merlins-crystal-handoff"]
+    require([e["step"] for e in handoffs] == ["rerun-complete"], "Expected only the completed-quest handoff")
+    cut = handoffs[0]
+    evidence = cut["evidence"]
+    state = evidence["state"]
+    ready = [e for e in events if e["name"] == "quest-journal-available"]
+    exits = [e for e in events if e["name"] == "script-finish"]
+    require(len(ready) == len(exits) == 1 and ready[0]["outcome"] == ready[0]["status"] == exits[0]["outcome"] == "complete" and
+            ready[0]["after"]["tick"] < cut["tick"] and events[-1] == exits[0] and
+            events.index(ready[0]) < events.index(cut) < events.index(exits[0]),
+            "The controller did not verify a fresh completed journal and exit cleanly")
+    require(cut["journalStage"] == 7 and evidence["journal"] == int(JOURNAL) and
+            evidence["questPoints"] == state["questPoints"] == initial["questPoints"] == live["questPoints"] == 6 and
+            evidence["grail"] == initial["questJournal"].get(GRAIL_JOURNAL) == live["questJournal"].get(GRAIL_JOURNAL) == "not-started" and
+            initial["questJournal"] == live["questJournal"] and live["questJournal"].get(JOURNAL) == "complete",
+            "The completed journal, six quest points, or Holy Grail status changed")
+    require(audit_tile(state) == tile(initial) == tile(live) and state["modal"] == live["modalInterface"] == -1 and
+            not state["dialog"] and not live["dialog"]["isOpen"] and not live["dialog"]["isWaiting"] and
+            live["player"]["lifeId"] == initial["player"]["lifeId"], "The rerun changed position, life, or interface state")
+    require(item_counts(initial["inventory"]) == item_counts(live["inventory"]) == item_counts(state["inventory"]) and
+            item_counts(initial["equipment"]) == item_counts(live["equipment"]),
+            "The completed rerun changed the backpack or equipped items")
+    require(not any(e["kind"] == "action" or e["name"] == "merlins-crystal-rerun-action" for e in events),
+            "The controller attempted an SDK action on a completed account")
+
+    stimuli = [e for e in events if e["name"] == "merlins-crystal-rerun-stimulus"]
+    if fault == "R02":
+        require([e["phase"] for e in stimuli] == ["completed-journal", "post-journal-tick"] and
+                all(e["scenario"] == fault and e["effect"] == "state-released" and e["status"] == "complete" and
+                    e["questPoints"] == 6 and e["grail"] == "not-started" and e["heldFrames"] > 0 and
+                    e["toTick"] > e["fromTick"] for e in stimuli), "The completed journal was not delayed at both cuts")
+        require(events.index(stimuli[0]) < events.index(ready[0]) < events.index(stimuli[1]) < events.index(cut) and
+                stimuli[0]["toTick"] == ready[0]["after"]["tick"] and stimuli[1]["toTick"] <= cut["tick"],
+                "The completed rerun acted before fresh journal state reached the controller")
+    else:
+        require(not stimuli, "Unexpected timing stimulus on the completed account")
+    return {"initialQuestPoints": initial["questPoints"], "finalQuestPoints": live["questPoints"],
+            "journal": live["questJournal"][JOURNAL], "grail": live["questJournal"][GRAIL_JOURNAL],
+            "initialTile": tile(initial), "finalTile": tile(live), "actions": 0,
+            "journalReadyTick": ready[0]["after"]["tick"], "cutAtTick": cut["tick"], "stimuli": stimuli}
 
 
 def verify_bat_bones(events, initial, live, fault):
@@ -2591,6 +2635,8 @@ def exercise(game, case, initial):
     crystal_fault = fault["id"] if crystal_release and fault and fault["at"] == "free-merlin" else None
     reward = case["steps"] == ["claim-reward"]
     reward_fault = fault["id"] if reward and fault and fault["at"] == "claim-reward" else None
+    completed_rerun = case["steps"] == ["rerun-complete"]
+    rerun_fault = fault["id"] if completed_rerun and fault and fault["at"] == "rerun-complete" else None
     acceptance = case["steps"] == ["start"]
     acceptance_fault = fault["id"] if acceptance and fault and fault["at"] == "start" else None
     gawain = case["steps"] == ["gawain"]
@@ -2601,7 +2647,7 @@ def exercise(game, case, initial):
     if fault and not (empty_bank or preparation_fault or bat_fault or wax_fault or trade_fault or light_fault
                       or outbound_fault or landing_fault or mordred_fault or fight_fault or exit_fault
                       or return_fault or catherby_fault or candle_fault or excalibur_fault or jeweller_fault or bread_fault or altar_fault
-                      or thrantax_fault or crystal_fault or reward_fault or acceptance_fault or gawain_fault or lancelot_fault):
+                      or thrantax_fault or crystal_fault or reward_fault or rerun_fault or acceptance_fault or gawain_fault or lancelot_fault):
         raise RuntimeError(f"Fixture {case['id']} requires the planned {fault['id']} runtime stimulus")
     if empty_bank:
         require(not any(config.get(key) for key in ("bank", "inventory", "equipment", "coins")),
@@ -2673,6 +2719,11 @@ def exercise(game, case, initial):
         start_vars = saved_vars(game.directory / "initial.sav")
         require(start_vars.get(ARTHUR) == 6 and start_vars.get(COMPONENTS, 0) == start_vars.get(GRAIL, 0) == 0,
                 "The reward fixture must start with Merlin freed and Holy Grail untouched")
+    if completed_rerun:
+        start_vars = saved_vars(game.directory / "initial.sav")
+        require(start_vars.get(ARTHUR) == 7 and start_vars.get(GRAIL, 0) == 0 and
+                initial["questPoints"] == 6 and initial["questJournal"].get(GRAIL_JOURNAL) == "not-started",
+                "The rerun must start after the six-point reward and before Holy Grail")
     if acceptance:
         start_vars = saved_vars(game.directory / "initial.sav")
         require(start_vars.get(ARTHUR, 0) == start_vars.get(COMPONENTS, 0) == start_vars.get(GRAIL, 0) == 0,
@@ -2693,6 +2744,10 @@ def exercise(game, case, initial):
     if route:
         env["RS_MERLINS_BENCH_ROUTE"] = route
     preload = [PROJECT / "boundary.ts"]
+    if completed_rerun:
+        preload.append(PROJECT / "completed-rerun.ts")
+        if rerun_fault == "R02":
+            env["RS_MERLINS_RERUN_FAULT"] = rerun_fault
     if wax_fault in WAX_STIMULI:
         preload.append(PROJECT / "wax-faults.ts")
         env["RS_MERLINS_WAX_FAULT"] = wax_fault
@@ -2944,6 +2999,12 @@ def exercise(game, case, initial):
         result["restartWorldAtCheckpoint"] = True
         if reward_fault:
             result["faults"] = {reward_fault: proof}
+    if completed_rerun:
+        proof = verify_completed_rerun(audit, initial, live, rerun_fault)
+        result["completedRerun"] = proof
+        result["restartWorldAtCheckpoint"] = True
+        if rerun_fault:
+            result["faults"] = {rerun_fault: proof}
     if acceptance:
         proof = verify_start(audit, initial, live, acceptance_fault)
         result["questAcceptance"] = proof
@@ -3171,6 +3232,17 @@ def verify_reload(game, case, live, reloaded):
         require(variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0) and
                 variables.get(160, 0) == config["varps"].get("160", 0), "The reward changed unrelated saved progress")
         checkpoint["grailStage"] = variables.get(GRAIL, 0)
+    if case["steps"] == ["rerun-complete"]:
+        initial_vars = saved_vars(game.directory / "initial.sav")
+        require(all(variables.get(key, 0) == initial_vars.get(key, 0) for key in RERUN_SAVED_VARS),
+                "The completed rerun changed saved quest variables")
+        require(stage == 7 and tile(live) == tile(reloaded) and reloaded["questPoints"] == 6 and
+                reloaded["questJournal"].get(GRAIL_JOURNAL) == "not-started" and reloaded["modalInterface"] == -1 and
+                not reloaded["dialog"]["isOpen"] and not reloaded["dialog"]["isWaiting"],
+                "The completed rerun did not reload at the same six-point, closed-interface state")
+        checkpoint["grailStage"] = variables.get(GRAIL, 0)
+        checkpoint["grailJournal"] = reloaded["questJournal"][GRAIL_JOURNAL]
+        checkpoint["savedQuestVars"] = {key: variables.get(key, 0) for key in RERUN_SAVED_VARS}
     if last == "start":
         require(tile(live) == tile(reloaded) and bits == 0 and reloaded["modalInterface"] == -1 and not reloaded["dialog"]["isOpen"],
                 "The acceptance reload changed position, component flags or interface state")
