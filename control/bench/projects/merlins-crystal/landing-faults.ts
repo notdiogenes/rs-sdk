@@ -1,8 +1,16 @@
 import { auditEvent, auditFrame } from '../../../../sdk/audit-trace';
 import { BotSDK } from '../../../../sdk';
 import type { ActionResult, BotAction, BotWorldState } from '../../../../sdk/types';
+import { observedHandoff, pairHandoff } from './pair-observation';
 
 const scenario = process.env.RS_MERLINS_LANDING_FAULT;
+const pairedVoyage = pairHandoff === 'board-outbound';
+const interruptVoyage = process.env.RS_MERLINS_INTERRUPT_OUTBOUND_VOYAGE === '1';
+
+function insideCrate(state: BotWorldState | null | undefined) {
+    const player = state?.player;
+    return player?.worldX === 2778 && player.worldZ === 9839 && player.level === 0;
+}
 
 function observe(effect: string, details: object) {
     auditEvent('check', 'merlins-crystal-landing-stimulus', { scenario, effect, ...details });
@@ -22,12 +30,28 @@ if (scenario === 'T01') {
     };
 }
 
+if (pairedVoyage && interruptVoyage) {
+    const wait = BotSDK.prototype.waitForTicks;
+    let interrupted = false;
+    BotSDK.prototype.waitForTicks = async function (ticks) {
+        const state = this.getState();
+        if (!interrupted && observedHandoff && insideCrate(state) && state?.dialog.isOpen) {
+            interrupted = true;
+            const closed = await this.sendCloseModal();
+            if (!closed.success) throw new Error('Could not interrupt the live outbound voyage.');
+            const after = await this.waitForCondition(next => insideCrate(next) && !next.dialog.isOpen && !next.dialog.isWaiting, 5_000);
+            observe('voyage-interrupted', { before: auditFrame(state), after: auditFrame(after) });
+        }
+        return wait.call(this, ticks);
+    };
+}
+
 type SDKHooks = {
     sendAction(this: BotSDK, action: BotAction): Promise<ActionResult>;
     handleMessage(this: BotSDK, data: string): void;
 };
 
-if (scenario && ['N01', 'N02', 'D01', 'A01', 'R02'].includes(scenario)) {
+if (scenario && ['N01', 'N02', 'D01', 'A01', 'R01', 'R02'].includes(scenario) && !interruptVoyage) {
     const hooks = BotSDK.prototype as unknown as SDKHooks;
     const send = hooks.sendAction;
     let wallAttempts = 0;
@@ -62,16 +86,17 @@ if (scenario && ['N01', 'N02', 'D01', 'A01', 'R02'].includes(scenario)) {
         const wait = BotSDK.prototype.waitForTicks;
         BotSDK.prototype.waitForTicks = function (ticks) {
             const state = this.getState();
-            if (!frozeBeforeDispatch && state?.player?.worldX === 2778 && state.player.worldZ === 9839 &&
-                !state.dialog?.isOpen) {
+            if (!frozeBeforeDispatch && state && insideCrate(state) &&
+                (pairedVoyage ? observedHandoff : !state.dialog?.isOpen)) {
                 frozeBeforeDispatch = true;
-                freeze('before-wall', state.tick);
+                freeze(pairedVoyage ? 'before-voyage' : 'before-wall', state.tick);
             }
             return wait.call(this, ticks);
         };
     }
 
     hooks.sendAction = async function (action) {
+        if (pairedVoyage && !observedHandoff) return send.call(this, action);
         if (frozen && (action.type === 'interactLoc' || action.type === 'clickDialogOption')) {
             observe('action-while-frozen', { phase: frozen.phase, action: action.type });
             throw new Error("A crate action was issued while the fixture was holding world state.");
@@ -88,9 +113,16 @@ if (scenario && ['N01', 'N02', 'D01', 'A01', 'R02'].includes(scenario)) {
             const state = this.getState();
             const dialog = this.getDialog();
             const option = dialog?.options.find(entry => entry.componentId === action.guard?.componentId);
-            // The seeded exit has one narration page after the confirmed Yes.
-            if (scenario === 'R02' && state && exitChoices === 1 && /^click here to continue$/i.test(option?.text ?? '')) {
-                freeze('after-final-continue', state.tick);
+            if (state && insideCrate(state) && exitChoices === 1 && /^click here to continue$/i.test(option?.text ?? '')) {
+                if (scenario === 'R02') freeze('after-final-continue', state.tick);
+                if (pairedVoyage && scenario === 'R01') {
+                    const dispatched = await send.call(this, action);
+                    if (!dispatched.success) return dispatched;
+                    const landed = await this.waitForCondition(next => next.player?.level === 0 &&
+                        next.player.worldX === 2778 && next.player.worldZ === 3401, 5_000);
+                    observe('keep-landing-before-acknowledgment', { before: auditFrame(state), landed: auditFrame(landed) });
+                    return { success: false, reason: 'timeout', message: 'Fixture withheld confirmation after the Keep landing' };
+                }
             }
             if (/^yes\.?$/i.test(option?.text ?? '')) {
                 exitChoices++;
