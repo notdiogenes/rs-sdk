@@ -159,6 +159,20 @@ BREAD_STIMULI = {
     "R01": ["reward-committed-before-acknowledgment"],
     "R02": ["state-released", "state-released"],
 }
+ALTAR = (61, 3239, 3608)
+ALTAR_APPROACHES = ((3239, 3607, 0), (3240, 3607, 0))
+ALTAR_WORDS = "snarthon candtrick termanto"
+ALTAR_JOURNAL = "magic words from the Chaos Altar memorised"
+ALTAR_MASK = 1
+ALTAR_STIMULI = {
+    "N01": ["walk-rejected"],
+    "N02": ["walk-acknowledged-without-effect"],
+    "T01": ["altar-hidden", "altar-restored"],
+    "D01": ["stale-inscription-continue"],
+    "A01": ["check-acknowledged-without-effect", "check-rejected"],
+    "R01": ["inscription-before-acknowledgment"],
+    "R02": ["state-released", "state-released"],
+}
 EXCALIBUR_OWNED = "excalibur-already-owned"
 EXCALIBUR_CHOICE = "I seek the sword Excalibur."
 EXCALIBUR_STIMULI = {
@@ -1045,6 +1059,114 @@ def verify_bread_exchange(events, initial, live, case, fault, initial_bits):
             "recovered": recovered, "funding": funding, "shops": shops, "bankAccess": bank_access, "travelDoors": travel_doors,
             "startingFreeSlots": 28 - len(initial["inventory"]),
             "finalFreeSlots": 28 - len(live["inventory"])}
+
+
+def verify_altar_reading(events, initial, live, fault, initial_bits):
+    def recorded(name):
+        return [event for event in events if event["name"] == name]
+
+    handoffs = recorded("merlins-crystal-handoff")
+    require([e["step"] for e in handoffs] == ["read-altar"] and events[-1] == handoffs[0],
+            "The controller did not stop at the altar checkpoint")
+    cut = handoffs[0]
+    state = cut["evidence"]["state"]
+    require(cut["journalStage"] == 4 and cut["evidence"]["altarId"] == ALTAR[0] and
+            cut["evidence"]["words"] == f"^{ALTAR_WORDS}$" and audit_tile(state) == tile(live) and
+            tile(live) in ALTAR_APPROACHES and state["modal"] == live["modalInterface"] == -1 and
+            not state["dialog"] and not live["dialog"]["isOpen"] and not live["dialog"]["isWaiting"],
+            "The altar handoff did not remain on the verified ground-floor approach with closed interfaces")
+    require(live["questPoints"] == initial["questPoints"] and live["questJournal"] == initial["questJournal"] and
+            live["player"]["lifeId"] == initial["player"]["lifeId"] and not live["player"]["isDead"],
+            "The altar changed the journal stage, the player's life, or quest points")
+    require(item_counts(live["inventory"]) == item_counts(initial["inventory"]) == item_counts(state["inventory"]) and
+            item_counts(live["equipment"]) == item_counts(initial["equipment"]),
+            "The altar checkpoint changed carried or worn items")
+
+    resumed = bool(initial_bits & ALTAR_MASK)
+    actions = [e for e in events if e["kind"] == "action" and e.get("outcome") == "dispatched"]
+    reads = [e for e in actions if e["name"] == "interactLoc"]
+    clicks = [e for e in actions if e["name"] == "clickDialogOption"]
+    walks = [e for e in actions if e["name"] == "walkTo"]
+    journal_actions = [e for e in actions if e["name"] == "clickComponent"]
+    journal_positions = [i for i, e in enumerate(events)
+                         if e["name"] == "quest-journal-read" and e.get("outcome") == "complete"]
+    journals = [events[i] for i in journal_positions]
+    observed = recorded("merlins-crystal-binding-words-read")
+    checks = recorded("merlins-crystal-altar-check")
+    continues = recorded("merlins-crystal-altar-continue")
+    verified = recorded("merlins-crystal-altar-verified")
+    walk_retries = recorded("merlins-crystal-altar-walk-retry")
+    check_retries = recorded("merlins-crystal-altar-check-retry")
+    continue_retries = recorded("merlins-crystal-altar-continue-retry")
+    stimuli = recorded("merlins-crystal-altar-stimulus")
+
+    require(len(verified) == 1 and verified[0]["source"] == ("saved-journal" if resumed else "inscription") and
+            verified[0]["clause"] == ALTAR_JOURNAL and journals and ALTAR_JOURNAL in journals[-1]["tail"] and
+            journal_actions and all(e["parameters"]["componentId"] == int(JOURNAL) for e in journal_actions) and
+            events.index(journal_actions[-1]) < journal_positions[-1] < events.index(verified[0]) < events.index(cut),
+            "The final journal inspection did not confirm the memorised words before handoff")
+    require(not any(e["name"] not in ("clickComponent", "closeModal", "walkTo", "interactLoc", "clickDialogOption")
+                    for e in actions), "The altar checkpoint dispatched an unrelated action")
+    require([e["effect"] for e in stimuli] == ALTAR_STIMULI.get(fault, []) and
+            all(e["scenario"] == fault for e in stimuli), "Missing or unexpected altar stimulus")
+    require(len(walk_retries) == int(fault in ("N01", "N02")) and
+            len(check_retries) == {"T01": 1, "A01": 2}.get(fault, 0) and len(continue_retries) == int(fault == "D01"),
+            "The altar checkpoint did not exercise its expected recovery")
+    if resumed:
+        require(not (reads or clicks or walks or checks or continues or observed) and tile(initial) == tile(live),
+                "A saved memorised journal should finish without approaching or checking the altar")
+    else:
+        require(len(reads) == len(clicks) == len(observed) == 1 and reads[0].get("option") == "Check" and
+                tuple(reads[0]["parameters"][k] for k in ("locId", "x", "z", "optionIndex")) == (*ALTAR, 2) and
+                clicks[0].get("option") == "Click here to continue" and
+                ALTAR_WORDS in " ".join(observed[0]["text"].lower().split()) and
+                any(ALTAR_JOURNAL not in e["tail"] for e in journals[:-1]) and
+                events.index(reads[0]) < events.index(observed[0]) < events.index(clicks[0]) < events.index(journal_actions[-1]),
+                "Expected one mapped Check, its inscription, one real Continue and a fresh journal")
+        require([e["success"] for e in checks] == ([True, False, True] if fault == "A01" else [fault != "R01"]) and
+                all(e["altarId"] == ALTAR[0] and e["option"] == 2 for e in checks) and
+                [e["success"] for e in continues] == ([False, True] if fault == "D01" else [True]),
+                "Unexpected altar Check or guarded Continue attempts")
+    if fault in ("N01", "N02"):
+        recovery = walk_retries[0]
+        require(tuple(stimuli[0]["destination"]) == ALTAR_APPROACHES[0][:2] and
+                audit_tile(recovery["before"]) == audit_tile(recovery["after"]) == tile(initial) and
+                len(walks) == 1 and (walks[0]["parameters"]["x"], walks[0]["parameters"]["z"], 0) == ALTAR_APPROACHES[1] and
+                audit_tile(reads[0]["before"]) == ALTAR_APPROACHES[1],
+                "The controller did not verify the alternate altar approach after the failed move")
+    else:
+        require(not walks, "The seeded altar approach unexpectedly changed")
+    if fault == "T01":
+        require(all(tuple(e["target"]) == (*ALTAR, 0) for e in stimuli) and
+                events.index(stimuli[0]) < events.index(check_retries[0]) < events.index(stimuli[1]) < events.index(reads[0]),
+                "The real Check did not wait for the mapped altar to return")
+    if fault == "D01":
+        require(not stimuli[0]["success"] and stimuli[0]["reason"] == continues[0]["reason"] == "stale_dialog" and
+                continues[0]["pageId"] == continues[1]["pageId"],
+                "The controller did not recover the current inscription after the stale guard")
+    if fault == "A01":
+        require(all(not e["before"]["dialog"] for e in stimuli) and checks[1]["reason"] == "client_rejected" and
+                events.index(stimuli[0]) < events.index(check_retries[0]) < events.index(stimuli[1]) <
+                events.index(check_retries[1]) < events.index(reads[0]),
+                "The acknowledged and rejected Checks did not lead to a single real inspection")
+    if fault == "R01":
+        lost = stimuli[0]
+        require(lost["reason"] == checks[0]["reason"] == "timeout" and lost["observed"]["dialog"] and
+                lost["observed"]["tick"] <= observed[0]["state"]["tick"] and ALTAR_WORDS in lost["text"].lower(),
+                "The committed inscription was not used after the Check result was withheld")
+    if fault == "R02":
+        require([e["phase"] for e in stimuli] == ["inscription", "learned-journal"] and
+                stimuli[0]["inscription"] and stimuli[1]["journalMemorised"] and
+                all(e["heldFrames"] > 0 and e["toTick"] > e["fromTick"] for e in stimuli) and
+                stimuli[0]["toTick"] <= clicks[0]["before"]["tick"] and stimuli[1]["toTick"] <= cut["tick"],
+                "The altar continued before its inscription or journal state was refreshed")
+    if fault == "Q01":
+        require(item_counts(live["inventory"])[563] == 1 and item_counts(live["inventory"])[556] == 5,
+                "The altar checkpoint consumed the seeded teleport runes")
+    return {"alreadyMemorised": resumed, "initialComponentBits": initial_bits, "cutAtTick": cut["tick"],
+            "reads": reads, "clicks": clicks, "walks": walks, "checks": checks, "continues": continues,
+            "inscription": observed, "journal": journals, "verification": verified[0], "walkRetries": walk_retries,
+            "checkRetries": check_retries, "continueRetries": continue_retries, "stimuli": stimuli}
 
 
 def verify_bat_bones(events, initial, live, fault):
@@ -2461,6 +2583,8 @@ def exercise(game, case, initial):
     jeweller_fault = fault["id"] if jeweller and fault and fault["at"] == "climb-jeweller" else None
     bread_exchange = case["steps"] == ["give-bread"]
     bread_fault = fault["id"] if bread_exchange and fault and fault["at"] == "give-bread" else None
+    altar_reading = case["steps"] == ["read-altar"]
+    altar_fault = fault["id"] if altar_reading and fault and fault["at"] == "read-altar" else None
     thrantax = case["steps"] == ["bind-thrantax"]
     thrantax_fault = fault["id"] if thrantax and fault and fault["at"] == "bind-thrantax" else None
     crystal_release = case["steps"] == ["free-merlin"]
@@ -2476,7 +2600,7 @@ def exercise(game, case, initial):
     scenario = "decline" if case["id"] == "declined-morgan-retry" else fight_fault
     if fault and not (empty_bank or preparation_fault or bat_fault or wax_fault or trade_fault or light_fault
                       or outbound_fault or landing_fault or mordred_fault or fight_fault or exit_fault
-                      or return_fault or catherby_fault or candle_fault or excalibur_fault or jeweller_fault or bread_fault
+                      or return_fault or catherby_fault or candle_fault or excalibur_fault or jeweller_fault or bread_fault or altar_fault
                       or thrantax_fault or crystal_fault or reward_fault or acceptance_fault or gawain_fault or lancelot_fault):
         raise RuntimeError(f"Fixture {case['id']} requires the planned {fault['id']} runtime stimulus")
     if empty_bank:
@@ -2530,6 +2654,12 @@ def exercise(game, case, initial):
         require(start_vars.get(ARTHUR) == 4 and bread_bits == config["varps"].get(str(COMPONENTS), 0) and
                 bread_bits & EXCALIBUR_STARTED and bool(bread_bits & EXCALIBUR_REWARDED) ==
                 (case["id"] == "resume-with-excalibur"), "The saved Lady's test does not match the bread exchange fixture")
+    if altar_reading:
+        start_vars = saved_vars(game.directory / "initial.sav")
+        altar_bits = start_vars.get(COMPONENTS, 0)
+        require(start_vars.get(ARTHUR) == 4 and altar_bits == config["varps"].get(str(COMPONENTS), 0) and
+                bool(altar_bits & ALTAR_MASK) == (case["id"] == "resume-words-memorised"),
+                "The altar fixture started with the wrong journal or learned-words flag")
     if thrantax:
         start_vars = saved_vars(game.directory / "initial.sav")
         entry_stage, initial_bits = start_vars.get(ARTHUR, 0), start_vars.get(COMPONENTS, 0)
@@ -2614,6 +2744,9 @@ def exercise(game, case, initial):
     if bread_fault in BREAD_STIMULI:
         preload.append(PROJECT / "give-bread-faults.ts")
         env["RS_MERLINS_GIVE_BREAD_FAULT"] = bread_fault
+    if altar_fault in ALTAR_STIMULI:
+        preload.append(PROJECT / "altar-faults.ts")
+        env["RS_MERLINS_ALTAR_FAULT"] = altar_fault
     if thrantax_fault in RITUAL_STIMULI:
         preload.append(PROJECT / "thrantax-faults.ts")
         env["RS_MERLINS_THRANTAX_FAULT"] = thrantax_fault
@@ -2775,6 +2908,12 @@ def exercise(game, case, initial):
         result["restartWorldAtCheckpoint"] = True
         if bread_fault:
             result["faults"] = {bread_fault: proof}
+    if altar_reading:
+        proof = verify_altar_reading(audit, initial, live, altar_fault, altar_bits)
+        result["altarReading"] = proof
+        result["restartWorldAtCheckpoint"] = True
+        if altar_fault:
+            result["faults"] = {altar_fault: proof}
     if thrantax:
         proof = verify_binding(audit, initial, live, case, entry_stage, initial_bits, thrantax_fault)
         result["thrantaxBinding"] = proof
@@ -3005,6 +3144,16 @@ def verify_reload(game, case, live, reloaded):
         checkpoint["bread"] = inventory[BREAD]
         checkpoint["excalibur"] = inventory[EXCALIBUR]
         checkpoint["rewarded"] = bool(bits & EXCALIBUR_REWARDED)
+    if case["steps"] == ["read-altar"]:
+        entry_bits = config["varps"].get(str(COMPONENTS), 0)
+        require(stage == 4 and tile(live) == tile(reloaded) and tile(reloaded) in ALTAR_APPROACHES and
+                reloaded["modalInterface"] == -1 and not reloaded["dialog"]["isOpen"],
+                "Reload did not preserve the altar handoff position and closed interfaces")
+        require(bits == entry_bits | ALTAR_MASK and
+                variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0) and
+                variables.get(REPELLED_HIVE, 0) == config["varps"].get(str(REPELLED_HIVE), 0),
+                "Reading the altar changed saved flags other than the learned words")
+        checkpoint["wordsMemorised"] = bool(bits & ALTAR_MASK)
     if last == "bind-thrantax":
         require(tile(live) == tile(reloaded) == RITUAL_LANDING, "The saved ritual handoff moved across reload")
         require(bits == config["varps"].get(str(COMPONENTS), 0) & ~3, "Binding changed an unrelated quest component")

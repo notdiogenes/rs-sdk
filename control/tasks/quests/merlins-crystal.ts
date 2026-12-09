@@ -78,6 +78,10 @@ const ritualApproaches = [ritualSymbol, [2779, 3515]] as const;
 const ritualRetreat = [2768, 3515] as const;
 const ritualLanding = [2778, 3515] as const;
 const bindingAltar = [3239, 3608] as const;
+const bindingAltarId = 61;
+const bindingAltarApproaches = [[3239, 3607], [3240, 3607]] as const;
+const wordsMemorised = /magic words from the Chaos Altar memorised/i;
+const altarInscription = /small inscription at the bottom of the altar.*snarthon candtrick termanto/i;
 const thrantaxId = 238;
 const bindingWords = /^snarthon candtrick termanto$/i;
 const ritualPages = /suddenly a mighty spirit|what were those magic words|snarthon|candtrick|termanto|graaa+|grant thee a boon|wish to free merlin|the deed is done|snarthtrick|candato|termon|snarthanto|candon|termtrick/i;
@@ -1040,17 +1044,119 @@ async function restoreRitualSupplies(ctx: QuestContext) {
     auditEvent('check', 'merlins-crystal-ritual-bank-supplies', { items: missing.map(item => item.id), state: auditState(ready) });
 }
 
-async function learnRitualWords(ctx: QuestContext) {
+function nearBindingAltar(state: BotWorldState | null | undefined, radius: number) {
+    const player = state?.player;
+    return !!player && player.level === 0 && Math.max(Math.abs(player.worldX - bindingAltar[0]),
+        Math.abs(player.worldZ - bindingAltar[1])) <= radius;
+}
+
+function readingAltarInscription(state: BotWorldState | null | undefined) {
+    return nearBindingAltar(state, 4) && !state?.dialog.isWaiting &&
+        altarInscription.test(questDialogueText(state).replace(/\s+/g, ' '));
+}
+
+async function reachBindingAltar(ctx: QuestContext) {
     const { sdk } = ctx;
-    await travel(ctx, bindingAltar[0], bindingAltar[1] - 1, 1);
-    const altar = await toolkitLoc(ctx, ...bindingAltar, [61]);
-    const action = await sdk.sendInteractLoc(altar.x, altar.z, altar.id, 2);
-    if (!action.success) throw new Error(action.message);
-    const words = await sdk.waitForCondition(state => /snarthon candtrick termanto/i.test(questDialogueText(state)), 5_000);
-    auditEvent('check', 'merlins-crystal-binding-words-read', { altarId: altar.id, state: auditState(words) });
-    await continueDialog(ctx, [], 2);
-    const learned = await journalText(ctx, journal, title);
-    if (!/magic words from the Chaos Altar memorised/i.test(learned)) throw new Error("The journal did not record the binding words.");
+    if (!nearBindingAltar(sdk.getState(), 6)) await travel(ctx, ...bindingAltarApproaches[0], 3);
+    for (const approach of bindingAltarApproaches) {
+        const before = await sdk.waitForTicks(1);
+        if (atTile(before, approach)) return;
+        try {
+            const walked = await sdk.sendWalk(approach[0], approach[1]);
+            if (!walked.success) throw new Error(walked.message);
+            await sdk.waitForCondition(state => atTile(state, approach), 3_500, { expectedTimeout: true });
+            return;
+        } catch (error) {
+            throwIfExecutionAborted();
+            if (approach === bindingAltarApproaches[1]) throw error;
+            auditEvent('setback', 'merlins-crystal-altar-walk-retry', {
+                approach, reason: String(error), before: auditState(before), after: auditState(sdk.getState()!),
+            });
+        }
+    }
+}
+
+async function readBindingWords(ctx: QuestContext, entryJournal?: string) {
+    const { sdk } = ctx;
+    questPhase('merlins-crystal-read-altar', 'Reading the Chaos altar inscription');
+    const entry = await sdk.waitForTicks(1);
+    const life = entry.player?.lifeId;
+    const alive = (state: BotWorldState) => !!state.player && !state.player.isDead && state.player.lifeId === life;
+    const closed = (state: BotWorldState) => !state.dialog.isOpen && !state.dialog.isWaiting && state.modalInterface === -1;
+    if (!alive(entry)) throw new Error("No living player available to read the altar.");
+    let source = 'inscription';
+    let learned = entryJournal;
+    if (!readingAltarInscription(entry)) {
+        learned ??= await journalText(ctx, journal, title);
+        if (!journalTextByStage[2][1].test(learned)) throw new Error("Reading the altar requires Morgan's instructions.");
+        if (wordsMemorised.test(learned)) source = 'saved-journal';
+        else await reachBindingAltar(ctx);
+    }
+    if (source === 'inscription') {
+        let observed = readingAltarInscription(entry) ? entry : undefined;
+        for (let attempt = 1; !observed && attempt <= 5; attempt++) {
+            const before = await sdk.waitForTicks(1);
+            if (!alive(before)) throw new Error("Player life changed before the altar was read.");
+            if (readingAltarInscription(before)) {
+                observed = before;
+                break;
+            }
+            if (before.dialog.isWaiting) continue;
+            if (!closed(before)) throw new Error("An unrelated interface blocked the altar.");
+            try {
+                const target = await toolkitLoc(ctx, ...bindingAltar, [bindingAltarId]);
+                const check = target.optionsWithIndex.find(option => option.text === 'Check');
+                if (!check) throw new Error("The mapped altar does not expose Check.");
+                const sent = await sdk.sendInteractLoc(target.x, target.z, target.id, check.opIndex);
+                auditEvent('check', 'merlins-crystal-altar-check', { altarId: target.id, option: check.opIndex,
+                    success: sent.success, reason: sent.reason, before: auditState(before) });
+                if (!sent.success && sent.reason !== 'timeout') throw new Error(sent.message);
+                observed = await sdk.waitForCondition(readingAltarInscription, 4_000, { expectedTimeout: true });
+            } catch (error) {
+                throwIfExecutionAborted();
+                if (attempt === 5) throw error;
+                auditEvent('setback', 'merlins-crystal-altar-check-retry', {
+                    attempt, reason: String(error), state: auditState(sdk.getState()!),
+                });
+            }
+        }
+        if (!observed) throw new Error("The altar did not show the binding inscription.");
+        auditEvent('check', 'merlins-crystal-binding-words-read', { altarId: bindingAltarId, text: questDialogueText(observed),
+            state: auditState(observed) });
+        for (let attempt = 1; attempt <= 4; attempt++) {
+            const before = await sdk.waitForTicks(1);
+            if (closed(before)) break;
+            if (!alive(before) || !readingAltarInscription(before)) throw new Error("The inscription is no longer open.");
+            const clicked = await sdk.clickDialogByText(/^click here to continue$/i);
+            auditEvent('check', 'merlins-crystal-altar-continue', { attempt, pageId: before.dialog.pageId,
+                success: clicked.success, reason: clicked.reason, state: auditState(before) });
+            try {
+                if (!clicked.success && clicked.reason !== 'timeout' && !closed(sdk.getState()!)) throw new Error(clicked.message);
+                await sdk.waitForCondition(closed, 3_500, { expectedTimeout: true });
+                break;
+            } catch (error) {
+                throwIfExecutionAborted();
+                if (attempt === 4) throw error;
+                auditEvent('setback', 'merlins-crystal-altar-continue-retry', {
+                    attempt, reason: String(error), state: auditState(sdk.getState()!),
+                });
+            }
+        }
+        learned = await journalText(ctx, journal, title);
+    }
+    const state = await sdk.waitForTicks(1);
+    if (!learned || !wordsMemorised.test(learned) || !journalTextByStage[2][1].test(learned) || !alive(state) || !closed(state)) {
+        throw new Error("The journal did not confirm the binding words with the inscription closed.");
+    }
+    auditEvent('check', 'merlins-crystal-altar-verified', {
+        source, clause: learned.match(wordsMemorised)?.[0], state: auditState(state),
+    });
+    return state;
+}
+
+async function learnRitualWords(ctx: QuestContext, entryJournal: string) {
+    const { sdk } = ctx;
+    await readBindingWords(ctx, entryJournal);
     const current = sdk.getState()!;
     if (ritualCount(current, 563) && ritualCount(current, 556) >= 5 && (sdk.getSkill('Magic')?.level ?? 0) >= 45) {
         const sent = await sdk.sendClickComponent(Spells.CAMELOT_TELEPORT);
@@ -1131,7 +1237,7 @@ async function bindThrantax(ctx: QuestContext) {
         const text = await journalText(ctx, journal, title);
         if (journalTextByStage[1][1].test(text)) return sdk.getState()!;
         if (!journalTextByStage[2][1].test(text)) throw new Error("The ritual requires Morgan's rescue instructions.");
-        if (!/magic words from the Chaos Altar memorised/i.test(text)) await learnRitualWords(ctx);
+        if (!wordsMemorised.test(text)) await learnRitualWords(ctx, text);
     }
     for (let attempt = 1; attempt <= 3; attempt++) {
         state = sdk.getState()!;
@@ -1656,9 +1762,10 @@ const run = await runScript(async ctx => {
     await waitForQuestJournal(ctx, journal, 'available', 15_000);
     const route = process.env.RS_MERLINS_BENCH_ROUTE;
     let entry = sdk.getState()!;
-    if (nearJewellerDoor(entry, 5) && entry.dialog.isWaiting) {
+    if ((nearJewellerDoor(entry, 5) || nearBindingAltar(entry, 4)) && entry.dialog.isWaiting) {
         entry = await sdk.waitForCondition(next => !next.dialog.isWaiting, 5_000);
     }
+    const activeAltar = readQuest(ctx, journal) === 'in-progress' && readingAltarInscription(entry);
     const activeBread = readQuest(ctx, journal) === 'in-progress' && !!breadPage(entry);
     const activeRitual = ritualArea(entry, 8) && ritualDialogue(entry);
     const activeRelease = releasingMerlin(entry);
@@ -1676,13 +1783,14 @@ const run = await runScript(async ctx => {
             (candleTradeCount(entry, waxBucketId) || candleTradeCount(entry, unlitBlackCandleId))) {
         await closeWaxDialogue(ctx);
     }
-    if (!activeBread && !activeRitual && !activeRelease && !activeReward && !activeAcceptance && !activeGawain &&
+    if (!activeAltar && !activeBread && !activeRitual && !activeRelease && !activeReward && !activeAcceptance && !activeGawain &&
         !activeLancelot && entry.modalInterface !== questScroll) {
         await bot.closeInterface();
     }
     const beforeJournal = sdk.getState();
     const activeMorgan = inKeep(beforeJournal) && beforeJournal?.player?.level === 2 && morganDialogue(beforeJournal);
-    let current = activeAcceptance ? 0 : activeGawain ? 1 : activeLancelot ? 2 : activeMorgan ? 3 : activeBread || activeRitual || route === 'bind-thrantax' ? 4
+    let current = activeAcceptance ? 0 : activeGawain ? 1 : activeLancelot ? 2 : activeMorgan ? 3
+        : activeAltar || activeBread || activeRitual || route === 'bind-thrantax' ? 4
         : (activeRelease || activeReward) && readQuest(ctx, journal) !== 'complete' ? 6 : await stage(ctx);
     if (current === 7) {
         if (activeReward || entry.modalInterface === questScroll) await closeRoyalReward(ctx);
@@ -1728,13 +1836,14 @@ const run = await runScript(async ctx => {
         current = 5;
         handoff(bound, 'bind-thrantax', current, { symbol: ritualSymbol, words: bindingWords.source });
     }
+    const readAltar = current === 4 && (route === 'read-altar' || activeAltar || !route && nearBindingAltar(position, 5));
     let giveBread = current === 4 && (route === 'give-bread' || activeBread || !route &&
         nearJewellerDoor(position, 5) && !insideJeweller(position));
     const lightCandle = current === 4 && (route === 'light-candle' || !route && nearCandleShop(position, 8) &&
         (candleTradeCount(position, unlitBlackCandleId) > 0 || candleTradeCount(position, litBlackCandleId) > 0));
     let exchangeWax = current === 4 && (route === 'trade-wax' || !route && !lightCandle && !giveBread &&
         candleTradeCount(position, waxBucketId) > 0 && !nearMerlinsBeehives(position));
-    if (current === 4 && !exchangeWax && !lightCandle && !giveBread) {
+    if (current === 4 && !exchangeWax && !lightCandle && !giveBread && !readAltar) {
         if (route === 'climb-jeweller' || !route && insideJeweller(position)) {
             const upstairs = await climbJeweller(ctx);
             handoff(upstairs, 'climb-jeweller', current, { ladderId: jewellerTransitions.up.id, npcId: ladyId });
@@ -1792,6 +1901,10 @@ const run = await runScript(async ctx => {
     if (giveBread) {
         const sword = await giveBreadForExcalibur(ctx);
         handoff(sword, 'give-bread', current, { itemId: excalibur.id, paymentItemId: breadForSword.id });
+    }
+    if (readAltar || giveBread && !route) {
+        const words = await readBindingWords(ctx);
+        handoff(words, 'read-altar', current, { altarId: bindingAltarId, words: bindingWords.source });
     }
     if (current === 5 || current === 6 && (activeRelease || route !== 'claim-reward' && inCrystalRoom(sdk.getState()!))) {
         await freeMerlin(ctx, current);

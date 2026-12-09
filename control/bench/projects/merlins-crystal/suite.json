@@ -2055,7 +2055,8 @@
     "wax-faults.ts",
     "trade-wax-faults.ts",
     "light-candle-faults.ts",
-    "give-bread-faults.ts"
+    "give-bread-faults.ts",
+    "altar-faults.ts"
   ],
   "faultRecipes": {
     "H01": {
@@ -3390,12 +3391,16 @@
           "fixture": {"start": "read-altar"},
           "scenarios": [], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
+        { "id": "resume-words-memorised", "outcome": "pass",
+          "fixture": {"start": "read-altar", "save": {"varps": {"15": 17}}},
+          "scenarios": [], "checks": ["handoff-1"],
+          "reloadChecks": ["saved-checkpoint"] },
         { "id": "n01-read-altar", "outcome": "pass",
-          "fixture": {"start": "read-altar", "fault": {"id": "N01", "at": "read-altar"}},
+          "fixture": {"start": "read-altar", "save": {"position": {"x": 3240, "z": 3606, "level": 0}}, "fault": {"id": "N01", "at": "read-altar"}},
           "scenarios": ["N01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "n02-read-altar", "outcome": "pass",
-          "fixture": {"start": "read-altar", "fault": {"id": "N02", "at": "read-altar"}},
+          "fixture": {"start": "read-altar", "save": {"position": {"x": 3240, "z": 3606, "level": 0}}, "fault": {"id": "N02", "at": "read-altar"}},
           "scenarios": ["N02"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "t01-read-altar", "outcome": "pass",
@@ -3411,7 +3416,7 @@
           "scenarios": ["A01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "r01-read-altar", "outcome": "pass",
-          "fixture": {"start": "read-altar", "fault": {"id": "R01", "at": "read-altar", "stimulus": "Commit the game effect and delay the success observation.", "expected": "Record the first durable effect, reconcile fresh state, and verify zero duplicate effects."}},
+          "fixture": {"start": "read-altar", "fault": {"id": "R01", "at": "read-altar", "stimulus": "Forward the altar Check, wait for the real inscription, then return a timeout to the controller.", "expected": "Use the open inscription and confirm the memorised journal without sending another Check."}},
           "scenarios": ["R01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "r02-read-altar", "outcome": "pass",
@@ -3419,7 +3424,7 @@
           "scenarios": ["R02"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "q01-read-altar", "outcome": "pass",
-          "fixture": {"start": "read-altar", "fault": {"id": "Q01", "at": "read-altar"}},
+          "fixture": {"start": "read-altar", "save": {"skills": {"attack": 45, "strength": 45, "defence": 45, "hitpoints": 45, "thieving": 5, "magic": 45}, "inventory": [{"id": 35, "count": 1}, {"id": 32, "count": 1}, {"id": 530, "count": 1}, {"id": 563, "count": 1}, {"id": 556, "count": 5}]}, "fault": {"id": "Q01", "at": "read-altar", "stimulus": "Carry the Magic level and runes for Camelot Teleport when checking the altar cut.", "expected": "Save the learned words at the altar with all teleport runes intact."}},
           "scenarios": ["Q01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] }
       ]
