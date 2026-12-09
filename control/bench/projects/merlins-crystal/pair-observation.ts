@@ -4,7 +4,14 @@ import { auditEvent, auditPrefix } from '../../../../sdk/audit-trace';
 export const pairHandoff = process.env.RS_MERLINS_PAIR_HANDOFF;
 export let observedHandoff = false;
 
-if (pairHandoff) {
+const snapshots: Record<string, string> = {
+    prepare: 'merlins-crystal-pair-prepared',
+    start: 'merlins-crystal-pair-accepted',
+    gawain: 'merlins-crystal-pair-gawain',
+};
+const snapshot = pairHandoff && snapshots[pairHandoff];
+
+if (snapshot) {
     let client: BotSDK | undefined;
     const getState = BotSDK.prototype.getState;
     BotSDK.prototype.getState = function () {
@@ -24,7 +31,6 @@ if (pairHandoff) {
                 }
                 const { worldX, worldZ, level, lifeId, isDead } = state.player;
                 const { isOpen, isWaiting } = state.dialog;
-                const snapshot = pairHandoff === 'prepare' ? 'merlins-crystal-pair-prepared' : 'merlins-crystal-pair-accepted';
                 auditEvent('check', snapshot, {
                     tick: state.tick, revision: state.revision,
                     player: { worldX, worldZ, level, lifeId, isDead },

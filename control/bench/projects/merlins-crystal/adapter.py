@@ -2543,7 +2543,7 @@ def verify_gawain(events, initial, live, fault, *, entry_journal=None):
     return proof
 
 
-def verify_lancelot(events, initial, live, fault):
+def verify_lancelot(events, initial, live, fault, *, entry_journal=None):
     def named(name):
         return [event for event in events if event["name"] == name]
 
@@ -2558,6 +2558,8 @@ def verify_lancelot(events, initial, live, fault):
             item_counts(live["equipment"]) == item_counts(initial["equipment"]) and live["modalInterface"] == -1 and
             not live["dialog"]["isOpen"] and not live["dialog"]["isWaiting"], "Lancelot changed items or left dialogue open")
     journals = named("quest-journal-read")
+    if entry_journal is not None:
+        journals.insert(0, entry_journal)
     require(len(journals) == 2 and all(event["outcome"] == "complete" and event["component"] == 7368 for event in journals) and
             "impenetrable fortress south of here" in journals[0]["tail"] and "enter with a delivery by sea" in journals[1]["tail"],
             "The controller did not verify the stage 2 and stage 3 journal text")
@@ -2567,7 +2569,8 @@ def verify_lancelot(events, initial, live, fault):
     choices = [event for event in named("clickDialogOption") if event["outcome"] == "dispatched"]
     proceed = "Click here to continue"
     require([event["option"] for event in choices] == [proceed, LANCELOT_INQUIRY] + [proceed] * 5 and
-            events.index(journals[0]) < events.index(talks[0]) < events.index(choices[0]) < events.index(choices[-1]) <
+            (entry_journal is not None or events.index(journals[0]) < events.index(talks[0])) and
+            events.index(talks[0]) < events.index(choices[0]) < events.index(choices[-1]) <
             events.index(journals[1]) < events.index(marks[0]), "The inquiry or delivery briefing did not finish in order")
     pages = named("merlins-crystal-lancelot-page")
     require(len(pages) == 7 + (2 if fault == "A01" else 1 if fault == "D01" else 0) and
@@ -2618,6 +2621,19 @@ def verify_lancelot(events, initial, live, fault):
     return proof
 
 
+def court_pair_boundary(events, first_step):
+    snapshot_name = "merlins-crystal-pair-accepted" if first_step == "start" else "merlins-crystal-pair-gawain"
+    snapshots = [event for event in events if event["name"] == snapshot_name]
+    require(len(snapshots) == 1, f"The pair did not capture exactly one live {first_step} state")
+    carried = snapshots[0]
+    boundary = events.index(carried) + 1
+    mark = events[boundary]
+    require(mark["name"] == "merlins-crystal-handoff" and mark["step"] == first_step and
+            mark["tick"] == carried["tick"] and mark["evidence"]["state"]["revision"] == carried["revision"],
+            f"The {first_step} snapshot differs from the first handoff")
+    return carried, events[:boundary + 1], events[boundary + 1:]
+
+
 def exercise(game, case, initial):
     config = seed_config(case)
     verify_entry(initial, config)
@@ -2625,6 +2641,8 @@ def exercise(game, case, initial):
     preparation = case["steps"] == ["prepare"]
     prepare_start_pair = case["steps"] == ["prepare", "start"]
     start_gawain_pair = case["steps"] == ["start", "gawain"]
+    gawain_lancelot_pair = case["steps"] == ["gawain", "lancelot"]
+    court_pair = start_gawain_pair or gawain_lancelot_pair
     preparation_fault = fault["id"] if (preparation or prepare_start_pair) and fault and fault["at"] == "prepare" else None
     bat_bones = case["steps"] == ["collect-bat-bones"]
     bat_fault = fault["id"] if bat_bones and fault and fault["at"] == "collect-bat-bones" else None
@@ -2668,14 +2686,14 @@ def exercise(game, case, initial):
     completed_rerun = case["steps"] == ["rerun-complete"]
     rerun_fault = fault["id"] if completed_rerun and fault and fault["at"] == "rerun-complete" else None
     acceptance = case["steps"] == ["start"]
-    dual_court_fault = start_gawain_pair and fault and fault["at"] == "start--gawain"
-    acceptance_fault = fault["id"] if ((acceptance or prepare_start_pair or start_gawain_pair) and fault and
-                                       (fault["at"] == "start" or dual_court_fault)) else None
+    fault_at = fault["at"] if fault else None
+    dual_court_fault = court_pair and fault_at == "--".join(case["steps"])
+    faulted_steps = case["steps"] if dual_court_fault else (fault_at,)
+    acceptance_fault = fault["id"] if (acceptance or prepare_start_pair or start_gawain_pair) and "start" in faulted_steps else None
     gawain = case["steps"] == ["gawain"]
-    gawain_fault = fault["id"] if ((gawain or start_gawain_pair) and fault and
-                                   (fault["at"] == "gawain" or dual_court_fault)) else None
+    gawain_fault = fault["id"] if (gawain or court_pair) and "gawain" in faulted_steps else None
     lancelot = case["steps"] == ["lancelot"]
-    lancelot_fault = fault["id"] if lancelot and fault and fault["at"] == "lancelot" else None
+    lancelot_fault = fault["id"] if (lancelot or gawain_lancelot_pair) and "lancelot" in faulted_steps else None
     scenario = "decline" if case["id"] == "declined-morgan-retry" else fight_fault
     if fault and not (empty_bank or preparation_fault or bat_fault or wax_fault or trade_fault or light_fault
                       or outbound_fault or landing_fault or mordred_fault or fight_fault or exit_fault
@@ -2761,7 +2779,7 @@ def exercise(game, case, initial):
         start_vars = saved_vars(game.directory / "initial.sav")
         require(start_vars.get(ARTHUR, 0) == start_vars.get(COMPONENTS, 0) == start_vars.get(GRAIL, 0) == 0,
                 "Acceptance must start with an untouched journal and component flags")
-    if gawain:
+    if gawain or gawain_lancelot_pair:
         start_vars = saved_vars(game.directory / "initial.sav")
         require(start_vars.get(ARTHUR, 0) == 1 and start_vars.get(COMPONENTS, 0) == start_vars.get(GRAIL, 0) == 0,
                 "Gawain must start with King Arthur's accepted quest and clean component flags")
@@ -2777,7 +2795,7 @@ def exercise(game, case, initial):
     if route:
         env["RS_MERLINS_BENCH_ROUTE"] = route
     preload = [PROJECT / "boundary.ts"]
-    if prepare_start_pair or start_gawain_pair:
+    if prepare_start_pair or court_pair:
         preload.append(PROJECT / "pair-observation.ts")
         env["RS_MERLINS_PAIR_HANDOFF"] = case["steps"][0]
     if completed_rerun:
@@ -3069,28 +3087,25 @@ def exercise(game, case, initial):
         result["restartWorldAtCheckpoint"] = True
         if gawain_fault:
             result["faults"] = {gawain_fault: proof}
-    if start_gawain_pair:
-        snapshots = [event for event in audit if event["name"] == "merlins-crystal-pair-accepted"]
-        require(len(snapshots) == 1, "The pair did not capture exactly one live acceptance state")
-        accepted = snapshots[0]
-        boundary = audit.index(accepted) + 1
-        mark = audit[boundary]
-        require(mark["name"] == "merlins-crystal-handoff" and mark["step"] == "start" and
-                mark["tick"] == accepted["tick"] and mark["evidence"]["state"]["revision"] == accepted["revision"],
-                "The acceptance snapshot differs from the first handoff")
-        acceptance_proof = verify_start(audit[:boundary + 1], initial, accepted, acceptance_fault)
-        gawain_proof = verify_gawain(audit[boundary + 1:], accepted, live, gawain_fault,
-                                     entry_journal=acceptance_proof["journalRead"])
+    if court_pair:
+        carried, first_audit, second_audit = court_pair_boundary(audit, case["steps"][0])
+        if start_gawain_pair:
+            acceptance_proof = verify_start(first_audit, initial, carried, acceptance_fault)
+            gawain_proof = verify_gawain(second_audit, carried, live, gawain_fault,
+                                         entry_journal=acceptance_proof["journalRead"])
+            result.update(acceptedState=carried, questAcceptance=acceptance_proof, gawainInquiry=gawain_proof)
+            proofs = {"start": acceptance_proof, "gawain": gawain_proof}
+        else:
+            gawain_proof = verify_gawain(first_audit, initial, carried, gawain_fault)
+            lancelot_proof = verify_lancelot(second_audit, carried, live, lancelot_fault,
+                                             entry_journal=gawain_proof["journalReads"][-1])
+            result.update(gawainState=carried, gawainInquiry=gawain_proof, lancelotBriefing=lancelot_proof)
+            proofs = {"gawain": gawain_proof, "lancelot": lancelot_proof}
         require(recorded[0]["tick"] < recorded[1]["tick"] and audit_tile(recorded[1]["evidence"]["state"]) == tile(live),
-                "The pair did not advance from Arthur’s handoff to Gawain’s observed tile")
-        result.update(acceptedState=accepted, questAcceptance=acceptance_proof, gawainInquiry=gawain_proof,
-                      restartWorldAtCheckpoint=True)
-        if dual_court_fault:
-            result["faults"] = {fault["id"]: {"start": acceptance_proof, "gawain": gawain_proof}}
-        elif acceptance_fault:
-            result["faults"] = {acceptance_fault: acceptance_proof}
-        elif gawain_fault:
-            result["faults"] = {gawain_fault: gawain_proof}
+                "The pair did not advance from the first handoff to the observed final tile")
+        result["restartWorldAtCheckpoint"] = True
+        if fault:
+            result["faults"] = {fault["id"]: proofs if dual_court_fault else proofs[fault_at]}
     if lancelot:
         proof = verify_lancelot(audit, initial, live, lancelot_fault)
         result["lancelotBriefing"] = proof
@@ -3334,7 +3349,8 @@ def verify_reload(game, case, live, reloaded):
         checkpoint["grailStage"] = variables.get(GRAIL, 0)
     if last == "lancelot":
         require(tile(live) == tile(reloaded) and reloaded["player"]["level"] == 1 and
-                bits == config["varps"].get(str(COMPONENTS), 0) and reloaded["modalInterface"] == -1 and not reloaded["dialog"]["isOpen"],
+                bits == config["varps"].get(str(COMPONENTS), 0) and reloaded["modalInterface"] == -1 and
+                not reloaded["dialog"]["isOpen"] and not reloaded["dialog"]["isWaiting"],
                 "Lancelot reload changed position, component flags, or interface state")
         require(variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0),
                 "Lancelot changed the saved crate destination")
