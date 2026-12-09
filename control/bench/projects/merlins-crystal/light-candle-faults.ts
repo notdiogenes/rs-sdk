@@ -1,6 +1,7 @@
 import { BotSDK } from '../../../../sdk';
 import { auditEvent, auditFrame } from '../../../../sdk/audit-trace';
 import type { ActionResult, BotAction, BotWorldState } from '../../../../sdk/types';
+import { observedHandoff, pairHandoff } from './pair-observation';
 
 const scenario = process.env.RS_MERLINS_LIGHT_CANDLE_FAULT;
 const tinderbox = 590;
@@ -35,8 +36,9 @@ if (scenario) {
             const state = message.state;
             if (message.type === 'sdk_state' && state) {
                 journalSeen ||= !!state.openQuestJournal;
+                const lightingReady = pairHandoff === 'trade-wax' ? observedHandoff : journalSeen;
                 let phase: string | undefined;
-                if (!heldReady && journalSeen && !state.openQuestJournal && state.modalInterface === -1 &&
+                if (!heldReady && lightingReady && !state.openQuestJournal && state.modalInterface === -1 &&
                     count(state, tinderbox) === 1 && count(state, unlit) === 1) {
                     heldReady = true;
                     phase = 'before-lighting';
