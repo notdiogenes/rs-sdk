@@ -10,6 +10,8 @@ Open the **Stage report** link in a checkpoint’s issue row for its test result
 
 The controller implements preparation, the three Camelot conversations, boarding the outbound crate, landing at the Keep, reaching Sir Mordred's room, hearing Morgan's rescue instructions after the fight and leaving through the Keep's west door or returning by crate to Catherby and confirming the candle maker’s wax request. It also activates the Lady of the Lake’s Excalibur test and verifies her scene upstairs in Port Sarim, binds Thrantax in Camelot, frees Merlin from the crystal, and claims King Arthur’s reward. The fixture planner covers 24 checkpoints, 24 adjacent pairs and one end-to-end cohort. [Project workflow](../../../../docs/agents/script-project.md)
 
+Excalibur test request → Jeweller ladder passed 21/21 fresh cases. Every save reloaded upstairs with the test active and the bread preserved. [Pair report](stage-reports/request-excalibur--climb-jeweller.md) · [Standalone qualifications](stage-reports/request-excalibur--climb-jeweller-qualification.md)
+
 Candle lighting → Excalibur test request passed 21/21 fresh cases. Every save reloaded at the lake with the test active and the lit candle and tinderbox preserved. [Pair report](stage-reports/light-candle--request-excalibur.md) · [Standalone qualifications](stage-reports/light-candle--request-excalibur-qualification.md)
 
 Wax exchange → Candle lighting passed 19/19 fresh local cases. Every save reloaded with one lit candle and one tinderbox, with the wax request cleared. [Pair report](stage-reports/trade-wax--light-candle.md) · [Standalone qualifications](stage-reports/trade-wax--light-candle-qualification.md)
