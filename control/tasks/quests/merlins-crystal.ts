@@ -46,6 +46,7 @@ const jewellerTransitions = {
     down: { id: 1746, option: 'Climb-down', plane: 1, targetPlane: 0, approaches: [jewellerLanding] },
 } as const;
 const keepLanding = [2778, 3401] as const;
+const middleKeepJournalTile = [2768, 3397] as const;
 const returnCrateTile = [2779, 3401] as const;
 const returnCrateId = 64;
 const returnCrateApproaches = [keepLanding, [2779, 3400]] as const;
@@ -141,13 +142,22 @@ async function stage(ctx: QuestContext) {
         const state = sdk.getState();
         const player = state?.player;
         if (!(error instanceof Error) || error.message !== 'waitForCondition timed out' ||
-            !state || !player || player.isDead || player.worldX >= 2763 || !nearMerlinsBatGround(state) ||
-            player.lifeId !== before?.player?.lifeId ||
+            !state || !player || player.isDead || player.lifeId !== before?.player?.lifeId ||
             !(player.combat.inCombat || before?.player?.combat.inCombat)) throw error;
-        await travel(ctx, 2752, 3424, 0);
+        const middleKeep = player.level === 1 && inKeep(state);
+        if (middleKeep) {
+            await healBeforeKeepWalk(ctx);
+            await walk(ctx, ...middleKeepJournalTile, 0);
+        } else if (player.worldX < 2763 && nearMerlinsBatGround(state)) {
+            await travel(ctx, 2752, 3424, 0);
+        } else {
+            throw error;
+        }
         const sheltered = await sdk.waitForCondition(fresh => !!fresh.player && fresh.player.lifeId === player.lifeId &&
             !fresh.player.isDead && !fresh.player.combat.inCombat, 15_000);
-        auditEvent('setback', 'merlins-crystal-bat-journal-retry', { before: auditState(state), after: auditState(sheltered) });
+        auditEvent('setback', middleKeep ? 'merlins-crystal-keep-journal-retry' : 'merlins-crystal-bat-journal-retry', {
+            before: auditState(state), after: auditState(sheltered),
+        });
         text = await journalText(ctx, journal, title);
     }
     const match = journalTextByStage.find(([, pattern]) => pattern.test(text));

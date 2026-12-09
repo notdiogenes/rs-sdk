@@ -1524,7 +1524,7 @@ def verify_keep_landing(events, initial, live, fault, *, paired=False, interrupt
             "seededDestination": CATHERBY_DESTINATION if recovered_voyage or paired else KEEP_DESTINATION,
             "validExitChoices": sum(e["option"] == yes for e in choices) - int(recovered_voyage)}
 
-def verify_mordred_arrival(events, initial, live, fault):
+def verify_mordred_arrival(events, initial, live, fault, *, journal_combat=False):
     handoffs = [e for e in events if e.get("name") == "merlins-crystal-handoff" and e.get("step") == "reach-mordred"]
     require(len(handoffs) == 1 and handoffs[0] == events[-1] and handoffs[0]["journalStage"] == 3 and
             audit_tile(handoffs[0]["evidence"]["state"]) == tile(live) == MORDRED_ROOM,
@@ -1569,6 +1569,19 @@ def verify_mordred_arrival(events, initial, live, fault):
         first_move = next(e for e in events if e.get("outcome") == "dispatched" and e["name"] in ("walkTo", "interactLoc"))
         require(events.index(heals[0]) < events.index(first_move), "The controller moved before healing")
         proof["healing"] = heals
+    elif journal_combat:
+        withheld = [e for e in events if e["name"] == "merlins-crystal-mordred-stimulus"]
+        retreats = [e for e in events if e["name"] == "merlins-crystal-keep-journal-retry"]
+        reads = [e for e in events if e["name"] == "quest-journal-read"]
+        require(len(withheld) == len(retreats) == 1 and [e["outcome"] for e in reads] == ["failed", "complete"],
+                "The knight encounter did not lead to a failed read, retreat and successful journal retry")
+        stimulus, retreat = withheld[0], retreats[0]
+        require(stimulus["effect"] == "journal-withheld-during-knight-combat" and stimulus["scenario"] == fault and
+                stimulus["before"]["player"]["inCombat"] and stimulus["hit"]["type"] == "damage_taken" and
+                audit_tile(retreat["after"]) == (2768, 3397, 1) and not retreat["after"]["player"]["inCombat"] and
+                events.index(stimulus) < events.index(reads[0]) < events.index(retreat) < events.index(reads[1]) < events.index(actions[0]),
+                "The controller did not reread the journal after reaching shelter and before the first Climb-up")
+        proof.update(stimuli=withheld, journalRetreat=retreat)
     elif fault in MORDRED_STIMULI:
         stimuli = [e for e in events if e["name"] == "merlins-crystal-mordred-stimulus" and e["scenario"] == fault]
         require([e["effect"] for e in stimuli] == MORDRED_STIMULI[fault], f"Missing or unexpected {fault} evidence")
@@ -2755,6 +2768,7 @@ def exercise(game, case, initial):
     interrupt_voyage = outbound_landing_pair and case["fixture"].get("interruptVoyage", False)
     mordred = case["steps"] == ["reach-mordred"]
     mordred_fault = fault["id"] if (mordred or landing_mordred_pair) and "reach-mordred" in faulted_steps else None
+    journal_combat = mordred and case["fixture"].get("journalCombat", False)
     fight = case["steps"] == ["spare-mordred"]
     fight_fault = fault["id"] if fight and fault and fault["at"] == "spare-mordred" else None
     keep_exit = case["steps"] == ["leave-keep-door"]
@@ -2923,6 +2937,8 @@ def exercise(game, case, initial):
     if mordred_fault in MORDRED_STIMULI:
         preload.append(PROJECT / "mordred-faults.ts")
         env["RS_MERLINS_MORDRED_FAULT"] = mordred_fault
+        if journal_combat:
+            env["RS_MERLINS_MORDRED_JOURNAL_COMBAT"] = "1"
     if scenario in FIGHT_STIMULI:
         preload.append(PROJECT / "fight-faults.ts")
         env["RS_MERLINS_FIGHT_FAULT"] = scenario
@@ -3083,7 +3099,7 @@ def exercise(game, case, initial):
         if landing_fault:
             result["faults"] = {landing_fault: proof}
     if mordred:
-        proof = verify_mordred_arrival(audit, initial, live, mordred_fault)
+        proof = verify_mordred_arrival(audit, initial, live, mordred_fault, journal_combat=journal_combat)
         result.update(mordredArrival=proof, restartWorldAtCheckpoint=True)
         if mordred_fault:
             result["faults"] = {mordred_fault: proof}

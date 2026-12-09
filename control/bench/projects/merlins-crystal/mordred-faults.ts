@@ -4,6 +4,7 @@ import type { ActionResult, BotAction, BotWorldState } from '../../../../sdk/typ
 import { observedHandoff, pairHandoff } from './pair-observation';
 
 const scenario = process.env.RS_MERLINS_MORDRED_FAULT;
+const journalCombat = process.env.RS_MERLINS_MORDRED_JOURNAL_COMBAT === '1';
 const stairId = 1722;
 
 function observe(effect: string, details: object) {
@@ -29,7 +30,22 @@ type SDKHooks = {
     handleMessage(this: BotSDK, data: string): void;
 };
 
-if (scenario && ['N01', 'N02', 'A01', 'R01', 'R02'].includes(scenario)) {
+if (journalCombat) {
+    const click = BotSDK.prototype.sendClickComponent;
+    let withheld = false;
+    const knightHit = (state: BotWorldState) => state.combatEvents.findLast(event =>
+        event.type === 'damage_taken' && event.sourceType === 'npc' && state.tick - event.tick <= 8 &&
+        state.nearbyNpcs.some(npc => npc.index === event.sourceIndex && npc.id === 237));
+    BotSDK.prototype.sendClickComponent = async function (component) {
+        if (withheld || component !== 7368) return click.call(this, component);
+        const attacked = await this.waitForCondition(state => state.player?.combat.inCombat && !!knightHit(state), 12_000);
+        withheld = true;
+        observe('journal-withheld-during-knight-combat', { before: auditFrame(attacked), hit: knightHit(attacked) });
+        return { success: true, message: 'Fixture acknowledged the quest journal button without opening it' };
+    };
+}
+
+if (!journalCombat && scenario && ['N01', 'N02', 'A01', 'R01', 'R02'].includes(scenario)) {
     const hooks = BotSDK.prototype as unknown as SDKHooks;
     const send = hooks.sendAction;
     let stairAttempts = 0;
