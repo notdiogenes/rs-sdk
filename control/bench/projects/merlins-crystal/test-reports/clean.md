@@ -136,6 +136,15 @@ These fixtures exercise the observed checkpoint or restart from a seeded save wi
 | `board-return` | `return-pier-old-destination` | Pass | Verified the interior after 0 stair descents and Hide-in from (2778, 3401, 0). | Journal 4 at `(2778, 9839, 0)` | 21.649 s | `723792f` · `65232457227142` | [Run record](../spare-mordred--board-return-qualification-runs.json#L28) |
 | `board-return` | `clean` | Pass | Verified the interior after 2 stair descents and Hide-in from (2778, 3401, 0). | Journal 4 at `(2778, 9839, 0)` | 36.999 s | `723792f` · `141064171464205` | [Run record](../spare-mordred--board-return-qualification-runs.json#L34) |
 
+| `leave-keep-door--collect-bat-bones` | `clean` | Pass | Used 2 stair descents and one real Open on door 71. Verified arrival at (2752, 3410, 0). Verified one Giant bat defeat at tick 82 and one real pickup of item 530. | Journal 4 at `(2756, 3413, 0)` | 54.282 s | `7534b00` · `73091332303437` | [Run record](../leave-keep-door--collect-bat-bones-runs.json#L8) |
+| `leave-keep-door--collect-bat-bones` | `clean` | Pass | Used 2 stair descents and one real Open on door 71. Verified the carried bones without a fight or pickup. | Journal 4 at `(2763, 3402, 0)` | 33.244 s | `7534b00` · `7228028812381` | [Run record](../leave-keep-door--collect-bat-bones-runs.json#L9) |
+| `leave-keep-door` | `clean` | Pass | Used 2 stair descents and one real Open on door 71. | Journal 4 at `(2763, 3402, 0)` | 37.492 s | `7534b00` · `163007566095634` | [Run record](../leave-keep-door--collect-bat-bones-qualification-runs.json#L7) |
+| `leave-keep-door` | `restart-exit-ground-floor` | Pass | Used 0 stair descents and one real Open on door 71. | Journal 4 at `(2763, 3402, 0)` | 26.036 s | `7534b00` · `35828073288019` | [Run record](../leave-keep-door--collect-bat-bones-qualification-runs.json#L9) |
+| `leave-keep-door` | `restart-exit-middle-floor` | Pass | Used 1 stair descents and one real Open on door 71. | Journal 4 at `(2763, 3402, 0)` | 26.402 s | `7534b00` · `165367627522231` | [Run record](../leave-keep-door--collect-bat-bones-qualification-runs.json#L13) |
+| `leave-keep-door` | `restart-outside-keep` | Pass | Recognized the saved outside tile without moving or opening the door. | Journal 4 at `(2763, 3402, 0)` | 25.279 s | `7534b00` · `173003878243877` | [Run record](../leave-keep-door--collect-bat-bones-qualification-runs.json#L17) |
+| `collect-bat-bones` | `clean` | Pass | Verified arrival at (2752, 3410, 0). Verified one Giant bat defeat at tick 124 and one real pickup of item 530. | Journal 4 at `(2750, 3403, 0)` | 68.464 s | `7534b00` · `257300063019861` | [Run record](../leave-keep-door--collect-bat-bones-qualification-runs.json#L34) |
+| `collect-bat-bones` | `clean` | Pass | Verified the carried bones without a fight or pickup. | Journal 4 at `(2752, 3424, 0)` | 19.175 s | `7534b00` · `2896502147345` | [Run record](../leave-keep-door--collect-bat-bones-qualification-runs.json#L35) |
+
 
 ## Earlier attempts and replays
 
