@@ -2534,7 +2534,7 @@
           "scenarios": ["A01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "a01-journal-during-knight-combat", "outcome": "pass",
-          "fixture": {"start": "reach-mordred", "save": {"position": {"x": 2767, "z": 3406, "level": 1}}, "journalCombat": true, "fault": {"id": "A01", "at": "reach-mordred", "stimulus": "Set up a live Renegade Knight fight on the middle floor, then acknowledge the first journal click without opening it.", "expected": "Climb to the upper landing, confirm combat has ended, reread the journal, then walk to Mordred's room."}},
+          "fixture": {"start": "reach-mordred", "save": {"position": {"x": 2769, "z": 3407, "level": 1}}, "journalCombat": true, "fault": {"id": "A01", "at": "reach-mordred", "stimulus": "Start at the middle-floor stair landing. Set up live Renegade Knight combat, then acknowledge the first journal click without opening it.", "expected": "Climb to the upper landing, confirm combat has ended, reread the journal, then walk to Mordred's room."}},
           "scenarios": ["A01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "r01-reach-mordred", "outcome": "pass",
