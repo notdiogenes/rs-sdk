@@ -40,7 +40,7 @@ if (snapshot) {
                     tick: state.tick, revision: state.revision,
                     player: { worldX, worldZ, level, lifeId, isDead, hp, respawnCount },
                     dialog: { isOpen, isWaiting }, modalInterface: state.modalInterface,
-                    inventory: state.inventory.map(({ id, count }) => ({ id, count })),
+                    inventory: state.inventory.map(({ id, name, count }) => ({ id, name, count })),
                     equipment: state.equipment.map(({ id, count, slot }) => ({ id, count, slot })),
                     nearbyNpcs: state.nearbyNpcs.filter(({ id }) => id === 247).map(({ id, index }) => ({ id, index })),
                     questPoints: state.questPoints, questJournal: state.questJournal,

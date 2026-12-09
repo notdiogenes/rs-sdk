@@ -2812,8 +2812,9 @@ def exercise(game, case, initial):
     landing_mordred_pair = case["steps"] == ["land-keep", "reach-mordred"]
     mordred_fight_pair = case["steps"] == ["reach-mordred", "spare-mordred"]
     fight_exit_pair = case["steps"] == ["spare-mordred", "leave-keep-door"]
+    fight_return_pair = case["steps"] == ["spare-mordred", "board-return"]
     observed_pair = (prepare_start_pair or court_pair or lancelot_outbound_pair or outbound_landing_pair or
-                     landing_mordred_pair or mordred_fight_pair or fight_exit_pair)
+                     landing_mordred_pair or mordred_fight_pair or fight_exit_pair or fight_return_pair)
     dual_pair_fault = observed_pair and not prepare_start_pair and fault_at == "--".join(case["steps"])
     faulted_steps = case["steps"] if dual_pair_fault else (fault_at,)
     preparation_fault = fault["id"] if (preparation or prepare_start_pair) and fault and fault["at"] == "prepare" else None
@@ -2834,11 +2835,11 @@ def exercise(game, case, initial):
     mordred = case["steps"] == ["reach-mordred"]
     mordred_fault = fault["id"] if (mordred or landing_mordred_pair or mordred_fight_pair) and "reach-mordred" in faulted_steps else None
     fight = case["steps"] == ["spare-mordred"]
-    fight_fault = fault["id"] if (fight or mordred_fight_pair or fight_exit_pair) and "spare-mordred" in faulted_steps else None
+    fight_fault = fault["id"] if (fight or mordred_fight_pair or fight_exit_pair or fight_return_pair) and "spare-mordred" in faulted_steps else None
     journal_combat = (mordred or keep_exit) and case["fixture"].get("journalCombat", False)
     exit_fault = fault["id"] if (keep_exit or fight_exit_pair) and "leave-keep-door" in faulted_steps else None
     return_boarding = case["steps"] == ["board-return"]
-    return_fault = fault["id"] if return_boarding and fault and fault["at"] == "board-return" else None
+    return_fault = fault["id"] if (return_boarding or fight_return_pair) and "board-return" in faulted_steps else None
     catherby = case["steps"] == ["land-catherby"]
     catherby_fault = fault["id"] if catherby and fault and fault["at"] == "land-catherby" else None
     candle = case["steps"] == ["request-candle"]
@@ -3358,16 +3359,17 @@ def exercise(game, case, initial):
         if fault:
             proofs = {"reach-mordred": arrival, "spare-mordred": fight_proof}
             result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
-    if fight_exit_pair:
+    if fight_exit_pair or fight_return_pair:
         carried, first_audit, second_audit = pair_boundary(audit, "spare-mordred")
         fight_proof = verify_mordred_fight(first_audit, initial, carried, scenario)
-        departure = verify_keep_exit(second_audit, carried, live, exit_fault)
+        departure = (verify_keep_exit(second_audit, carried, live, exit_fault) if fight_exit_pair else
+                     verify_return_boarding(second_audit, carried, live, return_fault))
         require(fight_proof["cutAtTick"] < recorded[-1]["tick"],
-                "The outside handoff must follow Morgan's verified journal handoff")
-        result.update(morganState=carried, mordredFight=fight_proof, keepExit=departure,
-                      restartWorldAtCheckpoint=True)
+                "Departure must follow Morgan's verified journal handoff")
+        result.update(morganState=carried, mordredFight=fight_proof, restartWorldAtCheckpoint=True)
+        result["keepExit" if fight_exit_pair else "returnBoarding"] = departure
         if fault:
-            proofs = {"spare-mordred": fight_proof, "leave-keep-door": departure}
+            proofs = {"spare-mordred": fight_proof, last: departure}
             result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
     if lancelot:
         proof = verify_lancelot(audit, initial, live, lancelot_fault, miss_first_talk=miss_first_lancelot_talk)
