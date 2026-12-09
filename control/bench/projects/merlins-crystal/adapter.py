@@ -1719,10 +1719,38 @@ def verify_keep_exit(events, initial, live, fault):
     require(not live["player"]["isDead"] and live["player"]["respawnCount"] == initial["player"]["respawnCount"],
             "The player died during the Keep exit")
     require(live["questPoints"] == initial["questPoints"], "The Keep exit changed quest points")
-    for key in ("inventory", "equipment"):
-        require(item_counts(live[key]) == item_counts(initial[key]), f"The Keep exit changed {key}")
+    recovery = [e for e in events if e["name"] == "merlins-crystal-keep-journal-retry"]
+    start_plane = tile(initial)[2]
+    inventory = item_counts(initial["inventory"])
+    ascents = []
+    if recovery:
+        require(len(recovery) == 1 and start_plane < 2 and
+                recovery[0]["before"]["player"]["inCombat"] and not recovery[0]["after"]["player"]["inCombat"] and
+                audit_tile(recovery[0]["after"]) == KEEP_STAIR_LANDINGS[1], "The journal recovery did not escape Keep combat")
+        prefix = events[:events.index(recovery[0])]
+        climbs = [e for e in prefix if e["name"] == "merlins-crystal-keep-stairs-climbed"]
+        require([audit_tile(e["state"]) for e in climbs] == list(KEEP_STAIR_LANDINGS[start_plane:]),
+                "The journal recovery skipped an upstairs landing")
+        climbed = [e for e in prefix if e["name"] == "interactLoc" and e.get("outcome") == "dispatched"
+                   and e["parameters"]["locId"] == 1722]
+        require(len(climbed) == 2 - start_plane, "The journal recovery repeated or skipped a stair dispatch")
+        for plane, action in zip(range(start_plane, 2), climbed):
+            x, z = KEEP_STAIR_TILES[plane]
+            approach = audit_tile(action["before"])
+            require(approach in ((x, z - 1, plane), (x + 1, z - 1, plane)),
+                    "The journal recovery used an unexpected stair approach")
+            ascents.append((1722, x, z, 1, approach))
+        reread = events[events.index(recovery[0]) + 1:events.index(handoffs[0])]
+        require(any(e["name"] == "quest-journal-read" and e.get("outcome") == "complete" for e in reread),
+                "The controller did not reread the journal after combat")
+        for e in prefix:
+            if e["name"] == "merlins-crystal-keep-healed":
+                inventory[e["foodId"]] -= 1
+        start_plane = 2
+    require(item_counts(live["inventory"]) == inventory and item_counts(live["equipment"]) == item_counts(initial["equipment"]),
+            "The Keep exit changed supplies beyond verified recovery meals or changed equipment")
 
-    planes = list(range(tile(initial)[2], 0, -1))
+    planes = list(range(start_plane, 0, -1))
     descents = [e for e in events if e["name"] == "merlins-crystal-keep-stairs-descended"]
     require([(e["fromPlane"], e["id"], audit_tile(e["state"])) for e in descents] ==
             [(plane, 1723, KEEP_DESCENT[plane][2]) for plane in planes], "Staircase landings were skipped or repeated")
@@ -1731,7 +1759,7 @@ def verify_keep_exit(events, initial, live, fault):
             "The controller interacted with an NPC during the exit")
     interactions = [e for e in actions if e["name"] == "interactLoc"]
     door = next(id for id, (_, outside) in KEEP_DOOR.items() if outside == destination)
-    expected = [(1723, *KEEP_DESCENT[plane][0], 1, KEEP_DESCENT[plane][1]) for plane in planes]
+    expected = ascents + [(1723, *KEEP_DESCENT[plane][0], 1, KEEP_DESCENT[plane][1]) for plane in planes]
     if tile(initial) in KEEP_EXIT_TILES:
         require(tile(initial) == destination and not any(e["name"] == "walkTo" for e in actions),
                 "The outside restart moved away from its saved tile")
@@ -1742,6 +1770,8 @@ def verify_keep_exit(events, initial, live, fault):
     require(dispatches == expected, "A wrong, outside, or duplicate staircase or door interaction was dispatched")
 
     proof = {"landing": destination, "descents": [audit_tile(e["state"]) for e in descents], "dispatches": dispatches}
+    if recovery:
+        proof["journalRecovery"] = recovery[0]
     if fault == "Q01":
         require(events[-1] == handoffs[0], "The controller continued after the first verified exit")
         proof["cutAtTick"] = handoffs[0]["tick"]
@@ -2790,10 +2820,10 @@ def exercise(game, case, initial):
     interrupt_voyage = outbound_landing_pair and case["fixture"].get("interruptVoyage", False)
     mordred = case["steps"] == ["reach-mordred"]
     mordred_fault = fault["id"] if (mordred or landing_mordred_pair or mordred_fight_pair) and "reach-mordred" in faulted_steps else None
-    journal_combat = mordred and case["fixture"].get("journalCombat", False)
     fight = case["steps"] == ["spare-mordred"]
     fight_fault = fault["id"] if (fight or mordred_fight_pair or fight_exit_pair) and "spare-mordred" in faulted_steps else None
     keep_exit = case["steps"] == ["leave-keep-door"]
+    journal_combat = (mordred or keep_exit) and case["fixture"].get("journalCombat", False)
     exit_fault = fault["id"] if (keep_exit or fight_exit_pair) and "leave-keep-door" in faulted_steps else None
     return_boarding = case["steps"] == ["board-return"]
     return_fault = fault["id"] if return_boarding and fault and fault["at"] == "board-return" else None
@@ -2956,9 +2986,9 @@ def exercise(game, case, initial):
         env["RS_MERLINS_LANDING_FAULT"] = landing_fault
         if interrupt_voyage:
             env["RS_MERLINS_INTERRUPT_OUTBOUND_VOYAGE"] = "1"
-    if mordred_fault in MORDRED_STIMULI:
+    if mordred_fault in MORDRED_STIMULI or journal_combat:
         preload.append(PROJECT / "mordred-faults.ts")
-        env["RS_MERLINS_MORDRED_FAULT"] = mordred_fault
+        env["RS_MERLINS_MORDRED_FAULT"] = mordred_fault or exit_fault
         if journal_combat:
             env["RS_MERLINS_MORDRED_JOURNAL_COMBAT"] = "1"
     if scenario in FIGHT_STIMULI:
@@ -3017,7 +3047,9 @@ def exercise(game, case, initial):
     if preparation_fault in ("H01", "H02"):
         prior = start_preparation_prior_task(game, preparation_fault, initial)
     if journal_combat:
-        require(game.start_script(PROJECT / "mordred-journal-setup.ts", log="knight-fixture.log").wait(timeout=30) == 0,
+        setup_env = {"RS_MERLINS_JOURNAL_KNIGHT_PLANE": str(tile(initial)[2])}
+        require(game.start_script(PROJECT / "mordred-journal-setup.ts", env=setup_env,
+                                  log="knight-fixture.log").wait(timeout=30) == 0,
                 "The journal fixture did not start Knight combat; see knight-fixture.log")
         ready = [event for event in audit_events(game.directory / "knight-fixture.log")
                  if event["name"] == "merlins-crystal-knight-fixture-ready"]
@@ -3144,6 +3176,14 @@ def exercise(game, case, initial):
             result["faults"] = {fight_fault: proof}
     if keep_exit:
         proof = verify_keep_exit(audit, initial, live, exit_fault)
+        if journal_combat:
+            cut = [e for e in audit if e.get("effect") == "journal-withheld-during-knight-combat"]
+            require(len(cut) == 1 and cut[0]["hit"]["sourceIndex"] == ready[0]["knightIndex"] and
+                    ready[0]["state"]["tick"] <= cut[0]["before"]["tick"] and
+                    audit_tile(cut[0]["before"])[2] == 0 and "journalRecovery" in proof,
+                    "The exit did not exercise and recover from a ground-floor Knight interrupting the journal")
+            proof["journalCombatSetup"] = ready[0]
+            proof["withheldJournal"] = cut[0]
         result["keepExit"] = proof
         result["restartWorldAtCheckpoint"] = True
         if exit_fault:

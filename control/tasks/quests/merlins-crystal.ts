@@ -144,10 +144,10 @@ async function stage(ctx: QuestContext) {
         if (!(error instanceof Error) || error.message !== 'waitForCondition timed out' ||
             !state || !player || player.isDead || player.lifeId !== before?.player?.lifeId ||
             !(player.combat.inCombat || before?.player?.combat.inCombat)) throw error;
-        const middleKeep = player.level === 1 && inKeep(state);
-        if (middleKeep) {
-            // A Renegade Knight can keep attacking on the middle floor. Read from the upper landing.
-            await advanceKeepStairs(ctx, keepStairs[1]);
+        const lowerKeep = player.level < 2 && inKeep(state);
+        if (lowerKeep) {
+            // Renegade Knights can keep attacking on both lower floors. Read from the upper landing.
+            for (const stairs of keepStairs.slice(player.level)) await advanceKeepStairs(ctx, stairs);
         } else if (player.worldX < 2763 && nearMerlinsBatGround(state)) {
             await travel(ctx, 2752, 3424, 0);
         } else {
@@ -155,7 +155,7 @@ async function stage(ctx: QuestContext) {
         }
         const sheltered = await sdk.waitForCondition(fresh => !!fresh.player && fresh.player.lifeId === player.lifeId &&
             !fresh.player.isDead && !fresh.player.combat.inCombat, 15_000);
-        auditEvent('setback', middleKeep ? 'merlins-crystal-keep-journal-retry' : 'merlins-crystal-bat-journal-retry', {
+        auditEvent('setback', lowerKeep ? 'merlins-crystal-keep-journal-retry' : 'merlins-crystal-bat-journal-retry', {
             before: auditState(state), after: auditState(sheltered),
         });
         text = await journalText(ctx, journal, title);
