@@ -1,5 +1,6 @@
 import { auditEvent, auditFrame } from '../../../../sdk/audit-trace';
 import { BotSDK } from '../../../../sdk';
+import { BotActions } from '../../../../sdk/actions';
 import type { ActionResult, BotAction, BotWorldState } from '../../../../sdk/types';
 
 const scenario = process.env.RS_MERLINS_WAX_FAULT;
@@ -27,6 +28,22 @@ if (scenario) {
     let armed = false;
     let awaitingWax: number | undefined;
     let hold: { phase: string; tick: number; until: number; heldFrames: number } | undefined;
+
+    if (process.env.RS_MERLINS_PAIR_HANDOFF === 'request-candle' && (scenario === 'N01' || scenario === 'N02')) {
+        const travel = BotActions.prototype.travelTo;
+        BotActions.prototype.travelTo = async function (destination, options) {
+            const { x, z, level } = destination;
+            if (!walked && x === 2757 && z === 3444 && level === 0) {
+                walked = true;
+                const accepted = scenario === 'N02';
+                observe(accepted ? 'walk-acknowledged-without-effect' : 'walk-rejected',
+                    { before: auditFrame(this['sdk'].getState()), destination: [x, z, level] });
+                return { success: accepted, reason: accepted ? undefined : 'client_rejected',
+                    message: 'Fixture intercepted travel to the primary hive approach' };
+            }
+            return travel.call(this, destination, options);
+        };
+    }
 
     if (scenario === 'T01') {
         const scan = BotSDK.prototype.scanNearbyLocs;
