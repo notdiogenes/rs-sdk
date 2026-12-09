@@ -1,6 +1,8 @@
 import { auditEvent, auditFrame } from '../../../../sdk/audit-trace';
 import { BotSDK } from '../../../../sdk';
+import { BotActions } from '../../../../sdk/actions';
 import type { ActionResult, BotAction, BotWorldState } from '../../../../sdk/types';
+import { observedHandoff, pairHandoff } from './pair-observation';
 
 const scenario = process.env.RS_MERLINS_BAT_BONES_FAULT;
 const bat = 78;
@@ -26,6 +28,22 @@ if (scenario) {
     let restored = false;
     let pendingPickup: number | undefined;
     let frozen: { phase: string; tick: number; until: number; frames: number } | undefined;
+
+    if (pairHandoff === 'land-catherby' && (scenario === 'N01' || scenario === 'N02')) {
+        const travel = BotActions.prototype.travelTo;
+        BotActions.prototype.travelTo = async function (destination, options) {
+            if (firstWalk && observedHandoff && destination.x === 2752 && destination.z === 3410 && destination.level === 0) {
+                firstWalk = false;
+                const accepted = scenario === 'N02';
+                observe(accepted ? 'walk-acknowledged-without-effect' : 'walk-rejected', {
+                    before: auditFrame(this['sdk'].getState()), destination: [destination.x, destination.z, destination.level],
+                    action: 'travelTo',
+                });
+                return { success: accepted, reason: accepted ? undefined : 'client_rejected', message: 'Fixture intercepted travel to the primary bat approach' };
+            }
+            return travel.call(this, destination, options);
+        };
+    }
 
     function hold(phase: string, tick: number) {
         frozen = { phase, tick, until: performance.now() + 1_400, frames: 0 };

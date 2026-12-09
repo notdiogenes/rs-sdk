@@ -15,6 +15,7 @@ const snapshots: Record<string, string> = {
     'spare-mordred': 'merlins-crystal-pair-spared-mordred',
     'leave-keep-door': 'merlins-crystal-pair-left-keep',
     'board-return': 'merlins-crystal-pair-boarded-return',
+    'land-catherby': 'merlins-crystal-pair-landed-catherby',
 };
 const snapshot = pairHandoff && snapshots[pairHandoff];
 
