@@ -357,7 +357,7 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def verify_entry(initial, config):
+def verify_entry(initial, config, *, allow_knight_login=False):
     position = config["position"]
     require(tile(initial) == (position["x"], position["z"], position["level"]), "Fixture loaded at the wrong tile")
     stage = config["varps"][str(ARTHUR)]
@@ -369,7 +369,15 @@ def verify_entry(initial, config):
     require(item_counts(initial["equipment"]) == item_counts(config.get("equipment", [])),
             "Live equipment differs from the fixture")
     expected_hp = config.get("currentHitpoints", config["skills"].get("hitpoints", 10))
-    require(initial["player"]["hp"] == expected_hp, "Live health differs from the fixture")
+    player = initial["player"]
+    hits = []
+    if allow_knight_login and player["hp"] < expected_hp and player["combat"]["inCombat"]:
+        knights = {npc["index"] for npc in initial["nearbyNpcs"] if npc["id"] == 237}
+        hits = [e for e in initial["combatEvents"] if e["type"] == "damage_taken" and e["sourceType"] == "npc"
+                and e["sourceIndex"] in knights and e["targetType"] == "player"]
+    require(not player["isDead"] and player["hp"] == expected_hp - sum(hit["damage"] for hit in hits),
+            "Live health differs from the fixture")
+    return hits
 
 
 def audit_events(path):
@@ -2786,7 +2794,12 @@ def pair_boundary(events, first_step):
 
 def exercise(game, case, initial):
     config = seed_config(case)
-    verify_entry(initial, config)
+    keep_exit = case["steps"] == ["leave-keep-door"]
+    x, z, plane = tile(initial)
+    # Ordinary lower-floor exits can already be under attack when the client attaches.
+    lower_exit = keep_exit and plane < 2 and 2764 <= x <= 2775 and 3396 <= z <= 3407
+    login_hits = verify_entry(initial, config,
+                              allow_knight_login=lower_exit and "currentHitpoints" not in config)
     fault = case["fixture"].get("fault")
     fault_at = fault["at"] if fault else None
     preparation = case["steps"] == ["prepare"]
@@ -2822,7 +2835,6 @@ def exercise(game, case, initial):
     mordred_fault = fault["id"] if (mordred or landing_mordred_pair or mordred_fight_pair) and "reach-mordred" in faulted_steps else None
     fight = case["steps"] == ["spare-mordred"]
     fight_fault = fault["id"] if (fight or mordred_fight_pair or fight_exit_pair) and "spare-mordred" in faulted_steps else None
-    keep_exit = case["steps"] == ["leave-keep-door"]
     journal_combat = (mordred or keep_exit) and case["fixture"].get("journalCombat", False)
     exit_fault = fault["id"] if (keep_exit or fight_exit_pair) and "leave-keep-door" in faulted_steps else None
     return_boarding = case["steps"] == ["board-return"]
@@ -3176,6 +3188,8 @@ def exercise(game, case, initial):
             result["faults"] = {fight_fault: proof}
     if keep_exit:
         proof = verify_keep_exit(audit, initial, live, exit_fault)
+        if login_hits:
+            proof["verifiedLoginHits"] = login_hits
         if journal_combat:
             cut = [e for e in audit if e.get("effect") == "journal-withheld-during-knight-combat"]
             require(len(cut) == 1 and cut[0]["hit"]["sourceIndex"] == ready[0]["knightIndex"] and
