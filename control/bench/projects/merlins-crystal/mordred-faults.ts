@@ -1,6 +1,7 @@
 import { auditEvent, auditFrame } from '../../../../sdk/audit-trace';
 import { BotSDK } from '../../../../sdk';
 import type { ActionResult, BotAction, BotWorldState } from '../../../../sdk/types';
+import { observedHandoff, pairHandoff } from './pair-observation';
 
 const scenario = process.env.RS_MERLINS_MORDRED_FAULT;
 const stairId = 1722;
@@ -62,7 +63,8 @@ if (scenario && ['N01', 'N02', 'A01', 'R01', 'R02'].includes(scenario)) {
         const wait = BotSDK.prototype.waitForTicks;
         BotSDK.prototype.waitForTicks = function (ticks) {
             const state = this.getState();
-            if (!frozeBeforeApproach && state?.player?.level === 0 && state.player.worldX === 2778 &&
+            if (!frozeBeforeApproach && (pairHandoff !== 'land-keep' || observedHandoff) &&
+                state?.player?.level === 0 && state.player.worldX === 2778 &&
                 state.player.worldZ === 3401 && !state.interface?.isOpen) {
                 frozeBeforeApproach = true;
                 freeze('before-approach', state.tick);

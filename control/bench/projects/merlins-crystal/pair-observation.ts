@@ -10,6 +10,7 @@ const snapshots: Record<string, string> = {
     gawain: 'merlins-crystal-pair-gawain',
     lancelot: 'merlins-crystal-pair-lancelot',
     'board-outbound': 'merlins-crystal-pair-boarded',
+    'land-keep': 'merlins-crystal-pair-landed-keep',
 };
 const snapshot = pairHandoff && snapshots[pairHandoff];
 

@@ -1526,12 +1526,16 @@ def verify_keep_landing(events, initial, live, fault, *, paired=False, interrupt
 
 def verify_mordred_arrival(events, initial, live, fault):
     handoffs = [e for e in events if e.get("name") == "merlins-crystal-handoff" and e.get("step") == "reach-mordred"]
-    require(len(handoffs) == 1 and audit_tile(handoffs[0]["evidence"]["state"]) == tile(live) == MORDRED_ROOM,
+    require(len(handoffs) == 1 and handoffs[0] == events[-1] and handoffs[0]["journalStage"] == 3 and
+            audit_tile(handoffs[0]["evidence"]["state"]) == tile(live) == MORDRED_ROOM,
             "Expected one handoff on the exact tile in Sir Mordred's room")
     require(any(npc["id"] == 247 for npc in live["nearbyNpcs"]), "Sir Mordred is missing from the seeded room")
-    require(live["questPoints"] == initial["questPoints"], "The route changed quest points")
+    require(live["questJournal"] == initial["questJournal"] and live["questPoints"] == initial["questPoints"] and
+            live["player"]["lifeId"] == initial["player"]["lifeId"] and not live["player"]["isDead"],
+            "The route changed the journal, quest points, or player life")
     require(item_counts(live["equipment"]) == item_counts(initial["equipment"]), "The route changed equipment")
-    require(not live["dialog"]["isOpen"] and live["modalInterface"] == -1, "An interface remains open")
+    require(not live["dialog"]["isOpen"] and not live["dialog"]["isWaiting"] and live["modalInterface"] == -1,
+            "An interface remains open")
     require(not any(e.get("kind") == "action" and e["name"] in ("interactNpc", "attackNpc", "castSpellOnNpc")
                     for e in events), "The controller interacted with an NPC")
 
@@ -1555,21 +1559,24 @@ def verify_mordred_arrival(events, initial, live, fault):
         expected_inventory[heal["foodId"]] -= 1
     require(item_counts(live["inventory"]) == expected_inventory, "Inventory changed beyond observed healing")
 
-    proof = {"landing": MORDRED_ROOM, "climbs": [audit_tile(e["state"]) for e in climbs], "dispatches": dispatches}
+    proof = {"landing": MORDRED_ROOM, "cutAtTick": handoffs[0]["tick"],
+             "climbs": [audit_tile(e["state"]) for e in climbs], "dispatches": dispatches,
+             "climbActions": [{"before": e["before"], "landed": climb["state"]} for e, climb in zip(actions, climbs)]}
     if fault == "C01":
-        require(heals and heals[0]["before"] == initial["player"]["hp"] and heals[0]["after"] > heals[0]["before"],
+        require(len(heals) == 1 and heals[0]["before"] == initial["player"]["hp"] == 12 and
+                heals[0]["after"] > heals[0]["before"],
                 "The low-health fixture did not observe food consumption and healing")
-        require(events.index(heals[0]) < events.index(actions[0]), "The controller climbed before healing")
+        first_move = next(e for e in events if e.get("outcome") == "dispatched" and e["name"] in ("walkTo", "interactLoc"))
+        require(events.index(heals[0]) < events.index(first_move), "The controller moved before healing")
         proof["healing"] = heals
-    elif fault == "Q01":
-        require(events[-1] == handoffs[0], "The controller continued after observing the room")
-        proof["cutAtTick"] = handoffs[0]["tick"]
-    elif fault:
+    elif fault in MORDRED_STIMULI:
         stimuli = [e for e in events if e["name"] == "merlins-crystal-mordred-stimulus" and e["scenario"] == fault]
         require([e["effect"] for e in stimuli] == MORDRED_STIMULI[fault], f"Missing or unexpected {fault} evidence")
         if fault == "N01":
-            require(audit_tile(stimuli[0]["before"]) == (2769, 3397, 1) and
-                    audit_tile(actions[0]["before"]) == (2770, 3397, 1), "The alternate south approach was not used")
+            x, z = KEEP_STAIR_TILES[start_plane]
+            require(audit_tile(stimuli[0]["before"]) == (x, z - 1, start_plane) and
+                    audit_tile(actions[0]["before"]) == (x + 1, z - 1, start_plane),
+                    "The alternate south approach was not used")
         if fault == "R01":
             require(audit_tile(stimuli[0]["landed"]) == KEEP_STAIR_LANDINGS[0],
                     "The first climb did not land before the acknowledgment was withheld")
@@ -2702,6 +2709,7 @@ def pair_boundary(events, first_step):
         "start": "merlins-crystal-pair-accepted", "gawain": "merlins-crystal-pair-gawain",
         "lancelot": "merlins-crystal-pair-lancelot",
         "board-outbound": "merlins-crystal-pair-boarded",
+        "land-keep": "merlins-crystal-pair-landed-keep",
     }[first_step]
     snapshots = [event for event in events if event["name"] == snapshot_name]
     require(len(snapshots) == 1, f"The pair did not capture exactly one live {first_step} state")
@@ -2726,7 +2734,9 @@ def exercise(game, case, initial):
     court_pair = start_gawain_pair or gawain_lancelot_pair
     lancelot_outbound_pair = case["steps"] == ["lancelot", "board-outbound"]
     outbound_landing_pair = case["steps"] == ["board-outbound", "land-keep"]
-    dual_pair_fault = (court_pair or lancelot_outbound_pair or outbound_landing_pair) and fault_at == "--".join(case["steps"])
+    landing_mordred_pair = case["steps"] == ["land-keep", "reach-mordred"]
+    dual_pair_fault = (court_pair or lancelot_outbound_pair or outbound_landing_pair or landing_mordred_pair) and \
+        fault_at == "--".join(case["steps"])
     faulted_steps = case["steps"] if dual_pair_fault else (fault_at,)
     preparation_fault = fault["id"] if (preparation or prepare_start_pair) and fault and fault["at"] == "prepare" else None
     bat_bones = case["steps"] == ["collect-bat-bones"]
@@ -2741,10 +2751,10 @@ def exercise(game, case, initial):
     outbound = case["steps"] == ["board-outbound"]
     outbound_fault = fault["id"] if (outbound or lancelot_outbound_pair or outbound_landing_pair) and "board-outbound" in faulted_steps else None
     landing = case["steps"] == ["land-keep"]
-    landing_fault = fault["id"] if (landing or outbound_landing_pair) and "land-keep" in faulted_steps else None
+    landing_fault = fault["id"] if (landing or outbound_landing_pair or landing_mordred_pair) and "land-keep" in faulted_steps else None
     interrupt_voyage = outbound_landing_pair and case["fixture"].get("interruptVoyage", False)
     mordred = case["steps"] == ["reach-mordred"]
-    mordred_fault = fault["id"] if mordred and fault and fault["at"] == "reach-mordred" else None
+    mordred_fault = fault["id"] if (mordred or landing_mordred_pair) and "reach-mordred" in faulted_steps else None
     fight = case["steps"] == ["spare-mordred"]
     fight_fault = fault["id"] if fight and fault and fault["at"] == "spare-mordred" else None
     keep_exit = case["steps"] == ["leave-keep-door"]
@@ -2810,7 +2820,7 @@ def exercise(game, case, initial):
         require(start_vars.get(ARTHUR) == (2 if lancelot_outbound_pair else 3) and
                 seeded_destination == config["varps"].get(str(CRATE_DESTINATION), 0),
                 "Outbound boarding loaded the wrong journal stage or saved destination")
-    if landing:
+    if landing or landing_mordred_pair:
         destination = saved_vars(game.directory / "initial.sav").get(CRATE_DESTINATION)
         require(destination == (CATHERBY_DESTINATION if landing_fault == "R01" else KEEP_DESTINATION),
                 "Unexpected crate destination in the initial save")
@@ -2880,7 +2890,7 @@ def exercise(game, case, initial):
     if route:
         env["RS_MERLINS_BENCH_ROUTE"] = route
     preload = [PROJECT / "boundary.ts"]
-    if prepare_start_pair or court_pair or lancelot_outbound_pair or outbound_landing_pair:
+    if prepare_start_pair or court_pair or lancelot_outbound_pair or outbound_landing_pair or landing_mordred_pair:
         preload.append(PROJECT / "pair-observation.ts")
         env["RS_MERLINS_PAIR_HANDOFF"] = case["steps"][0]
     if completed_rerun:
@@ -3074,6 +3084,7 @@ def exercise(game, case, initial):
             result["faults"] = {landing_fault: proof}
     if mordred:
         proof = verify_mordred_arrival(audit, initial, live, mordred_fault)
+        result.update(mordredArrival=proof, restartWorldAtCheckpoint=True)
         if mordred_fault:
             result["faults"] = {mordred_fault: proof}
     if fight:
@@ -3220,6 +3231,17 @@ def exercise(game, case, initial):
         if fault:
             proofs = {"board-outbound": boarding, "land-keep": arrival}
             result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
+    if landing_mordred_pair:
+        carried, first_audit, second_audit = pair_boundary(audit, "land-keep")
+        landing_proof = verify_keep_landing(first_audit, initial, carried, landing_fault)
+        arrival = verify_mordred_arrival(second_audit, carried, live, mordred_fault)
+        require(landing_proof["cutAtTick"] < arrival["climbActions"][0]["before"]["tick"] < arrival["cutAtTick"],
+                "The stairs were not climbed between the live Keep landing and Mordred room handoffs")
+        result.update(landedState=carried, keepLanding=landing_proof, mordredArrival=arrival,
+                      restartWorldAtCheckpoint=True)
+        if fault:
+            proofs = {"land-keep": landing_proof, "reach-mordred": arrival}
+            result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
     if lancelot:
         proof = verify_lancelot(audit, initial, live, lancelot_fault, miss_first_talk=miss_first_lancelot_talk)
         result["lancelotBriefing"] = proof
@@ -3353,6 +3375,8 @@ def verify_reload(game, case, live, reloaded):
         checkpoint["crateDestination"] = KEEP_DESTINATION
     if last == "reach-mordred":
         require(tile(live) == tile(reloaded) == MORDRED_ROOM, "The save did not reload in Sir Mordred's room")
+        require(not reloaded["dialog"]["isOpen"] and not reloaded["dialog"]["isWaiting"] and reloaded["modalInterface"] == -1,
+                "An interface was open on reload in Sir Mordred's room")
         require(variables.get(CRATE_DESTINATION) == KEEP_DESTINATION, "The route changed the saved crate destination")
         require(bits == config["varps"].get(str(COMPONENTS), 0), "The route changed other quest component flags")
         checkpoint["crateDestination"] = KEEP_DESTINATION
