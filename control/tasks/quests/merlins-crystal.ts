@@ -1914,16 +1914,18 @@ const run = await runScript(async ctx => {
         handoff(bound, 'bind-thrantax', current, { symbol: ritualSymbol, words: bindingWords.source });
     }
     const readAltar = current === 4 && (route === 'read-altar' || activeAltar || !route && nearBindingAltar(position, 5));
-    let giveBread = current === 4 && (route === 'give-bread' || activeBread || !route &&
+    const requestBeforeBread = route === 'give-bread' && nearLadyLake(position, 12);
+    let giveBread = current === 4 && (route === 'give-bread' && !requestBeforeBread || activeBread || !route &&
         nearJewellerDoor(position, 5) && !insideJeweller(position));
     const lightCandle = current === 4 && (route === 'light-candle' || !route && nearCandleShop(position, 8) &&
         (candleTradeCount(position, unlitBlackCandleId) > 0 || candleTradeCount(position, litBlackCandleId) > 0));
     let exchangeWax = current === 4 && (route === 'trade-wax' || !route && !lightCandle && !giveBread &&
         candleTradeCount(position, waxBucketId) > 0 && !nearMerlinsBeehives(position));
     if (current === 4 && !exchangeWax && !lightCandle && !giveBread && !readAltar) {
-        if (route === 'request-excalibur' || (route === 'climb-jeweller' || !route) && nearLadyLake(position, 12)) {
+        if (route === 'request-excalibur' || requestBeforeBread ||
+            (route === 'climb-jeweller' || !route) && nearLadyLake(position, 12)) {
             if (!await requestExcaliburStage(ctx)) return;
-            giveBread = !route;
+            giveBread = !route || requestBeforeBread;
         }
         if (route === 'climb-jeweller' || !route && insideJeweller(position)) {
             const upstairs = await climbJeweller(ctx);
