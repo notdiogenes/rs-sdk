@@ -74,6 +74,7 @@ These fixtures exercise the observed checkpoint or restart from a seeded save wi
 | `give-bread` | `clean-alternate` | Pass | One Climb-down reached `(3013, 3245, 0)` at tick 16. The controller made one real bread offer and handed off the sword at tick 47. | Journal 4, Excalibur and reward flag at `(3015, 3246, 0)` | 29.072 s | `8c32729` · `7802178531086` | [Run record](../give-bread-runs.json#L17634) |
 | `read-altar` | `clean` | Pass | One Check at tick 18 showed the inscription. The controller used one Continue and verified the memorised entry by tick 28. The saved component value changed 16→17. | Journal 4, words memorised at `(3239, 3607, 0)` | 29.106 s | `3e95bb6` · `180735567905693` | [Run record](../read-altar-runs.json#L77) |
 | `read-altar` | `resume-words-memorised` | Pass | Read the saved journal and verified the learned-words entry with zero walks, altar Checks, or inscription clicks. The component value stayed 17. | Journal 4, words memorised at `(3239, 3607, 0)` | 24.162 s | `3e95bb6` · `75083610171947` | [Run record](../read-altar-runs.json#L1777) |
+| `rerun-complete` | `clean` | Pass | The completed journal was available at tick 8. The handoff at tick 9 preceded a clean exit with the original backpack and equipment. | Journal 7, six quest points at `(2764, 3515, 0)` | 17.701 s | `4c50679` · `102505071067146` | [Run record](../rerun-complete-runs.json#L531) |
 
 ## Earlier attempts and replays
 
@@ -167,5 +168,6 @@ These fixtures exercise the observed checkpoint or restart from a seeded save wi
 | `read-altar` | `clean` | Replay pass | The account reloaded at the altar with the learned-words flag and unchanged inventory. | Journal 4, words memorised at `(3239, 3607, 0)` | 21.743 s | `73bc4d8` · `136999609140372` | [Run record](../read-altar-runs.json#L5479) |
 | `read-altar` | `clean` | Pass in failed campaign | The account reloaded at the altar with the learned-words flag and unchanged inventory. | Journal 4, words memorised at `(3239, 3607, 0)` | 26.780 s | `96f0c61` · `7292453176091` | [Run record](../read-altar-runs.json#L6961) |
 | `read-altar` | `resume-words-memorised` | Failed | The saved journal already showed the words and the controller handed off without a Check. The earlier assertion selected the first of two identical journal events. The corrected assertion uses the last log position. | — | 17.438 s | `96f0c61` · `224147623011911` | [Run record](../read-altar-runs.json#L7409) |
+| `rerun-complete` | `clean` | Failed | The original controller exited 0 after the completed journal became available. The bench could not record a rerun checkpoint because the terminal handoff was missing. | — | 10.238 s | `0c866bc` · `73578236135152` | [Run record](../rerun-complete-runs.json#L1709) |
 
 A dash in the reload or elapsed column indicates [information not in sources]. Use the linked record for campaign seeds and checksums.

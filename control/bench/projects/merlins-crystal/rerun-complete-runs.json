@@ -1,0 +1,1858 @@
+{
+  "checkpoint": "rerun-complete",
+  "publishedCandidate": "4c506791f8c115203fa088046cb05e20aee4525b",
+  "candidateTree": "dd3e5b172f2235e2ed5b23be2c0e1182ffd288d1",
+  "campaign": {
+    "candidate": "a5311329afe774d098c79b23542bead11fd6008d",
+    "engine": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+    "bun": "1.3.14",
+    "liteBackend": "bun",
+    "tickMs": 400,
+    "campaignSeed": 117620820619096,
+    "candidateChecksums": {
+      "control/tasks/quests/merlins-crystal.ts": "5dffffc836462ddbed3f667f0e222c662c0b2484e7389c70690143051533a477",
+      "sdk/test/utils/save-generator.ts": "87321376e69297acf5c372b050f9514bfdc434352c9cc127d4beee2fedb81663",
+      "control/tasks/quests/merlins-crystal-supplies.ts": "0b3762be45f1bf24039c7c77d4c4ff670fea2d946c345f4c13603cad482c09c1",
+      "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+      "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+      "control/tasks/quests/quest-combat.ts": "fbc505269aed24e562a90de9330d58cf317c0c802c44e4199fd89fe372d8a60e",
+      "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+      "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+      "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+    },
+    "suiteChecksums": {
+      "suite.json": "a18515e9b0f77b45e4339daaaada7855628619bd698dc86b121589bf9edfb7ec",
+      "adapter.py": "efb07c9a97dcfef27b3c4252c2373703628292e2f9b7a3e26fc69b3ebb63f33c",
+      "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+      "landing-faults.ts": "82f3bd1c1bc9b7d117fe079cb378514e8ad0fa66879fa091cb8bb49cd7bea45e",
+      "mordred-faults.ts": "91eccc435179e7eb95abd8717c450c8486264a45307d2f9ae20d003066943950",
+      "fight-faults.ts": "4d22e55cff6a5cd4659fc26f8b22bc562de1e5a5e47374f2f2f465189980cc5f",
+      "exit-faults.ts": "374649ab90a222484ab43bba3c52be1a9570f8e1147db2e7959743ad4e907e51",
+      "return-board-faults.ts": "5502a19a8d02977747eb0eb7b8425bd550f6d962a007bc70399cce7cbbd52313",
+      "catherby-faults.ts": "070ac09306cb099117ff1690107bccf2e7b32afb8936acbc7136b602e2396ce2",
+      "candle-faults.ts": "0f4923aad87d8f216b6a49fd5a3887783801f2773d4eadc465f29d69fe720f3c",
+      "excalibur-faults.ts": "efec100f0bcc9e4bd37077f4e4ccdd43ec8b58e9e607930c7dac166e4520aa88",
+      "jeweller-faults.ts": "ae538d6be6b7cd278a2e6d6de82930d36823e7d23669795bba065b8256ef8b1a",
+      "thrantax-faults.ts": "a7b26a457afccb7d92367d0d96fb1b94411853260176fc1c5c606f7b74951a57",
+      "crystal-faults.ts": "10423fae6d6850ab01ce11997ced5c145ffaf2aa0e7e86065f016bdadefcbe40",
+      "reward-faults.ts": "8f4ce4fda6faf523905c2653e42b49f7cf35a5e21625f0cd663d506f2bf9a5f9",
+      "start-faults.ts": "d1f9713332a1b45e5eee91d3b2d2a64ef499c9304cc3eb9fbca77f6b948adf9e",
+      "gawain-faults.ts": "46169719ebda4ea8ab83ed1293f97a7850799b437eba4dc4cb1c62c491f2ffcb",
+      "lancelot-faults.ts": "b02f8304a8e860375df6c970c0e2107aa07ccdc5dba9861dfd6753d86380429f",
+      "prepare-bank-faults.ts": "bfcffd135a6517669172e46d8f0c7b9876bc1d22678cb7f86fc74700b4559478",
+      "prepare-prior-task.ts": "75bd4e4e43262996baeb1f60847764b37f0907b4b167c2425637e98e54999101",
+      "bat-bones-faults.ts": "04c6c3e1fe53934b8dca9a6371b479d7708853f0f9a6f3b94388d0b5cb9e1772",
+      "wax-faults.ts": "29a51efca57ccc094b654bb182dc33c0815a770a242d6fdc4af5111ed2ae431b",
+      "trade-wax-faults.ts": "687ad6f236d5fabf890899a01806fad02508432cd94f67d1788ec9c7b3ce4d58",
+      "light-candle-faults.ts": "d990eb8e08f0543a30fbdbe28708d4886005fc16cb9eac62a1494b05b209f3bb",
+      "give-bread-faults.ts": "106a7a46b3f288977c1f344ca98d534d3daf3682125a0397850d66c942c2f70f",
+      "altar-faults.ts": "2e07c90e7a7693428032ef2ea3508bc028d4b64f93e2e37b2b12d0137ffd013d",
+      "completed-rerun.ts": "bb1890c95a194a3687383ac417e5a644b5572f1c4b647daf812477707ae60352",
+      "runner/main.py": "9b934cd2271232f38a6eb9ac7e569f3b4962b535b2ae438db2a3b9cd5d59d10c",
+      "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+      "runner/local_game.py": "8300bfddbdc101bd980a0d090937f618bacc27b784b8280be6830b635a537d96",
+      "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+      "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+    },
+    "verified": 10,
+    "expectedBlocks": 0,
+    "failures": 0,
+    "incomplete": 0,
+    "gate": "pass",
+    "freshGatePasses": 10,
+    "sourceRun": "merlins-rerun-campaign",
+    "independentAccounts": 10,
+    "gameRevisions": [
+      289
+    ],
+    "attempts": [
+      {
+        "case": "q01-rerun-complete",
+        "dimensions": {},
+        "scenario": "Q01",
+        "seed": 100772934490458,
+        "outcome": "pass",
+        "controllerExits": [
+          0
+        ],
+        "startedAt": "2026-12-09T00:17:38.302731+00:00",
+        "finishedAt": "2026-12-09T00:17:55.357255+00:00",
+        "elapsedSeconds": 17.055,
+        "initialSaveSha256": "00f19ea58b744ac2ca9f7886b29e5faedfc985fd2bec95fee1f0b126811dc285",
+        "initial": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "final": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 9,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "reloaded": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "proof": {
+          "initialQuestPoints": 6,
+          "finalQuestPoints": 6,
+          "journal": "complete",
+          "grail": "not-started",
+          "initialTile": [
+            2764,
+            3515,
+            0
+          ],
+          "finalTile": [
+            2764,
+            3515,
+            0
+          ],
+          "actions": 0,
+          "journalReadyTick": 8,
+          "cutAtTick": 9,
+          "stimuli": []
+        },
+        "handoffTick": 9,
+        "saved": {
+          "journalStage": 7,
+          "componentBits": 0,
+          "questPoints": 6,
+          "liveTile": [
+            2764,
+            3515,
+            0
+          ],
+          "reloadedTile": [
+            2764,
+            3515,
+            0
+          ],
+          "grailStage": 0,
+          "grailJournal": "not-started",
+          "savedQuestVars": {
+            "14": 7,
+            "15": 0,
+            "16": 0,
+            "5": 0,
+            "160": 0
+          },
+          "initialComponentBits": 0
+        },
+        "checkpointSaveSha256": "2fae61887b20ace1be4bedacbfbbe7600e3dbe62f55dcb79b6be74f45eb4842e"
+      },
+      {
+        "case": "q01-rerun-complete",
+        "dimensions": {},
+        "scenario": "Q01",
+        "seed": 35807469309605,
+        "outcome": "pass",
+        "controllerExits": [
+          0
+        ],
+        "startedAt": "2026-12-09T00:17:38.307273+00:00",
+        "finishedAt": "2026-12-09T00:17:55.543685+00:00",
+        "elapsedSeconds": 17.236,
+        "initialSaveSha256": "00f19ea58b744ac2ca9f7886b29e5faedfc985fd2bec95fee1f0b126811dc285",
+        "initial": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "final": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 9,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "reloaded": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "proof": {
+          "initialQuestPoints": 6,
+          "finalQuestPoints": 6,
+          "journal": "complete",
+          "grail": "not-started",
+          "initialTile": [
+            2764,
+            3515,
+            0
+          ],
+          "finalTile": [
+            2764,
+            3515,
+            0
+          ],
+          "actions": 0,
+          "journalReadyTick": 8,
+          "cutAtTick": 9,
+          "stimuli": []
+        },
+        "handoffTick": 9,
+        "saved": {
+          "journalStage": 7,
+          "componentBits": 0,
+          "questPoints": 6,
+          "liveTile": [
+            2764,
+            3515,
+            0
+          ],
+          "reloadedTile": [
+            2764,
+            3515,
+            0
+          ],
+          "grailStage": 0,
+          "grailJournal": "not-started",
+          "savedQuestVars": {
+            "14": 7,
+            "15": 0,
+            "16": 0,
+            "5": 0,
+            "160": 0
+          },
+          "initialComponentBits": 0
+        },
+        "checkpointSaveSha256": "2fae61887b20ace1be4bedacbfbbe7600e3dbe62f55dcb79b6be74f45eb4842e"
+      },
+      {
+        "case": "q01-rerun-complete",
+        "dimensions": {},
+        "scenario": "Q01",
+        "seed": 134526005620250,
+        "outcome": "pass",
+        "controllerExits": [
+          0
+        ],
+        "startedAt": "2026-12-09T00:17:38.304190+00:00",
+        "finishedAt": "2026-12-09T00:17:55.489616+00:00",
+        "elapsedSeconds": 17.185,
+        "initialSaveSha256": "f388618ffc01c90a4240e85b00cba71c726d16fab979c1b5acb14a6ef337842a",
+        "initial": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "final": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 9,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "reloaded": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "proof": {
+          "initialQuestPoints": 6,
+          "finalQuestPoints": 6,
+          "journal": "complete",
+          "grail": "not-started",
+          "initialTile": [
+            2764,
+            3515,
+            0
+          ],
+          "finalTile": [
+            2764,
+            3515,
+            0
+          ],
+          "actions": 0,
+          "journalReadyTick": 8,
+          "cutAtTick": 9,
+          "stimuli": []
+        },
+        "handoffTick": 9,
+        "saved": {
+          "journalStage": 7,
+          "componentBits": 0,
+          "questPoints": 6,
+          "liveTile": [
+            2764,
+            3515,
+            0
+          ],
+          "reloadedTile": [
+            2764,
+            3515,
+            0
+          ],
+          "grailStage": 0,
+          "grailJournal": "not-started",
+          "savedQuestVars": {
+            "14": 7,
+            "15": 0,
+            "16": 0,
+            "5": 0,
+            "160": 0
+          },
+          "initialComponentBits": 0
+        },
+        "checkpointSaveSha256": "b449cb8705a559fa7c44d67d0873e651f53df1ecc61738e8d916dd080a3e289b"
+      },
+      {
+        "case": "clean",
+        "dimensions": {},
+        "scenario": "clean",
+        "seed": 102505071067146,
+        "outcome": "pass",
+        "controllerExits": [
+          0
+        ],
+        "startedAt": "2026-12-09T00:17:38.304092+00:00",
+        "finishedAt": "2026-12-09T00:17:56.005265+00:00",
+        "elapsedSeconds": 17.701,
+        "initialSaveSha256": "d2694ebe50f1e2f34dcc3fed49e6d27b4d2cbcb289fab63a65d06bf7a6c18d66",
+        "initial": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "final": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 9,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "reloaded": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "proof": {
+          "initialQuestPoints": 6,
+          "finalQuestPoints": 6,
+          "journal": "complete",
+          "grail": "not-started",
+          "initialTile": [
+            2764,
+            3515,
+            0
+          ],
+          "finalTile": [
+            2764,
+            3515,
+            0
+          ],
+          "actions": 0,
+          "journalReadyTick": 8,
+          "cutAtTick": 9,
+          "stimuli": []
+        },
+        "handoffTick": 9,
+        "saved": {
+          "journalStage": 7,
+          "componentBits": 0,
+          "questPoints": 6,
+          "liveTile": [
+            2764,
+            3515,
+            0
+          ],
+          "reloadedTile": [
+            2764,
+            3515,
+            0
+          ],
+          "grailStage": 0,
+          "grailJournal": "not-started",
+          "savedQuestVars": {
+            "14": 7,
+            "15": 0,
+            "16": 0,
+            "5": 0,
+            "160": 0
+          },
+          "initialComponentBits": 0
+        },
+        "checkpointSaveSha256": "e5778a6d7cde852015ed1eb4c39cee68cb74be393c94bb45a944372f44284428"
+      },
+      {
+        "case": "q01-rerun-complete",
+        "dimensions": {},
+        "scenario": "Q01",
+        "seed": 160874101105284,
+        "outcome": "pass",
+        "controllerExits": [
+          0
+        ],
+        "startedAt": "2026-12-09T00:17:55.360223+00:00",
+        "finishedAt": "2026-12-09T00:18:12.727276+00:00",
+        "elapsedSeconds": 17.367,
+        "initialSaveSha256": "247cbddba9d6031bb3ecfa7172e266468e2bbe57347c9a1db8268f09382c8d8a",
+        "initial": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "final": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 9,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "reloaded": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "proof": {
+          "initialQuestPoints": 6,
+          "finalQuestPoints": 6,
+          "journal": "complete",
+          "grail": "not-started",
+          "initialTile": [
+            2764,
+            3515,
+            0
+          ],
+          "finalTile": [
+            2764,
+            3515,
+            0
+          ],
+          "actions": 0,
+          "journalReadyTick": 8,
+          "cutAtTick": 9,
+          "stimuli": []
+        },
+        "handoffTick": 9,
+        "saved": {
+          "journalStage": 7,
+          "componentBits": 0,
+          "questPoints": 6,
+          "liveTile": [
+            2764,
+            3515,
+            0
+          ],
+          "reloadedTile": [
+            2764,
+            3515,
+            0
+          ],
+          "grailStage": 0,
+          "grailJournal": "not-started",
+          "savedQuestVars": {
+            "14": 7,
+            "15": 0,
+            "16": 0,
+            "5": 0,
+            "160": 0
+          },
+          "initialComponentBits": 0
+        },
+        "checkpointSaveSha256": "1a57e027efb3b21ba64c0c092bfc9a538470239ec3793868d4f11fc8f87ecdfd"
+      },
+      {
+        "case": "r02-rerun-complete",
+        "dimensions": {},
+        "scenario": "R02",
+        "seed": 200467662347196,
+        "outcome": "pass",
+        "controllerExits": [
+          0
+        ],
+        "startedAt": "2026-12-09T00:17:55.496900+00:00",
+        "finishedAt": "2026-12-09T00:18:13.645952+00:00",
+        "elapsedSeconds": 18.149,
+        "initialSaveSha256": "c70c64251373a0e59ac825a0bf9bdc9f053e02b35e03969e773ad18b33391d01",
+        "initial": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "final": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 14,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "reloaded": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "proof": {
+          "initialQuestPoints": 6,
+          "finalQuestPoints": 6,
+          "journal": "complete",
+          "grail": "not-started",
+          "initialTile": [
+            2764,
+            3515,
+            0
+          ],
+          "finalTile": [
+            2764,
+            3515,
+            0
+          ],
+          "actions": 0,
+          "journalReadyTick": 10,
+          "cutAtTick": 14,
+          "stimuli": [
+            {
+              "kind": "check",
+              "name": "merlins-crystal-rerun-stimulus",
+              "scenario": "R02",
+              "phase": "completed-journal",
+              "effect": "state-released",
+              "fromTick": 6,
+              "toTick": 10,
+              "heldFrames": 3,
+              "status": "complete",
+              "questPoints": 6,
+              "grail": "not-started",
+              "state": {
+                "tick": 10,
+                "revision": 10,
+                "player": {
+                  "x": 2764,
+                  "z": 3515,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 6
+              }
+            },
+            {
+              "kind": "check",
+              "name": "merlins-crystal-rerun-stimulus",
+              "scenario": "R02",
+              "phase": "post-journal-tick",
+              "effect": "state-released",
+              "fromTick": 10,
+              "toTick": 14,
+              "heldFrames": 3,
+              "status": "complete",
+              "questPoints": 6,
+              "grail": "not-started",
+              "state": {
+                "tick": 14,
+                "revision": 14,
+                "player": {
+                  "x": 2764,
+                  "z": 3515,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 6
+              }
+            }
+          ]
+        },
+        "handoffTick": 14,
+        "saved": {
+          "journalStage": 7,
+          "componentBits": 0,
+          "questPoints": 6,
+          "liveTile": [
+            2764,
+            3515,
+            0
+          ],
+          "reloadedTile": [
+            2764,
+            3515,
+            0
+          ],
+          "grailStage": 0,
+          "grailJournal": "not-started",
+          "savedQuestVars": {
+            "14": 7,
+            "15": 0,
+            "16": 0,
+            "5": 0,
+            "160": 0
+          },
+          "initialComponentBits": 0
+        },
+        "checkpointSaveSha256": "59d66524a9b5e1c2d29685488d3cce1ffc9fa3ce1126bf28dc3dfbb5bfa72c92"
+      },
+      {
+        "case": "q01-rerun-complete",
+        "dimensions": {},
+        "scenario": "Q01",
+        "seed": 117819542233346,
+        "outcome": "pass",
+        "controllerExits": [
+          0
+        ],
+        "startedAt": "2026-12-09T00:17:55.558337+00:00",
+        "finishedAt": "2026-12-09T00:18:11.388369+00:00",
+        "elapsedSeconds": 15.83,
+        "initialSaveSha256": "3dee10afd024d401289744583c7a44eccf376243fc7e19de1124b93183c98a71",
+        "initial": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "final": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 8,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "reloaded": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "proof": {
+          "initialQuestPoints": 6,
+          "finalQuestPoints": 6,
+          "journal": "complete",
+          "grail": "not-started",
+          "initialTile": [
+            2764,
+            3515,
+            0
+          ],
+          "finalTile": [
+            2764,
+            3515,
+            0
+          ],
+          "actions": 0,
+          "journalReadyTick": 7,
+          "cutAtTick": 8,
+          "stimuli": []
+        },
+        "handoffTick": 8,
+        "saved": {
+          "journalStage": 7,
+          "componentBits": 0,
+          "questPoints": 6,
+          "liveTile": [
+            2764,
+            3515,
+            0
+          ],
+          "reloadedTile": [
+            2764,
+            3515,
+            0
+          ],
+          "grailStage": 0,
+          "grailJournal": "not-started",
+          "savedQuestVars": {
+            "14": 7,
+            "15": 0,
+            "16": 0,
+            "5": 0,
+            "160": 0
+          },
+          "initialComponentBits": 0
+        },
+        "checkpointSaveSha256": "285b769ea11c35d4b6bf080b9f6ccc933dae09e02fefc2cd61a338ba0ffa275a"
+      },
+      {
+        "case": "q01-rerun-complete",
+        "dimensions": {},
+        "scenario": "Q01",
+        "seed": 24503399025069,
+        "outcome": "pass",
+        "controllerExits": [
+          0
+        ],
+        "startedAt": "2026-12-09T00:17:56.010971+00:00",
+        "finishedAt": "2026-12-09T00:18:12.421226+00:00",
+        "elapsedSeconds": 16.41,
+        "initialSaveSha256": "2cd1c1bbc4102a6ec5bb23cb78011cefdf06ecdd04364d57fec9ed3193b4595b",
+        "initial": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "final": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 9,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "reloaded": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "proof": {
+          "initialQuestPoints": 6,
+          "finalQuestPoints": 6,
+          "journal": "complete",
+          "grail": "not-started",
+          "initialTile": [
+            2764,
+            3515,
+            0
+          ],
+          "finalTile": [
+            2764,
+            3515,
+            0
+          ],
+          "actions": 0,
+          "journalReadyTick": 8,
+          "cutAtTick": 9,
+          "stimuli": []
+        },
+        "handoffTick": 9,
+        "saved": {
+          "journalStage": 7,
+          "componentBits": 0,
+          "questPoints": 6,
+          "liveTile": [
+            2764,
+            3515,
+            0
+          ],
+          "reloadedTile": [
+            2764,
+            3515,
+            0
+          ],
+          "grailStage": 0,
+          "grailJournal": "not-started",
+          "savedQuestVars": {
+            "14": 7,
+            "15": 0,
+            "16": 0,
+            "5": 0,
+            "160": 0
+          },
+          "initialComponentBits": 0
+        },
+        "checkpointSaveSha256": "f9a6a20010dfe2e2cb5d762f09f74120084ce0493f178c8ee3c2dc312b6c9750"
+      },
+      {
+        "case": "q01-rerun-complete",
+        "dimensions": {},
+        "scenario": "Q01",
+        "seed": 13318437740290,
+        "outcome": "pass",
+        "controllerExits": [
+          0
+        ],
+        "startedAt": "2026-12-09T00:18:11.397859+00:00",
+        "finishedAt": "2026-12-09T00:18:26.189493+00:00",
+        "elapsedSeconds": 14.792,
+        "initialSaveSha256": "98ac17565085924df6085d39ece0e95025fd7e7f23f51e3fb4941fdbb1057d65",
+        "initial": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "final": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 7,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "reloaded": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "proof": {
+          "initialQuestPoints": 6,
+          "finalQuestPoints": 6,
+          "journal": "complete",
+          "grail": "not-started",
+          "initialTile": [
+            2764,
+            3515,
+            0
+          ],
+          "finalTile": [
+            2764,
+            3515,
+            0
+          ],
+          "actions": 0,
+          "journalReadyTick": 6,
+          "cutAtTick": 7,
+          "stimuli": []
+        },
+        "handoffTick": 7,
+        "saved": {
+          "journalStage": 7,
+          "componentBits": 0,
+          "questPoints": 6,
+          "liveTile": [
+            2764,
+            3515,
+            0
+          ],
+          "reloadedTile": [
+            2764,
+            3515,
+            0
+          ],
+          "grailStage": 0,
+          "grailJournal": "not-started",
+          "savedQuestVars": {
+            "14": 7,
+            "15": 0,
+            "16": 0,
+            "5": 0,
+            "160": 0
+          },
+          "initialComponentBits": 0
+        },
+        "checkpointSaveSha256": "f39a7a7a5fef3617b44dcb6a7b3ac862a28128c5df81d1a4b5c15726837d9f3c"
+      },
+      {
+        "case": "q01-rerun-complete",
+        "dimensions": {},
+        "scenario": "Q01",
+        "seed": 124965704888783,
+        "outcome": "pass",
+        "controllerExits": [
+          0
+        ],
+        "startedAt": "2026-12-09T00:18:12.426694+00:00",
+        "finishedAt": "2026-12-09T00:18:28.044827+00:00",
+        "elapsedSeconds": 15.618,
+        "initialSaveSha256": "82cb0f862169c2bd653fc5987d91982159216a4c9d5800991767d1843ad9c092",
+        "initial": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 3,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "final": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 8,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "reloaded": {
+          "tile": [
+            2764,
+            3515,
+            0
+          ],
+          "tick": 4,
+          "hp": 45,
+          "maxHp": 45,
+          "questPoints": 6,
+          "merlinJournal": "complete",
+          "grailJournal": "not-started",
+          "modal": -1,
+          "dialog": false,
+          "inventory": [
+            {
+              "id": 35,
+              "count": 1
+            },
+            {
+              "id": 32,
+              "count": 1
+            },
+            {
+              "id": 530,
+              "count": 1
+            }
+          ],
+          "equipment": []
+        },
+        "proof": {
+          "initialQuestPoints": 6,
+          "finalQuestPoints": 6,
+          "journal": "complete",
+          "grail": "not-started",
+          "initialTile": [
+            2764,
+            3515,
+            0
+          ],
+          "finalTile": [
+            2764,
+            3515,
+            0
+          ],
+          "actions": 0,
+          "journalReadyTick": 7,
+          "cutAtTick": 8,
+          "stimuli": []
+        },
+        "handoffTick": 8,
+        "saved": {
+          "journalStage": 7,
+          "componentBits": 0,
+          "questPoints": 6,
+          "liveTile": [
+            2764,
+            3515,
+            0
+          ],
+          "reloadedTile": [
+            2764,
+            3515,
+            0
+          ],
+          "grailStage": 0,
+          "grailJournal": "not-started",
+          "savedQuestVars": {
+            "14": 7,
+            "15": 0,
+            "16": 0,
+            "5": 0,
+            "160": 0
+          },
+          "initialComponentBits": 0
+        },
+        "checkpointSaveSha256": "7be4b2aba5c68fda203f78b2be145ab8cf0d373752c071b595d80262f7ebc985"
+      }
+    ]
+  },
+  "earlierCampaigns": [
+    {
+      "candidate": "0c866bc89dadce23afc45a42565138917e43c9d0",
+      "engine": "3f71fe73e91c7ef1fd1fcea115e480617d228eb5",
+      "bun": "1.3.14",
+      "liteBackend": "bun",
+      "tickMs": 400,
+      "campaignSeed": 184007,
+      "candidateChecksums": {
+        "control/tasks/quests/merlins-crystal.ts": "db4d9e01f08113bf64c6157ce0b707965c64aa721dbe88fb3bdb4487933f8ee1",
+        "sdk/test/utils/save-generator.ts": "87321376e69297acf5c372b050f9514bfdc434352c9cc127d4beee2fedb81663",
+        "control/tasks/quests/merlins-crystal-supplies.ts": "0b3762be45f1bf24039c7c77d4c4ff670fea2d946c345f4c13603cad482c09c1",
+        "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+        "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+        "control/tasks/quests/quest-combat.ts": "fbc505269aed24e562a90de9330d58cf317c0c802c44e4199fd89fe372d8a60e",
+        "control/tasks/quests/quest-world-supplies.ts": "30edbad87047985fc387706963e6ae3c6335d8748759c39910d71fd9db029548",
+        "sdk/actions.ts": "300e71e2b07441414f978c99135898dd0405580ed195dab646b0cac3c95eeb68",
+        "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7"
+      },
+      "suiteChecksums": {
+        "suite.json": "216e0f480e000a7306fe5f80b403ed80e22426c2dc247b57740a82afead57509",
+        "adapter.py": "069e852bef03c772f465c0a455fac958ee2364c223d718d618e338c2b485096b",
+        "boundary.ts": "52d5122110def0f9112bf824c2b723cbd568d760462174933b8d62b4c4a8ed74",
+        "landing-faults.ts": "82f3bd1c1bc9b7d117fe079cb378514e8ad0fa66879fa091cb8bb49cd7bea45e",
+        "mordred-faults.ts": "91eccc435179e7eb95abd8717c450c8486264a45307d2f9ae20d003066943950",
+        "fight-faults.ts": "4d22e55cff6a5cd4659fc26f8b22bc562de1e5a5e47374f2f2f465189980cc5f",
+        "exit-faults.ts": "374649ab90a222484ab43bba3c52be1a9570f8e1147db2e7959743ad4e907e51",
+        "return-board-faults.ts": "5502a19a8d02977747eb0eb7b8425bd550f6d962a007bc70399cce7cbbd52313",
+        "catherby-faults.ts": "070ac09306cb099117ff1690107bccf2e7b32afb8936acbc7136b602e2396ce2",
+        "candle-faults.ts": "0f4923aad87d8f216b6a49fd5a3887783801f2773d4eadc465f29d69fe720f3c",
+        "excalibur-faults.ts": "efec100f0bcc9e4bd37077f4e4ccdd43ec8b58e9e607930c7dac166e4520aa88",
+        "jeweller-faults.ts": "ae538d6be6b7cd278a2e6d6de82930d36823e7d23669795bba065b8256ef8b1a",
+        "thrantax-faults.ts": "a7b26a457afccb7d92367d0d96fb1b94411853260176fc1c5c606f7b74951a57",
+        "crystal-faults.ts": "10423fae6d6850ab01ce11997ced5c145ffaf2aa0e7e86065f016bdadefcbe40",
+        "reward-faults.ts": "8f4ce4fda6faf523905c2653e42b49f7cf35a5e21625f0cd663d506f2bf9a5f9",
+        "start-faults.ts": "d1f9713332a1b45e5eee91d3b2d2a64ef499c9304cc3eb9fbca77f6b948adf9e",
+        "gawain-faults.ts": "46169719ebda4ea8ab83ed1293f97a7850799b437eba4dc4cb1c62c491f2ffcb",
+        "lancelot-faults.ts": "b02f8304a8e860375df6c970c0e2107aa07ccdc5dba9861dfd6753d86380429f",
+        "prepare-bank-faults.ts": "bfcffd135a6517669172e46d8f0c7b9876bc1d22678cb7f86fc74700b4559478",
+        "prepare-prior-task.ts": "75bd4e4e43262996baeb1f60847764b37f0907b4b167c2425637e98e54999101",
+        "bat-bones-faults.ts": "04c6c3e1fe53934b8dca9a6371b479d7708853f0f9a6f3b94388d0b5cb9e1772",
+        "wax-faults.ts": "29a51efca57ccc094b654bb182dc33c0815a770a242d6fdc4af5111ed2ae431b",
+        "trade-wax-faults.ts": "687ad6f236d5fabf890899a01806fad02508432cd94f67d1788ec9c7b3ce4d58",
+        "light-candle-faults.ts": "d990eb8e08f0543a30fbdbe28708d4886005fc16cb9eac62a1494b05b209f3bb",
+        "give-bread-faults.ts": "106a7a46b3f288977c1f344ca98d534d3daf3682125a0397850d66c942c2f70f",
+        "altar-faults.ts": "2e07c90e7a7693428032ef2ea3508bc028d4b64f93e2e37b2b12d0137ffd013d",
+        "runner/main.py": "9b934cd2271232f38a6eb9ac7e569f3b4962b535b2ae438db2a3b9cd5d59d10c",
+        "runner/suite.py": "ce8283bf67fee9bc64255d1db52449e75e2798b65a4c5dded639176bbb2331a4",
+        "runner/local_game.py": "8300bfddbdc101bd980a0d090937f618bacc27b784b8280be6830b635a537d96",
+        "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+        "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+      },
+      "verified": 0,
+      "expectedBlocks": 0,
+      "failures": 1,
+      "incomplete": 0,
+      "gate": "fail",
+      "freshGatePasses": 0,
+      "sourceRun": "merlins-rerun-baseline",
+      "independentAccounts": 0,
+      "gameRevisions": [],
+      "attempts": [
+        {
+          "case": "clean",
+          "dimensions": {},
+          "scenario": "clean",
+          "seed": 73578236135152,
+          "outcome": "fail",
+          "controllerExits": [
+            0
+          ],
+          "startedAt": "2026-12-09T00:14:48.524169+00:00",
+          "finishedAt": "2026-12-09T00:14:58.762277+00:00",
+          "elapsedSeconds": 10.238,
+          "initialSaveSha256": "97a37cf58d633907a89d7d495425557b8e4a69463dbfd6e252b29e4cd989175f",
+          "initial": {
+            "tile": [
+              2764,
+              3515,
+              0
+            ],
+            "tick": 3,
+            "hp": 45,
+            "maxHp": 45,
+            "questPoints": 6,
+            "merlinJournal": "complete",
+            "grailJournal": "not-started",
+            "modal": -1,
+            "dialog": false,
+            "inventory": [
+              {
+                "id": 35,
+                "count": 1
+              },
+              {
+                "id": 32,
+                "count": 1
+              },
+              {
+                "id": 530,
+                "count": 1
+              }
+            ],
+            "equipment": []
+          },
+          "error": "Missing observed audit handoff for rerun-complete",
+          "observations": [
+            {
+              "kind": "check",
+              "name": "quest-journal-available",
+              "outcome": "complete",
+              "component": 7368,
+              "expected": "available",
+              "status": "complete",
+              "after": {
+                "tick": 8,
+                "revision": 8,
+                "player": {
+                  "x": 2764,
+                  "z": 3515,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 6
+              }
+            },
+            {
+              "kind": "milestone",
+              "name": "script-finish",
+              "outcome": "complete",
+              "elapsedMs": 1837,
+              "state": {
+                "tick": 8,
+                "revision": 8,
+                "player": {
+                  "x": 2764,
+                  "z": 3515,
+                  "plane": 0,
+                  "hp": 45,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 6,
+                "inventory": [
+                  {
+                    "id": 35,
+                    "name": "Excalibur",
+                    "count": 1
+                  },
+                  {
+                    "id": 32,
+                    "name": "Lit black candle",
+                    "count": 1
+                  },
+                  {
+                    "id": 530,
+                    "name": "Bat bones",
+                    "count": 1
+                  }
+                ],
+                "equipment": [],
+                "journal": [
+                  [
+                    "7368",
+                    "complete"
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "questUnitTests": {
+      "passed": 168,
+      "failed": 0
+    },
+    "benchUnitTests": {
+      "passed": 7,
+      "skipped": 2,
+      "failed": 0
+    },
+    "rootTypecheck": {
+      "baselineRevision": "1fe009113f4f70020038e3927a39473f63f50571",
+      "baselineErrors": 21,
+      "candidateErrors": 21,
+      "newDiagnosticsIgnoringLineNumbers": [],
+      "diagnostics": [
+        "control/tasks/quests/merlins-crystal.ts: error TS2556: A spread argument must either have a tuple type or be passed to a rest parameter.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2556: A spread argument must either have a tuple type or be passed to a rest parameter.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'hop' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2345: Argument of type 'readonly [2778, 3401] | readonly [2779, 3400] | undefined' is not assignable to parameter of type 'readonly [number, number]'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'approach' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS18048: 'approach' is possibly 'undefined'.",
+        "control/tasks/quests/merlins-crystal.ts: error TS2345: Argument of type 'readonly [2778, 3401] | readonly [2779, 3400] | undefined' is not assignable to parameter of type 'readonly [number, number]'."
+      ]
+    }
+  }
+}
