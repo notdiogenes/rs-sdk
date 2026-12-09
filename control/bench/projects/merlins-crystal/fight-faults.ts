@@ -1,6 +1,7 @@
 import { auditEvent, auditFrame } from '../../../../sdk/audit-trace';
 import { BotSDK } from '../../../../sdk';
 import type { ActionResult, BotAction, BotWorldState } from '../../../../sdk/types';
+import { observedHandoff, pairHandoff } from './pair-observation';
 
 const scenario = process.env.RS_MERLINS_FIGHT_FAULT;
 const mordredId = 247;
@@ -38,7 +39,8 @@ if (scenario) {
     if (scenario === 'T01' || scenario === 'R02') {
         BotSDK.prototype.waitForTicks = function (ticks) {
             const state = this.getState();
-            if (beforeFight && state?.player?.level === 2 && !state.dialog?.isOpen && !state.interface?.isOpen) {
+            if (beforeFight && (pairHandoff !== 'reach-mordred' || observedHandoff) &&
+                state?.player?.level === 2 && !state.dialog?.isOpen && !state.interface?.isOpen) {
                 beforeFight = false;
                 if (scenario === 'T01') hideUntil = performance.now() + 2_000;
                 else hold('before-fight', state.tick);

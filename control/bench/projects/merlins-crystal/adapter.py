@@ -1629,18 +1629,31 @@ def verify_fight_block(events, initial, live, code):
 
 
 def verify_mordred_fight(events, initial, live, scenario):
-    attacks = mordred_attacks(events)
+    handoff = events[-1]
+    require(handoff["name"] == "merlins-crystal-handoff" and handoff["step"] == "spare-mordred" and
+            handoff["journalStage"] == 4 and audit_tile(handoff["evidence"]["state"]) == tile(live),
+            "The controller did not stop at the observed journal 4 handoff")
+    attacks = [event for event in mordred_attacks(events) if event.get("outcome") == "dispatched"]
     require(bool(attacks) and all(e.get("target", {}).get("id") == 247 and audit_tile(e["before"])[2] == 2 for e in attacks),
             "Combat did not target Sir Mordred on plane 2")
-    require(any(e["name"] == "quest-combat-damage" and e.get("outcome") == "verified" and e.get("target") == "Sir Mordred"
-                for e in events), "No verified damage to Sir Mordred")
+    damage = [e for e in events if e["name"] == "quest-combat-damage" and e.get("outcome") == "verified"
+              and e.get("target") == "Sir Mordred"]
+    require(bool(damage), "No verified damage to Sir Mordred")
     arrivals = [e for e in events if e["name"] == "merlins-crystal-morgan-arrived"]
     require(len(arrivals) == (2 if scenario == "decline" else 1), "Unexpected number of Morgan offers")
-    choices = [e["option"] for e in events if e["name"] == "clickDialogOption" and e.get("outcome") == "dispatched"
-               and e.get("option") != "Click here to continue"]
+    choice_actions = [e for e in events if e["name"] == "clickDialogOption" and e.get("outcome") == "dispatched"
+                      and e.get("option") != "Click here to continue"]
+    choices = [e["option"] for e in choice_actions]
     require(choices == (["Ok then."] if scenario == "decline" else []) + [MORGAN_ASK, MORGAN_DONE],
             "Morgan's dialogue dispatched an unexpected choice")
-    require(in_mordred_room(live) and not live["dialog"]["isOpen"] and live["modalInterface"] == -1,
+    journal_reads = [e for e in events if e["name"] == "quest-journal-read" and e.get("component") == int(JOURNAL)]
+    require(journal_reads and journal_reads[-1]["outcome"] == "complete" and
+            journal_reads[-1]["status"] == journal_status(4) and
+            events.index(attacks[0]) < events.index(damage[0]) < events.index(arrivals[0]) and
+            events.index(arrivals[-1]) < events.index(choice_actions[-2]) < events.index(journal_reads[-1]),
+            "The verified fight, Morgan choices and journal advance were not observed in order")
+    require(in_mordred_room(live) and not live["dialog"]["isOpen"] and not live["dialog"]["isWaiting"] and
+            live["modalInterface"] == -1,
             "The controller did not stop in Mordred's room with the scene closed")
     require(live["questPoints"] == initial["questPoints"] and not live["player"]["isDead"]
             and live["player"]["lifeId"] == initial["player"]["lifeId"], "The fight changed quest points or player life")
@@ -1649,14 +1662,20 @@ def verify_mordred_fight(events, initial, live, scenario):
     require(not any(e["name"] == "merlins-crystal-handoff" and e.get("step") in ("leave-keep-door", "board-return")
                     for e in events), "A later quest stage ran")
 
-    proof = {"attacks": len(attacks), "choices": choices, "offers": len(arrivals), "room": tile(live)}
+    proof = {"attacks": len(attacks), "firstAttackTick": attacks[0]["before"]["tick"], "damage": damage,
+             "choices": choices, "choiceTicks": [event["before"]["tick"] for event in choice_actions],
+             "offers": len(arrivals), "offerTicks": [event["state"]["tick"] for event in arrivals],
+             "journalRead": journal_reads[-1], "room": tile(live), "cutAtTick": handoff["tick"]}
     if scenario == "I02":
         weapons = [e for e in events if e["name"] == "merlins-crystal-mordred-weapon"]
         require(not any(i["slot"] == 3 for i in initial["equipment"]) and len(weapons) == 1 and weapons[0]["id"] == 1424
                 and events.index(weapons[0]) < events.index(attacks[0])
-                and any(i["slot"] == 3 and i["id"] == 1424 for i in live["equipment"]),
+                and any(i["slot"] == 3 and i["id"] == 1424 for i in live["equipment"])
+                and item_counts(live["equipment"]) == item_counts(initial["equipment"]) + Counter({1424: 1})
+                and item_counts(initial["inventory"])[1424] == item_counts(live["inventory"])[1424] + 1,
                 "The carried steel mace was not equipped before attacking")
         proof["equippedBackup"] = weapons[0]["id"]
+        proof["equippedTick"] = weapons[0]["state"]["tick"]
     else:
         require(item_counts(live["equipment"]) == item_counts(initial["equipment"]), "Combat changed equipment")
     if scenario == "C01":
@@ -1665,11 +1684,6 @@ def verify_mordred_fight(events, initial, live, scenario):
                 and heals[0]["after"] > 12 and events.index(heals[0]) < events.index(attacks[0]),
                 "The low-health fixture did not heal before attacking")
         proof["healing"] = heals[0]
-    if scenario == "Q01":
-        last = events[-1]
-        require(last["name"] == "merlins-crystal-handoff" and last["step"] == "spare-mordred",
-                "The controller continued after seeing journal stage 4")
-        proof["cutAtTick"] = last["tick"]
     if scenario in FIGHT_STIMULI:
         stimuli = [e for e in events if e["name"] == "merlins-crystal-fight-stimulus" and e["scenario"] == scenario]
         require([e["effect"] for e in stimuli] == FIGHT_STIMULI[scenario], f"Missing or unexpected {scenario} evidence")
@@ -2724,6 +2738,7 @@ def pair_boundary(events, first_step):
         "lancelot": "merlins-crystal-pair-lancelot",
         "board-outbound": "merlins-crystal-pair-boarded",
         "land-keep": "merlins-crystal-pair-landed-keep",
+        "reach-mordred": "merlins-crystal-pair-reached-mordred",
     }[first_step]
     snapshots = [event for event in events if event["name"] == snapshot_name]
     require(len(snapshots) == 1, f"The pair did not capture exactly one live {first_step} state")
@@ -2749,7 +2764,8 @@ def exercise(game, case, initial):
     lancelot_outbound_pair = case["steps"] == ["lancelot", "board-outbound"]
     outbound_landing_pair = case["steps"] == ["board-outbound", "land-keep"]
     landing_mordred_pair = case["steps"] == ["land-keep", "reach-mordred"]
-    dual_pair_fault = (court_pair or lancelot_outbound_pair or outbound_landing_pair or landing_mordred_pair) and \
+    mordred_fight_pair = case["steps"] == ["reach-mordred", "spare-mordred"]
+    dual_pair_fault = (court_pair or lancelot_outbound_pair or outbound_landing_pair or landing_mordred_pair or mordred_fight_pair) and \
         fault_at == "--".join(case["steps"])
     faulted_steps = case["steps"] if dual_pair_fault else (fault_at,)
     preparation_fault = fault["id"] if (preparation or prepare_start_pair) and fault and fault["at"] == "prepare" else None
@@ -2768,10 +2784,10 @@ def exercise(game, case, initial):
     landing_fault = fault["id"] if (landing or outbound_landing_pair or landing_mordred_pair) and "land-keep" in faulted_steps else None
     interrupt_voyage = outbound_landing_pair and case["fixture"].get("interruptVoyage", False)
     mordred = case["steps"] == ["reach-mordred"]
-    mordred_fault = fault["id"] if (mordred or landing_mordred_pair) and "reach-mordred" in faulted_steps else None
+    mordred_fault = fault["id"] if (mordred or landing_mordred_pair or mordred_fight_pair) and "reach-mordred" in faulted_steps else None
     journal_combat = mordred and case["fixture"].get("journalCombat", False)
     fight = case["steps"] == ["spare-mordred"]
-    fight_fault = fault["id"] if fight and fault and fault["at"] == "spare-mordred" else None
+    fight_fault = fault["id"] if (fight or mordred_fight_pair) and "spare-mordred" in faulted_steps else None
     keep_exit = case["steps"] == ["leave-keep-door"]
     exit_fault = fault["id"] if keep_exit and fault and fault["at"] == "leave-keep-door" else None
     return_boarding = case["steps"] == ["board-return"]
@@ -2905,7 +2921,7 @@ def exercise(game, case, initial):
     if route:
         env["RS_MERLINS_BENCH_ROUTE"] = route
     preload = [PROJECT / "boundary.ts"]
-    if prepare_start_pair or court_pair or lancelot_outbound_pair or outbound_landing_pair or landing_mordred_pair:
+    if prepare_start_pair or court_pair or lancelot_outbound_pair or outbound_landing_pair or landing_mordred_pair or mordred_fight_pair:
         preload.append(PROJECT / "pair-observation.ts")
         env["RS_MERLINS_PAIR_HANDOFF"] = case["steps"][0]
     if completed_rerun:
@@ -3118,6 +3134,7 @@ def exercise(game, case, initial):
             result["faults"] = {mordred_fault: proof}
     if fight:
         proof = verify_mordred_fight(audit, initial, live, scenario)
+        result.update(mordredFight=proof, restartWorldAtCheckpoint=True)
         if fight_fault:
             result["faults"] = {fight_fault: proof}
     if keep_exit:
@@ -3271,6 +3288,17 @@ def exercise(game, case, initial):
         if fault:
             proofs = {"land-keep": landing_proof, "reach-mordred": arrival}
             result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
+    if mordred_fight_pair:
+        carried, first_audit, second_audit = pair_boundary(audit, "reach-mordred")
+        arrival = verify_mordred_arrival(first_audit, initial, carried, mordred_fault)
+        fight_proof = verify_mordred_fight(second_audit, carried, live, scenario)
+        require(arrival["cutAtTick"] < fight_proof["firstAttackTick"] < fight_proof["cutAtTick"],
+                "Mordred's fight did not follow the live room handoff")
+        result.update(mordredRoomState=carried, mordredArrival=arrival, mordredFight=fight_proof,
+                      restartWorldAtCheckpoint=True)
+        if fault:
+            proofs = {"reach-mordred": arrival, "spare-mordred": fight_proof}
+            result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
     if lancelot:
         proof = verify_lancelot(audit, initial, live, lancelot_fault, miss_first_talk=miss_first_lancelot_talk)
         result["lancelotBriefing"] = proof
@@ -3411,6 +3439,8 @@ def verify_reload(game, case, live, reloaded):
         checkpoint["crateDestination"] = KEEP_DESTINATION
     if last == "spare-mordred":
         require(in_mordred_room(reloaded) and tile(live) == tile(reloaded), "The save changed rooms after Mordred's fight")
+        require(not reloaded["dialog"]["isOpen"] and not reloaded["dialog"]["isWaiting"] and reloaded["modalInterface"] == -1,
+                "An interface was open on reload after Morgan's instructions")
         require(variables.get(CRATE_DESTINATION) == KEEP_DESTINATION, "Mordred's fight changed the saved crate destination")
         require(bits == config["varps"].get(str(COMPONENTS), 0), "Mordred's fight changed other quest component flags")
         checkpoint["crateDestination"] = KEEP_DESTINATION

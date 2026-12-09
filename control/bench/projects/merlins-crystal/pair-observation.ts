@@ -11,6 +11,7 @@ const snapshots: Record<string, string> = {
     lancelot: 'merlins-crystal-pair-lancelot',
     'board-outbound': 'merlins-crystal-pair-boarded',
     'land-keep': 'merlins-crystal-pair-landed-keep',
+    'reach-mordred': 'merlins-crystal-pair-reached-mordred',
 };
 const snapshot = pairHandoff && snapshots[pairHandoff];
 
@@ -39,7 +40,8 @@ if (snapshot) {
                     player: { worldX, worldZ, level, lifeId, isDead, hp, respawnCount },
                     dialog: { isOpen, isWaiting }, modalInterface: state.modalInterface,
                     inventory: state.inventory.map(({ id, count }) => ({ id, count })),
-                    equipment: state.equipment.map(({ id, count }) => ({ id, count })),
+                    equipment: state.equipment.map(({ id, count, slot }) => ({ id, count, slot })),
+                    nearbyNpcs: state.nearbyNpcs.filter(({ id }) => id === 247).map(({ id, index }) => ({ id, index })),
                     questPoints: state.questPoints, questJournal: state.questJournal,
                     skills: state.skills.filter(skill => skill.name === 'Fletching')
                         .map(({ name, experience }) => ({ name, experience })),
