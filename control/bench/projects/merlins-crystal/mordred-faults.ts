@@ -38,7 +38,7 @@ if (journalCombat) {
         state.nearbyNpcs.some(npc => npc.index === event.sourceIndex && npc.id === 237));
     BotSDK.prototype.sendClickComponent = async function (component) {
         if (withheld || component !== 7368) return click.call(this, component);
-        const attacked = await this.waitForCondition(state => state.player?.combat.inCombat && !!knightHit(state), 12_000);
+        const attacked = await this.waitForCondition(state => state.player?.combat.inCombat === true && !!knightHit(state), 12_000);
         withheld = true;
         observe('journal-withheld-during-knight-combat', { before: auditFrame(attacked), hit: knightHit(attacked) });
         return { success: true, message: 'Fixture acknowledged the quest journal button without opening it' };
