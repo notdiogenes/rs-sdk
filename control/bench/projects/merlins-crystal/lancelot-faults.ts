@@ -4,6 +4,7 @@ import type { ActionResult, BotAction, BotWorldState } from '../../../../sdk/typ
 import { observedHandoff, pairHandoff } from './pair-observation';
 
 const scenario = process.env.RS_MERLINS_LANCELOT_FAULT;
+const missFirstTalk = process.env.RS_MERLINS_LANCELOT_MISS_FIRST_TALK === '1';
 const inquiry = "Any ideas on how to get into Morgan Le Faye's stronghold?";
 const seaEntrance = /there are two ways in that I know of/i;
 const continueText = 'Click here to continue';
@@ -31,6 +32,7 @@ if (scenario) {
     const receive = hooks.handleMessage;
     const nearby = BotSDK.prototype.getNearbyNpcs;
     let firstClimb = true;
+    let firstTalk = missFirstTalk;
     let lookupCount = 0;
     let inquiryCount = 0;
     let withholdCommit = true;
@@ -38,7 +40,7 @@ if (scenario) {
     let heldCommit = false;
     let hold: { phase: string; tick: number; until: number; frames: number } | undefined;
 
-    if (scenario === 'T01') {
+    if (scenario === 'T01' && !missFirstTalk) {
         BotSDK.prototype.getNearbyNpcs = function () {
             const npcs = nearby.call(this);
             if (beforeGawainHandoff()) return npcs;
@@ -90,6 +92,11 @@ if (scenario) {
             action.type === 'clickComponent' || action.type === 'closeModal')) {
             record('action-while-frozen', { phase: hold.phase, action: action.type, before: auditFrame(state) });
             throw new Error('A Lancelot action started from a held state frame.');
+        }
+        if (firstTalk && action.type === 'talkToNpc' && state?.nearbyNpcs.some(npc => npc.id === 239 && npc.index === action.npcIndex)) {
+            firstTalk = false;
+            record('talk-acknowledged-without-dialogue', { npcId: 239, npcIndex: action.npcIndex, before: auditFrame(state) });
+            return { success: true, message: 'Fixture acknowledged the first Talk-to without opening dialogue' };
         }
         if ((scenario === 'N01' || scenario === 'N02') && action.type === 'interactLoc' &&
             action.locId === 1725 && action.x === 2750 && action.z === 3510 && state?.player?.level === 0 && firstClimb) {

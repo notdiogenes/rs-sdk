@@ -2543,7 +2543,7 @@ def verify_gawain(events, initial, live, fault, *, entry_journal=None):
     return proof
 
 
-def verify_lancelot(events, initial, live, fault, *, entry_journal=None):
+def verify_lancelot(events, initial, live, fault, *, entry_journal=None, miss_first_talk=False):
     def named(name):
         return [event for event in events if event["name"] == name]
 
@@ -2564,24 +2564,44 @@ def verify_lancelot(events, initial, live, fault, *, entry_journal=None):
             "impenetrable fortress south of here" in journals[0]["tail"] and "enter with a delivery by sea" in journals[1]["tail"],
             "The controller did not verify the stage 2 and stage 3 journal text")
     talks = named("talkToNpc")
-    require(len(talks) == 1 and talks[0]["target"]["id"] == 239 and talks[0]["outcome"] == "dispatched" and
-            audit_tile(talks[0]["before"]) in LANCELOT_APPROACHES, "Expected one Talk-to on Sir Lancelot from a mapped upstairs approach")
+    openings = named("merlins-crystal-lancelot-talk")
+    require(talks and len(openings) == len(talks) + int(miss_first_talk) and
+            all(event["target"]["id"] == 239 and event["outcome"] == "dispatched" and
+                audit_tile(event["before"]) in LANCELOT_APPROACHES for event in talks),
+            "Lancelot must receive Talk-to only from mapped upstairs approaches")
+    real_openings = openings[int(miss_first_talk):]
+    require(all(sent["before"]["tick"] == opened["state"]["tick"] and sent["parameters"]["npcIndex"] == opened["npcIndex"] and
+                opened["npcId"] == 239 for sent, opened in zip(talks, real_openings)),
+            "The recorded Lancelot opening attempts must match their dispatches")
+    timeouts = []
+    for opening, next_opening in zip(openings, openings[1:]):
+        between = events[events.index(opening) + 1:events.index(next_opening)]
+        retry = next((event for event in between if event["name"] == "merlins-crystal-lancelot-retry" and
+                      event["message"] == "Error: waitForCondition timed out" and
+                      event["state"]["dialog"] is False and event["state"]["modal"] == -1 and
+                      event["state"]["tick"] > opening["state"]["tick"]), None)
+        require(retry is not None and not any(event["name"] == "clickDialogOption" for event in between),
+                "Lancelot was contacted again without an observed timeout and closed dialogue")
+        timeouts.append(retry)
+    talk = talks[-1]
     choices = [event for event in named("clickDialogOption") if event["outcome"] == "dispatched"]
     proceed = "Click here to continue"
     require([event["option"] for event in choices] == [proceed, LANCELOT_INQUIRY] + [proceed] * 5 and
-            (entry_journal is not None or events.index(journals[0]) < events.index(talks[0])) and
-            events.index(talks[0]) < events.index(choices[0]) < events.index(choices[-1]) <
+            (entry_journal is not None or events.index(journals[0]) < events.index(openings[0])) and
+            events.index(talk) < events.index(choices[0]) < events.index(choices[-1]) <
             events.index(journals[1]) < events.index(marks[0]), "The inquiry or delivery briefing did not finish in order")
     pages = named("merlins-crystal-lancelot-page")
     require(len(pages) == 7 + (2 if fault == "A01" else 1 if fault == "D01" else 0) and
             "deliveries by boat from Catherby" in pages[-1]["page"], "The controller did not finish the Catherby delivery page")
-    proof = {"talk": talks[0], "choices": choices, "attempts": pages, "journalReads": journals, "handoffTick": marks[0]["tick"]}
+    proof = {"talk": talk, "choices": choices, "attempts": pages, "journalReads": journals, "handoffTick": marks[0]["tick"]}
+    if timeouts:
+        proof.update(talkAttempts=openings, talkRetries=timeouts)
     climbs = [event for event in named("interactLoc") if event["parameters"]["locId"] == 1725 and event["outcome"] == "dispatched"]
     if initial["player"]["level"] == 0:
         require(len(climbs) == 1 and climbs[0]["parameters"]["optionIndex"] == 1 and
                 (climbs[0]["parameters"]["x"], climbs[0]["parameters"]["z"]) == LANCELOT_STAIRS[:2],
                 "The ground-floor account did not dispatch one climb via the mapped staircase")
-        landing = next((event["before"] for event in events[events.index(climbs[0]) + 1:events.index(talks[0])]
+        landing = next((event["before"] for event in events[events.index(climbs[0]) + 1:events.index(openings[0])]
                         if event.get("before") and event["before"].get("player") and audit_tile(event["before"]) == LANCELOT_LANDING), None)
         require(landing is not None, "The climb did not produce the mapped upstairs landing before Talk-to")
         proof.update({"climb": climbs[0], "landing": landing})
@@ -2589,7 +2609,8 @@ def verify_lancelot(events, initial, live, fault, *, entry_journal=None):
         require(not climbs, "An upstairs fixture used the ground-floor staircase")
     if fault in LANCELOT_STIMULI:
         stimuli = named("merlins-crystal-lancelot-stimulus")
-        require([event["effect"] for event in stimuli] == LANCELOT_STIMULI[fault] and
+        effects = ["talk-acknowledged-without-dialogue"] if miss_first_talk else LANCELOT_STIMULI[fault]
+        require([event["effect"] for event in stimuli] == effects and
                 all(event["scenario"] == fault for event in stimuli), f"Missing or unexpected {fault} Lancelot stimulus")
         proof["stimuli"] = stimuli
         if fault in ("N01", "N02"):
@@ -2597,8 +2618,15 @@ def verify_lancelot(events, initial, live, fault, *, entry_journal=None):
                     stimuli[0]["before"]["player"]["plane"] == 0 and
                     stimuli[0]["before"]["tick"] < climbs[0]["before"]["tick"] < proof["landing"]["tick"],
                     "The staircase stimulus did not precede the verified climb and landing")
-        if fault == "T01":
-            require(stimuli[0]["npcIndex"] == stimuli[1]["npcIndex"] == talks[0]["parameters"]["npcIndex"] and
+        if miss_first_talk:
+            missed = stimuli[0]
+            require(timeouts and openings[0]["npcId"] == 239 and openings[0]["success"] and
+                    missed["npcIndex"] == openings[0]["npcIndex"] == talk["parameters"]["npcIndex"] and
+                    missed["before"]["tick"] == openings[0]["state"]["tick"] and
+                    audit_tile(missed["before"]) in LANCELOT_APPROACHES,
+                    "The first Talk-to must time out before one completed Lancelot briefing")
+        elif fault == "T01":
+            require(stimuli[0]["npcIndex"] == stimuli[1]["npcIndex"] == talk["parameters"]["npcIndex"] and
                     stimuli[0]["before"]["tick"] < stimuli[1]["before"]["tick"], "The controller did not reacquire Sir Lancelot")
         if fault == "D01":
             require(stimuli[0]["phase"] == "first-lancelot-inquiry" and stimuli[0]["heldFrames"] > 0 and
@@ -2694,6 +2722,7 @@ def exercise(game, case, initial):
     gawain_fault = fault["id"] if (gawain or court_pair) and "gawain" in faulted_steps else None
     lancelot = case["steps"] == ["lancelot"]
     lancelot_fault = fault["id"] if (lancelot or gawain_lancelot_pair) and "lancelot" in faulted_steps else None
+    miss_first_lancelot_talk = lancelot_fault == "T01" and case["fixture"].get("missFirstLancelotTalk", False)
     scenario = "decline" if case["id"] == "declined-morgan-retry" else fight_fault
     if fault and not (empty_bank or preparation_fault or bat_fault or wax_fault or trade_fault or light_fault
                       or outbound_fault or landing_fault or mordred_fault or fight_fault or exit_fault
@@ -2876,6 +2905,8 @@ def exercise(game, case, initial):
     if lancelot_fault in LANCELOT_STIMULI:
         preload.append(PROJECT / "lancelot-faults.ts")
         env["RS_MERLINS_LANCELOT_FAULT"] = lancelot_fault
+        if miss_first_lancelot_talk:
+            env["RS_MERLINS_LANCELOT_MISS_FIRST_TALK"] = "1"
     prior = None
     if preparation_fault in ("H01", "H02"):
         prior = start_preparation_prior_task(game, preparation_fault, initial)
@@ -3098,7 +3129,8 @@ def exercise(game, case, initial):
         else:
             gawain_proof = verify_gawain(first_audit, initial, carried, gawain_fault)
             lancelot_proof = verify_lancelot(second_audit, carried, live, lancelot_fault,
-                                             entry_journal=gawain_proof["journalReads"][-1])
+                                             entry_journal=gawain_proof["journalReads"][-1],
+                                             miss_first_talk=miss_first_lancelot_talk)
             result.update(gawainState=carried, gawainInquiry=gawain_proof, lancelotBriefing=lancelot_proof)
             proofs = {"gawain": gawain_proof, "lancelot": lancelot_proof}
         require(recorded[0]["tick"] < recorded[1]["tick"] and audit_tile(recorded[1]["evidence"]["state"]) == tile(live),
@@ -3107,7 +3139,7 @@ def exercise(game, case, initial):
         if fault:
             result["faults"] = {fault["id"]: proofs if dual_court_fault else proofs[fault_at]}
     if lancelot:
-        proof = verify_lancelot(audit, initial, live, lancelot_fault)
+        proof = verify_lancelot(audit, initial, live, lancelot_fault, miss_first_talk=miss_first_lancelot_talk)
         result["lancelotBriefing"] = proof
         result["restartWorldAtCheckpoint"] = True
         if lancelot_fault:
