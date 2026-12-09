@@ -424,11 +424,25 @@ async function reachBatGround(ctx: QuestContext) {
     throw new Error("Could not reach either Giant bat approach near the Keep.");
 }
 
+async function finishBatCollection({ bot, sdk }: QuestContext) {
+    const before = await sdk.waitForTicks(1);
+    const readyToContinue = (state: BotWorldState) => carriedBones(state) &&
+        !state.dialog.isOpen && !state.dialog.isWaiting && state.modalInterface === -1;
+    if (readyToContinue(before)) return before;
+
+    await bot.dismissBlockingUI();
+    const ready = await sdk.waitForCondition(readyToContinue, 5_000);
+    auditEvent('milestone', 'merlins-crystal-bat-ui-cleared', {
+        text: before.dialog.text, before: auditFrame(before), after: auditFrame(ready),
+    });
+    return ready;
+}
+
 export async function collectMerlinsBatBones(ctx: QuestContext) {
     const { sdk, bot } = ctx;
     questPhase('merlins-crystal-collect-bat-bones', 'Collecting bat bones near the Keep');
     const initial = await sdk.waitForTicks(1);
-    if (carriedBones(initial)) return initial;
+    if (carriedBones(initial)) return finishBatCollection(ctx);
     if (initial.inventory.length >= 28) {
         await prepareQuestStep(ctx, {
             bank, keep: keepForBones, slots: 1,
@@ -448,7 +462,7 @@ export async function collectMerlinsBatBones(ctx: QuestContext) {
         if (!ready.player || ready.player.isDead || ready.player.lifeId !== initial.player?.lifeId) {
             throw new Error('Player life changed while collecting bat bones.');
         }
-        if (carriedBones(ready)) return ready;
+        if (carriedBones(ready)) return finishBatCollection(ctx);
         const drop = nearbyBones(ready);
         if (drop) {
             const picked = await bot.pickupItem(drop);
@@ -458,7 +472,7 @@ export async function collectMerlinsBatBones(ctx: QuestContext) {
                 itemId: drop.id, x: drop.x, z: drop.z, attempt, success: picked.success,
                 message: picked.message, acquired, state: auditFrame(fresh),
             });
-            if (acquired) return fresh;
+            if (acquired) return finishBatCollection(ctx);
             continue;
         }
         if (!weapon(ctx)) {
