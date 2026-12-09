@@ -2386,7 +2386,7 @@ def verify_reward(events, initial, live, case, fault):
     return proof
 
 
-def verify_start(events, initial, live, fault):
+def verify_start(events, initial, live, fault, *, paired=False):
     def named(name):
         return [event for event in events if event["name"] == name]
 
@@ -2423,8 +2423,21 @@ def verify_start(events, initial, live, fault):
                 all(event["scenario"] == fault for event in stimuli), f"Missing or unexpected {fault} acceptance stimulus")
         proof["stimuli"] = stimuli
         if fault in ("N01", "N02"):
-            require(audit_tile(stimuli[0]["before"]) == (2764, 3514, 0) and stimuli[0]["requestedTile"] == [2764, 3515] and
-                    stimuli[0]["before"]["tick"] < talks[0]["before"]["tick"], "The walk fixture did not exercise the direct court approach")
+            stimulus = stimuli[0]
+            before = stimulus["before"]
+            if paired:
+                court_travel = [event for event in named("quest-travel") if
+                                (event["destination"]["x"], event["destination"]["z"], event["destination"]["level"]) in START_APPROACHES]
+                require(court_travel and court_travel[0]["before"]["tick"] <= before["tick"] <=
+                        court_travel[0]["after"]["tick"] and events.index(stimulus) < events.index(court_travel[0]) and
+                        not any(event["name"] == "walkTo" and event["kind"] == "action" for event in events[:events.index(stimulus)]),
+                        "The walk fixture did not intercept the first dispatch on the court trip")
+                proof["courtTravel"] = court_travel
+            else:
+                require(audit_tile(before) == (2764, 3514, 0) and stimulus["requestedTile"] == [2764, 3515],
+                        "The walk fixture did not exercise the direct court approach")
+            require(marks[0]["tick"] <= before["tick"] < talks[0]["before"]["tick"],
+                    "The walk stimulus did not happen between preparation and Arthur's dialogue")
             proof["walks"] = named("walkTo")
             proof["approachRetries"] = named("merlins-crystal-arthur-retry")
         if fault == "T01":
@@ -2595,7 +2608,8 @@ def exercise(game, case, initial):
     verify_entry(initial, config)
     fault = case["fixture"].get("fault")
     preparation = case["steps"] == ["prepare"]
-    preparation_fault = fault["id"] if preparation and fault and fault["at"] == "prepare" else None
+    prepare_start_pair = case["steps"] == ["prepare", "start"]
+    preparation_fault = fault["id"] if (preparation or prepare_start_pair) and fault and fault["at"] == "prepare" else None
     bat_bones = case["steps"] == ["collect-bat-bones"]
     bat_fault = fault["id"] if bat_bones and fault and fault["at"] == "collect-bat-bones" else None
     wax = case["steps"] == ["collect-wax"]
@@ -2638,7 +2652,7 @@ def exercise(game, case, initial):
     completed_rerun = case["steps"] == ["rerun-complete"]
     rerun_fault = fault["id"] if completed_rerun and fault and fault["at"] == "rerun-complete" else None
     acceptance = case["steps"] == ["start"]
-    acceptance_fault = fault["id"] if acceptance and fault and fault["at"] == "start" else None
+    acceptance_fault = fault["id"] if (acceptance or prepare_start_pair) and fault and fault["at"] == "start" else None
     gawain = case["steps"] == ["gawain"]
     gawain_fault = fault["id"] if gawain and fault and fault["at"] == "gawain" else None
     lancelot = case["steps"] == ["lancelot"]
@@ -2724,7 +2738,7 @@ def exercise(game, case, initial):
         require(start_vars.get(ARTHUR) == 7 and start_vars.get(GRAIL, 0) == 0 and
                 initial["questPoints"] == 6 and initial["questJournal"].get(GRAIL_JOURNAL) == "not-started",
                 "The rerun must start after the six-point reward and before Holy Grail")
-    if acceptance:
+    if acceptance or prepare_start_pair:
         start_vars = saved_vars(game.directory / "initial.sav")
         require(start_vars.get(ARTHUR, 0) == start_vars.get(COMPONENTS, 0) == start_vars.get(GRAIL, 0) == 0,
                 "Acceptance must start with an untouched journal and component flags")
@@ -2744,6 +2758,9 @@ def exercise(game, case, initial):
     if route:
         env["RS_MERLINS_BENCH_ROUTE"] = route
     preload = [PROJECT / "boundary.ts"]
+    if prepare_start_pair:
+        preload.append(PROJECT / "prepare-start-observation.ts")
+        env["RS_MERLINS_PREPARE_START"] = "1"
     if completed_rerun:
         preload.append(PROJECT / "completed-rerun.ts")
         if rerun_fault == "R02":
@@ -2874,10 +2891,22 @@ def exercise(game, case, initial):
 
     result = {"outcome": "pass", "checks": {f"handoff-{i}": h for i, h in enumerate(recorded, 1)},
               "handoffs": recorded}
-    if empty_bank and not preparation:
+    if empty_bank and not (preparation or prepare_start_pair):
         result["faults"] = {"I02": verify_empty_bank(audit)}
-    if preparation:
-        proof = verify_preparation_run(audit, initial, live, config, preparation_fault, prior)
+    if preparation or prepare_start_pair:
+        preparation_audit, prepared = audit, live
+        if prepare_start_pair:
+            snapshots = [event for event in audit if event["name"] == "merlins-crystal-pair-prepared"]
+            require(len(snapshots) == 1, "The pair did not record exactly one prepared state")
+            prepared = snapshots[0]
+            cut = audit.index(prepared) + 1
+            mark = audit[cut]
+            require(mark["name"] == "merlins-crystal-handoff" and mark["step"] == "prepare" and
+                    mark["tick"] == prepared["tick"] and mark["evidence"]["state"]["revision"] == prepared["revision"],
+                    "The prepared state does not match the first controller handoff")
+            preparation_audit = audit[:cut + 1]
+            result["preparedState"] = prepared
+        proof = verify_preparation_run(preparation_audit, initial, prepared, config, preparation_fault, prior)
         result["preparation"] = proof
         result["restartWorldAtCheckpoint"] = True
         if preparation_fault:
@@ -3005,8 +3034,12 @@ def exercise(game, case, initial):
         result["restartWorldAtCheckpoint"] = True
         if rerun_fault:
             result["faults"] = {rerun_fault: proof}
-    if acceptance:
-        proof = verify_start(audit, initial, live, acceptance_fault)
+    if acceptance or prepare_start_pair:
+        proof = (verify_start(audit[cut:], prepared, live, acceptance_fault, paired=True) if prepare_start_pair else
+                 verify_start(audit, initial, live, acceptance_fault))
+        require(not prepare_start_pair or recorded[0]["tick"] < recorded[1]["tick"] and
+                audit_tile(recorded[1]["evidence"]["state"]) == tile(live),
+                "The pair did not finish at the observed acceptance handoff")
         result["questAcceptance"] = proof
         result["restartWorldAtCheckpoint"] = True
         if acceptance_fault:
@@ -3249,6 +3282,8 @@ def verify_reload(game, case, live, reloaded):
         require(variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0),
                 "Acceptance changed the saved crate destination")
         checkpoint["grailStage"] = variables.get(GRAIL, 0)
+        if case["steps"] == ["prepare", "start"]:
+            checkpoint["preparedLoadout"] = verify_preparation(reloaded)
     if last == "gawain":
         require(tile(live) == tile(reloaded) and bits == config["varps"].get(str(COMPONENTS), 0) and
                 reloaded["modalInterface"] == -1 and not reloaded["dialog"]["isOpen"],
