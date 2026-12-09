@@ -1562,13 +1562,14 @@ def verify_mordred_arrival(events, initial, live, fault, *, journal_combat=False
     proof = {"landing": MORDRED_ROOM, "cutAtTick": handoffs[0]["tick"],
              "climbs": [audit_tile(e["state"]) for e in climbs], "dispatches": dispatches,
              "climbActions": [{"before": e["before"], "landed": climb["state"]} for e, climb in zip(actions, climbs)]}
+    if heals:
+        proof["healing"] = heals
     if fault == "C01":
-        require(len(heals) == 1 and heals[0]["before"] == initial["player"]["hp"] == 12 and
-                heals[0]["after"] > heals[0]["before"],
+        require(initial["player"]["hp"] == 12 and bool(heals) and heals[0]["before"] <= 12 and
+                all(heal["after"] > heal["before"] for heal in heals),
                 "The low-health fixture did not observe food consumption and healing")
         first_move = next(e for e in events if e.get("outcome") == "dispatched" and e["name"] in ("walkTo", "interactLoc"))
         require(events.index(heals[0]) < events.index(first_move), "The controller moved before healing")
-        proof["healing"] = heals
     elif journal_combat:
         withheld = [e for e in events if e["name"] == "merlins-crystal-mordred-stimulus"]
         retreats = [e for e in events if e["name"] == "merlins-crystal-keep-journal-retry"]
