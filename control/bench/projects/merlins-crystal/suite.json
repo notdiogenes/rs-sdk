@@ -3995,7 +3995,7 @@
           "scenarios": ["N01"], "checks": ["handoff-1", "handoff-2"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "n02-lancelot", "outcome": "pass",
-          "fixture": {"start": "lancelot", "fault": {"id": "N02", "at": "lancelot"}},
+          "fixture": {"start": "lancelot", "save": {"position": {"x": 2759, "z": 3515, "level": 0}}, "fault": {"id": "N02", "at": "lancelot"}},
           "scenarios": ["N02"], "checks": ["handoff-1", "handoff-2"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "t01-lancelot", "outcome": "pass",
