@@ -2741,6 +2741,7 @@ def pair_boundary(events, first_step):
         "board-outbound": "merlins-crystal-pair-boarded",
         "land-keep": "merlins-crystal-pair-landed-keep",
         "reach-mordred": "merlins-crystal-pair-reached-mordred",
+        "spare-mordred": "merlins-crystal-pair-spared-mordred",
     }[first_step]
     snapshots = [event for event in events if event["name"] == snapshot_name]
     require(len(snapshots) == 1, f"The pair did not capture exactly one live {first_step} state")
@@ -2767,8 +2768,10 @@ def exercise(game, case, initial):
     outbound_landing_pair = case["steps"] == ["board-outbound", "land-keep"]
     landing_mordred_pair = case["steps"] == ["land-keep", "reach-mordred"]
     mordred_fight_pair = case["steps"] == ["reach-mordred", "spare-mordred"]
-    dual_pair_fault = (court_pair or lancelot_outbound_pair or outbound_landing_pair or landing_mordred_pair or mordred_fight_pair) and \
-        fault_at == "--".join(case["steps"])
+    fight_exit_pair = case["steps"] == ["spare-mordred", "leave-keep-door"]
+    observed_pair = (prepare_start_pair or court_pair or lancelot_outbound_pair or outbound_landing_pair or
+                     landing_mordred_pair or mordred_fight_pair or fight_exit_pair)
+    dual_pair_fault = observed_pair and not prepare_start_pair and fault_at == "--".join(case["steps"])
     faulted_steps = case["steps"] if dual_pair_fault else (fault_at,)
     preparation_fault = fault["id"] if (preparation or prepare_start_pair) and fault and fault["at"] == "prepare" else None
     bat_bones = case["steps"] == ["collect-bat-bones"]
@@ -2789,9 +2792,9 @@ def exercise(game, case, initial):
     mordred_fault = fault["id"] if (mordred or landing_mordred_pair or mordred_fight_pair) and "reach-mordred" in faulted_steps else None
     journal_combat = mordred and case["fixture"].get("journalCombat", False)
     fight = case["steps"] == ["spare-mordred"]
-    fight_fault = fault["id"] if (fight or mordred_fight_pair) and "spare-mordred" in faulted_steps else None
+    fight_fault = fault["id"] if (fight or mordred_fight_pair or fight_exit_pair) and "spare-mordred" in faulted_steps else None
     keep_exit = case["steps"] == ["leave-keep-door"]
-    exit_fault = fault["id"] if keep_exit and fault and fault["at"] == "leave-keep-door" else None
+    exit_fault = fault["id"] if (keep_exit or fight_exit_pair) and "leave-keep-door" in faulted_steps else None
     return_boarding = case["steps"] == ["board-return"]
     return_fault = fault["id"] if return_boarding and fault and fault["at"] == "board-return" else None
     catherby = case["steps"] == ["land-catherby"]
@@ -2923,7 +2926,7 @@ def exercise(game, case, initial):
     if route:
         env["RS_MERLINS_BENCH_ROUTE"] = route
     preload = [PROJECT / "boundary.ts"]
-    if prepare_start_pair or court_pair or lancelot_outbound_pair or outbound_landing_pair or landing_mordred_pair or mordred_fight_pair:
+    if observed_pair:
         preload.append(PROJECT / "pair-observation.ts")
         env["RS_MERLINS_PAIR_HANDOFF"] = case["steps"][0]
     if completed_rerun:
@@ -3300,6 +3303,17 @@ def exercise(game, case, initial):
                       restartWorldAtCheckpoint=True)
         if fault:
             proofs = {"reach-mordred": arrival, "spare-mordred": fight_proof}
+            result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
+    if fight_exit_pair:
+        carried, first_audit, second_audit = pair_boundary(audit, "spare-mordred")
+        fight_proof = verify_mordred_fight(first_audit, initial, carried, scenario)
+        departure = verify_keep_exit(second_audit, carried, live, exit_fault)
+        require(fight_proof["cutAtTick"] < recorded[-1]["tick"],
+                "The outside handoff must follow Morgan's verified journal handoff")
+        result.update(morganState=carried, mordredFight=fight_proof, keepExit=departure,
+                      restartWorldAtCheckpoint=True)
+        if fault:
+            proofs = {"spare-mordred": fight_proof, "leave-keep-door": departure}
             result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
     if lancelot:
         proof = verify_lancelot(audit, initial, live, lancelot_fault, miss_first_talk=miss_first_lancelot_talk)
