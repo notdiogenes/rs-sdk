@@ -393,6 +393,7 @@ async function reachBatGround(ctx: QuestContext) {
     for (const approach of batApproaches) {
         const before = await sdk.waitForTicks(1);
         if (batApproaches.some(tile => atGroundTile(before, tile))) return;
+        let landed: BotWorldState;
         try {
             if (atGroundTile(before, approach, 14)) {
                 const ordered = await sdk.sendWalk(approach[0], approach[1]);
@@ -400,20 +401,25 @@ async function reachBatGround(ctx: QuestContext) {
             } else {
                 await travel(ctx, approach[0], approach[1], 0);
             }
-            const landed = await sdk.waitForCondition(state => atGroundTile(state, approach), 3_400,
+            // The Keep door can be fourteen tiles away, and combat can delay the walk.
+            landed = await sdk.waitForCondition(state => atGroundTile(state, approach), 8_000,
                 { expectedTimeout: true });
-            auditEvent('check', 'merlins-crystal-bat-approach', {
-                approach, before: auditFrame(before), landed: auditFrame(landed),
-            });
-            return;
         } catch (error) {
             throwIfExecutionAborted();
             const fresh = await sdk.waitForTicks(1);
             if (!fresh.player || fresh.player.isDead || fresh.player.lifeId !== before.player?.lifeId) throw error;
-            auditEvent('setback', 'merlins-crystal-bat-approach-retry', {
-                approach, reason: String(error), before: auditFrame(before), after: auditFrame(fresh),
-            });
+            if (!atGroundTile(fresh, approach)) {
+                auditEvent('setback', 'merlins-crystal-bat-approach-retry', {
+                    approach, reason: String(error), before: auditFrame(before), after: auditFrame(fresh),
+                });
+                continue;
+            }
+            landed = fresh;
         }
+        auditEvent('check', 'merlins-crystal-bat-approach', {
+            approach, before: auditFrame(before), landed: auditFrame(landed),
+        });
+        return;
     }
     throw new Error("Could not reach either Giant bat approach near the Keep.");
 }
