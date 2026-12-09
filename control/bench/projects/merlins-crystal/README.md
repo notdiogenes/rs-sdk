@@ -10,6 +10,8 @@ Open the **Stage report** link in a checkpoint’s issue row for its test result
 
 The controller implements preparation, the three Camelot conversations, boarding the outbound crate, landing at the Keep, reaching Sir Mordred's room, hearing Morgan's rescue instructions after the fight and leaving through the Keep's west door or returning by crate to Catherby and confirming the candle maker’s wax request. It also activates the Lady of the Lake’s Excalibur test and verifies her scene upstairs in Port Sarim, binds Thrantax in Camelot, frees Merlin from the crystal, and claims King Arthur’s reward. The fixture planner covers 24 checkpoints, 24 adjacent pairs and one end-to-end cohort. [Project workflow](../../../../docs/agents/script-project.md)
 
+Wax collection → Wax exchange passed 24/24 fresh local cases. Every account reloaded at journal stage 4 with one unlit black candle and the wax request cleared. [Pair report](stage-reports/collect-wax--trade-wax.md) · [Standalone qualifications](stage-reports/collect-wax--trade-wax-qualification.md)
+
 Black candle request → Wax collection passed 23/23 fresh local cases. Each account reloaded at journal stage 4 with an active wax request and one wax bucket. [Pair report](stage-reports/request-candle--collect-wax.md) · [Standalone qualifications](stage-reports/request-candle--collect-wax-qualification.md)
 
 Bat bones → Black candle request passed 23/23 fresh local cases. Each account reloaded with journal stage 4, one set of bones and an active wax request. [Pair report](stage-reports/collect-bat-bones--request-candle.md) · [Standalone qualifications](stage-reports/collect-bat-bones--request-candle-qualification.md)
