@@ -2993,7 +2993,7 @@ def exercise(game, case, initial):
     last = case["steps"][-1]
     terminal = last in FINAL_STEPS
     env = {} if terminal else {"RS_MERLINS_BENCH_BOUNDARY": last}
-    route = case["fixture"].get("route", "trade-wax" if trade else None)
+    route = case["fixture"].get("route", last if candle or trade else None)
     if route:
         env["RS_MERLINS_BENCH_ROUTE"] = route
     preload = [PROJECT / "boundary.ts"]
