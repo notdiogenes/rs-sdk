@@ -1915,7 +1915,7 @@ def verify_return_boarding(events, initial, live, fault):
     return proof
 
 
-def verify_catherby_landing(events, initial, live, seeded_destination, fault):
+def verify_catherby_landing(events, initial, live, seeded_destination, fault, *, paired=False, interrupted=False):
     handoffs = [e for e in events if e["name"] == "merlins-crystal-handoff"]
     require([e["step"] for e in handoffs] == ["land-catherby"], "Expected only the Catherby landing handoff")
     require(audit_tile(handoffs[0]["evidence"]["state"]) == tile(live) == CATHERBY_LANDING,
@@ -1923,7 +1923,8 @@ def verify_catherby_landing(events, initial, live, seeded_destination, fault):
     require(not live["dialog"]["isOpen"] and live["modalInterface"] == -1, "The crate dialogue remains open")
     require(not live["player"]["isDead"] and live["player"]["lifeId"] == initial["player"]["lifeId"],
             "The return voyage changed the player's life")
-    require(live["questPoints"] == initial["questPoints"], "The return voyage changed quest points")
+    require(live["questPoints"] == initial["questPoints"] and live["questJournal"] == initial["questJournal"],
+            "The return voyage changed the journal or quest points")
     for field in ("inventory", "equipment"):
         require(item_counts(live[field]) == item_counts(initial[field]), f"The return voyage changed {field}")
 
@@ -1933,11 +1934,14 @@ def verify_catherby_landing(events, initial, live, seeded_destination, fault):
     operations = [e for e in actions if e["name"] == "interactLoc"]
     locations = [(e["parameters"]["locId"], e["parameters"]["x"], e["parameters"]["z"],
                   e["parameters"]["optionIndex"], audit_tile(e["before"])) for e in operations]
-    boarded_again = seeded_destination == KEEP_DESTINATION
+    boarded_again = interrupted or (not paired and seeded_destination == KEEP_DESTINATION)
     ashore = tile(initial) == CATHERBY_LANDING
-    require(len(locations) == (0 if ashore else 2 if boarded_again else 1),
+    require(len(locations) == (2 if boarded_again else 0 if ashore or paired else 1),
             "Unexpected number of wall or crate dispatches")
-    if not ashore:
+    if paired:
+        require(tile(initial) == CRATE_INTERIOR and initial["dialog"]["isOpen"],
+                "The board-return handoff did not carry the active voyage")
+    if locations:
         require(locations[0] == (65, 2778, 9838, 1, CRATE_INTERIOR), "The exit used an unexpected wall")
     if boarded_again:
         require(locations[1] == (64, *RETURN_CRATE[:2], 2, KEEP_LANDING),
@@ -1964,13 +1968,20 @@ def verify_catherby_landing(events, initial, live, seeded_destination, fault):
                               e["option"] == "Click here to continue"])
         require(continue_count >= 16, "Reboarding did not traverse the return narration")
     else:
-        require(choices == ([] if ashore else list(allowed)), "The crate exit used an unexpected choice")
+        expected = [] if ashore else ["Click here to continue"] * 17 + list(allowed) if paired else list(allowed)
+        require(choices == expected, "The crate voyage or exit used an unexpected dialogue sequence")
         continue_count = choices.count("Click here to continue")
 
     proof = {"landing": CATHERBY_LANDING, "seededDestination": seeded_destination, "wallAndCrate": locations,
              "choices": choices, "voyageContinueCount": continue_count,
              "returned": [audit_tile(e["state"]) for e in returned],
              "reboarded": [audit_tile(e["state"]) for e in reboarded]}
+    if interrupted:
+        cuts = [e for e in events if e.get("effect") == "voyage-interrupted"]
+        require(len(cuts) == 1 and audit_tile(cuts[0]["before"]) == audit_tile(cuts[0]["after"]) == CRATE_INTERIOR and
+                cuts[0]["before"]["dialog"] and not cuts[0]["after"]["dialog"] and
+                events.index(cuts[0]) < events.index(operations[0]), "The live voyage was not closed before Climb-out")
+        proof["interruption"] = cuts[0]
     if fault == "Q01":
         require(events[-1] == handoffs[0], "The controller continued after observing the Catherby landing")
         proof["cutAtTick"] = handoffs[0]["tick"]
@@ -1981,13 +1992,14 @@ def verify_catherby_landing(events, initial, live, seeded_destination, fault):
             require(audit_tile(stimuli[0]["before"]) == CRATE_INTERIOR and
                     audit_tile(stimuli[0]["landed"]) == CATHERBY_LANDING, "The timed-out Continue did not land first")
         else:
-            require([e["phase"] for e in stimuli] == ["before-wall", "first-catherby-frame"] and
+            require([e["phase"] for e in stimuli] == ["before-voyage" if paired else "before-wall", "first-catherby-frame"] and
                     [audit_tile(e["state"]) for e in stimuli] == [CRATE_INTERIOR, CATHERBY_LANDING] and
                     all(e["toTick"] > e["fromTick"] and e["heldFrames"] > 0 for e in stimuli),
                     "The fixture did not hold both advancing state streams around the landing")
         proof["stimuli"] = stimuli
     elif fault:
-        stimuli = [e for e in events if e["name"] == "merlins-crystal-landing-stimulus" and e["scenario"] == fault]
+        stimuli = [e for e in events if e["name"] == "merlins-crystal-landing-stimulus" and e["scenario"] == fault
+                   and e["effect"] != "voyage-interrupted"]
         require([e["effect"] for e in stimuli] == LANDING_STIMULI[fault], f"Missing or unexpected {fault} stimulus")
         require(all(audit_tile(e["before"]) == CRATE_INTERIOR for e in stimuli), "The stimulus ran outside the crate")
         if fault == "D01":
@@ -2786,6 +2798,7 @@ def pair_boundary(events, first_step):
         "reach-mordred": "merlins-crystal-pair-reached-mordred",
         "spare-mordred": "merlins-crystal-pair-spared-mordred",
         "leave-keep-door": "merlins-crystal-pair-left-keep",
+        "board-return": "merlins-crystal-pair-boarded-return",
     }[first_step]
     snapshots = [event for event in events if event["name"] == snapshot_name]
     require(len(snapshots) == 1, f"The pair did not capture exactly one live {first_step} state")
@@ -2820,8 +2833,10 @@ def exercise(game, case, initial):
     mordred_fight_pair = case["steps"] == ["reach-mordred", "spare-mordred"]
     fight_exit_pair = case["steps"] == ["spare-mordred", "leave-keep-door"]
     fight_return_pair = case["steps"] == ["spare-mordred", "board-return"]
+    return_landing_pair = case["steps"] == ["board-return", "land-catherby"]
     observed_pair = (prepare_start_pair or court_pair or lancelot_outbound_pair or outbound_landing_pair or
-                     landing_mordred_pair or mordred_fight_pair or fight_exit_pair or fight_return_pair or exit_bat_pair)
+                     landing_mordred_pair or mordred_fight_pair or fight_exit_pair or fight_return_pair or exit_bat_pair
+                     or return_landing_pair)
     dual_pair_fault = observed_pair and not prepare_start_pair and fault_at == "--".join(case["steps"])
     faulted_steps = case["steps"] if dual_pair_fault else (fault_at,)
     preparation_fault = fault["id"] if (preparation or prepare_start_pair) and fault and fault["at"] == "prepare" else None
@@ -2846,9 +2861,10 @@ def exercise(game, case, initial):
     journal_combat = (mordred or keep_exit) and case["fixture"].get("journalCombat", False)
     exit_fault = fault["id"] if (keep_exit or fight_exit_pair or exit_bat_pair) and "leave-keep-door" in faulted_steps else None
     return_boarding = case["steps"] == ["board-return"]
-    return_fault = fault["id"] if (return_boarding or fight_return_pair) and "board-return" in faulted_steps else None
+    return_fault = fault["id"] if (return_boarding or fight_return_pair or return_landing_pair) and "board-return" in faulted_steps else None
     catherby = case["steps"] == ["land-catherby"]
-    catherby_fault = fault["id"] if catherby and fault and fault["at"] == "land-catherby" else None
+    catherby_fault = fault["id"] if (catherby or return_landing_pair) and "land-catherby" in faulted_steps else None
+    interrupt_return = return_landing_pair and case["fixture"].get("interruptReturnVoyage", False)
     candle = case["steps"] == ["request-candle"]
     candle_fault = fault["id"] if candle and fault and fault["at"] == "request-candle" else None
     excalibur = case["steps"] == ["request-excalibur"]
@@ -2910,7 +2926,7 @@ def exercise(game, case, initial):
         destination = saved_vars(game.directory / "initial.sav").get(CRATE_DESTINATION)
         require(destination == (CATHERBY_DESTINATION if landing_fault == "R01" else KEEP_DESTINATION),
                 "Unexpected crate destination in the initial save")
-    if return_boarding or catherby:
+    if return_boarding or catherby or return_landing_pair:
         seeded_destination = saved_vars(game.directory / "initial.sav").get(CRATE_DESTINATION)
         require(seeded_destination == config["varps"].get(str(CRATE_DESTINATION)), "Return start loaded the wrong destination")
     if candle:
@@ -3026,6 +3042,10 @@ def exercise(game, case, initial):
     elif catherby_fault in LANDING_STIMULI:
         preload.append(PROJECT / "landing-faults.ts")
         env["RS_MERLINS_LANDING_FAULT"] = catherby_fault
+    if interrupt_return:
+        if catherby_fault not in LANDING_STIMULI:
+            preload.append(PROJECT / "landing-faults.ts")
+        env["RS_MERLINS_INTERRUPT_RETURN_VOYAGE"] = "1"
     if candle_fault in CANDLE_STIMULI:
         preload.append(PROJECT / "candle-faults.ts")
         env["RS_MERLINS_CANDLE_FAULT"] = candle_fault
@@ -3389,6 +3409,18 @@ def exercise(game, case, initial):
         if fault:
             proofs = {"leave-keep-door": departure, "collect-bat-bones": collection}
             result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
+    if return_landing_pair:
+        carried, first_audit, second_audit = pair_boundary(audit, "board-return")
+        boarding = verify_return_boarding(first_audit, initial, carried, return_fault)
+        boarding["seededDestination"] = seeded_destination
+        landing_proof = verify_catherby_landing(second_audit, carried, live, KEEP_DESTINATION, catherby_fault,
+                                                 paired=True, interrupted=interrupt_return)
+        require(carried["tick"] < recorded[-1]["tick"], "Catherby landing must follow the live boarding handoff")
+        result.update(returnCrateState=carried, returnBoarding=boarding, catherbyLanding=landing_proof,
+                      restartWorldAtCheckpoint=True)
+        if fault:
+            proofs = {"board-return": boarding, "land-catherby": landing_proof}
+            result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
     if lancelot:
         proof = verify_lancelot(audit, initial, live, lancelot_fault, miss_first_talk=miss_first_lancelot_talk)
         result["lancelotBriefing"] = proof
@@ -3547,6 +3579,8 @@ def verify_reload(game, case, live, reloaded):
         checkpoint["crateDestination"] = KEEP_DESTINATION
     if last == "land-catherby":
         require(tile(live) == tile(reloaded) == CATHERBY_LANDING, "The Catherby landing was not preserved across reload")
+        require(not reloaded["dialog"]["isOpen"] and not reloaded["dialog"]["isWaiting"] and
+                reloaded["modalInterface"] == -1, "The voyage reloaded with an open interface")
         require(variables.get(CRATE_DESTINATION) == CATHERBY_DESTINATION, "The saved crate destination is not Catherby")
         require(bits == config["varps"].get(str(COMPONENTS), 0), "The voyage changed other quest component flags")
         checkpoint["crateDestination"] = CATHERBY_DESTINATION

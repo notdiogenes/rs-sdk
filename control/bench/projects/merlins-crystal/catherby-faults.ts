@@ -1,8 +1,10 @@
 import { BotSDK } from '../../../../sdk';
 import { auditEvent, auditFrame } from '../../../../sdk/audit-trace';
 import type { ActionResult, BotAction, BotWorldState } from '../../../../sdk/types';
+import { observedHandoff, pairHandoff } from './pair-observation';
 
 const scenario = process.env.RS_MERLINS_CATHERBY_FAULT;
+const paired = pairHandoff === 'board-return';
 
 function atTile(state: BotWorldState | null | undefined, x: number, z: number) {
     return state?.player?.level === 0 && state.player.worldX === x && state.player.worldZ === z;
@@ -72,9 +74,10 @@ if (scenario === 'R02') {
     const wait = BotSDK.prototype.waitForTicks;
     BotSDK.prototype.waitForTicks = function (ticks) {
         const state = this.getState();
-        if (!heldInside && state && atTile(state, 2778, 9839) && !state.dialog?.isOpen && state.modalInterface === -1) {
+        if (!heldInside && state && atTile(state, 2778, 9839) &&
+            (paired ? observedHandoff : !state.dialog?.isOpen && state.modalInterface === -1)) {
             heldInside = true;
-            hold('before-wall', state.tick);
+            hold(paired ? 'before-voyage' : 'before-wall', state.tick);
         }
         return wait.call(this, ticks);
     };

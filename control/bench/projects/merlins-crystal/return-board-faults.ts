@@ -13,8 +13,8 @@ function observe(effect: string, details: object) {
     auditEvent('check', `merlins-crystal-${route.name}-stimulus`, { scenario, effect, ...details });
 }
 
-function beforeLancelotHandoff() {
-    return !!outbound && pairHandoff === 'lancelot' && !observedHandoff;
+function outsideBoardingStep() {
+    return outbound ? pairHandoff === 'lancelot' && !observedHandoff : pairHandoff === 'board-return' && observedHandoff;
 }
 
 type SDKHooks = {
@@ -38,7 +38,7 @@ if (scenario) {
     if (scenario === 'R02') {
         const receive = hooks.handleMessage;
         hooks.handleMessage = function (data) {
-            if (beforeLancelotHandoff()) return receive.call(this, data);
+            if (outsideBoardingStep()) return receive.call(this, data);
             const message = JSON.parse(data) as { type: string; state?: BotWorldState };
             if (message.type === 'sdk_state' && message.state) {
                 const player = message.state.player;
@@ -63,7 +63,7 @@ if (scenario) {
 
         const wait = BotSDK.prototype.waitForTicks;
         BotSDK.prototype.waitForTicks = function (ticks) {
-            if (beforeLancelotHandoff()) return wait.call(this, ticks);
+            if (outsideBoardingStep()) return wait.call(this, ticks);
             const state = this.getState();
             const player = state?.player;
             if (!heldBefore && state && player?.level === 0 &&
@@ -76,7 +76,7 @@ if (scenario) {
     }
 
     hooks.sendAction = async function (action) {
-        if (beforeLancelotHandoff()) return send.call(this, action);
+        if (outsideBoardingStep()) return send.call(this, action);
         if (frozen && (action.type === 'walkTo' || action.type === 'interactLoc' || action.type === 'clickDialogOption')) {
             observe('action-while-frozen', { phase: frozen.phase, action: action.type });
             throw new Error('A boarding action was issued while the fixture was holding state.');

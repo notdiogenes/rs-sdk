@@ -5,7 +5,9 @@ import { observedHandoff, pairHandoff } from './pair-observation';
 
 const scenario = process.env.RS_MERLINS_LANDING_FAULT;
 const pairedVoyage = pairHandoff === 'board-outbound';
+const pairedReturn = pairHandoff === 'board-return';
 const interruptVoyage = process.env.RS_MERLINS_INTERRUPT_OUTBOUND_VOYAGE === '1';
+const interruptReturn = process.env.RS_MERLINS_INTERRUPT_RETURN_VOYAGE === '1';
 
 function insideCrate(state: BotWorldState | null | undefined) {
     const player = state?.player;
@@ -30,7 +32,7 @@ if (scenario === 'T01') {
     };
 }
 
-if (pairedVoyage && interruptVoyage) {
+if (pairedVoyage && interruptVoyage || pairedReturn && interruptReturn) {
     const wait = BotSDK.prototype.waitForTicks;
     let interrupted = false;
     BotSDK.prototype.waitForTicks = async function (ticks) {
@@ -38,7 +40,7 @@ if (pairedVoyage && interruptVoyage) {
         if (!interrupted && observedHandoff && insideCrate(state) && state?.dialog.isOpen) {
             interrupted = true;
             const closed = await this.sendCloseModal();
-            if (!closed.success) throw new Error('Could not interrupt the live outbound voyage.');
+            if (!closed.success) throw new Error('Could not interrupt the live crate voyage.');
             const after = await this.waitForCondition(next => insideCrate(next) && !next.dialog.isOpen && !next.dialog.isWaiting, 5_000);
             observe('voyage-interrupted', { before: auditFrame(state), after: auditFrame(after) });
         }
@@ -96,7 +98,7 @@ if (scenario && ['N01', 'N02', 'D01', 'A01', 'R01', 'R02'].includes(scenario) &&
     }
 
     hooks.sendAction = async function (action) {
-        if (pairedVoyage && !observedHandoff) return send.call(this, action);
+        if ((pairedVoyage || pairedReturn) && !observedHandoff) return send.call(this, action);
         if (frozen && (action.type === 'interactLoc' || action.type === 'clickDialogOption')) {
             observe('action-while-frozen', { phase: frozen.phase, action: action.type });
             throw new Error("A crate action was issued while the fixture was holding world state.");
