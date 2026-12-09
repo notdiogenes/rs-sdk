@@ -2799,6 +2799,7 @@ def pair_boundary(events, first_step):
         "leave-keep-door": "merlins-crystal-pair-left-keep",
         "board-return": "merlins-crystal-pair-boarded-return",
         "land-catherby": "merlins-crystal-pair-landed-catherby",
+        "collect-bat-bones": "merlins-crystal-pair-collected-bones",
     }[first_step]
     snapshots = [event for event in events if event["name"] == snapshot_name]
     require(len(snapshots) == 1, f"The pair did not capture exactly one live {first_step} state")
@@ -2835,14 +2836,15 @@ def exercise(game, case, initial):
     fight_return_pair = case["steps"] == ["spare-mordred", "board-return"]
     return_landing_pair = case["steps"] == ["board-return", "land-catherby"]
     catherby_bat_pair = case["steps"] == ["land-catherby", "collect-bat-bones"]
+    bat_candle_pair = case["steps"] == ["collect-bat-bones", "request-candle"]
     observed_pair = (prepare_start_pair or court_pair or lancelot_outbound_pair or outbound_landing_pair or
                      landing_mordred_pair or mordred_fight_pair or fight_exit_pair or fight_return_pair or exit_bat_pair
-                     or return_landing_pair or catherby_bat_pair)
+                     or return_landing_pair or catherby_bat_pair or bat_candle_pair)
     dual_pair_fault = observed_pair and not prepare_start_pair and fault_at == "--".join(case["steps"])
     faulted_steps = case["steps"] if dual_pair_fault else (fault_at,)
     preparation_fault = fault["id"] if (preparation or prepare_start_pair) and fault and fault["at"] == "prepare" else None
     bat_bones = case["steps"] == ["collect-bat-bones"]
-    bat_fault = fault["id"] if (bat_bones or exit_bat_pair or catherby_bat_pair) and "collect-bat-bones" in faulted_steps else None
+    bat_fault = fault["id"] if (bat_bones or exit_bat_pair or catherby_bat_pair or bat_candle_pair) and "collect-bat-bones" in faulted_steps else None
     wax = case["steps"] == ["collect-wax"]
     wax_fault = fault["id"] if wax and fault and fault["at"] == "collect-wax" else None
     trade = case["steps"] == ["trade-wax"]
@@ -2867,7 +2869,7 @@ def exercise(game, case, initial):
     catherby_fault = fault["id"] if (catherby or return_landing_pair or catherby_bat_pair) and "land-catherby" in faulted_steps else None
     interrupt_return = return_landing_pair and case["fixture"].get("interruptReturnVoyage", False)
     candle = case["steps"] == ["request-candle"]
-    candle_fault = fault["id"] if candle and fault and fault["at"] == "request-candle" else None
+    candle_fault = fault["id"] if (candle or bat_candle_pair) and "request-candle" in faulted_steps else None
     excalibur = case["steps"] == ["request-excalibur"]
     excalibur_fault = fault["id"] if excalibur and fault and fault["at"] == "request-excalibur" else None
     jeweller = case["steps"] == ["climb-jeweller"]
@@ -2932,7 +2934,7 @@ def exercise(game, case, initial):
         require(seeded_destination == config["varps"].get(str(CRATE_DESTINATION)), "Return start loaded the wrong destination")
     if catherby_bat_pair and bat_fault == "C01":
         require(config.get("currentHitpoints") == 12, "The low-health pair must seed 12 Hitpoints")
-    if candle:
+    if candle or bat_candle_pair:
         initial_bits = saved_vars(game.directory / "initial.sav").get(COMPONENTS, 0)
         require(initial_bits == config["varps"].get(str(COMPONENTS), 0), "Unexpected initial candle request bits")
     if excalibur:
@@ -3440,6 +3442,18 @@ def exercise(game, case, initial):
         if fault:
             proofs = {"land-catherby": landing_proof, "collect-bat-bones": collection}
             result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
+    if bat_candle_pair:
+        carried, first_audit, second_audit = pair_boundary(audit, "collect-bat-bones")
+        collection = verify_bat_bones(first_audit, initial, carried, bat_fault)
+        candle_request = verify_candle_request(second_audit, carried, live, initial_bits, candle_fault)
+        require(carried["tick"] < candle_request["talks"][0]["tick"] < recorded[-1]["tick"] and
+                collection["boneCount"] == item_counts(live["inventory"])[BAT_BONES] == 1,
+                "The candle request did not carry one set of bones from the collection handoff")
+        result.update(batBonesState=carried, batBones=collection, candleRequest=candle_request,
+                      restartWorldAtCheckpoint=True)
+        if fault:
+            proofs = {"collect-bat-bones": collection, "request-candle": candle_request}
+            result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
     if lancelot:
         proof = verify_lancelot(audit, initial, live, lancelot_fault, miss_first_talk=miss_first_lancelot_talk)
         result["lancelotBriefing"] = proof
@@ -3611,6 +3625,12 @@ def verify_reload(game, case, live, reloaded):
                 "The candle request changed other component bits")
         require(variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0),
                 "The candle request changed the saved crate destination")
+        if "collect-bat-bones" in case["steps"]:
+            bones = item_counts(reloaded["inventory"])[BAT_BONES]
+            require(stage == 4 and bones == 1 and not reloaded["dialog"]["isOpen"] and
+                    not reloaded["dialog"]["isWaiting"] and reloaded["modalInterface"] == -1,
+                    "The candle shop checkpoint did not reload with the collected bones and closed dialogue")
+            checkpoint.update(batBones=bones, waxRequestActive=bool(bits & WAX_REQUEST_MASK))
     if last == "request-excalibur":
         entry = config["varps"].get(str(COMPONENTS), 0)
         expected = entry if case["outcome"] == "block" else (entry & ~EXCALIBUR_PROGRESS_MASK) | EXCALIBUR_STARTED
