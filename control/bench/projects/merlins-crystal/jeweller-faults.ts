@@ -1,9 +1,11 @@
 import { BotSDK } from '../../../../sdk';
 import { auditEvent, auditFrame } from '../../../../sdk/audit-trace';
 import type { ActionResult, BotAction, BotWorldState } from '../../../../sdk/types';
+import { observedHandoff, pairHandoff } from './pair-observation';
 
 const scenario = process.env.RS_MERLINS_JEWELLER_FAULT;
 const continueOption = /^click here to continue$/i;
+const arrivingFromLake = pairHandoff === 'request-excalibur';
 
 function atTile(state: BotWorldState | null | undefined, x: number, z: number, plane: number) {
     return state?.player?.level === plane && state.player.worldX === x && state.player.worldZ === z;
@@ -18,7 +20,8 @@ if (scenario === 'T01') {
     let hidden = false;
     BotSDK.prototype.scanNearbyLocs = async function (radius) {
         const locs = await scan.call(this, radius);
-        if (!hidden && locs.some(loc => loc.id === 60 && loc.level === 0 && loc.x === 3013 && loc.z === 3244)) {
+        if (!hidden && atTile(this.getState(), 3014, 3244, 0) &&
+            locs.some(loc => loc.id === 60 && loc.level === 0 && loc.x === 3013 && loc.z === 3244)) {
             hidden = true;
             observe('ladder-hidden', { state: auditFrame(this.getState()), ladder: [60, 3013, 3244, 0] });
             return locs.filter(loc => !(loc.id === 60 && loc.level === 0 && loc.x === 3013 && loc.z === 3244));
@@ -51,7 +54,11 @@ if (scenario) {
             const message = JSON.parse(data) as { type: string; state?: BotWorldState };
             const state = message.state;
             if (message.type === 'sdk_state' && state) {
-                if (!heldUpstairs && atTile(state, 3013, 3245, 1)) {
+                if (arrivingFromLake && observedHandoff && !heldGround && atTile(state, 3014, 3244, 0) &&
+                    state.modalInterface === -1 && !state.dialog.isOpen) {
+                    heldGround = true;
+                    hold('before-ladder', this.getState()?.tick ?? state.tick);
+                } else if (!heldUpstairs && atTile(state, 3013, 3245, 1)) {
                     heldUpstairs = true;
                     hold('first-upstairs-frame', this.getState()?.tick ?? state.tick);
                 }
@@ -70,7 +77,8 @@ if (scenario) {
         const wait = BotSDK.prototype.waitForTicks;
         BotSDK.prototype.waitForTicks = function (ticks) {
             const state = this.getState();
-            if (!heldGround && state && atTile(state, 3014, 3244, 0) && state.modalInterface === -1 && !state.dialog.isOpen) {
+            if (!arrivingFromLake && !heldGround && state && atTile(state, 3014, 3244, 0) &&
+                state.modalInterface === -1 && !state.dialog.isOpen) {
                 heldGround = true;
                 hold('before-ladder', state.tick);
             }

@@ -94,6 +94,7 @@ const alternateBreadApproach = [3017, 3247] as const;
 const jewellerDoorInside = [3015, 3246] as const;
 const beggarId = 252;
 const acceptBreadOffer = /^(?:yes certainly\.|yes, here you go\.)$/i;
+const declineBreadOffer = /^no i don't have any bread with me\.$/i;
 const breadRequestText = /family and i are starving|spare me a simple loaf of bread|have you got any bread for me yet|yes, certainly\.|yes, here you go\./i;
 const breadRewardText = /the beggar has turned into the lady of the lake|you have passed my test|here is excalibur, guard it well/i;
 const crystal = { id: 62, tile: [2767, 3493] as const, plane: 2 };
@@ -1030,6 +1031,7 @@ async function climbJeweller(ctx: QuestContext) {
     const { sdk } = ctx;
     questPhase('merlins-crystal-climb-jeweller', "Climbing the Port Sarim jeweller's ladder");
     let state = await sdk.waitForTicks(1);
+    if (!insideJeweller(state)) state = await enterJewellerForLadder(ctx);
     if (insideJeweller(state, 1) && (!atTile(state, jewellerLanding, 1) || !upstairsLady(state))) {
         state = await crossJewellerLadder(ctx, 'down');
         auditEvent('check', 'merlins-crystal-jeweller-resumed-from-ground', { state: auditState(state) });
@@ -1418,6 +1420,25 @@ async function approachBreadDoor(ctx: QuestContext) {
                 before: auditState(before), after: auditState(sdk.getState()!) });
         }
     }
+}
+
+async function enterJewellerForLadder(ctx: QuestContext) {
+    const { sdk } = ctx;
+    await approachBreadDoor(ctx);
+    const before = await sdk.waitForTicks(1);
+    const door = await toolkitLoc(ctx, ...jewellerDoor.tile, [jewellerDoor.id]);
+    const opened = await sdk.sendInteractLoc(door.x, door.z, door.id, 1);
+    if (!opened.success && opened.reason !== 'timeout') throw new Error(opened.message);
+    const settledInside = (state: BotWorldState) => insideJeweller(state, 0) && !state.dialog.isOpen &&
+        !state.dialog.isWaiting && state.modalInterface === -1;
+    const observed = await sdk.waitForCondition(state => settledInside(state) ||
+        !!breadPage(state), 5_000, { expectedTimeout: true });
+    if (!settledInside(observed)) await continueDialog(ctx, [declineBreadOffer], 8);
+    const inside = await sdk.waitForCondition(settledInside, 5_000, { expectedTimeout: true });
+    auditEvent('check', 'merlins-crystal-jeweller-entered', {
+        doorId: door.id, before: auditState(before), state: auditState(inside),
+    });
+    return inside;
 }
 
 async function giveBreadForExcalibur(ctx: QuestContext) {
@@ -1900,13 +1921,13 @@ const run = await runScript(async ctx => {
     let exchangeWax = current === 4 && (route === 'trade-wax' || !route && !lightCandle && !giveBread &&
         candleTradeCount(position, waxBucketId) > 0 && !nearMerlinsBeehives(position));
     if (current === 4 && !exchangeWax && !lightCandle && !giveBread && !readAltar) {
+        if (route === 'request-excalibur' || (route === 'climb-jeweller' || !route) && nearLadyLake(position, 12)) {
+            if (!await requestExcaliburStage(ctx)) return;
+            giveBread = !route;
+        }
         if (route === 'climb-jeweller' || !route && insideJeweller(position)) {
             const upstairs = await climbJeweller(ctx);
             handoff(upstairs, 'climb-jeweller', current, { ladderId: jewellerTransitions.up.id, npcId: ladyId });
-            giveBread = !route;
-        }
-        if (route === 'request-excalibur' || !route && nearLadyLake(position, 12)) {
-            if (!await requestExcaliburStage(ctx)) return;
             giveBread = !route;
         }
         const alternateRoute = route !== 'leave-keep-door';
