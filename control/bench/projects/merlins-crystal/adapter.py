@@ -1221,7 +1221,7 @@ def verify_completed_rerun(events, initial, live, fault):
             "journalReadyTick": ready[0]["after"]["tick"], "cutAtTick": cut["tick"], "stimuli": stimuli}
 
 
-def verify_bat_bones(events, initial, live, fault):
+def verify_bat_bones(events, initial, live, fault, *, from_keep_exit=False):
     handoffs = [e for e in events if e["name"] == "merlins-crystal-handoff"]
     require([e["step"] for e in handoffs] == ["collect-bat-bones"] and events[-1] == handoffs[0],
             "Expected the controller to stop at the bat-bones handoff")
@@ -1303,7 +1303,8 @@ def verify_bat_bones(events, initial, live, fault):
         loadout = next(e for e in events if e["name"] == "quest-combat-loadout" and e["boss"] == "Giant bat")
         starting_hp = initial["player"]["hp"]
         first_attack = attacks[0]["before"]
-        require(starting_hp == 12 and healing and
+        starts_low = 0 < starting_hp <= loadout["reserve"] if from_keep_exit else starting_hp == 12
+        require(starts_low and healing and
                 healing[0]["before"]["player"]["hp"] <= starting_hp < healing[0]["after"]["player"]["hp"] and
                 healing[0]["after"]["tick"] <= first_attack["tick"] and
                 first_attack["player"]["hp"] > max(starting_hp, loadout["reserve"]),
@@ -2780,6 +2781,7 @@ def pair_boundary(events, first_step):
         "land-keep": "merlins-crystal-pair-landed-keep",
         "reach-mordred": "merlins-crystal-pair-reached-mordred",
         "spare-mordred": "merlins-crystal-pair-spared-mordred",
+        "leave-keep-door": "merlins-crystal-pair-left-keep",
     }[first_step]
     snapshots = [event for event in events if event["name"] == snapshot_name]
     require(len(snapshots) == 1, f"The pair did not capture exactly one live {first_step} state")
@@ -2795,9 +2797,10 @@ def pair_boundary(events, first_step):
 def exercise(game, case, initial):
     config = seed_config(case)
     keep_exit = case["steps"] == ["leave-keep-door"]
+    exit_bat_pair = case["steps"] == ["leave-keep-door", "collect-bat-bones"]
     x, z, plane = tile(initial)
     # Ordinary lower-floor exits can already be under attack when the client attaches.
-    lower_exit = keep_exit and plane < 2 and 2764 <= x <= 2775 and 3396 <= z <= 3407
+    lower_exit = (keep_exit or exit_bat_pair) and plane < 2 and 2764 <= x <= 2775 and 3396 <= z <= 3407
     login_hits = verify_entry(initial, config,
                               allow_knight_login=lower_exit and "currentHitpoints" not in config)
     fault = case["fixture"].get("fault")
@@ -2814,12 +2817,12 @@ def exercise(game, case, initial):
     fight_exit_pair = case["steps"] == ["spare-mordred", "leave-keep-door"]
     fight_return_pair = case["steps"] == ["spare-mordred", "board-return"]
     observed_pair = (prepare_start_pair or court_pair or lancelot_outbound_pair or outbound_landing_pair or
-                     landing_mordred_pair or mordred_fight_pair or fight_exit_pair or fight_return_pair)
+                     landing_mordred_pair or mordred_fight_pair or fight_exit_pair or fight_return_pair or exit_bat_pair)
     dual_pair_fault = observed_pair and not prepare_start_pair and fault_at == "--".join(case["steps"])
     faulted_steps = case["steps"] if dual_pair_fault else (fault_at,)
     preparation_fault = fault["id"] if (preparation or prepare_start_pair) and fault and fault["at"] == "prepare" else None
     bat_bones = case["steps"] == ["collect-bat-bones"]
-    bat_fault = fault["id"] if bat_bones and fault and fault["at"] == "collect-bat-bones" else None
+    bat_fault = fault["id"] if (bat_bones or exit_bat_pair) and "collect-bat-bones" in faulted_steps else None
     wax = case["steps"] == ["collect-wax"]
     wax_fault = fault["id"] if wax and fault and fault["at"] == "collect-wax" else None
     trade = case["steps"] == ["trade-wax"]
@@ -2837,7 +2840,7 @@ def exercise(game, case, initial):
     fight = case["steps"] == ["spare-mordred"]
     fight_fault = fault["id"] if (fight or mordred_fight_pair or fight_exit_pair or fight_return_pair) and "spare-mordred" in faulted_steps else None
     journal_combat = (mordred or keep_exit) and case["fixture"].get("journalCombat", False)
-    exit_fault = fault["id"] if (keep_exit or fight_exit_pair) and "leave-keep-door" in faulted_steps else None
+    exit_fault = fault["id"] if (keep_exit or fight_exit_pair or exit_bat_pair) and "leave-keep-door" in faulted_steps else None
     return_boarding = case["steps"] == ["board-return"]
     return_fault = fault["id"] if (return_boarding or fight_return_pair) and "board-return" in faulted_steps else None
     catherby = case["steps"] == ["land-catherby"]
@@ -3370,6 +3373,17 @@ def exercise(game, case, initial):
         result["keepExit" if fight_exit_pair else "returnBoarding"] = departure
         if fault:
             proofs = {"spare-mordred": fight_proof, last: departure}
+            result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
+    if exit_bat_pair:
+        carried, first_audit, second_audit = pair_boundary(audit, "leave-keep-door")
+        departure = verify_keep_exit(first_audit, initial, carried, exit_fault)
+        collection = verify_bat_bones(second_audit, carried, live, bat_fault, from_keep_exit=True)
+        require(carried["tick"] <= collection["cutAtTick"], "The collection handoff preceded the verified exit")
+        if login_hits:
+            departure["verifiedLoginHits"] = login_hits
+        result.update(outsideKeepState=carried, keepExit=departure, batBones=collection, restartWorldAtCheckpoint=True)
+        if fault:
+            proofs = {"leave-keep-door": departure, "collect-bat-bones": collection}
             result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
     if lancelot:
         proof = verify_lancelot(audit, initial, live, lancelot_fault, miss_first_talk=miss_first_lancelot_talk)
