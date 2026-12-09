@@ -704,13 +704,16 @@ def verify_wax_trade(events, initial, live, case, fault, initial_bits, *, paired
                                   "bankDeposit", "bankWithdraw", "shopBuy") for e in actions),
             "The exchange used an unrelated NPC option, item, shop, or bank")
 
+    delayed_reminder = False
     if resumed:
         require(not (talks or clicks or talk_attempts or pages or retries) and tile(initial) == tile(live) and
                 not any(e["name"] == "walkTo" for e in actions), "A saved candle should resume without another trade")
     else:
         require(len(talks) == 1 and talks[0]["target"]["id"] == CANDLE_MAKER,
                 "Expected one real Talk-to dispatch to the candle maker")
-        require([e["success"] for e in talk_attempts] == ([False, True] if fault == "T01" else [True]) and
+        delayed_reminder = (fault == "R02" and len(talk_attempts) == 1 and not talk_attempts[0]["success"])
+        expected_talks = [False, True] if fault == "T01" else [not delayed_reminder]
+        require([e["success"] for e in talk_attempts] == expected_talks and
                 all(e["npcId"] == CANDLE_MAKER for e in talk_attempts), "Unexpected Talk-to attempts")
         trade_clicks = [e for e in clicks if events.index(e) > events.index(talks[0])]
         require(len(trade_clicks) == 3 and all(e.get("option") == "Click here to continue" for e in trade_clicks),
@@ -753,7 +756,7 @@ def verify_wax_trade(events, initial, live, case, fault, initial_bits, *, paired
                 len(clicks) == (0 if resumed else 3),
                 "The exchange used an unrelated location or dialogue")
 
-    expected_retries = {"T01": 1, "D01": 1, "A01": 2}
+    expected_retries = {"T01": 1, "D01": 1, "A01": 2, "R02": int(delayed_reminder)}
     require(len(retries) == expected_retries.get(fault, 0), "The exchange retried unexpectedly")
     if fault == "I01":
         free = {"two-free": 2, "one-free": 1, "full": 0}[case["values"]["pack"]]
@@ -782,10 +785,16 @@ def verify_wax_trade(events, initial, live, case, fault, initial_bits, *, paired
                 all(e["heldFrames"] > 0 and e["toTick"] > e["fromTick"] for e in stimuli) and
                 stimuli[0]["toTick"] <= clicks[0]["before"]["tick"] and stimuli[1]["toTick"] <= cut["tick"],
                 "The exchange did not wait for refreshed state at both cuts")
+        if delayed_reminder:
+            require(retries[0]["reason"] == "Error: Dialog did not open" and
+                    events.index(talks[0]) < events.index(talk_attempts[0]) < events.index(retries[0]) <
+                    events.index(stimuli[0]) < events.index(pages[0]),
+                    "The delayed reminder did not complete the original Talk-to after its local wait expired")
     return {"alreadyExchanged": resumed, "initialComponentBits": initial_bits, "waxBefore": before[WAX_BUCKET],
             "waxAfter": expected[WAX_BUCKET], "candlesBefore": before[UNLIT_BLACK_CANDLE],
             "candlesAfter": expected[UNLIT_BLACK_CANDLE], "cutAtTick": cut["tick"], "talks": talks,
-            "talkAttempts": talk_attempts, "clicks": clicks, "pages": pages, "retries": retries, "stimuli": stimuli,
+            "talkAttempts": talk_attempts, "delayedReminder": delayed_reminder, "clicks": clicks,
+            "pages": pages, "retries": retries, "stimuli": stimuli,
             "recovered": recovered, "pickups": pickups, "uses": uses, "locations": locations, "hiveDialogueClosures": closures,
             "startingFreeSlots": 28 - len(initial["inventory"]), "finalFreeSlots": 28 - len(live["inventory"])}
 
