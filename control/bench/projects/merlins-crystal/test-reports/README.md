@@ -6,17 +6,17 @@ Each report brings together the recorded runs for one test across checkpoints. T
 
 | Test | Passes in passing campaigns | Expected blocks | Earlier attempts and replays |
 | --- | --- | --- | --- |
-| [Clean controls](clean.md) | 132 | 3 | 142 |
-| [A01 · Accepted action, zero effect](A01.md) | 66 | 0 | 50 |
-| [C01 · Survival or partner disruption](C01.md) | 26 | 4 | 23 |
-| [D01 · Dialogue changes](D01.md) | 56 | 0 | 37 |
+| [Clean controls](clean.md) | 142 | 3 | 149 |
+| [A01 · Accepted action, zero effect](A01.md) | 70 | 0 | 52 |
+| [C01 · Survival or partner disruption](C01.md) | 28 | 4 | 24 |
+| [D01 · Dialogue changes](D01.md) | 60 | 0 | 39 |
 | [H01 · Task switch](H01.md) | 3 | 0 | 2 |
 | [H02 · Late prior-task work](H02.md) | 3 | 0 | 4 |
 | [I01 · Backpack boundary](I01.md) | 36 | 0 | 30 |
 | [I02 · Missing or exhausted supplies](I02.md) | 26 | 0 | 26 |
-| [N01 · Wrong side or plane](N01.md) | 56 | 0 | 44 |
-| [N02 · Movement with no progress](N02.md) | 56 | 0 | 45 |
-| [Q01 · Quest checkpoints and reward](Q01.md) | 64 | 0 | 38 |
-| [R01 · Effect happened, receipt delayed](R01.md) | 72 | 0 | 48 |
-| [R02 · Stale state or client restart](R02.md) | 68 | 0 | 46 |
-| [T01 · Target contention](T01.md) | 62 | 0 | 44 |
+| [N01 · Wrong side or plane](N01.md) | 60 | 0 | 46 |
+| [N02 · Movement with no progress](N02.md) | 60 | 0 | 47 |
+| [Q01 · Quest checkpoints and reward](Q01.md) | 68 | 0 | 40 |
+| [R01 · Effect happened, receipt delayed](R01.md) | 77 | 0 | 50 |
+| [R02 · Stale state or client restart](R02.md) | 73 | 0 | 48 |
+| [T01 · Target contention](T01.md) | 66 | 0 | 46 |
