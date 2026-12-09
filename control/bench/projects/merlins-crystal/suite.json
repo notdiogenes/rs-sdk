@@ -2007,8 +2007,8 @@
       "level": 0
     },
     "reach-mordred": {
-      "x": 2767,
-      "z": 3404,
+      "x": 2769,
+      "z": 3407,
       "level": 1
     },
     "spare-mordred": {
@@ -2518,7 +2518,7 @@
           "fixture": {"start": "reach-mordred", "save": {"position": {"x": 2769, "z": 3403, "level": 2}}},
           "scenarios": [], "checks": ["handoff-1"], "reloadChecks": ["saved-checkpoint"] },
         { "id": "n01-reach-mordred", "outcome": "pass",
-          "fixture": {"start": "reach-mordred", "save": {"position": {"x": 2767, "z": 3404, "level": 1}}, "fault": {"id": "N01", "at": "reach-mordred"}},
+          "fixture": {"start": "reach-mordred", "save": {"position": {"x": 2769, "z": 3407, "level": 1}}, "fault": {"id": "N01", "at": "reach-mordred"}},
           "scenarios": ["N01"], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "n02-reach-mordred", "outcome": "pass",
@@ -4276,7 +4276,7 @@
           "reloadChecks": ["saved-checkpoint"],
           "dimensions": {"approach": ["mapped", "alternate"]} },
         { "id": "n01-reach-mordred", "outcome": "pass",
-          "fixture": {"start": "reach-mordred", "save": {"position": {"x": 2767, "z": 3404, "level": 1}}, "fault": {"id": "N01", "at": "reach-mordred"}},
+          "fixture": {"start": "reach-mordred", "save": {"position": {"x": 2769, "z": 3407, "level": 1}}, "fault": {"id": "N01", "at": "reach-mordred"}},
           "scenarios": ["N01"], "checks": ["handoff-1", "handoff-2"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "n02-reach-mordred", "outcome": "pass",
