@@ -2088,8 +2088,9 @@ def verify_candle_request(events, initial, live, initial_bits, fault):
     return proof
 
 
-def verify_excalibur_request(events, initial, live, initial_bits, fault, ownership=None):
-    require(not live["dialog"]["isOpen"] and live["modalInterface"] == -1, "The Lady's dialogue remains open")
+def verify_excalibur_request(events, initial, live, initial_bits, fault, ownership=None, *, paired=False):
+    require(not live["dialog"]["isOpen"] and not live["dialog"]["isWaiting"] and live["modalInterface"] == -1,
+            "The Lady's dialogue remains open")
     require(not live["player"]["isDead"] and live["player"]["lifeId"] == initial["player"]["lifeId"],
             "The Excalibur request changed the player's life")
     require(live["questPoints"] == initial["questPoints"], "The Excalibur request changed quest points")
@@ -2104,6 +2105,9 @@ def verify_excalibur_request(events, initial, live, initial_bits, fault, ownersh
             talks[0].get("target", {}).get("id") == LADY_OF_THE_LAKE, "Unexpected talks at the lake")
     require(not any(e["name"] in ("useItemOnNpc", "pickupItem", "shopBuy", "bankDeposit", "bankWithdraw")
                     for e in actions), "Excalibur activation issued an unrelated item action")
+    if paired:
+        require(not any(e["name"] == "useItemOnItem" for e in actions),
+                "An inventory item was used during the lake request")
     handoffs = [e for e in events if e["name"] == "merlins-crystal-handoff"]
     clicks = [e for e in actions if e["name"] == "clickDialogOption"]
     choices = [e.get("option") for e in clicks]
@@ -2148,6 +2152,11 @@ def verify_excalibur_request(events, initial, live, initial_bits, fault, ownersh
                      events.index(stimuli[0]) < events.index(e) < events.index(talks[0])]
             require(audit_tile(stimuli[0]["before"]) == tile(initial) and walks and
                     proof["talk"]["tile"] != tile(initial), "The controller did not recover the lake approach")
+            if paired:
+                retries = [e for e in proof["retries"] if e["name"] == "merlins-crystal-lake-approach-retry"]
+                require(stimuli[0]["requestedTile"] == list(LAKE_TILE[:2]) and len(retries) == 1 and
+                        events.index(stimuli[0]) < events.index(retries[0]) < events.index(walks[0]),
+                        "The controller did not retry the failed approach from the candle handoff")
             proof["approach"] = [{"target": [e["parameters"]["x"], e["parameters"]["z"]],
                                   "beforeTile": audit_tile(e["before"])} for e in walks]
         if fault == "D01":
@@ -2821,6 +2830,7 @@ def pair_boundary(events, first_step):
         "request-candle": "merlins-crystal-pair-requested-candle",
         "collect-wax": "merlins-crystal-pair-collected-wax",
         "trade-wax": "merlins-crystal-pair-traded-wax",
+        "light-candle": "merlins-crystal-pair-lit-candle",
     }[first_step]
     snapshots = [event for event in events if event["name"] == snapshot_name]
     require(len(snapshots) == 1, f"The pair did not capture exactly one live {first_step} state")
@@ -2861,10 +2871,11 @@ def exercise(game, case, initial):
     candle_wax_pair = case["steps"] == ["request-candle", "collect-wax"]
     wax_trade_pair = case["steps"] == ["collect-wax", "trade-wax"]
     trade_light_pair = case["steps"] == ["trade-wax", "light-candle"]
+    light_excalibur_pair = case["steps"] == ["light-candle", "request-excalibur"]
     observed_pair = (prepare_start_pair or court_pair or lancelot_outbound_pair or outbound_landing_pair or
                      landing_mordred_pair or mordred_fight_pair or fight_exit_pair or fight_return_pair or exit_bat_pair
                      or return_landing_pair or catherby_bat_pair or bat_candle_pair or candle_wax_pair or wax_trade_pair
-                     or trade_light_pair)
+                     or trade_light_pair or light_excalibur_pair)
     dual_pair_fault = observed_pair and not prepare_start_pair and fault_at == "--".join(case["steps"])
     faulted_steps = case["steps"] if dual_pair_fault else (fault_at,)
     preparation_fault = fault["id"] if (preparation or prepare_start_pair) and fault and fault["at"] == "prepare" else None
@@ -2875,7 +2886,7 @@ def exercise(game, case, initial):
     trade = case["steps"] == ["trade-wax"]
     trade_fault = fault["id"] if (trade or wax_trade_pair or trade_light_pair) and "trade-wax" in faulted_steps else None
     lighting = case["steps"] == ["light-candle"]
-    light_fault = fault["id"] if (lighting or trade_light_pair) and "light-candle" in faulted_steps else None
+    light_fault = fault["id"] if (lighting or trade_light_pair or light_excalibur_pair) and "light-candle" in faulted_steps else None
     empty_bank = fault and fault["id"] == "I02" and fault["at"] == "prepare" and case["steps"][0] == "prepare"
     outbound = case["steps"] == ["board-outbound"]
     outbound_fault = fault["id"] if (outbound or lancelot_outbound_pair or outbound_landing_pair) and "board-outbound" in faulted_steps else None
@@ -2896,7 +2907,7 @@ def exercise(game, case, initial):
     candle = case["steps"] == ["request-candle"]
     candle_fault = fault["id"] if (candle or bat_candle_pair or candle_wax_pair) and "request-candle" in faulted_steps else None
     excalibur = case["steps"] == ["request-excalibur"]
-    excalibur_fault = fault["id"] if excalibur and fault and fault["at"] == "request-excalibur" else None
+    excalibur_fault = fault["id"] if (excalibur or light_excalibur_pair) and "request-excalibur" in faulted_steps else None
     jeweller = case["steps"] == ["climb-jeweller"]
     jeweller_fault = fault["id"] if jeweller and fault and fault["at"] == "climb-jeweller" else None
     bread_exchange = case["steps"] == ["give-bread"]
@@ -2940,7 +2951,7 @@ def exercise(game, case, initial):
         require(start_vars.get(ARTHUR) == 4 and trade_bits == config["varps"].get(str(COMPONENTS), 0) and
                 bool(trade_bits & WAX_REQUEST_MASK) == (not resumed_trade),
                 "The wax exchange started with the wrong saved journal or request")
-    if lighting:
+    if lighting or light_excalibur_pair:
         start_vars = saved_vars(game.directory / "initial.sav")
         light_bits = start_vars.get(COMPONENTS, 0)
         require(start_vars.get(ARTHUR) == 4 and light_bits == config["varps"].get(str(COMPONENTS), 0) and
@@ -2963,7 +2974,7 @@ def exercise(game, case, initial):
     if candle or bat_candle_pair or candle_wax_pair:
         initial_bits = saved_vars(game.directory / "initial.sav").get(COMPONENTS, 0)
         require(initial_bits == config["varps"].get(str(COMPONENTS), 0), "Unexpected initial candle request bits")
-    if excalibur:
+    if excalibur or light_excalibur_pair:
         initial_bits = saved_vars(game.directory / "initial.sav").get(COMPONENTS, 0)
         require(initial_bits == config["varps"].get(str(COMPONENTS), 0), "Unexpected initial Excalibur test bits")
         owned = [container for container in ("inventory", "equipment", "bank")
@@ -3518,6 +3529,19 @@ def exercise(game, case, initial):
         if fault:
             proofs = {"trade-wax": exchange, "light-candle": lit}
             result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
+    if light_excalibur_pair:
+        carried, first_audit, second_audit = pair_boundary(audit, "light-candle")
+        lit = verify_candle_lighting(first_audit, initial, carried, case, light_fault, light_bits)
+        request = verify_excalibur_request(second_audit, carried, live, initial_bits, excalibur_fault, paired=True)
+        require(lit["litAfter"] == item_counts(live["inventory"])[LIT_BLACK_CANDLE] == 1 and
+                carried["tick"] < request["talk"]["tick"] < recorded[-1]["tick"] and
+                audit[-1]["name"] == "merlins-crystal-handoff" and audit[-1]["step"] == "request-excalibur",
+                "The controller did not carry the lit candle to the Lady and stop at her test handoff")
+        result.update(candleLightingState=carried, candleLighting=lit, excaliburRequest=request,
+                      restartWorldAtCheckpoint=True)
+        if fault:
+            proofs = {"light-candle": lit, "request-excalibur": request}
+            result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
     if lancelot:
         proof = verify_lancelot(audit, initial, live, lancelot_fault, miss_first_talk=miss_first_lancelot_talk)
         result["lancelotBriefing"] = proof
@@ -3712,6 +3736,15 @@ def verify_reload(game, case, live, reloaded):
         require(tile(live) == tile(reloaded), "The lake position changed across reload")
         require(variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0),
                 "The Excalibur request changed the saved crate destination")
+        if "light-candle" in case["steps"]:
+            inventory = item_counts(reloaded["inventory"])
+            require(stage == 4 and inventory[LIT_BLACK_CANDLE] == inventory[TINDERBOX] == 1 and
+                    inventory[UNLIT_BLACK_CANDLE] == int(case["values"].get("candle") == "already-lit") and
+                    not reloaded["dialog"]["isOpen"] and not reloaded["dialog"]["isWaiting"] and
+                    reloaded["modalInterface"] == -1 and inventory[EXCALIBUR] == 0,
+                    "The saved request lost the candle or tinderbox or advanced beyond the lake")
+            checkpoint.update(litBlackCandle=inventory[LIT_BLACK_CANDLE], tinderbox=inventory[TINDERBOX],
+                              unlitBlackCandle=inventory[UNLIT_BLACK_CANDLE], testActive=bool(bits & EXCALIBUR_STARTED))
     if last == "climb-jeweller":
         require(tile(live) == tile(reloaded) == JEWELLER_UPSTAIRS, "The upstairs landing changed across reload")
         require(bits == config["varps"].get(str(COMPONENTS), 0), "The ladder changed the saved test flags")

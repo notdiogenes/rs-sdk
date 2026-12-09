@@ -20,6 +20,7 @@ const snapshots: Record<string, string> = {
     'request-candle': 'merlins-crystal-pair-requested-candle',
     'collect-wax': 'merlins-crystal-pair-collected-wax',
     'trade-wax': 'merlins-crystal-pair-traded-wax',
+    'light-candle': 'merlins-crystal-pair-lit-candle',
 };
 const snapshot = pairHandoff && snapshots[pairHandoff];
 

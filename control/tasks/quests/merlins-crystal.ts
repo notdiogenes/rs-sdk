@@ -860,6 +860,7 @@ async function approachLadyLake(ctx: QuestContext) {
     for (let attempt = 1; ; attempt++) {
         try {
             await travel(ctx, ...ladyLake, 1);
+            await ctx.sdk.waitForCondition(state => nearLadyLake(state, 1), 3_400, { expectedTimeout: true });
             return;
         } catch (error) {
             throwIfExecutionAborted();
@@ -937,6 +938,13 @@ async function requestExcalibur(ctx: QuestContext) {
         }
     }
     throw new Error("The Lady of the Lake's test dialogue did not finish.");
+}
+
+async function requestExcaliburStage(ctx: QuestContext) {
+    const test = await requestExcalibur(ctx);
+    if (!test) return false;
+    handoff(test, 'request-excalibur', 4, { npcId: ladyId, destination: 'Port Sarim jeweller' });
+    return true;
 }
 
 function insideJeweller(state: BotWorldState | null | undefined, plane?: number) {
@@ -1898,9 +1906,7 @@ const run = await runScript(async ctx => {
             giveBread = !route;
         }
         if (route === 'request-excalibur' || !route && nearLadyLake(position, 12)) {
-            const test = await requestExcalibur(ctx);
-            if (!test) return;
-            handoff(test, 'request-excalibur', current, { npcId: ladyId, destination: 'Port Sarim jeweller' });
+            if (!await requestExcaliburStage(ctx)) return;
             giveBread = !route;
         }
         const alternateRoute = route !== 'leave-keep-door';
@@ -1945,6 +1951,10 @@ const run = await runScript(async ctx => {
     if (lightCandle || exchangeWax) {
         const lit = await lightMerlinsCandle(ctx);
         handoff(lit, 'light-candle', current, { sourceItemId: merlinsTinderboxId, itemId: litBlackCandleId });
+        if (!route) {
+            if (!await requestExcaliburStage(ctx)) return;
+            giveBread = true;
+        }
     }
     if (giveBread) {
         const sword = await giveBreadForExcalibur(ctx);

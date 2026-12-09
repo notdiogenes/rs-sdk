@@ -1,6 +1,8 @@
 import { BotSDK } from '../../../../sdk';
+import { BotActions } from '../../../../sdk/actions';
 import { auditEvent, auditFrame } from '../../../../sdk/audit-trace';
 import type { ActionResult, BotAction, BotWorldState } from '../../../../sdk/types';
+import { observedHandoff, pairHandoff } from './pair-observation';
 
 const scenario = process.env.RS_MERLINS_EXCALIBUR_FAULT;
 const seek = /^i seek the sword excalibur\.$/i;
@@ -32,6 +34,23 @@ if (scenario) {
     let sawFinal = false;
     let heldFinish = false;
     let frozen: { phase: string; tick: number; until: number; frames: number } | undefined;
+    const pairedApproach = pairHandoff === 'light-candle';
+
+    if (pairedApproach && (scenario === 'N01' || scenario === 'N02')) {
+        const travel = BotActions.prototype.travelTo;
+        BotActions.prototype.travelTo = async function (destination, options) {
+            const { x, z, level } = destination;
+            if (observedHandoff && firstWalk && x === 2924 && z === 3405 && level === 0) {
+                firstWalk = false;
+                const acknowledged = scenario === 'N02';
+                observe(acknowledged ? 'walk-acknowledged-without-effect' : 'walk-rejected',
+                    { before: auditFrame(this['sdk'].getState()), requestedTile: [x, z] });
+                return { success: acknowledged, reason: acknowledged ? undefined : 'client_rejected',
+                    message: 'Fixture intercepted travel to the Lady’s lake' };
+            }
+            return travel.call(this, destination, options);
+        };
+    }
 
     if (scenario === 'R02') {
         const receive = hooks.handleMessage;
@@ -72,7 +91,7 @@ if (scenario) {
             throw new Error('An Excalibur request action was sent during the state hold.');
         }
         const before = this.getState();
-        if ((scenario === 'N01' || scenario === 'N02') && action.type === 'walkTo' && firstWalk) {
+        if (!pairedApproach && (scenario === 'N01' || scenario === 'N02') && action.type === 'walkTo' && firstWalk) {
             firstWalk = false;
             const acknowledged = scenario === 'N02';
             observe(acknowledged ? 'walk-acknowledged-without-effect' : 'walk-rejected',
