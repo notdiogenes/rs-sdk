@@ -46,7 +46,6 @@ const jewellerTransitions = {
     down: { id: 1746, option: 'Climb-down', plane: 1, targetPlane: 0, approaches: [jewellerLanding] },
 } as const;
 const keepLanding = [2778, 3401] as const;
-const middleKeepJournalTile = [2768, 3397] as const;
 const returnCrateTile = [2779, 3401] as const;
 const returnCrateId = 64;
 const returnCrateApproaches = [keepLanding, [2779, 3400]] as const;
@@ -146,8 +145,8 @@ async function stage(ctx: QuestContext) {
             !(player.combat.inCombat || before?.player?.combat.inCombat)) throw error;
         const middleKeep = player.level === 1 && inKeep(state);
         if (middleKeep) {
-            await healBeforeKeepWalk(ctx);
-            await walk(ctx, ...middleKeepJournalTile, 0);
+            // A Renegade Knight can keep attacking on the middle floor. Read from the upper landing.
+            await advanceKeepStairs(ctx, keepStairs[1]);
         } else if (player.worldX < 2763 && nearMerlinsBatGround(state)) {
             await travel(ctx, 2752, 3424, 0);
         } else {
@@ -365,17 +364,22 @@ async function climbKeepStairs(ctx: QuestContext, stairs: (typeof keepStairs)[nu
     throw new Error("The Keep stairs did not produce the expected landing.");
 }
 
+async function advanceKeepStairs(ctx: QuestContext, stairs: (typeof keepStairs)[number]) {
+    await healBeforeKeepWalk(ctx);
+    const arrived = await climbKeepStairs(ctx, stairs);
+    auditEvent('milestone', 'merlins-crystal-keep-stairs-climbed', {
+        stairs: stairs.tile, fromPlane: stairs.plane, state: auditState(arrived),
+    });
+    return arrived;
+}
+
 async function reachMordred(ctx: QuestContext) {
     const { sdk } = ctx;
     questPhase('merlins-crystal-reach-mordred', "Reaching Sir Mordred's room");
     let state = sdk.getState()!;
     for (const stairs of keepStairs) {
         if (state.player?.level !== stairs.plane) continue;
-        await healBeforeKeepWalk(ctx);
-        state = await climbKeepStairs(ctx, stairs);
-        auditEvent('milestone', 'merlins-crystal-keep-stairs-climbed', {
-            stairs: stairs.tile, fromPlane: stairs.plane, state: auditState(state),
-        });
+        state = await advanceKeepStairs(ctx, stairs);
     }
     if (state.player?.level !== 2) throw new Error("The player is outside Sir Mordred's floor.");
     if (!atTile(state, mordredRoom, 2)) {

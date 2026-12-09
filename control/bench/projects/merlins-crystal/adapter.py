@@ -1578,9 +1578,10 @@ def verify_mordred_arrival(events, initial, live, fault, *, journal_combat=False
         stimulus, retreat = withheld[0], retreats[0]
         require(stimulus["effect"] == "journal-withheld-during-knight-combat" and stimulus["scenario"] == fault and
                 stimulus["before"]["player"]["inCombat"] and stimulus["hit"]["type"] == "damage_taken" and
-                audit_tile(retreat["after"]) == (2768, 3397, 1) and not retreat["after"]["player"]["inCombat"] and
-                events.index(stimulus) < events.index(reads[0]) < events.index(retreat) < events.index(reads[1]) < events.index(actions[0]),
-                "The controller did not reread the journal after reaching shelter and before the first Climb-up")
+                audit_tile(retreat["after"]) == KEEP_STAIR_LANDINGS[1] and not retreat["after"]["player"]["inCombat"] and
+                events.index(stimulus) < events.index(reads[0]) < events.index(actions[0]) < events.index(climbs[0]) <
+                events.index(retreat) < events.index(reads[1]) < events.index(handoffs[0]),
+                "The controller did not reread the journal on the upper landing before reaching Mordred's room")
         proof.update(stimuli=withheld, journalRetreat=retreat)
     elif fault in MORDRED_STIMULI:
         stimuli = [e for e in events if e["name"] == "merlins-crystal-mordred-stimulus" and e["scenario"] == fault]
@@ -2994,6 +2995,13 @@ def exercise(game, case, initial):
     prior = None
     if preparation_fault in ("H01", "H02"):
         prior = start_preparation_prior_task(game, preparation_fault, initial)
+    if journal_combat:
+        require(game.start_script(PROJECT / "mordred-journal-setup.ts", log="knight-fixture.log").wait(timeout=30) == 0,
+                "The journal fixture did not start Knight combat; see knight-fixture.log")
+        ready = [event for event in audit_events(game.directory / "knight-fixture.log")
+                 if event["name"] == "merlins-crystal-knight-fixture-ready"]
+        require(len(ready) == 1 and ready[0]["knightId"] == 237 and ready[0]["state"]["player"]["inCombat"],
+                "The fixture did not observe live Renegade Knight combat before the controller started")
     controller = game.start_script(MANIFEST["script"], preload=preload, env=env)
     if preparation_fault == "H02":
         process, signal, _ = prior
@@ -3100,6 +3108,11 @@ def exercise(game, case, initial):
             result["faults"] = {landing_fault: proof}
     if mordred:
         proof = verify_mordred_arrival(audit, initial, live, mordred_fault, journal_combat=journal_combat)
+        if journal_combat:
+            require(proof["stimuli"][0]["hit"]["sourceIndex"] == ready[0]["knightIndex"] and
+                    ready[0]["state"]["tick"] <= proof["stimuli"][0]["before"]["tick"],
+                    "The withheld journal did not follow the verified Knight fixture setup")
+            proof["journalCombatSetup"] = ready[0]
         result.update(mordredArrival=proof, restartWorldAtCheckpoint=True)
         if mordred_fault:
             result["faults"] = {mordred_fault: proof}
