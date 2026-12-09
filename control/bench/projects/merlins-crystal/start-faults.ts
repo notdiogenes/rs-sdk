@@ -1,7 +1,7 @@
 import { BotSDK } from '../../../../sdk';
 import { auditEvent, auditFrame } from '../../../../sdk/audit-trace';
 import type { ActionResult, BotAction, BotWorldState } from '../../../../sdk/types';
-import { observedPreparation, prepareStartPair } from './prepare-start-observation';
+import { observedHandoff, pairHandoff } from './pair-observation';
 
 const scenario = process.env.RS_MERLINS_START_FAULT;
 const accept = 'I want to become a Knight of the Round Table!';
@@ -84,7 +84,7 @@ if (scenario) {
             throw new Error('An acceptance action started from a held state frame.');
         }
         if ((scenario === 'N01' || scenario === 'N02') && action.type === 'walkTo' && firstWalk &&
-            (!prepareStartPair || observedPreparation)) {
+            (pairHandoff !== 'prepare' || observedHandoff)) {
             firstWalk = false;
             const acknowledged = scenario === 'N02';
             record(acknowledged ? 'walk-acknowledged-without-effect' : 'walk-rejected',

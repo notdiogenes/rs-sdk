@@ -2465,7 +2465,7 @@ def verify_start(events, initial, live, fault, *, paired=False):
     return proof
 
 
-def verify_gawain(events, initial, live, fault):
+def verify_gawain(events, initial, live, fault, *, entry_journal=None):
     def named(name):
         return [event for event in events if event["name"] == name]
 
@@ -2480,6 +2480,8 @@ def verify_gawain(events, initial, live, fault):
             item_counts(live["equipment"]) == item_counts(initial["equipment"]) and live["modalInterface"] == -1 and
             not live["dialog"]["isOpen"] and not live["dialog"]["isWaiting"], "Gawain changed items or left dialogue open")
     journals = named("quest-journal-read")
+    if entry_journal is not None:
+        journals.insert(0, entry_journal)
     require(len(journals) == 2 and all(event["outcome"] == "complete" and event["component"] == 7368 for event in journals) and
             "ask the other Knights" in journals[0]["tail"] and "impenetrable fortress south of here" in journals[1]["tail"],
             "The controller did not verify the stage 1 and stage 2 journal text")
@@ -2490,7 +2492,8 @@ def verify_gawain(events, initial, live, fault):
     proceed = "Click here to continue"
     require([event["option"] for event in choices] ==
             [proceed, GAWAIN_INQUIRY, proceed, proceed, proceed, proceed, GAWAIN_THANKS, proceed, proceed] and
-            events.index(journals[0]) < events.index(talks[0]) < events.index(choices[0]) < events.index(choices[-1]) <
+            (entry_journal is not None or events.index(journals[0]) < events.index(talks[0])) and
+            events.index(talks[0]) < events.index(choices[0]) < events.index(choices[-1]) <
             events.index(journals[1]) < events.index(marks[0]), "A choice differed from the inquiry and thank-you branch")
     pages = named("merlins-crystal-gawain-page")
     proof = {"talk": talks[0], "choices": choices, "attempts": pages, "journalReads": journals, "handoffTick": marks[0]["tick"]}
@@ -2500,8 +2503,20 @@ def verify_gawain(events, initial, live, fault):
                 all(event["scenario"] == fault for event in stimuli), f"Missing or unexpected {fault} Gawain stimulus")
         proof["stimuli"] = stimuli
         if fault in ("N01", "N02"):
-            require(audit_tile(stimuli[0]["before"]) == (2763, 3505, 0) and stimuli[0]["requestedTile"] == [2763, 3506] and
-                    stimuli[0]["before"]["tick"] < talks[0]["before"]["tick"], "The walk fault did not reach the direct court approach")
+            stimulus = stimuli[0]
+            before = stimulus["before"]
+            if entry_journal is not None:
+                travel = [event for event in named("quest-travel") if
+                          (event["destination"]["x"], event["destination"]["z"], event["destination"]["level"]) in GAWAIN_APPROACHES]
+                require(travel and travel[0]["before"]["tick"] <= before["tick"] <= travel[0]["after"]["tick"] and
+                        events.index(stimulus) < events.index(travel[0]) < events.index(talks[0]) and
+                        not any(event["name"] == "walkTo" and event["kind"] == "action" for event in events[:events.index(stimulus)]),
+                        "The walk fault missed the first dispatch from Arthur to Gawain")
+                proof["courtTravel"] = travel
+            else:
+                require(audit_tile(before) == (2763, 3505, 0) and stimulus["requestedTile"] == [2763, 3506],
+                        "The walk fault did not reach the direct court approach")
+            require(before["tick"] < talks[0]["before"]["tick"], "The walk fault did not precede Gawain’s dialogue")
             proof["walks"] = named("walkTo")
             proof["approachRetries"] = named("merlins-crystal-gawain-retry")
         if fault == "T01":
@@ -2609,6 +2624,7 @@ def exercise(game, case, initial):
     fault = case["fixture"].get("fault")
     preparation = case["steps"] == ["prepare"]
     prepare_start_pair = case["steps"] == ["prepare", "start"]
+    start_gawain_pair = case["steps"] == ["start", "gawain"]
     preparation_fault = fault["id"] if (preparation or prepare_start_pair) and fault and fault["at"] == "prepare" else None
     bat_bones = case["steps"] == ["collect-bat-bones"]
     bat_fault = fault["id"] if bat_bones and fault and fault["at"] == "collect-bat-bones" else None
@@ -2652,9 +2668,12 @@ def exercise(game, case, initial):
     completed_rerun = case["steps"] == ["rerun-complete"]
     rerun_fault = fault["id"] if completed_rerun and fault and fault["at"] == "rerun-complete" else None
     acceptance = case["steps"] == ["start"]
-    acceptance_fault = fault["id"] if (acceptance or prepare_start_pair) and fault and fault["at"] == "start" else None
+    dual_court_fault = start_gawain_pair and fault and fault["at"] == "start--gawain"
+    acceptance_fault = fault["id"] if ((acceptance or prepare_start_pair or start_gawain_pair) and fault and
+                                       (fault["at"] == "start" or dual_court_fault)) else None
     gawain = case["steps"] == ["gawain"]
-    gawain_fault = fault["id"] if gawain and fault and fault["at"] == "gawain" else None
+    gawain_fault = fault["id"] if ((gawain or start_gawain_pair) and fault and
+                                   (fault["at"] == "gawain" or dual_court_fault)) else None
     lancelot = case["steps"] == ["lancelot"]
     lancelot_fault = fault["id"] if lancelot and fault and fault["at"] == "lancelot" else None
     scenario = "decline" if case["id"] == "declined-morgan-retry" else fight_fault
@@ -2738,7 +2757,7 @@ def exercise(game, case, initial):
         require(start_vars.get(ARTHUR) == 7 and start_vars.get(GRAIL, 0) == 0 and
                 initial["questPoints"] == 6 and initial["questJournal"].get(GRAIL_JOURNAL) == "not-started",
                 "The rerun must start after the six-point reward and before Holy Grail")
-    if acceptance or prepare_start_pair:
+    if acceptance or prepare_start_pair or start_gawain_pair:
         start_vars = saved_vars(game.directory / "initial.sav")
         require(start_vars.get(ARTHUR, 0) == start_vars.get(COMPONENTS, 0) == start_vars.get(GRAIL, 0) == 0,
                 "Acceptance must start with an untouched journal and component flags")
@@ -2758,9 +2777,9 @@ def exercise(game, case, initial):
     if route:
         env["RS_MERLINS_BENCH_ROUTE"] = route
     preload = [PROJECT / "boundary.ts"]
-    if prepare_start_pair:
-        preload.append(PROJECT / "prepare-start-observation.ts")
-        env["RS_MERLINS_PREPARE_START"] = "1"
+    if prepare_start_pair or start_gawain_pair:
+        preload.append(PROJECT / "pair-observation.ts")
+        env["RS_MERLINS_PAIR_HANDOFF"] = case["steps"][0]
     if completed_rerun:
         preload.append(PROJECT / "completed-rerun.ts")
         if rerun_fault == "R02":
@@ -3050,6 +3069,28 @@ def exercise(game, case, initial):
         result["restartWorldAtCheckpoint"] = True
         if gawain_fault:
             result["faults"] = {gawain_fault: proof}
+    if start_gawain_pair:
+        snapshots = [event for event in audit if event["name"] == "merlins-crystal-pair-accepted"]
+        require(len(snapshots) == 1, "The pair did not capture exactly one live acceptance state")
+        accepted = snapshots[0]
+        boundary = audit.index(accepted) + 1
+        mark = audit[boundary]
+        require(mark["name"] == "merlins-crystal-handoff" and mark["step"] == "start" and
+                mark["tick"] == accepted["tick"] and mark["evidence"]["state"]["revision"] == accepted["revision"],
+                "The acceptance snapshot differs from the first handoff")
+        acceptance_proof = verify_start(audit[:boundary + 1], initial, accepted, acceptance_fault)
+        gawain_proof = verify_gawain(audit[boundary + 1:], accepted, live, gawain_fault,
+                                     entry_journal=acceptance_proof["journalRead"])
+        require(recorded[0]["tick"] < recorded[1]["tick"] and audit_tile(recorded[1]["evidence"]["state"]) == tile(live),
+                "The pair did not advance from Arthur’s handoff to Gawain’s observed tile")
+        result.update(acceptedState=accepted, questAcceptance=acceptance_proof, gawainInquiry=gawain_proof,
+                      restartWorldAtCheckpoint=True)
+        if dual_court_fault:
+            result["faults"] = {fault["id"]: {"start": acceptance_proof, "gawain": gawain_proof}}
+        elif acceptance_fault:
+            result["faults"] = {acceptance_fault: acceptance_proof}
+        elif gawain_fault:
+            result["faults"] = {gawain_fault: gawain_proof}
     if lancelot:
         proof = verify_lancelot(audit, initial, live, lancelot_fault)
         result["lancelotBriefing"] = proof

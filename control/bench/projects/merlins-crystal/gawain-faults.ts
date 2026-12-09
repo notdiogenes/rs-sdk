@@ -1,6 +1,7 @@
 import { BotSDK } from '../../../../sdk';
 import { auditEvent, auditFrame } from '../../../../sdk/audit-trace';
 import type { ActionResult, BotAction, BotWorldState } from '../../../../sdk/types';
+import { observedHandoff, pairHandoff } from './pair-observation';
 
 const scenario = process.env.RS_MERLINS_GAWAIN_FAULT;
 const inquiry = 'Do you know how Merlin got trapped?';
@@ -13,6 +14,10 @@ function narration(state: BotWorldState) {
 
 function record(effect: string, details: object) {
     auditEvent('check', 'merlins-crystal-gawain-stimulus', { scenario, effect, ...details });
+}
+
+function beforeAcceptance() {
+    return pairHandoff === 'start' && !observedHandoff;
 }
 
 type Hooks = {
@@ -36,6 +41,7 @@ if (scenario) {
     if (scenario === 'T01') {
         BotSDK.prototype.getNearbyNpcs = function () {
             const npcs = nearby.call(this);
+            if (beforeAcceptance()) return npcs;
             const gawain = npcs.find(npc => npc.id === 240);
             if (gawain && ++lookupCount <= 2) {
                 record(lookupCount === 1 ? 'gawain-hidden' : 'gawain-restored',
@@ -47,6 +53,7 @@ if (scenario) {
     }
     if (scenario === 'D01' || scenario === 'R02') {
         hooks.handleMessage = function (data) {
+            if (beforeAcceptance()) return receive.call(this, data);
             const message = JSON.parse(data) as { type: string; state?: BotWorldState };
             const state = message.state;
             if (message.type !== 'sdk_state' || !state) return receive.call(this, data);
@@ -77,6 +84,7 @@ if (scenario) {
     }
 
     hooks.sendAction = async function (action) {
+        if (beforeAcceptance()) return send.call(this, action);
         const state = this.getState();
         if (hold && (action.type === 'walkTo' || action.type === 'talkToNpc' || action.type === 'clickDialogOption' ||
             action.type === 'clickComponent' || action.type === 'closeModal')) {
