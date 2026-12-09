@@ -1667,6 +1667,7 @@ def verify_mordred_fight(events, initial, live, scenario):
              "choices": choices, "choiceTicks": [event["before"]["tick"] for event in choice_actions],
              "offers": len(arrivals), "offerTicks": [event["state"]["tick"] for event in arrivals],
              "journalRead": journal_reads[-1], "room": tile(live), "cutAtTick": handoff["tick"]}
+    proof["repositions"] = [event for event in events if event["name"] == "merlins-crystal-mordred-reposition"]
     if scenario == "I02":
         weapons = [e for e in events if e["name"] == "merlins-crystal-mordred-weapon"]
         require(not any(i["slot"] == 3 for i in initial["equipment"]) and len(weapons) == 1 and weapons[0]["id"] == 1424

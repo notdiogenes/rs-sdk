@@ -2,7 +2,7 @@ import { auditEvent, auditState } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { runScript } from '../../../sdk/runner';
 import { Spells } from '../../../sdk/spells';
-import type { BotWorldState } from '../../../sdk/types';
+import type { BotWorldState, NearbyNpc } from '../../../sdk/types';
 import { collectMerlinsBatBones, collectMerlinsWax, merlinsLoadoutReady, merlinsTinderboxId, merlinsWaxPage,
     nearMerlinsBatGround, nearMerlinsBeehives, prepareMerlinsCrystal, recoverMerlinsTinderbox } from './merlins-crystal-supplies';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood } from './quest-combat';
@@ -66,6 +66,7 @@ const keepDoor = [
 ] as const;
 type KeepExitTransition = (typeof keepDescent)[number] | (typeof keepDoor)[number];
 const mordredRoom = [2769, 3403] as const;
+const mordredFightApproaches = [[2769, 3402], [2768, 3403], mordredRoom] as const;
 const mordredId = 247;
 const morganId = 248;
 const mordredFight = { name: 'Sir Mordred', hitpoints: 38, incomingHit: 4, minimumFood: 1, meleeLevel: 1 };
@@ -433,6 +434,25 @@ async function releaseMordredAfterOffer(ctx: QuestContext) {
     });
 }
 
+async function changeMordredApproach({ sdk }: QuestContext, target: NearbyNpc, retry: number) {
+    const before = sdk.getState();
+    if (before?.player?.level !== 2 || morganDialogue(before)) return;
+    const targetX = target.tileX ?? target.x;
+    const targetZ = target.tileZ ?? target.z;
+    const alternatives = mordredFightApproaches.filter(tile =>
+        !atTile(before, tile, 2) && (tile[0] !== targetX || tile[1] !== targetZ));
+    const approach = alternatives[(retry - 1) % alternatives.length];
+    if (!approach) return;
+    const moved = await sdk.sendWalk(approach[0], approach[1]);
+    const after = moved.success ? await sdk.waitForTicks(3) : sdk.getState();
+    if (after) {
+        auditEvent('setback', 'merlins-crystal-mordred-reposition', {
+            retry, target: target.index, approach, arrived: atTile(after, approach, 2),
+            before: auditState(before), after: auditState(after),
+        });
+    }
+}
+
 async function spareMordred(ctx: QuestContext) {
     const { sdk } = ctx;
     const retreat = async () => {
@@ -451,7 +471,8 @@ async function spareMordred(ctx: QuestContext) {
             const target = availableQuestTarget(ready, mordredId);
             if (target && !morganDialogue(ready)) {
                 await fightQuestNpc(ctx, target, mordredFight, plan, {
-                    won: offerOpen, retreat, meals: mordredMeals, maxAttempts: 350,
+                    won: offerOpen, retreat, meals: mordredMeals, maxAttempts: 350, maxNoDamageChecks: 12,
+                    reposition: (npc, retry) => changeMordredApproach(ctx, npc, retry),
                 });
             }
         }

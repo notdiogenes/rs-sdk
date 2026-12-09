@@ -128,11 +128,12 @@ export function availableQuestTarget(state: BotWorldState, npcType: number) {
 }
 
 export async function fightQuestNpc(ctx: QuestContext, target: NearbyNpc, fight: Fight, plan: FightPlan, {
-    retreat, won = () => false, protectedFromDamage = () => true, reposition, meals = questFood, maxAttempts = 175,
+    retreat, won = () => false, protectedFromDamage = () => true, reposition, meals = questFood,
+    maxAttempts = 175, maxNoDamageChecks = 6,
 }: {
     retreat: () => Promise<void>; won?: () => boolean; protectedFromDamage?: () => boolean;
     reposition?: (target: NearbyNpc, retry: number) => Promise<void>;
-    meals?: RegExp; maxAttempts?: number;
+    meals?: RegExp; maxAttempts?: number; maxNoDamageChecks?: number;
 }) {
     const { sdk, bot } = ctx;
     const reserve = fight.incomingHit * 2 + 2;
@@ -189,7 +190,7 @@ export async function fightQuestNpc(ctx: QuestContext, target: NearbyNpc, fight:
                 feedback: state.gameMessages.filter(message => message.type === 0 && !message.sender && message.tick >= lastAttack)
                     .slice(-5).map(message => message.text) });
             lastReposition = state.tick;
-            if (++stalled >= 6) await stop('attacks did not produce verified damage');
+            if (++stalled >= maxNoDamageChecks) await stop('attacks did not produce verified damage');
             if (stalled >= 3 && activePlan.style === 'melee') {
                 const spell = tryFallbackSpell(npc.hp ?? fight.hitpoints);
                 if (spell) {
@@ -199,6 +200,7 @@ export async function fightQuestNpc(ctx: QuestContext, target: NearbyNpc, fight:
                 }
             }
             await reposition?.(npc, stalled);
+            if (won()) return;
         }
         if (activePlan.style === 'magic' || !attacked || !player.combat.inCombat || noDamage) {
             lastAttack = state.tick;
