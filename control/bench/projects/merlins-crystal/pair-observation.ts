@@ -8,6 +8,7 @@ const snapshots: Record<string, string> = {
     prepare: 'merlins-crystal-pair-prepared',
     start: 'merlins-crystal-pair-accepted',
     gawain: 'merlins-crystal-pair-gawain',
+    lancelot: 'merlins-crystal-pair-lancelot',
 };
 const snapshot = pairHandoff && snapshots[pairHandoff];
 
@@ -29,11 +30,11 @@ if (snapshot) {
                 if (!state?.player || state.tick !== event.tick || state.revision !== event.evidence.state.revision) {
                     throw new Error(`The ${pairHandoff} handoff has no matching live state.`);
                 }
-                const { worldX, worldZ, level, lifeId, isDead } = state.player;
+                const { worldX, worldZ, level, lifeId, isDead, hp, respawnCount } = state.player;
                 const { isOpen, isWaiting } = state.dialog;
                 auditEvent('check', snapshot, {
                     tick: state.tick, revision: state.revision,
-                    player: { worldX, worldZ, level, lifeId, isDead },
+                    player: { worldX, worldZ, level, lifeId, isDead, hp, respawnCount },
                     dialog: { isOpen, isWaiting }, modalInterface: state.modalInterface,
                     inventory: state.inventory.map(({ id, count }) => ({ id, count })),
                     equipment: state.equipment.map(({ id, count }) => ({ id, count })),

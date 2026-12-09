@@ -1340,13 +1340,15 @@ def verify_bat_bones(events, initial, live, fault):
             "weapons": weapons, "healing": healing, "journalRetries": journal_retries}
 
 
-def verify_outbound_boarding(events, initial, live, fault, seeded_destination):
+def verify_outbound_boarding(events, initial, live, fault, seeded_destination, *, paired=False):
     handoffs = [e for e in events if e["name"] == "merlins-crystal-handoff"]
-    require([e["step"] for e in handoffs] == ["board-outbound"], "Expected only the outbound boarding handoff")
+    require([e["step"] for e in handoffs] == ["board-outbound"] and handoffs[0] == events[-1],
+            "Expected only the outbound boarding handoff at the stop boundary")
     handoff = handoffs[0]
     require(audit_tile(handoff["evidence"]["state"]) == tile(live) == CRATE_INTERIOR,
             "The outbound crate interior was not observed")
-    require(not live["player"]["isDead"] and live["player"]["respawnCount"] == initial["player"]["respawnCount"],
+    require(not live["player"]["isDead"] and live["player"]["lifeId"] == initial["player"]["lifeId"] and
+            live["player"]["respawnCount"] == initial["player"]["respawnCount"],
             "Boarding changed the player's life")
     require(live["questPoints"] == initial["questPoints"] and
             live["questJournal"].get(GRAIL_JOURNAL) == initial["questJournal"].get(GRAIL_JOURNAL),
@@ -1354,15 +1356,27 @@ def verify_outbound_boarding(events, initial, live, fault, seeded_destination):
     require(item_counts(live["equipment"]) == item_counts(initial["equipment"]), "Boarding changed equipment")
 
     actions = [e for e in events if e.get("kind") == "action" and e.get("outcome") == "dispatched"]
-    require(not any(e["name"] in ("interactNpc", "attackNpc", "spellOnNpc", "castSpellOnNpc") for e in actions),
+    require(not any(e["name"] in ("talkToNpc", "interactNpc", "attackNpc", "spellOnNpc", "castSpellOnNpc") for e in actions),
             "Boarding dispatched an NPC interaction")
     locations = [e for e in actions if e["name"] == "interactLoc"]
-    require([e["parameters"] for e in locations] ==
+    crate_actions = [e for e in locations if e["parameters"]["locId"] == 63]
+    require([e["parameters"] for e in crate_actions] ==
             [{"locId": 63, "x": OUTBOUND_CRATE[0], "z": OUTBOUND_CRATE[1], "optionIndex": 2}],
             "Expected one real Hide-in dispatch at the outbound crate")
-    hide = locations[0]
-    first_approach = tile(initial)
-    require(first_approach in OUTBOUND_APPROACHES, "Fixture did not start at a mapped approach")
+    hide = crate_actions[0]
+    first_approach = CATHERBY_LANDING if paired else tile(initial)
+    trip = None
+    if paired:
+        trip = next((e for e in events[:events.index(hide)] if e["name"] == "quest-travel" and e["outcome"] == "complete" and
+                     audit_tile(e["before"]) == tile(initial) and audit_tile(e["after"]) == first_approach), None)
+        require(tile(initial)[2] == 1 and trip is not None and
+                (trip["destination"]["x"], trip["destination"]["z"], trip["destination"]["level"]) == first_approach,
+                "The controller did not verify travel from Lancelot's upstairs handoff to the Catherby pier")
+        require(all(events.index(e) < events.index(trip) for e in locations if e is not hide),
+                "The controller used another scenery interaction after reaching the pier")
+    else:
+        require(first_approach in OUTBOUND_APPROACHES and locations == crate_actions,
+                "The standalone fixture did not board directly from a mapped approach")
     dispatched_from = audit_tile(hide["before"])
     expected_approach = first_approach
     if fault in ("N01", "N02", "T01"):
@@ -1426,9 +1440,12 @@ def verify_outbound_boarding(events, initial, live, fault, seeded_destination):
     if fault == "Q01":
         require(events[-1] == handoff, "The controller continued after the interior handoff")
 
-    return {"interior": CRATE_INTERIOR, "seededDestination": seeded_destination, "cutAtTick": handoff["tick"],
-            "hide": hide, "dialogue": dialogue, "pages": pages, "requests": requests,
-            "retries": retries, "healing": heals, "stimuli": stimuli}
+    proof = {"interior": CRATE_INTERIOR, "seededDestination": seeded_destination, "cutAtTick": handoff["tick"],
+             "hide": hide, "dialogue": dialogue, "pages": pages, "requests": requests,
+             "retries": retries, "healing": heals, "stimuli": stimuli}
+    if trip is not None:
+        proof.update(pierTravel=trip, travelInteractions=[e for e in locations if e is not hide])
+    return proof
 
 
 def verify_keep_landing(events, initial, live, fault):
@@ -2649,8 +2666,11 @@ def verify_lancelot(events, initial, live, fault, *, entry_journal=None, miss_fi
     return proof
 
 
-def court_pair_boundary(events, first_step):
-    snapshot_name = "merlins-crystal-pair-accepted" if first_step == "start" else "merlins-crystal-pair-gawain"
+def pair_boundary(events, first_step):
+    snapshot_name = {
+        "start": "merlins-crystal-pair-accepted", "gawain": "merlins-crystal-pair-gawain",
+        "lancelot": "merlins-crystal-pair-lancelot",
+    }[first_step]
     snapshots = [event for event in events if event["name"] == snapshot_name]
     require(len(snapshots) == 1, f"The pair did not capture exactly one live {first_step} state")
     carried = snapshots[0]
@@ -2666,11 +2686,15 @@ def exercise(game, case, initial):
     config = seed_config(case)
     verify_entry(initial, config)
     fault = case["fixture"].get("fault")
+    fault_at = fault["at"] if fault else None
     preparation = case["steps"] == ["prepare"]
     prepare_start_pair = case["steps"] == ["prepare", "start"]
     start_gawain_pair = case["steps"] == ["start", "gawain"]
     gawain_lancelot_pair = case["steps"] == ["gawain", "lancelot"]
     court_pair = start_gawain_pair or gawain_lancelot_pair
+    lancelot_outbound_pair = case["steps"] == ["lancelot", "board-outbound"]
+    dual_pair_fault = (court_pair or lancelot_outbound_pair) and fault_at == "--".join(case["steps"])
+    faulted_steps = case["steps"] if dual_pair_fault else (fault_at,)
     preparation_fault = fault["id"] if (preparation or prepare_start_pair) and fault and fault["at"] == "prepare" else None
     bat_bones = case["steps"] == ["collect-bat-bones"]
     bat_fault = fault["id"] if bat_bones and fault and fault["at"] == "collect-bat-bones" else None
@@ -2682,7 +2706,7 @@ def exercise(game, case, initial):
     light_fault = fault["id"] if lighting and fault and fault["at"] == "light-candle" else None
     empty_bank = fault and fault["id"] == "I02" and fault["at"] == "prepare" and case["steps"][0] == "prepare"
     outbound = case["steps"] == ["board-outbound"]
-    outbound_fault = fault["id"] if outbound and fault and fault["at"] == "board-outbound" else None
+    outbound_fault = fault["id"] if (outbound or lancelot_outbound_pair) and "board-outbound" in faulted_steps else None
     landing = case["steps"] == ["land-keep"]
     landing_fault = fault["id"] if landing and fault and fault["at"] == "land-keep" else None
     mordred = case["steps"] == ["reach-mordred"]
@@ -2714,14 +2738,11 @@ def exercise(game, case, initial):
     completed_rerun = case["steps"] == ["rerun-complete"]
     rerun_fault = fault["id"] if completed_rerun and fault and fault["at"] == "rerun-complete" else None
     acceptance = case["steps"] == ["start"]
-    fault_at = fault["at"] if fault else None
-    dual_court_fault = court_pair and fault_at == "--".join(case["steps"])
-    faulted_steps = case["steps"] if dual_court_fault else (fault_at,)
     acceptance_fault = fault["id"] if (acceptance or prepare_start_pair or start_gawain_pair) and "start" in faulted_steps else None
     gawain = case["steps"] == ["gawain"]
     gawain_fault = fault["id"] if (gawain or court_pair) and "gawain" in faulted_steps else None
     lancelot = case["steps"] == ["lancelot"]
-    lancelot_fault = fault["id"] if (lancelot or gawain_lancelot_pair) and "lancelot" in faulted_steps else None
+    lancelot_fault = fault["id"] if (lancelot or gawain_lancelot_pair or lancelot_outbound_pair) and "lancelot" in faulted_steps else None
     miss_first_lancelot_talk = lancelot_fault == "T01" and case["fixture"].get("missFirstLancelotTalk", False)
     scenario = "decline" if case["id"] == "declined-morgan-retry" else fight_fault
     if fault and not (empty_bank or preparation_fault or bat_fault or wax_fault or trade_fault or light_fault
@@ -2749,11 +2770,12 @@ def exercise(game, case, initial):
         light_bits = start_vars.get(COMPONENTS, 0)
         require(start_vars.get(ARTHUR) == 4 and light_bits == config["varps"].get(str(COMPONENTS), 0) and
                 not light_bits & WAX_REQUEST_MASK, "Candle lighting started without the saved exchange")
-    if outbound:
+    if outbound or lancelot_outbound_pair:
         start_vars = saved_vars(game.directory / "initial.sav")
         seeded_destination = start_vars.get(CRATE_DESTINATION, 0)
-        require(start_vars.get(ARTHUR) == 3 and seeded_destination == config["varps"].get(str(CRATE_DESTINATION), 0),
-                "Outbound boarding requires journal stage 3 and the fixture's starting destination")
+        require(start_vars.get(ARTHUR) == (2 if lancelot_outbound_pair else 3) and
+                seeded_destination == config["varps"].get(str(CRATE_DESTINATION), 0),
+                "Outbound boarding loaded the wrong journal stage or saved destination")
     if landing:
         destination = saved_vars(game.directory / "initial.sav").get(CRATE_DESTINATION)
         require(destination == (CATHERBY_DESTINATION if landing_fault == "R01" else KEEP_DESTINATION),
@@ -2812,7 +2834,7 @@ def exercise(game, case, initial):
         start_vars = saved_vars(game.directory / "initial.sav")
         require(start_vars.get(ARTHUR, 0) == 1 and start_vars.get(COMPONENTS, 0) == start_vars.get(GRAIL, 0) == 0,
                 "Gawain must start with King Arthur's accepted quest and clean component flags")
-    if lancelot:
+    if lancelot or lancelot_outbound_pair:
         start_vars = saved_vars(game.directory / "initial.sav")
         require(start_vars.get(ARTHUR, 0) == 2 and start_vars.get(COMPONENTS, 0) == start_vars.get(GRAIL, 0) == 0,
                 "Lancelot must start after Gawain's briefing with clean component flags")
@@ -2824,7 +2846,7 @@ def exercise(game, case, initial):
     if route:
         env["RS_MERLINS_BENCH_ROUTE"] = route
     preload = [PROJECT / "boundary.ts"]
-    if prepare_start_pair or court_pair:
+    if prepare_start_pair or court_pair or lancelot_outbound_pair:
         preload.append(PROJECT / "pair-observation.ts")
         env["RS_MERLINS_PAIR_HANDOFF"] = case["steps"][0]
     if completed_rerun:
@@ -3119,7 +3141,7 @@ def exercise(game, case, initial):
         if gawain_fault:
             result["faults"] = {gawain_fault: proof}
     if court_pair:
-        carried, first_audit, second_audit = court_pair_boundary(audit, case["steps"][0])
+        carried, first_audit, second_audit = pair_boundary(audit, case["steps"][0])
         if start_gawain_pair:
             acceptance_proof = verify_start(first_audit, initial, carried, acceptance_fault)
             gawain_proof = verify_gawain(second_audit, carried, live, gawain_fault,
@@ -3137,7 +3159,19 @@ def exercise(game, case, initial):
                 "The pair did not advance from the first handoff to the observed final tile")
         result["restartWorldAtCheckpoint"] = True
         if fault:
-            result["faults"] = {fault["id"]: proofs if dual_court_fault else proofs[fault_at]}
+            result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
+    if lancelot_outbound_pair:
+        carried, first_audit, second_audit = pair_boundary(audit, "lancelot")
+        briefing = verify_lancelot(first_audit, initial, carried, lancelot_fault,
+                                   miss_first_talk=miss_first_lancelot_talk)
+        boarding = verify_outbound_boarding(second_audit, carried, live, outbound_fault, seeded_destination, paired=True)
+        require(recorded[0]["tick"] < boarding["pierTravel"]["before"]["tick"] < recorded[1]["tick"],
+                "The pier journey did not follow the live Lancelot handoff")
+        result.update(lancelotState=carried, lancelotBriefing=briefing, outboundBoarding=boarding,
+                      restartWorldAtCheckpoint=True)
+        if fault:
+            proofs = {"lancelot": briefing, "board-outbound": boarding}
+            result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
     if lancelot:
         proof = verify_lancelot(audit, initial, live, lancelot_fault, miss_first_talk=miss_first_lancelot_talk)
         result["lancelotBriefing"] = proof
