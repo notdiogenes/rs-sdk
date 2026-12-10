@@ -10,6 +10,10 @@ Open the **Stage report** link in a checkpoint’s issue row for its test result
 
 The controller implements preparation, the three Camelot conversations, boarding the outbound crate, landing at the Keep, reaching Sir Mordred's room, hearing Morgan's rescue instructions after the fight and leaving through the Keep's west door or returning by crate to Catherby and confirming the candle maker’s wax request. It also activates the Lady of the Lake’s Excalibur test and verifies her scene upstairs in Port Sarim, binds Thrantax in Camelot, frees Merlin from the crystal, and claims King Arthur’s reward. The fixture planner covers 24 checkpoints, 24 adjacent pairs and one end-to-end cohort. [Project workflow](../../../../docs/agents/script-project.md)
 
+Bind Thrantax → Free Merlin passed 28/28 fresh cases. Each account reloaded in the tower at journal stage 6 with Excalibur and closed dialogue. [Pair report](stage-reports/bind-thrantax--free-merlin.md) · [Standalone qualifications](stage-reports/final-pairs-qualification.md)
+
+Free Merlin → Claim reward passed 29/29 fresh cases. Each account reloaded at journal stage 7 after a clean exit with six additional quest points and Holy Grail untouched. [Pair report](stage-reports/free-merlin--claim-reward.md) · [Standalone qualifications](stage-reports/final-pairs-qualification.md)
+
 Altar inscription → Bind Thrantax passed 29/29 fresh cases. Every account reloaded at journal stage 5 on the forced-step tile. [Pair report](stage-reports/read-altar--bind-thrantax.md) · [Standalone qualifications](stage-reports/read-altar--bind-thrantax-qualification.md)
 
 Bread exchange → Altar inscription passed 23/23 fresh cases. Every account reloaded at journal stage 4 with Excalibur and the memorised words. [Pair report](stage-reports/give-bread--read-altar.md) · [Standalone qualifications](stage-reports/give-bread--read-altar-qualification.md)

@@ -466,3 +466,24 @@ A dash in the reload or elapsed column indicates [information not in sources]. U
 | `overland-return` | Read the inscription and reach the Camelot symbol without teleport runes. | Reached the symbol from the altar on foot. Selected the learned words and confirmed journal 5 at tick 503. | [Run record](../read-altar--bind-thrantax-runs.json#L10) |
 | `clean` | Read the inscription, return to Camelot and bind Thrantax using the verified words. | Verified the Camelot landing before summoning. Selected the learned words and confirmed journal 5 at tick 101. | [Run record](../read-altar--bind-thrantax-runs-part-2.json#L8) |
 | `resume-words-memorised` | Resume with the words already learned and check that the ritual preserves unrelated flags. | Confirmed the saved words from the journal without checking the altar again. Verified the Camelot landing before summoning. Selected the learned words and confirmed journal 5 at tick 89. | [Run record](../read-altar--bind-thrantax-runs-part-4.json#L11) |
+
+## Binding, release and reward
+
+[Binding → Release](../stage-reports/bind-thrantax--free-merlin.md) · [Release → Reward](../stage-reports/free-merlin--claim-reward.md) · [Standalone qualifications](../stage-reports/final-pairs-qualification.md)
+
+| Cohort | Case | Observed result | Verified reload | Elapsed | Receipt |
+| --- | --- | --- | --- | --- | --- |
+| `bind-thrantax--free-merlin` | `clean` | Bound Thrantax at tick 50 using dialogue option 3. Climbed 0 → 1 → 2. Verified one shatter and the four Merlin dialogue pages. | Journal 6 at (2767, 3492, 2), flags 0, 0 QP | 69.4 s | [Run record](../bind-thrantax--free-merlin-runs.json#L10) |
+| `free-merlin--claim-reward` | `clean · alternate` | Climbed 1 → 2. Verified one shatter and the four Merlin dialogue pages. Descended 2 → 1 → 0. Received 6 quest points and closed the reward. | Journal 7 at (2765, 3513, 0), flags 0, 6 QP | 48.9 s | [Run record](../free-merlin--claim-reward-runs.json#L8) |
+| `free-merlin--claim-reward` | `clean · mapped` | Verified one shatter and the four Merlin dialogue pages. Descended 2 → 1 → 0. Received 6 quest points and closed the reward. | Journal 7 at (2764, 3515, 0), flags 0, 6 QP | 49.2 s | [Run record](../free-merlin--claim-reward-runs-part-2.json#L6) |
+| `free-merlin--claim-reward` | `already-freed-upstairs` | Resumed journal 6 upstairs without another strike. Descended 2 → 1 → 0. Received 6 quest points and closed the reward. | Journal 7 at (2764, 3515, 0), flags 0, 6 QP | 41.6 s | [Run record](../free-merlin--claim-reward-runs-part-4.json#L10) |
+| `free-merlin--claim-reward` | `from-thrantax-handoff` | Climbed 0 → 1 → 2. Verified one shatter and the four Merlin dialogue pages. Descended 2 → 1 → 0. Received 6 quest points and closed the reward. | Journal 7 at (2764, 3515, 0), flags 0, 6 QP | 68.1 s | [Run record](../free-merlin--claim-reward-runs-part-5.json#L8) |
+| `bind-thrantax` | `already-bound-at-camelot` | Verified the existing binding at tick 13. | Journal 5 at (2778, 3515, 0), flags 16, 0 QP | 20.7 s | [Run record](../final-pair-qualification-bind-thrantax-runs-part-3.json#L9) |
+| `bind-thrantax` | `clean` | Bound Thrantax at tick 49 using dialogue option 1. | Journal 5 at (2778, 3515, 0), flags 16, 0 QP | 32.7 s | [Run record](../final-pair-qualification-bind-thrantax-runs-part-4.json#L5) |
+| `free-merlin` | `from-thrantax-handoff` | Climbed 0 → 1 → 2. Verified one shatter and the four Merlin dialogue pages. | Journal 6 at (2767, 3492, 2), flags 0, 0 QP | 54.7 s | [Run record](../final-pair-qualification-free-merlin-runs.json#L6) |
+| `free-merlin` | `clean · mapped` | Verified one shatter and the four Merlin dialogue pages. | Journal 6 at (2767, 3492, 2), flags 0, 0 QP | 31.3 s | [Run record](../final-pair-qualification-free-merlin-runs.json#L8) |
+| `free-merlin` | `already-freed-upstairs` | Resumed journal 6 upstairs without another strike. | Journal 6 at (2767, 3492, 2), flags 0, 0 QP | 22.0 s | [Run record](../final-pair-qualification-free-merlin-runs-part-2.json#L9) |
+| `free-merlin` | `clean · alternate` | Climbed 1 → 2. Verified one shatter and the four Merlin dialogue pages. | Journal 6 at (2767, 3492, 2), flags 0, 0 QP | 26.5 s | [Run record](../final-pair-qualification-free-merlin-runs-part-3.json#L8) |
+| `claim-reward` | `from-crystal-handoff` | Descended 2 → 1 → 0. Received 6 quest points and closed the reward. | Journal 7 at (2762, 3516, 0), flags 0, 6 QP | 38.6 s | [Run record](../final-pair-qualification-claim-reward-runs-part-2.json#L5) |
+| `claim-reward` | `clean · alternate` | Received 6 quest points and closed the reward. | Journal 7 at (2764, 3515, 0), flags 0, 6 QP | 26.4 s | [Run record](../final-pair-qualification-claim-reward-runs-part-2.json#L6) |
+| `claim-reward` | `clean · mapped` | Received 6 quest points and closed the reward. | Journal 7 at (2763, 3516, 0), flags 0, 6 QP | 25.0 s | [Run record](../final-pair-qualification-claim-reward-runs-part-2.json#L9) |
