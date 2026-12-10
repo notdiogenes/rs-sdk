@@ -1991,7 +1991,7 @@ const run = await runScript(async ctx => {
         const sword = await giveBreadForExcalibur(ctx);
         handoff(sword, 'give-bread', current, { itemId: excalibur.id, paymentItemId: breadForSword.id });
     }
-    if (readAltar || giveBread && !route) {
+    if (readAltar || giveBread && (!route || route === 'give-bread')) {
         const words = await readBindingWords(ctx);
         handoff(words, 'read-altar', current, { altarId: bindingAltarId, words: bindingWords.source });
     }
