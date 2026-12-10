@@ -1,6 +1,7 @@
 import { BotSDK } from '../../../../sdk';
 import { auditEvent, auditFrame } from '../../../../sdk/audit-trace';
 import type { ActionResult, BotAction, BotWorldState } from '../../../../sdk/types';
+import { observedHandoff, pairHandoff } from './pair-observation';
 
 const scenario = process.env.RS_MERLINS_REWARD_FAULT;
 const firstPage = /have freed Merlin from his crystal/i;
@@ -39,6 +40,7 @@ if (scenario) {
 
     if (scenario === 'T01' || scenario === 'R02') {
         BotSDK.prototype.getNearbyNpcs = function () {
+            if (pairHandoff === 'free-merlin' && !observedHandoff) return nearby.call(this);
             const npcs = nearby.call(this);
             const arthur = npcs.find(npc => npc.id === 251);
             const state = this.getState();

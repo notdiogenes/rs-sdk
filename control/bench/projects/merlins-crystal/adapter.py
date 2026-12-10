@@ -2329,7 +2329,7 @@ def verify_entry_from_lake(events, carried):
     return {"door": doors[0], "choices": [e["option"] for e in choices], "entry": entered}, events[cut + 1:]
 
 
-def verify_binding(events, initial, live, case, entry_stage, entry_bits, fault, *, after_altar=False):
+def verify_binding(events, initial, live, case, entry_stage, entry_bits, fault, *, after_altar=False, sword_recovery=False):
     handoffs = [e for e in events if e["name"] == "merlins-crystal-handoff"]
     require([e["step"] for e in handoffs] == ["bind-thrantax"] and handoffs[0]["journalStage"] == 5 and
             audit_tile(handoffs[0]["evidence"]["state"]) == tile(live) == RITUAL_LANDING,
@@ -2354,7 +2354,7 @@ def verify_binding(events, initial, live, case, entry_stage, entry_bits, fault, 
         inventory[563] -= 1
         inventory[556] -= 5
     require(item_counts(live["inventory"]) == inventory, "The ritual inventory differs from the expected scoped recovery")
-    require(inventory[35] == 1 and inventory[32] == 1 and inventory[530] == 1,
+    require(inventory[35] == int(not sword_recovery) and inventory[32] == 1 and inventory[530] == 1,
             "The bound checkpoint did not retain its ritual items and Excalibur")
 
     actions = [e for e in events if e["kind"] == "action" and e.get("outcome") == "dispatched"]
@@ -2444,7 +2444,7 @@ def verify_binding(events, initial, live, case, entry_stage, entry_bits, fault, 
     return proof
 
 
-def verify_crystal_release(events, initial, live, case, config, fault):
+def verify_crystal_release(events, initial, live, case, config, fault, *, after_binding=False):
     def named(name):
         return [event for event in events if event["name"] == name]
 
@@ -2536,17 +2536,20 @@ def verify_crystal_release(events, initial, live, case, config, fault):
         slots = {"two-free": 26, "one-free": 27, "full": 28}[case["values"]["pack"]]
         require(len(initial["inventory"]) == len(live["inventory"]) == slots, "The inventory did not exercise the required capacity")
         proof["occupiedSlots"] = slots
-    if case["id"] == "from-thrantax-handoff":
+    if after_binding or case["id"] == "from-thrantax-handoff":
+        upper_landing = (*CRYSTAL_LOWER_ALTERNATE[:2], 2) if fault in ("N01", "N02") else CRYSTAL_PRIMARY
         require([(event["from"], event["to"], audit_tile(event["state"])) for event in landings] ==
-                [(0, 1, (2769, 3492, 1)), (1, 2, CRYSTAL_PRIMARY)], "The ritual handoff did not exercise both tower climbs")
+                [(0, 1, (2769, 3492, 1)), (1, 2, upper_landing)], "The ritual handoff did not exercise both tower climbs")
     if fault in CRYSTAL_STIMULI:
         stimuli = named("merlins-crystal-release-stimulus")
         require([event["effect"] for event in stimuli] == CRYSTAL_STIMULI[fault] and
                 all(event["scenario"] == fault for event in stimuli), f"Missing or unexpected {fault} release stimulus")
         proof["stimuli"] = stimuli
         if fault in ("N01", "N02"):
-            require([audit_tile(event["state"]) for event in climbs] == [CRYSTAL_LOWER_APPROACH, CRYSTAL_LOWER_ALTERNATE] and
-                    len(landings) == 1 and audit_tile(landings[0]["state"]) == (*CRYSTAL_LOWER_ALTERNATE[:2], 2),
+            upper_climbs = [event for event in climbs if event["from"] == 1]
+            require([audit_tile(event["state"]) for event in upper_climbs] == [CRYSTAL_LOWER_APPROACH, CRYSTAL_LOWER_ALTERNATE] and
+                    audit_tile(landings[-1]["state"]) == (*CRYSTAL_LOWER_ALTERNATE[:2], 2) and
+                    len(landings) == (2 if after_binding else 1),
                     "The upper ladder did not retry from the alternate plane 1 approach")
         if fault == "T01":
             require(stimuli[0]["locId"] == 62 and audit_tile(dispatches[0]["before"]) == CRYSTAL_ALTERNATE,
@@ -2574,7 +2577,7 @@ def verify_crystal_release(events, initial, live, case, config, fault):
     return proof
 
 
-def verify_reward(events, initial, live, case, fault):
+def verify_reward(events, initial, live, case, fault, *, after_release=False):
     def named(name):
         return [event for event in events if event["name"] == name]
 
@@ -2612,7 +2615,7 @@ def verify_reward(events, initial, live, case, fault):
     landings = named("merlins-crystal-tower-landing")
     proof = {"talks": talks, "dispatch": dispatched[0], "continues": continues, "climbs": stairs, "landings": landings,
              "reward": rewards[0], "closure": closures[0], "handoffTick": marks[0]["tick"]}
-    if case["id"] == "from-crystal-handoff":
+    if after_release or case["id"] == "from-crystal-handoff":
         require([(event["from"], event["to"]) for event in landings] == [(2, 1), (1, 0)],
                 "The crystal handoff did not descend both ladders")
     if fault in REWARD_STIMULI:
@@ -2621,8 +2624,9 @@ def verify_reward(events, initial, live, case, fault):
                 all(event["scenario"] == fault for event in stimuli), f"Missing or unexpected {fault} reward stimulus")
         proof["stimuli"] = stimuli
         if fault in ("N01", "N02"):
-            require([audit_tile(event["state"]) for event in stairs] == [(2769, 3492, 1), (2768, 3493, 1)] and
-                    len(landings) == 1 and audit_tile(landings[0]["state"]) == (2768, 3493, 0),
+            lower_stairs = [event for event in stairs if event["from"] == 1]
+            require([audit_tile(event["state"]) for event in lower_stairs] == [(2769, 3492, 1), (2768, 3493, 1)] and
+                    len(landings) == (2 if after_release else 1) and audit_tile(landings[-1]["state"]) == (2768, 3493, 0),
                     "The lower ladder did not recover from the alternate approach")
         if fault == "T01":
             require(stimuli[0]["npcIndex"] == stimuli[1]["npcIndex"] == dispatched[0]["parameters"]["npcIndex"] and
@@ -2933,6 +2937,8 @@ def pair_boundary(events, first_step):
         "climb-jeweller": "merlins-crystal-pair-climbed-jeweller",
         "give-bread": "merlins-crystal-pair-exchanged-bread",
         "read-altar": "merlins-crystal-pair-read-altar",
+        "bind-thrantax": "merlins-crystal-pair-bound-thrantax",
+        "free-merlin": "merlins-crystal-pair-freed-merlin",
     }[first_step]
     snapshots = [event for event in events if event["name"] == snapshot_name]
     require(len(snapshots) == 1, f"The pair did not capture exactly one live {first_step} state")
@@ -2979,11 +2985,13 @@ def exercise(game, case, initial):
     jeweller_bread_pair = case["steps"] == ["climb-jeweller", "give-bread"]
     bread_altar_pair = case["steps"] == ["give-bread", "read-altar"]
     altar_ritual_pair = case["steps"] == ["read-altar", "bind-thrantax"]
+    ritual_release_pair = case["steps"] == ["bind-thrantax", "free-merlin"]
+    release_reward_pair = case["steps"] == ["free-merlin", "claim-reward"]
     observed_pair = (prepare_start_pair or court_pair or lancelot_outbound_pair or outbound_landing_pair or
                      landing_mordred_pair or mordred_fight_pair or fight_exit_pair or fight_return_pair or exit_bat_pair
                      or return_landing_pair or catherby_bat_pair or bat_candle_pair or candle_wax_pair or wax_trade_pair
                      or trade_light_pair or light_excalibur_pair or excalibur_jeweller_pair or excalibur_bread_pair
-                     or jeweller_bread_pair or bread_altar_pair or altar_ritual_pair)
+                     or jeweller_bread_pair or bread_altar_pair or altar_ritual_pair or ritual_release_pair or release_reward_pair)
     dual_pair_fault = observed_pair and not prepare_start_pair and fault_at == "--".join(case["steps"])
     faulted_steps = case["steps"] if dual_pair_fault else (fault_at,)
     preparation_fault = fault["id"] if (preparation or prepare_start_pair) and fault and fault["at"] == "prepare" else None
@@ -3023,11 +3031,11 @@ def exercise(game, case, initial):
     altar_reading = case["steps"] == ["read-altar"]
     altar_fault = fault["id"] if (altar_reading or bread_altar_pair or altar_ritual_pair) and "read-altar" in faulted_steps else None
     thrantax = case["steps"] == ["bind-thrantax"]
-    thrantax_fault = fault["id"] if (thrantax or altar_ritual_pair) and "bind-thrantax" in faulted_steps else None
+    thrantax_fault = fault["id"] if (thrantax or altar_ritual_pair or ritual_release_pair) and "bind-thrantax" in faulted_steps else None
     crystal_release = case["steps"] == ["free-merlin"]
-    crystal_fault = fault["id"] if crystal_release and fault and fault["at"] == "free-merlin" else None
+    crystal_fault = fault["id"] if (crystal_release or ritual_release_pair or release_reward_pair) and "free-merlin" in faulted_steps else None
     reward = case["steps"] == ["claim-reward"]
-    reward_fault = fault["id"] if reward and fault and fault["at"] == "claim-reward" else None
+    reward_fault = fault["id"] if (reward or release_reward_pair) and "claim-reward" in faulted_steps else None
     completed_rerun = case["steps"] == ["rerun-complete"]
     rerun_fault = fault["id"] if completed_rerun and fault and fault["at"] == "rerun-complete" else None
     acceptance = case["steps"] == ["start"]
@@ -3105,12 +3113,12 @@ def exercise(game, case, initial):
         require(start_vars.get(ARTHUR) == 4 and altar_bits == config["varps"].get(str(COMPONENTS), 0) and
                 bool(altar_bits & ALTAR_MASK) == (case["id"] == "resume-words-memorised"),
                 "The altar fixture started with the wrong journal or learned-words flag")
-    if thrantax:
+    if thrantax or ritual_release_pair:
         start_vars = saved_vars(game.directory / "initial.sav")
         entry_stage, initial_bits = start_vars.get(ARTHUR, 0), start_vars.get(COMPONENTS, 0)
         require(entry_stage in (4, 5) and entry_stage == config["varps"][str(ARTHUR)] and
                 initial_bits == config["varps"][str(COMPONENTS)], "The ritual loaded the wrong journal or flags")
-    if crystal_release:
+    if crystal_release or release_reward_pair:
         start_vars = saved_vars(game.directory / "initial.sav")
         require(start_vars.get(ARTHUR) == config["varps"][str(ARTHUR)] in (5, 6) and
                 start_vars.get(COMPONENTS, 0) == config["varps"][str(COMPONENTS)], "The crystal loaded the wrong journal or flags")
@@ -3713,6 +3721,31 @@ def exercise(game, case, initial):
                       restartWorldAtCheckpoint=True)
         if fault:
             proofs = {"read-altar": reading, "bind-thrantax": binding}
+            result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
+    if ritual_release_pair:
+        carried, first_audit, second_audit = pair_boundary(audit, "bind-thrantax")
+        binding = verify_binding(first_audit, initial, carried, case, entry_stage, initial_bits, thrantax_fault,
+                                 sword_recovery=crystal_fault == "I02")
+        crystal_config = {**config, "varps": {**config["varps"], str(ARTHUR): 5}}
+        release = verify_crystal_release(second_audit, carried, live, case, crystal_config, crystal_fault,
+                                         after_binding=True)
+        require(carried["tick"] < release["dispatches"][0]["before"]["tick"] < recorded[-1]["tick"],
+                "The crystal strike did not follow the verified binding handoff")
+        result.update(thrantaxBindingState=carried, thrantaxBinding=binding, crystalRelease=release,
+                      restartWorldAtCheckpoint=True)
+        if fault:
+            proofs = {"bind-thrantax": binding, "free-merlin": release}
+            result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
+    if release_reward_pair:
+        carried, first_audit, second_audit = pair_boundary(audit, "free-merlin")
+        release = verify_crystal_release(first_audit, initial, carried, case, config, crystal_fault)
+        claim = verify_reward(second_audit, carried, live, case, reward_fault, after_release=True)
+        require(carried["tick"] < claim["dispatch"]["before"]["tick"] < claim["handoffTick"],
+                "The reward did not follow the verified release and descent")
+        result.update(crystalReleaseState=carried, crystalRelease=release, rewardClaim=claim,
+                      restartWorldAtCheckpoint=True)
+        if fault:
+            proofs = {"free-merlin": release, "claim-reward": claim}
             result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
     if lancelot:
         proof = verify_lancelot(audit, initial, live, lancelot_fault, miss_first_talk=miss_first_lancelot_talk)
