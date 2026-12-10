@@ -456,3 +456,13 @@ A dash in the reload or elapsed column indicates [information not in sources]. U
 | `resume-words-memorised` | Exchange bread with the words already memorised and unrelated flags already set. | Confirmed the existing journal entry at the jeweller and left its unrelated flags intact. | [Run record](../give-bread--read-altar-runs.json#L9) |
 | `clean · alternate` | Exchange bread for Excalibur, then read the inscription and verify the learned journal entry. | Verified Excalibur at tick 49 and memorised words at tick 373. | [Run record](../give-bread--read-altar-runs.json#L10) |
 | `clean · mapped` | Exchange bread for Excalibur, then read the inscription and verify the learned journal entry. | Verified Excalibur at tick 49 and memorised words at tick 395. | [Run record](../give-bread--read-altar-runs-part-3.json#L8) |
+
+## Altar inscription → Bind Thrantax
+
+[Pair report](../stage-reports/read-altar--bind-thrantax.md)
+
+| Case | Test intent | Observed outcome | Receipt |
+| --- | --- | --- | --- |
+| `overland-return` | Read the inscription and reach the Camelot symbol without teleport runes. | Reached the symbol from the altar on foot. Selected the learned words and confirmed journal 5 at tick 503. | [Run record](../read-altar--bind-thrantax-runs.json#L10) |
+| `clean` | Read the inscription, return to Camelot and bind Thrantax using the verified words. | Verified the Camelot landing before summoning. Selected the learned words and confirmed journal 5 at tick 101. | [Run record](../read-altar--bind-thrantax-runs-part-2.json#L8) |
+| `resume-words-memorised` | Resume with the words already learned and check that the ritual preserves unrelated flags. | Confirmed the saved words from the journal without checking the altar again. Verified the Camelot landing before summoning. Selected the learned words and confirmed journal 5 at tick 89. | [Run record](../read-altar--bind-thrantax-runs-part-4.json#L11) |
