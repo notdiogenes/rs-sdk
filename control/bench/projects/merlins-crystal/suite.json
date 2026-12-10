@@ -3465,7 +3465,7 @@
           "scenarios": [], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "already-bound-at-camelot", "outcome": "pass",
-          "fixture": {"start": "bind-thrantax", "save": {"position": {"x": 2778, "z": 3515, "level": 0}, "varps": {"14": 5, "15": 16}}},
+          "fixture": {"start": "bind-thrantax", "route": "bind-thrantax", "save": {"position": {"x": 2778, "z": 3515, "level": 0}, "varps": {"14": 5, "15": 16}}},
           "scenarios": [], "checks": ["handoff-1"],
           "reloadChecks": ["saved-checkpoint"] },
         { "id": "n01-bind-thrantax", "outcome": "pass",
