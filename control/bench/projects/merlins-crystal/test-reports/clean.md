@@ -436,3 +436,13 @@ A dash in the reload or elapsed column indicates [information not in sources]. U
 | `climb-jeweller` | `climb-preserving-other-components` | Pass · zero fresh credit | Climbed ladder 60 at tick 17 and finished the Lady’s three upstairs pages. | Journal 4 at `(3013, 3245, 1)`, flags 7 | 22.320 s | `0e5b1e1` · `123910349505383` | [Run record](../request-excalibur--climb-jeweller-earlier-runs.json#L10) |
 | `climb-jeweller` | `clean` | Pass · zero fresh credit | Climbed ladder 60 at tick 14 and finished the Lady’s three upstairs pages. | Journal 4 at `(3013, 3245, 1)`, flags 4 | 19.153 s | `0e5b1e1` · `45744166234441` | [Run record](../request-excalibur--climb-jeweller-earlier-runs.json#L13) |
 | `climb-jeweller` | `restart-upstairs-without-lady` | Pass · zero fresh credit | Descended to the ground floor and climbed again when the Lady was absent upstairs. Climbed ladder 60 at tick 20 and finished the Lady’s three upstairs pages. | Journal 4 at `(3013, 3245, 1)`, flags 4 | 21.534 s | `0e5b1e1` · `60425411026338` | [Run record](../request-excalibur--climb-jeweller-earlier-runs.json#L15) |
+
+## Jeweller ladder → Bread exchange
+
+[Pair report](../stage-reports/climb-jeweller--give-bread.md)
+
+| Case | Test intent | Observed outcome | Receipt |
+| --- | --- | --- | --- |
+| `climb-preserving-other-components` | Carry the saved altar, candle and crate state through both handoffs. | Closed the upstairs dialogue at tick 24, then verified Excalibur at tick 59. | [Run record](../climb-jeweller--give-bread-runs.json#L8) |
+| `clean` | Climb, finish the Lady’s refusal, descend and exchange one loaf. | Closed the upstairs dialogue at tick 23, then verified Excalibur at tick 58. | [Run record](../climb-jeweller--give-bread-runs-part-2.json#L8) |
+| `climb-with-saved-refusal` | Carry a saved beggar refusal through the ladder and retry the exchange. | Reopened the door and spoke to the beggar on the saved refusal path. Closed the upstairs dialogue at tick 24, then verified Excalibur at tick 61. | [Run record](../climb-jeweller--give-bread-runs-part-4.json#L10) |
