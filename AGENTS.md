@@ -96,14 +96,10 @@ execute_code({
     const state = sdk.getState();
     console.log('Position:', state.player.worldX, state.player.worldZ);
 
-    // Chop trees for 1 minute
-    const endTime = Date.now() + 60_000;
-    while (Date.now() < endTime) {
-      const tree = sdk.findNearbyLoc(/^tree$/i);
-      if (tree) await bot.chopTree(tree);
-    }
-
-    return sdk.getInventory();
+    const tree = sdk.findNearbyLoc(/^tree$/i);
+    if (!tree) throw new Error('No nearby tree observed.');
+    const result = await bot.chopTree(tree);
+    return { result, inventory: sdk.getInventory() };
   `,
 });
 ```
@@ -292,17 +288,19 @@ reach the target anywhere in the world - no friends-list setup needed - and
 show up in `getChat()` as type 3 (received) / 6 (sent). The server accepts one
 social packet (say or PM) per tick; `dm()` paces its chunks automatically.
 
-## Script Duration Guidelines
+## Script lifetime and audit evidence
 
-**Start short, extend as you gain confidence:**
+Do not add hard wall-clock timeouts to tasks, quests, preparation, or activity
+stages. End a run on verified completion, the user's configured finish condition,
+explicit cancellation, or an observed failure the script cannot recover from.
+Start development with a small checkpoint and verify its game effect before
+adding more steps.
 
-| Duration      | Use When                                              |
-| ------------- | ----------------------------------------------------- |
-| **10s**       | New script, single actions, untested logic, debugging |
-| **30s-1 min** | Validated approach, building confidence               |
-| **5+ min**    | Proven strategy, grinding runs. USE SPARINGLY         |
-
-A failed 5-minute run wastes more time than five 30 second diagnostic runs. **Fail fast and start simple.**
+Build structured audit logs into scripts from the first runnable checkpoint.
+Capture the entry state, phase transitions, verified handoffs, recovery
+decisions, and terminal outcomes. Verify that Fleet Desk retains those records
+under the normal launch path. Follow the
+[script development guidance](docs/agents/script-project.md#script-lifetime-and-audit-evidence).
 
 Look out for "I can't reach" messages - the solution is often to open closed gates or that the item isn't accessible.
 

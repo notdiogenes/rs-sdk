@@ -1,6 +1,6 @@
 # Quest Development
 
-Use this guide when implementing, fixing, or verifying an RS SDK quest script. Verify individual journal stages and overlapping pairs in an isolated world in the local workspace. The user starts the final end-to-end test on the VPS and reports the result. [Quest progress](quest-progress.md) · [Fleet Desk task catalog](../../control/dashboard-task-catalog.ts)
+Use this guide when implementing, fixing, or verifying an RS SDK quest script. Follow the [script lifetime and audit guidance](script-project.md#script-lifetime-and-audit-evidence) from the first checkpoint. Verify individual journal stages and overlapping pairs in an isolated world in the local workspace. The user starts the final end-to-end test on the VPS and reports the result. [Quest progress](quest-progress.md) · [Fleet Desk task catalog](../../control/dashboard-task-catalog.ts)
 
 ## Open a quest development Issue
 
