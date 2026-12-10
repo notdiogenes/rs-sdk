@@ -1489,8 +1489,16 @@ async function giveBreadForExcalibur(ctx: QuestContext) {
                 const observed = sdk.getState();
                 if (observed && completed(observed)) return observed;
                 if (!clicked.success && clicked.reason !== 'timeout') throw new Error(clicked.message);
-                const progressed = await sdk.waitForCondition(next => completed(next) || !next.dialog.isWaiting &&
-                    (!next.dialog.isOpen || next.dialog.pageId !== before.dialog.pageId), 3_800, { expectedTimeout: true });
+                const pageAdvanced = (next: BotWorldState) => completed(next) || !next.dialog.isWaiting &&
+                    (!next.dialog.isOpen || next.dialog.pageId !== before.dialog.pageId);
+                const progressed = await sdk.waitForCondition(pageAdvanced, 3_800, { expectedTimeout: true }).catch(error => {
+                    throwIfExecutionAborted();
+                    if (clicked.success && (sdk.getState()?.tick ?? before.tick) === before.tick &&
+                        error instanceof Error && error.message === 'waitForCondition timed out') {
+                        return sdk.waitForCondition(pageAdvanced, 4_200, { expectedTimeout: true });
+                    }
+                    throw error;
+                });
                 if (completed(progressed)) return progressed;
                 setbacks = 0;
                 continue;
