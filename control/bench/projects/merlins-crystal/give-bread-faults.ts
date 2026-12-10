@@ -1,6 +1,7 @@
 import { BotSDK } from '../../../../sdk';
 import { auditEvent, auditFrame } from '../../../../sdk/audit-trace';
 import type { ActionResult, BotAction, BotWorldState } from '../../../../sdk/types';
+import { observedHandoff, pairHandoff } from './pair-observation';
 
 const scenario = process.env.RS_MERLINS_GIVE_BREAD_FAULT;
 const bread = 2309;
@@ -27,6 +28,7 @@ if (scenario === 'T01') {
     let scans = 0;
     BotSDK.prototype.scanNearbyLocs = async function (radius) {
         const locs = await scan.call(this, radius);
+        if (pairHandoff === 'climb-jeweller' && !observedHandoff) return locs;
         const isDoor = (loc: typeof locs[number]) =>
             loc.id === door[0] && loc.x === door[1] && loc.z === door[2] && loc.level === door[3];
         if (!locs.some(isDoor)) return locs;
