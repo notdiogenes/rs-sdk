@@ -10,6 +10,8 @@ Open the **Stage report** link in a checkpoint’s issue row for its test result
 
 The controller implements preparation, the three Camelot conversations, boarding the outbound crate, landing at the Keep, reaching Sir Mordred's room, hearing Morgan's rescue instructions after the fight and leaving through the Keep's west door or returning by crate to Catherby and confirming the candle maker’s wax request. It also activates the Lady of the Lake’s Excalibur test and verifies her scene upstairs in Port Sarim, binds Thrantax in Camelot, frees Merlin from the crystal, and claims King Arthur’s reward. The fixture planner covers 24 checkpoints, 24 adjacent pairs and one end-to-end cohort. [Project workflow](../../../../docs/agents/script-project.md)
 
+Bread exchange → Altar inscription passed 23/23 fresh cases. Every account reloaded at journal stage 4 with Excalibur and the memorised words. [Pair report](stage-reports/give-bread--read-altar.md) · [Standalone qualifications](stage-reports/give-bread--read-altar-qualification.md)
+
 Jeweller ladder → Bread exchange passed 24/24 fresh cases. Every account reloaded at journal stage 4 with one Excalibur, no bread and closed dialogue. [Pair report](stage-reports/climb-jeweller--give-bread.md) · [Standalone qualifications](stage-reports/climb-jeweller--give-bread-qualification.md)
 
 Excalibur test request → Bread exchange passed 23/23 fresh cases. Every account reloaded at journal stage 4 with one Excalibur, zero bread and the test and reward flags set. [Pair report](stage-reports/request-excalibur--give-bread.md) · [Standalone qualifications](stage-reports/request-excalibur--give-bread-qualification.md)

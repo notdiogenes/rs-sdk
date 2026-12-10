@@ -446,3 +446,13 @@ A dash in the reload or elapsed column indicates [information not in sources]. U
 | `climb-preserving-other-components` | Carry the saved altar, candle and crate state through both handoffs. | Closed the upstairs dialogue at tick 24, then verified Excalibur at tick 59. | [Run record](../climb-jeweller--give-bread-runs.json#L8) |
 | `clean` | Climb, finish the Lady’s refusal, descend and exchange one loaf. | Closed the upstairs dialogue at tick 23, then verified Excalibur at tick 58. | [Run record](../climb-jeweller--give-bread-runs-part-2.json#L8) |
 | `climb-with-saved-refusal` | Carry a saved beggar refusal through the ladder and retry the exchange. | Reopened the door and spoke to the beggar on the saved refusal path. Closed the upstairs dialogue at tick 24, then verified Excalibur at tick 61. | [Run record](../climb-jeweller--give-bread-runs-part-4.json#L10) |
+
+## Bread exchange → Altar inscription
+
+[Pair report](../stage-reports/give-bread--read-altar.md)
+
+| Case | Test intent | Observed outcome | Receipt |
+| --- | --- | --- | --- |
+| `resume-words-memorised` | Exchange bread with the words already memorised and unrelated flags already set. | Confirmed the existing journal entry at the jeweller and left its unrelated flags intact. | [Run record](../give-bread--read-altar-runs.json#L9) |
+| `clean · alternate` | Exchange bread for Excalibur, then read the inscription and verify the learned journal entry. | Verified Excalibur at tick 49 and memorised words at tick 373. | [Run record](../give-bread--read-altar-runs.json#L10) |
+| `clean · mapped` | Exchange bread for Excalibur, then read the inscription and verify the learned journal entry. | Verified Excalibur at tick 49 and memorised words at tick 395. | [Run record](../give-bread--read-altar-runs-part-3.json#L8) |
