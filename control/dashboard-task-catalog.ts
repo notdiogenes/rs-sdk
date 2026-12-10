@@ -334,6 +334,10 @@ export const activityCatalog = {
         label: 'Troll Stronghold', category: 'Quests', usage: 'once', script: 'quests/troll-stronghold.ts', journal: 191,
         verification: 'unverified', requirements: [{ type: 'quest', task: 'death-plateau' }, level('Agility', 15)],
     },
+    'merlins-crystal': {
+        label: 'Merlin’s Crystal', category: 'Quests', usage: 'once', script: 'quests/merlins-crystal.ts', journal: 7368,
+        verification: 'unverified',
+    },
     'train-woodcutting': woodcuttingActivity('train-woodcutting'),
     ...woodcuttingActivities,
     'train-fletching': fletchingActivity('train-fletching'),
