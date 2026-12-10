@@ -46,6 +46,14 @@ python3 control/bench/script-project/main.py list control/bench/projects/tutoria
 python3 control/bench/script-project/main.py issue control/bench/projects/tutorial-exit/suite.json
 ```
 
+## Script lifetime and audit evidence
+
+Do not assign a hard wall-clock timeout to an activity or a checkpoint. Use the verified game outcome, the user's configured finish condition, an explicit stop, or an evidenced unrecoverable failure to end a run. While fresh observations show progress or a known restock, respawn, or travel leg is pending, keep working and record what the script is waiting for. An action observation window can trigger a fresh state check and recovery when the expected effect is missing.
+
+Add [structured audit events](../../sdk/audit-trace.ts) as each checkpoint is implemented. Record the selected resume stage and current game tick, tile and plane, journal status, relevant inventory and equipment, and the state that confirmed each handoff. Record dispatched actions and evidence of their effects, rejected observations, and recovery decisions. For a failure or interruption, record the reason and the last available state. Use the supported `failure` event kind and keep credentials and player chat out of the trace.
+
+During development, inspect the persisted run through the [Fleet Desk audit API](../../AGENTS.md#audit-hosted-activities-over-https) when exercising the local Fleet Desk launch path. Verify that the worker retains entry, handoff, and terminal evidence for both success and failure. When adding a catalog task, exercise its launch from an updated catalog on an already-running worker. Preserve sanitized event and checkpoint evidence with the test receipt.
+
 ## Make a cohort runnable
 
 Each cohort has ordered `steps`, `coverage`, and `cases`. Set a scenario to `"apply"` and attach its ID to at least one case, or give it an `{"inapplicable": "reason"}` with the task-specific reason. A `null` entry signals unfinished coverage. Replace the clean fixture's `null` input as well.

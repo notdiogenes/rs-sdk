@@ -1881,6 +1881,9 @@ const run = await runScript(async ctx => {
     let current = activeAcceptance ? 0 : activeGawain ? 1 : activeLancelot ? 2 : activeMorgan ? 3
         : activeAltar || activeBread || activeRitual || route === 'bind-thrantax' ? 4
         : (activeRelease || activeReward) && readQuest(ctx, journal) !== 'complete' ? 6 : await stage(ctx);
+    auditEvent('check', 'merlins-crystal-stage-selected', {
+        journalStage: current, state: auditState(sdk.getState()!),
+    });
     if (current === 7) return finishCompletedRerun(ctx, sdk.getState()!);
     if (current === 0) {
         if (!activeAcceptance) {
@@ -2007,9 +2010,11 @@ const run = await runScript(async ctx => {
     }
     if (current !== 6) throw new Error("Could not reach the King Arthur reward stage.");
     await claimRoyalReward(ctx);
-}, { printState: false, timeout: 20 * 60_000 });
+}, { printState: false });
 
 if (!run.success) {
-    auditEvent('error', 'merlins-crystal-controller', { message: run.error?.message });
+    auditEvent('failure', 'merlins-crystal-controller', {
+        message: run.error?.message, state: run.finalState && auditState(run.finalState),
+    });
     process.exitCode = 1;
 }

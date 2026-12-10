@@ -58,6 +58,7 @@ type Task = Process & {
     plannerId?: number;
     agentRun?: boolean;
     name: DemoTaskName;
+    definition: ReturnType<typeof activity>;
     activity: string;
     recovery?: { since: string; resumeAt: number };
     finishedScript?: boolean;
@@ -182,7 +183,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                             if (entry.kind === 'milestone' && entry.name === 'script-finish' && entry.outcome === 'complete') {
                                 running.finishedScript = true;
                             }
-                            for (const type of activity(running.name).finishModes ?? []) {
+                            for (const type of running.definition.finishModes ?? []) {
                                 if (!isSupplyFinishType(type)) continue;
                                 const observation = supplyFinishObservation(type, entry, running.sharkStockLimit);
                                 if (!observation) continue;
@@ -190,7 +191,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                                 running.proof = { runId: running.runId, at: Date.now(), ...observation };
                             }
                             if (running.bankTarget !== undefined) {
-                                const observation = bankStockObservation(entry, running.bankTarget, activity(running.name).bankStockIds);
+                                const observation = bankStockObservation(entry, running.bankTarget, running.definition.bankStockIds);
                                 if (observation) {
                                     running.completion = 'bank-stock';
                                     running.proof = { runId: running.runId, at: Date.now(), ...observation };
@@ -462,7 +463,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             throw error;
         }
         const running: Task = {
-            bot, auditId, process: child, startedAt: new Date().toISOString(), name, activity: definition.label,
+            bot, auditId, process: child, startedAt: new Date().toISOString(), name, definition, activity: definition.label,
             bankTarget, sharkStockLimit, skill, release: selected,
             runId: auditId ?? randomUUID(), revision: launchRevision, script: definition.script, update, agentRun: agentRun || undefined,
             standalone: planned || agentRun ? undefined : {

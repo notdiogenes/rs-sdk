@@ -8,6 +8,7 @@ import { readDashboardAudit } from './dashboard-audit-report';
 import { dashboardDemo } from './dashboard-demo';
 import type { MonitorSample } from './dashboard-monitor';
 import type { RuntimeGroup } from './dashboard-runtime-groups';
+import type { ActivityId } from './dashboard-task-catalog';
 import * as workerPolicy from './dashboard-worker-policy';
 import { createDashboardRuntimePools } from './dashboard-runtime-pools';
 
@@ -225,6 +226,51 @@ test('correlates a pooled planner start with monitor markers and retained audit 
         await until(() => f.worker.livePlannerWorkers() === 1 ? true : undefined);
         host.receive({ type: 'sdk-ended', sessionId, exitCode: 0 });
         await until(() => f.worker.livePlannerWorkers() === 0 ? true : undefined);
+    } finally { await f.close(); }
+});
+
+test('retains audit phases, handoffs and failures for a task added after worker startup', async () => {
+    const f = fixture('void 0;');
+    // A hot-loaded catalog can contain an ID that the startup catalog has never seen.
+    const addedQuest = 'newly-released-quest' as ActivityId;
+    const release = {
+        revision: 'added-quest',
+        value: {
+            ...workerPolicy,
+            activity: (id: ActivityId) => workerPolicy.activity(id === addedQuest ? 'merlins-crystal' : id),
+            activityIds: [...workerPolicy.activityIds, addedQuest],
+            isActivity: (id: unknown): id is ActivityId => id === addedQuest || workerPolicy.isActivity(id),
+        },
+    };
+    const altar = 'merlins-crystal-read-altar';
+    const checkpoint = {
+        kind: 'check', name: 'merlins-crystal-handoff', step: 'read-altar', journalStage: 4,
+        evidence: { state: { tick: 40, player: { x: 3239, z: 3607, plane: 0 }, inventory: [{ id: 35, count: 1 }] } },
+    };
+    const failure = { kind: 'failure', name: 'merlins-crystal-controller', message: 'Quest test failure.' };
+    try {
+        expect((await f.clientStart()).status).toBe(202);
+        f.online();
+        const backend = f.worker.planBackend('Scout');
+        const runId = await backend.start(addedQuest, undefined, undefined, undefined, release);
+        const host = await until(() => f.hosts.find(host => host.kind === 'sdk'));
+        const sessionId = (await until(() => host.packets.find(p => p.type === 'sdk-start'))).sessionId;
+        const events = [{ kind: 'phase', name: altar }, checkpoint, failure];
+        host.receive({ type: 'sdk-stdout', sessionId,
+            chunk: events.map(event => auditPrefix + JSON.stringify(event) + '\n').join('') });
+        host.receive({ type: 'sdk-ended', sessionId, exitCode: 1 });
+        await until(() => backend.status().lastTask?.finishedAt);
+        const db = new Database(join(f.directory, 'activity-audit.sqlite'), { readonly: true });
+        try {
+            const report = readDashboardAudit(db, Date.now(), new URLSearchParams({ run: runId }));
+            if (!report || !('events' in report) || !report.events) throw new Error('Expected audit run');
+            expect(report.run).toMatchObject({ task: addedQuest, revision: release.revision,
+                failure_phase: altar, failure_message: failure.message });
+            expect(report.events.map(event => event.data)).toEqual([
+                expect.objectContaining({ name: 'task-started' }), ...events,
+                expect.objectContaining({ name: 'task-exited' }),
+            ]);
+        } finally { db.close(); }
     } finally { await f.close(); }
 });
 
@@ -517,7 +563,7 @@ test('the real plan backend preserves last-minute bank proof and rejects a stale
         const done = backend.stopForRuntimeMove(runId);
         expect(host.packets.at(-1)?.type).toBe('sdk-stop');
         host.receive({ type: 'sdk-stdout', sessionId, chunk: auditPrefix + JSON.stringify({
-            kind: 'milestone', name: 'mining-bank-target-confirmed', target: 5000, banked: 5000,
+            kind: 'milestone', name: 'mining-bank-target-confirmed', target: 5000, banked: 5000, items: [440],
         }) + '\n' });
         host.receive({ type: 'sdk-ended', sessionId, exitCode: 0 });
         expect(await done).toBe(true);
