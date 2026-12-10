@@ -938,6 +938,26 @@ def verify_bread_exchange(events, initial, live, case, fault, initial_bits, *, p
     locations = [e for e in actions if e["name"] == "interactLoc"]
     doors = [e for e in locations if e["parameters"]["locId"] == BREAD_DOOR[0]]
     descents = [e for e in locations if e["parameters"]["locId"] == 1746]
+    recovered = recorded("merlins-crystal-bread-recovered")
+    supply_exit = None
+    if paired and fault == "I02" and tile(initial) == JEWELLER_UPSTAIRS:
+        require(len(recovered) == len(descents) == 1, "Expected one descent and one loaf recovery")
+        recovery_index = events.index(recovered[0])
+        exits = [door for door in doors if events.index(door) < recovery_index]
+        require(len(exits) == 1, "Expected one jeweller exit before sourcing the missing loaf")
+        supply_exit = exits[0]
+        exit_index = events.index(supply_exit)
+        x, z, plane = audit_tile(supply_exit["before"])
+        outside = next((e["before"] for e in events[exit_index + 1:recovery_index]
+                        if e.get("name") == "walkTo" and e.get("outcome") == "dispatched" and
+                        audit_tile(e["before"]) == BREAD_DOOR_OUTSIDE), None)
+        require(3013 <= x <= 3015 and 3244 <= z <= 3248 and plane == 0 and
+                supply_exit.get("option") == "Open" and
+                tuple(supply_exit["parameters"][key] for key in ("x", "z", "optionIndex")) == (*BREAD_DOOR[1:], 1) and
+                events.index(descents[0]) < exit_index and outside and not outside["dialog"],
+                "The supply trip did not cross the jeweller door from inside after descending")
+        supply_exit = {"action": supply_exit, "outside": outside}
+        doors.remove(exits[0])
     talks = [e for e in actions if e["name"] == "talkToNpc"]
     scene_start = events.index(doors[0]) if doors else 0
     dialog_clicks = [e for e in actions if e["name"] == "clickDialogOption"]
@@ -953,7 +973,6 @@ def verify_bread_exchange(events, initial, live, case, fault, initial_bits, *, p
     walk_retries = recorded("merlins-crystal-bread-walk-retry")
     ladder_retries = recorded("merlins-crystal-jeweller-ladder-retry")
     retries = recorded("merlins-crystal-bread-retry")
-    recovered = recorded("merlins-crystal-bread-recovered")
     funding = recorded("quest-coins-earned")
     stimuli = recorded("merlins-crystal-bread-stimulus")
 
@@ -961,7 +980,8 @@ def verify_bread_exchange(events, initial, live, case, fault, initial_bits, *, p
             all(e["scenario"] == fault for e in stimuli), "The required bread exchange stimulus was not applied")
     require(not any(e["name"] in ("useItemOnLoc", "useItemOnNpc", "useItemOnItem", "pickupItem", "bankDeposit", "bankWithdraw")
                     for e in actions), "The bread exchange used an unrelated supply or action")
-    other_locations = [e for e in locations if e not in doors and e not in descents]
+    other_locations = [e for e in locations if e not in doors and e not in descents and
+                       (not supply_exit or e != supply_exit["action"])]
     require(not other_locations or paired or fault == "I02", "The bread exchange opened a location outside supply recovery")
     bank_access = [e for e in other_locations if e.get("target", {}).get("name") == "Bank booth"]
     travel_doors = [e for e in other_locations if e not in bank_access]
@@ -1084,7 +1104,8 @@ def verify_bread_exchange(events, initial, live, case, fault, initial_bits, *, p
             "descents": descents, "ground": ground, "talks": talks, "beggar": beggar, "clicks": clicks,
             "recoveryClicks": recovery_clicks, "pages": pages,
             "retries": retries, "walkRetries": walk_retries, "ladderRetries": ladder_retries, "stimuli": stimuli,
-            "recovered": recovered, "funding": funding, "shops": shops, "bankAccess": bank_access, "travelDoors": travel_doors,
+            "recovered": recovered, "supplyExit": supply_exit, "funding": funding, "shops": shops,
+            "bankAccess": bank_access, "travelDoors": travel_doors,
             "startingFreeSlots": 28 - len(initial["inventory"]),
             "finalFreeSlots": 28 - len(live["inventory"])}
 
