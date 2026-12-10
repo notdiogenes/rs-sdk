@@ -202,6 +202,7 @@ JEWELLER_STIMULI = {
 RITUAL_SYMBOL = (2780, 3515, 0)
 RITUAL_ALTERNATE = (2779, 3515, 0)
 RITUAL_LANDING = (2778, 3515, 0)
+CAMELOT_TELEPORT_COMPONENT = 1174
 RITUAL_WORDS = "Snarthon Candtrick Termanto"
 RITUAL_WRONG = "Snarthtrick Candanto Termon"
 RITUAL_OTHER = "Snarthanto Candon Termtrick"
@@ -2328,7 +2329,7 @@ def verify_entry_from_lake(events, carried):
     return {"door": doors[0], "choices": [e["option"] for e in choices], "entry": entered}, events[cut + 1:]
 
 
-def verify_binding(events, initial, live, case, entry_stage, entry_bits, fault):
+def verify_binding(events, initial, live, case, entry_stage, entry_bits, fault, *, after_altar=False):
     handoffs = [e for e in events if e["name"] == "merlins-crystal-handoff"]
     require([e["step"] for e in handoffs] == ["bind-thrantax"] and handoffs[0]["journalStage"] == 5 and
             audit_tile(handoffs[0]["evidence"]["state"]) == tile(live) == RITUAL_LANDING,
@@ -2348,7 +2349,8 @@ def verify_binding(events, initial, live, case, entry_stage, entry_bits, fault):
     if missing == "bat-bones":
         inventory[530] += 1
     learned = not entry_bits & 1 and entry_stage == 4
-    if learned:
+    teleport = after_altar and case["fixture"].get("camelotTeleport", False)
+    if learned or teleport:
         inventory[563] -= 1
         inventory[556] -= 5
     require(item_counts(live["inventory"]) == inventory, "The ritual inventory differs from the expected scoped recovery")
@@ -2385,9 +2387,28 @@ def verify_binding(events, initial, live, case, entry_stage, entry_bits, fault):
              "retries": [e for e in events if e["name"] in ("merlins-crystal-binding-dialogue-retry",
                                                           "merlins-crystal-ritual-summon-retry")]}
     if fault == "I01":
-        require(len(initial["inventory"]) == {"two-free": 26, "one-free": 27, "full": 28}[case["values"]["pack"]],
+        capacity = {"two-free": 26, "one-free": 27, "full": 28}[case["values"]["pack"]]
+        require(len(initial["inventory"]) == len(drops[0]["state"]["inventory"]) == capacity,
                 "The capacity fixture loaded the wrong backpack")
         proof["occupiedSlots"] = len(initial["inventory"])
+    if after_altar:
+        casts = [e for e in actions if e["name"] == "clickComponent" and
+                 e["parameters"].get("componentId") == CAMELOT_TELEPORT_COMPONENT]
+        returns = [e for e in events if e["name"] == "merlins-crystal-binding-returned-to-camelot"]
+        require(len(casts) == len(returns) == int(teleport), "The ritual used a different transport than the fixture")
+        if teleport:
+            x, z, plane = audit_tile(returns[0]["state"])
+            require(audit_tile(casts[0]["before"]) == tile(initial) and plane == 0 and
+                    max(abs(x - RITUAL_SYMBOL[0]), abs(z - RITUAL_SYMBOL[1])) <= 65 and
+                    events.index(casts[0]) < events.index(returns[0]) < events.index(drops[0]),
+                    "The controller did not cast at the verified altar and reach Camelot before summoning")
+            proof["camelotReturn"] = returns[0]
+        else:
+            walks = [e for e in events if e["name"] == "quest-travel" and e.get("outcome") == "complete" and
+                     audit_tile(e["before"]) == tile(initial) and audit_tile(e["after"]) == RITUAL_SYMBOL]
+            require(len(walks) == 1 and events.index(walks[0]) < events.index(drops[0]),
+                    "The walking fixture did not reach the symbol from the altar before summoning")
+            proof["overlandReturn"] = walks[0]
     if fault == "Q01":
         require(events[-1] == handoffs[0], "The controller continued after the bound handoff")
         proof["cutAtTick"] = handoffs[0]["tick"]
@@ -2911,6 +2932,7 @@ def pair_boundary(events, first_step):
         "request-excalibur": "merlins-crystal-pair-requested-excalibur",
         "climb-jeweller": "merlins-crystal-pair-climbed-jeweller",
         "give-bread": "merlins-crystal-pair-exchanged-bread",
+        "read-altar": "merlins-crystal-pair-read-altar",
     }[first_step]
     snapshots = [event for event in events if event["name"] == snapshot_name]
     require(len(snapshots) == 1, f"The pair did not capture exactly one live {first_step} state")
@@ -2956,11 +2978,12 @@ def exercise(game, case, initial):
     excalibur_bread_pair = case["steps"] == ["request-excalibur", "give-bread"]
     jeweller_bread_pair = case["steps"] == ["climb-jeweller", "give-bread"]
     bread_altar_pair = case["steps"] == ["give-bread", "read-altar"]
+    altar_ritual_pair = case["steps"] == ["read-altar", "bind-thrantax"]
     observed_pair = (prepare_start_pair or court_pair or lancelot_outbound_pair or outbound_landing_pair or
                      landing_mordred_pair or mordred_fight_pair or fight_exit_pair or fight_return_pair or exit_bat_pair
                      or return_landing_pair or catherby_bat_pair or bat_candle_pair or candle_wax_pair or wax_trade_pair
                      or trade_light_pair or light_excalibur_pair or excalibur_jeweller_pair or excalibur_bread_pair
-                     or jeweller_bread_pair or bread_altar_pair)
+                     or jeweller_bread_pair or bread_altar_pair or altar_ritual_pair)
     dual_pair_fault = observed_pair and not prepare_start_pair and fault_at == "--".join(case["steps"])
     faulted_steps = case["steps"] if dual_pair_fault else (fault_at,)
     preparation_fault = fault["id"] if (preparation or prepare_start_pair) and fault and fault["at"] == "prepare" else None
@@ -2998,9 +3021,9 @@ def exercise(game, case, initial):
     bread_exchange = case["steps"] == ["give-bread"]
     bread_fault = fault["id"] if (bread_exchange or excalibur_bread_pair or jeweller_bread_pair or bread_altar_pair) and "give-bread" in faulted_steps else None
     altar_reading = case["steps"] == ["read-altar"]
-    altar_fault = fault["id"] if (altar_reading or bread_altar_pair) and "read-altar" in faulted_steps else None
+    altar_fault = fault["id"] if (altar_reading or bread_altar_pair or altar_ritual_pair) and "read-altar" in faulted_steps else None
     thrantax = case["steps"] == ["bind-thrantax"]
-    thrantax_fault = fault["id"] if thrantax and fault and fault["at"] == "bind-thrantax" else None
+    thrantax_fault = fault["id"] if (thrantax or altar_ritual_pair) and "bind-thrantax" in faulted_steps else None
     crystal_release = case["steps"] == ["free-merlin"]
     crystal_fault = fault["id"] if crystal_release and fault and fault["at"] == "free-merlin" else None
     reward = case["steps"] == ["claim-reward"]
@@ -3076,7 +3099,7 @@ def exercise(game, case, initial):
         require(start_vars.get(ARTHUR) == 4 and bread_bits == config["varps"].get(str(COMPONENTS), 0) and
                 bread_bits & EXCALIBUR_STARTED and bool(bread_bits & EXCALIBUR_REWARDED) ==
                 (case["id"] == "resume-with-excalibur"), "The saved Lady's test does not match the bread exchange fixture")
-    if altar_reading:
+    if altar_reading or altar_ritual_pair:
         start_vars = saved_vars(game.directory / "initial.sav")
         altar_bits = start_vars.get(COMPONENTS, 0)
         require(start_vars.get(ARTHUR) == 4 and altar_bits == config["varps"].get(str(COMPONENTS), 0) and
@@ -3677,6 +3700,20 @@ def exercise(game, case, initial):
         if fault:
             proofs = {"give-bread": exchange, "read-altar": reading}
             result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
+    if altar_ritual_pair:
+        carried, first_audit, second_audit = pair_boundary(audit, "read-altar")
+        reading = verify_altar_reading(first_audit, initial, carried, altar_fault, altar_bits)
+        binding = verify_binding(second_audit, carried, live, case, 4, altar_bits | ALTAR_MASK, thrantax_fault,
+                                  after_altar=True)
+        cut = second_audit[-1]
+        require(reading["cutAtTick"] < binding["summonTicks"][0] < recorded[-1]["tick"] and
+                cut["name"] == "merlins-crystal-handoff" and cut["step"] == "bind-thrantax" and
+                cut["tick"] == recorded[-1]["tick"], "The ritual did not stop after using the verified altar handoff")
+        result.update(altarReadingState=carried, altarReading=reading, thrantaxBinding=binding,
+                      restartWorldAtCheckpoint=True)
+        if fault:
+            proofs = {"read-altar": reading, "bind-thrantax": binding}
+            result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
     if lancelot:
         proof = verify_lancelot(audit, initial, live, lancelot_fault, miss_first_talk=miss_first_lancelot_talk)
         result["lancelotBriefing"] = proof
@@ -3932,6 +3969,13 @@ def verify_reload(game, case, live, reloaded):
         require(bits == config["varps"].get(str(COMPONENTS), 0) & ~3, "Binding changed an unrelated quest component")
         require(variables.get(CRATE_DESTINATION, 0) == config["varps"].get(str(CRATE_DESTINATION), 0),
                 "Binding changed the saved crate destination")
+        if "read-altar" in case["steps"]:
+            items = item_counts(reloaded["inventory"])
+            require(stage == 5 and items[EXCALIBUR] == items[LIT_BLACK_CANDLE] == items[BAT_BONES] == 1 and
+                    not reloaded["dialog"]["isOpen"] and not reloaded["dialog"]["isWaiting"] and
+                    reloaded["modalInterface"] == -1, "The paired ritual save lost supplies or retained an interface")
+            checkpoint.update(excalibur=items[EXCALIBUR], litBlackCandle=items[LIT_BLACK_CANDLE],
+                              batBones=items[BAT_BONES], bound=True)
     if last == "free-merlin":
         require(tile(live) == tile(reloaded) and tile(live) in CRYSTAL_STRIKE_TILES,
                 "The save did not reload on a verified crystal approach")

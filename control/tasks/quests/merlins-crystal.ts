@@ -1199,11 +1199,10 @@ async function readBindingWords(ctx: QuestContext, entryJournal?: string) {
     return state;
 }
 
-async function learnRitualWords(ctx: QuestContext, entryJournal: string) {
+async function returnFromBindingAltar(ctx: QuestContext, current: BotWorldState) {
     const { sdk } = ctx;
-    await readBindingWords(ctx, entryJournal);
-    const current = sdk.getState()!;
-    if (ritualCount(current, 563) && ritualCount(current, 556) >= 5 && (sdk.getSkill('Magic')?.level ?? 0) >= 45) {
+    if (nearBindingAltar(current, 6) && ritualCount(current, 563) && ritualCount(current, 556) >= 5 &&
+        (sdk.getSkill('Magic')?.level ?? 0) >= 45) {
         const sent = await sdk.sendClickComponent(Spells.CAMELOT_TELEPORT);
         if (!sent.success) throw new Error(sent.message);
         const arrived = await sdk.waitForCondition(state => ritualArea(state, 65), 10_000);
@@ -1282,7 +1281,8 @@ async function bindThrantax(ctx: QuestContext) {
         const text = await journalText(ctx, journal, title);
         if (journalTextByStage[1][1].test(text)) return sdk.getState()!;
         if (!journalTextByStage[2][1].test(text)) throw new Error("The ritual requires Morgan's rescue instructions.");
-        if (!wordsMemorised.test(text)) await learnRitualWords(ctx, text);
+        const learned = wordsMemorised.test(text) ? sdk.getState()! : await readBindingWords(ctx, text);
+        await returnFromBindingAltar(ctx, learned);
     }
     for (let attempt = 1; attempt <= 3; attempt++) {
         state = sdk.getState()!;
@@ -1994,6 +1994,11 @@ const run = await runScript(async ctx => {
     if (readAltar || giveBread && (!route || route === 'give-bread')) {
         const words = await readBindingWords(ctx);
         handoff(words, 'read-altar', current, { altarId: bindingAltarId, words: bindingWords.source });
+        if (!route || route === 'read-altar') {
+            const bound = await bindThrantax(ctx);
+            current = 5;
+            handoff(bound, 'bind-thrantax', current, { symbol: ritualSymbol, words: bindingWords.source });
+        }
     }
     if (current === 5 || current === 6 && (activeRelease || route !== 'claim-reward' && inCrystalRoom(sdk.getState()!))) {
         await freeMerlin(ctx, current);
