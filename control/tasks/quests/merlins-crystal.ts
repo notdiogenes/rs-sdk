@@ -1930,7 +1930,7 @@ const run = await runScript(async ctx => {
         if (route === 'climb-jeweller' || !route && insideJeweller(position)) {
             const upstairs = await climbJeweller(ctx);
             handoff(upstairs, 'climb-jeweller', current, { ladderId: jewellerTransitions.up.id, npcId: ladyId });
-            giveBread = !route;
+            giveBread = true;
         }
         const alternateRoute = route !== 'leave-keep-door';
         let collectBones = route === 'collect-bat-bones' || !route &&

@@ -2857,6 +2857,7 @@ def pair_boundary(events, first_step):
         "trade-wax": "merlins-crystal-pair-traded-wax",
         "light-candle": "merlins-crystal-pair-lit-candle",
         "request-excalibur": "merlins-crystal-pair-requested-excalibur",
+        "climb-jeweller": "merlins-crystal-pair-climbed-jeweller",
     }[first_step]
     snapshots = [event for event in events if event["name"] == snapshot_name]
     require(len(snapshots) == 1, f"The pair did not capture exactly one live {first_step} state")
@@ -2900,10 +2901,12 @@ def exercise(game, case, initial):
     light_excalibur_pair = case["steps"] == ["light-candle", "request-excalibur"]
     excalibur_jeweller_pair = case["steps"] == ["request-excalibur", "climb-jeweller"]
     excalibur_bread_pair = case["steps"] == ["request-excalibur", "give-bread"]
+    jeweller_bread_pair = case["steps"] == ["climb-jeweller", "give-bread"]
     observed_pair = (prepare_start_pair or court_pair or lancelot_outbound_pair or outbound_landing_pair or
                      landing_mordred_pair or mordred_fight_pair or fight_exit_pair or fight_return_pair or exit_bat_pair
                      or return_landing_pair or catherby_bat_pair or bat_candle_pair or candle_wax_pair or wax_trade_pair
-                     or trade_light_pair or light_excalibur_pair or excalibur_jeweller_pair or excalibur_bread_pair)
+                     or trade_light_pair or light_excalibur_pair or excalibur_jeweller_pair or excalibur_bread_pair
+                     or jeweller_bread_pair)
     dual_pair_fault = observed_pair and not prepare_start_pair and fault_at == "--".join(case["steps"])
     faulted_steps = case["steps"] if dual_pair_fault else (fault_at,)
     preparation_fault = fault["id"] if (preparation or prepare_start_pair) and fault and fault["at"] == "prepare" else None
@@ -2937,9 +2940,9 @@ def exercise(game, case, initial):
     excalibur = case["steps"] == ["request-excalibur"]
     excalibur_fault = fault["id"] if (excalibur or light_excalibur_pair or excalibur_jeweller_pair or excalibur_bread_pair) and "request-excalibur" in faulted_steps else None
     jeweller = case["steps"] == ["climb-jeweller"]
-    jeweller_fault = fault["id"] if (jeweller or excalibur_jeweller_pair) and "climb-jeweller" in faulted_steps else None
+    jeweller_fault = fault["id"] if (jeweller or excalibur_jeweller_pair or jeweller_bread_pair) and "climb-jeweller" in faulted_steps else None
     bread_exchange = case["steps"] == ["give-bread"]
-    bread_fault = fault["id"] if (bread_exchange or excalibur_bread_pair) and "give-bread" in faulted_steps else None
+    bread_fault = fault["id"] if (bread_exchange or excalibur_bread_pair or jeweller_bread_pair) and "give-bread" in faulted_steps else None
     altar_reading = case["steps"] == ["read-altar"]
     altar_fault = fault["id"] if altar_reading and fault and fault["at"] == "read-altar" else None
     thrantax = case["steps"] == ["bind-thrantax"]
@@ -3008,10 +3011,11 @@ def exercise(game, case, initial):
         owned = [container for container in ("inventory", "equipment", "bank")
                  if item_counts(config.get(container, []))[35]]
         require(len(owned) == int(case["outcome"] == "block"), "The seeded sword ownership differs from the fixture outcome")
-    if jeweller:
+    if jeweller or jeweller_bread_pair:
         initial_bits = saved_vars(game.directory / "initial.sav").get(COMPONENTS, 0)
         require(initial_bits == config["varps"].get(str(COMPONENTS), 0) and
-                initial_bits & EXCALIBUR_STARTED and not initial_bits & 16, "The initial Lady's test must be active and incomplete")
+                initial_bits & EXCALIBUR_STARTED and not initial_bits & EXCALIBUR_REWARDED,
+                "The initial Lady's test must be active and incomplete")
     if bread_exchange:
         start_vars = saved_vars(game.directory / "initial.sav")
         bread_bits = start_vars.get(COMPONENTS, 0)
@@ -3595,6 +3599,17 @@ def exercise(game, case, initial):
                       restartWorldAtCheckpoint=True)
         if fault:
             proofs = {"request-excalibur": request, "give-bread": exchange}
+            result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
+    if jeweller_bread_pair:
+        carried, first_audit, second_audit = pair_boundary(audit, "climb-jeweller")
+        climb = verify_jeweller_climb(first_audit, initial, carried, initial_bits, jeweller_fault)
+        exchange = verify_bread_exchange(second_audit, carried, live, case, bread_fault, initial_bits, paired=True)
+        require(carried["tick"] < exchange["descents"][0]["before"]["tick"] < exchange["cutAtTick"],
+                "The bread exchange did not descend from the confirmed upstairs handoff")
+        result.update(jewellerClimbState=carried, jewellerClimb=climb, breadExchange=exchange,
+                      restartWorldAtCheckpoint=True)
+        if fault:
+            proofs = {"climb-jeweller": climb, "give-bread": exchange}
             result["faults"] = {fault["id"]: proofs if dual_pair_fault else proofs[fault_at]}
     if lancelot:
         proof = verify_lancelot(audit, initial, live, lancelot_fault, miss_first_talk=miss_first_lancelot_talk)

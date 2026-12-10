@@ -22,6 +22,7 @@ const snapshots: Record<string, string> = {
     'trade-wax': 'merlins-crystal-pair-traded-wax',
     'light-candle': 'merlins-crystal-pair-lit-candle',
     'request-excalibur': 'merlins-crystal-pair-requested-excalibur',
+    'climb-jeweller': 'merlins-crystal-pair-climbed-jeweller',
 };
 const snapshot = pairHandoff && snapshots[pairHandoff];
 
@@ -51,7 +52,8 @@ if (snapshot) {
                     dialog: { isOpen, isWaiting }, modalInterface: state.modalInterface,
                     inventory: state.inventory.map(({ id, name, count }) => ({ id, name, count })),
                     equipment: state.equipment.map(({ id, count, slot }) => ({ id, count, slot })),
-                    nearbyNpcs: state.nearbyNpcs.filter(({ id }) => id === 247).map(({ id, index }) => ({ id, index })),
+                    nearbyNpcs: state.nearbyNpcs.filter(({ id }) => id === 247 || id === event.evidence.npcId)
+                        .map(({ id, index }) => ({ id, index })),
                     questPoints: state.questPoints, questJournal: state.questJournal,
                     skills: state.skills.filter(skill => skill.name === 'Fletching')
                         .map(({ name, experience }) => ({ name, experience })),
