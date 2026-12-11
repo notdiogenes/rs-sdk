@@ -1,0 +1,2520 @@
+{
+  "controllerRevision": "bcaca4f4f2bb2a603ef4254851d950fb77dd8862",
+  "gameSourceRevision": "4b6ab70c876c6e99e74ff2cd859053cbedbc68f3",
+  "fixturesRevision": "d1eb0156d286bc9b9c03bdc2581725e51f504e8b",
+  "checksums": {
+    "merlins-crystal-supplies.ts": "37250a011637d7760a7846695a11ea519a3ab39c7b0710f36784fc2de22c87cf",
+    "merlins-crystal.ts": "86054129163b0655c6c28ce3e87e887b986f5db910ecec71bfc0755e9e9a1c9e"
+  },
+  "gameRevision": 289,
+  "bun": "1.3.14",
+  "liteBackend": "bun",
+  "scope": "Local diagnostic replays. Live handoff observations only. No logout or save reload gate.",
+  "runs": [
+    {
+      "test": "stage-0",
+      "entry": "start",
+      "config": {
+        "position": {
+          "x": 2764,
+          "z": 3515,
+          "level": 0
+        },
+        "varps": {
+          "14": 0,
+          "15": 0
+        },
+        "skills": {
+          "attack": 45,
+          "strength": 45,
+          "defence": 45,
+          "hitpoints": 45,
+          "thieving": 5
+        },
+        "inventory": [
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 28,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          }
+        ],
+        "equipment": [
+          {
+            "id": 1430,
+            "count": 1,
+            "slot": 3
+          },
+          {
+            "id": 1123,
+            "count": 1,
+            "slot": 4
+          },
+          {
+            "id": 1073,
+            "count": 1,
+            "slot": 7
+          },
+          {
+            "id": 1161,
+            "count": 1,
+            "slot": 0
+          },
+          {
+            "id": 1199,
+            "count": 1,
+            "slot": 5
+          }
+        ],
+        "bank": [
+          {
+            "id": 1430,
+            "count": 1
+          },
+          {
+            "id": 1123,
+            "count": 1
+          },
+          {
+            "id": 1073,
+            "count": 1
+          },
+          {
+            "id": 1161,
+            "count": 1
+          },
+          {
+            "id": 1199,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 12
+          },
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 28,
+            "count": 1
+          }
+        ]
+      },
+      "initialSaveSHA256": "9c9bedf7ba623acdfb9b5a1085905cbd8f1a880e13d7c4fb7077f06c52a68acd",
+      "tickMs": 120,
+      "started": "2026-12-11T00:28:51.003286+00:00",
+      "seconds": 304.9,
+      "exitCode": 0,
+      "controllerLaunches": 1,
+      "controllerPid": 100,
+      "finished": "2026-12-11T00:33:55.908147+00:00",
+      "lifeChanges": [
+        {
+          "engine": {
+            "ordinal": 1,
+            "tick": 58,
+            "stage": 0,
+            "flags": 0,
+            "x": 2764,
+            "z": 3515,
+            "level": 0
+          },
+          "oldLife": 1,
+          "newLife": 2,
+          "before": {
+            "tick": 23,
+            "player": {
+              "x": 2764,
+              "z": 3515,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            },
+            "points": 0,
+            "journal": "not-started",
+            "inventory": {
+              "28": 1,
+              "379": 12,
+              "590": 1,
+              "1925": 1,
+              "2309": 1
+            },
+            "equipment": {
+              "1073": 1,
+              "1123": 1,
+              "1161": 1,
+              "1199": 1,
+              "1430": 1
+            },
+            "modal": -1,
+            "dialog": false
+          },
+          "deathTick": 24,
+          "respawn": {
+            "tick": 31,
+            "player": {
+              "x": 3222,
+              "z": 3216,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            },
+            "points": 0,
+            "journal": "not-started",
+            "inventory": {},
+            "equipment": {},
+            "modal": -1,
+            "dialog": false
+          },
+          "lost": {
+            "28": 1,
+            "379": 12,
+            "590": 1,
+            "1073": 1,
+            "1123": 1,
+            "1161": 1,
+            "1199": 1,
+            "1430": 1,
+            "1925": 1,
+            "2309": 1
+          },
+          "closedPanels": [],
+          "otherAuditedActionsDuringRespawn": 0
+        }
+      ],
+      "stages": [
+        0,
+        0
+      ],
+      "effects": [
+        {
+          "name": "merlins-crystal-altar-verified",
+          "source": "inscription"
+        },
+        {
+          "name": "merlins-crystal-reward-observed",
+          "pointsBefore": 0,
+          "pointsAfter": 6
+        }
+      ],
+      "handoffsAfterRespawn": [
+        {
+          "step": "prepare",
+          "stage": 0,
+          "tick": 440
+        },
+        {
+          "step": "start",
+          "stage": 1,
+          "tick": 533
+        },
+        {
+          "step": "gawain",
+          "stage": 2,
+          "tick": 568
+        },
+        {
+          "step": "lancelot",
+          "stage": 3,
+          "tick": 619
+        },
+        {
+          "step": "board-outbound",
+          "stage": 3,
+          "tick": 699
+        },
+        {
+          "step": "land-keep",
+          "stage": 3,
+          "tick": 744
+        },
+        {
+          "step": "reach-mordred",
+          "stage": 3,
+          "tick": 769
+        },
+        {
+          "step": "spare-mordred",
+          "stage": 4,
+          "tick": 939
+        },
+        {
+          "step": "leave-keep-door",
+          "stage": 4,
+          "tick": 964
+        },
+        {
+          "step": "collect-bat-bones",
+          "stage": 4,
+          "tick": 1054
+        },
+        {
+          "step": "request-candle",
+          "stage": 4,
+          "tick": 1111
+        },
+        {
+          "step": "collect-wax",
+          "stage": 4,
+          "tick": 1157
+        },
+        {
+          "step": "trade-wax",
+          "stage": 4,
+          "tick": 1202
+        },
+        {
+          "step": "light-candle",
+          "stage": 4,
+          "tick": 1206
+        },
+        {
+          "step": "request-excalibur",
+          "stage": 4,
+          "tick": 1405
+        },
+        {
+          "step": "give-bread",
+          "stage": 4,
+          "tick": 1574
+        },
+        {
+          "step": "read-altar",
+          "stage": 4,
+          "tick": 1934
+        },
+        {
+          "step": "bind-thrantax",
+          "stage": 5,
+          "tick": 2425
+        },
+        {
+          "step": "free-merlin",
+          "stage": 6,
+          "tick": 2507
+        },
+        {
+          "step": "claim-reward",
+          "stage": 7,
+          "tick": 2542
+        }
+      ],
+      "final": {
+        "tick": 2542,
+        "player": {
+          "x": 2762,
+          "z": 3516,
+          "plane": 0,
+          "hp": 45,
+          "inCombat": false
+        },
+        "points": 6,
+        "journal": "complete",
+        "inventory": {
+          "28": 1,
+          "32": 1,
+          "35": 1,
+          "379": 3,
+          "530": 1,
+          "590": 1
+        },
+        "equipment": {
+          "1073": 1,
+          "1123": 1,
+          "1161": 1,
+          "1199": 1,
+          "1430": 1
+        },
+        "modal": -1,
+        "dialog": false
+      },
+      "plannedStop": false,
+      "forceSkull": true,
+      "trigger": "merlins-crystal-stage-selected",
+      "outcome": "verified-completion"
+    },
+    {
+      "test": "stage-1",
+      "entry": "gawain",
+      "config": {
+        "position": {
+          "x": 2763,
+          "z": 3506,
+          "level": 0
+        },
+        "varps": {
+          "14": 1,
+          "15": 0
+        },
+        "skills": {
+          "attack": 45,
+          "strength": 45,
+          "defence": 45,
+          "hitpoints": 45,
+          "thieving": 5
+        },
+        "inventory": [
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 28,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          }
+        ],
+        "equipment": [
+          {
+            "id": 1430,
+            "count": 1,
+            "slot": 3
+          },
+          {
+            "id": 1123,
+            "count": 1,
+            "slot": 4
+          },
+          {
+            "id": 1073,
+            "count": 1,
+            "slot": 7
+          },
+          {
+            "id": 1161,
+            "count": 1,
+            "slot": 0
+          },
+          {
+            "id": 1199,
+            "count": 1,
+            "slot": 5
+          }
+        ],
+        "bank": [
+          {
+            "id": 1430,
+            "count": 1
+          },
+          {
+            "id": 1123,
+            "count": 1
+          },
+          {
+            "id": 1073,
+            "count": 1
+          },
+          {
+            "id": 1161,
+            "count": 1
+          },
+          {
+            "id": 1199,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 12
+          },
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 28,
+            "count": 1
+          }
+        ]
+      },
+      "initialSaveSHA256": "f45d92e58faab25b0a5867f1a10a06b535b0d54f2220fd9f363a3336a0022432",
+      "tickMs": 120,
+      "started": "2026-12-11T00:33:40.080143+00:00",
+      "seconds": 63.65,
+      "exitCode": 143,
+      "controllerLaunches": 1,
+      "controllerPid": 223,
+      "finished": "2026-12-11T00:34:43.728357+00:00",
+      "lifeChanges": [
+        {
+          "engine": {
+            "ordinal": 1,
+            "tick": 61,
+            "stage": 1,
+            "flags": 0,
+            "x": 2763,
+            "z": 3506,
+            "level": 0
+          },
+          "oldLife": 1,
+          "newLife": 2,
+          "before": {
+            "tick": 22,
+            "player": {
+              "x": 2763,
+              "z": 3506,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            },
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": {
+              "28": 1,
+              "379": 12,
+              "590": 1,
+              "1925": 1,
+              "2309": 1
+            },
+            "equipment": {
+              "1073": 1,
+              "1123": 1,
+              "1161": 1,
+              "1199": 1,
+              "1430": 1
+            },
+            "modal": -1,
+            "dialog": false
+          },
+          "deathTick": 23,
+          "respawn": {
+            "tick": 30,
+            "player": {
+              "x": 3222,
+              "z": 3216,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            },
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": {},
+            "equipment": {},
+            "modal": -1,
+            "dialog": false
+          },
+          "lost": {
+            "28": 1,
+            "379": 12,
+            "590": 1,
+            "1073": 1,
+            "1123": 1,
+            "1161": 1,
+            "1199": 1,
+            "1430": 1,
+            "1925": 1,
+            "2309": 1
+          },
+          "closedPanels": [],
+          "otherAuditedActionsDuringRespawn": 0
+        }
+      ],
+      "stages": [
+        1,
+        1
+      ],
+      "effects": [],
+      "handoffsAfterRespawn": [
+        {
+          "step": "gawain",
+          "stage": 2,
+          "tick": 523
+        }
+      ],
+      "final": {
+        "tick": 523,
+        "player": {
+          "x": 2765,
+          "z": 3507,
+          "plane": 0,
+          "hp": 45,
+          "inCombat": false
+        },
+        "points": 0,
+        "journal": "in-progress",
+        "inventory": {},
+        "equipment": {},
+        "modal": -1,
+        "dialog": false
+      },
+      "plannedStop": true,
+      "forceSkull": true,
+      "trigger": "merlins-crystal-stage-selected",
+      "outcome": "verified-handoff"
+    },
+    {
+      "test": "partial-1",
+      "entry": "gawain",
+      "config": {
+        "position": {
+          "x": 2763,
+          "z": 3506,
+          "level": 0
+        },
+        "varps": {
+          "14": 1,
+          "15": 0
+        },
+        "skills": {
+          "attack": 45,
+          "strength": 45,
+          "defence": 45,
+          "hitpoints": 45,
+          "thieving": 5
+        },
+        "inventory": [
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 28,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          }
+        ],
+        "equipment": [
+          {
+            "id": 1430,
+            "count": 1,
+            "slot": 3
+          },
+          {
+            "id": 1123,
+            "count": 1,
+            "slot": 4
+          },
+          {
+            "id": 1073,
+            "count": 1,
+            "slot": 7
+          },
+          {
+            "id": 1161,
+            "count": 1,
+            "slot": 0
+          },
+          {
+            "id": 1199,
+            "count": 1,
+            "slot": 5
+          }
+        ],
+        "bank": [
+          {
+            "id": 1430,
+            "count": 1
+          },
+          {
+            "id": 1123,
+            "count": 1
+          },
+          {
+            "id": 1073,
+            "count": 1
+          },
+          {
+            "id": 1161,
+            "count": 1
+          },
+          {
+            "id": 1199,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 12
+          },
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 28,
+            "count": 1
+          }
+        ]
+      },
+      "initialSaveSHA256": "108f6614ce956bbf1633f16da123d15212c72096f813bb975c1cc39394975605",
+      "tickMs": 120,
+      "started": "2026-12-11T00:34:44.215495+00:00",
+      "seconds": 61.8,
+      "exitCode": 143,
+      "controllerLaunches": 1,
+      "controllerPid": 101,
+      "finished": "2026-12-11T00:35:46.018009+00:00",
+      "lifeChanges": [
+        {
+          "engine": {
+            "ordinal": 1,
+            "tick": 59,
+            "stage": 1,
+            "flags": 0,
+            "x": 2763,
+            "z": 3506,
+            "level": 0
+          },
+          "oldLife": 1,
+          "newLife": 2,
+          "before": {
+            "tick": 20,
+            "player": {
+              "x": 2763,
+              "z": 3506,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            },
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": {
+              "28": 1,
+              "379": 12,
+              "590": 1,
+              "1925": 1,
+              "2309": 1
+            },
+            "equipment": {
+              "1073": 1,
+              "1123": 1,
+              "1161": 1,
+              "1199": 1,
+              "1430": 1
+            },
+            "modal": -1,
+            "dialog": false
+          },
+          "deathTick": 21,
+          "respawn": {
+            "tick": 28,
+            "player": {
+              "x": 3219,
+              "z": 3218,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            },
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": {
+              "1073": 1,
+              "1123": 1,
+              "1199": 1
+            },
+            "equipment": {},
+            "modal": -1,
+            "dialog": false
+          },
+          "lost": {
+            "28": 1,
+            "379": 12,
+            "590": 1,
+            "1161": 1,
+            "1430": 1,
+            "1925": 1,
+            "2309": 1
+          },
+          "closedPanels": [],
+          "otherAuditedActionsDuringRespawn": 0
+        }
+      ],
+      "stages": [
+        1,
+        1
+      ],
+      "effects": [],
+      "handoffsAfterRespawn": [
+        {
+          "step": "gawain",
+          "stage": 2,
+          "tick": 508
+        }
+      ],
+      "final": {
+        "tick": 508,
+        "player": {
+          "x": 2761,
+          "z": 3507,
+          "plane": 0,
+          "hp": 45,
+          "inCombat": false
+        },
+        "points": 0,
+        "journal": "in-progress",
+        "inventory": {
+          "1073": 1,
+          "1123": 1,
+          "1199": 1
+        },
+        "equipment": {},
+        "modal": -1,
+        "dialog": false
+      },
+      "plannedStop": true,
+      "forceSkull": false,
+      "trigger": "merlins-crystal-stage-selected",
+      "outcome": "verified-handoff"
+    },
+    {
+      "test": "stage-2",
+      "entry": "lancelot",
+      "config": {
+        "position": {
+          "x": 2759,
+          "z": 3515,
+          "level": 1
+        },
+        "varps": {
+          "14": 2,
+          "15": 0
+        },
+        "skills": {
+          "attack": 45,
+          "strength": 45,
+          "defence": 45,
+          "hitpoints": 45,
+          "thieving": 5
+        },
+        "inventory": [
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 28,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          }
+        ],
+        "equipment": [
+          {
+            "id": 1430,
+            "count": 1,
+            "slot": 3
+          },
+          {
+            "id": 1123,
+            "count": 1,
+            "slot": 4
+          },
+          {
+            "id": 1073,
+            "count": 1,
+            "slot": 7
+          },
+          {
+            "id": 1161,
+            "count": 1,
+            "slot": 0
+          },
+          {
+            "id": 1199,
+            "count": 1,
+            "slot": 5
+          }
+        ],
+        "bank": [
+          {
+            "id": 1430,
+            "count": 1
+          },
+          {
+            "id": 1123,
+            "count": 1
+          },
+          {
+            "id": 1073,
+            "count": 1
+          },
+          {
+            "id": 1161,
+            "count": 1
+          },
+          {
+            "id": 1199,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 12
+          },
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 28,
+            "count": 1
+          }
+        ]
+      },
+      "initialSaveSHA256": "8f1f674e521087037d366fdf4db28259549abddc1ec93f1829fb3c6f318e61c2",
+      "tickMs": 120,
+      "started": "2026-12-11T00:34:03.211481+00:00",
+      "seconds": 65.67,
+      "exitCode": 143,
+      "controllerLaunches": 1,
+      "controllerPid": 338,
+      "finished": "2026-12-11T00:35:08.885348+00:00",
+      "lifeChanges": [
+        {
+          "engine": {
+            "ordinal": 1,
+            "tick": 58,
+            "stage": 2,
+            "flags": 0,
+            "x": 2759,
+            "z": 3515,
+            "level": 1
+          },
+          "oldLife": 1,
+          "newLife": 2,
+          "before": {
+            "tick": 25,
+            "player": {
+              "x": 2759,
+              "z": 3515,
+              "plane": 1,
+              "hp": 45,
+              "inCombat": true
+            },
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": {
+              "28": 1,
+              "379": 12,
+              "590": 1,
+              "1925": 1,
+              "2309": 1
+            },
+            "equipment": {
+              "1073": 1,
+              "1123": 1,
+              "1161": 1,
+              "1199": 1,
+              "1430": 1
+            },
+            "modal": -1,
+            "dialog": false
+          },
+          "deathTick": 26,
+          "respawn": {
+            "tick": 33,
+            "player": {
+              "x": 3221,
+              "z": 3217,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            },
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": {},
+            "equipment": {},
+            "modal": -1,
+            "dialog": false
+          },
+          "lost": {
+            "28": 1,
+            "379": 12,
+            "590": 1,
+            "1073": 1,
+            "1123": 1,
+            "1161": 1,
+            "1199": 1,
+            "1430": 1,
+            "1925": 1,
+            "2309": 1
+          },
+          "closedPanels": [],
+          "otherAuditedActionsDuringRespawn": 0
+        }
+      ],
+      "stages": [
+        2,
+        2
+      ],
+      "effects": [],
+      "handoffsAfterRespawn": [
+        {
+          "step": "lancelot",
+          "stage": 3,
+          "tick": 547
+        }
+      ],
+      "final": {
+        "tick": 547,
+        "player": {
+          "x": 2760,
+          "z": 3514,
+          "plane": 1,
+          "hp": 41,
+          "inCombat": false
+        },
+        "points": 0,
+        "journal": "in-progress",
+        "inventory": {},
+        "equipment": {},
+        "modal": -1,
+        "dialog": false
+      },
+      "plannedStop": true,
+      "forceSkull": true,
+      "trigger": "merlins-crystal-stage-selected",
+      "outcome": "verified-handoff"
+    },
+    {
+      "test": "stage-3",
+      "entry": "spare-mordred",
+      "config": {
+        "position": {
+          "x": 2769,
+          "z": 3403,
+          "level": 2
+        },
+        "varps": {
+          "14": 3,
+          "15": 0,
+          "16": 45518153
+        },
+        "skills": {
+          "attack": 45,
+          "strength": 45,
+          "defence": 45,
+          "hitpoints": 45,
+          "thieving": 5
+        },
+        "inventory": [
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 28,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 1
+          }
+        ],
+        "equipment": [
+          {
+            "id": 1430,
+            "count": 1,
+            "slot": 3
+          },
+          {
+            "id": 1123,
+            "count": 1,
+            "slot": 4
+          },
+          {
+            "id": 1073,
+            "count": 1,
+            "slot": 7
+          },
+          {
+            "id": 1161,
+            "count": 1,
+            "slot": 0
+          },
+          {
+            "id": 1199,
+            "count": 1,
+            "slot": 5
+          }
+        ],
+        "bank": [
+          {
+            "id": 1430,
+            "count": 1
+          },
+          {
+            "id": 1123,
+            "count": 1
+          },
+          {
+            "id": 1073,
+            "count": 1
+          },
+          {
+            "id": 1161,
+            "count": 1
+          },
+          {
+            "id": 1199,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 12
+          },
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 28,
+            "count": 1
+          }
+        ]
+      },
+      "initialSaveSHA256": "9577c0ff4bc84ec6d77dd6c76f8d5a79de3b8caac4ab01582a5562b9eaca882b",
+      "tickMs": 120,
+      "started": "2026-12-11T00:27:56.062114+00:00",
+      "seconds": 267.74,
+      "exitCode": 0,
+      "controllerLaunches": 1,
+      "controllerPid": 97,
+      "finished": "2026-12-11T00:32:23.798556+00:00",
+      "lifeChanges": [
+        {
+          "engine": {
+            "ordinal": 1,
+            "tick": 56,
+            "stage": 3,
+            "flags": 0,
+            "x": 2769,
+            "z": 3403,
+            "level": 2
+          },
+          "oldLife": 1,
+          "newLife": 2,
+          "before": {
+            "tick": 25,
+            "player": {
+              "x": 2769,
+              "z": 3403,
+              "plane": 2,
+              "hp": 45,
+              "inCombat": true
+            },
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": {
+              "28": 1,
+              "379": 12,
+              "590": 1,
+              "1925": 1,
+              "2309": 1
+            },
+            "equipment": {
+              "1073": 1,
+              "1123": 1,
+              "1161": 1,
+              "1199": 1,
+              "1430": 1
+            },
+            "modal": -1,
+            "dialog": false
+          },
+          "deathTick": 25,
+          "respawn": {
+            "tick": 33,
+            "player": {
+              "x": 3222,
+              "z": 3217,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            },
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": {},
+            "equipment": {},
+            "modal": -1,
+            "dialog": false
+          },
+          "lost": {
+            "28": 1,
+            "379": 12,
+            "590": 1,
+            "1073": 1,
+            "1123": 1,
+            "1161": 1,
+            "1199": 1,
+            "1430": 1,
+            "1925": 1,
+            "2309": 1
+          },
+          "closedPanels": [],
+          "otherAuditedActionsDuringRespawn": 0
+        }
+      ],
+      "stages": [
+        3,
+        3
+      ],
+      "effects": [
+        {
+          "name": "merlins-crystal-altar-verified",
+          "source": "inscription"
+        },
+        {
+          "name": "merlins-crystal-reward-observed",
+          "pointsBefore": 0,
+          "pointsAfter": 6
+        }
+      ],
+      "handoffsAfterRespawn": [
+        {
+          "step": "board-outbound",
+          "stage": 3,
+          "tick": 465
+        },
+        {
+          "step": "land-keep",
+          "stage": 3,
+          "tick": 510
+        },
+        {
+          "step": "reach-mordred",
+          "stage": 3,
+          "tick": 534
+        },
+        {
+          "step": "spare-mordred",
+          "stage": 4,
+          "tick": 648
+        },
+        {
+          "step": "leave-keep-door",
+          "stage": 4,
+          "tick": 673
+        },
+        {
+          "step": "collect-bat-bones",
+          "stage": 4,
+          "tick": 769
+        },
+        {
+          "step": "request-candle",
+          "stage": 4,
+          "tick": 826
+        },
+        {
+          "step": "collect-wax",
+          "stage": 4,
+          "tick": 872
+        },
+        {
+          "step": "trade-wax",
+          "stage": 4,
+          "tick": 915
+        },
+        {
+          "step": "light-candle",
+          "stage": 4,
+          "tick": 919
+        },
+        {
+          "step": "request-excalibur",
+          "stage": 4,
+          "tick": 1116
+        },
+        {
+          "step": "give-bread",
+          "stage": 4,
+          "tick": 1286
+        },
+        {
+          "step": "read-altar",
+          "stage": 4,
+          "tick": 1643
+        },
+        {
+          "step": "bind-thrantax",
+          "stage": 5,
+          "tick": 2119
+        },
+        {
+          "step": "free-merlin",
+          "stage": 6,
+          "tick": 2199
+        },
+        {
+          "step": "claim-reward",
+          "stage": 7,
+          "tick": 2234
+        }
+      ],
+      "final": {
+        "tick": 2234,
+        "player": {
+          "x": 2764,
+          "z": 3515,
+          "plane": 0,
+          "hp": 43,
+          "inCombat": false
+        },
+        "points": 6,
+        "journal": "complete",
+        "inventory": {
+          "28": 1,
+          "32": 1,
+          "35": 1,
+          "379": 3,
+          "530": 1,
+          "590": 1
+        },
+        "equipment": {
+          "1073": 1,
+          "1123": 1,
+          "1161": 1,
+          "1199": 1,
+          "1430": 1
+        },
+        "modal": -1,
+        "dialog": false
+      },
+      "plannedStop": false,
+      "forceSkull": true,
+      "trigger": "merlins-crystal-stage-selected",
+      "outcome": "verified-completion"
+    },
+    {
+      "test": "banked-4",
+      "entry": "read-altar",
+      "config": {
+        "position": {
+          "x": 3239,
+          "z": 3607,
+          "level": 0
+        },
+        "varps": {
+          "14": 4,
+          "15": 16
+        },
+        "skills": {
+          "attack": 45,
+          "strength": 45,
+          "defence": 45,
+          "hitpoints": 45,
+          "thieving": 5
+        },
+        "inventory": [
+          {
+            "id": 35,
+            "count": 1
+          },
+          {
+            "id": 32,
+            "count": 1
+          },
+          {
+            "id": 530,
+            "count": 1
+          }
+        ],
+        "bank": [
+          {
+            "id": 1430,
+            "count": 1
+          },
+          {
+            "id": 1123,
+            "count": 1
+          },
+          {
+            "id": 1073,
+            "count": 1
+          },
+          {
+            "id": 1161,
+            "count": 1
+          },
+          {
+            "id": 1199,
+            "count": 1
+          },
+          {
+            "id": 379,
+            "count": 12
+          },
+          {
+            "id": 590,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 1925,
+            "count": 1
+          },
+          {
+            "id": 28,
+            "count": 1
+          },
+          {
+            "id": 35,
+            "count": 1
+          },
+          {
+            "id": 32,
+            "count": 1
+          },
+          {
+            "id": 530,
+            "count": 1
+          }
+        ]
+      },
+      "initialSaveSHA256": "a4acfc94d1b36f9b2d8e2762b1dbd3515f1515e7428c4815365e39e9d4390853",
+      "tickMs": 400,
+      "started": "2026-12-11T00:25:39.692598+00:00",
+      "seconds": 471.0,
+      "exitCode": 0,
+      "controllerLaunches": 1,
+      "controllerPid": 99,
+      "finished": "2026-12-11T00:33:30.691487+00:00",
+      "lifeChanges": [
+        {
+          "engine": {
+            "ordinal": 1,
+            "tick": 19,
+            "stage": 4,
+            "flags": 16,
+            "x": 3239,
+            "z": 3607,
+            "level": 0
+          },
+          "oldLife": 1,
+          "newLife": 2,
+          "before": {
+            "tick": 12,
+            "player": {
+              "x": 3239,
+              "z": 3607,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            },
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": {
+              "32": 1,
+              "35": 1,
+              "530": 1
+            },
+            "equipment": {},
+            "modal": -1,
+            "dialog": false
+          },
+          "deathTick": 12,
+          "respawn": {
+            "tick": 20,
+            "player": {
+              "x": 3219,
+              "z": 3218,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            },
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": {},
+            "equipment": {},
+            "modal": -1,
+            "dialog": false
+          },
+          "lost": {
+            "32": 1,
+            "35": 1,
+            "530": 1
+          },
+          "closedPanels": [
+            8134
+          ],
+          "otherAuditedActionsDuringRespawn": 0
+        }
+      ],
+      "stages": [
+        4,
+        4
+      ],
+      "effects": [
+        {
+          "name": "merlins-crystal-ritual-bank-supplies",
+          "items": [
+            32,
+            530
+          ]
+        },
+        {
+          "name": "merlins-crystal-altar-verified",
+          "source": "inscription"
+        },
+        {
+          "name": "merlins-crystal-sword-ready",
+          "itemId": 35,
+          "source": "bank"
+        },
+        {
+          "name": "merlins-crystal-reward-observed",
+          "pointsBefore": 0,
+          "pointsAfter": 6
+        }
+      ],
+      "handoffsAfterRespawn": [
+        {
+          "step": "bind-thrantax",
+          "stage": 5,
+          "tick": 1003
+        },
+        {
+          "step": "free-merlin",
+          "stage": 6,
+          "tick": 1145
+        },
+        {
+          "step": "claim-reward",
+          "stage": 7,
+          "tick": 1179
+        }
+      ],
+      "final": {
+        "tick": 1179,
+        "player": {
+          "x": 2764,
+          "z": 3515,
+          "plane": 0,
+          "hp": 44,
+          "inCombat": false
+        },
+        "points": 6,
+        "journal": "complete",
+        "inventory": {
+          "32": 1,
+          "35": 1,
+          "530": 1
+        },
+        "equipment": {},
+        "modal": -1,
+        "dialog": false
+      },
+      "plannedStop": false,
+      "forceSkull": true,
+      "trigger": "merlins-crystal-stage-selected",
+      "outcome": "verified-completion"
+    },
+    {
+      "test": "empty-4",
+      "entry": "read-altar",
+      "config": {
+        "position": {
+          "x": 3239,
+          "z": 3607,
+          "level": 0
+        },
+        "varps": {
+          "14": 4,
+          "15": 16
+        },
+        "skills": {
+          "attack": 45,
+          "strength": 45,
+          "defence": 45,
+          "hitpoints": 45,
+          "thieving": 99
+        },
+        "inventory": [
+          {
+            "id": 35,
+            "count": 1
+          },
+          {
+            "id": 32,
+            "count": 1
+          },
+          {
+            "id": 530,
+            "count": 1
+          }
+        ],
+        "bank": []
+      },
+      "initialSaveSHA256": "0cac4f01671a28c4fa708ccb9c294276bf5f97fe1ec4ba151e1de477239ade43",
+      "tickMs": 120,
+      "started": "2026-12-11T00:26:11.244754+00:00",
+      "seconds": 487.25,
+      "exitCode": 0,
+      "controllerLaunches": 1,
+      "controllerPid": 110,
+      "finished": "2026-12-11T00:34:18.498319+00:00",
+      "lifeChanges": [
+        {
+          "engine": {
+            "ordinal": 1,
+            "tick": 51,
+            "stage": 4,
+            "flags": 16,
+            "x": 3239,
+            "z": 3607,
+            "level": 0
+          },
+          "oldLife": 1,
+          "newLife": 2,
+          "before": {
+            "tick": 21,
+            "player": {
+              "x": 3239,
+              "z": 3607,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            },
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": {
+              "32": 1,
+              "35": 1,
+              "530": 1
+            },
+            "equipment": {},
+            "modal": -1,
+            "dialog": false
+          },
+          "deathTick": 21,
+          "respawn": {
+            "tick": 29,
+            "player": {
+              "x": 3223,
+              "z": 3218,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            },
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": {},
+            "equipment": {},
+            "modal": -1,
+            "dialog": false
+          },
+          "lost": {
+            "32": 1,
+            "35": 1,
+            "530": 1
+          },
+          "closedPanels": [
+            8134
+          ],
+          "otherAuditedActionsDuringRespawn": 0
+        }
+      ],
+      "stages": [
+        4,
+        4
+      ],
+      "effects": [
+        {
+          "name": "merlins-crystal-ritual-supplies-missing",
+          "items": [
+            32,
+            530
+          ]
+        },
+        {
+          "name": "quest-coins-earned",
+          "target": 249,
+          "carried": 249
+        },
+        {
+          "name": "merlins-crystal-supply-bought",
+          "id": 1420,
+          "quantity": 1,
+          "coinsSpent": 63
+        },
+        {
+          "name": "merlins-crystal-supply-bought",
+          "id": 590,
+          "quantity": 1,
+          "coinsSpent": 1
+        },
+        {
+          "name": "merlins-crystal-supply-bought",
+          "id": 2309,
+          "quantity": 1,
+          "coinsSpent": 12
+        },
+        {
+          "name": "merlins-crystal-supply-bought",
+          "id": 1891,
+          "quantity": 3,
+          "coinsSpent": 153
+        },
+        {
+          "name": "merlins-crystal-ritual-supplies-rebuilt"
+        },
+        {
+          "name": "merlins-crystal-altar-verified",
+          "source": "inscription"
+        },
+        {
+          "name": "merlins-crystal-replacement-exchanged",
+          "itemId": 35,
+          "paidItem": 2309
+        },
+        {
+          "name": "merlins-crystal-sword-ready",
+          "itemId": 35,
+          "source": "beggar"
+        },
+        {
+          "name": "merlins-crystal-reward-observed",
+          "pointsBefore": 0,
+          "pointsAfter": 6
+        }
+      ],
+      "handoffsAfterRespawn": [
+        {
+          "step": "bind-thrantax",
+          "stage": 5,
+          "tick": 3204
+        },
+        {
+          "step": "free-merlin",
+          "stage": 6,
+          "tick": 4028
+        },
+        {
+          "step": "claim-reward",
+          "stage": 7,
+          "tick": 4062
+        }
+      ],
+      "final": {
+        "tick": 4062,
+        "player": {
+          "x": 2763,
+          "z": 3515,
+          "plane": 0,
+          "hp": 38,
+          "inCombat": false
+        },
+        "points": 6,
+        "journal": "complete",
+        "inventory": {
+          "28": 1,
+          "32": 1,
+          "35": 1,
+          "530": 1,
+          "590": 1,
+          "995": 20,
+          "1891": 2,
+          "1893": 1
+        },
+        "equipment": {
+          "1420": 1
+        },
+        "modal": -1,
+        "dialog": false
+      },
+      "plannedStop": false,
+      "forceSkull": true,
+      "trigger": "merlins-crystal-stage-selected",
+      "outcome": "verified-completion"
+    },
+    {
+      "test": "stage-5",
+      "entry": "free-merlin",
+      "config": {
+        "position": {
+          "x": 2767,
+          "z": 3492,
+          "level": 2
+        },
+        "varps": {
+          "14": 5,
+          "15": 16
+        },
+        "skills": {
+          "attack": 45,
+          "strength": 45,
+          "defence": 45,
+          "hitpoints": 45,
+          "thieving": 5
+        },
+        "inventory": [
+          {
+            "id": 35,
+            "count": 1
+          },
+          {
+            "id": 32,
+            "count": 1
+          },
+          {
+            "id": 530,
+            "count": 1
+          }
+        ],
+        "bank": [
+          {
+            "id": 2309,
+            "count": 1
+          }
+        ]
+      },
+      "initialSaveSHA256": "0de143b8fca4121d614743b24d13c963372f2b4effbe89a3e593fb26d8205425",
+      "tickMs": 120,
+      "started": "2026-12-11T00:32:33.790499+00:00",
+      "seconds": 142.51,
+      "exitCode": 0,
+      "controllerLaunches": 1,
+      "controllerPid": 100,
+      "finished": "2026-12-11T00:34:56.301411+00:00",
+      "lifeChanges": [
+        {
+          "engine": {
+            "ordinal": 1,
+            "tick": 67,
+            "stage": 5,
+            "flags": 16,
+            "x": 2767,
+            "z": 3492,
+            "level": 2
+          },
+          "oldLife": 1,
+          "newLife": 2,
+          "before": {
+            "tick": 24,
+            "player": {
+              "x": 2767,
+              "z": 3492,
+              "plane": 2,
+              "hp": 45,
+              "inCombat": true
+            },
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": {
+              "32": 1,
+              "35": 1,
+              "530": 1
+            },
+            "equipment": {},
+            "modal": -1,
+            "dialog": false
+          },
+          "deathTick": 24,
+          "respawn": {
+            "tick": 32,
+            "player": {
+              "x": 3222,
+              "z": 3219,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            },
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": {},
+            "equipment": {},
+            "modal": -1,
+            "dialog": false
+          },
+          "lost": {
+            "32": 1,
+            "35": 1,
+            "530": 1
+          },
+          "closedPanels": [],
+          "otherAuditedActionsDuringRespawn": 0
+        }
+      ],
+      "stages": [
+        5,
+        5
+      ],
+      "effects": [
+        {
+          "name": "merlins-crystal-replacement-exchanged",
+          "itemId": 35,
+          "paidItem": 2309
+        },
+        {
+          "name": "merlins-crystal-sword-ready",
+          "itemId": 35,
+          "source": "beggar"
+        },
+        {
+          "name": "merlins-crystal-reward-observed",
+          "pointsBefore": 0,
+          "pointsAfter": 6
+        }
+      ],
+      "handoffsAfterRespawn": [
+        {
+          "step": "free-merlin",
+          "stage": 6,
+          "tick": 1152
+        },
+        {
+          "step": "claim-reward",
+          "stage": 7,
+          "tick": 1189
+        }
+      ],
+      "final": {
+        "tick": 1189,
+        "player": {
+          "x": 2761,
+          "z": 3516,
+          "plane": 0,
+          "hp": 45,
+          "inCombat": false
+        },
+        "points": 6,
+        "journal": "complete",
+        "inventory": {
+          "35": 1
+        },
+        "equipment": {},
+        "modal": -1,
+        "dialog": false
+      },
+      "plannedStop": false,
+      "forceSkull": true,
+      "trigger": "merlins-crystal-stage-selected",
+      "outcome": "verified-completion"
+    },
+    {
+      "test": "repeated-6",
+      "entry": "claim-reward",
+      "config": {
+        "position": {
+          "x": 2764,
+          "z": 3515,
+          "level": 0
+        },
+        "varps": {
+          "14": 6,
+          "15": 0
+        },
+        "skills": {
+          "attack": 45,
+          "strength": 45,
+          "defence": 45,
+          "hitpoints": 45,
+          "thieving": 5
+        },
+        "inventory": [
+          {
+            "id": 35,
+            "count": 1
+          },
+          {
+            "id": 32,
+            "count": 1
+          },
+          {
+            "id": 530,
+            "count": 1
+          }
+        ]
+      },
+      "initialSaveSHA256": "e7a832a3b4dc10ed87ecc764cb506b75e538f8290d964c0b58e7c8c2519b7005",
+      "tickMs": 400,
+      "started": "2026-12-11T00:25:20.940792+00:00",
+      "seconds": 189.37,
+      "exitCode": 0,
+      "controllerLaunches": 1,
+      "controllerPid": 100,
+      "finished": "2026-12-11T00:28:30.313160+00:00",
+      "lifeChanges": [
+        {
+          "engine": {
+            "ordinal": 1,
+            "tick": 23,
+            "stage": 6,
+            "flags": 0,
+            "x": 2764,
+            "z": 3515,
+            "level": 0
+          },
+          "oldLife": 1,
+          "newLife": 2,
+          "before": {
+            "tick": 14,
+            "player": {
+              "x": 2764,
+              "z": 3515,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            },
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": {
+              "32": 1,
+              "35": 1,
+              "530": 1
+            },
+            "equipment": {},
+            "modal": -1,
+            "dialog": false
+          },
+          "deathTick": 14,
+          "respawn": {
+            "tick": 22,
+            "player": {
+              "x": 3222,
+              "z": 3216,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            },
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": {},
+            "equipment": {},
+            "modal": -1,
+            "dialog": false
+          },
+          "lost": {
+            "32": 1,
+            "35": 1,
+            "530": 1
+          },
+          "closedPanels": [],
+          "otherAuditedActionsDuringRespawn": 0
+        },
+        {
+          "engine": {
+            "ordinal": 2,
+            "tick": 36,
+            "stage": 6,
+            "flags": 0,
+            "x": 3222,
+            "z": 3216,
+            "level": 0
+          },
+          "oldLife": 2,
+          "newLife": 3,
+          "before": {
+            "tick": 27,
+            "player": {
+              "x": 3222,
+              "z": 3216,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            },
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": {},
+            "equipment": {},
+            "modal": -1,
+            "dialog": false
+          },
+          "deathTick": 28,
+          "respawn": {
+            "tick": 35,
+            "player": {
+              "x": 3222,
+              "z": 3217,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            },
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": {},
+            "equipment": {},
+            "modal": -1,
+            "dialog": false
+          },
+          "lost": {},
+          "closedPanels": [],
+          "otherAuditedActionsDuringRespawn": 0
+        }
+      ],
+      "stages": [
+        6,
+        6,
+        6
+      ],
+      "effects": [
+        {
+          "name": "merlins-crystal-reward-observed",
+          "pointsBefore": 0,
+          "pointsAfter": 6
+        }
+      ],
+      "handoffsAfterRespawn": [
+        {
+          "step": "claim-reward",
+          "stage": 7,
+          "tick": 476
+        }
+      ],
+      "final": {
+        "tick": 476,
+        "player": {
+          "x": 2762,
+          "z": 3514,
+          "plane": 0,
+          "hp": 45,
+          "inCombat": false
+        },
+        "points": 6,
+        "journal": "complete",
+        "inventory": {},
+        "equipment": {},
+        "modal": -1,
+        "dialog": false
+      },
+      "plannedStop": false,
+      "forceSkull": true,
+      "trigger": "merlins-crystal-stage-selected",
+      "outcome": "verified-completion"
+    },
+    {
+      "test": "boundary-7",
+      "entry": "claim-reward",
+      "config": {
+        "position": {
+          "x": 2764,
+          "z": 3515,
+          "level": 0
+        },
+        "varps": {
+          "14": 6,
+          "15": 0
+        },
+        "skills": {
+          "attack": 45,
+          "strength": 45,
+          "defence": 45,
+          "hitpoints": 45,
+          "thieving": 5
+        },
+        "inventory": [
+          {
+            "id": 35,
+            "count": 1
+          }
+        ]
+      },
+      "initialSaveSHA256": "04a9e8601a84c912dcc0d47b72ebb7198b27550ccf8b894c81f14e90552e3c66",
+      "tickMs": 400,
+      "started": "2026-12-11T00:25:33.818517+00:00",
+      "seconds": 11.29,
+      "exitCode": 0,
+      "controllerLaunches": 1,
+      "controllerPid": 98,
+      "finished": "2026-12-11T00:25:45.110119+00:00",
+      "lifeChanges": [
+        {
+          "engine": {
+            "ordinal": 1,
+            "tick": 30,
+            "stage": 7,
+            "flags": 0,
+            "x": 2764,
+            "z": 3515,
+            "level": 0
+          },
+          "oldLife": 1,
+          "newLife": 2,
+          "before": {
+            "tick": 22,
+            "player": {
+              "x": 2764,
+              "z": 3515,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            },
+            "points": 6,
+            "journal": "complete",
+            "inventory": {
+              "35": 1
+            },
+            "equipment": {},
+            "modal": 297,
+            "dialog": false
+          },
+          "deathTick": 23,
+          "respawn": {
+            "tick": 30,
+            "player": {
+              "x": 3222,
+              "z": 3220,
+              "plane": 0,
+              "hp": 45,
+              "inCombat": true
+            },
+            "points": 6,
+            "journal": "complete",
+            "inventory": {},
+            "equipment": {},
+            "modal": -1,
+            "dialog": false
+          },
+          "lost": {
+            "35": 1
+          },
+          "closedPanels": [],
+          "otherAuditedActionsDuringRespawn": 0
+        }
+      ],
+      "stages": [
+        6
+      ],
+      "effects": [
+        {
+          "name": "merlins-crystal-reward-observed",
+          "pointsBefore": 0,
+          "pointsAfter": 6
+        }
+      ],
+      "handoffsAfterRespawn": [
+        {
+          "step": "rerun-complete",
+          "stage": 7,
+          "tick": 31
+        }
+      ],
+      "final": {
+        "tick": 31,
+        "player": {
+          "x": 3222,
+          "z": 3220,
+          "plane": 0,
+          "hp": 45,
+          "inCombat": true
+        },
+        "points": 6,
+        "journal": "complete",
+        "inventory": {},
+        "equipment": {},
+        "modal": -1,
+        "dialog": false
+      },
+      "plannedStop": false,
+      "forceSkull": true,
+      "trigger": "merlins-crystal-reward-observed",
+      "outcome": "verified-completion"
+    }
+  ]
+}
