@@ -29,7 +29,7 @@ def exercise(game, case, initial):
     assert initial["questJournal"]["7336"] == "not-started"
     assert counts(initial) == ORE
     task = game.start_script("control/tasks/quests/dorics-quest.ts")
-    assert task.wait(timeout=75) == 0, "See task.log"
+    assert task.wait() == 0, "See task.log"
     observed = game.wait_for_state(lambda state: state.get("questJournal", {}).get("7336") == "complete")
     assert observed["questPoints"] - initial["questPoints"] == 1
     assert not +counts(observed)
@@ -62,7 +62,7 @@ def arrived(state):
 def exercise(game, case, initial):
     x, _ = STARTS[case["values"]["start"]]
     assert tile(initial) == [x, 3106, 0], f"Unexpected tutorial entry tile {tile(initial)}"
-    assert game.start_script("control/tasks/skip-tutorial.ts").wait(timeout=90) == 0, "See task.log"
+    assert game.start_script("control/tasks/skip-tutorial.ts").wait() == 0, "See task.log"
     observed = game.wait_for_state(arrived)
     evidence = {"arrival": tile(observed)}
     return {"outcome": "pass", "checks": {"handoff-1": evidence},

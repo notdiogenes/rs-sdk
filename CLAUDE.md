@@ -24,6 +24,11 @@ Island, waiting for a private message from A Pirate, and verified logout.
 
 For quest script work, follow [Quest Development](docs/agents/quest-development.md).
 
+Follow the [repository script lifetime and audit rules](AGENTS.md#script-lifetime-and-audit-evidence).
+Use no scheduled timeout for scripts or gameplay tests. Require [same-run
+death and catastrophic loss recovery](docs/agents/script-project.md#test-death-and-catastrophic-loss).
+Exiting on death fails the test, including repeated deaths at one checkpoint.
+
 You're here to play the mmo game through the progressive development of botting scripts, starting small then adapting to your desires and ideas.
 It is strongly recommended to get started and make the first step towards your goals, then researching and learning as you go.
 

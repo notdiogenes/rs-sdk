@@ -4,4 +4,6 @@ When I say “let’s start a new script project” and describe a quest or acti
 
 For RS SDK quest work, read and follow [Quest Development in notdiogenes/rs-sdk](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/quest-development.md).
 
+Require [seeded death and catastrophic loss tests](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#test-death-and-catastrophic-loss) in one invocation. Exiting on death fails recovery, including repeated deaths. Apply the [no scheduled timeout rule](https://github.com/notdiogenes/rs-sdk/blob/main/AGENTS.md#script-lifetime-and-audit-evidence) to scripts and gameplay tests.
+
 Use separate Issue tables with color and text statuses for preparation, stages, pairs, and completion. Link a Markdown postmortem from each cohort row’s **Stage report** column and the run JSON from **Evidence**. Keep one Markdown report per executed test for the script as well. [Reporting workflow](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#publish-test-reports-and-update-the-issue)

@@ -48,11 +48,23 @@ python3 control/bench/script-project/main.py issue control/bench/projects/tutori
 
 ## Script lifetime and audit evidence
 
-Do not assign a hard wall-clock timeout to an activity or a checkpoint. Use the verified game outcome, the user's configured finish condition, an explicit stop, or an evidenced unrecoverable failure to end a run. While fresh observations show progress or a known restock, respawn, or travel leg is pending, keep working and record what the script is waiting for. An action observation window can trigger a fresh state check and recovery when the expected effect is missing.
+**No scheduled timeout.** Never give a run, checkpoint, preparation step, or gameplay test a fixed runtime limit. Omit the overall `runScript` timeout and do not recreate it with a timer, shell wrapper, test harness, or watchdog. End work only on a verified outcome, the user's configured finish condition, explicit cancellation, or an independently verified unrecoverable failure. [Repository rule](../../AGENTS.md#script-lifetime-and-audit-evidence)
+
+Use a per-action observation window to recheck state when an effect is late. Reconcile any effect already committed before retrying. Keep recording progress during travel, restocks, gathering and respawns. Test a delayed effect beyond the former limit and verify the next handoff. Elapsed time alone never proves failure.
 
 Add [structured audit events](../../sdk/audit-trace.ts) as each checkpoint is implemented. Record the selected resume stage and current game tick, tile and plane, journal status, relevant inventory and equipment, and the state that confirmed each handoff. Record dispatched actions and evidence of their effects, rejected observations, and recovery decisions. For a failure or interruption, record the reason and the last available state. Use the supported `failure` event kind and keep credentials and player chat out of the trace.
 
 During development, inspect the persisted run through the [Fleet Desk audit API](../../AGENTS.md#audit-hosted-activities-over-https) when exercising the local Fleet Desk launch path. Verify that the worker retains entry, handoff, and terminal evidence for both success and failure. When adding a catalog task, exercise its launch from an updated catalog on an already-running worker. Preserve sanitized event and checkpoint evidence with the test receipt.
+
+## Test death and catastrophic loss
+
+Require seeded recovery tests for each script before sign-off. Use the normal entry point on a disposable local world. Run these cases at the applicable checkpoints in the [bench suite](fleet-desk-bench-suite.md#mandatory-scenarios).
+
+1. Trigger a game death while an action is outstanding. Repeat at the same checkpoint in the same invocation. Verify that the old action is cancelled, no stale gameplay is dispatched while dead, and a fresh, living player with advancing ticks is observed before continuing.
+2. Force loss of required inventory and worn gear. Cover partial loss, loss of the whole kit with banked replacements, and an empty bank with an in-game acquisition path. Reconcile retained items and committed progress. Rebuild only what is still required and verify the next game effect.
+3. Record the invocation, ticks, life IDs, positions, progress, before and after item counts, replacement sources, and next handoff. Check for duplicate charges, consumption, output or rewards. Exercise the [quest-specific cases](quest-development.md#verify-death-and-catastrophic-loss) for quests.
+
+Exiting on death, counting deaths as a terminal condition, relaunching, or restoring supplies by hand fails recovery. A restart from a post-death save is a separate replay. Reassess repeated failures using fresh game evidence. A genuine prerequisite block needs its own evidence and cannot earn recovery credit.
 
 ## Make a cohort runnable
 

@@ -51,6 +51,8 @@ class ScriptSuiteTest(unittest.TestCase):
                                  {"suite.json", "README.md", "ISSUE.md", "adapter.py"})
                 issue = (project / "ISSUE.md").read_text()
                 self.assertIn("Prepared kit → Observed work result", issue)
+                self.assertIn("death and catastrophic loss recovery in one invocation", issue)
+                self.assertIn("no scheduled timeout", issue)
                 self.assertIn("0/10", issue)
                 stage_heading = "Journal and scene stages" if kind == "quest" else "Activity checkpoints"
                 sections = dict(section.split("\n", 1) for section in issue.split("\n### ")[1:])

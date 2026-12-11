@@ -212,6 +212,8 @@ Link one Markdown report per executed test under `test-reports/`, including the 
 
 ## Evidence and readiness
 
+- [ ] Verify death and catastrophic loss recovery in one invocation, including repeated deaths, replacement supplies and the next handoff. Exiting on death fails this check.
+- [ ] Verify there is no scheduled timeout in the script or gameplay harness. Confirm a delayed effect still advances the run.
 - [ ] Record the candidate commit, script and helper checksums, engine revision, and receipt links. Update the stage report and the reports for the tests that ran.
 - [ ] Verify all required individual cohorts and adjacent pairs with ten fresh accounts on one candidate. Record expected blocks separately.
 - [ ] Run the local `end-to-end` cohort and verify completion, clean stop or next work cycle, and safe rerun.

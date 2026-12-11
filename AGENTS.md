@@ -290,11 +290,19 @@ social packet (say or PM) per tick; `dm()` paces its chunks automatically.
 
 ## Script lifetime and audit evidence
 
-Do not add hard wall-clock timeouts to tasks, quests, preparation, or activity
-stages. End a run on verified completion, the user's configured finish condition,
-explicit cancellation, or an observed failure the script cannot recover from.
-Start development with a small checkpoint and verify its game effect before
-adding more steps.
+**No scheduled timeout.** Never schedule a script, quest, preparation step,
+stage, or gameplay test to stop after a fixed duration. This includes runner
+options, wrappers, and watchdogs. An action observation window may prompt a
+fresh state check and recovery. Elapsed time alone cannot end the run. Stop
+only on verified completion, the user's configured finish condition, explicit
+cancellation, or an independently verified unrecoverable failure.
+
+**Test death and catastrophic loss in the same run.** Exiting on death fails
+the test, including repeated deaths at the same checkpoint. Cancel stale
+actions, wait for a fresh life, reconcile progress and possessions, rebuild
+what is missing, and verify the next handoff without relaunch or assistance.
+Follow the [required recovery tests](docs/agents/script-project.md#test-death-and-catastrophic-loss).
+Start small and verify each game effect before adding more steps.
 
 Build structured audit logs into scripts from the first runnable checkpoint.
 Capture the entry state, phase transitions, verified handoffs, recovery

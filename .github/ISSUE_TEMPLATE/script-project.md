@@ -64,6 +64,8 @@ Link one Markdown report per executed test for this script, using `test-reports/
 
 ## Evidence and readiness
 
+- [ ] Verify death and catastrophic loss recovery in one invocation, including repeated deaths, replacement supplies and the next handoff. Exiting on death fails this check.
+- [ ] Verify there is no scheduled timeout in the script or gameplay harness. Confirm a delayed effect still advances the run.
 - [ ] Record candidate checksums and local receipts. Update the stage report and the reports for the tests that ran.
 - [ ] Verify all required individual cohorts and adjacent pairs.
 - [ ] Verify end-to-end completion and a safe rerun.
