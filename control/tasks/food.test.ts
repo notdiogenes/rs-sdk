@@ -99,3 +99,24 @@ test('a stale inventory is never accepted as a full meal supply', async () => {
     await expect(ensureFood(f.ctx)).rejects.toThrow('fresh');
     expect(f.bought).toEqual([]);
 });
+
+for (const [source, x, z] of [['ground-meat', 3077, 3441], ['ground-meat-east', 3080, 3443]] as const) {
+    test(source + ' picks up only the exact meat on a blocked table tile', async () => {
+        const f = fixture([1893, 1895]);
+        const meat = { id: 2142, x, z, reachable: false };
+        const picked: unknown[] = [];
+        Object.assign(f.ctx.sdk, { scanGroundItems: async () => [{ ...meat, x: x + 1 }, { ...meat, id: 2132 }, meat] });
+        Object.assign(f.ctx.bot, { pickupItem: async (item: typeof meat) => {
+            picked.push(item);
+            f.kit.push(item.id);
+            return { success: true };
+        } });
+        const earlier = ['bank', 'baker', 'bakery-stall', 'aemad', 'kortan'];
+        if (source === 'ground-meat-east') earlier.push('ground-meat');
+        const unavailable = new Map(earlier.map(id => [id, 'Isolate table pickup']));
+        expect(await ensureFood(f.ctx, 3, { unavailable })).toEqual({ source, coinsSpent: 0 });
+        expect(picked).toEqual([meat]);
+        expect(merlinsLoadoutReady(f.ctx)).toBe(true);
+        expect(f.kit.filter(id => id === 2309)).toHaveLength(1);
+    });
+}

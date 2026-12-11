@@ -49,8 +49,9 @@ export type FoodOptions = Pick<QuestStepSupplies, 'keep' | 'bank' | 'observeBank
 
 // The two Barbarian Village spawns are independent. Never credit a different nearby drop.
 async function takeMeat(ctx: QuestContext, x: number, z: number) {
+    // A table tile is blocked for walking. Lite can dispatch the pickup from beside it.
     await travel(ctx, x, z, 2);
-    const item = (await ctx.sdk.scanGroundItems(5)).find(i => i.id === 2142 && i.x === x && i.z === z && i.reachable !== false);
+    const item = (await ctx.sdk.scanGroundItems(5)).find(i => i.id === 2142 && i.x === x && i.z === z);
     if (!item) throw new Error('Cooked meat spawn unavailable at ' + [x, z]);
     const result = await ctx.bot.pickupItem(item);
     auditEvent('check', 'food-ground-pickup', { x, z, itemId: item.id, result, state: auditFrame(ctx.sdk.getState()) });

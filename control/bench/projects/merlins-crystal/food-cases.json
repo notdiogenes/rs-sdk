@@ -7,6 +7,11 @@
   "script": "control/tasks/quests/merlins-crystal.ts",
   "sources": ["item-fallbacks.md#preparation-and-replacement"],
   "checksumFiles": [
+    "sdk/actions.ts",
+    "sdk/action-quantity.ts",
+    "sdk/audit-trace.ts",
+    "sdk/execution-context.ts",
+    "control/bench/script-project/local_game.py",
     "control/requirements.ts",
     "control/tasks/supply-requirements.ts",
     "control/tasks/bread.ts",
@@ -93,8 +98,8 @@
       "sources": [
         {"id": "aemad", "case": "food-aemad", "position": [2613, 3295], "requires": "Reachable Aemad with cooked meat in stock", "fault": "Disable all sources through bakery-stall"},
         {"id": "kortan", "case": "food-kortan", "position": [2613, 3295], "requires": "Reachable Kortan with cooked meat in stock", "fault": "Disable all sources through aemad"},
-        {"id": "ground-meat", "case": "food-ground-meat", "position": [3077, 3440], "requires": "Unclaimed meat at 3077,3441", "fault": "Disable all sources through kortan"},
-        {"id": "ground-meat-east", "case": "food-ground-meat-east", "position": [3080, 3442], "requires": "Unclaimed meat at 3080,3443", "fault": "Disable all sources through ground-meat"},
+        {"id": "ground-meat", "case": "food-ground-meat", "position": [3078, 3441], "requires": "Unclaimed meat at 3077,3441", "fault": "Disable all sources through kortan"},
+        {"id": "ground-meat-east", "case": "food-ground-meat-east", "position": [3080, 3444], "requires": "Unclaimed meat at 3080,3443", "fault": "Disable all sources through ground-meat"},
         {"id": "cook-2132", "case": "food-cook-2132", "position": [2817, 3444], "requires": "Raw 2132, a range and Cooking 1", "fault": "Disable all sources through brimhaven-373", "inputs": [2132]},
         {"id": "wydin-2132", "case": "food-wydin-2132", "position": [3014, 3204], "requires": "Port Sarim stock, coins and Cooking 1", "fault": "Disable all sources through cook-383"},
         {"id": "cow", "case": "food-cow", "position": [3243, 3295], "requires": "Trained profile at the cow pen with Cooking 1", "fault": "Disable all sources through gerrant-371"}
