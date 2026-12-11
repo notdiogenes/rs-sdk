@@ -5,11 +5,15 @@ import json
 from pathlib import Path
 import random
 import re
+import shlex
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[3]
 ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 GATE = 10
+HANDOFF = "## Agent handoff — start here"
+HANDOFF_FIELDS = ("Baseline", "Working branch", "Last verified", "Next assignment", "Acceptance criteria",
+                  "Remaining work", "Local replay", "Required checks", "Update rule")
 
 
 def require(condition, message):
@@ -158,14 +162,19 @@ def bootstrap(spec, projects):
         staging = Path(scratch) / spec["slug"]
         staging.mkdir()
         write(staging / "suite.json", manifest)
-        (staging / "ISSUE.md").write_text(issue_body(manifest))
+        suite_path = project / "suite.json"
+        (staging / "ISSUE.md").write_text(issue_body(manifest, suite_path))
         (staging / "adapter.py").write_text((Path(__file__).parent / "adapter.py.in").read_text())
         (staging / "README.md").write_text(
             f"# {spec['title']}\n\n{spec['goal']}\n\n"
-            "## Handoff\n\n"
-            "- Tracking issue and branch are pending publication.\n"
+            "## Agent handoff — start here\n\n"
+            "Link the tracking issue, working branch and published commit here before handoff. "
+            "Resume from the live issue’s first section. Update it in place after every assignment and merge. "
+            "Keep the original evidence below it.\n\n"
+            f"From the repository root, list the project checkpoints with "
+            f"`python3 control/bench/script-project/main.py list {suite_argument(suite_path)}`.\n\n"
             "- [Contract, fixture inputs, and coverage](suite.json)\n"
-            "- [Initial issue body and replay commands](ISSUE.md)\n"
+            "- [Initial issue draft](ISSUE.md) · [Mandatory handoff](../../../../docs/agents/script-project.md#mandatory-agent-handoff)\n"
             "- [Adapter, fault cases, and receipt contract](../../../../docs/agents/script-project.md)\n"
             "- Link each stage postmortem under `stage-reports/` from its row in the tracking issue.\n"
             "- Publish one Markdown report per executed test under `test-reports/` and link it in the tracking issue.\n"
@@ -191,11 +200,45 @@ def fallback_rows(spec):
     return "\n".join(rows) or "| Pending item review | — | — | — | — | — | — | — | 🟡 Pending |"
 
 
-def issue_body(spec):
+def suite_argument(path):
+    path = Path(path).resolve()
+    return shlex.quote(str(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path))
+
+
+def validate_handoff(body):
+    """Check the live issue's opening section without running untrusted commands."""
+    body = body.strip().replace("\r\n", "\n")
+    require(body.startswith(HANDOFF + "\n"), f"Start the issue with {HANDOFF}")
+    require(body.splitlines().count(HANDOFF) == 1, "Keep one agent handoff at the top of the issue")
+    header = body.partition("\n## ")[0]
+    pattern = r"(?m)^\*\*(" + "|".join(HANDOFF_FIELDS) + r")\*\*"
+    parts = re.split(pattern, header)
+    require(parts[1::2] == list(HANDOFF_FIELDS),
+            "Include these handoff fields once in order: " + ", ".join(HANDOFF_FIELDS))
+    fields = dict(zip(parts[1::2], parts[2::2]))
+    for name, content in fields.items():
+        require(content.strip() and not re.search(r"\b(?:TODO|TBD|FIXME)\b", content, re.I),
+                f"Complete the handoff field {name}")
+    require(re.search(r"\b[0-9a-f]{40}\b", fields["Baseline"], re.I), "Baseline needs the full commit SHA")
+    blocks = re.findall(r"(?ms)^```(?:sh|bash|shell)\s*\n(.*?)^```[ \t]*$", fields["Local replay"])
+    require(any(line.strip() and not line.lstrip().startswith("#") for block in blocks for line in block.splitlines()),
+            "Local replay needs a fenced shell command")
+    require(not re.search(r"<(?:cohort|seed|slug|path|branch)>|/path/to/", fields["Local replay"]),
+            "Replace example arguments with a runnable local replay")
+    for key, terms in (("Required checks", ("audit", "no scheduled timeout", "death", "catastrophic loss",
+                                           "without relaunch", "I02", "higher-priority sources unavailable")),
+                       ("Update rule", ("assignment", "merge", "preserve"))):
+        value = " ".join(fields[key].lower().split())
+        for term in terms:
+            require(term.lower() in value, f"{key} must include {term}")
+
+
+def issue_body(spec, suite_path=None):
     validate_spec(spec)
     catalog = {step["id"]: step for step in spec["checkpoints"]}
-    base = f"control/bench/projects/{spec['slug']}/suite.json"
-    command = f"python3 control/bench/script-project/main.py"
+    base = suite_argument(suite_path or ROOT / f"control/bench/projects/{spec['slug']}/suite.json")
+    command = "python3 control/bench/script-project/main.py"
+    first = spec["checkpoints"][0]
     stage_heading = "Journal and scene stages" if spec["kind"] == "quest" else "Activity checkpoints"
     grouped_rows = {
         "Preparation and supply checkpoints": [],
@@ -227,7 +270,35 @@ def issue_body(spec):
         f"### {heading}\n\n{table_header}\n" + "\n".join(rows) for heading, rows in grouped_rows.items() if rows
     )
     source_links = "\n".join(f"- {source}" for source in spec["sources"])
-    return f"""## Script goal
+    return f"""{HANDOFF}
+
+**Baseline** TODO Link the canonical branch and the full published commit containing this project.
+
+**Working branch** TODO Name the branch to resume or create, its base and any open PR.
+
+**Last verified** TODO Record the tested revision, results, evidence and blockers. At kickoff, distinguish scaffolding from gameplay.
+
+**Next assignment** Wire the `{first['id']}` fixture and adapter for `{spec['script']}`. Resolve the coverage matrix before running the cohort.
+
+**Acceptance criteria** Require {GATE} fresh passes on one candidate. Record expected blocks separately.
+
+- **Entry** {first['entry']}
+- **Effect** {first['effect']}
+- **Resume** {first['resume']}
+
+**Remaining work** First resolve the item dependencies and ordered I02 cases below. Verify the individual checkpoints, then eligible pairs, end-to-end completion and safe rerun. Track release verification separately.
+
+**Local replay** From the repository root with Python 3, confirm the manifest lists `{first['id']}`. This inspection works before gameplay fixtures are wired. Record the tested gameplay command and seed once ready.
+
+```sh
+{command} list {base}
+```
+
+**Required checks** Keep structured audit logs from the first checkpoint. Use no scheduled timeout. Prove same-run death and catastrophic loss recovery without relaunch. Isolate every I02 source with higher-priority sources unavailable.
+
+**Update rule** Refresh this section in place after every assignment and merge, including blocked or interrupted work. Preserve prior evidence below.
+
+## Script goal
 
 {spec['goal']}
 
@@ -268,10 +339,11 @@ Run paired checkpoints after their individual cohorts pass on the same candidate
 
 Use the applicability matrix in `suite.json` to track each shared scenario. Link known failures to durable fixture seeds and record the first missing effect. Start with one selected cohort and keep failures, expected blocks, and interruptions visible.
 
+After wiring the first cohort and packing the engine in this checkout, record the actual seed and receipt directory. Use a fresh output path for each run.
+
 ```sh
-{command} list {base}
-{command} plan {base} <cohort> --seed <seed>
-{command} run {base} <cohort> /tmp/{spec['slug']}-bench --engine /path/to/packed-engine
+{command} plan {base} {first['id']} --seed 123
+{command} run {base} {first['id']} ../{spec['slug']}-bench --seed 123 --engine .
 ```
 
 ## Test reports
@@ -285,6 +357,8 @@ Link one Markdown report per executed test under `test-reports/`, including the 
 
 ## Evidence and readiness
 
+- [ ] Validate the updated handoff with `check-handoff` and verify its local commands on the named checkout.
+- [ ] Verify structured audit logs from entry through recovery, handoffs and terminal outcomes.
 - [ ] Specify every feasible source and its dependencies per item. Reuse shared requirements, add missing sources globally with regression tests and link the changes here.
 - [ ] Pass an `I02` case per source with earlier routes unavailable. Force depleted, missing and short stock, contention and single-source restock where applicable. Verify the exact remaining quantity and the next handoff in the same run. Link receipts for each row.
 - [ ] Prove any no-source block separately. A temporary shortage, a stocked success or an expected block cannot satisfy a fallback case.

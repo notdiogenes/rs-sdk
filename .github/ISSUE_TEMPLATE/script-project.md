@@ -6,13 +6,37 @@ labels: ""
 assignees: ""
 ---
 
+## Agent handoff — start here
+
+**Baseline** TODO Link the canonical branch and verified full 40-character commit SHA.
+
+**Working branch** TODO Name the branch to resume or create, its base and any open PR.
+
+**Last verified** TODO Give the tested revision, outcome, evidence links and blockers. State what is pending at kickoff.
+
+**Next assignment** TODO Name one task, the affected files and the checkpoint or source to exercise.
+
+**Acceptance criteria** TODO Specify the entry state, required effects, test gate and any user-requested stopping point.
+
+**Remaining work** TODO Rank open fallbacks and other tasks. Link dependencies, source cases and reports.
+
+**Local replay** TODO Identify the checkout, working directory, prerequisites, fixture or seed and expected result. Verify the commands on that checkout.
+
+```sh
+# TODO Replace with a working local command and any setup steps.
+```
+
+**Required checks** Keep structured audit logs from the first checkpoint. Use no scheduled timeout. Prove same-run death and catastrophic loss recovery without relaunch. Isolate every I02 source with higher-priority sources unavailable.
+
+**Update rule** Refresh this section in place after every assignment and merge, including blocked or interrupted work. Preserve prior evidence below.
+
 ## Script goal
 
 Describe the script, supported options, observable finish condition, and user-requested scope.
 
 ## Context and sources
 
-Link the normal entry point, catalog and finish rules, relevant game sources, audit replays, and the published project suite. Use the [script project workflow](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md) to generate the executable manifest and copy its issue body here.
+Link the normal entry point, catalog and finish rules, relevant game sources, audit replays and the published project suite. Follow the [handoff requirements](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#mandatory-agent-handoff) for both manual and generated issues.
 
 ## Item fallback specifications
 
@@ -75,6 +99,8 @@ Link one Markdown report per executed test for this script, using `test-reports/
 
 ## Evidence and readiness
 
+- [ ] Validate the updated handoff with `check-handoff` and verify its local commands on the named checkout.
+- [ ] Verify structured audit logs from entry through recovery, handoffs and terminal outcomes.
 - [ ] Specify every feasible source and its dependencies per item. Reuse shared requirements, add missing sources globally with regression tests and link the changes here.
 - [ ] Pass an `I02` case per source with earlier routes unavailable. Force depleted, missing and short stock, contention and single-source restock where applicable. Verify the exact remaining quantity and the next handoff in the same run. Link receipts for each row.
 - [ ] Prove any no-source block separately. A temporary shortage, a stocked success or an expected block cannot satisfy a fallback case.

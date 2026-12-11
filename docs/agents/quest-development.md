@@ -4,6 +4,8 @@ Use this guide when implementing, fixing, or verifying an RS SDK quest script. F
 
 ## Open a quest development Issue
 
+Begin the issue body with the [mandatory agent handoff](script-project.md#mandatory-agent-handoff). When resuming an existing quest, read or restore **Agent handoff — start here** first. Include the next journal stage, pair or fallback case, its seed or entry state, exact game effects and required test gate. Refresh the handoff after each assignment and merge, preserving the stage tables and prior evidence.
+
 Include [item fallback specifications](script-project.md#specify-and-test-item-fallbacks) in the issue body before the first cohort. Populate the generated table for every item required by the quest, including replacement and recovery branches. For an existing quest, add the missing rows while preserving prior results. Mark gaps pending or failed and link the affected stages and pairs.
 
 Open one GitHub Issue for each new quest script and link it from the quest progress tracker. Use separate tables for preparation and supplies, journal and scene stages, overlapping pairs, and completion and rerun. Give each stage a row with its entry fixture, observable completion criteria, counts, and evidence. Give each pair a row with the first stage's fixture and both required handoffs. Show local and production readiness separately. [Quest progress](quest-progress.md) · [Issue template](../../.github/ISSUE_TEMPLATE/script-project.md)

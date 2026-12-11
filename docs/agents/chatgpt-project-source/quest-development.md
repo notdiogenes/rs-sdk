@@ -2,6 +2,8 @@
 
 When I say “let’s start a new script project” and describe a quest or activity, open the repository and follow [Start a script project](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md). Bootstrap the bench suite, handoff context, and tracking issue from my description and repository sources.
 
+Start every tracking issue with the [mandatory agent handoff](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#mandatory-agent-handoff). Read or restore **Agent handoff — start here** before resuming work. Verify the revision, next assignment, acceptance criteria and runnable local commands against the checkout. Refresh the section in place after every assignment and merge, preserve prior evidence and run `check-handoff`.
+
 For RS SDK quest work, read and follow [Quest Development in notdiogenes/rs-sdk](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/quest-development.md).
 
 Include [item fallback specifications](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#specify-and-test-item-fallbacks) in each quest or activity issue. Cover all feasible acquisition and replacement paths for every item and dependency. Reuse shared requirements, add missing reusable sources and regressions globally, and link a passing I02 receipt per source before sign-off.

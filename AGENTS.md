@@ -1,8 +1,13 @@
 # RS-Agent Bot Guide
 
-When the user says **“let’s start a new script project”** and describes a quest or
-activity, follow [Start a script project](docs/agents/script-project.md) to create
-the repo-backed bench suite, handoff, and tracking issue.
+For every new quest or activity script, follow [Start a script project](docs/agents/script-project.md)
+to create the repo-backed bench suite, handoff, and tracking issue.
+Begin the issue body with **Agent handoff — start here**. On resumption, read
+that section first and verify the branch, revision and next assignment against
+the repository. Add it to older issues when resuming them. Refresh it in place
+after every assignment and merge, including blocked or interrupted work.
+Follow the [mandatory handoff requirements](docs/agents/script-project.md#mandatory-agent-handoff)
+and preserve the evidence below it.
 
 **Specify and test every item fallback.** For quests and activities, put every
 required item, its dependencies and all feasible acquisition and replacement
