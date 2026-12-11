@@ -56,9 +56,20 @@ export function merlinsLoadoutReady(ctx: QuestContext) {
 
 async function buySupplies(ctx: QuestContext, npc: RegExp, tile: readonly [number, number],
     supplies: readonly { id: number; name: string; desired: () => number }[]) {
+    questPhase('merlins-crystal-buy-supplies', "Buying supplies for Merlin's Crystal");
     await travel(ctx, ...tile, 3);
     const { bot, sdk } = ctx;
-    const opened = await bot.openShop(npc);
+    const life = sdk.getState()?.player?.lifeId;
+    let opened = await bot.openShop(npc);
+    if (!opened.success) {
+        throwIfExecutionAborted();
+        const fresh = await sdk.waitForTicks(1);
+        if (!fresh.player || fresh.player.isDead || fresh.player.lifeId !== life) throw new Error(opened.message);
+        auditEvent('setback', 'merlins-crystal-supply-shop-retry', {
+            shop: npc.source, message: opened.message, state: auditFrame(fresh),
+        });
+        opened = await bot.openShop(npc);
+    }
     if (!opened.success) throw new Error(opened.message);
     try {
         for (const { id, name, desired } of supplies) {

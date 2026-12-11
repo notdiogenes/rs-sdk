@@ -1,5 +1,5 @@
 import { auditEvent, auditState } from '../../../sdk/audit-trace';
-import { throwIfExecutionAborted } from '../../../sdk/execution-context';
+import { executionContext, executionWait, throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { runScript } from '../../../sdk/runner';
 import { Spells } from '../../../sdk/spells';
 import type { BotWorldState, NearbyNpc } from '../../../sdk/types';
@@ -106,6 +106,7 @@ const crystalLadders = [
 const merlinScene = /thank you! thank you! thank you!|not fun being trapped in a giant crystal|go speak to King Arthur, I.m sure he.ll reward you|you have set Merlin free|already freed Merlin from the crystal/i;
 const shatterText = /and it shatters under the force of Excalibur/i;
 const retainCrystalSupplies = /^(?:Excalibur|Bat bones|(?:Lit )?Black candle|Bread|Coins)$/i;
+const retainRitualSupplies = new RegExp(`${retainCrystalSupplies.source}|${questFood.source}|^(?:Tinderbox|Bucket(?: of wax)?|Insect repellent|Law rune|Air rune)$`, 'i');
 const kingArthur = { id: 251, name: 'King Arthur', key: 'arthur', plane: 0, approaches: [[2764, 3515], [2764, 3514]] } as const;
 const sirGawain = { id: 240, name: 'Sir Gawain', key: 'gawain', plane: 0, approaches: [[2763, 3506], [2763, 3505]] } as const;
 const sirLancelot = { id: 239, name: 'Sir Lancelot', key: 'lancelot', plane: 1, approaches: [[2759, 3515], [2759, 3514]] } as const;
@@ -1084,10 +1085,42 @@ async function restoreRitualSupplies(ctx: QuestContext) {
     const supplies = [{ name: 'Lit black candle', id: 32, count: 1 }, { name: 'Bat bones', id: 530, count: 1 }];
     const missing = supplies.filter(item => !ritualCount(sdk.getState()!, item.id));
     if (!missing.length) return;
-    await prepareQuestStep(ctx, { bank: [2725, 3493], withdraw: missing });
-    const ready = sdk.getState()!;
-    if (missing.some(item => !ritualCount(ready, item.id))) throw new Error("The ritual supplies are missing from your backpack and bank.");
-    auditEvent('check', 'merlins-crystal-ritual-bank-supplies', { items: missing.map(item => item.id), state: auditState(ready) });
+    await prepareQuestStep(ctx, {
+        bank: ritualArea(before, 65) ? [2725, 3493] : 'nearest', keep: retainRitualSupplies, withdraw: missing,
+        selectWithdrawals: stock => missing.map(item =>
+            item.id === litBlackCandleId && !ritualCount(before, unlitBlackCandleId) &&
+            !stock.some(entry => entry.id === litBlackCandleId && entry.count > 0)
+                ? { name: 'Black candle', id: unlitBlackCandleId, count: 1 } : item),
+    });
+    const banked = sdk.getState()!;
+    const withdrawn = missing.filter(item => ritualCount(banked, item.id));
+    if (withdrawn.length) {
+        auditEvent('check', 'merlins-crystal-ritual-bank-supplies', { items: withdrawn.map(item => item.id), state: auditState(banked) });
+    }
+    const stillMissing = missing.filter(item => !ritualCount(banked, item.id));
+    if (!stillMissing.length) return;
+
+    questPhase('merlins-crystal-rebuild-ritual-supplies', 'Rebuilding the ritual supplies');
+    auditEvent('check', 'merlins-crystal-ritual-supplies-missing', {
+        items: stillMissing.map(item => item.id), state: auditState(banked),
+    });
+    if (!ritualCount(banked, 530)) {
+        if (!merlinsLoadoutReady(ctx)) await prepareMerlinsCrystal(ctx);
+        await collectMerlinsBatBones(ctx);
+    }
+    if (!ritualCount(sdk.getState()!, litBlackCandleId)) {
+        if (!ritualCount(sdk.getState()!, unlitBlackCandleId)) {
+            await requestBlackCandle(ctx);
+            await tradeMerlinsWax(ctx);
+        }
+        await lightMerlinsCandle(ctx);
+    }
+    const ready = await sdk.waitForTicks(1);
+    if (!ready.player || ready.player.isDead || ready.player.lifeId !== before.player?.lifeId ||
+        supplies.some(item => !ritualCount(ready, item.id))) {
+        throw new Error("Could not verify the rebuilt ritual supplies on the same life.");
+    }
+    auditEvent('check', 'merlins-crystal-ritual-supplies-rebuilt', { state: auditState(ready) });
 }
 
 function nearBindingAltar(state: BotWorldState | null | undefined, radius: number) {
@@ -1282,13 +1315,16 @@ async function bindThrantax(ctx: QuestContext) {
         const text = await journalText(ctx, journal, title);
         if (journalTextByStage[1][1].test(text)) return sdk.getState()!;
         if (!journalTextByStage[2][1].test(text)) throw new Error("The ritual requires Morgan's rescue instructions.");
-        const learned = wordsMemorised.test(text) ? sdk.getState()! : await readBindingWords(ctx, text);
+        const savedWords = wordsMemorised.test(text);
+        if (!savedWords) await restoreRitualSupplies(ctx);
+        const learned = savedWords ? sdk.getState()! : await readBindingWords(ctx, text);
         await returnFromBindingAltar(ctx, learned);
     }
     for (let attempt = 1; attempt <= 3; attempt++) {
         state = sdk.getState()!;
         if (!ritualDialogue(state)) {
             await restoreRitualSupplies(ctx);
+            questPhase('merlins-crystal-bind-thrantax', 'Binding Thrantax at Camelot');
             state = await summonThrantax(ctx);
         }
         const litBefore = ritualCount(state, 32);
@@ -1844,11 +1880,9 @@ async function claimRoyalReward(ctx: QuestContext) {
     handoff(closed, 'claim-reward', 7, { npcId: kingArthur.id, pointsBefore: before, pointsAfter: closed.questPoints, grail });
 }
 
-const run = await runScript(async ctx => {
+async function runMerlinsCrystal(ctx: QuestContext, route?: string) {
     const { bot, sdk } = ctx;
-    await sdk.waitForReady();
     await waitForQuestJournal(ctx, journal, 'available', 15_000);
-    const route = process.env.RS_MERLINS_BENCH_ROUTE;
     let entry = sdk.getState()!;
     if (entry.questJournal?.[journal] === 'complete') return finishCompletedRerun(ctx, entry);
     if ((nearJewellerDoor(entry, 5) || nearBindingAltar(entry, 4)) && entry.dialog.isWaiting) {
@@ -1998,11 +2032,11 @@ const run = await runScript(async ctx => {
     if (readAltar || giveBread && (!route || route === 'give-bread')) {
         const words = await readBindingWords(ctx);
         handoff(words, 'read-altar', current, { altarId: bindingAltarId, words: bindingWords.source });
-        if (!route || route === 'read-altar') {
-            const bound = await bindThrantax(ctx);
-            current = 5;
-            handoff(bound, 'bind-thrantax', current, { symbol: ritualSymbol, words: bindingWords.source });
-        }
+    }
+    if (current === 4 && (!route || route === 'read-altar')) {
+        const bound = await bindThrantax(ctx);
+        current = 5;
+        handoff(bound, 'bind-thrantax', current, { symbol: ritualSymbol, words: bindingWords.source });
     }
     if (current === 5 || current === 6 && (activeRelease || route !== 'claim-reward' && inCrystalRoom(sdk.getState()!))) {
         await freeMerlin(ctx, current);
@@ -2010,6 +2044,105 @@ const run = await runScript(async ctx => {
     }
     if (current !== 6) throw new Error("Could not reach the King Arthur reward stage.");
     await claimRoyalReward(ctx);
+}
+
+async function waitForMerlinLife(ctx: QuestContext, previousLife?: number) {
+    const { sdk } = ctx;
+    let state = sdk.getState();
+    let firstAlive: BotWorldState | undefined;
+    let lastCloseTick = -Infinity;
+    for (;;) {
+        if (state?.inGame && state.player && !state.player.isDead && state.player.lifeId !== previousLife) {
+            if (previousLife === undefined || firstAlive?.player?.lifeId === state.player.lifeId && state.tick > firstAlive.tick) {
+                return state;
+            }
+            if (firstAlive?.player?.lifeId !== state.player.lifeId) firstAlive = state;
+        } else {
+            firstAlive = undefined;
+            // A request already in flight can open a panel after damage closes it.
+            // The engine waits for the panel to close before running its death queue.
+            if (state?.inGame && state.player?.isDead && (state.modalOpen || state.dialog.isOpen) && state.tick >= lastCloseTick + 2) {
+                lastCloseTick = state.tick;
+                const closed = await sdk.sendCloseModal();
+                auditEvent('check', 'merlins-crystal-respawn-close-modal', {
+                    success: closed.success, message: closed.message, state: auditState(state),
+                });
+            }
+        }
+
+        const tick = state?.tick;
+        state = await executionWait<BotWorldState>(resolve => {
+            const observe = (next: BotWorldState) => { if (next.tick !== tick) resolve(next); };
+            const stop = sdk.onStateUpdate(observe);
+            const latest = sdk.getState();
+            if (latest) observe(latest);
+            return stop;
+        });
+    }
+}
+
+function lostMerlinItems(before: BotWorldState, after: BotWorldState) {
+    const remaining = new Map<number, number>();
+    for (const item of [...after.inventory, ...after.equipment]) {
+        remaining.set(item.id, (remaining.get(item.id) ?? 0) + (item.count ?? 1));
+    }
+    return [...before.inventory, ...before.equipment].flatMap(item => {
+        const available = remaining.get(item.id) ?? 0;
+        const count = item.count ?? 1;
+        remaining.set(item.id, Math.max(0, available - count));
+        return count > available ? [{ id: item.id, name: item.name, count: count - available }] : [];
+    });
+}
+
+const run = await runScript(async ctx => {
+    const { sdk } = ctx;
+    await sdk.waitForReady();
+    const parent = executionContext.getStore();
+    const route = process.env.RS_MERLINS_BENCH_ROUTE;
+    let lostLife: BotWorldState | undefined;
+    for (;;) {
+        let lastAlive = await waitForMerlinLife(ctx, lostLife?.player?.lifeId);
+        const lifeId = lastAlive.player!.lifeId;
+        const recovering = !!lostLife;
+        if (lostLife) {
+            auditEvent('check', 'merlins-crystal-respawned', {
+                previousLifeId: lostLife.player?.lifeId, lifeId, lostItems: lostMerlinItems(lostLife, lastAlive),
+                state: auditState(lastAlive),
+            });
+        }
+        const attempt = new AbortController();
+        const cancel = () => attempt.abort(parent?.signal.reason);
+        const interrupted = new Error('Merlin’s Crystal action interrupted by player death.');
+        const stop = sdk.onStateUpdate(state => {
+            if (attempt.signal.aborted || !state.inGame || !state.player) return;
+            if (state.player.isDead || state.player.lifeId !== lifeId) {
+                lostLife = lastAlive;
+                auditEvent('setback', 'merlins-crystal-death-observed', {
+                    lifeId, observedLifeId: state.player.lifeId, isDead: state.player.isDead,
+                    lastDeathTick: state.player.lastDeathTick, before: auditState(lastAlive), state: auditState(state),
+                });
+                attempt.abort(interrupted);
+            } else {
+                lastAlive = state;
+            }
+        });
+        parent?.signal.addEventListener('abort', cancel, { once: true });
+        try {
+            throwIfExecutionAborted();
+            await executionContext.run({ ...parent, signal: attempt.signal }, async () => {
+                await runMerlinsCrystal(ctx, recovering ? undefined : route);
+                throwIfExecutionAborted();
+            });
+            return;
+        } catch (error) {
+            throwIfExecutionAborted();
+            if (attempt.signal.reason !== interrupted) throw error;
+            questPhase('merlins-crystal-wait-for-respawn', 'Waiting to respawn before resuming Merlin’s Crystal');
+        } finally {
+            stop();
+            parent?.signal.removeEventListener('abort', cancel);
+        }
+    }
 }, { printState: false });
 
 if (!run.success) {
