@@ -151,7 +151,7 @@
         {"id": "carried", "case": "mace-carried", "requires": "One eligible carried item", "fault": "One deficit with this source available."},
         {"id": "bank", "case": "mace-bank", "requires": "Banked item", "fault": "Empty equipment slot 3 with no carried copy."},
         {"id": "flynn-iron", "case": "mace-flynn-iron", "requires": "Flynn with stock and enough coins", "fault": "Disable sources through bank."},
-        {"id": "ardougne", "case": "mace-ardougne", "requires": "Free pickup at 2675,3299", "fault": "Disable sources through flynn-adamant."},
+        {"id": "ardougne", "case": "mace-ardougne", "requires": "Thieving 16 for door 2551, accessible pickup at 2675,3299 and confirmed exit", "fault": "Disable sources through flynn-adamant."},
         {"id": "edgeville", "case": "mace-edgeville", "requires": "Free pickup at 3111,3517", "fault": "Disable sources through ardougne."},
         {"id": "barbarian", "case": "mace-barbarian", "requires": "Barbarian loot branch with 128-way roll 10", "fault": "Disable sources through edgeville."},
         {"id": "smith-iron", "case": "mace-smith-iron", "requires": "Smithing 17, hammer and iron bar", "fault": "Disable sources through black-knight.", "inputs": [2347, 2351]}

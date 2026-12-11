@@ -117,11 +117,42 @@ export async function ensureMerlinGear(ctx: QuestContext, options: MerlinGearOpt
             { source, id: item.id, item: item.name, x, z, acquired, reason: result.reason, message: result.message });
         if (!acquired) throw new Error(result.reason ?? result.message);
     }
+    const inArdougneRoom = () => {
+        const p = state().player!;
+        return p.level === 0 && p.worldX >= 2673 && p.worldX <= 2675 && p.worldZ >= 3299 && p.worldZ <= 3303;
+    };
+    async function crossArdougneDoor(enter: boolean) {
+        // Door 2551 is on the south side of the alley. The other door leads to a different house.
+        const x = 2674, z = 3304;
+        for (let attempt = 1; attempt <= 4 && inArdougneRoom() !== enter; attempt++) {
+            await travel(ctx, x, enter ? z : z - 1, 0);
+            const door = (await sdk.scanNearbyLocs(4)).find(loc =>
+                loc.x === x && loc.z === z && loc.id === 2551 && loc.level === 0);
+            if (!door) {
+                await sdk.waitForTicks(2);
+                continue;
+            }
+            const result = await sdk.sendInteractLoc(x, z, door.id, enter ? 2 : 1);
+            for (let tick = 0; tick < 6 && inArdougneRoom() !== enter; tick++) await sdk.waitForTicks(1);
+            auditEvent('check', 'merlin-gear-door', { enter, attempt, crossed: inArdougneRoom() === enter,
+                reason: result.reason, state: auditFrame(state()) });
+        }
+        if (inArdougneRoom() !== enter) throw new Error('Could not cross the Ardougne door.');
+    }
     const spawn = (id: string, x: number, z: number): Source => ({
-        id, item: iron, work: async () => {
-            // An adjacent tile can be on the other side of the building wall.
-            await travel(ctx, x, z, 0);
-            await take(iron, x, z, 5);
+        id, item: iron,
+        blocked: () => id === 'ardougne' && !inArdougneRoom() && (sdk.getSkill('Thieving')?.level ?? 1) < 16
+            ? 'Requires Thieving 16 for the Ardougne door' : undefined,
+        work: async () => {
+            const house = id === 'ardougne';
+            if (house) await crossArdougneDoor(true);
+            try {
+                // An adjacent tile can be on the other side of the building wall.
+                await travel(ctx, x, z, 0);
+                await take(iron, x, z, 5);
+            } finally {
+                if (house && inArdougneRoom()) await crossArdougneDoor(false);
+            }
         },
     });
     async function collectDrop(encounter: Encounter) {

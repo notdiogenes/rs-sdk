@@ -23,7 +23,8 @@ function fixture() {
     const npc = { id: 12, index: 7, hp: 14, inCombat: false, reachable: true, x: 1, z: 1, tileX: 0, tileZ: 0,
         optionsWithIndex: [{ text: 'Attack' }] };
     const state = { inGame: true, tick: 0, player, inventory, equipment, shop, nearbyNpcs: [npc], combatEvents: [] };
-    const faults = { age: 0, attack: 60, smithing: 1, reject: 0, lostAt: 0, misses: 0, waits: 0,
+    const doors: number[] = [];
+    const faults = { thieving: 60, age: 0, attack: 60, smithing: 1, reject: 0, lostAt: 0, misses: 0, waits: 0,
         onBuy: () => {}, onWait: () => {}, onWithdrawal: () => {} };
     const actions: string[] = [];
     const add = (id: number, n = 1) => {
@@ -39,10 +40,17 @@ function fixture() {
             getEquipment: () => equipment, getInventory: () => inventory,
             getSkill: (name: string) => {
                 const baseLevel = name === 'Attack' ? faults.attack : name === 'Smithing' ? faults.smithing : 60;
-                return { level: name === 'Attack' ? 99 : baseLevel, baseLevel };
+                return { level: name === 'Attack' ? 99 : name === 'Thieving' ? faults.thieving : baseLevel, baseLevel };
             },
             isBankOpen: () => true, getBankItems: () => bank,
             countInventoryItems: (pattern: RegExp) => countItems(inventory, pattern),
+            scanNearbyLocs: async () => [{ x: 2674, z: 3304, id: 2551, level: 0 }],
+            sendInteractLoc: async (x: number, z: number, id: number, option: number) => {
+                doors.push(option);
+                expect([x, z, id]).toEqual([2674, 3304, 2551]);
+                player.worldZ = option === 2 ? z - 1 : z;
+                return ok;
+            },
             scanGroundItems: async () => ground,
             waitForTicks: async (ticks: number) => {
                 if (ticks === 10) {
@@ -113,7 +121,7 @@ function fixture() {
             },
         },
     } as unknown as QuestContext;
-    return { ctx, inventory, equipment, ground, player, shop, bank, npc, faults, actions, add };
+    return { ctx, inventory, equipment, ground, player, shop, bank, npc, faults, actions, doors, add };
 }
 
 const only = (...enabled: string[]) => ({
@@ -236,6 +244,7 @@ test('a contested Ardougne pickup falls through to Edgeville and frees a slot wi
     f.faults.lostAt = 2675;
     f.ground.push({ id: 1420, x: 2675, z: 3299 }, { id: 1420, x: 3111, z: 3517 });
     expect((await ensureMerlinGear(f.ctx, only('ardougne', 'edgeville'))).source).toBe('edgeville');
+    expect(f.doors).toEqual([2, 1]);
     expect(f.actions).toEqual(['deposit 101', 'take 1420 at 2675', 'take 1420 at 3111', 'equip 1420']);
     expect(countItems(f.inventory, 2309)).toBe(1);
 });
@@ -296,4 +305,12 @@ test('stale state, death and an accepted checkpoint prevent further work', async
     const g = fixture();
     await expect(ensureMerlinGear(g.ctx, { ...only('ardougne'), checkpoint: async () => { throw new TaskUpdateAccepted(); } }))
         .rejects.toThrow(TaskUpdateAccepted);
+});
+
+test('accounts below Thieving 16 skip the locked room', async () => {
+    const f = fixture();
+    f.faults.thieving = 15;
+    f.ground.push({ id: 1420, x: 2675, z: 3299 }, { id: 1420, x: 3111, z: 3517 });
+    expect((await ensureMerlinGear(f.ctx, only('ardougne', 'edgeville'))).source).toBe('edgeville');
+    expect(f.doors).toEqual([]);
 });
