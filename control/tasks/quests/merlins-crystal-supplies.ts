@@ -1,7 +1,8 @@
+import { collectBakeryBread } from './bakery-bread';
 import { auditEvent, auditFrame } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import type { BotWorldState } from '../../../sdk/types';
-import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood } from './quest-combat';
+import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood, questSkill } from './quest-combat';
 import { ensureQuestCoins } from './quest-world-supplies';
 import { groundItem, prepareQuestStep, questPhase, travel, type QuestContext } from './shared';
 import { toolkitLoc } from './toolkit-quest';
@@ -71,11 +72,20 @@ async function buySupplies(ctx: QuestContext, npc: RegExp, tile: readonly [numbe
         opened = await bot.openShop(npc);
     }
     if (!opened.success) throw new Error(opened.message);
+    let useStall = false;
     try {
         for (const { id, name, desired } of supplies) {
             const quantity = desired();
             if (quantity <= 0) continue;
             const stock = sdk.getState()?.shop.shopItems.find(item => item.id === id);
+            // Finish other purchases before theft can make the Baker refuse trade.
+            if (id === 2309 && (!stock || stock.count === 0) && questSkill(ctx, 'Thieving') >= 5) {
+                auditEvent('setback', 'merlins-crystal-bread-unavailable', {
+                    reason: stock ? 'empty' : 'missing-row', quantity,
+                });
+                useStall = true;
+                continue;
+            }
             if (!stock || stock.count < quantity || !Number.isFinite(stock.buyPrice)) {
                 throw new Error(`Merlin's Crystal needs ${quantity} × ${name}; the shop has ${stock?.count ?? 0}.`);
             }
@@ -90,6 +100,12 @@ async function buySupplies(ctx: QuestContext, npc: RegExp, tile: readonly [numbe
         }
     } finally {
         await bot.closeShop();
+    }
+    if (useStall && !count(ctx, 2309)) {
+        throwIfExecutionAborted();
+        questPhase('merlins-crystal-stall-bread', 'Collecting one loaf from the Ardougne bakery stalls');
+        await collectBakeryBread(ctx, 1);
+        auditEvent('milestone', 'merlins-crystal-stall-bread-collected', { id: 2309, held: count(ctx, 2309) });
     }
 }
 
