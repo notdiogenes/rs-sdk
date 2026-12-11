@@ -307,3 +307,18 @@ test('a wax delta without bucket consumption is not a verified exchange', async 
     f.effects.leaveBucket = true;
     await expect(ensureMerlinTool(f.ctx, 30)).rejects.toThrow('exact empty bucket exchange');
 });
+
+test('approach the Al Kharid shop before locating the wandering keeper', async () => {
+    const f = fixture();
+    const tolerances: (number | undefined)[] = [];
+    const go = f.ctx.bot.travelTo.bind(f.ctx.bot);
+    f.ctx.bot.travelTo = async (point, options) => {
+        tolerances.push(options?.tolerance);
+        return go(point, options);
+    };
+    f.data.coins = 10;
+    f.shops.set('3316,3184', [row(1925)]);
+    await buyTool(f.ctx, { id: 'alkharid', npc: /Shop keeper/, tile: [3316, 3184], itemId: 1925 }, () => 1);
+    expect(tolerances).toEqual([1]);
+    expect(f.purchases).toEqual([1]);
+});

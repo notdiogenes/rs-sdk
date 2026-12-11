@@ -253,7 +253,7 @@ def observe(game, receipt):
             if name.startswith(("requirement-", "smith-", "tool-", "quest-coin-", "merlin-gear-",
                                 "merlins-crystal-wax-", "merlins-crystal-bat-", "quest-ground-item-")) or name in (
                     "merlins-crystal-stage-selected", "merlins-crystal-supply-bought", "merlins-crystal-controller",
-                    "merlins-crystal-handoff", "merlins-crystal-death-observed", "quest-combat-loadout", "bread-shop-stock"):
+                    "merlins-crystal-handoff", "merlins-crystal-death-observed", "quest-combat-loadout", "bread-shop-stock", "al-kharid-toll-crossed"):
                 receipt["events"].append(e)
             if name in ("requirement-source-outcome", "merlins-crystal-handoff"):
                 print(case, name, e.get("source"), e.get("step"), e.get("reason"), flush=True)
@@ -357,6 +357,8 @@ def check(receipt):
         assert stocks[-1]["coins"] - price - inventory[995] == (30 if case == "bucket-karamja" else 0)
     elif family == "coins":
         assert gain["target"] == 15 and gain["after"] >= 15
+        if case == "coins-farmer":
+            assert any(not e["entered"] and e["success"] for e in named("quest-coin-farmer-stile"))
         if case == "coins-partial":
             assert gains[0]["after"] == 12 and gain["requested"] == 3
         buyer = [e for e in named("requirement-source-outcome") if e.get("itemId") == 2309 and e["acquired"] == 1]
@@ -367,7 +369,15 @@ def check(receipt):
     else:
         assert gain["acquired"] == 1 and gain["itemId"] == item
     if source.startswith("flynn-") or not island_tool and named("tool-shop-purchase") and item in (590, 1925):
-        assert gain["coinsSpent"] == counts(initial["inventory"])[995] - inventory[995] > 0
+        spent = counts(initial["inventory"])[995] - inventory[995]
+        tolls = [e for e in named("al-kharid-toll-crossed") if e["accepted"]]
+        if tolls:
+            assert source == "alkharid" and len(tolls) == 1 and tolls[0]["east"]
+            row, = [e for e in named("tool-shop-stock") if e["source"] == source]
+            assert row["coins"] == counts(initial["inventory"])[995] - 10
+            assert row["price"] == gain["coinsSpent"] == row["coins"] - inventory[995] > 0
+        else:
+            assert gain["coinsSpent"] == spent > 0
     if steps[0] == "collect-bat-bones":
         assert inventory[530] == retained[530] == 1 and logins[1]["components"] & 2
         if source != "bank":

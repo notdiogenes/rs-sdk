@@ -54,7 +54,7 @@ def state(snapshot):
 def event(e):
     row = fields(e, "name goal source itemId target requested acquired remaining outcome path "
                     "stock price rowPresent quantity coins coinsSpent tick step journalStage "
-                    "x z id npc index tile intent page slot attempt success door entered boss minimumFood food "
+                    "x z id npc index tile intent page slot attempt success door entered accepted east boss minimumFood food "
                     "pointsBefore pointsAfter paidItem sourceItemId changed carried equipped")
     for key in ("reason", "message"):
         if e.get(key):
@@ -170,7 +170,7 @@ def export(directories):
 def render(report):
     # One event per line to facilitate direct links from I02.
     def dump(value):
-        return json.dumps(value, ensure_ascii=False)
+        return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
     runs = []
     for row in report["runs"]:

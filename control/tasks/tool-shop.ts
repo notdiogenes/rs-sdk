@@ -23,7 +23,8 @@ export async function buyTool(ctx: QuestContext, shop: ToolShop, deficit: () => 
     let funded = 0;
     while (deficit()) {
         if (current().shop.isOpen) await bot.closeShop();
-        await travel(ctx, ...shop.tile, 3);
+        // The Al Kharid keeper can wander north of the wall at the southern approach.
+        await travel(ctx, ...shop.tile, source === 'alkharid' ? 1 : 3);
         current();
         let cost: number;
         try {

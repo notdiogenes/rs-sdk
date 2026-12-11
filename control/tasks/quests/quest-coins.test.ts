@@ -333,3 +333,36 @@ test('a full backpack blocks new stacks and a spare purchase slot cannot be fill
     await expect(fund()).rejects.toThrow('No space');
     expect(f.picked).toHaveLength(1);
 });
+
+for (const start of ['inside', 'outside', 'blocked']) {
+    test('farmer coins verify the west stile from ' + start, async () => {
+        const f = fixture();
+        f.data.level = 10;
+        f.data.balance = 14;
+        f.data.loot = 9;
+        const crossing: number[] = [];
+        f.player.worldX = start === 'outside' ? 2654 : 2652;
+        f.player.worldZ = start === 'outside' ? 3311 : 3351;
+        if (start !== 'outside') f.targets.push(npc(7));
+        Object.assign(f.ctx.sdk, {
+            scanNearbyLocs: async () => [{ id: 993, x: 2638, z: 3350, level: 0 }],
+            sendInteractLoc: async (x: number, z: number, id: number, op: number) => {
+                crossing.push(f.player.worldX);
+                if (x === 2638 && z === 3350 && id === 993 && op === 1 && start !== 'blocked') {
+                    f.player.worldX = f.player.worldX === 2637 ? 2640 : 2637;
+                    if (f.player.worldX === 2640) f.targets.push(npc(7));
+                }
+                return { success: true };
+            },
+        });
+        const run = () => ensureQuestCoins(f.ctx, 15, {}, [], except('farmer'));
+        if (start === 'blocked') await expect(run()).rejects.toThrow('Could not return');
+        else {
+            await run();
+            expect(crossing).toEqual(start === 'outside' ? [2637, 2640] : [2640]);
+            expect([f.player.worldX, f.player.worldZ]).toEqual([2637, 3350]);
+        }
+        expect(f.data.balance).toBe(23);
+        expect(f.pockets).toEqual([7]);
+    });
+}

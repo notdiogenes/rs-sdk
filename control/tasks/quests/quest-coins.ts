@@ -53,7 +53,7 @@ const keyring = 1588;
 const garv = { id: 2627, loc: [2774, 3187], outside: [2774, 3187], inside: [2774, 3188] } as const;
 const treasure = { id: 2621, loc: [2764, 3197], outside: [2763, 3197], inside: [2764, 3197] } as const;
 const inTreasureRoom = (x: number, z: number) => x >= 2764 && x <= 2773 && z >= 3196 && z <= 3199;
-class MansionExitError extends Error {}
+class CoinReturnError extends Error {}
 
 function mansionBlock(ctx: QuestContext) {
     if (!countItems(ctx.sdk.getInventory(), keyring)) return "Requires Grip's keyring in inventory";
@@ -124,7 +124,7 @@ async function mansionPickup(ctx: QuestContext, pile: typeof piles[number], stat
         } catch (error) {
             state();
             if (error instanceof TaskUpdateAccepted) throw error;
-            throw new MansionExitError('Could not verify the return from Scarface Pete’s mansion.', { cause: error });
+            throw new CoinReturnError('Could not verify the return from Scarface Pete’s mansion.', { cause: error });
         }
     }
 }
@@ -156,6 +156,42 @@ export async function ensureQuestCoins(ctx: QuestContext, target: number, bank: 
     const spare = () => 28 - state().inventory.length - Number(!held()) - reserved;
     let reached = false;
 
+    // m41_52 encloses the southern farmer. The west stile occupies (2638..2639,3350).
+    // skill_agility/scripts/shortcuts.rs2 [oploc1,fullstyle] moves the player one tile beyond it.
+    function inWheatField() {
+        const { worldX: x, worldZ: z, level } = state().player!;
+        if (level !== 0 || z < 3341 || z > 3354) return false;
+        const west = [2641, 2640, 2640, 2640, 2641, 2641, 2641, 2640, 2639, 2640, 2639, 2639, 2640, 2641];
+        const east = [2655, 2655, 2656, 2656, 2656, 2655, 2655, 2655, 2655, 2656, 2657, 2656, 2655, 2655];
+        return x >= west[z - 3341]! && x <= east[z - 3341]!;
+    }
+    async function crossStile(entered: boolean) {
+        const from = entered ? 2637 : 2640, to = entered ? 2640 : 2637;
+        const at = (x: number) => {
+            const p = state().player!;
+            return p.level === 0 && p.worldX === x && p.worldZ === 3350;
+        };
+        if (!at(from)) await travel(ctx, from, 3350, 0);
+        for (let attempt = 1; attempt <= 3 && !at(to); attempt++) {
+            const stile = (await sdk.scanNearbyLocs(3)).find(l => l.id === 993 && l.level === 0 && l.x === 2638 && l.z === 3350);
+            if (!at(from) || !stile) break;
+            const result = await sdk.sendInteractLoc(stile.x, stile.z, stile.id, 1);
+            for (let n = 0; n < 12 && !at(to); n++) await sdk.waitForTicks(1);
+            auditEvent('check', 'quest-coin-farmer-stile', { entered, attempt, success: at(to), result, state: auditFrame(state()) });
+        }
+        if (!at(to)) throw new Error('Could not verify the Ardougne farm crossing');
+    }
+    async function leaveField() {
+        if (!inWheatField()) return;
+        try {
+            await crossStile(false);
+        } catch (error) {
+            state();
+            if (error instanceof TaskUpdateAccepted) throw error;
+            throw new CoinReturnError('Could not return from the Ardougne wheat field.', { cause: error });
+        }
+    }
+
     async function visit(pocket: Pocket) {
         const origin = state().player!;
         const distance = ([x, z]: Tile) => Math.max(Math.abs(origin.worldX - x), Math.abs(origin.worldZ - z));
@@ -165,6 +201,11 @@ export async function ensureQuestCoins(ctx: QuestContext, target: number, bank: 
         for (const tile of route) {
             if (tile) {
                 try {
+                    if (pocket.id === 'farmer') {
+                        if (tile[0] === 2652 && tile[1] === 3351) {
+                            if (!inWheatField()) await crossStile(true);
+                        } else await leaveField();
+                    }
                     await travel(ctx, ...tile, 3);
                 } catch (error) {
                     state();
@@ -230,7 +271,13 @@ export async function ensureQuestCoins(ctx: QuestContext, target: number, bank: 
     const sources: Source[] = [
         { id: 'bank', work: () => prepareQuestStep(ctx, { ...bank, selectWithdrawals: undefined,
             withdraw: [{ id: coins, name: 'Coins', count: target }] }) },
-        ...pockets.map(p => ({ id: p.id, work: () => visit(p), blocked: () => {
+        ...pockets.map(p => ({ id: p.id, work: async () => {
+            try {
+                await visit(p);
+            } finally {
+                if (p.id === 'farmer') await leaveField();
+            }
+        }, blocked: () => {
             if (thieving() < p.level) return 'Requires Thieving ' + p.level;
             if (state().player!.maxHp <= 4) return 'Cannot recover the required HP reserve';
             if (p.id === 'fremennik' && readQuest(ctx, 10115) !== 'complete') return 'Requires The Fremennik Trials';
@@ -286,7 +333,7 @@ export async function ensureQuestCoins(ctx: QuestContext, target: number, bank: 
             await step.source.work();
         } catch (error) {
             state();
-            if (error instanceof TaskUpdateAccepted || error instanceof MansionExitError) throw error;
+            if (error instanceof TaskUpdateAccepted || error instanceof CoinReturnError) throw error;
             reason = String(error);
         }
         const after = held(), acquired = after - before, remaining = missing();
