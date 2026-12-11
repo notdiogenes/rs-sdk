@@ -184,13 +184,16 @@ class ToolkitRouteExecution {
                     return { key: 'interface', button: options.button };
                 }
                 const dialog = state.dialog;
-                if (!dialog.isOpen) return;
+                // A dispatched Continue changes the page ID immediately. The old button can
+                // stay visible until the server sends the next page.
+                if (!dialog.isOpen || dialog.isWaiting) return;
                 const key = dialog.pageId ?? JSON.stringify([dialog.text, dialog.options.map(o => o.text)]);
                 if (clicked.has(key)) return;
                 const choices = dialog.options.filter(o => o.index > 0);
                 const match = choices.find(o => patterns.some(p => p.test(o.text))) ??
-                    (options.defaultChoice ? choices[0] : undefined);
-                if (match || choices.length === 0 && dialog.isWaiting) return { key, option: match?.index ?? 0 };
+                    (choices.length === 1 && /^click here to continue[.!]?$/i.test(choices[0]!.text.trim())
+                        ? choices[0] : options.defaultChoice ? choices[0] : undefined);
+                if (match) return { key, option: match.index };
             };
             const left = deadline - Date.now();
             if (left <= 0) return;

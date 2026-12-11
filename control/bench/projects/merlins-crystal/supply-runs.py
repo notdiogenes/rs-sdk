@@ -86,8 +86,14 @@ def fixture(case):
             if case.endswith("-spawn"):
                 stock.append(dict(shop="khazardshop", id=2347, count=0))
     elif family == "coins":
-        kit.remove(2309)
-        coins = 14
+        if row["cohort"] == "light-candle":
+            # An island pile funds a local shop. Two piles cannot cover a loaf even with 14 coins.
+            kit.remove(590)
+            kit.extend([530, 38])
+            steps, coins = ["light-candle"], 0
+        else:
+            kit.remove(2309)
+            coins = 14
         if case in ("coins-empty", "coins-partial"):
             coins, unavailable = 0, []
             if case == "coins-partial":
@@ -111,10 +117,10 @@ def fixture(case):
         if case == "tinderbox-empty":
             stock.append(dict(shop="arheinstore", id=item, count=0))
             unavailable = []
-        if source in ("karamja", "obli", "jiminua") and item == 1925:
+        if row["cohort"] == "collect-wax":
             steps = ["collect-wax"]
             kit.append(530)
-        if case == "tinderbox-loss" or source in ("karamja", "obli", "jiminua") and item == 590:
+        if case == "tinderbox-loss" or row["cohort"] == "light-candle":
             kit.extend([530, 38])
             steps = ["light-candle"]
         if case == "bucket-claimed":
@@ -215,9 +221,10 @@ def observe(game, receipt):
     case, stop = plan["case"], plan["steps"][-1]
     preloads = [HERE / "supply-probe.ts"] if plan["unavailable"] else []
     preloads.append(HERE / "exchange-boundary.ts")
-    env = {"RS_MERLINS_BENCH_BOUNDARY": stop, "MERLIN_SUPPLY_PROBE": json.dumps(dict(id=plan["id"], unavailable=plan["unavailable"])),
+    env = {"RS_MERLINS_BENCH_BOUNDARY": stop, "MERLIN_SUPPLY_PROBE": json.dumps(dict(
+               scenario=case, id=plan["id"], unavailable=plan["unavailable"])),
            "RS_MERLINS_BENCH_ROUTE": plan["steps"][0]}
-    if plan["family"] == "coins":
+    if plan["family"] == "coins" and stop == "prepare":
         preloads.append(HERE / "bread-probe.ts")
         env["BREAD_UNAVAILABLE"] = '["bank"]'
     proc = game.start_script(ROOT / SPEC["script"], preload=preloads, env=env)
@@ -236,6 +243,9 @@ def observe(game, receipt):
                 continue
             e = json.loads(line[len(prefix):])
             name = e["name"]
+            if (case in ("bucket-karamja", "tinderbox-obli") and name == "interactNpc"
+                    and e.get("outcome") == "dispatched" and e.get("target", {}).get("id") in (380, 510)):
+                receipt["events"].append(dict(name="tool-travel-npc", npc=e["target"]["id"], tick=e["before"]["tick"]))
             if name.startswith(("requirement-", "smith-", "tool-", "quest-coin-", "merlin-gear-",
                                 "merlins-crystal-wax-", "merlins-crystal-bat-", "quest-ground-item-")) or name in (
                     "merlins-crystal-stage-selected", "merlins-crystal-supply-bought", "merlins-crystal-controller",
@@ -302,7 +312,43 @@ def check(receipt):
     assert [e["source"] for e in gains] == expected_sources, "Unexpected successful providers"
     assert gains[-1]["remaining"] == 0 and gains[-1]["resultState"]["tick"] <= handoffs[0]["tick"]
     gain = next(e for e in gains if e["source"] == source)
-    if family == "coins":
+    island_coins = source.startswith("ground-brimhaven-")
+    island_tool = case in ("tinderbox-karamja", "tinderbox-jiminua", "tinderbox-obli", "bucket-karamja")
+    if island_coins or island_tool:
+        shop, tool = ("jiminua", 590) if island_coins else (source, item)
+        stocks = named("tool-shop-stock")
+        purchase, = named("tool-shop-purchase")
+        bought, = [e for e in named("requirement-source-outcome") if e.get("itemId") == tool and e["acquired"]]
+        assert all(e["source"] == shop and e["itemId"] == tool and e["requested"] == 1
+                   for e in [*stocks, purchase, bought])
+        assert len(stocks) == (2 if island_coins else 1)
+        price = stocks[-1]["price"]
+        assert all(e["rowPresent"] and e["stock"] > 0 and e["price"] == price for e in stocks)
+        assert purchase["before"] == 0 and purchase["quantity"] == purchase["acquired"] == bought["acquired"] == 1
+        assert price == purchase["coinsSpent"] == bought["coinsSpent"] > 0
+        assert stocks[-1]["state"]["tick"] <= purchase["state"]["tick"] <= bought["resultState"]["tick"]
+        funds = counts(initial["inventory"])[995]
+        if island_coins:
+            assert funds == stocks[0]["coins"] == gain["before"] == 0 and gain["target"] == price
+            pickup, = named("quest-coin-pickup")
+            tile = plan["seed"]["position"]
+            assert (pickup["x"], pickup["z"]) == (tile["x"], tile["z"])
+            assert pickup["after"] - pickup["before"] == gain["acquired"] >= price
+            assert stocks[0]["state"]["tick"] <= pickup["state"]["tick"] <= stocks[-1]["state"]["tick"]
+            funds = gain["after"]
+        # Only a dispatched Shilo cart can explain a pre-purchase debit. Both mainland ferries cost 30.
+        trips = named("tool-travel-npc")
+        cart = any(e["npc"] == 510 and e["tick"] <= stocks[0]["state"]["tick"] for e in trips)
+        assert not cart or case == "tinderbox-obli"
+        assert funds - stocks[-1]["coins"] == (min(200, max(10, funds * 5 // 100)) if cart else 0)
+        if case == "bucket-karamja":
+            assert any(e["npc"] == 380 and e["tick"] >= purchase["state"]["tick"] for e in trips)
+            assert any(e.get("goal") == "candle" and e["source"] == "bank" and e["remaining"]
+                       and "Candle bank unavailable in bucket-karamja" in e["reason"]
+                       for e in named("requirement-source-outcome"))
+            assert any(e.get("itemId") == 30 and e["source"] == "bank" for e in named("requirement-source-skipped"))
+        assert stocks[-1]["coins"] - price - inventory[995] == (30 if case == "bucket-karamja" else 0)
+    elif family == "coins":
         assert gain["target"] == 15 and gain["after"] >= 15
         if case == "coins-partial":
             assert gains[0]["after"] == 12 and gain["requested"] == 3
@@ -313,7 +359,7 @@ def check(receipt):
             assert len(buyer) == 1 and buyer[0]["coinsSpent"] == gain["after"] - inventory[995] > 0
     else:
         assert gain["acquired"] == 1 and gain["itemId"] == item
-    if source.startswith("flynn-") or named("tool-shop-purchase") and item in (590, 1925):
+    if source.startswith("flynn-") or not island_tool and named("tool-shop-purchase") and item in (590, 1925):
         assert gain["coinsSpent"] == counts(initial["inventory"])[995] - inventory[995] > 0
     if steps[0] == "collect-bat-bones":
         assert inventory[530] == retained[530] == 1 and logins[1]["components"] & 2

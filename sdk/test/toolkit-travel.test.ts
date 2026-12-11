@@ -4,7 +4,7 @@ import { executionWait } from '../execution-context';
 import { BotSDK } from '../index';
 import { executeToolkitRoute } from '../navgrid/travel-executor';
 import * as planner from '../navgrid/planner-client';
-import { planMultiLevel, type Leg } from '../navgrid/levels';
+import { allTransports, planMultiLevel, type Leg } from '../navgrid/levels';
 import type { BotWorldState } from '../types';
 
 const start = { x: 3166, z: 3222, level: 0 };
@@ -231,4 +231,44 @@ test('a spellbook teleport confirms a scattered landing and returns its position
     await expect(executeToolkitRoute(sdk, state.player!, legs, zanarisBank, 0, walk))
         .resolves.toMatchObject({ success: true, reason: 'replan_landing' });
     expect(state.player).toMatchObject({ worldX: observed.x, worldZ: observed.z, level: observed.level });
+});
+
+test.each([
+    ['ship-brimhaven-ardougne', 380, 'Can I journey on this ship?'],
+    ['cart-brimhaven-shilo', 510, "Yes please, I'd like to go to Shilo Village."],
+] as const)('%s waits for the next dialogue page after dispatching Continue', async (id, npc, choice) => {
+    const portal = allTransports().find(t => t.id === id)!;
+    const { sdk, state, move, walk } = travelFixture(portal);
+    state.questJournal = { 7376: 'complete' };
+    state.inventory = [{ ...staff, id: 995, name: 'Coins', count: 30 }];
+    state.nearbyNpcs = [{ id: npc, index: 42, optionsWithIndex: [{ opIndex: 1, text: 'Talk-to' }] } as BotWorldState['nearbyNpcs'][number]];
+    const clicks: string[] = [];
+    Object.assign(sdk, {
+        async sendInteractNpc() {
+            state.dialog = { isOpen: true, isWaiting: false, pageId: 'greeting',
+                options: [{ index: 1, text: 'Click here to continue' }] };
+            return { success: true };
+        },
+        async waitForCondition(ready: (s: BotWorldState) => boolean) {
+            if (!ready(state) && state.dialog.isWaiting) {
+                state.dialog = { isOpen: true, isWaiting: false, pageId: 'journey',
+                    options: [{ index: 1, text: choice }] };
+            }
+            if (!ready(state)) throw new Error('waitForCondition timed out');
+            return state;
+        },
+        async sendClickDialog(option: number) {
+            clicks.push(state.dialog.pageId + ':' + option);
+            if (state.dialog.isWaiting) return { success: false, reason: 'client_rejected' };
+            if (state.dialog.pageId === 'greeting') {
+                state.dialog = { ...state.dialog, pageId: 'greeting-pending', isWaiting: true };
+            } else {
+                move(portal.dest);
+            }
+            return { success: true };
+        },
+    });
+    const legs: Leg[] = [{ waypoints: [portal], portal }];
+    await expect(executeToolkitRoute(sdk, state.player!, legs, portal.dest, 0, walk)).resolves.toMatchObject({ success: true });
+    expect(clicks).toEqual(['greeting:1', 'journey:1']);
 });

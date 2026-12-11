@@ -8,6 +8,7 @@
   "sources": ["item-fallbacks.md#preparation-and-replacement", "item-fallbacks.md#quest-exchanges-and-loss"],
   "checksumFiles": [
     "sdk/actions.ts",
+    "sdk/navgrid/travel-executor.ts",
     "sdk/action-quantity.ts",
     "sdk/audit-trace.ts",
     "sdk/execution-context.ts",
@@ -207,13 +208,25 @@
         {"id": "edgeville", "case": "tinderbox-edgeville", "requires": "Accessible edgeville store with stock and funds", "fault": "Disable sources through varrock."},
         {"id": "alkharid", "case": "tinderbox-alkharid", "requires": "Accessible alkharid store with stock and funds", "fault": "Disable sources through edgeville."},
         {"id": "burthorpe", "case": "tinderbox-burthorpe", "requires": "Accessible burthorpe store with stock and funds", "fault": "Disable sources through alkharid."},
-        {"id": "karamja", "case": "tinderbox-karamja", "requires": "Accessible karamja store with stock and funds", "fault": "Disable sources through burthorpe.", "position": [2902, 3146]},
         {"id": "chadwell", "case": "tinderbox-chadwell", "requires": "Accessible chadwell store with stock and funds", "fault": "Disable sources through karamja."},
         {"id": "sigmund", "case": "tinderbox-sigmund", "requires": "Accessible sigmund store with stock and funds", "fault": "Disable sources through chadwell."},
         {"id": "yanille", "case": "tinderbox-yanille", "requires": "Accessible yanille store with stock and funds", "fault": "Disable sources through sigmund."},
-        {"id": "jiminua", "case": "tinderbox-jiminua", "requires": "Accessible jiminua store with stock and funds", "fault": "Disable sources through yanille.", "position": [2902, 3146]},
-        {"id": "obli", "case": "tinderbox-obli", "requires": "Accessible obli store with stock and funds", "fault": "Disable sources through jiminua.", "position": [2902, 3146]},
         {"id": "tinderbox-ground", "case": "tinderbox-tinderbox-ground", "requires": "Reachable upper floor pickup", "fault": "Disable sources through obli."}
+      ]
+    },
+    {
+      "cohort": "light-candle",
+      "family": "tinderbox",
+      "item": "Tinderbox",
+      "itemId": 590,
+      "count": 1,
+      "resolver": "control/tasks/merlin-tools.ts#ensureMerlinTool",
+      "limits": "Buy one tinderbox on Karamja. Account for the Shilo cart fare if used.",
+      "handoff": "Light the black candle on the island and retain the tinderbox after reloading.",
+      "sources": [
+        {"id": "karamja", "case": "tinderbox-karamja", "requires": "Accessible karamja store with stock and funds", "fault": "Disable sources through burthorpe.", "position": [2902, 3146]},
+        {"id": "jiminua", "case": "tinderbox-jiminua", "requires": "Accessible jiminua store with stock and funds", "fault": "Disable sources through yanille.", "position": [2902, 3146]},
+        {"id": "obli", "case": "tinderbox-obli", "requires": "Accessible obli store with stock and funds", "fault": "Disable sources through jiminua.", "position": [2902, 3146]}
       ]
     },
     {
@@ -239,13 +252,25 @@
         {"id": "edgeville", "case": "bucket-edgeville", "requires": "Accessible edgeville store with stock and funds", "fault": "Disable sources through varrock."},
         {"id": "alkharid", "case": "bucket-alkharid", "requires": "Accessible alkharid store with stock and funds", "fault": "Disable sources through edgeville."},
         {"id": "burthorpe", "case": "bucket-burthorpe", "requires": "Accessible burthorpe store with stock and funds", "fault": "Disable sources through alkharid."},
-        {"id": "karamja", "case": "bucket-karamja", "requires": "Accessible karamja store with stock and funds", "fault": "Disable sources through burthorpe.", "position": [2902, 3146]},
         {"id": "chadwell", "case": "bucket-chadwell", "requires": "Accessible chadwell store with stock and funds", "fault": "Disable sources through karamja."},
         {"id": "sigmund", "case": "bucket-sigmund", "requires": "Accessible sigmund store with stock and funds", "fault": "Disable sources through chadwell."},
         {"id": "ardougne-ground", "case": "bucket-ardougne-ground", "requires": "Reachable unclaimed bucket spawn", "fault": "Disable sources through sigmund."},
         {"id": "manor-ground", "case": "bucket-manor-ground", "requires": "Reachable unclaimed bucket spawn", "fault": "Disable sources through ardougne-ground."},
         {"id": "farm-west", "case": "bucket-farm-west", "requires": "Reachable unclaimed bucket spawn", "fault": "Disable sources through manor-ground."},
         {"id": "farm-east", "case": "bucket-farm-east", "requires": "Reachable unclaimed bucket spawn", "fault": "Disable sources through farm-west."}
+      ]
+    },
+    {
+      "cohort": "collect-wax",
+      "family": "bucket",
+      "item": "Empty bucket",
+      "itemId": 1925,
+      "count": 1,
+      "resolver": "control/tasks/merlin-tools.ts#ensureMerlinTool",
+      "limits": "Isolate the local shop by making the candle and wax bank checks unavailable. Reserve the return fare.",
+      "handoff": "Buy the bucket on Karamja, pay the ferry fare and collect wax at a mainland hive.",
+      "sources": [
+        {"id": "karamja", "case": "bucket-karamja", "requires": "Accessible karamja store with stock and funds", "fault": "Disable sources through burthorpe.", "position": [2902, 3146]}
       ]
     },
     {
@@ -286,7 +311,19 @@
         {"id": "hero", "case": "coins-hero", "requires": "Thieving 80", "fault": "Disable sources through gnome.", "position": [2647, 3306]},
         {"id": "ground-local", "case": "coins-ground-local", "requires": "Visible coins", "fault": "Disable sources through hero.", "position": [3228, 3504]},
         {"id": "ground-varrock-west", "case": "coins-ground-varrock-west", "requires": "Unclaimed stack", "fault": "Disable sources through ground-local.", "position": [3228, 3504]},
-        {"id": "ground-varrock-east", "case": "coins-ground-varrock-east", "requires": "Unclaimed stack", "fault": "Disable sources through ground-varrock-west.", "position": [3232, 3500]},
+        {"id": "ground-varrock-east", "case": "coins-ground-varrock-east", "requires": "Unclaimed stack", "fault": "Disable sources through ground-varrock-west.", "position": [3232, 3500]}
+      ]
+    },
+    {
+      "cohort": "light-candle",
+      "family": "coins",
+      "item": "Coins",
+      "itemId": 995,
+      "count": 1,
+      "resolver": "control/tasks/quests/quest-coins.ts#ensureQuestCoins",
+      "limits": "Start without coins or a tinderbox. Isolate Jiminua and fund the observed price from one Brimhaven pile.",
+      "handoff": "Pay for the tinderbox and verify the lit candle and retained tool after reloading.",
+      "sources": [
         {"id": "ground-brimhaven-1", "case": "coins-ground-brimhaven-1", "requires": "Already on Karamja with an unclaimed stack", "fault": "Disable sources through ground-varrock-east.", "position": [2765, 3198]},
         {"id": "ground-brimhaven-2", "case": "coins-ground-brimhaven-2", "requires": "Already on Karamja with an unclaimed stack", "fault": "Disable sources through ground-brimhaven-1.", "position": [2767, 3197]},
         {"id": "ground-brimhaven-3", "case": "coins-ground-brimhaven-3", "requires": "Already on Karamja with an unclaimed stack", "fault": "Disable sources through ground-brimhaven-2.", "position": [2767, 3199]},
