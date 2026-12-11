@@ -247,6 +247,71 @@ test('a stocked preparation handoff with four free slots skips the bank', async 
     await prepareUndergroundPass(ctx);
 });
 
+test('supply preparation uses the city gate from the north side of West Ardougne before banking', async () => {
+    const player = { worldX: 2556, worldZ: 3332, level: 0, lifeId: 1, hp: 90, maxHp: 90 };
+    const arrows = { id: 882, name: 'Bronze arrow', count: 15 };
+    const inventory = [
+        { id: 841, name: 'Shortbow', count: 1 }, ...Array.from({ length: 3 }, () => ({ id: 954, name: 'Rope', count: 1 })),
+        { id: 590, name: 'Tinderbox', count: 1 }, { id: 952, name: 'Spade', count: 1 },
+        { id: 1925, name: 'Bucket', count: 1 }, { id: 1315, name: 'Mithril 2h sword', count: 1 },
+        ...Array.from({ length: 14 }, () => ({ id: 1891, name: 'Cake', count: 1 })),
+    ];
+    const actions: string[] = [];
+    let bankOpen = false;
+    const move = (x: number, z: number) => {
+        Object.assign(player, { worldX: x, worldZ: z });
+        return { success: true, message: 'Arrived' };
+    };
+    const ctx = {
+        sdk: {
+            getState: () => ({ player }), getSkill: () => ({ baseLevel: 85 }), getEquipment: () => [],
+            getInventory: () => inventory, getBankItems: () => [arrows], isBankOpen: () => bankOpen,
+            async waitForTicks() {},
+            async waitForCondition(predicate: () => boolean) { expect(predicate()).toBe(true); },
+            async sendInteractLoc(x: number, z: number, id: number, op: number) {
+                expect([player.worldX, player.worldZ]).toEqual([2556, 3300]);
+                expect([x, z, id, op]).toEqual([2557, 3300, 2048, 1]);
+                actions.push('cross city gate');
+                return move(2559, 3300);
+            },
+            async sendWalk(x: number, z: number) {
+                expect([x, z]).toEqual([2563, 3304]);
+                actions.push('clear gate landing');
+                return move(x, z);
+            },
+        },
+        bot: {
+            async travelTo({ x, z }: { x: number; z: number }) {
+                if (x === 2556 && z === 3300) actions.push('approach city gate');
+                else {
+                    expect([x, z]).toEqual([2615, 3332]);
+                    expect([player.worldX, player.worldZ]).toEqual([2563, 3304]);
+                    actions.push('travel to north bank');
+                }
+                return move(x, z);
+            },
+            async openBank() {
+                expect([player.worldX, player.worldZ]).toEqual([2615, 3332]);
+                bankOpen = true;
+                return { success: true };
+            },
+            async withdrawItem(entry: typeof arrows, amount: number) {
+                expect(bankOpen).toBe(true);
+                expect([entry.id, amount]).toEqual([882, 15]);
+                inventory.push(entry);
+                actions.push('withdraw quest arrows');
+                return { success: true };
+            },
+            async closeBank() { bankOpen = false; },
+        },
+    } as unknown as QuestContext;
+
+    await prepareUndergroundPass(ctx);
+
+    expect(actions).toEqual(['approach city gate', 'cross city gate', 'clear gate landing', 'travel to north bank', 'withdraw quest arrows']);
+    expect(bankOpen).toBe(false);
+});
+
 test('Regicide frees the fourth travel slot by banking the spare coin stack', async () => {
     const pack = [
         { id: 3206, name: 'King’s message', count: 1 },

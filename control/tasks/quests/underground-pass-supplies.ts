@@ -6,7 +6,8 @@ import { resolveItemSupply } from '../supply-sources';
 import { questSkill } from './quest-combat';
 import { ensureQuestCoins } from './quest-world-supplies';
 import { groundItem, itemNamed, prepareQuestStep, questPhase, travel, type QuestContext } from './shared';
-import { exactWalk, food, held, position, recoverHealth, requireEffect, travelOutOfWestArdougne, worn, type Tile } from './underground-pass-route';
+import { exactWalk, exitWestArdougne, food, held, position, recoverHealth, requireEffect, travelOutOfWestArdougne,
+    worn, type Tile } from './underground-pass-route';
 
 export const kit = { bow: 841, arrows: 882, tinderbox: 590, rope: 954, spade: 952, bucket: 1925, plank: 960, coins: 995 };
 const bank = [bankLocations.ardougne.x, bankLocations.ardougne.z] as const;
@@ -48,12 +49,13 @@ async function earnSupplyCoins(ctx: QuestContext, target: number) {
     const coins = () => count(ctx, kit.coins);
     const largerPurchase = target - coins() >= 100;
     const life = ctx.sdk.getState()?.player?.lifeId;
+    const bankVisit = { bank, beforeBank: () => exitWestArdougne(ctx) };
     const acquired = await resolveItemSupply(ctx, {
         name: 'Underground Pass supply coins', itemId: kit.coins, target, count: coins,
         sources: [
             ...(largerPurchase ? [{
                 id: 'bank-coins',
-                acquire: () => prepareQuestStep(ctx, { bank, withdraw: [{ id: kit.coins, name: 'Coins', count: target }] }),
+                acquire: () => prepareQuestStep(ctx, { ...bankVisit, withdraw: [{ id: kit.coins, name: 'Coins', count: target }] }),
             }, {
                 id: 'pickpocket-ardougne-market',
                 recover: (error: unknown) => recoverableSupplyError(ctx, life, error),
@@ -68,7 +70,7 @@ async function earnSupplyCoins(ctx: QuestContext, target: number) {
             }] : []),
             {
                 id: 'quest-coin-sources',
-                acquire: () => ensureQuestCoins(ctx, target, { bank }, [[2614, 3318], [2567, 3384]], { revisitSources: true }),
+                acquire: () => ensureQuestCoins(ctx, target, bankVisit, [[2614, 3318], [2567, 3384]], { revisitSources: true }),
             },
         ],
     });
@@ -77,7 +79,7 @@ async function earnSupplyCoins(ctx: QuestContext, target: number) {
 
 async function earnMarketCoins(ctx: QuestContext, target: number) {
     const coins = () => count(ctx, kit.coins);
-    await travel(ctx, 2657, 3310, 4);
+    await travelOutOfWestArdougne(ctx, 2657, 3310, 4);
     questPhase('upass-market-coins', { target, carried: coins() }, 'Pickpocketing for Underground Pass supplies');
     const thieves = questSkill(ctx, 'Thieving') >= 55 ? [23, 26, 32] : [32];
     for (let misses = 0; coins() < target && misses < 8;) {
@@ -244,18 +246,20 @@ export async function prepareUndergroundPass(ctx: QuestContext, {
     const surplusFood = (item: { name: string }) => food.test(item.name) && foodCount(ctx) > foodTarget;
     const travelSurplus = (item: { id: number; name: string }) => surplusFood(item) || (bankSpareCoins && item.id === kit.coins);
     const storedFood = [385, 1891, 379, 329, 2309, 1901];
+    const beforeBank = () => exitWestArdougne(ctx);
     const weapon = meleeWeapon(ctx);
     const needed = tools.some(tool => count(ctx, tool.id) < tool.count) || !weapon || foodCount(ctx) < foodTarget;
     // Four free slots cover the entrance and bridge pickups. Later stages make room for their own items.
     if (needed || ctx.sdk.getInventory().length > 24) {
         const toolSlots = tools.reduce((slots, tool) => slots + (tool.id === kit.rope
             ? Math.max(0, tool.count - count(ctx, tool.id)) : Number(!count(ctx, tool.id))), 0);
-        await prepareQuestStep(ctx, { bank, slots: Math.max(4, toolSlots + Number(!weapon)), keep, bankIfNeeded: needed ? surplusFood : travelSurplus, withdraw: [
+        await prepareQuestStep(ctx, { bank, beforeBank, slots: Math.max(4, toolSlots + Number(!weapon)), keep,
+            bankIfNeeded: needed ? surplusFood : travelSurplus, withdraw: [
             ...tools,
             ...(!weapon ? [{ ...weapons[0]!, count: 1 }] : []),
         ] });
         if (foodCount(ctx) < foodTarget || !meleeWeapon(ctx)) {
-            await travel(ctx, ...bank, 3);
+            await travelOutOfWestArdougne(ctx, ...bank, 3);
             const bankResult = await ctx.bot.openBank();
             requireEffect(bankResult.success, bankResult.message);
             try {
@@ -330,7 +334,7 @@ export async function prepareUndergroundPass(ctx: QuestContext, {
             id: 'bank-clutter', work: async () => {
                 const protectedItems = ctx.sdk.getInventory().filter(protectedItem);
                 const protect = new RegExp([...protectedItems.map(item => itemNamed(item.name).source), food.source].join('|'), 'i');
-                await prepareQuestStep(ctx, { bank, slots: 4, keep: protect, bankIfNeeded: travelSurplus });
+                await prepareQuestStep(ctx, { bank, beforeBank, slots: 4, keep: protect, bankIfNeeded: travelSurplus });
             },
         },
     };

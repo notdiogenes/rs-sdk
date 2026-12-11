@@ -176,10 +176,12 @@ export async function cityGate(ctx: QuestContext, west: boolean) {
     requireEffect(await loc(ctx, 'ardougne-gate', gate, crossed), 'The West Ardougne gate did not cross.');
 }
 
-export async function travelOutOfWestArdougne(ctx: QuestContext, x: number, z: number, tolerance: number) {
+export async function exitWestArdougne(ctx: QuestContext) {
     const p = position(ctx);
-    if (p.level === 0 && p.worldX >= 2432 && p.worldX <= 2556 && p.worldZ >= 3264 && p.worldZ <= 3327) {
-        await cityGate(ctx, false);
+    if (p.level === 0) {
+        // The west side extends north of the city itself. Match the gate's walkable side.
+        const gateApproach = componentAt(0, 2556, 3300);
+        if (gateApproach && componentAt(0, p.worldX, p.worldZ) === gateApproach) await cityGate(ctx, false);
     }
     const landing = position(ctx);
     if (landing.level === 0 && landing.worldX >= 2559 && landing.worldX <= 2560 &&
@@ -187,6 +189,10 @@ export async function travelOutOfWestArdougne(ctx: QuestContext, x: number, z: n
         await ctx.sdk.waitForTicks(2);
         await shortWalk(ctx, [2563, 3304]);
     }
+}
+
+export async function travelOutOfWestArdougne(ctx: QuestContext, x: number, z: number, tolerance: number) {
+    await exitWestArdougne(ctx);
     await travel(ctx, x, z, tolerance);
 }
 
