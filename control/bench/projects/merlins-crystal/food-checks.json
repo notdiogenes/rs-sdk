@@ -1,0 +1,110 @@
+{
+  "candidate": "cfb3ab060f48c5790c189eccbe54b92b71539bbe",
+  "engine": {
+    "revision": 289
+  },
+  "runs": [
+    {
+      "command": "bun run typecheck && bun run typecheck:webclient",
+      "exit": 0,
+      "logSha256": "85a0b5a3002d347b480734a28896243075d97b76370b29c268c97d9375cbe748",
+      "observed": [
+        "$ tsc --noEmit",
+        "$ tsc --noEmit -p server/webclient/tsconfig.json"
+      ]
+    },
+    {
+      "command": "bun test sdk/test/execution-cancellation.test.ts control/tasks/quests/ control/tasks/food*.test.ts control/tasks/bread*.test.ts control/tasks/supply-requirements.test.ts control/requirements.test.ts",
+      "exit": 0,
+      "logSha256": "a02ee964ff9715342c12aa509f19eee70fe95456961ffb29a012e9ad1cc5491e",
+      "observed": [
+        "bun test v1.3.14 (0d9b296a)",
+        "343 pass",
+        "0 fail",
+        "14031 expect() calls",
+        "Ran 343 tests across 32 files. [7.06s]"
+      ]
+    },
+    {
+      "command": "python3 -m unittest discover -s control/bench/script-project -p 'test_*.py'",
+      "exit": 0,
+      "logSha256": "47af6525f765800b60fda6be953033bad7c268633c3012c578ab7eb674cad293",
+      "observed": [
+        "Ran 18 tests in 0.916s",
+        "OK (skipped=2)"
+      ]
+    },
+    {
+      "command": "bun run test",
+      "exit": 1,
+      "logSha256": "3ab23fef6124f300a1354e08de17e4eb13e635d486068e1a8049a339fdc252ff",
+      "observed": [
+        "bun test v1.3.14 (0d9b296a)",
+        "963 pass",
+        "2 fail",
+        "7156 expect() calls",
+        "Ran 965 tests across 121 files. [396.64s]",
+        "(fail) compiled Miscellania money handlers conserve coins across dialog inputs [1117.18ms]",
+        "EPERM: operation not permitted, listen '…/worker.sock'",
+        "(fail) restarts the Fleet Desk web listener while the Unix supervisor keeps recording the same run [14.05ms]",
+        "(pass) an interrupted bank open propagates the life cancellation after one observation [1.59ms]",
+        "(pass) outgoing action encoding > OPHELDU field order matches OpHeldUDecoder (obj, slot, com, useObj, useSlot, useCom) [4.01ms]"
+      ],
+      "configuration": "LITE_TEST_ORIGIN on an isolated local engine, fresh LITE_TEST_CACHE and a writable TMPDIR.",
+      "checkout": "Linked dependency and engine cache directories."
+    },
+    {
+      "command": "bun test server/engine/test/miscellania-coffers.test.ts",
+      "exit": 1,
+      "logSha256": "51bec3cab427f9fd6e304a2bcb57c47743c5311971973506737f522afb8cf579",
+      "observed": [
+        "(fail) compiled Miscellania money handlers conserve coins across dialog inputs [1224.08ms]"
+      ]
+    },
+    {
+      "command": "bun test server/engine/test/miscellania-coffers.test.ts",
+      "exit": 0,
+      "logSha256": "5f0e163d928a4a01b7c604ee81c27bcc7daf7fb2423a7b8ab19a9b297dec10cc",
+      "observed": [
+        "(pass) compiled Miscellania money handlers conserve coins across dialog inputs [1577.10ms]"
+      ],
+      "checkout": "ae7f35f1f35b7687d9d3501aa9dfadda5807623d",
+      "changes": [
+        "control/bench/projects/merlins-crystal/food-bucket.json",
+        "control/bench/projects/merlins-crystal/food-development.json"
+      ]
+    },
+    {
+      "command": "bun run test",
+      "exit": 1,
+      "logSha256": "5dae807db4856ba4a529666c5df9c207dd04a93805bbf7ab68bb29d7cc90a2f5",
+      "observed": [
+        "bun test v1.3.14 (0d9b296a)",
+        "964 pass",
+        "1 fail",
+        "7158 expect() calls",
+        "Ran 965 tests across 121 files. [394.27s]",
+        "EPERM: operation not permitted, listen '…/worker.sock'",
+        "(fail) restarts the Fleet Desk web listener while the Unix supervisor keeps recording the same run [14.20ms]",
+        "(pass) compiled Miscellania money handlers conserve coins across dialog inputs [1409.42ms]",
+        "(pass) an interrupted bank open propagates the life cancellation after one observation [1.30ms]",
+        "(pass) outgoing action encoding > OPHELDU field order matches OpHeldUDecoder (obj, slot, com, useObj, useSlot, useCom) [3.87ms]"
+      ],
+      "checkout": "ae7f35f1f35b7687d9d3501aa9dfadda5807623d",
+      "changes": [
+        "control/bench/projects/merlins-crystal/food-bucket.json",
+        "control/bench/projects/merlins-crystal/food-development.json"
+      ],
+      "configuration": "LITE_TEST_ORIGIN on an isolated local engine, fresh LITE_TEST_CACHE and a writable TMPDIR."
+    },
+    {
+      "command": "python3 control/bench/projects/merlins-crystal/food-runs.py OUT all --verify",
+      "exit": 0,
+      "logSha256": "c62736e52c28d7ba5f5fec6d98f0195c5c0d052c747736aee9f7a39f47ee9217",
+      "observed": [
+        "54 recorded on candidate",
+        "All 54 case results matched their fixtures and candidate checksums."
+      ]
+    }
+  ]
+}
