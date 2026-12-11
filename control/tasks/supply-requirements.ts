@@ -5,6 +5,7 @@ import type { ScriptContext } from '../../sdk/runner';
 import type { BotWorldState } from '../../sdk/types';
 import { nextRequirement, type RequirementPath, type RequirementSource } from '../requirements';
 import { ensureBread, type BreadOptions } from './bread';
+import { ensureFood, mealItems, type FoodOptions } from './food';
 import { adventure } from './adventure';
 import { gatherOre } from './gather-ore';
 import { groundItem, lootFromNpc, prepareQuestStep, travel, type QuestBankVisit } from './quests/shared';
@@ -12,7 +13,7 @@ import { questFood } from './quests/quest-combat';
 import { trainCows } from './train-cows';
 import { TaskUpdateAccepted, type TaskCheckpoint } from './update-checkpoint';
 
-export { ensureBread, type BreadOptions };
+export { ensureBread, type BreadOptions, ensureFood, type FoodOptions };
 
 const coins = 995;
 const bronze = 2349;
@@ -95,6 +96,21 @@ export function createSupplyResolver(ctx: ScriptContext, options: Options = {}) 
                 withdraw([{ id: 2309, name: 'Bread', count }], slots, false, { observeBank: track }) : undefined;
             return ensureBread(ctx, target, { withdrawBread, beforeTravel: options.beforeTravel, checkpoint: options.checkpoint,
                 ...supply, unavailable, observeBank: track });
+        },
+        ensureFood(target = 3, supply: FoodOptions = {}) {
+            const unavailable = new Map(supply.unavailable);
+            const observed = stock;
+            if (options.withdraw === false || observed && !mealItems.some(item => observed.get(item.id))) {
+                unavailable.set('bank', 'Bank unavailable or observed without meals');
+            }
+            const withdraw = options.withdraw;
+            const withdrawMeals = withdraw ? (slots: number, visit: QuestBankVisit) =>
+                withdraw([{ id: 1891, name: 'Cake', count: target }], slots, false, visit) : undefined;
+            return ensureFood(ctx, target, { beforeTravel: options.beforeTravel, checkpoint: options.checkpoint,
+                withdrawMeals, stock: () => stock, ...supply, unavailable, observeBank(items) {
+                    observeBank(items);
+                    supply.observeBank?.(items);
+                } });
         },
         async ensureMiningPickaxe() {
             await ensureSupply(ctx, 'pickaxe', options, bank);

@@ -14,10 +14,10 @@ const names = new Map([
 const chooseBread = /^bread dough\.?$/i;
 type Tile = readonly [number, number];
 const khazard = [2641, 3171] as const;
-const flourShops = [
-    { tile: khazard, npc: /^Shop keeper$/i },
-    { tile: [2566, 3098], npc: /^Frenita$/i },
-    { tile: [3014, 3204], npc: /^Wydin$/i },
+export const flourShops = [
+    { id: 'khazard', tile: khazard, npc: /^Shop keeper$/i },
+    { id: 'frenita', tile: [2566, 3098], npc: /^Frenita$/i },
+    { id: 'wydin', tile: [3014, 3204], npc: /^Wydin$/i },
 ] as const;
 const fountains: Tile[] = [[3221, 3226], [3221, 3210], [2556, 3113], [2640, 3311], [3292, 3172]];
 const waterSpawns: { tile: Tile; item: RegExp }[] = [
@@ -25,7 +25,7 @@ const waterSpawns: { tile: Tile; item: RegExp }[] = [
     { tile: [2820, 3452], item: /^Bucket of water$/i }, { tile: [2823, 3449], item: /^Bucket of water$/i },
 ];
 // Ordinary ranges (2728) only. Fires cannot bake bread and the castle range is quest-gated.
-const ovens: Tile[] = [[3230, 3196], [2566, 3104], [2636, 3170], [2648, 3297], [2817, 3444],
+export const ovens: Tile[] = [[3230, 3196], [2566, 3104], [2636, 3170], [2648, 3297], [2817, 3444],
     [3019, 3237], [3271, 3180], [3188, 3352]];
 
 /** Bake one additional loaf, including when a previous loaf is reserved for a different handoff. */

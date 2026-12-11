@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { BreadReturnError } from './bread-loot';
-import { collectBakeryBread, pickpocketBread, thievingBreadBlocker } from './bread-thieving';
+import { bakeryCakeBlocker, collectBakeryBread, collectBakeryCakes, pickpocketBread, thievingBreadBlocker } from './bread-thieving';
 import type { QuestContext } from './quests/shared';
 
 function fixture(...loot: (number | 'guard' | 'stun' | 'death')[]) {
@@ -87,6 +87,54 @@ test('Death Plateau tops up nine loaves to ten and preserves both original meals
     expect(f.inventory.filter(item => item.id === 2309)).toHaveLength(10);
     expect(f.drops).toEqual([11, 11]);
     expect(f.operations).toEqual([2561, 2561, 2561]);
+});
+
+test('a cake top-up discards only fresh incidental loot and preserves the reserved loaf and mixed meals', async () => {
+    const f = fixture(2309, 1901, 1891);
+    for (const id of [2309, 1891, 1893, 1901]) f.add(id);
+    const packed = [...f.inventory];
+    await collectBakeryCakes(f.ctx, 2);
+    await collectBakeryCakes(f.ctx, 2);
+    expect(f.inventory.slice(0, packed.length)).toEqual(packed);
+    expect(f.inventory.map(item => item.id)).toEqual([2309, 1891, 1893, 1901, 1891]);
+    expect(f.drops).toEqual([4, 4]);
+    expect(f.operations).toEqual([2561, 2561, 2561]);
+});
+
+test('cake eligibility checks Thieving, HP and space for only the missing cakes', async () => {
+    const f = fixture(1891);
+    f.add(1891);
+    for (let i = 0; i < 26; i++) f.add(2309);
+    f.skills.Thieving = 4;
+    expect(bakeryCakeBlocker(f.ctx, 2)).toContain('Thieving 5');
+    f.skills.Thieving = 5;
+    f.state.player.hp = 12;
+    await expect(collectBakeryCakes(f.ctx, 2)).rejects.toThrow('Hitpoints');
+    f.state.player.hp = 20;
+    expect(bakeryCakeBlocker(f.ctx, 3)).toContain('2 free');
+    expect(bakeryCakeBlocker(f.ctx, 2)).toBeUndefined();
+    expect(f.walks).toEqual([]);
+    await collectBakeryCakes(f.ctx, 2);
+    expect(f.inventory).toHaveLength(28);
+});
+
+test('a guard interrupts the cake source and a life change ends the next pull', async () => {
+    const f = fixture('guard', 1891, 'death', 1891);
+    await expect(collectBakeryCakes(f.ctx, 2)).rejects.toThrow('active player');
+    expect(f.waits).toContain(10);
+    expect(f.operations).toEqual([2561, 2561, 2561]);
+    expect(f.inventory.map(item => item.id)).toEqual([1891]);
+});
+
+test('depleted stalls leave a partial cake fill and the reserved loaf for the next source', async () => {
+    const f = fixture(1891);
+    f.add(2309);
+    const scan = f.ctx.sdk.scanNearbyLocs;
+    f.ctx.sdk.scanNearbyLocs = async () => f.operations.length ? [] : scan(5);
+    await expect(collectBakeryCakes(f.ctx, 3)).rejects.toThrow('did not yield loot');
+    expect(f.waits).toContain(8);
+    expect(f.operations).toEqual([2561]);
+    expect(f.inventory.map(item => item.id)).toEqual([2309, 1891]);
 });
 
 test('a guard interruption prompts retreat, combat cooldown and the other stall', async () => {

@@ -5,7 +5,7 @@ import type { PlayerState } from '../../sdk/types';
 import { BreadReturnError } from './bread-loot';
 import { changeFloor, continueDialog, travel, walk, type QuestContext } from './quests/shared';
 
-const bread = 2309, coins = 995;
+const bread = 2309, cake = 1891, chocolateSlice = 1901, coins = 995;
 const bakeryStalls = [
     { at: [2667, 3310], stand: [2668, 3312] },
     { at: [2655, 3311], stand: [2654, 3312] },
@@ -23,12 +23,18 @@ const guardReserve = (p: PlayerState) => Math.min(12, Math.max(2, p.maxHp - 2));
 type Source = 'bread-stall' | 'bread-watchman';
 
 export function thievingBreadBlocker(ctx: QuestContext, source: Source, target: number): string | undefined {
-    const missing = target - count(ctx, bread);
+    return thievingBlocker(ctx, target - count(ctx, bread), source === 'bread-watchman');
+}
+
+export function bakeryCakeBlocker(ctx: QuestContext, target: number): string | undefined {
+    return thievingBlocker(ctx, target - count(ctx, cake), false);
+}
+
+function thievingBlocker(ctx: QuestContext, missing: number, watchman: boolean) {
     if (missing <= 0) return;
     const state = ctx.sdk.getState();
     const p = state?.player;
     if (!p || p.isDead) return 'No active player for Thieving.';
-    const watchman = source === 'bread-watchman';
     const required = watchman ? 65 : 5;
     if (level(ctx, 'Thieving') < required) return `Requires Thieving ${required}.`;
     // A Watchman stun deals 3. Use Biohazard's guard retreat threshold at the market.
@@ -47,19 +53,30 @@ function checkLife({ sdk }: QuestContext) {
     return () => {
         throwIfExecutionAborted();
         const p = sdk.getState()?.player;
-        if (!p || p.isDead || p.lifeId !== life) throw new Error('Lost the active player while stealing bread.');
+        if (!p || p.isDead || p.lifeId !== life) throw new Error('Lost the active player during Thieving.');
         return p;
     };
 }
 
+export function collectBakeryBread(ctx: QuestContext, target: number): Promise<void> {
+    return collectBakeryLoot(ctx, target, bread);
+}
+
+export function collectBakeryCakes(ctx: QuestContext, target: number): Promise<void> {
+    return collectBakeryLoot(ctx, target, cake);
+}
+
 /** Collect up to the requested total. Discard only incidental loot from this pull. */
-export async function collectBakeryBread(ctx: QuestContext, target: number): Promise<void> {
+async function collectBakeryLoot(ctx: QuestContext, target: number, itemId: typeof bread | typeof cake): Promise<void> {
     const { sdk, bot } = ctx;
+    const name = itemId === bread ? 'bread' : 'cake';
+    const incidental = itemId === bread ? cake : bread;
+    const held = () => count(ctx, itemId);
     const player = checkLife(ctx);
     let failed = 0;
     let approach = 0;
     let interruptions = 0;
-    let pullsWithoutBread = 0;
+    let misses = 0;
     // The client can keep inCombat set after the guard has gone. The stall checks
     // the last ten combat ticks, so distinguish recent hits from a stale target.
     const coolingDown = () => {
@@ -70,13 +87,13 @@ export async function collectBakeryBread(ctx: QuestContext, target: number): Pro
         await travel(ctx, 2677, 3320, 2);
         await sdk.waitForTicks(10);
         const p = player();
-        auditEvent('setback', 'bread-stall-retreat', { interruptions, failed, approach,
+        auditEvent('setback', `${name}-stall-retreat`, { itemId, interruptions, failed, approach,
             lastDamageTick: p.combat.lastDamageTick, state: auditFrame(sdk.getState()) });
         if (p.hp <= guardReserve(p)) throw new Error('Too few Hitpoints to approach the bakery stalls again.');
         if (++interruptions >= 12) throw new Error('Could not get clear of the market guards.');
     }
-    while (count(ctx, bread) < target) {
-        const blocked = thievingBreadBlocker(ctx, 'bread-stall', target);
+    while (held() < target) {
+        const blocked = thievingBlocker(ctx, target - held(), false);
         if (blocked) throw new Error(blocked);
         const spot = bakeryStalls[approach % bakeryStalls.length]!;
         await travel(ctx, spot.stand[0], spot.stand[1], 0);
@@ -93,26 +110,27 @@ export async function collectBakeryBread(ctx: QuestContext, target: number): Pro
             await sdk.waitForTicks(8);
             stall = await findStall();
         }
-        const before = count(ctx, bread);
-        const occupied = new Set(sdk.getInventory().map(item => item.slot));
         if (coolingDown()) {
             await retreat();
             continue;
         }
-        const reason = thievingBreadBlocker(ctx, 'bread-stall', target);
+        const before = held();
+        if (before >= target) return;
+        const occupied = new Set(sdk.getInventory().map(item => item.slot));
+        const reason = thievingBlocker(ctx, target - before, false);
         if (reason) throw new Error(reason);
         const action = stall ? await sdk.sendInteractLoc(stall.x, stall.z, stall.id, 2) : undefined;
         if (action?.success) await sdk.waitForTicks(4);
         const p = player();
         const extra = action?.success ? sdk.getInventory().find(item =>
-            (item.id === 1891 || item.id === 1901) && !occupied.has(item.slot)) : undefined;
-        const after = count(ctx, bread);
+            (item.id === incidental || item.id === chocolateSlice) && !occupied.has(item.slot)) : undefined;
+        const after = held();
         const interrupted = coolingDown() || p.hp <= guardReserve(p);
-        auditEvent('check', 'bread-stall', { spot, target, before, after, incidental: extra?.id, failed,
+        auditEvent('check', `${name}-stall`, { itemId, spot, target, before, after, incidental: extra?.id, failed,
             interrupted, lastDamageTick: p.combat.lastDamageTick, stallPresent: !!stall, action, state: auditFrame(sdk.getState()) });
         if (interrupted) await retreat();
         if (after > before) {
-            failed = interruptions = pullsWithoutBread = 0;
+            failed = interruptions = misses = 0;
         } else if (extra) {
             // Drop only the newly occupied slot. A dispatch can precede the
             // inventory update, particularly during recovery from a guard.
@@ -124,15 +142,15 @@ export async function collectBakeryBread(ctx: QuestContext, target: number): Pro
                     await sdk.waitForTicks(1);
                     player();
                 }
-                auditEvent(stillHeld() ? 'setback' : 'check', 'bread-stall-clear', {
+                auditEvent(stillHeld() ? 'setback' : 'check', `${name}-stall-clear`, {
                     attempt, id: extra.id, slot: extra.slot, cleared: !stillHeld(), result, state: auditFrame(sdk.getState()),
                 });
             }
             if (stillHeld() && 28 - sdk.getInventory().length < target - after) {
-                throw new Error('No space for bread after attempting to clear incidental stall loot.');
+                throw new Error(`No space for ${name} after attempting to clear incidental stall loot.`);
             }
             failed = interruptions = 0;
-            if (++pullsWithoutBread >= 25) throw new Error('The bakery stalls yielded no bread after repeated successful pulls.');
+            if (++misses >= 25) throw new Error(`The bakery stalls yielded no ${name} after repeated successful pulls.`);
         } else {
             approach++;
             if (++failed >= 12) throw new Error('The bakery stalls did not yield loot from the available approaches.');

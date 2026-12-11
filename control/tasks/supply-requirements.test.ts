@@ -267,3 +267,24 @@ import { ensureBronzeBar } from ${JSON.stringify(new URL('./supply-requirements.
         rmSync(directory, { recursive: true, force: true });
     }
 });
+
+test('shared meals use carried portions and withdraw only the mixed bank deficit without touching bread', async () => {
+    const f = fixture([[2309, 1], [1893, 1]], [[2309, 10], [1893, 1], [1895, 4]]);
+    const resolver = createSupplyResolver(f.ctx, f.options);
+    expect((await resolver.ensureFood()).source).toBe('bank');
+    expect(f.actions).toEqual(['open bank', 'bank 1893: 1', 'bank 1895: 1']);
+    expect(f.items.get(2309)).toBe(1);
+    expect(f.stock.get(2309)).toBe(10);
+    expect((await resolver.ensureFood()).source).toBe('inventory');
+    f.items.delete(1895);
+    expect((await resolver.ensureFood()).source).toBe('bank');
+    expect(f.stock.get(1895)).toBe(2);
+    expect(f.items.get(1895)).toBe(1);
+});
+
+test('shared meals reject invalid targets without banking or travelling', async () => {
+    const f = fixture([[2309, 1]]);
+    const resolver = createSupplyResolver(f.ctx, f.options);
+    for (const target of [0, NaN, 1.5, 29]) await expect(resolver.ensureFood(target)).rejects.toThrow('Invalid meal target');
+    expect(f.actions).toEqual([]);
+});
