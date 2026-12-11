@@ -1,3 +1,4 @@
+import { resolveItemSupply } from '../supply-sources';
 import { leaveGnomeStronghold } from '../gnome-stronghold';
 import { auditEvent } from '../../../sdk/audit-trace';
 import { PRAYER_INDICES } from '../../../sdk/types';
@@ -107,14 +108,19 @@ async function pass(ctx: QuestContext, passage: Passage) {
 async function readyBoots(ctx: QuestContext, buy: boolean) {
     const { sdk, bot } = ctx;
     if (sdk.getEquipment().some(item => item.id === boots)) return;
-    if (!hasItem(ctx, boots) && buy) {
-        await openTenzingHut(ctx);
-        const shopMenu = /^can i buy some climbing boots/i;
-        await talk(ctx, /^tenzing$/i, [], 35, shopMenu);
-        const selected = await sdk.clickDialogByText(shopMenu);
-        if (!selected.success) throw new Error(selected.message);
-        await continueDialog(ctx, [/ok, sounds good/i, ...doneTalking], 35);
-        await leaveTenzingHut(ctx);
+    if (buy) {
+        await resolveItemSupply(ctx, {
+            name: 'Climbing boots', itemId: boots, count: () => Number(hasItem(ctx, boots)),
+            sources: [{ id: 'tenzing', async acquire() {
+                await openTenzingHut(ctx);
+                const shopMenu = /^can i buy some climbing boots/i;
+                await talk(ctx, /^tenzing$/i, [], 35, shopMenu);
+                const selected = await sdk.clickDialogByText(shopMenu);
+                if (!selected.success) throw new Error(selected.message);
+                await continueDialog(ctx, [/ok, sounds good/i, ...doneTalking], 35);
+                await leaveTenzingHut(ctx);
+            } }],
+        });
     }
     const item = sdk.getInventory().find(entry => entry.id === boots);
     if (!item) throw new Error('Troll Stronghold needs climbing boots from Tenzing.');

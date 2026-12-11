@@ -1,11 +1,16 @@
 import { runScript } from '../../../sdk/runner';
-import { prepareQuestStep, buyQuestSupply, changeFloor, continueDialog, itemNamed, journalText, questLoc, questLog, questPhase, waitForQuestJournal, readQuest, talkAt, walk } from './shared';
+import { resolveItemSupply } from '../supply-sources';
+import { prepareQuestStep, buyQuestSupply, changeFloor, continueDialog, journalText, questLoc, questLog, questPhase, waitForQuestJournal, readQuest, talkAt, walk } from './shared';
 
 const quest = "Black Knight's Fortress";
 const journal = 7332;
-const chain = 'Iron chainbody';
-const helm = 'Bronze med helm';
+const disguise = [
+    { id: 1101, name: 'Iron chainbody', shop: 'wayne', npc: /^wayne$/i, tile: [2973, 3312], priceCap: 300 },
+    { id: 1139, name: 'Bronze med helm', shop: 'peksa', npc: /^peksa$/i, tile: [3076, 3429], priceCap: 50 },
+] as const;
 const cabbageId = 1965;
+const cabbageSupply = { id: cabbageId, name: 'Cabbage', count: 1 };
+const bank = [2946, 3369] as const;
 const keep = /^(?:iron chainbody|bronze med helm|cabbage|coins)$/i;
 const questChoice = [/i seek a quest/i, /i laugh in the face of danger/i];
 const sabotaged = /sabotaged the witch.s potion/i;
@@ -136,28 +141,57 @@ const result = await runScript(async ctx => {
         await bot.interactLoc(await questLoc(ctx, /^cabbage$/i, /^pick$/i), /^pick$/i);
         await sdk.waitForCondition(hasCabbage, 8000);
     };
+    const prepareCabbage = async (bankCabbage: () => Promise<unknown>) => {
+        const result = await resolveItemSupply(ctx, {
+            name: 'Cabbage', itemId: cabbageId, count: () => Number(hasCabbage()),
+            sources: [
+                { id: 'bank', acquire: bankCabbage },
+                { id: 'cabbage-patch', acquire: gatherCabbage },
+            ],
+        });
+        if (result.shortage) throw new Error('Missing ordinary cabbage');
+    };
     questPhase('fortress-infiltration', "Preparing a disguise to enter the Black Knights' Fortress");
     if (!sabotaged.test(page)) {
         if (!resumingInside) {
-            const needsGear = (name: string) => !sdk.findInventoryItem(itemNamed(name)) && !sdk.findEquipmentItem(itemNamed(name));
-            const needChain = needsGear(chain);
-            const needHelm = needsGear(helm);
-            const coins = (needChain ? 300 : 0) + (needHelm ? 50 : 0);
-            await prepareQuestStep(ctx, {
-                keep, slots: Number(needChain) + Number(needHelm) + Number(!hasCabbage()) +
-                    Number(coins > 0 && !sdk.findInventoryItem(/^coins$/i)),
-                withdraw: coins ? [{ name: 'Coins', count: coins }] : [], bank: [2946, 3369],
+            const carriedGear = (id: number) => sdk.getInventory().find(item => item.id === id);
+            const wornGear = (id: number) => sdk.getEquipment().some(item => item.id === id);
+            const hasGear = (id: number) => carriedGear(id) !== undefined || wornGear(id);
+            const missing = disguise.filter(gear => !hasGear(gear.id));
+            const supplies = [...missing.map(gear => ({ id: gear.id, name: gear.name, count: 1 })), ...(!hasCabbage() ? [cabbageSupply] : [])];
+            const coins = missing.reduce((total, gear) => total + gear.priceCap, 0);
+            let banked: Promise<void> | undefined;
+            const bankLoadout = () => banked ??= prepareQuestStep(ctx, {
+                keep, bank,
+                withdraw: [...supplies, ...(coins ? [{ name: 'Coins', count: coins }] : [])],
+                selectWithdrawals: stock => {
+                    const inBank = (id: number) => stock.some(item => item.id === id && item.count > 0);
+                    const purchaseCoins = missing.reduce((total, gear) => total + (inBank(gear.id) ? 0 : gear.priceCap), 0);
+                    return [
+                        ...supplies.filter(gear => inBank(gear.id)),
+                        ...(purchaseCoins ? [{ name: 'Coins', count: purchaseCoins }] : []),
+                    ];
+                },
             });
-            if (needChain) {
-                await walk(ctx, 2973, 3312, 3); await buyQuestSupply(ctx, /^wayne$/i, chain, 300);
+            for (const gear of disguise) {
+                const result = await resolveItemSupply(ctx, {
+                    name: gear.name, itemId: gear.id, count: () => Number(hasGear(gear.id)),
+                    sources: [
+                        { id: 'bank', acquire: bankLoadout },
+                        { id: gear.shop, acquire: async () => {
+                            await walk(ctx, gear.tile[0], gear.tile[1], 3);
+                            await buyQuestSupply(ctx, gear.npc, gear.name, gear.priceCap);
+                        } },
+                    ],
+                });
+                if (result.shortage) throw new Error(`Missing ${gear.name} for the fortress disguise`);
             }
-            if (needHelm) {
-                await walk(ctx, 3076, 3429, 3); await buyQuestSupply(ctx, /^peksa$/i, helm, 50);
+            for (const gear of disguise) {
+                if (wornGear(gear.id)) continue;
+                const item = carriedGear(gear.id);
+                if (!item || !(await bot.equipItem(item)).success) throw new Error(`Could not equip ${gear.name}`);
             }
-            for (const name of [chain, helm]) {
-                if (!sdk.findEquipmentItem(itemNamed(name)) && !(await bot.equipItem(itemNamed(name))).success) throw new Error(`Could not equip ${name}`);
-            }
-            if (!hasCabbage()) await gatherCabbage();
+            await prepareCabbage(bankLoadout);
             await passage(2337, /^open$/i, 3016, 3513);
         }
         questPhase('fortress-eavesdrop', 'Listening at the fortress grill');
@@ -185,8 +219,7 @@ const result = await runScript(async ctx => {
         if (!hasCabbage()) {
             if (inCabbageRoom) await leaveSabotageRoute();
             else await passage(2337, /^open$/i, 3016, 3514);
-            await prepareQuestStep(ctx, { slots: 1, keep, bank: [2946, 3369] });
-            await gatherCabbage();
+            await prepareCabbage(() => prepareQuestStep(ctx, { keep, bank, withdraw: [cabbageSupply] }));
             await passage(2337, /^open$/i, 3016, 3513);
             inCabbageRoom = false;
         }

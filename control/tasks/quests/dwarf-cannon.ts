@@ -2,6 +2,7 @@ import { auditEvent, auditFeedback, auditFrame } from '../../../sdk/audit-trace'
 import { runScript } from '../../../sdk/runner';
 import type { BotWorldState, QuestProgress } from '../../../sdk/types';
 import { bankLocations } from '../../bank-locations';
+import { resolveItemSupply } from '../supply-sources';
 import { questFood } from './quest-combat';
 import {
     changeFloor, journalText, prepareQuestStep, questLog, questPhase, travel, waitForQuestJournal,
@@ -188,17 +189,24 @@ async function stockMountainFood(ctx: QuestContext, eastbound: boolean) {
         return;
     }
     try {
-        for (const supply of sdk.getBankItems().filter(item => food.test(item.name))) {
-            const amount = Math.min(10 - carried(), supply.count, freeSlots());
-            if (amount <= 0) break;
-            const before = count(playerState(ctx), supply.id);
-            const withdrawn = await bot.withdrawItem(supply, amount);
-            const after = playerState(ctx);
-            const confirmed = count(after, supply.id) > before;
-            auditEvent(confirmed ? 'milestone' : 'setback', 'dwarf-cannon-mountain-bank', {
-                itemId: supply.id, before, afterCount: count(after, supply.id), message: withdrawn.message, after: auditFrame(after),
-            });
-        }
+        await resolveItemSupply(ctx, {
+            name: 'Dwarf Cannon mountain food',
+            target: Math.min(10, carried() + freeSlots()), count: carried,
+            sources: sdk.getBankItems().filter(item => food.test(item.name)).map(supply => ({
+                id: `bank-${supply.id}`,
+                async acquire(missing) {
+                    const amount = Math.min(missing, supply.count, freeSlots());
+                    if (amount <= 0) return;
+                    const before = count(playerState(ctx), supply.id);
+                    const withdrawn = await bot.withdrawItem(supply, amount);
+                    const after = playerState(ctx);
+                    const confirmed = count(after, supply.id) > before;
+                    auditEvent(confirmed ? 'milestone' : 'setback', 'dwarf-cannon-mountain-bank', {
+                        itemId: supply.id, before, afterCount: count(after, supply.id), message: withdrawn.message, after: auditFrame(after),
+                    });
+                },
+            })),
+        });
     } finally {
         await bot.closeBank();
     }

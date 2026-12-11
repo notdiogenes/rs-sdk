@@ -5,6 +5,7 @@ import { bankLocations, type Tile } from '../bank-locations';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { continueDialog, talkAt, travel, walk } from './quests/shared';
 import { inGnomeStronghold, leaveGnomeStronghold } from './gnome-stronghold';
+import { restockRunecraftSupply } from './runecrafting-supplies';
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
 const essenceId = 1436;
@@ -191,19 +192,18 @@ export async function craftLawRunes(ctx: ScriptContext, checkpoint?: TaskCheckpo
                 reportTaskActivity('Finished at Draynor Bank after using all rune essence');
                 return false;
             }
-            if (!count(current().inventory, talismanId)) {
-                const talisman = current().bank.items.find(item => item.id === talismanId);
-                if (!talisman) throw new Error('No Law talisman in the backpack or Draynor bank.');
-                if (current().inventory.length === backpackSize) {
-                    await deposit(current().inventory.find(item => item.id === essenceId)!, 1);
-                }
-                await act('runecraft-law-withdraw-talisman', 'Withdraw the Law talisman', { id: talismanId },
-                    () => bot.withdrawItem(talisman, 1, { asNote: false }));
-            }
-            const essence = current().bank.items.find(item => item.id === essenceId);
-            const amount = Math.min(backpackSize - current().inventory.length, essence?.count ?? 0);
-            if (essence && amount > 0) await act('runecraft-law-withdraw-essence', 'Withdraw unnoted rune essence', { amount },
-                () => bot.withdrawItem(essence, amount, { asNote: false }));
+            const talisman = await restockRunecraftSupply(ctx, {
+                id: talismanId, name: 'Law talisman', target: 1, state: current,
+                makeSpace: () => deposit(current().inventory.find(item => item.id === essenceId)!, 1),
+                withdraw: (item, amount) => act('runecraft-law-withdraw-talisman', 'Withdraw the Law talisman', { id: talismanId },
+                    () => bot.withdrawItem(item, amount, { asNote: false })),
+            });
+            if (talisman.shortage) throw new Error('No Law talisman in the backpack or Draynor bank.');
+            await restockRunecraftSupply(ctx, {
+                id: essenceId, name: 'Rune essence', target: backpackSize - 1, state: current,
+                withdraw: (item, amount) => act('runecraft-law-withdraw-essence', 'Withdraw unnoted rune essence', { amount },
+                    () => bot.withdrawItem(item, amount, { asNote: false })),
+            });
         } finally {
             await closeBank();
         }

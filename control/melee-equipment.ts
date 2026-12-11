@@ -3,6 +3,7 @@ import { countItems } from '../sdk/action-quantity';
 import type { ScriptContext } from '../sdk/runner';
 import type { BankItem, CombatStyleState } from '../sdk/types';
 import { defaultBlockedRangedAmmo, rangedAmmoKey } from './ranged-training-ammo';
+import { resolveItemSupply } from './tasks/supply-sources';
 
 const itemPages = new Map<string, string>();
 
@@ -137,6 +138,46 @@ export function meleeEquipmentUpgrades({ sdk, bot }: ScriptContext, ranged = fal
     return { upgrade, bestCarried, bestBanked, equipAvailable };
 }
 
+export async function equipBankedMeleeGear(context: ScriptContext, options: {
+    equipment: ReturnType<typeof meleeEquipmentUpgrades>;
+    equipBest: () => Promise<void>;
+    depositBackpack: () => Promise<void>;
+    beforeWithdraw?: () => void;
+    beforeReturn?: () => void;
+    onWithdrawalFailure?: (item: BankItem, message: string) => void;
+}) {
+    const { sdk, bot } = context;
+    const count = (id: number) => countItems(sdk.getInventory(), id);
+    const attempted = new Set<number>();
+    const requireSuccess = (result: { success: boolean; message: string }) => {
+        if (!result.success) throw new Error(result.message);
+    };
+    for (;;) {
+        const candidates = options.equipment.bestBanked(sdk.getBankItems().filter(item => !attempted.has(item.id)));
+        if (!candidates.length) return;
+        options.beforeWithdraw?.();
+        const initial = new Map(candidates.map(item => [item.id, count(item.id)]));
+        const result = await resolveItemSupply(context, {
+            name: 'banked combat upgrades', target: candidates.length,
+            count: () => candidates.filter(item => count(item.id) > initial.get(item.id)!).length,
+            sources: candidates.map(item => ({
+                id: `bank-gear-${item.id}`,
+                async acquire() {
+                    attempted.add(item.id);
+                    const withdrawal = await bot.withdrawItem(item, 1, { asNote: false });
+                    if (!withdrawal.success) options.onWithdrawalFailure?.(item, withdrawal.message);
+                },
+            })),
+        });
+        if (!result.count) continue;
+        requireSuccess(await bot.closeBank());
+        await options.equipBest();
+        options.beforeReturn?.();
+        requireSuccess(await bot.openBank());
+        await options.depositBackpack();
+    }
+}
+
 const ammoSlot = 13;
 type RangedItem = Pick<BankItem, 'id' | 'name' | 'count'>;
 type RangedLoadout = { weapon: RangedItem; ammo: RangedItem; thrown: boolean; score: number };
@@ -229,5 +270,6 @@ export function rangedEquipment({ sdk, bot }: ScriptContext, blockedAmmo: readon
         }
     }
 
-    return { loadout, projectile, upgrade, equip };
+    const canUse = (items: readonly RangedItem[]) => rangedLoadouts(items, level(), blockedAmmo, allowedAmmo).length > 0;
+    return { loadout, projectile, upgrade, equip, canUse };
 }

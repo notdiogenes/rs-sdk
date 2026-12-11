@@ -276,6 +276,7 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
         backpackItem(5, 1171, 'Wooden shield')];
     const bank: BankItem[] = sharkNotes ? [] : [{ slot: 0, id: 385, name: 'Shark', count: 10 }];
     if (keyInBank) bank.push({ slot: 1, id: 983, name: 'Brass key', count: 1 });
+    let bankOpen = false;
     let trapdoorOpen = edgeville.startsOpen ?? false;
     let pendingWalk = edgeville.pendingWalk ?? false;
     const failedClimbs = [...(edgeville.failedClimbs ?? [])];
@@ -303,7 +304,7 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
     const locs = () => [loc(trapdoorOpen ? 1570 : 1568, 3097, 3468), loc(1804, 3115, 3450),
         loc(1754, 3116, 3452), loc(1755, 3096, 9867)];
     const state = () => ({
-        inGame: true, tick, player, inventory, equipment, skills, bank: { items: bank }, groundItems: loot, nearbyLocs: locs(), gameMessages,
+        inGame: true, tick, player, inventory, equipment, skills, bank: { isOpen: bankOpen, items: bank }, groundItems: loot, nearbyLocs: locs(), gameMessages,
         nearbyNpcs: player.worldZ >= 9800 && !attacked ? [npc] : [], combatEvents: [],
         combatStyle: { currentStyle: 0, styles: [{ index: 0, type: 'Accurate', trainsSkills: ['Attack'] }] },
     }) as unknown as BotWorldState;
@@ -316,7 +317,7 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
     }
     const sdk = {
         waitForReady() {}, getState: state, getStateAge: () => 0, getInventory: () => inventory, getEquipment: () => equipment,
-        getSkill: (name: string) => skills.find(skill => skill.name === name), getBankItems: () => bank,
+        getSkill: (name: string) => skills.find(skill => skill.name === name), getBankItems: () => bank, isBankOpen: () => bankOpen,
         findBankItem: (name: RegExp) => bank.find(item => name.test(item.name)),
         getGroundItems: () => loot, scanNearbyLocs: async () => locs(),
         async waitForCondition(predicate: (next: BotWorldState) => boolean, timeout?: number, options?: { expectedTimeout?: boolean }) {
@@ -396,9 +397,11 @@ function gameFixture(keyInBank: boolean, sharkNotes = 0, startUnderground = fals
         },
         async openBank() {
             expect([player.worldX, player.worldZ]).toEqual([3185, 3436]);
+            bankOpen = true;
             return success;
         },
         async closeBank() {
+            bankOpen = false;
             // Start the next Edgeville approach at the blocked tile from the audit.
             if (startSouth) move(3097, 3467);
             return success;

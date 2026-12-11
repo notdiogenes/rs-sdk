@@ -1,3 +1,4 @@
+import { resolveItemSupply } from '../supply-sources';
 import { auditEvent, auditFrame } from '../../../sdk/audit-trace';
 import { freeRunes, RUNE } from '../../../sdk/navgrid/teleports';
 import type { GroundItem } from '../../../sdk/types';
@@ -61,16 +62,19 @@ async function collectSpade(ctx: QuestContext) {
         { name: 'Falador', x: 2981, z: 3369 },
         { name: 'Draynor Manor', x: 3120, z: 3359 },
     ];
-    for (const { name, x, z } of spawns) {
-        questPhase('plague-city-find-spade', `Looking for a spade at ${name}`);
-        await travel(ctx, x, z, 3);
-        try {
-            await groundItem(ctx, spade, x, z);
-            return;
-        } catch (error) {
-            if (!(error instanceof Error) || error.message !== `Could not find ${spade} near ${x}, ${z}`) throw error;
-        }
-    }
+    const result = await resolveItemSupply(ctx, {
+        name: 'Spade', itemId: 952, count: () => Number(!!ctx.sdk.findInventoryItem(spade)),
+        sources: spawns.map(({ name, x, z }) => ({
+            id: 'spade-spawn-' + x + '-' + z,
+            async acquire() {
+                questPhase('plague-city-find-spade', `Looking for a spade at ${name}`);
+                await travel(ctx, x, z, 3);
+                await groundItem(ctx, spade, x, z);
+            },
+            recover: (error: unknown) => error instanceof Error && error.message === `Could not find ${spade} near ${x}, ${z}`,
+        })),
+    });
+    if (!result.shortage) return;
     throw new Error('No spade was available in the bank or at the garden, Falador, and Draynor Manor spawns.');
 }
 

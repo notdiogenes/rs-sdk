@@ -1,3 +1,6 @@
+import { ensureCoins } from './coin-supply';
+import { collectFlour } from './quests/flour';
+import { fillQuestWater, ensureWaterContainer } from './quests/quest-world-supplies';
 import { countItems } from '../../sdk/action-quantity';
 import { auditEnabled, auditEvent, auditOperation } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted, withExecutionDeadline } from '../../sdk/execution-context';
@@ -18,6 +21,9 @@ import { TaskUpdateAccepted, type TaskCheckpoint } from './update-checkpoint';
 
 export { ensureMerlinTool, ensureMerlinGear, ensureBatBones, type MerlinToolOptions, type MerlinGearOptions, type BatBonesOptions };
 export { ensureBread, type BreadOptions, ensureFood, type FoodOptions };
+export { resolveItemSupply, type ItemSupplySource } from './supply-sources';
+export { ensureCoins, coinSupplySourceIds, type CoinSupplyOptions } from './coin-supply';
+export { collectFlour, fillQuestWater, ensureWaterContainer };
 
 const coins = 995;
 const bronze = 2349;
@@ -95,6 +101,20 @@ export function createSupplyResolver(ctx: ScriptContext, options: Options = {}) 
     const defaults = { beforeTravel: options.beforeTravel, checkpoint: options.checkpoint, stock: bank.stock };
     return {
         observeBank,
+        ensureCoins(target: number, bankOptions?: Parameters<typeof ensureCoins>[2],
+            nearbySpots?: Parameters<typeof ensureCoins>[3], coinOptions: Parameters<typeof ensureCoins>[4] = {}) {
+            const withdraw = options.withdraw;
+            const unavailable = new Map(coinOptions.unavailable);
+            if (withdraw === false) unavailable.set('bank', 'Bank disabled');
+            return ensureCoins(ctx, target, { ...bankOptions, observeBank(items) {
+                observeBank(items);
+                bankOptions?.observeBank?.(items);
+            } }, nearbySpots, {
+                ...coinOptions, unavailable, withdrawCoins: coinOptions.withdrawCoins ?? (withdraw
+                    ? (count, slots, visit) => withdraw([{ id: coins, name: 'Coins', count }], slots, false, visit)
+                    : undefined),
+            });
+        },
         ensureMerlinTool(id: Parameters<typeof ensureMerlinTool>[1], supply: MerlinToolOptions = {}) {
             return ensureMerlinTool(ctx, id, { ...defaults, withdrawTool: options.withdraw || undefined,
                 ...supply, ...shared(supply) });
@@ -333,9 +353,11 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
         const { item: id, count: target } = need;
         switch (id) {
             case coins:
-                return [...bank(id, target), { id: 'pickpocket-men', timeout: 180_000, work: async stop => {
+                return [...bank(id, target), { id: 'quest-coin-sources', timeout: 180_000, work: async () => {
                     await options.beforeTravel?.();
-                    await adventure(ctx, options.checkpoint).pickpocket('men', false, { coins: target, stop });
+                    await ensureCoins(ctx, target, { keep: /.*/ }, [], {
+                        unavailable: new Map([['bank', 'The supply resolver already checked the bank']]),
+                    });
                 } }];
             case copper:
             case tin:

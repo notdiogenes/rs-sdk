@@ -4,7 +4,7 @@ import { runScript, type ScriptContext } from '../../sdk/runner';
 import type { ActionResult, BotWorldState, GroundItem, NearbyNpc } from '../../sdk/types';
 import { bankLocations } from '../bank-locations';
 import { reportTaskActivity } from '../dashboard-task-activity';
-import { meleeEquipmentUpgrades } from '../melee-equipment';
+import { equipBankedMeleeGear, meleeEquipmentUpgrades } from '../melee-equipment';
 import { meleeFood } from '../melee-food';
 import { meleeSkills, meleeStylePreference, meleeTrainingStyle, parseMeleeGoal, type MeleeGoal } from '../melee-training';
 import { planDruidSpawn, trackChaosDruidRespawns, type DruidPrediction } from './chaos-druid-respawns';
@@ -251,25 +251,11 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
         requireSuccess(await bot.openBank());
         try {
             await depositBackpack();
-            const attempted = new Set<number>();
-            for (;;) {
-                const upgrades = equipment.bestBanked(sdk.getBankItems().filter(item => !attempted.has(item.id)));
-                if (!upgrades.length) break;
-                let withdrewGear = false;
-                for (const item of upgrades) {
-                    attempted.add(item.id);
-                    const before = count(item.id);
-                    const result = await bot.withdrawItem(item, 1, { asNote: false });
-                    withdrewGear ||= count(item.id) > before;
-                    if (!result.success) auditEvent('setback', 'chaos-druid-gear-withdrawal', { item: item.name, message: result.message });
-                }
-                if (!withdrewGear) continue;
-                requireSuccess(await bot.closeBank());
-                await equipBest();
-                phase('chaos-druid-bank', `Banking replaced gear at ${bank.name}`);
-                requireSuccess(await bot.openBank());
-                await depositBackpack();
-            }
+            await equipBankedMeleeGear(context, {
+                equipment, equipBest, depositBackpack,
+                beforeReturn: () => phase('chaos-druid-bank', `Banking replaced gear at ${bank.name}`),
+                onWithdrawalFailure: (item, message) => auditEvent('setback', 'chaos-druid-gear-withdrawal', { item: item.name, message }),
+            });
             await food.withdraw();
         } finally {
             requireSuccess(await bot.closeBank());

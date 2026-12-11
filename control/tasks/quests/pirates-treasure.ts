@@ -1,3 +1,4 @@
+import { resolveItemSupply } from '../supply-sources';
 import { ensureQuestCoins } from './quest-world-supplies';
 import { buyQuestSupply, groundItem, changeFloor, continueDialog, prepareQuestStep, questPhase, talkAt, travel, walk, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitFight, toolkitJournal, toolkitLoc } from './toolkit-quest';
@@ -6,8 +7,11 @@ import { runToolkitQuest, toolkitFight, toolkitJournal, toolkitLoc } from './too
 const journal = 7341;
 const rum = /^karamjan rum$/i;
 const key = /^chest key$/i;
+const keyId = 432;
 const note = /^pirate message$/i;
-const apron = /^white apron$/i;
+const apronId = 1005;
+const spade = /^spade$/i;
+const spadeId = 952;
 const banana = /^banana$/i;
 const keep = /^(karamjan rum|chest key|pirate message|white apron|banana|spade|coins)$/i;
 const frank = /^redbeard frank$/i;
@@ -102,6 +106,77 @@ async function earnIslandCoins(ctx: QuestContext, amount: number) {
     if (held() < amount) throw new Error(`Still need ${amount - held()} coins after working at the Karamja plantation.`);
 }
 
+async function prepareApron(ctx: QuestContext) {
+    const { sdk } = ctx;
+    const wearOrCarry = () => Number(sdk.getEquipment().some(item => item.id === apronId) ||
+        sdk.getInventory().some(item => item.id === apronId));
+    if (wearOrCarry()) return;
+    questPhase('pirates-treasure-apron', 'Getting a white apron for Wydin’s storeroom');
+    const result = await resolveItemSupply(ctx, {
+        name: 'White apron', itemId: apronId, count: wearOrCarry,
+        sources: [
+            { id: 'bank', acquire: () => prepareQuestStep(ctx, { keep, withdraw: [{ id: apronId, name: 'White apron', count: 1 }] }) },
+            { id: 'thessalia', acquire: async () => {
+                await ensureQuestCoins(ctx, 10, { keep });
+                await walk(ctx, 3204, 3417, 3);
+                for (let attempt = 0; attempt < 3 && !wearOrCarry(); attempt++) {
+                    try {
+                        await buyQuestSupply(ctx, /^thessalia$/i, 'White apron', 10);
+                    } catch (error) {
+                        if (attempt === 2 || !(error instanceof Error) || !/unavailable from the NPC shop/i.test(error.message)) throw error;
+                        await sdk.waitForTicks(100);
+                    }
+                }
+            } },
+        ],
+    });
+    if (result.shortage) throw new Error('A white apron is required to enter Wydin’s storeroom.');
+}
+
+async function recoverChestKey(ctx: QuestContext) {
+    const count = () => Number(ctx.sdk.getInventory().some(item => item.id === keyId));
+    const result = await resolveItemSupply(ctx, {
+        name: 'Chest key', itemId: keyId, count,
+        sources: [
+            { id: 'bank', acquire: () => prepareQuestStep(ctx, {
+                keep, withdraw: [{ id: keyId, name: 'Chest key', count: 1 }], beforeBank: () => leaveInn(ctx),
+            }) },
+            { id: 'redbeard-frank', acquire: async () => {
+                try {
+                    await talkAt(ctx, 3053, 3250, frank);
+                } catch (error) {
+                    if (!count()) throw error;
+                    await ctx.bot.closeInterface();
+                }
+            } },
+        ],
+    });
+    if (result.shortage) throw new Error('Could not recover Hector’s chest key.');
+}
+
+async function prepareSpade(ctx: QuestContext) {
+    const count = () => Number(ctx.sdk.getInventory().some(item => item.id === spadeId));
+    const bank = () => prepareQuestStep(ctx, { keep, slots: 3, withdraw: [{ id: spadeId, name: 'Spade', count: 1 }] });
+    if (count()) {
+        await bank(); // Make room for the treasure even when a spade is already carried.
+        return;
+    }
+    const result = await resolveItemSupply(ctx, {
+        name: 'Spade', itemId: spadeId, count,
+        sources: [
+            { id: 'bank', acquire: bank },
+            { id: 'falador-spade', acquire: async () => {
+                questPhase('pirates-treasure-spade', 'Picking up a spade near Falador Park');
+                await travel(ctx, 2982, 3369, 0);
+                await groundItem(ctx, spade, 2981, 3369);
+            }, recover: error => error instanceof Error && (error.message.startsWith('Could not travel to 2982, 3369') ||
+                error.message === `Could not find ${spade} near 2981, 3369`) },
+            { id: 'manor-spade', acquire: () => groundItem(ctx, spade, 3120, 3359) },
+        ],
+    });
+    if (result.shortage) throw new Error('A spade is required to dig up the treasure.');
+}
+
 await runToolkitQuest("Pirate's Treasure", journal, async ctx => {
     const { bot, sdk } = ctx;
     const has = (item: RegExp) => !!sdk.findInventoryItem(item);
@@ -177,26 +252,13 @@ await runToolkitQuest("Pirate's Treasure", journal, async ctx => {
             }
             if ((sdk.getState()?.player?.worldZ ?? 0) < 3230) await disembark(ctx, false);
             questPhase('pirates-treasure-store', 'Collecting the rum from Wydin’s storeroom');
-            if (!sdk.findEquipmentItem(apron) && !has(apron)) {
-                questPhase('pirates-treasure-apron', 'Getting a white apron for Wydin’s storeroom');
-                await prepareQuestStep(ctx, { keep, withdraw: [{ name: 'White apron', count: 1 }] });
-                if (!has(apron)) {
-                    await ensureQuestCoins(ctx, 10, { keep });
-                    await walk(ctx, 3204, 3417, 3);
-                    for (let attempt = 0; attempt < 3 && !has(apron); attempt++) {
-                        try {
-                            await buyQuestSupply(ctx, /^thessalia$/i, 'White apron', 10);
-                        } catch (error) {
-                            if (attempt === 2 || !(error instanceof Error) || !/unavailable from the NPC shop/i.test(error.message)) throw error;
-                            await sdk.waitForTicks(100);
-                        }
-                    }
-                }
-            }
+            await prepareApron(ctx);
             if (!/taken a job at Wydin.s store/i.test(text)) {
                 await talkAt(ctx, 3014, 3204, /^wydin$/i, [/can i get a job here/i, /no, it.s a complete mess/i]);
             }
-            if (!sdk.findEquipmentItem(apron)) {
+            if (!sdk.getEquipment().some(item => item.id === apronId)) {
+                const apron = sdk.getInventory().find(item => item.id === apronId);
+                if (!apron) throw new Error('A white apron is required to enter Wydin’s storeroom.');
                 const action = await bot.equipItem(apron);
                 if (!action.success) throw new Error(action.message);
             }
@@ -213,18 +275,7 @@ await runToolkitQuest("Pirate's Treasure", journal, async ctx => {
     }
 
     if (!noteRead.test(text) && !has(note)) {
-        if (!has(key)) {
-            await prepareQuestStep(ctx, { keep, withdraw: [{ name: 'Chest key', count: 1 }], beforeBank: () => leaveInn(ctx) });
-            if (!has(key)) {
-                try {
-                    await talkAt(ctx, 3053, 3250, frank);
-                } catch (error) {
-                    if (!has(key)) throw error;
-                    await bot.closeInterface();
-                }
-            }
-        }
-        if (!has(key)) throw new Error('Could not recover Hector’s chest key.');
+        await recoverChestKey(ctx);
         questPhase('pirates-treasure-chest', 'Unlocking Hector’s chest upstairs at the Blue Moon Inn');
         if (sdk.getState()?.player?.level === 0) {
             await walk(ctx, 3226, 3394, 1);
@@ -244,27 +295,15 @@ await runToolkitQuest("Pirate's Treasure", journal, async ctx => {
     }
 
     await leaveInn(ctx);
-    await prepareQuestStep(ctx, { keep, slots: 3, withdraw: [{ name: 'Spade', count: 1 }] });
-    if (!has(/^spade$/i)) {
-        questPhase('pirates-treasure-spade', 'Picking up a spade near Falador Park');
-        const spade = /^spade$/i;
-        try {
-            await travel(ctx, 2982, 3369, 0);
-            await groundItem(ctx, spade, 2981, 3369);
-        } catch (error) {
-            if (!(error instanceof Error) || (!error.message.startsWith('Could not travel to 2982, 3369') &&
-                error.message !== `Could not find ${spade} near 2981, 3369`)) throw error;
-            await groundItem(ctx, spade, 3120, 3359);
-        }
-    }
+    await prepareSpade(ctx);
     questPhase('pirates-treasure-dig', 'Digging up the treasure in Falador Park');
     await walk(ctx, ...dig, 0);
     const gardener = sdk.getNearbyNpcs().find(npc => npc.id === 1217 && npc.distance <= 10);
     if (gardener) await toolkitFight(ctx, gardener);
     await walk(ctx, ...dig, 0);
-    const spade = sdk.findInventoryItem(/^spade$/i);
-    if (!spade) throw new Error('A spade is required to dig up the treasure.');
-    const dug = await sdk.sendUseItem(spade.slot, 1);
+    const diggingTool = sdk.getInventory().find(item => item.id === spadeId);
+    if (!diggingTool) throw new Error('A spade is required to dig up the treasure.');
+    const dug = await sdk.sendUseItem(diggingTool.slot, 1);
     if (!dug.success) throw new Error(dug.message);
     await continueDialog(ctx);
 }, 2_700_000);

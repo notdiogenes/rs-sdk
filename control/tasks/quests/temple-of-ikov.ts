@@ -1,15 +1,16 @@
 import { auditEvent, auditFrame } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
+import { throwingKnifeIds as throwingKnives, throwingKnivesHeld } from '../throwing-knives';
 import { availableQuestTarget, questSkill, withQuestProtection } from './quest-combat';
 import { continueDialog, questPhase, readQuest, travel, walk, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitJournal } from './toolkit-quest';
 import { count, equip, ensureIkovSupplies, foodItem, has, ikovBowIds, ikovItems, lightenForBridge, putAwayWarriorWeapon,
-    stockWarriorFood, throwingKnivesHeld, type Tile } from './temple-of-ikov-supplies';
+    stockWarriorFood, type Tile } from './temple-of-ikov-supplies';
 import { ensureIkovWarriorRanged, ikovWarriorRangedLevel, recoverIkovProjectiles } from './temple-of-ikov-ranged';
 
 const journal = 7378;
 const title = /^temple of ikov$/i;
-const { lucienPendant, armadylPendant, boots, wornBoots, iceArrows, shinyKey, staff, roots, throwingKnives } = ikovItems;
+const { lucienPendant, armadylPendant, boots, wornBoots, iceArrows, shinyKey, staff, roots } = ikovItems;
 const entrance: Tile = [2677, 3405];
 const entranceApproach: Tile = [2678, 3405];
 const exitLadder: Tile = [2659, 9892];

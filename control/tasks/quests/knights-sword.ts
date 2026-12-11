@@ -1,3 +1,4 @@
+import { carriedMiningPickaxe, ensureMiningPickaxe } from '../supply-requirements';
 import { changeFloor, continueDialog, prepareQuestStep, questPhase, talkAt, talkToReldo, walk, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitJournal, toolkitLoc, toolkitSupplies } from './toolkit-quest';
 
@@ -7,7 +8,6 @@ const pie = { name: 'Redberry pie', count: 1 };
 const bars = { name: 'Iron bar', count: 2 };
 const portrait = { name: 'Portrait', id: 666, count: 1 };
 const sword = { name: 'Blurite sword', id: 667, count: 1 };
-const pickaxe = /^(bronze|iron|steel|mithril|adamant|rune) pickaxe$/i;
 const keep = /^(redberry pie|iron bar|blurite ore|portrait|blurite sword|.* pickaxe)$/i;
 const squire = (ctx: QuestContext, choices: RegExp[] = []) => talkAt(ctx, 2977, 3342, /^squire$/i, choices);
 const thurgo = (ctx: QuestContext, choices: RegExp[] = []) => talkAt(ctx, 3001, 3144, /^thurgo$/i, choices);
@@ -119,7 +119,14 @@ await runToolkitQuest("The Knight's Sword", journal, async ctx => {
         await toolkitSupplies(ctx, [bars], supplies);
         if (!has(668)) {
             if ((sdk.getSkill('Mining')?.baseLevel ?? 0) < 10) throw new Error('Mining 10 is needed for blurite ore.');
-            if (!sdk.findInventoryItem(pickaxe) && !sdk.findEquipmentItem(pickaxe)) throw new Error('Bring a usable pickaxe for the blurite ore.');
+            if (!carriedMiningPickaxe(sdk.getState()!)) {
+                await ensureMiningPickaxe(ctx, {
+                    withdraw: (items, slots, any, visit) => prepareQuestStep(ctx, {
+                        ...supplies, slots, withdraw: items, withdrawAny: any, ...visit,
+                    }),
+                    beforeTravel: surface,
+                });
+            }
             questPhase('knights-sword-blurite', 'Mining blurite ore in the Asgarnian Ice Dungeon');
             await prepareQuestStep(ctx, { ...supplies, slots: 1 });
             if ((sdk.getState()?.player?.worldZ ?? 0) < 9000) {

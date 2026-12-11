@@ -1,14 +1,17 @@
 import type { ScriptContext } from '../sdk/runner';
+import { resolveItemSupply } from './tasks/supply-sources';
 
 const foodNames = ['Shark', 'Manta ray', 'Sea turtle', 'Swordfish', 'Lobster', 'Salmon', 'Tuna', 'Trout',
     'Cake', '2/3 cake', 'Slice of cake', 'Cooked meat', 'Cooked chicken', 'Shrimps', 'Shrimp', 'Bread']
     .map(name => name.toLowerCase());
 const shark = 385;
 
-export function meleeFood({ sdk, bot }: ScriptContext) {
+export function meleeFood(context: ScriptContext) {
+    const { sdk, bot } = context;
     const target = (sdk.getSkill('Defence')?.baseLevel ?? 0) >= 40 ? 4 : 6;
     const carried = () => sdk.getInventory().filter(item => foodNames.includes(item.name.toLowerCase()) &&
         item.optionsWithIndex.some(option => /^eat$/i.test(option.text)));
+    const banked = (name: string) => sdk.getBankItems().find(entry => entry.name.toLowerCase() === name && entry.count > 0);
 
     return {
         target,
@@ -21,14 +24,19 @@ export function meleeFood({ sdk, bot }: ScriptContext) {
             return hp <= Math.min(maxHp - 1, Math.max(10, Math.ceil(maxHp / 2)));
         },
         async withdraw() {
-            for (const name of foodNames) {
-                const remaining = target - carried().length;
-                if (remaining <= 0) break;
-                const item = sdk.getBankItems().find(entry => entry.name.toLowerCase() === name);
-                if (!item) continue;
-                const result = await bot.withdrawItem(item, Math.min(item.count, remaining), { asNote: false });
-                if (!result.success) throw new Error(result.message);
-            }
+            await resolveItemSupply(context, {
+                name: 'combat food', target, count: () => carried().length,
+                sources: foodNames.map(name => ({
+                    id: `bank-${name.replace(/[^a-z0-9]+/g, '-')}`,
+                    unavailable: () => banked(name) ? undefined : 'No matching food in the bank',
+                    async acquire(missing) {
+                        const item = banked(name);
+                        if (!item) return;
+                        const result = await bot.withdrawItem(item, Math.min(item.count, missing), { asNote: false });
+                        if (!result.success) throw new Error(result.message);
+                    },
+                })),
+            });
         },
     };
 }

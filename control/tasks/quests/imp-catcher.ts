@@ -1,10 +1,12 @@
 import { auditEvent } from '../../../sdk/audit-trace';
+import { ensureCoins } from '../coin-supply';
+import { buyShopSupply } from '../shop-supply';
+import { resolveItemSupply } from '../supply-sources';
 import { questFood } from './quest-combat';
-import { ensureQuestCoins } from './quest-world-supplies';
 import { toolkitFight } from './toolkit-quest';
 import { runScript } from '../../../sdk/runner';
 import type { BotWorldState, NearbyNpc } from '../../../sdk/types';
-import { buyQuestSupply, prepareQuestStep, questLog, questPhase, readQuest, talkAt, travel, waitForQuestJournal, type QuestContext } from './shared';
+import { prepareQuestStep, questLog, questPhase, readQuest, talkAt, travel, waitForQuestJournal, type QuestContext } from './shared';
 import { climbWizardsTower, leaveWizardsTower } from './wizards-tower';
 
 // Route and hand-in adapted from TestingPurposes/rs-stun-toolkit's q-imp.ts.
@@ -76,18 +78,18 @@ export async function collectBeads(ctx: QuestContext) {
     const keep = /^(?:.* bead|.* sword|.* axe|.* dagger|coins|bread|cooked meat)$/i;
     if (!sdk.findEquipmentItem(weapon)) {
         const attack = sdk.getSkill('Attack')?.baseLevel ?? 1;
-        let carried = sdk.findInventoryItem(attack >= 30 ? /^(?:adamant longsword|bronze sword|bronze axe)$/i : /^(?:bronze sword|bronze axe)$/i);
-        if (!carried && attack < 20) {
-            await prepareQuestStep(ctx, { keep, slots: missing().length + 1,
-                withdraw: [{ name: 'Bronze sword', count: 1 }, { name: 'Bronze axe', count: 1 }] });
-            carried = sdk.findInventoryItem(/^(?:bronze sword|bronze axe)$/i);
-            if (!carried) {
-                await ensureQuestCoins(ctx, 25, { keep });
-                await travel(ctx, 3231, 3203, 2);
-                await buyQuestSupply(ctx, /^bob$/i, 'Bronze axe', 25);
-                carried = sdk.findInventoryItem(/^bronze axe$/i);
-            }
+        const eligible = attack >= 30 ? /^(?:adamant longsword|bronze sword|bronze axe)$/i : /^(?:bronze sword|bronze axe)$/i;
+        if (attack < 20) {
+            await resolveItemSupply(ctx, { name: 'Bronze sword or axe', count: () => Number(!!sdk.findInventoryItem(eligible)), sources: [
+                { id: 'bank', acquire: () => prepareQuestStep(ctx, { keep, slots: missing().length + 1, withdrawAny: true,
+                    withdraw: [{ name: 'Bronze sword', count: 1 }, { name: 'Bronze axe', count: 1 }] }) },
+                { id: 'bob', acquire: async () => {
+                    await buyShopSupply(ctx, { id: 'bob', npc: /^bob$/i, tile: [3231, 3203], itemId: 1351, tolerance: 2 },
+                        () => Number(!sdk.findInventoryItem(eligible)), { maxUnitPrice: 25, fund: target => ensureCoins(ctx, target, { keep }) });
+                } },
+            ] });
         }
+        const carried = sdk.findInventoryItem(eligible);
         if (carried) await bot.equipItem(carried);
     }
     const life = sdk.getState()!.player!.lifeId;

@@ -11,6 +11,9 @@
   "checksumFiles": [
     "control/requirements.ts",
     "control/tasks/supply-requirements.ts",
+    "control/tasks/coin-supply.ts",
+    "control/tasks/shop-supply.ts",
+    "control/tasks/supply-sources.ts",
     "control/tasks/bread.ts",
     "control/tasks/food.ts",
     "control/tasks/food-shop.ts",

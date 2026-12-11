@@ -1,4 +1,5 @@
 import { runScript } from '../../../sdk/runner';
+import { resolveItemSupply } from '../supply-sources';
 import { reportTaskActivity } from '../../dashboard-task-activity';
 import { prepareQuestStep, continueDialog, groundItem, journalText, questLog, questPhase, waitForQuestJournal, readQuest, talk, travel } from './shared';
 
@@ -63,19 +64,21 @@ const result = await runScript(async ctx => {
     }
     if (!sdk.findInventoryItem(skull)) {
         questPhase('ghost-recover-skull', "Recovering the ghost's skull");
-        if (returningSkull) {
-            await prepareQuestStep(ctx, {
-                slots: 1, keep,
-                withdraw: [{ name: "Ghost's skull", count: 1 }],
-            });
-        }
-    }
-    if (!sdk.findInventoryItem(skull)) {
-        reportTaskActivity("Retrieving the ghost's skull from the Wizards' Tower");
-        await prepare(1);
-        await travel(ctx, 3120, 9565);
-        await groundItem(ctx, skull, 3120, 9565);
-        questLog('quest-ingredient', { quest, item: 'Skull' });
+        const recovered = await resolveItemSupply(ctx, {
+            name: "Ghost's skull", count: () => Number(!!sdk.findInventoryItem(skull)),
+            sources: [
+                { id: 'bank', unavailable: () => returningSkull ? undefined : 'Journal has not reached the return step',
+                    acquire: () => prepareQuestStep(ctx, { slots: 1, keep, withdraw: [{ name: "Ghost's skull", count: 1 }] }) },
+                { id: 'wizards-tower', async acquire() {
+                    reportTaskActivity("Retrieving the ghost's skull from the Wizards' Tower");
+                    await prepare(1);
+                    await travel(ctx, 3120, 9565);
+                    await groundItem(ctx, skull, 3120, 9565);
+                    questLog('quest-ingredient', { quest, item: 'Skull' });
+                } },
+            ],
+        });
+        if (recovered.shortage) throw new Error("Could not recover the ghost's skull");
     }
     questPhase('ghost-return-skull', "Returning the skull to the ghost's coffin");
     await travel(ctx, grave.x, grave.z, 2);

@@ -1,10 +1,12 @@
+import { countItems } from '../../../sdk/action-quantity';
+import { resolveItemSupply } from '../supply-sources';
 import { continueDialog, itemNamed, lootFromNpc, prepareQuestStep, questPhase, readQuest, talk, walk, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitJournal, toolkitLoc, toolkitSupplies } from './toolkit-quest';
 
 // Ingredient and cauldron sequence adapted from the Stun Toolkit's q-witchs-potion.ts.
 const journal = 7348;
 const ingredients = ['Onion', 'Burnt meat', 'Eye of newt'].map(name => ({ name, count: 1 }));
-const tail = itemNamed("Rat's tail");
+const tail = { id: 300, name: "Rat's tail", count: 1 };
 const keep = /^(onion|burnt meat|eye of newt|rat's tail)$/i;
 async function hetty(ctx: QuestContext, choices: RegExp[] = []) {
     await walk(ctx, 2966, 3206, 0);
@@ -17,17 +19,27 @@ await runToolkitQuest("Witch's Potion", journal, async ctx => {
     const canDrink = /I should drink from the cauldron/i;
     if (!canDrink.test(await journalPage())) {
         questPhase('witch-potion-supplies', 'Checking supplies for Hetty’s potion');
-        await toolkitSupplies(ctx, ingredients, { keep, spareSlots: Number(!sdk.findInventoryItem(tail)) });
+        const tails = () => countItems(sdk.getInventory(), tail.id);
+        await toolkitSupplies(ctx, ingredients, { keep, spareSlots: Number(!tails()) });
         if (readQuest(ctx, journal) === 'not-started') {
             questPhase('witch-potion-start', 'Asking Hetty about learning magic');
             await hetty(ctx, [/^i am in search of a quest\.$/i, /^yes help me become one with my darker side\.$/i]);
             await sdk.waitForCondition(state => state.questJournal?.[journal] === 'in-progress', 8_000);
         }
 
-        if (!sdk.findInventoryItem(tail)) {
+        if (!tails()) {
             questPhase('witch-potion-tail', 'Collecting a rat’s tail in Rimmington');
-            await prepareQuestStep(ctx, { keep, withdraw: [{ name: "Rat's tail", id: 300, count: 1 }] });
-            await lootFromNpc(ctx, tail, /^rat$/i, 2957, 3204);
+            const supply = await resolveItemSupply(ctx, {
+                itemId: tail.id, name: tail.name, count: tails,
+                sources: [
+                    { id: 'bank', acquire: () => prepareQuestStep(ctx, { keep, withdraw: [tail] }) },
+                    {
+                        id: 'rimmington-rat',
+                        acquire: () => lootFromNpc(ctx, itemNamed(tail.name), /^rat$/i, 2957, 3204, 1, { itemId: tail.id }),
+                    },
+                ],
+            });
+            if (supply.shortage) throw new Error('Could not obtain a rat’s tail for Hetty.');
         }
 
         questPhase('witch-potion-hand-in', 'Giving the four ingredients to Hetty');

@@ -1,5 +1,6 @@
 import { auditEvent, auditOperation } from '../../../sdk/audit-trace';
-import { questLoc, travel, walk, type QuestContext } from './shared';
+import { resolveItemSupply, type ItemSupplySource } from '../supply-sources';
+import { prepareQuestStep, questLoc, travel, walk, type QuestContext, type QuestStepSupplies } from './shared';
 
 const wool = /^wool$/i;
 const ball = /^ball of wool$/i;
@@ -56,4 +57,35 @@ export async function spinWool(ctx: QuestContext, remaining: number) {
         // Wool enters the inventory before the server releases the player from the action.
         await sdk.waitForTicks(3);
     }
+}
+
+export async function ensureWoolBalls(ctx: QuestContext, target: number,
+    bank: QuestStepSupplies, shearsSources: readonly ItemSupplySource[]) {
+    const { sdk } = ctx;
+    const balls = () => sdk.countInventoryItems(ball);
+    const raw = () => sdk.countInventoryItems(wool);
+    const woolCount = () => balls() + raw();
+    const tools = () => Number(!!sdk.findInventoryItem(shears));
+    const result = await resolveItemSupply(ctx, {
+        name: 'Wool for spinning', target, count: woolCount,
+        sources: [
+            { id: 'bank-spun-wool', acquire: missing => prepareQuestStep(ctx, {
+                ...bank, slots: missing, withdraw: [{ name: 'Ball of wool', count: target - raw() }],
+            }) },
+            { id: 'bank-raw-wool', acquire: missing => prepareQuestStep(ctx, {
+                ...bank, slots: missing + Number(!tools()), withdraw: [
+                    { name: 'Wool', count: target - balls() }, { name: 'Shears', count: 1 },
+                ],
+            }) },
+            { id: 'shear-sheep', async acquire() {
+                const toolsReady = await resolveItemSupply(ctx, {
+                    name: 'Shears', count: tools, sources: shearsSources,
+                });
+                if (toolsReady.shortage) throw new Error('No shears available for gathering wool.');
+                await collectWool(ctx, target);
+            } },
+        ],
+    });
+    if (result.shortage) throw new Error(`Could not collect ${target} wool or balls of wool.`);
+    if (balls() < target) await spinWool(ctx, target);
 }

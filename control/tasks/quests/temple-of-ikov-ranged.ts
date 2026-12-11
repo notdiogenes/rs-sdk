@@ -1,10 +1,11 @@
 import { auditEvent } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { pickUpCombatProjectile, scanCombatProjectiles } from '../../combat-projectiles';
-import { nextRequirement, type RequirementSource } from '../../requirements';
+import { resolveItemSupply } from '../supply-sources';
+import { smithThrowingKnives, throwingKnifeIds as knives, throwingKnivesHeld, withdrawThrowingKnives } from '../throwing-knives';
 import { availableQuestTarget, questSkill } from './quest-combat';
 import { questPhase, travel, type QuestContext } from './shared';
-import { ensureIkovKnives, foodItem, ikovItems, throwingKnivesHeld, withdrawIkovTrainingKnives } from './temple-of-ikov-supplies';
+import { foodItem, ikovKnifeOptions } from './temple-of-ikov-supplies';
 
 export const ikovWarriorRangedLevel = 40;
 const trainingStock = 100;
@@ -12,7 +13,6 @@ const trainingReserve = 8;
 const varrockSouthRoad = [3222, 3370] as const;
 const chickenPen = [3233, 3297] as const;
 const chickenTypes = [41, 1017];
-const knives = ikovItems.throwingKnives;
 
 export async function recoverIkovProjectiles(ctx: QuestContext, ids: readonly number[], radius: number, limit = Infinity) {
     const piles = await scanCombatProjectiles(ctx, new Set(ids), radius);
@@ -124,31 +124,28 @@ async function trainWithKnives(ctx: QuestContext, ready: () => boolean) {
     auditEvent('check', 'ikov-ranged-training-batch', { xpGained: xp() - startXp, recovered, knives: throwingKnivesHeld(ctx) });
 }
 
-type TrainingNeed = 'warrior-ranged' | 'training-knives';
-type TrainingSource = RequirementSource<TrainingNeed, () => Promise<void>>;
-
 export async function ensureIkovWarriorRanged(ctx: QuestContext, leaveTemple: () => Promise<void>) {
     const ready = () => questSkill(ctx, 'Ranged') >= ikovWarriorRangedLevel;
     if (ready()) return;
     await leaveTemple();
 
+    const options = ikovKnifeOptions(ctx);
     let bankMayHaveKnives = true;
-    const met = (need: TrainingNeed) => need === 'warrior-ranged' ? ready() : throwingKnivesHeld(ctx) >= trainingReserve;
-    const sources = (need: TrainingNeed): TrainingSource[] => need === 'warrior-ranged' ? [{
-        id: 'train-ranged-with-knives', requires: ['training-knives'], work: () => trainWithKnives(ctx, ready),
-    }] : [
-        ...(bankMayHaveKnives ? [{ id: 'withdraw-training-knives', work: async () => {
-            bankMayHaveKnives = await withdrawIkovTrainingKnives(ctx, trainingStock);
-        } }] : []),
-        { id: 'smith-training-knives', work: () => ensureIkovKnives(ctx, trainingStock) },
-    ];
-
     while (!ready()) {
         throwIfExecutionAborted();
-        const step = nextRequirement<TrainingNeed, TrainingSource>('warrior-ranged', { key: need => need, met, sources });
-        if (!step) throw new Error('Could not resolve Ranged training for the Fire Warrior.');
-        auditEvent('decision', 'ikov-ranged-requirement', { path: step.path, ranged: questSkill(ctx, 'Ranged') });
-        await step.source.work();
+        const supply = await resolveItemSupply(ctx, {
+            name: 'Ikov training knives', target: trainingReserve, count: () => throwingKnivesHeld(ctx),
+            sources: [
+                { id: 'withdraw-training-knives', unavailable: () => bankMayHaveKnives ? undefined : 'Bank exhausted',
+                    async acquire() {
+                        const result = await withdrawThrowingKnives(ctx, trainingStock, options);
+                        bankMayHaveKnives = result.acquired > 0 && result.hasMore;
+                    } },
+                { id: 'smith-training-knives', acquire: () => smithThrowingKnives(ctx, trainingStock, options) },
+            ],
+        });
+        if (supply.shortage) throw new Error('Could not resolve Ranged training supplies for the Fire Warrior.');
+        await trainWithKnives(ctx, ready);
     }
     auditEvent('milestone', 'ikov-warrior-ranged-ready', { ranged: questSkill(ctx, 'Ranged'), knives: throwingKnivesHeld(ctx) });
 }

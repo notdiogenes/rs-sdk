@@ -1,4 +1,5 @@
 import { auditEvent, auditFrame } from '../../../sdk/audit-trace';
+import { resolveItemSupply } from '../supply-sources';
 import { changeFloor, continueDialog, journalText, questPhase, readQuest, talk, talkAt, travel, waitForQuestJournal, walk, type QuestContext } from './shared';
 import { questSkill, withQuestProtection } from './quest-combat';
 import { runToolkitQuest, toolkitFight } from './toolkit-quest';
@@ -733,8 +734,10 @@ async function replenishCampFood(ctx: QuestContext, { meals = 8, minHp = 9 } = {
         await recoverHealth(ctx, 9, { waitForRegeneration: true });
         await makeRoom(ctx, 3);
         const previous = campMealCount(ctx);
-        await buyOrAcceptCampFood(ctx);
-        const currentMeals = campMealCount(ctx);
+        const { count: currentMeals } = await resolveItemSupply(ctx, {
+            name: 'Underground Pass camp food', target: previous + 1, count: () => campMealCount(ctx),
+            sources: [{ id: 'kamen-camp-food', acquire: () => buyOrAcceptCampFood(ctx) }],
+        });
         auditEvent(currentMeals > previous ? 'milestone' : 'setback', 'upass-camp-food', { previous, currentMeals });
         requireEffect(currentMeals > previous, 'Kamen did not provide the expected food.');
     }

@@ -1,4 +1,5 @@
 import { carriedMiningPickaxe, createSupplyResolver } from '../supply-requirements';
+import { resolveItemSupply, type ItemSupplySource } from '../supply-sources';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { canMeleeQuest, questFood, questSkill, questSpellLoadouts } from './quest-combat';
 import { changeFloor, continueDialog, itemNamed, lootFromNpc, questLog, questPhase, travel, type QuestBankVisit, type QuestContext } from './shared';
@@ -44,6 +45,17 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
     const space = () => 28 - sdk.getInventory().length;
     const bankSeen = new Set<number>();
     const runeSpawns = new Map<number, Tile[]>([[554, [[3304, 3311]]], [556, [[3150, 3247], [2938, 3158]]], [558, [[3206, 3208]]]]);
+
+    function supplySource(id: string, acquire: ItemSupplySource['acquire'], unavailable?: ItemSupplySource['unavailable']): ItemSupplySource {
+        return {
+            id, acquire, unavailable,
+            recover(error) {
+                if (!(error instanceof Error)) return false;
+                questLog('tourist-supply-setback', { source: id, error: error.message });
+                return true;
+            },
+        };
+    }
 
     async function attempt(name: string, ready: () => boolean, action: () => Promise<unknown>) {
         if (ready()) return true;
@@ -159,53 +171,58 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
             { tile: [3223, 3218], npc: /^(?:Man|Woman)$/i }, { tile: [3229, 3239], npc: /^(?:Man|Woman)$/i },
         ];
         if (questSkill(ctx, 'Thieving') >= 40) settlers.unshift({ tile: [3269, 3167], npc: /^Guard$/i });
-        for (const site of settlers) {
-            if (await attempt('pickpocket at ' + site.tile.join(', '), ready, async () => {
-                await travel(ctx, ...site.tile, 3);
-                const budget = Math.ceil((target - coins()) / 3) * 5 + 20;
-                let absent = 0;
-                for (let n = 0; n < budget && !ready(); n++) {
-                    const player = sdk.getState()?.player;
-                    if (!player || player.isDead) throw new Error('Lost player while pickpocketing');
-                    if (player.hp <= Math.max(4, Math.floor(player.maxHp / 3))) {
-                        const meal = sdk.findInventoryItem(questFood);
-                        if (meal) await bot.eatFood(meal);
-                        else if (await sdk.waitForCondition(s => (s.player?.hp ?? 0) >= 7, 65_000).catch(() => null) === null) break;
+        const supplied = await resolveItemSupply(ctx, {
+            name: 'Tourist Trap coins', itemId: gold.id, target, count: coins,
+            sources: [
+                ...settlers.map(site => supplySource(`pickpocket-${site.tile.join('-')}`, async () => {
+                    await travel(ctx, ...site.tile, 3);
+                    const budget = Math.ceil((target - coins()) / 3) * 5 + 20;
+                    let absent = 0;
+                    for (let n = 0; n < budget && !ready(); n++) {
+                        const player = sdk.getState()?.player;
+                        if (!player || player.isDead) throw new Error('Lost player while pickpocketing');
+                        if (player.hp <= Math.max(4, Math.floor(player.maxHp / 3))) {
+                            const meal = sdk.findInventoryItem(questFood);
+                            if (meal) await bot.eatFood(meal);
+                            else if (await sdk.waitForCondition(s => (s.player?.hp ?? 0) >= 7, 65_000).catch(() => null) === null) break;
+                        }
+                        const targetNpc = sdk.getNearbyNpcs().filter(npc => site.npc.test(npc.name) && npc.reachable !== false
+                            && npc.optionsWithIndex.some(option => /pickpocket/i.test(option.text)))
+                            .sort((a, b) => a.distance - b.distance)[0];
+                        if (!targetNpc) {
+                            if (++absent === 8) break;
+                            await sdk.waitForTicks(3);
+                            continue;
+                        }
+                        absent = 0;
+                        await bot.pickpocketNpc(targetNpc);
+                        await sdk.waitForTicks(2);
                     }
-                    const targetNpc = sdk.getNearbyNpcs().filter(npc => site.npc.test(npc.name) && npc.reachable !== false
-                        && npc.optionsWithIndex.some(option => /pickpocket/i.test(option.text)))
-                        .sort((a, b) => a.distance - b.distance)[0];
-                    if (!targetNpc) {
-                        if (++absent === 8) break;
-                        await sdk.waitForTicks(3);
-                        continue;
-                    }
-                    absent = 0;
-                    await bot.pickpocketNpc(targetNpc);
-                    await sdk.waitForTicks(2);
-                }
-            })) return;
-        }
-        if (await attempt('goblin coin drops', ready, () => lootFromNpc(ctx, /^Coins$/i, /^Goblin$/i, 3251, 3226, target))) return;
-        throw new Error('Need ' + target + ' coins after pickpocketing and collecting drops. Carrying ' + coins() + '.');
+                })),
+                supplySource('goblin-coin-drops', () => lootFromNpc(ctx, /^Coins$/i, /^Goblin$/i, 3251, 3226, target)),
+            ],
+        });
+        if (supplied.shortage) throw new Error('Need ' + target + ' coins after pickpocketing and collecting drops. Carrying ' + coins() + '.');
     }
 
     async function funded(supply: Item, target: number, budget: number, shops: readonly Shop[] = [shantay]) {
-        const ready = () => count(supply.id) >= target;
-        for (const shop of shops) {
-            if (await attempt('purchase ' + supply.name, ready, () => buy(shop, supply, target))) return;
-        }
-        if (!ready()) await earnCoins(budget * (target - count(supply.id)) + 15);
-        for (const shop of shops) {
-            if (await attempt('funded purchase or restock of ' + supply.name, ready, () => buy(shop, supply, target, 0, true))) return;
-        }
-        throw new Error('Could not obtain ' + target + ' × ' + supply.name);
+        const goal = { name: supply.name, itemId: supply.id, target, count: () => count(supply.id) };
+        const current = await resolveItemSupply(ctx, {
+            ...goal, sources: shops.map(shop => supplySource(`shop-${shop.tile.join('-')}`, () => buy(shop, supply, target))),
+        });
+        if (!current.shortage) return;
+        await earnCoins(budget * current.shortage + 15);
+        const fundedSupply = await resolveItemSupply(ctx, {
+            ...goal, sources: shops.map(shop => supplySource(`funded-shop-${shop.tile.join('-')}`, () => buy(shop, supply, target, 0, true))),
+        });
+        if (fundedSupply.shortage) throw new Error('Could not obtain ' + target + ' × ' + supply.name);
     }
 
     async function ground(supply: Item, tiles: readonly Tile[], polls = 26, quantity = 1) {
-        const ready = () => quantity === 1 ? holding(supply.id) : count(supply.id) >= quantity;
-        for (const [x, z] of tiles) {
-            if (await attempt(supply.name + ' ground spawn at ' + x + ', ' + z, ready, async () => {
+        const carried = () => quantity === 1 ? Number(holding(supply.id)) : count(supply.id);
+        await resolveItemSupply(ctx, {
+            name: supply.name, itemId: supply.id, target: quantity, count: carried,
+            sources: tiles.map(([x, z]) => supplySource(`ground-${x}-${z}`, async () => {
                 const underground = (sdk.getState()?.player?.worldZ ?? 0) >= 9408;
                 if (underground || (sdk.getState()?.player?.level ?? 0) > 0) {
                     const walk = await bot.walkTo(x, z, 2);
@@ -213,14 +230,14 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
                 } else {
                     await travel(ctx, x, z, 2);
                 }
-                for (let n = 0; n < polls && !ready(); n++) {
+                for (let n = 0; n < polls && carried() < quantity; n++) {
                     const found = (await sdk.scanGroundItems(9)).find(entry => entry.id === supply.id
                         && entry.x === x && entry.z === z && entry.reachable !== false);
                     if (found) await bot.pickupItem(found);
-                    if (!ready()) await sdk.waitForTicks(5);
+                    if (carried() < quantity) await sdk.waitForTicks(5);
                 }
-            })) return;
-        }
+            })),
+        });
     }
 
     const { ensureBronzeBar, ensureMiningPickaxe, observeBank } = createSupplyResolver(ctx, {
@@ -243,25 +260,31 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
     }
 
     async function feathers(target: number) {
-        const ready = () => count(feather.id) >= target;
-        if (await attempt('Shantay feathers', ready, () => buy(shantay, feather, target))) return;
-        for (const tile of farms) {
-            if (await attempt('chicken feathers at ' + tile.join(', '), ready, () => lootFromNpc(ctx, /^Feather$/i, /^Chicken$/i, ...tile, target))) return;
-        }
-        await funded(feather, target, 3, [shantay, { tile: [3013, 3225], npc: /^Gerrant$/i }]);
+        await resolveItemSupply(ctx, {
+            name: feather.name, itemId: feather.id, target, count: () => count(feather.id),
+            sources: [
+                supplySource('shantay-feathers', () => buy(shantay, feather, target)),
+                ...farms.map(tile => supplySource(`chicken-feathers-${tile.join('-')}`,
+                    () => lootFromNpc(ctx, /^Feather$/i, /^Chicken$/i, ...tile, target))),
+                { id: 'funded-feather-purchase', acquire: () => funded(feather, target, 3, [shantay, { tile: [3013, 3225], npc: /^Gerrant$/i }]) },
+            ],
+        });
     }
 
     async function getHammer() {
-        const ready = () => holding(hammer.id);
-        for (const shop of [shantay, ...generalStores]) {
-            if (await attempt('hammer shop', ready, () => buy(shop, hammer, 1))) return;
-        }
-        await ground(hammer, questSkill(ctx, 'Crafting') >= 40 && worn(1757) ? [[2934, 3286], [2684, 3318]] : [[2684, 3318]], 23);
-        if (ready()) return;
-        for (const [npc, x, z] of [[/^Imp$/i, 3217, 3226], [/^Imp$/i, 3299, 3273], [/^Dwarf$/i, 3019, 3333]] as const) {
-            if (await attempt('hammer from ' + npc.source, ready, () => lootFromNpc(ctx, /^Hammer$/i, npc, x, z))) return;
-        }
-        await funded(hammer, 1, 3, [...generalStores, shantay]);
+        const drops = [[/^Imp$/i, 3217, 3226], [/^Imp$/i, 3299, 3273], [/^Dwarf$/i, 3019, 3333]] as const;
+        await resolveItemSupply(ctx, {
+            name: hammer.name, itemId: hammer.id, count: () => Number(holding(hammer.id)),
+            sources: [
+                ...[shantay, ...generalStores].map(shop =>
+                    supplySource(`hammer-shop-${shop.tile.join('-')}`, () => buy(shop, hammer, 1))),
+                { id: 'hammer-ground-spawns', acquire: () => ground(hammer,
+                    questSkill(ctx, 'Crafting') >= 40 && worn(1757) ? [[2934, 3286], [2684, 3318]] : [[2684, 3318]], 23) },
+                ...drops.map(([npc, x, z]) => supplySource(`hammer-drop-${x}-${z}`,
+                    () => lootFromNpc(ctx, /^Hammer$/i, npc, x, z))),
+                { id: 'funded-hammer-purchase', acquire: () => funded(hammer, 1, 3, [...generalStores, shantay]) },
+            ],
+        });
     }
 
     async function refillSkins(target: number) {
@@ -291,17 +314,18 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
         }
     }
 
-    async function getFood(target: number) {
-        if (food() >= target) return;
+    async function cookChickenMeals(target: number) {
         for (let batch = 0; batch < 3 && food() < target; batch++) {
-            for (const farm of farms) {
-                const rawTarget = Math.min(10, target - food() + 2, space() + count(rawChicken.id));
-                if (await attempt('raw chicken at ' + farm.join(', '), () => count(rawChicken.id) >= rawTarget,
-                    () => lootFromNpc(ctx, /^Raw chicken$/i, /^Chicken$/i, ...farm, rawTarget))) break;
-            }
-            for (const tile of [[3230, 3196], [3209, 3216], [3211, 3214]] as const) {
-                if (await attempt('cook chicken at ' + tile.join(', '), () => food() >= target || !count(rawChicken.id), async () => {
-                    // With no raw chicken, leave this source for the next batch or shop.
+            const rawTarget = Math.min(10, target - food() + 2, space() + count(rawChicken.id));
+            if (rawTarget > 0) await resolveItemSupply(ctx, {
+                name: rawChicken.name, itemId: rawChicken.id, target: rawTarget, count: () => count(rawChicken.id),
+                sources: farms.map(farm => supplySource(`raw-chicken-${farm.join('-')}`,
+                    () => lootFromNpc(ctx, /^Raw chicken$/i, /^Chicken$/i, ...farm, rawTarget))),
+            });
+            const ranges = [[3230, 3196], [3209, 3216], [3211, 3214]] as const;
+            await resolveItemSupply(ctx, {
+                name: 'Tourist Trap cooked meals', target, count: food,
+                sources: ranges.map(tile => supplySource(`cook-chicken-${tile.join('-')}`, async () => {
                     await travel(ctx, tile[0], tile[1], 2);
                     const range = (await sdk.scanNearbyLocs(9)).filter(entry => /^Range$/i.test(entry.name)
                         && entry.reachable !== false).sort((a, b) => a.distance - b.distance)[0];
@@ -315,13 +339,21 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
                         const burnt = inventory(2144);
                         if (burnt) await bot.dropItem(burnt, 1);
                     }
-                })) break;
-            }
+                }, () => count(rawChicken.id) ? undefined : 'No raw chicken to cook')),
+            });
         }
-        if (food() < target) {
-            const cake = item(1891, 'Cake');
-            await funded(cake, count(cake.id) + target - food(), 100, [{ tile: [2669, 3310], npc: /^Baker$/i }]);
-        }
+    }
+
+    async function getFood(target: number) {
+        const cake = item(1891, 'Cake');
+        await resolveItemSupply(ctx, {
+            name: 'Tourist Trap combat food', target, count: food,
+            sources: [
+                { id: 'cook-chicken-meals', acquire: () => cookChickenMeals(target) },
+                { id: 'buy-baker-cakes', acquire: missing => funded(cake, count(cake.id) + missing, 100,
+                    [{ tile: [2669, 3310], npc: /^Baker$/i }]) },
+            ],
+        });
     }
 
     async function getWeapon() {
@@ -335,26 +367,27 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
         if (wornWeapon()) return;
         const sword = item(1277, 'Bronze sword');
         const swordShop = { tile: [3288, 3189] as Tile, npc: /^Zeke$/i };
-        await attempt('Zeke’s sword shop', () => holding(sword.id), () => buy(swordShop, sword, 1));
-        if (!holding(sword.id)) {
-            await attempt('Lumbridge Castle bronze dagger', () => holding(dagger.id), async () => {
-                await travel(ctx, 3206, 3209, 3);
-                await changeFloor(ctx, 'up', 3206, 3209, 10);
-                try {
-                    await ground(dagger, [[3213, 3216]], 24);
-                } finally {
-                    await changeFloor(ctx, 'down', 3206, 3209, 10);
-                }
-            });
-        }
-        if (!holding(sword.id) && !holding(dagger.id)) {
-            await attempt('smith a bronze sword', () => holding(sword.id), async () => {
-                await ensureBronzeBar();
-                await getHammer();
-                await travel(ctx, 3187, 3424, 3);
-                await bot.smithAtAnvil('bronze sword', { barPattern: /^Bronze bar$/i });
-            });
-        }
+        await resolveItemSupply(ctx, {
+            name: 'Tourist Trap melee weapon', count: () => Number(holding(sword.id) || holding(dagger.id)),
+            sources: [
+                supplySource('zeke-bronze-sword', () => buy(swordShop, sword, 1)),
+                supplySource('lumbridge-castle-bronze-dagger', async () => {
+                    await travel(ctx, 3206, 3209, 3);
+                    await changeFloor(ctx, 'up', 3206, 3209, 10);
+                    try {
+                        await ground(dagger, [[3213, 3216]], 24);
+                    } finally {
+                        await changeFloor(ctx, 'down', 3206, 3209, 10);
+                    }
+                }),
+                supplySource('smith-bronze-sword', async () => {
+                    await ensureBronzeBar();
+                    await getHammer();
+                    await travel(ctx, 3187, 3424, 3);
+                    await bot.smithAtAnvil('bronze sword', { barPattern: /^Bronze bar$/i });
+                }),
+            ],
+        });
         await equip();
         if (!wornWeapon()) {
             await funded(sword, 1, 30, [swordShop]);
@@ -368,19 +401,20 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
             const runes = loadout.map(entry => ({ ...runeItems.get(entry.name)!, count: entry.count }));
             await bank(runes);
             for (const entry of runes) {
-                const ready = () => count(entry.id) >= entry.count;
-                for (const shop of runeShops) {
-                    if (await attempt('buy ' + entry.name, ready, () => buy(shop, entry, entry.count))) break;
-                }
-                if (!ready() && runeSpawns.has(entry.id)) {
+                const spawns = runeSpawns.get(entry.id);
+                const sources = runeShops.map(shop => supplySource(`rune-shop-${shop.tile.join('-')}`,
+                    () => buy(shop, entry, entry.count)));
+                if (spawns) sources.push({ id: 'rune-spawns', acquire: async () => {
                     await leaveDesert();
-                    await ground(entry, runeSpawns.get(entry.id) ?? [], 4, entry.count);
-                }
-                if (!ready() && [554, 556, 558].includes(entry.id)) {
-                    await attempt('runes dropped by low-level wizards', ready,
-                        () => lootFromNpc(ctx, itemNamed(entry.name), /^(?:Wizard|Dark wizard)$/i, 3113, 3163, entry.count));
-                }
-                if (!ready() && !await attempt('fund ' + entry.name, ready, () => funded(entry, entry.count, 12, runeShops))) break;
+                    await ground(entry, spawns, 4, entry.count);
+                } });
+                if ([554, 556, 558].includes(entry.id)) sources.push(supplySource('low-level-wizard-drops',
+                    () => lootFromNpc(ctx, itemNamed(entry.name), /^(?:Wizard|Dark wizard)$/i, 3113, 3163, entry.count)));
+                sources.push(supplySource('funded-rune-shops', () => funded(entry, entry.count, 12, runeShops)));
+                const result = await resolveItemSupply(ctx, {
+                    name: entry.name, itemId: entry.id, target: entry.count, count: () => count(entry.id), sources,
+                });
+                if (result.shortage) break;
             }
             if (runes.every(entry => count(entry.id) >= entry.count)) return;
         }
@@ -425,33 +459,40 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
             await ensureBronzeBar();
             await feathers(10);
         }
-        if (count(skin.id) < 2) {
-            await attempt('refill existing waterskins', () => count(skin.id) >= 2, () => refillSkins(2));
-            if (count(skin.id) < 2 && coins() >= 30) await attempt('Shantay full waterskins', () => count(skin.id) >= 2,
-                () => buy(shantay, skin, 2, 5));
-            if (count(skin.id) < 2) {
-                await attempt('buy and refill empty waterskins', () => count(skin.id) >= 2, async () => {
-                    const missing = 2 - count(skin.id);
+        await resolveItemSupply(ctx, {
+            name: skin.name, itemId: skin.id, target: 2, count: () => count(skin.id),
+            sources: [
+                supplySource('refill-existing-waterskins', () => refillSkins(2)),
+                supplySource('shantay-full-waterskins', () => buy(shantay, skin, 2, 5),
+                    () => coins() >= 30 ? undefined : 'Requires at least 30 coins'),
+                supplySource('buy-and-refill-empty-waterskins', async missing => {
                     await funded(emptySkin, missing, 20);
                     await refillSkins(2);
-                });
-            }
-            if (count(skin.id) < 2) await funded(skin, 2, 36);
-        }
+                }),
+                { id: 'funded-full-waterskins', acquire: () => funded(skin, 2, 36) },
+            ],
+        });
         questLog('tourist-desert-kit-ready', { supplies: requested.map(entry =>
             ({ id: entry.id, count: count(entry.id), worn: worn(entry.id) })) });
     }
 
     async function restore(...items: Item[]) {
-        await attempt('banked quest items', () => items.every(entry => holding(entry.id)),
-            () => bank(items.filter(entry => !worn(entry.id)).map(entry => ({ ...entry, count: 1 }))));
+        await resolveItemSupply(ctx, {
+            name: 'Tourist Trap banked quest items', target: items.length,
+            count: () => items.filter(entry => holding(entry.id)).length,
+            sources: [supplySource('bank', () => bank(items.filter(entry => !worn(entry.id)).map(entry => ({ ...entry, count: 1 }))))],
+        });
     }
 
     async function pass() {
         const entrance = item(1854, 'Shantay pass');
-        if (holding(entrance.id)) return;
-        await attempt('banked Shantay pass', () => holding(entrance.id), () => bank([{ ...entrance, count: 1 }, { ...gold, count: 20 }]));
-        await funded(entrance, 1, 5);
+        await resolveItemSupply(ctx, {
+            name: entrance.name, itemId: entrance.id, count: () => Number(holding(entrance.id)),
+            sources: [
+                supplySource('bank', () => bank([{ ...entrance, count: 1 }, { ...gold, count: 20 }])),
+                { id: 'funded-shantay-pass', acquire: () => funded(entrance, 1, 5) },
+            ],
+        });
     }
 
     return { attempt, bank, combat, count, earnCoins, feathers, getPickaxe, holding, inventory, kit, pass, restore, worn };

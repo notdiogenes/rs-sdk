@@ -2,6 +2,7 @@ import { auditEvent } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { bankLocations } from '../../bank-locations';
 import { nextRequirement, type RequirementSource } from '../../requirements';
+import { resolveItemSupply } from '../supply-sources';
 import { questSkill } from './quest-combat';
 import { ensureQuestCoins } from './quest-world-supplies';
 import { groundItem, itemNamed, prepareQuestStep, questPhase, travel, type QuestContext } from './shared';
@@ -45,104 +46,142 @@ const arhein = { tile: [2803, 3430] as Tile, npc: /^arhein$/i };
 
 async function earnSupplyCoins(ctx: QuestContext, target: number) {
     const coins = () => count(ctx, kit.coins);
-    if (coins() >= target) return;
-    if (target - coins() >= 100) {
-        await prepareQuestStep(ctx, { bank, withdraw: [{ id: kit.coins, name: 'Coins', count: target }] });
-        if (coins() >= target) return;
-        try {
-            await travel(ctx, 2657, 3310, 4);
-            questPhase('upass-market-coins', { target, carried: coins() }, 'Pickpocketing for Underground Pass supplies');
-            const thieves = questSkill(ctx, 'Thieving') >= 55 ? [23, 26, 32] : [32];
-            for (let misses = 0; coins() < target && misses < 8;) {
-                if (position(ctx).hp <= 20) {
-                    const meal = ctx.sdk.findInventoryItem(food);
-                    if (!meal) break;
-                    await ctx.bot.eatFood(meal);
-                }
-                const npc = ctx.sdk.getNearbyNpcs().filter(npc => thieves.includes(npc.id) && npc.reachable !== false &&
-                    npc.optionsWithIndex.some(option => /^pickpocket$/i.test(option.text)))
-                    .sort((a, b) => Number(a.id === 32) - Number(b.id === 32) || a.distance - b.distance)[0];
-                const before = coins();
-                if (npc) {
-                    const result = await ctx.bot.pickpocketNpc(npc);
-                    auditEvent('check', 'upass-market-coin-attempt', { id: npc.id, gained: coins() - before,
-                        carried: coins(), target, message: result.message });
-                }
-                if (coins() > before) misses = 0;
-                else {
-                    misses++;
-                    await ctx.sdk.waitForTicks(8);
-                }
-            }
-        } catch (error) {
-            auditEvent('setback', 'upass-market-coin-source', { target, carried: coins(), message: String(error) });
+    const largerPurchase = target - coins() >= 100;
+    const life = ctx.sdk.getState()?.player?.lifeId;
+    const acquired = await resolveItemSupply(ctx, {
+        name: 'Underground Pass supply coins', itemId: kit.coins, target, count: coins,
+        sources: [
+            ...(largerPurchase ? [{
+                id: 'bank-coins',
+                acquire: () => prepareQuestStep(ctx, { bank, withdraw: [{ id: kit.coins, name: 'Coins', count: target }] }),
+            }, {
+                id: 'pickpocket-ardougne-market',
+                recover: (error: unknown) => recoverableSupplyError(ctx, life, error),
+                acquire: async () => {
+                    try {
+                        await earnMarketCoins(ctx, target);
+                    } catch (error) {
+                        auditEvent('setback', 'upass-market-coin-source', { target, carried: coins(), message: String(error) });
+                        throw error;
+                    }
+                },
+            }] : []),
+            {
+                id: 'quest-coin-sources',
+                acquire: () => ensureQuestCoins(ctx, target, { bank }, [[2614, 3318], [2567, 3384]], { revisitSources: true }),
+            },
+        ],
+    });
+    requireEffect(!acquired.shortage, `Could not acquire ${target} coins for Underground Pass supplies.`);
+}
+
+async function earnMarketCoins(ctx: QuestContext, target: number) {
+    const coins = () => count(ctx, kit.coins);
+    await travel(ctx, 2657, 3310, 4);
+    questPhase('upass-market-coins', { target, carried: coins() }, 'Pickpocketing for Underground Pass supplies');
+    const thieves = questSkill(ctx, 'Thieving') >= 55 ? [23, 26, 32] : [32];
+    for (let misses = 0; coins() < target && misses < 8;) {
+        if (position(ctx).hp <= 20) {
+            const meal = ctx.sdk.findInventoryItem(food);
+            if (!meal) break;
+            await ctx.bot.eatFood(meal);
+        }
+        const npc = ctx.sdk.getNearbyNpcs().filter(npc => thieves.includes(npc.id) && npc.reachable !== false &&
+            npc.optionsWithIndex.some(option => /^pickpocket$/i.test(option.text)))
+            .sort((a, b) => Number(a.id === 32) - Number(b.id === 32) || a.distance - b.distance)[0];
+        const before = coins();
+        if (npc) {
+            const result = await ctx.bot.pickpocketNpc(npc);
+            auditEvent('check', 'upass-market-coin-attempt', { id: npc.id, gained: coins() - before,
+                carried: coins(), target, message: result.message });
+        }
+        if (coins() > before) misses = 0;
+        else {
+            misses++;
+            await ctx.sdk.waitForTicks(8);
         }
     }
-    if (coins() < target) {
-        await ensureQuestCoins(ctx, target, { bank }, [[2614, 3318], [2567, 3384]], { revisitSources: true });
-    }
+}
+
+function recoverableSupplyError(ctx: QuestContext, life: number | undefined, error: unknown) {
+    const player = ctx.sdk.getState()?.player;
+    return error instanceof Error && !!player && !player.isDead && player.lifeId === life;
 }
 
 type Source = typeof adventurer;
 async function purchase(ctx: QuestContext, id: number, quantity: number, sources: readonly Source[]) {
     const { sdk, bot } = ctx;
-    for (const source of sources) {
-        const { tile, npc } = source;
-        const travelToShop = source === chadwell ? travel : travelOutOfWestArdougne;
-        if (count(ctx, id) >= quantity) return;
-        try {
-            await travelToShop(ctx, ...tile, 3);
-            const opened = await bot.openShop(npc);
-            if (!opened.success) throw new Error(opened.message);
-            const item = sdk.getState()?.shop.shopItems.find(item => item.id === id);
-            if (!item?.count) throw new Error('Stock unavailable.');
-            const amount = Math.min(item.count, quantity - count(ctx, id));
-            const price = Math.ceil(item.buyPrice * amount * 1.1);
-            if (count(ctx, kit.coins) < price) {
-                await bot.closeShop();
-                await earnSupplyCoins(ctx, price);
-                await travelToShop(ctx, ...tile, 3);
-                const reopened = await bot.openShop(npc);
-                if (!reopened.success) throw new Error(reopened.message);
-            }
-            const entry = sdk.getState()?.shop.shopItems.find(item => item.id === id);
-            const before = count(ctx, id);
-            if (!entry?.count) throw new Error('Stock unavailable after earning coins.');
-            const result = await bot.buyFromShop(entry, Math.min(amount, entry.count));
-            auditEvent('check', 'upass-supply-purchase', { id, tile, obtained: count(ctx, id) - before,
-                quantity, outstanding: Math.max(0, quantity - count(ctx, id)), message: result.message });
-        } catch (error) {
-            auditEvent('setback', 'upass-supply-source', { id, tile, message: String(error) });
-            await bot.closeInterface();
-        } finally {
-            if (sdk.getState()?.shop.isOpen) await bot.closeShop();
-        }
-    }
+    const life = sdk.getState()?.player?.lifeId;
+    await resolveItemSupply(ctx, {
+        name: 'Underground Pass shop supply', itemId: id, target: quantity, count: () => count(ctx, id),
+        sources: sources.map(source => ({
+            id: `shop-${source.tile.join('-')}-${source.npc.source.replace(/\W/g, '')}`,
+            recover: (error: unknown) => recoverableSupplyError(ctx, life, error),
+            acquire: async missing => {
+                const { tile, npc } = source;
+                const travelToShop = source === chadwell ? travel : travelOutOfWestArdougne;
+                try {
+                    await travelToShop(ctx, ...tile, 3);
+                    const opened = await bot.openShop(npc);
+                    if (!opened.success) throw new Error(opened.message);
+                    const item = sdk.getState()?.shop.shopItems.find(item => item.id === id);
+                    if (!item?.count) throw new Error('Stock unavailable.');
+                    const amount = Math.min(item.count, missing);
+                    const price = Math.ceil(item.buyPrice * amount * 1.1);
+                    if (count(ctx, kit.coins) < price) {
+                        await bot.closeShop();
+                        await earnSupplyCoins(ctx, price);
+                        if (count(ctx, id) >= quantity) return;
+                        await travelToShop(ctx, ...tile, 3);
+                        const reopened = await bot.openShop(npc);
+                        if (!reopened.success) throw new Error(reopened.message);
+                    }
+                    const entry = sdk.getState()?.shop.shopItems.find(item => item.id === id);
+                    const before = count(ctx, id);
+                    if (before >= quantity) return;
+                    if (!entry?.count) throw new Error('Stock unavailable after earning coins.');
+                    const result = await bot.buyFromShop(entry, Math.min(quantity - before, amount, entry.count));
+                    auditEvent('check', 'upass-supply-purchase', { id, tile, obtained: count(ctx, id) - before,
+                        quantity, outstanding: Math.max(0, quantity - count(ctx, id)), message: result.message });
+                } catch (error) {
+                    throwIfExecutionAborted();
+                    auditEvent('setback', 'upass-supply-source', { id, tile, message: String(error) });
+                    await bot.closeInterface();
+                    throw error;
+                } finally {
+                    if (sdk.getState()?.shop.isOpen) await bot.closeShop();
+                }
+            },
+        })),
+    });
 }
 
 async function groundSupply(ctx: QuestContext, id: number, name: RegExp, sources: readonly Tile[]) {
-    for (const [x, z] of sources) {
-        if (held(ctx, id)) return;
-        try {
-            await groundItem(ctx, name, x, z);
-        } catch (error) {
-            auditEvent('setback', 'upass-supply-ground', { id, x, z, message: String(error) });
-        }
-    }
-    requireEffect(held(ctx, id), `Could not acquire the required ${name.source} (${id}).`);
+    const life = ctx.sdk.getState()?.player?.lifeId;
+    const result = await resolveItemSupply(ctx, {
+        name: name.source, itemId: id, count: () => count(ctx, id),
+        sources: sources.map(([x, z]) => ({
+            id: `ground-${x}-${z}`,
+            acquire: () => groundItem(ctx, name, x, z),
+            recover: (error: unknown) => {
+                if (!recoverableSupplyError(ctx, life, error)) return false;
+                auditEvent('setback', 'upass-supply-ground', { id, x, z, message: String(error) });
+                return true;
+            },
+        })),
+    });
+    requireEffect(!result.shortage, `Could not acquire the required ${name.source} (${id}).`);
 }
 
 function foodCount(ctx: QuestContext) {
     return ctx.sdk.getInventory().filter(item => food.test(item.name)).length;
 }
 
-async function stockFood(ctx: QuestContext, total: number) {
+async function stealBakeryFood(ctx: QuestContext, total: number) {
     const stands = [
         { from: [2666, 3310] as Tile, stall: [2667, 3310] as Tile },
         { from: [2654, 3312] as Tile, stall: [2655, 3311] as Tile },
     ];
-    if (foodCount(ctx) >= total) return;
-    questPhase('upass-food', 'Stocking food for the Underground Pass');
     await travel(ctx, 2658, 3310, 5);
     let misses = 0;
     for (let attempt = 0; misses < 70 && foodCount(ctx) < total; attempt++) {
@@ -165,15 +204,25 @@ async function stockFood(ctx: QuestContext, total: number) {
             auditEvent('milestone', 'upass-supply-food', { stall, held: foodCount(ctx), target: total });
         } else misses++;
     }
+}
+
+async function stockFood(ctx: QuestContext, total: number) {
+    if (foodCount(ctx) >= total) return;
+    questPhase('upass-food', 'Stocking food for the Underground Pass');
     // Stealing from a stall can close the baker's shop to this player.
     const foodStock = [[329, chadwell], [2327, chadwell], [2142, chadwell],
         [1891, baker], [2309, baker], [1901, baker]] as const;
-    for (const [id, merchant] of foodStock) {
-        const remaining = total - foodCount(ctx);
-        if (remaining <= 0) break;
-        await purchase(ctx, id, count(ctx, id) + remaining, [merchant]);
-    }
-    requireEffect(foodCount(ctx) >= total, `Underground Pass needs ${total} meals before entering. Acquired ${foodCount(ctx)}.`);
+    const result = await resolveItemSupply(ctx, {
+        name: 'Underground Pass meals', target: total, count: () => foodCount(ctx),
+        sources: [
+            { id: 'ardougne-bakery-stalls', acquire: () => stealBakeryFood(ctx, total) },
+            ...foodStock.map(([id, merchant]) => ({
+                id: `food-shop-${id}`,
+                acquire: (missing: number) => purchase(ctx, id, count(ctx, id) + missing, [merchant]),
+            })),
+        ],
+    });
+    requireEffect(!result.shortage, `Underground Pass needs ${total} meals before entering. Acquired ${result.count}.`);
 }
 
 export async function prepareUndergroundPass(ctx: QuestContext, {
@@ -210,15 +259,27 @@ export async function prepareUndergroundPass(ctx: QuestContext, {
             const bankResult = await ctx.bot.openBank();
             requireEffect(bankResult.success, bankResult.message);
             try {
-                if (!meleeWeapon(ctx)) {
-                    const entry = weapons.map(w => ctx.sdk.getBankItems().find(item => item.id === w.id)).find(Boolean);
-                    if (entry) await ctx.bot.withdrawItem(entry, 1, { asNote: false });
-                }
-                for (const candidate of storedFood) {
-                    const entry = ctx.sdk.getBankItems().find(item => item.id === candidate);
-                    const amount = Math.min(foodTarget - foodCount(ctx), entry?.count ?? 0, 24 - ctx.sdk.getInventory().length);
-                    if (entry && amount > 0) await ctx.bot.withdrawItem(entry, amount, { asNote: false });
-                }
+                await resolveItemSupply(ctx, {
+                    name: 'Underground Pass banked melee weapon', count: () => Number(!!meleeWeapon(ctx)),
+                    sources: weapons.map(weaponOption => ({
+                        id: `bank-weapon-${weaponOption.id}`,
+                        acquire: async () => {
+                            const entry = ctx.sdk.getBankItems().find(item => item.id === weaponOption.id);
+                            if (entry) await ctx.bot.withdrawItem(entry, 1, { asNote: false });
+                        },
+                    })),
+                });
+                await resolveItemSupply(ctx, {
+                    name: 'Underground Pass banked meals', target: foodTarget, count: () => foodCount(ctx),
+                    sources: storedFood.map(candidate => ({
+                        id: `bank-food-${candidate}`,
+                        acquire: async missing => {
+                            const entry = ctx.sdk.getBankItems().find(item => item.id === candidate);
+                            const amount = Math.min(missing, entry?.count ?? 0, 24 - ctx.sdk.getInventory().length);
+                            if (entry && amount > 0) await ctx.bot.withdrawItem(entry, amount, { asNote: false });
+                        },
+                    })),
+                });
             } finally {
                 await ctx.bot.closeBank();
             }
@@ -255,8 +316,13 @@ export async function prepareUndergroundPass(ctx: QuestContext, {
         bucket: { id: 'pick-up-bucket', work: () => groundSupply(ctx, kit.bucket, /^bucket$/i, [[2766, 3441], [3225, 3294], [3307, 3195]]) },
         weapon: {
             id: 'buy-melee-weapon', work: async () => {
-                await purchase(ctx, 1315, 1, [training]);
-                if (!meleeWeapon(ctx)) await purchase(ctx, 1365, 1, [brian]);
+                await resolveItemSupply(ctx, {
+                    name: 'Underground Pass melee weapon', count: () => Number(!!meleeWeapon(ctx)),
+                    sources: [
+                        { id: 'training-shop-mithril-two-handed-sword', acquire: () => purchase(ctx, 1315, 1, [training]) },
+                        { id: 'brian-steel-battleaxe', acquire: () => purchase(ctx, 1365, 1, [brian]) },
+                    ],
+                });
             },
         },
         food: { id: 'stock-meals', work: () => stockFood(ctx, foodTarget) },

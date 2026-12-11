@@ -1,3 +1,4 @@
+import { ensureWaterContainer } from '../supply-requirements';
 import { runScript } from '../../../sdk/runner';
 import { prepareQuestStep, changeFloor, groundItem, questLog, questPhase, waitForQuestJournal, readQuest, talk, walk } from './shared';
 import { collectFlour, lumbridgeMill as mill } from './flour';
@@ -58,7 +59,7 @@ const result = await runScript(async ctx => {
     questPhase('cook-fetch-milk', 'Milking a cow in Lumbridge');
     if (!got(milk)) {
         await prepareQuestStep(ctx, { slots: Number(!got(bucket)), keep });
-        if (!got(bucket)) await groundItem(ctx, bucket, 3225, 3294);
+        if (!got(bucket)) await ensureWaterContainer(ctx, true);
         await walk(ctx, 3255, 3288, 5);
         const dairy = sdk.findNearbyLoc(/dairy cow/i);
         const cow = sdk.findNearbyNpc(/^(?:dairy )?cow$/i);

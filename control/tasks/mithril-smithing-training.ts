@@ -3,6 +3,7 @@ import type { ScriptContext } from '../../sdk/runner';
 import { bankLocations, place, type NamedTile } from '../bank-locations';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { miningResources } from '../mining-routes';
+import { resolveItemSupply } from './supply-sources';
 
 type TrainingOps = {
     openBank(place: NamedTile): Promise<void>;
@@ -25,7 +26,8 @@ const varrockAnvil = place('the Varrock west anvil', 3187, 3424);
 const oreCount = (items: readonly { id: number; count: number }[], id: number) =>
     items.reduce((sum, item) => sum + (item.id === id ? item.count : 0), 0);
 
-export async function trainSmithingWithIron({ bot, sdk }: ScriptContext, ops: TrainingOps): Promise<void> {
+export async function trainSmithingWithIron(ctx: ScriptContext, ops: TrainingOps): Promise<void> {
+    const { bot, sdk } = ctx;
     const bank = bankLocations.falador;
     const inventory = (id: number) => oreCount(sdk.getInventory(), id);
     const banked = (id: number) => {
@@ -38,6 +40,25 @@ export async function trainSmithingWithIron({ bot, sdk }: ScriptContext, ops: Tr
         if (!skill) throw new Error('Smithing level is unavailable.');
         return skill;
     };
+
+    function bankSource(id: number, name: string) {
+        return {
+            id: 'bank',
+            unavailable: () => banked(id) > 0 ? undefined : `No banked ${name}`,
+            acquire: async (missing: number) => {
+                reportTaskActivity(`Withdrawing ${name} for Smithing training`);
+                const amount = Math.min(banked(id), missing);
+                if (amount > 0) await ops.withdraw(id, amount);
+            },
+        };
+    }
+
+    async function ensureBankedSupply(id: number, name: string, target = 1) {
+        const supply = await resolveItemSupply(ctx, {
+            itemId: id, name, target, count: () => inventory(id), sources: [bankSource(id, name)],
+        });
+        if (supply.shortage) throw new Error(`The bank cannot supply the required ${name} for Smithing training.`);
+    }
 
     async function smeltIron(needsMoreBars: () => boolean) {
         await ops.walk(furnace, 2);
@@ -68,8 +89,7 @@ export async function trainSmithingWithIron({ bot, sdk }: ScriptContext, ops: Tr
         if ((sdk.getSkill('Mining')?.level ?? 0) < 41 || banked(runePickaxe) === 0) {
             throw new Error('More iron ore is needed for Smithing 50. Mining it requires a banked rune pickaxe and Mining 41.');
         }
-        reportTaskActivity(`Withdrawing the rune pickaxe at ${bank.name}`);
-        await ops.withdraw(runePickaxe, 1);
+        await ensureBankedSupply(runePickaxe, 'Rune pickaxe');
         await ops.closeBank();
         await ops.walk(ironMine, 3);
         reportTaskActivity('Mining iron ore west of Falador');
@@ -87,9 +107,8 @@ export async function trainSmithingWithIron({ bot, sdk }: ScriptContext, ops: Tr
     }
 
     async function smithIron(destinationBank: NamedTile, anvil: NamedTile, amount: number) {
-        reportTaskActivity('Withdrawing a hammer and iron bars');
-        await ops.withdraw(hammer, 1);
-        await ops.withdraw(ironBar, amount);
+        await ensureBankedSupply(hammer, 'Hammer');
+        await ensureBankedSupply(ironBar, 'Iron bar', amount);
         await ops.closeBank();
         await ops.walk(anvil, 1);
         let misses = 0;
@@ -134,13 +153,22 @@ export async function trainSmithingWithIron({ bot, sdk }: ScriptContext, ops: Tr
         // losses, and stop feeding ore once the anvil can finish the goal.
         const oreNeeded = Math.max(5, Math.ceil((smithXpStillNeeded() - projectedXp) / (smeltXpPerBar * 3)) * 2);
         const storedOre = banked(ironOre);
-        if (storedOre) {
-            reportTaskActivity(`Withdrawing iron ore at ${bank.name}`);
-            await ops.withdraw(ironOre, Math.min(28, storedOre, oreNeeded));
-            await ops.closeBank();
-        } else {
-            await mineIron(Math.min(27, oreNeeded));
-        }
+        // A partial bank batch is enough for this furnace trip. Leave a slot
+        // for the rune pickaxe when the next batch must come from the mine.
+        const ore = await resolveItemSupply(ctx, {
+            name: 'Iron ore', itemId: ironOre,
+            target: storedOre ? Math.min(28, storedOre, oreNeeded) : Math.min(27, oreNeeded),
+            count: () => inventory(ironOre),
+            sources: [
+                bankSource(ironOre, 'Iron ore'),
+                {
+                    id: 'falador-west-iron',
+                    acquire: missing => mineIron(inventory(ironOre) + missing),
+                },
+            ],
+        });
+        if (ore.shortage) throw new Error('Could not verify an iron ore batch for Smithing training.');
+        if (sdk.getState()?.bank.isOpen) await ops.closeBank();
         const before = smithing().experience;
         await smeltIron(() => smithing().level < smithingGoal
             && (storedBars + inventory(ironBar)) * smeltXpPerBar * 2 < smithXpStillNeeded());

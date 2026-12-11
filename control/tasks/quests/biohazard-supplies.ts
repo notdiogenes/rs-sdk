@@ -1,6 +1,7 @@
 import { auditEvent } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { bankLocations } from '../../bank-locations';
+import { resolveItemSupply } from '../supply-sources';
 import { itemNamed, prepareQuestStep, questPhase, talk, walk, type QuestContext } from './shared';
 
 export const biohazardKit = { sword: 1279, priestTop: 426, priestBottom: 428, cake: 1891, cakes: 8 } as const;
@@ -59,7 +60,16 @@ export async function prepareBiohazardSupplies(ctx: QuestContext, fight = true) 
 
     async function fund(force = false) {
         if (!force && count(coinsId) >= 12) return;
-        await pickpocketCoins(coinTarget, { x: 3194, z: 3396, city: 'Varrock' }, 'coins-earned');
+        const acquire = () => pickpocketCoins(coinTarget, { x: 3194, z: 3396, city: 'Varrock' }, 'coins-earned');
+        // The bakery also needs the Thieving level, regardless of cash in hand.
+        if (count(coinsId) >= coinTarget && thieving() < 5) {
+            await acquire();
+            return;
+        }
+        await resolveItemSupply(ctx, {
+            name: 'Biohazard supply coins', itemId: coinsId, target: coinTarget, count: () => count(coinsId),
+            sources: [{ id: 'pickpocket-varrock-townspeople', acquire }],
+        });
     }
 
     async function pickpocketCoins(target: number, spot: { x: number; z: number; city: string },
@@ -162,12 +172,20 @@ export async function prepareBiohazardSupplies(ctx: QuestContext, fight = true) 
     }
 
     async function purchaseKit() {
-        while (fight && !hasWeapon()) {
-            player();
-            await fund();
-            await buy(swordShop, [[sword.id, 1]], 'item-purchased');
-            if (!hasWeapon()) await sdk.waitForTicks(25);
-        }
+        if (fight) await resolveItemSupply(ctx, {
+            name: 'Iron sword', itemId: sword.id, count: () => Number(hasWeapon()),
+            sources: [{
+                id: 'varrock-sword-shop',
+                acquire: async () => {
+                    while (!hasWeapon()) {
+                        player();
+                        await fund();
+                        await buy(swordShop, [[sword.id, 1]], 'item-purchased');
+                        if (!hasWeapon()) await sdk.waitForTicks(25);
+                    }
+                },
+            }],
+        });
         while (fight && !worn(sword.id)) {
             const weapon = sdk.getInventory().find(item => item.id === sword.id);
             requireState(weapon, 'The purchased iron sword disappeared before equipping.');
@@ -178,11 +196,14 @@ export async function prepareBiohazardSupplies(ctx: QuestContext, fight = true) 
         while (!hasRobes()) {
             player();
             await fund();
-            for (const shop of clothesShops) {
-                const missing = robes.filter(([id]) => !has(id));
-                if (!missing.length) break;
-                await buy(shop, missing, 'item-purchased');
-            }
+            await resolveItemSupply(ctx, {
+                name: 'Biohazard priest garments', target: robes.length,
+                count: () => robes.filter(([id]) => has(id)).length,
+                sources: clothesShops.map(shop => ({
+                    id: shop === clothesShops[0] ? 'thessalia-priest-garments' : 'varrock-fancy-dress-priest-garments',
+                    acquire: () => buy(shop, robes.filter(([id]) => !has(id)), 'item-purchased'),
+                })),
+            });
             if (!hasRobes()) await sdk.waitForTicks(25);
         }
     }
@@ -215,9 +236,15 @@ export async function prepareBiohazardSupplies(ctx: QuestContext, fight = true) 
         while (player().hp < recoveryTarget()) {
             if (await eatReserve()) continue;
             if (count(coinsId) < 12) {
-                await pickpocketCoins(30, { x: 2621, z: 3293, city: 'East Ardougne' }, 'recovery-coins-earned');
+                await resolveItemSupply(ctx, {
+                    name: 'Biohazard recovery coins', itemId: coinsId, target: 30, count: () => count(coinsId),
+                    sources: [{
+                        id: 'pickpocket-east-ardougne-townspeople',
+                        acquire: () => pickpocketCoins(30, { x: 2621, z: 3293, city: 'East Ardougne' }, 'recovery-coins-earned'),
+                    }],
+                });
             }
-            await buy(adventurer, [[meat, 2]], 'recovery-food-purchased');
+            await buyReserve(adventurer, meat, 'Cooked meat', 2);
             if (await eatReserve()) continue;
 
             // Restock and regeneration need a clear interface. Revisit the food source on the next pass.
@@ -229,14 +256,24 @@ export async function prepareBiohazardSupplies(ctx: QuestContext, fight = true) 
         }
     }
 
+    async function buyReserve(shop: Shop, id: number, name: string, target: number) {
+        await resolveItemSupply(ctx, {
+            name, itemId: id, target, count: () => count(id),
+            sources: [{
+                id: `recovery-shop-${shop.x}-${shop.z}`,
+                acquire: () => buy(shop, [[id, target]], 'recovery-food-purchased'),
+            }],
+        });
+    }
+
     async function acquireCakes() {
         if (thieving() < 5 || count(coinsId) < 12) await fund(thieving() < 5);
         // Buy healing independently of Ardougne stall and adventurer stock.
-        await buy(teaSeller, [[tea, 5]], 'recovery-food-purchased');
+        await buyReserve(teaSeller, tea, 'Cup of tea', 5);
         audit('travelling-to-bakery', { destination: 'East Ardougne' });
         // Stock a little healing before theft makes the baker refuse trade.
-        await buy(adventurer, [[meat, 2]], 'recovery-food-purchased');
-        await buy(baker, [[bread, 2]], 'recovery-food-purchased');
+        await buyReserve(adventurer, meat, 'Cooked meat', 2);
+        await buyReserve(baker, bread, 'Bread', 2);
         const stands = [
             { x: 2668, z: 3312, stallX: 2667, stallZ: 3310 },
             { x: 2666, z: 3310, stallX: 2667, stallZ: 3310 },
@@ -329,7 +366,10 @@ export async function prepareBiohazardSupplies(ctx: QuestContext, fight = true) 
     await purchaseKit();
     if (fight && count(cakesId) < cakeTarget) {
         questPhase('biohazard-prepare-food', 'Gathering food for Mourner headquarters');
-        await acquireCakes();
+        await resolveItemSupply(ctx, {
+            name: 'Biohazard cakes', itemId: cakesId, target: cakeTarget, count: () => count(cakesId),
+            sources: [{ id: 'ardougne-bakery-stalls', acquire: acquireCakes }],
+        });
     }
     requireState(hasRobes() && (!fight || (worn(sword.id) && count(cakesId) >= cakeTarget)),
         'Biohazard preparation did not provide the quest loadout.');

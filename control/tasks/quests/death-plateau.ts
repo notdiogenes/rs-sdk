@@ -1,5 +1,6 @@
 import { collectBakeryBread } from '../bread-thieving';
 import { enterGnomeStronghold, inGnomeStronghold, leaveGnomeStronghold } from '../gnome-stronghold';
+import { resolveItemSupply } from '../supply-sources';
 import { auditEvent } from '../../../sdk/audit-trace';
 import { crossAt, hasItem, inTenzingHut, leaveTenzingHut, openTenzingHut, position, reachDenulth, travel, type Tile } from './burthorpe-quest';
 import { deathPlateauProgress } from './death-plateau-progress';
@@ -262,22 +263,36 @@ async function prepareMapSupplies(ctx: QuestContext, stage: number) {
     const resumingTackle = carriedSlots <= 4 && [gerrantShop, guildShop, chickenFarm].some(tile => nearTile(ctx, tile));
     const readyForFood = missingTrout === 0 && (rawTrout > 0 || nearTile(ctx, bakerShop)) &&
         28 - carriedSlots >= missingBread + 4;
-    if (stage === 0 && hasCoreSupplies && (resumingTackle || readyForFood)) {
-        auditEvent('check', 'death-plateau-supply-resume', { rawTrout, missingTrout, missingBread, resumingTackle, readyForFood });
-    } else {
-        await prepareQuestStep(ctx, { bank: catherbyBank, keep: questItems, withdraw,
-            slots: Math.min(24, missingBread + missingTrout + 4 + Number(!hasItem(ctx, items.coins)) + Number(!hasItem(ctx, items.iron))) });
+    const resume = stage === 0 && hasCoreSupplies && (resumingTackle || readyForFood);
+    let prepared = false;
+    async function prepareLoadout() {
+        if (prepared) return;
+        if (resume) {
+            auditEvent('check', 'death-plateau-supply-resume', { rawTrout, missingTrout, missingBread, resumingTackle, readyForFood });
+        } else {
+            await prepareQuestStep(ctx, { bank: catherbyBank, keep: questItems, withdraw,
+                slots: Math.min(24, missingBread + missingTrout + 4 + Number(!hasItem(ctx, items.coins)) + Number(!hasItem(ctx, items.iron))) });
+        }
+        if (!hasItem(ctx, items.spikedBoots) && !hasItem(ctx, items.iron)) throw new Error('Dunstan needs an iron bar. Pack one or put one in the bank.');
+        prepared = true;
     }
-    if (!hasItem(ctx, items.spikedBoots) && !hasItem(ctx, items.iron)) throw new Error('Dunstan needs an iron bar. Pack one or put one in the bank.');
-    await makeTrout(ctx);
-    if (count(ctx, items.bread) < 10) {
-        questPhase('death-plateau-buy-bread', 'Buy bread from the Ardougne baker');
-        await buy(ctx, bakerShop, /^baker$/i, [{ id: items.bread, count: 10, max: 25, allowShort: questSkill(ctx, 'Thieving') >= 5 }]);
-        if (count(ctx, items.bread) < 10) {
+    const bank = { id: 'bank', acquire: prepareLoadout, unavailable: () => prepared ? 'Combined loadout already checked' : resume ? 'Resuming carried loadout' : undefined };
+    await resolveItemSupply(ctx, { name: 'Trout', itemId: items.trout, target: 10, count: () => count(ctx, items.trout), sources: [
+        bank, { id: 'fish-and-cook', acquire: async () => { await prepareLoadout(); await makeTrout(ctx); } },
+    ] });
+    const canStealBread = () => questSkill(ctx, 'Thieving') >= 5;
+    const bread = await resolveItemSupply(ctx, { name: 'Bread', itemId: items.bread, target: 10, count: () => count(ctx, items.bread), sources: [
+        bank, { id: 'baker', acquire: async () => {
+            await prepareLoadout();
+            questPhase('death-plateau-buy-bread', 'Buy bread from the Ardougne baker');
+            await buy(ctx, bakerShop, /^baker$/i, [{ id: items.bread, count: 10, max: 25, allowShort: canStealBread() }]);
+        } }, { id: 'bakery-stall', unavailable: () => canStealBread() ? undefined : 'Requires Thieving 5', acquire: async () => {
             questPhase('death-plateau-stall-bread', 'Collect the remaining bread from the Ardougne bakery stalls');
             await collectBakeryBread(ctx, 10);
-        }
-    }
+        } },
+    ] });
+    if (bread.shortage) throw new Error(`Still need ${bread.shortage} bread for Tenzing.`);
+    await prepareLoadout();
 }
 
 function onSecretPath(ctx: QuestContext) {

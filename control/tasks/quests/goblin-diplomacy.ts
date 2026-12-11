@@ -1,9 +1,12 @@
+import { countItems } from '../../../sdk/action-quantity';
 import { runScript } from '../../../sdk/runner';
+import { resolveItemSupply } from '../supply-sources';
 import { prepareQuestStep, equipQuestSword, groundItem, itemNamed, journalText, lootFromNpc, questLoc, questLog, questPhase, waitForQuestJournal, readQuest, talkAt, useTogether, walk } from './shared';
 
 const quest = 'Goblin Diplomacy';
 const journal = 7338;
 const armor = 'Goblin mail';
+const armorId = 288;
 const orange = 'Orange goblin mail';
 const blue = 'Blue goblin mail';
 
@@ -25,7 +28,7 @@ const result = await runScript(async ctx => {
         keep: /^(?:coins|bronze sword|adamant longsword|(?:orange |blue )?goblin mail|(?:red|yellow|blue|orange) dye|redberries|onion|woad leaf)$/i,
         withdraw: [
             ...(coins ? [{ name: 'Coins', count: coins }] : []),
-            ...(bankedMail ? [{ name: armor, count: bankedMail }] : []),
+            ...(bankedMail ? [{ id: armorId, name: armor, count: bankedMail }] : []),
         ],
     });
     const dye = async (color: string, input: string, amount: number, gather: () => Promise<void>, extraCoins = 0) => {
@@ -60,17 +63,38 @@ const result = await runScript(async ctx => {
             }
             if (requested === blue) await dye('Blue', 'Woad leaf', 2, () => talkAt(ctx, 3027, 3379, /^wyson the gardener$/i,
                 [/looking for woad leaves/i, /20 coins/i]), 20);
-            if (!count(armor)) {
+            const mailCount = () => countItems(sdk.getInventory(), armorId);
+            if (!mailCount()) {
                 questPhase('goblin-gather-armour', 'Collecting goblin mail');
-                await prepare(1, 0, requested === orange ? 3 : requested === blue ? 2 : 1);
-                if (!count(armor)) {
-                    await equipQuestSword(ctx);
-                    const novice = (sdk.getSkill('Attack')?.baseLevel ?? 1) < 10;
-                    const bronze = novice && !sdk.findEquipmentItem(/sword$/i) && sdk.findInventoryItem(/^bronze sword$/i);
-                    if (bronze) await bot.equipItem(bronze);
-                    if (novice) await lootFromNpc(ctx, itemNamed(armor), /^goblin$/i, 3246, 3245);
-                    else await lootFromNpc(ctx, itemNamed(armor), /^goblin$/i, 2958, 3507);
-                }
+                const novice = () => (sdk.getSkill('Attack')?.baseLevel ?? 1) < 10;
+                const supply = await resolveItemSupply(ctx, {
+                    itemId: armorId, name: armor, count: mailCount,
+                    sources: [
+                        {
+                            id: 'bank',
+                            acquire: () => prepare(1, 0, requested === orange ? 3 : requested === blue ? 2 : 1),
+                        },
+                        {
+                            id: 'novice-goblin-drop',
+                            unavailable: () => novice() ? undefined : 'Using the higher-level goblin route',
+                            acquire: async () => {
+                                await equipQuestSword(ctx);
+                                const bronze = !sdk.findEquipmentItem(/sword$/i) && sdk.findInventoryItem(/^bronze sword$/i);
+                                if (bronze) await bot.equipItem(bronze);
+                                await lootFromNpc(ctx, itemNamed(armor), /^goblin$/i, 3246, 3245, 1, { itemId: armorId });
+                            },
+                        },
+                        {
+                            id: 'goblin-village-drop',
+                            unavailable: () => novice() ? 'Using the novice goblin route' : undefined,
+                            acquire: async () => {
+                                await equipQuestSword(ctx);
+                                await lootFromNpc(ctx, itemNamed(armor), /^goblin$/i, 2958, 3507, 1, { itemId: armorId });
+                            },
+                        },
+                    ],
+                });
+                if (supply.shortage) throw new Error('Could not obtain goblin mail.');
             }
             if (requested !== armor) {
                 questPhase('goblin-dye-armour', requested === orange ? 'Dyeing goblin mail orange' : 'Dyeing goblin mail blue');

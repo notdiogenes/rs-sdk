@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { executionContext } from '../../../sdk/execution-context';
+import { ensureCoins } from '../coin-supply';
 import { buyTool } from '../tool-shop';
 import { TaskUpdateAccepted } from '../update-checkpoint';
 import { ensureQuestCoins, questCoinSourceIds } from './quest-world-supplies';
@@ -80,6 +81,26 @@ test('reprice a previously funded supply and withdraw the exact additional coin 
     expect(f.withdrawn).toEqual([995, 2]);
     expect(f.data.balance).toBe(5);
     expect(f.data.bank).toBe(6);
+});
+
+test('a shared coin request keeps the caller’s withdrawal, stock observation, and remaining-source order', async () => {
+    const f = fixture();
+    f.targets.push(npc(1));
+    const withdrawals: number[][] = [];
+    const observed: number[] = [];
+    await ensureCoins(f.ctx, 5, { slots: 2, observeBank: stock => observed.push(stock.length) }, [], {
+        ...except('bank', 'citizens'),
+        async withdrawCoins(target, slots, visit) {
+            withdrawals.push([target, slots]);
+            f.data.balance = 2;
+            visit.observeBank?.([]);
+        },
+    });
+    expect(withdrawals).toEqual([[5, 2]]);
+    expect(observed).toEqual([0]);
+    expect(f.pockets).toEqual([1]);
+    expect(f.data.balance).toBe(5);
+    expect(f.withdrawn).toEqual([]);
 });
 
 test('reopen the shop after a price rise, earn only the new deficit, then verify the intended purchase', async () => {

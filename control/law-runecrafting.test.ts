@@ -3,7 +3,8 @@ import type { ScriptContext } from '../sdk/runner';
 import type { BotWorldState, InventoryItem } from '../sdk/types';
 import { craftLawRunes } from './tasks/craft-law-runes';
 
-test.each([false, true])('banks crafted Law runes after both ferries (dialogue changed: %s)', async dialogueChanged => {
+test.each([[false, false], [true, false], [false, true]])(
+    'banks crafted Law runes after both ferries (dialogue changed: %s, banked talisman: %s)', async (dialogueChanged, bankedTalisman) => {
     const item = (id: number, name: string, slot = 0, count = 1) => ({ id, name, slot, count, optionsWithIndex: [] });
     const essence = item(1436, 'Rune essence');
     const talisman = item(1458, 'Law talisman', 27);
@@ -13,14 +14,15 @@ test.each([false, true])('banks crafted Law runes after both ferries (dialogue c
     const state = {
         inGame: true, player: { worldX: 3092, worldZ: 3243, level: 0, isDead: false },
         skills: [{ name: 'Runecraft', baseLevel: 54, experience: 150000 }],
-        inventory: [...Array.from({ length: 27 }, (_, slot) => ({ ...essence, slot })), talisman],
-        equipment: [sword, body], bank: { isOpen: false, items: [] },
+        inventory: [...Array.from({ length: 27 }, (_, slot) => ({ ...essence, slot })), ...(bankedTalisman ? [] : [talisman])],
+        equipment: [sword, body], bank: { isOpen: false, items: bankedTalisman ? [{ ...talisman }] : [] },
         nearbyNpcs: [{ name: 'Monk of Entrana' }],
         nearbyLocs: [{ id: 2413, x: 3048, z: 3232 }, { id: 2415, x: 2834, z: 3333 },
             { id: 2459, x: 2858, z: 3380 }, { id: 2485, x: 2463, z: 4831 }, { id: 2472, x: 2464, z: 4817 }],
     } as unknown as BotWorldState;
     const success = { success: true, message: '' };
     const actions: string[] = [];
+    const withdrawals: string[] = [];
     const move = (x: number, z: number, level = state.player!.level) => {
         Object.assign(state.player!, { worldX: x, worldZ: z, level });
         return success;
@@ -48,6 +50,7 @@ test.each([false, true])('banks crafted Law runes after both ferries (dialogue c
             },
             withdrawItem: async (target: InventoryItem, quantity: number, options: { asNote: boolean }) => {
                 expect(options.asNote).toBe(false);
+                withdrawals.push(target.name);
                 target.count -= quantity;
                 if (!target.count) state.bank.items = state.bank.items.filter(entry => entry !== target);
                 state.inventory.push(...Array.from({ length: quantity }, () => ({ ...target, count: 1 })));
@@ -108,6 +111,7 @@ test.each([false, true])('banks crafted Law runes after both ferries (dialogue c
     await craftLawRunes(ctx);
     expect(actions).toEqual(['bank Rune essence', 'bank Bronze sword', 'bank Iron platebody',
         'sail to Entrana', 'craft Law runes', 'sail to Port Sarim', 'bank Law rune']);
+    expect(withdrawals).toEqual(bankedTalisman ? ['Law talisman', 'Rune essence'] : ['Rune essence']);
     expect(state.bank.items.find(entry => entry.id === law.id)?.count).toBe(27);
     expect(state.bank.isOpen).toBe(false);
 });

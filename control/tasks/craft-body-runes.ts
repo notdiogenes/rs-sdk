@@ -2,6 +2,7 @@ import { auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
 import type { ScriptContext } from '../../sdk/runner';
 import type { BotWorldState, NearbyLoc } from '../../sdk/types';
 import { reportTaskActivity } from '../dashboard-task-activity';
+import { restockRunecraftSupply } from './runecrafting-supplies';
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
 const essenceId = 1436;
@@ -46,7 +47,8 @@ function inTemple(state: BotWorldState, rune: Rune) {
         && Math.floor(p.worldZ / 64) === rune.square.z;
 }
 
-export async function craftBodyRunes({ bot, sdk }: ScriptContext, checkpoint?: TaskCheckpoint) {
+export async function craftBodyRunes(ctx: ScriptContext, checkpoint?: TaskCheckpoint) {
+    const { bot, sdk } = ctx;
     reportTaskActivity('Preparing to craft runes');
     const current = () => {
         const state = sdk.getState();
@@ -118,12 +120,16 @@ export async function craftBodyRunes({ bot, sdk }: ScriptContext, checkpoint?: T
             if (!current().bank.isOpen) throw new Error('Bank access was not verified.');
             const supplies = current();
             const hasEssence = count(supplies.inventory, essenceId) > 0 || count(supplies.bank.items, essenceId) > 0;
-            if (hasEssence && !count(supplies.inventory, rune.talisman)) {
-                const talisman = supplies.bank.items.find(item => item.id === rune.talisman);
-                if (!talisman) throw new Error(`No ${rune.name} talisman in the backpack or bank.`);
-                reportTaskActivity(`Withdrawing the ${rune.name} talisman`);
-                await act('withdraw-runecraft-talisman', `Withdraw a ${rune.name} talisman`, { id: rune.talisman },
-                    () => bot.withdrawItem(talisman, 1, { asNote: false }));
+            if (hasEssence) {
+                const talisman = await restockRunecraftSupply(ctx, {
+                    id: rune.talisman, name: `${rune.name} talisman`, target: 1, state: current,
+                    withdraw: (item, amount) => {
+                        reportTaskActivity(`Withdrawing the ${rune.name} talisman`);
+                        return act('withdraw-runecraft-talisman', `Withdraw a ${rune.name} talisman`, { id: rune.talisman },
+                            () => bot.withdrawItem(item, amount, { asNote: false }));
+                    },
+                });
+                if (talisman.shortage) throw new Error(`No usable ${rune.name} talisman in the backpack or bank.`);
             }
             for (const product of [air, body]) {
                 const runes = current().inventory.find(item => item.id === product.rune);
@@ -148,17 +154,16 @@ export async function craftBodyRunes({ bot, sdk }: ScriptContext, checkpoint?: T
                 await act('deposit-surplus-essence', 'Save essence beyond the Air rune bootstrap', { amount: carried - needed },
                     () => bot.depositItem(essence, carried - needed));
             }
-            const state = current();
-            const stock = state.bank.items.find(item => item.id === essenceId);
-            const held = count(state.inventory, essenceId);
-            const amount = Math.min(backpackSize - state.inventory.length, needed - held, stock?.count ?? 0);
-            if (amount > 0 && stock) {
-                reportTaskActivity(`Withdrawing rune essence for ${rune.name} runes`);
-                await act('withdraw-rune-essence', 'Withdraw rune essence', { amount, stock: stock.count },
-                    () => bot.withdrawItem(stock, amount, { asNote: false }));
-            }
-            if (!count(current().inventory, essenceId)) {
-                if (stock?.count) throw new Error('The backpack has no space for unnoted rune essence.');
+            const essence = await restockRunecraftSupply(ctx, {
+                id: essenceId, name: 'Rune essence', target: needed, state: current,
+                withdraw: (stock, amount) => {
+                    reportTaskActivity(`Withdrawing rune essence for ${rune.name} runes`);
+                    return act('withdraw-rune-essence', 'Withdraw rune essence', { amount, stock: stock.count },
+                        () => bot.withdrawItem(stock, amount, { asNote: false }));
+                },
+            });
+            if (!essence.count) {
+                if (count(current().bank.items, essenceId)) throw new Error('The backpack has no space for unnoted rune essence.');
                 reportTaskActivity('Finishing the runecrafting trip at the bank');
                 auditEvent('milestone', 'runecraft-essence-exhausted', { essence: 0, bankEssence: 0 });
                 await closeBank();

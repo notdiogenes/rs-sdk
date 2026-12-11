@@ -1,5 +1,6 @@
 import { runScript } from '../../../sdk/runner';
 import { reportTaskActivity } from '../../dashboard-task-activity';
+import { resolveItemSupply } from '../supply-sources';
 import { questFood } from './quest-combat';
 import { prepareQuestStep, changeFloor, equipQuestSword, itemNamed, journalText, lootFromNpc, questLoc, questLog, questPhase, waitForQuestJournal, readQuest, talkAt, walk } from './shared';
 
@@ -71,12 +72,22 @@ const result = await runScript(async ctx => {
             questPhase('druidic-gather-meats', 'Gathering raw meat for Sanfew');
             await prepareQuestStep(ctx, {
                 slots: missing.length, keep,
-                bank: [2946, 3369],
+                bank: [2946, 3369], withdraw: missing.map(([name]) => ({ name, count: 1 })),
             });
-            await equipQuestSword(ctx);
-            for (const [raw, , target, x, z] of missing) {
-                reportTaskActivity(`Gathering ${raw.toLowerCase()} for Sanfew`);
-                await lootFromNpc(ctx, itemNamed(raw), target, x, z);
+            let equipped = false;
+            for (const [raw, charged, target, x, z] of missing) {
+                const supply = await resolveItemSupply(ctx, {
+                    name: raw, count: () => Number(has(raw) || has(charged)),
+                    sources: [{ id: 'npc-drop', async acquire() {
+                        if (!equipped) {
+                            await equipQuestSword(ctx);
+                            equipped = true;
+                        }
+                        reportTaskActivity(`Gathering ${raw.toLowerCase()} for Sanfew`);
+                        await lootFromNpc(ctx, itemNamed(raw), target, x, z);
+                    } }],
+                });
+                if (supply.shortage) throw new Error(`Could not gather ${raw.toLowerCase()} for Sanfew`);
             }
         }
         questPhase('druidic-enchant-meats', 'Enchanting meat at the Cauldron of Thunder');

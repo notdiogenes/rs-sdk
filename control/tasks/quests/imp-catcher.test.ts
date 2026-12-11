@@ -17,7 +17,7 @@ function huntFixture({ defeatCount = 1, defeatDelay = 0, idleDelay = 7 * 400, di
         tick: 1, player: { lifeId: 1, hp: 20, maxHp: 20, isDead: false, combat: { inCombat: false } },
         nearbyNpcs: findImps ? [] : [unreachable, available], combatEvents: [],
     } as unknown as BotWorldState;
-    const inventory = [1470, 1472, 1476].map(id => ({ id }));
+    const inventory: { id: number; name?: string; count?: number }[] = [1470, 1472, 1476].map(id => ({ id }));
     const listeners = new Set<(updated: BotWorldState) => void>();
     const attacks: number[] = [];
     const visits: Tile[] = [];
@@ -78,6 +78,44 @@ test('skips the unreachable imp and gathers the missing bead from another target
     try {
         await collectBeads(run.ctx);
         expect(run.attacks).toEqual([1, 2]);
+    } finally {
+        run.close();
+    }
+});
+
+test.each([['from the bank', true], ['from Bob after an empty bank visit', false]] as const)('equips a bronze axe %s', async (_source, banked) => {
+    const run = huntFixture();
+    const { sdk, bot } = run.ctx;
+    const axe = { id: 1351, name: 'Bronze axe', count: 1 };
+    const stock = { ...axe, buyPrice: 16 };
+    const openShops: string[] = [];
+    const equipped: number[] = [];
+    const current = sdk.getState()!;
+    const shop = { isOpen: false, shopItems: [stock] };
+    let bankOpen = false;
+    const coins = { id: 995, name: 'Coins', count: 16 };
+    run.inventory.push(coins);
+    Object.assign(current, { inGame: true, inventory: run.inventory, shop });
+    Object.assign(sdk, {
+        findEquipmentItem: () => undefined,
+        findInventoryItem: (pattern: RegExp) => current.inventory.find(item => pattern.test(item.name ?? '')),
+        getSkill: () => ({ baseLevel: 1 }), getStateAge: () => 0, isBankOpen: () => bankOpen,
+        getBankItems: () => banked ? [axe] : [],
+    });
+    Object.assign(bot, {
+        openBank: async () => { bankOpen = true; return { success: true }; },
+        closeBank: async () => { bankOpen = false; return { success: true }; },
+        withdrawItem: async () => { run.inventory.push(axe); return { success: true }; },
+        openShop: async (npc: RegExp) => { openShops.push(npc.source); shop.isOpen = true; return { success: true }; },
+        closeShop: async () => { shop.isOpen = false; return { success: true }; },
+        buyFromShop: async () => { run.inventory.push(axe); coins.count -= stock.buyPrice; return { success: true, message: 'Bought Bronze axe' }; },
+        equipItem: async (item: typeof axe) => { equipped.push(item.id); return { success: true }; },
+    });
+    try {
+        await collectBeads(run.ctx);
+        expect(equipped).toEqual([axe.id]);
+        expect(openShops).toEqual(banked ? [] : ['^bob$']);
+        expect(run.inventory.map(item => item.id)).toContain(1474);
     } finally {
         run.close();
     }

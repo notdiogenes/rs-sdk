@@ -2,6 +2,9 @@ import { auditEvent, auditOperation } from '../../../sdk/audit-trace';
 import { reportTaskActivity } from '../../dashboard-task-activity';
 import { runScript } from '../../../sdk/runner';
 import { Spells } from '../../../sdk/spells';
+import { gatherOre } from '../gather-ore';
+import { buyShopSupply } from '../shop-supply';
+import { ensureMiningPickaxe, resolveItemSupply } from '../supply-requirements';
 import { returnToOziach } from './dragon-slayer-return';
 import { makeShipNails } from './dragon-slayer-smithing';
 import { ensureWormbrainMap } from './dragon-slayer-wormbrain';
@@ -489,45 +492,39 @@ async function makeUnfiredBowl(ctx: QuestContext) {
     const { sdk, bot } = ctx;
     if (has(ctx, 1791)) return;
     if (questSkill(ctx, 'Crafting') < 8) throw new Error('An unfired bowl or level 8 Crafting is needed for the map room');
-    if (!has(ctx, 1761) && !has(ctx, 434)) {
-        if (!sdk.findInventoryItem(/pickaxe$/i) && !sdk.findEquipmentItem(/pickaxe$/i)) {
-            await walk(ctx, 3231, 3203);
-            await buyQuestSupply(ctx, /^bob$/i, 'Bronze pickaxe', 12);
-        }
-        reportTaskActivity("Mining clay in Rimmington for the Oracle's bowl");
-        const clayRocks = [{ id: 2108, x: 2986, z: 3239 }, { id: 2109, x: 2987, z: 3240 }];
-        for (const target of [...clayRocks, ...clayRocks]) {
-            await walk(ctx, target.x, target.z - 1, 0);
-            const rock = (await sdk.scanNearbyLocs(4)).find(loc =>
-                loc.id === target.id && loc.x === target.x && loc.z === target.z && loc.reachable !== false);
-            if (!rock) {
-                auditEvent('check', 'dragon-slayer-mine-clay', { ...target, outcome: 'rock-unavailable' });
-                continue;
-            }
-            await auditOperation('dragon-slayer-mine-clay', 'Mine clay to make the Oracle’s unfired bowl',
-                target, () => sdk.getState(), async () => {
-                    const mined = await bot.mineRock(rock, { timeout: 12000 });
-                    if (!has(ctx, 434)) await sdk.waitForTicks(3);
-                    return mined;
-                }, mined => ({ outcome: has(ctx, 434) ? 'complete' : 'failed', message: mined.message, xp: mined.xpGained }));
-            if (has(ctx, 434)) break;
-        }
-        if (!has(ctx, 434)) throw new Error('No clay was obtained from either Rimmington rock after a retry');
-    }
-    if (!has(ctx, 1761)) {
-        if (!has(ctx, 1929)) {
-            if (!has(ctx, 1925)) {
-                await walk(ctx, 2947, 3217);
-                const seller = sdk.findNearbyNpc(/^shop keeper$/i) ?? sdk.findNearbyNpc(/^shop assistant$/i);
-                if (!seller) throw new Error('A bucket is required to soften the clay');
-                await buyQuestSupply(ctx, /^shop (?:keeper|assistant)$/i, 'Bucket', 5);
-            }
-            await activate(ctx, [884], 2956, 3212, 'Fill a bucket at the Rimmington well', { item: 1925 });
-            await sdk.waitForCondition(() => has(ctx, 1929), 8000);
-        }
-        await useTogether(ctx, /^bucket of water$/i, /^clay$/i);
-        await sdk.waitForCondition(() => has(ctx, 1761), 5000);
-    }
+    const clay = await resolveItemSupply(ctx, {
+        name: 'Soft clay', itemId: 1761, count: () => held(ctx, 1761),
+        sources: [
+            { id: 'bank', acquire: () => prepareQuestStep(ctx, { bank: mapSupplyBank(ctx),
+                withdraw: [{ name: 'Soft clay', count: 1 }] }) },
+            { id: 'hydrate-clay', async acquire() {
+                const raw = await resolveItemSupply(ctx, {
+                    name: 'Clay', itemId: 434, count: () => held(ctx, 434),
+                    sources: [
+                        { id: 'bank', acquire: () => prepareQuestStep(ctx, { bank: mapSupplyBank(ctx),
+                            withdraw: [{ name: 'Clay', count: 1 }] }) },
+                        { id: 'mine-clay', async acquire() {
+                            await ensureMiningPickaxe(ctx);
+                            reportTaskActivity("Mining clay in Rimmington for the Oracle's bowl");
+                            await gatherOre(ctx, 'clay');
+                        } },
+                    ],
+                });
+                if (raw.shortage) throw new Error('No clay was obtained for the Oracle’s bowl');
+                if (!has(ctx, 1929)) {
+                    if (!has(ctx, 1925)) {
+                        await buyShopSupply(ctx, { id: 'rimmington-general-store', npc: /^shop (?:keeper|assistant)$/i,
+                            tile: [2947, 3217], itemId: 1925 }, () => Number(!has(ctx, 1925)), { maxUnitPrice: 5 });
+                    }
+                    await activate(ctx, [884], 2956, 3212, 'Fill a bucket at the Rimmington well', { item: 1925 });
+                    await sdk.waitForCondition(() => has(ctx, 1929), 8000);
+                }
+                await useTogether(ctx, /^bucket of water$/i, /^clay$/i);
+                await sdk.waitForCondition(() => has(ctx, 1761), 5000);
+            } },
+        ],
+    });
+    if (clay.shortage) throw new Error('Could not prepare soft clay for the Oracle’s bowl');
     const bowlComponent = 8897; // skill_multi3:make1_c in interface.pack
     const bowlName = /\bbowl\b/i;
     const bowlOption = (option: { componentId?: number; text: string }) =>
@@ -607,13 +604,17 @@ async function oracleMap(ctx: QuestContext) {
 async function collectShipPlanks(ctx: QuestContext) {
     // Keep each walking leg below the long route timeout for the Outpost trip.
     const westbound = [[2846, 3453], [2690, 3423], [2578, 3414]] as const;
-    if (held(ctx, 960) < 3) {
-        questPhase('dragon-slayer-collect-ship-planks', 'Collecting planks to repair the Lady Lumbridge');
-        for (const [x, z] of westbound) {
-            if (position(ctx).worldX > x + 4) await walk(ctx, x, z, 4);
-        }
-        await groundItem(ctx, /^plank$/i, 2553, 3575, 3);
-    }
+    const planks = await resolveItemSupply(ctx, {
+        name: 'Plank', itemId: 960, target: 3, count: () => held(ctx, 960),
+        sources: [{ id: 'barbarian-outpost', async acquire() {
+            questPhase('dragon-slayer-collect-ship-planks', 'Collecting planks to repair the Lady Lumbridge');
+            for (const [x, z] of westbound) {
+                if (position(ctx).worldX > x + 4) await walk(ctx, x, z, 4);
+            }
+            await groundItem(ctx, /^plank$/i, 2553, 3575, 3);
+        } }],
+    });
+    if (planks.shortage) throw new Error('Could not collect three planks for the Lady Lumbridge');
     if (position(ctx).worldX < 2846) {
         for (const [x, z] of [...westbound].reverse()) {
             if (position(ctx).worldX < x - 4) await walk(ctx, x, z, 4);
@@ -635,8 +636,8 @@ async function shipMaterials(ctx: QuestContext, bought: boolean) {
             { name: 'Steel bar', count: Math.ceil(missingNails / 2) },
         ] });
         if (!has(ctx, 2347)) {
-            await walk(ctx, 2947, 3217);
-            await buyQuestSupply(ctx, /^shop (?:keeper|assistant)$/i, 'Hammer', 5);
+            await buyShopSupply(ctx, { id: 'rimmington-general-store', npc: /^shop (?:keeper|assistant)$/i,
+                tile: [2947, 3217], itemId: 2347 }, () => Number(!has(ctx, 2347)), { maxUnitPrice: 5 });
         }
         if (held(ctx, 1539) < 12) await makeShipNails(ctx);
     }

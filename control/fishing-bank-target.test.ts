@@ -146,6 +146,35 @@ test.each([false, true])('Fishing Guild entry rescans the entrance and crosses (
     expect(f.stored(raw)).toBe(1);
 });
 
+test('a missing banked harpoon uses the Guild spawn after closing the bank', async () => {
+    const f = fixture('guild', []);
+    let scans = 0;
+    let pickups = 0;
+    const spawn = { ...item(harpoon), x: 2605, z: 3396 };
+    Object.assign(f.ctx.sdk, {
+        scanGroundItems: async () => {
+            expect(f.state.bank.isOpen).toBe(false);
+            expect(f.state.player).toMatchObject({ worldX: 2606, worldZ: 3396 });
+            return ++scans === 1 ? [] : [spawn];
+        },
+        waitForTicks: async () => f.state,
+    });
+    Object.assign(f.ctx.bot, {
+        pickupItem: async (found: typeof spawn) => {
+            expect(found).toBe(spawn);
+            pickups++;
+            f.state.inventory.push(item(harpoon));
+            return { success: true, message: 'Observed' };
+        },
+    });
+
+    await fishSharks(f.ctx, false, undefined, 'guild', 1);
+
+    expect(scans).toBe(2);
+    expect(pickups).toBe(1);
+    expect(f.stored(raw)).toBe(1);
+});
+
 test('fishing keeps recasting at the nearest spot and banks a catch after seven misses', async () => {
     const f = fixture('catherby', [item(harpoon)]);
     f.state.nearbyNpcs.unshift({ ...f.state.nearbyNpcs[0]!, index: 2, distance: 2 });

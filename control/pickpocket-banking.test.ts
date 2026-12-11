@@ -111,6 +111,13 @@ test('a shark-stock step restocks only cooked sharks', async () => {
     expect(a.withdrawn).toEqual([{ id: 385, amount: 8, asNote: false }]);
 });
 
+test('pickpocket restocking fills the remaining food reserve from the next banked meal', async () => {
+    const a = account('Ardougne', [], [item(385, 'Shark', 2), item(386, 'Shark', 100, 1), item(2309, 'Bread', 10, 2)]);
+    await expect(adventure(a.ctx).pickpocket('heroes', true)).rejects.toThrow(finished);
+    expect(a.withdrawn).toEqual([{ id: 385, amount: 2, asNote: false }, { id: 2309, amount: 6, asNote: false }]);
+    expect(a.state.bank.isOpen).toBe(false);
+});
+
 test('a failed bank check waits for the next retry instead of completing the shark-stock step', async () => {
     const a = account('Ardougne', []);
     spyOn(a.ctx.bot, 'openBank').mockResolvedValueOnce({ success: false, message: 'Could not reach bank' });

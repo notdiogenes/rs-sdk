@@ -5,6 +5,7 @@ import { reportTaskActivity } from '../dashboard-task-activity';
 import { reportBankStockTarget } from './bank-stock';
 import { bankLocations, type Tile } from '../bank-locations';
 import { inGnomeStronghold, leaveGnomeStronghold } from './gnome-stronghold';
+import { resolveItemSupply } from './supply-sources';
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
 const catherbyBank = { name: 'Catherby Bank', x: 2809, z: 3441 };
@@ -280,39 +281,75 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
         }
     }
 
+    async function pickUpGuildTool(tool: Stage['tool'], spawn: Tile & { approachX?: number }) {
+        await walk({ name: `the ${tool.name} spawn`, x: spawn.approachX ?? spawn.x, z: spawn.z }, 0,
+            `Reach the Fishing Guild ${tool.name} spawn`);
+        reportTaskActivity(`Looking for a ${tool.name} inside the Fishing Guild`);
+        for (let attempt = 0; attempt < 3 && !quantity(current(), tool.id); attempt++) {
+            const item = (await sdk.scanGroundItems(3)).find(item => item.id === tool.id && item.x === spawn.x && item.z === spawn.z);
+            if (item) {
+                reportTaskActivity(`Picking up a ${tool.name} inside the Fishing Guild`);
+                await bot.pickupItem(item);
+            }
+            if (!quantity(current(), tool.id)) await sdk.waitForTicks(3);
+        }
+    }
+
     async function prepareTool(tool: Stage['tool']) {
-        const stored = current().bank.items.find(item => item.id === tool.id);
-        if (!quantity(current(), tool.id) && stored) {
-            reportTaskActivity(`Withdrawing a ${tool.name} at ${site.bank.name}`);
-            await requireAction(`Withdraw a ${tool.name}`, bot.withdrawItem(stored, 1));
-        }
-        await requireAction('Close the bank', bot.closeBank());
-        if (!quantity(current(), tool.id) && area === 'guild') {
-            const spawn = guildToolSpawns[tool.id];
-            if (!spawn) throw new Error(`No Fishing Guild spawn for a ${tool.name}.`);
-            await walk({ name: `the ${tool.name} spawn`, x: spawn.approachX ?? spawn.x, z: spawn.z }, 0,
-                `Reach the Fishing Guild ${tool.name} spawn`);
-            reportTaskActivity(`Looking for a ${tool.name} inside the Fishing Guild`);
-            for (let attempt = 0; attempt < 3 && !quantity(current(), tool.id); attempt++) {
-                const item = (await sdk.scanGroundItems(3)).find(item => item.id === tool.id && item.x === spawn.x && item.z === spawn.z);
-                if (item) {
-                    reportTaskActivity(`Picking up a ${tool.name} inside the Fishing Guild`);
-                    await bot.pickupItem(item);
-                }
-                if (!quantity(current(), tool.id)) await sdk.waitForTicks(3);
+        const spawn = guildToolSpawns[tool.id];
+        const stored = () => current().bank.items.find(item => item.id === tool.id && item.count > 0);
+        const closeBank = async () => {
+            if (current().bank.isOpen) await requireAction('Close the bank', bot.closeBank());
+        };
+        const result = await resolveItemSupply(ctx, {
+            itemId: tool.id, name: tool.name,
+            count: () => quantity(current(), tool.id),
+            sources: [
+                {
+                    id: 'bank',
+                    unavailable: () => stored() ? undefined : `No banked ${tool.name}`,
+                    acquire: async () => {
+                        const item = stored();
+                        if (!item) return;
+                        reportTaskActivity(`Withdrawing a ${tool.name} at ${site.bank.name}`);
+                        await requireAction(`Withdraw a ${tool.name}`, bot.withdrawItem(item, 1));
+                    },
+                },
+                {
+                    id: 'fishing-guild-spawn',
+                    unavailable: () => area !== 'guild' ? 'Using the Catherby fishing route'
+                        : spawn ? undefined : `No Fishing Guild spawn for a ${tool.name}`,
+                    acquire: async () => {
+                        if (!spawn) return;
+                        await closeBank();
+                        await pickUpGuildTool(tool, spawn);
+                    },
+                },
+                {
+                    id: 'harrys-fishing-shop',
+                    unavailable: () => area === 'guild' ? 'Using the Fishing Guild route' : undefined,
+                    acquire: async () => {
+                        await closeBank();
+                        try {
+                            await buyTool(tool);
+                        } finally {
+                            if (quantity(current(), coins)) {
+                                await openBank(catherbyBank);
+                                await bankBackpack(catherbyBank, 'Returning leftover supply coins', tool.id);
+                                await closeBank();
+                            }
+                        }
+                    },
+                },
+            ],
+        });
+        await closeBank();
+        if (result.shortage) {
+            if (area === 'guild' && !spawn) {
+                throw new Error(`No Fishing Guild spawn for a ${tool.name}.`);
             }
-        } else if (!quantity(current(), tool.id)) {
-            try {
-                await buyTool(tool);
-            } finally {
-                if (quantity(current(), coins)) {
-                    await openBank(catherbyBank);
-                    await bankBackpack(catherbyBank, 'Returning leftover supply coins', tool.id);
-                    await requireAction('Close the bank', bot.closeBank());
-                }
-            }
+            throw new Error(`A ${tool.name} is required.`);
         }
-        if (!quantity(current(), tool.id)) throw new Error(`A ${tool.name} is required.`);
     }
 
     async function cookBackpack() {

@@ -9,7 +9,8 @@ import { collectBronzeBar, collectSoftClay } from './prince-ali-ore';
 import { collectPrinceSupply } from './prince-ali-supplies';
 import { ensureQuestCoins } from './quest-world-supplies';
 import { runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
-import { collectWool, spinWool } from './wool';
+import { artisanShearsSources } from '../artisan-tools';
+import { ensureWoolBalls } from './wool';
 
 // Disguise, key and jail sequence adapted from the Stun Toolkit's q-prince-ali-rescue.ts.
 const supplies = {
@@ -163,26 +164,9 @@ await runToolkitQuest('Prince Ali Rescue', princeAliJournal, async ctx => {
         if (!got(blondWig.id)) {
             await prepareQuestStep(ctx, { ...bank, withdraw: [wig, supplies.dye] });
             if (!got(wig.id)) {
-                const balls = () => sdk.countInventoryItems(/^ball of wool$/i);
-                const raw = () => sdk.countInventoryItems(/^wool$/i);
-                const shears = /^shears$/i;
-                const count = supplies.wool.count;
-                await prepareQuestStep(ctx, { ...bank, slots: Math.max(0, count - balls()), withdraw: [supplies.wool] });
-                if (balls() + raw() < count) {
-                    questPhase('prince-ali-shear-wool', 'Gathering wool for Ned’s wig');
-                    await prepareQuestStep(ctx, {
-                        ...bank, slots: count - balls() - raw() + Number(!sdk.findInventoryItem(shears)),
-                        withdraw: [{ name: 'Wool', count: count - balls() }, { name: 'Shears', count: 1 }],
-                    });
-                    if (balls() + raw() < count) {
-                        if (!sdk.findInventoryItem(shears)) await groundItem(ctx, shears, 3152, 3306);
-                        await collectWool(ctx, count);
-                    }
-                }
-                if (balls() < count) {
-                    questPhase('prince-ali-spin-wool', 'Spinning wool for Ned’s wig');
-                    await spinWool(ctx, count);
-                }
+                questPhase('prince-ali-shear-wool', 'Gathering wool for Ned’s wig');
+                const { ground } = artisanShearsSources(ctx, { maxPrice: 6 });
+                await ensureWoolBalls(ctx, supplies.wool.count, bank, [ground]);
                 questPhase('prince-ali-make-wig', 'Bringing three balls of wool to Ned');
                 // The spinning wheel is upstairs. Route to ground level and through Ned’s door.
                 await travel(ctx, 3101, 3258, 0);

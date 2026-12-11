@@ -7,6 +7,8 @@ import { craftingMethods, type CraftingMethod } from '../../crafting-selection';
 import { fletchingBankItem, fletchingChoices, fletchingOutputIds, fletchingProductName, fletchingStringingRecipe, minimumFletchingLevel,
     type FletchingSelection } from '../../fletching-selection';
 import { artisanBankGoal, backpackSpace, depositArtisanSurplus, hasArtisanSurplus, withArtisanBank, withdrawArtisanStock } from '../artisan-bank';
+import { artisanShearsSources } from '../artisan-tools';
+import { resolveItemSupply } from '../supply-sources';
 import {
     axeEquipped, axes, carriedAxe, openWoodcuttingBank, trainWoodcuttingAtGroves, woodcuttingLoadout,
     workAtWoodcuttingGroves, type WoodcuttingBankCheck, type WoodcuttingGrove,
@@ -103,9 +105,13 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         questPhase(phase, bounded ? { target } : {}, bounded ? `Train ${skill} to ${target}` : `Train ${skill}`);
     }
 
-    async function buyTool(item: Item, tile: Tile, npc: RegExp, coins: number) {
+    async function prepareToolPurchase(coins: number) {
         await ensureQuestCoins(ctx, coins, { ...bankOptions, bank: 'nearest' });
         await prepareQuestStep(ctx, { ...bankOptions, bank: 'nearest', slots: 1 });
+    }
+
+    async function buyTool(item: Item, tile: Tile, npc: RegExp, coins: number) {
+        await prepareToolPurchase(coins);
         await travel(ctx, ...tile, 2);
         await buyQuestSupply(ctx, npc, item.name, coins);
         if (!count(item.id)) throw new Error(`Could not obtain ${item.name} for training.`);
@@ -121,12 +127,17 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         }
     }
 
-    async function ensureAxe() {
-        if (hasAxe()) return;
-        await prepareQuestStep(ctx, {
-            ...bankOptions, bank: 'nearest', withdrawAny: true, withdraw: axes.map(axe => withdraw(axe)),
+    async function ensureAxe(bankChecked = false) {
+        const result = await resolveItemSupply(ctx, {
+            name: 'Woodcutting axe', count: () => Number(hasAxe()), checkpoint, sources: [{
+                id: 'bank',
+                unavailable: () => bankChecked ? 'Woodcutting bank check complete' : undefined,
+                acquire: () => prepareQuestStep(ctx, {
+                    ...bankOptions, bank: 'nearest', withdrawAny: true, withdraw: axes.map(axe => withdraw(axe)),
+                }),
+            }, { id: 'bob', acquire: buyAxe }],
         });
-        if (!hasAxe()) await buyAxe();
+        if (result.shortage) throw new Error('Could not obtain a Woodcutting axe.');
     }
 
     async function chop(tree: Tree, until: () => boolean, site: Tile = tree.site, mixed = false) {
@@ -200,8 +211,8 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         });
         if (targetMet) return;
         try {
-            if (!hasAxe()) await buyAxe();
-            if (needsKnife()) await pickUpKnife();
+            if (!hasAxe()) await ensureAxe(true);
+            if (needsKnife()) await ensureKnife(true);
         } catch (error) {
             throwIfExecutionAborted();
             throw new Error(`Woodcutting preparation: ${String(error)}`, { cause: error });
@@ -245,13 +256,21 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         await groundItem(ctx, /^knife$/i, ...site);
     }
 
-    async function ensureKnife() {
-        if (count(knife.id)) return;
-        await prepareQuestStep(ctx, { ...bankOptions, bank: 'nearest', withdraw: [withdraw(knife)] });
-        if (!count(knife.id)) {
-            await prepareQuestStep(ctx, { ...bankOptions, bank: 'nearest', slots: 1 });
-            await pickUpKnife();
-        }
+    async function ensureKnife(bankChecked = false) {
+        const result = await resolveItemSupply(ctx, {
+            name: knife.name, itemId: knife.id, count: () => count(knife.id), checkpoint, sources: [{
+                id: 'bank',
+                unavailable: () => bankChecked ? 'Artisan bank check complete' : undefined,
+                acquire: () => prepareQuestStep(ctx, { ...bankOptions, bank: 'nearest', withdraw: [withdraw(knife)] }),
+            }, {
+                id: atDraynor ? 'lumbridge-knife' : 'temple-knife',
+                acquire: async () => {
+                    if (!bankChecked) await prepareQuestStep(ctx, { ...bankOptions, bank: 'nearest', slots: 1 });
+                    await pickUpKnife();
+                },
+            }],
+        });
+        if (result.shortage) throw new Error('Could not obtain a Knife for training.');
     }
 
     async function openFletchingBank(grove?: WoodcuttingGrove) {
@@ -327,7 +346,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         }
         if (!count(knife.id)) {
             try {
-                await pickUpKnife();
+                await ensureKnife(true);
             } catch (error) {
                 throwIfExecutionAborted();
                 throw new Error(`Fletching preparation: ${String(error)}`, { cause: error });
@@ -361,33 +380,43 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
                     if (!dropped.success) throw new Error(dropped.message);
                 }
             }
-            if (bankHasLogs || choices.some(({ log }) => !checkedLogIds.has(log)) || bankProducts && outputs().size ||
-                !free() && hasArtisanSurplus(ctx, loadout(choices))) {
-                questPhase('fletching-bank', { mode: selection.mode }, 'Bank products or withdraw logs for Fletching');
-                await bankForFletching(choices, 'Fletching restock');
-                if (stock?.met()) break;
-                if (choices.some(({ log }) => count(log))) continue;
-            }
-
-            const harvest = choices.find(({ tree }) => canGather(tree));
-            if (!harvest) {
-                const tree = woodcuttingTrees[choices[0]!.tree];
-                throw new Error(`Fletching restock: No eligible logs in the bank. Cutting ${tree.label.toLowerCase()} trees requires Woodcutting ${tree.level}.`);
-            }
-            if (!hasAxe()) {
-                try {
-                    await buyAxe();
-                } catch (error) {
-                    throwIfExecutionAborted();
-                    throw new Error(`Fletching harvest: ${String(error)}`, { cause: error });
-                }
-                if (hasArtisanSurplus(ctx, loadout(choices))) await bankForFletching(choices, 'Fletching harvest preparation');
-                if (stock?.met()) break;
-                if (choices.some(({ log }) => count(log))) continue;
-            }
-            if (!free()) throw new Error('Fletching harvest: Need a free backpack slot for harvested logs.');
-            grove = await workAtWoodcuttingGroves(ctx, harvest.tree, selection.mode, () => free() === 0 || stock?.readyToBank() === true, checkpoint, {
-                tickManipulation: selection.tickManipulation ? { logId: harvest.log, product: harvest.product } : undefined,
+            await resolveItemSupply(ctx, {
+                name: 'Fletching logs', count: () => choices.reduce((total, { log }) => total + count(log), 0),
+                sources: [{
+                    id: 'bank',
+                    unavailable: () => bankHasLogs || choices.some(({ log }) => !checkedLogIds.has(log)) ||
+                        bankProducts && outputs().size || !free() && hasArtisanSurplus(ctx, loadout(choices))
+                        ? undefined : 'Eligible logs previously checked and banking not needed',
+                    acquire: async () => {
+                        questPhase('fletching-bank', { mode: selection.mode }, 'Bank products or withdraw logs for Fletching');
+                        await bankForFletching(choices, 'Fletching restock');
+                    },
+                }, {
+                    id: 'harvest',
+                    unavailable: () => stock?.met() ? 'Bank stock goal reached' : undefined,
+                    acquire: async () => {
+                        const harvest = choices.find(({ tree }) => canGather(tree));
+                        if (!harvest) {
+                            const tree = woodcuttingTrees[choices[0]!.tree];
+                            throw new Error(`Fletching restock: No eligible logs in the bank. Cutting ${tree.label.toLowerCase()} trees requires Woodcutting ${tree.level}.`);
+                        }
+                        if (!hasAxe()) {
+                            try {
+                                await ensureAxe(true);
+                            } catch (error) {
+                                throwIfExecutionAborted();
+                                throw new Error(`Fletching harvest: ${String(error)}`, { cause: error });
+                            }
+                            if (hasArtisanSurplus(ctx, loadout(choices))) await bankForFletching(choices, 'Fletching harvest preparation');
+                            if (stock?.met() || choices.some(({ log }) => count(log))) return;
+                        }
+                        if (!free()) throw new Error('Fletching harvest: Need a free backpack slot for harvested logs.');
+                        grove = await workAtWoodcuttingGroves(ctx, harvest.tree, selection.mode,
+                            () => free() === 0 || stock?.readyToBank() === true, checkpoint, {
+                                tickManipulation: selection.tickManipulation ? { logId: harvest.log, product: harvest.product } : undefined,
+                            });
+                    },
+                }],
             });
         }
         stock?.report();
@@ -444,7 +473,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
                 if (harvesting && !hasAxe()) await withdrawAxe();
                 for (const [id, quantity] of load) await withdrawArtisanStock(ctx, id, quantity - count(id));
             });
-            if (needsKnife && !count(knife.id)) await pickUpKnife();
+            if (needsKnife && !count(knife.id)) await ensureKnife(true);
             return harvesting;
         }
 
@@ -452,18 +481,39 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
             throwIfExecutionAborted();
             if (firstBankCheck || stock?.readyToBank() || !readyToString() && !readyToCut()) {
                 firstBankCheck = false;
-                const harvesting = await restock();
+                let harvesting = false;
+                let axePurchased = false;
+                let bankChecked = false;
+                const restockBank = async () => {
+                    harvesting = await restock();
+                    bankChecked = true;
+                };
+                // Output stock still needs a bank visit even when the next bow is ready to make.
+                if (readyToString() || readyToCut()) await restockBank();
+                await resolveItemSupply(ctx, {
+                    name: product + ' materials',
+                    count: () => Number(readyToString() || readyToCut()), sources: [{
+                        id: 'bank',
+                        unavailable: () => bankChecked ? 'Bow material bank check complete' : undefined,
+                        acquire: restockBank,
+                    }, {
+                        id: 'harvest',
+                        unavailable: () => !harvesting || stock?.met() ? 'Bank check did not request harvesting' : undefined,
+                        acquire: async () => {
+                            if (!hasAxe()) {
+                                await ensureAxe(true);
+                                axePurchased = true;
+                                return;
+                            }
+                            grove = await workAtWoodcuttingGroves(ctx, tree, selection.mode,
+                                () => count(log) + count(unstrung) >= count(string.id) || !free(), checkpoint, {
+                                    tickManipulation: selection.tickManipulation ? { logId: log, product: cut } : undefined,
+                                });
+                        },
+                    }],
+                });
                 if (stock?.met()) break;
-                if (harvesting) {
-                    if (!hasAxe()) {
-                        await buyAxe();
-                        continue;
-                    }
-                    grove = await workAtWoodcuttingGroves(ctx, tree, selection.mode,
-                        () => count(log) + count(unstrung) >= count(string.id) || !free(), checkpoint, {
-                            tickManipulation: selection.tickManipulation ? { logId: log, product: cut } : undefined,
-                        });
-                }
+                if (axePurchased) continue;
             }
 
             const before = count(item);
@@ -513,27 +563,35 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
             }
             const tree = eligible.find(entry => entry.level <= level('Woodcutting')) ?? trees[0];
             const storage = atDraynor ? draynorBank : tree.bank;
-            if (!banked || eligible.some(entry => banked!.some(item => item.id === entry.id && item.count > 0))) {
-                await prepareQuestStep(ctx, {
-                    ...trainingBankOptions, bank: storage, slots: batchSpace(), withdraw: [withdraw(eligible[0]!)],
-                    selectWithdrawals: stock => {
-                        let slots = free();
-                        const supplies = [];
-                        for (const entry of eligible) {
-                            const amount = Math.min(slots, stock.find(item => item.id === entry.id)?.count ?? 0);
-                            if (amount) supplies.push(withdraw(entry, amount));
-                            slots -= amount;
-                        }
-                        return supplies;
+            await resolveItemSupply(ctx, {
+                name: 'Fletching logs', count: () => eligible.reduce((total, entry) => total + count(entry.id), 0), sources: [{
+                    id: 'bank',
+                    unavailable: () => !banked || eligible.some(entry => banked!.some(item => item.id === entry.id && item.count > 0))
+                        ? undefined : 'Eligible logs previously checked',
+                    acquire: () => prepareQuestStep(ctx, {
+                        ...trainingBankOptions, bank: storage, slots: batchSpace(), withdraw: [withdraw(eligible[0]!)],
+                        selectWithdrawals: stock => {
+                            let slots = free();
+                            const supplies = [];
+                            for (const entry of eligible) {
+                                const amount = Math.min(slots, stock.find(item => item.id === entry.id)?.count ?? 0);
+                                if (amount) supplies.push(withdraw(entry, amount));
+                                slots -= amount;
+                            }
+                            return supplies;
+                        },
+                        observeBank: stock => { banked = stock; },
+                    }),
+                }, {
+                    id: 'harvest',
+                    acquire: async () => {
+                        await ensureAxe();
+                        if (!free()) await prepareQuestStep(ctx, { ...trainingBankOptions, bank: storage, slots: batchSpace() });
+                        await chop(tree, () => eligible.some(entry => entry.level > tree.level && entry.level <= level('Woodcutting')),
+                            atDraynor && tree.level <= 30 ? [3102, 3249] : tree.site);
                     },
-                    observeBank: stock => { banked = stock; },
-                });
-                if (eligible.some(entry => count(entry.id))) continue;
-            }
-            await ensureAxe();
-            if (!free()) await prepareQuestStep(ctx, { ...trainingBankOptions, bank: storage, slots: batchSpace() });
-            await chop(tree, () => eligible.some(entry => entry.level > tree.level && entry.level <= level('Woodcutting')),
-                atDraynor && tree.level <= 30 ? [3102, 3249] : tree.site);
+                }],
+            });
         }
     }
 
@@ -607,22 +665,27 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         if (!count(flax.id)) {
             const storage = amount === undefined ? trainingBankOptions : bankOptions;
             const batch = amount ?? batchSpace();
-            await prepareQuestStep(ctx, { ...storage, bank: seersBank, slots: batch, withdraw: [withdraw(flax, batch)] });
-            await takeFlax(batch);
+            const result = await resolveItemSupply(ctx, {
+                name: flax.name, itemId: flax.id, count: () => count(flax.id), target: batch, checkpoint, sources: [{
+                    id: 'bank',
+                    acquire: () => prepareQuestStep(ctx, { ...storage, bank: seersBank, slots: batch, withdraw: [withdraw(flax, batch)] }),
+                }, { id: 'seers-flax', acquire: () => takeFlax(batch) }],
+            });
+            if (result.shortage) throw new Error('Could not obtain enough Flax for the spinning wheel.');
         }
         await spin(flax, string.id, seersWheel, until);
         await leaveWheel(seersWheel);
     }
 
     async function ensureShears() {
-        if (count(shears.id)) return;
-        try {
-            await groundItem(ctx, /^shears$/i, 3152, 3306);
-        } catch (error) {
-            throwIfExecutionAborted();
-            if (sdk.getState()?.player?.isDead) throw error;
-            await buyTool(shears, [3211, 3246], /^shop (?:keeper|assistant)$/i, 10);
-        }
+        const { ground, shop } = artisanShearsSources(ctx, {
+            maxPrice: 10, beforeShop: () => prepareToolPurchase(10), approach: () => travel(ctx, 3211, 3246, 2),
+        });
+        const result = await resolveItemSupply(ctx, {
+            name: shears.name, itemId: shears.id, count: () => count(shears.id), checkpoint,
+            sources: [{ ...ground, recover: () => !sdk.getState()?.player?.isDead }, shop],
+        });
+        if (result.shortage) throw new Error('Could not obtain Shears for training.');
     }
 
     async function trainStandaloneCrafting(target: number, method?: CraftingMethod, bankTarget?: number) {
@@ -640,7 +703,8 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
             const goal = !method && spinningWool ? Math.min(target, 10) : target;
             const empty = !count(input.id);
             const keep = (id: number) => id === input.id ? Infinity : Number(spinningWool && id === shears.id);
-            if (firstBank || stock?.readyToBank() || empty || hasArtisanSurplus(ctx, keep)) {
+            const needsBank = firstBank || stock?.readyToBank() || empty || hasArtisanSurplus(ctx, keep);
+            async function loadBankedInput() {
                 questPhase('crafting-prepare', { input: input.name }, `Bank surplus items and stock ${input.name.toLowerCase()}`);
                 await withArtisanBank(ctx, `Crafting preparation for ${input.name}`, async () => {
                     if (spinningWool && westOfMountain()) return openNearestQuestBank(ctx);
@@ -659,24 +723,40 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
                     }
                 });
                 firstBank = false;
-                if (stock?.met()) break;
             }
-            if (spinningWool && !count(wool.id)) {
-                try {
-                    await ensureShears();
-                } catch (error) {
-                    throwIfExecutionAborted();
-                    throw new Error(`Crafting wool gathering: ${String(error)}`, { cause: error });
-                }
-                // An NPC purchase can leave change after the initial bank visit.
-                if (hasArtisanSurplus(ctx, keep)) {
-                    await withArtisanBank(ctx, 'Crafting wool gathering', () => openNearestQuestBank(ctx),
-                        () => depositArtisanSurplus(ctx, keep));
-                }
-                await collectWool(ctx, free());
-                await checkpoint();
-            }
-            if (!spinningWool && empty && free()) await takeFlax(count(flax.id) + free());
+            if (!empty && needsBank) await loadBankedInput();
+            if (stock?.met()) break;
+            await resolveItemSupply(ctx, {
+                name: input.name, itemId: input.id, count: () => count(input.id),
+                target: !spinningWool && empty ? 28 : 1, sources: [{
+                    id: 'bank',
+                    unavailable: () => empty ? undefined : 'Crafting bank check complete',
+                    acquire: loadBankedInput,
+                }, {
+                    id: spinningWool ? 'sheep' : 'seers-flax',
+                    unavailable: () => stock?.met() ? 'Bank stock goal reached' : !spinningWool && !free() ? 'No flax slots' : undefined,
+                    acquire: async () => {
+                        if (!spinningWool) {
+                            await takeFlax(count(flax.id) + free());
+                            return;
+                        }
+                        try {
+                            await ensureShears();
+                        } catch (error) {
+                            throwIfExecutionAborted();
+                            throw new Error(`Crafting wool gathering: ${String(error)}`, { cause: error });
+                        }
+                        // An NPC purchase can leave change after the initial bank visit.
+                        if (hasArtisanSurplus(ctx, keep)) {
+                            await withArtisanBank(ctx, 'Crafting wool gathering', () => openNearestQuestBank(ctx),
+                                () => depositArtisanSurplus(ctx, keep));
+                        }
+                        await collectWool(ctx, free());
+                        await checkpoint();
+                    },
+                }],
+            });
+            if (stock?.met()) break;
             const wheel = spinningWool && !westOfMountain() ? lumbridgeWheel : seersWheel;
             await spin(input, output, wheel, () => level('Crafting') >= goal || stock?.readyToBank() === true);
             await leaveWheel(wheel);
@@ -689,25 +769,31 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         announceTraining('Crafting', target);
         let woolInBank = true;
         while (level('Crafting') < Math.min(10, target)) {
-            if (!count(wool.id) && woolInBank) {
-                await prepareQuestStep(ctx, {
-                    ...bankOptions, bank: westOfMountain() ? 'nearest' : draynorBank, slots: batchSpace(keep), withdraw: [withdraw(wool)],
-                    selectWithdrawals: stock => {
-                        const amount = Math.min(free(), stock.find(item => item.id === wool.id)?.count ?? 0);
-                        return amount ? [withdraw(wool, amount)] : [withdraw(shears)];
+            await resolveItemSupply(ctx, {
+                name: wool.name, itemId: wool.id, count: () => count(wool.id), sources: [{
+                    id: 'bank',
+                    unavailable: () => woolInBank ? undefined : 'Bank wool exhausted',
+                    acquire: () => prepareQuestStep(ctx, {
+                        ...bankOptions, bank: westOfMountain() ? 'nearest' : draynorBank, slots: batchSpace(keep), withdraw: [withdraw(wool)],
+                        selectWithdrawals: stock => {
+                            const amount = Math.min(free(), stock.find(item => item.id === wool.id)?.count ?? 0);
+                            return amount ? [withdraw(wool, amount)] : [withdraw(shears)];
+                        },
+                        observeBank: stock => {
+                            woolInBank = stock.some(item => item.id === wool.id && item.count > 0);
+                        },
+                    }),
+                }, {
+                    id: 'sheep',
+                    acquire: async () => {
+                        if (!free()) await prepareQuestStep(ctx, { ...bankOptions, bank: draynorBank, slots: batchSpace(keep) });
+                        await ensureShears();
+                        if (!free()) await prepareQuestStep(ctx, { ...bankOptions, bank: draynorBank, slots: batchSpace(keep) });
+                        await collectWool(ctx, free() + count(1759));
+                        await checkpoint();
                     },
-                    observeBank: stock => {
-                        woolInBank = stock.some(item => item.id === wool.id && item.count > 0);
-                    },
-                });
-            }
-            if (!count(wool.id)) {
-                if (!free()) await prepareQuestStep(ctx, { ...bankOptions, bank: draynorBank, slots: batchSpace(keep) });
-                await ensureShears();
-                if (!free()) await prepareQuestStep(ctx, { ...bankOptions, bank: draynorBank, slots: batchSpace(keep) });
-                await collectWool(ctx, free() + count(1759));
-                await checkpoint();
-            }
+                }],
+            });
             const wheel = westOfMountain() ? seersWheel : lumbridgeWheel;
             await spin(wool, 1759, wheel, () => level('Crafting') >= Math.min(10, target));
             await leaveWheel(wheel);

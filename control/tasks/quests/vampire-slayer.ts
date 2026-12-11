@@ -1,6 +1,9 @@
 import { runScript } from '../../../sdk/runner';
+import { ensureCoins } from '../coin-supply';
+import { buyShopSupply } from '../shop-supply';
+import { resolveItemSupply } from '../supply-sources';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood, questFoodSupplies, questSkill } from './quest-combat';
-import { prepareQuestStep, buyQuestSupply, changeFloor, equipQuestSword, questLoc, questLog, questPhase, waitForQuestJournal, readQuest, talkAt, travel, walk } from './shared';
+import { prepareQuestStep, changeFloor, equipQuestSword, questLoc, questLog, questPhase, waitForQuestJournal, readQuest, talkAt, travel, walk } from './shared';
 
 const quest = 'Vampire Slayer';
 const journal = 7347;
@@ -36,25 +39,34 @@ const result = await runScript(async ctx => {
         const coinsNeeded = (has(hammer) ? 0 : 8) + (!has(stake) && !has(beer) ? 2 : 0);
         await leaveCrypt();
         questPhase('vampire-gather-gear', 'Gathering a stake and hammer');
-        await prepareQuestStep(ctx, {
-            slots: Number(!has(hammer)) + Number(!has(stake) && !has(beer)) + Number(coinsNeeded > 0 && !has(/^coins$/i)),
-            keep,
-            withdraw: coinsNeeded ? [{ name: 'Coins', count: coinsNeeded }] : [],
-        });
-        if (!has(hammer)) {
-            await walk(ctx, 3218, 3415, 3);
-            await buyQuestSupply(ctx, /^shop (?:keeper|assistant)$/i, 'Hammer', 8);
-        }
-        if (!has(stake)) {
-            await walk(ctx, 3277, 3490, 3);
-            if (!has(beer)) await talkAt(ctx, 3277, 3490, /^bartender$/i, [/i.ll have a beer please/i]);
-            if (!has(beer)) throw new Error('The Jolly Boar bartender did not provide beer');
-            for (let attempt = 0; attempt < 2 && !has(stake); attempt++) {
-                await talkAt(ctx, 3277, 3492, /^dr\.? harlow$/i, [/morgan needs your help/i, /^ok mate/i]);
-            }
-            if (!has(stake)) throw new Error('Dr Harlow did not provide a stake');
-            questLog('quest-ingredient', { quest, item: 'Stake' });
-        }
+        let checkedBank = false;
+        const bank = { id: 'bank', unavailable: () => checkedBank ? 'Combined loadout already checked' : undefined,
+            acquire: async () => {
+                await prepareQuestStep(ctx, {
+                    slots: Number(!has(hammer)) + Number(!has(stake) && !has(beer)) + Number(coinsNeeded > 0 && !has(/^coins$/i)),
+                    keep, withdraw: [{ name: 'Hammer', id: 2347, count: 1 }, { name: 'Stake', count: 1 }, { name: 'Coins', count: coinsNeeded }],
+                });
+                checkedBank = true;
+            } };
+        await resolveItemSupply(ctx, { name: 'Hammer', itemId: 2347, count: () => Number(has(hammer)), sources: [
+            bank, { id: 'varrock-general-store', acquire: async () => {
+                await buyShopSupply(ctx, { id: 'varrock-general-store', npc: /^shop (?:keeper|assistant)$/i, tile: [3218, 3415], itemId: 2347 },
+                    () => Number(!has(hammer)), { maxUnitPrice: 8, fund: target => ensureCoins(ctx, target, { keep }) });
+            } },
+        ] });
+        const stakeSupply = await resolveItemSupply(ctx, { name: 'Stake', count: () => Number(has(stake)), sources: [
+            bank, { id: 'dr-harlow', acquire: async () => {
+                if (!has(beer)) await ensureCoins(ctx, 2, { keep, slots: 1 + Number(!has(/^coins$/i)) });
+                await walk(ctx, 3277, 3490, 3);
+                if (!has(beer)) await talkAt(ctx, 3277, 3490, /^bartender$/i, [/i.ll have a beer please/i]);
+                if (!has(beer)) throw new Error('The Jolly Boar bartender did not provide beer');
+                for (let attempt = 0; attempt < 2 && !has(stake); attempt++) {
+                    await talkAt(ctx, 3277, 3492, /^dr\.? harlow$/i, [/morgan needs your help/i, /^ok mate/i]);
+                }
+                if (has(stake)) questLog('quest-ingredient', { quest, item: 'Stake' });
+            } },
+        ] });
+        if (stakeSupply.shortage) throw new Error('Dr Harlow did not provide a stake');
     }
     await equipQuestSword(ctx);
     const sword = !sdk.findEquipmentItem(/sword$/i) && sdk.findInventoryItem(/^bronze sword$/i);

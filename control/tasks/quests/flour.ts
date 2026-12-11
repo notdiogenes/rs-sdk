@@ -1,3 +1,4 @@
+import { resolveItemSupply } from '../supply-sources';
 import { changeFloor, groundItem, walk, type QuestContext } from './shared';
 
 const flour = /^pot of flour$/i;
@@ -8,6 +9,7 @@ export const lumbridgeMill = { x: 3166, z: 3306 };
 export async function collectFlour(ctx: QuestContext, reserveSlots: (slots: number) => Promise<void>) {
     const { bot, sdk } = ctx;
     const got = (item: RegExp) => !!sdk.findInventoryItem(item);
+    if (got(flour)) return;
     const mill = lumbridgeMill;
     await reserveSlots(Number(!got(pot)));
     if (!got(pot)) await groundItem(ctx, pot, 3208, 3213);
@@ -23,8 +25,7 @@ export async function collectFlour(ctx: QuestContext, reserveSlots: (slots: numb
         const direct = await bot.useItemOnLoc(pot, bin, { timeout: 4000 });
         return `${action.message}; ${direct.message}`;
     };
-    await takeFlour();
-    if (!got(flour)) {
+    async function millGrain() {
         if (!got(grain)) {
             await reserveSlots(1);
             await walk(ctx, 3158, 3300, 4);
@@ -67,4 +68,13 @@ export async function collectFlour(ctx: QuestContext, reserveSlots: (slots: numb
         if (!got(flour)) throw new Error(`No flour collected. Hopper ${milled ? 'confirmed' : operated}. ` +
             `Bin ${collected}. Game messages ${millMessages()}`);
     }
+    await resolveItemSupply(ctx, {
+        name: 'Pot of flour',
+        itemId: 1933,
+        count: () => Number(got(flour)),
+        sources: [
+            { id: 'lumbridge-flour-bin', acquire: takeFlour },
+            { id: 'lumbridge-grain-and-hopper', acquire: millGrain },
+        ],
+    });
 }

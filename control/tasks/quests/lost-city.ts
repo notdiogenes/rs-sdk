@@ -1,3 +1,4 @@
+import { resolveItemSupply } from '../supply-sources';
 import { auditEvent, auditOperation } from '../../../sdk/audit-trace';
 import { runScript } from '../../../sdk/runner';
 import { Spells } from '../../../sdk/spells';
@@ -179,7 +180,11 @@ const result = await runScript(async ctx => {
         }
         questPhase('lost-city-entrana-loadout', 'Preparing supplies for the trip to Entrana');
         await prepareEntrana(ctx);
-        if (!has(946)) await groundItem(ctx, /^knife$/i, 3224, 3202);
+        const knife = await resolveItemSupply(ctx, {
+            name: 'Knife', itemId: 946, count: () => Number(has(946)),
+            sources: [{ id: 'lumbridge-spawn', acquire: () => groundItem(ctx, /^knife$/i, 3224, 3202) }],
+        });
+        if (knife.shortage) throw new Error('Could not obtain a knife before sailing to Entrana');
         questPhase('lost-city-sail-entrana', 'Sailing to Entrana from Port Sarim');
         await talkAt(ctx, 3047, 3235, /^monk of entrana$/i, [/yes.*ready to go/i]);
         await sdk.waitForCondition(() => !!onIsland(), 16000);
@@ -200,7 +205,11 @@ const result = await runScript(async ctx => {
         if (!inside()) throw new Error('The Entrana cave entrance did not produce a dungeon state');
         if (!sdk.findInventoryItem(axe) && !sdk.findEquipmentItem(axe)) {
             questPhase('lost-city-dungeon-axe', 'Recovering an axe from the Entrana Dungeon zombies');
-            await recoverCaveAxe(ctx);
+            const recovered = await resolveItemSupply(ctx, {
+                name: 'Entrana axe', count: () => Number(!!sdk.findInventoryItem(axe) || !!sdk.findEquipmentItem(axe)),
+                sources: [{ id: 'entrana-zombies', acquire: () => recoverCaveAxe(ctx) }],
+            });
+            if (recovered.shortage) throw new Error('Could not recover an axe in Entrana Dungeon');
         }
         questPhase('lost-city-tree-spirit', 'Approaching the Dramen tree to face the Tree Spirit');
         await walk(ctx, 2860, 9735, 2);

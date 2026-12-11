@@ -1,4 +1,5 @@
 import { auditEvent } from '../../../sdk/audit-trace';
+import { resolveItemSupply, type ItemSupplySource } from '../supply-sources';
 import { ensureQuestCoins } from './quest-world-supplies';
 import { questSkill } from './quest-combat';
 import { itemNamed, prepareQuestStep, travel, type QuestContext } from './shared';
@@ -45,6 +46,12 @@ function surfaceSupplies(ctx: QuestContext, supplies: readonly { id: number; nam
         .map(item => itemNamed(item.name).source);
     return prepareQuestStep(ctx, { bank, slots, keep: keep.length ? new RegExp(keep.join('|'), 'i') : undefined,
         withdraw: supplies });
+}
+
+async function resolveSurfaceSupply(ctx: QuestContext, name: string, id: number | undefined, target: number,
+    count: () => number, sources: readonly ItemSupplySource[]) {
+    const result = await resolveItemSupply(ctx, { name, itemId: id, target, count, sources });
+    requireEffect(!result.shortage, `Regicide still needs ${result.shortage} × ${name}.`);
 }
 
 async function buy(ctx: QuestContext, source: typeof aemad, id: number, target: number) {
@@ -107,13 +114,28 @@ export async function prepareJourney(ctx: QuestContext, needCloth: boolean) {
         ...(wool ? [{ id: items.wool, name: 'Ball of wool', count: 4 }] : []),
         ...(doses(ctx) < 3 ? [{ id: 2446, name: 'Antipoison(4)', count: 1 }, { id: 175, name: 'Antipoison(3)', count: 1 }] : []),
     ];
-    if (supplies.length) await surfaceSupplies(ctx, supplies, 4);
-    if (wool && itemCount(ctx, items.wool) < 4) await buy(ctx, aemad, items.wool, 4);
-    if (doses(ctx) < 3) {
-        const deficit = 3 - doses(ctx);
-        await surfaceSupplies(ctx, [], deficit);
-        await groundSupply(ctx, 179, antipoisonSpawn, itemCount(ctx, 179) + deficit);
+    let bankChecked = false;
+    const bankProvider = {
+        id: 'ardougne-bank-travel-kit',
+        unavailable: () => bankChecked ? 'Travel kit already withdrawn' : undefined,
+        acquire: async () => {
+            await surfaceSupplies(ctx, supplies, 4);
+            bankChecked = true;
+        },
+    };
+    if (wool) {
+        if (itemCount(ctx, items.wool) >= 4) await bankProvider.acquire();
+        await resolveSurfaceSupply(ctx, 'Ball of wool', items.wool, 4, () => itemCount(ctx, items.wool), [
+            bankProvider, { id: 'aemad-kortan-wool', acquire: () => buy(ctx, aemad, items.wool, 4) },
+        ]);
     }
+    await resolveSurfaceSupply(ctx, 'Antipoison doses', undefined, 3, () => doses(ctx), [
+        bankProvider,
+        { id: 'elf-camp-antipoison-spawn', acquire: async missing => {
+            await surfaceSupplies(ctx, [], missing);
+            await groundSupply(ctx, 179, antipoisonSpawn, itemCount(ctx, 179) + missing);
+        } },
+    ]);
     await prepareUndergroundPass(ctx, {
         meals: 8, preserve: [...questItems, ...poisonDoses.keys(), items.wool], includeBucket: false, bankSpareCoins: true,
     });
@@ -151,14 +173,26 @@ export async function prepareCrafting(ctx: QuestContext) {
     ];
     const slots = supplies.reduce((total, supply) => total + Math.max(0, supply.count - itemCount(ctx, supply.id)), 1);
     if (supplies.length) await surfaceSupplies(ctx, supplies, slots);
-    if (needsPestle && !held(ctx, items.pestle)) await buy(ctx, jatix, items.pestle, 1);
-    if (needsLime && !held(ctx, items.pot)) await groundSupply(ctx, items.pot, [3074, 3431]);
+    if (needsPestle) await resolveSurfaceSupply(ctx, 'Pestle and mortar', items.pestle, 1, () => itemCount(ctx, items.pestle), [
+        { id: 'jatix-pestle', acquire: () => buy(ctx, jatix, items.pestle, 1) },
+    ]);
+    if (needsLime) await resolveSurfaceSupply(ctx, 'Pot', items.pot, 1, () => itemCount(ctx, items.pot), [
+        { id: 'barbarian-village-pot-spawn', acquire: () => groundSupply(ctx, items.pot, [3074, 3431]) },
+    ]);
     if (needsLime && !handProtection(ctx)) {
-        await groundSupply(ctx, items.gloves, [3097, 3486]);
+        await resolveSurfaceSupply(ctx, 'Leather gloves', items.gloves, 1, () => itemCount(ctx, items.gloves), [
+            { id: 'edgeville-leather-gloves-spawn', acquire: () => groundSupply(ctx, items.gloves, [3097, 3486]) },
+        ]);
         await equip(ctx, items.gloves);
     }
-    if (needsLime && !held(ctx, items.quicklime)) await mine(ctx, items.limestone, 1, [3372, 3499], [4027, 4028, 4029], 10);
-    if (needsCoal) await mine(ctx, items.coal, stillCoal, [2606, 3225], [2096, 2097], 30);
+    if (needsLime && !held(ctx, items.quicklime)) {
+        await resolveSurfaceSupply(ctx, 'Limestone', items.limestone, 1, () => itemCount(ctx, items.limestone), [
+            { id: 'mine-limestone', acquire: () => mine(ctx, items.limestone, 1, [3372, 3499], [4027, 4028, 4029], 10) },
+        ]);
+    }
+    if (needsCoal) await resolveSurfaceSupply(ctx, 'Coal', items.coal, stillCoal, () => itemCount(ctx, items.coal), [
+        { id: 'mine-coal', acquire: () => mine(ctx, items.coal, stillCoal, [2606, 3225], [2096, 2097], 30) },
+    ]);
 }
 
 export async function combine(ctx: QuestContext, sourceId: number, targetId: number, resultId: number) {

@@ -357,6 +357,17 @@ test('Crafting banks old products once per type and tops up a partial flax load 
     expect(run.bankVisits()).toBe(1);
 });
 
+test('Crafting fills an initially empty flax load from the bank and patch', async () => {
+    const run = trainingFixture('Crafting', 10, 1, [], { 1779: 4 });
+
+    await createArtisanTrainer(run.ctx).trainStandaloneCrafting(11);
+
+    expect(run.withdrawn).toEqual([{ id: 1779, amount: 4 }]);
+    expect(run.picked()).toBe(24);
+    expect(run.firstSpin()).toEqual(Array(28).fill(1779));
+    expect(run.bankVisits()).toBe(1);
+});
+
 test('Crafting uses a ready flax load and leaves the bank alone on resume', async () => {
     const run = trainingFixture('Crafting', 10, 1, [1779], { 1779: 30 });
 

@@ -1,0 +1,152 @@
+import { countItems, MAX_SHOP_ACTION_QUANTITY } from '../../sdk/action-quantity';
+import { auditEvent, auditFrame } from '../../sdk/audit-trace';
+import { throwIfExecutionAborted } from '../../sdk/execution-context';
+import { travel, type QuestContext } from './quests/shared';
+
+export type ShopSupply = {
+    id: string;
+    npc: RegExp;
+    tile: readonly [number, number];
+    itemId: number;
+    /** A stack needs one slot only if the player does not already carry it. */
+    stackable?: boolean;
+    tolerance?: number;
+};
+
+type FailureReason = 'unreachable' | 'shop-unavailable' | 'missing-row' | 'zero-stock' | 'invalid-price' |
+    'price-limit' | 'no-space' | 'insufficient-coins' | 'no-effect';
+
+export class ShopSupplyError extends Error {
+    constructor(readonly reason: FailureReason, message: string, options?: ErrorOptions) {
+        super(message, options);
+    }
+}
+
+type PurchaseReceipt = {
+    requested: number;
+    quantity: number;
+    acquired: number;
+    coinsSpent: number;
+    stock: number;
+    price: number;
+    message: string;
+};
+
+type PurchaseOptions = {
+    /** Called with the total balance needed after the shop closes. */
+    fund?: (targetCoins: number) => Promise<void>;
+    /** Limit the order using the observed unit price. The receipt records the actual spend. */
+    budget?: number;
+    maxUnitPrice?: number;
+    auditFamily?: 'tool' | 'food';
+    onPurchase?: (receipt: PurchaseReceipt) => void;
+};
+
+const noPurchase: PurchaseReceipt = {
+    requested: 0, quantity: 0, acquired: 0, coinsSpent: 0, stock: 0, price: 0, message: '',
+};
+
+export async function buyShopSupply(ctx: QuestContext, shop: ShopSupply, deficit: () => number,
+    { fund, budget, maxUnitPrice, auditFamily, onPurchase }: PurchaseOptions = {}): Promise<PurchaseReceipt> {
+    const { sdk, bot } = ctx;
+    const { id: source, itemId } = shop;
+    const life = sdk.getState()?.player?.lifeId;
+    const auditPrefix = auditFamily ? auditFamily + '-shop' : 'supply-shop';
+
+    function current() {
+        throwIfExecutionAborted();
+        const state = sdk.getState();
+        if (!state?.inGame || !state.player || state.player.isDead || state.player.lifeId !== life || sdk.getStateAge() > 10_000) {
+            throw new Error(auditFamily === 'tool' ? 'Tool purchase requires fresh state from the same living player.'
+                : auditFamily === 'food' ? 'Lost fresh player state while buying food.'
+                    : 'Shop purchase requires fresh state from the same living player.');
+        }
+        return state;
+    }
+
+    function needed() {
+        const quantity = deficit();
+        if (!Number.isSafeInteger(quantity) || quantity < 0) throw new Error('Invalid purchase quantity for ' + itemId);
+        return quantity;
+    }
+
+    for (const [name, value] of [['budget', budget], ['unit price limit', maxUnitPrice]] as const) {
+        if (value !== undefined && (!Number.isSafeInteger(value) || value < 0)) throw new Error('Invalid shop ' + name);
+    }
+
+    const count = (id: number) => countItems(current().inventory, id);
+    const close = async () => {
+        if (!current().shop.isOpen) return;
+        const closed = await bot.closeShop();
+        if (current().shop.isOpen) throw new Error(closed?.message || 'Could not close the supply shop.');
+    };
+
+    let funded = 0;
+    while (needed()) {
+        await close();
+        try {
+            await travel(ctx, ...shop.tile, shop.tolerance ?? 3);
+        } catch (error) {
+            current();
+            if (!(error instanceof Error) || !error.message.startsWith('Could not travel to ')) throw error;
+            throw new ShopSupplyError('unreachable', error.message, { cause: error });
+        }
+        current();
+        let cost: number;
+        try {
+            const opened = await bot.openShop(shop.npc);
+            const state = current();
+            if (!state.shop.isOpen) {
+                const label = auditFamily === 'food' ? 'Food' : auditFamily === 'tool' ? 'Tool' : 'Supply';
+                throw new ShopSupplyError('shop-unavailable', opened.message || label + ' shop did not open.');
+            }
+            const row = state.shop.shopItems.find(item => item.id === itemId);
+            const requested = needed(), coins = count(995);
+            auditEvent('check', auditPrefix + '-stock', { source, itemId, rowPresent: !!row, stock: row?.count,
+                price: row?.buyPrice, requested, coins, state: auditFrame(current()) });
+            if (!requested) return noPurchase;
+            if (!row) throw new ShopSupplyError('missing-row', 'Missing shop row for ' + itemId);
+            if (row.count <= 0) throw new ShopSupplyError('zero-stock', 'Zero stock for ' + itemId);
+            const price = row.buyPrice;
+            if (!Number.isSafeInteger(price) || price <= 0) {
+                throw new ShopSupplyError('invalid-price', 'Invalid price for ' + itemId);
+            }
+            if (maxUnitPrice !== undefined && price > maxUnitPrice) {
+                throw new ShopSupplyError('price-limit', 'Price exceeds the limit for ' + itemId);
+            }
+            const inventory = current().inventory;
+            const before = countItems(inventory, itemId);
+            const free = Math.max(0, 28 - inventory.length);
+            const capacity = shop.stackable && (free > 0 || before > 0) ? MAX_SHOP_ACTION_QUANTITY : free;
+            if (!capacity) throw new ShopSupplyError('no-space', 'No space for ' + itemId);
+            const available = Math.min(requested, row.count, capacity, Math.floor((budget ?? Infinity) / price));
+            if (available < 1) throw new ShopSupplyError('price-limit', 'Budget is insufficient to buy ' + itemId);
+            const quantity = Math.min(available, Math.floor(coins / price));
+            if (quantity > 0) {
+                const stock = row.count;
+                const bought = await bot.buyFromShop(row, quantity);
+                const acquired = count(itemId) - before;
+                const coinsSpent = coins - count(995);
+                const receipt = { requested, quantity, acquired, coinsSpent, stock, price, message: bought.message };
+                auditEvent(acquired === requested ? 'milestone' : 'setback', auditPrefix + '-purchase', {
+                    source, itemId, before, requested, quantity, acquired, coinsSpent, message: bought.message,
+                    state: auditFrame(current()),
+                });
+                if (acquired < 1) {
+                    if (auditFamily === 'food') return receipt;
+                    throw new ShopSupplyError('no-effect', 'No purchase effect for ' + itemId + ': ' + bought.message);
+                }
+                onPurchase?.(receipt);
+                return receipt;
+            }
+            cost = available * price;
+        } finally {
+            await close();
+        }
+        if (!fund || funded === 2) throw new ShopSupplyError('insufficient-coins', 'Insufficient coins for ' + itemId);
+        await fund(cost);
+        funded++;
+        if (count(995) < cost) throw new ShopSupplyError('insufficient-coins', 'Funding did not cover ' + itemId);
+    }
+    return noPurchase;
+}
