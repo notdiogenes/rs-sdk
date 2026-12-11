@@ -4,8 +4,9 @@ import { buyQuestSupply, groundItem, prepareQuestStep, questPhase, travel, walk,
 import { toolkitLoc } from './toolkit-quest';
 
 export async function ensureQuestCoins(ctx: QuestContext, target: number, bank: QuestStepSupplies = {},
-    nearbySpots: readonly (readonly [number, number])[] = [], { revisitSources = false } = {}) {
+    nearbySpots: readonly (readonly [number, number])[] = [], { revisitSources = false, reserveBread = false } = {}) {
     const { bot, sdk } = ctx;
+    const meals = reserveBread ? new RegExp(`(?!bread$)${questFood.source}`, questFood.flags) : questFood;
     const held = () => sdk.countInventoryItems(/^coins$/i);
     if (held() >= target) return;
     await prepareQuestStep(ctx, { ...bank, withdraw: [{ name: 'Coins', count: target }] });
@@ -34,7 +35,7 @@ export async function ensureQuestCoins(ctx: QuestContext, target: number, bank: 
                 const player = sdk.getState()?.player;
                 if (!player || player.isDead || player.lifeId !== life) throw new Error('Lost the active player while earning quest coins.');
                 if (player.hp <= 4) {
-                    const food = sdk.findInventoryItem(questFood);
+                    const food = sdk.findInventoryItem(meals);
                     if (food) await bot.eatFood(food);
                     else {
                         questPhase('quest-coin-recover-health', 'Recovering health before pickpocketing again');

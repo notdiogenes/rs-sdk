@@ -1,4 +1,4 @@
-import { collectBakeryBread } from './bakery-bread';
+import { collectBakeryBread } from '../bread-thieving';
 import { enterGnomeStronghold, inGnomeStronghold, leaveGnomeStronghold } from '../gnome-stronghold';
 import { auditEvent } from '../../../sdk/audit-trace';
 import { crossAt, hasItem, inTenzingHut, leaveTenzingHut, openTenzingHut, position, reachDenulth, travel, type Tile } from './burthorpe-quest';

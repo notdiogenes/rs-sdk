@@ -1,0 +1,251 @@
+{
+  "slug": "merlins-crystal",
+  "kind": "quest",
+  "title": "Merlin’s Crystal bread recovery",
+  "version": 2,
+  "goal": "Obtain one loaf and preserve it until the beggar exchange.",
+  "script": "control/tasks/quests/merlins-crystal.ts",
+  "sources": [
+    "item-fallbacks.md#bread-and-its-dependencies"
+  ],
+  "checksumFiles": [
+    "control/requirements.ts",
+    "control/tasks/supply-requirements.ts",
+    "control/tasks/bread.ts",
+    "control/tasks/bread-thieving.ts",
+    "control/tasks/bread-merchants.ts",
+    "control/tasks/bread-loot.ts",
+    "control/tasks/bread-baking.ts",
+    "control/tasks/quests/quest-world-supplies.ts",
+    "control/tasks/quests/merlins-crystal-supplies.ts",
+    "control/tasks/quests/flour.ts",
+    "control/tasks/quests/quest-combat.ts",
+    "control/tasks/quests/shared.ts",
+    "control/tasks/quests/death-plateau.ts"
+  ],
+  "adapterFiles": [
+    "bread-claim.ts",
+    "bread-fixture.ts",
+    "bread-probe.ts",
+    "bread-runs.py"
+  ],
+  "checkpoints": [
+    {
+      "id": "prepare",
+      "kind": "prep",
+      "entry": "Journal 0 with the trained profile near the selected source or at the bank.",
+      "effect": "Bring food, a usable loadout, bread, tinderbox, insect repellent and an empty bucket while preserving journal 0.",
+      "resume": "Reconcile worn, carried and banked supplies. Source the outstanding amounts in game.",
+      "next": [
+        "start"
+      ]
+    },
+    {
+      "id": "start",
+      "kind": "journal",
+      "entry": "Journal 0 on a reachable approach to Camelot.",
+      "effect": "Accept King Arthur's quest and observe journal 1.",
+      "resume": "Read the journal before talking to Arthur again.",
+      "next": []
+    },
+    {
+      "id": "give-bread",
+      "kind": "prep",
+      "entry": "Journal 4 with the Lady’s test active, no bread and no Excalibur.",
+      "effect": "Give one bread and observe Excalibur 35 +1 and the reward bit set.",
+      "resume": "Check owned stock before repeating. Reopen the door and talk to the beggar on the retry path.",
+      "next": []
+    },
+    {
+      "id": "free-merlin",
+      "kind": "journal",
+      "entry": "Journal 5 at Camelot with Excalibur recoverable or held before a forced death.",
+      "effect": "Use Excalibur on crystal 62 on plane 2. Observe the shattered crystal and journal 6.",
+      "resume": "Read the journal first. Recover or unequip Excalibur only while release is pending.",
+      "next": []
+    }
+  ],
+  "itemFallbacks": [
+    {
+      "cohort": "prepare",
+      "item": "Bread",
+      "itemId": 2309,
+      "count": 1,
+      "resolver": "control/tasks/bread.ts#ensureBread",
+      "limits": "Reserve 2309 for payment. Reuse at give-bread and free-merlin when the bank cannot replace the sword.",
+      "handoff": "Verify the complete kit at prepare. Continue through start in the bank and two Baker fault controls.",
+      "sources": [
+        {
+          "id": "bank",
+          "case": "bread-bank",
+          "requires": "Banked 2309 and one free slot",
+          "fault": "No carried loaf",
+          "position": [
+            2809,
+            3441
+          ]
+        },
+        {
+          "id": "baker",
+          "case": "bread-shop",
+          "requires": "Reachable East Ardougne Baker, coins and a stocked row",
+          "fault": "Deny all earlier sources through bank",
+          "position": [
+            2654,
+            3312
+          ]
+        },
+        {
+          "id": "bakery-stall",
+          "case": "bread-stall",
+          "requires": "Thieving 5 and safe HP",
+          "fault": "Deny all earlier sources through baker",
+          "position": [
+            2666,
+            3311
+          ]
+        },
+        {
+          "id": "watchman",
+          "case": "bread-watchman",
+          "requires": "Thieving 65 and Agility 18 or Watchtower access",
+          "fault": "Deny all earlier sources through bakery-stall",
+          "position": [
+            2548,
+            3120
+          ]
+        },
+        {
+          "id": "chadwell",
+          "case": "bread-merchant-chadwell",
+          "requires": "West Ardougne access and coins",
+          "fault": "Deny all earlier sources through watchman",
+          "position": [
+            2464,
+            3287
+          ]
+        },
+        {
+          "id": "jiminua",
+          "case": "bread-merchant-jiminua",
+          "requires": "On Karamja with coins",
+          "fault": "Deny all earlier sources through chadwell",
+          "position": [
+            2767,
+            3122
+          ]
+        },
+        {
+          "id": "obli",
+          "case": "bread-merchant-obli",
+          "requires": "Shilo Village complete on Karamja and coins",
+          "fault": "Deny all earlier sources through jiminua",
+          "position": [
+            2824,
+            2959
+          ]
+        },
+        {
+          "id": "sigmund",
+          "case": "bread-merchant-sigmund",
+          "requires": "Fremennik Trials complete and coins",
+          "fault": "Deny all earlier sources through obli",
+          "position": [
+            2641,
+            3680
+          ]
+        },
+        {
+          "id": "quartermaster",
+          "case": "bread-merchant-quartermaster",
+          "requires": "In camp, Regicide incomplete, coins",
+          "fault": "Deny all earlier sources through sigmund",
+          "position": [
+            2194,
+            3140
+          ]
+        },
+        {
+          "id": "quartermaster-upgraded",
+          "case": "bread-merchant-quartermaster-upgraded",
+          "requires": "In camp, Regicide complete, coins",
+          "fault": "Deny all earlier sources through quartermaster",
+          "position": [
+            2194,
+            3140
+          ]
+        },
+        {
+          "id": "wydin",
+          "case": "bread-merchant-wydin",
+          "requires": "At Port Sarim with coins and a surplus loaf",
+          "fault": "Deny all earlier sources through quartermaster-upgraded",
+          "position": [
+            3014,
+            3204
+          ]
+        },
+        {
+          "id": "ground",
+          "case": "bread-ground",
+          "requires": "Carnillean kitchen ladder, available table spawn and verified return",
+          "fault": "Deny all earlier sources through wydin",
+          "position": [
+            2570,
+            3268
+          ]
+        },
+        {
+          "id": "oven",
+          "case": "bread-oven",
+          "requires": "Cooking 1, dough or flour and water, reachable range",
+          "fault": "Deny all earlier sources through ground",
+          "position": [
+            3231,
+            3197
+          ]
+        },
+        {
+          "id": "imp",
+          "case": "bread-drop-imp",
+          "requires": "Eligible imp, free slot and bread or dough drop",
+          "fault": "Deny all earlier sources through oven",
+          "position": [
+            2633,
+            3222
+          ]
+        },
+        {
+          "id": "black-knight",
+          "case": "bread-drop-black-knight",
+          "requires": "Eligible black knight, non-bread food and bread drop",
+          "fault": "Deny all earlier sources through imp",
+          "position": [
+            3101,
+            3220
+          ]
+        },
+        {
+          "id": "tribesman",
+          "case": "bread-drop-tribesman",
+          "requires": "On Karamja with appropriate combat stats, healing food and superantipoison",
+          "fault": "Deny all earlier sources through black-knight",
+          "position": [
+            2729,
+            3164
+          ]
+        },
+        {
+          "id": "kamen",
+          "case": "bread-handout",
+          "requires": "In range, three free slots and 75 coins or at least 9 HP",
+          "fault": "Deny all earlier sources through tribesman",
+          "position": [
+            2326,
+            9800
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -58,13 +58,13 @@ Before publishing a quest or activity issue, inventory **every required item** f
 
 ### Declare the source cases
 
-Add `itemFallbacks` to the project specification. Use one entry per cohort and item ID. Order `sources` by priority. Give each a unique lowercase case slug within that cohort. This fragment shows two routes for a bakery regression. Complete the source search, add all other applicable paths and dependencies and link the shared implementation before sign-off. The [existing stall route](../../control/tasks/quests/death-plateau.ts#L243-L325) is quest-local.
+Add `itemFallbacks` to the project specification. Use one entry per cohort and item ID. Order `sources` by priority. Give each a unique lowercase case slug within that cohort. This fragment shows two routes for a bakery regression. Complete the source search, add all other applicable paths and dependencies and link the shared implementation before sign-off. Reuse the [shared bread resolver](../../control/tasks/bread.ts) and [stall collector](../../control/tasks/bread-thieving.ts). See the [Merlin source cases](../../control/bench/projects/merlins-crystal/bread-cases.json).
 
 ```json
 {
   "itemFallbacks": [{
     "cohort": "prepare", "item": "Bread", "itemId": 2309, "count": 1,
-    "resolver": "New shared bread resolver, generalize Death Plateau to the outstanding quantity",
+    "resolver": "control/tasks/bread.ts#ensureBread",
     "limits": "Reserve the loaf for the beggar. Stall access requires Thieving 5.",
     "handoff": "Verify the prepared kit and advance to King Arthur",
     "sources": [

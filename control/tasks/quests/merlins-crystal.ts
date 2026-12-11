@@ -3,12 +3,12 @@ import { executionContext, executionWait, throwIfExecutionAborted } from '../../
 import { runScript } from '../../../sdk/runner';
 import { Spells } from '../../../sdk/spells';
 import type { BotWorldState, NearbyNpc } from '../../../sdk/types';
+import { ensureBread } from '../bread';
 import { collectMerlinsBatBones, collectMerlinsWax, merlinsLoadoutReady, merlinsTinderboxId, merlinsWaxPage,
     nearMerlinsBatGround, nearMerlinsBeehives, prepareMerlinsCrystal, recoverMerlinsTinderbox } from './merlins-crystal-supplies';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood } from './quest-combat';
-import { buyQuestSupply, changeFloor, continueDialog, journalText, prepareQuestStep, questPhase, readQuest, travel, walk, waitForQuestJournal, type QuestContext } from './shared';
+import { changeFloor, continueDialog, journalText, prepareQuestStep, questPhase, readQuest, travel, walk, waitForQuestJournal, type QuestContext } from './shared';
 import { toolkitLoc } from './toolkit-quest';
-import { ensureQuestCoins } from './quest-world-supplies';
 
 const journal = 7368;
 const title = /^Merlin's Crystal$/i;
@@ -1421,19 +1421,6 @@ async function leaveCrystalTower(ctx: QuestContext) {
     if (ctx.sdk.getState()?.player?.level === 1) await crossCrystalLadder(ctx, 1, 'down');
 }
 
-async function buyMerlinsBread(ctx: QuestContext) {
-    const { sdk } = ctx;
-    await ensureQuestCoins(ctx, 15, { bank: 'nearest', slots: 1, keep: retainCrystalSupplies });
-    if (sdk.getInventory().length === 28) {
-        await prepareQuestStep(ctx, { bank: 'nearest', slots: 1, keep: retainCrystalSupplies });
-    }
-    await travel(ctx, 2654, 3311, 3);
-    const coins = ritualCount(sdk.getState()!, 995);
-    await buyQuestSupply(ctx, /^Baker$/i, breadForSword.name, 15);
-    const state = await sdk.waitForTicks(1);
-    return { coinsSpent: coins - ritualCount(state, 995), state };
-}
-
 function nearJewellerDoor(state: BotWorldState | null | undefined, radius: number) {
     const player = state?.player;
     return !!player && player.level === 0 && Math.max(Math.abs(player.worldX - jewellerDoor.tile[0]),
@@ -1513,12 +1500,9 @@ async function giveBreadForExcalibur(ctx: QuestContext) {
     }
     const inherited = breadPage(entry);
     if (!inherited && !ritualCount(entry, breadForSword.id)) {
-        await prepareQuestStep(ctx, { bank: 'nearest', keep: retainCrystalSupplies, withdraw: [breadForSword] });
-        const banked = ritualCount(sdk.getState()!, breadForSword.id) > 0;
-        const stocked = banked ? { coinsSpent: 0, state: await sdk.waitForTicks(1) } : await buyMerlinsBread(ctx);
-        entry = stocked.state;
-        auditEvent('milestone', 'merlins-crystal-bread-recovered', { source: banked ? 'bank' : 'baker',
-            coinsSpent: stocked.coinsSpent, state: auditState(entry) });
+        const acquired = await ensureBread(ctx, 1, { keep: retainCrystalSupplies });
+        entry = await sdk.waitForTicks(1);
+        auditEvent('milestone', 'merlins-crystal-bread-recovered', { ...acquired, state: auditState(entry) });
     }
     const expectedBread = ritualCount(entry, breadForSword.id) - (inherited?.kind === 'paid' ? 0 : 1);
     if (expectedBread < 0) throw new Error("Bring a loaf of bread before making the offer.");
@@ -1617,9 +1601,10 @@ async function giveBreadForExcalibur(ctx: QuestContext) {
 async function replaceCrystalSword(ctx: QuestContext) {
     const { sdk } = ctx;
     if (!ritualCount(sdk.getState()!, breadForSword.id)) {
-        const bought = await buyMerlinsBread(ctx);
+        const acquired = await ensureBread(ctx, 1, { keep: retainCrystalSupplies,
+            unavailable: new Map([['bank', 'No sword or bread after bank withdrawal']]) });
         auditEvent('check', 'merlins-crystal-replacement-bread', { itemId: breadForSword.id,
-            coinsSpent: bought.coinsSpent, state: auditState(bought.state) });
+            ...acquired, state: auditState(sdk.getState()!) });
     }
     const offer = await requestExcalibur(ctx);
     if (!offer) throw new Error("The Lady of the Lake detected an owned Excalibur.");

@@ -4,12 +4,15 @@ import { throwIfExecutionAborted, withExecutionDeadline } from '../../sdk/execut
 import type { ScriptContext } from '../../sdk/runner';
 import type { BotWorldState } from '../../sdk/types';
 import { nextRequirement, type RequirementPath, type RequirementSource } from '../requirements';
+import { ensureBread, type BreadOptions } from './bread';
 import { adventure } from './adventure';
 import { gatherOre } from './gather-ore';
 import { groundItem, lootFromNpc, prepareQuestStep, travel, type QuestBankVisit } from './quests/shared';
 import { questFood } from './quests/quest-combat';
 import { trainCows } from './train-cows';
 import { TaskUpdateAccepted, type TaskCheckpoint } from './update-checkpoint';
+
+export { ensureBread, type BreadOptions };
 
 const coins = 995;
 const bronze = 2349;
@@ -78,6 +81,21 @@ export function createSupplyResolver(ctx: ScriptContext, options: Options = {}) 
     const bank = { stock: () => stock, observeBank };
     return {
         observeBank,
+        ensureBread(target = 1, supply: BreadOptions = {}) {
+            const unavailable = new Map(supply.unavailable);
+            if (options.withdraw === false || stock && !stock.get(2309)) {
+                unavailable.set('bank', 'Bank unavailable or observed empty');
+            }
+            const track: NonNullable<QuestBankVisit['observeBank']> = items => {
+                observeBank(items);
+                supply.observeBank?.(items);
+            };
+            const withdraw = options.withdraw;
+            const withdrawBread = withdraw ? (count: number, slots: number) =>
+                withdraw([{ id: 2309, name: 'Bread', count }], slots, false, { observeBank: track }) : undefined;
+            return ensureBread(ctx, target, { withdrawBread, beforeTravel: options.beforeTravel, checkpoint: options.checkpoint,
+                ...supply, unavailable, observeBank: track });
+        },
         async ensureMiningPickaxe() {
             await ensureSupply(ctx, 'pickaxe', options, bank);
             return carriedMiningPickaxe(ctx.sdk.getState()!)!.id;
