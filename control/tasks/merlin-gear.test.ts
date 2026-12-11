@@ -54,7 +54,10 @@ function fixture() {
             },
         },
         bot: {
-            travelTo: async ({ x, z }: { x: number; z: number }) => {
+            travelTo: async ({ x, z }: { x: number; z: number }, { tolerance }: { tolerance: number }) => {
+                if (x === 2675 && z === 3299 || x === 3111 && z === 3517) {
+                    expect(tolerance).toBe(0);
+                }
                 player.worldX = x;
                 player.worldZ = z;
                 return ok;

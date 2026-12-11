@@ -119,7 +119,8 @@ export async function ensureMerlinGear(ctx: QuestContext, options: MerlinGearOpt
     }
     const spawn = (id: string, x: number, z: number): Source => ({
         id, item: iron, work: async () => {
-            await travel(ctx, x, z, 2);
+            // An adjacent tile can be on the other side of the building wall.
+            await travel(ctx, x, z, 0);
             await take(iron, x, z, 5);
         },
     });

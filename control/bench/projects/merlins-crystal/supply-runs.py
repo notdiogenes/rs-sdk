@@ -64,6 +64,11 @@ def fixture(case):
         if source == "carried":
             kit.append(item)
         kit.extend(provider.get("inputs", []))
+        if source.startswith("smith-"):
+            # The resolver prefers carried, then banked bars. Keep earlier materials
+            # available too so the forced skip for each higher-ranked metal is observable.
+            bars = list(BARS.values())
+            kit.extend(bars[:bars.index(BARS[item])])
         if case == "mace-stock":
             unavailable = []
             stock.append(dict(shop="maceshop", id=1420, count=0))
@@ -347,6 +352,8 @@ def check(receipt):
     if source.startswith("smith-"):
         assert any(e["itemId"] == item and e["acquired"] == 1 for e in named("smith-source"))
         assert inventory[BARS[item]] == 0 and inventory[2347] == 1
+        bars = list(BARS.values())
+        assert all(inventory[i] == 1 for i in bars[:bars.index(BARS[item])]), "Earlier bars were consumed"
         required = {
             "smith-bank": [("smith-bar-bank", BARS[item], 1), ("smith-hammer-bank", 2347, 1)],
             "smith-furnace": [("smith-ore-bank", 440, 1), ("smith-coal-bank", 453, 2), ("smelt-falador", BARS[item], 1)],
