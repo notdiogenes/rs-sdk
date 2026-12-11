@@ -136,8 +136,14 @@ class LocalGame:
                 stop(process)
             shutil.rmtree(self.profile_dir)
 
-    def state(self):
-        return (read_json(f"http://127.0.0.1:{self.gateway_port}/state/{self.account}") or {}).get("state")
+    def state(self, *, fresh_since=None):
+        polled_at = time.monotonic()
+        response = read_json(f"http://127.0.0.1:{self.gateway_port}/state/{self.account}")
+        if not response:
+            return None
+        if fresh_since is not None and response["stateAge"] >= (polled_at - fresh_since) * 1000:
+            return None
+        return response.get("state")
 
     def wait_for_state(self, predicate, *, timeout=30):
         def sample():
@@ -147,13 +153,15 @@ class LocalGame:
         return wait_for(sample, (self.lite,), timeout, "Expected game state was not observed")
 
     def attach(self, log):
+        # The gateway retains the previous client's frame while the new Lite session starts.
+        started_at = time.monotonic()
         self.lite = self._spawn([self.bun, "server/webclient/src/lite/runner.ts", self.account],
                                 self.engine, self.task_env, log)
         first = None
 
         def advancing():
             nonlocal first
-            state = self.state()
+            state = self.state(fresh_since=started_at)
             if not state or not state.get("inGame") or not state.get("player"):
                 return None
             first = state["tick"] if first is None else first

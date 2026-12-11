@@ -334,3 +334,20 @@ describe('execute_code structured results', () => {
         expect(structured(await executeCode(h.manager, 'test', { script: join(dir, 'missing.ts') }, 100)).error).toMatchObject({ kind: 'invalid_input' });
     });
 });
+
+test('an interrupted bank open propagates the life cancellation after one observation', async () => {
+    const { internal, bot, packets } = harness();
+    internal.state.nearbyLocs = [{ id: 2213, name: 'Bank booth', x: 3201, z: 3200,
+        distance: 1, optionsWithIndex: [{ text: 'Bank', opIndex: 2 }] }];
+    const controller = new AbortController();
+    const died = new Error('Interrupted by death');
+    let observations = 0;
+    internal.waitForCondition = async () => {
+        observations++;
+        controller.abort(died);
+        throw died;
+    };
+    await expect(executionContext.run({ signal: controller.signal }, () => bot.openBank(200))).rejects.toBe(died);
+    expect(observations).toBe(1);
+    expect(packets).toHaveLength(1);
+});

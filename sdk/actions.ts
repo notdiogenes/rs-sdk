@@ -2126,6 +2126,8 @@ export class BotActions {
                     continue;
                 }
             } catch {
+                // A cancelled life cannot yield another bank frame. Let the controller recover.
+                throwIfExecutionAborted();
                 // Timeout on waitForCondition, loop will continue or exit
             }
         }
