@@ -1134,6 +1134,25 @@ function readingAltarInscription(state: BotWorldState | null | undefined) {
         altarInscription.test(questDialogueText(state).replace(/\s+/g, ' '));
 }
 
+async function leaveJewellerAfterExchange(ctx: QuestContext, entry: BotWorldState) {
+    if (!insideJeweller(entry, 0) || !ritualCount(entry, excalibur.id)) return;
+    const { sdk } = ctx;
+    const life = entry.player?.lifeId;
+    const alive = (s: BotWorldState) => !!s.player && !s.player.isDead && s.player.lifeId === life;
+    // The scripted door moves the player onto its outside tile. Normal walking cannot cross it.
+    if (!atTile(entry, jewellerDoorInside)) await walk(ctx, ...jewellerDoorInside, 0);
+    const before = await sdk.waitForTicks(1);
+    if (!alive(before) || !atTile(before, jewellerDoorInside)) {
+        throw new Error("Could not approach the jeweller's door from inside.");
+    }
+    const door = await toolkitLoc(ctx, ...jewellerDoor.tile, [jewellerDoor.id]);
+    const opened = await sdk.sendInteractLoc(door.x, door.z, door.id, 1);
+    if (!opened.success && opened.reason !== 'timeout') throw new Error(opened.message);
+    const outside = await sdk.waitForCondition(next => alive(next) && atTile(next, jewellerDoor.tile) &&
+        !next.dialog.isOpen && !next.dialog.isWaiting, 5_000, { expectedTimeout: true });
+    auditEvent('check', 'merlins-crystal-jeweller-exited', { doorId: door.id, state: auditState(outside) });
+}
+
 async function reachBindingAltar(ctx: QuestContext) {
     const { sdk } = ctx;
     if (!nearBindingAltar(sdk.getState(), 6)) await travel(ctx, ...bindingAltarApproaches[0], 3);
@@ -1163,6 +1182,7 @@ async function readBindingWords(ctx: QuestContext, entryJournal?: string) {
     const alive = (state: BotWorldState) => !!state.player && !state.player.isDead && state.player.lifeId === life;
     const closed = (state: BotWorldState) => !state.dialog.isOpen && !state.dialog.isWaiting && state.modalInterface === -1;
     if (!alive(entry)) throw new Error("No living player available to read the altar.");
+    await leaveJewellerAfterExchange(ctx, entry);
     let source = 'inscription';
     let learned = entryJournal;
     if (!readingAltarInscription(entry)) {
@@ -1959,7 +1979,9 @@ async function runMerlinsCrystal(ctx: QuestContext, route?: string) {
         current = 5;
         handoff(bound, 'bind-thrantax', current, { symbol: ritualSymbol, words: bindingWords.source });
     }
-    const readAltar = current === 4 && (route === 'read-altar' || activeAltar || !route && nearBindingAltar(position, 5));
+    const exchangedInside = position && insideJeweller(position, 0) && ritualCount(position, excalibur.id) > 0;
+    const readAltar = current === 4 && (route === 'read-altar' || activeAltar ||
+        !route && (nearBindingAltar(position, 5) || exchangedInside));
     const requestBeforeBread = route === 'give-bread' && nearLadyLake(position, 12);
     let giveBread = current === 4 && (route === 'give-bread' && !requestBeforeBread || activeBread || !route &&
         nearJewellerDoor(position, 5) && !insideJeweller(position));
