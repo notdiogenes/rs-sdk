@@ -6,7 +6,7 @@ When the user says “let’s start a new script project” and describes what i
 
 1. Find the normal entry point or choose the path for a new controller. Read the [task catalog](../../control/dashboard-task-catalog.ts), [plan finish rules](../../control/dashboard-plan.ts), [SDK actions](../../sdk/API.md), and relevant game scripts. Inspect related audit runs with the [hosted audit workflow](../../AGENTS.md#audit-hosted-activities-over-https) when available. For quests, follow [Quest Development](quest-development.md) and link the issue from [Quest progress](quest-progress.md).
 2. Write the project specification from those sources. Include each reachable prep, journal, scene, setup, work-cycle, and finish checkpoint that applies. Record its legal entry state, exact game effect, restart rule, and successor IDs. Include branches and script options with distinct effects and a self-edge for a repeatable checkpoint when the next cycle can begin from its own result. Record uncertainties in the issue so they stay visible.
-3. Run the initializer. It writes the issue, handoff README, manifest, and adapter under `control/bench/projects/<slug>/`. It includes individual checkpoints, every declared adjacent pair, and an end-to-end row. Running the initializer again with the same destination preserves the existing project.
+3. [Specify every item fallback](#specify-and-test-item-fallbacks) in `itemFallbacks` before running the initializer. It writes the issue, handoff README, manifest, and adapter under `control/bench/projects/<slug>/`. It includes each source case, individual checkpoints, every declared adjacent pair, and an end-to-end row. Running the initializer again with the same destination preserves the existing project.
 4. Flesh out the generated cases using [Fleet Desk bench coverage](fleet-desk-bench-suite.md). Derive the fixtures and adapter from the actual game and controller contract. Resolve scenario applicability per cohort, add a clean control and the relevant faults, and turn each known incident into a recorded replay. Use the [Regicide bench](https://github.com/notdiogenes/rs-sdk/blob/cae3de92ada49432cb7af4c61be1888370ac796a/control/bench/regicide-182/README.md) for examples of a real fixture, fault trigger, and saved checkpoint.
 5. Publish the project files on a branch and file the generated issue in this repo. Link the suite files at the published revision, the branch, and the issue from the handoff README. Include the exact local command for a checkpoint and what an agent needs to wire or rerun. The [GitHub issue template](../../.github/ISSUE_TEMPLATE/script-project.md) supports manual kickoff.
 6. Follow the requested test scope. When starting a stage, run its cohort and update the issue row, its stage report, and the reports for the tests that ran. Keep adjacent pairs pending until both individual checkpoints pass on the same checksums. Keep Fleet Desk and production verification subject to the user's requested scope.
@@ -21,6 +21,7 @@ This example covers the known setup activity and its observed result. A quest sp
   "title": "Tutorial Island exit",
   "goal": "Leave Tutorial Island and verify arrival on the Lumbridge surface.",
   "kind": "activity",
+  "itemFallbacks": [],
   "script": "control/tasks/skip-tutorial.ts",
   "sources": [
     "[Exit workflow](https://github.com/notdiogenes/rs-sdk/blob/main/control/tasks/tutorial.ts)",
@@ -45,6 +46,38 @@ python3 control/bench/script-project/main.py init /tmp/tutorial-exit.json
 python3 control/bench/script-project/main.py list control/bench/projects/tutorial-exit/suite.json
 python3 control/bench/script-project/main.py issue control/bench/projects/tutorial-exit/suite.json
 ```
+
+## Specify and test item fallbacks
+
+Before publishing a quest or activity issue, inventory **every required item** for each relevant checkpoint, option, repeat cycle and recovery path. Include exact IDs and minimum quantities for payments, equipment, food, tools, travel, consumed items, replacements and the ingredients needed to obtain them. Give dependencies their own rows. Check inventory, worn items and bank contents first. Protect items reserved for later handoffs. If a script needs no items, explain why in the issue and the cohort's I02 applicability entry.
+
+1. **Find every feasible source.** Check the supported game revision's scripts, maps, shops, spawns, drops, recipes, quest replacements and existing controllers. Rank the routes for each supported build. Record skill, quest, coin, tool, space, location and safety requirements. Link the evidence for each route and for any exclusion. A missing implementation is work to schedule. For a single source, document why and how to detect availability and recover when it returns.
+2. **Use the global requirements first.** Search [shared supply resolvers](../../control/tasks/supply-requirements.ts), [quest world supplies](../../control/tasks/quests/quest-world-supplies.ts) and [shared quest actions](../../control/tasks/quests/shared.ts). Mark each issue row **reuse**, **extend** or **new** and link the helper and regression. Add missing reusable goals and sources to the shared layer, promoting existing task-local code when available. Use [`RequirementSource` and `nextRequirement`](../../control/requirements.ts) for ranked choices with stable source IDs, recursive `requires`, observed `met` and `unavailable` conditions and cycle protection. Keep quest-specific eligibility and handoffs in the controller. Call the same resolver at initial acquisition and replacement. Include changed helpers in `checksumFiles`.
+3. **Replan from observations.** Recount the deficit after every withdrawal, transaction, interruption or loss. Audit the goal, dependency path, attempted or skipped source, reason, stock, cost, item deltas and remaining need. Distinguish an absent shop row, zero stock, a short fill and stale state. Switch to the next eligible source. When all eligible sources are temporarily unavailable, wait for a meaningful change and re-evaluate without a scheduled timeout. A verified permanent prerequisite block needs separate evidence that all routes are unavailable and protected state is intact.
+4. **Prove every branch.** Extend [planner tests](../../control/requirements.test.ts) for planner changes and the [shared supply regressions](../../control/tasks/supply-requirements.test.ts) or the corresponding shared helper tests for each new route. Force unavailable and cyclic dependencies, partial progress and eligibility changes. In the local controller, force **each** source in turn with all higher-ranked sources unavailable. Include primary depletion even after a successful empty-bank run. Exercise lost or consumed items again at the point of replacement. Link each I02 receipt, global regression and next handoff in the issue. Keep missing or failing routes visible and withhold readiness until every feasible path passes.
+
+### Declare the source cases
+
+Add `itemFallbacks` to the project specification. Use one entry per cohort and item ID. Order `sources` by priority. Give each a unique lowercase case slug within that cohort. This fragment shows two routes for a bakery regression. Complete the source search, add all other applicable paths and dependencies and link the shared implementation before sign-off. The [existing stall route](../../control/tasks/quests/death-plateau.ts#L243-L325) is quest-local.
+
+```json
+{
+  "itemFallbacks": [{
+    "cohort": "prepare", "item": "Bread", "itemId": 2309, "count": 1,
+    "resolver": "New shared bread resolver, generalize Death Plateau to the outstanding quantity",
+    "limits": "Reserve the loaf for the beggar. Stall access requires Thieving 5.",
+    "handoff": "Verify the prepared kit and advance to King Arthur",
+    "sources": [
+      {"id": "baker", "requires": "Affordable stock in Ardougne", "fault": "No carried or banked loaf", "case": "bread-shop"},
+      {"id": "bakery-stall", "requires": "Thieving 5 and free space", "fault": "Empty bank and Baker stock 0", "case": "bread-stall"}
+    ]
+  }]
+}
+```
+
+`init` generates a pending issue row and an unwired I02 pass case per source. Fill in the fixture, force the declared condition, and prove it in `faults.I02`. In `checks`, return `source-<id>` with its observed `tick` and acquisition evidence, and `required-items` with numeric `id` and `count` observed before consumption. The runner checks the ID, minimum count, source tick by the final handoff and one invocation. The adapter must assert the actual route, deltas, following effect and reload state. Add separate fixtures for distinct faults, including no stock row, zero stock, unaffordable or partial stock, contested drops and release after restock. An expected block cannot satisfy a source case.
+
+Version 2 manifests require the list. An empty list leaves the issue review pending and cannot satisfy an applicable I02 cohort. Historical v1 suites remain replayable. When adopting an existing suite, add the list and matching cases to the existing manifest, set version 2 and refresh the issue section with `main.py issue`. Preserve earlier receipts and results.
 
 ## Script lifetime and audit evidence
 

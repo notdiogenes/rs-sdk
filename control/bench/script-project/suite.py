@@ -78,6 +78,7 @@ def validate_spec(spec):
         require(isinstance(successors, list) and all(slug(key) and key in ids for key in successors),
                 f"{checkpoint['id']} has unknown successors")
         require(len(set(successors)) == len(successors), f"{checkpoint['id']} repeats a successor")
+    validate_fallbacks(spec)
 
 
 def cohort_layout(spec):
@@ -90,18 +91,66 @@ def cohort_layout(spec):
     return cohorts
 
 
+def validate_fallbacks(spec):
+    if spec.get("version") == 2:
+        require("itemFallbacks" in spec, "Version 2 suites require itemFallbacks")
+    rows = spec.get("itemFallbacks", [])
+    require(isinstance(rows, list), "itemFallbacks must be a list")
+    cohorts = cohort_layout(spec)
+    cases = set()
+    items = set()
+    for row in rows:
+        require(isinstance(row, dict), "Expected an item fallback object")
+        key = row.get("cohort")
+        require(text(key) and key in cohorts, f"Unknown item fallback cohort {key}")
+        require(type(row.get("itemId")) is int and row["itemId"] >= 0, f"{key} needs a nonnegative itemId")
+        require(type(row.get("count")) is int and row["count"] > 0, f"{key} needs a positive count")
+        for field in ("item", "resolver", "limits", "handoff"):
+            require(text(row.get(field)), f"{key} item fallback needs {field}")
+        item = (key, row["itemId"])
+        require(item not in items, f"{key} repeats item {row['itemId']}")
+        items.add(item)
+        sources = row.get("sources")
+        require(isinstance(sources, list) and sources, f"{key} needs ranked sources for {row['item']}")
+        ids = set()
+        for source in sources:
+            require(isinstance(source, dict), f"{key} needs a source object")
+            name = source.get("id")
+            require(slug(name) and name not in ids, f"{key} invalid or duplicate source ID {name}")
+            ids.add(name)
+            for field in ("requires", "fault"):
+                require(text(source.get(field)), f"{key}/{name} needs {field}")
+            case = source.get("case")
+            require(slug(case) and case != "clean" and (key, case) not in cases,
+                    f"{key}/{name} needs a unique I02 case ID")
+            cases.add((key, case))
+
+
+def fallback_sources(spec, key):
+    for row in spec.get("itemFallbacks", []):
+        if row["cohort"] == key:
+            for source in row["sources"]:
+                yield row, source
+
+
 def bootstrap(spec, projects):
     validate_spec(spec)
     scenarios = scenario_ids()
-    manifest = dict(spec, version=1, cohorts={})
+    manifest = dict(spec, version=2, itemFallbacks=spec.get("itemFallbacks", []), cohorts={})
     for key, (steps, _) in cohort_layout(spec).items():
-        manifest["cohorts"][key] = {
+        cohort = manifest["cohorts"][key] = {
             "steps": steps,
             "coverage": dict.fromkeys(scenarios, None),
             "cases": [dict(id="clean", outcome="pass", fixture=None, scenarios=[],
                            checks=[f"handoff-{index}" for index in range(1, len(steps) + 1)],
                            reloadChecks=["saved-checkpoint"])],
         }
+        for _, source in fallback_sources(manifest, key):
+            cohort["coverage"]["I02"] = "apply"
+            cohort["cases"].append(dict(
+                id=source["case"], outcome="pass", fixture=None, scenarios=["I02"],
+                checks=[f"source-{source['id']}", "required-items"], reloadChecks=["saved-checkpoint"],
+            ))
     project = projects / spec["slug"]
     require(not project.exists(), f"Project already exists at {project}")
     projects.mkdir(parents=True, exist_ok=True)
@@ -127,6 +176,19 @@ def bootstrap(spec, projects):
 
 def cell(value):
     return value.replace("|", "&#124;").replace("\n", "<br>")
+
+
+def fallback_rows(spec):
+    rows = []
+    for item in spec.get("itemFallbacks", []):
+        for rank, source in enumerate(item["sources"], 1):
+            fields = [
+                f"`{item['cohort']}`", f"{item['item']} (`{item['itemId']}`) × {item['count']}",
+                f"{item['resolver']} · {item['limits']}", f"{rank}. `{source['id']}`",
+                source["requires"], source["fault"], f"`{source['case']}`", item["handoff"], "🟡 Pending",
+            ]
+            rows.append("| " + " | ".join(map(cell, fields)) + " |")
+    return "\n".join(rows) or "| Pending item review | — | — | — | — | — | — | — | 🟡 Pending |"
 
 
 def issue_body(spec):
@@ -177,6 +239,16 @@ Use the normal entry point at `{spec['script']}`.
 
 Replace this note with links pinned to the published suite, its development branch, and its local setup guide.
 
+## Item fallback specifications
+
+List every required item, replacement and dependency, including fees, tools and ingredients. Give each usable source a row in priority order. Link the game evidence for eligibility, exclusions and single-source limits. Mark each shared helper **reuse**, **extend** or **new** and link its implementation and regression tests. [Fallback workflow](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#specify-and-test-item-fallbacks) · [Requirement planner](https://github.com/notdiogenes/rs-sdk/blob/main/control/requirements.ts) · [Shared supplies](https://github.com/notdiogenes/rs-sdk/blob/main/control/tasks/supply-requirements.ts)
+
+| Cohort | Item, ID × count | Shared resolver and limits | Rank and source ID | Prerequisites and proof | Forced condition | I02 case | Required handoff | Status and receipt |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+{fallback_rows(spec)}
+
+If no items are required, replace the pending row with a sourced explanation.
+
 ## Readiness
 
 | Gate | Status | Evidence |
@@ -209,9 +281,13 @@ Link one Markdown report per executed test under `test-reports/`, including the 
 | Test | Report |
 | --- | --- |
 | Clean control | 🟡 Pending |
+| I02 · Item acquisition and replacement | 🟡 Pending · Link each source receipt in the table above |
 
 ## Evidence and readiness
 
+- [ ] Specify every feasible source and its dependencies per item. Reuse shared requirements, add missing sources globally with regression tests and link the changes here.
+- [ ] Pass an `I02` case per source with earlier routes unavailable. Force depleted, missing and short stock, contention and single-source restock where applicable. Verify the exact remaining quantity and the next handoff in the same run. Link receipts for each row.
+- [ ] Prove any no-source block separately. A temporary shortage, a stocked success or an expected block cannot satisfy a fallback case.
 - [ ] Verify death and catastrophic loss recovery in one invocation, including repeated deaths, replacement supplies and the next handoff. Exiting on death fails this check.
 - [ ] Verify there is no scheduled timeout in the script or gameplay harness. Confirm a delayed effect still advances the run.
 - [ ] Record the candidate commit, script and helper checksums, engine revision, and receipt links. Update the stage report and the reports for the tests that ran.
@@ -262,7 +338,7 @@ def nonempty_strings(values):
 def plan(spec, key, seed):
     validate_spec(spec)
     expected = cohort_layout(spec)
-    require(spec.get("version") == 1 and isinstance(spec.get("cohorts"), dict), "Invalid suite manifest")
+    require(spec.get("version") in (1, 2) and isinstance(spec.get("cohorts"), dict), "Invalid suite manifest")
     require(key in expected and key in spec["cohorts"], f"Unknown cohort {key}")
     cohort = spec["cohorts"][key]
     require(isinstance(cohort, dict), f"{key} is not a cohort definition")
@@ -274,6 +350,12 @@ def plan(spec, key, seed):
                   if status != "apply" and not (isinstance(status, dict) and text(status.get("inapplicable")))]
     require(not unresolved, f"{key} has unresolved applicability: {', '.join(unresolved)}")
     applicable = {name for name, status in coverage.items() if status == "apply"}
+    sources = {source["case"]: (item, source) for item, source in fallback_sources(spec, key)}
+    # Historical v1 suites predate the item inventory. Keep their receipts replayable.
+    if "I02" in applicable and "itemFallbacks" in spec:
+        require(sources, f"{key} needs itemFallbacks for I02")
+    if sources:
+        require("I02" in applicable, f"{key} must apply I02 for its item fallbacks")
     cases = cohort.get("cases")
     require(isinstance(cases, list) and cases, f"{key} needs fixture cases")
     rng = random.Random(seed)
@@ -295,9 +377,18 @@ def plan(spec, key, seed):
         covered.update(scenarios)
         for field in ("checks", "reloadChecks"):
             require(nonempty_strings(case.get(field)), f"{key}/{name} needs {field}")
+        if name in sources:
+            item, source = sources[name]
+            require(case["outcome"] == "pass" and "I02" in scenarios,
+                    f"{key}/{name} needs a passing I02 case for {source['id']}")
+            require({f"source-{source['id']}", "required-items"}.issubset(case["checks"]),
+                    f"{key}/{name} needs source and required-items checks")
+            case = dict(case, supplyTarget={"id": item["itemId"], "count": item["count"], "source": source["id"]})
         for dimensions in variant_matrix(case, rng):
             rows.append(dict(case, values=dimensions))
     require(applicable == covered, f"{key} is missing cases for {', '.join(sorted(applicable - covered))}")
+    missing = sources.keys() - ids
+    require(not missing, f"{key} missing I02 cases: {', '.join(sorted(missing))}")
     require(any(row["outcome"] == "pass" and not row["scenarios"] for row in rows),
             f"{key} needs a clean control")
     passing = [row for row in rows if row["outcome"] == "pass"]

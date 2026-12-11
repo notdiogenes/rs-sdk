@@ -24,6 +24,10 @@ Island, waiting for a private message from A Pirate, and verified logout.
 
 For quest script work, follow [Quest Development](docs/agents/quest-development.md).
 
+For every quest and activity, follow the [item fallback requirements](docs/agents/script-project.md#specify-and-test-item-fallbacks).
+List all feasible sources per item in the issue, extend shared resolvers and
+their tests for missing routes, and prove each route with a forced I02 case.
+
 Follow the [repository script lifetime and audit rules](AGENTS.md#script-lifetime-and-audit-evidence).
 Use no scheduled timeout for scripts or gameplay tests. Require [same-run
 death and catastrophic loss recovery](docs/agents/script-project.md#test-death-and-catastrophic-loss).

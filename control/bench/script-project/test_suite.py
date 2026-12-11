@@ -4,13 +4,23 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from main import verify_outcome
-from suite import bootstrap, cohort_layout, load, plan
+from suite import ROOT, bootstrap, cohort_layout, issue_body, load, plan, validate_spec
 
 
 def specification(kind):
     return {
         "slug": "sample-script", "title": "Sample script", "goal": "Produce the requested game result.",
         "kind": kind, "script": "control/tasks/example.ts", "sources": ["Example game source"],
+        "itemFallbacks": [{
+            "cohort": "prepare", "item": "Bread", "itemId": 2309, "count": 1,
+            "resolver": "shared-bread", "limits": "Reserve the loaf for payment",
+            "handoff": "Verify the prepared kit",
+            "sources": [
+                {"id": "baker", "requires": "Coins", "fault": "Empty bank", "case": "bread-shop"},
+                {"id": "bakery-stall", "requires": "Thieving 5", "fault": "Empty bank | Baker\nno stock",
+                 "case": "bread-stall"},
+            ],
+        }],
         "checkpoints": [
             {"id": "prepare", "kind": "prep", "entry": "Empty pack", "effect": "Prepared kit",
              "resume": "Keep existing kit", "next": ["work", "finish"]},
@@ -32,8 +42,10 @@ class ScriptSuiteTest(unittest.TestCase):
     def ready_cohort(self, key):
         cohort = self.spec["cohorts"][key]
         for name in cohort["coverage"]:
-            cohort["coverage"][name] = {"inapplicable": "Outside this synthetic planning test"}
-        cohort["cases"][0]["fixture"] = {"position": {"x": 1, "z": 2}}
+            if cohort["coverage"][name] is None:
+                cohort["coverage"][name] = {"inapplicable": "Outside this synthetic planning test"}
+        for case in cohort["cases"]:
+            case["fixture"] = {"position": {"x": 1, "z": 2}}
         return cohort
 
     def test_bootstrap_quest_and_activity_create_edges_and_handoff(self):
@@ -55,7 +67,8 @@ class ScriptSuiteTest(unittest.TestCase):
                 self.assertIn("no scheduled timeout", issue)
                 self.assertIn("0/10", issue)
                 stage_heading = "Journal and scene stages" if kind == "quest" else "Activity checkpoints"
-                sections = dict(section.split("\n", 1) for section in issue.split("\n### ")[1:])
+                readiness = issue.split("## Readiness\n", 1)[1].split("\n## ", 1)[0]
+                sections = dict(section.split("\n", 1) for section in readiness.split("\n### ")[1:])
                 self.assertIn("| `prepare` | 🟡 Pending | prep |", sections["Preparation and supply checkpoints"])
                 self.assertIn(f"| `work` | 🟡 Pending | {spec['checkpoints'][1]['kind']} |", sections[stage_heading])
                 self.assertIn("| `prepare--work` | 🟡 Pending | pair |", sections["Overlapping checkpoint pairs"])
@@ -70,6 +83,129 @@ class ScriptSuiteTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "already exists"):
                     bootstrap(spec, Path(scratch))
                 self.assertEqual((project / "ISSUE.md").read_text(), issue)
+
+    def test_issue_and_manifest_pair_each_source_with_a_pending_recovery_case(self):
+        for kind in ("quest", "activity"):
+            with self.subTest(kind=kind), TemporaryDirectory() as scratch:
+                spec = specification(kind)
+                project = bootstrap(spec, Path(scratch))
+                suite = load(project / "suite.json")
+                self.assertEqual(suite["version"], 2)
+                self.assertEqual(suite["itemFallbacks"], spec["itemFallbacks"])
+                issue = (project / "ISSUE.md").read_text()
+                before = issue.split("## Readiness", 1)[0]
+                self.assertIn("## Item fallback specifications\n", before)
+                section = before.split("## Item fallback specifications\n", 1)[1]
+                rows = [line for line in section.splitlines() if line.startswith("|") and "2309" in line]
+                self.assertEqual(len(rows), 2)
+                self.assertIn("Empty bank &#124; Baker<br>no stock", rows[1])
+                self.assertRegex(issue, r"(?m)^- \[ \] .*I02")
+                cohort = suite["cohorts"]["prepare"]
+                self.assertEqual(cohort["coverage"]["I02"], "apply")
+                cases = {case["id"]: case for case in cohort["cases"]}
+                self.assertEqual(set(cases), {"clean", "bread-shop", "bread-stall"})
+                for rank, (row, source) in enumerate(zip(rows, spec["itemFallbacks"][0]["sources"]), 1):
+                    for value in ("Bread", "× 1", "prepare", "shared-bread", "Reserve the loaf for payment",
+                                  "Verify the prepared kit", f"{rank}. `{source['id']}`", source["requires"],
+                                  source["case"], "🟡 Pending"):
+                        self.assertIn(value, row)
+                    case = cases[source["case"]]
+                    self.assertIsNone(case["fixture"])
+                    self.assertEqual(case["outcome"], "pass")
+                    self.assertIn("I02", case["scenarios"])
+                    self.assertIn("source-" + source["id"], case["checks"])
+                    self.assertIn("required-items", case["checks"])
+
+    def test_manual_and_generated_issues_share_item_review_and_acceptance_criteria(self):
+        template = (ROOT / ".github/ISSUE_TEMPLATE/script-project.md").read_text()
+        spec = specification("activity")
+        del spec["itemFallbacks"]
+        generated = issue_body(spec)
+        section = template.split("## Item fallback specifications\n", 1)[1].split("## Readiness", 1)[0]
+        self.assertIn("Pending item review", section)
+        self.assertIn("control/tasks/supply-requirements.ts", section)
+        self.assertIn("## Item fallback specifications\n" + section, generated)
+        for phrase in ("add missing sources globally", "I02", "no-source block"):
+            line = next(row for row in template.splitlines() if row.startswith("- [ ]") and phrase in row)
+            self.assertIn(line, generated)
+
+    def test_item_requirements_reject_invalid_quantities_and_ambiguous_sources(self):
+        for field, value in (("count", 0), ("count", True), ("count", 1.5), ("itemId", -1),
+                             ("itemId", "2309"), ("cohort", "unknown"), ("sources", []),
+                             ("resolver", " "), ("limits", ""), ("handoff", "")):
+            with self.subTest(field=field, value=value):
+                spec = specification("quest")
+                spec["itemFallbacks"][0][field] = value
+                with self.assertRaises(ValueError):
+                    validate_spec(spec)
+        for field, value in (("id", "Bad ID"), ("id", "baker"), ("case", "Bad ID"), ("case", "bread-shop"),
+                             ("case", "clean"), ("requires", ""), ("fault", " ")):
+            with self.subTest(field=field, value=value):
+                spec = specification("quest")
+                spec["itemFallbacks"][0]["sources"][1][field] = value
+                with self.assertRaises(ValueError):
+                    validate_spec(spec)
+
+    def test_i02_requires_a_passing_regression_for_every_declared_source(self):
+        self.ready_cohort("prepare")
+        fixtures = plan(self.spec, "prepare", 7)
+        self.assertEqual({row["id"] for row in fixtures}, {"clean", "bread-shop", "bread-stall"})
+        for invalid in ("missing", "blocked", "no-scenario", "inapplicable", "no-items", "wrong-cohort",
+                        "source-bakery-stall", "required-items"):
+            with self.subTest(invalid=invalid):
+                spec = copy.deepcopy(self.spec)
+                cohort = spec["cohorts"]["prepare"]
+                stall = next(case for case in cohort["cases"] if case["id"] == "bread-stall")
+                if invalid == "missing":
+                    cohort["cases"].remove(stall)
+                elif invalid == "blocked":
+                    stall.update(outcome="block", reason="Baker has no stock")
+                elif invalid == "no-scenario":
+                    stall["scenarios"] = []
+                elif invalid == "inapplicable":
+                    cohort["coverage"]["I02"] = {"inapplicable": "Skipped"}
+                    cohort["cases"] = [case for case in cohort["cases"] if case["id"] == "clean"]
+                elif invalid == "no-items":
+                    spec["itemFallbacks"] = []
+                elif invalid == "wrong-cohort":
+                    spec["itemFallbacks"][0]["cohort"] = "work"
+                else:
+                    stall["checks"].remove(invalid)
+                with self.assertRaises(ValueError):
+                    plan(spec, "prepare", 7)
+
+    def test_item_fallback_requires_fault_source_and_quantity_evidence(self):
+        self.ready_cohort("prepare")
+        fixture = next(row for row in plan(self.spec, "prepare", 7) if row["id"] == "bread-stall")
+        result = {"outcome": "pass", "faults": {"I02": {"stock": 0}},
+                  "checks": {"source-bakery-stall": {"tick": 5}, "required-items": {"id": 2309, "count": 1}},
+                  "handoffs": [{"step": "prepare", "tick": 6, "evidence": {"kit": True}}]}
+        verify_outcome(result, fixture)
+        for key in ("I02", "source-bakery-stall", "required-items"):
+            with self.subTest(missing=key):
+                incomplete = copy.deepcopy(result)
+                del incomplete["faults" if key == "I02" else "checks"][key]
+                with self.assertRaises(ValueError):
+                    verify_outcome(incomplete, fixture)
+        for key, invalid in (
+            ("required-items", {"id": 1891, "count": 1}),
+            ("required-items", {"id": 2309, "count": 0}),
+            ("source-bakery-stall", {"tick": 7}),
+            ("source-bakery-stall", {"tick": "5"}),
+        ):
+            with self.subTest(check=key, value=invalid):
+                incorrect = copy.deepcopy(result)
+                incorrect["checks"][key] = invalid
+                with self.assertRaises(ValueError):
+                    verify_outcome(incorrect, fixture)
+
+    def test_only_legacy_suites_can_replay_i02_without_item_specs(self):
+        self.ready_cohort("prepare")
+        del self.spec["itemFallbacks"]
+        with self.assertRaisesRegex(ValueError, "itemFallbacks"):
+            plan(self.spec, "prepare", 7)
+        self.spec["version"] = 1
+        self.assertTrue(plan(self.spec, "prepare", 7))
 
     def test_unreviewed_or_unwired_cohort_cannot_plan(self):
         with self.assertRaisesRegex(ValueError, "unresolved applicability"):
@@ -87,9 +223,9 @@ class ScriptSuiteTest(unittest.TestCase):
         clean = cohort["cases"][0]
         clean["dimensions"] = {"pack": ["full", "empty"], "ui": ["menu", "clear"], "tile": ["east", "west"]}
         clean["exclude"] = [{"pack": "empty", "ui": "menu"}]
-        cohort["coverage"]["I02"] = "apply"
-        blocked = dict(clean, id="no-tool", outcome="block", reason="Missing required tool",
-                       scenarios=["I02"], dimensions={}, exclude=[])
+        cohort["coverage"]["I01"] = "apply"
+        blocked = dict(clean, id="full-pack", outcome="block", reason="Every slot is protected",
+                       scenarios=["I01"], dimensions={}, exclude=[])
         cohort["cases"].append(blocked)
         fixtures = plan(self.spec, "work", 17)
         self.assertEqual(fixtures, plan(self.spec, "work", 17))

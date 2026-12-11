@@ -43,6 +43,15 @@ def verify_outcome(result, case):
                 "Observed handoffs differ from the required order")
         ticks = [handoff["tick"] for handoff in handoffs]
         require(ticks == sorted(ticks), "Handoff ticks are out of order")
+        if "supplyTarget" in case:
+            target = case["supplyTarget"]
+            source = result["checks"][f"source-{target['source']}"]
+            observed = result["checks"]["required-items"]
+            require(isinstance(source, dict) and type(source.get("tick")) is int and 0 <= source["tick"] <= ticks[-1],
+                    "I02 needs an observed source tick by the handoff")
+            require(isinstance(observed, dict) and type(observed.get("id")) is int and observed["id"] == target["id"]
+                    and type(observed.get("count")) is int and observed["count"] >= target["count"],
+                    f"I02 requires evidence of {target['count']} × item {target['id']}")
 
 
 def snapshot(state):
@@ -71,6 +80,8 @@ def run_fixture(args, spec, case, case_num, adapter, metadata, bun):
                     "The normal entry point must run and stop before verifying the handoff")
             if len(case["steps"]) == 2 and case["outcome"] == "pass":
                 require(len(invocations) == 1, "Both paired handoffs must occur in one invocation")
+            if "supplyTarget" in case:
+                require(len(invocations) == 1, "I02 supply recovery must reach its handoff in one invocation")
             verify_outcome(result, case)
             if case["outcome"] == "pass":
                 exits = [str(index) for index, process in enumerate(invocations, 1) if process.returncode != 0]

@@ -4,6 +4,14 @@ When the user says **“let’s start a new script project”** and describes a 
 activity, follow [Start a script project](docs/agents/script-project.md) to create
 the repo-backed bench suite, handoff, and tracking issue.
 
+**Specify and test every item fallback.** For quests and activities, put every
+required item, its dependencies and all feasible acquisition and replacement
+sources in the tracking issue. Reuse the [shared requirement planner](control/requirements.ts)
+and [supply resolver](control/tasks/supply-requirements.ts). Add missing reusable
+sources and regressions there. Force earlier sources to fail and verify each
+remaining route through the next handoff. Follow the [I02 criteria](docs/agents/script-project.md#specify-and-test-item-fallbacks)
+before marking a checkpoint ready.
+
 **Fetch hosted bot status, logs, and audit evidence through the JSON API first.**
 If the user names a bot and asks what it ran, what happened, or why it is stuck,
 use an HTTP client to query that bot's live audit history. This applies when

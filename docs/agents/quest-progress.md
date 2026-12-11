@@ -36,7 +36,7 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | Jungle Potion | Untracked | — | — | — | — |
 | Legends Quest | Untracked | — | — | — | — |
 | Lost City | Existing script | — | — | Listed | — |
-| Merlin's Crystal | Recovery tested | [10 seeded recovery probes](../../control/bench/projects/merlins-crystal/stage-reports/death-recovery.md) | Pending | Unverified | [#184](https://github.com/notdiogenes/rs-sdk/issues/184) |
+| Merlin's Crystal | [Item fallbacks pending](../../control/bench/projects/merlins-crystal/item-fallbacks.md) | [10 seeded recovery probes](../../control/bench/projects/merlins-crystal/stage-reports/death-recovery.md) | [Bread supply failed](../../control/bench/projects/merlins-crystal/test-reports/I02.md) | Unverified | [#184](https://github.com/notdiogenes/rs-sdk/issues/184) |
 | Monk's Friend | Untracked | — | — | — | — |
 | Monkey Madness | Untracked | — | — | — | — |
 | Murder Mystery | Untracked | — | — | — | — |

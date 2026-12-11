@@ -8,6 +8,8 @@ def seed_config(case):
 
 def exercise(game, case, initial):
     """Run the normal controller and return live checks, fault evidence, and outcome."""
+    # For a supplyTarget, observe faults.I02, the source-<id> tick and the
+    # required-items ID/count before consumption. Verify the next handoff.
     raise NotImplementedError("Exercise this case and verify the actual game effects")
 
 
