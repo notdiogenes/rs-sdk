@@ -36,7 +36,7 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | Jungle Potion | Untracked | — | — | — | — |
 | Legends Quest | Untracked | — | — | — | — |
 | Lost City | Existing script | — | — | Listed | — |
-| Merlin's Crystal | [Food fallbacks next](../../control/bench/projects/merlins-crystal/item-fallbacks.md#preparation-and-replacement) | [17 bread sources](../../control/bench/projects/merlins-crystal/test-reports/I02.md#bread-results) · [10 seeded recovery probes](../../control/bench/projects/merlins-crystal/stage-reports/death-recovery.md) | [Earlier Baker failure](../../control/bench/projects/merlins-crystal/test-reports/I02.md#incident-on-15ea529) · Retest pending | Unverified | [#184](https://github.com/notdiogenes/rs-sdk/issues/184) |
+| Merlin's Crystal | [Food verified locally](../../control/bench/projects/merlins-crystal/test-reports/I02.md#meal-recovery) | [29 meal sources and 25 other cases](../../control/bench/projects/merlins-crystal/test-reports/I02.md#meal-recovery) · [Four local gates](../../control/bench/projects/merlins-crystal/test-reports/README.md#food-verification) · [17 bread sources](../../control/bench/projects/merlins-crystal/test-reports/I02.md#bread-results) · [10 seeded recovery probes](../../control/bench/projects/merlins-crystal/stage-reports/death-recovery.md) | [Earlier Baker failure](../../control/bench/projects/merlins-crystal/test-reports/I02.md#incident-on-15ea529) · Retest pending | Unverified | [#184](https://github.com/notdiogenes/rs-sdk/issues/184) |
 | Monk's Friend | Untracked | — | — | — | — |
 | Monkey Madness | Untracked | — | — | — | — |
 | Murder Mystery | Untracked | — | — | — | — |

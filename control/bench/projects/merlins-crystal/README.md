@@ -2,10 +2,10 @@
 
 ## Agent handoff — start here
 
-Read [Issue #184](https://github.com/notdiogenes/rs-sdk/issues/184) for the current assignment, acceptance criteria and branch. Base new work on [main](https://github.com/notdiogenes/rs-sdk/tree/main). The [shared bread merge](https://github.com/notdiogenes/rs-sdk/commit/829edf526bba7635a9ac3622def9c304d599ffb2) includes the Port Sarim exit fix. The [old quest branch](https://github.com/notdiogenes/rs-sdk/tree/quest/merlins-crystal) holds historical campaign inputs.
+Read [Issue #184](https://github.com/notdiogenes/rs-sdk/issues/184) for the current assignment, acceptance criteria and branch. Resume the [food branch](https://github.com/notdiogenes/rs-sdk/tree/codex/184-food-fallbacks) for meal verification. The [shared bread merge](https://github.com/notdiogenes/rs-sdk/commit/829edf526bba7635a9ac3622def9c304d599ffb2) includes the Port Sarim exit fix. The [old quest branch](https://github.com/notdiogenes/rs-sdk/tree/quest/merlins-crystal) holds historical campaign inputs.
 
 - [Controller](../../../tasks/quests/merlins-crystal.ts) · [Preparation and ritual supplies](../../../tasks/quests/merlins-crystal-supplies.ts) · [Shared supply resolver](../../../tasks/supply-requirements.ts)
-- [Ranked requirements](item-fallbacks.md) · [Bread cases](bread-cases.json) · [I02 evidence](test-reports/I02.md) · [Death and recovery](test-reports/C01.md)
+- [Ranked requirements](item-fallbacks.md) · [Bread cases](bread-cases.json) · [Meal cases](food-cases.json) · [I02 evidence](test-reports/I02.md) · [Death and recovery](test-reports/C01.md)
 - [Project handoff requirements](../../../../docs/agents/script-project.md#mandatory-agent-handoff) · [Quest verification gates](../../../../docs/agents/quest-development.md#count-local-stage-and-pair-results)
 
 ## Local replay on main
@@ -30,6 +30,48 @@ Both cases ran through the bakery stall in one invocation each with the [829edf5
 | `baker-empty` | Row present, zero stock | 0 → 1 | 1382 | 1561 | `fec472f7477c0e258a679c352f65ead3683ed43b469969aa523ea9ac81095438` |
 | `baker-missing` | Row absent | 0 → 1 | 257 | 436 | `d6a1f017f161c8e71cc0b8f6cb274fa4535702df7ab219e6952208c74ab99521` |
 
+## Meal replay
+
+Use the [local setup](#local-replay-on-main) above. The [meal runner](food-runs.py) launches a disposable engine, gateway and Lite account for each case. The [fixture list](food-cases.json) orders the sources. The [I02 report](test-reports/I02.md#meal-recovery) distinguishes 140 ms supply probes from [400 ms qualification](../../../../docs/agents/quest-development.md#count-local-stage-and-pair-results).
+
+```sh
+project=control/bench/projects/merlins-crystal
+out=$(mktemp -d "$PWD/../merlin-food.XXXXXXXX")
+python3 "$project/food-runs.py" "$out" all --plan
+python3 "$project/food-runs.py" "$out" all
+python3 "$project/food-runs.py" "$out" all --verify
+python3 "$project/food-receipts.py" "$out" -o "$out/food-receipts.json"
+```
+
+For a shorter run, replace `all` with case names such as `baker-empty baker-missing baker-one mixed-bank consume board death death-twice death-no-meals`. Run each new trial in a fresh directory. Use the [exporter](food-receipts.py) with multiple output directories to retain failed attempts and reruns. Keep raw account files and logs local. [Fixture assertions](food-runs.py#L202-L298) check the first kit, gains, ordered skips, observed handoffs, engine login stage and reloaded state.
+
+### Stage and pair verification
+
+The [gate runner](gates.py) reads [archived fixtures](#historical-stage-and-pair-fixtures) from Git, copies their assertions into a temporary directory and uses the current checkout as the controller and engine. The [empty-bank check](gate_audit.py) compares the meal charge with the purchase. Run from the repository root on the same revision throughout.
+
+```sh
+git fetch --depth=1 origin d1eb0156d286bc9b9c03bdc2581725e51f504e8b
+gates=control/bench/projects/merlins-crystal/gates.py
+out=$(mktemp -d "$PWD/../merlin-gates.XXXXXXXX")
+python3 "$gates" prepare --plan
+python3 "$gates" prepare "$out/prepare" --jobs 2
+python3 "$gates" start "$out/start"
+python3 control/bench/projects/merlins-crystal/board-gate.py "$out/board"
+python3 "$gates" prepare--start "$out/pair" --jobs 2 --qualified "$out/prepare" "$out/start"
+```
+
+For boarding, the [fixture runner](board-gate.py) loads the archived save generator into the temporary suite to seed [12 current HP](stage-reports/board-outbound.md#food-verification) independently of the base skill. The default generator writes the [full skill level](../../../../sdk/test/utils/save-generator.ts#L308-L320). The same controller and engine run throughout.
+
+To reproduce only the initial health check with the fixed fixture, use [the original campaign and fixture seeds](stage-reports/board-outbound.md#food-verification). Preserve the full campaign separately.
+
+```sh
+project=control/bench/projects/merlins-crystal
+python3 "$project/board-gate.py" "$out/health-replay" --seed 194671741534355 --fixture-seed 274201609618618
+python3 "$project/gate-receipts.py" --fresh "$out/prepare" --fresh "$out/start" --fresh "$out/board" --fresh "$out/pair" --replay "$out/health-replay" -o "$out/food-gates.json"
+```
+
+The [pair guard](gates.py#L99-L114) checks both fresh standalone results, revision and input hashes. Use `--seed` for a diagnostic replay only. The [campaign runner](../../script-project/main.py#L151-L219) records the plan, each fixture receipt and the final summary. The [local verification rules](../../../../docs/agents/quest-development.md#close-out-verification) keep full-quest and user-started VPS verification separate.
+
 ## Historical stage and pair fixtures
 
 The [49-cohort suite and adapter](https://github.com/notdiogenes/rs-sdk/tree/d1eb0156d286bc9b9c03bdc2581725e51f504e8b/control/bench/projects/merlins-crystal) are archived separately. To inspect the original plan from the current checkout, extract the manifest into a temporary directory. This leaves the working tree on the current candidate.
@@ -42,4 +84,4 @@ python3 control/bench/script-project/main.py list "$archive/suite.json"
 python3 control/bench/script-project/main.py plan "$archive/suite.json" prepare --seed 7368
 ```
 
-Expect 49 cohorts and 14 planned fixtures for that seed. A gameplay run also needs the matching adapter and fault helpers. Port the relevant fixtures to the current candidate, include changed dependencies in the checksum list, and wire the new I02 cases before claiming new stage or pair results. Preserve the earlier [campaign reports](https://github.com/notdiogenes/rs-sdk/tree/d1eb0156d286bc9b9c03bdc2581725e51f504e8b/control/bench/projects/merlins-crystal/stage-reports).
+The [archived manifest](https://github.com/notdiogenes/rs-sdk/blob/d1eb0156d286bc9b9c03bdc2581725e51f504e8b/control/bench/projects/merlins-crystal/suite.json) defines 49 cohorts. The [current runner](gates.py) supports `prepare`, `start`, `board-outbound` and `prepare--start`.
