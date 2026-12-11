@@ -126,7 +126,7 @@ def fixture(case):
     if source == "obli":
         varps["116"] = 15
     if source == "chadwell":
-        varps["165"] = 30
+        varps.update({"165": 30, "68": 16})
     seed = dict(position=dict(x=position[0], z=position[1], level=position[2] if len(position) == 3 else 0),
                 varps=varps, inventory=items(kit) + ([dict(id=995, count=coins)] if coins else []),
                 bank=[dict(id=i, count=n) for i, n in Counter(bank).items()],
@@ -209,7 +209,8 @@ def observe(game, receipt):
     plan = game.plan
     case, stop = plan["case"], plan["steps"][-1]
     preloads = [HERE / "supply-probe.ts"] if plan["unavailable"] else []
-    env = {"MERLIN_SUPPLY_PROBE": json.dumps(dict(id=plan["id"], unavailable=plan["unavailable"])),
+    preloads.append(HERE / "exchange-boundary.ts")
+    env = {"RS_MERLINS_BENCH_BOUNDARY": stop, "MERLIN_SUPPLY_PROBE": json.dumps(dict(id=plan["id"], unavailable=plan["unavailable"])),
            "RS_MERLINS_BENCH_ROUTE": plan["steps"][0]}
     if plan["family"] == "coins":
         preloads.append(HERE / "bread-probe.ts")
@@ -238,8 +239,8 @@ def observe(game, receipt):
             if name in ("requirement-source-outcome", "merlins-crystal-handoff"):
                 print(case, name, e.get("source"), e.get("step"), e.get("reason"), flush=True)
             if name == "merlins-crystal-handoff" and e["step"] == stop:
-                local.stop(proc)
                 receipt.update(plannedStop=stop, exit=proc.wait())
+                require(receipt["exit"] == 75, "Controller did not stop at the requested audit boundary")
                 require(len(game.scripts) == 1, "Expected one controller invocation")
                 return
             if name != "requirement-source-outcome" or not matches(e, plan):
@@ -281,7 +282,7 @@ def check(receipt):
     if steps == BOARD:
         assert any(e["boss"] == "Sir Mordred" and e["outcome"] == "ready" for e in named("quest-combat-loadout"))
     skips = [e for e in named("requirement-source-skipped") if matches(e, plan)]
-    assert all(e["reason"] for e in skips)
+    assert all(e["reason"] and e["path"] for e in skips)
     assert [e["source"] for e in skips if e["source"] in plan["unavailable"]][:len(plan["unavailable"])] == \
         plan["unavailable"], "Missing ordered skip evidence"
     outcomes = [e for e in named("requirement-source-outcome") if matches(e, plan)]
@@ -346,6 +347,21 @@ def check(receipt):
     if source.startswith("smith-"):
         assert any(e["itemId"] == item and e["acquired"] == 1 for e in named("smith-source"))
         assert inventory[BARS[item]] == 0 and inventory[2347] == 1
+        required = {
+            "smith-bank": [("smith-bar-bank", BARS[item], 1), ("smith-hammer-bank", 2347, 1)],
+            "smith-furnace": [("smith-ore-bank", 440, 1), ("smith-coal-bank", 453, 2), ("smelt-falador", BARS[item], 1)],
+            "smith-hammer-shop": [("hammer-khazard", 2347, 1)],
+            "smith-hammer-spawn": [("hammer-spawn", 2347, 1)],
+        }
+        for key, ingredient, amount in required.get(case, []):
+            assert any(e["source"] == key and e["itemId"] == ingredient and e["path"]
+                       and e["acquired"] == e["requested"] == amount and not e["remaining"]
+                       for e in named("smith-source")), "Missing ingredient evidence for " + key
+        if case == "smith-furnace":
+            assert inventory[440] == inventory[453] == 0
+        if case == "smith-hammer-spawn":
+            assert any(e["source"] == "hammer-khazard" and e["reason"] and e["remaining"] == 1
+                       for e in named("smith-source")), "Primary hammer source did not fail"
     key = "source-" + source
     verify_outcome(dict(outcome="pass", handoffs=handoffs, faults={"I02": plan}, checks={
         key: dict(tick=gain["resultState"]["tick"]), "required-items": dict(id=item, count=gain["acquired"]),

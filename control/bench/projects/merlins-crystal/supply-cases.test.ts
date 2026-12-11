@@ -7,7 +7,7 @@ import spec from './supply-cases.json';
 
 test('the Merlin I02 fixtures cover every ranked provider in resolver order', () => {
     expect(spec.priority).toEqual({
-        mace: merlinGearSources(), bones: batBoneSources, coins: questCoinSourceIds,
+        mace: merlinGearSources(), bones: [...batBoneSources], coins: [...questCoinSourceIds],
         tinderbox: merlinToolSources(590), bucket: merlinToolSources(1925),
         repellent: merlinToolSources(28), wax: merlinToolSources(30),
     });

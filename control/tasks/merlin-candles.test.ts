@@ -39,7 +39,7 @@ for (const [name, held, stock, expected, withdrawn] of [
 ] as const) {
     test(name, async () => {
         const f = fixture([...held], [...stock]);
-        expect((await findMerlinCandle(f.ctx, /.*/))?.id).toBe(expected);
+        expect([(await findMerlinCandle(f.ctx, /.*/))?.id]).toEqual([expected]);
         expect(f.taken).toEqual([...withdrawn]);
         expect(f.closed()).toBe(Number(!held.some(i => i === 32 || i === 38)));
         expect(f.inventory.map(i => i.id)).toEqual([...held, ...withdrawn]);
