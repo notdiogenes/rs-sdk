@@ -12,6 +12,11 @@ import { meleeGoalMet, meleeSkills, meleeStylePreference, meleeTrainingStyle, pa
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
 const trainingBank = { ...bankLocations.west, level: 0 };
+const catherbyArcheryShop = { x: 2822, z: 3442, level: 0 };
+const bronzeArrow = { id: 882, name: 'Bronze arrow', count: 1 };
+const coinsId = 995;
+const maxTrainingArrowPurchase = 100;
+const trainingArrowBudget = 1000;
 const edgevilleTrapdoor = { x: 3097, z: 3468, level: 0 };
 // The wall on the south edge makes the tile immediately south of the trapdoor unusable.
 const edgevilleApproach = { x: 3096, z: 3468, level: 0 };
@@ -161,17 +166,48 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
         }
     }
     async function withdrawRangedKit() {
-        if (!ranged) return;
+        if (!ranged) return false;
         const stock = sdk.getBankItems();
         const kit = ranged.loadout(stock);
-        if (!kit) throw new Error('Hill Giant Ranged training needs a weapon and usable ammo. Check the bank and Blocked ammo settings.');
+        if (!kit) {
+            if (!ranged.loadout([bronzeArrow])) {
+                throw new Error('Hill Giant Ranged training needs a weapon and usable ammo. Check the bank and ammo settings.');
+            }
+            const coins = stock.find(item => item.id === coinsId);
+            const amount = Math.min(coins?.count ?? 0, trainingArrowBudget - count(coinsId));
+            if (coins && amount > 0) requireSuccess(await bot.withdrawItem(coins, amount, { asNote: false }));
+            if (!count(coinsId)) throw new Error('No banked coins to restock Bronze arrows for Hill Giants.');
+            return true;
+        }
         const weapon = stock.find(item => item.id === kit.weapon.id);
         if (!kit.thrown && weapon && !sdk.getEquipment().some(item => item.slot === 3 && item.id === weapon.id)) {
             requireSuccess(await bot.withdrawItem(weapon, 1, { asNote: false }));
         }
         const ammo = sdk.getBankItems().find(item => item.id === kit.ammo.id);
         if (ammo) requireSuccess(await bot.withdrawItem(ammo, -1, { asNote: false }));
+        return false;
     }
+
+    async function buyTrainingArrows() {
+        phase('hill-giant-ammo', 'Restocking Bronze arrows at Hickton’s Archery Emporium');
+        await travel(catherbyArcheryShop, 3);
+        requireSuccess(await bot.openShop(/^hickton$/i));
+        try {
+            const stock = sdk.getState()?.shop.shopItems.find(item => item.id === bronzeArrow.id);
+            if (!stock?.count) throw new Error('Hickton has no Bronze arrows in stock.');
+            const funds = Math.min(count(coinsId), trainingArrowBudget);
+            const quantity = Math.min(maxTrainingArrowPurchase, stock.count, Math.floor(funds / Math.max(1, stock.buyPrice)));
+            if (quantity < 1) throw new Error('Not enough coins to buy Bronze arrows from Hickton.');
+            const before = count(bronzeArrow.id);
+            const result = await bot.buyFromShop(stock, quantity);
+            const bought = count(bronzeArrow.id) - before;
+            if (bought <= 0) throw new Error(result.message);
+            auditEvent('milestone', 'hill-giant-ammo-purchased', { item: bronzeArrow.name, quantity: bought });
+        } finally {
+            requireSuccess(await bot.closeShop());
+        }
+    }
+
     async function bank() {
         await leaveDungeon();
         phase('hill-giant-bank', `Banking loot and restocking at ${trainingBank.name}`);
@@ -180,10 +216,11 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
         phase('hill-giant-bank', `Depositing loot and withdrawing food at ${trainingBank.name}`);
         const opened = await bot.openBank();
         requireSuccess(opened);
+        let needsArrows = false;
         try {
             await depositBackpack();
             await equipBankedGear();
-            await withdrawRangedKit();
+            needsArrows = await withdrawRangedKit();
             if (!count(brassKey.id)) {
                 const key = sdk.findBankItem(/^brass key$/i);
                 if (key) requireSuccess(await bot.withdrawItem(key, 1));
@@ -193,8 +230,9 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
             requireSuccess(await bot.closeBank());
         }
         if (ranged) {
+            if (needsArrows) await buyTrainingArrows();
             await equipBest();
-            if (!ranged.projectile()) throw new Error('Could not equip a working Ranged loadout after banking.');
+            if (!ranged.projectile()) throw new Error('Could not equip a working Ranged loadout after restocking.');
         }
         auditEvent('milestone', 'hill-giant-supplies', {
             bank: trainingBank.name, food: food.carried().map(item => item.name), hasBrassKey: !!count(brassKey.id), usedSlots: sdk.getInventory().length,
