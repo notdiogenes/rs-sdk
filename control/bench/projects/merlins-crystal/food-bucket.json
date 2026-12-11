@@ -1,0 +1,80 @@
+{
+  "food2": {
+    "outcome": "fail",
+    "logSha256": "f32f3417936c71f5af66d014bf7e9d5eeb05d5de7f43bad1a6a529f849f46a6c",
+    "attempts": 46,
+    "tile": [
+      3225,
+      3294
+    ],
+    "item": 1925,
+    "firstTick": 396,
+    "lastTick": 1002,
+    "approaches": [
+      [
+        3224,
+        3294
+      ]
+    ],
+    "lastResult": "Cannot reach Bucket - path blocked"
+  },
+  "bucket-replay": {
+    "outcome": "interrupted",
+    "logSha256": "96430aa3bf2788f823b43eb74dfb80168fcec4c3828928696f32987d7489ae41",
+    "attempts": 14,
+    "tile": [
+      3225,
+      3294
+    ],
+    "item": 1925,
+    "firstTick": 387,
+    "lastTick": 588,
+    "approaches": [
+      [
+        3224,
+        3294
+      ]
+    ],
+    "lastResult": "Cannot reach Bucket - path blocked",
+    "exit": 130,
+    "reason": "Stopped after the same blocked pickup recurred during local resource contention."
+  },
+  "bucket-fix": {
+    "outcome": "pass",
+    "logSha256": "a6c8522c55dc0bb8a57c9a49c3bee6e0bd730703a654a9e0dd03168390f25efd",
+    "attempts": 1,
+    "tile": [
+      3225,
+      3294
+    ],
+    "item": 1925,
+    "firstTick": 460,
+    "lastTick": 460,
+    "approaches": [
+      [
+        3225,
+        3293
+      ]
+    ],
+    "lastResult": "Picked up Bucket"
+  },
+  "v2-food": {
+    "outcome": "pass",
+    "logSha256": "a2b1f332f48bab23d93dd062331693dc1b0bd5960ad89513e46b53053d4a4e73",
+    "attempts": 1,
+    "tile": [
+      3225,
+      3294
+    ],
+    "item": 1925,
+    "firstTick": 432,
+    "lastTick": 432,
+    "approaches": [
+      [
+        3225,
+        3293
+      ]
+    ],
+    "lastResult": "Picked up Bucket"
+  }
+}
