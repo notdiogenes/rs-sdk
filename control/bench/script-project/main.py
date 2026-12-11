@@ -15,7 +15,7 @@ import sys
 from threading import Event
 
 from local_game import LocalGame, TICK_MS, digest
-from suite import ROOT, bootstrap, cohort_layout, issue_body, load, plan, require, validate_spec, write
+from suite import ROOT, bootstrap, cohort_layout, issue_body, load, plan, require, validate_handoff, validate_spec, write
 
 
 def timestamp():
@@ -222,6 +222,8 @@ def parser():
     init = commands.add_parser("init", help="generate a project from a script specification")
     init.add_argument("spec", type=Path)
     init.add_argument("--projects-dir", type=Path, default=ROOT / "control/bench/projects")
+    check = commands.add_parser("check-handoff", help="validate the opening section of a tracking issue")
+    check.add_argument("body", type=Path, help="Markdown issue body without template front matter")
     for command in ("issue", "list", "plan", "run"):
         current = commands.add_parser(command)
         current.add_argument("suite", type=Path)
@@ -243,11 +245,14 @@ def main():
     args = parser().parse_args()
     if args.command == "init":
         print(bootstrap(load(args.spec), args.projects_dir))
+    elif args.command == "check-handoff":
+        validate_handoff(args.body.read_text())
+        print("Handoff structure verified. Check the branch, evidence and replay commands separately.")
     else:
         spec = load(args.suite)
         validate_spec(spec)
         if args.command == "issue":
-            print(issue_body(spec), end="")
+            print(issue_body(spec, args.suite), end="")
         elif args.command == "list":
             for key, (steps, _) in cohort_layout(spec).items():
                 print(f"{key}\t{' → '.join(steps)}")

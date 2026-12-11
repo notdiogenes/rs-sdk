@@ -1,6 +1,30 @@
 # Start a script project
 
-When the user says “let’s start a new script project” and describes what it should do, use this workflow. Apply it to quests, preparation, skill loops, combat, setup, and standalone activities.
+Use this workflow for every new or resumed script project, including quests, preparation, skill loops, combat, setup and standalone activities.
+
+## Mandatory agent handoff
+
+Start every tracking issue with `## Agent handoff — start here`. A new agent must be able to continue from the issue and repository alone. Fill in the generated or [manual template](../../.github/ISSUE_TEMPLATE/script-project.md) before publishing. Read this section first when resuming a project. Add it to older issues and reconcile stale instructions with the repository and latest evidence.
+
+Keep these fields in order, using the labels shown in the template. Retain the required checks and update rule when adding project-specific details.
+
+- **Baseline** Link the canonical branch and its verified full 40-character commit SHA. Distinguish merged code, historical fixtures and deployed versions.
+- **Working branch** Name the branch to resume or create, its base and any open PR.
+- **Last verified** State what changed, where execution stopped, the tested revision, outcomes and blockers. Link receipts and reports. Separate local and live verification. At kickoff, identify checks still pending.
+- **Next assignment** Specify one actionable task, affected files and checkpoints. For a blocker, record the first unverified effect and what would unblock it.
+- **Acceptance criteria** Give the starting state, observable effects, required test gate and any user-requested stopping point.
+- **Remaining work** Rank unresolved fallbacks and other tasks. Link each item to its source cases, dependencies and outstanding tests.
+- **Local replay** Give the working directory, prerequisites, fixture inputs, expected result and a fenced shell block of runnable commands. If fixtures live elsewhere, pin their revision and give setup steps. For an unwired gameplay case, give a working inspection or planning command and state what needs wiring.
+- **Required checks** Include [structured audit logs and no scheduled timeout](#script-lifetime-and-audit-evidence), [same-run death and catastrophic loss recovery](#test-death-and-catastrophic-loss) and [isolated I02 cases for every source](#specify-and-test-item-fallbacks). Link applicable stage, pair and release gates.
+- **Update rule** Refresh the section in place after every assignment and merge, including partial, failed or interrupted work. Verify the target commit after merging. Preserve prior revisions, failed attempts and receipts below the handoff.
+
+Before publication and after every edit, save the complete proposed issue body as Markdown and run the validator from the repo root with that file's path.
+
+```sh
+python3 control/bench/script-project/main.py check-handoff path/to/issue.md
+```
+
+The validator checks structure only. Verify the commands and paths separately on the named checkout. Read the published issue back and confirm the next action, links and commands are current. Treat `main.py issue` output as a draft. Never overwrite the live issue's history with that draft.
 
 ## Bootstrap from the description
 
@@ -8,7 +32,7 @@ When the user says “let’s start a new script project” and describes what i
 2. Write the project specification from those sources. Include each reachable prep, journal, scene, setup, work-cycle, and finish checkpoint that applies. Record its legal entry state, exact game effect, restart rule, and successor IDs. Include branches and script options with distinct effects and a self-edge for a repeatable checkpoint when the next cycle can begin from its own result. Record uncertainties in the issue so they stay visible.
 3. [Specify every item fallback](#specify-and-test-item-fallbacks) in `itemFallbacks` before running the initializer. It writes the issue, handoff README, manifest, and adapter under `control/bench/projects/<slug>/`. It includes each source case, individual checkpoints, every declared adjacent pair, and an end-to-end row. Running the initializer again with the same destination preserves the existing project.
 4. Flesh out the generated cases using [Fleet Desk bench coverage](fleet-desk-bench-suite.md). Derive the fixtures and adapter from the actual game and controller contract. Resolve scenario applicability per cohort, add a clean control and the relevant faults, and turn each known incident into a recorded replay. Use the [Regicide bench](https://github.com/notdiogenes/rs-sdk/blob/cae3de92ada49432cb7af4c61be1888370ac796a/control/bench/regicide-182/README.md) for examples of a real fixture, fault trigger, and saved checkpoint.
-5. Publish the project files on a branch and file the generated issue in this repo. Link the suite files at the published revision, the branch, and the issue from the handoff README. Include the exact local command for a checkpoint and what an agent needs to wire or rerun. The [GitHub issue template](../../.github/ISSUE_TEMPLATE/script-project.md) supports manual kickoff.
+5. Publish the project files on a branch, [complete and validate the handoff](#mandatory-agent-handoff) and file the issue in this repo. Link the suite files at the published revision, the branch, and the issue from the handoff README. Include the exact local command for a checkpoint and what an agent needs to wire or rerun. The [GitHub issue template](../../.github/ISSUE_TEMPLATE/script-project.md) supports manual kickoff.
 6. Follow the requested test scope. When starting a stage, run its cohort and update the issue row, its stage report, and the reports for the tests that ran. Keep adjacent pairs pending until both individual checkpoints pass on the same checksums. Keep Fleet Desk and production verification subject to the user's requested scope.
 
 ### Project specification

@@ -22,6 +22,11 @@ For hosted headless play on `rs-sdk.maxbittker.com`, start with the
 [agent quickstart](docs/agent-quickstart.md). It covers first login, Tutorial
 Island, waiting for a private message from A Pirate, and verified logout.
 
+For every new or resumed script project, follow the [mandatory agent handoff](docs/agents/script-project.md#mandatory-agent-handoff).
+Start the tracking issue with **Agent handoff — start here**. Verify its baseline,
+next assignment and commands when taking over. Update it in place after every
+assignment and merge, preserve prior evidence and run `check-handoff`.
+
 For quest script work, follow [Quest Development](docs/agents/quest-development.md).
 
 For every quest and activity, follow the [item fallback requirements](docs/agents/script-project.md#specify-and-test-item-fallbacks).
