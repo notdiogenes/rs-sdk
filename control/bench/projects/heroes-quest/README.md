@@ -1,0 +1,34 @@
+# Heroes’ Quest
+
+## Agent handoff — start here
+
+Use the [tracking issue draft](ISSUE.md) for the next assignment. Resume `codex/heroes-quest` from the [main baseline](https://github.com/notdiogenes/rs-sdk/commit/3e71c9c502148211f63162df9d198a967b346b02). The [entry point](../../../tasks/quests/heroes-quest.ts) only reads admission requirements. The [adapter](adapter.py) refuses any other checkpoint. Keep Fleet Desk unregistered until a runnable quest is available. Follow the [handoff rules](../../../../docs/agents/script-project.md) and [quest gates](../../../../docs/agents/quest-development.md).
+
+## Local results
+
+[Preflight report](stage-reports/preflight.md) · [Individual tests](test-reports/README.md) · [Sanitized campaign](evidence/preflight.json) · [Checks](checks.md)
+
+## Local replay
+
+From the repository root use Python 3.9+ and [Bun 1.3.14](../../../../.github/workflows/ci.yml). Complete the [four frozen installs and engine build](../../../../docs/agents/quest-development.md#bring-up-a-playable-local-account). The [bench](../../script-project/local_game.py) starts a 400 ms members world, gateway and Bun Lite client per fixture. Use a new output directory. Keep raw profiles, credentials and logs private.
+
+```sh
+suite=control/bench/projects/heroes-quest/suite.json
+bench=control/bench/script-project/main.py
+python3 "$bench" list "$suite"
+python3 "$bench" plan "$suite" preflight --seed 123
+bun test control/tasks/quests/heroes-quest.test.ts
+python3 "$bench" run "$suite" preflight ../heroes-preflight --engine . --jobs 2
+```
+
+The [seed builder](heroes_seeds.py) supplies completed quest variables. [Login](../../../../server/content/scripts/login_logout/login.rs2) [recounts points](../../../../server/content/scripts/general/scripts/quests.rs2). Expect ten eligibility reads across both gang profiles and five isolated prerequisite refusals. Assert no gameplay actions, unchanged journal, points, kit and tile on reload. Use the receipt’s campaign and fixture seeds for diagnostic replays.
+
+## Route and recovery
+
+Use the [quest journal](../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2), exact item counts, plane and both partners’ state. J denotes [heroquest](../../../../server/content/pack/varp.pack) value 188’s [stage](../../../../server/content/scripts/quests/quest_hero/configs/quest_hero.constant) in a save. The [client](../../../../server/webclient/src/bot/quest-journal.ts) exposes progress colours and text. Read the journal text to distinguish intermediate stages. [Achietties](../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) requires all three items carried for credit.
+
+1. Apply at the guild. When already underway reconcile the [feather and gloves](combat-sources.md), [eel](eel-sources.md) and armband independently. Follow feather, eel, then gang for clean starts. Skip held objectives and return to the missing item on loss. See [rockslide](../../../../server/content/scripts/areas/area_white_wolf_mountain/scripts/white_wolf_mountain.rs2), [pickaxes](../../../../server/content/scripts/skill_mining/scripts/pickaxe_checker.rs2), [repair](../../../../server/content/scripts/areas/area_falador/scripts/nurmof.rs2), [ladders](../../../../server/content/scripts/ladders+stairs/scripts/ladders.rs2) and [ships](../../../../sdk/navgrid/transports.json).
+2. Establish the role from [Shield of Arrav](../../../tasks/quests/shield-of-arrav.ts) and journal text. Run two separate clients in the same disposable world. Verify partner identity and both offer and inventory deltas for each [trade](../../../../sdk/API.md). Exercise absent, late, wrong and disconnected partners, rejected trades and already-complete helpers separately. Preserve progress and reserve fare.
+3. [Straven](../../../../server/content/scripts/areas/area_varrock/scripts/straven.rs2) starts the Phoenix route. Follow [Alfonse](../../../../server/content/scripts/areas/area_brimhaven/scripts/alfonse_the_waiter.rs2) and [Charlie](../../../../server/content/scripts/quests/quest_hero/scripts/npcs/charlie_the_cook.rs2). [Katrine](../../../../server/content/scripts/areas/area_varrock/scripts/katrine.rs2) starts Black Arm. Check [armour](../../../../server/content/scripts/quests/quest_hero/scripts/quest_hero.rs2), [papers](../../../../server/content/scripts/quests/quest_hero/scripts/npcs/trobert.rs2) and [Garv](../../../../server/content/scripts/quests/quest_hero/scripts/npcs/garv.rs2).
+4. Black Arm gives Phoenix [Grip’s miscellaneous key](../../../../server/content/scripts/quests/quest_hero/scripts/npcs/grip.rs2), then lures Grip after Phoenix confirms position. Phoenix needs kill credit. Black Arm collects the [public drop](../../../../server/content/scripts/drop%20tables/scripts/grip.rs2), checks [two candlesticks from the chest](../../../../server/content/scripts/quests/quest_hero/scripts/locs/brimhaven_scarface_mansion.rs2) and gives Phoenix one. Each verifies their own leader’s exchange and armband reissue. Test each lost item from [ranked source cases](item-fallbacks.md), including another player taking the keyring.
+5. Check J15, [one point](../../../../server/content/scripts/general/configs/quest.constant), XP, scroll closure and reload. Rerun in a new invocation. Test death twice in one invocation at the same checkpoint, loss with banked replacements and without, and either side of credit. See [test requirements](../../../../docs/agents/quest-development.md#verify-death-and-catastrophic-loss). Keep every unresolved scenario in [the suite](suite.json) pending.

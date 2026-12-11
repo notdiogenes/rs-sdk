@@ -1,0 +1,33 @@
+# Heroes’ Quest kickoff checks
+
+The [candidate and SHA-256 values](evidence/preflight.json) identify the tested controller, suite and runner. These results apply to the read-only entry checkpoint. [Next assignment](ISSUE.md) · [Test reports](test-reports/README.md)
+
+| Check | Outcome |
+| --- | --- |
+| [Local preflight](stage-reports/preflight.md) | 10 fresh passes, 5 expected refusals, 0 failures, 0 incomplete. Two isolated worlds at a time. No hosted account. |
+| [Controller tests](../../../tasks/quests/heroes-quest.test.ts) | 3 passed. The unit test for respawn checks the observation guard. Same-run death during gameplay is still pending. |
+| Quest regression suite | 207 passed, 0 failed across 23 files. |
+| [Python bench tests](../../script-project) | 16 passed. Two optional live examples skipped. |
+| Manifest and evidence | 46 individual checkpoints, 54 pairs, one end-to-end group. All 15 preflight cases reproduced from the saved campaign seed. All recorded candidate and suite file digests matched. |
+| [Supply plan](item-fallbacks.md) | 121 item rows covering 99 distinct [object IDs](../../../../server/content/pack/obj.pack). All 1,149 source cases point to their declared item, source and required checks. No in-game I02 credit. |
+| [Runner checks](../../script-project/main.py) | The handoff validator passed. The list and preflight plan commands ran successfully. |
+| TypeScript | Root and web client type checks passed. |
+
+## Reproduce
+
+From the repository root after [setup](README.md#local-replay), run the following checks.
+
+```sh
+python3 -m unittest discover -s control/bench/script-project
+python3 control/bench/script-project/main.py check-handoff control/bench/projects/heroes-quest/ISSUE.md
+bun test control/tasks/quests/
+LITE_TEST_ORIGIN=http://127.0.0.1:8888 bun run check
+```
+
+Use a writable temporary directory and a running local engine at the specified port for the final command.
+
+## Repository-wide result
+
+The full check remains open. Automatic approval review stopped the original run when the [Lite setup](../../../../server/webclient/src/lite/action-encoding.test.ts#L35-L49) used its hosted default. Two setup hooks timed out. With the origin set to the local revision 289 engine, all 20 focused tests passed. The four web-client directories then returned 186 passes and 5 failures, including missing temporary directories. Retrying all four directories against the disposable local world with a writable TMPDIR produced **191 passed, 0 failed** across 30 files.
+
+The [Fleet Desk restart test](../../../dashboard-audit.test.ts#L167-L175) failed to bind its Unix socket with EPERM both in the full run and on a focused rerun using a workspace temporary directory. No change to Fleet Desk or its tests was made.
