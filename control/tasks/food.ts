@@ -92,13 +92,7 @@ export async function ensureFood(ctx: QuestContext, target = 3, options: FoodOpt
         id,
         blocked: () => itemId !== 1891 && !count(995) ? 'No coins for trade'
             : id.startsWith('brimhaven-') && !onKaramja(ctx) ? 'Requires access on Karamja' : undefined,
-        work: async () => {
-            if (itemId === 1891 && count(995) < 55 * deficit()) {
-                await ensureQuestCoins(ctx, 55 * deficit(), { ...bank, slots: deficit() + Number(!count(995)) },
-                    options.coinSpots, { reserveBread: true });
-            }
-            await buyFood(ctx, { id, npc, tile, itemId }, deficit);
-        },
+        work: () => buyFood(ctx, { id, npc, tile, itemId }, deficit),
     });
     const sources: FoodSource[] = [
         { id: 'bank', work: withdraw },
@@ -150,9 +144,15 @@ export async function ensureFood(ctx: QuestContext, target = 3, options: FoodOpt
         auditEvent('decision', 'requirement-source', parameters);
         if (source !== 'bank') await options.beforeTravel?.();
         if (!deficit()) break;
-        const balance = count(995);
+        let balance = count(995);
         let reason: string | undefined;
         try {
+            if (source === 'baker' && balance < 55 * deficit()) {
+                await ensureQuestCoins(ctx, 55 * deficit(), { ...bank, slots: deficit() + Number(!balance) },
+                    options.coinSpots, { reserveBread: true });
+                // Funding the visit must not offset what the Baker actually charges.
+                balance = count(995);
+            }
             await step.source.work();
         } catch (error) {
             state();

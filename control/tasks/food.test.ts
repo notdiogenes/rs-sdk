@@ -120,3 +120,20 @@ for (const [source, x, z] of [['ground-meat', 3077, 3441], ['ground-meat-east', 
         expect(f.kit.filter(id => id === 2309)).toHaveLength(1);
     });
 }
+
+test('a bank top-up before the Baker purchase does not offset the purchase cost', async () => {
+    const f = fixture([1893, 1895]);
+    f.data.coins = 5;
+    Object.assign(f.ctx.sdk, {
+        countInventoryItems: () => f.data.coins,
+        getBankItems: () => [{ id: 995, name: 'Coins', count: 50 }],
+    });
+    Object.assign(f.ctx.bot, { withdrawItem: async (_item: unknown, amount: number) => {
+        f.data.coins += amount;
+        return { success: true };
+    } });
+    const unavailable = new Map([['bank', 'No banked meals']]);
+    expect(await ensureFood(f.ctx, 3, { unavailable })).toEqual({ source: 'baker', coinsSpent: 50 });
+    expect(f.data.coins).toBe(5);
+    expect(merlinsLoadoutReady(f.ctx)).toBe(true);
+});

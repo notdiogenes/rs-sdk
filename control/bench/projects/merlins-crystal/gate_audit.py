@@ -5,6 +5,7 @@ from suite import require
 
 def verify_empty_bank(events):
     funding, pickups, purchases, stock = [], {}, {}, {}
+    meal_cost = None
     for event in events:
         name = event["name"]
         if name == "merlins-crystal-handoff" and event["step"] == "prepare":
@@ -19,6 +20,8 @@ def verify_empty_bank(events):
             stock[event["itemId"]] = event
         elif name == "food-shop-purchase" and event["source"] == "baker":
             purchases[event["itemId"]] = event
+        elif name == "requirement-source-outcome" and event["source"] == "baker" and event.get("goal") == "food":
+            meal_cost = event["coinsSpent"]
         elif name == "requirement-source-outcome" and event["source"] == "baker" and event.get("itemId") == 2309:
             purchases[2309] = event
     require(funding and all(row["carried"] >= row["target"] > 0 for row in funding),
@@ -33,5 +36,6 @@ def verify_empty_bank(events):
         require(seen and seen["rowPresent"] and seen["stock"] >= expected and seen["price"] > 0 and
                 bought and bought["before"] == 0 and bought["requested"] == bought["acquired"] == expected and
                 bought["coinsSpent"] > 0, f"Missing the stocked Baker's verified purchase of {expected} × {item}")
-    return {"seededBankSlots": 0, "seededBackpackSlots": 0, "seededEquipmentSlots": 0, "seededCoins": 0,
+    require(meal_cost == purchases[1891]["coinsSpent"], "Meal audit cost differs from the Baker charge")
+    return {"mealCost": meal_cost, "seededBankSlots": 0, "seededBackpackSlots": 0, "seededEquipmentSlots": 0, "seededCoins": 0,
             "funded": funding, "pickedUp": pickups, "stock": stock, "purchases": purchases}
