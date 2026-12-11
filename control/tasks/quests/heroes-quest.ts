@@ -1,7 +1,8 @@
 import { auditEvent, auditState } from '../../../sdk/audit-trace';
+import { executionContext, throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { runScript } from '../../../sdk/runner';
 import type { BotWorldState } from '../../../sdk/types';
-import { questPhase, type QuestContext } from './shared';
+import { continueDialog, journalText, questPhase, travel, type QuestContext } from './shared';
 
 const journal = 7363;
 // quest_hero/scripts/quest_hero.rs2 checks these completed quests and QP.
@@ -46,11 +47,122 @@ export async function checkHeroesEntry({ sdk }: QuestContext) {
     }
 }
 
-if (import.meta.main) {
-    const run = await runScript(async ctx => {
+const apply = /^I'm a hero, may I apply to join\?$/i;
+const leave = /^I'll start looking for all those things then\.$/i;
+const guild = [2904, 3510] as const;
+
+export function heroesObjectives(page: string) {
+    return /Entranan firebird feather/i.test(page) && /cooked lava eel/i.test(page) &&
+        /master thief's armband/i.test(page);
+}
+
+async function accept(ctx: QuestContext) {
+    const { sdk, bot } = ctx;
+    const before = sdk.getState()!;
+    questPhase('heroes-accept', { state: auditState(before) }, 'Applying to the Heroes’ Guild');
+    const atGuild = () => {
+        const p = sdk.getState()?.player;
+        return p?.level === 0 && Math.max(Math.abs(p.worldX - guild[0]), Math.abs(p.worldZ - guild[1])) <= 6;
+    };
+    const started = () => sdk.getState()?.questJournal?.[journal] === 'in-progress';
+    if (sdk.getState()?.modalOpen || sdk.getDialog()?.isOpen) await bot.closeInterface();
+    while (!started()) {
+        throwIfExecutionAborted();
+        if (!atGuild()) {
+            const p = sdk.getState()!.player!;
+            if (p.level === 0 && Math.abs(p.worldX - 3221) <= 3 && Math.abs(p.worldZ - 3218) <= 3) {
+                const direct = await bot.walkTo(...guild, 2);
+                auditEvent('check', 'heroes-lumbridge-return', { success: direct.success, state: auditState(sdk.getState()!) });
+                if (!atGuild()) await travel(ctx, ...guild, 2);
+            } else {
+                await travel(ctx, ...guild, 2);
+            }
+            if (!atGuild()) {
+                auditEvent('setback', 'heroes-approach-missing', { state: auditState(sdk.getState()!) });
+                await sdk.waitForTicks(1);
+                continue;
+            }
+        }
+        if (sdk.getStateAge() >= 2000) {
+            await sdk.waitForStateUpdate();
+            continue;
+        }
+        const npc = sdk.findNearbyNpc(/^Achietties$/i);
+        if (!npc || npc.id !== 796) {
+            questPhase('heroes-find-achietties', 'Waiting for Achietties at the guild');
+            await sdk.waitForTicks(2);
+            continue;
+        }
+        if (started()) break;
+        if (!sdk.getDialog()?.isOpen) {
+            const result = await bot.talkTo(npc);
+            auditEvent('check', 'heroes-apply-talk', { id: npc.id, index: npc.index, success: result.success,
+                opened: sdk.getDialog()?.isOpen, tick: sdk.getState()?.tick });
+        }
+        await continueDialog(ctx, [apply, leave]);
+        if (!started()) {
+            auditEvent('setback', 'heroes-application-unconfirmed', { state: auditState(sdk.getState()!) });
+            await sdk.waitForTicks(2);
+        }
+    }
+    const page = await journalText(ctx, journal, /^Heroes' Quest$/i);
+    const after = sdk.getState()!;
+    if (!started() || !heroesObjectives(page) || after.questPoints !== before.questPoints ||
+        after.dialog.isOpen || after.modalInterface !== -1) {
+        throw new Error('Could not verify Heroes’ Quest objectives, points and closed interfaces.');
+    }
+    auditEvent('milestone', 'heroes-accepted', { tick: after.tick, state: auditState(after),
+        lifeId: after.player?.lifeId, objectives: page, journal: after.questJournal?.[journal] });
+}
+
+async function runHeroes(ctx: QuestContext) {
+    const { sdk } = ctx;
+    const parent = executionContext.getStore();
+    let previousLife: number | undefined;
+    for (;;) {
         const result = await checkHeroesEntry(ctx);
         if (result.step === 'blocked') throw new Error('Heroes’ Quest requires ' + result.need);
-        console.log('Heroes’ Quest preflight only — ' + result.step + '. No quest actions taken.');
-    }, { printState: false });
-    if (!run.success) process.exitCode = 1;
+        if (process.env.RS_HEROES_STOP === 'preflight' || result.step === 'complete') return;
+        const current = sdk.getState()!;
+        const lifeId = current.player!.lifeId;
+        if (previousLife !== undefined) {
+            if (lifeId === previousLife) continue;
+            auditEvent('check', 'heroes-respawn', { previousLife, lifeId, state: auditState(current) });
+        }
+        const attempt = new AbortController();
+        const died = new Error('Life changed during Heroes’ Quest');
+        const cancel = () => attempt.abort(parent?.signal.reason);
+        parent?.signal.addEventListener('abort', cancel, { once: true });
+        const stop = sdk.onStateUpdate(state => {
+            if (attempt.signal.aborted || !state.player || !state.inGame) return;
+            if (state.player.isDead || state.player.lifeId !== lifeId) {
+                previousLife = lifeId;
+                auditEvent('setback', 'heroes-death', { lifeId, state: auditState(state) });
+                attempt.abort(died);
+            }
+        });
+        try {
+            throwIfExecutionAborted();
+            await executionContext.run({ ...parent, signal: attempt.signal }, async () => {
+                await accept(ctx);
+                throwIfExecutionAborted();
+            });
+            return;
+        } catch (error) {
+            throwIfExecutionAborted();
+            if (attempt.signal.reason !== died) throw error;
+            questPhase('heroes-recover-life', 'Waiting for a new life before resuming Heroes’ Quest');
+        } finally {
+            stop();
+            parent?.signal.removeEventListener('abort', cancel);
+        }
+    }
+}
+
+if (import.meta.main) {
+    const run = await runScript(runHeroes, { printState: false });
+    if (!run.success) {
+        auditEvent('failure', 'heroes-exit', { message: run.error?.message, state: run.finalState && auditState(run.finalState) });
+        process.exitCode = 1;
+    }
 }

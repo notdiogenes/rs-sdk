@@ -64,7 +64,8 @@ def run_fixture(args, spec, case, case_num, adapter, metadata, bun):
     directory = args.output / f"{case_num:03}-{case['id']}"
     directory.mkdir(mode=0o700)
     account = f"sp{metadata['accountTag']}{case_num:03x}"
-    game = LocalGame(args.candidate, args.engine, bun, directory, args.world, account)
+    inputs = (args.candidate, args.engine, bun, directory, args.world, account)
+    game = adapter.create_game(case, *inputs) if hasattr(adapter, "create_game") else LocalGame(*inputs)
     receipt = {**metadata, "case": case, "account": account, "startedAt": timestamp(), "outcome": "fail"}
     try:
         config = adapter.seed_config(case)

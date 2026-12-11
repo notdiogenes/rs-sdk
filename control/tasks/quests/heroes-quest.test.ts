@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { checkHeroesEntry, heroesEntry } from './heroes-quest';
+import { checkHeroesEntry, heroesEntry, heroesObjectives } from './heroes-quest';
 import type { QuestContext } from './shared';
 
 const journal = { 7363: 'not-started', 7345: 'complete', 7367: 'complete', 7368: 'complete', 7383: 'complete' } as const;
@@ -31,4 +31,10 @@ test('ignore stale, dead and first post-respawn frames until the new life advanc
     };
     expect((await checkHeroesEntry({ sdk } as unknown as QuestContext)).step).toBe('eligible');
     expect(frames).toHaveLength(0);
+});
+
+test('acceptance needs all three objectives in the refreshed journal', () => {
+    const goals = ["An Entranan firebird feather", "A cooked lava eel", "A master thief's armband"];
+    expect(heroesObjectives(goals.join('. '))).toBe(true);
+    for (const goal of goals) expect(heroesObjectives(goals.filter(g => g !== goal).join('. '))).toBe(false);
 });

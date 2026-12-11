@@ -2,7 +2,7 @@ import { countItems } from '../../sdk/action-quantity';
 import { auditEvent, auditFrame } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import { nextRequirement, type RequirementSource } from '../requirements';
-import { onKaramja } from './bread-merchants';
+import { breadMerchants, onKaramja } from './bread-merchants';
 import { bakeryCakeBlocker, collectBakeryCakes } from './bread-thieving';
 import { cakeSources } from './food-cake';
 import { cookingSources } from './food-cooking';
@@ -88,11 +88,21 @@ export async function ensureFood(ctx: QuestContext, target = 3, options: FoodOpt
         await prepareQuestStep(ctx, { ...bank, slots: deficit(), selectWithdrawals,
             withdraw: [{ id: 1891, name: 'Cake', count: cakeTarget() }] });
     }
-    const merchant = (id: string, npc: RegExp, tile: readonly [number, number], itemId: number): FoodSource => ({
+    const merchant = (id: string, npc: RegExp, tile: readonly [number, number], itemId: number,
+        eligible?: (ctx: QuestContext) => boolean): FoodSource => ({
         id,
         blocked: () => itemId !== 1891 && !count(995) ? 'No coins for trade'
+            : eligible && !eligible(ctx) ? 'Shop access unavailable'
             : id.startsWith('brimhaven-') && !onKaramja(ctx) ? 'Requires access on Karamja' : undefined,
         work: () => buyFood(ctx, { id, npc, tile, itemId }, deficit),
+    });
+    // These stores also sell food. Reuse their quest, location and combat checks.
+    // Keep Chadwell's two stock rows independent when one sells out.
+    const alternateStores = breadMerchants.flatMap(({ id, npc, tile, eligible }) => {
+        if (id === 'chadwell') return [merchant('west-ardougne-2142', npc, tile, 2142, eligible),
+            merchant('west-ardougne-329', npc, tile, 329, eligible)];
+        const name = id === 'obli' ? 'shilo' : id === 'sigmund' ? 'rellekka' : id === 'jiminua' ? id : undefined;
+        return name ? [merchant(name, npc, tile, 2142, eligible)] : [];
     });
     const sources: FoodSource[] = [
         { id: 'bank', work: withdraw },
@@ -106,6 +116,7 @@ export async function ensureFood(ctx: QuestContext, target = 3, options: FoodOpt
         ...[361, 379, 373].map(id => merchant('brimhaven-' + id, /^Alfonse the waiter$/i, [2793, 3188], id)),
         ...cookingSources(ctx, keep, () => stock),
         ...cakeSources(ctx, keep, () => stock),
+        ...alternateStores,
     ];
     const failed = new Map<string, string>();
     const skipped = new Set<string>();

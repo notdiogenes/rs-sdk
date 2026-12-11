@@ -10,11 +10,16 @@
     "sdk/audit-trace.ts",
     "sdk/execution-context.ts",
     "control/tasks/quests/shared.ts",
-    "control/dashboard-task-activity.ts"
+    "control/dashboard-task-activity.ts",
+    "sdk/actions.ts",
+    "sdk/travel-route.ts"
   ],
   "adapterFiles": [
     "heroes_seeds.py",
-    "stale.ts"
+    "stale.ts",
+    "accept-faults.ts",
+    "world.py",
+    "heroes-death.ts"
   ],
   "sources": [
     "[Entry, rewards](https://github.com/notdiogenes/rs-sdk/blob/3e71c9c502148211f63162df9d198a967b346b02/server/content/scripts/quests/quest_hero/scripts/quest_hero.rs2)",
@@ -1452,7 +1457,7 @@
       "item": "Cake",
       "itemId": 1891,
       "count": 1,
-      "resolver": "reuse/extend control/tasks/food.ts#ensureFood",
+      "resolver": "reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood",
       "limits": "One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.",
       "handoff": "Recount after use or loss. Verify eight mixed meals, then the ice route.",
       "sources": [
@@ -1478,7 +1483,7 @@
         {
           "id": "baker",
           "requires": "Reachable East Ardougne Baker with a cake for sale",
-          "fault": "Disable all sources through bank",
+          "fault": "Disable all meal sources through bank.",
           "case": "food-baker",
           "position": [
             2654,
@@ -1488,7 +1493,7 @@
         {
           "id": "bakery-stall",
           "requires": "Thieving 5, free space and sufficient health",
-          "fault": "Disable all sources through baker",
+          "fault": "Disable all meal sources through baker.",
           "case": "food-bakery-stall",
           "position": [
             2668,
@@ -1498,7 +1503,7 @@
         {
           "id": "cake-oven",
           "requires": "Cooking 40, uncooked cake and room for the tin",
-          "fault": "Disable all sources through chicken",
+          "fault": "Disable all meal sources through chicken.",
           "case": "food-cake-oven",
           "position": [
             2817,
@@ -1511,7 +1516,7 @@
         {
           "id": "cake-mix",
           "requires": "Cooking 40, flour, cake tin, egg and milk",
-          "fault": "Disable all sources through cake-oven",
+          "fault": "Disable all meal sources through cake-oven.",
           "case": "food-cake-mix",
           "position": [
             2817,
@@ -1527,7 +1532,7 @@
         {
           "id": "drop-viking-guard",
           "requires": "Accessible viking guard, safe HP, own drop, spare slot.",
-          "fault": "Disable through cake-mix.",
+          "fault": "Disable through cake-mix. Force a miss and verify recovery.",
           "case": "1891-drop-viking-guard"
         }
       ]
@@ -1537,7 +1542,7 @@
       "item": "Cooked meat",
       "itemId": 2142,
       "count": 1,
-      "resolver": "reuse/extend control/tasks/food.ts#ensureFood",
+      "resolver": "reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood",
       "limits": "One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.",
       "handoff": "Recount after use or loss. Verify eight mixed meals, then the ice route.",
       "sources": [
@@ -1556,7 +1561,7 @@
         {
           "id": "aemad",
           "requires": "Reachable Aemad with cooked meat in stock",
-          "fault": "Disable all sources through bakery-stall",
+          "fault": "Disable all meal sources through bakery-stall.",
           "case": "food-aemad",
           "position": [
             2613,
@@ -1566,7 +1571,7 @@
         {
           "id": "kortan",
           "requires": "Reachable Kortan with cooked meat in stock",
-          "fault": "Disable all sources through aemad",
+          "fault": "Disable all meal sources through aemad.",
           "case": "food-kortan",
           "position": [
             2613,
@@ -1576,7 +1581,7 @@
         {
           "id": "ground-meat",
           "requires": "Unclaimed meat at 3077,3441",
-          "fault": "Disable all sources through kortan",
+          "fault": "Disable all meal sources through kortan.",
           "case": "food-ground-meat",
           "position": [
             3078,
@@ -1586,7 +1591,7 @@
         {
           "id": "ground-meat-east",
           "requires": "Unclaimed meat at 3080,3443",
-          "fault": "Disable all sources through ground-meat",
+          "fault": "Disable all meal sources through ground-meat.",
           "case": "food-ground-meat-east",
           "position": [
             3080,
@@ -1596,7 +1601,7 @@
         {
           "id": "cook-2132",
           "requires": "Raw 2132, a range and Cooking 1",
-          "fault": "Disable all sources through brimhaven-373",
+          "fault": "Disable all meal sources through brimhaven-373.",
           "case": "food-cook-2132",
           "position": [
             2817,
@@ -1607,9 +1612,35 @@
           ]
         },
         {
+          "id": "cook-2134",
+          "requires": "Cooking 1, range, 2134. Force burn then reacquire.",
+          "fault": "Disable all meal sources through cook-383.",
+          "case": "2142-cook-2134",
+          "position": [
+            2817,
+            3444
+          ],
+          "inputs": [
+            2134
+          ]
+        },
+        {
+          "id": "cook-2136",
+          "requires": "Cooking 1, range, 2136. Force burn then reacquire.",
+          "fault": "Disable all meal sources through cook-2134.",
+          "case": "2142-cook-2136",
+          "position": [
+            2817,
+            3444
+          ],
+          "inputs": [
+            2136
+          ]
+        },
+        {
           "id": "wydin-2132",
           "requires": "Port Sarim stock, coins and Cooking 1",
-          "fault": "Disable all sources through cook-383",
+          "fault": "Disable all meal sources through cook-2136.",
           "case": "food-wydin-2132",
           "position": [
             3014,
@@ -1619,7 +1650,7 @@
         {
           "id": "cow",
           "requires": "Trained profile at the cow pen with Cooking 1",
-          "fault": "Disable all sources through gerrant-371",
+          "fault": "Disable all meal sources through gerrant-371.",
           "case": "food-cow",
           "position": [
             3243,
@@ -1627,58 +1658,46 @@
           ]
         },
         {
+          "id": "west-ardougne-2142",
+          "requires": "West access. Verify access, stock, 995 and price.",
+          "fault": "Disable all meal sources through cake-mix.",
+          "case": "2142-west-ardougne"
+        },
+        {
           "id": "jiminua",
           "requires": "Karamja. Verify access, stock, 995 and price.",
-          "fault": "Disable through cow.",
+          "fault": "Disable all meal sources through west-ardougne-329.",
           "case": "2142-jiminua"
-        },
-        {
-          "id": "gnomeshop",
-          "requires": "Verify access, stock, 995 and price.",
-          "fault": "Disable through jiminua.",
-          "case": "2142-gnomeshop"
-        },
-        {
-          "id": "west-ardougne",
-          "requires": "West access. Verify access, stock, 995 and price.",
-          "fault": "Disable through gnomeshop.",
-          "case": "2142-west-ardougne"
         },
         {
           "id": "shilo",
           "requires": "Village access. Verify access, stock, 995 and price.",
-          "fault": "Disable through west-ardougne.",
+          "fault": "Disable all meal sources through jiminua.",
           "case": "2142-shilo"
         },
         {
           "id": "rellekka",
           "requires": "Fremennik trade access. Verify access, stock, 995 and price.",
-          "fault": "Disable through shilo.",
+          "fault": "Disable all meal sources through shilo.",
           "case": "2142-rellekka"
+        },
+        {
+          "id": "gnomeshop",
+          "requires": "Verify access, stock, 995 and price.",
+          "fault": "Disable through rellekka. Force a miss and verify recovery.",
+          "case": "2142-gnomeshop"
         },
         {
           "id": "drop-barbarian",
           "requires": "Accessible barbarian, safe HP, own drop, spare slot.",
-          "fault": "Disable through rellekka.",
+          "fault": "Disable through gnomeshop. Force a miss and verify recovery.",
           "case": "2142-drop-barbarian"
         },
         {
           "id": "drop-imp",
           "requires": "Accessible imp, safe HP, own drop, spare slot.",
-          "fault": "Disable through drop-barbarian.",
+          "fault": "Disable through drop-barbarian. Force a miss and verify recovery.",
           "case": "2142-drop-imp"
-        },
-        {
-          "id": "cook-2134",
-          "requires": "Cooking 1, range, 2134. Force burn then reacquire.",
-          "fault": "Disable through drop-imp.",
-          "case": "2142-cook-2134"
-        },
-        {
-          "id": "cook-2136",
-          "requires": "Cooking 1, range, 2136. Force burn then reacquire.",
-          "fault": "Disable through cook-2134.",
-          "case": "2142-cook-2136"
         }
       ]
     },
@@ -1687,7 +1706,7 @@
       "item": "Tuna",
       "itemId": 361,
       "count": 1,
-      "resolver": "reuse/extend control/tasks/food.ts#ensureFood",
+      "resolver": "reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood",
       "limits": "One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.",
       "handoff": "Recount after use or loss. Verify eight mixed meals, then the ice route.",
       "sources": [
@@ -1706,7 +1725,7 @@
         {
           "id": "brimhaven-361",
           "requires": "On Karamja with coins and tuna in stock",
-          "fault": "Disable all sources through ground-meat-east",
+          "fault": "Disable all meal sources through ground-meat-east.",
           "case": "food-brimhaven-361",
           "position": [
             2793,
@@ -1716,7 +1735,7 @@
         {
           "id": "cook-359",
           "requires": "Raw 359, a range and Cooking 30",
-          "fault": "Disable all sources through cook-335",
+          "fault": "Disable all meal sources through cook-335.",
           "case": "food-cook-359",
           "position": [
             2817,
@@ -1729,7 +1748,7 @@
         {
           "id": "gerrant-359",
           "requires": "At Gerrant with one surplus raw fish and Cooking 30",
-          "fault": "Disable all sources through gerrant-331",
+          "fault": "Disable all meal sources through gerrant-331.",
           "case": "food-gerrant-359",
           "position": [
             3013,
@@ -1746,13 +1765,13 @@
         {
           "id": "guild",
           "requires": "Fishing 68, surplus row only. Verify access, stock, 995 and price.",
-          "fault": "Disable through gerrant-359.",
+          "fault": "Disable through gerrant-359. Force a miss and verify recovery.",
           "case": "361-guild"
         },
         {
           "id": "drop-greater-demon",
           "requires": "Accessible greater demon, safe HP, own drop, spare slot.",
-          "fault": "Disable through guild.",
+          "fault": "Disable through guild. Force a miss and verify recovery.",
           "case": "361-drop-greater-demon"
         }
       ]
@@ -1762,7 +1781,7 @@
       "item": "Lobster",
       "itemId": 379,
       "count": 1,
-      "resolver": "reuse/extend control/tasks/food.ts#ensureFood",
+      "resolver": "reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood",
       "limits": "One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.",
       "handoff": "Recount after use or loss. Verify eight mixed meals, then the ice route.",
       "sources": [
@@ -1781,7 +1800,7 @@
         {
           "id": "brimhaven-379",
           "requires": "On Karamja with coins and lobster in stock",
-          "fault": "Disable all sources through brimhaven-361",
+          "fault": "Disable all meal sources through brimhaven-361.",
           "case": "food-brimhaven-379",
           "position": [
             2793,
@@ -1791,7 +1810,7 @@
         {
           "id": "cook-377",
           "requires": "Raw 377, a range and Cooking 40",
-          "fault": "Disable all sources through cook-371",
+          "fault": "Disable all meal sources through cook-371.",
           "case": "food-cook-377",
           "position": [
             2817,
@@ -1804,7 +1823,7 @@
         {
           "id": "gerrant-377",
           "requires": "At Gerrant with one surplus raw fish and Cooking 40",
-          "fault": "Disable all sources through gerrant-359",
+          "fault": "Disable all meal sources through gerrant-359.",
           "case": "food-gerrant-377",
           "position": [
             3013,
@@ -1821,19 +1840,19 @@
         {
           "id": "guild",
           "requires": "Fishing 68, surplus row only. Verify access, stock, 995 and price.",
-          "fault": "Disable through gerrant-377.",
+          "fault": "Disable through gerrant-377. Force a miss and verify recovery.",
           "case": "379-guild"
         },
         {
           "id": "drop-black-demon",
           "requires": "Accessible black demon, safe HP, own drop, spare slot.",
-          "fault": "Disable through guild.",
+          "fault": "Disable through guild. Force a miss and verify recovery.",
           "case": "379-drop-black-demon"
         },
         {
           "id": "drop-fire-giant",
           "requires": "Accessible fire giant, safe HP, own drop, spare slot.",
-          "fault": "Disable through drop-black-demon.",
+          "fault": "Disable through drop-black-demon. Force a miss and verify recovery.",
           "case": "379-drop-fire-giant"
         }
       ]
@@ -1843,7 +1862,7 @@
       "item": "Swordfish",
       "itemId": 373,
       "count": 1,
-      "resolver": "reuse/extend control/tasks/food.ts#ensureFood",
+      "resolver": "reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood",
       "limits": "One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.",
       "handoff": "Recount after use or loss. Verify eight mixed meals, then the ice route.",
       "sources": [
@@ -1862,7 +1881,7 @@
         {
           "id": "brimhaven-373",
           "requires": "On Karamja with coins and swordfish in stock",
-          "fault": "Disable all sources through brimhaven-379",
+          "fault": "Disable all meal sources through brimhaven-379.",
           "case": "food-brimhaven-373",
           "position": [
             2793,
@@ -1872,7 +1891,7 @@
         {
           "id": "cook-371",
           "requires": "Raw 371, a range and Cooking 45",
-          "fault": "Disable all sources through cook-359",
+          "fault": "Disable all meal sources through cook-359.",
           "case": "food-cook-371",
           "position": [
             2817,
@@ -1885,7 +1904,7 @@
         {
           "id": "gerrant-371",
           "requires": "At Gerrant with one surplus raw fish and Cooking 45",
-          "fault": "Disable all sources through gerrant-377",
+          "fault": "Disable all meal sources through gerrant-377.",
           "case": "food-gerrant-371",
           "position": [
             3013,
@@ -1902,7 +1921,7 @@
         {
           "id": "guild",
           "requires": "Fishing 68, surplus row only. Verify access, stock, 995 and price.",
-          "fault": "Disable through gerrant-371.",
+          "fault": "Disable through gerrant-371. Force a miss and verify recovery.",
           "case": "373-guild"
         }
       ]
@@ -1912,7 +1931,7 @@
       "item": "Cooked chicken",
       "itemId": 2140,
       "count": 1,
-      "resolver": "reuse/extend control/tasks/food.ts#ensureFood",
+      "resolver": "reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood",
       "limits": "One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.",
       "handoff": "Recount after use or loss. Verify eight mixed meals, then the ice route.",
       "sources": [
@@ -1931,7 +1950,7 @@
         {
           "id": "cook-2138",
           "requires": "Raw 2138, a range and Cooking 1",
-          "fault": "Disable all sources through cook-2132",
+          "fault": "Disable all meal sources through cook-2132.",
           "case": "food-cook-2138",
           "position": [
             2817,
@@ -1944,7 +1963,7 @@
         {
           "id": "wydin-2138",
           "requires": "Port Sarim stock, coins and Cooking 1",
-          "fault": "Disable all sources through wydin-2132",
+          "fault": "Disable all meal sources through wydin-2132.",
           "case": "food-wydin-2138",
           "position": [
             3014,
@@ -1954,7 +1973,7 @@
         {
           "id": "chicken",
           "requires": "Trained profile at the chicken pen with Cooking 1",
-          "fault": "Disable all sources through cow",
+          "fault": "Disable all meal sources through cow.",
           "case": "food-chicken",
           "position": [
             3228,
@@ -1964,7 +1983,7 @@
         {
           "id": "spawn-2975-3381",
           "requires": "Plane 1, (2975, 3381), accessible unclaimed spawn and return.",
-          "fault": "Disable through chicken.",
+          "fault": "Disable through chicken. Force a miss and verify recovery.",
           "case": "2140-spawn-2975-3381",
           "position": [
             2975,
@@ -1978,7 +1997,7 @@
       "item": "Salmon",
       "itemId": 329,
       "count": 1,
-      "resolver": "reuse/extend control/tasks/food.ts#ensureFood",
+      "resolver": "reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood",
       "limits": "One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.",
       "handoff": "Recount after use or loss. Verify eight mixed meals, then the ice route.",
       "sources": [
@@ -1997,7 +2016,7 @@
         {
           "id": "cook-331",
           "requires": "Raw 331, a range and Cooking 25",
-          "fault": "Disable all sources through cook-2138",
+          "fault": "Disable all meal sources through cook-2138.",
           "case": "food-cook-331",
           "position": [
             2817,
@@ -2010,7 +2029,7 @@
         {
           "id": "gerrant-331",
           "requires": "At Gerrant with one surplus raw fish and Cooking 25",
-          "fault": "Disable all sources through gerrant-335",
+          "fault": "Disable all meal sources through gerrant-335.",
           "case": "food-gerrant-331",
           "position": [
             3013,
@@ -2025,9 +2044,9 @@
           ]
         },
         {
-          "id": "west-ardougne",
+          "id": "west-ardougne-329",
           "requires": "West access. Verify access, stock, 995 and price.",
-          "fault": "Disable through gerrant-331.",
+          "fault": "Disable all meal sources through west-ardougne-2142.",
           "case": "329-west-ardougne"
         }
       ]
@@ -2037,7 +2056,7 @@
       "item": "Trout",
       "itemId": 333,
       "count": 1,
-      "resolver": "reuse/extend control/tasks/food.ts#ensureFood",
+      "resolver": "reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood",
       "limits": "One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.",
       "handoff": "Recount after use or loss. Verify eight mixed meals, then the ice route.",
       "sources": [
@@ -2056,7 +2075,7 @@
         {
           "id": "cook-335",
           "requires": "Raw 335, a range and Cooking 15",
-          "fault": "Disable all sources through cook-331",
+          "fault": "Disable all meal sources through cook-331.",
           "case": "food-cook-335",
           "position": [
             2817,
@@ -2069,7 +2088,7 @@
         {
           "id": "gerrant-335",
           "requires": "At Gerrant with one surplus raw fish and Cooking 15",
-          "fault": "Disable all sources through wydin-2138",
+          "fault": "Disable all meal sources through wydin-2138.",
           "case": "food-gerrant-335",
           "position": [
             3013,
@@ -2090,7 +2109,7 @@
       "item": "Shark",
       "itemId": 385,
       "count": 1,
-      "resolver": "reuse/extend control/tasks/food.ts#ensureFood",
+      "resolver": "reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood",
       "limits": "One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.",
       "handoff": "Recount after use or loss. Verify eight mixed meals, then the ice route.",
       "sources": [
@@ -2109,7 +2128,7 @@
         {
           "id": "cook-383",
           "requires": "Raw 383, a range and Cooking 80",
-          "fault": "Disable all sources through cook-377",
+          "fault": "Disable all meal sources through cook-377.",
           "case": "food-cook-383",
           "position": [
             2817,
@@ -2126,7 +2145,7 @@
       "item": "2/3 cake",
       "itemId": 1893,
       "count": 1,
-      "resolver": "reuse/extend control/tasks/food.ts#mealCount",
+      "resolver": "reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood",
       "limits": "Count each edible slot once, including partial cake.",
       "handoff": "Recount after use or loss. Verify eight mixed meals, then the ice route.",
       "sources": [
@@ -2145,7 +2164,7 @@
         {
           "id": "retained",
           "requires": "After healing with 1891, retain remainder.",
-          "fault": "No banked portion. Consume a bite and recount.",
+          "fault": "Disable through bank. Force a miss and verify recovery.",
           "case": "1893-retained"
         }
       ]
@@ -2155,7 +2174,7 @@
       "item": "Slice of cake",
       "itemId": 1895,
       "count": 1,
-      "resolver": "reuse/extend control/tasks/food.ts#mealCount",
+      "resolver": "reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood",
       "limits": "Count each edible slot once, including partial cake.",
       "handoff": "Recount after use or loss. Verify eight mixed meals, then the ice route.",
       "sources": [
@@ -2174,7 +2193,7 @@
         {
           "id": "spawn-2691-3203",
           "requires": "Plane 0, (2691, 3203), accessible unclaimed spawn and return.",
-          "fault": "Disable through bank.",
+          "fault": "Disable through bank. Force a miss and verify recovery.",
           "case": "1895-spawn-2691-3203",
           "position": [
             2691,
@@ -2184,7 +2203,7 @@
         {
           "id": "spawn-2691-3218",
           "requires": "Plane 0, (2691, 3218), accessible unclaimed spawn and return.",
-          "fault": "Disable through spawn-2691-3203.",
+          "fault": "Disable through spawn-2691-3203. Force a miss and verify recovery.",
           "case": "1895-spawn-2691-3218",
           "position": [
             2691,
@@ -2194,7 +2213,7 @@
         {
           "id": "retained",
           "requires": "After healing with 1893, retain remainder.",
-          "fault": "No banked portion. Consume a bite and recount.",
+          "fault": "Disable through spawn-2691-3218. Force a miss and verify recovery.",
           "case": "1895-retained"
         }
       ]
@@ -9300,36 +9319,302 @@
         "accept"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
-        "N01": null,
-        "N02": null,
-        "T01": null,
-        "I01": null,
-        "I02": null,
-        "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
-        "C01": null,
+        "H01": {
+          "inapplicable": "No prior production task in this standalone entry fixture. Exercise inherited menus on Fleet Desk integration."
+        },
+        "H02": {
+          "inapplicable": "No pending task switch in this controller invocation. Verify ownership on Fleet Desk handover."
+        },
+        "N01": "apply",
+        "N02": "apply",
+        "T01": "apply",
+        "I01": "apply",
+        "I02": {
+          "inapplicable": "Achietties admission takes no items. Test actual consumption at reward."
+        },
+        "D01": "apply",
+        "A01": "apply",
+        "R01": "apply",
+        "R02": "apply",
+        "C01": "apply",
         "Q01": "apply",
         "S01": {
-          "inapplicable": "A single quest read has no repeatable production cycle."
+          "inapplicable": "One-off application with no work cycle."
         },
-        "V01": null
+        "V01": {
+          "inapplicable": "No release worker or task-specific assets at this checkpoint. Test the installed release on integration."
+        }
       },
       "cases": [
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "slots": 0,
+            "fault": "",
+            "start": null,
+            "deaths": 0,
+            "injected": []
+          },
           "scenarios": [],
           "checks": [
-            "handoff-1"
+            "acceptance"
           ],
           "reloadChecks": [
             "saved-checkpoint"
-          ]
+          ],
+          "dimensions": {
+            "gang": [
+              "black-arm",
+              "phoenix"
+            ]
+          }
+        },
+        {
+          "id": "full-pack",
+          "outcome": "pass",
+          "fixture": {
+            "slots": 28,
+            "fault": "",
+            "start": null,
+            "deaths": 0,
+            "injected": []
+          },
+          "scenarios": [
+            "I01",
+            "Q01"
+          ],
+          "checks": [
+            "acceptance"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          }
+        },
+        {
+          "id": "reacquire",
+          "outcome": "pass",
+          "fixture": {
+            "slots": 0,
+            "fault": "target",
+            "start": null,
+            "deaths": 0,
+            "injected": [
+              "T01"
+            ]
+          },
+          "scenarios": [
+            "T01"
+          ],
+          "checks": [
+            "acceptance"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          }
+        },
+        {
+          "id": "talk-zero",
+          "outcome": "pass",
+          "fixture": {
+            "slots": 0,
+            "fault": "zero",
+            "start": null,
+            "deaths": 0,
+            "injected": [
+              "A01"
+            ]
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "acceptance"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          }
+        },
+        {
+          "id": "talk-rejection",
+          "outcome": "pass",
+          "fixture": {
+            "slots": 0,
+            "fault": "rejected",
+            "start": null,
+            "deaths": 0,
+            "injected": [
+              "A01"
+            ]
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "acceptance"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          }
+        },
+        {
+          "id": "stale-choice",
+          "outcome": "pass",
+          "fixture": {
+            "slots": 28,
+            "fault": "dialog",
+            "start": null,
+            "deaths": 0,
+            "injected": [
+              "D01"
+            ]
+          },
+          "scenarios": [
+            "D01",
+            "I01",
+            "R02"
+          ],
+          "checks": [
+            "acceptance"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          }
+        },
+        {
+          "id": "late-choice",
+          "outcome": "pass",
+          "fixture": {
+            "slots": 0,
+            "fault": "late",
+            "start": null,
+            "deaths": 0,
+            "injected": [
+              "R01"
+            ]
+          },
+          "scenarios": [
+            "R01"
+          ],
+          "checks": [
+            "acceptance"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          }
+        },
+        {
+          "id": "approach",
+          "outcome": "pass",
+          "fixture": {
+            "slots": 0,
+            "fault": "movement",
+            "start": [
+              2904,
+              3500,
+              0
+            ],
+            "deaths": 0,
+            "injected": [
+              "N01",
+              "N02"
+            ]
+          },
+          "scenarios": [
+            "N01",
+            "N02"
+          ],
+          "checks": [
+            "acceptance"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          }
+        },
+        {
+          "id": "stale-frame",
+          "outcome": "pass",
+          "fixture": {
+            "slots": 0,
+            "fault": "",
+            "start": null,
+            "deaths": 0,
+            "injected": []
+          },
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "acceptance"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          }
+        },
+        {
+          "id": "repeat-death",
+          "outcome": "pass",
+          "fixture": {
+            "slots": 0,
+            "fault": "",
+            "start": null,
+            "deaths": 2,
+            "injected": []
+          },
+          "scenarios": [
+            "C01"
+          ],
+          "checks": [
+            "acceptance"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          }
         }
       ]
     },
@@ -12015,14 +12300,14 @@
           "outcome": "pass",
           "fixture": {
             "item": 2142,
-            "force": "west-ardougne",
+            "force": "west-ardougne-2142",
             "disableEarlier": true
           },
           "scenarios": [
             "I02"
           ],
           "checks": [
-            "source-west-ardougne",
+            "source-west-ardougne-2142",
             "required-items"
           ],
           "reloadChecks": [
@@ -12737,14 +13022,14 @@
           "outcome": "pass",
           "fixture": {
             "item": 329,
-            "force": "west-ardougne",
+            "force": "west-ardougne-329",
             "disableEarlier": true
           },
           "scenarios": [
             "I02"
           ],
           "checks": [
-            "source-west-ardougne",
+            "source-west-ardougne-329",
             "required-items"
           ],
           "reloadChecks": [
@@ -32842,37 +33127,302 @@
         "accept"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
-        "N01": null,
-        "N02": null,
-        "T01": null,
-        "I01": null,
-        "I02": null,
-        "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
-        "C01": null,
+        "H01": {
+          "inapplicable": "No prior production task in this standalone entry fixture. Exercise inherited menus on Fleet Desk integration."
+        },
+        "H02": {
+          "inapplicable": "No pending task switch in this controller invocation. Verify ownership on Fleet Desk handover."
+        },
+        "N01": "apply",
+        "N02": "apply",
+        "T01": "apply",
+        "I01": "apply",
+        "I02": {
+          "inapplicable": "Achietties admission takes no items. Test actual consumption at reward."
+        },
+        "D01": "apply",
+        "A01": "apply",
+        "R01": "apply",
+        "R02": "apply",
+        "C01": "apply",
         "Q01": "apply",
         "S01": {
-          "inapplicable": "A single quest read has no repeatable production cycle."
+          "inapplicable": "One-off application with no work cycle."
         },
-        "V01": null
+        "V01": {
+          "inapplicable": "No release worker or task-specific assets at this checkpoint. Test the installed release on integration."
+        }
       },
       "cases": [
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "slots": 0,
+            "fault": "",
+            "start": null,
+            "deaths": 0,
+            "injected": []
+          },
           "scenarios": [],
           "checks": [
-            "handoff-1",
-            "handoff-2"
+            "acceptance"
           ],
           "reloadChecks": [
             "saved-checkpoint"
-          ]
+          ],
+          "dimensions": {
+            "gang": [
+              "black-arm",
+              "phoenix"
+            ]
+          }
+        },
+        {
+          "id": "full-pack",
+          "outcome": "pass",
+          "fixture": {
+            "slots": 28,
+            "fault": "",
+            "start": null,
+            "deaths": 0,
+            "injected": []
+          },
+          "scenarios": [
+            "I01",
+            "Q01"
+          ],
+          "checks": [
+            "acceptance"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          }
+        },
+        {
+          "id": "reacquire",
+          "outcome": "pass",
+          "fixture": {
+            "slots": 0,
+            "fault": "target",
+            "start": null,
+            "deaths": 0,
+            "injected": [
+              "T01"
+            ]
+          },
+          "scenarios": [
+            "T01"
+          ],
+          "checks": [
+            "acceptance"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          }
+        },
+        {
+          "id": "talk-zero",
+          "outcome": "pass",
+          "fixture": {
+            "slots": 0,
+            "fault": "zero",
+            "start": null,
+            "deaths": 0,
+            "injected": [
+              "A01"
+            ]
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "acceptance"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          }
+        },
+        {
+          "id": "talk-rejection",
+          "outcome": "pass",
+          "fixture": {
+            "slots": 0,
+            "fault": "rejected",
+            "start": null,
+            "deaths": 0,
+            "injected": [
+              "A01"
+            ]
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "acceptance"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          }
+        },
+        {
+          "id": "stale-choice",
+          "outcome": "pass",
+          "fixture": {
+            "slots": 28,
+            "fault": "dialog",
+            "start": null,
+            "deaths": 0,
+            "injected": [
+              "D01"
+            ]
+          },
+          "scenarios": [
+            "D01",
+            "I01",
+            "R02"
+          ],
+          "checks": [
+            "acceptance"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          }
+        },
+        {
+          "id": "late-choice",
+          "outcome": "pass",
+          "fixture": {
+            "slots": 0,
+            "fault": "late",
+            "start": null,
+            "deaths": 0,
+            "injected": [
+              "R01"
+            ]
+          },
+          "scenarios": [
+            "R01"
+          ],
+          "checks": [
+            "acceptance"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          }
+        },
+        {
+          "id": "approach",
+          "outcome": "pass",
+          "fixture": {
+            "slots": 0,
+            "fault": "movement",
+            "start": [
+              2904,
+              3500,
+              0
+            ],
+            "deaths": 0,
+            "injected": [
+              "N01",
+              "N02"
+            ]
+          },
+          "scenarios": [
+            "N01",
+            "N02"
+          ],
+          "checks": [
+            "acceptance"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          }
+        },
+        {
+          "id": "stale-frame",
+          "outcome": "pass",
+          "fixture": {
+            "slots": 0,
+            "fault": "",
+            "start": null,
+            "deaths": 0,
+            "injected": []
+          },
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "acceptance"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          }
+        },
+        {
+          "id": "repeat-death",
+          "outcome": "pass",
+          "fixture": {
+            "slots": 0,
+            "fault": "",
+            "start": null,
+            "deaths": 2,
+            "injected": []
+          },
+          "scenarios": [
+            "C01"
+          ],
+          "checks": [
+            "acceptance"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          }
         }
       ]
     },

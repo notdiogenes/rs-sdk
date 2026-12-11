@@ -349,7 +349,7 @@ Verify — Ready for monk inspection.
 
 **Cake × 1** · One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.
 
-Resolver — reuse/extend control/tasks/food.ts#ensureFood
+Resolver — reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -357,17 +357,17 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 | --- | --- | --- | --- | --- | --- |
 | 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 1891-held | Pending |
 | 2 | bank | Banked cake and a free slot | One banked meal, seven carried. | food-bank | Pending |
-| 3 | baker | Reachable East Ardougne Baker with a cake for sale | Disable all sources through bank | food-baker | Pending |
-| 4 | bakery-stall | Thieving 5, free space and sufficient health | Disable all sources through baker | food-bakery-stall | Pending |
-| 5 | cake-oven | Cooking 40, uncooked cake and room for the tin | Disable all sources through chicken | food-cake-oven | Pending |
-| 6 | cake-mix | Cooking 40, flour, cake tin, egg and milk | Disable all sources through cake-oven | food-cake-mix | Pending |
-| 7 | drop-viking-guard | Accessible viking guard, safe HP, own drop, spare slot. | Disable through cake-mix. | 1891-drop-viking-guard | Pending |
+| 3 | baker | Reachable East Ardougne Baker with a cake for sale | Disable all meal sources through bank. | food-baker | Pending |
+| 4 | bakery-stall | Thieving 5, free space and sufficient health | Disable all meal sources through baker. | food-bakery-stall | Pending |
+| 5 | cake-oven | Cooking 40, uncooked cake and room for the tin | Disable all meal sources through chicken. | food-cake-oven | Pending |
+| 6 | cake-mix | Cooking 40, flour, cake tin, egg and milk | Disable all meal sources through cake-oven. | food-cake-mix | Pending |
+| 7 | drop-viking-guard | Accessible viking guard, safe HP, own drop, spare slot. | Disable through cake-mix. Force a miss and verify recovery. | 1891-drop-viking-guard | Pending |
 
 ## ice-kit 2142
 
 **Cooked meat × 1** · One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.
 
-Resolver — reuse/extend control/tasks/food.ts#ensureFood
+Resolver — reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -375,28 +375,28 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 | --- | --- | --- | --- | --- | --- |
 | 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 2142-held | Pending |
 | 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 2142-bank | Pending |
-| 3 | aemad | Reachable Aemad with cooked meat in stock | Disable all sources through bakery-stall | food-aemad | Pending |
-| 4 | kortan | Reachable Kortan with cooked meat in stock | Disable all sources through aemad | food-kortan | Pending |
-| 5 | ground-meat | Unclaimed meat at 3077,3441 | Disable all sources through kortan | food-ground-meat | Pending |
-| 6 | ground-meat-east | Unclaimed meat at 3080,3443 | Disable all sources through ground-meat | food-ground-meat-east | Pending |
-| 7 | cook-2132 | Raw 2132, a range and Cooking 1 | Disable all sources through brimhaven-373 | food-cook-2132 | Pending |
-| 8 | wydin-2132 | Port Sarim stock, coins and Cooking 1 | Disable all sources through cook-383 | food-wydin-2132 | Pending |
-| 9 | cow | Trained profile at the cow pen with Cooking 1 | Disable all sources through gerrant-371 | food-cow | Pending |
-| 10 | jiminua | Karamja. Verify access, stock, 995 and price. | Disable through cow. | 2142-jiminua | Pending |
-| 11 | gnomeshop | Verify access, stock, 995 and price. | Disable through jiminua. | 2142-gnomeshop | Pending |
-| 12 | west-ardougne | West access. Verify access, stock, 995 and price. | Disable through gnomeshop. | 2142-west-ardougne | Pending |
-| 13 | shilo | Village access. Verify access, stock, 995 and price. | Disable through west-ardougne. | 2142-shilo | Pending |
-| 14 | rellekka | Fremennik trade access. Verify access, stock, 995 and price. | Disable through shilo. | 2142-rellekka | Pending |
-| 15 | drop-barbarian | Accessible barbarian, safe HP, own drop, spare slot. | Disable through rellekka. | 2142-drop-barbarian | Pending |
-| 16 | drop-imp | Accessible imp, safe HP, own drop, spare slot. | Disable through drop-barbarian. | 2142-drop-imp | Pending |
-| 17 | cook-2134 | Cooking 1, range, 2134. Force burn then reacquire. | Disable through drop-imp. | 2142-cook-2134 | Pending |
-| 18 | cook-2136 | Cooking 1, range, 2136. Force burn then reacquire. | Disable through cook-2134. | 2142-cook-2136 | Pending |
+| 3 | aemad | Reachable Aemad with cooked meat in stock | Disable all meal sources through bakery-stall. | food-aemad | Pending |
+| 4 | kortan | Reachable Kortan with cooked meat in stock | Disable all meal sources through aemad. | food-kortan | Pending |
+| 5 | ground-meat | Unclaimed meat at 3077,3441 | Disable all meal sources through kortan. | food-ground-meat | Pending |
+| 6 | ground-meat-east | Unclaimed meat at 3080,3443 | Disable all meal sources through ground-meat. | food-ground-meat-east | Pending |
+| 7 | cook-2132 | Raw 2132, a range and Cooking 1 | Disable all meal sources through brimhaven-373. | food-cook-2132 | Pending |
+| 8 | cook-2134 | Cooking 1, range, 2134. Force burn then reacquire. | Disable all meal sources through cook-383. | 2142-cook-2134 | Pending |
+| 9 | cook-2136 | Cooking 1, range, 2136. Force burn then reacquire. | Disable all meal sources through cook-2134. | 2142-cook-2136 | Pending |
+| 10 | wydin-2132 | Port Sarim stock, coins and Cooking 1 | Disable all meal sources through cook-2136. | food-wydin-2132 | Pending |
+| 11 | cow | Trained profile at the cow pen with Cooking 1 | Disable all meal sources through gerrant-371. | food-cow | Pending |
+| 12 | west-ardougne-2142 | West access. Verify access, stock, 995 and price. | Disable all meal sources through cake-mix. | 2142-west-ardougne | Pending |
+| 13 | jiminua | Karamja. Verify access, stock, 995 and price. | Disable all meal sources through west-ardougne-329. | 2142-jiminua | Pending |
+| 14 | shilo | Village access. Verify access, stock, 995 and price. | Disable all meal sources through jiminua. | 2142-shilo | Pending |
+| 15 | rellekka | Fremennik trade access. Verify access, stock, 995 and price. | Disable all meal sources through shilo. | 2142-rellekka | Pending |
+| 16 | gnomeshop | Verify access, stock, 995 and price. | Disable through rellekka. Force a miss and verify recovery. | 2142-gnomeshop | Pending |
+| 17 | drop-barbarian | Accessible barbarian, safe HP, own drop, spare slot. | Disable through gnomeshop. Force a miss and verify recovery. | 2142-drop-barbarian | Pending |
+| 18 | drop-imp | Accessible imp, safe HP, own drop, spare slot. | Disable through drop-barbarian. Force a miss and verify recovery. | 2142-drop-imp | Pending |
 
 ## ice-kit 361
 
 **Tuna × 1** · One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.
 
-Resolver — reuse/extend control/tasks/food.ts#ensureFood
+Resolver — reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -404,17 +404,17 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 | --- | --- | --- | --- | --- | --- |
 | 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 361-held | Pending |
 | 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 361-bank | Pending |
-| 3 | brimhaven-361 | On Karamja with coins and tuna in stock | Disable all sources through ground-meat-east | food-brimhaven-361 | Pending |
-| 4 | cook-359 | Raw 359, a range and Cooking 30 | Disable all sources through cook-335 | food-cook-359 | Pending |
-| 5 | gerrant-359 | At Gerrant with one surplus raw fish and Cooking 30 | Disable all sources through gerrant-331 | food-gerrant-359 | Pending |
-| 6 | guild | Fishing 68, surplus row only. Verify access, stock, 995 and price. | Disable through gerrant-359. | 361-guild | Pending |
-| 7 | drop-greater-demon | Accessible greater demon, safe HP, own drop, spare slot. | Disable through guild. | 361-drop-greater-demon | Pending |
+| 3 | brimhaven-361 | On Karamja with coins and tuna in stock | Disable all meal sources through ground-meat-east. | food-brimhaven-361 | Pending |
+| 4 | cook-359 | Raw 359, a range and Cooking 30 | Disable all meal sources through cook-335. | food-cook-359 | Pending |
+| 5 | gerrant-359 | At Gerrant with one surplus raw fish and Cooking 30 | Disable all meal sources through gerrant-331. | food-gerrant-359 | Pending |
+| 6 | guild | Fishing 68, surplus row only. Verify access, stock, 995 and price. | Disable through gerrant-359. Force a miss and verify recovery. | 361-guild | Pending |
+| 7 | drop-greater-demon | Accessible greater demon, safe HP, own drop, spare slot. | Disable through guild. Force a miss and verify recovery. | 361-drop-greater-demon | Pending |
 
 ## ice-kit 379
 
 **Lobster × 1** · One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.
 
-Resolver — reuse/extend control/tasks/food.ts#ensureFood
+Resolver — reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -422,18 +422,18 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 | --- | --- | --- | --- | --- | --- |
 | 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 379-held | Pending |
 | 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 379-bank | Pending |
-| 3 | brimhaven-379 | On Karamja with coins and lobster in stock | Disable all sources through brimhaven-361 | food-brimhaven-379 | Pending |
-| 4 | cook-377 | Raw 377, a range and Cooking 40 | Disable all sources through cook-371 | food-cook-377 | Pending |
-| 5 | gerrant-377 | At Gerrant with one surplus raw fish and Cooking 40 | Disable all sources through gerrant-359 | food-gerrant-377 | Pending |
-| 6 | guild | Fishing 68, surplus row only. Verify access, stock, 995 and price. | Disable through gerrant-377. | 379-guild | Pending |
-| 7 | drop-black-demon | Accessible black demon, safe HP, own drop, spare slot. | Disable through guild. | 379-drop-black-demon | Pending |
-| 8 | drop-fire-giant | Accessible fire giant, safe HP, own drop, spare slot. | Disable through drop-black-demon. | 379-drop-fire-giant | Pending |
+| 3 | brimhaven-379 | On Karamja with coins and lobster in stock | Disable all meal sources through brimhaven-361. | food-brimhaven-379 | Pending |
+| 4 | cook-377 | Raw 377, a range and Cooking 40 | Disable all meal sources through cook-371. | food-cook-377 | Pending |
+| 5 | gerrant-377 | At Gerrant with one surplus raw fish and Cooking 40 | Disable all meal sources through gerrant-359. | food-gerrant-377 | Pending |
+| 6 | guild | Fishing 68, surplus row only. Verify access, stock, 995 and price. | Disable through gerrant-377. Force a miss and verify recovery. | 379-guild | Pending |
+| 7 | drop-black-demon | Accessible black demon, safe HP, own drop, spare slot. | Disable through guild. Force a miss and verify recovery. | 379-drop-black-demon | Pending |
+| 8 | drop-fire-giant | Accessible fire giant, safe HP, own drop, spare slot. | Disable through drop-black-demon. Force a miss and verify recovery. | 379-drop-fire-giant | Pending |
 
 ## ice-kit 373
 
 **Swordfish × 1** · One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.
 
-Resolver — reuse/extend control/tasks/food.ts#ensureFood
+Resolver — reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -441,16 +441,16 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 | --- | --- | --- | --- | --- | --- |
 | 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 373-held | Pending |
 | 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 373-bank | Pending |
-| 3 | brimhaven-373 | On Karamja with coins and swordfish in stock | Disable all sources through brimhaven-379 | food-brimhaven-373 | Pending |
-| 4 | cook-371 | Raw 371, a range and Cooking 45 | Disable all sources through cook-359 | food-cook-371 | Pending |
-| 5 | gerrant-371 | At Gerrant with one surplus raw fish and Cooking 45 | Disable all sources through gerrant-377 | food-gerrant-371 | Pending |
-| 6 | guild | Fishing 68, surplus row only. Verify access, stock, 995 and price. | Disable through gerrant-371. | 373-guild | Pending |
+| 3 | brimhaven-373 | On Karamja with coins and swordfish in stock | Disable all meal sources through brimhaven-379. | food-brimhaven-373 | Pending |
+| 4 | cook-371 | Raw 371, a range and Cooking 45 | Disable all meal sources through cook-359. | food-cook-371 | Pending |
+| 5 | gerrant-371 | At Gerrant with one surplus raw fish and Cooking 45 | Disable all meal sources through gerrant-377. | food-gerrant-371 | Pending |
+| 6 | guild | Fishing 68, surplus row only. Verify access, stock, 995 and price. | Disable through gerrant-371. Force a miss and verify recovery. | 373-guild | Pending |
 
 ## ice-kit 2140
 
 **Cooked chicken × 1** · One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.
 
-Resolver — reuse/extend control/tasks/food.ts#ensureFood
+Resolver — reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -458,16 +458,16 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 | --- | --- | --- | --- | --- | --- |
 | 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 2140-held | Pending |
 | 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 2140-bank | Pending |
-| 3 | cook-2138 | Raw 2138, a range and Cooking 1 | Disable all sources through cook-2132 | food-cook-2138 | Pending |
-| 4 | wydin-2138 | Port Sarim stock, coins and Cooking 1 | Disable all sources through wydin-2132 | food-wydin-2138 | Pending |
-| 5 | chicken | Trained profile at the chicken pen with Cooking 1 | Disable all sources through cow | food-chicken | Pending |
-| 6 | spawn-2975-3381 | Plane 1, (2975, 3381), accessible unclaimed spawn and return. | Disable through chicken. | 2140-spawn-2975-3381 | Pending |
+| 3 | cook-2138 | Raw 2138, a range and Cooking 1 | Disable all meal sources through cook-2132. | food-cook-2138 | Pending |
+| 4 | wydin-2138 | Port Sarim stock, coins and Cooking 1 | Disable all meal sources through wydin-2132. | food-wydin-2138 | Pending |
+| 5 | chicken | Trained profile at the chicken pen with Cooking 1 | Disable all meal sources through cow. | food-chicken | Pending |
+| 6 | spawn-2975-3381 | Plane 1, (2975, 3381), accessible unclaimed spawn and return. | Disable through chicken. Force a miss and verify recovery. | 2140-spawn-2975-3381 | Pending |
 
 ## ice-kit 329
 
 **Salmon × 1** · One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.
 
-Resolver — reuse/extend control/tasks/food.ts#ensureFood
+Resolver — reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -475,15 +475,15 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 | --- | --- | --- | --- | --- | --- |
 | 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 329-held | Pending |
 | 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 329-bank | Pending |
-| 3 | cook-331 | Raw 331, a range and Cooking 25 | Disable all sources through cook-2138 | food-cook-331 | Pending |
-| 4 | gerrant-331 | At Gerrant with one surplus raw fish and Cooking 25 | Disable all sources through gerrant-335 | food-gerrant-331 | Pending |
-| 5 | west-ardougne | West access. Verify access, stock, 995 and price. | Disable through gerrant-331. | 329-west-ardougne | Pending |
+| 3 | cook-331 | Raw 331, a range and Cooking 25 | Disable all meal sources through cook-2138. | food-cook-331 | Pending |
+| 4 | gerrant-331 | At Gerrant with one surplus raw fish and Cooking 25 | Disable all meal sources through gerrant-335. | food-gerrant-331 | Pending |
+| 5 | west-ardougne-329 | West access. Verify access, stock, 995 and price. | Disable all meal sources through west-ardougne-2142. | 329-west-ardougne | Pending |
 
 ## ice-kit 333
 
 **Trout × 1** · One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.
 
-Resolver — reuse/extend control/tasks/food.ts#ensureFood
+Resolver — reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -491,14 +491,14 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 | --- | --- | --- | --- | --- | --- |
 | 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 333-held | Pending |
 | 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 333-bank | Pending |
-| 3 | cook-335 | Raw 335, a range and Cooking 15 | Disable all sources through cook-331 | food-cook-335 | Pending |
-| 4 | gerrant-335 | At Gerrant with one surplus raw fish and Cooking 15 | Disable all sources through wydin-2138 | food-gerrant-335 | Pending |
+| 3 | cook-335 | Raw 335, a range and Cooking 15 | Disable all meal sources through cook-331. | food-cook-335 | Pending |
+| 4 | gerrant-335 | At Gerrant with one surplus raw fish and Cooking 15 | Disable all meal sources through wydin-2138. | food-gerrant-335 | Pending |
 
 ## ice-kit 385
 
 **Shark × 1** · One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.
 
-Resolver — reuse/extend control/tasks/food.ts#ensureFood
+Resolver — reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -506,13 +506,13 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 | --- | --- | --- | --- | --- | --- |
 | 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 385-held | Pending |
 | 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 385-bank | Pending |
-| 3 | cook-383 | Raw 383, a range and Cooking 80 | Disable all sources through cook-377 | food-cook-383 | Pending |
+| 3 | cook-383 | Raw 383, a range and Cooking 80 | Disable all meal sources through cook-377. | food-cook-383 | Pending |
 
 ## ice-kit 1893
 
 **2/3 cake × 1** · Count each edible slot once, including partial cake.
 
-Resolver — reuse/extend control/tasks/food.ts#mealCount
+Resolver — reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -520,13 +520,13 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 | --- | --- | --- | --- | --- | --- |
 | 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 1893-held | Pending |
 | 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 1893-bank | Pending |
-| 3 | retained | After healing with 1891, retain remainder. | No banked portion. Consume a bite and recount. | 1893-retained | Pending |
+| 3 | retained | After healing with 1891, retain remainder. | Disable through bank. Force a miss and verify recovery. | 1893-retained | Pending |
 
 ## ice-kit 1895
 
 **Slice of cake × 1** · Count each edible slot once, including partial cake.
 
-Resolver — reuse/extend control/tasks/food.ts#mealCount
+Resolver — reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -534,9 +534,9 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 | --- | --- | --- | --- | --- | --- |
 | 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 1895-held | Pending |
 | 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 1895-bank | Pending |
-| 3 | spawn-2691-3203 | Plane 0, (2691, 3203), accessible unclaimed spawn and return. | Disable through bank. | 1895-spawn-2691-3203 | Pending |
-| 4 | spawn-2691-3218 | Plane 0, (2691, 3218), accessible unclaimed spawn and return. | Disable through spawn-2691-3203. | 1895-spawn-2691-3218 | Pending |
-| 5 | retained | After healing with 1893, retain remainder. | No banked portion. Consume a bite and recount. | 1895-retained | Pending |
+| 3 | spawn-2691-3203 | Plane 0, (2691, 3203), accessible unclaimed spawn and return. | Disable through bank. Force a miss and verify recovery. | 1895-spawn-2691-3203 | Pending |
+| 4 | spawn-2691-3218 | Plane 0, (2691, 3218), accessible unclaimed spawn and return. | Disable through spawn-2691-3203. Force a miss and verify recovery. | 1895-spawn-2691-3218 | Pending |
+| 5 | retained | After healing with 1893, retain remainder. | Disable through spawn-2691-3218. Force a miss and verify recovery. | 1895-retained | Pending |
 
 ## ice-kit 2132
 

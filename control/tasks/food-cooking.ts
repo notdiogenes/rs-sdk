@@ -19,6 +19,8 @@ const recipes = [
     { raw: 371, cooked: 373, burnt: 375, level: 45, name: 'Raw swordfish' },
     { raw: 377, cooked: 379, burnt: 381, level: 40, name: 'Raw lobster' },
     { raw: 383, cooked: 385, burnt: 387, level: 80, name: 'Raw shark' },
+    { raw: 2134, cooked: 2142, burnt: 2146, level: 1, name: 'Raw rat meat' },
+    { raw: 2136, cooked: 2142, burnt: 2146, level: 1, name: 'Raw bear meat' },
 ] as const;
 type Recipe = typeof recipes[number];
 

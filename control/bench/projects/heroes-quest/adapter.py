@@ -1,44 +1,53 @@
-"""Read-only Heroes' Quest eligibility checkpoint in a disposable world."""
+"""Verify the Heroes' Quest eligibility checkpoint in a disposable world."""
 import json
 from pathlib import Path
 
 from heroes_seeds import make_seed
+from world import create_game, saved_stage
 
 HERE = Path(__file__).resolve().parent
 COMPONENTS = {'shield': '7345', 'lost-city': '7367', 'merlin': '7368', 'dragon': '7383'}
 
 
 def seed_config(case):
-    if case['steps'] != ['preflight']:
-        raise ValueError('Only preflight is wired. Complete the selected checkpoint before running it.')
+    if case['steps'] not in (['preflight'], ['accept'], ['preflight', 'accept']):
+        raise ValueError('Only preflight and acceptance are wired. Complete the selected checkpoint before running it.')
     config = make_seed(case['values']['gang'], case.get('reason'))
     pack = case['fixture']['slots']
     config['inventory'] = [{'id': 1925, 'count': 1} for _ in range(pack)]
+    if case['fixture'].get('start'):
+        config['position'] = dict(zip(('x','z','level'), case['fixture']['start']))
     return config
 
 
-def verify(case, state):
+def verify(case, state, accepted=False):
     config = seed_config(case)
     missing = case.get('reason')
     player = state['player']
     assert state['inGame'] and not player['isDead'] and player['hp'] > 0, 'Expected living player'
-    assert [player[k] for k in ('worldX', 'worldZ', 'level')] == [2904, 3510, 0], 'Unexpected guild tile'
+    tile = [player[k] for k in ('worldX', 'worldZ', 'level')]
+    if accepted:
+        assert tile[2] == 0 and max(abs(tile[0]-2904), abs(tile[1]-3510)) <= 12, tile
+    else:
+        assert tile == [config['position'][k] for k in ['x', 'z', 'level']], tile
     journal = state['questJournal']
-    assert journal['7363'] == 'not-started', 'Preflight changed Heroes’ Quest'
+    assert journal['7363'] == ('in-progress' if accepted else 'not-started'), 'Wrong Heroes’ Quest status'
     for name, key in COMPONENTS.items():
         assert journal[key] == ('not-started' if missing == name else 'complete'), name
     assert state['questPoints'] == (54 if missing == 'points' else 55), 'Incorrect quest point total'
     assert not state['equipment'] and not state['dialog']['isOpen'] and state['modalInterface'] == -1
     assert sorted((i['id'], i['count']) for i in state['inventory']) == [(1925, 1)] * len(config['inventory'])
     return dict(questPoints=state['questPoints'], journal=journal['7363'], slots=len(state['inventory']),
-                prerequisites={key: journal[key] for key in COMPONENTS.values()}, tile=[2904, 3510, 0])
+                prerequisites={key: journal[key] for key in COMPONENTS.values()}, tile=tile)
 
 
 def exercise(game, case, initial):
     snapshot = verify(case, initial)
+    if 'accept' in case['steps']:
+        return test_acceptance(game, case, initial, snapshot)
     stale = 'R02' in case['scenarios']
     task = game.start_script('control/tasks/quests/heroes-quest.ts',
-                             preload=[HERE / 'stale.ts'] if stale else [])
+                             env={'RS_HEROES_STOP':'preflight'}, preload=[HERE / 'stale.ts'] if stale else [])
     blocked = case['outcome'] == 'block'
     assert task.wait() == int(blocked), 'Unexpected controller exit, inspect task.log'
     prefix = '[rs-activity-audit] '
@@ -72,7 +81,77 @@ def exercise(game, case, initial):
     return result
 
 
+def records(path, prefix):
+    return [json.loads(line[len(prefix):]) for line in path.read_text().splitlines() if line.startswith(prefix)]
+
+
+def test_acceptance(game, case, initial, snapshot):
+    fixture = case['fixture']
+    mode = fixture.get('fault', '')
+    preloads = [HERE / 'stale.ts'] if 'R02' in case['scenarios'] else []
+    if mode:
+        preloads.append(HERE / 'accept-faults.ts')
+    task = game.start_script('control/tasks/quests/heroes-quest.ts', preload=preloads,
+                             env={'RS_HEROES_FAULT': mode, 'RS_HEROES_STOP': 'accept'})
+    assert task.wait() == 0, 'Acceptance failed, inspect task.log'
+    events = records(game.directory / 'task.log', '[rs-activity-audit] ')
+    def named(name):
+        return [e for e in events if e['name'] == name]
+    entry = named('heroes-preflight-result')[0]
+    assert entry['step'] == 'eligible' and entry['tick'] >= initial['tick'] and entry['questPoints'] == 55
+    accepted, = named('heroes-accepted')
+    assert accepted['tick'] > entry['tick'] and accepted['journal'] == 'in-progress'
+    text = accepted['objectives'].lower()
+    assert all(s in text for s in ['entranan firebird feather', 'cooked lava eel', "master thief's armband"])
+    choices = [e.get('option') for e in named('clickDialogOption') if e.get('option') != 'Click here to continue']
+    assert choices == ["I'm a hero, may I apply to join?", "I'll start looking for all those things then."], choices
+    actual = verify(case, game.state(), True)
+    assert actual['slots'] == snapshot['slots']
+    faults = {}
+    proof = dict(actual, objectives=accepted['objectives'], choices=choices, lifeId=accepted['lifeId'])
+    if 'Q01' in case['scenarios']:
+        faults['Q01'] = proof
+    if 'I01' in case['scenarios']:
+        assert actual['slots'] == 28
+        faults['I01'] = {'unchangedSlots': 28}
+    if 'R02' in case['scenarios']:
+        stale, = named('heroes-stale-probe')
+        assert stale['tick'] < entry['tick']
+        faults['R02'] = stale
+    if mode:
+        fault, = named('heroes-fault')
+        assert fault['fault'] == mode and fault['tick'] < accepted['tick']
+        assert fault['before']['journal'] == 'not-started'
+        if mode in ('dialog', 'zero', 'rejected', 'movement'):
+            assert not fault['dispatched']
+        if mode == 'movement':
+            assert named('heroes-approach-missing') and actual['tile'] != snapshot['tile']
+        if mode == 'late':
+            assert fault['after']['tick'] > fault['tick'] and fault['dispatched']
+        for label in fixture['injected']:
+            faults[label] = fault
+    if game.deaths:
+        trace = records(game.directory / 'engine.log', '[heroes-death] ')
+        assert [v['event'] for v in trace] == ['death','zero-hp','respawn','return'] * game.deaths + ['accepted'], trace
+        deaths = named('heroes-death')
+        revivals = named('heroes-respawn')
+        assert len(deaths) == len(revivals) == game.deaths
+        for old, new in zip(deaths, revivals):
+            assert old['lifeId'] == new['previousLife'] != new['lifeId']
+            assert new['state']['player']['hp'] > 0
+            assert old['state']['tick'] < new['state']['tick'] < accepted['tick']
+            assert not any(e['kind']=='action' and old['state']['tick'] < e['before']['tick'] < new['state']['tick'] for e in events)
+        faults['C01'] = dict(engine=trace, deaths=deaths, revivals=revivals)
+    handoffs = [dict(step='accept', tick=accepted['tick'], evidence=proof)]
+    if case['steps'][0] == 'preflight':
+        handoffs.insert(0, dict(step='preflight', tick=entry['tick'], evidence=dict(snapshot, decision=entry['step'])))
+    return dict(outcome='pass', checks={'acceptance':proof}, handoffs=handoffs, faults=faults)
+
+
 def verify_reload(game, case, live, reloaded):
-    saved = verify(case, reloaded)
-    assert verify(case, live) == saved, 'Checkpoint changed after reload'
-    return {'saved-checkpoint': saved}
+    accepted = 'accept' in case['steps']
+    saved = verify(case, reloaded, accepted)
+    assert verify(case, live, accepted) == saved, 'Checkpoint changed after reload'
+    stage = saved_stage(game.directory / 'checkpoint.sav')
+    assert stage == int(accepted), f'Unexpected saved stage {stage}'
+    return {'saved-checkpoint': dict(saved, stage=stage)}
