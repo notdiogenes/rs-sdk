@@ -8,6 +8,12 @@ const deposits = {
     clay: { name: 'Clay', id: 434, rocks: miningResources.clay.rocks, sites: [[2986, 3239], [3178, 3371], [2939, 3286]] },
     copper: { name: 'Copper ore', id: 436, rocks: miningResources.copper.rocks, sites: [[2978, 3246], [3285, 3365], [3298, 3316]] },
     tin: { name: 'Tin ore', id: 438, rocks: miningResources.tin.rocks, sites: [[2984, 3237], [3285, 3365], [3174, 3365]] },
+    iron: { name: 'Iron ore', id: 440, rocks: miningResources.iron.rocks,
+        sites: [[3286, 3368], [3178, 3371], [2904, 3354], [2970, 3239], [2603, 3234], [3303, 3301]] },
+    coal: { name: 'Coal', id: 453, rocks: miningResources.coal.rocks,
+        sites: [[3237, 3165], [3088, 3432], [2910, 3364], [2604, 3224], [3303, 3301]] },
+    adamantite: { name: 'Adamantite ore', id: 449, rocks: miningResources.adamantite.rocks,
+        sites: [[3242, 3164], [3299, 3317]] },
 } as const;
 
 export async function gatherOre(ctx: ScriptContext, ore: keyof typeof deposits, target = 1, stop = () => false,

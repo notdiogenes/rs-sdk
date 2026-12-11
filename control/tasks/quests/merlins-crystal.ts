@@ -3,6 +3,7 @@ import { executionContext, executionWait, throwIfExecutionAborted } from '../../
 import { runScript } from '../../../sdk/runner';
 import { Spells } from '../../../sdk/spells';
 import type { BotWorldState, NearbyNpc } from '../../../sdk/types';
+import { carriedCandle, findMerlinCandle } from '../merlin-candles';
 import { ensureBread } from '../bread';
 import { collectMerlinsBatBones, collectMerlinsWax, merlinsLoadoutReady, merlinsTinderboxId, merlinsWaxPage,
     nearMerlinsBatGround, nearMerlinsBeehives, prepareMerlinsCrystal, recoverMerlinsTinderbox } from './merlins-crystal-supplies';
@@ -150,7 +151,7 @@ async function stage(ctx: QuestContext) {
         if (lowerKeep) {
             // Renegade Knights can keep attacking on both lower floors. Read from the upper landing.
             for (const stairs of keepStairs.slice(player.level)) await advanceKeepStairs(ctx, stairs);
-        } else if (player.worldX < 2763 && nearMerlinsBatGround(state)) {
+        } else if (player.worldX >= 2734 && player.worldX < 2763 && nearMerlinsBatGround(state)) {
             await travel(ctx, 2752, 3424, 0);
         } else {
             throw error;
@@ -741,8 +742,7 @@ async function tradeMerlinsWax(ctx: QuestContext) {
     const { bot, sdk } = ctx;
     questPhase('merlins-crystal-trade-wax', 'Exchanging wax for a black candle');
     let state = await sdk.waitForTicks(1);
-    if (candleTradeCount(state, unlitBlackCandleId)) return state;
-    if (candleTradeCount(state, litBlackCandleId)) throw new Error("The black candle is already lit.");
+    if (carriedCandle(state)) return state;
     if (!candleTradeCount(state, waxBucketId)) {
         state = await collectMerlinsWax(ctx);
         auditEvent('milestone', 'merlins-crystal-trade-recovered-wax', {
@@ -809,13 +809,25 @@ async function tradeMerlinsWax(ctx: QuestContext) {
     throw new Error("Could not verify the candle maker's wax exchange.");
 }
 
-async function lightMerlinsCandle(ctx: QuestContext) {
+// The bank may have a finished candle even when the saved checkpoint expects wax.
+// Re-open the request only after checking for a committed exchange.
+async function recoverBlackCandle(ctx: QuestContext, checked = false) {
+    const { sdk } = ctx;
+    if (!checked) await findMerlinCandle(ctx, retainRitualSupplies);
+    if (carriedCandle(sdk.getState()!)) return sdk.getState()!;
+    await requestBlackCandle(ctx);
+    return tradeMerlinsWax(ctx);
+}
+
+async function lightMerlinsCandle(ctx: QuestContext, checked = false) {
     const { sdk } = ctx;
     questPhase('merlins-crystal-light-candle', 'Lighting the black candle');
-    const entry = await sdk.waitForTicks(1);
+    let entry = await sdk.waitForTicks(1);
     const life = entry.player?.lifeId;
     const alive = (fresh: BotWorldState) => !!fresh.player && !fresh.player.isDead && fresh.player.lifeId === life;
     if (!alive(entry)) throw new Error("No living player available to light the black candle.");
+    if (!carriedCandle(entry)) entry = await recoverBlackCandle(ctx, checked);
+    if (!alive(entry)) throw new Error('Player life changed during candle recovery.');
     if (candleTradeCount(entry, litBlackCandleId)) return entry;
     const unlit = candleTradeCount(entry, unlitBlackCandleId);
     if (!unlit) throw new Error("Bring an unlit black candle before lighting it.");
@@ -945,9 +957,13 @@ async function requestExcalibur(ctx: QuestContext) {
 
 async function requestExcaliburStage(ctx: QuestContext) {
     const test = await requestExcalibur(ctx);
-    if (!test) return false;
+    if (!test) {
+        // The Lady suppresses the offer for worn and banked copies as well.
+        // Bring the owned copy forward so a resumed quest can continue past the exchange.
+        await readyCrystalSword(ctx);
+        return;
+    }
     handoff(test, 'request-excalibur', 4, { npcId: ladyId, destination: 'Port Sarim jeweller' });
-    return true;
 }
 
 function insideJeweller(state: BotWorldState | null | undefined, plane?: number) {
@@ -1073,13 +1089,9 @@ function ritualCount(state: BotWorldState, id: number) {
 async function restoreRitualSupplies(ctx: QuestContext) {
     const { sdk } = ctx;
     const before = sdk.getState()!;
-    const spare = before.inventory.find(item => item.id === 38);
-    const tinderbox = before.inventory.find(item => item.id === 590);
-    if (!ritualCount(before, 32) && spare && tinderbox) {
-        const sent = await sdk.sendUseItemOnItem(tinderbox.slot, spare.slot);
-        if (!sent.success) throw new Error(sent.message);
-        const lit = await sdk.waitForCondition(state => ritualCount(state, 32) === 1 &&
-            ritualCount(state, 38) === ritualCount(before, 38) - 1, 5_000);
+    if (!ritualCount(before, litBlackCandleId) && ritualCount(before, unlitBlackCandleId) &&
+        ritualCount(before, merlinsTinderboxId)) {
+        const lit = await lightMerlinsCandle(ctx);
         auditEvent('check', 'merlins-crystal-ritual-candle-lit', { state: auditState(lit) });
     }
     const supplies = [{ name: 'Lit black candle', id: 32, count: 1 }, { name: 'Bat bones', id: 530, count: 1 }];
@@ -1104,17 +1116,8 @@ async function restoreRitualSupplies(ctx: QuestContext) {
     auditEvent('check', 'merlins-crystal-ritual-supplies-missing', {
         items: stillMissing.map(item => item.id), state: auditState(banked),
     });
-    if (!ritualCount(banked, 530)) {
-        if (!merlinsLoadoutReady(ctx)) await prepareMerlinsCrystal(ctx);
-        await collectMerlinsBatBones(ctx);
-    }
-    if (!ritualCount(sdk.getState()!, litBlackCandleId)) {
-        if (!ritualCount(sdk.getState()!, unlitBlackCandleId)) {
-            await requestBlackCandle(ctx);
-            await tradeMerlinsWax(ctx);
-        }
-        await lightMerlinsCandle(ctx);
-    }
+    if (!ritualCount(banked, 530)) await collectMerlinsBatBones(ctx, true);
+    if (!ritualCount(sdk.getState()!, litBlackCandleId)) await lightMerlinsCandle(ctx, true);
     const ready = await sdk.waitForTicks(1);
     if (!ready.player || ready.player.isDead || ready.player.lifeId !== before.player?.lifeId ||
         supplies.some(item => !ritualCount(ready, item.id))) {
@@ -1970,14 +1973,14 @@ async function runMerlinsCrystal(ctx: QuestContext, route?: string) {
     const requestBeforeBread = route === 'give-bread' && nearLadyLake(position, 12);
     let giveBread = current === 4 && (route === 'give-bread' && !requestBeforeBread || activeBread || !route &&
         nearJewellerDoor(position, 5) && !insideJeweller(position));
-    const lightCandle = current === 4 && (route === 'light-candle' || !route && nearCandleShop(position, 8) &&
+    let lightCandle = current === 4 && (route === 'light-candle' || !route && nearCandleShop(position, 8) &&
         (candleTradeCount(position, unlitBlackCandleId) > 0 || candleTradeCount(position, litBlackCandleId) > 0));
     let exchangeWax = current === 4 && (route === 'trade-wax' || !route && !lightCandle && !giveBread &&
         candleTradeCount(position, waxBucketId) > 0 && !nearMerlinsBeehives(position));
     if (current === 4 && !exchangeWax && !lightCandle && !giveBread && !readAltar) {
         if (route === 'request-excalibur' || requestBeforeBread ||
             (route === 'climb-jeweller' || !route) && nearLadyLake(position, 12)) {
-            if (!await requestExcaliburStage(ctx)) return;
+            await requestExcaliburStage(ctx);
             giveBread = !route || requestBeforeBread;
         }
         if (route === 'climb-jeweller' || !route && insideJeweller(position)) {
@@ -2010,25 +2013,31 @@ async function runMerlinsCrystal(ctx: QuestContext, route?: string) {
         }
         const requestingCandle = collectBones || route === 'request-candle' ||
             alternateRoute && nearCandleShop(position, 8);
-        if (requestingCandle && route !== 'collect-wax') {
+        if (requestingCandle || route === 'collect-wax' || !route && nearMerlinsBeehives(position)) {
+            lightCandle = !!await findMerlinCandle(ctx, retainRitualSupplies);
+        }
+        if (!lightCandle && requestingCandle && route !== 'collect-wax') {
             const requested = await requestBlackCandle(ctx);
             handoff(requested, 'request-candle', current, { npcId: candleMakerId, waxRequest: true });
         }
-        if (route === 'collect-wax' || requestingCandle || !route && nearMerlinsBeehives(position)) {
+        if (!lightCandle && (route === 'collect-wax' || requestingCandle || !route && nearMerlinsBeehives(position))) {
             const collected = await collectMerlinsWax(ctx);
             handoff(collected, 'collect-wax', current, { hiveId: 68, itemId: 30 });
             exchangeWax = true;
         }
     }
     if (exchangeWax) {
-        const exchanged = await tradeMerlinsWax(ctx);
-        handoff(exchanged, 'trade-wax', current, { npcId: candleMakerId, itemId: unlitBlackCandleId });
+        const exchanged = route === 'trade-wax' || !route && candleTradeCount(position, waxBucketId)
+            ? await recoverBlackCandle(ctx) : await tradeMerlinsWax(ctx);
+        if (candleTradeCount(exchanged, unlitBlackCandleId)) {
+            handoff(exchanged, 'trade-wax', current, { npcId: candleMakerId, itemId: unlitBlackCandleId });
+        }
     }
     if (lightCandle || exchangeWax) {
         const lit = await lightMerlinsCandle(ctx);
         handoff(lit, 'light-candle', current, { sourceItemId: merlinsTinderboxId, itemId: litBlackCandleId });
         if (!route) {
-            if (!await requestExcaliburStage(ctx)) return;
+            await requestExcaliburStage(ctx);
             giveBread = true;
         }
     }

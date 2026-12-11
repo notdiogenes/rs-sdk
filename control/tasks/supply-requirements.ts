@@ -6,6 +6,9 @@ import type { BotWorldState } from '../../sdk/types';
 import { nextRequirement, type RequirementPath, type RequirementSource } from '../requirements';
 import { ensureBread, type BreadOptions } from './bread';
 import { ensureFood, mealItems, type FoodOptions } from './food';
+import { ensureMerlinTool, type MerlinToolOptions } from './merlin-tools';
+import { ensureMerlinGear, type MerlinGearOptions } from './merlin-gear';
+import { ensureBatBones, type BatBonesOptions } from './merlin-bones';
 import { adventure } from './adventure';
 import { gatherOre } from './gather-ore';
 import { groundItem, lootFromNpc, prepareQuestStep, travel, type QuestBankVisit } from './quests/shared';
@@ -13,6 +16,7 @@ import { questFood } from './quests/quest-combat';
 import { trainCows } from './train-cows';
 import { TaskUpdateAccepted, type TaskCheckpoint } from './update-checkpoint';
 
+export { ensureMerlinTool, ensureMerlinGear, ensureBatBones, type MerlinToolOptions, type MerlinGearOptions, type BatBonesOptions };
 export { ensureBread, type BreadOptions, ensureFood, type FoodOptions };
 
 const coins = 995;
@@ -80,8 +84,34 @@ export function createSupplyResolver(ctx: ScriptContext, options: Options = {}) 
         stock = new Map(items.map(({ id, count }) => [id, count]));
     };
     const bank = { stock: () => stock, observeBank };
+    function shared(supply: Pick<MerlinToolOptions, 'observeBank' | 'unavailable'>) {
+        const unavailable = new Map(supply.unavailable);
+        if (options.withdraw === false) unavailable.set('bank', 'Bank disabled');
+        return { unavailable, observeBank: (items: Parameters<typeof observeBank>[0]) => {
+            observeBank(items);
+            supply.observeBank?.(items);
+        } };
+    }
+    const defaults = { beforeTravel: options.beforeTravel, checkpoint: options.checkpoint, stock: bank.stock };
     return {
         observeBank,
+        ensureMerlinTool(id: Parameters<typeof ensureMerlinTool>[1], supply: MerlinToolOptions = {}) {
+            return ensureMerlinTool(ctx, id, { ...defaults, withdrawTool: options.withdraw || undefined,
+                ...supply, ...shared(supply) });
+        },
+        ensureMerlinGear(supply: MerlinGearOptions = {}) {
+            return ensureMerlinGear(ctx, { ...defaults, withdrawMace: options.withdraw || undefined,
+                ...supply, ...shared(supply) });
+        },
+        ensureBatBones(supply: BatBonesOptions = {}) {
+            const withdraw = options.withdraw;
+            const withdrawBones = withdraw ? (slots: number, visit: QuestBankVisit) =>
+                withdraw([{ id: 530, name: 'Bat bones', count: 1 }], slots, false, visit) : undefined;
+            const tracked = shared(supply);
+            if (stock && !stock.get(530)) tracked.unavailable.set('bank', 'Already observed without bat bones');
+            return ensureBatBones(ctx, { beforeTravel: options.beforeTravel, checkpoint: options.checkpoint,
+                withdrawBones, ...supply, ...tracked });
+        },
         ensureBread(target = 1, supply: BreadOptions = {}) {
             const unavailable = new Map(supply.unavailable);
             if (options.withdraw === false || stock && !stock.get(2309)) {
