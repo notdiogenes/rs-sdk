@@ -1,3 +1,4 @@
+import { collectBakeryBread } from '../bread-thieving';
 import { enterGnomeStronghold, inGnomeStronghold, leaveGnomeStronghold } from '../gnome-stronghold';
 import { auditEvent } from '../../../sdk/audit-trace';
 import { crossAt, hasItem, inTenzingHut, leaveTenzingHut, openTenzingHut, position, reachDenulth, travel, type Tile } from './burthorpe-quest';
@@ -241,55 +242,6 @@ async function makeTrout(ctx: QuestContext) {
 }
 
 const bakerShop: Tile = [2669, 3310];
-const bakeryStalls = [
-    { at: [2667, 3310], stand: [2666, 3311] },
-    { at: [2655, 3311], stand: [2657, 3312] },
-    { at: [2667, 3310], stand: [2667, 3312] },
-    { at: [2655, 3311], stand: [2656, 3313] },
-] as const;
-
-async function collectBakeryBread(ctx: QuestContext) {
-    const { sdk, bot } = ctx;
-    const lootIds = [items.bread, 1891, 1901];
-    questPhase('death-plateau-stall-bread', 'Collect the remaining bread from the Ardougne bakery stalls');
-    let failed = 0;
-    let pullsWithoutBread = 0;
-    while (count(ctx, items.bread) < 10) {
-        const spot = bakeryStalls[failed % bakeryStalls.length]!;
-        await travel(ctx, spot.stand, 0);
-        if (position(ctx)?.combat.inCombat) await sdk.waitForTicks(10);
-        await bot.dismissBlockingUI();
-        const findStall = async () => (await sdk.scanNearbyLocs(5)).find(loc =>
-            loc.id === 2561 && loc.x === spot.at[0] && loc.z === spot.at[1]);
-        let stall = await findStall();
-        if (!stall) {
-            // An empty stall is replaced with a market table until it restocks.
-            await sdk.waitForTicks(8);
-            stall = await findStall();
-        }
-        const before = lootIds.map(id => count(ctx, id));
-        const action = stall && await sdk.sendInteractLoc(stall.x, stall.z, stall.id, 2);
-        const gotLoot = action && action.success && await sdk.waitForCondition(
-            () => lootIds.some((id, index) => count(ctx, id) > before[index]!),
-            4500, { expectedTimeout: true },
-        ).catch(() => null);
-        if (!gotLoot) {
-            if (++failed >= 12) throw new Error('The bakery stalls did not yield loot from the available approaches.');
-            continue;
-        }
-        failed = 0;
-        if (count(ctx, items.bread) > before[0]!) pullsWithoutBread = 0;
-        else if (++pullsWithoutBread >= 25) throw new Error('The bakery stalls yielded no bread after repeated successful pulls.');
-        for (const [index, id] of lootIds.entries()) {
-            if (id === items.bread || count(ctx, id) <= before[index]!) continue;
-            const fresh = sdk.getInventory().findLast(item => item.id === id);
-            if (fresh) {
-                const dropped = await bot.dropItem(fresh, 1);
-                if (!dropped.success) throw new Error(dropped.message);
-            }
-        }
-    }
-}
 
 async function prepareMapSupplies(ctx: QuestContext, stage: number) {
     const rawTrout = count(ctx, items.rawTrout);
@@ -321,7 +273,10 @@ async function prepareMapSupplies(ctx: QuestContext, stage: number) {
     if (count(ctx, items.bread) < 10) {
         questPhase('death-plateau-buy-bread', 'Buy bread from the Ardougne baker');
         await buy(ctx, bakerShop, /^baker$/i, [{ id: items.bread, count: 10, max: 25, allowShort: questSkill(ctx, 'Thieving') >= 5 }]);
-        if (count(ctx, items.bread) < 10) await collectBakeryBread(ctx);
+        if (count(ctx, items.bread) < 10) {
+            questPhase('death-plateau-stall-bread', 'Collect the remaining bread from the Ardougne bakery stalls');
+            await collectBakeryBread(ctx, 10);
+        }
     }
 }
 

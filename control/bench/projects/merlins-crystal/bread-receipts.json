@@ -1,0 +1,5018 @@
+{
+  "tickMs": 140,
+  "script": "control/tasks/quests/merlins-crystal.ts",
+  "checksums": {
+    "control/tasks/quests/merlins-crystal.ts": "8145ef039dc153f2d1bea79765823a72f3d0cc15cfcba2b087389dcb57d1492d",
+    "control/requirements.ts": "d5a4c9b5a1ea223dac0229d705275c3f102eb126cd12fac132e197751a3b3d00",
+    "control/tasks/supply-requirements.ts": "2f5301f8406f242680335aee9d545f5e6a84882ba34994276a99c89b73488fab",
+    "control/tasks/bread.ts": "63d94e7f79945d17372e140f4c4ba86dc3d2f7cbe2285af4d3708f2f30c846e6",
+    "control/tasks/bread-thieving.ts": "2b649b14af1286938a4dba54d23838f37f307d9d513d15ce4993e8e56dbfc949",
+    "control/tasks/bread-merchants.ts": "817619a44bad2223e685f425b68c2b1ba51ace79ec88290da93d9776b0a4daa2",
+    "control/tasks/bread-loot.ts": "bd9a75e6c708bf12dc6bbb375e778ceb499a002d3ae565961dd49d1f4434bf26",
+    "control/tasks/bread-baking.ts": "6a6f52cda03f56c1b4f7f7ceaab324d69c77fecc61f0bc852dabb39dccd163e1",
+    "control/tasks/quests/quest-world-supplies.ts": "298bc8a99e880e8539be6977c3c600a0ab8fb35c495db4c361d683e4c2c7c2c7",
+    "control/tasks/quests/merlins-crystal-supplies.ts": "b9c81e1221ef25636f3ff27aa0dfab38e345005bd1ba145a41a4fce368af1b0f",
+    "control/tasks/quests/flour.ts": "44bbc5739f8882c3049a3dbf54c0ecbde59ecb8d758379e3294d7fdcc9d81dac",
+    "control/tasks/quests/quest-combat.ts": "33bfae888fb28bf8d97ab89183b448a25d74d8148488a3bae79a86db8004699f",
+    "control/tasks/quests/shared.ts": "a4f2de60d7b375eec1bbc4f747b5f9db4715df363f35cf658c3ad92b8bb29cde",
+    "control/tasks/quests/death-plateau.ts": "49bb5f0b20ce583299a2506a6ec348e2fe32f7af8c418f9f7c9727e63b8a39e6"
+  },
+  "notes": "One controller invocation per case. Stops follow the observed handoff. The 17 ranked runs use the listed checksums. Additional controls run before the Kamen dialogue fix override only the merchants file hash. Source tests mark every earlier candidate unavailable. The fault controls use an empty bank for bread and altered shop stock.",
+  "runs": [
+    {
+      "case": "bank",
+      "source": "bank",
+      "checksumOverrides": {},
+      "seedSHA256": "584abd73faadc86428b5f59aa78c93707a968bfb954f345cff94ef69e3285311",
+      "seedPosition": {
+        "x": 2809,
+        "z": 3441,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "995": 500
+      },
+      "bank": {
+        "2309": 1
+      },
+      "observations": {},
+      "outcome": "pass",
+      "checks": {
+        "source-bank": {
+          "tick": 22,
+          "tile": [
+            2809,
+            3441,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 0,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "bank"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [],
+          "failures": [],
+          "observedSkips": [],
+          "skipReasons": {},
+          "initialBread": 0
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 22,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              2809,
+              3441,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 500,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 22
+        }
+      }
+    },
+    {
+      "case": "baker",
+      "source": "baker",
+      "checksumOverrides": {},
+      "seedSHA256": "c757c9cbbd040a0d87ce0489fa4fb5c006b9c35506a4c5c3c4553a3fc1248ce3",
+      "seedPosition": {
+        "x": 2654,
+        "z": 3312,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "shops": [
+          {
+            "tick": 14,
+            "source": "baker",
+            "rowPresent": true,
+            "stock": 10,
+            "price": 12,
+            "coins": 500
+          }
+        ]
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-baker": {
+          "tick": 19,
+          "tile": [
+            2654,
+            3312,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 12,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "baker"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank"
+          ],
+          "failures": [],
+          "observedSkips": [
+            "bank"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank"
+            ]
+          }
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 19,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              2654,
+              3312,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 488,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 19
+        }
+      }
+    },
+    {
+      "case": "bakery-stall",
+      "source": "bakery-stall",
+      "checksumOverrides": {},
+      "seedSHA256": "b59a392988bde916db6be8f857b71dc7aa6205f72eae0067bea672f07fa400ff",
+      "seedPosition": {
+        "x": 2666,
+        "z": 3311,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "stallChecks": 21,
+        "incidental": 3,
+        "cleared": [
+          1891,
+          1891,
+          1891
+        ],
+        "interrupted": 6
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-bakery-stall": {
+          "tick": 646,
+          "tile": [
+            2656,
+            3313,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 0,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "bakery-stall"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank",
+            "baker"
+          ],
+          "failures": [],
+          "observedSkips": [
+            "bank",
+            "baker"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank",
+              "baker"
+            ]
+          }
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 646,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              2656,
+              3313,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 500,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 646
+        }
+      }
+    },
+    {
+      "case": "watchman",
+      "source": "watchman",
+      "checksumOverrides": {},
+      "seedSHA256": "a0be6ba26f0ce188e4ea9ea900baf750205cd0835bbebcdd1f0fd4046bbf798c",
+      "seedPosition": {
+        "x": 2548,
+        "z": 3120,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "watchman": [
+          "bread"
+        ],
+        "bread-watchman-return": {
+          "tick": 34,
+          "returned": true
+        }
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-watchman": {
+          "tick": 35,
+          "tile": [
+            2544,
+            3112,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 0,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "watchman"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank",
+            "baker",
+            "bakery-stall"
+          ],
+          "failures": [],
+          "observedSkips": [
+            "bank",
+            "baker",
+            "bakery-stall"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank",
+              "baker",
+              "bakery-stall"
+            ]
+          }
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 35,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              2544,
+              3112,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 560,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 35
+        }
+      }
+    },
+    {
+      "case": "chadwell",
+      "source": "chadwell",
+      "checksumOverrides": {},
+      "seedSHA256": "1a491168d5d66616c83552484aa1d94435f64caec6b8272e5929bb1b3c8f9729",
+      "seedPosition": {
+        "x": 2464,
+        "z": 3287,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "shops": [
+          {
+            "tick": 18,
+            "source": "chadwell",
+            "rowPresent": true,
+            "stock": 5,
+            "price": 14,
+            "coins": 500
+          }
+        ]
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-chadwell": {
+          "tick": 23,
+          "tile": [
+            2465,
+            3288,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 14,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "chadwell"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman"
+          ],
+          "failures": [],
+          "observedSkips": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank",
+              "baker",
+              "bakery-stall",
+              "watchman"
+            ]
+          }
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 23,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              2465,
+              3288,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 486,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 23
+        }
+      }
+    },
+    {
+      "case": "jiminua",
+      "source": "jiminua",
+      "checksumOverrides": {},
+      "seedSHA256": "8154234896fb6b3ba0302ebd17669b3b2f9c9a2c3b2865a4016994dc7d0d9f3d",
+      "seedPosition": {
+        "x": 2767,
+        "z": 3122,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "shops": [
+          {
+            "tick": 21,
+            "source": "jiminua",
+            "rowPresent": true,
+            "stock": 10,
+            "price": 18,
+            "coins": 500
+          }
+        ]
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-jiminua": {
+          "tick": 26,
+          "tile": [
+            2765,
+            3123,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 18,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "jiminua"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell"
+          ],
+          "failures": [],
+          "observedSkips": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank",
+              "baker",
+              "bakery-stall",
+              "watchman",
+              "chadwell"
+            ]
+          }
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 26,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              2765,
+              3123,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 482,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 26
+        }
+      }
+    },
+    {
+      "case": "obli",
+      "source": "obli",
+      "checksumOverrides": {},
+      "seedSHA256": "6199ef39ce38373237f20a91b1d345b32dfdc2b2af2553efd67c6c7c7c013a11",
+      "seedPosition": {
+        "x": 2824,
+        "z": 2959,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "shops": [
+          {
+            "tick": 18,
+            "source": "obli",
+            "rowPresent": true,
+            "stock": 10,
+            "price": 18,
+            "coins": 500
+          }
+        ]
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-obli": {
+          "tick": 23,
+          "tile": [
+            2823,
+            2959,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 18,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "obli"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua"
+          ],
+          "failures": [],
+          "observedSkips": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank",
+              "baker",
+              "bakery-stall",
+              "watchman",
+              "chadwell",
+              "jiminua"
+            ]
+          }
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 23,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              2823,
+              2959,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 482,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 23
+        }
+      }
+    },
+    {
+      "case": "sigmund",
+      "source": "sigmund",
+      "checksumOverrides": {},
+      "seedSHA256": "2bbfd2998498c3de652b3bd59bca7d1ebe74e7c1101d537714d75df4074bb40e",
+      "seedPosition": {
+        "x": 2641,
+        "z": 3680,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "shops": [
+          {
+            "tick": 20,
+            "source": "sigmund",
+            "rowPresent": true,
+            "stock": 10,
+            "price": 15,
+            "coins": 500
+          }
+        ]
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-sigmund": {
+          "tick": 25,
+          "tile": [
+            2641,
+            3681,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 15,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "sigmund"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli"
+          ],
+          "failures": [],
+          "observedSkips": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank",
+              "baker",
+              "bakery-stall",
+              "watchman",
+              "chadwell",
+              "jiminua",
+              "obli"
+            ]
+          }
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 25,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              2641,
+              3681,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 485,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 25
+        }
+      }
+    },
+    {
+      "case": "quartermaster",
+      "source": "quartermaster",
+      "checksumOverrides": {},
+      "seedSHA256": "487bb631d0d7ba5dc143499c5bfd9c87cacbf40b185d9b9fabb68d3b545b9f3f",
+      "seedPosition": {
+        "x": 2194,
+        "z": 3140,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "shops": [
+          {
+            "tick": 28,
+            "source": "quartermaster",
+            "rowPresent": true,
+            "stock": 10,
+            "price": 15,
+            "coins": 500
+          }
+        ]
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-quartermaster": {
+          "tick": 33,
+          "tile": [
+            2194,
+            3140,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 15,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "quartermaster"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund"
+          ],
+          "failures": [],
+          "observedSkips": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank",
+              "baker",
+              "bakery-stall",
+              "watchman",
+              "chadwell",
+              "jiminua",
+              "obli",
+              "sigmund"
+            ]
+          }
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 33,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              2194,
+              3140,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 485,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 33
+        }
+      }
+    },
+    {
+      "case": "quartermaster-upgraded",
+      "source": "quartermaster-upgraded",
+      "checksumOverrides": {},
+      "seedSHA256": "4f233201db3d7d082bae0f5f1ddb08985bd25cfac21623641c5b1b701b278e29",
+      "seedPosition": {
+        "x": 2194,
+        "z": 3140,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "shops": [
+          {
+            "tick": 27,
+            "source": "quartermaster-upgraded",
+            "rowPresent": true,
+            "stock": 10,
+            "price": 15,
+            "coins": 500
+          }
+        ]
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-quartermaster-upgraded": {
+          "tick": 32,
+          "tile": [
+            2194,
+            3139,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 15,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "quartermaster-upgraded"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster"
+          ],
+          "failures": [],
+          "observedSkips": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank",
+              "baker",
+              "bakery-stall",
+              "watchman",
+              "chadwell",
+              "jiminua",
+              "obli",
+              "sigmund",
+              "quartermaster"
+            ]
+          }
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 32,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              2194,
+              3139,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 485,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 32
+        }
+      }
+    },
+    {
+      "case": "wydin",
+      "source": "wydin",
+      "checksumOverrides": {},
+      "seedSHA256": "95cdcec8ad6aade1f07cc0793a5e80d5c71f9909e09fffc3e0e394dc0cec8e99",
+      "seedPosition": {
+        "x": 3014,
+        "z": 3204,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "shops": [
+          {
+            "tick": 18,
+            "source": "wydin",
+            "rowPresent": true,
+            "stock": 1,
+            "price": 12,
+            "coins": 500
+          }
+        ]
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-wydin": {
+          "tick": 23,
+          "tile": [
+            3015,
+            3204,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 11,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "wydin"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded"
+          ],
+          "failures": [],
+          "observedSkips": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank",
+              "baker",
+              "bakery-stall",
+              "watchman",
+              "chadwell",
+              "jiminua",
+              "obli",
+              "sigmund",
+              "quartermaster",
+              "quartermaster-upgraded"
+            ]
+          },
+          "engine": [
+            {
+              "shop": "wydinstore",
+              "stock": "one",
+              "slot": 6,
+              "tick": 27
+            }
+          ]
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 23,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              3015,
+              3204,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 489,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 23
+        }
+      }
+    },
+    {
+      "case": "ground",
+      "source": "ground",
+      "checksumOverrides": {},
+      "seedSHA256": "ea012a5f4d71b6514ca83b5258504273bc986f67c432371c7d398e8bd6ad3d19",
+      "seedPosition": {
+        "x": 2570,
+        "z": 3268,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "bread-loot-pickup": {
+          "tick": 30,
+          "source": "bread-ground",
+          "id": 2309
+        },
+        "bread-ground-return": {
+          "tick": 37,
+          "returned": true
+        }
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-ground": {
+          "tick": 38,
+          "tile": [
+            2570,
+            3268,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 0,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "ground"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin"
+          ],
+          "failures": [],
+          "observedSkips": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank",
+              "baker",
+              "bakery-stall",
+              "watchman",
+              "chadwell",
+              "jiminua",
+              "obli",
+              "sigmund",
+              "quartermaster",
+              "quartermaster-upgraded",
+              "wydin"
+            ]
+          }
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 38,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              2570,
+              3268,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 500,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 38
+        }
+      }
+    },
+    {
+      "case": "oven",
+      "source": "oven",
+      "checksumOverrides": {},
+      "seedSHA256": "82f6922415fae4afdd13325fd63011db6278b4967cf2ac4c314a2d1775b0d65f",
+      "seedPosition": {
+        "x": 3231,
+        "z": 3197,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "1933": 1,
+        "1929": 1,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "baking": [
+          {
+            "tick": 20,
+            "source": "dough-mix",
+            "success": true
+          },
+          {
+            "tick": 24,
+            "source": "bread-oven",
+            "tile": [
+              3230,
+              3196
+            ],
+            "success": true
+          }
+        ],
+        "cooking": [
+          {
+            "tick": 24,
+            "success": true,
+            "burned": false,
+            "remaining": 0
+          }
+        ]
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-oven": {
+          "tick": 25,
+          "tile": [
+            3231,
+            3197,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 0,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "oven"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground"
+          ],
+          "failures": [],
+          "observedSkips": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank",
+              "baker",
+              "bakery-stall",
+              "watchman",
+              "chadwell",
+              "jiminua",
+              "obli",
+              "sigmund",
+              "quartermaster",
+              "quartermaster-upgraded",
+              "wydin",
+              "ground"
+            ]
+          }
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 25,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              3231,
+              3197,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 2,
+              "28": 1,
+              "379": 6,
+              "1931": 1,
+              "995": 500,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 25
+        }
+      }
+    },
+    {
+      "case": "imp",
+      "source": "imp",
+      "checksumOverrides": {},
+      "seedSHA256": "949bd8c153c4554992f2a702ea00744ed70225c74ff77af7b31b2089db5df597",
+      "seedPosition": {
+        "x": 2633,
+        "z": 3222,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "bread-drop-result": {
+          "tick": 28,
+          "source": "imp",
+          "selected": 2309
+        },
+        "bread-loot-pickup": {
+          "tick": 33,
+          "source": "imp",
+          "id": 2309
+        }
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-imp": {
+          "tick": 34,
+          "tile": [
+            2632,
+            3226,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 0,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "imp"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground",
+            "oven"
+          ],
+          "failures": [],
+          "observedSkips": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground",
+            "oven"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank",
+              "baker",
+              "bakery-stall",
+              "watchman",
+              "chadwell",
+              "jiminua",
+              "obli",
+              "sigmund",
+              "quartermaster",
+              "quartermaster-upgraded",
+              "wydin",
+              "ground",
+              "oven"
+            ]
+          },
+          "engine": [
+            {
+              "drop": "imp",
+              "script": "[ai_queue3,imp]",
+              "bound": 128,
+              "original": 60,
+              "roll": 58,
+              "tick": 51
+            }
+          ]
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 34,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              2632,
+              3226,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 500,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 34
+        }
+      }
+    },
+    {
+      "case": "black-knight",
+      "source": "black-knight",
+      "checksumOverrides": {},
+      "seedSHA256": "cf095f299f4ff0f086479178169738982794508f40beaaac689afefba433b6b5",
+      "seedPosition": {
+        "x": 3101,
+        "z": 3220,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "bread-drop-result": {
+          "tick": 81,
+          "source": "black-knight",
+          "selected": 2309
+        },
+        "bread-loot-pickup": {
+          "tick": 86,
+          "source": "black-knight",
+          "id": 2309
+        }
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-black-knight": {
+          "tick": 87,
+          "tile": [
+            3093,
+            3213,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 0,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "black-knight"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground",
+            "oven",
+            "imp"
+          ],
+          "failures": [],
+          "observedSkips": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground",
+            "oven",
+            "imp"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank",
+              "baker",
+              "bakery-stall",
+              "watchman",
+              "chadwell",
+              "jiminua",
+              "obli",
+              "sigmund",
+              "quartermaster",
+              "quartermaster-upgraded",
+              "wydin",
+              "ground",
+              "oven",
+              "imp"
+            ]
+          },
+          "engine": [
+            {
+              "drop": "black-knight",
+              "script": "[label,black_knight_drops]",
+              "bound": 128,
+              "original": 62,
+              "roll": 104,
+              "tick": 103
+            }
+          ]
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 87,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              3093,
+              3213,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 500,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 87
+        }
+      }
+    },
+    {
+      "case": "tribesman",
+      "source": "tribesman",
+      "checksumOverrides": {},
+      "seedSHA256": "fd7f7d4933089a0b46c31ce3a4272676517a5ce93c750291794a1d1a4c8f64a6",
+      "seedPosition": {
+        "x": 2729,
+        "z": 3164,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "2448": 1,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "bread-drop-result": {
+          "tick": 73,
+          "source": "tribesman",
+          "selected": 2309
+        },
+        "bread-loot-pickup": {
+          "tick": 78,
+          "source": "tribesman",
+          "id": 2309
+        }
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-tribesman": {
+          "tick": 79,
+          "tile": [
+            2731,
+            3160,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 0,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "tribesman"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground",
+            "oven",
+            "imp",
+            "black-knight"
+          ],
+          "failures": [],
+          "observedSkips": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground",
+            "oven",
+            "imp",
+            "black-knight"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank",
+              "baker",
+              "bakery-stall",
+              "watchman",
+              "chadwell",
+              "jiminua",
+              "obli",
+              "sigmund",
+              "quartermaster",
+              "quartermaster-upgraded",
+              "wydin",
+              "ground",
+              "oven",
+              "imp",
+              "black-knight"
+            ]
+          },
+          "engine": [
+            {
+              "drop": "tribesman",
+              "script": "[ai_queue3,tribesman]",
+              "bound": 138,
+              "original": 39,
+              "roll": 131,
+              "tick": 94
+            }
+          ]
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 79,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              2731,
+              3160,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "181": 1,
+              "995": 500,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 79
+        }
+      }
+    },
+    {
+      "case": "kamen",
+      "source": "kamen",
+      "checksumOverrides": {},
+      "seedSHA256": "7283887dc1b39b7db75f9183d1254c1d3f49b23107018092e523a082ef391f37",
+      "seedPosition": {
+        "x": 2326,
+        "z": 9800,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "bread-kamen-meal": {
+          "tick": 47,
+          "paid": true,
+          "spent": 75,
+          "received": 1
+        }
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-kamen": {
+          "tick": 48,
+          "tile": [
+            2326,
+            9800,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 75,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "kamen"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground",
+            "oven",
+            "imp",
+            "black-knight",
+            "tribesman"
+          ],
+          "failures": [],
+          "observedSkips": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground",
+            "oven",
+            "imp",
+            "black-knight",
+            "tribesman"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank",
+              "baker",
+              "bakery-stall",
+              "watchman",
+              "chadwell",
+              "jiminua",
+              "obli",
+              "sigmund",
+              "quartermaster",
+              "quartermaster-upgraded",
+              "wydin",
+              "ground",
+              "oven",
+              "imp",
+              "black-knight",
+              "tribesman"
+            ]
+          }
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 48,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              2326,
+              9800,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 425,
+              "2327": 1,
+              "2003": 1,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 48
+        }
+      }
+    },
+    {
+      "case": "imp-dough",
+      "source": "imp",
+      "checksumOverrides": {
+        "control/tasks/bread-merchants.ts": "fd627c3d2ab6e8b2a805e09fc628758b7c45fd74e07bd4910905842afca0b116"
+      },
+      "seedSHA256": "bd2e9b4fa6bcbb8ada8857de91b3f624063e32338df25242a76beab06e1c5e93",
+      "seedPosition": {
+        "x": 2633,
+        "z": 3222,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "bread-drop-result": {
+          "tick": 51,
+          "source": "imp",
+          "selected": 2307
+        },
+        "bread-loot-pickup": {
+          "tick": 56,
+          "source": "imp",
+          "id": 2307
+        },
+        "baking": [
+          {
+            "tick": 90,
+            "source": "bread-oven",
+            "tile": [
+              2636,
+              3170
+            ],
+            "success": true
+          }
+        ],
+        "cooking": [
+          {
+            "tick": 90,
+            "success": true,
+            "burned": false,
+            "remaining": 0
+          }
+        ]
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-imp": {
+          "tick": 91,
+          "tile": [
+            2635,
+            3170,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 0,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "imp"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground",
+            "oven"
+          ],
+          "failures": [],
+          "observedSkips": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground",
+            "oven"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank",
+              "baker",
+              "bakery-stall",
+              "watchman",
+              "chadwell",
+              "jiminua",
+              "obli",
+              "sigmund",
+              "quartermaster",
+              "quartermaster-upgraded",
+              "wydin",
+              "ground",
+              "oven"
+            ]
+          },
+          "engine": [
+            {
+              "drop": "imp-dough",
+              "script": "[ai_queue3,imp]",
+              "bound": 128,
+              "original": 91,
+              "roll": 56,
+              "tick": 77
+            }
+          ]
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 91,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              2635,
+              3170,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 500,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 91
+        }
+      }
+    },
+    {
+      "case": "kamen-drink",
+      "source": "kamen",
+      "checksumOverrides": {},
+      "seedSHA256": "0c56839bb2f458d0c14331b02d1553102b535a5f18748a65a70628cd6a84310f",
+      "seedPosition": {
+        "x": 2326,
+        "z": 9800,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6
+      },
+      "bank": {},
+      "observations": {
+        "bread-kamen-meal": {
+          "tick": 104,
+          "paid": false,
+          "spent": 0,
+          "received": 1
+        }
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-kamen": {
+          "tick": 105,
+          "tile": [
+            2326,
+            9799,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 0,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "kamen"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground",
+            "oven",
+            "imp",
+            "black-knight",
+            "tribesman"
+          ],
+          "failures": [],
+          "observedSkips": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground",
+            "oven",
+            "imp",
+            "black-knight",
+            "tribesman"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank",
+              "baker",
+              "bakery-stall",
+              "watchman",
+              "chadwell",
+              "jiminua",
+              "obli",
+              "sigmund",
+              "quartermaster",
+              "quartermaster-upgraded",
+              "wydin",
+              "ground",
+              "oven",
+              "imp",
+              "black-knight",
+              "tribesman"
+            ]
+          }
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 105,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              2326,
+              9799,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "2327": 1,
+              "2003": 1,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 105
+        }
+      }
+    },
+    {
+      "case": "oven-bank",
+      "source": "oven",
+      "checksumOverrides": {
+        "control/tasks/bread-merchants.ts": "fd627c3d2ab6e8b2a805e09fc628758b7c45fd74e07bd4910905842afca0b116"
+      },
+      "seedSHA256": "ff2e9590747030f2ca626cd4eb22145fdf78defcc1f84592db035182edd18d93",
+      "seedPosition": {
+        "x": 3231,
+        "z": 3197,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "995": 500
+      },
+      "bank": {
+        "2307": 1
+      },
+      "observations": {
+        "baking": [
+          {
+            "tick": 102,
+            "source": "dough-bank",
+            "success": true
+          },
+          {
+            "tick": 127,
+            "source": "bread-oven",
+            "tile": [
+              3271,
+              3180
+            ],
+            "success": true
+          }
+        ],
+        "cooking": [
+          {
+            "tick": 127,
+            "success": true,
+            "burned": false,
+            "remaining": 0
+          }
+        ]
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-oven": {
+          "tick": 128,
+          "tile": [
+            3272,
+            3180,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 10,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "oven"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground"
+          ],
+          "failures": [],
+          "observedSkips": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank",
+              "baker",
+              "bakery-stall",
+              "watchman",
+              "chadwell",
+              "jiminua",
+              "obli",
+              "sigmund",
+              "quartermaster",
+              "quartermaster-upgraded",
+              "wydin",
+              "ground"
+            ]
+          }
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 128,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              3272,
+              3180,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 490,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 128
+        }
+      }
+    },
+    {
+      "case": "oven-shop",
+      "source": "oven",
+      "checksumOverrides": {
+        "control/tasks/bread-merchants.ts": "fd627c3d2ab6e8b2a805e09fc628758b7c45fd74e07bd4910905842afca0b116"
+      },
+      "seedSHA256": "ba15baedd2b55e97fb452eaa8aba6e421dccbf228d5b88997614a1693b4bbfb0",
+      "seedPosition": {
+        "x": 2566,
+        "z": 3100,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "baking": [
+          {
+            "tick": 45,
+            "source": "dough-bank",
+            "success": false
+          },
+          {
+            "tick": 140,
+            "source": "flour-shop",
+            "tile": [
+              2566,
+              3098
+            ],
+            "success": false,
+            "reason": "Error: Timed out waiting for shop to open"
+          },
+          {
+            "tick": 219,
+            "source": "flour-shop",
+            "tile": [
+              2641,
+              3171
+            ],
+            "success": true
+          },
+          {
+            "tick": 284,
+            "source": "water-fill",
+            "success": true
+          },
+          {
+            "tick": 289,
+            "source": "dough-mix",
+            "success": true
+          },
+          {
+            "tick": 356,
+            "source": "bread-oven",
+            "tile": [
+              2566,
+              3104
+            ],
+            "success": true
+          }
+        ],
+        "cooking": [
+          {
+            "tick": 356,
+            "success": true,
+            "burned": false,
+            "remaining": 0
+          }
+        ]
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-oven": {
+          "tick": 357,
+          "tile": [
+            2567,
+            3103,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 14,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "oven"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground"
+          ],
+          "failures": [],
+          "observedSkips": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank",
+              "baker",
+              "bakery-stall",
+              "watchman",
+              "chadwell",
+              "jiminua",
+              "obli",
+              "sigmund",
+              "quartermaster",
+              "quartermaster-upgraded",
+              "wydin",
+              "ground"
+            ]
+          }
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 357,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              2567,
+              3103,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1931": 1,
+              "28": 1,
+              "379": 6,
+              "995": 486,
+              "1925": 1,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 357
+        }
+      }
+    },
+    {
+      "case": "oven-mill",
+      "source": "oven",
+      "checksumOverrides": {
+        "control/tasks/bread-merchants.ts": "fd627c3d2ab6e8b2a805e09fc628758b7c45fd74e07bd4910905842afca0b116"
+      },
+      "seedSHA256": "d0699d65da1f2caad4615d58edd474ec269360eb6134ba0c425db0e4e07eb7b6",
+      "seedPosition": {
+        "x": 3210,
+        "z": 3215,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "1931": 1,
+        "1947": 1
+      },
+      "bank": {},
+      "observations": {
+        "baking": [
+          {
+            "tick": 259,
+            "source": "dough-bank",
+            "success": false
+          },
+          {
+            "tick": 588,
+            "source": "flour-mill",
+            "tile": [
+              3166,
+              3306
+            ],
+            "success": true
+          },
+          {
+            "tick": 660,
+            "source": "water-fill",
+            "success": true
+          },
+          {
+            "tick": 664,
+            "source": "dough-mix",
+            "success": true
+          },
+          {
+            "tick": 694,
+            "source": "bread-oven",
+            "tile": [
+              3230,
+              3196
+            ],
+            "success": true
+          }
+        ],
+        "cooking": [
+          {
+            "tick": 694,
+            "success": true,
+            "burned": false,
+            "remaining": 0
+          }
+        ]
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-oven": {
+          "tick": 695,
+          "tile": [
+            3231,
+            3197,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 0,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "oven"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground"
+          ],
+          "failures": [],
+          "observedSkips": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank",
+              "baker",
+              "bakery-stall",
+              "watchman",
+              "chadwell",
+              "jiminua",
+              "obli",
+              "sigmund",
+              "quartermaster",
+              "quartermaster-upgraded",
+              "wydin",
+              "ground"
+            ]
+          }
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 695,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              3231,
+              3197,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1931": 1,
+              "28": 1,
+              "379": 6,
+              "1925": 1,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 695
+        }
+      }
+    },
+    {
+      "case": "prepare",
+      "source": "bank",
+      "checksumOverrides": {
+        "control/tasks/bread-merchants.ts": "fd627c3d2ab6e8b2a805e09fc628758b7c45fd74e07bd4910905842afca0b116"
+      },
+      "seedSHA256": "0959dce3cfc94f19febe7e64487479159031dbd2b3fbce19d56f6b12f3a656c7",
+      "seedPosition": {
+        "x": 2809,
+        "z": 3441,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "995": 500
+      },
+      "bank": {
+        "2309": 1
+      },
+      "observations": {},
+      "outcome": "pass",
+      "checks": {
+        "source-bank": {
+          "tick": 22,
+          "tile": [
+            2809,
+            3441,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 0,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "bank"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [],
+          "failures": [],
+          "observedSkips": [],
+          "skipReasons": {},
+          "initialBread": 0
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 22,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              2809,
+              3441,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 500,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        },
+        {
+          "step": "start",
+          "tick": 114,
+          "evidence": {
+            "journalStage": 1,
+            "tile": [
+              2765,
+              3513,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 500,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "start",
+          "tick": 114
+        }
+      }
+    },
+    {
+      "case": "combined-bank",
+      "source": "baker",
+      "checksumOverrides": {
+        "control/tasks/bread-merchants.ts": "fd627c3d2ab6e8b2a805e09fc628758b7c45fd74e07bd4910905842afca0b116"
+      },
+      "seedSHA256": "65e103815cfb5e491db7a577c646980010146469a8a4f5f2ede670abab9e4594",
+      "seedPosition": {
+        "x": 2809,
+        "z": 3441,
+        "level": 0
+      },
+      "initialItems": {
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "995": 500
+      },
+      "bank": {
+        "590": 1
+      },
+      "observations": {
+        "shops": [
+          {
+            "tick": 174,
+            "source": "baker",
+            "rowPresent": true,
+            "stock": 10,
+            "price": 12,
+            "coins": 500
+          }
+        ]
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-baker": {
+          "tick": 179,
+          "tile": [
+            2653,
+            3313,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 12,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "baker"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [],
+          "failures": [],
+          "observedSkips": [
+            "bank"
+          ],
+          "skipReasons": {
+            "No loaf after preparation withdrawal": [
+              "bank"
+            ]
+          }
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 179,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              2653,
+              3313,
+              0
+            ],
+            "inventory": {
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 488,
+              "590": 1,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        },
+        {
+          "step": "start",
+          "tick": 362,
+          "evidence": {
+            "journalStage": 1,
+            "tile": [
+              2764,
+              3515,
+              0
+            ],
+            "inventory": {
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 488,
+              "590": 1,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "start",
+          "tick": 362
+        }
+      }
+    },
+    {
+      "case": "baker-empty",
+      "source": "bakery-stall",
+      "checksumOverrides": {
+        "control/tasks/bread-merchants.ts": "fd627c3d2ab6e8b2a805e09fc628758b7c45fd74e07bd4910905842afca0b116"
+      },
+      "seedSHA256": "9a04b71228f256937b6de1730df67b67594e85b8960233674167299eb548ee3f",
+      "seedPosition": {
+        "x": 2809,
+        "z": 3441,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "shops": [
+          {
+            "tick": 165,
+            "source": "baker",
+            "rowPresent": true,
+            "stock": 0,
+            "price": 12,
+            "coins": 500
+          }
+        ],
+        "stallChecks": 13,
+        "incidental": 4,
+        "cleared": [
+          1891,
+          1901,
+          1891,
+          1891
+        ],
+        "interrupted": 4
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-bakery-stall": {
+          "tick": 542,
+          "tile": [
+            2654,
+            3312,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 0,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "bakery-stall"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [],
+          "failures": [
+            {
+              "source": "bank",
+              "reason": "No bread received",
+              "before": 0,
+              "after": 0,
+              "remaining": 1
+            },
+            {
+              "source": "baker",
+              "reason": "Error: Zero bread stock.",
+              "before": 0,
+              "after": 0,
+              "remaining": 1
+            }
+          ],
+          "observedSkips": [
+            "bank",
+            "baker"
+          ],
+          "skipReasons": {
+            "No bread received": [
+              "bank"
+            ],
+            "Error: Zero bread stock.": [
+              "baker"
+            ]
+          },
+          "engine": [
+            {
+              "shop": "bakery",
+              "stock": "empty",
+              "slot": 0,
+              "tick": 34
+            }
+          ]
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 542,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              2654,
+              3312,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 500,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        },
+        {
+          "step": "start",
+          "tick": 725,
+          "evidence": {
+            "journalStage": 1,
+            "tile": [
+              2764,
+              3515,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 500,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "start",
+          "tick": 725
+        }
+      }
+    },
+    {
+      "case": "baker-missing",
+      "source": "bakery-stall",
+      "checksumOverrides": {
+        "control/tasks/bread-merchants.ts": "fd627c3d2ab6e8b2a805e09fc628758b7c45fd74e07bd4910905842afca0b116"
+      },
+      "seedSHA256": "2d8574938b342ef6af53354d86863ff19baedc2cdefe02d7f294399ef821764f",
+      "seedPosition": {
+        "x": 2809,
+        "z": 3441,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "shops": [
+          {
+            "tick": 186,
+            "source": "baker",
+            "rowPresent": false,
+            "coins": 500
+          }
+        ],
+        "stallChecks": 3,
+        "incidental": 1,
+        "cleared": [
+          1891
+        ]
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-bakery-stall": {
+          "tick": 229,
+          "tile": [
+            2654,
+            3312,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 0,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "bakery-stall"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [],
+          "failures": [
+            {
+              "source": "bank",
+              "reason": "No bread received",
+              "before": 0,
+              "after": 0,
+              "remaining": 1
+            },
+            {
+              "source": "baker",
+              "reason": "Error: Missing bread row.",
+              "before": 0,
+              "after": 0,
+              "remaining": 1
+            }
+          ],
+          "observedSkips": [
+            "bank",
+            "baker"
+          ],
+          "skipReasons": {
+            "No bread received": [
+              "bank"
+            ],
+            "Error: Missing bread row.": [
+              "baker"
+            ]
+          },
+          "engine": [
+            {
+              "shop": "bakery",
+              "stock": "missing",
+              "slot": 0,
+              "tick": 30
+            }
+          ]
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 229,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              2654,
+              3312,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 500,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        },
+        {
+          "step": "start",
+          "tick": 409,
+          "evidence": {
+            "journalStage": 1,
+            "tile": [
+              2763,
+              3515,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 500,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "start",
+          "tick": 409
+        }
+      }
+    },
+    {
+      "case": "give-bread",
+      "source": "baker",
+      "checksumOverrides": {
+        "control/tasks/bread-merchants.ts": "fd627c3d2ab6e8b2a805e09fc628758b7c45fd74e07bd4910905842afca0b116"
+      },
+      "seedSHA256": "091fc6e9f1ae48ad31bed80c9ca1b158c43cf161669a0b105119c7c0e474b7ae",
+      "seedPosition": {
+        "x": 3016,
+        "z": 3247,
+        "level": 0
+      },
+      "initialItems": {
+        "32": 1,
+        "530": 1,
+        "379": 4,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "shops": [
+          {
+            "tick": 519,
+            "source": "baker",
+            "rowPresent": true,
+            "stock": 10,
+            "price": 12,
+            "coins": 500
+          }
+        ],
+        "merlins-crystal-bread-recovered": {
+          "tick": 525,
+          "source": "baker"
+        }
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-baker": {
+          "tick": 524,
+          "tile": [
+            2653,
+            3311,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 12,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "baker"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [],
+          "failures": [
+            {
+              "source": "bank",
+              "reason": "No bread received",
+              "before": 0,
+              "after": 0,
+              "remaining": 1
+            }
+          ],
+          "observedSkips": [
+            "bank"
+          ],
+          "skipReasons": {
+            "No bread received": [
+              "bank"
+            ]
+          }
+        }
+      },
+      "handoffs": [
+        {
+          "step": "give-bread",
+          "tick": 916,
+          "evidence": {
+            "journalStage": 4,
+            "tile": [
+              3016,
+              3246,
+              0
+            ],
+            "inventory": {
+              "32": 1,
+              "530": 1,
+              "379": 4,
+              "995": 488,
+              "35": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "give-bread",
+          "tick": 916
+        }
+      }
+    },
+    {
+      "case": "give-bread-empty",
+      "source": "bakery-stall",
+      "checksumOverrides": {
+        "control/tasks/bread-merchants.ts": "fd627c3d2ab6e8b2a805e09fc628758b7c45fd74e07bd4910905842afca0b116"
+      },
+      "seedSHA256": "9aed09e05dfb2fa7f731601f7e6a1b268059c75768d8b7f96efade52e1c4f8e0",
+      "seedPosition": {
+        "x": 3016,
+        "z": 3247,
+        "level": 0
+      },
+      "initialItems": {
+        "32": 1,
+        "530": 1,
+        "379": 4,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "shops": [
+          {
+            "tick": 512,
+            "source": "baker",
+            "rowPresent": true,
+            "stock": 0,
+            "price": 12,
+            "coins": 500
+          }
+        ],
+        "stallChecks": 2,
+        "merlins-crystal-bread-recovered": {
+          "tick": 543,
+          "source": "bakery-stall"
+        }
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-bakery-stall": {
+          "tick": 542,
+          "tile": [
+            2654,
+            3312,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 0,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "bakery-stall"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [],
+          "failures": [
+            {
+              "source": "bank",
+              "reason": "No bread received",
+              "before": 0,
+              "after": 0,
+              "remaining": 1
+            },
+            {
+              "source": "baker",
+              "reason": "Error: Zero bread stock.",
+              "before": 0,
+              "after": 0,
+              "remaining": 1
+            }
+          ],
+          "observedSkips": [
+            "bank",
+            "baker"
+          ],
+          "skipReasons": {
+            "No bread received": [
+              "bank"
+            ],
+            "Error: Zero bread stock.": [
+              "baker"
+            ]
+          },
+          "engine": [
+            {
+              "shop": "bakery",
+              "stock": "empty",
+              "slot": 0,
+              "tick": 26
+            }
+          ]
+        }
+      },
+      "handoffs": [
+        {
+          "step": "give-bread",
+          "tick": 937,
+          "evidence": {
+            "journalStage": 4,
+            "tile": [
+              3016,
+              3246,
+              0
+            ],
+            "inventory": {
+              "32": 1,
+              "530": 1,
+              "379": 4,
+              "995": 500,
+              "35": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "give-bread",
+          "tick": 937
+        }
+      }
+    },
+    {
+      "case": "free-merlin",
+      "source": "baker",
+      "checksumOverrides": {
+        "control/tasks/bread-merchants.ts": "fd627c3d2ab6e8b2a805e09fc628758b7c45fd74e07bd4910905842afca0b116"
+      },
+      "seedSHA256": "b583dbd82dfa09d9de4bcd0795134334497c3e4176ad69a7df7d97927cdb7f79",
+      "seedPosition": {
+        "x": 2767,
+        "z": 3492,
+        "level": 2
+      },
+      "initialItems": {
+        "32": 1,
+        "530": 1,
+        "379": 4,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "shops": [
+          {
+            "tick": 238,
+            "source": "baker",
+            "rowPresent": true,
+            "stock": 10,
+            "price": 12,
+            "coins": 500
+          }
+        ],
+        "merlins-crystal-replacement-exchanged": {
+          "tick": 707,
+          "itemId": 35,
+          "paidItem": 2309
+        }
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-baker": {
+          "tick": 243,
+          "tile": [
+            2653,
+            3311,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 12,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "baker"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [],
+          "failures": [],
+          "observedSkips": [
+            "bank"
+          ],
+          "skipReasons": {
+            "No sword or bread after bank withdrawal": [
+              "bank"
+            ]
+          }
+        }
+      },
+      "handoffs": [
+        {
+          "step": "free-merlin",
+          "tick": 1039,
+          "evidence": {
+            "journalStage": 6,
+            "tile": [
+              2767,
+              3492,
+              2
+            ],
+            "inventory": {
+              "32": 1,
+              "530": 1,
+              "379": 4,
+              "995": 488,
+              "35": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "free-merlin",
+          "tick": 1039
+        }
+      }
+    },
+    {
+      "case": "free-merlin-missing",
+      "source": "bakery-stall",
+      "checksumOverrides": {
+        "control/tasks/bread-merchants.ts": "fd627c3d2ab6e8b2a805e09fc628758b7c45fd74e07bd4910905842afca0b116"
+      },
+      "seedSHA256": "98e8306e5f72a9ca024296e603641fc6b70f21eebfd4ca526b8157625ae9a42f",
+      "seedPosition": {
+        "x": 2767,
+        "z": 3492,
+        "level": 2
+      },
+      "initialItems": {
+        "32": 1,
+        "530": 1,
+        "379": 4,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "shops": [
+          {
+            "tick": 244,
+            "source": "baker",
+            "rowPresent": false,
+            "coins": 500
+          }
+        ],
+        "stallChecks": 9,
+        "interrupted": 1,
+        "incidental": 1,
+        "cleared": [
+          1891
+        ],
+        "merlins-crystal-replacement-exchanged": {
+          "tick": 996,
+          "itemId": 35,
+          "paidItem": 2309
+        }
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-bakery-stall": {
+          "tick": 527,
+          "tile": [
+            2668,
+            3312,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 0,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "bakery-stall"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [],
+          "failures": [
+            {
+              "source": "baker",
+              "reason": "Error: Missing bread row.",
+              "before": 0,
+              "after": 0,
+              "remaining": 1
+            }
+          ],
+          "observedSkips": [
+            "bank",
+            "baker"
+          ],
+          "skipReasons": {
+            "No sword or bread after bank withdrawal": [
+              "bank"
+            ],
+            "Error: Missing bread row.": [
+              "baker"
+            ]
+          },
+          "engine": [
+            {
+              "shop": "bakery",
+              "stock": "missing",
+              "slot": 0,
+              "tick": 32
+            }
+          ]
+        }
+      },
+      "handoffs": [
+        {
+          "step": "free-merlin",
+          "tick": 1336,
+          "evidence": {
+            "journalStage": 6,
+            "tile": [
+              2767,
+              3492,
+              2
+            ],
+            "inventory": {
+              "32": 1,
+              "530": 1,
+              "379": 4,
+              "995": 500,
+              "35": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "free-merlin",
+          "tick": 1336
+        }
+      }
+    },
+    {
+      "case": "death-empty",
+      "source": "bakery-stall",
+      "checksumOverrides": {
+        "control/tasks/bread-merchants.ts": "fd627c3d2ab6e8b2a805e09fc628758b7c45fd74e07bd4910905842afca0b116"
+      },
+      "seedSHA256": "528912440c6bb4d14dd01a9ab0965d5eafb26fcd9077edfff886a8befdfa04ea",
+      "seedPosition": {
+        "x": 2767,
+        "z": 3492,
+        "level": 2
+      },
+      "initialItems": {
+        "32": 1,
+        "530": 1,
+        "379": 4,
+        "995": 500,
+        "35": 1,
+        "2309": 1
+      },
+      "bank": {
+        "995": 100
+      },
+      "observations": {
+        "respawn": {
+          "tick": 26,
+          "lost": {
+            "32": 1,
+            "530": 1,
+            "379": 4,
+            "995": 500,
+            "35": 1,
+            "2309": 1,
+            "1430": 1,
+            "1123": 1,
+            "1073": 1
+          },
+          "previousLifeId": 1,
+          "lifeId": 2
+        },
+        "shops": [
+          {
+            "tick": 860,
+            "source": "baker",
+            "rowPresent": true,
+            "stock": 0,
+            "price": 12,
+            "coins": 15
+          }
+        ],
+        "stallChecks": 3,
+        "interrupted": 1,
+        "incidental": 1,
+        "cleared": [
+          1891
+        ],
+        "merlins-crystal-replacement-exchanged": {
+          "tick": 1393,
+          "itemId": 35,
+          "paidItem": 2309
+        }
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-bakery-stall": {
+          "tick": 929,
+          "tile": [
+            2654,
+            3312,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 0,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "bakery-stall"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [],
+          "failures": [
+            {
+              "source": "baker",
+              "reason": "Error: Zero bread stock.",
+              "before": 0,
+              "after": 0,
+              "remaining": 1
+            }
+          ],
+          "observedSkips": [
+            "bank",
+            "baker"
+          ],
+          "skipReasons": {
+            "No sword or bread after bank withdrawal": [
+              "bank"
+            ],
+            "Error: Zero bread stock.": [
+              "baker"
+            ]
+          },
+          "engine": [
+            {
+              "shop": "bakery",
+              "stock": "empty",
+              "slot": 0,
+              "tick": 28
+            },
+            {
+              "tick": 44,
+              "stage": 5
+            }
+          ]
+        }
+      },
+      "handoffs": [
+        {
+          "step": "free-merlin",
+          "tick": 1724,
+          "evidence": {
+            "journalStage": 6,
+            "tile": [
+              2767,
+              3492,
+              2
+            ],
+            "inventory": {
+              "995": 15,
+              "35": 1
+            },
+            "worn": []
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "free-merlin",
+          "tick": 1724
+        }
+      }
+    },
+    {
+      "case": "oven-burn",
+      "source": "oven",
+      "checksumOverrides": {
+        "control/tasks/bread-merchants.ts": "fd627c3d2ab6e8b2a805e09fc628758b7c45fd74e07bd4910905842afca0b116"
+      },
+      "seedSHA256": "9eadca70dfd39f5875dbb4326cd6c09e44bbfc1025b59a434d5dd3936fa9a8e7",
+      "seedPosition": {
+        "x": 3231,
+        "z": 3197,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "2307": 1,
+        "1933": 1,
+        "1929": 1,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "baking": [
+          {
+            "tick": 19,
+            "source": "bread-oven",
+            "tile": [
+              3230,
+              3196
+            ],
+            "success": true
+          },
+          {
+            "tick": 23,
+            "source": "dough-mix",
+            "success": true
+          },
+          {
+            "tick": 27,
+            "source": "bread-oven",
+            "tile": [
+              3230,
+              3196
+            ],
+            "success": true
+          }
+        ],
+        "cooking": [
+          {
+            "tick": 19,
+            "success": false,
+            "burned": true,
+            "remaining": 1
+          },
+          {
+            "tick": 27,
+            "success": true,
+            "burned": false,
+            "remaining": 0
+          }
+        ]
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-oven": {
+          "tick": 28,
+          "tile": [
+            3231,
+            3197,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 0,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "oven"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground"
+          ],
+          "failures": [],
+          "observedSkips": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank",
+              "baker",
+              "bakery-stall",
+              "watchman",
+              "chadwell",
+              "jiminua",
+              "obli",
+              "sigmund",
+              "quartermaster",
+              "quartermaster-upgraded",
+              "wydin",
+              "ground"
+            ]
+          },
+          "engine": [
+            {
+              "script": "[label,attempt_cook_item]",
+              "original": 1,
+              "tick": 44
+            }
+          ]
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 28,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              3231,
+              3197,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 2,
+              "28": 1,
+              "379": 6,
+              "2311": 1,
+              "1931": 1,
+              "995": 500,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 28
+        }
+      }
+    },
+    {
+      "case": "restock",
+      "source": "wydin",
+      "checksumOverrides": {
+        "control/tasks/bread-merchants.ts": "fd627c3d2ab6e8b2a805e09fc628758b7c45fd74e07bd4910905842afca0b116"
+      },
+      "seedSHA256": "1714a1004911473791c43721822fe68ddc542e0cbaba17076cf034db31bbec55",
+      "seedPosition": {
+        "x": 3014,
+        "z": 3204,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "shops": [
+          {
+            "tick": 17,
+            "source": "wydin",
+            "rowPresent": true,
+            "stock": 0,
+            "price": 12,
+            "coins": 500
+          },
+          {
+            "tick": 32,
+            "source": "wydin",
+            "rowPresent": true,
+            "stock": 1,
+            "price": 12,
+            "coins": 500
+          }
+        ]
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-wydin": {
+          "tick": 37,
+          "tile": [
+            3012,
+            3204,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 11,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "wydin"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "ground",
+            "oven",
+            "imp",
+            "black-knight",
+            "tribesman",
+            "kamen"
+          ],
+          "failures": [
+            {
+              "source": "wydin",
+              "reason": "Error: Zero bread stock.",
+              "before": 0,
+              "after": 0,
+              "remaining": 1
+            }
+          ],
+          "observedSkips": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground",
+            "oven",
+            "imp",
+            "black-knight",
+            "tribesman",
+            "kamen"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank",
+              "baker",
+              "bakery-stall",
+              "watchman",
+              "chadwell",
+              "jiminua",
+              "obli",
+              "sigmund",
+              "quartermaster",
+              "quartermaster-upgraded",
+              "ground",
+              "oven",
+              "imp",
+              "black-knight",
+              "tribesman",
+              "kamen"
+            ],
+            "Error: Zero bread stock.": [
+              "wydin"
+            ]
+          },
+          "waits": [
+            {
+              "wydin": "Error: Zero bread stock."
+            }
+          ],
+          "engine": [
+            {
+              "shop": "wydinstore",
+              "stock": "empty",
+              "slot": 6,
+              "tick": 27
+            },
+            {
+              "shop": "wydinstore",
+              "stock": 1,
+              "tick": 46
+            }
+          ]
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 37,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              3012,
+              3204,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "995": 489,
+              "2309": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 37
+        }
+      }
+    },
+    {
+      "case": "ground-claimed",
+      "source": "oven",
+      "checksumOverrides": {
+        "control/tasks/bread-merchants.ts": "fd627c3d2ab6e8b2a805e09fc628758b7c45fd74e07bd4910905842afca0b116"
+      },
+      "seedSHA256": "25e5b21939c76cc3024daca7e0e749833af0fc269db3011365e2e943d692b819",
+      "seedPosition": {
+        "x": 2570,
+        "z": 3268,
+        "level": 0
+      },
+      "initialItems": {
+        "590": 1,
+        "1925": 1,
+        "28": 1,
+        "379": 6,
+        "2307": 1,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "bread-ground-return": {
+          "tick": 82,
+          "returned": true
+        },
+        "baking": [
+          {
+            "tick": 147,
+            "source": "bread-oven",
+            "tile": [
+              2648,
+              3297
+            ],
+            "success": false,
+            "reason": "Error: Cannot reach Range"
+          },
+          {
+            "tick": 253,
+            "source": "bread-oven",
+            "tile": [
+              2636,
+              3170
+            ],
+            "success": true
+          }
+        ],
+        "cooking": [
+          {
+            "tick": 253,
+            "success": true,
+            "burned": false,
+            "remaining": 0
+          }
+        ]
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-oven": {
+          "tick": 254,
+          "tile": [
+            2635,
+            3170,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 0,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "oven"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin"
+          ],
+          "failures": [
+            {
+              "source": "ground",
+              "reason": "Error: Carnillean kitchen bread is unavailable.",
+              "before": 0,
+              "after": 0,
+              "remaining": 1
+            }
+          ],
+          "observedSkips": [
+            "bank",
+            "baker",
+            "bakery-stall",
+            "watchman",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "sigmund",
+            "quartermaster",
+            "quartermaster-upgraded",
+            "wydin",
+            "ground"
+          ],
+          "skipReasons": {
+            "Unavailable in I02 fixture": [
+              "bank",
+              "baker",
+              "bakery-stall",
+              "watchman",
+              "chadwell",
+              "jiminua",
+              "obli",
+              "sigmund",
+              "quartermaster",
+              "quartermaster-upgraded",
+              "wydin"
+            ],
+            "Error: Carnillean kitchen bread is unavailable.": [
+              "ground"
+            ]
+          },
+          "otherAccountClaim": {
+            "itemId": 2309,
+            "x": 2564,
+            "z": 9670,
+            "tick": 21
+          }
+        }
+      },
+      "handoffs": [
+        {
+          "step": "prepare",
+          "tick": 254,
+          "evidence": {
+            "journalStage": 0,
+            "tile": [
+              2635,
+              3170,
+              0
+            ],
+            "inventory": {
+              "590": 1,
+              "1925": 1,
+              "28": 1,
+              "379": 6,
+              "2309": 1,
+              "995": 500
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "prepare",
+          "tick": 254
+        }
+      }
+    },
+    {
+      "case": "free-merlin-missing-watchman",
+      "source": "watchman",
+      "checksumOverrides": {
+        "control/tasks/bread-merchants.ts": "fd627c3d2ab6e8b2a805e09fc628758b7c45fd74e07bd4910905842afca0b116"
+      },
+      "seedSHA256": "f04918adc313214d56db30216f3f127e1d3b03f3bef367e038d90c099ae60406",
+      "seedPosition": {
+        "x": 2767,
+        "z": 3492,
+        "level": 2
+      },
+      "initialItems": {
+        "32": 1,
+        "530": 1,
+        "379": 4,
+        "995": 500
+      },
+      "bank": {},
+      "observations": {
+        "shops": [
+          {
+            "tick": 235,
+            "source": "baker",
+            "rowPresent": false,
+            "coins": 500
+          }
+        ],
+        "stallChecks": 13,
+        "incidental": 1,
+        "cleared": [
+          1891
+        ],
+        "interrupted": 6,
+        "watchman": [
+          "bread"
+        ],
+        "bread-watchman-return": {
+          "tick": 757,
+          "returned": true
+        },
+        "merlins-crystal-replacement-exchanged": {
+          "tick": 1340,
+          "itemId": 35,
+          "paidItem": 2309
+        }
+      },
+      "outcome": "pass",
+      "checks": {
+        "source-watchman": {
+          "tick": 758,
+          "tile": [
+            2544,
+            3112,
+            0
+          ],
+          "requested": 1,
+          "before": 0,
+          "after": 1,
+          "acquired": 1,
+          "remaining": 0,
+          "coinsSpent": 0,
+          "path": [
+            {
+              "goal": 2309,
+              "source": "watchman"
+            }
+          ]
+        },
+        "required-items": {
+          "id": 2309,
+          "count": 1
+        }
+      },
+      "faults": {
+        "I02": {
+          "unavailable": [],
+          "failures": [
+            {
+              "source": "baker",
+              "reason": "Error: Missing bread row.",
+              "before": 0,
+              "after": 0,
+              "remaining": 1
+            },
+            {
+              "source": "bakery-stall",
+              "reason": "Error: The bakery stalls did not yield loot from the available approaches.",
+              "before": 0,
+              "after": 0,
+              "remaining": 1
+            }
+          ],
+          "observedSkips": [
+            "bank",
+            "baker",
+            "bakery-stall"
+          ],
+          "skipReasons": {
+            "No sword or bread after bank withdrawal": [
+              "bank"
+            ],
+            "Error: Missing bread row.": [
+              "baker"
+            ],
+            "Error: The bakery stalls did not yield loot from the available approaches.": [
+              "bakery-stall"
+            ]
+          },
+          "engine": [
+            {
+              "shop": "bakery",
+              "stock": "missing",
+              "slot": 0,
+              "tick": 31
+            }
+          ]
+        }
+      },
+      "handoffs": [
+        {
+          "step": "free-merlin",
+          "tick": 1671,
+          "evidence": {
+            "journalStage": 6,
+            "tile": [
+              2767,
+              3492,
+              2
+            ],
+            "inventory": {
+              "32": 1,
+              "530": 1,
+              "379": 4,
+              "995": 560,
+              "35": 1
+            },
+            "worn": [
+              1430,
+              1123,
+              1073
+            ]
+          }
+        }
+      ],
+      "plannedStops": {
+        "1": {
+          "step": "free-merlin",
+          "tick": 1671
+        }
+      },
+      "review": "Rechecked the original audit after replacing the controls\u2019 fixed stall expectation with ordered skip, exact quantity and handoff checks. The first assertion failed after the handoff."
+    }
+  ]
+}

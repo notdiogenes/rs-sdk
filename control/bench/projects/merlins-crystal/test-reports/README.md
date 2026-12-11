@@ -7,4 +7,4 @@
 | C01 | [Death, repeated death and reward credit](C01.md) |
 | I02 | [Missing supplies and equipment](I02.md) |
 
-These scenarios overlap on the same [ten diagnostic runs](../stage-reports/death-recovery.md). Count each run once.
+The [ten original diagnostic runs](../stage-reports/death-recovery.md) cover both scenarios. The [bread campaign](I02.md#bread-results) adds 34 distinct cases and an additional stage 5 audit. Its [death run](C01.md#bread-replacement-after-death) also covers both scenarios. Count each launch once.

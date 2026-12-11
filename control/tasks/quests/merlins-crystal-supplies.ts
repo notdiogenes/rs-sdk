@@ -1,6 +1,7 @@
 import { auditEvent, auditFrame } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import type { BotWorldState } from '../../../sdk/types';
+import { ensureBread } from '../bread';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood } from './quest-combat';
 import { ensureQuestCoins } from './quest-world-supplies';
 import { groundItem, prepareQuestStep, questPhase, travel, type QuestContext } from './shared';
@@ -50,8 +51,12 @@ const foodCount = ({ sdk }: QuestContext) => sdk.getInventory()
     .reduce((total, item) => total + (item.id !== 2309 && questFood.test(item.name) ? item.count : 0), 0);
 const weapon = ({ sdk }: QuestContext) => sdk.getEquipment().some(item => item.slot === 3 && maceIds.has(item.id));
 
+function readyExceptBread(ctx: QuestContext) {
+    return weapon(ctx) && foodCount(ctx) >= minimumFood && items.every(item => item.id === 2309 || count(ctx, item.id) >= 1);
+}
+
 export function merlinsLoadoutReady(ctx: QuestContext) {
-    return weapon(ctx) && foodCount(ctx) >= minimumFood && items.every(item => count(ctx, item.id) >= 1);
+    return readyExceptBread(ctx) && count(ctx, 2309) >= 1;
 }
 
 async function buySupplies(ctx: QuestContext, npc: RegExp, tile: readonly [number, number],
@@ -152,6 +157,12 @@ export async function prepareMerlinsCrystal(ctx: QuestContext) {
     }
     if (merlinsLoadoutReady(ctx)) return;
     questPhase('merlins-crystal-preparation', "Preparing for Merlin's Crystal");
+    // When bread alone is missing the resolver owns the bank attempt too. An
+    // inaccessible bank must leave the other bread routes available.
+    if (readyExceptBread(ctx)) {
+        await ensureBread(ctx, 1, { keep: keepForBones, bank: 'nearest', coinSpots: [catherbyCoinSource] });
+        if (merlinsLoadoutReady(ctx)) return;
+    }
     const bankOptions = { bank, keep };
     for (let attempt = 1; ; attempt++) {
         const before = await sdk.waitForTicks(1);
@@ -170,14 +181,13 @@ export async function prepareMerlinsCrystal(ctx: QuestContext) {
         }
     }
     const needsMace = !weapon(ctx) && !sdk.getInventory().some(item => maceIds.has(item.id));
-    const bread = () => Math.max(0, 1 - count(ctx, 2309));
     const cake = () => Math.max(0, minimumFood - foodCount(ctx));
     const tinderbox = () => Math.max(0, 1 - count(ctx, merlinsTinderboxId));
     // Allow for price changes as each shop's stock is purchased.
-    const budget = 66 * Number(needsMace) + 15 * bread() + 55 * cake() + 3 * tinderbox();
+    const budget = 66 * Number(needsMace) + 55 * cake() + 3 * tinderbox();
     if (budget > 0) {
         const slots = items.filter(item => !count(ctx, item.id)).length + cake() + Number(needsMace) + Number(!count(ctx, coinsId));
-        await ensureQuestCoins(ctx, budget, { ...bankOptions, slots }, [catherbyCoinSource], { revisitSources: true });
+        await ensureQuestCoins(ctx, budget, { ...bankOptions, slots }, [catherbyCoinSource], { revisitSources: true, reserveBread: true });
     }
     if (needsMace) {
         await buySupplies(ctx, /^Flynn$/i, [2951, 3386], [{ ...ironMace, desired: () => 1 }]);
@@ -201,9 +211,18 @@ export async function prepareMerlinsCrystal(ctx: QuestContext) {
         await groundItem(ctx, /^Bucket$/i, 2766, 3441);
     }
 
-    if (bread() || cake()) {
-        await buySupplies(ctx, /^Baker$/i, [2654, 3311],
-            [{ id: 2309, name: 'Bread', desired: bread }, { id: 1891, name: 'Cake', desired: cake }]);
+    if (cake()) {
+        await buySupplies(ctx, /^Baker$/i, [2654, 3311], [{ id: 1891, name: 'Cake', desired: cake }]);
+    }
+    if (!count(ctx, 2309)) {
+        await ensureBread(ctx, 1, { keep: keepForBones, coinSpots: [catherbyCoinSource],
+            unavailable: new Map([['bank', 'No loaf after preparation withdrawal']]) });
+    }
+    // Earning coins or obtaining a drop can consume a meal. Refill the actual deficit.
+    if (cake()) {
+        await ensureQuestCoins(ctx, 55 * cake(), { ...bankOptions, slots: cake() + Number(!count(ctx, coinsId)) },
+            [catherbyCoinSource], { revisitSources: true, reserveBread: true });
+        await buySupplies(ctx, /^Baker$/i, [2654, 3311], [{ id: 1891, name: 'Cake', desired: cake }]);
     }
     if (!merlinsLoadoutReady(ctx)) throw new Error('Merlin’s Crystal preparation ended with an incomplete loadout.');
 }
@@ -214,7 +233,7 @@ export async function recoverMerlinsTinderbox(ctx: QuestContext) {
     const fromBank = count(ctx, merlinsTinderboxId) > 0;
     if (!fromBank) {
         const slots = 1 + Number(!count(ctx, coinsId));
-        await ensureQuestCoins(ctx, 3, { ...bankOptions, slots }, [catherbyCoinSource], { revisitSources: true });
+        await ensureQuestCoins(ctx, 3, { ...bankOptions, slots }, [catherbyCoinSource], { revisitSources: true, reserveBread: true });
         await buySupplies(ctx, arhein, arheinShop, [{ ...tinderboxItem, desired: () => 1 }]);
     }
     const state = await ctx.sdk.waitForTicks(1);
