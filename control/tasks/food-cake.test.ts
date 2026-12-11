@@ -65,7 +65,10 @@ function fixture(items: number[], bank: number[] = []) {
         },
         bot: {
             travelTo: async ({ x, z, level }: { x: number; z: number; level: number }) => move(x, z, level),
-            walkTo: async (x: number, z: number) => move(x, z, player.level),
+            walkTo: async (x: number, z: number) => {
+                if (x === 3225 && z === 3294) expect(tile()).toBe('3225,3293');
+                return move(x, z, player.level);
+            },
             closeBank: async () => ok,
             async withdrawItem({ id }: { id: number }) {
                 events.push('withdraw-' + id);

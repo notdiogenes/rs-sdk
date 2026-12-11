@@ -117,7 +117,12 @@ export function cakeSources(ctx: QuestContext, keep: RegExp,
                 { id: 'cake-flour-mill', work: () => collectFlour(ctx, reserve) },
             ]],
             [egg, [{ id: 'cake-egg', work: () => groundItem(ctx, /^Egg$/i, 3227, 3300) }]],
-            [bucket, [{ id: 'cake-bucket', work: () => groundItem(ctx, /^Bucket$/i, 3225, 3294, buckets) }]],
+            [bucket, [{ id: 'cake-bucket', work: async () => {
+                // The farmhouse wall blocks the west side of the crate.
+                await travel(ctx, 3225, 3293, 0);
+                state();
+                await groundItem(ctx, /^Bucket$/i, 3225, 3294, buckets);
+            } }]],
             [milk, [{ id: 'cake-milk', requires: [bucket], work: async () => {
                 await travel(ctx, 3255, 3288, 5);
                 if (!met(bucket)) throw new Error('No spare bucket for milk.');
