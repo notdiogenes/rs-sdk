@@ -2,7 +2,7 @@
 
 ## Agent handoff — start here
 
-Read [Issue #184](https://github.com/notdiogenes/rs-sdk/issues/184) for the current assignment, acceptance criteria and branch. Resume the [food branch](https://github.com/notdiogenes/rs-sdk/tree/codex/184-food-fallbacks) for meal verification. The [shared bread merge](https://github.com/notdiogenes/rs-sdk/commit/829edf526bba7635a9ac3622def9c304d599ffb2) includes the Port Sarim exit fix. The [old quest branch](https://github.com/notdiogenes/rs-sdk/tree/quest/merlins-crystal) holds historical campaign inputs.
+Read [Issue #184](https://github.com/notdiogenes/rs-sdk/issues/184) for the current assignment, acceptance criteria and branch. Resume the [item fallback branch](https://github.com/notdiogenes/rs-sdk/tree/codex/184-food-fallbacks) for [source and exchange verification](test-reports/I02.md#remaining-supplies). The [shared bread merge](https://github.com/notdiogenes/rs-sdk/commit/829edf526bba7635a9ac3622def9c304d599ffb2) includes the Port Sarim exit fix. The [old quest branch](https://github.com/notdiogenes/rs-sdk/tree/quest/merlins-crystal) holds historical campaign inputs.
 
 - [Controller](../../../tasks/quests/merlins-crystal.ts) · [Preparation and ritual supplies](../../../tasks/quests/merlins-crystal-supplies.ts) · [Shared supply resolver](../../../tasks/supply-requirements.ts)
 - [Ranked requirements](item-fallbacks.md) · [Bread cases](bread-cases.json) · [Meal cases](food-cases.json) · [I02 evidence](test-reports/I02.md) · [Death and recovery](test-reports/C01.md)
@@ -29,6 +29,26 @@ Both cases ran through the bakery stall in one invocation each with the [829edf5
 | --- | --- | --- | --- | --- | --- |
 | `baker-empty` | Row present, zero stock | 0 → 1 | 1382 | 1561 | `fec472f7477c0e258a679c352f65ead3683ed43b469969aa523ea9ac81095438` |
 | `baker-missing` | Row absent | 0 → 1 | 257 | 436 | `d6a1f017f161c8e71cc0b8f6cb274fa4535702df7ab219e6952208c74ab99521` |
+
+## Supply and exchange replays
+
+Use the [local setup](#local-replay-on-main) above. The [ranked cases](supply-cases.json) and [supply runner](supply-runs.py) cover equipment, tools, coins, bat bones and wax. The [exchange runner](exchange-runs.py) starts at a saved candle, ritual or replacement checkpoint. It checks the exact inventory after reload. Reward cases also verify the quest-point delta and invoke the controller on the completed account.
+
+```sh
+project=control/bench/projects/merlins-crystal
+out=$(mktemp -d "$PWD/../merlin-items.XXXXXXXX")
+bun test sdk/test/execution-cancellation.test.ts control/tasks/quests/ control/tasks/food*.test.ts control/tasks/bread*.test.ts control/tasks/merlin-*.test.ts control/tasks/supply-requirements.test.ts control/requirements.test.ts control/bench/projects/merlins-crystal/supply-cases.test.ts sdk/test/toolkit-travel.test.ts sdk/test/travel-route.test.ts
+python3 "$project/supply-runs.py" "$out/supply" all --plan
+python3 "$project/supply-runs.py" "$out/supply" bones-bank tinderbox-empty bucket-catherby
+python3 "$project/supply-runs.py" "$out/supply" bones-bank tinderbox-empty bucket-catherby --verify
+python3 "$project/exchange-runs.py" "$out/exchange" trade-no-request sword-lost
+python3 "$project/exchange-runs.py" "$out/exchange" trade-no-request sword-lost --verify
+python3 "$project/supply-receipts.py" "$out" -o "$out/reports"
+```
+
+Use a new output directory for each attempt. Pass `all` in place of the selected case IDs to run each suite in full. Start serially on a resource-limited host. A planned stop uses [the audited handoff](exchange-boundary.ts) with exit 75. Each launch records the seed, checksums, events, outcome and reload when available. Preserve failed attempts in the [sanitized reports](supply-receipts.py) by passing all campaign directories to the exporter. Keep account files local.
+
+The 140 ms probes isolate each source. [Stage and pair verification](#stage-and-pair-verification) uses 400 ms and separate fresh accounts. [Observed coverage and open cases](test-reports/I02.md#remaining-supplies)
 
 ## Meal replay
 

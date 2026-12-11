@@ -1,0 +1,411 @@
+[
+  {
+    "case": "bucket-karamja",
+    "trial": "matrix",
+    "outcome": "interrupted",
+    "handoffVerified": false,
+    "initialSaveSha256": "70dac2904004ffd3b63f2cc6a936412531e04d72f94e0893f4f5f1e711188c6a",
+    "logSha256": "f8e84753c5ffe129b6bc392863b45e7917d8d27b5b746c5f6554f35cb3352cf8",
+    "lastObservedTick": 2020,
+    "sourceOutcomes": [
+      {
+        "name": "requirement-source-outcome",
+        "goal": "candle",
+        "source": "bank",
+        "target": 1,
+        "requested": 1,
+        "acquired": 0,
+        "remaining": 1,
+        "outcome": "failed",
+        "path": [
+          {
+            "goal": "candle",
+            "source": "bank"
+          }
+        ],
+        "reason": "Error: Could not open a nearby bank or reach a known bank.",
+        "before": 0,
+        "after": 0,
+        "tick": 23,
+        "resultTick": 1462
+      },
+      {
+        "name": "requirement-source-outcome",
+        "goal": 30,
+        "source": "karamja",
+        "itemId": 1925,
+        "target": 1,
+        "requested": 1,
+        "acquired": 1,
+        "remaining": 0,
+        "outcome": "complete",
+        "path": [
+          {
+            "goal": 30,
+            "source": "hive-2759-3444"
+          },
+          {
+            "goal": 1925,
+            "source": "karamja"
+          }
+        ],
+        "coinsSpent": 2,
+        "before": 0,
+        "after": 1,
+        "tick": 1462,
+        "resultTick": 1506
+      },
+      {
+        "name": "requirement-source-outcome",
+        "goal": 30,
+        "source": "hive-2759-3444",
+        "itemId": 30,
+        "target": 1,
+        "requested": 1,
+        "acquired": 0,
+        "remaining": 1,
+        "outcome": "failed",
+        "path": [
+          {
+            "goal": 30,
+            "source": "hive-2759-3444"
+          }
+        ],
+        "coinsSpent": 0,
+        "reason": "Error: Could not verify an approach to the Merlin's Crystal beehive.",
+        "before": 0,
+        "after": 0,
+        "tick": 1506,
+        "resultTick": 1666
+      },
+      {
+        "name": "requirement-source-outcome",
+        "goal": 30,
+        "source": "hive-2758-3447",
+        "itemId": 30,
+        "target": 1,
+        "requested": 1,
+        "acquired": 0,
+        "remaining": 1,
+        "outcome": "failed",
+        "path": [
+          {
+            "goal": 30,
+            "source": "hive-2758-3447"
+          }
+        ],
+        "coinsSpent": 0,
+        "reason": "Error: Could not travel to 2758, 3447 on floor 0: Could not confirm Ship Brimhaven -> Ardougne (Customs Officer, 30 gp, dialog option 1) landed at (2683, 3268) on floor 1.",
+        "before": 0,
+        "after": 0,
+        "tick": 1666,
+        "resultTick": 1670
+      }
+    ],
+    "travelFailures": {
+      "unconfirmed_transition": 123,
+      "search_budget_exhausted": 1
+    },
+    "examples": [
+      "Could not confirm Ship Karamja -> Port Sarim (Customs officer, 30 gp) landed at (3032, 3217) on floor 1.",
+      "The fixed-transition route search reached its budget."
+    ],
+    "door2627Actions": 0,
+    "lastStall": {
+      "position": {
+        "x": 2822,
+        "z": 3182
+      },
+      "waypoint": {
+        "z": 3182,
+        "x": 2826,
+        "level": 0
+      },
+      "tick": 647
+    }
+  },
+  {
+    "case": "bucket-karamja",
+    "trial": "islands",
+    "outcome": "interrupted",
+    "handoffVerified": false,
+    "initialSaveSha256": "505ce226dfb7001382900481d7b4cda95f11ef3c314d8642bd6ee982498e843a",
+    "logSha256": "d827d2161508094a57eed16bf141c867a20ce2f134b7e417d51f5e4741cd5c79",
+    "lastObservedTick": 827,
+    "sourceOutcomes": [
+      {
+        "name": "requirement-source-outcome",
+        "goal": "candle",
+        "source": "bank",
+        "target": 1,
+        "requested": 1,
+        "acquired": 0,
+        "remaining": 1,
+        "outcome": "failed",
+        "path": [
+          {
+            "goal": "candle",
+            "source": "bank"
+          }
+        ],
+        "reason": "Error: Candle bank unavailable in bucket-karamja",
+        "before": 0,
+        "after": 0,
+        "tick": 23,
+        "resultTick": 23
+      },
+      {
+        "name": "requirement-source-outcome",
+        "goal": 30,
+        "source": "karamja",
+        "itemId": 1925,
+        "target": 1,
+        "requested": 1,
+        "acquired": 1,
+        "remaining": 0,
+        "outcome": "complete",
+        "path": [
+          {
+            "goal": 30,
+            "source": "hive-2759-3444"
+          },
+          {
+            "goal": 1925,
+            "source": "karamja"
+          }
+        ],
+        "coinsSpent": 2,
+        "before": 0,
+        "after": 1,
+        "tick": 23,
+        "resultTick": 30
+      },
+      {
+        "name": "requirement-source-outcome",
+        "goal": 30,
+        "source": "hive-2759-3444",
+        "itemId": 30,
+        "target": 1,
+        "requested": 1,
+        "acquired": 0,
+        "remaining": 1,
+        "outcome": "failed",
+        "path": [
+          {
+            "goal": 30,
+            "source": "hive-2759-3444"
+          }
+        ],
+        "coinsSpent": 0,
+        "reason": "Error: Could not verify an approach to the Merlin's Crystal beehive.",
+        "before": 0,
+        "after": 0,
+        "tick": 30,
+        "resultTick": 220
+      },
+      {
+        "name": "requirement-source-outcome",
+        "goal": 30,
+        "source": "hive-2758-3447",
+        "itemId": 30,
+        "target": 1,
+        "requested": 1,
+        "acquired": 0,
+        "remaining": 1,
+        "outcome": "failed",
+        "path": [
+          {
+            "goal": 30,
+            "source": "hive-2758-3447"
+          }
+        ],
+        "coinsSpent": 0,
+        "reason": "Error: Could not travel to 2758, 3447 on floor 0: Could not confirm Ship Brimhaven -> Ardougne (Customs Officer, 30 gp, dialog option 1) landed at (2683, 3268) on floor 1.",
+        "before": 0,
+        "after": 0,
+        "tick": 220,
+        "resultTick": 225
+      }
+    ],
+    "travelFailures": {
+      "unconfirmed_transition": 93
+    },
+    "examples": [
+      "Could not confirm Ship Brimhaven -> Ardougne (Customs Officer, 30 gp, dialog option 1) landed at (2683, 3268) on floor 1."
+    ],
+    "door2627Actions": 0,
+    "lastStall": null
+  },
+  {
+    "case": "coins-ground-brimhaven-1",
+    "trial": "islands",
+    "outcome": "interrupted",
+    "handoffVerified": false,
+    "initialSaveSha256": "186be2200a203822d5a618abd0d25b9faa139031b722d9da5940908a199184bd",
+    "logSha256": "42e6554c1b0f84cde1061c909150d8b39f3900d2b067626f275f07bd86b18b4d",
+    "lastObservedTick": 586,
+    "sourceOutcomes": [],
+    "travelFailures": {},
+    "examples": [],
+    "door2627Actions": 12,
+    "lastStall": {
+      "position": {
+        "x": 2774,
+        "z": 3188
+      },
+      "waypoint": {
+        "z": 3179,
+        "x": 2774,
+        "level": 0
+      },
+      "tick": 522
+    }
+  },
+  {
+    "case": "coins-ground-brimhaven-2",
+    "trial": "islands",
+    "outcome": "interrupted",
+    "handoffVerified": false,
+    "initialSaveSha256": "6fd641884a4252d6ad14ac1fed08c3faa6fd6421b1189c3334670a0e24246e8a",
+    "logSha256": "9b6a2949e987e0d968977029c5e1c77bb41ff23ddd677ce9fcd432238eeef98c",
+    "lastObservedTick": 594,
+    "sourceOutcomes": [],
+    "travelFailures": {},
+    "examples": [],
+    "door2627Actions": 12,
+    "lastStall": {
+      "position": {
+        "x": 2774,
+        "z": 3188
+      },
+      "waypoint": {
+        "z": 3179,
+        "x": 2774,
+        "level": 0
+      },
+      "tick": 532
+    }
+  },
+  {
+    "case": "coins-farmer",
+    "trial": "remaining",
+    "outcome": "interrupted",
+    "handoffVerified": false,
+    "initialSaveSha256": "9db910cc5b23ed422820cdc834341fdc224264a6fb730f3e6f9769597681133e",
+    "logSha256": "3132d66ce1f861b8cb11f6ce9db80663ad172b343eddae22781e859d2c62ab19",
+    "lastObservedTick": 3046,
+    "sourceOutcomes": [
+      {
+        "name": "requirement-source-outcome",
+        "goal": "coins",
+        "source": "farmer",
+        "itemId": 995,
+        "target": 15,
+        "requested": 1,
+        "acquired": 9,
+        "remaining": 0,
+        "outcome": "complete",
+        "path": [
+          {
+            "goal": "coins",
+            "source": "farmer"
+          }
+        ],
+        "before": 14,
+        "after": 23,
+        "tick": 20,
+        "resultTick": 30
+      },
+      {
+        "name": "requirement-source-outcome",
+        "goal": "1 × Bread",
+        "source": "baker",
+        "itemId": 2309,
+        "target": 1,
+        "requested": 1,
+        "acquired": 0,
+        "remaining": 1,
+        "outcome": "failed",
+        "path": [
+          {
+            "goal": 2309,
+            "source": "baker"
+          }
+        ],
+        "coinsSpent": 0,
+        "reason": "Error: Could not travel to 2654, 3311 on floor 0: No path to (2654, 3311) from (2654, 3341): no waypoints",
+        "before": 0,
+        "after": 0,
+        "tick": 20,
+        "resultTick": 77
+      },
+      {
+        "name": "requirement-source-outcome",
+        "goal": "1 × Bread",
+        "source": "bakery-stall",
+        "itemId": 2309,
+        "target": 1,
+        "requested": 1,
+        "acquired": 0,
+        "remaining": 1,
+        "outcome": "failed",
+        "path": [
+          {
+            "goal": 2309,
+            "source": "bakery-stall"
+          }
+        ],
+        "coinsSpent": 0,
+        "reason": "Error: Could not travel to 2668, 3312 on floor 0: No path to (2668, 3312) from (2655, 3341): no waypoints",
+        "before": 0,
+        "after": 0,
+        "tick": 77,
+        "resultTick": 83
+      },
+      {
+        "name": "requirement-source-outcome",
+        "goal": "1 × Bread",
+        "source": "watchman",
+        "itemId": 2309,
+        "target": 1,
+        "requested": 1,
+        "acquired": 0,
+        "remaining": 1,
+        "outcome": "failed",
+        "path": [
+          {
+            "goal": 2309,
+            "source": "watchman"
+          }
+        ],
+        "coinsSpent": 0,
+        "reason": "Error: Could not travel to 2548, 3120 on floor 0: The fixed-transition route search reached its budget.",
+        "before": 0,
+        "after": 0,
+        "tick": 83,
+        "resultTick": 93
+      }
+    ],
+    "travelFailures": {
+      "no_path": 152,
+      "search_budget_exhausted": 161
+    },
+    "examples": [
+      "No path to (2654, 3311) from (2654, 3341): no waypoints",
+      "No path to (2668, 3312) from (2655, 3341): no waypoints"
+    ],
+    "door2627Actions": 0,
+    "lastStall": {
+      "position": {
+        "x": 2654,
+        "z": 3351
+      },
+      "waypoint": {
+        "z": 3346,
+        "x": 2649,
+        "level": 0
+      },
+      "tick": 1017
+    }
+  }
+]
