@@ -7,7 +7,7 @@ test('a pooled SDK worker owns its environment, script entry, output, IPC and ex
     const dir = await mkdtemp(join(tmpdir(), 'fleet-sdk-[test]-'));
     const script = join(dir, 'activity.ts');
     const messages: Array<{ type: string; sessionId?: string; exitCode?: number; chunk?: string;
-        message?: { type?: string; bot?: string; pid?: number; cwd?: string; helperIsMain?: boolean } }> = [];
+        message?: { type?: string; bot?: string; pid?: number; cwd?: string; helperIsMain?: boolean; toolkitSocket?: string } }> = [];
     const pool = Bun.spawn([process.execPath, '--no-env-file', join(import.meta.dir, 'runtime-task-host.ts')], {
         ipc: message => messages.push(message),
         stdout: 'ignore', stderr: 'inherit',
@@ -24,9 +24,9 @@ test('a pooled SDK worker owns its environment, script entry, output, IPC and ex
         throw new Error(`Timed out waiting for ${type} from ${sessionId ?? 'host'}`);
     }
 
-    function start(sessionId: string, task = script) {
+    function start(sessionId: string, task = script, toolkitSocket?: string) {
         pool.send({ type: 'sdk-start', sessionId, bot: sessionId, script: task, cwd: dir,
-            env: { BOT_USERNAME: sessionId, PASSWORD: '', RS_ACTIVITY_AUDIT: '1' } });
+            env: { BOT_USERNAME: sessionId, PASSWORD: '', RS_ACTIVITY_AUDIT: '1', RS_TOOLKIT_PLANNER_SOCKET: toolkitSocket } });
     }
 
     try {
@@ -44,17 +44,19 @@ test('a pooled SDK worker owns its environment, script entry, output, IPC and ex
                         if (command.type === 'ping') process.send({ type: 'pong', bot });
                         if (command.type === 'exit') process.exit(7);
                     });
-                    process.send({ type: 'running', pid: process.pid, cwd: process.cwd(), bot, helperIsMain: isMain });
+                    process.send({ type: 'running', pid: process.pid, cwd: process.cwd(), bot, helperIsMain: isMain,
+                        ...(Object.hasOwn(process.env, 'RS_TOOLKIT_PLANNER_SOCKET') && { toolkitSocket: process.env.RS_TOOLKIT_PLANNER_SOCKET }) });
                 });
                 console.log('finished ' + bot);
             }
         `);
         await received('sdk-ready');
         start('graceful');
-        start('forced');
+        start('forced', script, '/fleet/toolkit.sock');
         for (const bot of ['graceful', 'forced']) {
             const ready = await received('sdk-message', bot, 'running');
-            expect(ready.message).toEqual({ type: 'running', pid: pool.pid, bot, cwd: dir, helperIsMain: false });
+            expect(ready.message).toEqual({ type: 'running', pid: pool.pid, bot, cwd: dir, helperIsMain: false,
+                ...(bot === 'forced' && { toolkitSocket: '/fleet/toolkit.sock' }) });
             expect((await received('sdk-stderr', bot)).chunk).toBe('worker ' + bot + '\n');
         }
 

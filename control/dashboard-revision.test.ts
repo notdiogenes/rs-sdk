@@ -1,6 +1,16 @@
 import { expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { toolkitPlannerInputChanged } from './dashboard-toolkit-planner';
+
+test('client route changes remain compatible with the pinned shared toolkit solver', () => {
+    expect(toolkitPlannerInputChanged('sdk/navgrid/travel-executor.ts')).toBe(false);
+    expect(toolkitPlannerInputChanged('sdk/navgrid/planner-client.ts')).toBe(false);
+    for (const input of ['sdk/navgrid/planner-service.ts', 'sdk/navgrid/planner-engine.ts',
+        'sdk/navgrid/portals.json', 'sdk/collision-data.json', 'server/content/pack/loc.pack']) {
+        expect(toolkitPlannerInputChanged(input)).toBe(true);
+    }
+});
 
 function rolloutFixture(run: (fixture: {
     worker: (operation: 'changed' | 'record') => number;

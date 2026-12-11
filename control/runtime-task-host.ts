@@ -2,7 +2,7 @@
 // module registry, credentials and SDK connection. Only the supervisor has IPC.
 import { isAbsolute, join } from 'node:path';
 
-type Start = { type: 'sdk-start'; sessionId: string; bot: string; script: string; env: Record<string, string>; cwd: string };
+type Start = { type: 'sdk-start'; sessionId: string; bot: string; script: string; env: Record<string, string | undefined>; cwd: string };
 type Command = Start | { type: 'sdk-stop'; sessionId: string; force?: boolean }
     | { type: 'sdk-message'; sessionId: string; message: unknown };
 
@@ -16,9 +16,11 @@ function start(command: Start) {
     try {
         if (!isAbsolute(script) || !isAbsolute(cwd)) throw new Error('Expected an absolute task script and working directory.');
         if (Array.from(runs.values()).some(run => run.bot === bot)) throw new Error('This bot already has a running SDK task.');
+        // Bun workers stringify undefined environment values; preserve absent values across IPC.
+        const workerEnv = Object.fromEntries(Object.entries(env).filter((entry): entry is [string, string] => entry[1] !== undefined));
         const worker = new Worker(join(import.meta.dir, 'runtime-task-worker.ts'), {
             name: bot, smol: true,
-            env: { ...env, RS_FLEET_TASK_ENTRY: script, RS_FLEET_TASK_DIR: cwd },
+            env: { ...workerEnv, RS_FLEET_TASK_ENTRY: script, RS_FLEET_TASK_DIR: cwd },
         });
         const run = { bot, worker, forced: false };
         runs.set(sessionId, run);

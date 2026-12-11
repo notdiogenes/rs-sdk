@@ -5,6 +5,8 @@ import type { dashboardRevisions } from './dashboard-revisions';
 const START_TIMEOUT_MS = 60_000;
 
 export function toolkitPlannerInputChanged(path: string) {
+    // Client transport and movement execution do not change the shared solver.
+    if (path === 'sdk/navgrid/planner-client.ts' || path === 'sdk/navgrid/travel-executor.ts') return false;
     return path.startsWith('sdk/navgrid/') || path === 'sdk/collision-data.json'
         || path.startsWith('server/vendor/rsmod-pathfinder/')
         || path === 'server/content/pack/loc.pack' || (path.startsWith('server/content/scripts/') && path.endsWith('.loc'));
