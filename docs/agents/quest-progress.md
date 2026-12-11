@@ -28,7 +28,7 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | Goblin Diplomacy | Existing script | — | — | Listed | — |
 | Haunted Mine | Untracked | — | — | — | — |
 | Hazeel Cult | Untracked | — | — | — | — |
-| Heroes' Quest | [Admission checks implemented](../../control/bench/projects/heroes-quest/README.md) | [Preflight 10/10, 5 expected blocks](../../control/bench/projects/heroes-quest/stage-reports/preflight.md) · Acceptance pending | Pending | — | [Issue draft](../../control/bench/projects/heroes-quest/ISSUE.md) |
+| Heroes' Quest | [Admission checks implemented](../../control/bench/projects/heroes-quest/README.md) | [Preflight 10/10, 5 expected blocks](../../control/bench/projects/heroes-quest/stage-reports/preflight.md) · Acceptance pending | Pending | — | [#193](https://github.com/notdiogenes/rs-sdk/issues/193) |
 | Holy Grail | Untracked | — | — | — | — |
 | Horror from the Deep | Untracked | — | — | — | — |
 | Imp Catcher | Existing script | — | — | Verified | — |
