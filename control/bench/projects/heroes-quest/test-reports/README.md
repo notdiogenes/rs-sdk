@@ -17,3 +17,5 @@
 - [R02 · Stale state](R02.md)
 - [clean · Clean controls](clean.md)
 <!-- end preflight-p2 -->
+
+- [C01 · Acceptance diagnostics](C01.md)

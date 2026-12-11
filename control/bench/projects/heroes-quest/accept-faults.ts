@@ -95,3 +95,20 @@ if (fault === 'dialog' || fault === 'late') {
         }
     };
 }
+
+if (fault === 'restart') {
+    // Hold the first live journal read before journalText can return the receipt.
+    // Stop this controller only. The same Lite client remains in the world.
+    const click = BotSDK.prototype.sendClickComponent;
+    BotSDK.prototype.sendClickComponent = async function (id) {
+        const before = snapshot(this);
+        const sent = await click.call(this, id);
+        if (id !== 7363 || !sent.success) return sent;
+        const receipt = await this.waitForCondition(s => s.questJournal?.[id] === 'in-progress' &&
+            !!s.openQuestJournal && /Heroes' Quest/i.test(s.openQuestJournal.title));
+        record(before, snapshot(this), { component: id, dispatched: true, lifeId: receipt.player?.lifeId,
+            interruptedAt: 'journal-receipt', signal: 'SIGTERM' });
+        process.kill(process.pid, 'SIGTERM');
+        return new Promise<never>(() => {});
+    };
+}

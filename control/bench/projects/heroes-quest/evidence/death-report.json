@@ -1,0 +1,771 @@
+{
+  "kind": "Ad hoc acceptance diagnostics, separate from fresh campaigns",
+  "fixture": "Black Arm, two requested deaths during the first Achietties page",
+  "fixtureSeed": "No random campaign or fixture seed was allocated by the direct diagnostic runner.",
+  "entryPoint": "control/tasks/quests/heroes-quest.ts",
+  "replayInputs": {
+    "position": {
+      "x": 2904,
+      "z": 3510,
+      "level": 0
+    },
+    "varps": {
+      "144": 100,
+      "62": 6,
+      "150": 160,
+      "80": 4,
+      "32": 3,
+      "60": 3,
+      "178": 3,
+      "192": 2,
+      "130": 4,
+      "222": 30,
+      "17": 14,
+      "31": 100,
+      "29": 2,
+      "188": 0,
+      "147": 6,
+      "14": 7,
+      "176": 10,
+      "145": 4
+    },
+    "skills": {
+      "Attack": 70,
+      "Defence": 70,
+      "Strength": 70,
+      "Hitpoints": 70,
+      "Magic": 70,
+      "Prayer": 43,
+      "Mining": 50,
+      "Fishing": 53,
+      "Cooking": 53,
+      "Herblore": 25,
+      "Crafting": 31,
+      "Woodcutting": 36,
+      "Agility": 25
+    },
+    "bank": [],
+    "inventory": [],
+    "equipment": [],
+    "coins": 0
+  },
+  "probe": {
+    "npc": 796,
+    "deathCount": 2,
+    "stimulus": "Interrupt an active dialogue page with the local death procedure. Keep the same controller and player attached through respawn and each return.",
+    "liteBackend": "bun",
+    "tickMs": 400
+  },
+  "provenance": {
+    "timing": "Times are UTC bounds from the controller log creation and final write. Elapsed milliseconds are the script-finish audit values. Engine and SDK ticks use separate clocks.",
+    "candidateAtLaunch": "[information not in sources]",
+    "adHocRunnerRecordedChecksums": false,
+    "death1ControllerChecksum": "[information not in sources]",
+    "death2ControllerComparison": {
+      "controllerSha256": "4c02c52e824c3e3d747c40c3fff4ec6a16543c42f9dfebc045409aab5a15c2dc",
+      "controllerFileModifiedAt": "2026-12-11T23:47:46.831813+00:00",
+      "matchesLaterPreflightRevision": "e07b39b0252f86658b890d343379799c9c7d5912",
+      "launchHashRecorded": false
+    },
+    "postRunSourceChecksums": {
+      "sdk/navgrid/travel-executor.ts": "064035f0d7eb5dbaea1282df578a8701d8479b5522f81f893c478f175ea724fb",
+      "sdk/test/toolkit-travel.test.ts": "c820bcfd9f528de9ff2bfd272bdee8ff46930d75c62f6413519603a3d843b838",
+      "control/bench/projects/heroes-quest/heroes-death.ts": "6ac0cfc924f7526cf71defc1c867d8ff4906237f54642e93ce9b0c46386b5026",
+      "control/bench/projects/heroes-quest/heroes_seeds.py": "d86f39ae1fe012b472fee51fe8758ca1389c5c365c69133a57e1fb99d35f0056",
+      "control/bench/projects/heroes-quest/world.py": "c30335e34200d04f05d4048f66632b27ab500f994dbbd22f41ee0b3e436b5ee3",
+      "control/bench/script-project/local_game.py": "d3dea04d16cd76c588e8f79512b081c6e23c3600566826541b40abd1b58d2da4"
+    }
+  },
+  "death1": {
+    "outcome": "failed",
+    "freshGatePasses": 0,
+    "controllerInvocations": 1,
+    "exitCode": 1,
+    "taskLogCreatedAt": "2026-12-11T23:45:45.885520+00:00",
+    "taskLogLastWrittenAt": "2026-12-11T23:47:45.575532+00:00",
+    "controllerElapsedMs": 119640,
+    "terminalStatus": "failed",
+    "initialSaveSha256": "f51717b5f5bdbd5a2ef415d2e1a74f76f7813bc7ba145e1d9a4449b58b85c583",
+    "checkpointSaveSha256": "6ce9e18c06730aba3b73f83c3d1ef25367835323370d15a12c52a21609f01d74",
+    "initialHeroquestVarp188": 0,
+    "savedHeroquestVarp188": 0,
+    "reloadedJournal7363": "not-started",
+    "engineEvents": [
+      {
+        "event": "death",
+        "attempt": 1,
+        "tick": 21,
+        "x": 2904,
+        "z": 3510,
+        "level": 0,
+        "qp": 55,
+        "hp": 70,
+        "stage": 0,
+        "skulled": false,
+        "npc": 796,
+        "inventory": [],
+        "equipment": []
+      },
+      {
+        "event": "zero-hp",
+        "attempt": 1,
+        "tick": 21,
+        "x": 2904,
+        "z": 3510,
+        "level": 0,
+        "qp": 55,
+        "hp": 0,
+        "stage": 0,
+        "skulled": false,
+        "inventory": [],
+        "equipment": []
+      },
+      {
+        "event": "respawn",
+        "attempt": 1,
+        "tick": 28,
+        "x": 3221,
+        "z": 3219,
+        "level": 0,
+        "qp": 55,
+        "hp": 70,
+        "stage": 0,
+        "skulled": false,
+        "inventory": [],
+        "equipment": []
+      }
+    ],
+    "audit": [
+      {
+        "event": "heroes-entry",
+        "tick": 8,
+        "questPoints": 55,
+        "inventory": [],
+        "equipment": [],
+        "dialog": false,
+        "modal": -1,
+        "player": {
+          "x": 2904,
+          "z": 3510,
+          "plane": 0,
+          "hp": 70
+        }
+      },
+      {
+        "event": "heroes-preflight-result",
+        "tick": 9,
+        "step": "eligible",
+        "journal": "not-started",
+        "questPoints": 55,
+        "inventory": [],
+        "equipment": [],
+        "dialog": false,
+        "modal": -1,
+        "player": {
+          "x": 2904,
+          "z": 3510,
+          "plane": 0,
+          "hp": 70
+        }
+      },
+      {
+        "event": "heroes-apply-talk",
+        "tick": 11,
+        "id": 796,
+        "success": true,
+        "opened": true
+      },
+      {
+        "event": "heroes-death",
+        "lifeId": 1,
+        "tick": 11,
+        "questPoints": 55,
+        "inventory": [],
+        "equipment": [],
+        "dialog": false,
+        "modal": -1,
+        "player": {
+          "x": 2904,
+          "z": 3510,
+          "plane": 0,
+          "hp": 0
+        }
+      },
+      {
+        "event": "heroes-entry",
+        "tick": 11,
+        "questPoints": 55,
+        "inventory": [],
+        "equipment": [],
+        "dialog": false,
+        "modal": -1,
+        "player": {
+          "x": 2904,
+          "z": 3510,
+          "plane": 0,
+          "hp": 0
+        }
+      },
+      {
+        "event": "heroes-preflight-result",
+        "tick": 19,
+        "step": "eligible",
+        "journal": "not-started",
+        "questPoints": 55,
+        "inventory": [],
+        "equipment": [],
+        "dialog": false,
+        "modal": -1,
+        "player": {
+          "x": 3221,
+          "z": 3219,
+          "plane": 0,
+          "hp": 70
+        }
+      },
+      {
+        "event": "heroes-respawn",
+        "lifeId": 2,
+        "previousLife": 1,
+        "tick": 19,
+        "questPoints": 55,
+        "inventory": [],
+        "equipment": [],
+        "dialog": false,
+        "modal": -1,
+        "player": {
+          "x": 3221,
+          "z": 3219,
+          "plane": 0,
+          "hp": 70
+        }
+      },
+      {
+        "event": "clickDialogOption",
+        "tick": 229,
+        "option": "Can you take me on the glider?",
+        "outcome": "dispatched"
+      },
+      {
+        "event": "travel-route-outcome",
+        "tick": 301,
+        "outcome": "failed",
+        "start": {
+          "x": 3221,
+          "z": 3219,
+          "level": 0
+        },
+        "end": {
+          "x": 2464,
+          "z": 3501,
+          "level": 3
+        },
+        "destination": {
+          "x": 2904,
+          "z": 3510,
+          "level": 0
+        },
+        "unconfirmedGliderTarget": {
+          "x": 2465,
+          "z": 3501,
+          "level": 3
+        }
+      },
+      {
+        "event": "script-finish",
+        "outcome": "failed",
+        "tick": 301,
+        "questPoints": 55,
+        "inventory": [],
+        "equipment": [],
+        "dialog": false,
+        "modal": -1,
+        "player": {
+          "x": 2464,
+          "z": 3501,
+          "plane": 3,
+          "hp": 70
+        }
+      }
+    ],
+    "deathWindows": [
+      {
+        "oldLife": 1,
+        "zeroHpTick": 11,
+        "actionResultsBeforeRespawn": [],
+        "newLife": 2,
+        "livingTick": 19
+      }
+    ],
+    "preloadPlayerReloadDiagnostic": true
+  },
+  "death2": {
+    "outcome": "diagnostic recovery",
+    "freshGatePasses": 0,
+    "controllerInvocations": 1,
+    "exitCode": 0,
+    "taskLogCreatedAt": "2026-12-11T23:48:01.071267+00:00",
+    "taskLogLastWrittenAt": "2026-12-11T23:52:00.547167+00:00",
+    "controllerElapsedMs": 239417,
+    "terminalStatus": "complete",
+    "initialSaveSha256": "33c7c0d01a9f9811b59466ce95023229dbfd7d313253c7f514dd8a854124559f",
+    "checkpointSaveSha256": "7c49f1560efd280a8bfe9cd02b6f4073e43fbb579a2c84a0155db6d4a48367ce",
+    "initialHeroquestVarp188": 0,
+    "savedHeroquestVarp188": 1,
+    "reloadedJournal7363": "in-progress",
+    "engineEvents": [
+      {
+        "event": "death",
+        "attempt": 1,
+        "tick": 23,
+        "x": 2903,
+        "z": 3510,
+        "level": 0,
+        "qp": 55,
+        "hp": 70,
+        "stage": 0,
+        "skulled": false,
+        "npc": 796,
+        "inventory": [],
+        "equipment": []
+      },
+      {
+        "event": "zero-hp",
+        "attempt": 1,
+        "tick": 23,
+        "x": 2903,
+        "z": 3510,
+        "level": 0,
+        "qp": 55,
+        "hp": 0,
+        "stage": 0,
+        "skulled": false,
+        "inventory": [],
+        "equipment": []
+      },
+      {
+        "event": "respawn",
+        "attempt": 1,
+        "tick": 30,
+        "x": 3222,
+        "z": 3218,
+        "level": 0,
+        "qp": 55,
+        "hp": 70,
+        "stage": 0,
+        "skulled": false,
+        "inventory": [],
+        "equipment": []
+      },
+      {
+        "event": "return",
+        "attempt": 1,
+        "tick": 310,
+        "x": 2902,
+        "z": 3510,
+        "level": 0,
+        "qp": 55,
+        "hp": 70,
+        "stage": 0,
+        "skulled": false,
+        "npc": 796,
+        "inventory": [],
+        "equipment": []
+      },
+      {
+        "event": "death",
+        "attempt": 2,
+        "tick": 310,
+        "x": 2902,
+        "z": 3510,
+        "level": 0,
+        "qp": 55,
+        "hp": 70,
+        "stage": 0,
+        "skulled": false,
+        "npc": 796,
+        "inventory": [],
+        "equipment": []
+      },
+      {
+        "event": "zero-hp",
+        "attempt": 2,
+        "tick": 310,
+        "x": 2902,
+        "z": 3510,
+        "level": 0,
+        "qp": 55,
+        "hp": 0,
+        "stage": 0,
+        "skulled": false,
+        "inventory": [],
+        "equipment": []
+      },
+      {
+        "event": "respawn",
+        "attempt": 2,
+        "tick": 317,
+        "x": 3220,
+        "z": 3218,
+        "level": 0,
+        "qp": 55,
+        "hp": 70,
+        "stage": 0,
+        "skulled": false,
+        "inventory": [],
+        "equipment": []
+      },
+      {
+        "event": "return",
+        "attempt": 2,
+        "tick": 589,
+        "x": 2904,
+        "z": 3510,
+        "level": 0,
+        "qp": 55,
+        "hp": 70,
+        "stage": 0,
+        "skulled": false,
+        "npc": 796,
+        "inventory": [],
+        "equipment": []
+      },
+      {
+        "event": "accepted",
+        "attempt": 2,
+        "tick": 601,
+        "x": 2904,
+        "z": 3510,
+        "level": 0,
+        "qp": 55,
+        "hp": 70,
+        "stage": 1,
+        "skulled": false,
+        "npc": 796,
+        "inventory": [],
+        "equipment": []
+      }
+    ],
+    "audit": [
+      {
+        "event": "heroes-entry",
+        "tick": 8,
+        "questPoints": 55,
+        "inventory": [],
+        "equipment": [],
+        "dialog": false,
+        "modal": -1,
+        "player": {
+          "x": 2904,
+          "z": 3510,
+          "plane": 0,
+          "hp": 70
+        }
+      },
+      {
+        "event": "heroes-preflight-result",
+        "tick": 9,
+        "step": "eligible",
+        "journal": "not-started",
+        "questPoints": 55,
+        "inventory": [],
+        "equipment": [],
+        "dialog": false,
+        "modal": -1,
+        "player": {
+          "x": 2904,
+          "z": 3510,
+          "plane": 0,
+          "hp": 70
+        }
+      },
+      {
+        "event": "heroes-apply-talk",
+        "tick": 11,
+        "id": 796,
+        "success": true,
+        "opened": true
+      },
+      {
+        "event": "heroes-death",
+        "lifeId": 1,
+        "tick": 11,
+        "questPoints": 55,
+        "inventory": [],
+        "equipment": [],
+        "dialog": false,
+        "modal": -1,
+        "player": {
+          "x": 2903,
+          "z": 3510,
+          "plane": 0,
+          "hp": 0
+        }
+      },
+      {
+        "event": "heroes-entry",
+        "tick": 11,
+        "questPoints": 55,
+        "inventory": [],
+        "equipment": [],
+        "dialog": false,
+        "modal": -1,
+        "player": {
+          "x": 2903,
+          "z": 3510,
+          "plane": 0,
+          "hp": 0
+        }
+      },
+      {
+        "event": "heroes-preflight-result",
+        "tick": 19,
+        "step": "eligible",
+        "journal": "not-started",
+        "questPoints": 55,
+        "inventory": [],
+        "equipment": [],
+        "dialog": false,
+        "modal": -1,
+        "player": {
+          "x": 3222,
+          "z": 3218,
+          "plane": 0,
+          "hp": 70
+        }
+      },
+      {
+        "event": "heroes-respawn",
+        "lifeId": 2,
+        "previousLife": 1,
+        "tick": 19,
+        "questPoints": 55,
+        "inventory": [],
+        "equipment": [],
+        "dialog": false,
+        "modal": -1,
+        "player": {
+          "x": 3222,
+          "z": 3218,
+          "plane": 0,
+          "hp": 70
+        }
+      },
+      {
+        "event": "heroes-lumbridge-return",
+        "success": true,
+        "tick": 294,
+        "questPoints": 55,
+        "inventory": [],
+        "equipment": [],
+        "dialog": false,
+        "modal": -1,
+        "player": {
+          "x": 2905,
+          "z": 3509,
+          "plane": 0,
+          "hp": 70
+        }
+      },
+      {
+        "event": "heroes-death",
+        "lifeId": 2,
+        "tick": 299,
+        "questPoints": 55,
+        "inventory": [],
+        "equipment": [],
+        "dialog": false,
+        "modal": -1,
+        "player": {
+          "x": 2902,
+          "z": 3510,
+          "plane": 0,
+          "hp": 0
+        }
+      },
+      {
+        "event": "heroes-entry",
+        "tick": 299,
+        "questPoints": 55,
+        "inventory": [],
+        "equipment": [],
+        "dialog": false,
+        "modal": -1,
+        "player": {
+          "x": 2902,
+          "z": 3510,
+          "plane": 0,
+          "hp": 0
+        }
+      },
+      {
+        "event": "heroes-preflight-result",
+        "tick": 306,
+        "step": "eligible",
+        "journal": "not-started",
+        "questPoints": 55,
+        "inventory": [],
+        "equipment": [],
+        "dialog": false,
+        "modal": -1,
+        "player": {
+          "x": 3220,
+          "z": 3218,
+          "plane": 0,
+          "hp": 70
+        }
+      },
+      {
+        "event": "heroes-respawn",
+        "lifeId": 3,
+        "previousLife": 2,
+        "tick": 306,
+        "questPoints": 55,
+        "inventory": [],
+        "equipment": [],
+        "dialog": false,
+        "modal": -1,
+        "player": {
+          "x": 3220,
+          "z": 3218,
+          "plane": 0,
+          "hp": 70
+        }
+      },
+      {
+        "event": "heroes-lumbridge-return",
+        "success": true,
+        "tick": 575,
+        "questPoints": 55,
+        "inventory": [],
+        "equipment": [],
+        "dialog": false,
+        "modal": -1,
+        "player": {
+          "x": 2905,
+          "z": 3509,
+          "plane": 0,
+          "hp": 70
+        }
+      },
+      {
+        "event": "heroes-apply-talk",
+        "tick": 577,
+        "id": 796,
+        "success": true,
+        "opened": true
+      },
+      {
+        "event": "clickDialogOption",
+        "tick": 581,
+        "option": "I'm a hero, may I apply to join?",
+        "outcome": "dispatched"
+      },
+      {
+        "event": "clickDialogOption",
+        "tick": 589,
+        "option": "I'll start looking for all those things then.",
+        "outcome": "dispatched"
+      },
+      {
+        "event": "heroes-accepted",
+        "tick": 601,
+        "lifeId": 3,
+        "journal": "in-progress",
+        "questPoints": 55,
+        "inventory": [],
+        "equipment": [],
+        "dialog": false,
+        "modal": -1,
+        "player": {
+          "x": 2904,
+          "z": 3510,
+          "plane": 0,
+          "hp": 70
+        },
+        "objectives": [
+          "Entranan firebird feather",
+          "cooked lava eel",
+          "master thief's armband"
+        ]
+      },
+      {
+        "event": "script-finish",
+        "outcome": "complete",
+        "tick": 601,
+        "questPoints": 55,
+        "inventory": [],
+        "equipment": [],
+        "dialog": false,
+        "modal": -1,
+        "player": {
+          "x": 2904,
+          "z": 3510,
+          "plane": 0,
+          "hp": 70
+        }
+      }
+    ],
+    "deathWindows": [
+      {
+        "oldLife": 1,
+        "zeroHpTick": 11,
+        "actionResultsBeforeRespawn": [],
+        "newLife": 2,
+        "livingTick": 19
+      },
+      {
+        "oldLife": 2,
+        "zeroHpTick": 299,
+        "actionResultsBeforeRespawn": [
+          {
+            "name": "walkTo",
+            "tick": 299,
+            "hp": 0,
+            "outcome": "failed"
+          }
+        ],
+        "newLife": 3,
+        "livingTick": 306
+      }
+    ],
+    "preloadPlayerReloadDiagnostic": false
+  },
+  "separateGliderChecks": [
+    {
+      "x": 2465,
+      "z": 3501,
+      "plane": 3,
+      "expected": "exact",
+      "passed": true
+    },
+    {
+      "x": 2464,
+      "z": 3501,
+      "plane": 3,
+      "expected": "replan_landing",
+      "passed": true
+    },
+    {
+      "x": 2466,
+      "z": 3502,
+      "plane": 3,
+      "expected": "replan_landing",
+      "passed": true
+    },
+    {
+      "x": 2463,
+      "z": 3501,
+      "plane": 3,
+      "expected": "unconfirmed_transition",
+      "passed": true
+    },
+    {
+      "x": 2464,
+      "z": 3501,
+      "plane": 2,
+      "expected": "unconfirmed_transition",
+      "passed": true
+    }
+  ]
+}

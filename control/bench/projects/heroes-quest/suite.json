@@ -9516,11 +9516,40 @@
             "start": null,
             "deaths": 0,
             "injected": [
+              "D01"
+            ]
+          },
+          "scenarios": [
+            "D01"
+          ],
+          "checks": [
+            "acceptance"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          }
+        },
+        {
+          "id": "restart-after-acceptance",
+          "outcome": "pass",
+          "fixture": {
+            "slots": 28,
+            "fault": "restart",
+            "start": null,
+            "deaths": 0,
+            "injected": [
               "R01"
             ]
           },
           "scenarios": [
-            "R01"
+            "R01",
+            "I01",
+            "Q01"
           ],
           "checks": [
             "acceptance"
@@ -33143,7 +33172,9 @@
         },
         "D01": "apply",
         "A01": "apply",
-        "R01": "apply",
+        "R01": {
+          "inapplicable": "A pair requires one invocation. Exercise SIGTERM and restart in the individual accept cohort and delay the dialogue response under D01 here."
+        },
         "R02": "apply",
         "C01": "apply",
         "Q01": "apply",
@@ -33324,11 +33355,11 @@
             "start": null,
             "deaths": 0,
             "injected": [
-              "R01"
+              "D01"
             ]
           },
           "scenarios": [
-            "R01"
+            "D01"
           ],
           "checks": [
             "acceptance"

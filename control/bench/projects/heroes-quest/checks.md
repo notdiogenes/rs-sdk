@@ -31,3 +31,13 @@ Use a writable temporary directory and a running local engine at the specified p
 The full check remains open. Automatic approval review stopped the original run when the [Lite setup](../../../../server/webclient/src/lite/action-encoding.test.ts#L35-L49) used its hosted default. Two setup hooks timed out. With the origin set to the local revision 289 engine, all 20 focused tests passed. The four web-client directories then returned 186 passes and 5 failures, including missing temporary directories. Retrying all four directories against the disposable local world with a writable TMPDIR produced **191 passed, 0 failed** across 30 files.
 
 The [Fleet Desk restart test](../../../dashboard-audit.test.ts#L167-L175) failed to bind its Unix socket with EPERM both in the full run and on a focused rerun using a workspace temporary directory. No change to Fleet Desk or its tests was made.
+
+## Application candidate
+
+The [restart and interruption probes](accept-faults.ts) cover a pending journal receipt, rejected and ineffectual talk, a stale option, a delayed application click and reported movement without a position change. The [adapter](adapter.py) checks the role, the saved stage, 55 points, pack, equipment, choices and fresh life. [Two-death diagnostics](test-reports/C01.md) count separately from fresh worlds.
+
+The root type check passed. The [bench](../../script-project) ran 18 tests with 2 optional examples skipped. The following command passed 391 tests across 27 files, including the [pickaxe](../../../tasks/mining-pickaxes.test.ts) and [meal](../../../tasks/quest-meals.test.ts) source simulations. These simulations carry no live I02 credit.
+
+```sh
+bun test control/tasks/quests/ control/tasks/quest-meals.test.ts control/tasks/mining-pickaxes.test.ts sdk/test/toolkit-travel.test.ts sdk/test/travel-route.test.ts
+```

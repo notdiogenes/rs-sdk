@@ -93,15 +93,45 @@ def test_acceptance(game, case, initial, snapshot):
         preloads.append(HERE / 'accept-faults.ts')
     task = game.start_script('control/tasks/quests/heroes-quest.ts', preload=preloads,
                              env={'RS_HEROES_FAULT': mode, 'RS_HEROES_STOP': 'accept'})
-    assert task.wait() == 0, 'Acceptance failed, inspect task.log'
+    restart = mode == 'restart'
+    exit_code = task.wait()
+    assert exit_code == (143 if restart else 0), f'Unexpected acceptance exit {exit_code}, inspect task.log'
     events = records(game.directory / 'task.log', '[rs-activity-audit] ')
+    planned = {}
+    if restart:
+        assert case['steps'] == ['accept'] and game.lite.poll() is None
+        cut, = [e for e in events if e['name'] == 'heroes-fault']
+        assert cut['component'] == 7363 and cut['signal'] == 'SIGTERM' and cut['dispatched']
+        assert cut['after']['journal'] == 'in-progress' and cut['after']['modal'] == 8134
+        assert not any(e['name'] in ('heroes-accepted', 'quest-journal-read') for e in events)
+        committed = game.state()
+        assert committed['questJournal']['7363'] == 'in-progress' and committed['questPoints'] == 55
+        assert committed['player']['lifeId'] == cut['lifeId'] == initial['player']['lifeId']
+        assert committed['inventory'] == initial['inventory'] and committed['equipment'] == initial['equipment']
+        resumed = game.start_script('control/tasks/quests/heroes-quest.ts', log='resume.log',
+                                    env={'RS_HEROES_STOP': 'accept'})
+        assert resumed.wait() == 0 and game.lite.poll() is None, 'Resume failed, inspect resume.log'
+        second = records(game.directory / 'resume.log', '[rs-activity-audit] ')
+        decision, = [e for e in second if e['name'] == 'heroes-preflight-result']
+        assert decision['step'] == 'resume' and decision['journal'] == 'in-progress'
+        assert decision['tick'] > cut['after']['tick'] and decision['questPoints'] == 55
+        assert not any(e['name'] in ('interactNpc', 'talkToNpc', 'clickDialogOption') for e in second)
+        planned['1'] = dict(exit=exit_code, interruption=cut, resumeTick=decision['tick'], repeatedDialogue=False)
+        events += second
+
     def named(name):
         return [e for e in events if e['name'] == name]
     entry = named('heroes-preflight-result')[0]
     assert entry['step'] == 'eligible' and entry['tick'] >= initial['tick'] and entry['questPoints'] == 55
     accepted, = named('heroes-accepted')
     assert accepted['tick'] > entry['tick'] and accepted['journal'] == 'in-progress'
+    read, = named('quest-journal-read')
+    assert read['component'] == 7363 and read['status'] == 'in-progress' and read['outcome'] == 'complete'
+    if restart:
+        assert accepted['lifeId'] == cut['lifeId'] and accepted['tick'] > decision['tick']
     text = accepted['objectives'].lower()
+    gang = 'phoenix gang' if case['values']['gang'] == 'phoenix' else 'black arm gang'
+    assert gang in text, 'Wrong gang in the journal'
     assert all(s in text for s in ['entranan firebird feather', 'cooked lava eel', "master thief's armband"])
     choices = [e.get('option') for e in named('clickDialogOption') if e.get('option') != 'Click here to continue']
     assert choices == ["I'm a hero, may I apply to join?", "I'll start looking for all those things then."], choices
@@ -121,7 +151,7 @@ def test_acceptance(game, case, initial, snapshot):
     if mode:
         fault, = named('heroes-fault')
         assert fault['fault'] == mode and fault['tick'] < accepted['tick']
-        assert fault['before']['journal'] == 'not-started'
+        assert fault['before']['journal'] == ('in-progress' if restart else 'not-started')
         if mode in ('dialog', 'zero', 'rejected', 'movement'):
             assert not fault['dispatched']
         if mode == 'movement':
@@ -129,7 +159,7 @@ def test_acceptance(game, case, initial, snapshot):
         if mode == 'late':
             assert fault['after']['tick'] > fault['tick'] and fault['dispatched']
         for label in fixture['injected']:
-            faults[label] = fault
+            faults[label] = planned['1'] if restart else fault
     if game.deaths:
         trace = records(game.directory / 'engine.log', '[heroes-death] ')
         assert [v['event'] for v in trace] == ['death','zero-hp','respawn','return'] * game.deaths + ['accepted'], trace
@@ -140,12 +170,17 @@ def test_acceptance(game, case, initial, snapshot):
             assert old['lifeId'] == new['previousLife'] != new['lifeId']
             assert new['state']['player']['hp'] > 0
             assert old['state']['tick'] < new['state']['tick'] < accepted['tick']
-            assert not any(e['kind']=='action' and old['state']['tick'] < e['before']['tick'] < new['state']['tick'] for e in events)
+            for event in events:
+                if event['kind'] != 'action' or event['outcome'] != 'dispatched':
+                    continue
+                prior = event['before']
+                assert prior['player']['hp'] > 0, 'Action dispatched without a living player'
+                assert not old['state']['tick'] < prior['tick'] < new['state']['tick'], 'Dispatch before respawn'
         faults['C01'] = dict(engine=trace, deaths=deaths, revivals=revivals)
     handoffs = [dict(step='accept', tick=accepted['tick'], evidence=proof)]
     if case['steps'][0] == 'preflight':
         handoffs.insert(0, dict(step='preflight', tick=entry['tick'], evidence=dict(snapshot, decision=entry['step'])))
-    return dict(outcome='pass', checks={'acceptance':proof}, handoffs=handoffs, faults=faults)
+    return dict(outcome='pass', checks={'acceptance':proof}, handoffs=handoffs, faults=faults, plannedStops=planned)
 
 
 def verify_reload(game, case, live, reloaded):
