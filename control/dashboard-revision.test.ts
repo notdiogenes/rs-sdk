@@ -26,8 +26,15 @@ function rolloutFixture(run: (fixture: {
         for (const file of readdirSync(import.meta.dir, { withFileTypes: true })) {
             if (file.isFile()) symlinkSync(join(import.meta.dir, file.name), join(source, file.name));
         }
-        for (const dependency of ['sdk', 'server']) {
-            symlinkSync(join(import.meta.dir, '..', dependency), join(directory, dependency));
+        symlinkSync(join(import.meta.dir, '../server'), join(directory, 'server'));
+        for (const path of ['sdk', 'sdk/navgrid']) {
+            const original = join(import.meta.dir, '..', path);
+            const copy = join(directory, path);
+            mkdirSync(copy);
+            for (const name of readdirSync(original)) {
+                if (path === 'sdk' && name === 'navgrid') continue;
+                symlinkSync(join(original, name), join(copy, name));
+            }
         }
         const revision = (role: 'worker' | 'web', operation: 'changed' | 'record') => {
             const result = Bun.spawnSync(['bash', script, source, join(directory, role), operation, role], {
@@ -109,5 +116,15 @@ test('only process-owner changes match the worker restart condition after activa
             update(path);
             expect(worker('changed')).toBe(0);
         }
+    });
+});
+
+test('a transport catalog edit leaves the worker restart stamp unchanged', () => {
+    rolloutFixture(({ worker, update }) => {
+        expect(worker('record')).toBe(0);
+        update('../sdk/navgrid/transports.json');
+        expect(worker('changed')).toBe(1);
+        update('../sdk/navgrid/planner-service.ts');
+        expect(worker('changed')).toBe(0);
     });
 });

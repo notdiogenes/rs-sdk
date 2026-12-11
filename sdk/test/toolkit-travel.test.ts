@@ -99,6 +99,150 @@ test('a cross-floor search uses the broader toolkit and distinguishes exhaustion
     }
 });
 
+function hotTravelFixture() {
+    const destination = { x: 3208, z: 3220, level: 2 };
+    const approach = { x: 3208, z: 3220, level: 0 };
+    const transport = {
+        id: 'test-stairs', x: 3208, z: 3221, level: 0, locId: 990,
+        dest: destination, transportVersion: 'old-version',
+    };
+    const fixture = travelFixture();
+    const walks: typeof start[] = [];
+    const dispatched: number[] = [];
+    Object.assign(fixture.bot, {
+        async _walkToRoute(x: number, z: number, _radius: number, level: number) {
+            walks.push({ x, z, level });
+            fixture.move({ x, z, level });
+            return { success: true };
+        },
+    });
+    Object.assign(fixture.sdk, {
+        canRouteToTile: async () => false,
+        async scanNearbyLocs() {
+            return [990, 991].map(id => ({ id, level: 0, x: transport.x, z: transport.z, reachable: true,
+                optionsWithIndex: [{ opIndex: 1, text: 'Climb-up' }] }));
+        },
+        async sendInteractLoc(_x: number, _z: number, id: number) {
+            dispatched.push(id);
+            fixture.move(destination);
+            return { success: true };
+        },
+    });
+    const legs = (portal = transport): Leg[] => [{
+        waypoints: [{ x: fixture.state.player!.worldX, z: fixture.state.player!.worldZ }, approach], portal,
+    }];
+    return { ...fixture, destination, approach, walks, dispatched, transport, legs };
+}
+
+test('a transport changed during approach is replanned from the observed tile before dispatch', async () => {
+    const fixture = hotTravelFixture();
+    const starts: typeof start[] = [];
+    const search = spyOn(planner, 'requestToolkitRoute').mockImplementation(async from => {
+        starts.push(from);
+        const edge = starts.length === 1 ? fixture.transport : { ...fixture.transport, locId: 991, transportVersion: 'new-version' };
+        return { id: starts.length, plan: fixture.legs(edge), hotTransportCatalog: true };
+    });
+    let oldChecks = 0;
+    const check = spyOn(planner, 'checkToolkitTransport').mockImplementation(async (_id, version) =>
+        version === 'old-version' && oldChecks++ > 0 ? 'changed' : 'current');
+    try {
+        await expect(fixture.bot.travelTo(fixture.destination)).resolves.toMatchObject({ success: true });
+        expect(starts).toEqual([start, fixture.approach]);
+        expect(fixture.dispatched).toEqual([991]);
+    } finally {
+        check.mockRestore();
+        search.mockRestore();
+    }
+});
+
+test.each([
+    { name: 'unchanged edge', hot: true, outcome: 'current', checks: 2, succeeds: true },
+    { name: 'legacy planner', hot: false, outcome: 'unavailable', checks: 0, succeeds: true },
+    { name: 'validator outage', hot: true, outcome: 'unavailable', checks: 1, succeeds: false },
+] as const)('$name preserves its normal behavior', async ({ hot, outcome, checks, succeeds }) => {
+    const fixture = hotTravelFixture();
+    const result = { id: 1, plan: fixture.legs(), ...(hot && { hotTransportCatalog: true as const }) };
+    const search = spyOn(planner, 'requestToolkitRoute').mockResolvedValue(result);
+    const check = spyOn(planner, 'checkToolkitTransport').mockResolvedValue(outcome);
+    try {
+        const traveled = await fixture.bot.travelTo(fixture.destination);
+        expect(traveled.success).toBe(succeeds);
+        if (!succeeds) expect(traveled.reason).toBe('transport_validation_unavailable');
+        expect(search).toHaveBeenCalledTimes(1);
+        expect(check).toHaveBeenCalledTimes(checks);
+        expect(fixture.dispatched).toEqual(succeeds ? [990] : []);
+    } finally {
+        check.mockRestore();
+        search.mockRestore();
+    }
+});
+
+test('removal without a replacement leaves the stale transport untouched', async () => {
+    const fixture = hotTravelFixture();
+    const search = spyOn(planner, 'requestToolkitRoute')
+        .mockResolvedValueOnce({ id: 1, plan: fixture.legs(), hotTransportCatalog: true })
+        .mockResolvedValue({ id: 2, plan: null, hotTransportCatalog: true });
+    const check = spyOn(planner, 'checkToolkitTransport').mockResolvedValue('changed');
+    try {
+        await expect(fixture.bot.travelTo(fixture.destination)).resolves.toMatchObject({ success: false, reason: 'no_path' });
+        expect(search).toHaveBeenCalledTimes(2);
+        expect(fixture.walks).toEqual([]);
+        expect(fixture.dispatched).toEqual([]);
+    } finally {
+        check.mockRestore();
+        search.mockRestore();
+    }
+});
+
+test('continuous transport changes stop after three replans', async () => {
+    const fixture = hotTravelFixture();
+    const search = spyOn(planner, 'requestToolkitRoute')
+        .mockResolvedValue({ id: 1, plan: fixture.legs(), hotTransportCatalog: true });
+    const check = spyOn(planner, 'checkToolkitTransport').mockResolvedValue('changed');
+    try {
+        await expect(fixture.bot.travelTo(fixture.destination)).resolves.toMatchObject({
+            success: false, message: 'Transport data kept changing during travel.',
+        });
+        expect(search).toHaveBeenCalledTimes(4);
+        expect(fixture.walks).toEqual([]);
+        expect(fixture.dispatched).toEqual([]);
+    } finally {
+        check.mockRestore();
+        search.mockRestore();
+    }
+});
+
+test('an already dispatched transport completes its interaction after a catalog change', async () => {
+    const fixture = hotTravelFixture();
+    const portal = { ...fixture.transport, action: { kind: 'npc', npc: 380, npcOp: 1, then: 'land' } as const };
+    fixture.state.nearbyNpcs = [{ id: 380, index: 42,
+        optionsWithIndex: [{ opIndex: 1, text: 'Talk-to' }] } as BotWorldState['nearbyNpcs'][number]];
+    let changed = false;
+    let checks = 0;
+    let clicks = 0;
+    Object.assign(fixture.sdk, {
+        async sendInteractNpc() {
+            changed = true;
+            fixture.state.dialog = { isOpen: true, isWaiting: false, options: [{ index: 1, text: 'Continue' }] };
+            return { success: true };
+        },
+        async sendClickDialog() {
+            clicks++;
+            fixture.move(fixture.destination);
+            fixture.state.dialog.isOpen = false;
+            return { success: true };
+        },
+    });
+    const verify = async () => {
+        checks++;
+        return changed ? 'changed' as const : 'current' as const;
+    };
+    await expect(executeToolkitRoute(fixture.sdk, fixture.state.player!, fixture.legs(portal), fixture.destination,
+        0, fixture.walk, undefined, verify)).resolves.toMatchObject({ success: true });
+    expect(checks).toBe(2);
+    expect(clicks).toBe(1);
+});
+
 test('travel from the reported tile enters Zanaris with the staff worn and reaches the bank', async () => {
     const { sdk, bot, state, move } = travelFixture();
     const opened: number[][] = [];

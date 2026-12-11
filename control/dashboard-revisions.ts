@@ -58,6 +58,11 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
         catch (error) { comparisons.delete(key); throw error; }
     }
 
+    function toolkitTransportCatalog(revision: string) {
+        if (!commitHash.test(revision)) throw new Error('Unknown toolkit transport release.');
+        return git('show', revision + ':sdk/navgrid/transports.json');
+    }
+
     async function build(entry: string, revision: string, label: string): Promise<PolicyBundle> {
         // Read source inputs from one immutable commit, even while Git updates the checkout.
         const result = await Bun.build({
@@ -222,6 +227,6 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
         catch (error) { await pin.release(); throw error; }
     }
 
-    return { head, load, pinTask, changedPaths,
+    return { head, load, pinTask, changedPaths, toolkitTransportCatalog,
         pinToolkitPlanner: (revision: string) => pinSnapshot(revision, 'sdk/navgrid/planner-service.ts') };
 }

@@ -213,6 +213,8 @@ function exitComps(d: RCoord): number[] {
 // adjacency per edge LIST (keyed by the caller's list identity: the planner passes allPortals() or a stable
 // per-capability concatenation, so this is built once per distinct list)
 const edgeCache = new Map<REdge[], Map<number, number[]>>();
+
+export function clearReachEdgeCache(): void { edgeCache.clear(); }
 function adjacency(edges: REdge[]): Map<number, number[]> {
     let adj = edgeCache.get(edges);
     if (adj) return adj;

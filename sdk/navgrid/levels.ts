@@ -18,9 +18,10 @@ import { transportUsable, type TransportReq, type TransportCaps } from './requir
 export { transportUsable, type TransportReq, type TransportCaps } from './requirements';
 import SUSPECTS from './portal-suspects.json';   // validate-portals.ts --write: sealed/broken/no-loc entries
 import { usableTeleports, type TeleportCaps, type TeleportDef } from './teleports.js';
+import { prepareToolkitTransportCatalog, type ToolkitTransport, type ToolkitTransportCatalog } from './transport-catalog';
 // NAV PHASE 1: reachability gate + opt-in graph extensions (generic ladders, transports). All OFF unless
 // PlanOpts / env opt in, so default plans are byte-identical. See learnings/navgrid-and-pathing.md.
-import { minPortals, minPortalsTo, componentsNear, entranceComponents, exitComponents, cutOverride, setReachOverride, buildReach } from './reach.js';
+import { minPortals, minPortalsTo, componentsNear, entranceComponents, exitComponents, cutOverride, setReachOverride, buildReach, clearReachEdgeCache } from './reach.js';
 import { getDoorAt, isTileWalkable, type DoorInfo } from './routing-collision.js';
 import * as rsmod from '../../server/vendor/rsmod-pathfinder';
 import { readFileSync, existsSync } from 'fs';
@@ -41,6 +42,7 @@ export interface Portal {
     action?: PortalAction;                         // how to operate it when it is not a plain OPLOC op on locId
     req?: TransportReq;                            // what the bot must hold/have (transports.json); planner filters on it
     id?: string; risk?: string;
+    transportVersion?: string;                    // dispatch fingerprint for catalog-backed edges
     phase?: number;                                // transports.json: 2/3 = NAV PHASE 2/3 row (graph 'v3' only)
     // TRAVEL NETWORK (phase 4): travel = a long-haul edge the planner also weighs against a WALK that works (planTravel);
     // cost = its planner cost in tiles (dialog + flight/sail ticks), default TRAVEL_COST_TILES.
@@ -110,12 +112,33 @@ export function areaPortals(): Portal[] {
     AREA = raw.filter(p => !base.has(`${p.level},${p.x},${p.z}`)).map(p => ({ ...p, dims: locDims(p.locId), forceApproach: locForceApproach(p.locId) }));
     return AREA;
 }
-let TRANSPORTS: Portal[] | null = null;
-export function allTransports(): Portal[] {
-    if (TRANSPORTS) return TRANSPORTS;
-    const f = navDir() + 'transports.json';
-    TRANSPORTS = (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) as Portal[] : []).map(p => ({ ...p, trust: p.trust ?? 'exact', dims: locDims(p.locId), forceApproach: locForceApproach(p.locId) }));
-    return TRANSPORTS;
+let transportCatalog: ToolkitTransportCatalog | undefined;
+
+function currentTransportCatalog() {
+    if (transportCatalog) return transportCatalog;
+    const file = navDir() + 'transports.json';
+    return transportCatalog = prepareToolkitTransportCatalog(existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : []);
+}
+
+export function allTransports(): readonly ToolkitTransport[] {
+    return currentTransportCatalog().portals;
+}
+
+export function currentToolkitTransportVersion(id: string) {
+    return currentTransportCatalog().entries.get(id)?.portal.transportVersion;
+}
+
+/** Called between synchronous searches. Publishing a new transport graph leaves the world and its reach labels in memory. */
+export function installToolkitTransports(raw: unknown): boolean {
+    const previous = currentTransportCatalog();
+    const candidate = prepareToolkitTransportCatalog(raw, previous);
+    if (candidate === previous) return false;
+
+    transportCatalog = candidate;
+    ctxCache.clear();
+    clearReachEdgeCache();
+    clearPlanCache();
+    return true;
 }
 // NAV PHASE 3: v3 DOOR CUTS (v3-door-cuts.json). A quest door the base collision models OPEN (every door is
 // masked open at init) makes the planner optimistic for EVERY caller (the Crandor secret door: from the volcano side only

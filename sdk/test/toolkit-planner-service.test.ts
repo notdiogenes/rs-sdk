@@ -1,9 +1,10 @@
 import { expect, spyOn, test } from 'bun:test';
 import { executionContext, withExecutionDeadline } from '../execution-context';
-import { requestToolkitRoute } from '../navgrid/planner-client';
+import { requestToolkitRoute, type RouteReply } from '../navgrid/planner-client';
 import { solveToolkitRoute, warmToolkitPlanner } from '../navgrid/planner-engine';
-import { handleToolkitPlannerRequest } from '../navgrid/planner-service';
-import type { PlanOpts } from '../navgrid/levels';
+import { handleToolkitPlannerRequest, handleToolkitTransportInstall } from '../navgrid/planner-service';
+import { currentToolkitTransportVersion, type PlanOpts } from '../navgrid/levels';
+import transports from '../navgrid/transports.json';
 
 const wanderer = { from: { x: 3222, z: 3221, level: 0 }, to: { x: 2656, z: 3283, level: 0 } };
 const biohazard = { from: { x: 2615, z: 3332, level: 0 }, to: { x: 3203, z: 3397, level: 0 } };
@@ -86,3 +87,50 @@ test('drops an expired queued route before searching', async () => {
     expect(await reply.json()).toMatchObject({ id: 42, plan: null, reason: 'route_search_unavailable',
         error: 'The shared toolkit planner queue timed out.' });
 });
+
+test('publishes validated transport changes on the same planner and keeps unrelated records current', async () => {
+    const transport = transports.find(record => record.id === 'ship-ardougne-brimhaven')!;
+    const unchanged = 'ship-brimhaven-ardougne';
+    const unchangedVersion = currentToolkitTransportVersion(unchanged)!;
+    const edited = transports.map(record => record.id === transport.id ? { ...record, req: { coins: 31 } } : record);
+    const update = (token: string, records: unknown) =>
+        handleToolkitTransportInstall({ type: 'install-transports', token, text: JSON.stringify(records) });
+    const request = (path: string, body: unknown) =>
+        handleToolkitPlannerRequest(new Request('http://toolkit-planner' + path, { method: 'POST', body: JSON.stringify(body) }));
+    const check = async (id: string, version: string) => (await request('/validate-transport', { id, version })).json();
+    async function route(coins: number): Promise<RouteReply> {
+        const queuedAt = Date.now();
+        const response = await request('/route', {
+            id: 43, from: { ...transport.stand!, level: transport.level }, to: transport.dest,
+            opts: { graph: 'v3', transports: { coins }, maxPortals: 1, maxMs: 5000 },
+            queuedAt, queueDeadline: queuedAt + 30_000,
+        });
+        return response.json() as Promise<RouteReply>;
+    }
+    const matchingLeg = (reply: RouteReply) => reply.plan?.find(leg => leg.portal?.id === transport.id)?.portal;
+    try {
+        const before = await route(30);
+        const oldVersion = matchingLeg(before)?.transportVersion;
+        expect(before.hotTransportCatalog).toBe(true);
+        expect(before.shared?.pid).toBe(process.pid);
+        if (!oldVersion) throw new Error('Expected a version on the issued ship route');
+        expect(await check(transport.id, oldVersion)).toEqual({ current: true });
+
+        expect(update('valid', edited)).toEqual({ type: 'transports-installed', token: 'valid', ok: true, changed: true });
+        expect(await check(transport.id, oldVersion)).toEqual({ current: false });
+        expect(await check(unchanged, unchangedVersion)).toEqual({ current: true });
+        expect(matchingLeg(await route(30))).toBeUndefined();
+        const after = await route(31);
+        const newVersion = matchingLeg(after)?.transportVersion;
+        if (!newVersion) throw new Error('Expected a version on the updated ship route');
+        expect(newVersion).not.toBe(oldVersion);
+        expect(after.shared?.pid).toBe(process.pid);
+        expect(update('invalid', [...edited, edited[0]])).toMatchObject({ token: 'invalid', ok: false });
+        expect(await check(transport.id, newVersion)).toEqual({ current: true });
+        expect((await request('/validate-transport', { id: transport.id })).status).toBe(400);
+        expect(update('restore', transports)).toMatchObject({ ok: true, changed: true });
+        expect(matchingLeg(await route(30))?.transportVersion).toBe(oldVersion);
+    } finally {
+        update('cleanup', transports);
+    }
+}, 30_000);

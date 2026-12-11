@@ -3,6 +3,7 @@ import type { BotSDK } from '../index';
 import { sameWalkingRegion } from '../travel-route';
 import type { ActionResult, BotWorldState, NearbyLoc, NearbyNpc } from '../types';
 import type { Coord, Leg, Portal, PortalAction, TeleportLeg } from './levels';
+import type { TransportCheck } from './planner-client';
 import { teleportById, teleportUsable } from './teleports';
 import { travelCapabilities } from './travel-capabilities';
 import rawDoorStates from './door-states.json';
@@ -12,6 +13,8 @@ import { objTables, transportUsable } from './requirements';
 type Position = { lifeId?: number };
 type Walk = (tile: Coord, tolerance: number) => Promise<ActionResult>;
 type Report = (message: string) => void;
+type VerifyTransport = (id: string, version: string) => Promise<TransportCheck>;
+type Dispatch = (send: () => Promise<ActionResult>) => Promise<ActionResult>;
 type DoorState = { state: 'closed' | 'open'; pair?: number | null; op?: number };
 const doorStates: Partial<Record<number, DoorState>> = rawDoorStates as Partial<Record<number, DoorState>>;
 const scripted = new Set(scriptedDoors);
@@ -26,7 +29,8 @@ const fail = (message: string, reason = 'unconfirmed_transition'): ActionResult 
 const done: ActionResult = { success: true, message: 'Transition confirmed.' };
 
 class ToolkitRouteExecution {
-    constructor(private sdk: BotSDK, private initial: Position, private walk: Walk, private report?: Report) {}
+    constructor(private sdk: BotSDK, private initial: Position, private walk: Walk, private report?: Report,
+        private verifyTransport?: VerifyTransport) {}
 
     private active(state?: BotWorldState | null): state is BotWorldState {
         return !!state?.player && state.inGame !== false && !state.player.isDead &&
@@ -45,6 +49,12 @@ class ToolkitRouteExecution {
 
     async execute(legs: readonly Leg[], destination: Coord, tolerance: number): Promise<ActionResult> {
         for (const leg of legs) {
+            // The walker can open nearby doors during an approach.
+            const preflight = this.checkTransport(leg.portal);
+            if (preflight) {
+                const rejected = await preflight;
+                if (rejected) return rejected;
+            }
             const before = this.sdk.getState();
             const start = tile(before);
             if (!this.active(before) || !start) return fail('Player state changed during toolkit travel.');
@@ -73,6 +83,38 @@ class ToolkitRouteExecution {
             }
         }
         return this.walk(destination, tolerance);
+    }
+
+    private checkTransport(portal?: Portal): Promise<ActionResult | undefined> | undefined {
+        if (!this.verifyTransport || !portal?.id || !portal.transportVersion) return;
+        const label = portal.label ?? portal.id;
+        return this.verifyTransport(portal.id, portal.transportVersion).then(status => {
+            throwIfExecutionAborted();
+            if (status === 'changed') return fail(`Transport data changed for ${label}.`, 'replan_transport');
+            if (status === 'unavailable') return fail(`Could not verify transport data for ${label}.`, 'transport_validation_unavailable');
+        });
+    }
+
+    private transportDispatch(portal: Portal, from: Coord): Dispatch {
+        if (!this.verifyTransport || !portal.id || !portal.transportVersion) return send => send();
+        let started = false;
+        return async send => {
+            if (!started) {
+                const rejected = await this.checkTransport(portal);
+                if (rejected) return rejected;
+                const state = this.sdk.getState();
+                const current = tile(state);
+                if (!this.active(state) || !current || !matches(current, from)) {
+                    return fail('Player moved away from the planned transport approach.');
+                }
+                if (!transportUsable(portal, travelCapabilities(state).transports)) {
+                    return fail('Requirements changed while verifying the transport.', 'portal_unavailable');
+                }
+                // Keep observing a transport once its first action has been sent.
+                started = true;
+            }
+            return send();
+        };
     }
 
     private approachLanding(portal: Portal | undefined, start: Coord, state: BotWorldState | null): Coord | undefined {
@@ -142,20 +184,24 @@ class ToolkitRouteExecution {
             loc.reachable !== false && (locIds.length ? locIds.includes(loc.id) : loc.optionsWithIndex.some(op => /climb/i.test(op.text))));
     }
 
-    private async objectOp(portal: Portal, item?: number): Promise<ActionResult> {
+    private async objectOp(portal: Portal, dispatch: Dispatch, item?: number): Promise<ActionResult> {
         const ids = [portal.locId, portal.altLocId].filter((id): id is number => id !== undefined);
         let loc = await this.lookup(portal.level, portal.x, portal.z, ids);
         if (!loc) return fail(`No usable transition object at ${place(portal)}.`, 'portal_unavailable');
         if (item !== undefined) {
-            const pack = this.sdk.getInventory().find(i => i.id === item);
-            return pack ? this.sdk.sendUseItemOnLoc(pack.slot, loc.x, loc.z, loc.id)
-                : fail(`Required travel item ${item} is missing from the backpack.`, 'portal_unavailable');
+            const target = loc;
+            return dispatch(async () => {
+                const pack = this.sdk.getInventory().find(i => i.id === item);
+                return pack ? this.sdk.sendUseItemOnLoc(pack.slot, target.x, target.z, target.id)
+                    : fail(`Required travel item ${item} is missing from the backpack.`, 'portal_unavailable');
+            });
         }
         if (portal.altLocId && loc.id !== portal.altLocId) {
             const open = loc.optionsWithIndex.find(option => /^open$/i.test(option.text));
             const knownDoor = doorStates[loc.id];
             if (open && (!knownDoor || scripted.has(loc.id))) {
-                const sent = await this.sdk.sendInteractLoc(loc.x, loc.z, loc.id, open.opIndex);
+                const target = loc;
+                const sent = await dispatch(() => this.sdk.sendInteractLoc(target.x, target.z, target.id, open.opIndex));
                 if (!sent.success) return sent;
                 const openId = portal.altLocId;
                 const revealed = await this.observe(s => s.nearbyLocs.some(o =>
@@ -168,7 +214,8 @@ class ToolkitRouteExecution {
         if (!loc?.optionsWithIndex.some(entry => entry.opIndex === op)) {
             return fail(`Transition action unavailable at ${place(portal)}.`, 'portal_unavailable');
         }
-        return this.sdk.sendInteractLoc(loc.x, loc.z, loc.id, op);
+        const target = loc;
+        return dispatch(() => this.sdk.sendInteractLoc(target.x, target.z, target.id, op));
     }
 
     private async drive(ready: (state: BotWorldState) => boolean,
@@ -213,13 +260,13 @@ class ToolkitRouteExecution {
         return !!current && !matches(current, from) && matches(current, dest, radius);
     }
 
-    private async npcOp(action: Extract<PortalAction, { kind: 'npc' }>): Promise<ActionResult> {
+    private async npcOp(action: Extract<PortalAction, { kind: 'npc' }>, dispatch: Dispatch): Promise<ActionResult> {
         const find = (state: BotWorldState): NearbyNpc | undefined => state.nearbyNpcs
             .filter(n => n.id === action.npc && n.optionsWithIndex.some(o => o.opIndex === action.npcOp))
             .sort((a, b) => a.distance - b.distance)[0];
         const observed = await this.observe(s => !!find(s), 3000);
         const npc = observed && find(observed);
-        return npc ? this.sdk.sendInteractNpc(npc.index, action.npcOp)
+        return npc ? dispatch(() => this.sdk.sendInteractNpc(npc.index, action.npcOp))
             : fail(`Required travel NPC ${action.npc} is unavailable.`, 'portal_unavailable');
     }
 
@@ -228,6 +275,7 @@ class ToolkitRouteExecution {
         const caps = travelCapabilities(state).transports;
         if (!transportUsable(portal, caps)) return fail(`Requirements changed for ${label}.`, 'portal_unavailable');
         this.report?.(`Using ${label} from ${place(from)}.`);
+        const dispatch = this.transportDispatch(portal, from);
         const action = portal.action;
         const radius = portal.trust === 'estimate' && distance(from, portal.dest) > 2 ? 2 : 0;
         const landed = (s: BotWorldState) => this.landed(s, from, portal.dest, radius);
@@ -244,13 +292,13 @@ class ToolkitRouteExecution {
                 const next = action.steps[index + 1];
                 const expect = next ? { ...next.from, level: portal.level } : portal.dest;
                 const sent = await this.objectOp({ ...portal, x: step.x, z: step.z, locId: step.locId, op: step.op,
-                    altLocId: undefined });
+                    altLocId: undefined }, dispatch);
                 if (!sent.success) return sent;
                 if (!await this.drive(s => this.landed(s, stand, expect), { choices: action.choose })) return unconfirmed();
             }
             return done;
         }
-        const sent = action?.kind === 'npc' ? await this.npcOp(action) : await this.objectOp(portal,
+        const sent = action?.kind === 'npc' ? await this.npcOp(action, dispatch) : await this.objectOp(portal, dispatch,
             action?.kind === 'useitem' ? action.obj : action?.kind === 'walkafter' &&
                 !caps.worn?.some(id => slashWeapons.has(id)) ? action.knife : undefined);
         if (!sent.success) return sent;
@@ -263,7 +311,7 @@ class ToolkitRouteExecution {
             const observed = await this.drive(ready, options);
             if (!observed) return unconfirmed();
             if (landed(observed)) return done;
-            const operated = await this.objectOp(portal);
+            const operated = await this.objectOp(portal, dispatch);
             if (!operated.success) return operated;
         } else if (action?.kind === 'walkafter') {
             const cleared = await this.observe(s => landed(s) || messages(s, action.doneMsgs), 8000);
@@ -290,6 +338,6 @@ class ToolkitRouteExecution {
 }
 
 export function executeToolkitRoute(sdk: BotSDK, initial: Position, legs: readonly Leg[], destination: Coord,
-    tolerance: number, walk: Walk, report?: Report): Promise<ActionResult> {
-    return new ToolkitRouteExecution(sdk, initial, walk, report).execute(legs, destination, tolerance);
+    tolerance: number, walk: Walk, report?: Report, verifyTransport?: VerifyTransport): Promise<ActionResult> {
+    return new ToolkitRouteExecution(sdk, initial, walk, report, verifyTransport).execute(legs, destination, tolerance);
 }

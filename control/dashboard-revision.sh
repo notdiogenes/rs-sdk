@@ -19,7 +19,7 @@ case "$role" in
         ;;
     worker)
         # ExecStartPost records the new stamp after the service starts.
-        worker_stamp_version='Fleet Desk worker restart inputs v15'
+        worker_stamp_version='Fleet Desk worker restart inputs v16'
         if [[ "$3" == changed ]]; then
             if [[ ! -r "$stamp" ]] || ! IFS= read -r installed_version < "$stamp" ||
                 [[ "$installed_version" != "$worker_stamp_version" ]]; then
@@ -74,8 +74,9 @@ case "$role" in
             find -L "$native_dir/src" -type f -print0 | LC_ALL=C sort -z
         )
         files+=("$source_dir/../server/content/pack/loc.pack")
+        # The running toolkit planner validates committed transport catalogs over IPC.
         while IFS= read -r -d '' input; do files+=("$input"); done < <(
-            find -L "$source_dir/../sdk/navgrid" -maxdepth 1 -type f ! -name '*.test.ts' -print0 | LC_ALL=C sort -z
+            find -L "$source_dir/../sdk/navgrid" -maxdepth 1 -type f ! -name '*.test.ts' ! -name transports.json -print0 | LC_ALL=C sort -z
         )
         while IFS= read -r -d '' input; do files+=("$input"); done < <(
             find -L "$source_dir/../server/content/scripts" -type f -name '*.loc' -print0 | LC_ALL=C sort -z

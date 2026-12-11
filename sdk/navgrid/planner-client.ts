@@ -10,11 +10,40 @@ export type RouteReply = {
     error?: string;
     reason?: 'search_budget_exhausted' | 'route_search_unavailable';
     shared?: { pid: number; queueMs: number; searchMs: number };
+    hotTransportCatalog?: true;
 };
+
+export type TransportCheck = 'current' | 'changed' | 'unavailable';
 
 let worker: Worker | undefined;
 let nextId = 0;
 const pending = new Map<number, (result: RouteReply) => void>();
+
+function toolkitSocket(): string | null | undefined {
+    const scoped = executionContext.getStore()?.toolkitPlannerSocket;
+    return scoped === undefined ? process.env.RS_TOOLKIT_PLANNER_SOCKET : scoped;
+}
+
+export async function checkToolkitTransport(id: string, version: string, signal?: AbortSignal): Promise<TransportCheck> {
+    const socket = toolkitSocket();
+    if (!socket || signal?.aborted) return 'unavailable';
+    const deadline = AbortSignal.timeout(30_000);
+    try {
+        const response = await fetch('http://toolkit-planner/validate-transport', {
+            unix: socket, method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, version }),
+            signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
+        });
+        if (!response.ok) {
+            await response.body?.cancel();
+            return 'unavailable';
+        }
+        const result = await response.json() as { current?: unknown } | null;
+        return result?.current === true ? 'current' : result?.current === false ? 'changed' : 'unavailable';
+    } catch {
+        return 'unavailable';
+    }
+}
 
 function plannerWorker(plannerId: number): Worker {
     if (worker) return worker;
@@ -83,10 +112,9 @@ async function requestSharedRoute(socket: string, query: RouteRequest, signal?: 
 export function requestToolkitRoute(from: Coord, to: Coord, opts: PlanOpts, signal?: AbortSignal): Promise<RouteReply> {
     const id = ++nextId;
     if (signal?.aborted) return Promise.resolve({ id, plan: null });
-    const scopedSocket = executionContext.getStore()?.toolkitPlannerSocket;
-    if (scopedSocket === null) return Promise.resolve({ id, plan: null, reason: 'route_search_unavailable',
+    const socket = toolkitSocket();
+    if (socket === null) return Promise.resolve({ id, plan: null, reason: 'route_search_unavailable',
         error: 'The shared toolkit planner is unavailable.' });
-    const socket = scopedSocket ?? process.env.RS_TOOLKIT_PLANNER_SOCKET;
     if (socket) return requestSharedRoute(socket, { id, from, to, opts }, signal);
     const cold = !worker;
     const trace = cold && auditEnabled ? {

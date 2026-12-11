@@ -10,7 +10,7 @@ import type { GEOfferRequest, GEActionResult } from './ge-types';
 import { ActionHelpers, ALREADY_FIGHTING_REFUSALS, NO_RUNES_REFUSALS } from './actions-helpers';
 import { alKharidTollOnSegment, isAlKharidTollDialog, isAlKharidTollTile } from './al-kharid-toll';
 import { exitEssenceMine, insideEssenceMine } from './essence-mine';
-import { requestToolkitRoute } from './navgrid/planner-client';
+import { checkToolkitTransport, requestToolkitRoute } from './navgrid/planner-client';
 import { PathfindingServiceError } from './pathfinding-transport';
 import { executeToolkitRoute } from './navgrid/travel-executor';
 import { travelCapabilities } from './navgrid/travel-capabilities';
@@ -1147,6 +1147,7 @@ export class BotActions {
         let tryDirect = true;
         let canTryToolkit = allowToolkit;
         let searchIssue: ActionResult | undefined;
+        let transportReplans = 0;
         const toolkitLandings = new Set<string>();
         const usedTeleports = new Set<string>();
         const tryToolkit = async (start: TravelTile, state: BotWorldState, shortcutOnly = false): Promise<ActionResult | undefined> => {
@@ -1180,7 +1181,19 @@ export class BotActions {
             }
             if (!result.plan?.length || (shortcutOnly && !result.plan.some(leg => leg.portal || leg.teleport))) return;
             const outcome = await executeToolkitRoute(this.sdk, initial, result.plan, destination, tolerance,
-                walkLeg, report);
+                walkLeg, report, result.hotTransportCatalog === true
+                    ? (id, version) => checkToolkitTransport(id, version, signal)
+                    : undefined);
+            if (outcome.reason === 'replan_transport') {
+                if (transportReplans++ >= 3) {
+                    return { success: false, reason: 'transport_validation_unavailable',
+                        message: 'Transport data kept changing during travel.' };
+                }
+                const after = this.sdk.getState();
+                if (!isActive(after)) return { success: false, message: 'Player state changed during travel.' };
+                report?.(`${outcome.message} Replanning from the observed tile.`);
+                return await tryToolkit(position(after.player), after, shortcutOnly) ?? searchIssue ?? noRoute();
+            }
             if (outcome.reason === 'replan_landing') {
                 for (const leg of result.plan) if (leg.teleport) usedTeleports.add(leg.teleport.id);
                 const after = this.sdk.getState();

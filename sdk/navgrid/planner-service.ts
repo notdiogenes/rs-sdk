@@ -1,4 +1,4 @@
-import type { Coord } from './levels';
+import { currentToolkitTransportVersion, installToolkitTransports, type Coord } from './levels';
 import type { RouteReply, RouteRequest } from './planner-client';
 import { solveToolkitRoute, warmToolkitPlanner } from './planner-engine';
 
@@ -6,9 +6,30 @@ function coordinate(value: Partial<Coord> | undefined): boolean {
     return !!value && [value.x, value.z, value.level].every(Number.isSafeInteger);
 }
 
+export function handleToolkitTransportInstall(message: unknown) {
+    if (!message || typeof message !== 'object') return;
+    const { type, token, text } = message as { type?: unknown; token?: unknown; text?: unknown };
+    if (type !== 'install-transports' || typeof token !== 'string') return;
+    const reply = { type: 'transports-installed', token };
+    try {
+        if (typeof text !== 'string') throw new Error('Expected transport records as JSON.');
+        const changed = installToolkitTransports(JSON.parse(text));
+        return { ...reply, ok: true, changed };
+    } catch (error) {
+        return { ...reply, ok: false, error: error instanceof Error ? error.message : 'Invalid transport catalog.' };
+    }
+}
+
 export async function handleToolkitPlannerRequest(request: Request, solve = solveToolkitRoute): Promise<Response> {
     const path = new URL(request.url).pathname;
     if (path === '/health' && request.method === 'GET') return Response.json({ status: 'ok' });
+    if (path === '/validate-transport' && request.method === 'POST') {
+        const record: { id?: unknown; version?: unknown } | null = await request.json().catch(() => null);
+        if (typeof record?.id !== 'string' || !record.id || typeof record.version !== 'string' || !record.version) {
+            return new Response(null, { status: 400 });
+        }
+        return Response.json({ current: currentToolkitTransportVersion(record.id) === record.version });
+    }
     if (path !== '/route' || request.method !== 'POST') return new Response(null, { status: 404 });
     const received: (Partial<RouteRequest> & { queuedAt?: number; queueDeadline?: number }) | null =
         await request.json().catch(() => null);
@@ -26,7 +47,8 @@ export async function handleToolkitPlannerRequest(request: Request, solve = solv
         ? { id: query.id, plan: null, reason: 'route_search_unavailable', error: 'The shared toolkit planner queue timed out.' }
         : solve(query);
     return Response.json({
-        ...result, shared: { pid: process.pid, queueMs: Math.max(0, startedAt - received.queuedAt), searchMs: Date.now() - startedAt },
+        ...result, hotTransportCatalog: true,
+        shared: { pid: process.pid, queueMs: Math.max(0, startedAt - received.queuedAt), searchMs: Date.now() - startedAt },
     });
 }
 
@@ -44,7 +66,13 @@ if (import.meta.main) {
             return handleToolkitPlannerRequest(request);
         },
     });
-    if (process.connected) process.send?.({ type: 'ready' });
+    if (process.connected) {
+        process.on('message', message => {
+            const reply = handleToolkitTransportInstall(message);
+            if (reply) process.send?.(reply);
+        });
+        process.send?.({ type: 'ready', hotTransportCatalog: true });
+    }
     console.log('[fleet-toolkit-planner] ready', JSON.stringify({
         pid: process.pid, elapsedMs: Math.round(performance.now() - startedAt),
         rssBytes: process.memoryUsage.rss(), peakRssKiB: process.resourceUsage().maxRSS,

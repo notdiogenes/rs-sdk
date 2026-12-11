@@ -588,9 +588,21 @@ it starts listening. The runtime restarts the child if it exits.
 Compatible tasks submit routes to the private `toolkit.sock` socket and keep
 their own transport, teleport, and route options. Requests use one search
 thread. Audit's `toolkit-planner-shared-route` event records the planner PID,
-queue time and search time. Standalone SDK scripts and tasks pinned to a
-different planner or map release still use their own planner. Activate a new
-shared planner release with **Updates → Restart bot runtime**.
+queue time and search time.
+
+Fleet Desk loads compatible, committed changes to
+`sdk/navgrid/transports.json` into the running shared planner. Keep an
+existing record's ID when changing its requirements, action, or landing.
+The planner validates the catalog before publishing it between searches.
+If validation fails, searches continue using the last accepted catalog.
+After publication, new searches use the updated records and existing trips
+check the version of each transport before using it. A changed or removed
+transport triggers a fresh route from the bot's observed tile. Transport
+updates reuse the warmed collision data and the running planner process.
+
+Standalone SDK scripts and tasks pinned to a different planner or map
+release still use their own planner. Activate changes to the planner
+implementation or collision data with **Updates → Restart bot runtime**.
 
 ### Shared pathfinder
 
