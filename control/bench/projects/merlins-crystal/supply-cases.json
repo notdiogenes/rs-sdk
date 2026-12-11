@@ -1,0 +1,299 @@
+{
+  "slug": "merlins-crystal",
+  "kind": "quest",
+  "title": "Merlin’s Crystal equipment, coins and ritual supplies",
+  "version": 2,
+  "goal": "Resolve one kit or ritual deficit under I02 and verify the controller handoff and saved state.",
+  "script": "control/tasks/quests/merlins-crystal.ts",
+  "sources": ["item-fallbacks.md#preparation-and-replacement","item-fallbacks.md#quest-exchanges-and-loss"],
+  "checksumFiles": ["sdk/actions.ts","sdk/action-quantity.ts","sdk/audit-trace.ts","sdk/execution-context.ts","control/bench/script-project/local_game.py","control/requirements.ts","control/tasks/supply-requirements.ts","control/tasks/bread.ts","control/tasks/bread-thieving.ts","control/tasks/bread-merchants.ts","control/tasks/bread-loot.ts","control/tasks/bread-baking.ts","control/tasks/quests/quest-world-supplies.ts","control/tasks/quests/merlins-crystal-supplies.ts","control/tasks/quests/flour.ts","control/tasks/quests/quest-combat.ts","control/tasks/quests/shared.ts","control/tasks/quests/death-plateau.ts","control/tasks/food.ts","control/tasks/food-shop.ts","control/tasks/food-cooking.ts","control/tasks/food-cake.ts","control/tasks/merlin-bones.ts","control/tasks/merlin-candles.ts","control/tasks/merlin-tools.ts","control/tasks/merlin-gear.ts","control/tasks/merlin-smith.ts","control/tasks/merlin-wax.ts","control/tasks/tool-shop.ts","control/tasks/gather-ore.ts","control/tasks/quests/quest-coins.ts","control/tasks/quests/toolkit-quest.ts","control/mining-routes.ts","control/bench/script-project/main.py","control/bench/script-project/suite.py","control/bench/script-project/seed.ts","control/bench/script-project/logout.ts"],
+  "adapterFiles": ["supply-runs.py","supply-probe.ts","supply-rival.ts","supply-fixture.ts","bread-probe.ts"],
+  "checkpoints": [
+    {
+      "id": "prepare",
+      "kind": "prep",
+      "entry": "Journal 0 with the trained profile near the selected source or at the bank.",
+      "effect": "Bring food, a usable loadout, bread, tinderbox, insect repellent and an empty bucket while preserving journal 0.",
+      "resume": "Reconcile worn, carried and banked supplies. Source the outstanding amounts in game.",
+      "next": []
+    },
+    {
+      "id": "board-outbound",
+      "kind": "scene",
+      "entry": "Journal 3 with a missing equipment item.",
+      "effect": "Observe crate entry with the complete kit.",
+      "resume": "Recheck the kit before boarding.",
+      "next": ["land-keep"]
+    },
+    {
+      "id": "land-keep",
+      "kind": "scene",
+      "entry": "Inside the outbound crate.",
+      "effect": "Land at the Keep.",
+      "resume": "Resume the crossing from the observed tile.",
+      "next": ["reach-mordred"]
+    },
+    {
+      "id": "reach-mordred",
+      "kind": "scene",
+      "entry": "At the Keep.",
+      "effect": "Reach the upper room.",
+      "resume": "Use the observed floor.",
+      "next": ["spare-mordred"]
+    },
+    {
+      "id": "spare-mordred",
+      "kind": "journal",
+      "entry": "Journal 3 in the upper room.",
+      "effect": "Confirm the fight loadout and journal 4.",
+      "resume": "Read the journal and check the dialogue.",
+      "next": []
+    },
+    {
+      "id": "collect-bat-bones",
+      "kind": "scene",
+      "entry": "Journal 4, missing bat bones.",
+      "effect": "One set of bat bones.",
+      "resume": "Check the existing quest items before sourcing any deficit.",
+      "next": ["request-candle"]
+    },
+    {
+      "id": "request-candle",
+      "kind": "scene",
+      "entry": "The candle maker has not been asked for wax.",
+      "effect": "The wax request flag is set.",
+      "resume": "Check the existing quest items before sourcing any deficit.",
+      "next": ["collect-wax"]
+    },
+    {
+      "id": "collect-wax",
+      "kind": "scene",
+      "entry": "Journal 4 with a pending wax request.",
+      "effect": "One bucket of wax.",
+      "resume": "Check the existing quest items before sourcing any deficit.",
+      "next": ["trade-wax"]
+    },
+    {
+      "id": "trade-wax",
+      "kind": "scene",
+      "entry": "Carried wax with a pending request.",
+      "effect": "One unlit black candle and no wax.",
+      "resume": "Check the existing quest items before sourcing any deficit.",
+      "next": ["light-candle"]
+    },
+    {
+      "id": "light-candle",
+      "kind": "scene",
+      "entry": "Journal 4 with an unlit candle.",
+      "effect": "Lit candle and retained tinderbox.",
+      "resume": "Check the existing quest items before sourcing any deficit.",
+      "next": []
+    }
+  ],
+  "priority": {
+    "mace": ["carried","bank","flynn-iron","flynn-steel","flynn-adamant","ardougne","edgeville","barbarian","black-knight","smith-iron","smith-steel","smith-adamant"],
+    "tinderbox": ["bank","arhein","ardougne","khazard","lumbridge","falador","rimmington","varrock","edgeville","alkharid","burthorpe","karamja","chadwell","sigmund","yanille","jiminua","obli","tinderbox-ground"],
+    "bucket": ["bank","catherby","arhein","khazard","lumbridge","lumbridge-ground","alkharid-ground","falador","rimmington","varrock","edgeville","alkharid","burthorpe","karamja","chadwell","sigmund","ardougne-ground","manor-ground","farm-west","farm-east"],
+    "repellent": ["bank","repellent-spawn"],
+    "coins": ["bank","citizens","farmer","warrior","rogue","guard","fremennik","knight","watchman","paladin","gnome","hero","ground-local","ground-varrock-west","ground-varrock-east","ground-brimhaven-1","ground-brimhaven-2","ground-brimhaven-3","ground-brimhaven-4","ground-brimhaven-5"],
+    "bones": ["bank","loose-drop","keep-bats","alternate-bats","small-bats"],
+    "wax": ["bank","hive-2759-3444","hive-2758-3447","hive-2758-3440","hive-2755-3440","hive-2755-3443","hive-2755-3447","hive-2762-3440","hive-2762-3443","hive-2762-3447"]
+  },
+  "itemFallbacks": [
+    {
+      "cohort": "prepare",
+      "family": "mace",
+      "item": "Iron mace",
+      "itemId": 1420,
+      "count": 1,
+      "resolver": "control/tasks/merlin-gear.ts#ensureMerlinGear",
+      "limits": "Require one eligible item in equipment slot 3.",
+      "handoff": "Check the prepared kit and saved inventory and equipment.",
+      "sources": [
+        {"id":"carried","case":"mace-carried","requires":"One eligible carried item","fault":"One deficit with this source available."},
+        {"id":"bank","case":"mace-bank","requires":"Banked item","fault":"Empty equipment and no carried copy."},
+        {"id":"flynn-iron","case":"mace-flynn-iron","requires":"Flynn with stock and enough coins","fault":"Disable sources through bank."},
+        {"id":"ardougne","case":"mace-ardougne","requires":"Free pickup at 2675,3299","fault":"Disable sources through flynn-adamant."},
+        {"id":"edgeville","case":"mace-edgeville","requires":"Free pickup at 3111,3517","fault":"Disable sources through ardougne."},
+        {"id":"barbarian","case":"mace-barbarian","requires":"Barbarian loot branch with 128-way roll 10","fault":"Disable sources through edgeville."},
+        {"id":"smith-iron","case":"mace-smith-iron","requires":"Smithing 17, hammer and iron bar","fault":"Disable sources through black-knight.","inputs":[2347,2351]}
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "family": "mace",
+      "item": "Steel mace",
+      "itemId": 1424,
+      "count": 1,
+      "resolver": "control/tasks/merlin-gear.ts#ensureMerlinGear",
+      "limits": "Require one eligible item in equipment slot 3.",
+      "handoff": "Check the prepared kit and saved inventory and equipment.",
+      "sources": [
+        {"id":"flynn-steel","case":"mace-flynn-steel","requires":"Flynn with steel stock and funds","fault":"Disable sources through flynn-iron."},
+        {"id":"black-knight","case":"mace-black-knight","requires":"Black Knight loot branch with 128-way roll 6","fault":"Disable sources through barbarian."},
+        {"id":"smith-steel","case":"mace-smith-steel","requires":"Smithing 32, hammer and steel bar","fault":"Disable sources through smith-iron.","inputs":[2347,2353]}
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "family": "mace",
+      "item": "Adamant mace",
+      "itemId": 1430,
+      "count": 1,
+      "resolver": "control/tasks/merlin-gear.ts#ensureMerlinGear",
+      "limits": "Require one eligible item in equipment slot 3.",
+      "handoff": "Check the prepared kit and saved inventory and equipment.",
+      "sources": [
+        {"id":"flynn-adamant","case":"mace-flynn-adamant","requires":"Flynn with adamant stock and funds","fault":"Disable sources through flynn-steel."},
+        {"id":"smith-adamant","case":"mace-smith-adamant","requires":"Smithing 72, hammer and adamantite bar","fault":"Disable sources through smith-steel.","inputs":[2347,2361]}
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "family": "tinderbox",
+      "item": "Tinderbox",
+      "itemId": 590,
+      "count": 1,
+      "resolver": "control/tasks/merlin-tools.ts#ensureMerlinTool",
+      "limits": "Require exactly one item.",
+      "handoff": "Check the prepared kit and saved inventory and equipment.",
+      "sources": [
+        {"id":"bank","case":"tinderbox-bank","requires":"Banked tinderbox","fault":"One deficit with this source available."},
+        {"id":"arhein","case":"tinderbox-arhein","requires":"Reachable shop with stock and funds","fault":"Disable sources through bank."},
+        {"id":"ardougne","case":"tinderbox-ardougne","requires":"Reachable shop with stock and funds","fault":"Disable sources through arhein."},
+        {"id":"khazard","case":"tinderbox-khazard","requires":"Reachable shop with stock and funds","fault":"Disable sources through ardougne."},
+        {"id":"lumbridge","case":"tinderbox-lumbridge","requires":"Reachable shop with stock and funds","fault":"Disable sources through khazard."},
+        {"id":"falador","case":"tinderbox-falador","requires":"Accessible falador store with stock and funds","fault":"Disable sources through lumbridge."},
+        {"id":"rimmington","case":"tinderbox-rimmington","requires":"Accessible rimmington store with stock and funds","fault":"Disable sources through falador."},
+        {"id":"varrock","case":"tinderbox-varrock","requires":"Accessible varrock store with stock and funds","fault":"Disable sources through rimmington."},
+        {"id":"edgeville","case":"tinderbox-edgeville","requires":"Accessible edgeville store with stock and funds","fault":"Disable sources through varrock."},
+        {"id":"alkharid","case":"tinderbox-alkharid","requires":"Accessible alkharid store with stock and funds","fault":"Disable sources through edgeville."},
+        {"id":"burthorpe","case":"tinderbox-burthorpe","requires":"Accessible burthorpe store with stock and funds","fault":"Disable sources through alkharid."},
+        {"id":"karamja","case":"tinderbox-karamja","requires":"Accessible karamja store with stock and funds","fault":"Disable sources through burthorpe.","position":[2902,3146]},
+        {"id":"chadwell","case":"tinderbox-chadwell","requires":"Accessible chadwell store with stock and funds","fault":"Disable sources through karamja."},
+        {"id":"sigmund","case":"tinderbox-sigmund","requires":"Accessible sigmund store with stock and funds","fault":"Disable sources through chadwell."},
+        {"id":"yanille","case":"tinderbox-yanille","requires":"Accessible yanille store with stock and funds","fault":"Disable sources through sigmund."},
+        {"id":"jiminua","case":"tinderbox-jiminua","requires":"Accessible jiminua store with stock and funds","fault":"Disable sources through yanille.","position":[2902,3146]},
+        {"id":"obli","case":"tinderbox-obli","requires":"Accessible obli store with stock and funds","fault":"Disable sources through jiminua.","position":[2902,3146]},
+        {"id":"tinderbox-ground","case":"tinderbox-tinderbox-ground","requires":"Reachable upper floor pickup","fault":"Disable sources through obli."}
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "family": "bucket",
+      "item": "Empty bucket",
+      "itemId": 1925,
+      "count": 1,
+      "resolver": "control/tasks/merlin-tools.ts#ensureMerlinTool",
+      "limits": "Require exactly one item.",
+      "handoff": "Check the prepared kit and saved inventory and equipment.",
+      "sources": [
+        {"id":"bank","case":"bucket-bank","requires":"Banked empty bucket","fault":"One deficit with this source available."},
+        {"id":"catherby","case":"bucket-catherby","requires":"Free Catherby spawn","fault":"Disable sources through bank."},
+        {"id":"arhein","case":"bucket-arhein","requires":"Reachable shop with stock and funds","fault":"Disable sources through catherby."},
+        {"id":"khazard","case":"bucket-khazard","requires":"Reachable shop with stock and funds","fault":"Disable sources through arhein."},
+        {"id":"lumbridge","case":"bucket-lumbridge","requires":"Reachable shop with stock and funds","fault":"Disable sources through khazard."},
+        {"id":"lumbridge-ground","case":"bucket-lumbridge-ground","requires":"Free Lumbridge spawn","fault":"Disable sources through lumbridge."},
+        {"id":"alkharid-ground","case":"bucket-alkharid-ground","requires":"Free Al Kharid spawn","fault":"Disable sources through lumbridge-ground."},
+        {"id":"falador","case":"bucket-falador","requires":"Accessible falador store with stock and funds","fault":"Disable sources through alkharid-ground."},
+        {"id":"rimmington","case":"bucket-rimmington","requires":"Accessible rimmington store with stock and funds","fault":"Disable sources through falador."},
+        {"id":"varrock","case":"bucket-varrock","requires":"Accessible varrock store with stock and funds","fault":"Disable sources through rimmington."},
+        {"id":"edgeville","case":"bucket-edgeville","requires":"Accessible edgeville store with stock and funds","fault":"Disable sources through varrock."},
+        {"id":"alkharid","case":"bucket-alkharid","requires":"Accessible alkharid store with stock and funds","fault":"Disable sources through edgeville."},
+        {"id":"burthorpe","case":"bucket-burthorpe","requires":"Accessible burthorpe store with stock and funds","fault":"Disable sources through alkharid."},
+        {"id":"karamja","case":"bucket-karamja","requires":"Accessible karamja store with stock and funds","fault":"Disable sources through burthorpe.","position":[2902,3146]},
+        {"id":"chadwell","case":"bucket-chadwell","requires":"Accessible chadwell store with stock and funds","fault":"Disable sources through karamja."},
+        {"id":"sigmund","case":"bucket-sigmund","requires":"Accessible sigmund store with stock and funds","fault":"Disable sources through chadwell."},
+        {"id":"ardougne-ground","case":"bucket-ardougne-ground","requires":"Reachable unclaimed bucket spawn","fault":"Disable sources through sigmund."},
+        {"id":"manor-ground","case":"bucket-manor-ground","requires":"Reachable unclaimed bucket spawn","fault":"Disable sources through ardougne-ground."},
+        {"id":"farm-west","case":"bucket-farm-west","requires":"Reachable unclaimed bucket spawn","fault":"Disable sources through manor-ground."},
+        {"id":"farm-east","case":"bucket-farm-east","requires":"Reachable unclaimed bucket spawn","fault":"Disable sources through farm-west."}
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "family": "repellent",
+      "item": "Insect repellent",
+      "itemId": 28,
+      "count": 1,
+      "resolver": "control/tasks/merlin-tools.ts#ensureMerlinTool",
+      "limits": "Require exactly one item.",
+      "handoff": "Check the prepared kit and saved inventory and equipment.",
+      "sources": [
+        {"id":"bank","case":"repellent-bank","requires":"Banked repellent","fault":"One deficit with this source available."},
+        {"id":"repellent-spawn","case":"repellent-repellent-spawn","requires":"Free pickup at 2807,3450","fault":"Disable sources through bank."}
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "family": "coins",
+      "item": "Coins",
+      "itemId": 995,
+      "count": 1,
+      "resolver": "control/tasks/quests/quest-coins.ts#ensureQuestCoins",
+      "limits": "One coin short of the 15-coin Baker reserve. A pickup or pickpocket may yield more.",
+      "handoff": "Observe payment, loaf and prepared kit.",
+      "sources": [
+        {"id":"bank","case":"coins-bank","requires":"At least one banked coin","fault":"One deficit with this source available.","position":[2809,3441]},
+        {"id":"citizens","case":"coins-citizens","requires":"Thieving 1","fault":"Disable sources through bank.","position":[2803,3431]},
+        {"id":"farmer","case":"coins-farmer","requires":"Thieving 10","fault":"Disable sources through citizens.","position":[2652,3351]},
+        {"id":"warrior","case":"coins-warrior","requires":"Thieving 25","fault":"Disable sources through farmer.","position":[2632,3299]},
+        {"id":"rogue","case":"coins-rogue","requires":"Local Rogue and Thieving 32","fault":"Disable sources through warrior.","position":[3079,3909]},
+        {"id":"guard","case":"coins-guard","requires":"Thieving 40","fault":"Disable sources through rogue.","position":[2661,3309]},
+        {"id":"fremennik","case":"coins-fremennik","requires":"Thieving 45 and The Fremennik Trials complete","fault":"Disable sources through guard.","position":[2642,3677]},
+        {"id":"knight","case":"coins-knight","requires":"Thieving 55","fault":"Disable sources through fremennik.","position":[2652,3318]},
+        {"id":"watchman","case":"coins-watchman","requires":"Local Watchman and Thieving 65","fault":"Disable sources through knight.","position":[2544,3112,1]},
+        {"id":"paladin","case":"coins-paladin","requires":"Thieving 70","fault":"Disable sources through watchman.","position":[2657,3307]},
+        {"id":"gnome","case":"coins-gnome","requires":"Thieving 75","fault":"Disable sources through paladin.","position":[2480,3408]},
+        {"id":"hero","case":"coins-hero","requires":"Thieving 80","fault":"Disable sources through gnome.","position":[2647,3306]},
+        {"id":"ground-local","case":"coins-ground-local","requires":"Visible coins","fault":"Disable sources through hero.","position":[3228,3504]},
+        {"id":"ground-varrock-west","case":"coins-ground-varrock-west","requires":"Unclaimed stack","fault":"Disable sources through ground-local.","position":[3228,3504]},
+        {"id":"ground-varrock-east","case":"coins-ground-varrock-east","requires":"Unclaimed stack","fault":"Disable sources through ground-varrock-west.","position":[3232,3500]},
+        {"id":"ground-brimhaven-1","case":"coins-ground-brimhaven-1","requires":"Already on Karamja with an unclaimed stack","fault":"Disable sources through ground-varrock-east.","position":[2765,3198]},
+        {"id":"ground-brimhaven-2","case":"coins-ground-brimhaven-2","requires":"Already on Karamja with an unclaimed stack","fault":"Disable sources through ground-brimhaven-1.","position":[2767,3197]},
+        {"id":"ground-brimhaven-3","case":"coins-ground-brimhaven-3","requires":"Already on Karamja with an unclaimed stack","fault":"Disable sources through ground-brimhaven-2.","position":[2767,3199]},
+        {"id":"ground-brimhaven-4","case":"coins-ground-brimhaven-4","requires":"Already on Karamja with an unclaimed stack","fault":"Disable sources through ground-brimhaven-3.","position":[2768,3198]},
+        {"id":"ground-brimhaven-5","case":"coins-ground-brimhaven-5","requires":"Already on Karamja with an unclaimed stack","fault":"Disable sources through ground-brimhaven-4.","position":[2772,3197]}
+      ]
+    },
+    {
+      "cohort": "collect-bat-bones",
+      "family": "bones",
+      "item": "Bat bones",
+      "itemId": 530,
+      "count": 1,
+      "resolver": "control/tasks/merlin-bones.ts#ensureBatBones",
+      "limits": "Require exactly one item.",
+      "handoff": "Continue to request-candle and recheck the saved request.",
+      "sources": [
+        {"id":"bank","case":"bones-bank","requires":"Banked bat bones","fault":"One deficit with this source available."},
+        {"id":"loose-drop","case":"bones-loose-drop","requires":"Another account drops bones at 2809,3441","fault":"Disable sources through bank."},
+        {"id":"keep-bats","case":"bones-keep-bats","requires":"Eligible Giant bat near the Keep","fault":"Disable sources through loose-drop.","position":[2752,3410]},
+        {"id":"alternate-bats","case":"bones-alternate-bats","requires":"Eligible Giant bat at the alternate cluster","fault":"Disable sources through keep-bats.","position":[2578,3476]},
+        {"id":"small-bats","case":"bones-small-bats","requires":"Eligible small bat","fault":"Disable sources through alternate-bats.","position":[3343,3484]}
+      ]
+    },
+    {
+      "cohort": "collect-wax",
+      "family": "wax",
+      "item": "Bucket of wax",
+      "itemId": 30,
+      "count": 1,
+      "resolver": "control/tasks/merlin-tools.ts#ensureMerlinTool",
+      "limits": "Require exactly one item.",
+      "handoff": "Continue to trade-wax and recheck the saved candle.",
+      "sources": [
+        {"id":"bank","case":"wax-bank","requires":"Banked wax","fault":"One deficit with this source available."},
+        {"id":"hive-2759-3444","case":"wax-hive-2759-3444","requires":"Empty bucket, insect repellent and reachable hive","fault":"Disable sources through bank.","position":[2757,3444]},
+        {"id":"hive-2758-3447","case":"wax-hive-2758-3447","requires":"Empty bucket, insect repellent and reachable hive","fault":"Disable sources through hive-2759-3444.","position":[2757,3444]},
+        {"id":"hive-2758-3440","case":"wax-hive-2758-3440","requires":"Empty bucket, insect repellent and reachable hive","fault":"Disable sources through hive-2758-3447.","position":[2757,3444]},
+        {"id":"hive-2755-3440","case":"wax-hive-2755-3440","requires":"Empty bucket, insect repellent and reachable hive","fault":"Disable sources through hive-2758-3440.","position":[2757,3444]},
+        {"id":"hive-2755-3443","case":"wax-hive-2755-3443","requires":"Empty bucket, insect repellent and reachable hive","fault":"Disable sources through hive-2755-3440.","position":[2757,3444]},
+        {"id":"hive-2755-3447","case":"wax-hive-2755-3447","requires":"Empty bucket, insect repellent and reachable hive","fault":"Disable sources through hive-2755-3443.","position":[2757,3444]},
+        {"id":"hive-2762-3440","case":"wax-hive-2762-3440","requires":"Empty bucket, insect repellent and reachable hive","fault":"Disable sources through hive-2755-3447.","position":[2757,3444]},
+        {"id":"hive-2762-3443","case":"wax-hive-2762-3443","requires":"Empty bucket, insect repellent and reachable hive","fault":"Disable sources through hive-2762-3440.","position":[2757,3444]},
+        {"id":"hive-2762-3447","case":"wax-hive-2762-3447","requires":"Empty bucket, insect repellent and reachable hive","fault":"Disable sources through hive-2762-3443.","position":[2757,3444]}
+      ]
+    }
+  ]
+}

@@ -156,6 +156,14 @@ for (const { id, smithing, bar, ore, coal } of variants) {
     });
 }
 
+test('Wait for the three-tick anvil delay before handing the item to the gear resolver', async () => {
+    const f = fixture([2347, 2353]);
+    const start = f.ctx.sdk.getState()!.tick;
+    await f.run(1424);
+    expect(f.ctx.sdk.getState()!.tick - start).toBe(3);
+    expect(f.inventory).toEqual([2347, 1424]);
+});
+
 test('Replace an impure iron smelt from the bank and switch an unavailable furnace', async () => {
     const f = fixture([2347, 440, 453, 453], [440, 440]);
     f.config.failOnce = true;

@@ -131,6 +131,9 @@ export async function ensureSmithMace(ctx: QuestContext, id: number, options: Sm
             if (!met(hammer) || !met(bar) || met(id)) return;
             const result = await bot.smithAtAnvil(name, { barPattern: itemNamed(barName) });
             if (!met(id)) throw new Error('No ' + name + ' after smithing: ' + result.message);
+            // smithing_anvil publishes the product before its three-tick player delay ends.
+            await sdk.waitForTicks(3);
+            if (!met(id)) throw new Error(name + ' lost before the anvil handoff.');
         } }]],
         [bar, [banked('smith-bar-bank', bar, barName), ...furnaces.map(furnace => ({
             id: furnace.id, requires: [oreId, coal], work: () => smelt(furnace),

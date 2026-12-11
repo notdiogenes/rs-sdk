@@ -41,6 +41,7 @@ def stage(project):
     files = set(spec["checksumFiles"])
     files.update(load(HERE / "bread-cases.json")["checksumFiles"])
     files.update(load(HERE / "food-cases.json")["checksumFiles"])
+    files.update(load(HERE / "supply-cases.json")["checksumFiles"])
     files.update(("control/tasks/food.ts", "control/tasks/food-cooking.ts", "control/tasks/food-cake.ts",
                   "control/tasks/food-shop.ts", "control/tasks/quests/artisan-training.ts",
                   "sdk/execution-context.ts", "sdk/audit-trace.ts", "sdk/action-quantity.ts"))
