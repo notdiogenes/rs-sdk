@@ -2,7 +2,7 @@
 
 ## Agent handoff — start here
 
-Use the [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for the next assignment. Resume [codex/heroes-quest](https://github.com/notdiogenes/rs-sdk/tree/codex/heroes-quest) from the [main baseline](https://github.com/notdiogenes/rs-sdk/commit/3e71c9c502148211f63162df9d198a967b346b02). The [entry point](../../../tasks/quests/heroes-quest.ts) only reads admission requirements. The [adapter](adapter.py) refuses any other checkpoint. Keep Fleet Desk unregistered until a runnable quest is available. Follow the [handoff rules](../../../../docs/agents/script-project.md) and [quest gates](../../../../docs/agents/quest-development.md).
+Use [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for the next assignment. Resume [codex/heroes-quest](https://github.com/notdiogenes/rs-sdk/tree/codex/heroes-quest) from the [main baseline](https://github.com/notdiogenes/rs-sdk/commit/3e71c9c502148211f63162df9d198a967b346b02). The [entry point](../../../tasks/quests/heroes-quest.ts) checks admission, applies to Achietties and verifies the three objectives. The [adapter](adapter.py) supports preflight, acceptance and their adjacent pair. Keep Fleet Desk unregistered until a runnable quest is available. Follow the [handoff rules](../../../../docs/agents/script-project.md) and [quest gates](../../../../docs/agents/quest-development.md).
 
 ## Local results
 

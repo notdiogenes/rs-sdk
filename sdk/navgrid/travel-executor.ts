@@ -277,7 +277,10 @@ class ToolkitRouteExecution {
         this.report?.(`Using ${label} from ${place(from)}.`);
         const dispatch = this.transportDispatch(portal, from);
         const action = portal.action;
-        const radius = portal.trust === 'estimate' && distance(from, portal.dest) > 2 ? 2 : 0;
+        // gnome_glider.rs2 uses map_findsquare($dest, 0, 1, ...). Off-centre arrivals
+        // still replan the next leg from the observed tile in execute().
+        const glider = action?.kind === 'npc' && action.then === 'land' && action.npc === 170 && action.ifModal === 802;
+        const radius = glider ? 1 : portal.trust === 'estimate' && distance(from, portal.dest) > 2 ? 2 : 0;
         const landed = (s: BotWorldState) => this.landed(s, from, portal.dest, radius);
         const unconfirmed = () => fail(`Could not confirm ${label} landed at ${place(portal.dest)}.`);
         const messages = (s: BotWorldState, fragments: readonly string[]) => s.gameMessages.some(message =>

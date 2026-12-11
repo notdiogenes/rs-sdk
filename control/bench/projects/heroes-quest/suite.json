@@ -12,7 +12,8 @@
     "control/tasks/quests/shared.ts",
     "control/dashboard-task-activity.ts",
     "sdk/actions.ts",
-    "sdk/travel-route.ts"
+    "sdk/travel-route.ts",
+    "sdk/navgrid/travel-executor.ts"
   ],
   "adapterFiles": [
     "heroes_seeds.py",

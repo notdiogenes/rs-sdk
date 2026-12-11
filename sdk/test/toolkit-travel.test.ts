@@ -378,6 +378,39 @@ test('a spellbook teleport confirms a scattered landing and returns its position
 });
 
 test.each([
+    [2465, 3501, 3, 'exact'],
+    [2464, 3501, 3, 'replan_landing'],
+    [2466, 3502, 3, 'replan_landing'],
+    [2463, 3501, 3, 'unconfirmed_transition'],
+    [2464, 3501, 2, 'unconfirmed_transition'],
+] as const)('Gnome glider arrival at (%i, %i) on floor %i gives %s', async (x, z, level, expected) => {
+    const portal = allTransports().find(t => t.id === 'glider-karhewo-taquirpriw')!;
+    const { sdk, state, move, walk } = travelFixture(portal);
+    state.questJournal = { 7361: 'complete' };
+    state.nearbyNpcs = [{ id: 170, index: 260,
+        optionsWithIndex: [{ opIndex: 1, text: 'Talk-to' }] } as BotWorldState['nearbyNpcs'][number]];
+    const clicks: number[] = [];
+    Object.assign(sdk, {
+        async sendInteractNpc() {
+            Object.assign(state.interface, { isOpen: true, interfaceId: 802 });
+            return { success: true };
+        },
+        async sendClickComponent(id: number) {
+            clicks.push(id);
+            state.interface.isOpen = false;
+            move({ x, z, level });
+            return { success: true };
+        },
+    });
+    const result = await executeToolkitRoute(sdk, state.player!, [{ waypoints: [portal], portal }], portal.dest, 0, walk);
+    expect(clicks).toEqual([825]);
+    expect(result.success).toBe(expected !== 'unconfirmed_transition');
+    if (expected === 'exact') expect(result.reason).toBeUndefined();
+    else expect(result.reason).toBe(expected);
+    expect(state.player).toMatchObject({ worldX: x, worldZ: z, level });
+});
+
+test.each([
     ['ship-brimhaven-ardougne', 380, 'Can I journey on this ship?'],
     ['cart-brimhaven-shilo', 510, "Yes please, I'd like to go to Shilo Village."],
 ] as const)('%s waits for the next dialogue page after dispatching Continue', async (id, npc, choice) => {

@@ -1,0 +1,430 @@
+import { expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { ensureUsablePickaxe, type PickaxeOptions } from './mining-pickaxes';
+import type { QuestContext } from './quests/shared';
+import { TaskUpdateAccepted } from './update-checkpoint';
+
+const ids = [1265, 1267, 1269, 1273, 1271, 1275] as const;
+type Tool = typeof ids[number];
+type Fallback = { cohort: string; itemId: number; sources: { id: string }[] };
+const manifest = JSON.parse(readFileSync(new URL('../bench/projects/heroes-quest/suite.json', import.meta.url), 'utf8'));
+const rows = (manifest.itemFallbacks as Fallback[]).filter(r => r.cohort === 'ice-kit' && r.itemId >= 466 &&
+    (r.itemId <= 490 || ids.some(id => id === r.itemId)));
+const item = (id: number, slot: number, count = 1) => ({ id, slot, count, name: id === 995 ? 'Coins' : 'Item ' + id,
+    optionsWithIndex: [{ opIndex: 1, text: 'Open' }] });
+const ok = { success: true, message: 'ok' };
+const disabled = (id: Tool, ...only: string[]) => new Map(rows.find(r => r.itemId === id)!.sources
+    .filter(s => !only.includes(s.id)).map(s => ['i' + id + '-' + s.id, 'Isolated source']));
+const options = (itemId: Tool, ...only: string[]): PickaxeOptions => ({
+    itemId, bank: [3092, 3243], unavailable: disabled(itemId, ...only),
+});
+
+function fixture() {
+    const kit: number[] = [], worn: number[] = [], travel: string[] = [], shops: string[] = [], traded: number[] = [];
+    const stock = new Map<number, number>();
+    const drops: { id: number; x: number; z: number; reachable?: boolean }[] = [];
+    const targets: { id: number; index: number; hp: number; x: number; z: number }[] = [];
+    const npcs = [{ id: 594, reachable: true, distance: 1 }, { id: 597, reachable: true, distance: 1 }];
+    const locs: { id: number }[] = [];
+    const rows: { id: number; count: number; buyPrice: number }[] = [];
+    const player = { worldX: 2900, worldZ: 3500, level: 0, combatLevel: 80, hp: 60, maxHp: 60, lifeId: 1,
+        combat: { inCombat: false }, isDead: false };
+    const data = { tick: 5, mining: 55, coins: 0, age: 0, bank: false, open: false, failTrade: false,
+        failPickup: false, wrongPayment: false, missingAfterPayment: false, failShop: false, wrongPlane: false, modalInterface: -1,
+        waits: 0, reward: 0, attacks: 0, next: () => {}, onTravel: () => {}, onWait: () => {}, onPickup: () => {} };
+    const inventory = () => [...kit.map((id, i) => item(id, i)), ...(data.coins ? [item(995, kit.length, data.coins)] : [])];
+    const state = () => ({ inGame: true, player: { ...player }, tick: data.tick, inventory: inventory(),
+        equipment: worn.map(id => item(id, 3)), skills: [{ name: 'Mining', level: data.mining, baseLevel: 55 }],
+        questJournal: { 7352: 'complete', 7376: 'complete', 7379: 'complete' }, nearbyNpcs: [...npcs, ...targets], combatEvents: [], nearbyLocs: locs,
+        dialog: { isOpen: false }, gameMessages: [], modalInterface: data.modalInterface, shop: { isOpen: data.open, shopItems: rows } });
+    function move(x: number, z: number, level = 0) {
+        travel.push([x, z, level].join(','));
+        Object.assign(player, { worldX: x, worldZ: z, level: data.wrongPlane ? 0 : level });
+        data.onTravel();
+        return ok;
+    }
+    const ctx = {
+        sdk: {
+            getState: state, getStateAge: () => data.age, getInventory: inventory, isBankOpen: () => data.bank,
+            getBankItems: () => [...stock].map(([id, count]) => ({ id, count, name: 'Stock' })),
+            scanGroundItems: async () => drops, getDialog: () => state().dialog,
+            getSkill: () => ({ baseLevel: 65 }), countInventoryItems: () => 6,
+            waitForTicks: async (n: number) => {
+                data.tick += n;
+                if (data.tick > 2000) throw new Error('Unexpected fixture loop');
+                data.next();
+                if (n === 10) {
+                    if (++data.waits > 2) throw new Error('Unexpected repeat of exhausted choices');
+                    data.onWait();
+                }
+                return state();
+            },
+            sendUseItemOnItem: async (a: number, b: number) => {
+                const head = kit[b]!;
+                if (kit[a] !== 466 || head < 480 || head > 490) throw new Error('Wrong pickaxe components');
+                kit.splice(Math.max(a, b), 1);
+                kit.splice(Math.min(a, b), 1);
+                kit.push(ids[(head - 480) / 2]!);
+                return ok;
+            },
+            sendUseItem: async (slot: number) => {
+                kit.splice(slot, 1);
+                if (data.reward) kit.push(data.reward);
+                data.modalInterface = 6960;
+                return ok;
+            },
+        },
+        bot: {
+            travelTo: async ({ x, z, level }: { x: number; z: number; level: number }) => move(x, z, level),
+            attack: async (npc: typeof targets[number]) => {
+                data.attacks++;
+                npc.hp = 0;
+                if (data.reward) drops.push({ id: data.reward, x: npc.x, z: npc.z });
+                return ok;
+            },
+            openBank: async () => { data.bank = true; return ok; },
+            closeBank: async () => { data.bank = false; return ok; },
+            withdrawItem: async ({ id }: { id: number }, amount: number) => {
+                if (amount !== 1 || !stock.get(id)) throw new Error('Unexpected withdrawal');
+                kit.push(id); stock.set(id, stock.get(id)! - amount);
+                return ok;
+            },
+            depositItem: async ({ slot }: { slot: number }) => {
+                kit.splice(slot, 1);
+                return ok;
+            },
+            unequipItem: async ({ id }: { id: number }) => { worn.splice(worn.indexOf(id), 1); kit.push(id); return ok; },
+            useItemOnNpc: async ({ id, slot }: { id: number; slot: number }, npc: { id: number }) => {
+                if (npc.id !== 594) throw new Error('Wrong repair NPC');
+                const index = (id - 468) / 2;
+                data.coins -= [0, 0, 17, 43, 107, 1100][index]! + Number(data.wrongPayment);
+                kit.splice(slot, 1, ids[index]!);
+                return ok;
+            },
+            openShop: async (npc: RegExp) => {
+                shops.push(npc.source);
+                data.open = !data.failShop;
+                return ok;
+            },
+            closeShop: async () => { data.open = false; return ok; },
+            buyFromShop: async ({ id, buyPrice }: { id: number; buyPrice: number }, quantity: number) => {
+                if (!data.open || quantity !== 1 || data.coins < buyPrice) throw new Error('Invalid purchase');
+                traded.push(id);
+                if (!data.failTrade) {
+                    if (!data.missingAfterPayment) kit.push(id);
+                    data.coins -= buyPrice + Number(data.wrongPayment);
+                }
+                return ok;
+            },
+            pickupItem: async ({ id }: { id: number }) => {
+                data.onPickup();
+                if (!data.failPickup) kit.push(id);
+                return ok;
+            },
+            closeInterface: async () => { data.modalInterface = -1; return ok; },
+            interactLoc: async ({ id }: { id: number }) => { if (id === 4464) kit.push(1265); return ok; },
+        },
+    } as unknown as QuestContext;
+    return { ctx, data, player, targets, kit, worn, stock, drops, rows, locs, npcs, travel, shops, traded };
+}
+
+const shops: Record<string, [string, string]> = {
+    bob: ['Bob', '3231,3203,0'], arhein: ['Arhein', '2803,3430,0'], drogo: ['Drogo dwarf', '3036,9846,0'],
+    aemad: ['Aemad', '2613,3294,0'], kortan: ['Kortan', '2615,3292,0'], khazard: ['Shop keeper', '2641,3171,0'],
+    bolkoy: ['Bolkoy', '2527,3161,1'], chadwell: ['Chadwell', '2464,3287,0'], jiminua: ['Jiminua', '2767,3122,0'],
+    obli: ['Obli', '2824,2959,0'], taxfree: ['Noterazzo', '3025,3701,0'], nurmof: ['Nurmof', '2998,9844,0'],
+};
+
+for (const row of rows) for (const { id: source } of row.sources) {
+    const id = row.itemId;
+    const isTool = ids.some(tool => tool === id);
+    const broken = id >= 468 && id <= 478;
+    const tier = isTool ? ids.indexOf(id as Tool) : id === 466 ? 0 : (id - (broken ? 468 : 480)) / 2;
+    const tool = ids[tier]!;
+    const expected = isTool ? source : broken ? 'repair' : 'reattach';
+    test('pickaxe supply i' + id + '-' + source + ' reaches an exact usable tool', async () => {
+        const f = fixture();
+        const opts = options(tool, expected, ...(isTool ? [] : ['bank']));
+        f.data.coins = 1200;
+        const start = (x: number, z: number) => Object.assign(f.player, { worldX: x, worldZ: z });
+        if (!isTool && !broken) f.kit.push(id === 466 ? 480 : 466);
+        if (source === 'pack') f.kit.push(id);
+        else if (source === 'worn') f.worn.push(id);
+        else if (source === 'bank') f.stock.set(id, 1);
+        else if (source === 'reattach') f.kit.push(466, 480 + tier * 2);
+        else if (source === 'repair') f.kit.push(468 + tier * 2);
+        else if (source === 'lost-head') f.drops.push({ id, x: 2901, z: 3500 });
+        else if (source.startsWith('spawn-')) {
+            const [, x, z] = source.split('-').map(Number);
+            if (z! < 4608 && z! > 4400) start(2770, 4591);
+            f.drops.push({ id, x: x!, z: z! });
+        } else if (shops[source]) {
+            if (['jiminua', 'obli'].includes(source)) start(2824, 2959);
+            if (source === 'taxfree') start(3025, 3701);
+            f.rows.push({ id, buyPrice: 11, count: 1 });
+        } else if (['dwarf', 'rock-crab', 'possessed'].includes(source)) {
+            if (source === 'possessed') start(2770, 4591);
+            f.data.reward = id;
+            f.targets.push({ id: source === 'dwarf' ? 118 : source === 'rock-crab' ? 1267 : 1536,
+                index: 933, hp: 50, x: 8, z: 10 });
+        } else if (source === 'castle-wars') {
+            start(2373, 3129);
+            f.locs.push({ id: 4464 });
+            f.data.next = () => { if (f.kit.includes(tool)) start(2441, 3090); };
+        } else if (source === 'trail-reward') {
+            opts.trailCasketId = id === 1269 ? 2714 : id === 1271 ? 2802 : 2724;
+            f.kit.push(opts.trailCasketId);
+            f.data.reward = id;
+        } else throw new Error('Missing test for ' + source);
+        const result = await ensureUsablePickaxe(f.ctx, opts);
+        expect(result.itemId).toBe(tool);
+        expect(result.source).toBe(expected);
+        expect(result.tick).toBe(f.data.tick);
+        expect([...f.kit, ...f.worn]).toEqual([tool]);
+        if (shops[source]) {
+            expect(f.travel).toEqual([shops[source]![1]]);
+            expect(f.shops).toEqual(['^' + shops[source]![0] + '$']);
+            expect(f.data.coins).toBe(1189);
+            expect(f.data.open).toBe(false);
+        }
+        if (source.startsWith('spawn-')) {
+            const [, x, z] = source.split('-');
+            expect(f.travel).toEqual([[x, z, x === '3229' ? 2 : 0].join(',')]);
+        }
+        if (f.targets.length) expect(f.data.attacks).toBe(1);
+        if (source === 'trail-reward') expect(f.data.modalInterface).toBe(-1);
+        if (source === 'bank') expect(f.data.bank).toBe(false);
+        if (isTool && (source === 'pack' || source === 'worn')) expect(f.travel).toHaveLength(0);
+    });
+}
+
+test('all six alternatives share a single bank probe and only withdraw a currently usable tool', async () => {
+    const f = fixture();
+    f.stock.set(1265, 4);
+    f.stock.set(1269, 3);
+    f.stock.set(1275, 1);
+    f.data.mining = 6;
+    const result = await ensureUsablePickaxe(f.ctx, { bank: [3092, 3243] });
+    expect([result.source, result.itemId]).toEqual(['bank', 1269]);
+    expect(f.travel).toHaveLength(1);
+    expect(f.kit).toEqual([1269]);
+    expect([...f.stock.values()]).toEqual([4, 2, 1]);
+    expect(f.shops).toHaveLength(0);
+});
+
+test('current Mining eligibility is checked even for a carried tool', async () => {
+    const f = fixture();
+    f.data.mining = 30;
+    f.kit.push(1275);
+    await expect(ensureUsablePickaxe(f.ctx, { itemId: 1275 })).rejects.toThrow(/Mining level/);
+    f.kit.push(1273);
+    expect((await ensureUsablePickaxe(f.ctx)).itemId).toBe(1273);
+    expect(f.travel).toHaveLength(0);
+});
+
+test('a missing source, failed pickup and near miss switch to the next exact tile without a duplicate purchase', async () => {
+    const f = fixture();
+    f.drops.push({ id: 1265, x: 2963, z: 3217 }, { id: 1266, x: 2963, z: 3216 },
+        { id: 1265, x: 3081, z: 3429 }, { id: 1265, x: 3009, z: 3342 });
+    let tries = 0;
+    f.data.onPickup = () => { f.data.failPickup = ++tries === 1; };
+    const r = await ensureUsablePickaxe(f.ctx, { bank: [3092, 3243] });
+    expect(r.source).toBe('spawn-3009-3342');
+    expect(f.travel).toEqual(['3092,3243,0', '2963,3216,0', '3081,3429,0', '3009,3342,0']);
+    expect(tries).toBe(2);
+    expect(f.kit).toEqual([1265]);
+    expect(f.shops).toHaveLength(0);
+});
+
+test('the wrong plane cannot satisfy a spawn and temporary contention is retried on fresh state', async () => {
+    const f = fixture();
+    f.data.wrongPlane = true;
+    f.drops.push({ id: 1265, x: 3229, z: 3215 });
+    f.data.onWait = () => { f.data.wrongPlane = false; };
+    expect((await ensureUsablePickaxe(f.ctx, options(1265, 'spawn-3229-3215'))).source).toBe('spawn-3229-3215');
+    expect(f.data.waits).toBe(1);
+    expect(f.kit).toEqual([1265]);
+});
+
+test('banking clutter in a full pack preserves reserved items and takes one tool', async () => {
+    const f = fixture();
+    f.kit.push(...Array<number>(27).fill(51), 1583);
+    f.stock.set(1265, 1);
+    await ensureUsablePickaxe(f.ctx, { bank: [3092, 3243], keep: /^Item 1583$/i });
+    expect(f.kit).toHaveLength(28);
+    expect(f.kit.slice(-2)).toEqual([1583, 1265]);
+    expect(f.data.bank).toBe(false);
+});
+
+test('repair uses the correct broken ID among equal names and pays only the observed shortfall', async () => {
+    const f = fixture();
+    f.kit.push(468, 478);
+    f.data.coins = 1080;
+    const targets: number[] = [];
+    const opts = options(1275, 'repair');
+    opts.fund = async total => { targets.push(total); f.data.coins = total; };
+    expect((await ensureUsablePickaxe(f.ctx, opts)).source).toBe('repair');
+    expect(targets).toEqual([1100]);
+    expect(f.kit).toEqual([468, 1275]);
+    expect(f.data.coins).toBe(0);
+});
+
+test('a missing component does not consume an incompatible head', async () => {
+    const f = fixture();
+    f.kit.push(466, 486);
+    f.drops.push({ id: 1265, x: 2963, z: 3216 });
+    const result = await ensureUsablePickaxe(f.ctx, options(1265, 'reattach', 'spawn-2963-3216'));
+    expect(result.source).toBe('spawn-2963-3216');
+    expect(f.kit).toEqual([466, 486, 1265]);
+});
+
+test('a shop with no row and then zero stock earns no coins until the live quote appears', async () => {
+    const f = fixture();
+    const opts = options(1265, 'bob');
+    const targets: number[] = [];
+    opts.fund = async total => {
+        expect(f.data.open).toBe(false);
+        targets.push(total);
+        f.data.coins = total;
+        if (targets.length === 1) f.rows[0]!.buyPrice = 15;
+    };
+    f.data.onWait = () => { f.rows[0] = { id: 1265, count: f.data.waits - 1, buyPrice: 3 }; };
+    const result = await ensureUsablePickaxe(f.ctx, opts);
+    expect(result.source).toBe('bob');
+    expect(f.data.waits).toBe(2);
+    expect(targets).toEqual([12, 15]);
+    expect(f.traded).toEqual([1265]);
+    expect(f.data.coins).toBe(0);
+});
+
+test('a second Khazard merchant can serve the same shop when the first is absent', async () => {
+    const f = fixture();
+    f.rows.push({ id: 1265, count: 1, buyPrice: 1 });
+    f.data.coins = 1;
+    f.data.onTravel = () => { f.data.failShop = f.travel.length === 1; };
+    expect((await ensureUsablePickaxe(f.ctx, options(1265, 'khazard'))).source).toBe('khazard');
+    expect(f.travel).toEqual(['2641,3171,0', '2655,3152,0']);
+    expect(f.traded).toEqual([1265]);
+});
+
+test('a failed funding attempt is followed by a cheaper source, with no open interface', async () => {
+    const f = fixture();
+    f.data.coins = 1;
+    const opts = options(1265, 'bob', 'arhein');
+    opts.fund = async () => { throw new Error('Coin route unavailable'); };
+    f.data.onTravel = () => { f.rows[0] = { id: 1265, count: 1, buyPrice: f.travel.length === 1 ? 3 : 1 }; };
+    expect((await ensureUsablePickaxe(f.ctx, opts)).source).toBe('arhein');
+    expect(f.data.open).toBe(false);
+    expect(f.traded).toEqual([1265]);
+});
+
+test('inconsistent payment cannot silently certify a tool or trigger a second charge', async () => {
+    const f = fixture();
+    f.data.coins = 50;
+    f.data.wrongPayment = true;
+    f.rows.push({ id: 1265, count: 1, buyPrice: 3 });
+    await expect(ensureUsablePickaxe(f.ctx, options(1265, 'bob', 'arhein'))).rejects.toThrow(/payment/);
+    expect(f.traded).toEqual([1265]);
+    expect(f.data.open).toBe(false);
+    const g = fixture();
+    g.data.coins = 50;
+    g.data.wrongPayment = true;
+    g.kit.push(472);
+    await expect(ensureUsablePickaxe(g.ctx, options(1269, 'repair'))).rejects.toThrow(/payment/);
+});
+
+test('a no-effect purchase with a late delivery is reconciled before switching vendors', async () => {
+    const f = fixture();
+    f.data.coins = 3;
+    f.data.failTrade = true;
+    f.rows.push({ id: 1265, count: 1, buyPrice: 3 });
+    f.data.next = () => { if (!f.kit.length) { f.data.coins -= 3; f.kit.push(1265); } };
+    expect((await ensureUsablePickaxe(f.ctx, options(1265, 'bob', 'arhein'))).source).toBe('bob');
+    expect(f.traded).toEqual([1265]);
+    expect(f.data.coins).toBe(0);
+});
+
+test('revalidate an existing tool on every request, including a later complete loss', async () => {
+    const f = fixture();
+    f.kit.push(1265);
+    expect((await ensureUsablePickaxe(f.ctx)).source).toBe('pack');
+    f.kit.splice(0, 1);
+    f.drops.push({ id: 1265, x: 2963, z: 3216 });
+    expect((await ensureUsablePickaxe(f.ctx, options(1265, 'spawn-2963-3216'))).source).toBe('spawn-2963-3216');
+});
+
+test('never continue stale or dead work, including a fresh life between acquisition and confirmation', async () => {
+    for (const invalidate of [(f: ReturnType<typeof fixture>) => { f.data.age = 11_000; },
+        (f: ReturnType<typeof fixture>) => { f.player.isDead = true; },
+        (f: ReturnType<typeof fixture>) => { f.player.lifeId++; }]) {
+        const f = fixture();
+        f.drops.push({ id: 1265, x: 2963, z: 3216 });
+        f.data.onPickup = () => invalidate(f);
+        await expect(ensureUsablePickaxe(f.ctx, options(1265, 'spawn-2963-3216', 'bob'))).rejects.toThrow(/same living player/);
+        expect(f.shops).toHaveLength(0);
+    }
+});
+
+test('unsafe or unrelated routes stay disabled without proof of eligibility', async () => {
+    const f = fixture();
+    f.npcs.length = 0;
+    f.player.hp = 10;
+    f.kit.push(2714);
+    const opts = options(1265, 'dwarf', 'rock-crab', 'taxfree', 'castle-wars', 'jiminua', 'obli', 'spawn-2795-4579');
+    await expect(ensureUsablePickaxe(f.ctx, opts)).rejects.toThrow(/No eligible/);
+    await expect(ensureUsablePickaxe(f.ctx, options(1269, 'trail-reward'))).rejects.toThrow(/No eligible/);
+    expect(f.kit).toEqual([2714]);
+    expect(f.travel).toHaveLength(0);
+});
+
+test('an accepted task update interrupts recovery before the next source', async () => {
+    const f = fixture();
+    const opts = options(1265, 'spawn-2963-3216', 'bob');
+    opts.checkpoint = async () => { throw new TaskUpdateAccepted(); };
+    await expect(ensureUsablePickaxe(f.ctx, opts)).rejects.toBeInstanceOf(TaskUpdateAccepted);
+    expect(f.shops).toHaveLength(0);
+});
+
+test('coins lost without a tool suspend acquisition before another charge', async () => {
+    const f = fixture();
+    f.data.coins = 15;
+    f.data.missingAfterPayment = true;
+    f.rows.push({ id: 1265, count: 2, buyPrice: 3 });
+    await expect(ensureUsablePickaxe(f.ctx, options(1265, 'bob', 'arhein'))).rejects.toThrow(/without the tool/);
+    expect(f.traded).toEqual([1265]);
+    expect(f.data.coins).toBe(12);
+    expect(f.kit).toHaveLength(0);
+});
+
+test('a static iron spawn beside a crab and a different-tier drop cannot receive kill credit', async () => {
+    const f = fixture();
+    f.targets.push({ id: 1267, index: 42, hp: 50, x: 2672, z: 3728 });
+    f.drops.push({ id: 1267, x: 2672, z: 3728 });
+    f.data.reward = 1265;
+    f.data.onWait = () => {
+        f.targets[0] = { id: 1265, index: 41, hp: 50, x: 2675, z: 3729 };
+        f.data.reward = 1267;
+    };
+    expect((await ensureUsablePickaxe(f.ctx, options(1267, 'rock-crab'))).source).toBe('rock-crab');
+    expect(f.data.waits).toBe(1);
+    expect(f.data.attacks).toBe(2);
+    expect(f.kit).toEqual([1267]);
+});
+
+test('an ineligible tier after a checkpoint causes a fresh plan before attempting trade', async () => {
+    const f = fixture();
+    const opts = options(1275, 'nurmof');
+    opts.beforeTravel = async () => { f.data.mining = 40; };
+    await expect(ensureUsablePickaxe(f.ctx, opts)).rejects.toThrow(/Mining level/);
+    expect(f.shops).toHaveLength(0);
+});
+
+test('an unsuccessful casket roll does not certify a pick or consume another casket', async () => {
+    const f = fixture();
+    f.kit.push(2714, 2717);
+    f.data.reward = 123;
+    const opts = { ...options(1269, 'trail-reward'), trailCasketId: 2714 };
+    await expect(ensureUsablePickaxe(f.ctx, opts)).rejects.toThrow(/No eligible/);
+    expect(f.kit).toEqual([2717, 123]);
+    expect(f.data.modalInterface).toBe(-1);
+});
