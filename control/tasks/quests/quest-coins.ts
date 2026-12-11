@@ -1,11 +1,12 @@
 import { countItems } from '../../../sdk/action-quantity';
 import { auditEvent, auditFrame } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
+import type { BotWorldState } from '../../../sdk/types';
 import { nextRequirement, type RequirementSource } from '../../requirements';
 import { onKaramja } from '../bread-merchants';
 import { TaskUpdateAccepted } from '../update-checkpoint';
 import { questFood } from './quest-combat';
-import { prepareQuestStep, questPhase, readQuest, travel, type QuestContext, type QuestStepSupplies } from './shared';
+import { journalText, prepareQuestStep, questPhase, readQuest, travel, walk, type QuestContext, type QuestStepSupplies } from './shared';
 
 type Tile = readonly [number, number];
 type Pocket = { id: string; level: number; types: number[]; spots: Tile[]; extra?: boolean };
@@ -45,6 +46,88 @@ const piles = [
     { id: 'ground-brimhaven-5', x: 2772, z: 3197 },
 ];
 export const questCoinSourceIds = ['bank', ...pockets.map(p => p.id), 'ground-local', ...piles.map(p => p.id)] as const;
+
+// Scarface Pete's mansion, m43_49. These piles require an existing Black Arm route.
+// Never progress Heroes' Quest, acquire Grip's keyring, or search the chest for a coin deficit.
+const keyring = 1588;
+const garv = { id: 2627, loc: [2774, 3187], outside: [2774, 3187], inside: [2774, 3188] } as const;
+const treasure = { id: 2621, loc: [2764, 3197], outside: [2763, 3197], inside: [2764, 3197] } as const;
+const inTreasureRoom = (x: number, z: number) => x >= 2764 && x <= 2773 && z >= 3196 && z <= 3199;
+class MansionExitError extends Error {}
+
+function mansionBlock(ctx: QuestContext) {
+    if (!countItems(ctx.sdk.getInventory(), keyring)) return "Requires Grip's keyring in inventory";
+    if (readQuest(ctx, 7345) !== 'complete') return 'Requires completed Shield of Arrav';
+    const hero = readQuest(ctx, 7363);
+    if (hero !== 'in-progress' && hero !== 'complete') return "Requires Heroes' Quest mansion access";
+}
+
+async function mansionPickup(ctx: QuestContext, pile: typeof piles[number], state: () => BotWorldState,
+    pickup: () => Promise<void>) {
+    const { sdk } = ctx;
+    const player = () => state().player!;
+    const at = ([x, z]: Tile) => player().level === 0 && player().worldX === x && player().worldZ === z;
+    // Both gangs turn the same quest-list row green. Check the journal for the actual route.
+    const shield = await journalText(ctx, 7345, /^Shield of Arrav$/i);
+    state();
+    if (!/I searched the Black Arm Gang Headquarters/i.test(shield)) throw new Error('Requires Black Arm membership');
+    if (readQuest(ctx, 7363) !== 'complete') {
+        const hero = await journalText(ctx, 7363, /^Heroes' Quest$/i);
+        state();
+        if (!/I presented myself to Grip/i.test(hero)) throw new Error('Requires papers already presented to Grip');
+    }
+    async function cross(door: typeof garv | typeof treasure, entered: boolean) {
+        const from: Tile = entered ? door.outside : door.inside;
+        const to: Tile = entered ? door.inside : door.outside;
+        if (!at(from)) await walk(ctx, ...from, 0);
+        const [x, z] = door.loc;
+        // open_and_close_door temporarily rotates the loc for three ticks.
+        for (let attempt = 1; attempt <= 3 && !at(to); attempt++) {
+            if (!at(from)) throw new Error('Wrong side of mansion door ' + door.id);
+            const visible = (await sdk.scanNearbyLocs(3)).some(l => l.x === x && l.z === z && l.id === door.id && l.level === 0);
+            if (!visible) {
+                await sdk.waitForTicks(3);
+                continue;
+            }
+            const key = state().inventory.find(i => i.id === keyring);
+            const unlock = door === treasure && entered;
+            if (unlock && !key) throw new Error("Grip's keyring no longer available");
+            const result = unlock ? await sdk.sendUseItemOnLoc(key!.slot, x, z, door.id)
+                : await sdk.sendInteractLoc(x, z, door.id, 1);
+            for (let tick = 0; tick < 8 && !at(to) && !state().dialog.isOpen; tick++) await sdk.waitForTicks(1);
+            auditEvent('check', 'quest-coin-mansion-door', { source: pile.id, door: door.id, entered, attempt,
+                success: at(to), from, to, result, state: auditFrame(state()) });
+            if (state().dialog.isOpen) {
+                await sdk.sendCloseModal();
+                break;
+            }
+        }
+        if (!at(to)) throw new Error('Could not cross mansion door ' + door.id);
+    }
+    const inMansion = () => player().level === 0 && player().worldX >= 2759 && player().worldX <= 2782 &&
+        player().worldZ >= 3188 && player().worldZ <= 3199;
+    const inside = () => inMansion() && inTreasureRoom(player().worldX, player().worldZ);
+    try {
+        if (!inMansion()) {
+            await travel(ctx, ...garv.outside, 0);
+            await cross(garv, true);
+        }
+        if (!inside()) await cross(treasure, true);
+        // The eastern pile also requires crossing an ordinary interior door.
+        await walk(ctx, pile.x, pile.z, 0);
+        if (!inside()) throw new Error('Lost the treasure room approach');
+        await pickup();
+    } finally {
+        try {
+            if (inside()) await cross(treasure, false);
+            if (inMansion()) await cross(garv, false);
+        } catch (error) {
+            state();
+            if (error instanceof TaskUpdateAccepted) throw error;
+            throw new MansionExitError('Could not verify the return from Scarface Pete’s mansion.', { cause: error });
+        }
+    }
+}
 
 export async function ensureQuestCoins(ctx: QuestContext, target: number, bank: QuestStepSupplies = {},
     nearbySpots: readonly Tile[] = [], options: QuestCoinOptions = {}) {
@@ -131,10 +214,9 @@ export async function ensureQuestCoins(ctx: QuestContext, target: number, bank: 
     }
 
     async function pickup(pile?: typeof piles[number]) {
-        if (pile) await travel(ctx, pile.x, pile.z, 2);
         state();
         const candidates = (await sdk.scanGroundItems(12)).filter(i => i.id === coins && i.reachable !== false &&
-            (!pile || (i.x === pile.x && i.z === pile.z))).sort((a, b) => a.distance - b.distance);
+            (pile ? i.x === pile.x && i.z === pile.z : !inTreasureRoom(i.x, i.z))).sort((a, b) => a.distance - b.distance);
         reached ||= !!pile || candidates.length > 0;
         for (const item of candidates) {
             if (!missing()) break;
@@ -156,8 +238,15 @@ export async function ensureQuestCoins(ctx: QuestContext, target: number, bank: 
             if (p.extra && spare() < 1) return 'No room for secondary loot';
         } })),
         { id: 'ground-local', work: () => pickup() },
-        ...piles.map(p => ({ id: p.id, work: () => pickup(p), blocked: () =>
-            p.id.startsWith('ground-brimhaven') !== onKaramja(ctx) ? 'Requires travel by ship' : undefined })),
+        ...piles.map((p): Source => {
+            const island = inTreasureRoom(p.x, p.z);
+            return { id: p.id, blocked: () => island !== onKaramja(ctx) ? 'Requires travel by ship'
+                : island ? mansionBlock(ctx) : undefined, work: async () => {
+                if (island) return mansionPickup(ctx, p, state, () => pickup(p));
+                await travel(ctx, p.x, p.z, 2);
+                await pickup(p);
+            } };
+        }),
     ];
     const failed = new Map<string, string>();
     const skipped = new Set<string>();
@@ -197,7 +286,7 @@ export async function ensureQuestCoins(ctx: QuestContext, target: number, bank: 
             await step.source.work();
         } catch (error) {
             state();
-            if (error instanceof TaskUpdateAccepted) throw error;
+            if (error instanceof TaskUpdateAccepted || error instanceof MansionExitError) throw error;
             reason = String(error);
         }
         const after = held(), acquired = after - before, remaining = missing();

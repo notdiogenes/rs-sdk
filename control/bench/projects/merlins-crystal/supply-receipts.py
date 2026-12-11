@@ -54,7 +54,7 @@ def state(snapshot):
 def event(e):
     row = fields(e, "name goal source itemId target requested acquired remaining outcome path "
                     "stock price rowPresent quantity coins coinsSpent tick step journalStage "
-                    "x z id npc index tile intent page slot attempt success boss minimumFood food "
+                    "x z id npc index tile intent page slot attempt success door entered boss minimumFood food "
                     "pointsBefore pointsAfter paidItem sourceItemId changed carried equipped")
     for key in ("reason", "message"):
         if e.get(key):

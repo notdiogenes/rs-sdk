@@ -324,11 +324,11 @@
       "limits": "Start without coins or a tinderbox. Isolate Jiminua and fund the observed price from one Brimhaven pile.",
       "handoff": "Pay for the tinderbox and verify the lit candle and retained tool after reloading.",
       "sources": [
-        {"id": "ground-brimhaven-1", "case": "coins-ground-brimhaven-1", "requires": "Already on Karamja with an unclaimed stack", "fault": "Disable sources through ground-varrock-east.", "position": [2765, 3198]},
-        {"id": "ground-brimhaven-2", "case": "coins-ground-brimhaven-2", "requires": "Already on Karamja with an unclaimed stack", "fault": "Disable sources through ground-brimhaven-1.", "position": [2767, 3197]},
-        {"id": "ground-brimhaven-3", "case": "coins-ground-brimhaven-3", "requires": "Already on Karamja with an unclaimed stack", "fault": "Disable sources through ground-brimhaven-2.", "position": [2767, 3199]},
-        {"id": "ground-brimhaven-4", "case": "coins-ground-brimhaven-4", "requires": "Already on Karamja with an unclaimed stack", "fault": "Disable sources through ground-brimhaven-3.", "position": [2768, 3198]},
-        {"id": "ground-brimhaven-5", "case": "coins-ground-brimhaven-5", "requires": "Already on Karamja with an unclaimed stack", "fault": "Disable sources through ground-brimhaven-4.", "position": [2772, 3197]}
+        {"id": "ground-brimhaven-1", "case": "coins-ground-brimhaven-1", "requires": "On Karamja with Grip’s keyring, Black Arm completion, papers presented to Grip and an unclaimed stack", "fault": "Disable sources through ground-varrock-east.", "position": [2765, 3198]},
+        {"id": "ground-brimhaven-2", "case": "coins-ground-brimhaven-2", "requires": "On Karamja with Grip’s keyring, Black Arm completion, papers presented to Grip and an unclaimed stack", "fault": "Disable sources through ground-brimhaven-1.", "position": [2767, 3197]},
+        {"id": "ground-brimhaven-3", "case": "coins-ground-brimhaven-3", "requires": "On Karamja with Grip’s keyring, Black Arm completion, papers presented to Grip and an unclaimed stack", "fault": "Disable sources through ground-brimhaven-2.", "position": [2767, 3199]},
+        {"id": "ground-brimhaven-4", "case": "coins-ground-brimhaven-4", "requires": "On Karamja with Grip’s keyring, Black Arm completion, papers presented to Grip and an unclaimed stack", "fault": "Disable sources through ground-brimhaven-3.", "position": [2768, 3198]},
+        {"id": "ground-brimhaven-5", "case": "coins-ground-brimhaven-5", "requires": "On Karamja with Grip’s keyring, Black Arm completion, papers presented to Grip and an unclaimed stack", "fault": "Disable sources through ground-brimhaven-4.", "position": [2772, 3197]}
       ]
     },
     {

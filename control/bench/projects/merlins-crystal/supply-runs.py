@@ -91,6 +91,8 @@ def fixture(case):
             kit.remove(590)
             kit.extend([530, 38])
             steps, coins = ["light-candle"], 0
+            position = [2767, 3122]
+            kit.append(1588)
         else:
             kit.remove(2309)
             coins = 14
@@ -132,6 +134,8 @@ def fixture(case):
             steps = ["collect-wax", "trade-wax"]
             kit.append(530)
     varps = {"14": JOURNAL[steps[0]], "15": 2 if steps[0] == "collect-wax" else 0}
+    if source.startswith("ground-brimhaven-"):
+        varps.update({"145": 4, "188": 11})
     if source in ("fremennik", "sigmund"):
         varps["347"] = 10
     if source == "obli":
@@ -331,8 +335,11 @@ def check(receipt):
         if island_coins:
             assert funds == stocks[0]["coins"] == gain["before"] == 0 and gain["target"] == price
             pickup, = named("quest-coin-pickup")
-            tile = plan["seed"]["position"]
-            assert (pickup["x"], pickup["z"]) == (tile["x"], tile["z"])
+            tile = CASES[case][1]["position"]
+            assert [pickup["x"], pickup["z"]] == tile
+            assert inventory[1588] == 1
+            doors = [(e["door"], e["entered"]) for e in named("quest-coin-mansion-door") if e["success"]]
+            assert doors == [(2627, True), (2621, True), (2621, False), (2627, False)], doors
             assert pickup["after"] - pickup["before"] == gain["acquired"] >= price
             assert stocks[0]["state"]["tick"] <= pickup["state"]["tick"] <= stocks[-1]["state"]["tick"]
             funds = gain["after"]

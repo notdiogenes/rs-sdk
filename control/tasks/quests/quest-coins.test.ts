@@ -19,7 +19,9 @@ function fixture() {
         onPick: () => {}, onPickup: () => {}, onWait: (_n: number) => {}, onTravel: () => true };
     const player = { lifeId: 1, worldX: 2803, worldZ: 3431, level: 0, hp: 20, maxHp: 20, combat: { inCombat: false } };
     const questJournal: Record<number, string> = {};
-    const other = [{ id: 2309, name: 'Bread', count: 1 }, { id: 996, name: 'Coins', count: 500 }];
+    const other: { id: number; name: string; count: number; slot?: number }[] = [
+        { id: 2309, name: 'Bread', count: 1 }, { id: 996, name: 'Coins', count: 500 },
+    ];
     const inventory = () => data.balance ? [...other, { id: 995, name: 'Coins', count: data.balance }] : other;
     const bank = () => [{ id: 996, name: 'Coins', count: 500 }, { id: 995, name: 'Coins', count: data.bank }];
     const ground: ReturnType<typeof pile>[] = [];
@@ -181,23 +183,106 @@ test('contested local coins, a false pickup acknowledgment and partial stacks ad
 
 for (const [source, x, z] of [
     ['ground-varrock-west', 3228, 3504], ['ground-varrock-east', 3232, 3500],
-    ['ground-brimhaven-1', 2765, 3198], ['ground-brimhaven-2', 2767, 3197],
-    ['ground-brimhaven-3', 2767, 3199], ['ground-brimhaven-4', 2768, 3198], ['ground-brimhaven-5', 2772, 3197],
 ] as const) {
     test(source + ' requires local-region access and exact observed coordinates', async () => {
         const f = fixture();
         const run = () => ensureQuestCoins(f.ctx, 3, {}, [], except(source));
-        if (x < 3000) {
-            await expect(run()).rejects.toThrow('Requires travel by ship');
-            f.player.worldX = 2767;
-            f.player.worldZ = 3197;
-        }
         f.ground.push(pile(x + 1, z), { ...pile(x, z), id: 996 }, pile(x, z));
         await run();
         expect(f.travel).toEqual([[x, z]]);
         expect(f.picked).toEqual([[x, z]]);
     });
 }
+
+function mansion() {
+    const f = fixture();
+    const doors: number[][] = [];
+    const access = { shield: 'I searched the Black Arm Gang Headquarters', hero: 'I presented myself to Grip',
+        denyEntry: false, denyExit: false };
+    f.questJournal[7345] = 'complete';
+    f.questJournal[7363] = 'in-progress';
+    f.other.push({ id: 1588, name: "Grips' keyring", count: 1, slot: 2 });
+    const move = (x: number, z: number) => { f.player.worldX = x; f.player.worldZ = z; };
+    move(2767, 3122);
+    const ok = { success: true };
+    let component = 0;
+    const state = f.ctx.sdk.getState;
+    Object.assign(f.ctx.sdk, {
+        getState: () => ({ ...state(), dialog: { isOpen: false }, openQuestJournal: component === 7345 ?
+            { title: 'Shield of Arrav', text: access.shield } : { title: "Heroes' Quest", text: access.hero } }),
+        sendClickComponent: async (id: number) => { component = id; f.data.tick++; return ok; },
+        sendCloseModal: async () => ok,
+        waitForCondition: async (check: (s: unknown) => boolean) => {
+            const s = f.ctx.sdk.getState();
+            if (!check(s)) throw new Error('Wrong journal');
+            return s;
+        },
+        scanNearbyLocs: async () => [{ id: 2627, x: 2774, z: 3187, level: 0 }, { id: 2621, x: 2764, z: 3197, level: 0 }],
+        sendUseItemOnLoc: async (slot: number, x: number, z: number, id: number) => {
+            doors.push([id, x, z, f.player.worldX, f.player.worldZ, slot]);
+            if (!access.denyEntry) move(2764, 3197);
+            return ok;
+        },
+        sendInteractLoc: async (x: number, z: number, id: number) => {
+            doors.push([id, x, z, f.player.worldX, f.player.worldZ]);
+            if (id === 2621) move(2763, 3197);
+            else if (f.player.worldZ === 3187) move(2774, 3188);
+            else if (!access.denyExit) move(2774, 3187);
+            return ok;
+        },
+    });
+    Object.assign(f.ctx.bot, { walkTo: async (x: number, z: number) => { move(x, z); return ok; }, closeInterface: async () => ok });
+    return { ...f, doors, access };
+}
+
+for (const [source, x, z] of [
+    ['ground-brimhaven-1', 2765, 3198], ['ground-brimhaven-2', 2767, 3197],
+    ['ground-brimhaven-3', 2767, 3199], ['ground-brimhaven-4', 2768, 3198], ['ground-brimhaven-5', 2772, 3197],
+] as const) {
+    test(source + ' verifies both doors in both directions and only takes the requested pile', async () => {
+        const f = mansion();
+        f.ground.push(pile(x + 1, z), { ...pile(x, z), id: 996 }, pile(x, z));
+        await ensureQuestCoins(f.ctx, 3, {}, [], except(source));
+        expect(f.travel).toEqual([[2774, 3187]]);
+        expect(f.picked).toEqual([[x, z]]);
+        expect(f.doors).toEqual([
+            [2627, 2774, 3187, 2774, 3187], [2621, 2764, 3197, 2763, 3197, 2],
+            [2621, 2764, 3197, 2764, 3197], [2627, 2774, 3187, 2774, 3188],
+        ]);
+        expect(f.player.worldZ).toBe(3187);
+    });
+}
+
+test('island access alone, a Phoenix account, missing papers or missing keyring cannot enter the mansion', async () => {
+    for (const reason of ['mainland', 'phoenix', 'papers', 'missing-key', 'unstarted']) {
+        const f = mansion();
+        if (reason === 'mainland') f.player.worldZ = 3450;
+        if (reason === 'phoenix') f.access.shield = 'I searched the Phoenix Gang Headquarters';
+        if (reason === 'papers') f.access.hero = 'Now I need to present myself to Grip';
+        if (reason === 'missing-key') f.other.pop();
+        if (reason === 'unstarted') f.questJournal[7363] = 'not-started';
+        f.ground.push(pile(2765, 3198));
+        await expect(ensureQuestCoins(f.ctx, 3, {}, [], except('ground-local', 'ground-brimhaven-1')))
+            .rejects.toThrow('Still need');
+        expect(f.picked).toEqual([]);
+        expect(f.travel).toEqual([]);
+        expect(f.doors).toEqual([]);
+    }
+});
+
+test('a rejected entry or a contested pile returns outside and a blocked exit does not credit coins', async () => {
+    for (const fault of ['entry', 'contested', 'exit']) {
+        const f = mansion();
+        f.questJournal[7363] = 'complete';
+        f.access.denyEntry = fault === 'entry';
+        f.access.denyExit = fault === 'exit';
+        if (fault !== 'contested') f.ground.push(pile(2765, 3198));
+        await expect(ensureQuestCoins(f.ctx, 3, {}, [], except('ground-brimhaven-1')))
+            .rejects.toThrow(fault === 'exit' ? 'Could not verify the return' : 'Still need');
+        expect(f.data.balance).toBe(fault === 'exit' ? 3 : 0);
+        expect(f.player.worldZ).toBe(fault === 'exit' ? 3188 : 3187);
+    }
+});
 
 test('retry a contested final coin spawn after a dry pass in the same run', async () => {
     const f = fixture();
