@@ -242,3 +242,9 @@ Using the [original fixture order](#opening-pair-replays-on-a192f57), the [misse
 The rival took the first iron pickaxe at engine tick 261. The player recovered a new 1267 at engine tick 436. The resolver recorded possessed at client tick 427. After earning 165 coins, the player spent 153 on three replacement cakes. At client tick 2565 the handoff still recorded possessed. The new save retained 1267, 12 coins, eight meals, 43 Prayer, J1 and the original 58 points at (2837,3517) on plane 0. Both script exits were zero.
 
 This gameplay run included combat eating and replacement meals. The separate healing regression reproduces the exact post-combat recount that replaced the earlier source with pack.
+
+## Opening checks on 99cb0ec
+
+[Preflight](evidence/preflight-p12.json) passed for 10 eligible accounts with five expected prerequisite refusals. [Acceptance](evidence/accept-a8.json) passed for 14 accounts. [Preflight through acceptance](evidence/preflight--accept-pa8.json) passed for 13. Each pair recorded the preflight tick before the acceptance tick in one controller invocation. The repeated-death pair returned at engine ticks 307 and 584 and accepted at 596. Neither dead interval contained a dispatched action.
+
+All three campaigns matched the same 52 controller and helper hashes and 48 suite and runner hashes. None of the 42 seeds repeated. Every checkpoint was a version 10 save with a valid CRC, different from the initial seed file. All 84 save digests matched. The unchanged runner passed 18 tests, with two optional skips.
