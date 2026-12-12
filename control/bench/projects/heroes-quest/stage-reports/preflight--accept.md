@@ -1,5 +1,61 @@
 # Preflight → acceptance
 
+<!-- campaign preflight--accept-pa4 -->
+## Preflight through acceptance · pa4
+
+**In progress, zero fresh credit.** 8 passed, 0 expected refusals, 0 failures, 5 outstanding.
+
+[Receipts and checksums](../evidence/preflight--accept-pa4.json) · candidate `e111c59fd8cadbc1b22fa6af98da70dfe7bb415d` · seed `194877394333019` · Bun 1.3.14 · 400 ms ticks.
+
+Start at J0 with 55 points. The [controller](../../../../tasks/quests/heroes-quest.ts) must apply to [Achietties](../../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) once. The [bench](../adapter.py) checks the dialogue choices, gang and objectives in the journal, closed interfaces, unchanged points and J1 on reload. In a pair, the first tick shows eligibility and the second shows acceptance in the same invocation.
+
+### [A01](../test-reports/A01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| talk-zero · black-arm | 56470206541959 | 26.13 | A successful talk opened nothing. Retried and opened the conversation. Talk ticks 8, 14. Confirmed at tick 8 → 38. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+
+### [D01](../test-reports/D01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| stale-choice · black-arm | 279458271168244 | 31.35 | A stale choice appeared with a full pack. Recovered the application dialogue. Confirmed at tick 10 → 37. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+| gap-open · phoenix | 195031039731538 | 30.97 | Lost an observation with dialogue open after J1. Resumed without repeating a click. Confirmed at tick 10 → 36. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+
+### [I01](../test-reports/I01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| stale-choice · black-arm | 279458271168244 | 31.35 | A stale choice appeared with a full pack. Recovered the application dialogue. Confirmed at tick 10 → 37. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+| full-pack · black-arm | 280608955115442 | 27.18 | Applied with all 28 slots occupied. Confirmed at tick 9 → 35. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+
+### [Q01](../test-reports/Q01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| full-pack · black-arm | 280608955115442 | 27.18 | Applied with all 28 slots occupied. Confirmed at tick 9 → 35. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+
+### [R02](../test-reports/R02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| stale-choice · black-arm | 279458271168244 | 31.35 | A stale choice appeared with a full pack. Recovered the application dialogue. Confirmed at tick 10 → 37. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+| stale-frame · black-arm | 266977680950549 | 27.96 | Waited for a new observation before acting. Confirmed at tick 9 → 35. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+
+### [T01](../test-reports/T01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| reacquire · phoenix | 228427128860018 | 26.75 | Achietties was temporarily missing. Found her again and applied. Confirmed at tick 8 → 36. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+
+### [clean](../test-reports/clean.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| clean · black-arm | 266928335465300 | 27.34 | Applied from a fresh journal. Confirmed at tick 9 → 35. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+| clean · phoenix | 212092773003023 | 26.87 | Applied from a fresh journal. Confirmed at tick 8 → 34. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+<!-- end preflight--accept-pa4 -->
+
 <!-- campaign preflight--accept-rp277472082445944 -->
 ## Preflight through acceptance · rp277472082445944
 
