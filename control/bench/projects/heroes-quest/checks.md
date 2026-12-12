@@ -292,3 +292,11 @@ python3 -B control/bench/projects/heroes-quest/ice_replays.py --pending --checko
 ```
 
 With [these ten replays](#all-ten-ice-kit-replays-on-99cb0ec) the pinned query returned zero rows. The default query returned all ten because the two rockslide bench files changed. Full history still shows all ten. The project suite passed 43 tests, including a modified check file and a missing checkout file.
+
+## Combat at checkpoint logout
+
+The [Viking stall receipt](evidence/ice-kit-ice8/001.json) from 99cb0ec reached (2837,3517) on client tick 331 with eight meals and 64 HP. The last damage tick was 322 and the final client still showed combat. The controller had exited successfully. The logout click was acknowledged, but the client stayed connected until the bench reported its 30-second disconnect timeout. No checkpoint or reload. The ice-kit counter reset to 0/10.
+
+The [game](../../../../server/content/scripts/login_logout/logout.rs2#L27-L31) sets a 16-tick lock. [World](../../../../server/engine/src/engine/World.ts#L859-L869) clears a denied logout request. The [checkpoint helper](../../script-project/logout.ts) now waits for combat to clear and for 16 ticks since the most recent damage before sending one logout click. The existing disconnect, persisted save and reload requirements remain in force.
+
+Four [focused tests](../../script-project/logout.test.ts) with 15 assertions passed for the observed offset, renewed damage, peaceful login and rejected click. Neither edited TypeScript file had diagnostics. Runner tests passed 18 with two optional skips. A targeted local replay uses campaign 281430916079261 and fixture 151054111998579. Keep all previous failures and do not grant fresh credit for the replay.
