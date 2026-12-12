@@ -3,7 +3,7 @@
 <!-- campaign preflight--accept-pa4 -->
 ## Preflight through acceptance · pa4
 
-**In progress, zero fresh credit.** 12 passed, 0 expected refusals, 0 failures, 1 outstanding.
+**Fresh gate passed.** 13 passed, 0 expected refusals, 0 failures, 0 outstanding.
 
 [Receipts and checksums](../evidence/preflight--accept-pa4.json) · candidate `e111c59fd8cadbc1b22fa6af98da70dfe7bb415d` · seed `194877394333019` · Bun 1.3.14 · 400 ms ticks.
 
@@ -15,6 +15,12 @@ Start at J0 with 55 points. The [controller](../../../../tasks/quests/heroes-que
 | --- | --- | --- | --- |
 | talk-zero · black-arm | 56470206541959 | 26.13 | A successful talk opened nothing. Retried and opened the conversation. Talk ticks 8, 14. Confirmed at tick 8 → 38. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
 | talk-rejection · phoenix | 157626710980354 | 31.84 | The first talk was rejected. Retried and opened dialogue. Confirmed at tick 13 → 44. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+
+### [C01](../test-reports/C01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| repeat-death · phoenix | 102435615862029 | 258.69 | Recovered twice in one invocation, returned to the guild and applied. Engine ticks death 21, respawn 28, return 309, death 309, respawn 316, return 588, accepted 600. No actions while dead on client ticks 11–19 and 299–307. Confirmed at tick 9 → 602. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
 
 ### [D01](../test-reports/D01.md)
 
