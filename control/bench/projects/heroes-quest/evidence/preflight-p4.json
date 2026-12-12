@@ -1,0 +1,4756 @@
+{
+  "cohort": "preflight",
+  "campaignSeed": 125359155928925,
+  "candidate": "3cfbd5b08a7d09a226a9484dcca328093a66ed66",
+  "engine": "3cfbd5b08a7d09a226a9484dcca328093a66ed66",
+  "bun": "1.3.14",
+  "python": "3.12.16",
+  "liteBackend": "bun",
+  "tickMs": 400,
+  "world": null,
+  "jobs": 3,
+  "candidateChecksums": {
+    "control/tasks/quests/heroes-quest.ts": "4c02c52e824c3e3d747c40c3fff4ec6a16543c42f9dfebc045409aab5a15c2dc",
+    "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
+    "sdk/index.ts": "a744e609def1e3ce7c2e3547464d84a3194503da7b0f6e05585ae2c9c6663a1a",
+    "sdk/audit-trace.ts": "7726451966159a86a452a0f1c1ad3e8724e7d61f9709d43783638ff876e562aa",
+    "sdk/execution-context.ts": "877b7ac97588433150dfb69c2423c82972272b5497bd32592ce9f8cd61e1ad84",
+    "control/tasks/quests/shared.ts": "6c487b0e5cb749d3a5f7c90fc2b3d6b3d1288ebdfa84e91265c2e6501543d518",
+    "control/dashboard-task-activity.ts": "66fd88a00e4a88b3849f054a3884831bca70476bd5f6d4a5f4b98a46a102eddc",
+    "sdk/actions.ts": "ac84f1316167e93785b753dbc64238e68a072de52f29da683e787873b7303519",
+    "sdk/travel-route.ts": "f841dc01b8f625e6eca01a3eb5d99849bddefb111648808860f1f984e73307b4",
+    "sdk/navgrid/travel-executor.ts": "064035f0d7eb5dbaea1282df578a8701d8479b5522f81f893c478f175ea724fb"
+  },
+  "suiteChecksums": {
+    "suite.json": "6855c36609a09ad75bc50f8262d1e72c2b512c6cd58bc8364c2e58e507191f14",
+    "adapter.py": "eaff724c20f06aa102d95d45ebb8aa81797e5bfb0bcbf91e79ed290ffd3d546c",
+    "heroes_seeds.py": "d86f39ae1fe012b472fee51fe8758ca1389c5c365c69133a57e1fb99d35f0056",
+    "stale.ts": "c36150d3b4c4a244c38eec2909b5ef62955a268be546d252b5c9ccca3e67f071",
+    "accept-faults.ts": "639d522a8cf2aa7d2452fd86cb0125b00113df394e80993d8a7bc75e10b0795a",
+    "world.py": "c30335e34200d04f05d4048f66632b27ab500f994dbbd22f41ee0b3e436b5ee3",
+    "heroes-death.ts": "6ac0cfc924f7526cf71defc1c867d8ff4906237f54642e93ce9b0c46386b5026",
+    "runner/main.py": "b602234c230c0e945ca449eb05a82dc0e23c6b45b94a18908a257a1cd95d44b9",
+    "runner/suite.py": "dc50e785a0c85c9463331fac14bd49cd7496144726b20cc8bed48e25a28372b5",
+    "runner/local_game.py": "d3dea04d16cd76c588e8f79512b081c6e23c3600566826541b40abd1b58d2da4",
+    "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+    "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+  },
+  "verified": 10,
+  "expectedBlocks": 5,
+  "failures": 0,
+  "incomplete": 0,
+  "gate": "pass",
+  "freshGatePasses": 10,
+  "interrupted": false,
+  "unchanged": true,
+  "planSha256": "731ed4e6f7d2f3f2cdde1e5047451031390e14724e7287ddfa0b1a4ec36f060d",
+  "fixtures": [
+    {
+      "startedAt": "2026-12-12T00:10:11.097399+00:00",
+      "finishedAt": "2026-12-12T00:10:29.137747+00:00",
+      "outcome": "pass",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "4d7b3ae7bc67f067eade0830b3fc507e537eaf6c50aaa14d8c9aaed7110d3e20",
+      "checkpointSaveSha256": "4d021517ee71fb68825f908ac32a38e3a37ad114bf7ce2aee73973e8e14cb387",
+      "case": {
+        "id": "clean",
+        "outcome": "pass",
+        "fixture": {
+          "slots": 0
+        },
+        "dimensions": {
+          "gang": [
+            "phoenix",
+            "black-arm"
+          ]
+        },
+        "scenarios": [],
+        "checks": [
+          "decision"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "values": {
+          "gang": "black-arm"
+        },
+        "seed": 182531512917375,
+        "steps": [
+          "preflight"
+        ]
+      },
+      "elapsedSeconds": 18.04,
+      "scriptExits": [
+        {
+          "script": "heroes-quest.ts",
+          "exit": 0
+        },
+        {
+          "script": "logout.ts",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "final": {
+          "tick": 10,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "reloaded": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        }
+      },
+      "audit": [
+        {
+          "event": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "event": "heroes-entry",
+          "tick": 9,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        },
+        {
+          "event": "heroes-preflight-result",
+          "tick": 10,
+          "step": "eligible",
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        }
+      ],
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "decision": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "eligible",
+            "reason": null,
+            "actions": 0,
+            "entryTick": 9,
+            "decisionTick": 10
+          }
+        },
+        "faults": {},
+        "handoffs": [
+          {
+            "step": "preflight",
+            "tick": 10,
+            "evidence": {
+              "questPoints": 55,
+              "journal": "not-started",
+              "slots": 0,
+              "prerequisites": {
+                "7345": "complete",
+                "7367": "complete",
+                "7368": "complete",
+                "7383": "complete"
+              },
+              "tile": [
+                2904,
+                3510,
+                0
+              ],
+              "decision": "eligible",
+              "reason": null,
+              "actions": 0,
+              "entryTick": 9,
+              "decisionTick": 10
+            }
+          }
+        ]
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 55,
+          "journal": "not-started",
+          "slots": 0,
+          "prerequisites": {
+            "7345": "complete",
+            "7367": "complete",
+            "7368": "complete",
+            "7383": "complete"
+          },
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "stage": 0
+        }
+      }
+    },
+    {
+      "startedAt": "2026-12-12T00:10:11.096724+00:00",
+      "finishedAt": "2026-12-12T00:10:29.845539+00:00",
+      "outcome": "pass",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "93ce09acc92e9c12eaf9b4133c6c154d204bbdd7e90d08837ee9010f8f319cbd",
+      "checkpointSaveSha256": "c0cb29c8a4c5df496ec7237a8917389b58832b52d0c1ac21fcca05a3eeaee6cf",
+      "case": {
+        "id": "pack-full",
+        "outcome": "pass",
+        "fixture": {
+          "slots": 28
+        },
+        "dimensions": {
+          "gang": [
+            "phoenix",
+            "black-arm"
+          ]
+        },
+        "scenarios": [
+          "I01"
+        ],
+        "checks": [
+          "decision"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "values": {
+          "gang": "black-arm"
+        },
+        "seed": 155039917044975,
+        "steps": [
+          "preflight"
+        ]
+      },
+      "elapsedSeconds": 18.75,
+      "scriptExits": [
+        {
+          "script": "heroes-quest.ts",
+          "exit": 0
+        },
+        {
+          "script": "logout.ts",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 28,
+          "worn": 0,
+          "inventory": [
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            }
+          ],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "final": {
+          "tick": 11,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 28,
+          "worn": 0,
+          "inventory": [
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            }
+          ],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "reloaded": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 28,
+          "worn": 0,
+          "inventory": [
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            }
+          ],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        }
+      },
+      "audit": [
+        {
+          "event": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "event": "heroes-entry",
+          "tick": 10,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 28
+        },
+        {
+          "event": "heroes-preflight-result",
+          "tick": 11,
+          "step": "eligible",
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 28
+        }
+      ],
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "decision": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 28,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "eligible",
+            "reason": null,
+            "actions": 0,
+            "entryTick": 10,
+            "decisionTick": 11
+          }
+        },
+        "faults": {
+          "I01": {
+            "unchangedSlots": 28
+          }
+        },
+        "handoffs": [
+          {
+            "step": "preflight",
+            "tick": 11,
+            "evidence": {
+              "questPoints": 55,
+              "journal": "not-started",
+              "slots": 28,
+              "prerequisites": {
+                "7345": "complete",
+                "7367": "complete",
+                "7368": "complete",
+                "7383": "complete"
+              },
+              "tile": [
+                2904,
+                3510,
+                0
+              ],
+              "decision": "eligible",
+              "reason": null,
+              "actions": 0,
+              "entryTick": 10,
+              "decisionTick": 11
+            }
+          }
+        ]
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 55,
+          "journal": "not-started",
+          "slots": 28,
+          "prerequisites": {
+            "7345": "complete",
+            "7367": "complete",
+            "7368": "complete",
+            "7383": "complete"
+          },
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "stage": 0
+        }
+      }
+    },
+    {
+      "startedAt": "2026-12-12T00:10:11.092953+00:00",
+      "finishedAt": "2026-12-12T00:10:29.768845+00:00",
+      "outcome": "block",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "c3b35986b97466b9b6f47ef310dc47f35f7f247486323bdd3f854096b7b28c42",
+      "checkpointSaveSha256": "e4bd71824b08a5ffc7a9ca3edd9446da6bf32ac8c01f045a5737fadcf3722851",
+      "case": {
+        "id": "missing-merlin",
+        "outcome": "block",
+        "fixture": {
+          "slots": 0
+        },
+        "dimensions": {
+          "gang": [
+            "phoenix"
+          ]
+        },
+        "scenarios": [
+          "Q01"
+        ],
+        "checks": [
+          "decision"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "reason": "merlin",
+        "values": {
+          "gang": "phoenix"
+        },
+        "seed": 21574531664888,
+        "steps": [
+          "preflight"
+        ]
+      },
+      "elapsedSeconds": 18.68,
+      "scriptExits": [
+        {
+          "script": "heroes-quest.ts",
+          "exit": 1
+        },
+        {
+          "script": "logout.ts",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "final": {
+          "tick": 10,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "reloaded": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        }
+      },
+      "audit": [
+        {
+          "event": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "event": "heroes-entry",
+          "tick": 9,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        },
+        {
+          "event": "heroes-preflight-result",
+          "tick": 10,
+          "step": "blocked",
+          "reason": "merlin",
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        },
+        {
+          "event": "heroes-exit",
+          "tick": 10,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        }
+      ],
+      "observation": {
+        "outcome": "block",
+        "checks": {
+          "decision": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "not-started",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "blocked",
+            "reason": "merlin",
+            "actions": 0,
+            "entryTick": 9,
+            "decisionTick": 10
+          }
+        },
+        "faults": {
+          "Q01": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "not-started",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "blocked",
+            "reason": "merlin",
+            "actions": 0,
+            "entryTick": 9,
+            "decisionTick": 10
+          }
+        },
+        "reason": "merlin"
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 55,
+          "journal": "not-started",
+          "slots": 0,
+          "prerequisites": {
+            "7345": "complete",
+            "7367": "complete",
+            "7368": "not-started",
+            "7383": "complete"
+          },
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "stage": 0
+        }
+      }
+    },
+    {
+      "startedAt": "2026-12-12T00:10:29.144423+00:00",
+      "finishedAt": "2026-12-12T00:10:44.928029+00:00",
+      "outcome": "block",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "6e7a04a6594eafccbdc966bcab8b84847cde98523b2b675a4d66a6c99bfe2b82",
+      "checkpointSaveSha256": "6ea855624f0a8880dd892d870c2edfbd14b1c57947eced39b4068f9d0229ee0c",
+      "case": {
+        "id": "missing-lost-city",
+        "outcome": "block",
+        "fixture": {
+          "slots": 0
+        },
+        "dimensions": {
+          "gang": [
+            "black-arm"
+          ]
+        },
+        "scenarios": [
+          "Q01"
+        ],
+        "checks": [
+          "decision"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "reason": "lost-city",
+        "values": {
+          "gang": "black-arm"
+        },
+        "seed": 31343743715070,
+        "steps": [
+          "preflight"
+        ]
+      },
+      "elapsedSeconds": 15.78,
+      "scriptExits": [
+        {
+          "script": "heroes-quest.ts",
+          "exit": 1
+        },
+        {
+          "script": "logout.ts",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "final": {
+          "tick": 8,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "reloaded": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        }
+      },
+      "audit": [
+        {
+          "event": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "event": "heroes-entry",
+          "tick": 7,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        },
+        {
+          "event": "heroes-preflight-result",
+          "tick": 8,
+          "step": "blocked",
+          "reason": "lost-city",
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        },
+        {
+          "event": "heroes-exit",
+          "tick": 8,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        }
+      ],
+      "observation": {
+        "outcome": "block",
+        "checks": {
+          "decision": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "not-started",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "blocked",
+            "reason": "lost-city",
+            "actions": 0,
+            "entryTick": 7,
+            "decisionTick": 8
+          }
+        },
+        "faults": {
+          "Q01": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "not-started",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "blocked",
+            "reason": "lost-city",
+            "actions": 0,
+            "entryTick": 7,
+            "decisionTick": 8
+          }
+        },
+        "reason": "lost-city"
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 55,
+          "journal": "not-started",
+          "slots": 0,
+          "prerequisites": {
+            "7345": "complete",
+            "7367": "not-started",
+            "7368": "complete",
+            "7383": "complete"
+          },
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "stage": 0
+        }
+      }
+    },
+    {
+      "startedAt": "2026-12-12T00:10:29.775676+00:00",
+      "finishedAt": "2026-12-12T00:10:47.332276+00:00",
+      "outcome": "pass",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "bf0926cb4ffe61f8411226901e1700c69fe767b8545851bd76804a4dd857caa6",
+      "checkpointSaveSha256": "0727b92ce61df1f08b903a99fe2d3c07e4b075ece05a0263013138d6aa00cf04",
+      "case": {
+        "id": "pack-full",
+        "outcome": "pass",
+        "fixture": {
+          "slots": 28
+        },
+        "dimensions": {
+          "gang": [
+            "phoenix",
+            "black-arm"
+          ]
+        },
+        "scenarios": [
+          "I01"
+        ],
+        "checks": [
+          "decision"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "values": {
+          "gang": "phoenix"
+        },
+        "seed": 268292481088870,
+        "steps": [
+          "preflight"
+        ]
+      },
+      "elapsedSeconds": 17.56,
+      "scriptExits": [
+        {
+          "script": "heroes-quest.ts",
+          "exit": 0
+        },
+        {
+          "script": "logout.ts",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 28,
+          "worn": 0,
+          "inventory": [
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            }
+          ],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "final": {
+          "tick": 9,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 28,
+          "worn": 0,
+          "inventory": [
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            }
+          ],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "reloaded": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 28,
+          "worn": 0,
+          "inventory": [
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            }
+          ],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        }
+      },
+      "audit": [
+        {
+          "event": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "event": "heroes-entry",
+          "tick": 8,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 28
+        },
+        {
+          "event": "heroes-preflight-result",
+          "tick": 9,
+          "step": "eligible",
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 28
+        }
+      ],
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "decision": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 28,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "eligible",
+            "reason": null,
+            "actions": 0,
+            "entryTick": 8,
+            "decisionTick": 9
+          }
+        },
+        "faults": {
+          "I01": {
+            "unchangedSlots": 28
+          }
+        },
+        "handoffs": [
+          {
+            "step": "preflight",
+            "tick": 9,
+            "evidence": {
+              "questPoints": 55,
+              "journal": "not-started",
+              "slots": 28,
+              "prerequisites": {
+                "7345": "complete",
+                "7367": "complete",
+                "7368": "complete",
+                "7383": "complete"
+              },
+              "tile": [
+                2904,
+                3510,
+                0
+              ],
+              "decision": "eligible",
+              "reason": null,
+              "actions": 0,
+              "entryTick": 8,
+              "decisionTick": 9
+            }
+          }
+        ]
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 55,
+          "journal": "not-started",
+          "slots": 28,
+          "prerequisites": {
+            "7345": "complete",
+            "7367": "complete",
+            "7368": "complete",
+            "7383": "complete"
+          },
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "stage": 0
+        }
+      }
+    },
+    {
+      "startedAt": "2026-12-12T00:10:29.849178+00:00",
+      "finishedAt": "2026-12-12T00:10:47.330549+00:00",
+      "outcome": "pass",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "c52263b280c06615de528c38507aae1de4ab5ad0acdb4c9460f7b64a45c94693",
+      "checkpointSaveSha256": "a50d155d7abf0f0c0142dd3376637431afdc4fe24bbbb6c7e8ae81365e54ccf3",
+      "case": {
+        "id": "gang-threshold",
+        "outcome": "pass",
+        "fixture": {
+          "slots": 0
+        },
+        "dimensions": {
+          "gang": [
+            "phoenix",
+            "black-arm"
+          ]
+        },
+        "scenarios": [
+          "Q01"
+        ],
+        "checks": [
+          "decision"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "values": {
+          "gang": "phoenix"
+        },
+        "seed": 232853154176469,
+        "steps": [
+          "preflight"
+        ]
+      },
+      "elapsedSeconds": 17.48,
+      "scriptExits": [
+        {
+          "script": "heroes-quest.ts",
+          "exit": 0
+        },
+        {
+          "script": "logout.ts",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "final": {
+          "tick": 9,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "reloaded": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        }
+      },
+      "audit": [
+        {
+          "event": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "event": "heroes-entry",
+          "tick": 8,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        },
+        {
+          "event": "heroes-preflight-result",
+          "tick": 9,
+          "step": "eligible",
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        }
+      ],
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "decision": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "eligible",
+            "reason": null,
+            "actions": 0,
+            "entryTick": 8,
+            "decisionTick": 9
+          }
+        },
+        "faults": {
+          "Q01": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "eligible",
+            "reason": null,
+            "actions": 0,
+            "entryTick": 8,
+            "decisionTick": 9
+          }
+        },
+        "handoffs": [
+          {
+            "step": "preflight",
+            "tick": 9,
+            "evidence": {
+              "questPoints": 55,
+              "journal": "not-started",
+              "slots": 0,
+              "prerequisites": {
+                "7345": "complete",
+                "7367": "complete",
+                "7368": "complete",
+                "7383": "complete"
+              },
+              "tile": [
+                2904,
+                3510,
+                0
+              ],
+              "decision": "eligible",
+              "reason": null,
+              "actions": 0,
+              "entryTick": 8,
+              "decisionTick": 9
+            }
+          }
+        ]
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 55,
+          "journal": "not-started",
+          "slots": 0,
+          "prerequisites": {
+            "7345": "complete",
+            "7367": "complete",
+            "7368": "complete",
+            "7383": "complete"
+          },
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "stage": 0
+        }
+      }
+    },
+    {
+      "startedAt": "2026-12-12T00:10:44.932286+00:00",
+      "finishedAt": "2026-12-12T00:11:01.777598+00:00",
+      "outcome": "pass",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "c2feda616f755779610798aa4f199fa6e29c9a3392feefa9cf9f8c623ce8ea01",
+      "checkpointSaveSha256": "2e37a79c8404a6b81d63c52c832abe2b809d4f09f95f23c62d08d7dc4500b766",
+      "case": {
+        "id": "stale-full",
+        "outcome": "pass",
+        "fixture": {
+          "slots": 28
+        },
+        "dimensions": {
+          "gang": [
+            "phoenix",
+            "black-arm"
+          ]
+        },
+        "scenarios": [
+          "R02",
+          "I01"
+        ],
+        "checks": [
+          "decision"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "values": {
+          "gang": "black-arm"
+        },
+        "seed": 266186948661691,
+        "steps": [
+          "preflight"
+        ]
+      },
+      "elapsedSeconds": 16.85,
+      "scriptExits": [
+        {
+          "script": "heroes-quest.ts",
+          "exit": 0
+        },
+        {
+          "script": "logout.ts",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 28,
+          "worn": 0,
+          "inventory": [
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            }
+          ],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "final": {
+          "tick": 9,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 28,
+          "worn": 0,
+          "inventory": [
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            }
+          ],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "reloaded": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 28,
+          "worn": 0,
+          "inventory": [
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            }
+          ],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        }
+      },
+      "audit": [
+        {
+          "event": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "event": "heroes-entry",
+          "tick": 7,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 28
+        },
+        {
+          "event": "heroes-stale-probe",
+          "tick": 8,
+          "ageMs": 3000
+        },
+        {
+          "event": "heroes-preflight-result",
+          "tick": 9,
+          "step": "eligible",
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 28
+        }
+      ],
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "decision": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 28,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "eligible",
+            "reason": null,
+            "actions": 0,
+            "entryTick": 7,
+            "decisionTick": 9
+          }
+        },
+        "faults": {
+          "R02": {
+            "kind": "setback",
+            "tick": 8,
+            "ageMs": 3000
+          },
+          "I01": {
+            "unchangedSlots": 28
+          }
+        },
+        "handoffs": [
+          {
+            "step": "preflight",
+            "tick": 9,
+            "evidence": {
+              "questPoints": 55,
+              "journal": "not-started",
+              "slots": 28,
+              "prerequisites": {
+                "7345": "complete",
+                "7367": "complete",
+                "7368": "complete",
+                "7383": "complete"
+              },
+              "tile": [
+                2904,
+                3510,
+                0
+              ],
+              "decision": "eligible",
+              "reason": null,
+              "actions": 0,
+              "entryTick": 7,
+              "decisionTick": 9
+            }
+          }
+        ]
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 55,
+          "journal": "not-started",
+          "slots": 28,
+          "prerequisites": {
+            "7345": "complete",
+            "7367": "complete",
+            "7368": "complete",
+            "7383": "complete"
+          },
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "stage": 0
+        }
+      }
+    },
+    {
+      "startedAt": "2026-12-12T00:10:47.337951+00:00",
+      "finishedAt": "2026-12-12T00:11:03.590128+00:00",
+      "outcome": "block",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "cb75a3440ae029a1c11b4dd397c2593026c95ba4272c27cacee7c787cecccca2",
+      "checkpointSaveSha256": "7900f425c1c359bddd9b3e6d0d64cc6b8e4c9580e9b57b51cf45fa9c0611f2bd",
+      "case": {
+        "id": "missing-shield",
+        "outcome": "block",
+        "fixture": {
+          "slots": 0
+        },
+        "dimensions": {
+          "gang": [
+            "phoenix"
+          ]
+        },
+        "scenarios": [
+          "Q01"
+        ],
+        "checks": [
+          "decision"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "reason": "shield",
+        "values": {
+          "gang": "phoenix"
+        },
+        "seed": 82401620035127,
+        "steps": [
+          "preflight"
+        ]
+      },
+      "elapsedSeconds": 16.25,
+      "scriptExits": [
+        {
+          "script": "heroes-quest.ts",
+          "exit": 1
+        },
+        {
+          "script": "logout.ts",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "final": {
+          "tick": 9,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "reloaded": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        }
+      },
+      "audit": [
+        {
+          "event": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "event": "heroes-entry",
+          "tick": 8,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        },
+        {
+          "event": "heroes-preflight-result",
+          "tick": 9,
+          "step": "blocked",
+          "reason": "shield",
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        },
+        {
+          "event": "heroes-exit",
+          "tick": 9,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        }
+      ],
+      "observation": {
+        "outcome": "block",
+        "checks": {
+          "decision": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "not-started",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "blocked",
+            "reason": "shield",
+            "actions": 0,
+            "entryTick": 8,
+            "decisionTick": 9
+          }
+        },
+        "faults": {
+          "Q01": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "not-started",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "blocked",
+            "reason": "shield",
+            "actions": 0,
+            "entryTick": 8,
+            "decisionTick": 9
+          }
+        },
+        "reason": "shield"
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 55,
+          "journal": "not-started",
+          "slots": 0,
+          "prerequisites": {
+            "7345": "not-started",
+            "7367": "complete",
+            "7368": "complete",
+            "7383": "complete"
+          },
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "stage": 0
+        }
+      }
+    },
+    {
+      "startedAt": "2026-12-12T00:10:47.338127+00:00",
+      "finishedAt": "2026-12-12T00:11:03.533785+00:00",
+      "outcome": "pass",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "eba9892aa5d64876821de7b729dfb84eb8804ec69bda90d79bb329bf9a49131c",
+      "checkpointSaveSha256": "e843f74a9fbeba63a9f4c46519180aeb56e306b14c6ca62eec4582a5bd1f0350",
+      "case": {
+        "id": "stale-full",
+        "outcome": "pass",
+        "fixture": {
+          "slots": 28
+        },
+        "dimensions": {
+          "gang": [
+            "phoenix",
+            "black-arm"
+          ]
+        },
+        "scenarios": [
+          "R02",
+          "I01"
+        ],
+        "checks": [
+          "decision"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "values": {
+          "gang": "phoenix"
+        },
+        "seed": 44679265883523,
+        "steps": [
+          "preflight"
+        ]
+      },
+      "elapsedSeconds": 16.2,
+      "scriptExits": [
+        {
+          "script": "heroes-quest.ts",
+          "exit": 0
+        },
+        {
+          "script": "logout.ts",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 28,
+          "worn": 0,
+          "inventory": [
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            }
+          ],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "final": {
+          "tick": 9,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 28,
+          "worn": 0,
+          "inventory": [
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            }
+          ],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "reloaded": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 28,
+          "worn": 0,
+          "inventory": [
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            },
+            {
+              "id": 1925,
+              "count": 1
+            }
+          ],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        }
+      },
+      "audit": [
+        {
+          "event": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "event": "heroes-entry",
+          "tick": 7,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 28
+        },
+        {
+          "event": "heroes-stale-probe",
+          "tick": 8,
+          "ageMs": 3000
+        },
+        {
+          "event": "heroes-preflight-result",
+          "tick": 9,
+          "step": "eligible",
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 28
+        }
+      ],
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "decision": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 28,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "eligible",
+            "reason": null,
+            "actions": 0,
+            "entryTick": 7,
+            "decisionTick": 9
+          }
+        },
+        "faults": {
+          "R02": {
+            "kind": "setback",
+            "tick": 8,
+            "ageMs": 3000
+          },
+          "I01": {
+            "unchangedSlots": 28
+          }
+        },
+        "handoffs": [
+          {
+            "step": "preflight",
+            "tick": 9,
+            "evidence": {
+              "questPoints": 55,
+              "journal": "not-started",
+              "slots": 28,
+              "prerequisites": {
+                "7345": "complete",
+                "7367": "complete",
+                "7368": "complete",
+                "7383": "complete"
+              },
+              "tile": [
+                2904,
+                3510,
+                0
+              ],
+              "decision": "eligible",
+              "reason": null,
+              "actions": 0,
+              "entryTick": 7,
+              "decisionTick": 9
+            }
+          }
+        ]
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 55,
+          "journal": "not-started",
+          "slots": 28,
+          "prerequisites": {
+            "7345": "complete",
+            "7367": "complete",
+            "7368": "complete",
+            "7383": "complete"
+          },
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "stage": 0
+        }
+      }
+    },
+    {
+      "startedAt": "2026-12-12T00:11:01.782966+00:00",
+      "finishedAt": "2026-12-12T00:11:18.122278+00:00",
+      "outcome": "block",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "9b7b9785d72adc95f5f5e733f04a859ccf675ec6a09ff84e5ff834cc8113d273",
+      "checkpointSaveSha256": "3e4001cefd91e36d8fd5d4ee9d758262ab08341bd8dee1d3dc6bfb02aeeebf52",
+      "case": {
+        "id": "missing-dragon",
+        "outcome": "block",
+        "fixture": {
+          "slots": 0
+        },
+        "dimensions": {
+          "gang": [
+            "black-arm"
+          ]
+        },
+        "scenarios": [
+          "Q01"
+        ],
+        "checks": [
+          "decision"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "reason": "dragon",
+        "values": {
+          "gang": "black-arm"
+        },
+        "seed": 129849376722678,
+        "steps": [
+          "preflight"
+        ]
+      },
+      "elapsedSeconds": 16.34,
+      "scriptExits": [
+        {
+          "script": "heroes-quest.ts",
+          "exit": 1
+        },
+        {
+          "script": "logout.ts",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "final": {
+          "tick": 8,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "reloaded": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        }
+      },
+      "audit": [
+        {
+          "event": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "event": "heroes-entry",
+          "tick": 7,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        },
+        {
+          "event": "heroes-preflight-result",
+          "tick": 8,
+          "step": "blocked",
+          "reason": "dragon",
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        },
+        {
+          "event": "heroes-exit",
+          "tick": 8,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        }
+      ],
+      "observation": {
+        "outcome": "block",
+        "checks": {
+          "decision": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "not-started"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "blocked",
+            "reason": "dragon",
+            "actions": 0,
+            "entryTick": 7,
+            "decisionTick": 8
+          }
+        },
+        "faults": {
+          "Q01": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "not-started"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "blocked",
+            "reason": "dragon",
+            "actions": 0,
+            "entryTick": 7,
+            "decisionTick": 8
+          }
+        },
+        "reason": "dragon"
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 55,
+          "journal": "not-started",
+          "slots": 0,
+          "prerequisites": {
+            "7345": "complete",
+            "7367": "complete",
+            "7368": "complete",
+            "7383": "not-started"
+          },
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "stage": 0
+        }
+      }
+    },
+    {
+      "startedAt": "2026-12-12T00:11:03.538831+00:00",
+      "finishedAt": "2026-12-12T00:11:19.204747+00:00",
+      "outcome": "pass",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "a23ee11152520f234b2b936a145f85a012052523a51b635dd5ddcf1428003507",
+      "checkpointSaveSha256": "6c3e017303a49e7adafa8d5439e97d36fb5795e8343a6bbaf281f8bcb32e5813",
+      "case": {
+        "id": "gang-threshold",
+        "outcome": "pass",
+        "fixture": {
+          "slots": 0
+        },
+        "dimensions": {
+          "gang": [
+            "phoenix",
+            "black-arm"
+          ]
+        },
+        "scenarios": [
+          "Q01"
+        ],
+        "checks": [
+          "decision"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "values": {
+          "gang": "black-arm"
+        },
+        "seed": 109802028252223,
+        "steps": [
+          "preflight"
+        ]
+      },
+      "elapsedSeconds": 15.67,
+      "scriptExits": [
+        {
+          "script": "heroes-quest.ts",
+          "exit": 0
+        },
+        {
+          "script": "logout.ts",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "final": {
+          "tick": 8,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "reloaded": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        }
+      },
+      "audit": [
+        {
+          "event": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "event": "heroes-entry",
+          "tick": 7,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        },
+        {
+          "event": "heroes-preflight-result",
+          "tick": 8,
+          "step": "eligible",
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        }
+      ],
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "decision": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "eligible",
+            "reason": null,
+            "actions": 0,
+            "entryTick": 7,
+            "decisionTick": 8
+          }
+        },
+        "faults": {
+          "Q01": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "eligible",
+            "reason": null,
+            "actions": 0,
+            "entryTick": 7,
+            "decisionTick": 8
+          }
+        },
+        "handoffs": [
+          {
+            "step": "preflight",
+            "tick": 8,
+            "evidence": {
+              "questPoints": 55,
+              "journal": "not-started",
+              "slots": 0,
+              "prerequisites": {
+                "7345": "complete",
+                "7367": "complete",
+                "7368": "complete",
+                "7383": "complete"
+              },
+              "tile": [
+                2904,
+                3510,
+                0
+              ],
+              "decision": "eligible",
+              "reason": null,
+              "actions": 0,
+              "entryTick": 7,
+              "decisionTick": 8
+            }
+          }
+        ]
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 55,
+          "journal": "not-started",
+          "slots": 0,
+          "prerequisites": {
+            "7345": "complete",
+            "7367": "complete",
+            "7368": "complete",
+            "7383": "complete"
+          },
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "stage": 0
+        }
+      }
+    },
+    {
+      "startedAt": "2026-12-12T00:11:03.594362+00:00",
+      "finishedAt": "2026-12-12T00:11:21.774383+00:00",
+      "outcome": "pass",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "a117753c3f59572b698a754c54ed00a87b1494ec47bdd0af38b0c02e4c4594e3",
+      "checkpointSaveSha256": "e87f43f5eeeb3811afb0773eed3c5a105db77523b8323b97a661d752f88feeb4",
+      "case": {
+        "id": "stale",
+        "outcome": "pass",
+        "fixture": {
+          "slots": 0
+        },
+        "dimensions": {
+          "gang": [
+            "phoenix",
+            "black-arm"
+          ]
+        },
+        "scenarios": [
+          "R02"
+        ],
+        "checks": [
+          "decision"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "values": {
+          "gang": "black-arm"
+        },
+        "seed": 60142937237157,
+        "steps": [
+          "preflight"
+        ]
+      },
+      "elapsedSeconds": 18.18,
+      "scriptExits": [
+        {
+          "script": "heroes-quest.ts",
+          "exit": 0
+        },
+        {
+          "script": "logout.ts",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "final": {
+          "tick": 10,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "reloaded": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        }
+      },
+      "audit": [
+        {
+          "event": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "event": "heroes-entry",
+          "tick": 8,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        },
+        {
+          "event": "heroes-stale-probe",
+          "tick": 9,
+          "ageMs": 3000
+        },
+        {
+          "event": "heroes-preflight-result",
+          "tick": 10,
+          "step": "eligible",
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        }
+      ],
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "decision": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "eligible",
+            "reason": null,
+            "actions": 0,
+            "entryTick": 8,
+            "decisionTick": 10
+          }
+        },
+        "faults": {
+          "R02": {
+            "kind": "setback",
+            "tick": 9,
+            "ageMs": 3000
+          }
+        },
+        "handoffs": [
+          {
+            "step": "preflight",
+            "tick": 10,
+            "evidence": {
+              "questPoints": 55,
+              "journal": "not-started",
+              "slots": 0,
+              "prerequisites": {
+                "7345": "complete",
+                "7367": "complete",
+                "7368": "complete",
+                "7383": "complete"
+              },
+              "tile": [
+                2904,
+                3510,
+                0
+              ],
+              "decision": "eligible",
+              "reason": null,
+              "actions": 0,
+              "entryTick": 8,
+              "decisionTick": 10
+            }
+          }
+        ]
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 55,
+          "journal": "not-started",
+          "slots": 0,
+          "prerequisites": {
+            "7345": "complete",
+            "7367": "complete",
+            "7368": "complete",
+            "7383": "complete"
+          },
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "stage": 0
+        }
+      }
+    },
+    {
+      "startedAt": "2026-12-12T00:11:18.127582+00:00",
+      "finishedAt": "2026-12-12T00:11:36.445426+00:00",
+      "outcome": "pass",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "84b1ba3ec7497a1a4e4a06324a44299c78990f93f64646dd5d55edf4165479d7",
+      "checkpointSaveSha256": "3b6f29e08447df7fad66b553400b03f8d54b27d8e1404d7fe2167aff5e42b38e",
+      "case": {
+        "id": "clean",
+        "outcome": "pass",
+        "fixture": {
+          "slots": 0
+        },
+        "dimensions": {
+          "gang": [
+            "phoenix",
+            "black-arm"
+          ]
+        },
+        "scenarios": [],
+        "checks": [
+          "decision"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "values": {
+          "gang": "phoenix"
+        },
+        "seed": 281384317481387,
+        "steps": [
+          "preflight"
+        ]
+      },
+      "elapsedSeconds": 18.32,
+      "scriptExits": [
+        {
+          "script": "heroes-quest.ts",
+          "exit": 0
+        },
+        {
+          "script": "logout.ts",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 4,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "final": {
+          "tick": 10,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "reloaded": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        }
+      },
+      "audit": [
+        {
+          "event": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "event": "heroes-entry",
+          "tick": 9,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        },
+        {
+          "event": "heroes-preflight-result",
+          "tick": 10,
+          "step": "eligible",
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        }
+      ],
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "decision": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "eligible",
+            "reason": null,
+            "actions": 0,
+            "entryTick": 9,
+            "decisionTick": 10
+          }
+        },
+        "faults": {},
+        "handoffs": [
+          {
+            "step": "preflight",
+            "tick": 10,
+            "evidence": {
+              "questPoints": 55,
+              "journal": "not-started",
+              "slots": 0,
+              "prerequisites": {
+                "7345": "complete",
+                "7367": "complete",
+                "7368": "complete",
+                "7383": "complete"
+              },
+              "tile": [
+                2904,
+                3510,
+                0
+              ],
+              "decision": "eligible",
+              "reason": null,
+              "actions": 0,
+              "entryTick": 9,
+              "decisionTick": 10
+            }
+          }
+        ]
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 55,
+          "journal": "not-started",
+          "slots": 0,
+          "prerequisites": {
+            "7345": "complete",
+            "7367": "complete",
+            "7368": "complete",
+            "7383": "complete"
+          },
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "stage": 0
+        }
+      }
+    },
+    {
+      "startedAt": "2026-12-12T00:11:19.230881+00:00",
+      "finishedAt": "2026-12-12T00:11:35.142436+00:00",
+      "outcome": "pass",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "d1e3d541108aa67d751a30ff08325561e1fd3b5596161b673e4314ca14806216",
+      "checkpointSaveSha256": "9c673288674558ce319c8a3ad106b3d40c271e61ba032bde7dfa35e8903e60d1",
+      "case": {
+        "id": "stale",
+        "outcome": "pass",
+        "fixture": {
+          "slots": 0
+        },
+        "dimensions": {
+          "gang": [
+            "phoenix",
+            "black-arm"
+          ]
+        },
+        "scenarios": [
+          "R02"
+        ],
+        "checks": [
+          "decision"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "values": {
+          "gang": "phoenix"
+        },
+        "seed": 175382549079348,
+        "steps": [
+          "preflight"
+        ]
+      },
+      "elapsedSeconds": 15.91,
+      "scriptExits": [
+        {
+          "script": "heroes-quest.ts",
+          "exit": 0
+        },
+        {
+          "script": "logout.ts",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "final": {
+          "tick": 9,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "reloaded": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        }
+      },
+      "audit": [
+        {
+          "event": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "event": "heroes-entry",
+          "tick": 7,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        },
+        {
+          "event": "heroes-stale-probe",
+          "tick": 8,
+          "ageMs": 3000
+        },
+        {
+          "event": "heroes-preflight-result",
+          "tick": 9,
+          "step": "eligible",
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        }
+      ],
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "decision": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "eligible",
+            "reason": null,
+            "actions": 0,
+            "entryTick": 7,
+            "decisionTick": 9
+          }
+        },
+        "faults": {
+          "R02": {
+            "kind": "setback",
+            "tick": 8,
+            "ageMs": 3000
+          }
+        },
+        "handoffs": [
+          {
+            "step": "preflight",
+            "tick": 9,
+            "evidence": {
+              "questPoints": 55,
+              "journal": "not-started",
+              "slots": 0,
+              "prerequisites": {
+                "7345": "complete",
+                "7367": "complete",
+                "7368": "complete",
+                "7383": "complete"
+              },
+              "tile": [
+                2904,
+                3510,
+                0
+              ],
+              "decision": "eligible",
+              "reason": null,
+              "actions": 0,
+              "entryTick": 7,
+              "decisionTick": 9
+            }
+          }
+        ]
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 55,
+          "journal": "not-started",
+          "slots": 0,
+          "prerequisites": {
+            "7345": "complete",
+            "7367": "complete",
+            "7368": "complete",
+            "7383": "complete"
+          },
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "stage": 0
+        }
+      }
+    },
+    {
+      "startedAt": "2026-12-12T00:11:21.779365+00:00",
+      "finishedAt": "2026-12-12T00:11:38.214674+00:00",
+      "outcome": "block",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "4afd74f6fcf10ca9df5a9dc77fd626c4e5c2ff046540506aaba784168e3eb03a",
+      "checkpointSaveSha256": "e45d1d3b0bc9fa0361190ee1a87feb003c44ac303c769423874227179eab9b63",
+      "case": {
+        "id": "missing-points",
+        "outcome": "block",
+        "fixture": {
+          "slots": 0
+        },
+        "dimensions": {
+          "gang": [
+            "black-arm"
+          ]
+        },
+        "scenarios": [
+          "Q01"
+        ],
+        "checks": [
+          "decision"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "reason": "points",
+        "values": {
+          "gang": "black-arm"
+        },
+        "seed": 73488197251475,
+        "steps": [
+          "preflight"
+        ]
+      },
+      "elapsedSeconds": 16.44,
+      "scriptExits": [
+        {
+          "script": "heroes-quest.ts",
+          "exit": 1
+        },
+        {
+          "script": "logout.ts",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 54,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "final": {
+          "tick": 10,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 54,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "reloaded": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 54,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        }
+      },
+      "audit": [
+        {
+          "event": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "event": "heroes-entry",
+          "tick": 9,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        },
+        {
+          "event": "heroes-preflight-result",
+          "tick": 10,
+          "step": "blocked",
+          "reason": "points",
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        },
+        {
+          "event": "heroes-exit",
+          "tick": 10,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        }
+      ],
+      "observation": {
+        "outcome": "block",
+        "checks": {
+          "decision": {
+            "questPoints": 54,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "blocked",
+            "reason": "points",
+            "actions": 0,
+            "entryTick": 9,
+            "decisionTick": 10
+          }
+        },
+        "faults": {
+          "Q01": {
+            "questPoints": 54,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "blocked",
+            "reason": "points",
+            "actions": 0,
+            "entryTick": 9,
+            "decisionTick": 10
+          }
+        },
+        "reason": "points"
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 54,
+          "journal": "not-started",
+          "slots": 0,
+          "prerequisites": {
+            "7345": "complete",
+            "7367": "complete",
+            "7368": "complete",
+            "7383": "complete"
+          },
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "stage": 0
+        }
+      }
+    }
+  ],
+  "missing": []
+}
