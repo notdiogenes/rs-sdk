@@ -1,5 +1,21 @@
 # Heroes’ Quest test results
 
+<!-- campaign preflight--accept-rp277472082445944 -->
+## [Preflight through acceptance · rp277472082445944](../stage-reports/preflight--accept.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/preflight--accept-rp277472082445944.json) · candidate `e111c59fd8cadbc1b22fa6af98da70dfe7bb415d` · seed `155616524585165` · Bun 1.3.14 · 400 ms ticks.
+<!-- end preflight--accept-rp277472082445944 -->
+
+<!-- campaign preflight--accept-rp52887566430338 -->
+## [Preflight through acceptance · rp52887566430338](../stage-reports/preflight--accept.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/preflight--accept-rp52887566430338.json) · candidate `e111c59fd8cadbc1b22fa6af98da70dfe7bb415d` · seed `155616524585165` · Bun 1.3.14 · 400 ms ticks.
+<!-- end preflight--accept-rp52887566430338 -->
+
 <!-- campaign accept-a4 -->
 ## [Apply to Achietties · a4](../stage-reports/accept.md)
 

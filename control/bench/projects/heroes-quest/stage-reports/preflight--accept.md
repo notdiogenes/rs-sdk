@@ -1,5 +1,37 @@
 # Preflight → acceptance
 
+<!-- campaign preflight--accept-rp277472082445944 -->
+## Preflight through acceptance · rp277472082445944
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/preflight--accept-rp277472082445944.json) · candidate `e111c59fd8cadbc1b22fa6af98da70dfe7bb415d` · seed `155616524585165` · Bun 1.3.14 · 400 ms ticks.
+
+Start at J0 with 55 points. The [controller](../../../../tasks/quests/heroes-quest.ts) must apply to [Achietties](../../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) once. The [bench](../adapter.py) checks the dialogue choices, gang and objectives in the journal, closed interfaces, unchanged points and J1 on reload. In a pair, the first tick shows eligibility and the second shows acceptance in the same invocation.
+
+### [clean](../test-reports/clean.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| clean · black-arm | 277472082445944 | 24.46 | Applied from a fresh journal. Confirmed at tick 9 → 35. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+<!-- end preflight--accept-rp277472082445944 -->
+
+<!-- campaign preflight--accept-rp52887566430338 -->
+## Preflight through acceptance · rp52887566430338
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/preflight--accept-rp52887566430338.json) · candidate `e111c59fd8cadbc1b22fa6af98da70dfe7bb415d` · seed `155616524585165` · Bun 1.3.14 · 400 ms ticks.
+
+Start at J0 with 55 points. The [controller](../../../../tasks/quests/heroes-quest.ts) must apply to [Achietties](../../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) once. The [bench](../adapter.py) checks the dialogue choices, gang and objectives in the journal, closed interfaces, unchanged points and J1 on reload. In a pair, the first tick shows eligibility and the second shows acceptance in the same invocation.
+
+### [A01](../test-reports/A01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| talk-zero · black-arm | 52887566430338 | 28.51 | A successful talk opened nothing. Retried and opened the conversation. Talk ticks 10, 16. Confirmed at tick 10 → 40. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+<!-- end preflight--accept-rp52887566430338 -->
+
 <!-- campaign preflight--accept-pa3 -->
 ## Preflight → acceptance · pa3
 

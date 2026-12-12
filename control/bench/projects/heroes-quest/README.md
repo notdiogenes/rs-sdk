@@ -6,7 +6,7 @@ Use [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for the next 
 
 ## Local results
 
-On [e111c59](https://github.com/notdiogenes/rs-sdk/commit/e111c59fd8cadbc1b22fa6af98da70dfe7bb415d), [preflight](stage-reports/preflight.md) passed 10/10 plus five expected blocks after the separate [54-point replay](evidence/preflight-r7.json). [Acceptance](stage-reports/accept.md) passed 14/14, including two deaths and returns to Achietties in one invocation. The original pair failures are being replayed separately.
+On [e111c59](https://github.com/notdiogenes/rs-sdk/commit/e111c59fd8cadbc1b22fa6af98da70dfe7bb415d), [preflight](stage-reports/preflight.md) passed 10/10 plus five expected blocks after the separate [54-point replay](evidence/preflight-r7.json). [Acceptance](stage-reports/accept.md) passed 14/14, including two deaths and returns to Achietties in one invocation. The original [missed talk](evidence/preflight--accept-rp52887566430338.json) and [clean entry](evidence/preflight--accept-rp277472082445944.json) both passed without fresh credit. The fresh pair is running.
 
 ### Earlier campaigns
 

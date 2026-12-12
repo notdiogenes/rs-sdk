@@ -1,5 +1,15 @@
 # clean · Clean controls
 
+<!-- campaign preflight--accept-rp277472082445944 -->
+## Preflight through acceptance · rp277472082445944
+
+[Receipts and checksums](../evidence/preflight--accept-rp277472082445944.json) · candidate `e111c59fd8cadbc1b22fa6af98da70dfe7bb415d` · seed `155616524585165` · Bun 1.3.14 · 400 ms ticks.
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| clean · black-arm | 277472082445944 | 24.46 | Applied from a fresh journal. Confirmed at tick 9 → 35. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+<!-- end preflight--accept-rp277472082445944 -->
+
 <!-- campaign accept-a4 -->
 ## Apply to Achietties · a4
 
