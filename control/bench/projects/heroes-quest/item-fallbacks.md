@@ -708,7 +708,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 | 6 | rellekka | Fremennik trade access. Verify access, stock, 995 and price. | Disable through guild. | 377-rellekka | Pending |
 | 7 | misc | Miscellania. Verify access, stock, 995 and price. | Disable through rellekka. | 377-misc | Pending |
 | 8 | etc | Etceteria. Verify access, stock, 995 and price. | Disable through misc. | 377-etc | Pending |
-| 9 | fish | Fishing 40, 301. Check actual catch. | Disable through etc. | 377-fish | Pending |
+| 9 | fish | Fishing 40, 301. Check actual catch. | Disable through etc. | 377-fish | [Probe pass · 190037195887224](evidence/ice-kit-ice-t13b/001.json) |
 | 10 | stall-viking | Fish stall, local access, Thieving 42, guard clear. Verify loot. | Disable through fish. | 377-stall-viking | Pending |
 | 11 | stall-misc | Fish stall, local access, Thieving 42, guard clear. Verify loot. | Disable through stall-viking. | 377-stall-misc | Pending |
 | 12 | stall-etc | Fish stall, local access, Thieving 42, guard clear. Verify loot. | Disable through stall-misc. | 377-stall-etc | Pending |
