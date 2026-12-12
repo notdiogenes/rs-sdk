@@ -41,7 +41,7 @@ const NPC_APPEARANCE_STALE_MS = 1200;
 const MAX_ADJACENT_NPC_APPEARANCES = 32;
 const INVENTORY_TIMEOUT_MS = 4500;
 
-export type LiteRunnerMessage = { type: 'lite-stream'; mode: 'pending' | 'patch' | 'full' } | FleetBankFrame | FleetStateFrame | InventoryReply | { type: 'inventory-ready' };
+export type LiteRunnerMessage = { type: 'lite-stream'; mode: 'pending' | 'patch' | 'full'; patches?: number; resyncs?: number } | FleetBankFrame | FleetStateFrame | InventoryReply | { type: 'inventory-ready' };
 
 function sendToParent(message: LiteRunnerMessage): void {
     if (!process.connected) return;
@@ -113,6 +113,8 @@ export class LiteGatewayRunner {
     private ws: WebSocket | null = null;
     private wsConnected = false;
     private publisher?: StatePublisher;
+    private sentPatches = 0;
+    private resyncs = 0;
     private delivery: 'pending' | 'patch' | 'full' = 'pending';
     private preventReconnect = false;
     private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
@@ -125,6 +127,7 @@ export class LiteGatewayRunner {
         private fastKbdAttackEnabled = false,
         private publish?: (message: LiteRunnerMessage) => void,
         private gatewayDirect = true,
+        private gatewayPassword?: string,
     ) {
         this.client = session.client;
         if (this.publish) this.client.setOnBankUpdateCallback(items => {
@@ -232,7 +235,7 @@ export class LiteGatewayRunner {
             this.send({
                 type: 'connected',
                 username,
-                password,
+                password: this.gatewayPassword ?? password,
                 clientId: `${username}-lite-${Date.now()}`,
                 maxMessageLength: this.client.getMaxMessageLength()
             });
@@ -305,16 +308,23 @@ export class LiteGatewayRunner {
     private publishState(state: BotWorldState): void {
         if (this.ws?.readyState !== WebSocket.OPEN) return;
         const mode = this.publisher ? 'patch' : 'full';
-        if (this.delivery !== mode) {
+        const frame = this.publisher?.next(state) ?? { type: 'state', state };
+        this.send(frame);
+        const patch = frame.type === 'state_patch';
+        if (patch) this.sentPatches++;
+        if (this.delivery !== mode || (patch && (this.sentPatches === 1 || this.sentPatches % 20 === 0))) {
             this.delivery = mode;
-            this.publish?.({ type: 'lite-stream', mode });
+            this.publish?.({ type: 'lite-stream', mode, patches: this.sentPatches, resyncs: this.resyncs });
         }
-        this.send(this.publisher?.next(state) ?? { type: 'state', state });
     }
 
     private handleMessage(msg: any): void {
         if (this.session.asynchronousActions && ((msg.type === 'status' && msg.statePatches === true) ||
             msg.type === 'state_resync')) {
+            if (msg.type === 'state_resync') {
+                this.resyncs++;
+                this.delivery = 'pending';
+            }
             this.publisher = new StatePublisher();
             return;
         }
@@ -794,7 +804,7 @@ const repoRoot = fileURLToPath(new URL('../../../../', import.meta.url));
 // Older bot.env files use the demo server's former host.
 const LEGACY_SERVER_HOSTS: Record<string, string> = { 'rs-sdk-demo.fly.dev': 'rs-sdk.maxbittker.com' };
 
-type LiteRunnerOptions = SessionOptions & { gatewayUrl: string; gatewayDirect: boolean };
+type LiteRunnerOptions = SessionOptions & { gatewayUrl: string; gatewayDirect: boolean; gatewayPassword?: string };
 
 export async function readLiteRunnerOptions(envPath: string, cacheDir?: string,
     gatewayDirect = process.env.GATEWAY_DIRECT !== 'false'): Promise<LiteRunnerOptions> {
@@ -830,7 +840,7 @@ export async function startLiteRunner(options: LiteRunnerOptions, publish?: (mes
     if (backend === 'bun' && options.socketWakeup) console.log(`[lite-runner] Socket wakeup enabled for '${options.username}'`);
     const fastKbdAttackEnabled = runtimeMode === FAST_KBD_RUNTIME_MODE;
     if (fastKbdAttackEnabled) console.log('[lite-runner] in-process KBD op2 enabled');
-    const runner = new LiteGatewayRunner(session, options.gatewayUrl, fastKbdAttackEnabled, publish, options.gatewayDirect);
+    const runner = new LiteGatewayRunner(session, options.gatewayUrl, fastKbdAttackEnabled, publish, options.gatewayDirect, options.gatewayPassword);
     runner.connect();
     return runner;
 }

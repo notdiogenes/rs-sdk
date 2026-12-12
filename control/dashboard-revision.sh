@@ -19,7 +19,7 @@ case "$role" in
         ;;
     worker)
         # ExecStartPost records the new stamp after the service starts.
-        worker_stamp_version='Fleet Desk worker restart inputs v16'
+        worker_stamp_version='Fleet Desk worker restart inputs v17'
         if [[ "$3" == changed ]]; then
             if [[ ! -r "$stamp" ]] || ! IFS= read -r installed_version < "$stamp" ||
                 [[ "$installed_version" != "$worker_stamp_version" ]]; then
@@ -50,6 +50,10 @@ case "$role" in
             "$source_dir/../sdk/"pathfinding*.ts "$source_dir/../sdk/collision-data.json"
             "$source_dir/../server/vendor/rsmod-pathfinder/rsmod-pathfinder.js" "$source_dir/../server/vendor/rsmod-pathfinder/rsmod_bg.wasm"
             "$source_dir/../sdk/inventory-command.ts" "$source_dir/../sdk/fleet-telemetry.ts"
+            "$source_dir/fleet-gateway.ts" "$source_dir/../sdk/state-stream.ts"
+            "$source_dir/../sdk/chat-history.ts" "$source_dir/../sdk/chunking.ts"
+            "$source_dir/../server/gateway/"{gateway,types,traffic,state-fanout,state-patches}.ts
+            "$source_dir/../server/engine/src/util/"{MemoryDiagnostics,NetworkPressure}.ts
             "$source_dir/../server/webclient/src/lite/runner.ts" "$source_dir/../server/webclient/src/lite/pool.ts"
             "$source_dir/../server/webclient/src/lite/session.ts" "$source_dir/../server/webclient/src/lite/net/GameConnection.ts"
             "$source_dir/../server/webclient/src/lite/LiteClient.ts" "$source_dir/../server/webclient/src/lite/actions.ts"

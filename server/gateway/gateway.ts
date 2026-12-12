@@ -32,8 +32,11 @@ const GATEWAY_HOSTNAME = process.env.GATEWAY_HOSTNAME || '0.0.0.0';
 // compressing would only cost CPU on both ends.
 const GATEWAY_PUBLIC_PORT = parseInt(process.env.GATEWAY_PUBLIC_PORT || '0');
 
-const traffic = new TrafficMeter();
-traffic.start();
+// Embedded pools already report delivery through Fleet Desk. Keep per-action
+// logging, public traffic accounting and process handlers in the standalone service.
+const gatewayLog = import.meta.main ? console.log : undefined;
+const traffic = import.meta.main ? new TrafficMeter() : undefined;
+traffic?.start();
 const stateFields = new StateFieldSampler();
 
 // Labels for traffic stats only. Direct-listener requests come through Fly
@@ -69,13 +72,13 @@ function connectToLoginServer() {
     if (!LOGIN_SERVER_ENABLED) return;
 
     const url = `ws://${LOGIN_HOST}:${LOGIN_PORT}`;
-    console.log(`[Gateway] Connecting to login server at ${url}...`);
+    gatewayLog?.(`[Gateway] Connecting to login server at ${url}...`);
 
     loginServerWs = new WebSocket(url);
 
     loginServerWs.onopen = () => {
         loginServerConnected = true;
-        console.log(`[Gateway] Connected to login server`);
+        gatewayLog?.(`[Gateway] Connected to login server`);
     };
 
     loginServerWs.onmessage = (event) => {
@@ -94,7 +97,7 @@ function connectToLoginServer() {
 
     loginServerWs.onclose = () => {
         loginServerConnected = false;
-        console.log(`[Gateway] Disconnected from login server, reconnecting in 5s...`);
+        gatewayLog?.(`[Gateway] Disconnected from login server, reconnecting in 5s...`);
         setTimeout(connectToLoginServer, 5000);
     };
 
@@ -104,6 +107,10 @@ function connectToLoginServer() {
 }
 
 async function authenticateSDK(username: string, password: string): Promise<{ success: boolean; error?: string }> {
+    if (!import.meta.main) {
+        return password && fleetKeys.get(username) === password
+            ? { success: true } : { success: false, error: 'Invalid fleet session' };
+    }
     if (!LOGIN_SERVER_ENABLED) {
         // No login server - allow all connections (development mode)
         return { success: true };
@@ -285,7 +292,7 @@ const pendingTakeovers = new Map<string, PendingTakeover>();  // username -> pen
 // concurrent connect on the same socket can't slip through registration.
 const sdkConnecting = new Set<any>();
 
-startMemoryDiagnostics('gateway', () => ({ bots: botSessions.size, connectedBots: [...botSessions.values()].filter(s => s.ws !== null).length,
+if (import.meta.main) startMemoryDiagnostics('gateway', () => ({ bots: botSessions.size, connectedBots: [...botSessions.values()].filter(s => s.ws !== null).length,
     sdks: sdkSessions.size, pendingAuth: pendingAuthRequests.size, pendingTakeovers: pendingTakeovers.size, chatHistories: chatHistories.size }));
 
 // ============ Sync Module ============
@@ -296,7 +303,7 @@ const SyncModule = {
             try {
                 if (!networkPressure.beforeSend(session.ws)) return;
                 const json = JSON.stringify(message);
-                traffic.record('bot_out', session.username, '', session.ws.data, json.length);
+                traffic?.record('bot_out', session.username, '', session.ws.data, json.length);
                 // compress only takes effect on sockets that negotiated deflate (public listener)
                 networkPressure.afterSend(session.ws, session.ws.send(json, true));
             } catch (error) {
@@ -320,7 +327,7 @@ const SyncModule = {
                             base: frame.base, changes: frame.changes, removed: frame.removed };
                 }
                 const json = JSON.stringify(message);
-                traffic.record('sdk_out', session.targetUsername, session.mode, session.ws.data, json.length);
+                traffic?.record('sdk_out', session.targetUsername, session.mode, session.ws.data, json.length);
                 networkPressure.afterSend(session.ws, session.ws.send(json, true));
             } catch (error) {
                 if (session.publisher) session.publisher = new StatePublisher();
@@ -389,7 +396,7 @@ const SyncModule = {
         botSessions.set(username, session);
         wsToType.set(ws, { type: 'bot', id: username });
 
-        console.log(`[Gateway] Bot connected: ${clientId} (${username})`);
+        gatewayLog?.(`[Gateway] Bot connected: ${clientId} (${username})`);
 
         this.sendToBot(session, { type: 'status', status: 'Connected to gateway', statePatches: true });
 
@@ -407,7 +414,7 @@ const SyncModule = {
             const authResult = await authenticateSDK(username, message.password || '');
             if (ws.readyState !== 1) return;
             if (!authResult.success) {
-                console.log(`[Gateway] Bot auth failed: ${clientId} -> ${username} (${authResult.error})`);
+                gatewayLog?.(`[Gateway] Bot auth failed: ${clientId} -> ${username} (${authResult.error})`);
                 try {
                     ws.send(JSON.stringify({ type: 'error', error: `Authentication failed: ${authResult.error}` }));
                     ws.close();
@@ -416,10 +423,15 @@ const SyncModule = {
             }
 
             const existingSession = botSessions.get(username);
+            if (!import.meta.main && existingSession?.ws && existingSession.ws !== ws) {
+                // A pool owns the client lifetime. Never trigger a game logout on a duplicate connection.
+                ws.close();
+                return;
+            }
             if (existingSession && existingSession.ws !== ws && existingSession.ws) {
                 // Graceful takeover: ask old bot to save and disconnect, WAIT before allowing new session
-                console.log(`[Gateway] Requesting graceful disconnect for existing session: ${existingSession.clientId}`);
-                console.log(`[Gateway] New session ${clientId} will wait for old session to close`);
+                gatewayLog?.(`[Gateway] Requesting graceful disconnect for existing session: ${existingSession.clientId}`);
+                gatewayLog?.(`[Gateway] New session ${clientId} will wait for old session to close`);
 
                 console.warn(`[LOGOUT DEBUG] Gateway sending save_and_disconnect to ${username} (session takeover by ${clientId})`);
                 this.sendToBot(existingSession, {
@@ -432,7 +444,7 @@ const SyncModule = {
                 const timeout = setTimeout(() => {
                     // Timeout: force close old session and complete the pending takeover
                     console.warn(`[LOGOUT DEBUG] Gateway takeover timeout (5s) for ${username} - force closing old session`);
-                    console.log(`[Gateway] Takeover timeout for ${username}, force closing old session`);
+                    gatewayLog?.(`[Gateway] Takeover timeout for ${username}, force closing old session`);
                     if (oldWs && oldWs.readyState !== 3 /* CLOSED */) {
                         try { oldWs.close(); } catch {}
                     }
@@ -461,7 +473,7 @@ const SyncModule = {
 
         if (message.type === 'actionResult' && message.result) {
             const actionId = message.actionId || session.currentActionId || undefined;
-            console.log(`[Gateway] [${session.username}] Action result: ${message.result.success ? 'success' : 'failed'} - ${message.result.message}`);
+            gatewayLog?.(`[Gateway] [${session.username}] Action result: ${message.result.success ? 'success' : 'failed'} - ${message.result.message}`);
 
             // Actions dispatched over HTTP resolve their waiting request here.
             if (actionId) {
@@ -498,7 +510,7 @@ const SyncModule = {
         if (message.type === 'state' && message.state) {
             session.sequence = message.sequence === 1 || (session.sequence && message.sequence === session.sequence + 1)
                 ? message.sequence : undefined;
-            stateFields.observe(session.username, message.state as unknown as Record<string, unknown>);
+            if (import.meta.main) stateFields.observe(session.username, message.state as unknown as Record<string, unknown>);
             session.lastState = message.state;
             session.lastStateReceivedAt = Date.now();
             if (message.state.gameMessages?.length) {
@@ -506,9 +518,9 @@ const SyncModule = {
             }
             const subscribers = this.getSDKSessionsForBot(session.username);
             const repeat = subscribers.length > 0 && repeatsLastFanout(session.lastFanoutState ?? null, message.state);
-            if (subscribers.length > 0 && session.lastFanoutState?.tick === message.state.tick) {
+            if (import.meta.main && subscribers.length > 0 && session.lastFanoutState?.tick === message.state.tick) {
                 // meter only: what skipping (repeat) saved, or what a per-tick merge would also save
-                traffic.record(repeat ? 'dedup_skipped' : 'sametick_out', session.username, '', undefined,
+                traffic?.record(repeat ? 'dedup_skipped' : 'sametick_out', session.username, '', undefined,
                     JSON.stringify(message.state).length * subscribers.length);
             }
             if (subscribers.length > 0 && !repeat) {
@@ -525,7 +537,7 @@ const SyncModule = {
 
         if (message.type === 'screenshot_response' && message.dataUrl) {
             const screenshotId = message.screenshotId || session.pendingScreenshotId || undefined;
-            console.log(`[Gateway] [${session.username}] Screenshot received (${(message.dataUrl.length / 1024).toFixed(1)}KB)`);
+            gatewayLog?.(`[Gateway] [${session.username}] Screenshot received (${(message.dataUrl.length / 1024).toFixed(1)}KB)`);
 
             for (const sdkSession of this.getSDKSessionsForBot(session.username)) {
                 this.sendToSDK(sdkSession, {
@@ -550,7 +562,7 @@ const SyncModule = {
             // socket would orphan the first session in the maps. sdkConnecting covers
             // the await below, where two connects could otherwise both pass this check.
             if (wsToType.has(ws) || sdkConnecting.has(ws)) {
-                console.log(`[Gateway] Rejected duplicate sdk_connect on existing socket (${sdkClientId} -> ${targetUsername})`);
+                gatewayLog?.(`[Gateway] Rejected duplicate sdk_connect on existing socket (${sdkClientId} -> ${targetUsername})`);
                 ws.send(JSON.stringify({
                     type: 'sdk_error',
                     error: 'Already connected on this socket'
@@ -570,7 +582,7 @@ const SyncModule = {
                 if (ws.readyState !== 1 /* OPEN */) return;
                 // A bot with no client attached may be stuck on an old client revision
                 const bot = botSessions.get(targetUsername);
-                if (authResult.success && (!bot || getSessionStatus(bot) === 'dead')) {
+                if (import.meta.main && authResult.success && (!bot || getSessionStatus(bot) === 'dead')) {
                     outdated = await lookupOutdatedClient(targetUsername);
                 }
             } finally {
@@ -579,7 +591,7 @@ const SyncModule = {
             // The outdated-client lookup above is asynchronous too.
             if (ws.readyState !== 1 /* OPEN */) return;
             if (!authResult.success) {
-                console.log(`[Gateway] SDK auth failed: ${sdkClientId} -> ${targetUsername} (${authResult.error})`);
+                gatewayLog?.(`[Gateway] SDK auth failed: ${sdkClientId} -> ${targetUsername} (${authResult.error})`);
                 ws.send(JSON.stringify({
                     type: 'sdk_error',
                     error: `Authentication failed: ${authResult.error}`
@@ -589,7 +601,7 @@ const SyncModule = {
             }
 
             if (outdated) {
-                console.log(`[Gateway] SDK connect refused: ${targetUsername}'s client is revision ${outdated.revision} (server ${outdated.serverRevision})`);
+                gatewayLog?.(`[Gateway] SDK connect refused: ${targetUsername}'s client is revision ${outdated.revision} (server ${outdated.serverRevision})`);
                 ws.send(JSON.stringify({
                     type: 'sdk_error',
                     error: outdatedClientMessage(targetUsername, outdated)
@@ -610,7 +622,7 @@ const SyncModule = {
                     .filter(s => s.sessionId !== sessionId);
 
                 for (const old of oldControllers) {
-                    console.log(`[Gateway] Pre-empting old controller ${old.sdkClientId} for ${targetUsername} (replaced by ${sdkClientId})`);
+                    gatewayLog?.(`[Gateway] Pre-empting old controller ${old.sdkClientId} for ${targetUsername} (replaced by ${sdkClientId})`);
                     this.sendToSDK(old, {
                         type: 'sdk_error',
                         error: 'Disconnected: another controller connected'
@@ -622,7 +634,7 @@ const SyncModule = {
             }
 
             const authStatus = LOGIN_SERVER_ENABLED ? ' (authenticated)' : '';
-            console.log(`[Gateway] SDK connected: ${sdkClientId} -> ${targetUsername} (mode: ${mode})${authStatus}`);
+            gatewayLog?.(`[Gateway] SDK connected: ${sdkClientId} -> ${targetUsername} (mode: ${mode})${authStatus}`);
 
             this.sendToSDK(session, {
                 type: 'sdk_connected',
@@ -666,13 +678,13 @@ const SyncModule = {
                     actionId: message.actionId,
                     error: `Observe mode can only send 'say' or 'privateMessage' actions (got '${message.action?.type}')`
                 });
-                console.log(`[Gateway] [${sdkSession.targetUsername}] Rejected action from observe-mode SDK: ${message.action?.type}`);
+                gatewayLog?.(`[Gateway] [${sdkSession.targetUsername}] Rejected action from observe-mode SDK: ${message.action?.type}`);
                 return;
             }
 
             // Always use the authenticated session target — ignore message.username to prevent IDOR
             if (message.username && message.username !== sdkSession.targetUsername) {
-                console.log(`[Gateway] IDOR blocked: SDK ${sdkSession.sdkClientId} authenticated for "${sdkSession.targetUsername}" tried to target "${message.username}"`);
+                gatewayLog?.(`[Gateway] IDOR blocked: SDK ${sdkSession.sdkClientId} authenticated for "${sdkSession.targetUsername}" tried to target "${message.username}"`);
             }
 
             const botSession = botSessions.get(sdkSession.targetUsername);
@@ -693,7 +705,7 @@ const SyncModule = {
                 actionTimeoutMs: message.actionTimeoutMs
             });
 
-            console.log(`[Gateway] [${botSession.username}] SDK action: ${message.action?.type} (${message.actionId})`);
+            gatewayLog?.(`[Gateway] [${botSession.username}] SDK action: ${message.action?.type} (${message.actionId})`);
         }
 
         if (message.type === 'sdk_screenshot_request') {
@@ -702,7 +714,7 @@ const SyncModule = {
 
             // Always use the authenticated session target — ignore message.username to prevent IDOR
             if (message.username && message.username !== sdkSession.targetUsername) {
-                console.log(`[Gateway] IDOR blocked: SDK ${sdkSession.sdkClientId} authenticated for "${sdkSession.targetUsername}" tried to screenshot "${message.username}"`);
+                gatewayLog?.(`[Gateway] IDOR blocked: SDK ${sdkSession.sdkClientId} authenticated for "${sdkSession.targetUsername}" tried to screenshot "${message.username}"`);
             }
 
             const botSession = botSessions.get(sdkSession.targetUsername);
@@ -721,7 +733,7 @@ const SyncModule = {
                 screenshotId: message.screenshotId
             });
 
-            console.log(`[Gateway] [${botSession.username}] SDK screenshot request (${message.screenshotId})`);
+            gatewayLog?.(`[Gateway] [${botSession.username}] SDK screenshot request (${message.screenshotId})`);
         }
     },
 
@@ -735,19 +747,19 @@ const SyncModule = {
             // Same ownership rule as SDK sessions: a stale socket closing must not
             // null out the ws of the session that replaced it.
             if (session && session.ws !== ws) {
-                console.log(`[Gateway] Ignoring close from superseded bot socket (${session.username})`);
+                gatewayLog?.(`[Gateway] Ignoring close from superseded bot socket (${session.username})`);
                 wsToType.delete(ws);
                 return;
             }
             if (session) {
-                console.log(`[Gateway] Bot disconnected: ${session.clientId} (${session.username})`);
+                gatewayLog?.(`[Gateway] Bot disconnected: ${session.clientId} (${session.username})`);
                 const username = session.username;
                 session.ws = null;
 
                 // Check if there's a pending takeover waiting for this session to close
                 const pending = pendingTakeovers.get(username);
                 if (pending) {
-                    console.log(`[Gateway] Processing pending takeover for ${username}: ${pending.clientId}`);
+                    gatewayLog?.(`[Gateway] Processing pending takeover for ${username}: ${pending.clientId}`);
                     clearTimeout(pending.timeout);
                     pendingTakeovers.delete(username);
 
@@ -757,7 +769,7 @@ const SyncModule = {
                         if (pending.ws && pending.ws.readyState === 1 /* OPEN */) {
                             this.completeBotConnection(pending.ws, pending.clientId, pending.username, session, pending.maxMessageLength);
                         } else {
-                            console.log(`[Gateway] Pending connection for ${username} already closed, skipping`);
+                            gatewayLog?.(`[Gateway] Pending connection for ${username} already closed, skipping`);
                         }
                     }, 700);  // 700ms delay to let game server settle
 
@@ -776,7 +788,7 @@ const SyncModule = {
             // Only tear down a session this socket still owns; never delete an entry
             // that now belongs to another socket.
             if (session && session.ws === ws) {
-                console.log(`[Gateway] SDK disconnected: ${session.sessionId} (${session.sdkClientId})`);
+                gatewayLog?.(`[Gateway] SDK disconnected: ${session.sessionId} (${session.sdkClientId})`);
                 sdkSessions.delete(wsInfo.id);
             }
         }
@@ -914,14 +926,16 @@ function handleClose(ws: any) {
 // missed `.catch()` anywhere would drop every bot and SDK session. Individual call
 // sites still catch their own errors — this only keeps the router alive if one is
 // ever added without one.
-process.on('unhandledRejection', (reason) => {
-    console.error('[Gateway] Unhandled rejection (ignored, gateway stays up):', reason);
-});
-process.on('uncaughtException', (error) => {
-    console.error('[Gateway] Uncaught exception (ignored, gateway stays up):', error);
-});
+if (import.meta.main) {
+    process.on('unhandledRejection', (reason) => {
+        console.error('[Gateway] Unhandled rejection (ignored, gateway stays up):', reason);
+    });
+    process.on('uncaughtException', (error) => {
+        console.error('[Gateway] Uncaught exception (ignored, gateway stays up):', error);
+    });
+}
 
-console.log(`[Gateway] Starting Gateway Service on port ${GATEWAY_PORT}...`);
+gatewayLog?.(`[Gateway] Starting Gateway Service on port ${GATEWAY_PORT}...`);
 
 const gatewayHandlers = {
     async fetch(req: Request, server: any) {
@@ -983,7 +997,7 @@ const gatewayHandlers = {
             const [, route = '', bot = ''] = url.pathname.split('/');
             let botName = bot;
             try { botName = decodeURIComponent(bot); } catch {}
-            traffic.record('http_out', botName, route, undefined, json.length);
+            traffic?.record('http_out', botName, route, undefined, json.length);
             return new Response(json, {
                 status,
                 headers: { 'Content-Type': 'application/json', ...corsHeaders }
@@ -1005,7 +1019,7 @@ const gatewayHandlers = {
         }
         if (url.pathname === '/traffic' && req.method === 'GET') {
             const windowSec = Math.min(600, Math.max(10, parseInt(url.searchParams.get('window') || '60', 10) || 60));
-            const report = traffic.report(windowSec, {
+            const report = traffic!.report(windowSec, {
                 bots: [...botSessions.values()].filter(b => b.ws).map(b => b.username),
                 sdks: [...sdkSessions.values()].map(s => ({ bot: s.targetUsername, mode: s.mode }))
             });
@@ -1253,12 +1267,12 @@ Bots: ${botSessions.size} | SDKs: ${sdkSessions.size}
             const text = message.toString();
             const wsInfo = wsToType.get(ws);
             if (wsInfo?.type === 'bot') {
-                traffic.record('bot_in', wsInfo.id, '', ws.data, text.length);
+                traffic?.record('bot_in', wsInfo.id, '', ws.data, text.length);
             } else if (wsInfo?.type === 'sdk') {
                 const session = sdkSessions.get(wsInfo.id);
-                traffic.record('sdk_in', session?.targetUsername ?? '', session?.mode ?? '', ws.data, text.length);
+                traffic?.record('sdk_in', session?.targetUsername ?? '', session?.mode ?? '', ws.data, text.length);
             } else {
-                traffic.record('pending_in', '', '', ws.data, text.length);
+                traffic?.record('pending_in', '', '', ws.data, text.length);
             }
             handleMessage(ws, text).catch((error) => {
                 console.error('[Gateway] Unhandled error while handling message:', error);
@@ -1277,25 +1291,72 @@ Bots: ${botSessions.size} | SDKs: ${sdkSessions.size}
     }
 };
 
-Bun.serve({ port: GATEWAY_PORT, hostname: GATEWAY_HOSTNAME, ...gatewayHandlers });
+// One loopback listener per Lite pool. Only explicitly registered sessions can connect.
+const fleetKeys = new Map<string, string>();
+let fleetPort: number | undefined;
 
-if (GATEWAY_PUBLIC_PORT) {
-    Bun.serve({
-        port: GATEWAY_PUBLIC_PORT,
-        hostname: GATEWAY_HOSTNAME,
-        fetch: gatewayHandlers.fetch,
-        websocket: { ...gatewayHandlers.websocket, perMessageDeflate: true }
-    });
-    console.log(`[Gateway] Public listener (permessage-deflate) on port ${GATEWAY_PUBLIC_PORT}`);
+export function registerFleetSession(username: string, key: string) {
+    if (import.meta.main || !key || fleetKeys.has(username)) throw new Error('Invalid fleet session registration');
+    if (!fleetPort) {
+        const listener = Bun.serve({
+            hostname: '127.0.0.1', port: 0,
+            websocket: gatewayHandlers.websocket,
+            fetch(req, server) {
+                const url = new URL(req.url);
+                const socket = req.headers.get('upgrade') === 'websocket';
+                if (req.headers.has('origin') || url.hostname !== '127.0.0.1' || req.method !== 'GET' ||
+                    (socket ? url.pathname !== '/gateway' : !url.pathname.startsWith('/state/'))) {
+                    return new Response(null, { status: 403 });
+                }
+                return gatewayHandlers.fetch(req, server);
+            },
+        });
+        listener.unref();
+        fleetPort = listener.port!;
+    }
+    fleetKeys.set(username, key);
+    return {
+        port: fleetPort,
+        release() {
+            if (fleetKeys.get(username) !== key) return;
+            fleetKeys.delete(username);
+            const bot = botSessions.get(username);
+            botSessions.delete(username);
+            chatHistories.delete(username);
+            if (bot?.ws) {
+                wsToType.delete(bot.ws);
+                bot.ws.close();
+            }
+            for (const sdk of SyncModule.getSDKSessionsForBot(username)) {
+                sdkSessions.delete(sdk.sessionId);
+                wsToType.delete(sdk.ws);
+                sdk.ws.close();
+            }
+        },
+    };
 }
 
-console.log(`[Gateway] Gateway running at http://localhost:${GATEWAY_PORT}`);
-console.log(`[Gateway] Bot/SDK: ws://localhost:${GATEWAY_PORT}`);
+if (import.meta.main) {
+    Bun.serve({ port: GATEWAY_PORT, hostname: GATEWAY_HOSTNAME, ...gatewayHandlers });
 
-// Connect to login server for authentication
-if (LOGIN_SERVER_ENABLED) {
-    console.log(`[Gateway] Authentication ENABLED (via login server)`);
-    connectToLoginServer();
-} else {
-    console.log(`[Gateway] Authentication DISABLED (set LOGIN_SERVER=true to enable)`);
+    if (GATEWAY_PUBLIC_PORT) {
+        Bun.serve({
+            port: GATEWAY_PUBLIC_PORT,
+            hostname: GATEWAY_HOSTNAME,
+            fetch: gatewayHandlers.fetch,
+            websocket: { ...gatewayHandlers.websocket, perMessageDeflate: true }
+        });
+        console.log(`[Gateway] Public listener (permessage-deflate) on port ${GATEWAY_PUBLIC_PORT}`);
+    }
+
+    console.log(`[Gateway] Gateway running at http://localhost:${GATEWAY_PORT}`);
+    console.log(`[Gateway] Bot/SDK: ws://localhost:${GATEWAY_PORT}`);
+
+    // Connect to login server for authentication
+    if (LOGIN_SERVER_ENABLED) {
+        console.log(`[Gateway] Authentication ENABLED (via login server)`);
+        connectToLoginServer();
+    } else {
+        console.log(`[Gateway] Authentication DISABLED (set LOGIN_SERVER=true to enable)`);
+    }
 }

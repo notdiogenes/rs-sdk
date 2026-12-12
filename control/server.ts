@@ -59,7 +59,7 @@ async function readProfile(): Promise<Profile | null> {
 }
 
 async function gameState(profile: Profile) {
-    const result = await hostedBotState(profile.bot, profile.directory);
+    const result = await hostedBotState(profile.bot, profile.directory, false, fleetRuntime);
     if (!result?.state?.player || !result.state.inGame) return { availability: 'offline' as const };
     const { stateAge, state } = result;
     const { player } = result.state;

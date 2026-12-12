@@ -21,7 +21,7 @@ export type RuntimeTaskProcess = RuntimeProcess & {
     stderr: ReadableStream<Uint8Array>;
 };
 
-type LiteStart = { bot: string; envFile: string; cacheDir: string; receive(message: unknown): void };
+type LiteStart = { gatewayDir?: string; bot: string; envFile: string; cacheDir: string; receive(message: unknown): void };
 type SdkStart = { bot: string; script: string; cwd: string; env: Record<string, string | undefined>; receive(message: unknown): void };
 type PoolChild = Pick<Bun.Subprocess, 'pid' | 'exited' | 'exitCode' | 'send' | 'kill'>;
 type PoolOptions = {
@@ -161,9 +161,11 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
         switch (type) {
             case `${host.kind}-message`:
                 if (message && typeof message === 'object') {
-                    const { type, mode, heapBytes } = message as Record<string, unknown>;
+                    const { type, mode, heapBytes, patches, resyncs } = message as Record<string, unknown>;
                     if (type === host.kind + '-stream') {
                         if (mode === 'patch' || mode === 'full' || mode === 'pending') target.delivery = mode;
+                        if (typeof patches === 'number' && Number.isSafeInteger(patches) && patches >= 0) target.patches = patches;
+                        if (typeof resyncs === 'number' && Number.isSafeInteger(resyncs) && resyncs >= 0) target.resyncs = resyncs;
                         break;
                     }
                     if (host.kind === 'sdk' && type === 'worker-heap') {
@@ -247,8 +249,9 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
         } satisfies RuntimeProcess;
     }
 
-    function startLite(group: RuntimeGroup, { bot, envFile, cacheDir, receive }: LiteStart): RuntimeProcess {
-        return launch('lite', group, bot, { bot, envFile, cacheDir, gatewayDirect: false }, receive);
+    function startLite(group: RuntimeGroup, { bot, envFile, cacheDir, receive, gatewayDir }: LiteStart): RuntimeProcess {
+        return launch('lite', group, bot, { bot, envFile, cacheDir, gatewayDirect: false,
+            ...(gatewayDir && group.backend === 'rust' && { gatewayDir }) }, receive);
     }
 
     function startSdk(group: RuntimeGroup, { bot, script, cwd, env, receive }: SdkStart): RuntimeTaskProcess {
@@ -266,7 +269,8 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
             ...(host.kind === 'lite' && host.backend === 'rust' && { nativeWorkerHost: true, nativeWorker: host.nativeWorker }),
             bots: [...host.sessions.values()].map(session => session.bot),
             ...([...host.sessions.values()].some(s => s.delivery || s.heapBytes != null) && {
-                workers: [...host.sessions.values()].map(({bot, delivery, heapBytes}) => ({bot, delivery, heapBytes})),
+                workers: [...host.sessions.values()].map(({ bot, delivery, heapBytes, patches, resyncs }) =>
+                    ({ bot, delivery, heapBytes, patches, resyncs })),
             }),
             pid: host.child.pid,
             startedAt: host.startedAt,

@@ -1,3 +1,4 @@
+import { readFleetGateway } from './fleet-gateway';
 import { join } from 'node:path';
 import type { BotWorldState } from '../sdk/types';
 
@@ -22,12 +23,21 @@ export async function botCredentials(bot: string, directory: string) {
     return { username, password };
 }
 
-export async function hostedBotState(bot: string, directory: string, allowUnregistered = false) {
+export async function gatewayCredentials(bot: string, directory: string, runtimeDir?: string) {
     const { username, password } = await botCredentials(bot, directory);
-    const url = new URL(`/state/${encodeURIComponent(username)}`, 'https://rs-sdk.maxbittker.com');
-    // The hosted engine relays the query string to the gateway. Never log this URL.
-    url.searchParams.set('password', password);
-    const response = await fetch(url, { signal: AbortSignal.timeout(7000), redirect: 'error' });
+    const local = readFleetGateway(runtimeDir, username, password);
+    return { username, password: local?.password ?? password, gatewayUrl: local?.gatewayUrl ?? 'wss://rs-sdk.maxbittker.com/gateway' };
+}
+
+export async function hostedBotState(bot: string, directory: string, allowUnregistered = false, runtimeDir?: string) {
+    const { username, password, gatewayUrl } = await gatewayCredentials(bot, directory, runtimeDir);
+    const url = new URL(`/state/${encodeURIComponent(username)}`, gatewayUrl);
+    const local = url.protocol === 'ws:';
+    url.protocol = local ? 'http:' : 'https:';
+    // Only the hosted engine needs credentials in the query string.
+    if (!local) url.searchParams.set('password', password);
+    const response = await fetch(url, { signal: AbortSignal.timeout(7000), redirect: 'error',
+        ...(local && { headers: { Authorization: 'Bearer ' + password } }) });
     if (response.status === 404 || (allowUnregistered && response.status === 401)) return null;
     if (!response.ok) throw new Error('Game gateway request failed');
     return await response.json() as {

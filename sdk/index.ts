@@ -200,11 +200,14 @@ export class BotSDK {
     private readonly receiver = new StateReceiver<BotWorldState>();
     private stateMode: StateDeliveryMode = 'pending';
 
-    private updateDeliveryMode(mode: StateDeliveryMode) {
-        if (this.stateMode === mode) return;
+    private appliedPatches = 0;
+    private resyncs = 0;
+
+    private updateDeliveryMode(mode: StateDeliveryMode, report = false) {
+        if (!report && this.stateMode === mode) return;
         this.stateMode = mode;
         if (typeof process !== 'undefined' && process.env.RS_FLEET_TASK_ENTRY && process.connected) {
-            process.send?.({ type: 'sdk-stream', mode });
+            process.send?.({ type: 'sdk-stream', mode, patches: this.appliedPatches, resyncs: this.resyncs });
         }
     }
 
@@ -2152,7 +2155,11 @@ export class BotSDK {
 
         const incremental = message.type === 'sdk_state_patch';
         if (incremental) {
-            const next = this.receiver.patch(this.state, message, () => this.send({ type: 'sdk_state_resync' }));
+            const next = this.receiver.patch(this.state, message, () => {
+                this.resyncs++;
+                this.updateDeliveryMode('pending', true);
+                this.send({ type: 'sdk_state_resync' });
+            });
             if (!next) return;
             message.state = next;
         } else if (message.type === 'sdk_state' && message.state) {
@@ -2160,7 +2167,8 @@ export class BotSDK {
         }
         if ((message.type === 'sdk_state' || incremental) && message.state) {
             const mode = incremental || message.sequence === 1 ? 'patch' : 'full';
-            this.updateDeliveryMode(mode);
+            if (incremental) this.appliedPatches++;
+            this.updateDeliveryMode(mode, incremental && (this.appliedPatches === 1 || this.appliedPatches % 20 === 0));
             // Unchanged fields already have their SDK aliases, filters and skill
             // proxy. Keep references stable without wrapping a proxy again.
             const changed = (key: string) => !incremental || Object.hasOwn(message.changes!, key);

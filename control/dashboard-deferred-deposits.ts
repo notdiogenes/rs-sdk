@@ -110,7 +110,7 @@ export function deferredDeposits(directory: string, call: RuntimeCall, observe =
     async function bankAvailable(bot: string) {
         const profile = await call('findBot', bot);
         if (!profile) return false;
-        const sample = await observe(bot, profile.directory);
+        const sample = await observe(bot, profile.directory, false, directory);
         if (!sample) return false;
         const state = sample.state;
         if (!state?.inGame || !state.player || state.player.isDead || sample.botStatus === 'dead' || sample.botStatus === 'stale' ||

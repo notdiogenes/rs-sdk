@@ -635,10 +635,11 @@ test('stream and heap telemetry are scoped to a live worker and stay out of task
     const host = hosts[0]!;
     const start = await until(() => host.packets.find(p => p.type === 'sdk-start'));
     const emit = (message: unknown) => host.receive({ type: 'sdk-message', sessionId: start.sessionId, message });
-    emit({ type: 'sdk-stream', mode: 'patch' });
+    emit({ type: 'sdk-stream', mode: 'patch', patches: 60, resyncs: 1 });
+    emit({ type: 'sdk-stream', mode: 'patch', patches: -1, resyncs: 'invalid' });
     emit({ type: 'worker-heap', heapBytes: 123 });
     emit({ type: 'worker-heap', heapBytes: -1 });
-    expect(pools.monitoredProcesses()[0]?.workers).toEqual([{ bot: 'Scout', delivery: 'patch', heapBytes: 123 }]);
+    expect(pools.monitoredProcesses()[0]?.workers).toEqual([{ bot: 'Scout', delivery: 'patch', heapBytes: 123, patches: 60, resyncs: 1 }]);
     emit({ type: 'sdk-stream', mode: 'pending' });
     expect(pools.monitoredProcesses()[0]?.workers?.[0]?.delivery).toBe('pending');
     expect(inbox).toEqual([]);

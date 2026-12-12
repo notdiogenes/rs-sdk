@@ -3,7 +3,7 @@ import { BotSDK } from '../../sdk/index';
 import { BotActions } from '../../sdk/actions';
 
 const role = process.env.RS_BENCH_ROLE;
-if (!role || process.env.GATEWAY_URL !== 'ws://127.0.0.1:17780') throw Error('Use active-fleet.ts');
+if (!role || !/^ws:\/\/127\.0\.0\.1:\d+(?:\/gateway)?$/.test(process.env.GATEWAY_URL ?? '')) throw Error('Use active-fleet.ts');
 const sdk = new BotSDK({
     botUsername: process.env.BOT_USERNAME!,
     password: process.env.PASSWORD!,
