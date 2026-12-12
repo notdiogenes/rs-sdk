@@ -1,5 +1,23 @@
 # Ice kit
 
+<!-- campaign ice-kit-ice-t19a -->
+## Ice kit · ice-t19a
+
+**Diagnostic replay, no fresh credit.** 1 verified, 0 expected blocks, 0 failures, 0 missing receipts.
+
+Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · campaign seed `180486114475335` · [Evidence index and SHA-256 checksums](../evidence/ice-kit-ice-t19a.json)
+
+The [controller](../../../../tasks/quests/heroes-quest.ts) must preserve the active journal and points. Confirm the fire feather for eel preparation or ice gloves for Entrana. Without either, verify the pickaxe, food, health, Prayer and space at (2837, 3517) on plane 0. See the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2), [supply cases](../item-fallbacks.md) and [adapter](../adapter.py).
+
+### [I02 · Supply fallback](../test-reports/I02.md)
+
+Isolate the declared source with earlier alternatives unavailable. Verify the exact item count, source tick and next handoff in one invocation.
+
+1 reached the western rockslide tile with a usable pickaxe and at least eight meals. 1 source receipts include a source tick, an item count and a subsequent handoff.
+
+These results cover preparation only. The rockslide crossing, encounters and later objectives need separate checks.
+<!-- end ice-kit-ice-t19a -->
+
 ## Interrupted replays
 
 [Observed gains and checksums](../evidence/ice-kit-interrupted-replays.json) · no fresh credit. Fixture 209507206275072 died at tick 115, respawned at 122, recovered a bronze pickaxe and reached 396 of 440 coins. Fixture 94243606100098 acquired the Karamja pot and reached the hopper. Its last dispatched action was at tick 194. The workspace stopped before final verification. No handoff or reload is credited. Both scenarios require new runs.

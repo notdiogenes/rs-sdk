@@ -503,3 +503,13 @@ Candidate `31ae200b028e14958d741ea56a79e4c606b6e51c` · campaign seed `180486114
 - [T01 · Missing quest giver](T01.md)
 - [clean · Clean controls](clean.md)
 <!-- end preflight--accept-pa3 -->
+
+<!-- campaign ice-kit-ice-t19a -->
+## [Ice kit · ice-t19a](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, no fresh credit.** 1 verified, 0 expected blocks, 0 failures, 0 missing receipts.
+
+Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · campaign seed `180486114475335` · [Evidence index and SHA-256 checksums](../evidence/ice-kit-ice-t19a.json)
+
+- [I02 · Supply fallback](I02.md)
+<!-- end ice-kit-ice-t19a -->
