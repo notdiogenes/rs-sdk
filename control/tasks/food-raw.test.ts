@@ -167,6 +167,37 @@ test('Rellekka waits for the guard and owner to move out of range before clickin
     expect(f.inv).toEqual([379]);
 });
 
+test('a watcher behind a stall does not prevent a pull, but a clear diagonal still does', async () => {
+    for (const [dx, dz] of [[3, 0], [2, 3], [5, 5], [4, -2]] as const) {
+        const f = fixture(377, 379);
+        Object.assign(f.npc, { id: 1317, tileX: 2640, tileZ: 3670 });
+        f.faults.onTick = tick => {
+            if (tick === 9) Object.assign(f.npc, { tileX: 2637 + dx, tileZ: 3672 + dz });
+            if (tick > 15) throw new Error('Waited on a screened guard');
+        };
+        await f.stall().work();
+        expect(f.dispatchTicks).toEqual([9]);
+        expect(f.inv).toEqual([379]);
+    }
+});
+
+test('Rellekka breaks pursuit on an empty click with no damage or combat signal', async () => {
+    const f = fixture(377, 379);
+    f.faults.guarded = true;
+    f.faults.onTick = tick => {
+        if (tick === 10) {
+            f.player.combat = { inCombat: false, lastDamageTick: -1 };
+            Object.assign(f.npc, { id: 1317, tileX: 2636, tileZ: 3673 });
+        }
+        if (tick >= 12 && f.trips.some(([x, z]) => x === 2629 && z === 3692))
+            Object.assign(f.npc, { tileX: 2631 });
+        if (tick > 28) throw new Error('Never left the stalled approach');
+    };
+    await f.stall().work();
+    expect(f.dispatchTicks).toEqual([5, 20]);
+    expect(f.inv).toEqual([379]);
+});
+
 test('a contested Rellekka click retreats and waits ten ticks after the last hit before retrying', async () => {
     const f = fixture(377, 379);
     f.faults.guarded = true;

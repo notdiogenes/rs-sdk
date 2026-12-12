@@ -22,6 +22,19 @@ const chest = { key: 'castle', loc: 2570, x: 2588, z: 3291, stand: [2589, 3291] 
 type Site = typeof chest | typeof stalls[number];
 type Ingredient = { raw: number; cooked: number; burnt: number; level: number };
 
+// Visibility to (2637,3672) from the five-tile search square in stealing.rs2.
+// m41_57's fish and fur stalls (4277, 4278) block sight. The barrel does not.
+// These are the eastern offsets screened by those two 2×2 footprints, using
+// the NPC-to-player ray direction in the engine's LineValidator.
+const screenedSouthEast: Record<number, number[]> = {
+    2: [2, 4, 5], 3: [2, 3], 4: [3, 4], 5: [3, 4, 5],
+};
+function canWatchStand(dx: number, dz: number) {
+    if (Math.max(Math.abs(dx), Math.abs(dz)) > 5) return false;
+    if (dx <= 0) return true;
+    return dz < -1 && !screenedSouthEast[-dz]?.includes(dx);
+}
+
 export function fishTheftSources(ctx: QuestContext): FoodSource[] {
     const { sdk, bot } = ctx;
     function provider(site: Site, recipe: Ingredient): FoodSource {
@@ -61,8 +74,7 @@ export function fishTheftSources(ctx: QuestContext): FoodSource[] {
             // stealing.rs2 checks guards and the owner within five tiles before
             // rolling loot. Wait for an opening at the actual Rellekka stand.
             const watcher = () => key === 'viking' && state().nearbyNpcs.find(n =>
-                (n.id === 1317 || n.id === 1315) && Math.max(Math.abs((n.tileX ?? n.x) - sx),
-                    Math.abs((n.tileZ ?? n.z) - sz)) <= 5);
+                (n.id === 1317 || n.id === 1315) && canWatchStand((n.tileX ?? n.x) - sx, (n.tileZ ?? n.z) - sz));
             const interrupted = () => {
                 const s = state(), { inCombat, lastDamageTick } = s.player!.combat;
                 return inCombat || (lastDamageTick >= 0 && s.tick - lastDamageTick < 10);
@@ -70,14 +82,20 @@ export function fishTheftSources(ctx: QuestContext): FoodSource[] {
             async function attempt() {
                 check();
                 for (;;) {
-                    const npc = watcher();
+                    let npc = watcher();
                     if (npc) {
-                        auditEvent('decision', 'food-stall-wait', { source: id, npc: npc.id,
-                            index: npc.index, state: auditFrame(state()) });
-                        do {
+                        let nextAudit = state().tick;
+                        while (npc) {
+                            if (state().tick >= nextAudit) {
+                                auditEvent('decision', 'food-stall-wait', { source: id, npc: npc.id,
+                                    index: npc.index, x: npc.tileX ?? npc.x, z: npc.tileZ ?? npc.z,
+                                    inCombat: npc.inCombat, state: auditFrame(state()) });
+                                nextAudit = state().tick + 32;
+                            }
                             await sdk.waitForTicks(1);
                             check();
-                        } while (watcher());
+                            npc = watcher();
+                        }
                     }
                     let target = await find();
                     if (!target && !castle) {
@@ -100,10 +118,15 @@ export function fishTheftSources(ctx: QuestContext): FoodSource[] {
             check();
             await travel(ctx, sx, sz, 0, floor);
             let before = await attempt();
-            // A guard can move between the scan and the action. Get clear at the
-            // longship landing, then recheck life, combat, supplies and the stall.
-            while (key === 'viking' && !count(raw) && interrupted()) {
-                auditEvent('setback', 'food-stall-retreat', { source: id, itemId: raw, state: auditFrame(state()) });
+            const original = (i: number) => countItems(before.inventory, i);
+            const incidental = () => sdk.getInventory().find(i => fish.some(f => f.raw === i.id) &&
+                !before.inventory.some(old => old.slot === i.slot) && count(i.id) === original(i.id) + 1);
+            // A guard can move between the scan and the action. An intercepted
+            // pull can produce no loot and no hit. Draw pursuit away from the
+            // stand before waiting for the next opening.
+            while (key === 'viking' && !count(raw) && !incidental()) {
+                auditEvent('setback', 'food-stall-retreat', { source: id, itemId: raw, combat: interrupted(),
+                    state: auditFrame(state()) });
                 await travel(ctx, 2629, 3692, 1);
                 const p = state().player!;
                 if (p.level !== 0 || Math.max(Math.abs(p.worldX - 2629), Math.abs(p.worldZ - 3692)) > 1)
@@ -119,7 +142,6 @@ export function fishTheftSources(ctx: QuestContext): FoodSource[] {
                 if (count(raw)) break;
                 before = await attempt();
             }
-            const original = (i: number) => countItems(before.inventory, i);
             if (castle) {
                 // The reward arrives before the mandatory second trap and teleport.
                 const landed = () => {
@@ -133,8 +155,7 @@ export function fishTheftSources(ctx: QuestContext): FoodSource[] {
                 // A different raw fish is a miss. Discard only the newly occupied
                 // slot so repeated misses cannot fill the pack or consume supplies.
                 if (!count(raw)) {
-                    const extra = sdk.getInventory().find(i => fish.some(f => f.raw === i.id) &&
-                        !before.inventory.some(old => old.slot === i.slot) && count(i.id) === original(i.id) + 1);
+                    const extra = incidental();
                     auditEvent('setback', 'food-stall-miss', { source: id, itemId: raw,
                         received: extra?.id, state: auditFrame(state()) });
                     if (extra) await bot.dropItem(extra, 1);
