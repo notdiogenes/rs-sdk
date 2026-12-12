@@ -98,7 +98,8 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         if (toolkit) processes.push(toolkit);
         return processes;
     }, () => managedWorkers().reduce((count, worker) => count + worker.livePlannerWorkers(),
-        pathfinding?.toolkit?.monitoredProcess() ? 1 : 0));
+        // The compatibility search runs in a thread. Count the worker without adding a second PID.
+        pathfinding?.toolkit?.monitoredProcess() || pathfinding?.toolkit?.compatibilityActive() ? 1 : 0));
     const botRoster = dashboardRoster(botsDir, runtimeDir);
     const plans = createPlanManager(runtimeDir, planBackend, updates, audit.recordPlanFinish);
     const recordActivity = dashboardLastActivity(runtimeDir);

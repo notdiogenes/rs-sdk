@@ -47,7 +47,7 @@ pub(crate) struct InterfaceState {
 
 pub struct Ui {
     pub(crate) instance: u64,
-    pub(crate) component_revision:u64,
+    pub(crate) component_revision: u64,
     pub(crate) defs: Arc<InterfaceDefs>,
     pub(crate) overrides: BTreeMap<u16, InterfaceState>,
     pub(crate) icons: [i32; 14],
@@ -65,7 +65,7 @@ impl Ui {
     fn new(defs: Arc<InterfaceDefs>) -> Self {
         static NEXT_INSTANCE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
         Self {
-            component_revision:0,
+            component_revision: 0,
             instance: NEXT_INSTANCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             defs,
             overrides: Default::default(),
@@ -83,7 +83,7 @@ impl Ui {
     }
     fn apply(&mut self, id: u16, update: impl FnOnce(&mut InterfaceState)) {
         if self.defs.exists(id) {
-            self.component_revision+=1;
+            self.component_revision += 1;
             update(self.overrides.entry(id).or_default());
         }
     }
@@ -124,6 +124,8 @@ pub struct Character {
     pub varps: BTreeMap<u16, i32>,
     stats: [Skill; 25],
     skills_changed: bool,
+    inventory_changed: bool,
+    equipment_changed: bool,
     inventories: BTreeMap<u16, BTreeMap<u16, Slot>>,
     pub chat: VecDeque<String>,
     telemetry: CharacterTelemetry,
@@ -207,6 +209,8 @@ impl Character {
             varps: BTreeMap::new(),
             stats: [Skill::default(); 25],
             skills_changed: true,
+            inventory_changed: true,
+            equipment_changed: true,
             inventories: BTreeMap::new(),
             chat: VecDeque::with_capacity(100),
             telemetry: CharacterTelemetry::default(),
@@ -221,6 +225,14 @@ impl Character {
     }
     pub fn handle(&mut self, opcode: u8, bytes: &[u8]) -> Result<bool, String> {
         let mut p = Payload(bytes);
+        // Full, partial and clear inventory messages all begin with the component.
+        if matches!(opcode, 107 | 76 | 28) && bytes.len() >= 2 {
+            match u16::from_be_bytes([bytes[0], bytes[1]]) {
+                3214 => self.inventory_changed = true,
+                1688 => self.equipment_changed = true,
+                _ => {}
+            }
+        }
         match opcode {
             120 => {
                 self.pid = i32::from(p.short()?);

@@ -42,6 +42,13 @@ port.on('message', command => {
     }
 });
 
+// Worker-local JS heap only. RSS belongs to the host process.
+function reportHeap() {
+    process.send?.({ type: 'worker-heap', heapBytes: process.memoryUsage().heapUsed });
+}
+setTimeout(reportHeap, 2_000).unref();
+setInterval(reportHeap, 10_000).unref();
+
 async function run() {
     port.postMessage({ type: 'ready' });
     try {

@@ -47,7 +47,8 @@ export type SDKConnectionMode = 'control' | 'observe';
 
 // Messages from SDK → Gateway
 export interface SDKMessage {
-    type: 'sdk_connect' | 'sdk_action' | 'sdk_screenshot_request';
+    statePatches?: boolean;
+    type: 'sdk_connect' | 'sdk_state_resync' | 'sdk_action' | 'sdk_screenshot_request';
     username: string;
     password?: string;  // Required in production mode
     clientId?: string;
@@ -59,8 +60,9 @@ export interface SDKMessage {
 }
 
 // Messages from Gateway → SDK
-export interface SyncToSDKMessage {
-    type: 'sdk_connected' | 'sdk_state' | 'sdk_action_result' | 'sdk_error' | 'sdk_screenshot_response' | 'sdk_info';
+export interface SyncToSDKMessage extends Partial<import('./state-patches').StatePatch> {
+    sequence?: number;
+    type: 'sdk_connected' | 'sdk_state' | 'sdk_state_patch' | 'sdk_action_result' | 'sdk_error' | 'sdk_screenshot_response' | 'sdk_info';
     success?: boolean;
     state?: BotWorldState;
     stateReceivedAt?: number;      // Timestamp when gateway received state from bot (ms since epoch)

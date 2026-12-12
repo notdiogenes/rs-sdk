@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
-import type { MonitorProcess } from './dashboard-monitor';
+import type { MonitorProcess, MonitorWorker } from './dashboard-monitor';
 import type { LiteBackend, RuntimeGroup } from './dashboard-runtime-groups';
 
 type RuntimeKind = 'lite' | 'sdk';
@@ -32,8 +32,7 @@ type PoolOptions = {
     spawn?(kind: RuntimeKind, receive: (message: unknown) => void, backend: LiteBackend): PoolChild;
 };
 
-type Session = {
-    bot: string;
+type Session = MonitorWorker & {
     start: Record<string, unknown>;
     launched: boolean;
     exitCode: number | null;
@@ -161,6 +160,17 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
         if (!target || !target.launched) return;
         switch (type) {
             case `${host.kind}-message`:
+                if (message && typeof message === 'object') {
+                    const { type, mode, heapBytes } = message as Record<string, unknown>;
+                    if (type === host.kind + '-stream') {
+                        if (mode === 'patch' || mode === 'full' || mode === 'pending') target.delivery = mode;
+                        break;
+                    }
+                    if (host.kind === 'sdk' && type === 'worker-heap') {
+                        if (typeof heapBytes === 'number' && Number.isSafeInteger(heapBytes) && heapBytes >= 0) target.heapBytes = heapBytes;
+                        break;
+                    }
+                }
                 target.receive(message);
                 break;
             case `${host.kind}-stdout`:
@@ -255,6 +265,9 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
             groupName: host.group.name,
             ...(host.kind === 'lite' && host.backend === 'rust' && { nativeWorkerHost: true, nativeWorker: host.nativeWorker }),
             bots: [...host.sessions.values()].map(session => session.bot),
+            ...([...host.sessions.values()].some(s => s.delivery || s.heapBytes != null) && {
+                workers: [...host.sessions.values()].map(({bot, delivery, heapBytes}) => ({bot, delivery, heapBytes})),
+            }),
             pid: host.child.pid,
             startedAt: host.startedAt,
         } satisfies MonitorProcess] : []);

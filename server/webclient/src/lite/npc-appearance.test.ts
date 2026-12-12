@@ -77,14 +77,20 @@ function fixture(useNpcUpdate = false, watchAction = action) {
     } }[] = [];
     const internal = runner as unknown as {
         wsConnected: boolean;
-        send(message: (typeof messages)[number]): void;
+        ws: Pick<WebSocket, 'readyState' | 'send' | 'close'>;
         actionQueue: BotActionQueue;
         npcAppearance?: { checks: number; timing: { startsAt: number; expiresAt: number } | { throughTick: number } };
         lastGameTickAt: number;
         tick(): void;
     };
     internal.wsConnected = true;
-    internal.send = message => messages.push(message);
+    // Exercise the real publication and serialization path, including its
+    // open-socket guard. The fixture has no network connection.
+    internal.ws = {
+        readyState: WebSocket.OPEN,
+        send(data) { messages.push(JSON.parse(String(data))); },
+        close() {},
+    };
     const publish = (changes: Partial<BotWorldState>) => {
         frame = { ...frame, ...changes };
         onGameTick?.(frame.tick);

@@ -1,6 +1,13 @@
 import { readFile } from 'node:fs/promises';
 
+export type MonitorWorker = {
+    bot: string;
+    delivery?: 'full' | 'patch' | 'pending';
+    heapBytes?: number;
+};
+
 export type MonitorProcess = {
+    workers?: MonitorWorker[];
     kind: 'client' | 'task' | 'pathfinder' | 'toolkit-planner';
     bot: string | null;
     pid: number;
@@ -26,6 +33,7 @@ export type MonitorSnapshot = {
     processes: MonitorReading[];
     history: MonitorSample[];
     downsampled: boolean;
+    summary?: ReturnType<typeof summarizeMonitorHistory>;
     host?: MonitorHost;
 };
 
@@ -115,6 +123,50 @@ function uniqueMonitorProcesses(processes: MonitorProcess[]): MonitorProcess[] {
     return [...byPid.values()];
 }
 
+function distribution(values: number[]) {
+    if (!values.length) return null;
+    values.sort((a, b) => a - b);
+    const percentile = (fraction: number) => values[Math.ceil(values.length * fraction) - 1]!;
+    return {
+        count: values.length,
+        mean: values.reduce((n, v) => n + v, 0) / values.length,
+        p50: percentile(0.5), p95: percentile(0.95), max: values[values.length - 1]!,
+    };
+}
+
+// The chart deliberately favors peaks. Compute distributions on raw readings,
+// keeping different lifetimes of a reused PID separate. Missing CPU during
+// startup invalidates the fleet CPU total for that sample, but RSS may be valid.
+export function summarizeMonitorHistory(history: MonitorSample[]) {
+    const bucket = () => ({ cpuPercent: [] as number[], rssBytes: [] as number[] });
+    const fleet = bucket();
+    const rows = new Map<string, ReturnType<typeof bucket> & { pid: number; startedAt: string }>();
+    for (const sample of history) {
+        if (!sample.processes.length) continue;
+        let cpu = 0;
+        let rss = 0;
+        for (const { pid, startedAt, cpuPercent, rssBytes } of sample.processes) {
+            const key = pid + '/' + startedAt;
+            let row = rows.get(key);
+            if (!row) rows.set(key, row = { pid, startedAt, ...bucket() });
+            if (cpuPercent != null) row.cpuPercent.push(cpuPercent);
+            if (rssBytes != null) row.rssBytes.push(rssBytes);
+            cpu += cpuPercent ?? NaN;
+            rss += rssBytes ?? NaN;
+        }
+        if (Number.isFinite(cpu)) fleet.cpuPercent.push(cpu);
+        if (Number.isFinite(rss)) fleet.rssBytes.push(rss);
+    }
+    const summarize = (b: ReturnType<typeof bucket>) => ({
+        cpuPercent: distribution(b.cpuPercent), rssBytes: distribution(b.rssBytes),
+    });
+    return {
+        samples: history.length, from: history[0]?.at ?? null, to: history.at(-1)?.at ?? null,
+        fleet: summarize(fleet),
+        processes: [...rows.values()].map(row => ({ pid: row.pid, startedAt: row.startedAt, ...summarize(row) })),
+    };
+}
+
 export function downsampleMonitorHistory(history: MonitorSample[]): MonitorSample[] {
     if (history.length <= MAX_HISTORY_POINTS) return history;
     const selected = new Set([0, history.length - 1]);
@@ -190,6 +242,7 @@ export function createDashboardMonitor(getProcesses: () => MonitorProcess[], get
     let timer: ReturnType<typeof setTimeout> | undefined;
     let previous = new Map<string, ProcessBaseline>();
     const samples: MonitorSample[] = [];
+    let current: MonitorReading[] = [];
 
     async function sample() {
         const thisGeneration = generation;
@@ -249,7 +302,10 @@ export function createDashboardMonitor(getProcesses: () => MonitorProcess[], get
             const processes = rows.flat();
             if (!running || thisGeneration !== generation) return;
             previous = next;
-            samples.push({ at, processes, host });
+            // Keep per-worker metadata on the current view only. These heaps
+            // are part of process RSS, never additional process readings.
+            current = processes;
+            samples.push({ at, processes: processes.map(({ workers, ...reading }) => reading), host });
             while (samples.length > MAX_SAMPLES || (samples[0] && samples[0].at < at - RETENTION_MS)) samples.shift();
         } catch (error) {
             console.error('[fleet-monitor] Could not sample resources.', error);
@@ -283,7 +339,8 @@ export function createDashboardMonitor(getProcesses: () => MonitorProcess[], get
         return {
             sampledAt: latest?.at ?? null,
             sampleIntervalMs: SAMPLE_INTERVAL_MS,
-            processes: latest?.processes ?? [],
+            processes: current,
+            summary: summarizeMonitorHistory(history),
             history: downsampleMonitorHistory(history),
             downsampled: history.length > MAX_HISTORY_POINTS,
             host: latest?.host,

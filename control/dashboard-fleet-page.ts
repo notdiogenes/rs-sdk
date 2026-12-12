@@ -354,6 +354,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <article class="metric"><span>Fleet process MEM</span><strong id="monitor-fleet-rss">—</strong><small id="monitor-fleet-detail">—</small></article>
     <article class="metric"><span>Host available memory</span><strong id="monitor-host-memory">—</strong><small id="monitor-host-pressure">—</small><small id="monitor-planner-workers">—</small></article>
   </section>
+  <p id="monitor-rollup" class="monitor-rollup"></p>
   <div class="monitor-workspace">
     <section class="monitor-panel" aria-labelledby="monitor-history-title">
       <div class="monitor-panel-header"><div><h3 id="monitor-history-title">Resource history</h3><p id="monitor-chart-info">CPU as a percentage of one core</p></div><span id="monitor-peak"></span></div>
@@ -387,6 +388,14 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
       </div>
     </section>
   </div>
+  <details id="monitor-workers" hidden>
+    <summary id="monitor-streams">Worker details</summary>
+    <p>JavaScript heap is included in process memory. A dash means no reading is available.</p>
+    <div class="monitor-table"><table aria-label="Worker state delivery and memory">
+      <thead><tr><th scope="col">Bot</th><th scope="col">Lite → Gateway</th><th scope="col">Gateway → SDK</th><th scope="col">SDK heap</th></tr></thead>
+      <tbody id="monitor-worker-rows"></tbody>
+    </table></div>
+  </details>
 </div></dialog>
 <dialog id="skill-stats-dialog" aria-labelledby="skill-stats-title" aria-describedby="skill-stats-status"><div class="dialog-body">
   <div class="dialog-header"><h2 id="skill-stats-title">Skills</h2><button type="button" data-close autofocus>Close</button></div>

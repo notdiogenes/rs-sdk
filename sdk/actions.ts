@@ -5,16 +5,14 @@
 import { BotSDK } from './index';
 import { auditEnabled, auditEvent } from './audit-trace';
 import { executionContext, throwIfExecutionAborted, withExecutionDeadline } from './execution-context';
-import { GEActions } from './ge-actions';
+import type { GEActions } from './ge-actions';
 import type { GEOfferRequest, GEActionResult } from './ge-types';
 import { ActionHelpers, ALREADY_FIGHTING_REFUSALS, NO_RUNES_REFUSALS } from './actions-helpers';
 import { alKharidTollOnSegment, isAlKharidTollDialog, isAlKharidTollTile } from './al-kharid-toll';
 import { exitEssenceMine, insideEssenceMine } from './essence-mine';
 import { checkToolkitTransport, requestToolkitRoute } from './navgrid/planner-client';
 import { PathfindingServiceError } from './pathfinding-transport';
-import { executeToolkitRoute } from './navgrid/travel-executor';
 import { travelCapabilities } from './navgrid/travel-capabilities';
-import { usableTeleports } from './navgrid/teleports';
 import { confirmsTravelLanding, isZanarisToSurface, planTravelRoute, sameTravelTile, sameWalkingRegion, travelPortalKey, type TravelLeg, type TravelTile } from './travel-route';
 import type {
     ActionResult,
@@ -117,11 +115,19 @@ const PICKPOCKET_ACK_TICKS = 3;
 
 export class BotActions {
     private helpers: ActionHelpers;
-    private ge: GEActions;
+    // Most pooled tasks never use the exchange. Keep its state local to
+    // this BotActions instance and load the implementation on first use.
+    private exchange?: GEActions;
+    private get ge(): GEActions {
+        if (!this.exchange) {
+            const { GEActions }: typeof import('./ge-actions') = require('./ge-actions');
+            this.exchange = new GEActions(this.sdk, this);
+        }
+        return this.exchange;
+    }
 
     constructor(private sdk: BotSDK) {
         this.helpers = new ActionHelpers(sdk);
-        this.ge = new GEActions(sdk, this);
     }
 
     /** Walk to the physical exchange and open it. Requires updated client/server GE state support. */
@@ -1180,6 +1186,8 @@ export class BotActions {
                 return { success: true, reason: 'replan_landing', message: 'Player moved during route search.' };
             }
             if (!result.plan?.length || (shortcutOnly && !result.plan.some(leg => leg.portal || leg.teleport))) return;
+            const { executeToolkitRoute } = await import('./navgrid/travel-executor');
+            throwIfExecutionAborted();
             const outcome = await executeToolkitRoute(this.sdk, initial, result.plan, destination, tolerance,
                 walkLeg, report, result.hotTransportCatalog === true
                     ? (id, version) => checkToolkitTransport(id, version, signal)
@@ -1218,6 +1226,8 @@ export class BotActions {
             if (tryDirect && canTryToolkit && toolkitLandings.size === 0 && sameWalkingRegion(start, destination) && !insideEssenceMine(start) &&
                 Math.max(Math.abs(start.x - destination.x), Math.abs(start.z - destination.z)) >= 128) {
                 const caps = travelCapabilities(state);
+                const { usableTeleports } = await import('./navgrid/teleports');
+                throwIfExecutionAborted();
                 if ((caps.transports.coins ?? 0) >= 10 || caps.transports.quests?.length || usableTeleports(caps.teleports, start).length) {
                     const shortcut = await tryToolkit(start, state, true);
                     if (shortcut?.reason === 'replan_landing') continue;

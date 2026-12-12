@@ -2532,7 +2532,45 @@
         return processes.reduce((sum, process) => sum + process[property], 0);
     }
 
+    function renderMonitorWorkers(processes) {
+        const details = monitorField('workers');
+        if (!details) return;
+        const bots = new Map();
+        const counts = { client: [], task: [] };
+        for (const process of processes) {
+            if (!['client', 'task'].includes(process.kind)) continue;
+            for (const worker of process.workers ?? []) {
+                const row = bots.get(worker.bot) ?? {};
+                bots.set(worker.bot, row);
+                row[process.kind] = worker;
+                counts[process.kind].push(worker.delivery);
+            }
+        }
+        setHidden(details, !bots.size);
+        if (!bots.size) return;
+        const summary = list => ['patch', 'full', 'pending'].map(mode =>
+            (list.filter(item => (item ?? 'pending') === mode).length) + ' ' + mode).join(' · ');
+        setText(monitorField('streams'), 'Lite → Gateway  ' + summary(counts.client) + '    /    Gateway → SDK  ' + summary(counts.task));
+        const mode = worker => ({ patch: 'Patches', full: 'Full frames', pending: 'Pending' })[worker?.delivery] ?? '—';
+        const rows = [...bots].sort(([a], [b]) => a.localeCompare(b)).map(([name, { client, task }]) => {
+            const heap = Number.isFinite(task?.heapBytes) ? (task.heapBytes / 1048576).toFixed(1) + ' MiB' : '—';
+            return '<tr><td>' + escape(name) + '</td><td>' + mode(client) + '</td><td>' + mode(task) + '</td><td>' + heap + '</td></tr>';
+        }).join('');
+        const body = monitorField('worker-rows');
+        if (body.dataset.rendered !== rows) {
+            body.innerHTML = rows;
+            body.dataset.rendered = rows;
+        }
+    }
+
     function renderMonitorSummary(processes) {
+        const summary = monitorData?.summary;
+        const rollup = monitorField('rollup');
+        const metrics = (stats, format) => 'mean ' + format(stats?.mean) + ' · p50 ' + format(stats?.p50) + ' · p95 ' + format(stats?.p95);
+        if (rollup) setText(rollup, summary?.samples
+            ? 'Fleet · ' + summary.samples + ' raw samples · CPU ' + metrics(summary.fleet.cpuPercent, monitorCpu)
+                + ' / MEM ' + metrics(summary.fleet.rssBytes, monitorRss) : '');
+        renderMonitorWorkers(processes);
         const bots = processes.filter(process => process.kind === 'client' || process.kind === 'task');
         const shared = processes.find(process => process.kind === 'pathfinder');
         const clients = bots.filter(process => process.kind === 'client').length;
@@ -2580,9 +2618,12 @@
             const role = process.nativeWorkerHost ? 'Bun Lite adapter'
                 : process.kind === 'client' && process.implementation === 'native' ? 'Rust Lite worker'
                 : monitorProcessLabel(process.kind, process.groupName);
+            const stats = monitorData?.summary?.processes.find(p => p.pid === process.pid && p.startedAt === process.startedAt);
+            const detail = (field, format) => field ? '<small class="monitor-stat">mean ' + format(field.mean) + '<br>p95 ' + format(field.p95) + '</small>' : '';
             group.rows.push(`<tr><td>${role}</td>
               <td><button type="button" data-monitor-pid="${process.pid}" aria-label="Copy PID ${process.pid}">${process.pid}</button></td>
-              <td>${monitorRss(process.rssBytes)}</td><td>${monitorCpu(process.cpuPercent)}</td>
+              <td>${monitorRss(process.rssBytes)}${detail(stats?.rssBytes, monitorRss)}</td>
+              <td>${monitorCpu(process.cpuPercent)}${detail(stats?.cpuPercent, monitorCpu)}</td>
               <td>${Number.isFinite(startedAt) ? `<time datetime="${escape(process.startedAt)}" title="${escape(labelTime(startedAt))}">${monitorClock.format(startedAt)}</time>` : '—'}</td></tr>`);
         }
         const table = monitorTable.querySelector('table');

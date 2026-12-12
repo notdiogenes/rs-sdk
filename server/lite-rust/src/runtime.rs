@@ -85,10 +85,18 @@ impl Output {
 
 // Missing arrays on incremental projections mean "retain". Omission of
 // any other field still means deletion. Keep the command snapshot complete.
-const RETAINED: [&str; 2] = ["nearbyLocs", "skills"];
+const RETAINED: [&str; 7] = [
+    "nearbyLocs",
+    "skills",
+    "equipment",
+    "inventory",
+    "nearbyNpcs",
+    "nearbyPlayers",
+    "groundItems",
+];
 pub(crate) fn restore_arrays(state: &mut Value, previous: &mut Value) {
     for key in RETAINED {
-        if state.get(key).is_none() {
+        if state.get(key).is_none() && previous.get(key).is_some() {
             state[key] = previous[key].take();
         }
     }
