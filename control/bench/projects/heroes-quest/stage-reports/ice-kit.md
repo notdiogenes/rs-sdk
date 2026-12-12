@@ -1,5 +1,23 @@
 # Ice kit
 
+<!-- campaign ice-kit-ice-t17a -->
+## Ice kit · ice-t17a
+
+**Diagnostic replay with 1 failed attempt.** 0 verified, 0 expected blocks. No fresh credit.
+
+Candidate `31ae200b028e14958d741ea56a79e4c606b6e51c` · campaign seed `138362884145047` · [Evidence index and SHA-256 checksums](../evidence/ice-kit-ice-t17a.json)
+
+The [controller](../../../../tasks/quests/heroes-quest.ts) must preserve the active journal and points. Confirm the fire feather for eel preparation or ice gloves for Entrana. Without either, verify the pickaxe, food, health, Prayer and space at (2837, 3517) on plane 0. See the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2), [supply cases](../item-fallbacks.md) and [adapter](../adapter.py).
+
+### [I02 · Supply fallback](../test-reports/I02.md)
+
+Isolate the declared source with earlier alternatives unavailable. Verify the exact item count, source tick and next handoff in one invocation.
+
+Failed attempts total 1. First listed failure `i1265-castle-wars`, seed 156701043948200. Unverified initial state. Cause [information not in sources].
+
+These results cover preparation only. The rockslide crossing, encounters and later objectives need separate checks.
+<!-- end ice-kit-ice-t17a -->
+
 <!-- campaign ice-kit-ice-t14d -->
 ## Ice kit · ice-t14d
 
