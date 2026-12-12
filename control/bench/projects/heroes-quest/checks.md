@@ -119,3 +119,9 @@ python3 -B -m unittest discover -s control/bench/projects/heroes-quest
 python3 -B -m unittest discover -s control/bench/script-project
 ./node_modules/.bin/tsc --noEmit
 ```
+
+## Opening checks on e111c59
+
+[Preflight](evidence/preflight-p8.json) matched all 50 controller and helper checksums and all 45 suite and runner checksums in [p7](evidence/preflight-p7.json). The [failed startup replay](evidence/preflight-r7.json) reloaded with 54 points and no application. The fresh run then verified all ten positive cases and five separate refusals.
+
+The commands above passed 762 Bun tests in 43 files, 29 project checks, 16 runner checks with two optional skips, and TypeScript. Adding the [two fixture regressions](test_ice_manifest.py) brought the project total to 31 passing checks. The supply and journal checks do not award gameplay credit.

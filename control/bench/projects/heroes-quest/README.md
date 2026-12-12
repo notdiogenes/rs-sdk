@@ -6,6 +6,10 @@ Use [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for the next 
 
 ## Local results
 
+On [e111c59](https://github.com/notdiogenes/rs-sdk/commit/e111c59fd8cadbc1b22fa6af98da70dfe7bb415d), [preflight](stage-reports/preflight.md) passed 10/10 plus five expected blocks after the separate [54-point replay](evidence/preflight-r7.json). [Acceptance](stage-reports/accept.md) has 13 verified results and one two-death case in progress. The pair awaits acceptance on this revision.
+
+### Earlier campaigns
+
 The pinned [1151cee build](https://github.com/notdiogenes/rs-sdk/commit/1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449) uses the same code and suite checksums for the three fresh campaigns.
 
 | Checkpoint | Fresh cases | Receipt set |
@@ -41,7 +45,7 @@ The [equipment bench](ice_bench.py) verifies the saved stage, same point total, 
 
 [Tool and glove cases](pickaxe-cases.md) · [Meals and funding](meal-cases.md) · [Loss cases](ice_death.py) · [Interrupted withdrawal](ice_restart.py) · [Unexpected dialogue](ice_dialog.py)
 
-The [plan](suite.json) includes pending providers. The adapter rejects cases marked `unproven` before gameplay. Select individual diagnostics from the plan while unresolved cases remain. Each targeted replay earns zero fresh credit. Use a new directory for every run.
+The [manifest tests](test_ice_manifest.py) check 460 source fixtures against the ordered declarations and generate the starting saves for all 481 individual and 19 paired cases. These checks establish setup only. Select individual diagnostics from the [plan](suite.json) while unresolved cases remain. Each targeted replay earns zero fresh credit. Use a new directory for every run.
 
 ```sh
 suite=control/bench/projects/heroes-quest/suite.json
