@@ -3,6 +3,7 @@ import { auditEvent, auditState } from '../../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../../sdk/execution-context';
 import { PRAYER_INDICES, PRAYER_LEVELS, type BotWorldState } from '../../../../sdk/types';
 import { mealCount, mealItems } from '../../food';
+import { onEntrana } from '../../food-ingredients';
 import { ensureUsablePickaxe, type PickaxeOptions } from '../../mining-pickaxes';
 import { ensureQuestMeals, type QuestMealOptions } from '../../quest-meals';
 import { eligibleMiningPickaxes, miningPickaxes } from '../../supply-requirements';
@@ -144,6 +145,11 @@ export async function prepareHeroesIceKit(ctx: QuestContext, page?: string, opti
 
     for (;;) {
         checkLevels(verify());
+        // Pickaxes cannot board for Entrana. Resolve a local meal shortage before leaving for the tool.
+        if (onEntrana(ctx) && !usablePick(current()) && mealCount(current().inventory) < meals) {
+            await ensureQuestMeals(ctx, meals, { ...options.meals, protectIds: protectedKit, freeSlots: 1 });
+            verify();
+        }
         if (!usablePick(current()) && current().inventory.length === 28) await prepareQuestStep(ctx, space);
         verify();
         const tool = await ensureUsablePickaxe(ctx, { ...options.pickaxe, keep });

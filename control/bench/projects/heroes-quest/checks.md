@@ -89,3 +89,9 @@ for fixture in 226595249551973 212896606458741 256969555223934; do
     python3 control/bench/script-project/main.py run control/bench/projects/heroes-quest/suite.json ice-kit "../bob-$fixture" --engine . --jobs 1 --seed 151090084698025 --fixture-seed "$fixture"
 done
 ```
+
+## Additional ingredient and tool coverage
+
+The [fixture register](suite.json) now prepares 457 of the 460 ice-kit supply cases. These include [egg and milk routes](ingredient-sources.md), [remote stores](meal_remote.py), [chef’s hats](meal_chef.py), [NPC drops](meal_cake_drops.py), and [tool rewards and contention](pickaxe_rolls.py). The remaining three report their reasons before launch.
+
+The commands in the integrated supply checks passed 723 Bun tests in 43 files, 15 project tests and 16 runner tests. Two optional runner checks were skipped. The root TypeScript check passed. These are offline checks. See [the live report](stage-reports/ice-kit.md) for revision-specific results.

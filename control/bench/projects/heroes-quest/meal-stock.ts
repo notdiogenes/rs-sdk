@@ -19,6 +19,7 @@ const { stock, burn, grocery, tackle, returnSpell, directDrop, bite, stallRoll }
     grocery?: {shop:string; id:number} | null;
     stock: {shop:string; id:number; count:number}[]; burn: number | null;
 };
+const { remoteReturn } = JSON.parse(config) as { remoteReturn?: number };
 if (directDrop && stallRoll) throw new Error('Expected one isolated food reward.');
 function trace(event: string, data: object) {
     console.log('[heroes-meals] ' + JSON.stringify({ name: 'heroes-meal-engine', event, tick: World.currentTick, ...data }));
@@ -33,16 +34,32 @@ const interval = setInterval(() => {
     if (returnSpell) {
         const id = returnSpell, inv = InvType.getId('inv');
         const balance = (sku: number) => player.invTotal(inv, sku);
-        if (![1925,1931].includes(id) || balance(id) || balance(556) !== 3 || balance(557) !== 1 || balance(563) !== 1)
+        const staff = () => player.getInventory(InvType.WORN)?.items[3]?.id === 1381;
+        if (![1925,1931].includes(id) || balance(id) || !staff() || balance(556) || balance(557) !== 1 || balance(563) !== 1)
             throw new Error('Invalid container return supplies');
         const landing = setInterval(() => {
             if (World.getPlayerByUsername(actor) !== player || World.getTotalPlayers() !== 1 ||
                 player.level !== 0 || Math.max(Math.abs(player.x - 3221), Math.abs(player.z - 3218)) > 2 ||
-                balance(id) !== 1 || [556,557,563].some(balance)) return;
+                !staff() || balance(id) !== 1 || [556,557,563].some(balance)) return;
             clearInterval(landing);
             trace('landing', {id,count:balance(id),level:player.level,x:player.x,z:player.z});
         }, 15);
         landing.unref();
+    }
+    if (remoteReturn) {
+        const itemId = remoteReturn, pack = InvType.getId('inv'), worn = InvType.getId('worn');
+        const have = (id:number) => player.invTotal(pack,id);
+        const staff = () => player.invTotal(worn,1381);
+        if (![1925,1931,1933].includes(itemId) || have(itemId) || have(556) || have(557)!==1 || have(563)!==1 ||
+            staff()+have(1381)!==1) throw new Error('Invalid mainland return supplies');
+        const monitor = setInterval(() => {
+            if (World.getPlayerByUsername(actor)!==player || World.getTotalPlayers()!==1 ||
+                player.level!==0 || Math.max(Math.abs(player.x-3221),Math.abs(player.z-3218))>2 ||
+                have(itemId)!==1 || [556,557,563].some(have) || staff()!==1) return;
+            clearInterval(monitor);
+            trace('remote-landing',{itemId,level:player.level,x:player.x,z:player.z,count:have(itemId),staff:1381});
+        },15);
+        monitor.unref();
     }
     if (bite) {
         const pack = player.getInventory(InvType.INV)?.items;
@@ -51,7 +68,26 @@ const interval = setInterval(() => {
         player.levels[3] = 47; // 47/70 requires healing. One four-point bite crosses the 70% threshold.
         trace('injury', { before: 70, after: player.levels[3], bite });
     }
-    if (grocery) {
+    if (grocery?.shop === 'viking_general_store') {
+        const {shop,id} = grocery;
+        const type = InvType.getByName(shop), slot = type?.stockobj?.indexOf(id) ?? -1;
+        const store = World.getInventory(type.id);
+        const inv = InvType.getId('inv'), coins = player.invTotal(inv, 995);
+        const row = store?.items[slot];
+        if (id !== 1944 || player.level !== 0 || player.getVar(347) !== 10 || player.invTotal(inv,id) !== 0 ||
+            stock.length || slot < 0 || type.stockcount?.[slot] !== 10 || row?.id !== id || row.count !== 10)
+            throw new Error('Expected native eggs at Sigmund');
+        trace('egg-stock', {shop,id,slot,count:row.count,level:player.level});
+        const sold = setInterval(() => {
+            if (World.getPlayerByUsername(actor) !== player || World.getTotalPlayers() !== 1) return;
+            const row = store.items[slot];
+            if (row?.id !== id || row.count !== 9) return;
+            clearInterval(sold);
+            trace('egg-sale', {shop,id,slot,count:row.count,level:player.level,carried:player.invTotal(inv,id),
+                paid:coins-player.invTotal(inv,995)});
+        }, 15);
+        sold.unref();
+    } else if (grocery) {
         const {shop,id} = grocery;
         const valid = shop === 'gnomeshop_hudo' && [1927,1933].includes(id) ||
             shop === 'gnomeshop_heck' && id === 1927;
@@ -81,7 +117,7 @@ const interval = setInterval(() => {
     for (const {shop, id, count} of stock) {
         const fish = [331,335,359,371,377,383];
         const stores: Record<string, number[]> = {
-            fishingshop: [335,331,359,377,371], fishingshop2: [359,371,377,383],
+            fancyclothesstore: [1949], fishingshop: [335,331,359,377,371], fishingshop2: [359,371,377,383],
             fishingguild: [359,371,377], shilofishingshop: [331,335],
             viking_fishmonger: fish, misc_fishmonger: fish, etc_fishmonger: fish,
         };
@@ -94,7 +130,28 @@ const interval = setInterval(() => {
         const type = InvType.getByName(shop);
         const slot = type?.stockobj?.indexOf(id) ?? -1;
         if ((!surplus && !depleted && !retry) || slot < 0 || !type?.stockrate) throw new Error('Invalid isolated stock row');
-        const inv = World.getInventory(type.id);
+        const personal = shop === 'mm_general_shop';
+        // Ifaba's inv defaults to temporary scope. Read that player's native
+        // inventory, never fabricate a shared world inventory for her.
+        const inv = personal ? player.getInventory(type.id) : World.getInventory(type.id);
+        if (vessel && 'remote' in vessel && vessel.remote) {
+            const worn = InvType.getId('worn');
+            const access = shop === 'mm_general_shop' ? type.scope === InvType.SCOPE_TEMP &&
+                player.getVar(365) === 9 && player.invTotal(worn,4031) === 1 && player.invTotal(worn,4021) === 1 :
+                shop === 'razmiregeneralstore' ? player.getVar(339) === 85 && (player.getVar(340)&64) === 64 :
+                shop === 'shilojunglestore' ? player.getVar(116) === 15 :
+                shop === 'regicide_general_shop' ? player.getVar(328) === 3 :
+                shop === 'regicide_general_shop_2' ? player.getVar(328) === 15 :
+                shop === 'generalshop7' || shop === 'junglestore';
+            if (!access || id!==remoteReturn || (!personal && type.scope !== InvType.SCOPE_SHARED))
+                throw new Error('Missing native merchant access or scope');
+            trace('remote-access',{shop,id,valid:true,personal});
+        }
+        if (shop === 'fancyclothesstore') {
+            if (id !== 1949 || stock.length !== 1 || type.stockcount?.[slot] !== 0 || (inv.items[slot]?.count ?? 0) !== 0)
+                throw new Error('Expected empty native hat row.');
+            trace('hat-surplus', {shop,id,before:0,slot});
+        }
         if (vessel) {
             const row = inv?.items[slot];
             if (stock.length !== 1 || player.level !== vessel.level || !vessel.stock ||
@@ -160,6 +217,18 @@ if (burn !== null) {
 if (directDrop) {
     const wolves = [1030,1031,1032,1033,1034,1035];
     const tables: Record<string, [string, number[], number]> = {
+        'drop-imp-1944': ['[ai_queue3,imp]', [708], 36],
+        'drop-imp-1933': ['[ai_queue3,imp]', [708], 89],
+        'drop-white-knight-1933': ['[ai_queue3,white_knight]', [19], 124],
+        'drop-black-knight-1933': ['[label,black_knight_drops]', [178,179], 36],
+        'drop-tribesman-1933': ['[ai_queue3,tribesman]', [191], 133],
+        'drop-imp-1931': ['[ai_queue3,imp]', [708], 87],
+        'drop-canafis-citizen-1925': ['[ai_queue3,_canafis_citizen]', [1024,1025,1026,1027,1028,1029], 464],
+        'drop-imp-1925': ['[ai_queue3,imp]', [708], 77],
+        'drop-viking-citizen-1925': ['[ai_queue3,_viking_citizen]', [1306,1307,1308,1310,1311,1312], 483],
+        'drop-goblin-1949': ['[label,goblin_drop_table]', [100,101,102,489], 22],
+        'drop-imp-1949': ['[ai_queue3,imp]', [708], 123],
+        'drop-pirate-1949': ['[ai_queue3,_pirate]', [182,183,184,185], 107],
         'drop-imp-2138': ['[ai_queue3,imp]', [708], 41],
         'drop-werewolf-2138': ['[ai_queue3,_werewolf]', wolves, 118],
         'drop-werewolf-2132': ['[ai_queue3,_werewolf]', wolves, 128],
@@ -173,7 +242,8 @@ if (directDrop) {
     };
     if (!Object.hasOwn(tables, directDrop)) throw new Error('Unknown food drop table');
     const [script, ids, hit] = tables[directDrop]!;
-    const bound = directDrop.startsWith('drop-werewolf-') ? 512 : 128;
+    const bound = directDrop.startsWith('drop-werewolf-') || directDrop.endsWith('-citizen-1925')
+        ? 512 : directDrop === 'drop-tribesman-1933' ? 138 : 128;
     const op = ScriptOpcode.RANDOM;
     const original = ScriptRunner.HANDLERS[op];
     let miss = true;

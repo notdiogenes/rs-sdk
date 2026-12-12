@@ -3,6 +3,7 @@ from collections import Counter
 from copy import deepcopy
 import json
 from pathlib import Path
+from pickaxe_rolls import stimulus as roll_stimulus, verify_rolls
 
 PICKS = (1265, 1267, 1269, 1273, 1271, 1275)
 HEADS = (480, 482, 484, 486, 488, 490)
@@ -100,6 +101,9 @@ def pickaxe_options(case):
 
 def pickaxe_world(case):
     f = case['fixture']
+    if f.get('group') == 'tool' and (roll := roll_stimulus(f['source'],f['itemId'])):
+        require(f['stimulus'] == roll, 'Wrong controlled reward fixture')
+        return roll
     if f.get('group') == 'tool' and f.get('source') == 'lost-head':
         return dict(kind='loose-head', itemId=f['itemId'], tool=f['target'])
     if f.get('group') == 'tool' and f.get('source','').startswith('spawn-'):
@@ -170,7 +174,6 @@ def _fixture(routes, item, row, previous):
         f['pickaxeOptions']['trailCasketId'] = casket
         initial.append(_item(casket))
         f['stimulus'] = dict(kind='trail-award', itemId=item, casket=casket)
-        f['unproven'].append('Conditional trail reward. Require a real final roll, inventory gain and closed reward window')
     elif source in STORES:
         f['coins'] = max(12, BASE[tier] * 2)
         f['stimulus'] = dict(kind='restock', source=source, store=STORES[source], itemId=item)
@@ -195,20 +198,12 @@ def _fixture(routes, item, row, previous):
             f['varps'][197] = 30
     elif source in ('dwarf', 'rock-crab', 'possessed'):
         f['stimulus'] = dict(kind=source, itemId=item)
-        if source == 'dwarf':
-            f['unproven'].append('Require a confirmed first miss followed by a credited Dwarf drop')
-        elif source == 'rock-crab':
-            f['unproven'].append('Require an actually contested first Rock Crab drop and a fresh drop')
-        elif item == 1267:
+        if source == 'possessed' and item == 1267:
             f['unproven'].append('Iron is guaranteed. Wrong-tier-only first drop is impossible. Prove a contested first iron instead')
-        else:
-            f['unproven'].append('Confirm a different first tier, then a credited matching drop')
     if source == 'possessed' or (source.startswith('spawn-') and 4400 < f['stimulus']['z'] < 4608):
         f['varps'].update({302: 60, 382: 11})
         # Synthetic local checkpoint. It does not establish the entrance route.
         f['position'] = dict(x=2792, z=4597, level=0)
-        if source == 'possessed':
-            f['unproven'].append('Haunted Mine local variant. Verify the actual login, encounter/spawn, exit and return to slide')
     return f
 
 
@@ -489,6 +484,15 @@ def verify_pickaxe(case, initial, events, final):
         casket = f['stimulus']['casket']
         require(_counts(initial['inventory'])[casket] == 1 and not _counts(final['inventory'])[casket], 'Casket unchanged')
         source_proof.update(action=dispatch('useInventoryItem', item=casket))
+    if roll_stimulus(source,item):
+        if source == 'rock-crab':
+            first, last = named('pickupItem',kind='action')
+            source_proof.update(action=last, contested=first)
+        elif source != 'trail-reward':
+            source_proof['action'] = dispatch('pickupItem')
+        fault['controlled'] = verify_rolls(source,item,events,source_proof['action'],source_proof['gain'])
+        if source == 'rock-crab':
+            require(fault['controlled']['race']['delay']['lifeId'] == ready['lifeId'], 'Different crab life')
     elif f['unproven']:
         raise ValueError('World evidence missing for ' + case['id'] + ' — ' + ' '.join(f['unproven']))
     source_proof.update(tick=acquired_at)

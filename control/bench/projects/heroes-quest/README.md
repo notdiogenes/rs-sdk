@@ -8,7 +8,7 @@ Use [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for the next 
 
 [Preflight report](stage-reports/preflight.md) · [Acceptance report](stage-reports/accept.md) · [Paired report](stage-reports/preflight--accept.md) · [Ice-kit probes](stage-reports/ice-kit.md) · [Individual tests](test-reports/README.md) · [Preflight evidence](evidence/preflight-p4.json) · [Acceptance evidence](evidence/accept-a2.json) · [Checks](checks.md)
 
-The [source matrix](item-fallbacks.md) covers 460 ice-kit routes. The [manifest](suite.json) now supplies 109 tool, 290 meal and 15 funding setups. [Twelve tool routes](pickaxe-cases.md) and [34 meal and coin routes](meal-cases.md) remain blocked. Preparation is distinct from gameplay evidence. Earlier probes refer to their recorded revisions.
+The [source matrix](item-fallbacks.md) covers 460 ice-kit routes. The [manifest](suite.json) now supplies 119 tool, 323 meal and 15 funding setups. [Two tool routes](pickaxe-cases.md) and [one funding route](meal-cases.md) remain blocked. Preparation is distinct from gameplay evidence. Earlier probes refer to their recorded revisions.
 
 ## Local replay
 

@@ -146,7 +146,7 @@ def exercise(game, case, initial):
             env['RS_HEROES_ICE_FAULT'] = f['fault']
             preloads.append(HERE / 'ice-faults.ts')
         rival = None
-        if group == 'tool' and f['source'].startswith('spawn-'):
+        if group == 'tool' and (f['source'].startswith('spawn-') or f['source'] == 'rock-crab'):
             code, rival = pickaxe_race.exercise(game, pickaxe_cases.pickaxe_world(case), SCRIPT, env, preloads)
         else:
             task = game.start_script(SCRIPT, env=env, preload=preloads)

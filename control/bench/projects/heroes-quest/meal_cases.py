@@ -8,7 +8,11 @@ from collections import Counter
 from copy import deepcopy
 import json
 from pathlib import Path
+from meal_remote import remote_plan, verify_remote
 from coin_proof import return_balance
+from meal_chef import chef_plan, verify_chef
+from meal_ingredients import SITES, ingredient_plan, verify_entrana_kit, verify_ingredient
+from meal_cake_drops import CAKE_DROPS, cake_drop_plan, cake_drop_restrictions, verify_cake_drop
 from meal_direct import DIRECT_ROUTES, direct_plan, verify_direct
 
 MEALS = (379, 1891, 333, 329, 361, 373, 385, 2142, 2140, 1893, 1895)
@@ -69,8 +73,6 @@ CAKE_ROUTES = {
     (1933,'khazard'):('cake-flour-khazard', [], [2641,3171]),
     (1933,'frenita'):('cake-flour-frenita', ['khazardshop'], [2566,3098]),
     (1933,'wydin'):('cake-flour-wydin', ['khazardshop','cookeryshop'], [3014,3204]),
-    (1944,'spawn-3226-3301'):('cake-egg', [], [3226,3301]),
-    (1944,'spawn-3229-3299'):('cake-egg', [], [3229,3299]),
     (1927,'milk'):('cake-milk', [], [3255,3288]),
     (1927,'heck'):('cake-milk-heck', [], [2493,3488]),
     (1927,'hudo'):('cake-milk-hudo', [], [2448,3509]),
@@ -161,23 +163,23 @@ def _vessel(item, src):
     if src not in keys:
         if src.startswith('drop-'):
             return _gap(d,'Require credited loot, exact pickup, vessel use and recovered containers.')
-        if src in ('karamja','jiminua','shilo','shop-generalshop7'):
-            return _gap(d,'Cake supplies require mainland access. Prove the island crossing before milling or milking.')
-        if src.startswith('regicide-general-'):
-            return _gap(d,'The Quartermaster needs a separate dialogue and shop-selection path.')
         return _gap(d,'No supported access and verified purchase for this merchant.')
     i = keys.index(src)
     site = sites[i]
     prefix = 'vessel-' + str(item) + '-'
     earlier = ['cake-bank']
-    if item == 1931:
+    if item in (1931,1933):
         earlier += ['cake-flour-khazard','cake-flour-frenita','cake-flour-wydin','cake-flour-hudo']
     else:
         d['nested'] = 'cake-bucket'
+    if item == 1931:
+        earlier.append('cake-flour-razmire')
     excluded = [prefix + k for k in keys[:i]]
     d['unavailableMeals'] += earlier + excluded
     d['vessel'] = dict(site, provider=prefix+src, earlier=earlier, excluded=excluded)
     d['inventory'] = [row for row in d['inventory'] if row['id']!=item]
+    if site.get('remote'):
+        return remote_plan(d)
     tile = tuple(site['tile'])
     x,z = VESSEL_START.get(tile,site.get('approach',site['tile']))
     if tile in VESSEL_RETURN:
@@ -206,12 +208,16 @@ def _vessel(item, src):
 def _plan(item, source):
     """Use a real one-meal deficit. Return the reason when no provider exists."""
     src = source['id']
-    if item in (1925,1931) and src not in ('held','bank'):
+    if (item,src) in CAKE_DROPS:
+        return cake_drop_plan(_plan(item, {'id':'held'}), src, ORDER)
+    if (item in (1925,1931) and src not in ('held','bank')) or (item,src)==(1933,'razmire'):
         return _vessel(item, src)
     d = dict(group='coins' if item == 995 else 'meal', itemId=item, source=src,
              item=item, force=src, disableEarlier=True, bank=[], equipment=[], coins=0,
              varps={'188':1}, skills={'Cooking':99,'Thieving':99}, unavailableMeals=[],
              unavailableCoins=[], stock=[], burn=None, unproven=None, nested=None)
+    if item==1949 and src!='worn':
+        return chef_plan(d, ORDER, MEALS)
     if item in TACKLE or item in FISH and src=='fish':
         return _fish_plan(d,item,src)
     if item == 995:
@@ -236,6 +242,8 @@ def _plan(item, source):
     output = item if item in MEALS else RAW.get(item,1891)
     route = src if item in MEALS and src in ORDER else None
     pack, raw, pos = [], None, source.get('position', BANK)
+    if (item,src) in SITES:
+        return ingredient_plan(_plan(item, {'id':'held'}),src)
     if item in MEALS and (src in DIRECT_ROUTES or src=='retained'):
         return direct_plan(d, ORDER)
     if item in MEALS:
@@ -275,8 +283,6 @@ def _plan(item, source):
         route,pack = 'cake-mix',list(CAKE)
         missing = {1925:1927,1949:1887,1947:1933,1931:1933}.get(item,item)
         pack.remove(missing)
-        if item == 1949 and src != 'worn':
-            return _gap(d,'Guild tin checks a worn chef’s hat. No acquisition or equip route for this hat.')
         if item in (1947,1931) or (item == 1933 and src in ('mill','bin')):
             if src not in ('held','bank','pick','mill','bin'):
                 return _gap(d,'No matching mill provider.')
@@ -390,9 +396,6 @@ def _plan(item, source):
     if route.startswith(('brimhaven-', 'west-ardougne-', 'gerrant-', 'wydin-')) or route in (
             'baker','kortan','aemad','shilo','rellekka','jiminua','cake-mix'):
         d['coins'] = 500
-    # A second egg spawn is explicitly targeted, never give credit for the first.
-    if item == 1944 and src.startswith('spawn-'):
-        d['ground'] = [int(i) for i in src.split('-')[1:]]
     d.update(position=dict(x=pos[0],z=pos[1],level=level), mealRoute=route, output=output, raw=raw,
              inventory=items([1265,2149,*[m for m in MEALS if m != output][:7],*pack]))
     return d
@@ -454,7 +457,8 @@ def meal_options(case):
 
 def meal_world(case):
     d = case['fixture']
-    return dict(stock=d['stock'],burn=d['burn'],grocery=d.get('grocery'),tackle=d.get('tackle'),returnSpell=d.get('returnSpell'),
+    return dict(stock=d['stock'],burn=d['burn'],grocery=d.get('grocery') or d.get('eggStore'),tackle=d.get('tackle'),returnSpell=d.get('returnSpell'),
+                remoteReturn=d.get('remoteReturn'),
                 stallRoll=d.get('stallRoll'), bite=d.get('bite'), directDrop=d['source'] if d.get('direct')=='drop' else d.get('directDrop'))
 
 
@@ -513,6 +517,14 @@ def verify_meal(case, initial, events, final):
     denied = d['unavailableCoins'] if item==995 else d['unavailableMeals']
     skipped = {e['source'] for e in rows('requirement-source-skipped',goal=goal,
         reason='Unavailable in isolated Heroes I02 fixture') if first<=e['state']['tick']<=last}
+    if d.get('chefSource'):
+        skipped.update(e['source'] for e in rows('food-cake-skip',reason='Unavailable in isolated Heroes I02 fixture')
+                       if first<=e['state']['tick']<=last)
+        skipped.update(e['source'] for e in rows('requirement-source-skipped',goal='chef hat',itemId=1949,
+                       reason='Unavailable in isolated Heroes I02 fixture'))
+    if d.get('cakeDrop'):
+        denied, restricted = cake_drop_restrictions(d,ORDER,first,last,rows,require)
+        skipped.update(restricted)
     if d.get('fishingTool'):
         skipped.update(e['source'] for e in rows('food-tackle-skip',reason='Unavailable in isolated Heroes I02 fixture')
                        if first<=e['state']['tick']<=last)
@@ -521,6 +533,11 @@ def verify_meal(case, initial, events, final):
                    reason='Unavailable in isolated Heroes I02 fixture')}
         require(set(site['excluded'])<=blocked, 'Earlier vessel providers were not excluded')
         skipped.update(blocked)
+    if ingredient := d.get('ingredient'):
+        restricted = {e['source'] for e in rows('food-cake-skip',reason='Unavailable in isolated Heroes I02 fixture')
+                      if first<=e['state']['tick']<=last}
+        require(set(ingredient['earlier'])<=restricted, 'Missing earlier egg or milk restrictions')
+        skipped.update(restricted)
     if d.get('grocery') or d.get('vessel'):
         restricted = {e['source'] for e in rows('food-cake-skip',reason='Unavailable in isolated Heroes I02 fixture')
                       if first<=e['state']['tick']<=last}
@@ -577,7 +594,10 @@ def verify_meal(case, initial, events, final):
     require(loadout and proof['tick']<=loadout[0]['state']['tick']<=last and loadout[0]['freeSlots']>=1,
             'Missing meal loadout')
     proof['loadout'] = loadout[0]
-    require({x['id'] for x in loadout[0]['retained'] if x['carried']==1}>={2149,1265}, 'Missing protected kit')
+    if d.get('ingredient',{}).get('region')=='entrana':
+        proof['mainlandTool'] = verify_entrana_kit(start,loadout[0],last,dispatch,one,require)
+    else:
+        require({x['id'] for x in loadout[0]['retained'] if x['carried']==1}>={2149,1265}, 'Missing protected kit')
 
     def purchase(prefix, merchant, sku, balance):
         sale = one(prefix+'-shop-purchase',source=merchant,itemId=sku,quantity=1,acquired=1,requested=1)
@@ -896,7 +916,7 @@ def verify_meal(case, initial, events, final):
                 require(end[1887]==1, 'Tin not recovered')
                 if route=='cake-mix' and not (src=='bank' and item==1889):
                     proof['mix'] = one('food-cake-source',source='cake-mix',itemId=1889,acquired=1,remaining=0)
-                if src=='bank':
+                if src=='bank' and item!=1949:
                     banks=[e for e in rows('food-cake-bank') if item in e['planned'] and _counts(e['carried'])[item]==1]
                     require(banks, 'Cake withdrawal unconfirmed')
                     proof['ingredients'] = banks[-1]
@@ -907,7 +927,11 @@ def verify_meal(case, initial, events, final):
             fault.update(roll=one('heroes-meal-engine',event='burn',raw=raw),burned=failed)
         if nested:
             proof['nested'] = one('food-cake-source',source=nested,acquired=1,remaining=0)
-            if site := d.get('vessel'):
+            if d.get('cakeDrop'):
+                verify_cake_drop(d,initial,final,first,last,snapshots,rows,one,require,proof,fault,end)
+            if d.get('vessel') and d.get('remoteReturn'):
+                verify_remote(d,initial,final,first,last,rows,one,require,proof,fault,purchase,snapshots,cooked)
+            elif site := d.get('vessel'):
                 provider = site['provider']
                 outcome = one('requirement-source-outcome',itemId=item,source=provider,before=0,requested=1,
                               acquired=1,after=1,remaining=0,outcome='complete')
@@ -1009,7 +1033,7 @@ def verify_meal(case, initial, events, final):
                       (1933,'khazardshop'):'cake-flour-khazard', (1933,'cookeryshop'):'cake-flour-frenita',
                       (1933,'wydinstore'):'cake-flour-wydin'}
             for supply in actual:
-                if supply['count']!=0 or supply['id'] in (1925,1931):
+                if supply['count']!=0 or supply['id'] in (1925,1931) or supply['shop']=='razmiregeneralstore':
                     continue
                 trader = stores[(supply['id'],supply['shop'])]
                 misses = rows('food-cake-source',source=trader,itemId=supply['id'],acquired=0)
@@ -1020,6 +1044,7 @@ def verify_meal(case, initial, events, final):
                 proof['trade'] = purchase('food',nested,item,start[995])
             if nested=='tin-guild':
                 proof['guild'] = one('quest-ground-item-picked',id=1887,x=3141,z=3452)
+                verify_chef(d,initial,final,first,rows,one,require,purchase,proof,fault)
             if nested in ('cake-bucket','cake-milk'):
                 proof['milk'] = one('food-cake-source',source='cake-milk',itemId=1927,acquired=1,remaining=0)
             if d.get('mill'):
@@ -1052,6 +1077,8 @@ def verify_meal(case, initial, events, final):
                         and (item!=1925 or [x,z] in fault['miss']['candidates'] and
                              first<=fault['miss']['tick']<fault['visible']['tick']), 'Wrong spawn, floor or miss sequence')
                 proof['pickup'] = pickup
+        if d.get('ingredient'):
+            verify_ingredient(d,initial,end,snapshots,rows,one,dispatch,require,_counts,purchase,proof,fault)
     return dict(checks={'source-'+src:proof, 'required-items':dict(id=item,count=achieved)},faults={'I02':fault})
 
 

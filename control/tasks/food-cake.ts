@@ -5,13 +5,17 @@ import { nextRequirement, type RequirementSource } from '../requirements';
 import { flourShops } from './bread-baking';
 import { onKaramja } from './bread-merchants';
 import type { FoodSource } from './food';
+import { cakeDropSources } from './food-cake-drops';
+import { guildCakeTin, nearBrimhavenPirates } from './food-chef';
 import { cookAtRange } from './food-cooking';
+import { eggSources, milkSpawn } from './food-ingredients';
 import { buyLocalFood, localFoodBlocker, type LocalFoodShop } from './food-merchants';
+import { hasCakeReturn, returnForCake } from './food-remote';
 import { buyFood } from './food-shop';
 import { ensureVessel, VesselExchangeError } from './food-vessels';
 import { collectFlour, lumbridgeMill } from './quests/flour';
 import { questFood } from './quests/quest-combat';
-import { groundItem, prepareQuestStep, travel, useTogether, type QuestContext } from './quests/shared';
+import { prepareQuestStep, travel, useTogether, type QuestContext } from './quests/shared';
 import { TaskUpdateAccepted } from './update-checkpoint';
 
 const tin = 1887, raw = 1889, cake = 1891, burnt = 1903, bucket = 1925, milk = 1927, pot = 1931, flour = 1933, egg = 1944;
@@ -35,17 +39,19 @@ export function cakeSources(ctx: QuestContext, keep: RegExp,
         }
         return s;
     }
-    const blocked = () => (sdk.getSkill('Cooking')?.level ?? 0) < 40 ? 'Requires Cooking 40'
-        : onKaramja(ctx) ? 'Mainland range unavailable' : undefined;
     const count = (id: number) => countItems(state().inventory, id);
-    const protect = new RegExp(`${keep.source}|${questFood.source}|^(?:Bucket of wax|Coins|${[...names.values()].join('|')})$`, 'i');
+    const islandTin = () => !count(raw) && !count(tin) && count(milk) && count(egg) && count(flour) &&
+        nearBrimhavenPirates(ctx);
+    const blocked = () => (sdk.getSkill('Cooking')?.level ?? 0) < 40 ? 'Requires Cooking 40'
+        : onKaramja(ctx) && !islandTin() && !hasCakeReturn(state()) ? 'Mainland range unavailable' : undefined;
+    const protect = new RegExp(`${keep.source}|${questFood.source}|^(?:Bucket of wax|Coins|Chef's hat|${[...names.values()].join('|')})$`, 'i');
     const bank = { bank: 'nearest' as const, keep: protect };
     const reserve = async (slots: number) => {
         if (state().inventory.length + slots > 28) await prepareQuestStep(ctx, { ...bank, slots });
         state();
     };
     const shop = (id: string, itemId: number, npc: RegExp, tile: readonly [number, number]): IngredientSource => ({
-        id, blocked: () => count(995) ? undefined : 'No coins for trade',
+        id, blocked: () => onKaramja(ctx) ? 'Off mainland' : count(995) ? undefined : 'No coins for trade',
         work: () => buyFood(ctx, { id, npc, tile, itemId }, () => Number(!count(itemId))),
     });
 
@@ -70,18 +76,6 @@ export function cakeSources(ctx: QuestContext, keep: RegExp,
         if (count(tin) !== tins + 1) throw new Error('Did not recover the cake tin after baking.');
     }
 
-    async function guildTin() {
-        // Chefs' Guild, first floor. Use the mapped stairs in both directions.
-        try {
-            await travel(ctx, 3141, 3452, 1, 1);
-            if (state().player?.level !== 1) throw new Error('Could not reach the guild tin.');
-            await groundItem(ctx, /^Cake tin$/i, 3141, 3452);
-        } finally {
-            if (state().player?.level === 1) await travel(ctx, 3143, 3443, 0);
-            if (state().player?.level !== 0) throw new Error('Could not leave the Chefs’ Guild.');
-        }
-    }
-
     async function mixAndBake() {
         if (blocked()) throw new Error(blocked());
         const buckets = 1 + Number(count(bucket) > 0 && keep.test('Bucket'));
@@ -102,7 +96,7 @@ export function cakeSources(ctx: QuestContext, keep: RegExp,
         if (!met(raw) && missing().length && unavailable?.has('cake-bank')) {
             auditEvent('decision', 'food-cake-skip', { source: 'cake-bank', itemId: raw,
                 reason: unavailable.get('cake-bank'), state: auditFrame(state()) });
-        } else if (!met(raw) && missing().length && (!bankIds || bankIds.length)) {
+        } else if (!met(raw) && missing().length && !onKaramja(ctx) && (!bankIds || bankIds.length)) {
             const before = auditFrame(state());
             const planned: number[] = [];
             await prepareQuestStep(ctx, {
@@ -121,34 +115,46 @@ export function cakeSources(ctx: QuestContext, keep: RegExp,
         const sources = new Map<number, IngredientSource[]>([
             [raw, [{ id: 'cake-mix', requires: recipe, work: async () => {
                 if (blocked()) throw new Error(blocked());
+                await returnForCake(ctx, flour);
                 await useTogether(ctx, /^Egg$/i, /^Cake tin$/i);
                 await sdk.waitForCondition(() => met(raw), 5_000, { expectedTimeout: true });
             } }]],
             [tin, [
                 shop('tin-arhein', tin, /^Arhein$/i, [2803, 3430]),
                 shop('tin-frenita', tin, flourShops[1].npc, flourShops[1].tile),
-                { id: 'tin-guild', blocked: () => sdk.getEquipment().some(item => item.id === 1949)
-                    ? undefined : 'Chefs’ Guild requires a worn chef’s hat', work: guildTin },
+                { id: 'tin-guild', blocked: () => count(1949) && keep.test("Chef's hat")
+                    ? 'Chef hat reserved' : undefined,
+                    work: () => guildCakeTin(ctx, protect, stock?.(), unavailable) },
             ]],
             [flour, [
                 ...flourShops.map(({ id, npc, tile }) => shop('cake-flour-' + id, flour, npc, tile)),
                 grocery('hudo', flour),
+                { id: 'cake-flour-razmire', blocked: () => {
+                    const p = state().player!;
+                    return p.level===0 && Math.max(Math.abs(p.worldX-3489),Math.abs(p.worldZ-3296))<=15 && hasCakeReturn(state())
+                        ? undefined : 'Razmire requires local access and a mainland return';
+                }, work: () => ensureVessel(ctx, flour, 1, { keep, unavailable }) },
                 { id: 'cake-flour-mill', requires: [pot], work: async () => {
+                    await returnForCake(ctx, pot);
                     await travel(ctx, lumbridgeMill.x, lumbridgeMill.z, 4);
                     if (!met(pot) || state().player!.level !== 0) throw new Error('No spare pot at the mill.');
                     await collectFlour(ctx, reserve);
                 } },
+                ...cakeDropSources(ctx, flour),
             ]],
-            [pot, [{ id: 'cake-pot', work: () => ensureVessel(ctx, pot, pots, { keep, unavailable }) }]],
-            [egg, [{ id: 'cake-egg', work: () => groundItem(ctx, /^Egg$/i, 3227, 3300) }]],
-            [bucket, [{ id: 'cake-bucket', work: () => ensureVessel(ctx, bucket, buckets, { keep, unavailable }) }]],
+            [pot, [{ id: 'cake-pot', work: () => ensureVessel(ctx, pot, pots, { keep, unavailable }) },
+                ...cakeDropSources(ctx, pot)]],
+            [egg, [...eggSources(ctx), ...cakeDropSources(ctx, egg)]],
+            [bucket, [{ id: 'cake-bucket', work: () => ensureVessel(ctx, bucket, buckets, { keep, unavailable }) },
+                ...cakeDropSources(ctx, bucket)]],
             [milk, [{ id: 'cake-milk', requires: [bucket], work: async () => {
+                await returnForCake(ctx, bucket);
                 await travel(ctx, 3255, 3288, 5);
                 if (!met(bucket)) throw new Error('No spare bucket for milk.');
                 const action = await bot.useItemOnNpc(/^Bucket$/i, /^Cow$/i);
                 if (!action.success) throw new Error(action.message);
                 await sdk.waitForCondition(() => met(milk), 5_000, { expectedTimeout: true });
-            } }, grocery('heck', milk), grocery('hudo', milk)]],
+            } }, grocery('heck', milk), grocery('hudo', milk), milkSpawn(ctx)]],
         ]);
         const failed = new Map<string, string>();
         while (!met(raw)) {
@@ -173,7 +179,8 @@ export function cakeSources(ctx: QuestContext, keep: RegExp,
                 await source.work();
             } catch (error) {
                 state();
-                if (error instanceof TaskUpdateAccepted || error instanceof VesselExchangeError || state().player?.level !== 0) throw error;
+                if (error instanceof TaskUpdateAccepted || error instanceof VesselExchangeError || state().player?.level !== 0 ||
+                    (source.id === 'tin-guild' && count(tin)) || ((goal === egg || goal === milk) && met(goal))) throw error;
                 reason = String(error);
             }
             const after = count(goal);
@@ -191,7 +198,7 @@ export function cakeSources(ctx: QuestContext, keep: RegExp,
     }
 
     return [
-        { id: 'cake-oven', blocked: () => blocked() ?? (count(raw) ? undefined : 'No carried uncooked cake'), work: bake },
+        { id: 'cake-oven', blocked: () => onKaramja(ctx) ? 'Mainland range unavailable' : blocked() ?? (count(raw) ? undefined : 'No carried uncooked cake'), work: bake },
         { id: 'cake-mix', blocked: () => blocked() ?? (count(raw) ? 'Already carrying an uncooked cake' : undefined), work: mixAndBake },
     ];
 }

@@ -21,10 +21,12 @@ class HeroesGame(LocalGame):
             if stimulus:
                 race = stimulus['kind'] == 'spawn-release'
                 preload = Path(__file__).with_name('pickaxe-spawn.ts' if race else 'pickaxe-stock.ts')
+                if stimulus['kind'] in ('trail-award','dwarf','possessed','rock-crab'):
+                    preload = Path(__file__).with_name('pickaxe-rolls.ts')
                 if stimulus['kind'] == 'loose-head':
                     preload = Path(__file__).with_name('loose-head.ts')
                     env = dict(env, HEROES_PICKAXE_DIR=str(self.directory.resolve()))
-                if race:
+                if race or stimulus['kind']=='rock-crab':
                     env = dict(env, HEROES_PICKAXE_DIR=str((self.directory/'rival').resolve()))
                 command = [command[0], '--preload', preload, *command[1:]]
                 env = dict(env, HEROES_PICKAXE_ACTOR=self.account,

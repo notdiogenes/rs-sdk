@@ -62,10 +62,23 @@ def _rival(game, target, directory):
 def exercise(game, target, script, env, preloads):
     directory = (game.directory/'rival').resolve()
     directory.mkdir(mode=0o700)
+    crab = target['kind'] == 'rock-crab'
+    if crab:
+        env = dict(env, HEROES_CRAB_ITEM=str(target['itemId']))
+        preloads = [*preloads, HERE/'pickaxe-crab.ts']
     task = game.start_script(script, env=dict(env, HEROES_PICKAXE_DIR=str(directory)), preload=preloads)
     while not (directory/'claim').exists():
         require(task.poll() is None and game.lite.poll() is None, 'Quest stopped before the rival could act')
         time.sleep(0.05)
+    if crab:
+        while not (directory/'public').exists():
+            require(task.poll() is None and game.lite.poll() is None, 'Race stopped before public reveal')
+            time.sleep(0.05)
+        tile = json.loads((directory/'claim').read_text())
+        require(tile == json.loads((directory/'public').read_text()) and tile['level']==0 and
+                tile['itemId']==target['itemId'] and (tile['x'],tile['z']) != (2672,3728),
+                'Selected different loot or the static iron spawn')
+        target = dict(target, **tile)
     rival = _rival(game, target, directory)
     (directory/'taken').touch(exist_ok=False)
     return task.wait(), rival

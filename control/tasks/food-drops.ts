@@ -27,6 +27,8 @@ export function foodDropBlocker({ sdk }: QuestContext, ids: readonly number[], i
     if (!target(s, ids)) return 'No eligible local target for item ' + itemId;
 }
 
+export class FoodDropMiss extends Error {}
+
 type Credit = { tick: number; targetIndex: number; targetId: number; level: number; x: number; z: number };
 /** One local encounter per planner attempt. Existing piles and uncredited kills cannot supply this source. */
 export async function gatherFoodDrop(ctx: QuestContext, source: string, ids: readonly number[], itemId: number,
@@ -109,9 +111,10 @@ export async function gatherFoodDrop(ctx: QuestContext, source: string, ids: rea
     const s = state();
     const details = { source, itemId, npcId: kill.targetId, npcIndex: index, initialNpcId: npc.id,
         x, z, level, attackTick, killTick: kill.tick, evidence: seen.length ? 'server_credit' : 'observed-defeat' };
-    if (!drop || countItems(s.inventory, itemId) !== before) {
+    if (countItems(s.inventory, itemId) !== before) throw new Error('Food inventory changed before pickup');
+    if (!drop) {
         auditEvent('setback', 'food-drop-missing', { ...details, state: auditFrame(s) });
-        throw new Error('No matching food drop');
+        throw new FoodDropMiss('No matching food drop');
     }
     await bot.pickupItem(drop);
     const after = countItems(state().inventory, itemId);

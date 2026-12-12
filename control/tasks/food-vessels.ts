@@ -1,15 +1,16 @@
 import { countItems } from '../../sdk/action-quantity';
 import { auditEvent, auditFrame } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
+import { dialogueOpener, remoteShopBlocker } from './food-remote';
 import sites from './food-vessels.json';
 import { readQuest, travel, walk, type QuestContext } from './quests/shared';
 import { buyShopSupply, ShopSupplyError } from './shop-supply';
 import { resolveItemSupply, type ItemSupplySource } from './supply-sources';
 
-type Vessel = 1925 | 1931;
+type Vessel = 1925 | 1931 | 1933;
 type Site = {
     itemId: number; source: string; tile: number[]; level: number; approach?: number[];
-    shop?: string; name?: string; npcId?: number; local?: boolean; quest?: number; hat?: boolean;
+    remote?: boolean; shop?: string; name?: string; npcId?: number; local?: boolean; quest?: number; hat?: boolean;
 };
 export class VesselExchangeError extends Error {}
 
@@ -18,7 +19,7 @@ export async function ensureVessel(ctx: QuestContext, itemId: Vessel, target: nu
     { keep, unavailable }: { keep?: RegExp; unavailable?: ReadonlyMap<string, string> } = {}) {
     const { bot, sdk } = ctx;
     const life = sdk.getState()?.player?.lifeId;
-    const name = itemId === 1925 ? 'Bucket' : 'Pot';
+    const name = itemId === 1925 ? 'Bucket' : itemId === 1931 ? 'Pot' : 'Pot of flour';
     const prefix = 'vessel-' + itemId + '-';
     function current() {
         throwIfExecutionAborted();
@@ -37,6 +38,7 @@ export async function ensureVessel(ctx: QuestContext, itemId: Vessel, target: nu
         if (site.quest && readQuest(ctx, site.quest) !== 'complete') return 'Access quest incomplete';
         if (site.hat && !sdk.getEquipment().some(item => item.id === 1949)) return 'Requires a worn chef’s hat';
         if (site.shop && !count(995)) return 'No coins for trade';
+        return remoteShopBlocker(ctx, site);
     }
 
     async function collect(site: Site, source: string, wanted: number) {
@@ -69,7 +71,7 @@ export async function ensureVessel(ctx: QuestContext, itemId: Vessel, target: nu
 
     async function trade(site: Site, source: string) {
         const tile: [number, number] = [site.tile[0]!, site.tile[1]!];
-        const shop = { id: source, itemId, tile, level: site.level, npcId: site.npcId,
+        const shop = { id: source, itemId, tile, level: site.level, npcId: site.npcId, open: dialogueOpener(site),
             npc: new RegExp('^' + site.name + '$', 'i') };
         for (let attempt = 0; attempt < 2 && missing(); attempt++) {
             const before = count(), coins = count(995);

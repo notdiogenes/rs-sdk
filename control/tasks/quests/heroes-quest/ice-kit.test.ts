@@ -213,3 +213,12 @@ test.each([false, true])('verify a real glove arrives after an ineffective withd
     expect(f.pack).toEqual([2149, 1580]);
     expect(f.calls).toEqual(['bank', 'bank', 'take-1580']);
 });
+
+test('on Entrana resolve a missing meal before taking the banked pickaxe and rechecking the kit', async () => {
+    const f = fixture([2149,...meals.slice(1)], [1265,379]);
+    Object.assign(f.player,{worldX:2851,worldZ:3372});
+    const result = await prepareHeroesIceKit(f.ctx,noGloves);
+    expect(result).toMatchObject({next:'rockslide',pickaxe:1265,meals:8,source:'bank'});
+    expect(f.calls.filter(call => call.startsWith('take-'))).toEqual(['take-379','take-1265']);
+    expect(f.pack).toContain(2149);
+});

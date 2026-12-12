@@ -41,7 +41,7 @@ class RaceTests(unittest.TestCase):
                 continue
             if not fixture['source'].startswith('spawn-'):
                 self.assertNotIn('watchSpawn', pickaxe_options(case) or {})
-                self.assertIn((target or {}).get('kind'), (None, 'restock'))
+                self.assertIn((target or {}).get('kind'), (None, 'restock', 'trail-award', 'dwarf', 'possessed', 'rock-crab'))
                 continue
             self.assertFalse(fixture['unproven'])
             self.assertEqual(target, pickaxe_world(generated[case['id']]))

@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { cakeSources } from './food-cake';
+import { remoteShopBlocker, returnForCake } from './food-remote';
 import sites from './food-vessels.json';
 import { ensureVessel } from './food-vessels';
 import type { QuestContext } from './quests/shared';
@@ -7,7 +8,7 @@ import type { QuestContext } from './quests/shared';
 const names: Record<number, string> = {
     30: 'Bucket of wax', 35: 'Excalibur', 995: 'Coins', 1887: 'Cake tin', 1889: 'Uncooked cake', 1891: 'Cake',
     1903: 'Burnt cake', 1925: 'Bucket', 1927: 'Bucket of milk', 1931: 'Pot', 1933: 'Pot of flour', 1944: 'Egg',
-    2309: 'Bread', 379: 'Lobster',
+    1949: "Chef's hat", 2309: 'Bread', 379: 'Lobster',
 };
 const ingredients = [1887, 1933, 1944, 1927];
 const keep = /^(?:Bucket|Excalibur)$/i;
@@ -16,7 +17,8 @@ function fixture(items: number[], bank: number[] = [], disabled: string[] = []) 
     const inventory = [...items];
     const player = { lifeId: 1, worldX: 3231, worldZ: 3197, hp: 30, level: 0, combat: { inCombat: false } };
     const setup = { coins: 90, debit: 10, stock: 1, wrongFloor: false, cooking: 40, hat: false, burn: false, loseEgg: false, die: false, noTin: false };
-    const fault = { hideOnce: false, restock: false, wrongDrop: false, noGain: false, dead: false, leak: false };
+    const trips: string[] = [];
+    const fault = { badLanding: false, hideOnce: false, restock: false, wrongDrop: false, noGain: false, dead: false, leak: false };
     const questJournal: Record<number, string> = {};
     const events: string[] = [];
     const nearbyNpcs: { id: number; name: string; optionsWithIndex: { text: string }[] }[] = [];
@@ -26,26 +28,55 @@ function fixture(items: number[], bank: number[] = [], disabled: string[] = []) 
     const find = (pattern: RegExp) => slots().find(s => pattern.test(s.name));
     const tile = () => [player.worldX, player.worldZ].join(',');
     const ok = { success: true };
-    let tick = 1, open = false;
+    let tick = 1, open = false, choice = '', title = '';
+    const remote = { gear:0, magic:31, land:true, pay:true };
     const state = () => ({
         inGame: true, player, tick, questJournal, inventory: slots(), nearbyNpcs,
-        shop: { isOpen: open, shopItems: [{ id: shops.get(tile()), count: setup.stock, buyPrice: 10 }] },
+        skills: [{name:'Magic',level:remote.magic}], equipment: remote.gear ? [{slot:3,id:remote.gear,count:1}] : [],
+        dialog: {isOpen:!!choice}, shop: { isOpen: open, title, shopItems: [
+            { id: shops.get(tile()), count: setup.stock, buyPrice: 10 },
+            ...(questJournal[8576] === 'complete' ? [{id:3204,count:5,buyPrice:10}] : []),
+        ] },
     });
     const move = (x: number, z: number, level = 0) => {
+        trips.push([x,z,level].join(','));
+        if (fault.badLanding && x === 3260) x++;
         Object.assign(player, { worldX: x, worldZ: z, level });
         return ok;
     };
     const ctx = {
         sdk: {
+            findNearbyNpc: (pattern:RegExp) => nearbyNpcs.find(n => pattern.test(n.name)),
+            getDialog: () => ({isOpen:!!choice, options:choice ? [{text:choice}]:[]}),
+            async clickDialogByText(pattern:RegExp) {
+                if (!choice || !pattern.test(choice)) throw new Error('Wrong shop option');
+                choice='';
+                events.push('shop-'+tile());
+                open=true;
+                return ok;
+            },
+            async sendClickComponent(component:number) {
+                if (component!==1167 || remote.gear!==1381) throw new Error('Unprepared Lumbridge cast');
+                if (remote.pay) for (const id of [557,563]) inventory.splice(inventory.indexOf(id),1);
+                events.push('return');
+                if (remote.land) move(3221,3218);
+                return ok;
+            },
             getState: state, getStateAge: () => 0, getInventory: slots, findInventoryItem: find,
             countInventoryItems: (p: RegExp) => slots().filter(item => p.test(item.name)).length,
-            getSkill: () => ({ level: setup.cooking }), getEquipment: () => setup.hat ? [{ id: 1949 }] : [],
+            getSkill: () => ({ level: setup.cooking }), getEquipment: () => setup.hat ? [{ id: 1949, slot: 0 }] : [],
             isBankOpen: () => true, getBankItems: () => bank.map(id => ({ id, name: names[id], count: 1 })),
+            async sendInteractLoc(x: number, z: number, loc: number, op: number) {
+                if (!setup.hat || x !== 3143 || z !== 3444 || loc !== 2712 || op !== 1) throw new Error('Wrong door');
+                return move(x, player.worldZ === 3443 ? 3444 : 3443);
+            },
             async scanNearbyLocs() {
+                if (player.worldX === 3143) return [{ id: 2712, level: 0, x: 3143, z: 3444 }];
                 return [{ id: 2728, x: player.worldX, z: player.worldZ, level: setup.wrongFloor ? 0 : player.level }, { name: 'Flour bin' }];
             },
             async scanGroundItems() {
-                const id = spawns.get(tile());
+                const table = tile() === '3221,9595' && spawns.has('3221,9596');
+                const id = spawns.get(table ? '3221,9596' : tile());
                 if (fault.hideOnce && id) {
                     events.push('miss-' + id);
                     fault.hideOnce = false;
@@ -54,10 +85,10 @@ function fixture(items: number[], bank: number[] = [], disabled: string[] = []) 
                 if (fault.dead) player.lifeId++;
                 if (fault.wrongDrop && id) return [{ id, x: player.worldX + 1, z: player.worldZ },
                     { id: 1927, x: player.worldX, z: player.worldZ }];
-                return id ? [{ id, name: names[id], x: player.worldX, z: player.worldZ, reachable: true, distance: 0 }] : [];
+                return id ? [{ id, name: names[id], x: player.worldX, z: table ? 9596 : player.worldZ, reachable: true, distance: 0 }] : [];
             },
             async waitForTicks(n: number) {
-                if (!open && fault.restock && setup.stock === 0) {
+                if (!open && fault.restock && setup.stock === 0 && events.some(e=>e.startsWith('shop-'))) {
                     events.push('release');
                     setup.stock = 1;
                 }
@@ -106,6 +137,18 @@ function fixture(items: number[], bank: number[] = [], disabled: string[] = []) 
                 bank.push(...inventory.splice(slot, 1));
                 return ok;
             },
+            async talkTo(n:{id:number;name:string}) {
+                if (n.id===1208) {
+                    choice='Yes please. What are you selling?';
+                    title="Quartermaster's Stores";
+                } else if (n.id===1253 || n.id===1254) {
+                    n.id=1254; n.name='Razmire Keelgan';
+                    choice='Can I see the general store please?';
+                    title='Razmire General Store.';
+                } else throw new Error('Unrecognized dialogue merchant');
+                return ok;
+            },
+            async unequipItem() { inventory.push(remote.gear); remote.gear=0; events.push('remove'); return ok; },
             async openShop() { events.push('shop-' + tile()); open = true; return ok; },
             async closeShop() { open = false; return ok; },
             async buyFromShop({ id }: { id: number }, n: number) {
@@ -113,6 +156,13 @@ function fixture(items: number[], bank: number[] = [], disabled: string[] = []) 
                 setup.coins -= n * setup.debit;
                 inventory.push(id);
                 events.push('buy-' + id);
+                return ok;
+            },
+            async equipItem({ id, slot }: { id: number; slot: number }) {
+                if (id===1381) { remote.gear=inventory.splice(slot,1)[0]!; events.push('staff'); return ok; }
+                if (id !== 1949 || inventory[slot] !== id) throw new Error('Unexpected equip');
+                events.push('wear-1949');
+                if (!fault.noGain) { inventory.splice(slot, 1); setup.hat = true; }
                 return ok;
             },
             async pickupItem({ id }: { id: number }) {
@@ -144,7 +194,7 @@ function fixture(items: number[], bank: number[] = [], disabled: string[] = []) 
     } as unknown as QuestContext;
     const [oven, mix] = cakeSources(ctx, keep, () => new Map(bank.map(id => [id, 1])),
         new Map(disabled.map(key => [key, 'Unavailable'])));
-    return { ctx, fault, questJournal, inventory, events, setup, shops, spawns, player, nearbyNpcs, oven: oven!, mix: mix! };
+    return { ctx, remote, trips, fault, questJournal, inventory, events, setup, shops, spawns, player, nearbyNpcs, oven: oven!, mix: mix! };
 }
 
 test('cake sources check Cooking 40 before collecting or mixing ingredients', () => {
@@ -205,7 +255,7 @@ test('the mapped tin is upstairs and requires access to the Chefs’ Guild', asy
 
 test('mill and gather egg, milk a cow with a spare bucket and preserve the reserved bucket', async () => {
     const f = fixture([1887, 1931, 2309, 30, 1925]);
-    f.spawns.set('3227,3300', 1944);
+    f.spawns.set('3226,3301', 1944);
     f.spawns.set('3225,3294', 1925);
     await f.mix.work();
     expect(f.events).toEqual(['mill', 'pickup-1944', 'pickup-1925', 'milk', 'mix', 'bake']);
@@ -227,7 +277,7 @@ test('interrupted mixing replans the lost ingredient on the next attempt', async
     f.setup.loseEgg = true;
     await expect(f.mix.work()).rejects.toThrow('Egg');
     f.setup.loseEgg = false;
-    f.spawns.set('3227,3300', 1944);
+    f.spawns.set('3226,3301', 1944);
     await f.mix.work();
     expect(f.events).toEqual(['mix', 'pickup-1944', 'mix', 'bake']);
 });
@@ -293,6 +343,7 @@ const vesselIds = [...sites.map(s => 'vessel-' + s.itemId + '-' + s.source), 've
 function isolate(item: number, source: string) {
     const disabled = ['cake-bank', 'cake-flour-khazard', 'cake-flour-frenita', 'cake-flour-wydin', 'cake-flour-hudo',
         ...vesselIds.filter(k => k !== 'vessel-' + item + '-' + source)];
+    if (item===1931) disabled.push('cake-flour-razmire');
     const f = fixture([995, ...ingredients.filter(i => i !== (item === 1925 ? 1927 : 1933))], [], disabled);
     const site = sites.find(s => s.itemId === item && s.source === source);
     if (site) {
@@ -301,6 +352,14 @@ function isolate(item: number, source: string) {
         Object.assign(f.player, {worldX: x, worldZ: z, level: site.level});
         if (site.quest) f.questJournal[site.quest] = 'complete';
         if (site.hat) f.setup.hat = true;
+        if ('remote' in site && site.remote) {
+            f.inventory.push(557,563);
+            f.remote.gear=1381;
+            if (site.npcId===1208) f.questJournal[8576]=source.endsWith('-2')?'complete':'in-progress';
+            if (site.npcId===1253) f.questJournal[8969]='complete';
+            if (site.npcId===516) f.questJournal[7376]='complete';
+            if (site.npcId===1436) { f.questJournal[11132]='complete'; f.remote.gear=4031; f.inventory.push(1381); }
+        }
         if (site.shop) {
             f.shops.set(at, item);
             f.setup.stock = 0;
@@ -320,8 +379,11 @@ for (const site of sites) {
         const at = 'shop-' + site.tile.join(',');
         await f.mix.work();
         const expected = site.shop ? [at, 'release', at, 'buy-' + site.itemId] : ['miss-' + site.itemId, 'pickup-' + site.itemId];
-        expect(f.events).toEqual([...expected, site.itemId === 1925 ? 'milk' : 'mill', 'mix', 'bake']);
-        expect(f.inventory).toEqual([995, 1931, 1891, 1925, 1887]);
+        if (site.npcId===1436) expected.push('remove','staff');
+        if ('remote' in site && site.remote) expected.push('return');
+        if (site.itemId!==1933) expected.push(site.itemId===1925 ? 'milk' : 'mill');
+        expect(f.events).toEqual([...expected,'mix','bake']);
+        expect(f.inventory).toEqual([995,...(site.npcId===1436 ? [4031] : []),1931,1891,1925,1887]);
         expect(f.player.level).toBe(0);
     });
 }
@@ -371,3 +433,178 @@ for (const fault of ['no debit','wrong NPC','no release','wrong location','quest
         if (fault === 'adjacent pickup' || fault === 'life') expect(f.events).not.toContain('pickup-1931');
     });
 }
+
+const eggTiles = [[3226,3301],[3229,3299],[2851,3372],[2852,3369],[2853,3370],[3016,3295],[3017,3295],[3221,9596]] as const;
+const eggKeys = eggTiles.map(([x,z]) => x===3226 ? 'cake-egg' : 'cake-egg-spawn-' + x + '-' + z);
+function ingredientFixture(item: number, provider: string) {
+    const all = ['cake-bank',...eggKeys,'cake-egg-rellekka','cake-milk','cake-milk-heck','cake-milk-hudo',
+        'cake-milk-spawn-2685-3683'];
+    return fixture([995,...ingredients.filter(i => i!==item)],[],all.filter(id => id!==provider));
+}
+for (const [x,z] of [...eggTiles,[2685,3683] as const]) {
+    const item = x === 2685 ? 1927 : 1944;
+    const provider = item===1927 ? 'cake-milk-spawn-2685-3683' : x===3226 ? 'cake-egg' : 'cake-egg-spawn-' + x + '-' + z;
+    test(provider + ' retries an absent spawn, then mixes and bakes once', async () => {
+        const f = ingredientFixture(item,provider);
+        Object.assign(f.player,{worldX:x,worldZ:z===9596?z-1:z});
+        f.questJournal[7367]='complete';
+        f.fault.hideOnce = true;
+        f.spawns.set([x,z].join(','),item);
+        await f.mix.work();
+        expect(f.events).toEqual(['miss-'+item,'pickup-'+item,'mix','bake']);
+        if (x>=2851 && x<=2853) expect(f.trips).toContain('3048,3234,0');
+        if (z===9596) expect(f.trips).toContain('3260,3171,0');
+        expect(f.inventory).toEqual([995,1931,1891,1925,1887]);
+    });
+}
+
+test('an adjacent egg, wrong landing, missing access, lost life or pickup without a gain cannot reach the mix', async () => {
+    for (const fault of ['adjacent','landing','quest','life','missing']) {
+        const f = ingredientFixture(1944,'cake-egg-spawn-3221-9596');
+        Object.assign(f.player,{worldX:3221,worldZ:9595});
+        if (fault!=='quest') f.questJournal[7367]='complete';
+        f.spawns.set('3221,9596',1944);
+        f.fault.dead = fault==='life';
+        f.fault.wrongDrop = fault==='adjacent';
+        f.fault.noGain = fault==='missing';
+        f.fault.badLanding = fault==='landing';
+        await expect(f.mix.work()).rejects.toThrow();
+        expect(f.events).not.toContain('mix');
+        if (fault==='adjacent' || fault==='quest') expect(f.events).not.toContain('pickup-1944');
+    }
+});
+
+test('Sigmund sells exactly one egg to an eligible customer before baking', async () => {
+    for (const problem of ['none','quest','cash','debit','seller','stock','floor']) {
+        const f = ingredientFixture(1944,'cake-egg-rellekka');
+        f.questJournal[10115] = problem==='quest' ? 'in-progress' : 'complete';
+        Object.assign(f.player,{worldX:2641,worldZ:3680,level:problem==='floor'?1:0});
+        f.nearbyNpcs.push({id:problem==='seller'?1315:1282,name:'Sigmund The Merchant',optionsWithIndex:[{text:'Trade'}]});
+        f.shops.set('2641,3680',1944);
+        f.setup.stock = problem==='stock'?0:10;
+        if (problem==='cash') f.setup.coins = 9;
+        if (problem==='debit') f.setup.debit = 0;
+        if (problem==='none') {
+            await f.mix.work();
+            expect(f.events).toEqual(['shop-2641,3680','buy-1944','mix','bake']);
+            expect(f.setup.coins).toBe(80);
+        } else {
+            await expect(f.mix.work()).rejects.toThrow();
+            expect(f.events).not.toContain('mix');
+        }
+    }
+});
+
+for (const source of ['pack', 'bank', 'shop']) {
+    test('chef hat from ' + source + ' reaches the guild tin and final cake', async () => {
+        const f = fixture([1933, 1927, 1944, ...(source === 'pack' ? [1949] : source === 'shop' ? [995] : [])],
+            source === 'bank' ? [1949] : [], ['tin-arhein', 'tin-frenita']);
+        if (source === 'shop') {
+            f.nearbyNpcs.push({ id: 554, name: 'Fancy dress shop owner', optionsWithIndex: [{ text: 'Trade' }] });
+            f.shops.set('3281,3398', 1949);
+        }
+        f.spawns.set('3141,3452', 1887);
+        await f.mix.work();
+        expect(f.events).toEqual([...(source === 'bank' ? ['withdraw-1949'] :
+            source === 'shop' ? ['shop-3281,3398','buy-1949'] : []), 'wear-1949','pickup-1887','mix','bake']);
+        expect(f.player.level).toBe(0);
+        expect(f.setup.hat).toBe(true);
+        expect(f.inventory).not.toContain(1949);
+        expect(f.inventory).toContain(1891);
+    });
+}
+
+test('an acknowledged equip without a worn hat cannot open the guild door', async () => {
+    const f = fixture([1933, 1927, 1944, 1949]);
+    f.fault.noGain = true;
+    await expect(f.mix.work()).rejects.toThrow('Cake tin');
+    expect(f.events).toEqual(['wear-1949']);
+    expect(f.inventory).toContain(1949);
+});
+
+for (const [id, name, x, z] of [[100, 'Goblin', 3246, 3246], [708, 'Imp', 2630, 3210],
+    [183, 'Pirate', 2796, 3165]] as const) {
+    test('guild hat from ' + name + ' survives a credited miss, pickup and return', async () => {
+        const f = fixture([1933, 1927, 1944, ...(id === 183 ? [995] : [])], [],
+            ['cake-bank','tin-arhein','tin-frenita','chef-bank','chef-varrock']);
+        Object.assign(f.player, { worldX: x, worldZ: z, hp: 99 });
+        f.setup.coins = 30;
+        f.spawns.set('3141,3452', 1887);
+        const { sdk, bot } = f.ctx;
+        const read = sdk.getState.bind(sdk), move = bot.travelTo.bind(bot);
+        const scan = sdk.scanGroundItems.bind(sdk), pickup = bot.pickupItem.bind(bot);
+        let attempts = 0, dropped = false;
+        const listeners = new Set<(s: object) => void>(), gameMessages: object[] = [];
+        const state = () => ({ ...read(), gameMessages: [...gameMessages], nearbyNpcs: [{
+            id, name, index: 40 + attempts, hp: 10, reachable: true, x, z, distance: 1,
+            optionsWithIndex: [{ text: 'Attack', opIndex: 2 }],
+        }] });
+        Object.assign(sdk, {
+            getState: state, getPrayerState: () => undefined,
+            onStateUpdate: (fn: (s: object) => void) => { listeners.add(fn); return () => listeners.delete(fn); },
+            scanGroundItems: async (radius: number) => dropped ? [{ id: 1949, x, z, reachable: true }] : scan(radius),
+        });
+        Object.assign(bot, {
+            async attack() {
+                const npcIndex = 40 + attempts++;
+                await sdk.waitForTicks(1);
+                const tick = state().tick!;
+                gameMessages.push({ tick, type: 0, sender: '', text: '[rs-sdk-combat-v1]' +
+                    JSON.stringify([1, tick, 'kill', 'npc', npcIndex, id, name, x, z, 0, 4]) });
+                listeners.forEach(fn => fn(state()));
+                dropped = attempts === 2;
+            },
+            async pickupItem(item: Parameters<typeof pickup>[0]) { dropped = false; return pickup(item); },
+            async travelTo(dest: Parameters<typeof move>[0]) {
+                if (dest.x === 2683 && dest.z === 3271) f.setup.coins -= 30;
+                return move(dest);
+            },
+        });
+        await f.mix.work();
+        expect(attempts).toBe(2);
+        expect(f.events).toEqual(['pickup-1949','wear-1949','pickup-1887','mix','bake']);
+        expect(f.setup.coins).toBe(id === 183 ? 0 : 30);
+        expect(f.inventory).toContain(1891);
+    });
+}
+
+test('guild supply preserves occupied hat slots and ignores a different tin tile', async () => {
+    const f = fixture([1933, 1927, 1944, 1949]);
+    const equipped = f.ctx.sdk.getEquipment;
+    Object.assign(f.ctx.sdk, { getEquipment: () => [{ slot: 0, id: 1165 }] });
+    await expect(f.mix.work()).rejects.toThrow('Cake tin');
+    expect(f.events).toEqual([]);
+    f.ctx.sdk.getEquipment = equipped;
+    f.fault.wrongDrop = true;
+    f.spawns.set('3141,3452', 1887);
+    await expect(f.mix.work()).rejects.toThrow('Cake tin');
+    expect(f.player.level).toBe(0);
+    expect(f.events).toEqual(['wear-1949']);
+});
+
+test('remote stores require access, an eligible local NPC and the equipped return kit', () => {
+    for (const site of sites.filter(s=>'remote' in s && s.remote)) {
+        const f=isolate(site.itemId,site.source);
+        expect(remoteShopBlocker(f.ctx,site)).toBeUndefined();
+        f.remote.magic=30;
+        expect(remoteShopBlocker(f.ctx,site)).toBeTruthy();
+        f.remote.magic=31;
+        f.remote.gear=0;
+        expect(remoteShopBlocker(f.ctx,site)).toBeTruthy();
+        f.remote.gear=site.npcId===1436?4031:1381;
+        for (const q of Object.keys(f.questJournal)) {
+            f.questJournal[+q]='not-started';
+            expect(remoteShopBlocker(f.ctx,site)).toBeTruthy();
+        }
+        f.nearbyNpcs.length=0;
+        expect(remoteShopBlocker(f.ctx,site)).toBeTruthy();
+    }
+});
+test('reject an acknowledged return without both a landing and an exact rune debit',async () => {
+    for (const k of ['land','pay'] as const) {
+        const f=isolate(1931,'karamja');
+        f.inventory.push(1931);
+        f.remote[k]=false;
+        await expect(returnForCake(f.ctx,1931)).rejects.toThrow('return not confirmed');
+    }
+});

@@ -2,7 +2,7 @@
 
 [The generator](meal_cases.py) keeps the case IDs, requested checks, scenarios and reload checks from the [Heroes’ Quest suite](suite.json). Run `python3 control/bench/projects/heroes-quest/meal_cases.py` for the counts, add `--case food-baker` for a full row or `--emit` for the complete set.
 
-The [suite](suite.json) has 323 meal and 16 coin cases. The [adapter](meal_cases.py) can prepare 290 meal and 15 funding cases. The remaining 34 decline startup with a reason. Each source still needs controller, handoff and reload evidence.
+The [suite](suite.json) has 323 meal and 16 coin cases. The [adapter](meal_cases.py) can prepare 323 meal and 15 funding cases. The Rogue case still declines startup. Each source still needs controller, handoff and reload evidence.
 
 The [fish provider](../../../tasks/food-fishing.ts) checks the catch and tackle, including ordinary feather consumption. The [raw drop](../../../tasks/food-drops.ts), [stall](../../../tasks/food-theft.ts), [cooked](../../../tasks/food-direct.ts) and [vessel](vessel-sources.md) cases use separate source and conversion checks. Return spells use a [worn staff of air](../../../../sdk/navgrid/teleports.ts), preserving the [reserved air runes](../../../tasks/quests/heroes-quest/ice-kit.ts).
 
@@ -46,19 +46,9 @@ For the three cooked guild fish and Bolkoy’s cooked meat, the [local engine pr
 
 The [cake resolver](../../../tasks/food-cake.ts) applies the requested exclusions to earlier ingredient sources, including the ingredient bank visit. The [probe](meal-stock.ts) reads native stock without changing it. For `1927-heck`, `1927-hudo` and `1933-hudo`, [verification](meal_cases.py) requires the named shopkeeper’s trade, the exact payment and ingredient gain on plane 1, the [mix and empty containers](../../../../server/content/scripts/skill_cooking/scripts/cooking_inv/scripts/cakes/cakes.rs2), an upstairs [range](../../../tasks/food-cooking.ts), a cooked cake and the returned tin before the ice handoff. [Tests](../../../tasks/food-cake.test.ts) also cover the wrong merchant, wrong floor, missing payment, insufficient funds and zero stock.
 
-## Remaining work by case
+## Ingredient coverage
 
-The list groups pending cases by the missing provider or stimulus. The exact requested fault for each ID remains in the suite. The runner must preserve each route’s source order and demonstrate acquisition, any conversion, the slide approach and persistence. Island starts and recovered shops still require actual world runs. [Suite](suite.json) and [verifier](meal_cases.py)
-
-| Item ID | Cases awaiting a provider or local stimulus |
-| --- | --- |
-| 995 | `i995-rogue` |
-| 1925 | `meal-eel-1925-shop-generalshop7`, `meal-eel-1925-shop-mm-general-shop`, `meal-eel-1925-shop-razmiregeneralstore`, `meal-eel-1925-drop-canafis-citizen`, `meal-eel-1925-drop-imp`, `meal-eel-1925-drop-viking-citizen` |
-| 1927 | `1927-spawn-2685-3683` |
-| 1931 | `1931-karamja`, `1931-razmire`, `1931-jiminua`, `1931-shilo`, `1931-regicide-general-1`, `1931-regicide-general-2`, `1931-drop-imp` |
-| 1933 | `1933-razmire`, `1933-drop-imp`, `1933-drop-white-knight`, `1933-drop-black-knight`, `1933-drop-tribesman` |
-| 1944 | `1944-spawn-2851-3372`, `1944-spawn-2852-3369`, `1944-spawn-2853-3370`, `1944-spawn-3016-3295`, `1944-spawn-3017-3295`, `1944-spawn-3221-9596`, `1944-rellekka`, `1944-drop-imp` |
-| 1949 | `1949-held`, `1949-bank`, `1949-varrock`, `1949-drop-goblin`, `1949-drop-imp`, `1949-drop-pirate` |
+The [egg and milk setups](ingredient-sources.md) include an Entrana start with the pickaxe banked until departure. Each [chef’s hat fixture](meal_chef.py) checks the [guild access route](../../../tasks/food-chef.ts). Other setups exercise [NPC drops](meal_cake_drops.py) and [remote stores](meal_remote.py). The [manifest](suite.json) defines each isolated starting state and the [stage report](stage-reports/ice-kit.md) lists actual results.
 
 ### Rogue availability
 
