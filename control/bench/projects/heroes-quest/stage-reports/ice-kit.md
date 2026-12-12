@@ -1,5 +1,19 @@
 # Ice kit
 
+<!-- campaign ice-kit-egg3 -->
+## Ice kit · egg3
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-egg3.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `180486114475335` · Bun 1.3.14 · 400 ms ticks.
+
+### [I02](../test-reports/I02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| 1944-spawn-2851-3372 · fixed setup | 62260052496281 | 251.07 | Picked up egg 1944 on Entrana at tick 17 and landed with it at (3048,3234) at 109. The first two ranges consumed no mix. The range at (3230,3196) produced one cake at 418. Recovered bronze pickaxe 1265 at the bank. Reached the slide at 594. Reload confirmed eight meals, the cake, 43 Prayer, Mining 50 and J1 with 55 points. |
+<!-- end ice-kit-egg3 -->
+
 <!-- campaign ice-kit-iron4 -->
 ## Ice kit · iron4
 
