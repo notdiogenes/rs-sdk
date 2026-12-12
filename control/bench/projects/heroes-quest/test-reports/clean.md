@@ -1,5 +1,18 @@
 # clean · Clean controls
 
+## Normal route checks
+
+Campaign 193 on [47828f8](https://github.com/notdiogenes/rs-sdk/commit/47828f8f3ad1a3ccc12c1363bd8f389f32add91b) used the packed f15d628 engine. Each row links to a separate clean replay. A pass includes a fresh login and a verified checkpoint. These targeted runs earn zero fresh qualification credit. The arrows show the next stage reported by the controller. Formal pairs require both qualified stages. [Reproduction](../README.md#fast-diagnostics-for-193)
+
+| Stage receipt | Fixture seed | Tick (ms) | Pass / fail | Reload tile | Saved progress | Item IDs and handoff |
+| --- | ---: | ---: | ---: | --- | --- | --- |
+| [entrana](../evidence/entrana-route193.json) | 141009404381965 | 400 | 1 / 0 | (2834, 3335, 0) | J1 · in-progress · 55 QP | 1580 ×1 worn · → fire-feather |
+| [fire-feather](../evidence/fire-feather-route193.json) | 214902736819431 | 140 | 1 / 0 | (2854, 3378, 0) | J1 · in-progress · 55 QP | 1583 ×0→1, 1580 ×1 worn · → sarim-return |
+| [sarim-return](../evidence/sarim-return-route193.json) | 153908022364517 | 140 | 1 / 0 | (3048, 3234, 0) | J1 · in-progress · 55 QP | 1583 ×1 · → eel-kit |
+| [eel-kit](../evidence/eel-kit-route193.json) | 223667756044701 | 140 | 1 / 0 | (3016, 3223, 0) | J1 · in-progress · 55 QP | 1581 ×0→1 · → eel-oil |
+| [eel-oil](../evidence/eel-oil-route193.json) | 45606386121609 | 140 | 1 / 0 | (3092, 3245, 0) | J1 · in-progress · 55 QP | 1582 ×0→1 · → eel-rod |
+| [eel-rod](../evidence/eel-rod-route193.json) | 227667711776973 | 140 | 1 / 0 | (3092, 3245, 0) | J1 · in-progress · 55 QP | 1585 ×0→1, 313 ×1 · → eel-entry |
+
 ## Completed accounts · 1/1 passed
 
 The [400 ms rerun campaign](../stage-reports/rerun.md) verified `clean`. Each reloaded at J15 and 56 QP. [Receipts](../evidence/rerun-fresh1.json)
