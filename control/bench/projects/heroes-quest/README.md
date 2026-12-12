@@ -6,7 +6,7 @@ Use [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for the next 
 
 ## Delivery order for 193
 
-**[MVP passed](stage-reports/end-to-end.md#mvp-passed--full4)** on 47828f8. Both J0 players earned and saved J15 with 56 QP and completed unchanged reruns in the 140 ms diagnostic. The [400 ms island replay](evidence/brimhaven-j15.json) also passed. The [completed-account check](stage-reports/rerun.md) passed 10/10 fresh at 400 ms. **Continue at step 2.** Repeat the MVP after a relevant route change or a reproduced blocker.
+**[MVP passed](stage-reports/end-to-end.md#mvp-passed--full4)** on 47828f8. Both J0 players earned and saved J15 with 56 QP and completed unchanged reruns in the 140 ms diagnostic. The [400 ms island replay](evidence/brimhaven-j15.json) also passed. The [completed-account check](stage-reports/rerun.md) passed 10/10 fresh at 400 ms. **Continue at step 2.** [All 40 checks from ice gloves through reward](test-reports/clean.md#normal-route-checks) have a verified replay, including [keyring recovery](stage-reports/keyring.md). [Six common supply checks](test-reports/I02.md#common-item-checks), [full-pack and alternate-gang rewards](test-reports/Q01.md#reward-replays) passed. Use [#193](https://github.com/notdiogenes/rs-sdk/issues/193) for the next formal pair. Repeat the MVP after a relevant route change or a reproduced blocker.
 
 These priorities apply only to Heroes’ Quest. Use [the issue](https://github.com/notdiogenes/rs-sdk/issues/193) for current results. The historical reports below document earlier revisions.
 

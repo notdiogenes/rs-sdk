@@ -2,7 +2,7 @@
 
 ## Normal route checks
 
-The first pass through 40 stages produced 39 verified saves. The [keyring replays](../evidence/keyring-retry-193.json) then passed on [bbd1a30](https://github.com/notdiogenes/rs-sdk/commit/bbd1a30f583ae04018939cfd69eec8ee3d505725) at both 140 and 400 ms. See the [gloves recovery](../stage-reports/ice-gloves.md) for the retreat and successful return.
+The first pass through 40 stages produced 39 verified saves. The [keyring replays](../stage-reports/keyring.md) then passed on [bbd1a30](https://github.com/notdiogenes/rs-sdk/commit/bbd1a30f583ae04018939cfd69eec8ee3d505725) at both 140 and 400 ms. See the [gloves recovery](../stage-reports/ice-gloves.md) for the retreat and successful return.
 
 Campaign 193 on [47828f8](https://github.com/notdiogenes/rs-sdk/commit/47828f8f3ad1a3ccc12c1363bd8f389f32add91b) used the packed f15d628 engine. Each row links to a separate clean replay. A pass includes a fresh login and a verified checkpoint. These targeted runs earn zero fresh qualification credit. The arrows show the next stage reported by the controller. Formal pairs require both qualified stages. [Reproduction](../README.md#fast-diagnostics-for-193)
 
@@ -41,7 +41,7 @@ Campaign 193 on [47828f8](https://github.com/notdiogenes/rs-sdk/commit/47828f8f3
 | [misc-key](../evidence/misc-key-route193.json) | 248063626327690 | 140 | 1 / 0 | (2775, 3192, 0) | J11 · in-progress · 55 QP | 1586 ×0→1 · → give-key |
 | [give-key](../evidence/give-key-route193.json) | 280468518914361 | 140 | 1 / 0 | (2784, 3185, 0) | J11 · in-progress · 55 QP | 1586 ×1→0, partner 1586 ×1 · → cupboard |
 | [cupboard](../evidence/cupboard-route193.json) | 248063626327690 | 140 | 1 / 0 | (2775, 3197, 0) | J11 · in-progress · 55 QP | → keyring |
-| [keyring](../evidence/keyring-route193.json) | 248063626327690 | 140 | 0 / 1 | — | — | No verified reload |
+| [keyring](../evidence/keyring-route193.json) | 248063626327690 | 140 | 0 / 1 | — | — | Stopped after repeated searches. [Both retries passed](../stage-reports/keyring.md). |
 | [treasure](../evidence/treasure-route193.json) | 280468518914361 | 140 | 1 / 0 | (2764, 3197, 0) | J11 · in-progress · 55 QP | 1588 ×1 · → chest |
 | [chest](../evidence/chest-route193.json) | 248063626327690 | 140 | 1 / 0 | (2766, 3198, 0) | J12 · in-progress · 55 QP | 1577 ×0→2 · → share-candle |
 | [share-candle](../evidence/share-candle-route193.json) | 280468518914361 | 140 | 1 / 0 | (2784, 3185, 0) | J12 · in-progress · 55 QP | 1577 ×2→1, partner 1577 ×1 · → black-arm-return |

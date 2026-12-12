@@ -55,7 +55,7 @@ print(json.load(open(sys.argv[1]))["candidate"])' "$project/evidence/preflight-p
 python3 -B control/bench/script-project/impact.py "$project/suite.json" --base "$base"
 ```
 
-Qualify each affected stage before its pair. Use the `runs` directory created by [the opening example](README.md#run-the-opening-stages) to verify all three results against the checkout. Targeted diagnostic replays earn zero fresh credit.
+Qualify each affected stage before its pair. Use the `runs` directory created by [the opening example](README.md#requalify-the-opening-stages-only-when-affected) to verify all three results against the checkout. Targeted diagnostic replays earn zero fresh credit.
 
 ```sh
 python3 -B control/bench/script-project/impact.py control/bench/projects/heroes-quest/suite.json \
@@ -161,7 +161,7 @@ Two accounts on [the original pair](stage-reports/preflight--accept.md) exited d
 
 Both [talk without effect](evidence/preflight--accept-retry-zero.json) and [clean](evidence/preflight--accept-retry-clean.json) passed with the earlier fixture definitions on the new candidate. Each verified a single application and journal stage 1 after reload. The additional gap cases change the shuffled seed assignment. The historical run used the [original case list](https://github.com/notdiogenes/rs-sdk/blob/702b22a567b6456a6473fbbc7aaf62d73596121a/control/bench/projects/heroes-quest/suite.json) with the candidate adapter. Each diagnostic creates a new output directory and earns zero fresh credit.
 
-Recover those IDs from the archived manifest without changing the working copy. Its campaign associates `talk-zero` with `52887566430338` and `clean` with `277472082445944`. A [new paired campaign](README.md#run-the-opening-stages) requires both qualified parents and the current manifest.
+Recover those IDs from the archived manifest without changing the working copy. Its campaign associates `talk-zero` with `52887566430338` and `clean` with `277472082445944`. A [new paired campaign](README.md#requalify-the-opening-stages-only-when-affected) requires both qualified parents and the current manifest.
 
 ```sh
 suite=control/bench/projects/heroes-quest/suite.json
@@ -280,7 +280,7 @@ Run `python3 -B control/bench/projects/heroes-quest/ice_replays.py --pending` at
 
 These replays used the [original fixture ordering](#replay-the-original-two-failures) with the runner, adapter and controller on a192f57. The [missed conversation](evidence/preflight--accept-r752887566430338.json) observed the two handoffs at 7 and 38. [Clean entry](evidence/preflight--accept-r7277472082445944.json) observed them at 9 and 35. Both reloaded from new saves and earned zero fresh passes.
 
-Check the [original seed lookup](#replay-the-original-two-failures) before comparing either result. For a current scoped pair, use [the opening commands](README.md#run-the-opening-stages) and supply both individual results to `--qualified`.
+Check the [original seed lookup](#replay-the-original-two-failures) before comparing either result. For a current scoped pair, use [the opening commands](README.md#requalify-the-opening-stages-only-when-affected) and supply both individual results to `--qualified`.
 
 ## Opening checks on a192f57
 
