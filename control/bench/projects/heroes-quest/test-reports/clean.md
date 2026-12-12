@@ -231,10 +231,10 @@ Start an eligible account with either Shield of Arrav affiliation. Check normal 
 
 Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · [Run evidence and SHA-256 checksums](../evidence/accept-a3.json) · campaign seed `162541199989851` · Bun 1.3.14, Lite bun, revision 289, 400 ms ticks.
 
-**Provisional receipts, no fresh credit.** 13 verified, 0 expected blocks, 0 failures, 1 missing receipt.
+**10/10 fresh passes.** 14 verified, 0 expected blocks, 0 failures, 0 missing receipts.
 
 | Fixture | Seed | Gang | Start (x, z, plane) | Seconds | Observed ticks | Result | Saved journal / points / slots |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| clean | 202840079935139 | black-arm | 2904, 3510, 0 | 24.28 | eligible at 8, accepted at 34 | Provisional | in-progress (1) / 55 / 0 |
-| clean | 216212128628527 | phoenix | 2904, 3510, 0 | 24.67 | eligible at 8, accepted at 34 | Provisional | in-progress (1) / 55 / 0 |
+| clean | 202840079935139 | black-arm | 2904, 3510, 0 | 24.28 | eligible at 8, accepted at 34 | Fresh pass | in-progress (1) / 55 / 0 |
+| clean | 216212128628527 | phoenix | 2904, 3510, 0 | 24.67 | eligible at 8, accepted at 34 | Fresh pass | in-progress (1) / 55 / 0 |
 <!-- end accept-a3 -->

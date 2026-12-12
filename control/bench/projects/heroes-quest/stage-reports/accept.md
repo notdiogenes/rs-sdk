@@ -3,7 +3,7 @@
 <!-- campaign accept-a3 -->
 ## Accept the quest · a3
 
-**Provisional receipts, no fresh credit.** 13 verified, 0 expected blocks, 0 failures, 1 missing receipt.
+**10/10 fresh passes.** 14 verified, 0 expected blocks, 0 failures, 0 missing receipts.
 
 Talk to Achietties and verify that Heroes’ Quest starts with all three objectives, unchanged points and closed interfaces after the dialogue.
 
@@ -11,13 +11,17 @@ Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · [Run evidence and SHA-25
 
 The [controller](../../../../tasks/quests/heroes-quest.ts) used [seeded accounts](../heroes_seeds.py) and the [bench checks](../adapter.py). See [Achietties’ dialogue](../../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) and the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2).
 
-Outstanding fixtures include `repeat-death` (144012812458541).
-
 ### [A01 · Talk without effect](../test-reports/A01.md)
 
 Return success without dispatch or reject the first attempt. A talk result cannot establish progress. The controller must retry and verify the new journal.
 
 The first talk attempt was rejected. The controller reopened the conversation and advanced the journal. A synthetic success opened no conversation. The controller observed the unchanged journal and tried again. 2 accounts reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 2 application clicks. The reloaded journal read `in-progress`.
+
+### [C01 · Death during application](../test-reports/C01.md)
+
+The [local engine probe](../heroes-death.ts) interrupts the conversation. Require a fresh life, reconciliation and return to Achietties in the original invocation. Verify progress after reload.
+
+2 respawns were observed. The most in one invocation was 2. The engine recorded death at tick 20, zero-hp at tick 20, respawn at tick 27, return at tick 307, death at tick 307, zero-hp at tick 307, respawn at tick 314, return at tick 585, accepted at tick 597. 1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
 
 ### [D01 · Stale application choice](../test-reports/D01.md)
 
