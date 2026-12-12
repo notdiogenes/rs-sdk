@@ -58,7 +58,8 @@
     "control/tasks/quests/heroes-quest/state.ts",
     "control/tasks/quests/heroes-quest/ice-lair.ts",
     "sdk/navgrid/travel-capabilities.ts",
-    "sdk/types.ts"
+    "sdk/types.ts",
+    "control/tasks/quests/heroes-quest-gloves.ts"
   ],
   "adapterFiles": [
     "accept-faults.ts",
@@ -104,7 +105,11 @@
     "rockslide-faults.ts",
     "ice_lair_cases.py",
     "ice_lair.py",
-    "lair-faults.ts"
+    "lair-faults.ts",
+    "ice_gloves_cases.py",
+    "ice_gloves.py",
+    "gloves-engine.ts",
+    "gloves-faults.ts"
   ],
   "sources": [
     "[Entry, rewards](https://github.com/notdiogenes/rs-sdk/blob/3e71c9c502148211f63162df9d198a967b346b02/server/content/scripts/quests/quest_hero/scripts/quest_hero.rs2)",
@@ -4240,23 +4245,46 @@
     },
     {
       "cohort": "ice-gloves",
-      "item": "Ice gloves",
       "itemId": 1580,
       "count": 1,
-      "resolver": "New control/tasks/quests/heroes-quest.ts",
-      "limits": "Retain through pickup.",
-      "handoff": "Check 1580 and reverse crossing.",
+      "item": "Ice gloves",
+      "resolver": "control/tasks/quests/heroes-quest-gloves.ts#continueHeroesIceGloves",
+      "limits": "No gloves or feather in inventory, equipment or bank. Pair each pickup to its own credited Queen.",
+      "handoff": "Retain one pair through all five return ladders, west crossing, journal read and reload at J1.",
       "sources": [
         {
           "id": "queen",
-          "requires": "795 kill credit and free slot",
-          "fault": "No pair, contested Queen then respawn",
+          "requires": "Defeat 795 with a free slot and no gloves available.",
+          "fault": "A second client defeats the first Queen and claims its private drop. Wait for the Queen to respawn and win the next pair.",
           "case": "i1580-queen"
         },
         {
           "id": "queen-again",
-          "requires": "Rebuild and repeat 795",
-          "fault": "Lose gloves before boarding, bank empty",
+          "requires": "Collect the first pair from 795 and start the return route.",
+          "fault": "Drop that pair at the first return ladder. No stored pair. Defeat 795 again and take the new drop.",
+          "case": "i1580-queen-again"
+        }
+      ]
+    },
+    {
+      "cohort": "ice-lair--ice-gloves",
+      "itemId": 1580,
+      "count": 1,
+      "item": "Ice gloves",
+      "resolver": "control/tasks/quests/heroes-quest-gloves.ts#continueHeroesIceGloves",
+      "limits": "No gloves or feather in inventory, equipment or bank. Pair each pickup to its own credited Queen.",
+      "handoff": "Retain one pair through all five return ladders, west crossing, journal read and reload at J1.",
+      "sources": [
+        {
+          "id": "queen",
+          "requires": "Defeat 795 with a free slot and no gloves available.",
+          "fault": "A second client defeats the first Queen and claims its private drop. Wait for the Queen to respawn and win the next pair.",
+          "case": "i1580-queen"
+        },
+        {
+          "id": "queen-again",
+          "requires": "Collect the first pair from 795 and start the return route.",
+          "fault": "Drop that pair at the first return ladder. No stored pair. Defeat 795 again and take the new drop.",
           "case": "i1580-queen-again"
         }
       ]
@@ -89673,29 +89701,49 @@
         "ice-gloves"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
-        "N01": null,
-        "N02": null,
-        "T01": null,
-        "I01": null,
+        "H01": {
+          "inapplicable": "No prior production task in this standalone entry fixture. Exercise inherited menus on Fleet Desk integration."
+        },
+        "H02": {
+          "inapplicable": "No pending task switch in this controller invocation. Verify ownership on Fleet Desk handover."
+        },
+        "N01": "apply",
+        "N02": "apply",
+        "T01": "apply",
+        "I01": "apply",
         "I02": "apply",
-        "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
-        "C01": null,
+        "D01": {
+          "inapplicable": "The Queen encounter and return route have no dialogue choices."
+        },
+        "A01": "apply",
+        "R01": "apply",
+        "R02": "apply",
+        "C01": "apply",
         "Q01": "apply",
         "S01": {
-          "inapplicable": "A single quest read has no repeatable production cycle."
+          "inapplicable": "The Queen encounter has no production cycle."
         },
-        "V01": null
+        "V01": {
+          "inapplicable": "No release worker or task-specific assets at this checkpoint. Test the installed release on integration."
+        }
       },
       "cases": [
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2866,
+              9954,
+              0
+            ]
+          },
           "scenarios": [],
           "checks": [
             "handoff-1"
@@ -89705,17 +89753,385 @@
           ]
         },
         {
-          "id": "i1580-queen",
+          "id": "queen-minimum-prayer",
           "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
           "fixture": {
-            "item": 1580,
-            "force": "queen",
-            "disableEarlier": true
+            "group": "gloves",
+            "start": [
+              2866,
+              9954,
+              0
+            ],
+            "prayer": 43
           },
           "scenarios": [
-            "I02"
+            "Q01"
           ],
           "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "queen-mixed-meals",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2866,
+              9954,
+              0
+            ],
+            "mixed": true
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "queen-return-zero",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2866,
+              9954,
+              0
+            ],
+            "fault": "ladder"
+          },
+          "scenarios": [
+            "N01",
+            "N02"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "queen-attack-zero",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2866,
+              9954,
+              0
+            ],
+            "fault": "zero"
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "queen-attack-rejected",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2866,
+              9954,
+              0
+            ],
+            "fault": "rejected"
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "queen-stale-return",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2866,
+              9954,
+              0
+            ],
+            "fault": "stale"
+          },
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "queen-room-0",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2866,
+              9954,
+              0
+            ],
+            "slots": 0
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "queen-room-1",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2866,
+              9954,
+              0
+            ],
+            "slots": 1
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "queen-room-2",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2866,
+              9954,
+              0
+            ],
+            "slots": 2
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "queen-restart",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2866,
+              9954,
+              0
+            ],
+            "fault": "restart"
+          },
+          "scenarios": [
+            "R01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "queen-untrained",
+          "outcome": "block",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2866,
+              9954,
+              0
+            ],
+            "prayer": 42
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "checks": [
+            "blocked"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "reason": "Need Mining 50 and Prayer 43"
+        },
+        {
+          "id": "queen-no-exit",
+          "outcome": "block",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2866,
+              9954,
+              0
+            ],
+            "noPick": true
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "checks": [
+            "blocked"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "reason": "No reachable pickaxe or usable teleport"
+        },
+        {
+          "id": "queen-protected",
+          "outcome": "block",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2866,
+              9954,
+              0
+            ],
+            "slots": 0,
+            "protected": true
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "blocked"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "reason": "carried quest items fill the backpack"
+        },
+        {
+          "id": "i1580-queen",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2866,
+              9954,
+              0
+            ],
+            "fault": "rival",
+            "source": "queen"
+          },
+          "scenarios": [
+            "I02",
+            "T01"
+          ],
+          "checks": [
+            "handoff-1",
             "source-queen",
             "required-items"
           ],
@@ -89726,20 +90142,159 @@
         {
           "id": "i1580-queen-again",
           "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
           "fixture": {
-            "item": 1580,
-            "force": "queen-again",
-            "disableEarlier": true
+            "group": "gloves",
+            "start": [
+              2866,
+              9954,
+              0
+            ],
+            "fault": "loss",
+            "source": "queen-again"
           },
           "scenarios": [
             "I02"
           ],
           "checks": [
+            "handoff-1",
             "source-queen-again",
             "required-items"
           ],
           "reloadChecks": [
             "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "queen-death-partial-bank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "deaths": 1,
+            "skull": false,
+            "banked": true,
+            "worn": true,
+            "fault": "death",
+            "start": [
+              2866,
+              9954,
+              0
+            ]
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
+          ]
+        },
+        {
+          "id": "queen-death-partial-empty",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "deaths": 1,
+            "skull": false,
+            "banked": false,
+            "worn": false,
+            "fault": "death",
+            "start": [
+              2866,
+              9954,
+              0
+            ]
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
+          ]
+        },
+        {
+          "id": "queen-death-total-bank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "deaths": 2,
+            "skull": true,
+            "banked": true,
+            "worn": true,
+            "fault": "death",
+            "start": [
+              2866,
+              9954,
+              0
+            ]
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
+          ]
+        },
+        {
+          "id": "queen-death-total-empty",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "deaths": 1,
+            "skull": true,
+            "banked": false,
+            "worn": true,
+            "fault": "death",
+            "start": [
+              2866,
+              9954,
+              0
+            ]
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
           ]
         }
       ]
@@ -106557,29 +107112,51 @@
         "ice-gloves"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
-        "N01": null,
-        "N02": null,
-        "T01": null,
-        "I01": null,
-        "I02": null,
-        "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
-        "C01": null,
+        "H01": {
+          "inapplicable": "No prior production task in this standalone entry fixture. Exercise inherited menus on Fleet Desk integration."
+        },
+        "H02": {
+          "inapplicable": "No pending task switch in this controller invocation. Verify ownership on Fleet Desk handover."
+        },
+        "N01": "apply",
+        "N02": "apply",
+        "T01": "apply",
+        "I01": "apply",
+        "I02": "apply",
+        "D01": {
+          "inapplicable": "The Queen encounter and return route have no dialogue choices."
+        },
+        "A01": "apply",
+        "R01": {
+          "inapplicable": "The pair requires one invocation. Test interruption during the solo fight."
+        },
+        "R02": "apply",
+        "C01": "apply",
         "Q01": "apply",
         "S01": {
-          "inapplicable": "A single quest read has no repeatable production cycle."
+          "inapplicable": "The Queen encounter has no production cycle."
         },
-        "V01": null
+        "V01": {
+          "inapplicable": "No release worker or task-specific assets at this checkpoint. Test the installed release on integration."
+        }
       },
       "cases": [
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2840,
+              3516,
+              0
+            ]
+          },
           "scenarios": [],
           "checks": [
             "handoff-1",
@@ -106587,6 +107164,454 @@
           ],
           "reloadChecks": [
             "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "queen-minimum-prayer",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "prayer": 43
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "queen-mixed-meals",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "mixed": true
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "queen-return-zero",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "fault": "ladder"
+          },
+          "scenarios": [
+            "N01",
+            "N02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "queen-attack-zero",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "fault": "zero"
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "queen-attack-rejected",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "fault": "rejected"
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "queen-stale-return",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "fault": "stale"
+          },
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "queen-room-0",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "slots": 0
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "queen-room-1",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "slots": 1
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "queen-room-2",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "slots": 2
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1580-queen",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "fault": "rival",
+            "source": "queen"
+          },
+          "scenarios": [
+            "I02",
+            "T01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-queen",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1580-queen-again",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "fault": "loss",
+            "source": "queen-again"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-queen-again",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "queen-death-partial-bank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "deaths": 1,
+            "skull": false,
+            "banked": true,
+            "worn": true,
+            "fault": "death",
+            "start": [
+              2840,
+              3516,
+              0
+            ]
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
+          ]
+        },
+        {
+          "id": "queen-death-partial-empty",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "deaths": 1,
+            "skull": false,
+            "banked": false,
+            "worn": false,
+            "fault": "death",
+            "start": [
+              2840,
+              3516,
+              0
+            ]
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
+          ]
+        },
+        {
+          "id": "queen-death-total-bank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "deaths": 2,
+            "skull": true,
+            "banked": true,
+            "worn": true,
+            "fault": "death",
+            "start": [
+              2840,
+              3516,
+              0
+            ]
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
+          ]
+        },
+        {
+          "id": "queen-death-total-empty",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "gloves",
+            "deaths": 1,
+            "skull": true,
+            "banked": false,
+            "worn": true,
+            "fault": "death",
+            "start": [
+              2840,
+              3516,
+              0
+            ]
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
           ]
         }
       ]

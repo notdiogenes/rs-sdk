@@ -14,7 +14,10 @@ class HeroesGame(LocalGame):
         if log == 'engine.log':
             # Keep a clean restart command, without the one-shot death probe.
             self.engine_start = (command, cwd, env.copy())
-        if log == 'engine.log' and group == 'death':
+        if log == 'engine.log' and group == 'gloves':
+            from ice_gloves import engine_probe
+            command, env = engine_probe(self, command, env)
+        elif log == 'engine.log' and group == 'death':
             from ice_death import ice_env
             preload = Path(__file__).with_name('ice-death.ts')
             command = [command[0], '--preload', preload, *command[1:]]

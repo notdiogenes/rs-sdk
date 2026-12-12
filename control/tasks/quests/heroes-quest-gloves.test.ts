@@ -1,0 +1,249 @@
+import { expect, test } from 'bun:test';
+import { executionContext } from '../../../sdk/execution-context';
+import { continueHeroesIceGloves } from './heroes-quest-gloves';
+import type { QuestContext } from './shared';
+
+const row = (id: number, slot: number) => ({ slot, id, count: 1, name: 'Item ' + id });
+const ok = { success: true, message: 'ok' };
+const page = '1) An Entranan firebird feather. I should check where I can find an Entrana firebird.';
+const found = 'I obtained ice gloves from the Ice Queen within White Wolf Mountain.';
+const reverse = [[2859, 9919, 1755], [2857, 3517, 1759], [2827, 9910, 1755],
+    [2824, 3507, 1759], [2848, 9913, 1755], [2838, 3517, 2634]];
+
+function fixture() {
+    const pack = [1265, 379, 333, 329, 2140, 1893, 1895, 2142, 361, 1579, 2149];
+    const equipment: ReturnType<typeof row>[] = [];
+    const player = { worldX: 2866, worldZ: 9954, level: 0, lifeId: 1, hp: 70, maxHp: 70, isDead: false,
+        animId: -1, combat: { inCombat: false, targetIndex: -1, targetType: 'none' } };
+    const npc = { index: 72, id: 795, x: 2866, z: 9957, tileX: 2866, tileZ: 9956, distance: 2,
+        reachable: true, hp: 104, inCombat: false, optionsWithIndex: [{ opIndex: 2, text: 'Attack' }] };
+    const drop = { id: 1580, x: 2866, z: 9956, distance: 2, reachable: true, count: 1 };
+    const actions: number[][] = [], attacks: number[] = [], pickups: number[] = [];
+    const data = { tick: 1, prayer: 43, active: true, visible: true, spawned: false, seq: 0, message: '',
+        hit: false, ack: true, claimed: 0, scans: 0, age: 0, journal: 'in-progress', qp: 55, result: found,
+        attacked: () => {}, advance: () => {}, scan: () => {}, take: () => pack.push(drop.id), ladder: () => {} };
+    const state = () => ({ tick: data.tick, player: { ...player }, inGame: true,
+        prayers: { prayerLevel: 43, prayerPoints: data.prayer, activePrayers: [...Array(14).fill(false), data.active] },
+        inventory: pack.map(row), equipment: [...equipment], nearbyNpcs: data.visible ? [{ ...npc }] : [],
+        dialog: { isOpen: false }, modalInterface: -1, questPoints: data.qp, questJournal: { 7363: data.journal },
+        skills: [{ name: 'Mining', level: 50, baseLevel: 50 }],
+        openQuestJournal: { title: "Heroes' Quest", text: pack.includes(1580) || equipment.length ? data.result : page },
+        gameMessages: data.message ? [{ type: 0, sender: '', text: data.message, tick: data.tick }] : [],
+        combatEvents: data.hit ? [{ type: 'damage_dealt', tick: data.tick, sourceType: 'player', targetType: 'npc',
+            targetIndex: npc.index, damage: 6 }] : [] });
+    function kill(index = npc.index) {
+        data.message = '[rs-sdk-combat-v1]' + JSON.stringify([
+            ++data.seq, data.tick, 'kill', 'npc', index, 795, 'Ice Queen', 2866, 9956, 0, 104,
+        ]);
+        data.visible = false;
+        data.spawned = true;
+    }
+    data.attacked = () => kill();
+    const listeners = new Set<(s: ReturnType<typeof state>) => void>();
+    function advance() {
+        if (++data.tick > 250) throw new Error('Unexpected extra observation');
+        data.advance();
+        for (const notify of [...listeners]) notify(state());
+    }
+    const ctx = {
+        sdk: {
+            getState: state, getStateAge: () => data.age, getInventory: () => pack.map(row), isBankOpen: () => false,
+            onStateUpdate: (notify: (s: ReturnType<typeof state>) => void) => {
+                listeners.add(notify);
+                queueMicrotask(advance);
+                return () => listeners.delete(notify);
+            },
+            waitForTicks: async (n: number) => { for (let i = 0; i < n; i++) advance(); },
+            sendClickComponent: async () => { advance(); return ok; },
+            waitForCondition: async (cond: (s: ReturnType<typeof state>) => boolean) => {
+                if (!cond(state())) throw new Error('Unexpected condition');
+                return state();
+            },
+            sendInteractNpc: async (index: number, op: number) => {
+                if (index !== npc.index || op !== 2) throw new Error('Wrong Queen packet');
+                attacks.push(data.tick);
+                data.attacked();
+                return { ...ok, success: data.ack };
+            },
+            scanGroundItems: async () => {
+                data.scans++;
+                data.scan();
+                return data.spawned ? [drop] : [];
+            },
+            scanNearbyLocs: async () => {
+                const { worldX: x, worldZ: z } = player;
+                if (x === 2932) return [{ id: 411, x, z, level: 0 }];
+                if ((x === 2840 || x === 2837) && z === 3517) return [{ id: 2634, x: 2838, z, level: 0,
+                    optionsWithIndex: [{ text: 'Mine', opIndex: 2 }] }];
+                data.ladder();
+                return [{ id: z > 6400 ? 1755 : 1759, x: x - 1, z, level: 0, reachable: true,
+                    optionsWithIndex: [{ opIndex: 1, text: z > 6400 ? 'Climb-up' : 'Climb-down' }] }];
+            },
+            sendInteractLoc: async (x: number, z: number, id: number) => {
+                actions.push([x, z, id]);
+                if (id === 2634) {
+                    const west = player.worldX === 2840;
+                    player.worldX = west ? 2837 : 2840;
+                    player.worldZ = west ? 3518 : 3516;
+                } else player.worldZ += id === 1755 ? -6400 : 6400;
+                advance();
+                return ok;
+            },
+        },
+        bot: {
+            pickupItem: async (item: typeof drop) => {
+                expect(item).toEqual(drop);
+                pickups.push(data.tick);
+                data.spawned = false;
+                data.take();
+                return { ...ok, success: data.ack };
+            },
+            activatePrayer: async () => { data.active = true; return ok; },
+            deactivatePrayer: async () => { data.active = false; return ok; },
+            deactivateAllPrayers: async () => { data.active = false; return ok; },
+            closeInterface: async () => ok,
+            travelTo: async ({ x, z }: { x: number; z: number }) => {
+                player.worldX = x;
+                player.worldZ = z;
+                return ok;
+            },
+            interactLoc: async () => { data.prayer = 43; return ok; },
+            walkTo: async (x: number, z: number) => {
+                player.worldX = x;
+                player.worldZ = z;
+                advance();
+                return ok;
+            },
+        },
+    } as unknown as QuestContext;
+    return { ctx, player, data, kill, listeners, actions, attacks, pickups, equipment, npc, drop, pack };
+}
+
+test('lost attack and pickup acknowledgements still require a credited drop, five reverse landings, west slide and journal', async () => {
+    const f = fixture();
+    f.data.ack = false;
+    expect(await continueHeroesIceGloves(f.ctx)).toMatchObject({ source: 'queen', next: 'entrana', itemId: 1580,
+        position: { x: 2837, z: 3518, level: 0 }, meals: 8, page: found });
+    expect(f.actions).toEqual(reverse);
+    expect(f.attacks).toHaveLength(1);
+    expect(f.pickups).toHaveLength(1);
+    expect(f.listeners.size).toBe(0);
+});
+
+test('a positive hit followed by observed zero HP permits a matching tile without server messages', async () => {
+    const f = fixture();
+    f.data.attacked = () => { f.data.hit = true; f.npc.hp = 0; f.data.spawned = true; };
+    await continueHeroesIceGloves(f.ctx);
+    expect(f.pickups[0]).toBeGreaterThanOrEqual(f.attacks[0]! + 5);
+    expect(f.listeners.size).toBe(0);
+});
+
+test('hold through a disputed spawn and retry a no-effect attack only after a fresh observation', async () => {
+    const f = fixture();
+    f.npc.inCombat = true;
+    f.data.advance = () => { if (f.data.tick === 6) f.npc.inCombat = false; };
+    f.data.attacked = () => { if (f.attacks.length === 2) f.kill(); };
+    await continueHeroesIceGloves(f.ctx);
+    expect(f.attacks[0]).toBe(6);
+    expect(f.attacks[1]).toBeGreaterThanOrEqual(12);
+    expect(f.pickups).toHaveLength(1);
+});
+
+test('missing pickup requires another Queen and a fresh drop before the return', async () => {
+    const f = fixture();
+    f.data.take = () => f.pickups.length === 2 ? f.pack.push(1580) : 0;
+    f.data.advance = () => { if (f.data.tick === 12) f.data.visible = true; };
+    expect(await continueHeroesIceGloves(f.ctx)).toMatchObject({ source: 'queen' });
+    expect(f.pickups).toHaveLength(2);
+    expect(f.attacks).toHaveLength(2);
+    expect(f.actions).toEqual(reverse);
+});
+
+test('losing a pair at the first ladder retraces the mountain, rebuilds and verifies a second pickup', async () => {
+    const f = fixture();
+    f.data.ladder = () => {
+        if (f.actions.length === 0 && f.pack.includes(1580)) {
+            f.pack.splice(f.pack.indexOf(1580), 1);
+            f.data.visible = true;
+        }
+    };
+    expect(await continueHeroesIceGloves(f.ctx)).toMatchObject({ source: 'queen-again', next: 'entrana' });
+    expect(f.pickups).toHaveLength(2);
+    expect(f.attacks).toHaveLength(2);
+    expect(f.actions.slice(0, 6)).toEqual(reverse);
+    expect(f.actions.slice(-6)).toEqual(reverse);
+});
+
+test('depleted Prayer in combat forces retreat, altar and a second protected visit', async () => {
+    const f = fixture();
+    f.data.attacked = () => {
+        if (f.attacks.length === 1) { f.data.prayer = 0; f.data.active = false; }
+        else f.kill();
+    };
+    expect(await continueHeroesIceGloves(f.ctx)).toMatchObject({ next: 'entrana', prayer: 43 });
+    expect(f.attacks).toHaveLength(2);
+    expect(f.actions.slice(0, 6)).toEqual(reverse);
+    expect(f.actions.slice(-6)).toEqual(reverse);
+});
+
+for (const fault of ['wrong-credit', 'vanished', 'old-pile', 'wrong-tile', 'unreachable', 'zero-without-hit']) {
+    test(fault + ' cannot authorize a pickup or a handoff', async () => {
+        const f = fixture();
+        if (fault === 'old-pile') f.data.spawned = true;
+        if (fault === 'wrong-tile') f.drop.z--;
+        if (fault === 'unreachable') f.drop.reachable = false;
+        f.data.attacked = () => {
+            if (fault === 'vanished') { f.data.visible = false; f.data.spawned = true; }
+            else if (fault === 'zero-without-hit') { f.npc.hp = 0; f.data.spawned = true; }
+            else f.kill(fault === 'wrong-credit' ? 73 : 72);
+        };
+        f.data.advance = () => { if (f.data.tick === 15) f.player.lifeId++; };
+        await expect(continueHeroesIceGloves(f.ctx)).rejects.toThrow('changed');
+        expect(f.pickups).toHaveLength(0);
+        expect(f.actions).toHaveLength(0);
+        expect(f.listeners.size).toBe(0);
+    });
+}
+
+test('check player, journal, quest points, reserved items and plane after every drop scan', async () => {
+    for (const fault of ['death', 'level', 'points', 'item', 'journal']) {
+        const f = fixture();
+        f.data.scan = () => {
+            if (f.data.scans !== 2) return;
+            if (fault === 'death') f.player.isDead = true;
+            if (fault === 'level') f.player.level++;
+            if (fault === 'points') f.data.qp++;
+            if (fault === 'item') f.pack.pop();
+            if (fault === 'journal') f.data.journal = 'complete';
+        };
+        await expect(continueHeroesIceGloves(f.ctx)).rejects.toThrow();
+        expect(f.pickups).toHaveLength(0);
+        expect(f.listeners.size).toBe(0);
+    }
+});
+
+test('reject a stale possession page even when the pack shows ice gloves', async () => {
+    const f = fixture();
+    f.data.result = page;
+    await expect(continueHeroesIceGloves(f.ctx)).rejects.toThrow('journal');
+    expect(f.actions).toEqual(reverse);
+});
+
+test('cancel while waiting on the Queen and release both combat and observation listeners', async () => {
+    const f = fixture(), abort = new AbortController();
+    f.data.attacked = () => { abort.abort(new Error('interrupted')); };
+    await expect(executionContext.run({ signal: abort.signal }, () => continueHeroesIceGloves(f.ctx)))
+        .rejects.toThrow('interrupted');
+    expect(f.listeners.size).toBe(0);
+});
+
+test('discard stale ground scans on both sides of the fight before acting', async () => {
+    const f = fixture();
+    f.data.scan = () => { if (f.data.scans === 1 || f.data.scans === 3) f.data.age = 3000; };
+    f.data.advance = () => { f.data.age = 0; };
+    await continueHeroesIceGloves(f.ctx);
+    expect(f.data.scans).toBe(4);
+    expect(f.attacks).toHaveLength(1);
+    expect(f.pickups).toHaveLength(1);
+    expect(f.listeners.size).toBe(0);
+});
