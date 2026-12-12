@@ -1,5 +1,19 @@
 # Ice kit
 
+<!-- campaign ice-kit-iron4 -->
+## Ice kit · iron4
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-iron4.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `138362884145047` · Bun 1.3.14 · 400 ms ticks.
+
+### [I02](../test-reports/I02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| i1267-possessed · fixed setup | 56543276241764 | 1040.06 | The rival took the first iron pickaxe at engine tick 261. The player recovered a new 1267 at 436. The controller credited the possessed encounter at client tick 427. Reached (2837,3517) at 2565 retaining that source and eight meals. Reload confirmed the same tool, pack and J1 with 58 points. |
+<!-- end ice-kit-iron4 -->
+
 <!-- campaign ice-kit-bank3 -->
 ## Ice kit · bank3
 
@@ -84,15 +98,7 @@
 
 
 
-<!-- campaign ice-kit-iron4 -->
-## Ice kit · iron4
 
-**In progress. Zero fresh credit.** No verified handoff or reload.
-
-[Partial evidence](../evidence/ice-kit-iron4.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · campaign 138362884145047 · i1267-possessed · fixture 56543276241764.
-
-The rival took the public iron pickaxe at engine tick 261. The player recovered the next one at 436. Both clients and the two credited drops passed the pickup verifier. The source was possessed at client tick 427.
-<!-- end ice-kit-iron4 -->
 
 <!-- campaign ice-kit-guild2 -->
 ## Ice kit · guild2

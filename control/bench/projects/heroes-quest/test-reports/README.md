@@ -1,5 +1,13 @@
 # Heroes’ Quest test results
 
+<!-- campaign ice-kit-iron4 -->
+## [Ice kit · iron4](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-iron4.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `138362884145047` · Bun 1.3.14 · 400 ms ticks.
+<!-- end ice-kit-iron4 -->
+
 <!-- campaign preflight--accept-pa8 -->
 ## [Preflight through acceptance · pa8](../stage-reports/preflight--accept.md)
 
@@ -80,15 +88,7 @@
 
 
 
-<!-- campaign ice-kit-iron4 -->
-## Ice kit · iron4
 
-**In progress. Zero fresh credit.** No verified handoff or reload.
-
-[Partial evidence](../evidence/ice-kit-iron4.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · campaign 138362884145047 · i1267-possessed · fixture 56543276241764.
-
-The rival took the public iron pickaxe at engine tick 261. The player recovered the next one at 436. Both clients and the two credited drops passed the pickup verifier. The source was possessed at client tick 427.
-<!-- end ice-kit-iron4 -->
 
 <!-- campaign preflight-p12 -->
 ## [Preflight · p12](../stage-reports/preflight.md)

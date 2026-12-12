@@ -234,3 +234,11 @@ Using the [original fixture order](#opening-pair-replays-on-a192f57), the [misse
 [Castle Wars](evidence/ice-kit-castle2.json) recorded a draw from engine ticks 540 to 2540. Both players received one ticket. Only the player retained 1265. The return to the mountain finished at client tick 2929. Reload retained the bronze pickaxe, ticket 4067, eight meals, J1 and 55 points.
 
 [Complete loss](evidence/ice-kit-loss2.json) recorded one controller invocation, a death at client tick 113 and an empty bank and pack on revival. The player recovered a bronze pickaxe, earned 441 coins, spent 153 on three cakes and used the bakery stall for five more. Reload retained 288 coins, eight meals, the pickaxe, J1 and 55 points. Both results predate the tool source fix.
+
+## Contested iron on 99cb0ec
+
+[Replay](evidence/ice-kit-iron4.json) · [failed handoff on a192f57](evidence/ice-kit-iron3.json) · [healing regression](../../../tasks/quests/heroes-quest/ice-kit.test.ts)
+
+The rival took the first iron pickaxe at engine tick 261. The player recovered a new 1267 at engine tick 436. The resolver recorded possessed at client tick 427. After earning 165 coins, the player spent 153 on three replacement cakes. At client tick 2565 the handoff still recorded possessed. The new save retained 1267, 12 coins, eight meals, 43 Prayer, J1 and the original 58 points at (2837,3517) on plane 0. Both script exits were zero.
+
+This gameplay run included combat eating and replacement meals. The separate healing regression reproduces the exact post-combat recount that replaced the earlier source with pack.
