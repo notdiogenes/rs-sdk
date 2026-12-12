@@ -470,3 +470,11 @@ Candidate `31ae200b028e14958d741ea56a79e4c606b6e51c` · campaign seed `180486114
 - [T01 · Missing quest giver](T01.md)
 - [clean · Clean controls](clean.md)
 <!-- end accept-a3 -->
+
+<!-- campaign preflight--accept-r3talk -->
+## [Preflight → acceptance · r3talk](../stage-reports/preflight--accept.md)
+
+**Diagnostic replay, no fresh credit.** 1 verified, 0 expected blocks, 0 failures, 0 missing receipts. [Evidence](../evidence/preflight--accept-r3talk.json) · [Coverage](../suite.json)
+
+- [A01 · Talk without effect](A01.md)
+<!-- end preflight--accept-r3talk -->
