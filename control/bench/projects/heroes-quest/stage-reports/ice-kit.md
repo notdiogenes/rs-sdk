@@ -1,5 +1,9 @@
 # Ice kit
 
+## Interrupted mine approach on 31ae200
+
+[Fixture 56543276241764 and checksums](../evidence/ice-kit-interrupted-mine.json) · I02 · 0 fresh credit · exit 130. The controller tried to reach 2770,4591 and stopped at 2789,4594 on all 23 recorded attempts. It gained no tool. The [reward door](../../../../../server/content/scripts/quests/quest_hauntedmine/scripts/hauntedmine_crystals.rs2) requires a key on entry. The isolated fixture had no key or alternative provider. The run was stopped. It has no final receipt, handoff or reload. Verify an accessible encounter on replay.
+
 <!-- campaign ice-kit-ice-t17a -->
 ## Ice kit · ice-t17a
 
@@ -13,7 +17,7 @@ The [controller](../../../../tasks/quests/heroes-quest.ts) must preserve the act
 
 Isolate the declared source with earlier alternatives unavailable. Verify the exact item count, source tick and next handoff in one invocation.
 
-Failed attempts total 1. First listed failure `i1265-castle-wars`, seed 156701043948200. Unverified initial state. Cause [information not in sources].
+Failed attempts total 1. First listed failure `i1265-castle-wars`, seed 156701043948200. Engine startup tried to read itemId from the match setup. No match or controller invocation occurred.
 
 These results cover preparation only. The rockslide crossing, encounters and later objectives need separate checks.
 <!-- end ice-kit-ice-t17a -->

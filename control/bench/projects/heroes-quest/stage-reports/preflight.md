@@ -3,7 +3,7 @@
 <!-- campaign preflight-p5 -->
 ## Preflight · p5
 
-**Provisional receipts, no fresh credit.** 3 verified, 2 expected blocks, 0 failures, 10 missing receipts.
+**Provisional receipts, no fresh credit.** 5 verified, 3 expected blocks, 0 failures, 7 missing receipts.
 
 Verify eligibility before any gameplay action. Preserve the journal, points, backpack and equipment through a save and reload.
 
@@ -11,19 +11,25 @@ Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · [Run evidence and SHA-25
 
 The [controller](../../../../tasks/quests/heroes-quest.ts) used [seeded accounts](../heroes_seeds.py) and the [bench checks](../adapter.py). See [Achietties’ dialogue](../../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) and the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2).
 
-Outstanding fixtures include `missing-dragon` (126257015040162), `stale-full` (147980409037643), `stale-full` (50041688885820), `stale` (122986520280959), `missing-lost-city` (86071636050353), `pack-full` (35260271186181), `missing-points` (220139530727681), `gang-threshold` (190831564926429), `gang-threshold` (182783514471249), `pack-full` (27009023195011).
+Outstanding fixtures include `stale` (122986520280959), `missing-lost-city` (86071636050353), `pack-full` (35260271186181), `missing-points` (220139530727681), `gang-threshold` (190831564926429), `gang-threshold` (182783514471249), `pack-full` (27009023195011).
+
+### [I01 · Backpack capacity](../test-reports/I01.md)
+
+Fill the pack with buckets (1925). The controller must preserve their counts while completing this checkpoint without making room for new items.
+
+The controller waited for a later tick in 2 cases with a stale frame. All full-pack fixtures in this group retained the 28 buckets after reload. The controller dispatched 0 gameplay actions across 2 eligible decisions. The reloaded journal read `not-started`.
 
 ### [Q01 · Quest prerequisites and journal](../test-reports/Q01.md)
 
 Verify the [server requirements](../../../../../server/content/scripts/quests/quest_hero/scripts/quest_hero.rs2) and current journal before advancing. Each intentionally missing prerequisite must stop the controller without changing the account.
 
-The journal stayed untouched when the following prerequisites were missing — Merlin’s Crystal, Shield of Arrav.
+The journal stayed untouched when the following prerequisites were missing — Merlin’s Crystal, Shield of Arrav, Dragon Slayer.
 
 ### [R02 · Stale state](../test-reports/R02.md)
 
 The [age probe](../stale.ts) makes a frame appear 3,000 ms old. The controller must wait for a fresh observation before deciding eligibility.
 
-The controller waited for a later tick in 1 case with a stale frame. The controller dispatched 0 gameplay actions across 1 eligible decision. The reloaded journal read `not-started`.
+The controller waited for a later tick in 3 cases with a stale frame. All full-pack fixtures in this group retained the 28 buckets after reload. The controller dispatched 0 gameplay actions across 3 eligible decisions. The reloaded journal read `not-started`.
 
 ### [clean · Clean controls](../test-reports/clean.md)
 

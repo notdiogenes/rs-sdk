@@ -1,5 +1,9 @@
 # Heroes’ Quest test results
 
+## Interrupted mine approach on 31ae200
+
+[Fixture 56543276241764 and checksums](../evidence/ice-kit-interrupted-mine.json) · I02 · 0 fresh credit · exit 130. The controller tried to reach 2770,4591 and stopped at 2789,4594 on all 23 recorded attempts. It gained no tool. The [reward door](../../../../../server/content/scripts/quests/quest_hauntedmine/scripts/hauntedmine_crystals.rs2) requires a key on entry. The isolated fixture had no key or alternative provider. The run was stopped. It has no final receipt, handoff or reload. Verify an accessible encounter on replay.
+
 [Preflight](../stage-reports/preflight.md) · [Run evidence](../evidence/preflight.json) · [Pending cases](../suite.json)
 
 - [clean · Clean controls](clean.md)
@@ -416,8 +420,9 @@ Candidate `31ae200b028e14958d741ea56a79e4c606b6e51c` · campaign seed `138362884
 <!-- campaign preflight-p5 -->
 ## [Preflight · p5](../stage-reports/preflight.md)
 
-**Provisional receipts, no fresh credit.** 3 verified, 2 expected blocks, 0 failures, 10 missing receipts. [Evidence](../evidence/preflight-p5.json) · [Coverage](../suite.json)
+**Provisional receipts, no fresh credit.** 5 verified, 3 expected blocks, 0 failures, 7 missing receipts. [Evidence](../evidence/preflight-p5.json) · [Coverage](../suite.json)
 
+- [I01 · Backpack capacity](I01.md)
 - [Q01 · Quest prerequisites and journal](Q01.md)
 - [R02 · Stale state](R02.md)
 - [clean · Clean controls](clean.md)
