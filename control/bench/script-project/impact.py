@@ -56,15 +56,23 @@ def historical_policy(spec, policy):
     files = set(spec['adapterFiles'])
     def retain(mapping):
         return {k: [f for f in v if f in files] for k, v in mapping.items()}
-    return dict(policy, stages=retain(policy['stages']), groups=retain(policy.get('groups', {})))
+    ids = {step['id'] for step in spec['checkpoints']}
+    owned = {key: files for key, files in retain(policy['stages']).items() if key in ids}
+    return dict(policy, stages=owned, groups=retain(policy.get('groups', {})))
 
 
 def profile(root, suite, ref_policy, keys):
     path = root / suite
+    if not path.exists():
+        return None
     spec = load(path)
     if 'dependencyScopes' not in spec:
         spec['dependencyScopes'] = historical_policy(spec, ref_policy)
-    return Scopes(path, root, keys=keys, spec=spec, tools=root / BENCH)
+    layout = cohort_layout(spec)
+    selected = [k for k in keys if k in layout and active(spec, k)]
+    if not selected:
+        return None
+    return Scopes(path, root, keys=selected, spec=spec, tools=root / BENCH)
 
 
 def scripts(root):
@@ -121,18 +129,36 @@ def review_legacy(index, base, target, before_engine, after_engine):
     return dict(cohort=key, gate=index['gate'], freshGatePasses=index['freshGatePasses'],
                 digest=fingerprint(target.inputs[key]))
 
+
 def compare(args, suite):
-    spec = load(ROOT / suite)
-    keys = args.cohort or [k for k in cohort_layout(spec) if active(spec, k)]
     result = {}
     with snapshot(args.base) as (before, old_server), snapshot(args.head) as (after, new_server):
-        original = profile(before, suite, spec['dependencyScopes'], keys)
-        current = profile(after, suite, spec['dependencyScopes'], keys)
-        for key in keys:
-            diff = changes(original.inputs[key], current.inputs[key])
-            if old_server != new_server:
-                diff.append('server/')
-            result[key] = dict(status='recheck' if diff else 'unchanged', changed=diff)
+        # In repository mode discover every scoped project, including additions and removals.
+        projects = [suite] if suite else sorted({
+            path.relative_to(root)
+            for root in (before, after)
+            for path in (root / 'control/bench/projects').glob('*/suite.json')
+            if 'dependencyScopes' in load(path)
+        })
+        for project in projects:
+            specs = [load(root / project) for root in (after, before, ROOT) if (root / project).exists()]
+            policy = next((spec['dependencyScopes'] for spec in specs if 'dependencyScopes' in spec), None)
+            require(policy, f'No declared stage dependencies in {project}')
+            keys = args.cohort or sorted({key for spec in specs[:2] for key in cohort_layout(spec)
+                                          if active(spec, key)})
+            if not keys:
+                keys = [key for key in cohort_layout(specs[-1]) if active(specs[-1], key)]
+            original = profile(before, project, policy, keys)
+            current = profile(after, project, policy, keys)
+            for key in keys:
+                if not original or key not in original.inputs or not current or key not in current.inputs:
+                    diff = ['missing scope/' + key]
+                else:
+                    diff = changes(original.inputs[key], current.inputs[key])
+                if old_server != new_server:
+                    diff.append('server/')
+                name = key if suite else project.parent.name + '/' + key
+                result[name] = dict(status='recheck' if diff else 'unchanged', changed=diff)
         if args.scripts:
             old, new = scripts(before), scripts(after)
             for name in sorted(old.keys() | new.keys()):
@@ -141,6 +167,7 @@ def compare(args, suite):
                     diff.append('server/')
                 result[name] = dict(status='recheck' if diff else 'unchanged', changed=diff)
         if args.legacy:
+            require(suite and original and current, 'Historical review needs both project revisions')
             report = {}
             base_sha = git('rev-parse', '--verify', '--end-of-options', args.base + '^{commit}')
             for path in args.legacy:
@@ -156,7 +183,7 @@ def compare(args, suite):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('suite', type=Path)
+    parser.add_argument('suite', nargs='?', type=Path, help='omit with --base and --scripts to scan all projects')
     parser.add_argument('--cohort', action='append')
     parser.add_argument('--base', help='compare this commit with the checkout')
     parser.add_argument('--head', help='use another commit as comparison target')
@@ -166,7 +193,9 @@ def main():
     parser.add_argument('--engine', type=Path, default=ROOT)
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
-    suite = args.suite.resolve().relative_to(ROOT)
+    suite = args.suite.resolve().relative_to(ROOT) if args.suite else None
+    require(suite or (args.base and args.scripts and not (args.cohort or args.legacy)),
+            'Specify a suite or use --base and --scripts together')
     if args.base:
         require(not args.verify, 'Use --verify on the actual checkout')
         result = compare(args, suite)

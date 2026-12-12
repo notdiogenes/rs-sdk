@@ -1,9 +1,13 @@
 """Dependency and evidence regressions. Compiler tests run after the root Bun install."""
+from functools import partial
 from pathlib import Path
 import shutil
+import subprocess
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
+from impact import profile
 from scopes import Scopes, changes, fingerprint, graph
 from suite import ROOT, load, plan, validate_spec
 
@@ -12,6 +16,10 @@ TYPESCRIPT = (ROOT / 'node_modules/typescript').exists() and (shutil.which('bun'
 
 
 class PolicyTest(unittest.TestCase):
+    def test_project_missing_on_base_has_no_qualified_rows(self):
+        with TemporaryDirectory() as folder:
+            self.assertIsNone(profile(Path(folder), Path('new/suite.json'), {}, ['preflight']))
+
     def test_unknown_stages_and_files_are_rejected(self):
         for stage, filename in [('unknown', 'stale.ts'), ('accept', 'untested.ts')]:
             spec = load(HEROES)
@@ -28,8 +36,10 @@ class HeroesScopesTest(unittest.TestCase):
         cls.proofs = cls.scope.inputs
 
     def test_actual_sdk_methods_and_recovery_paths(self):
-        self.assertEqual(len(self.proofs), 11)
-        for key, inputs in self.proofs.items():
+        stages = ['preflight', 'accept', 'ice-kit', 'rockslide', 'ice-lair', 'ice-gloves']
+        pairs = [left + '--' + right for left, right in zip(stages, stages[1:])]
+        for key in stages + pairs:
+            inputs = self.proofs[key]
             with self.subTest(cohort=key):
                 self.assertIn('sdk/index.ts#BotSDK.waitForStateUpdate', inputs)
                 self.assertEqual('sdk/index.ts#BotSDK.sendTalkToNpc' in inputs, key != 'preflight')
@@ -90,6 +100,17 @@ class HeroesScopesTest(unittest.TestCase):
 
 @unittest.skipUnless(TYPESCRIPT, 'requires root TypeScript installation')
 class CompilerTest(unittest.TestCase):
+    def test_unknown_import_cannot_be_treated_as_unchanged(self):
+        for name, message in [("import './not-here';", 'Unresolved import'),
+                              ("import(process.env.ADDON)", 'Dynamic module path')]:
+            with self.subTest(name=name), TemporaryDirectory() as folder:
+                root = Path(folder)
+                (root / 'task.ts').write_text(name)
+                capture = partial(subprocess.run, stderr=subprocess.PIPE)
+                with patch('scopes.subprocess.run', capture), self.assertRaises(subprocess.CalledProcessError) as err:
+                    graph(root, [dict(id='entry', script='task.ts')])
+                self.assertIn(message, err.exception.stderr)
+
     def test_same_file_change_transitive_callback_and_recovery(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)
