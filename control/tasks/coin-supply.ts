@@ -283,6 +283,13 @@ export async function ensureCoins(ctx: QuestContext, target: number, bank: Quest
         }
     }
 
+    function rogueSample() {
+        if (!options.localRogue) return;
+        const s = state();
+        return { tick: s.tick, lifeId: s.player!.lifeId,
+            xp: s.skills.find(skill => skill.name === 'Thieving')?.experience };
+    }
+
     async function visit(pocket: Pocket) {
         const origin = state().player!;
         const distance = ([x, z]: Tile) => Math.max(Math.abs(origin.worldX - x), Math.abs(origin.worldZ - z));
@@ -331,6 +338,9 @@ export async function ensureCoins(ctx: QuestContext, target: number, bank: Quest
                 }
                 previous = npc.index;
                 const before = held();
+                // An acknowledged attempt can pay during the existing post-result wait.
+                // Keep the SDK response unchanged alongside independent observations.
+                const attempt = rogueSample();
                 const result = await bot.pickpocketNpc(npc);
                 state();
                 // The failure message precedes stun damage. Heroes have a longer cooldown.
@@ -338,7 +348,8 @@ export async function ensureCoins(ctx: QuestContext, target: number, bank: Quest
                 else if (held() === before) await sdk.waitForTicks(result.success ? 1 : 8);
                 const after = held();
                 auditEvent('check', 'quest-coin-pickpocket', { ...root, source: pocket.id, tile, npc: npc.id,
-                    index: npc.index, before, after, remaining: missing(), result, state: auditFrame(state()) });
+                    index: npc.index, before, after, remaining: missing(), result, attempt, observed: rogueSample(),
+                    state: auditFrame(state()) });
                 if (after > before) misses = 0;
                 else misses++;
             }

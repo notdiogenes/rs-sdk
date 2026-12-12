@@ -104,3 +104,18 @@ The [suite](suite.json) generates all 481 ice-kit fixtures, including the 460 su
 
 The [Haunted Mine crossing changes](../../../tasks/mining-pickaxes.ts) added six [focused tests](../../../tasks/mining-pickaxes.test.ts). The combined suite passed 749 Bun tests across 43 files, 18 project checks and 16 runner checks with two skips.
 The root TypeScript check also passed.
+
+## Return from the mine, guild entry and delayed rewards
+
+The [mine replay](evidence/ice-kit-interrupted-iron.json) recorded six checks for two defeats. [The controller](../../../tasks/mining-pickaxes.ts) now separates lost targets from observed defeats. The [travel tests](../../../../sdk/test/toolkit-travel.test.ts) exercise both gate directions, an unstarted quest and the return carrying the pickaxe. The [suite](suite.json) pins the transport rows and door cuts alongside the executor.
+
+The [guild tests](test_chef_isolation.py) check a worn hat in slot zero, both stairs and the handoff. The [Rogue tests](test_coin_proof.py) retain a rejected result and require a matching acknowledgement, one dispatch and independent gains in Thieving XP and coins in the same life.
+
+Local checks passed 762 Bun tests in 43 files, 29 project tests and 16 runner tests with two skipped. The root TypeScript check passed. These checks give zero live gate credit.
+
+```bash
+bun test control/tasks/quests/ control/tasks/{food-*,food,quest-meals,mining-pickaxes,bread-thieving,shop-supply,supply-requirements,supply-sources}.test.ts control/requirements.test.ts sdk/test/{toolkit-travel,travel-route,transport-catalog,al-kharid-toll}.test.ts
+python3 -B -m unittest discover -s control/bench/projects/heroes-quest
+python3 -B -m unittest discover -s control/bench/script-project
+./node_modules/.bin/tsc --noEmit
+```

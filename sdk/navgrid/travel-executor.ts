@@ -117,10 +117,18 @@ class ToolkitRouteExecution {
         };
     }
 
+    private watchApproach(portal: Portal, start: Coord) {
+        if (!sameWalkingRegion(start, portal.dest)) return true;
+        // A scripted gate can move the walker across the wall as it approaches
+        // the stand. Walking back to the stand would open the gate in reverse.
+        const { stand, dest, locId } = portal;
+        return portal.shape === 0 && !!stand && locId !== undefined && scripted.has(locId) &&
+            portal.level === dest.level && Math.abs(stand.x - dest.x) + Math.abs(stand.z - dest.z) === 1 &&
+            !matches(start, dest);
+    }
+
     private approachLanding(portal: Portal | undefined, start: Coord, state: BotWorldState | null): Coord | undefined {
-        // Auto-opening an ordinary-looking door can trigger a portal before the
-        // planned interaction. Only recognise cross-region landings here.
-        if (!portal || sameWalkingRegion(start, portal.dest) || !this.active(state)) return;
+        if (!portal || !this.watchApproach(portal, start) || !this.active(state)) return;
         const current = tile(state);
         if (current && matches(current, portal.dest)) return current;
     }
@@ -139,7 +147,7 @@ class ToolkitRouteExecution {
             }
             return done;
         };
-        if (!leg.portal || sameWalkingRegion(start, leg.portal.dest)) return walk();
+        if (!leg.portal || !this.watchApproach(leg.portal, start)) return walk();
 
         const parent = executionContext.getStore();
         const landingReached = new AbortController();

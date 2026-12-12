@@ -42,7 +42,7 @@ def verify_chef(d, initial, final, first, rows, one, require, purchase, proof, f
         return [e for e in rows(name,kind='action',outcome='dispatched')
                 if all(e['parameters'].get(k)==v for k,v in fields.items())]
     def has_hat(state):
-        return any(e['id']==1949 and e['slot']==0 for e in state['equipment'])
+        return any(e['id']==1949 and e.get('slot')==0 and e['count']==1 for e in state['equipment'])
     def coins(state):
         return sum(e['count'] for e in state['inventory'] if e['id']==995)
     def tile(frame):
@@ -112,10 +112,32 @@ def verify_chef(d, initial, final, first, rows, one, require, purchase, proof, f
         require(crossing['cooking']>=32 and tile(crossing['before'])==tile(act['before'])==(3143,z1,0) and
                 tile(crossing['after'])==(3143,z2,0) and
                 crossing['before']['tick']<=act['before']['tick']<=crossing['after']['tick'], 'Wrong guild crossing')
+    stairs=rows('food-chef-stairs')
+    climbs=[a for a in actions('interactLoc') if a['parameters'].get('locId') in (1738,1740)
+            and a['parameters'].get('x')==3144 and a['parameters'].get('z') in (3447,3448)]
+    require(len(stairs)==len(climbs)==2, 'Missing or repeated guild stairs')
+    for index, (step,act) in enumerate(zip(stairs,climbs)):
+        loc=1738 if index==0 else 1740
+        require(step['up']==(index==0) and step['id']==loc and
+                act['parameters']==dict(x=3144,z=3447+index,locId=loc,optionIndex=1) and
+                tile(step['before'])==tile(act['before'])==(3143,3448,index) and
+                tile(step['after'])==(3143,3448,1-index) and
+                step['before']['tick']<=act['before']['tick']<step['after']['tick'],
+                'Wrong guild stair dispatch or landing')
+    up,down=stairs
     tin=actions('pickupItem',itemId=1887,x=3141,z=3452)
-    require(len(tin)==1 and tin[0]['before']['player']['plane']==1 and proof['guild']['level']==1 and
-            ready<=inside['before']['tick']<=inside['after']['tick']<=tin[0]['before']['tick']
-            <=proof['guild']['state']['tick']<=outside['before']['tick']<=outside['after']['tick']
-            <=proof['nested']['resultState']['tick']<=proof['mix']['state']['tick']<=proof['cooked']['state']['tick'],
+    guild,source=proof['guild'],proof['nested']
+    require(len(tin)==1 and tile(tin[0]['before'])==(3141,3451,1) and
+            guild['source']=='tin-guild' and guild['level']==1 and source['itemId']==1887 and
+            source['before']==0 and source['after']==1 and
+            ready<=inside['before']['tick']<=inside['after']['tick']<=up['before']['tick'] and
+            up['after']['tick']<=tin[0]['before']['tick']<=guild['state']['tick']<=down['before']['tick'] and
+            down['after']['tick']<=outside['before']['tick']<=outside['after']['tick']
+            <=source['resultState']['tick']<=proof['mix']['state']['tick']<=proof['cooked']['state']['tick'],
             'Missing ordered guild tin pickup, exit or bake')
-    proof.update(hat=start,doors=doors,entered=inside,left=outside,tinPickup=tin[0])
+    observed=next((s for s in rows('heroes-meal-inventory') if
+                   tin[0]['before']['tick']<=s['tick']<=guild['state']['tick'] and has_hat(s) and
+                   sum(i['count'] for i in s['inventory'] if i['id']==1887)==1), None)
+    require(observed, 'Missing equipped hat and tin after pickup')
+    proof.update(hat=start,doors=doors,entered=inside,left=outside,stairs=stairs,climbs=climbs,
+                 tinPickup=tin[0],tinObserved=observed)

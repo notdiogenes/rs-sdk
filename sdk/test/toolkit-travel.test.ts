@@ -449,3 +449,84 @@ test.each([
     await expect(executeToolkitRoute(sdk, state.player!, legs, portal.dest, 0, walk)).resolves.toMatchObject({ success: true });
     expect(clicks).toEqual(['greeting:1', 'journey:1']);
 });
+
+test('leave the Haunted Mine with a pickaxe via Mort Myre and the Paterdomus trapdoor', async () => {
+    const mine = { x: 2792, z: 4597, level: 0 };
+    const bank = { x: 2725, z: 3493, level: 0 };
+    const legs = planMultiLevel(mine, bank, { graph: 'v3', maxPortals: 6, maxMs: 8000,
+        transports: { quests: ['priestperil'], questsStarted: ['druidspirit'] } })!;
+    expect(legs.flatMap(leg => leg.portal?.locId ?? [])).toEqual([4923, 3507, 3432, 1755]);
+    const { sdk, state, walk, move } = travelFixture(mine);
+    const pick = { ...staff, id: 1267, name: 'Iron pickaxe' };
+    state.inventory = [pick];
+    state.questJournal = { 8115: 'complete', 8137: 'in-progress' };
+    const at = (x: number, z: number, id: number, text: string) => ({
+        x, z, id, level: 0, reachable: true, optionsWithIndex: [{ opIndex: 1, text }],
+    } as BotWorldState['nearbyLocs'][number]);
+    // m43_71, m53_54 and m53_154. The first trapdoor operation only opens it.
+    const actions: number[] = [];
+    const steps = [
+        [at(2790, 4589, 4923, 'Walk-up'), 3454, 3242],
+        [at(3443, 3458, 3507, 'Open'), 3443, 3458],
+        [at(3422, 3485, 3432, 'Open')],
+        [at(3422, 3485, 3433, 'Climb-down'), 3440, 9887],
+        [at(3405, 9907, 1755, 'Climb-up'), 3405, 3506],
+    ] as const;
+    state.nearbyLocs = [steps[0][0]];
+    Object.assign(sdk, {
+        scanNearbyLocs: async () => state.nearbyLocs,
+        async sendInteractLoc(x: number, z: number, id: number, op: number) {
+            const [loc, endX, endZ] = steps[actions.length]!;
+            expect([x, z, id, op]).toEqual([loc.x, loc.z, loc.id, 1]);
+            if (id === 3507) expect(state.player).toMatchObject({ worldX: 3443, worldZ: 3457 });
+            actions.push(id);
+            if (endX !== undefined && endZ !== undefined) move({ x: endX, z: endZ, level: 0 });
+            state.nearbyLocs = steps[actions.length] ? [steps[actions.length]![0]] : [];
+            return { success: true };
+        },
+    });
+    await expect(executeToolkitRoute(sdk, state.player!, legs, bank, 0, walk)).resolves.toMatchObject({ success: true });
+    expect(actions).toEqual([4923, 3507, 3432, 3433, 1755]);
+    expect(state.player).toMatchObject({ worldX: bank.x, worldZ: bank.z, level: 0 });
+    expect(state.inventory).toEqual([pick]);
+}, 20_000);
+
+for (const direction of ['in', 'out']) {
+    test('do not reopen the Mort Myre gate after walking ' + direction + ' during the approach', async () => {
+        const portal = allTransports().find(p => p.id === 'mortmyre-gate-' + direction)!;
+        expect([portal.x, portal.z, portal.locId]).toEqual([3443, 3458, 3507]);
+        const from = { x: 3443, z: direction === 'in' ? 3460 : 3455, level: 0 };
+        const { sdk, state, move } = travelFixture(from);
+        state.questJournal = { 8137: 'in-progress' };
+        const listeners = new Set<(s: BotWorldState) => void>();
+        let walks = 0;
+        Object.assign(sdk, {
+            onStateUpdate(fn: (s: BotWorldState) => void) {
+                listeners.add(fn);
+                return () => listeners.delete(fn);
+            },
+            sendInteractLoc() { throw new Error('Reopened the gate'); },
+        });
+        const walk = async () => {
+            walks++;
+            move(portal.dest);
+            listeners.forEach(fn => fn(state));
+            return { success: false, message: 'Missed the approach tile' };
+        };
+        const legs = [{ portal, waypoints: [from, portal.stand!] }];
+        await expect(executeToolkitRoute(sdk, state.player!, legs, portal.dest, 0, walk))
+            .resolves.toMatchObject({ success: true, reason: 'replan_landing' });
+        expect(walks).toBe(1);
+        expect(listeners.size).toBe(0);
+    });
+}
+
+test('Mort Myre still refuses an unstarted Nature Spirit at the exact approach', async () => {
+    const portal = allTransports().find(p => p.id === 'mortmyre-gate-out')!;
+    const from = { x: 3443, z: 3457, level: 0 };
+    const { sdk, state, walk } = travelFixture(from);
+    state.questJournal = { 8137: 'not-started' };
+    Object.assign(sdk, { scanNearbyLocs() { throw new Error('Attempted to open the gate'); } });
+    await expect(executeToolkitRoute(sdk, state.player!, [{ portal, waypoints: [from] }], portal.dest, 0, walk))
+        .resolves.toMatchObject({ success: false, reason: 'portal_unavailable' });
+});

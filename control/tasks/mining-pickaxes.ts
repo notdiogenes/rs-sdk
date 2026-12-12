@@ -286,32 +286,63 @@ export async function ensureUsablePickaxe(ctx: QuestContext, options: PickaxeOpt
         state().player.worldZ >= 4416 && state().player.worldZ < 4608;
     async function drop(pick: Pick, area: 'dwarf' | 'rock-crab' | 'possessed') {
         const dwarf = area === 'dwarf', crab = area === 'rock-crab';
+        // m43_71 has a dormant pickaxe at 2792,4597 outside reward doors 4963/4964.
+        // Stand one tile south. Entering the crystal room to the west requires its key.
+        const entrance = area === 'possessed' && state().player.worldX >= 2752;
         const tile: Tile = dwarf ? [2999, 3449] : crab ? [2671, 3724] :
-            state().player.worldX < 2752 ? [2716, 4443] : [2770, 4591];
+            entrance ? [2792, 4596] : [2716, 4443];
         const monsters = dwarf ? [118, 120, 121] : crab ? [1265, 1267] : [1536];
         const fight = { name: dwarf ? 'Dwarf' : crab ? 'Rock Crab' : 'Possessed Pickaxe',
             hitpoints: dwarf ? 26 : 50, incomingHit: dwarf || crab ? 3 : 8, minimumFood: 1, meleeLevel: 15 };
         const meals = new RegExp('(?!bread$)' + questFood.source, 'i');
         const plan = planQuestFight(ctx, fight, { meals });
-        await travel(ctx, ...tile, dwarf ? 3 : 1);
-        // The dormant crab and pickaxe change type only on approach. A nearby iron
+        await travel(ctx, ...tile, dwarf ? 3 : entrance ? 0 : 1);
+        // Allow dormant targets to wake on approach. A nearby iron
         // pickaxe spawn at 2672,3728 must never count as a crab's drop.
         await sdk.waitForTicks(2);
-        const target = monsters.map(type => availableQuestTarget(state(), type)).find(Boolean);
+        const select = () => monsters.map(type => availableQuestTarget(state(), type)).find(Boolean);
+        let candidate = select();
+        if (entrance && !candidate && combatReady() && !held()) {
+            // opnpc1 on the dormant form starts the same transformation as proximity.
+            const idle = state().nearbyNpcs.find(n => n.id === 1537 && n.reachable !== false &&
+                (n.tileX ?? n.x) === 2792 && (n.tileZ ?? n.z) === 4597 &&
+                n.optionsWithIndex.some(o => o.opIndex === 1 && /^Take$/i.test(o.text)));
+            if (!idle) return;
+            await sdk.sendInteractNpc(idle.index, 1);
+            await sdk.waitForTicks(2);
+            candidate = select();
+            if (candidate?.index !== idle.index) return;
+        }
+        const target = candidate;
         if (!target || !combatReady() || held()) return;
         const baseline = new Set((await sdk.scanGroundItems(12)).filter(i => i.id === pick.id).map(i => i.x + ',' + i.z));
         let x = target.tileX ?? target.x, z = target.tileZ ?? target.z;
+        const started = state().tick;
+        let lastHp = target.hp;
         await fightQuestNpc(ctx, target, fight, plan, {
             meals, retreat: () => travel(ctx, tile[0], tile[1] - 9, 2),
             won: () => {
                 const npc = state().nearbyNpcs.find(n => n.id === target.id && n.index === target.index);
-                if (npc) { x = npc.tileX ?? npc.x; z = npc.tileZ ?? npc.z; }
+                if (npc) { x = npc.tileX ?? npc.x; z = npc.tileZ ?? npc.z; lastHp = npc.hp; }
                 return !!held();
             },
         });
         if (held()) return;
         await sdk.waitForTicks(2);
-        const same = state().nearbyNpcs.find(n => n.id === target.id && n.index === target.index);
+        const after = state();
+        const current = after.nearbyNpcs.find(n => n.index === target.index);
+        const same = current?.id === target.id ? current : undefined;
+        // hauntedmine_misc.rs2 can change 1536 back to 1537 while alive.
+        // Losing the active form alone must never authorize a ground pickup.
+        if (area === 'possessed' && lastHp !== 0 && same?.hp !== 0 &&
+            !after.combatEvents.some(e => e.type === 'kill' && e.sourceType === 'player' &&
+                e.targetType === 'npc' && e.targetIndex === target.index && e.tick > started && e.tick <= after.tick)) {
+            auditEvent('setback', 'pickaxe-encounter-interrupted', {
+                source: area, itemId: pick.id, npcId: target.id, index: target.index, x, z, lastHp,
+                currentNpcId: current?.id, dormant: current?.id === 1537, state: auditFrame(after),
+            });
+            return;
+        }
         if ((same && same.hp !== 0) || baseline.has(x + ',' + z)) return;
         const loot = (await sdk.scanGroundItems(12)).find(i => i.id === pick.id && i.x === x && i.z === z && i.reachable !== false);
         auditEvent('check', 'pickaxe-drop', { source: area, itemId: pick.id, npcId: target.id, index: target.index,
@@ -410,6 +441,9 @@ export async function ensureUsablePickaxe(ctx: QuestContext, options: PickaxeOpt
     }
 
     const failed = new Map<string, string>(), skipped = new Set<string>();
+    // Temporary stock, spawn and drop misses must still retry. Two consecutive
+    // travel failures ending at the same tile retire only that route for this call.
+    const stalled = new Map<string, string>(), unreachable = new Map<string, string>();
     function receipt(pick: Pick, source: string) {
         const current = state();
         auditEvent('milestone', 'requirement-satisfied', { goal: 'pickaxe', itemId: pick.id, source, target: 1,
@@ -425,7 +459,7 @@ export async function ensureUsablePickaxe(ctx: QuestContext, options: PickaxeOpt
             unavailable(goal, candidate) {
                 const { id, itemId } = candidate;
                 const key = itemId + ':' + id;
-                const reason = disabled(itemId, id) ?? failed.get(key) ?? candidate.blocked?.();
+                const reason = disabled(itemId, id) ?? failed.get(key) ?? unreachable.get(key) ?? candidate.blocked?.();
                 if (reason === undefined) return false;
                 if (!skipped.has(key)) {
                     auditEvent('decision', 'requirement-source-skipped', { goal, source: id, itemId, reason, state: auditFrame(state()) });
@@ -435,7 +469,10 @@ export async function ensureUsablePickaxe(ctx: QuestContext, options: PickaxeOpt
             },
         });
         if (!step) {
-            if (!failed.size) throw new Error('No eligible pickaxe source');
+            if (!failed.size) {
+                if (unreachable.size) throw new Error('No reachable pickaxe source: ' + [...unreachable.values()].join(' / '));
+                throw new Error('No eligible pickaxe source');
+            }
             questPhase('pickaxe-waiting', { failures: Object.fromEntries(failed) }, 'Waiting for a pickaxe source to recover');
             await options.checkpoint?.();
             await sdk.waitForTicks(10);
@@ -461,13 +498,14 @@ export async function ensureUsablePickaxe(ctx: QuestContext, options: PickaxeOpt
             state: auditFrame(state()) };
         questPhase('pickaxe-acquisition', event, 'Obtaining a pickaxe from ' + id);
         auditEvent('decision', 'requirement-source', event);
-        let reason: string | undefined;
+        let reason: string | undefined, destination: string | undefined;
         try {
             await source.work();
         } catch (error) {
             state();
             if (error instanceof TaskUpdateAccepted || error instanceof InvalidExchange || error instanceof CoinReturnError) throw error;
             reason = error instanceof ShopSupplyError ? error.reason : String(error);
+            if (error instanceof Error) destination = /^Could not travel to ([^:]+):/.exec(error.message)?.[1];
         }
         state();
         await sdk.waitForTicks(1);
@@ -483,7 +521,14 @@ export async function ensureUsablePickaxe(ctx: QuestContext, options: PickaxeOpt
         const received = goal === 'pickaxe' ? !!tool : after > 0;
         if (!received) {
             reason ??= 'No usable item gained';
-            failed.set(itemId + ':' + id, reason);
+            const key = itemId + ':' + id;
+            if (destination) {
+                const { worldX, worldZ, level } = state().player;
+                const stop = [worldX, worldZ, level, destination].join(',');
+                if (stalled.get(key) === stop) unreachable.set(key, reason);
+                else stalled.set(key, stop);
+            } else stalled.delete(key);
+            if (!unreachable.has(key)) failed.set(key, reason);
         }
         auditEvent(received ? 'milestone' : 'setback', 'requirement-source-outcome', {
             ...event, itemId: actual, after, acquired: after - event.before, remaining: Number(!received),

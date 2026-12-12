@@ -211,10 +211,10 @@ for (const row of rows) for (const { id: source } of row.sources) {
             if (source === 'taxfree') start(3025, 3701);
             f.rows.push({ id, buyPrice: 11, count: 1 });
         } else if (['dwarf', 'rock-crab', 'possessed'].includes(source)) {
-            if (source === 'possessed') start(2770, 4591);
+            if (source === 'possessed') start(2792, 4597);
             f.data.reward = id;
             f.targets.push({ id: source === 'dwarf' ? 118 : source === 'rock-crab' ? 1267 : 1536,
-                index: 933, hp: 50, x: 8, z: 10 });
+                index: 933, hp: 50, x: source === 'possessed' ? 2792 : 8, z: source === 'possessed' ? 4597 : 10 });
         } else if (source === 'castle-wars') {
             start(2373, 3129);
             f.locs.push({ id: 4464 });
@@ -574,6 +574,33 @@ for (const amount of [25, 40]) {
     });
 }
 
+test('one local Rogue dispatch can pay after an early rejection without a second click', async () => {
+    const f = localRogue();
+    const state = f.ctx.sdk.getState.bind(f.ctx.sdk);
+    let xp = 998458;
+    Object.assign(f.ctx.sdk, {
+        getState: () => {
+            const s = state()!;
+            return { ...s, skills: [...s.skills, { name: 'Thieving', level: 70, experience: xp }] };
+        },
+    });
+    f.ctx.bot.pickpocketNpc = async () => {
+        f.plan.attempts++;
+        const rejected = ++f.data.tick;
+        f.data.next = () => {
+            expect(f.data.tick).toBe(rejected + 8);
+            f.data.coins += 29;
+            xp += 912;
+            f.data.next = () => {};
+        };
+        return { success: false, reason: 'rejected', message: 'Early rejection' };
+    };
+    expect(await ensureUsablePickaxe(f.ctx, f.opts)).toMatchObject({ source: 'bob', itemId: 1265 });
+    expect(f.plan.attempts).toBe(1);
+    expect(f.data.coins).toBe(17);
+    expect(f.traded).toEqual([1265]);
+});
+
 for (const fault of ['absent', 'too far', 'not Rogue', 'unreachable', 'level', 'hp', 'combat', 'blocked',
     'wrong floor', 'outside region', 'no loot room']) {
     test('no Rogue detour before the ordinary Bob visit with ' + fault, async () => {
@@ -670,5 +697,101 @@ for (const [fault, reason] of Object.entries({
             .rejects.toThrow(reason);
         expect(sim.crossings.length).toBeGreaterThanOrEqual(2);
         expect(f.data.waits).toBe(0);
+    });
+}
+
+test('wake the entrance pickaxe without going through the reward doors', async () => {
+    const f = fixture();
+    Object.assign(f.player, { worldX: 2792, worldZ: 4597 });
+    const dormant = { id: 1537, index: 830, hp: 50, x: 2792, z: 4597, optionsWithIndex: [{ opIndex: 1, text: 'Take' }] };
+    f.targets.push({ ...dormant, x: 2770, z: 4591, index: 10 }, dormant);
+    f.data.reward = 1267;
+    const attempts: number[][] = [];
+    f.ctx.sdk.sendInteractNpc = async (index, op) => {
+        attempts.push([index, op ?? 0]);
+        dormant.id = 1536;
+        return ok;
+    };
+    expect((await ensureUsablePickaxe(f.ctx, options(1267, 'possessed'))).source).toBe('possessed');
+    expect(attempts).toEqual([[830, 1]]);
+    expect(f.travel).toEqual(['2792,4596,0']);
+    expect(f.data.attacks).toBe(1);
+});
+
+test('stop after two failed routes to the same destination ending on the same tile', async () => {
+    const f = fixture();
+    Object.assign(f.player, { worldX: 2792, worldZ: 4597 });
+    let tries = 0;
+    f.ctx.bot.travelTo = async () => {
+        tries++;
+        Object.assign(f.player, { worldX: 2789, worldZ: 4594 });
+        return { success: false, reason: 'no_path', message: 'Stuck at (2789, 4594)' };
+    };
+    await expect(ensureUsablePickaxe(f.ctx, options(1267, 'possessed'))).rejects.toThrow(/No reachable pickaxe source.*Stuck/);
+    expect(tries).toBe(2);
+    expect(f.data.waits).toBe(1);
+});
+
+test('one stalled route retries and a failed pickup does not retire the source', async () => {
+    const f = fixture();
+    const walk = f.ctx.bot.travelTo.bind(f.ctx.bot);
+    let tries = 0;
+    f.ctx.bot.travelTo = async (destination, options) => {
+        if (++tries === 1) return { success: false, reason: 'no_path', message: 'No route' };
+        if (tries === 3) f.drops.push({ id: 1265, x: 2963, z: 3216 });
+        return walk(destination, options);
+    };
+    expect((await ensureUsablePickaxe(f.ctx, options(1265, 'spawn-2963-3216'))).itemId).toBe(1265);
+    expect(tries).toBe(3);
+});
+
+test('an unreachable pickaxe route keeps alternative sources available', async () => {
+    const f = fixture();
+    const walk = f.ctx.bot.travelTo.bind(f.ctx.bot);
+    let stops = 0;
+    f.ctx.bot.travelTo = async (destination, options) => {
+        if (destination.x === 2963) {
+            stops++;
+            return { success: false, reason: 'no_path', message: 'No route' };
+        }
+        f.drops.push({ id: 1265, x: 3081, z: 3429 });
+        return walk(destination, options);
+    };
+    expect((await ensureUsablePickaxe(f.ctx, options(1265, 'spawn-2963-3216', 'spawn-3081-3429'))).source)
+        .toBe('spawn-3081-3429');
+    expect(stops).toBe(1);
+});
+
+for (const signal of ['dormant', 'stale', 'unrelated', 'kill'] as const) {
+    test('distinguish a mine interruption from a fresh defeat: ' + signal, async () => {
+        const f = fixture();
+        Object.assign(f.player, { worldX: 2792, worldZ: 4597 });
+        const target = { id: 1536, index: 830, hp: 14, x: 2792, z: 4597 };
+        f.targets.push({ ...target });
+        f.data.reward = 1267;
+        // The active NPC vanishes and an item becomes visible on its tile.
+        // Only a new kill on this index may justify that pickup without zero HP.
+        f.data.next = () => {
+            if (f.data.attacks !== 1 || f.data.waits) return;
+            if (signal === 'dormant') f.targets[0] = { ...target, id: 1537 };
+            else f.targets.length = 0;
+        };
+        const read = f.ctx.sdk.getState;
+        Object.assign(f.ctx.sdk, { getState: () => ({
+            ...read(),
+            combatEvents: signal === 'dormant' || f.data.attacks !== 1 ? [] : [{
+                tick: signal === 'stale' ? 1 : f.data.tick, type: 'kill', sourceType: 'player',
+                targetType: 'npc', targetIndex: signal === 'unrelated' ? 831 : 830,
+            }],
+        }) });
+        f.data.onWait = () => {
+            expect(f.kit).not.toContain(1267);
+            f.drops.length = 0;
+            f.targets[0] = { ...target };
+        };
+        const result = await ensureUsablePickaxe(f.ctx, options(1267, 'possessed'));
+        expect(result.source).toBe('possessed');
+        expect(f.data.attacks).toBe(signal === 'kill' ? 1 : 2);
+        expect(f.kit).toEqual([1267]);
     });
 }

@@ -43,12 +43,12 @@ if (plan.group === 'meal') {
             const observe = (s: BotWorldState) => {
                 if (!s.inGame || !s.player || s.player.isDead || s.player.hp <= 0) return;
                 const inventory = s.inventory.map(({id, count}) => ({id, count}));
-                const key = JSON.stringify(inventory);
+                const equipment = s.equipment.map(({id, count, slot}) => ({id, count, slot}));
+                const key = JSON.stringify([inventory, equipment]);
                 if (key === previous) return;
                 previous = key;
                 auditEvent('check', 'heroes-meal-inventory', {
-                    tick: s.tick, lifeId: s.player.lifeId, inventory,
-                    equipment: s.equipment.map(({id, count}) => ({id,count})),
+                    tick: s.tick, lifeId: s.player.lifeId, inventory, equipment,
                 });
             };
             const initial = ctx.sdk.getState();

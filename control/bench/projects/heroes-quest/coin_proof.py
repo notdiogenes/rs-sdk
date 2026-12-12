@@ -21,6 +21,40 @@ def return_balance(balance, start, finish, observed, crossings):
     return evidence
 
 
+def rogue_dispatch(paid, entry, exit, gain, rows, require):
+    """Attribute one balance and Thieving gain without reclassifying the SDK response."""
+    start, finish = paid.get('attempt') or {}, paid.get('observed') or {}
+    require(paid['source']==gain['source']=='rogue' and paid['npc']==187 and paid['goal']=='coins'
+            and paid['itemId']==995 and paid['target']==12 and paid['remaining']==0
+            and paid['before']==gain['before']==0 and 25<=paid['after']==gain['after']<=40
+            and entry['lifeId']==start.get('lifeId')==finish.get('lifeId')==exit['lifeId']
+            and entry['xp']==start.get('xp') and exit['xp']==finish.get('xp') and exit['xp']>entry['xp']
+            and entry['tick']<=gain['state']['tick']<=start.get('tick',-1)
+            <finish.get('tick',-1)==paid['state']['tick']<=gain['resultState']['tick']<=exit['tick'],
+            'Missing or inconsistent Rogue attempt observations')
+    clicks = [a for a in rows('interactNpc',kind='action',outcome='dispatched')
+              if start['tick']<=a['before']['tick']<=finish['tick']]
+    require(len(clicks)==1 and clicks[0]['parameters'].get('npcIndex')==paid['index']
+            and clicks[0]['parameters'].get('optionIndex')==3 and (clicks[0].get('target') or {}).get('id')==187
+            and (clicks[0].get('option') or '').lower()=='pickpocket',
+            'Missing or ambiguous Rogue dispatch')
+    result = paid['result']
+    if result.get('success') is True:
+        require(result.get('xpGained')==finish['xp']-start['xp'], 'Unconfirmed Rogue XP')
+    else:
+        # A rejected response alone is never evidence of payment. The server attempt
+        # message must identify this exact dispatch before the delayed reward.
+        acks = [e for e in rows('pickpocket-attempt-acknowledged')
+                if start['tick']<=e['observedAtTick']<=finish['tick']]
+        require(result.get('success') is False and result.get('reason')=='rejected'
+                and 'xpGained' not in result and len(acks)==1 and acks[0]['npcId']==187
+                and acks[0]['npcIndex']==paid['index'] and acks[0]['optionIndex']==3
+                and acks[0]['targetVisible'] and acks[0]['optionVisible']
+                and clicks[0]['before']['tick']<=acks[0]['tick']<=acks[0]['observedAtTick']<finish['tick'],
+                'Unconfirmed delayed Rogue reward')
+    return clicks[0]
+
+
 def verify_rogue_reserve(initial, start, end, rows, one, require, counts, proof, fault, trade):
     """Prove a local reserve before the first visit to Bob. Merchant stock and payment remain real."""
     origin = (3079,3909)
@@ -49,13 +83,8 @@ def verify_rogue_reserve(initial, start, end, rows, one, require, counts, proof,
     paid = proof['paid'][0]
     index = paid['index']
     targets = [t for t in released['targets'] if t['id']==187 and t['index']==index and nearby(t['x'],t['z'])]
-    clicks = [a for a in rows('interactNpc',kind='action',outcome='dispatched')
-              if a['parameters'].get('npcIndex')==index and a['parameters'].get('optionIndex')==3 and
-              (a.get('target') or {}).get('id')==187 and (a.get('option') or '').lower()=='pickpocket' and
-              released['tick']<=a['before']['tick']<=paid['state']['tick']]
-    require(targets and any(t['index']==index for t in hidden['targets']) and clicks
-            and paid['before']==0 and paid['after']==earned and paid['remaining']==0 and paid['result']['success']
-            and exit['xp']>entry['xp'] and exit['xp']-entry['xp']==paid['result']['xpGained']
+    click = rogue_dispatch(paid,entry,exit,proof['gain'],rows,require)
+    require(targets and any(t['id']==187 and t['index']==index for t in hidden['targets'])
             and not any(e['before']['tick']<exit['tick'] for e in rows('quest-travel'))
             and not any(e['before']['tick']<exit['tick'] for e in rows('walkTo',kind='action')),
             'Unverified local dispatch, XP or travel before the reward')
@@ -71,7 +100,7 @@ def verify_rogue_reserve(initial, start, end, rows, one, require, counts, proof,
             and stock['state']['player']['plane']==0 and stock['coins']==earned and sale['before']==0
             and arrivals[0]['end']['level']==0 and max(abs(arrivals[0]['end']['x']-3231),
                 abs(arrivals[0]['end']['z']-3203))<=3, 'Unconfirmed trip to Bob, quote or payment')
-    return dict(entry=entry,exit=exit,selection=selected,miss=unseen,click=clicks[-1],reserve=reserve,
+    return dict(entry=entry,exit=exit,selection=selected,miss=unseen,click=click,reserve=reserve,
                 extras=extras,arrival=arrivals[0],seller=sellers[0])
 
 

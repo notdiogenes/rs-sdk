@@ -14,6 +14,8 @@
     "sdk/actions.ts",
     "sdk/travel-route.ts",
     "sdk/navgrid/travel-executor.ts",
+    "sdk/navgrid/transports.json",
+    "sdk/navgrid/v3-door-cuts.json",
     "control/tasks/food-merchants.ts",
     "control/tasks/food-shop.ts",
     "control/tasks/bread-baking.ts",
