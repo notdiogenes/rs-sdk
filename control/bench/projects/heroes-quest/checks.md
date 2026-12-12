@@ -191,3 +191,16 @@ bun test control/tasks/quests/ control/tasks/{food-*,food,quest-meals,mining-pic
 python3 -B -m unittest discover -s control/bench/projects/heroes-quest
 python3 -B -m unittest discover -s control/bench/script-project
 ```
+
+## Rockslide helper in isolation
+
+[Crossing](../../../tasks/quests/heroes-quest/rockslide.ts) · [fresh player state](../../../tasks/quests/heroes-quest/state.ts) · [focused tests](../../../tasks/quests/heroes-quest/rockslide.test.ts) · [server movement](../../../../server/content/scripts/areas/area_white_wolf_mountain/scripts/white_wolf_mountain.rs2)
+
+From (2837,3517) on plane 0, scan for loc 2634 and dispatch Mine on option 2. The intermediate tiles do not count as a landing. Accept only (2840,3516) with the same life, quest, pickaxe and supplies. A delayed effect can arrive even after a rejection. Wait for it before rescanning the restored rock. An east-side resume must avoid mining back west. Missing supplies on the east side currently block the handoff.
+
+```sh
+dir=control/tasks/quests/heroes-quest
+RS_ACTIVITY_AUDIT=1 bun test control/tasks/quests/heroes-quest.test.ts "$dir/ice-kit.test.ts" "$dir/rockslide.test.ts"
+```
+
+All 18 focused tests passed, 35 including the quest and kit tests. The entry point still stops at ice-kit. No rockslide gameplay or paired credit. Controller and bench integration require new checksums and fresh opening runs.
