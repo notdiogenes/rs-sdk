@@ -1,5 +1,13 @@
 # Ice kit
 
+## Guarded Rellekka stall
+
+Campaign 281430916079261, fixture 151054111998579 starts with seven meals and an empty bank. [Isolate the Viking stall](../meal_cases.py) and require raw lobster 377, cooked lobster 379, the mountain handoff and a saved J1. The [earlier failure](../evidence/ice-kit-viking5.json) stopped on a guarded miss.
+
+[7dbbaad](../evidence/ice-kit-viking6.json) missed at tick 17 and waited for a guard from tick 28. The player stayed at (2637,3672). The controller rejected stale state at tick 547. No checkpoint in 299.937 seconds. The [shared fix](../../../../tasks/food-theft.ts) accounts for the stalls blocking sight and retreats after an empty attempt. [Simulated tests](../../../../tasks/food-raw.test.ts) cover a guard moving during the click and delayed loot.
+
+[0d40166](../evidence/ice-kit-viking7.json) used option 2 on stall 4277 at tick 26. Raw lobster increased from zero to one by tick 30. Cooking at (2817,3444) consumed it and produced one 379 at tick 258. Reached (2837,3517) on plane 0 at tick 338 with 70 HP. Reload verified eight meals, 1265, 2149, 43 Prayer, J1 and 55 points. The 167.664-second replay passed on its first pull. Live retreat after an interrupted pull remains unverified. Zero fresh credit.
+
 <!-- campaign ice-kit-ice8 -->
 ## Ice kit · ice8
 

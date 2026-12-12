@@ -1,5 +1,9 @@
 # Heroes’ Quest test results
 
+## [Guarded Rellekka stall](../stage-reports/ice-kit.md#guarded-rellekka-stall)
+
+[I02](../test-reports/I02.md#guarded-rellekka-stall) · [Failure](../evidence/ice-kit-viking6.json) · [Targeted pass](../evidence/ice-kit-viking7.json). Seven meals became eight through theft and cooking. The full ice kit survived reload. Fresh campaign pending.
+
 ## [Ice lair · campaign seed 193](../stage-reports/ice-lair.md)
 
 Three diagnostic passes on `4991e13`. Three earlier failures retained. No expected refusals or fresh credit in these replays.
