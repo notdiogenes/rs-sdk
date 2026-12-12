@@ -1,5 +1,64 @@
 # Preflight — eligibility before speaking to Achietties
 
+<!-- campaign preflight-p17 -->
+## Preflight · p17
+
+**Fresh gate passed.** Ten eligible accounts passed. The controller refused one account with 54 points and four accounts missing one prerequisite quest each. All 15 used distinct seeds, dispatched no gameplay actions and reloaded from new saves with valid checksums.
+
+[P17 receipts](../evidence/preflight-p17.json) · [controller and bench `cea7495d`](https://github.com/notdiogenes/rs-sdk/commit/cea7495d8c9d946b9b40d667688979291b66f3cf) · campaign `213396724841553` · Bun 1.3.14 · 400 ms ticks.
+
+Stage checksum `59a3c6861f14951dd2821736aa604560eb7b7aa880f1a629a0150eae0224761e`. Each controller trace contains 14 SDK methods.
+
+[Eligibility check](https://github.com/notdiogenes/rs-sdk/blob/cea7495d8c9d946b9b40d667688979291b66f3cf/control/tasks/quests/heroes-quest.ts#L16-L49) · [Test and action checks](https://github.com/notdiogenes/rs-sdk/blob/cea7495d8c9d946b9b40d667688979291b66f3cf/control/bench/projects/heroes-quest/adapter.py#L149-L185) · [Stale frame setup](https://github.com/notdiogenes/rs-sdk/blob/cea7495d8c9d946b9b40d667688979291b66f3cf/control/bench/projects/heroes-quest/stale.ts)
+
+The [P16 receipts](../evidence/preflight-p16.json) retain the earlier stage checksum. P17 used 15 different seeds. The two full backpacks with stale readings appear under both I01 and R02 and count once each toward the gate. [P17 receipts](../evidence/preflight-p17.json)
+
+### [clean](../test-reports/clean.md)
+
+Start with all four prerequisite quests complete and exactly 55 points. Confirm both gangs can apply without changing the journal or inventory.
+
+| Case and gang | Fixture seed | Seconds | Decision and saved state |
+| --- | --- | ---: | --- |
+| clean · black-arm | [6972097727005](../evidence/preflight-p17.json#L112) | 14.916 | Eligible at tick 8. Reload preserved J0, 55 points and 0 occupied slots. |
+| clean · phoenix | [49478052412076](../evidence/preflight-p17.json#L371) | 16.883 | Eligible at tick 9. Reload preserved J0, 55 points and 0 occupied slots. |
+
+### [I01](../test-reports/I01.md)
+
+Fill all 28 slots before login. Check that eligibility leaves every item in place, including when the first reading is stale.
+
+| Case and gang | Fixture seed | Seconds | Decision and saved state |
+| --- | --- | ---: | --- |
+| pack-full · phoenix | [95233795399255](../evidence/preflight-p17.json#L35) | 16.212 | Eligible at tick 8. Reload preserved J0, 55 points and 28 occupied slots. |
+| pack-full · black-arm | [83736889005425](../evidence/preflight-p17.json#L162) | 15.93 | Eligible at tick 9. Reload preserved J0, 55 points and 28 occupied slots. |
+| stale-full · black-arm | [93075048344202](../evidence/preflight-p17.json#L265) | 16.096 | Ignored the stale reading at tick 8. Eligible at tick 9. Reload preserved J0, 55 points and 28 occupied slots. |
+| stale-full · phoenix | [154977125762514](../evidence/preflight-p17.json#L292) | 16.831 | Ignored the stale reading at tick 10. Eligible at tick 11. Reload preserved J0, 55 points and 28 occupied slots. |
+
+### [Q01](../test-reports/Q01.md)
+
+Test both gangs at the 55-point threshold. Withhold one point or one prerequisite quest at a time and check that the controller stops before acting.
+
+| Case and gang | Fixture seed | Seconds | Decision and saved state |
+| --- | --- | ---: | --- |
+| gang-threshold · black-arm | [57188607433104](../evidence/preflight-p17.json#L9) | 19.874 | Eligible at tick 11. Reload preserved J0, 55 points and 0 occupied slots. |
+| missing-points · black-arm | [192574306508084](../evidence/preflight-p17.json#L86) | 15.025 | Refused at tick 9 for missing one quest point. Reload preserved J0, 54 points and 0 occupied slots. |
+| missing-merlin · phoenix | [51654973235018](../evidence/preflight-p17.json#L136) | 14.988 | Refused at tick 9 for missing Merlin’s Crystal. Reload preserved J0, 55 points and 0 occupied slots. |
+| missing-lost-city · black-arm | [161332586739565](../evidence/preflight-p17.json#L187) | 15.51 | Refused at tick 9 for missing Lost City. Reload preserved J0, 55 points and 0 occupied slots. |
+| missing-dragon · black-arm | [126498686029024](../evidence/preflight-p17.json#L213) | 16.299 | Refused at tick 8 for missing Dragon Slayer. Reload preserved J0, 55 points and 0 occupied slots. |
+| gang-threshold · phoenix | [26291187975881](../evidence/preflight-p17.json#L239) | 13.908 | Eligible at tick 9. Reload preserved J0, 55 points and 0 occupied slots. |
+| missing-shield · phoenix | [75297140225976](../evidence/preflight-p17.json#L319) | 16.215 | Refused at tick 9 for missing Shield of Arrav. Reload preserved J0, 55 points and 0 occupied slots. |
+
+### [R02](../test-reports/R02.md)
+
+Present a three-second-old reading with an empty or full backpack. Require a later tick before the controller decides eligibility.
+
+| Case and gang | Fixture seed | Seconds | Decision and saved state |
+| --- | --- | ---: | --- |
+| stale · black-arm | [14408347345975](../evidence/preflight-p17.json#L60) | 15.488 | Ignored the stale reading at tick 8. Eligible at tick 9. Reload preserved J0, 55 points and 0 occupied slots. |
+| stale-full · black-arm | [93075048344202](../evidence/preflight-p17.json#L265) | 16.096 | Ignored the stale reading at tick 8. Eligible at tick 9. Reload preserved J0, 55 points and 28 occupied slots. |
+| stale-full · phoenix | [154977125762514](../evidence/preflight-p17.json#L292) | 16.831 | Ignored the stale reading at tick 10. Eligible at tick 11. Reload preserved J0, 55 points and 28 occupied slots. |
+| stale · phoenix | [102561471877555](../evidence/preflight-p17.json#L345) | 14.78 | Ignored the stale reading at tick 7. Eligible at tick 8. Reload preserved J0, 55 points and 0 occupied slots. |
+<!-- end preflight-p17 -->
+
 <!-- campaign preflight-p16 -->
 ## Preflight · p16
 

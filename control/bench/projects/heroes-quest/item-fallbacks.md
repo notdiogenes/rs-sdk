@@ -4,11 +4,106 @@ The [manifest](suite.json) is the executable specification. These are proposed t
 
 Read each group in priority order. Require each earlier candidate to be unavailable in the source test. Alternate meal choices, tools and routes are substitutes. Check carried, worn and banked counts first. Verify a real deficit, including the remaining live price for purchases. Test empty, short, missing, contested, lost and replenished supplies. Record the exact source tick, observed count before consumption, next effect and saved state. A map or shop entry still needs eligibility and reachability checks. Apply [I02](../../../../docs/agents/script-project.md#specify-and-test-item-fallbacks) to every eligible case. Record exclusions with evidence.
 
+## Reading and updating the results
+
+The links record individual runs on their original revisions. See [fixture coverage](fixture-coverage.md) for setup availability and [qualification checks](checks.md) for live gates. Record each new result in its source row. Keep previous evidence alongside it. Run `python3 -B control/bench/projects/heroes-quest/item_fallbacks.py` from the repository root to check for drift. Use `--write` to regenerate the ranked entries from the manifest.
+
+### accept--ice-kit 1583
+
+The [J0 pickup rule](../../../../server/content/scripts/quests/quest_hero/scripts/objs/fire_feather.rs2) prevents collecting the feather before acceptance. The previous admission table pointed to these five **single-stage J1** probes. Their [first](evidence/ice-kit-ice-t1.json), [second](evidence/ice-kit-ice-t2.json) and [fourth](evidence/ice-kit-ice-t4.json) indexes all record `ice-kit`. Paired admission and the [J1 feather sources](#ice-kit-1583) require independent I02 evidence.
+
+| Historical case | Source | Recorded result |
+| --- | --- | --- |
+| gloves-carried | pack | [Probe pass · 271781713771082](evidence/ice-kit-ice-t1/001.json) |
+| gloves-worn | worn | [Probe pass · 131832684206333](evidence/ice-kit-ice-t1/001.json) |
+| gloves-banked | bank | [Probe pass · 214376610260276](evidence/ice-kit-ice-t4/001.json) |
+| feather-carried | pack | [Probe pass · 180757821862221](evidence/ice-kit-ice-t1/001.json) |
+| feather-banked | bank | [Probe pass · 264857023025929](evidence/ice-kit-ice-t2/001.json) |
+
+<!-- item-fallbacks:start -->
+
+## Source index
+
+The [suite](suite.json) declares 197 item rows for 99 distinct IDs across 70 stages and pairs. Its 1,637 ranked source cases include 1,167 individual checks and 470 paired checks.
+
+| Stage or pair | Item ID × quantity | Sources |
+| --- | --- | ---: |
+| ice-kit | [1265 × 1](#ice-kit-1265) · [1267 × 1](#ice-kit-1267) · [1269 × 1](#ice-kit-1269) · [1273 × 1](#ice-kit-1273) · [1271 × 1](#ice-kit-1271) · [1275 × 1](#ice-kit-1275) · [466 × 1](#ice-kit-466) · [480 × 1](#ice-kit-480) · [468 × 1](#ice-kit-468) · [482 × 1](#ice-kit-482) · [470 × 1](#ice-kit-470) · [484 × 1](#ice-kit-484) · [472 × 1](#ice-kit-472) · [486 × 1](#ice-kit-486) · [474 × 1](#ice-kit-474) · [488 × 1](#ice-kit-488) · [476 × 1](#ice-kit-476) · [490 × 1](#ice-kit-490) · [478 × 1](#ice-kit-478) · [1580 × 1](#ice-kit-1580) · [1891 × 1](#ice-kit-1891) · [2142 × 1](#ice-kit-2142) · [361 × 1](#ice-kit-361) · [379 × 1](#ice-kit-379) · [373 × 1](#ice-kit-373) · [2140 × 1](#ice-kit-2140) · [329 × 1](#ice-kit-329) · [333 × 1](#ice-kit-333) · [385 × 1](#ice-kit-385) · [1893 × 1](#ice-kit-1893) · [1895 × 1](#ice-kit-1895) · [2132 × 1](#ice-kit-2132) · [2138 × 1](#ice-kit-2138) · [2134 × 1](#ice-kit-2134) · [2136 × 1](#ice-kit-2136) · [331 × 1](#ice-kit-331) · [335 × 1](#ice-kit-335) · [359 × 1](#ice-kit-359) · [371 × 1](#ice-kit-371) · [377 × 1](#ice-kit-377) · [383 × 1](#ice-kit-383) · [309 × 1](#ice-kit-309) · [314 × 1](#ice-kit-314) · [311 × 1](#ice-kit-311) · [301 × 1](#ice-kit-301) · [1889 × 1](#ice-kit-1889) · [1887 × 1](#ice-kit-1887) · [1949 × 1](#ice-kit-1949) · [1944 × 1](#ice-kit-1944) · [1927 × 1](#ice-kit-1927) · [1933 × 1](#ice-kit-1933) · [1947 × 1](#ice-kit-1947) · [1925 × 1](#ice-kit-1925) · [1931 × 1](#ice-kit-1931) · [995 × 12](#ice-kit-995) · [1583 × 1](#ice-kit-1583) | 462 |
+| ice-gloves | [1580 × 1](#ice-gloves-1580) | 2 |
+| ice-lair--ice-gloves | [1580 × 1](#ice-lair--ice-gloves-1580) | 2 |
+| entrana | [1580 × 1](#entrana-1580) | 4 |
+| ice-gloves--entrana | [1580 × 1](#ice-gloves--entrana-1580) | 1 |
+| ice-kit--entrana | [1580 × 1](#ice-kit--entrana-1580) | 3 |
+| fire-feather | [1583 × 1](#fire-feather-1583) | 2 |
+| sarim-return | [1583 × 1](#sarim-return-1583) | 3 |
+| entrana--fire-feather | [1583 × 1](#entrana--fire-feather-1583) | 2 |
+| fire-feather--sarim-return | [1583 × 1](#fire-feather--sarim-return-1583) | 2 |
+| eel-kit | [1581 × 1](#eel-kit-1581) | 4 |
+| sarim-return--eel-kit | [1581 × 1](#sarim-return--eel-kit-1581) | 4 |
+| eel-oil | [1582 × 1](#eel-oil-1582) · [2952 × 1](#eel-oil-2952) · [97 × 1](#eel-oil-97) · [255 × 1](#eel-oil-255) · [205 × 1](#eel-oil-205) · [3261 × 1](#eel-oil-3261) · [993 × 1](#eel-oil-993) · [227 × 1](#eel-oil-227) · [229 × 1](#eel-oil-229) · [1785 × 1](#eel-oil-1785) · [1775 × 1](#eel-oil-1775) · [1783 × 1](#eel-oil-1783) · [1925 × 1](#eel-oil-1925) · [1781 × 1](#eel-oil-1781) · [401 × 1](#eel-oil-401) · [305 × 1](#eel-oil-305) · [256 × 1](#eel-oil-256) · [556 × 8](#eel-oil-556) · [558 × 8](#eel-oil-558) · [1436 × 1](#eel-oil-1436) · [1438 × 1](#eel-oil-1438) · [1448 × 1](#eel-oil-1448) · [3408 × 1](#eel-oil-3408) · [3410 × 1](#eel-oil-3410) · [3412 × 1](#eel-oil-3412) · [3414 × 1](#eel-oil-3414) · [995 × 1](#eel-oil-995) | 347 |
+| eel-kit--eel-oil | [1582 × 1](#eel-kit--eel-oil-1582) | 1 |
+| eel-rod | [307 × 1](#eel-rod-307) · [313 × 1](#eel-rod-313) · [1585 × 1](#eel-rod-1585) · [995 × 1](#eel-rod-995) | 51 |
+| eel-oil--eel-rod | [307 × 1](#eel-oil--eel-rod-307) · [1585 × 1](#eel-oil--eel-rod-1585) | 2 |
+| eel-kit--eel-rod | [307 × 1](#eel-kit--eel-rod-307) · [1585 × 1](#eel-kit--eel-rod-1585) | 2 |
+| eel-entry | [1540 × 1](#eel-entry-1540) | 4 |
+| eel-kit--eel-entry | [1540 × 1](#eel-kit--eel-entry-1540) | 4 |
+| eel-rod--eel-entry | [1540 × 1](#eel-rod--eel-entry-1540) | 4 |
+| eel-jail | [1591 × 1](#eel-jail-1591) | 4 |
+| eel-entry--eel-jail | [1591 × 1](#eel-entry--eel-jail-1591) | 4 |
+| eel-key | [1590 × 1](#eel-key-1590) | 5 |
+| eel-jail--eel-key | [1590 × 1](#eel-jail--eel-key-1590) | 2 |
+| eel-gate | [1590 × 1](#eel-gate-1590) | 1 |
+| eel-entry--eel-gate | [1590 × 1](#eel-entry--eel-gate-1590) | 2 |
+| eel-key--eel-gate | [1590 × 1](#eel-key--eel-gate-1590) | 1 |
+| eel-fish | [2148 × 1](#eel-fish-2148) · [946 × 1](#eel-fish-946) | 31 |
+| eel-gate--eel-fish | [2148 × 1](#eel-gate--eel-fish-2148) | 1 |
+| eel-cook | [2149 × 1](#eel-cook-2149) | 5 |
+| eel-fish--eel-cook | [2149 × 1](#eel-fish--eel-cook-2149) | 1 |
+| eel-kit--eel-cook | [2149 × 1](#eel-kit--eel-cook-2149) | 1 |
+| phoenix | [556 × 55](#phoenix-556) · [558 × 55](#phoenix-558) · [1436 × 1](#phoenix-1436) · [1438 × 1](#phoenix-1438) · [1448 × 1](#phoenix-1448) · [995 × 1](#phoenix-995) | 80 |
+| phoenix-outbound | [995 × 60](#phoenix-outbound-995) | 16 |
+| side-key | [1586 × 1](#side-key-1586) | 5 |
+| receive-candle | [1577 × 1](#receive-candle-1577) | 5 |
+| phoenix-return | [995 × 30](#phoenix-return-995) | 14 |
+| straven | [1579 × 1](#straven-1579) | 4 |
+| disguise | [1165 × 1](#disguise-1165) · [1125 × 1](#disguise-1125) · [1077 × 1](#disguise-1077) · [995 × 1372](#disguise-995) | 39 |
+| black-arm-outbound | [995 × 60](#black-arm-outbound-995) | 16 |
+| papers | [1584 × 1](#papers-1584) | 4 |
+| misc-key | [1586 × 1](#misc-key-1586) | 4 |
+| keyring | [1588 × 1](#keyring-1588) | 4 |
+| chest | [1577 × 2](#chest-1577) | 4 |
+| black-arm-return | [995 × 30](#black-arm-return-995) | 19 |
+| katrine | [1577 × 1](#katrine-1577) · [1579 × 1](#katrine-1579) | 10 |
+| reward | [1583 × 1](#reward-1583) · [2149 × 1](#reward-2149) · [1579 × 1](#reward-1579) | 10 |
+| accept--ice-kit | [1580 × 1](#accept--ice-kit-1580) · [1265 × 1](#accept--ice-kit-1265) · [1267 × 1](#accept--ice-kit-1267) · [1269 × 1](#accept--ice-kit-1269) · [1273 × 1](#accept--ice-kit-1273) · [1271 × 1](#accept--ice-kit-1271) · [1275 × 1](#accept--ice-kit-1275) | 21 |
+| phoenix--phoenix-outbound | [556 × 55](#phoenix--phoenix-outbound-556) · [558 × 55](#phoenix--phoenix-outbound-558) · [1436 × 1](#phoenix--phoenix-outbound-1436) · [1438 × 1](#phoenix--phoenix-outbound-1438) · [1448 × 1](#phoenix--phoenix-outbound-1448) · [995 × 60](#phoenix--phoenix-outbound-995) | 80 |
+| phoenix-outbound--alfonse | [995 × 60](#phoenix-outbound--alfonse-995) | 16 |
+| phoenix-return--straven | [995 × 30](#phoenix-return--straven-995) · [1579 × 1](#phoenix-return--straven-1579) | 15 |
+| black-arm--disguise | [1165 × 1](#black-arm--disguise-1165) · [1125 × 1](#black-arm--disguise-1125) · [1077 × 1](#black-arm--disguise-1077) · [995 × 1372](#black-arm--disguise-995) | 39 |
+| disguise--black-arm-outbound | [995 × 60](#disguise--black-arm-outbound-995) | 16 |
+| grubor--papers | [1584 × 1](#grubor--papers-1584) | 4 |
+| present-papers--misc-key | [1586 × 1](#present-papers--misc-key-1586) | 4 |
+| treasure--chest | [1577 × 2](#treasure--chest-1577) | 4 |
+| black-arm-return--katrine | [1577 × 1](#black-arm-return--katrine-1577) · [1579 × 1](#black-arm-return--katrine-1579) | 10 |
+| charlie--side-key | [1586 × 1](#charlie--side-key-1586) | 5 |
+| grip--receive-candle | [1577 × 1](#grip--receive-candle-1577) | 5 |
+| receive-candle--phoenix-return | [995 × 30](#receive-candle--phoenix-return-995) | 14 |
+| share-candle--black-arm-return | [995 × 30](#share-candle--black-arm-return-995) | 19 |
+| eel-kit--phoenix | [2149 × 1](#eel-kit--phoenix-2149) · [556 × 55](#eel-kit--phoenix-556) · [558 × 55](#eel-kit--phoenix-558) · [1436 × 1](#eel-kit--phoenix-1436) · [1438 × 1](#eel-kit--phoenix-1438) · [1448 × 1](#eel-kit--phoenix-1448) · [995 × 1](#eel-kit--phoenix-995) | 82 |
+| eel-kit--black-arm | [2149 × 1](#eel-kit--black-arm-2149) | 2 |
+| eel-cook--phoenix | [2149 × 1](#eel-cook--phoenix-2149) · [556 × 55](#eel-cook--phoenix-556) · [558 × 55](#eel-cook--phoenix-558) · [1436 × 1](#eel-cook--phoenix-1436) · [1438 × 1](#eel-cook--phoenix-1438) · [1448 × 1](#eel-cook--phoenix-1448) · [995 × 1](#eel-cook--phoenix-995) | 83 |
+| eel-cook--black-arm | [2149 × 1](#eel-cook--black-arm-2149) | 3 |
+| eel-rod--eel-fish | [1585 × 1](#eel-rod--eel-fish-1585) · [2148 × 1](#eel-rod--eel-fish-2148) | 3 |
+| ice-lair | [1275 × 1](#ice-lair-1275) | 5 |
+| rockslide--ice-lair | [1275 × 1](#rockslide--ice-lair-1275) | 3 |
+| rockslide | [1275 × 1](#rockslide-1275) | 3 |
+| ice-kit--rockslide | [1275 × 1](#ice-kit--rockslide-1275) | 3 |
+
 ## ice-kit 1265
 
 **Bronze pickaxe × 1** · Any ONE tier, if 1580 missing. Retain for exit.
 
-Resolver — Extend control/tasks/supply-requirements.ts#ensureMiningPickaxe
+Resolver — Extend [control/tasks/supply-requirements.ts#ensureMiningPickaxe](../../../tasks/supply-requirements.ts)
 
 Verify — Verify exact tool at 2634, then test crossing in pair.
 
@@ -50,7 +145,7 @@ Verify — Verify exact tool at 2634, then test crossing in pair.
 
 **Iron pickaxe × 1** · Any ONE tier, if 1580 missing. Retain for exit.
 
-Resolver — Extend control/tasks/supply-requirements.ts#ensureMiningPickaxe
+Resolver — Extend [control/tasks/supply-requirements.ts#ensureMiningPickaxe](../../../tasks/supply-requirements.ts)
 
 Verify — Verify exact tool at 2634, then test crossing in pair.
 
@@ -77,7 +172,7 @@ Verify — Verify exact tool at 2634, then test crossing in pair.
 
 **Steel pickaxe × 1** · Any ONE tier, if 1580 missing. Retain for exit.
 
-Resolver — Extend control/tasks/supply-requirements.ts#ensureMiningPickaxe
+Resolver — Extend [control/tasks/supply-requirements.ts#ensureMiningPickaxe](../../../tasks/supply-requirements.ts)
 
 Verify — Verify exact tool at 2634, then test crossing in pair.
 
@@ -97,7 +192,7 @@ Verify — Verify exact tool at 2634, then test crossing in pair.
 
 **Mithril pickaxe × 1** · Any ONE tier, if 1580 missing. Retain for exit.
 
-Resolver — Extend control/tasks/supply-requirements.ts#ensureMiningPickaxe
+Resolver — Extend [control/tasks/supply-requirements.ts#ensureMiningPickaxe](../../../tasks/supply-requirements.ts)
 
 Verify — Verify exact tool at 2634, then test crossing in pair.
 
@@ -115,7 +210,7 @@ Verify — Verify exact tool at 2634, then test crossing in pair.
 
 **Adamant pickaxe × 1** · Any ONE tier, if 1580 missing. Retain for exit.
 
-Resolver — Extend control/tasks/supply-requirements.ts#ensureMiningPickaxe
+Resolver — Extend [control/tasks/supply-requirements.ts#ensureMiningPickaxe](../../../tasks/supply-requirements.ts)
 
 Verify — Verify exact tool at 2634, then test crossing in pair.
 
@@ -134,7 +229,7 @@ Verify — Verify exact tool at 2634, then test crossing in pair.
 
 **Rune pickaxe × 1** · Any ONE tier, if 1580 missing. Retain for exit.
 
-Resolver — Extend control/tasks/supply-requirements.ts#ensureMiningPickaxe
+Resolver — Extend [control/tasks/supply-requirements.ts#ensureMiningPickaxe](../../../tasks/supply-requirements.ts)
 
 Verify — Verify exact tool at 2634, then test crossing in pair.
 
@@ -153,7 +248,7 @@ Verify — Verify exact tool at 2634, then test crossing in pair.
 
 **Pickaxe handle × 1** · Optional reassembly only.
 
-Resolver — Extend control/tasks/supply-requirements.ts#ensureMiningPickaxe
+Resolver — Extend [control/tasks/supply-requirements.ts#ensureMiningPickaxe](../../../tasks/supply-requirements.ts)
 
 Verify — Combine with matching head, verify resulting pick.
 
@@ -167,7 +262,7 @@ Verify — Combine with matching head, verify resulting pick.
 
 **Bronze pickaxe head × 1** · Conditional on handle 466.
 
-Resolver — Extend control/tasks/supply-requirements.ts#ensureMiningPickaxe
+Resolver — Extend [control/tasks/supply-requirements.ts#ensureMiningPickaxe](../../../tasks/supply-requirements.ts)
 
 Verify — Verify reassembled tool.
 
@@ -181,7 +276,7 @@ Verify — Verify reassembled tool.
 
 **Broken bronze pickaxe × 1** · Repair only, reuse retained stock.
 
-Resolver — Extend control/tasks/supply-requirements.ts#ensureMiningPickaxe
+Resolver — Extend [control/tasks/supply-requirements.ts#ensureMiningPickaxe](../../../tasks/supply-requirements.ts)
 
 Verify — Verify restored tool and exact cost.
 
@@ -195,7 +290,7 @@ Verify — Verify restored tool and exact cost.
 
 **Iron pickaxe head × 1** · Conditional on handle 466.
 
-Resolver — Extend control/tasks/supply-requirements.ts#ensureMiningPickaxe
+Resolver — Extend [control/tasks/supply-requirements.ts#ensureMiningPickaxe](../../../tasks/supply-requirements.ts)
 
 Verify — Verify reassembled tool.
 
@@ -209,7 +304,7 @@ Verify — Verify reassembled tool.
 
 **Broken iron pickaxe × 1** · Repair only, reuse retained stock.
 
-Resolver — Extend control/tasks/supply-requirements.ts#ensureMiningPickaxe
+Resolver — Extend [control/tasks/supply-requirements.ts#ensureMiningPickaxe](../../../tasks/supply-requirements.ts)
 
 Verify — Verify restored tool and exact cost.
 
@@ -223,7 +318,7 @@ Verify — Verify restored tool and exact cost.
 
 **Steel pickaxe head × 1** · Conditional on handle 466.
 
-Resolver — Extend control/tasks/supply-requirements.ts#ensureMiningPickaxe
+Resolver — Extend [control/tasks/supply-requirements.ts#ensureMiningPickaxe](../../../tasks/supply-requirements.ts)
 
 Verify — Verify reassembled tool.
 
@@ -237,7 +332,7 @@ Verify — Verify reassembled tool.
 
 **Broken steel pickaxe × 1** · Repair only, reuse retained stock.
 
-Resolver — Extend control/tasks/supply-requirements.ts#ensureMiningPickaxe
+Resolver — Extend [control/tasks/supply-requirements.ts#ensureMiningPickaxe](../../../tasks/supply-requirements.ts)
 
 Verify — Verify restored tool and exact cost.
 
@@ -251,7 +346,7 @@ Verify — Verify restored tool and exact cost.
 
 **Mithril pickaxe head × 1** · Conditional on handle 466.
 
-Resolver — Extend control/tasks/supply-requirements.ts#ensureMiningPickaxe
+Resolver — Extend [control/tasks/supply-requirements.ts#ensureMiningPickaxe](../../../tasks/supply-requirements.ts)
 
 Verify — Verify reassembled tool.
 
@@ -265,7 +360,7 @@ Verify — Verify reassembled tool.
 
 **Broken mithril pickaxe × 1** · Repair only, reuse retained stock.
 
-Resolver — Extend control/tasks/supply-requirements.ts#ensureMiningPickaxe
+Resolver — Extend [control/tasks/supply-requirements.ts#ensureMiningPickaxe](../../../tasks/supply-requirements.ts)
 
 Verify — Verify restored tool and exact cost.
 
@@ -279,7 +374,7 @@ Verify — Verify restored tool and exact cost.
 
 **Adamant pickaxe head × 1** · Conditional on handle 466.
 
-Resolver — Extend control/tasks/supply-requirements.ts#ensureMiningPickaxe
+Resolver — Extend [control/tasks/supply-requirements.ts#ensureMiningPickaxe](../../../tasks/supply-requirements.ts)
 
 Verify — Verify reassembled tool.
 
@@ -293,7 +388,7 @@ Verify — Verify reassembled tool.
 
 **Broken adamant pickaxe × 1** · Repair only, reuse retained stock.
 
-Resolver — Extend control/tasks/supply-requirements.ts#ensureMiningPickaxe
+Resolver — Extend [control/tasks/supply-requirements.ts#ensureMiningPickaxe](../../../tasks/supply-requirements.ts)
 
 Verify — Verify restored tool and exact cost.
 
@@ -307,7 +402,7 @@ Verify — Verify restored tool and exact cost.
 
 **Rune pickaxe head × 1** · Conditional on handle 466.
 
-Resolver — Extend control/tasks/supply-requirements.ts#ensureMiningPickaxe
+Resolver — Extend [control/tasks/supply-requirements.ts#ensureMiningPickaxe](../../../tasks/supply-requirements.ts)
 
 Verify — Verify reassembled tool.
 
@@ -321,7 +416,7 @@ Verify — Verify reassembled tool.
 
 **Broken rune pickaxe × 1** · Repair only, reuse retained stock.
 
-Resolver — Extend control/tasks/supply-requirements.ts#ensureMiningPickaxe
+Resolver — Extend [control/tasks/supply-requirements.ts#ensureMiningPickaxe](../../../tasks/supply-requirements.ts)
 
 Verify — Verify restored tool and exact cost.
 
@@ -335,7 +430,7 @@ Verify — Verify restored tool and exact cost.
 
 **Ice gloves × 1** · Skip mining if held.
 
-Resolver — New control/tasks/quests/heroes-quest.ts
+Resolver — New [control/tasks/quests/heroes-quest.ts](../../../tasks/quests/heroes-quest.ts)
 
 Verify — Ready for monk inspection.
 
@@ -349,7 +444,7 @@ Verify — Ready for monk inspection.
 
 **Cake × 1** · One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.
 
-Resolver — reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood
+Resolver — reuse [control/tasks/quest-meals.ts#ensureQuestMeals](../../../tasks/quest-meals.ts) → [control/tasks/food.ts#ensureFood](../../../tasks/food.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -367,7 +462,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Cooked meat × 1** · One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.
 
-Resolver — reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood
+Resolver — reuse [control/tasks/quest-meals.ts#ensureQuestMeals](../../../tasks/quest-meals.ts) → [control/tasks/food.ts#ensureFood](../../../tasks/food.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -396,7 +491,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Tuna × 1** · One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.
 
-Resolver — reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood
+Resolver — reuse [control/tasks/quest-meals.ts#ensureQuestMeals](../../../tasks/quest-meals.ts) → [control/tasks/food.ts#ensureFood](../../../tasks/food.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -414,7 +509,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Lobster × 1** · One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.
 
-Resolver — reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood
+Resolver — reuse [control/tasks/quest-meals.ts#ensureQuestMeals](../../../tasks/quest-meals.ts) → [control/tasks/food.ts#ensureFood](../../../tasks/food.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -433,7 +528,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Swordfish × 1** · One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.
 
-Resolver — reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood
+Resolver — reuse [control/tasks/quest-meals.ts#ensureQuestMeals](../../../tasks/quest-meals.ts) → [control/tasks/food.ts#ensureFood](../../../tasks/food.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -450,7 +545,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Cooked chicken × 1** · One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.
 
-Resolver — reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood
+Resolver — reuse [control/tasks/quest-meals.ts#ensureQuestMeals](../../../tasks/quest-meals.ts) → [control/tasks/food.ts#ensureFood](../../../tasks/food.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -467,7 +562,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Salmon × 1** · One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.
 
-Resolver — reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood
+Resolver — reuse [control/tasks/quest-meals.ts#ensureQuestMeals](../../../tasks/quest-meals.ts) → [control/tasks/food.ts#ensureFood](../../../tasks/food.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -483,7 +578,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Trout × 1** · One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.
 
-Resolver — reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood
+Resolver — reuse [control/tasks/quest-meals.ts#ensureQuestMeals](../../../tasks/quest-meals.ts) → [control/tasks/food.ts#ensureFood](../../../tasks/food.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -498,7 +593,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Shark × 1** · One missing unit in a 7/8 kit. Protect 2149. Follow shared meal order.
 
-Resolver — reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood
+Resolver — reuse [control/tasks/quest-meals.ts#ensureQuestMeals](../../../tasks/quest-meals.ts) → [control/tasks/food.ts#ensureFood](../../../tasks/food.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -512,7 +607,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **2/3 cake × 1** · Count each edible slot once, including partial cake.
 
-Resolver — reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood
+Resolver — reuse [control/tasks/quest-meals.ts#ensureQuestMeals](../../../tasks/quest-meals.ts) → [control/tasks/food.ts#ensureFood](../../../tasks/food.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -526,7 +621,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Slice of cake × 1** · Count each edible slot once, including partial cake.
 
-Resolver — reuse control/tasks/quest-meals.ts#ensureQuestMeals → control/tasks/food.ts#ensureFood
+Resolver — reuse [control/tasks/quest-meals.ts#ensureQuestMeals](../../../tasks/quest-meals.ts) → [control/tasks/food.ts#ensureFood](../../../tasks/food.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -542,7 +637,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Raw beef × 1** · One per cook. Cooking 1. Recheck on burn.
 
-Resolver — extend control/tasks/food-cooking.ts
+Resolver — extend [control/tasks/food-cooking.ts](../../../tasks/food-cooking.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -559,7 +654,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Raw chicken × 1** · One per cook. Cooking 1. Recheck on burn.
 
-Resolver — extend control/tasks/food-cooking.ts
+Resolver — extend [control/tasks/food-cooking.ts](../../../tasks/food-cooking.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -577,7 +672,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Raw rat meat × 1** · One per cook. Cooking 1. Recheck on burn.
 
-Resolver — extend control/tasks/food-cooking.ts
+Resolver — extend [control/tasks/food-cooking.ts](../../../tasks/food-cooking.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -592,7 +687,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Raw bear meat × 1** · One per cook. Cooking 1. Recheck on burn.
 
-Resolver — extend control/tasks/food-cooking.ts
+Resolver — extend [control/tasks/food-cooking.ts](../../../tasks/food-cooking.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -608,7 +703,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Raw salmon × 1** · One per cook at Cooking 25. Switch recipes if ineligible.
 
-Resolver — extend control/tasks/food-cooking.ts
+Resolver — extend [control/tasks/food-cooking.ts](../../../tasks/food-cooking.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -631,7 +726,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Raw trout × 1** · One per cook at Cooking 15. Switch recipes if ineligible.
 
-Resolver — extend control/tasks/food-cooking.ts
+Resolver — extend [control/tasks/food-cooking.ts](../../../tasks/food-cooking.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -651,7 +746,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Raw tuna × 1** · One per cook at Cooking 30. Switch recipes if ineligible.
 
-Resolver — extend control/tasks/food-cooking.ts
+Resolver — extend [control/tasks/food-cooking.ts](../../../tasks/food-cooking.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -674,7 +769,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Raw swordfish × 1** · One per cook at Cooking 45. Switch recipes if ineligible.
 
-Resolver — extend control/tasks/food-cooking.ts
+Resolver — extend [control/tasks/food-cooking.ts](../../../tasks/food-cooking.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -694,7 +789,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Raw lobster × 1** · One per cook at Cooking 40. Switch recipes if ineligible.
 
-Resolver — extend control/tasks/food-cooking.ts
+Resolver — extend [control/tasks/food-cooking.ts](../../../tasks/food-cooking.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -717,7 +812,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Raw shark × 1** · One per cook at Cooking 80. Switch recipes if ineligible.
 
-Resolver — extend control/tasks/food-cooking.ts
+Resolver — extend [control/tasks/food-cooking.ts](../../../tasks/food-cooking.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -737,7 +832,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Fly fishing rod × 1** · One reusable tool for the meal branch.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -755,7 +850,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Feather × 1** · Ordinary 314 per catch. Never substitute firebird 1583.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -776,7 +871,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Harpoon × 1** · One reusable tool for the meal branch.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -795,7 +890,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Lobster pot × 1** · One reusable tool for the meal branch.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -814,7 +909,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Uncooked cake × 1** · Cooking 40. Range, one extra slot for returned tin.
 
-Resolver — reuse/extend control/tasks/food-cake.ts
+Resolver — reuse/extend [control/tasks/food-cake.ts](../../../tasks/food-cake.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -828,7 +923,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Cake tin × 1** · Reuse after baking, including burn.
 
-Resolver — reuse/extend control/tasks/food-cake.ts
+Resolver — reuse/extend [control/tasks/food-cake.ts](../../../tasks/food-cake.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -844,7 +939,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Chef’s hat × 1** · Worn for guild tin route only.
 
-Resolver — reuse/extend control/tasks/food-cake.ts
+Resolver — reuse/extend [control/tasks/food-cake.ts](../../../tasks/food-cake.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -862,7 +957,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Egg × 1** · One per mix.
 
-Resolver — reuse/extend control/tasks/food-cake.ts
+Resolver — reuse/extend [control/tasks/food-cake.ts](../../../tasks/food-cake.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -885,7 +980,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Bucket of milk × 1** · One per mix.
 
-Resolver — reuse/extend control/tasks/food-cake.ts
+Resolver — reuse/extend [control/tasks/food-cake.ts](../../../tasks/food-cake.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -902,7 +997,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Pot of flour × 1** · One per mix. Reuse control/tasks/quests/flour.ts.
 
-Resolver — reuse/extend control/tasks/food-cake.ts
+Resolver — reuse/extend [control/tasks/food-cake.ts](../../../tasks/food-cake.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -926,7 +1021,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Grain × 1** · One per hopper load.
 
-Resolver — reuse/extend control/tasks/food-cake.ts
+Resolver — reuse/extend [control/tasks/food-cake.ts](../../../tasks/food-cake.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -940,7 +1035,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Bucket × 1** · Use one spare empty container. Return to recipe.
 
-Resolver — reuse/extend control/tasks/merlin-tools.ts
+Resolver — reuse/extend [control/tasks/merlin-tools.ts](../../../tasks/merlin-tools.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -1003,7 +1098,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Pot × 1** · Use one spare empty container. Return to recipe.
 
-Resolver — reuse/extend control/tasks/food-cake.ts
+Resolver — reuse/extend [control/tasks/food-cake.ts](../../../tasks/food-cake.ts)
 
 Verify — Recount after use or loss. Verify eight mixed meals, then the ice route.
 
@@ -1046,7 +1141,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 **Coins × 12** · Conditional minimum. Recompute total at live prices, protect fare.
 
-Resolver — control/tasks/coin-supply.ts#ensureCoins
+Resolver — [control/tasks/coin-supply.ts#ensureCoins](../../../tasks/coin-supply.ts)
 
 Verify — Fund Bob reserve, verify the pick and approach.
 
@@ -1069,39 +1164,161 @@ Verify — Fund Bob reserve, verify the pick and approach.
 | 15 | ground-varrock-west | Varrock 3228,3504 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-west | Pending |
 | 16 | ground-varrock-east | Varrock 3232,3500 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-east | Pending |
 
+## ice-kit 1583
+
+**Fire feather × 1** · Pre-owned items only. The ice-kit cohort separately probes acquisition and replacement.
+
+Resolver — [control/tasks/quests/heroes-quest/ice-kit.ts#prepareHeroesIceKit](../../../tasks/quests/heroes-quest/ice-kit.ts)
+
+Verify — Confirm J1, 55 points and route to eel-kit
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | pack | One Fire feather in pack. Verify it at the J1 handoff. | Leave earlier sources empty. Preserve the other quest supplies. | feather-carried | Pending |
+| 2 | bank | One Fire feather in bank. Verify it at the J1 handoff. | Leave earlier sources empty. Preserve the other quest supplies. | feather-banked | Pending |
+
 ## ice-gloves 1580
 
 [Clean replay](stage-reports/ice-gloves.md) confirmed one credited drop and the west return. Both contested and replacement fixtures below remain pending.
 
-**Ice gloves × 1** · Retain through pickup.
+**Ice gloves × 1** · No gloves or feather in inventory, equipment or bank. Pair each pickup to its own credited Queen.
 
-Resolver — New control/tasks/quests/heroes-quest.ts
+Resolver — [control/tasks/quests/heroes-quest-gloves.ts#continueHeroesIceGloves](../../../tasks/quests/heroes-quest-gloves.ts)
 
-Verify — Check 1580 and reverse crossing.
+Verify — Retain one pair through all five return ladders, west crossing, journal read and reload at J1.
 
 | Rank | Source | Requires | Force | I02 case | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | queen | 795 kill credit and free slot | No pair, contested Queen then respawn | i1580-queen | Pending |
-| 2 | queen-again | Rebuild and repeat 795 | Lose gloves before boarding, bank empty | i1580-queen-again | Pending |
+| 1 | queen | Defeat 795 with a free slot and no gloves available. | A second client defeats the first Queen and claims its private drop. Wait for the Queen to respawn and win the next pair. | i1580-queen | Pending |
+| 2 | queen-again | Collect the first pair from 795 and start the return route. | Drop that pair at the first return ladder. No stored pair. Defeat 795 again and take the new drop. | i1580-queen-again | Pending |
+
+## ice-lair--ice-gloves 1580
+
+**Ice gloves × 1** · No gloves or feather in inventory, equipment or bank. Pair each pickup to its own credited Queen.
+
+Resolver — [control/tasks/quests/heroes-quest-gloves.ts#continueHeroesIceGloves](../../../tasks/quests/heroes-quest-gloves.ts)
+
+Verify — Retain one pair through all five return ladders, west crossing, journal read and reload at J1.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | queen | Defeat 795 with a free slot and no gloves available. | A second client defeats the first Queen and claims its private drop. Wait for the Queen to respawn and win the next pair. | i1580-queen | Pending |
+| 2 | queen-again | Collect the first pair from 795 and start the return route. | Drop that pair at the first return ladder. No stored pair. Defeat 795 again and take the new drop. | i1580-queen-again | Pending |
+
+## entrana 1580
+
+**Ice gloves × 1** · One pair required. Recover a lost pair through the Ice Queen when the bank has none.
+
+Resolver — [control/tasks/quests/heroes-quest/entrana-kit.ts#prepareEntranaKit](../../../tasks/quests/heroes-quest/entrana-kit.ts)
+
+Verify — Wear 1580 in slot 9 ashore on Entrana with one free slot for 1583 and reload at J1.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | worn | Wear one pair in slot 9. | No spare gloves in the pack or bank. | i1580-worn | Pending |
+| 2 | pack | Carry one pair. | Empty hands and no banked pair. Equip the carried gloves. | i1580-pack | Pending |
+| 3 | bank | Store one pair in the bank. | No worn or carried pair. Withdraw and equip one. | i1580-bank | Pending |
+| 4 | queen-again | Lose the equipped pair during the monk conversation and respawn at J1. | No banked gloves or combat kit. Rebuild, defeat the Queen and verify a fresh pair. | entrana-death-total-empty | Pending |
+
+## ice-gloves--entrana 1580
+
+**Ice gloves × 1** · One pair required. Recover a lost pair through the Ice Queen when the bank has none.
+
+Resolver — [control/tasks/quests/heroes-quest-gloves.ts#continueHeroesIceGloves](../../../tasks/quests/heroes-quest-gloves.ts)
+
+Verify — Wear 1580 in slot 9 ashore on Entrana with one free slot for 1583 and reload at J1.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | queen | Enter the Queen cavern with a pickaxe, eight meals and no gloves or feather. | No banked pair. Carry the credited Queen drop across the slide and through the monk search. | i1580-queen | Pending |
+
+## ice-kit--entrana 1580
+
+**Ice gloves × 1** · One pair required. Recover a lost pair through the Ice Queen when the bank has none.
+
+Resolver — [control/tasks/quests/heroes-quest/ice-kit.ts#prepareHeroesIceKit](../../../tasks/quests/heroes-quest/ice-kit.ts)
+
+Verify — Wear 1580 in slot 9 ashore on Entrana with one free slot for 1583 and reload at J1.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | worn | Wear one pair in slot 9. | No spare gloves in the pack or bank. | i1580-worn | Pending |
+| 2 | pack | Carry one pair. | Empty hands and no banked pair. Equip the carried gloves. | i1580-pack | Pending |
+| 3 | bank | Store one pair in the bank. | No worn or carried pair. Withdraw and equip one. | i1580-bank | Pending |
 
 ## fire-feather 1583
 
-**Fire feather × 1** · Quest active. No telegrab. Reserve for Achietties.
+**Fire feather × 1** · J1 only. Reserve the feather for Achietties. Require 1580 worn for every pickup.
 
-Resolver — New control/tasks/quests/heroes-quest.ts
+Resolver — [control/tasks/quests/heroes-quest/fire-feather.ts#continueHeroesFireFeather](../../../tasks/quests/heroes-quest/fire-feather.ts)
 
-Verify — Verify 1583 ×1 and possession line.
+Verify — Confirm one feather, the journal possession line and J1 after reload.
 
 | Rank | Source | Requires | Force | I02 case | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | fire-bird | 139 credit, 1580 worn | Empty bank, bird absent then respawns | i1583-fire-bird | Pending |
-| 2 | replace-feather | Repeat bird with gloves | Lose feather, force expiry of first replacement drop | i1583-replace-feather | Pending |
+| 1 | fire-bird | Wear 1580, obtain credit for NPC 139 and collect one fire feather. | No stored feather. Wait for the missing fire bird to respawn. | i1583-fire-bird | Pending |
+| 2 | replace-feather | Collect one credited drop with gloves equipped. | Lose that feather and let the first replacement drop expire. Verify the next pickup. | i1583-replace-feather | Pending |
+
+## sarim-return 1583
+
+**Fire feather × 1** · J1 only. Reserve the feather for Achietties. Require 1580 worn for every pickup.
+
+Resolver — [control/tasks/quests/heroes-quest/sarim-return.ts#continueHeroesSarimReturn](../../../tasks/quests/heroes-quest/sarim-return.ts)
+
+Verify — Retain 1583 at Port Sarim and verify J1 after reload.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Carry one fire feather on Entrana. | No spare in the bank. Keep the original feather through both crossings. | i1583-held | Pending |
+| 2 | bank | One banked fire feather after a death at the return monk. | Lose the carried feather. Withdraw one replacement and reach Port Sarim on the mainland. | return-death-partial-bank | Pending |
+| 3 | fire-bird | Wear 1580 on Entrana with a free slot after losing the feather. | Lose the feather before talking to monk 658. No banked spare. Fight the bird again. | i1583-return-loss | Pending |
+
+## entrana--fire-feather 1583
+
+**Fire feather × 1** · J1 only. Reserve the feather for Achietties. Require 1580 worn for every pickup.
+
+Resolver — [control/tasks/quests/heroes-quest/fire-feather.ts#continueHeroesFireFeather](../../../tasks/quests/heroes-quest/fire-feather.ts)
+
+Verify — Confirm one feather, the journal possession line and J1 after reload.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | fire-bird | Wear 1580, obtain credit for NPC 139 and collect one fire feather. | No stored feather. Wait for the missing fire bird to respawn. | i1583-fire-bird | Pending |
+| 2 | replace-feather | Collect one credited drop with gloves equipped. | Lose that feather and let the first replacement drop expire. Verify the next pickup. | i1583-replace-feather | Pending |
+
+## fire-feather--sarim-return 1583
+
+**Fire feather × 1** · J1 only. Reserve the feather for Achietties. Require 1580 worn for every pickup.
+
+Resolver — [control/tasks/quests/heroes-quest/fire-feather.ts#continueHeroesFireFeather](../../../tasks/quests/heroes-quest/fire-feather.ts)
+
+Verify — Retain 1583 at Port Sarim and verify J1 after reload.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | fire-bird | Wear 1580, obtain credit for NPC 139 and collect one fire feather. | No stored feather. Wait for the missing fire bird to respawn. | i1583-fire-bird | Pending |
+| 2 | replace-feather | Collect one credited drop with gloves equipped. | Lose that feather and let the first replacement drop expire. Verify the next pickup. | i1583-replace-feather | Pending |
 
 ## eel-kit 1581
 
 **Blamish snail slime × 1** · Members, active quest, free slot. Gerrant checks inventory, bank and worn for 1581, 1582, 1585.
 
-Resolver — new control/tasks/quests/heroes-quest.ts
+Resolver — new [control/tasks/quests/heroes-quest.ts](../../../tasks/quests/heroes-quest.ts)
+
+Verify — Confirm 1581, then combine with 97.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Already carried at required count | No bank stock. Start with exact count. | eel-1581-held | Pending |
+| 2 | bank | Banked stock and a free slot | No carried or worn stock. Interrupt withdrawal and reconcile. | eel-1581-bank | Pending |
+| 3 | gerrant | Ask about lava eels, no conflicting clue or existing kit | No earlier source available. Verify transfer and replacement. | eel-1581-gerrant | Pending |
+| 4 | gerrant-reissue | Lose kit, reopen same dialogue after freeing space | No earlier source available. Lose stock and force reissue. | eel-1581-gerrant-reissue | Pending |
+
+## sarim-return--eel-kit 1581
+
+**Blamish snail slime × 1** · Members, active quest, free slot. Gerrant checks inventory, bank and worn for 1581, 1582, 1585.
+
+Resolver — [control/tasks/quests/heroes-quest/eel-kit.ts#prepareHeroesEelKit](../../../tasks/quests/heroes-quest/eel-kit.ts)
 
 Verify — Confirm 1581, then combine with 97.
 
@@ -1116,7 +1333,7 @@ Verify — Confirm 1581, then combine with 97.
 
 **Blamish oil × 1** · Viking drop requires Heroes complete. No pre-completion credit.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Coat 307 and verify 1585 plus 229.
 
@@ -1131,7 +1348,7 @@ Verify — Coat 307 and verify 1585 plus 229.
 
 **Wolfbane × 1** · Optional Canifis citizen route only.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Verify worn 2952 and citizen drop 1582.
 
@@ -1146,7 +1363,7 @@ Verify — Verify worn 2952 and citizen drop 1582.
 
 **Unfinished potion (Harralander) × 1** · Check ID, reject other unfinished potions.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Mix with 1581 to obtain oil.
 
@@ -1160,7 +1377,7 @@ Verify — Mix with 1581 to obtain oil.
 
 **Harralander × 1** · One clean herb per 97.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Add to 227, verify 97.
 
@@ -1175,7 +1392,7 @@ Verify — Add to 227, verify 97.
 
 **Unidentified herb (Harralander) × 1** · Match 205, never identify by name. Preserve space for chest outputs.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Identify to 255.
 
@@ -1245,7 +1462,7 @@ Verify — Identify to 255.
 
 **Goutweed × 1** · Only for Sanfew exchange.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Verify herb roll. Repeat until 205.
 
@@ -1259,7 +1476,7 @@ Verify — Verify herb roll. Repeat until 205.
 
 **Sinister key × 1** · Optional chest route, consumed.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Unlock chest and verify two 205.
 
@@ -1273,7 +1490,7 @@ Verify — Unlock chest and verify two 205.
 
 **Vial of water × 1** · Single vial for 97. Never empty a reserved supply.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Verify 97.
 
@@ -1300,7 +1517,7 @@ Verify — Verify 97.
 
 **Vial × 1** · Needed only to fill 227. Do not create a dependency cycle with oil.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Fill with water. Verify 227.
 
@@ -1334,7 +1551,7 @@ Verify — Fill with water. Verify 227.
 
 **Glassblowing pipe × 1** · Only for crafted vial.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Verify 229 produced, pipe retained.
 
@@ -1349,7 +1566,7 @@ Verify — Verify 229 produced, pipe retained.
 
 **Molten glass × 1** · Only for crafted vial.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Use with 1785 for 229.
 
@@ -1364,7 +1581,7 @@ Verify — Use with 1785 for 229.
 
 **Bucket of sand × 1** · Glass route, keep 1925 after smelting.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Smelt with 1781 for 1775.
 
@@ -1379,7 +1596,7 @@ Verify — Smelt with 1781 for 1775.
 
 **Bucket × 1** · Only for glass route.
 
-Resolver — extend control/tasks/quests/quest-world-supplies.ts#ensureWaterContainer + control/tasks/food-cake.ts
+Resolver — extend [control/tasks/quests/quest-world-supplies.ts#ensureWaterContainer](../../../tasks/quests/quest-world-supplies.ts) + [control/tasks/food-cake.ts](../../../tasks/food-cake.ts)
 
 Verify — Verify sand 1783.
 
@@ -1442,7 +1659,7 @@ Verify — Verify sand 1783.
 
 **Soda ash × 1** · Only for glass route.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Smelt with 1783 for 1775.
 
@@ -1457,7 +1674,7 @@ Verify — Smelt with 1783 for 1775.
 
 **Seaweed × 1** · Do not use edible seaweed.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Cook to 1781.
 
@@ -1530,7 +1747,7 @@ Verify — Cook to 1781.
 
 **Big fishing net × 1** · Optional seaweed catch.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Verify seaweed 401.
 
@@ -1548,7 +1765,7 @@ Verify — Verify seaweed 401.
 
 **Harralander note × 1** · Collected kingdom stock only. Unnote at bank.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Verify 255, then 97.
 
@@ -1562,7 +1779,7 @@ Verify — Verify 255, then 97.
 
 **Air rune × 8** · Optional Salarin branch. Wind Strike needs 1 air and 1 mind per cast. Refill beyond eight successful casts as needed.
 
-Resolver — extend control/tasks/runecrafting-supplies.ts
+Resolver — extend [control/tasks/runecrafting-supplies.ts](../../../tasks/runecrafting-supplies.ts)
 
 Verify — Check 556 + 558 for Wind Strike and verify 993 or a direct ingredient drop from Salarin.
 
@@ -1597,7 +1814,7 @@ Verify — Check 556 + 558 for Wind Strike and verify 993 or a direct ingredient
 
 **Mind rune × 8** · Optional Salarin branch. Wind Strike needs 1 air and 1 mind per cast. Refill beyond eight successful casts as needed.
 
-Resolver — extend control/tasks/runecrafting-supplies.ts
+Resolver — extend [control/tasks/runecrafting-supplies.ts](../../../tasks/runecrafting-supplies.ts)
 
 Verify — Check 556 + 558 for Wind Strike and verify 993 or a direct ingredient drop from Salarin.
 
@@ -1632,7 +1849,7 @@ Verify — Check 556 + 558 for Wind Strike and verify 993 or a direct ingredient
 
 **Rune essence × 1** · Optional Salarin rune crafting. Per batch, ceil(deficit / (1 + floor(Runecraft / (11 air or 14 mind)))).
 
-Resolver — extend control/tasks/runecrafting-supplies.ts
+Resolver — extend [control/tasks/runecrafting-supplies.ts](../../../tasks/runecrafting-supplies.ts)
 
 Verify — Check 556 + 558 for Wind Strike and verify 993 or a direct ingredient drop from Salarin.
 
@@ -1650,7 +1867,7 @@ Verify — Check 556 + 558 for Wind Strike and verify 993 or a direct ingredient
 
 **Air talisman × 1** · Optional Salarin rune crafting. Use on air ruins. Retain for later batches.
 
-Resolver — extend control/tasks/runecrafting-supplies.ts
+Resolver — extend [control/tasks/runecrafting-supplies.ts](../../../tasks/runecrafting-supplies.ts)
 
 Verify — Check 556 + 558 for Wind Strike and verify 993 or a direct ingredient drop from Salarin.
 
@@ -1665,7 +1882,7 @@ Verify — Check 556 + 558 for Wind Strike and verify 993 or a direct ingredient
 
 **Mind talisman × 1** · Optional Salarin rune crafting. Use on mind ruins. Retain for later batches.
 
-Resolver — extend control/tasks/runecrafting-supplies.ts
+Resolver — extend [control/tasks/runecrafting-supplies.ts](../../../tasks/runecrafting-supplies.ts)
 
 Verify — Check 556 + 558 for Wind Strike and verify 993 or a direct ingredient drop from Salarin.
 
@@ -1681,7 +1898,7 @@ Verify — Check 556 + 558 for Wind Strike and verify 993 or a direct ingredient
 
 **Serum 207 (4) × 1** · Mort’ton by-product only. Use existing spare doses. Brewing from a missing vial is a dependency cycle.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Verify one dose consumed and actual reward. Recount vial deficit.
 
@@ -1694,7 +1911,7 @@ Verify — Verify one dose consumed and actual reward. Recount vial deficit.
 
 **Serum 207 (3) × 1** · Mort’ton by-product only. Use existing spare doses. Brewing from a missing vial is a dependency cycle.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Verify one dose consumed and actual reward. Recount vial deficit.
 
@@ -1707,7 +1924,7 @@ Verify — Verify one dose consumed and actual reward. Recount vial deficit.
 
 **Serum 207 (2) × 1** · Mort’ton by-product only. Use existing spare doses. Brewing from a missing vial is a dependency cycle.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Verify one dose consumed and actual reward. Recount vial deficit.
 
@@ -1720,7 +1937,7 @@ Verify — Verify one dose consumed and actual reward. Recount vial deficit.
 
 **Serum 207 (1) × 1** · Mort’ton by-product only. Use existing spare doses. Brewing from a missing vial is a dependency cycle.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Verify one dose consumed and actual reward. Recount vial deficit.
 
@@ -1733,7 +1950,7 @@ Verify — Verify one dose consumed and actual reward. Recount vial deficit.
 
 **Coins × 1** · Conditional minimum. Recompute total at live prices, protect fare.
 
-Resolver — control/tasks/coin-supply.ts#ensureCoins
+Resolver — [control/tasks/coin-supply.ts#ensureCoins](../../../tasks/coin-supply.ts)
 
 Verify — Use the displayed price for optional ingredients and confirm 1582.
 
@@ -1756,11 +1973,23 @@ Verify — Use the displayed price for optional ingredients and confirm 1582.
 | 15 | ground-varrock-west | Varrock 3228,3504 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-west | Pending |
 | 16 | ground-varrock-east | Varrock 3232,3500 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-east | Pending |
 
+## eel-kit--eel-oil 1582
+
+**Blamish oil × 1** · Viking drop requires Heroes complete. No pre-completion credit.
+
+Resolver — [control/tasks/quests/heroes-quest/eel-oil.ts#prepareHeroesEelOil](../../../tasks/quests/heroes-quest/eel-oil.ts)
+
+Verify — Coat 307 and verify 1585 plus 229.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | brew | Herblore 25, 97 + 1581 | No earlier source available. Verify transfer and replacement. | eel-1582-brew | Pending |
+
 ## eel-rod 307
 
 **Fishing rod × 1** · Consumed by coating. A plain rod burns in lava.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Verify oily rod and empty vial.
 
@@ -1780,7 +2009,7 @@ Verify — Verify oily rod and empty vial.
 
 **Fishing bait × 1** · One per successful catch. Recount after each roll.
 
-Resolver — extend control/tasks/supply-requirements.ts
+Resolver — extend [control/tasks/supply-requirements.ts](../../../tasks/supply-requirements.ts)
 
 Verify — Verify 1585 and 313 before fishing.
 
@@ -1813,7 +2042,7 @@ Verify — Verify 1585 and 313 before fishing.
 
 **Oily fishing rod × 1** · Do not substitute 307 or 309.
 
-Resolver — new control/tasks/quests/heroes-quest.ts
+Resolver — new [control/tasks/quests/heroes-quest.ts](../../../tasks/quests/heroes-quest.ts)
 
 Verify — Verify 313 and reach a fishing approach.
 
@@ -1828,7 +2057,7 @@ Verify — Verify 313 and reach a fishing approach.
 
 **Coins × 1** · Conditional minimum. Recompute total at live prices, protect fare.
 
-Resolver — control/tasks/coin-supply.ts#ensureCoins
+Resolver — [control/tasks/coin-supply.ts#ensureCoins](../../../tasks/coin-supply.ts)
 
 Verify — Fund live shortfall and obtain rod or bait.
 
@@ -1851,11 +2080,89 @@ Verify — Fund live shortfall and obtain rod or bait.
 | 15 | ground-varrock-west | Varrock 3228,3504 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-west | Pending |
 | 16 | ground-varrock-east | Varrock 3232,3500 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-east | Pending |
 
+## eel-oil--eel-rod 307
+
+**Fishing rod × 1** · Consumed by coating. A plain rod burns in lava.
+
+Resolver — [control/tasks/quests/heroes-quest/eel-rod.ts#prepareHeroesEelRod](../../../tasks/quests/heroes-quest/eel-rod.ts)
+
+Verify — Verify oily rod and empty vial.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | shop-fishingshop | fishingshop access, 995 for quoted price and a stocked row | No earlier source available. Force one miss, then release. | eel-307-shop-fishingshop | Pending |
+
+## eel-oil--eel-rod 1585
+
+**Oily fishing rod × 1** · Do not substitute 307 or 309.
+
+Resolver — [control/tasks/quests/heroes-quest/eel-rod.ts#prepareHeroesEelRod](../../../tasks/quests/heroes-quest/eel-rod.ts)
+
+Verify — Verify 313 and reach a fishing approach.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | coat | 307 + 1582, verify both consumed and 229 returned | No earlier source available. Verify transfer and replacement. | eel-1585-coat | Pending |
+
+## eel-kit--eel-rod 307
+
+**Fishing rod × 1** · Consumed by coating. A plain rod burns in lava.
+
+Resolver — [control/tasks/quests/heroes-quest/eel-rod.ts#prepareHeroesEelRod](../../../tasks/quests/heroes-quest/eel-rod.ts)
+
+Verify — Verify oily rod and empty vial.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | shop-fishingshop | fishingshop access, 995 for quoted price and a stocked row | No earlier source available. Force one miss, then release. | eel-307-shop-fishingshop | Pending |
+
+## eel-kit--eel-rod 1585
+
+**Oily fishing rod × 1** · Do not substitute 307 or 309.
+
+Resolver — [control/tasks/quests/heroes-quest/eel-rod.ts#prepareHeroesEelRod](../../../tasks/quests/heroes-quest/eel-rod.ts)
+
+Verify — Verify 313 and reach a fishing approach.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | coat | 307 + 1582, verify both consumed and 229 returned | No earlier source available. Verify transfer and replacement. | eel-1585-coat | Pending |
+
 ## eel-entry 1540
 
 **Dragonfire shield × 1** · Proposed dragon approach protection only.
 
-Resolver — promote control/tasks/quests/dragon-slayer.ts#getShield to shared supplies
+Resolver — [control/tasks/quests/heroes-quest/eel-shield.ts#ensureHeroesEelShield](../../../tasks/quests/heroes-quest/eel-shield.ts)
+
+Verify — Verify shield worn across dragon approach.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Already carried at required count | No bank stock. Start with exact count. | eel-1540-held | Pending |
+| 2 | worn | Already equipped | No earlier source available. Verify transfer and replacement. | eel-1540-worn | Pending |
+| 3 | bank | Banked stock and a free slot | No carried or worn stock. Interrupt withdrawal and reconcile. | eel-1540-bank | Pending |
+| 4 | duke-reissue | Dragon Slayer complete. Ask Duke Horacio with free space and no held or worn copy. | No earlier source available. Lose stock and force reissue. | eel-1540-duke-reissue | Pending |
+
+## eel-kit--eel-entry 1540
+
+**Dragonfire shield × 1** · Proposed dragon approach protection only.
+
+Resolver — [control/tasks/quests/heroes-quest/eel-shield.ts#ensureHeroesEelShield](../../../tasks/quests/heroes-quest/eel-shield.ts)
+
+Verify — Verify shield worn across dragon approach.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Already carried at required count | No bank stock. Start with exact count. | eel-1540-held | Pending |
+| 2 | worn | Already equipped | No earlier source available. Verify transfer and replacement. | eel-1540-worn | Pending |
+| 3 | bank | Banked stock and a free slot | No carried or worn stock. Interrupt withdrawal and reconcile. | eel-1540-bank | Pending |
+| 4 | duke-reissue | Dragon Slayer complete. Ask Duke Horacio with free space and no held or worn copy. | No earlier source available. Lose stock and force reissue. | eel-1540-duke-reissue | Pending |
+
+## eel-rod--eel-entry 1540
+
+**Dragonfire shield × 1** · Proposed dragon approach protection only.
+
+Resolver — [control/tasks/quests/heroes-quest/eel-shield.ts#ensureHeroesEelShield](../../../tasks/quests/heroes-quest/eel-shield.ts)
 
 Verify — Verify shield worn across dragon approach.
 
@@ -1870,7 +2177,22 @@ Verify — Verify shield worn across dragon approach.
 
 **Jail key × 1** · Only when entering the cell. Retain key.
 
-Resolver — new control/tasks/quests/heroes-quest.ts
+Resolver — [control/tasks/quests/heroes-quest/eel-jail.ts#continueHeroesEelJail](../../../tasks/quests/heroes-quest/eel-jail.ts)
+
+Verify — Verify 2631 crossing.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Already carried at required count | No bank stock. Start with exact count. | eel-1591-held | Pending |
+| 2 | bank | Banked stock and a free slot | No carried or worn stock. Interrupt withdrawal and reconcile. | eel-1591-bank | [Replay passed](evidence/eel-jail-in1.json) · zero fresh |
+| 3 | jailer | Claim Jailer 201 drop before it expires | No earlier source available. Verify transfer and replacement. | eel-1591-jailer | Pending |
+| 4 | jailer-reissue | Miss first pile or lose key. Wait for respawn and recover another. | No earlier source available. Lose stock and force reissue. | eel-1591-jailer-reissue | Pending |
+
+## eel-entry--eel-jail 1591
+
+**Jail key × 1** · Only when entering the cell. Retain key.
+
+Resolver — [control/tasks/quests/heroes-quest/eel-jail.ts#continueHeroesEelJail](../../../tasks/quests/heroes-quest/eel-jail.ts)
 
 Verify — Verify 2631 crossing.
 
@@ -1885,7 +2207,7 @@ Verify — Verify 2631 crossing.
 
 **Dusty key × 1** · Legends’ shop requires prior Heroes completion. Ground spawn is a recovery candidate only from a reachable side.
 
-Resolver — new control/tasks/quests/heroes-quest.ts
+Resolver — [control/tasks/quests/heroes-quest/eel-route.ts#continueHeroesEelRoute](../../../tasks/quests/heroes-quest/eel-route.ts)
 
 Verify — Verify door 2623 crossing, key retained.
 
@@ -1895,13 +2217,63 @@ Verify — Verify door 2623 crossing, key retained.
 | 2 | bank | Banked stock and a free slot | No carried or worn stock. Interrupt withdrawal and reconcile. | eel-1590-bank | Pending |
 | 3 | velrak | 1591 access, no carried 1590, ask about exploring and accept | No earlier source available. Verify transfer and replacement. | eel-1590-velrak | Pending |
 | 4 | velrak-reissue | Return after loss with space and no carried key | No earlier source available. Lose stock and force reissue. | eel-1590-velrak-reissue | Pending |
-| 5 | spawn-m45-152-0-20-38 | Only if already able to reach 2900,9766 p0. Verify ground stock and later re-entry. Recovery only from dragon side. Recovery only from dragon side. | No earlier source available. Force one miss, then release. | eel-1590-spawn-m45-152-0-20-38 | Pending |
+| 5 | spawn-m45-152-0-20-38 | Recover 1590 on the dragon side at (2900,9766,0) before leaving for bait and re-entering. | No earlier source available. Force one miss, then release. | eel-1590-spawn-m45-152-0-20-38 | [Replay passed](evidence/eel-key-dust1.json) · zero fresh |
+
+## eel-jail--eel-key 1590
+
+**Dusty key × 1** · Legends’ shop requires prior Heroes completion. Ground spawn is a recovery candidate only from a reachable side.
+
+Resolver — [control/tasks/quests/heroes-quest/eel-key.ts#continueHeroesEelKey](../../../tasks/quests/heroes-quest/eel-key.ts)
+
+Verify — Verify door 2623 crossing, key retained.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | velrak | 1591 access, no carried 1590, ask about exploring and accept | No earlier source available. Verify transfer and replacement. | eel-1590-velrak | Pending |
+| 2 | velrak-reissue | Return after loss with space and no carried key | No earlier source available. Lose stock and force reissue. | eel-1590-velrak-reissue | Pending |
+
+## eel-gate 1590
+
+**Dusty key × 1** · Carry the dusty key at the east gate. Bank and Velrak acquisition run through the incoming pairs.
+
+Resolver — [control/tasks/quests/heroes-quest/eel-gate.ts#continueHeroesEelGate](../../../tasks/quests/heroes-quest/eel-gate.ts)
+
+Verify — Verify door 2623 crossing, key retained.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Already carried at required count | No bank stock. Start with exact count. | eel-1590-held | Pending |
+
+## eel-entry--eel-gate 1590
+
+**Dusty key × 1** · Legends’ shop requires prior Heroes completion. Ground spawn is a recovery candidate only from a reachable side.
+
+Resolver — [control/tasks/quests/heroes-quest/eel-entry.ts#continueHeroesEelEntry](../../../tasks/quests/heroes-quest/eel-entry.ts)
+
+Verify — Verify door 2623 crossing, key retained.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Already carried at required count | No bank stock. Start with exact count. | eel-1590-held | Pending |
+| 2 | bank | Banked stock and a free slot | No carried or worn stock. Interrupt withdrawal and reconcile. | eel-1590-bank | Pending |
+
+## eel-key--eel-gate 1590
+
+**Dusty key × 1** · Legends’ shop requires prior Heroes completion. Ground spawn is a recovery candidate only from a reachable side.
+
+Resolver — [control/tasks/quests/heroes-quest/eel-key.ts#continueHeroesEelKey](../../../tasks/quests/heroes-quest/eel-key.ts)
+
+Verify — Verify door 2623 crossing, key retained.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | velrak | 1591 access, no carried 1590, ask about exploring and accept | No earlier source available. Verify transfer and replacement. | eel-1590-velrak | Pending |
 
 ## eel-fish 2148
 
 **Raw lava eel × 1** · Fishing 53, 1585, 313. Need room unless final bait. Verify reachability separately for both static sites.
 
-Resolver — new control/tasks/quests/heroes-quest.ts
+Resolver — [control/tasks/quests/heroes-quest/eel-fish.ts#continueHeroesEelFish](../../../tasks/quests/heroes-quest/eel-fish.ts)
 
 Verify — Cook to 2149.
 
@@ -1918,7 +2290,7 @@ Verify — Cook to 2149.
 
 **Knife × 1** · Optional loc 2630 route only if web 733 blocks access. Check existing slash option first.
 
-Resolver — promote control/tasks/quests/artisan-training.ts#ensureKnife to shared supplies
+Resolver — [control/tasks/quests/heroes-quest/eel-maze.ts#catchHeroesMazeEel](../../../tasks/quests/heroes-quest/eel-maze.ts)
 
 Verify — Verify web crossed and bait fishing available.
 
@@ -1950,11 +2322,23 @@ Verify — Verify web crossed and bait fishing available.
 | 24 | drop-mugger | mugger loot, eligible encounter and pickup | No earlier source available. Force one miss, then release. | eel-946-drop-mugger | Pending |
 | 25 | drop-macro-event-dryad | macro_event_dryad loot, eligible encounter and pickup | No earlier source available. Force one miss, then release. | eel-946-drop-macro-event-dryad | Pending |
 
+## eel-gate--eel-fish 2148
+
+**Raw lava eel × 1** · Fishing 53, 1585, 313. Need room unless final bait. Verify reachability separately for both static sites.
+
+Resolver — [control/tasks/quests/heroes-quest/eel-fish.ts#continueHeroesEelFish](../../../tasks/quests/heroes-quest/eel-fish.ts)
+
+Verify — Cook to 2149.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | taverley | NPC 800, follow fishing movement enum | No earlier source available. Verify transfer and replacement. | eel-2148-taverley | Pending |
+
 ## eel-cook 2149
 
 **Lava eel × 1** · Cooking 53. Both cooked and burnt outputs map to 2149. Protect from eating.
 
-Resolver — new control/tasks/quests/heroes-quest.ts
+Resolver — [control/tasks/quests/heroes-quest/eel-cook.ts#continueHeroesEelCook](../../../tasks/quests/heroes-quest/eel-cook.ts)
 
 Verify — Verify journal and reserve one for Achietties.
 
@@ -1966,11 +2350,35 @@ Verify — Verify journal and reserve one for Achietties.
 | 4 | fire | 2148 on active fire | No earlier source available. Verify transfer and replacement. | eel-2149-fire | Pending |
 | 5 | recook | After loss recheck 2148, recatch only if necessary | No earlier source available. Verify transfer and replacement. | eel-2149-recook | Pending |
 
+## eel-fish--eel-cook 2149
+
+**Lava eel × 1** · Cooking 53. Both cooked and burnt outputs map to 2149. Protect from eating.
+
+Resolver — [control/tasks/quests/heroes-quest/eel-cook.ts#continueHeroesEelCook](../../../tasks/quests/heroes-quest/eel-cook.ts)
+
+Verify — Verify journal and reserve one for Achietties.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | range | 2148 on range | No earlier source available. Verify transfer and replacement. | eel-2149-range | Pending |
+
+## eel-kit--eel-cook 2149
+
+**Lava eel × 1** · Cooking 53. Both cooked and burnt outputs map to 2149. Protect from eating.
+
+Resolver — [control/tasks/quests/heroes-quest/eel-cook.ts#continueHeroesEelCook](../../../tasks/quests/heroes-quest/eel-cook.ts)
+
+Verify — Verify journal and reserve one for Achietties.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | range | 2148 on range | No earlier source available. Verify transfer and replacement. | eel-2149-range | Pending |
+
 ## phoenix 556
 
 **Air rune × 55** · Wind Strike uses one per cast. Verify both stacks, including after loss.
 
-Resolver — extend control/tasks/runecrafting-supplies.ts
+Resolver — extend [control/tasks/runecrafting-supplies.ts](../../../tasks/runecrafting-supplies.ts)
 
 Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and public 1588.
 
@@ -2005,7 +2413,7 @@ Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and
 
 **Mind rune × 55** · Wind Strike uses one per cast. Verify both stacks, including after loss.
 
-Resolver — extend control/tasks/runecrafting-supplies.ts
+Resolver — extend [control/tasks/runecrafting-supplies.ts](../../../tasks/runecrafting-supplies.ts)
 
 Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and public 1588.
 
@@ -2040,7 +2448,7 @@ Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and
 
 **Rune essence × 1** · Per batch, ceil(deficit / (1 + floor(Runecraft / (11 air or 14 mind)))).
 
-Resolver — extend control/tasks/runecrafting-supplies.ts
+Resolver — extend [control/tasks/runecrafting-supplies.ts](../../../tasks/runecrafting-supplies.ts)
 
 Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and public 1588.
 
@@ -2058,7 +2466,7 @@ Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and
 
 **Air talisman × 1** · Use on air ruins. Retain for later batches.
 
-Resolver — extend control/tasks/runecrafting-supplies.ts
+Resolver — extend [control/tasks/runecrafting-supplies.ts](../../../tasks/runecrafting-supplies.ts)
 
 Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and public 1588.
 
@@ -2073,7 +2481,7 @@ Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and
 
 **Mind talisman × 1** · Use on mind ruins. Retain for later batches.
 
-Resolver — extend control/tasks/runecrafting-supplies.ts
+Resolver — extend [control/tasks/runecrafting-supplies.ts](../../../tasks/runecrafting-supplies.ts)
 
 Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and public 1588.
 
@@ -2089,7 +2497,7 @@ Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and
 
 **Coins × 1** · Conditional minimum. Recompute total at live prices, protect fare.
 
-Resolver — control/tasks/coin-supply.ts#ensureCoins
+Resolver — [control/tasks/coin-supply.ts#ensureCoins](../../../tasks/coin-supply.ts)
 
 Verify — Buy missing runes and verify both stacks.
 
@@ -2116,7 +2524,7 @@ Verify — Buy missing runes and verify both stacks.
 
 **Coins × 60** · Each crossing 30. Island requires local targets.
 
-Resolver — control/tasks/coin-supply.ts#ensureCoins
+Resolver — [control/tasks/coin-supply.ts#ensureCoins](../../../tasks/coin-supply.ts)
 
 Verify — Pay once, observe landing and balance.
 
@@ -2143,7 +2551,7 @@ Verify — Pay once, observe landing and balance.
 
 **Miscellaneous key × 1** · Phoenix J4. Not consumed.
 
-Resolver — control/tasks/quests/heroes-quest.ts (planned)
+Resolver — [control/tasks/quests/heroes-quest.ts](../../../tasks/quests/heroes-quest.ts) (planned)
 
 Verify — Cross 2622.
 
@@ -2159,7 +2567,7 @@ Verify — Cross 2622.
 
 **Pete's candlestick × 1** · Phoenix must have J5.
 
-Resolver — control/tasks/quests/heroes-quest.ts (planned)
+Resolver — [control/tasks/quests/heroes-quest.ts](../../../tasks/quests/heroes-quest.ts) (planned)
 
 Verify — Straven J6.
 
@@ -2175,7 +2583,7 @@ Verify — Straven J6.
 
 **Coins × 30** · Each crossing 30. Island requires local targets.
 
-Resolver — control/tasks/coin-supply.ts#ensureCoins
+Resolver — [control/tasks/coin-supply.ts#ensureCoins](../../../tasks/coin-supply.ts)
 
 Verify — Pay once, observe landing and balance.
 
@@ -2200,7 +2608,7 @@ Verify — Pay once, observe landing and balance.
 
 **Thieves' armband × 1** · Exchange J5. Recovery J6.
 
-Resolver — control/tasks/quests/heroes-quest.ts (planned)
+Resolver — [control/tasks/quests/heroes-quest.ts](../../../tasks/quests/heroes-quest.ts) (planned)
 
 Verify — J6 and reward.
 
@@ -2215,7 +2623,7 @@ Verify — J6 and reward.
 
 **Black full helm × 1** · Plain, Defence 10, 995 at live price. Replace until J10.
 
-Resolver — control/tasks/supply-requirements.ts (extend via shared.buyQuestSupply)
+Resolver — [control/tasks/quests/heroes-quest/black-arm-disguise.ts#prepareHeroesDisguise](../../../tasks/quests/heroes-quest/black-arm-disguise.ts)
 
 Verify — Confirm all worn, then J10.
 
@@ -2233,7 +2641,7 @@ Verify — Confirm all worn, then J10.
 
 **Black platebody × 1** · Plain, Defence 10, 995 at live price. Replace until J10.
 
-Resolver — control/tasks/supply-requirements.ts (extend via shared.buyQuestSupply)
+Resolver — [control/tasks/quests/heroes-quest/black-arm-disguise.ts#prepareHeroesDisguise](../../../tasks/quests/heroes-quest/black-arm-disguise.ts)
 
 Verify — Confirm all worn, then J10.
 
@@ -2252,7 +2660,7 @@ Verify — Confirm all worn, then J10.
 
 **Black platelegs × 1** · Plain, Defence 10, 995 at live price. Replace until J10.
 
-Resolver — control/tasks/supply-requirements.ts (extend via shared.buyQuestSupply)
+Resolver — [control/tasks/quests/heroes-quest/black-arm-disguise.ts#prepareHeroesDisguise](../../../tasks/quests/heroes-quest/black-arm-disguise.ts)
 
 Verify — Confirm all worn, then J10.
 
@@ -2271,7 +2679,7 @@ Verify — Confirm all worn, then J10.
 
 **Coins × 1372** · Conditional minimum. Recompute total at live prices, protect fare.
 
-Resolver — control/tasks/coin-supply.ts#ensureCoins
+Resolver — [control/tasks/coin-supply.ts#ensureCoins](../../../tasks/coin-supply.ts)
 
 Verify — Check current prices. Equip all three, preserve fare.
 
@@ -2298,7 +2706,7 @@ Verify — Check current prices. Equip all three, preserve fare.
 
 **Coins × 60** · Each crossing 30. Island requires local targets.
 
-Resolver — control/tasks/coin-supply.ts#ensureCoins
+Resolver — [control/tasks/coin-supply.ts#ensureCoins](../../../tasks/coin-supply.ts)
 
 Verify — Pay once, observe landing and balance.
 
@@ -2325,7 +2733,7 @@ Verify — Pay once, observe landing and balance.
 
 **Id papers × 1** · J8 issue or J9–10 recovery. Consumed J11.
 
-Resolver — control/tasks/quests/heroes-quest.ts (planned)
+Resolver — [control/tasks/quests/heroes-quest/black-arm.ts#continueHeroesBlackArm](../../../tasks/quests/heroes-quest/black-arm.ts)
 
 Verify — Garv J10 then Grip J11.
 
@@ -2340,7 +2748,7 @@ Verify — Garv J10 then Grip J11.
 
 **Miscellaneous key × 1** · Grip checks own total. Trade only after both checks.
 
-Resolver — control/tasks/quests/heroes-quest.ts (planned)
+Resolver — [control/tasks/quests/heroes-quest/black-arm.ts#continueHeroesBlackArm](../../../tasks/quests/heroes-quest/black-arm.ts)
 
 Verify — 1586 reaches Phoenix.
 
@@ -2355,7 +2763,7 @@ Verify — 1586 reaches Phoenix.
 
 **Grips' keyring × 1** · Public drop, untradeable. No telegrab.
 
-Resolver — control/tasks/quests/heroes-quest.ts (planned)
+Resolver — [control/tasks/quests/heroes-quest/black-arm.ts#continueHeroesBlackArm](../../../tasks/quests/heroes-quest/black-arm.ts)
 
 Verify — Unlock and cross 2621.
 
@@ -2370,14 +2778,14 @@ Verify — Unlock and cross 2621.
 
 **Pete's candlestick × 2** · J11 needs chest credit. Held/bank recovery only at J12.
 
-Resolver — control/tasks/quests/heroes-quest.ts (planned)
+Resolver — [control/tasks/quests/heroes-quest/black-arm.ts#continueHeroesBlackArm](../../../tasks/quests/heroes-quest/black-arm.ts)
 
 Verify — J12 then one each.
 
 | Rank | Source | Requires | Force | I02 case | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | held | Exact ID in pack | Mixed lookalikes | chest-1577-held | Pending |
-| 2 | bank | Withdraw observed deficit | None on player | chest-1577-bank | Pending |
+| 2 | bank | Withdraw observed deficit | None on player | chest-1577-bank | [Replay passed](evidence/chest-shilo1.json) · zero fresh |
 | 3 | search | Two slots, zero total | Ring access, chest closed | chest-1577-search | Pending |
 | 4 | repeat | Zero total at J12 | Lost after credit | chest-1577-repeat | Pending |
 
@@ -2385,7 +2793,7 @@ Verify — J12 then one each.
 
 **Coins × 30** · Each crossing 30. Island requires local targets.
 
-Resolver — control/tasks/coin-supply.ts#ensureCoins
+Resolver — [control/tasks/coin-supply.ts#ensureCoins](../../../tasks/coin-supply.ts)
 
 Verify — Pay once, observe landing and balance.
 
@@ -2415,7 +2823,7 @@ Verify — Pay once, observe landing and balance.
 
 **Pete's candlestick × 1** · Black Arm must have J12.
 
-Resolver — control/tasks/quests/heroes-quest.ts (planned)
+Resolver — [control/tasks/quests/heroes-quest/black-arm.ts#continueHeroesBlackArm](../../../tasks/quests/heroes-quest/black-arm.ts)
 
 Verify — Katrine J13.
 
@@ -2432,7 +2840,7 @@ Verify — Katrine J13.
 
 **Thieves' armband × 1** · Exchange J12. Recovery J13.
 
-Resolver — control/tasks/quests/heroes-quest.ts (planned)
+Resolver — [control/tasks/quests/heroes-quest/black-arm.ts#continueHeroesBlackArm](../../../tasks/quests/heroes-quest/black-arm.ts)
 
 Verify — J13 and reward.
 
@@ -2447,7 +2855,7 @@ Verify — J13 and reward.
 
 **Fire feather × 1** · Reserve through turn-in. Never eat 2149.
 
-Resolver — control/tasks/quests/heroes-quest.ts (planned)
+Resolver — [control/tasks/quests/heroes-quest/reward.ts#continueHeroesReward](../../../tasks/quests/heroes-quest/reward.ts)
 
 Verify — J15, −1 each, +1 QP.
 
@@ -2461,7 +2869,7 @@ Verify — J15, −1 each, +1 QP.
 
 **Lava eel × 1** · Reserve through turn-in. Never eat 2149.
 
-Resolver — control/tasks/quests/heroes-quest.ts (planned)
+Resolver — [control/tasks/quests/heroes-quest/reward.ts#continueHeroesReward](../../../tasks/quests/heroes-quest/reward.ts)
 
 Verify — J15, −1 each, +1 QP.
 
@@ -2475,7 +2883,7 @@ Verify — J15, −1 each, +1 QP.
 
 **Thieves’ armband × 1** · Reserve through turn-in. Never eat 2149.
 
-Resolver — control/tasks/quests/heroes-quest.ts (planned)
+Resolver — [control/tasks/quests/heroes-quest/reward.ts#continueHeroesReward](../../../tasks/quests/heroes-quest/reward.ts)
 
 Verify — J15, −1 each, +1 QP.
 
@@ -2488,27 +2896,1013 @@ Verify — J15, −1 each, +1 QP.
 
 ## accept--ice-kit 1580
 
-**Ice gloves × 1** · Already-owned objective or equipment at admission. Missing-item acquisition in ice-kit.
+**Ice gloves × 1** · Pre-owned items only. The ice-kit cohort separately probes acquisition and replacement.
 
-Resolver — control/tasks/quests/heroes-quest/ice-kit.ts#prepareHeroesIceKit
+Resolver — [control/tasks/quests/heroes-quest/ice-kit.ts#prepareHeroesIceKit](../../../tasks/quests/heroes-quest/ice-kit.ts)
 
 Verify — Confirm J1, 55 points and route to entrana
 
 | Rank | Source | Requires | Force | I02 case | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | pack | One carried Ice gloves. Verify after the application. | No matching item in earlier locations. Preserve the other quest items. | gloves-carried | [Probe pass · 271781713771082](evidence/ice-kit-ice-t1/001.json) |
-| 2 | worn | One worn Ice gloves. Verify after the application. | No matching item in earlier locations. Preserve the other quest items. | gloves-worn | [Probe pass · 131832684206333](evidence/ice-kit-ice-t1/001.json) |
-| 3 | bank | One banked Ice gloves. Verify after the application. | No matching item in earlier locations. Preserve the other quest items. | gloves-banked | [Probe pass · 214376610260276](evidence/ice-kit-ice-t4/001.json) |
+| 1 | worn | One Ice gloves in worn. Verify it at the J1 handoff. | Leave earlier sources empty. Preserve the other quest supplies. | gloves-worn | Pending |
+| 2 | pack | One Ice gloves in pack. Verify it at the J1 handoff. | Leave earlier sources empty. Preserve the other quest supplies. | gloves-carried | Pending |
+| 3 | bank | One Ice gloves in bank. Verify it at the J1 handoff. | Leave earlier sources empty. Preserve the other quest supplies. | gloves-banked | Pending |
 
-## accept--ice-kit 1583
+## accept--ice-kit 1265
 
-**Fire feather × 1** · Already-owned objective or equipment at admission. Missing-item acquisition in ice-kit.
+**Bronze pickaxe × 1** · Pre-owned items only. The ice-kit cohort separately probes acquisition and replacement.
 
-Resolver — control/tasks/quests/heroes-quest/ice-kit.ts#prepareHeroesIceKit
+Resolver — [control/tasks/mining-pickaxes.ts#ensureUsablePickaxe](../../../tasks/mining-pickaxes.ts)
 
-Verify — Confirm J1, 55 points and route to eel-kit
+Verify — Confirm J1, 55 points and route to rockslide
 
 | Rank | Source | Requires | Force | I02 case | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | pack | One carried Fire feather. Verify after the application. | No matching item in earlier locations. Preserve the other quest items. | feather-carried | [Probe pass · 180757821862221](evidence/ice-kit-ice-t1/001.json) |
-| 2 | bank | One banked Fire feather. Verify after the application. | No matching item in earlier locations. Preserve the other quest items. | feather-banked | [Probe pass · 264857023025929](evidence/ice-kit-ice-t2/001.json) |
+| 1 | pack | One Bronze pickaxe in pack. Verify it at the J1 handoff. | Leave earlier sources empty. Preserve the other quest supplies. | i1265-pack | Pending |
+| 2 | worn | One Bronze pickaxe in worn. Verify it at the J1 handoff. | Leave earlier sources empty. Preserve the other quest supplies. | i1265-worn | Pending |
+| 3 | bank | One Bronze pickaxe in bank. Verify it at the J1 handoff. | Leave earlier sources empty. Preserve the other quest supplies. | i1265-bank | Pending |
+
+## accept--ice-kit 1267
+
+**Iron pickaxe × 1** · Pre-owned items only. The ice-kit cohort separately probes acquisition and replacement.
+
+Resolver — [control/tasks/mining-pickaxes.ts#ensureUsablePickaxe](../../../tasks/mining-pickaxes.ts)
+
+Verify — Confirm J1, 55 points and route to rockslide
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | pack | One Iron pickaxe in pack. Verify it at the J1 handoff. | Leave earlier sources empty. Preserve the other quest supplies. | i1267-pack | Pending |
+| 2 | worn | One Iron pickaxe in worn. Verify it at the J1 handoff. | Leave earlier sources empty. Preserve the other quest supplies. | i1267-worn | Pending |
+| 3 | bank | One Iron pickaxe in bank. Verify it at the J1 handoff. | Leave earlier sources empty. Preserve the other quest supplies. | i1267-bank | Pending |
+
+## accept--ice-kit 1269
+
+**Steel pickaxe × 1** · Pre-owned items only. The ice-kit cohort separately probes acquisition and replacement.
+
+Resolver — [control/tasks/mining-pickaxes.ts#ensureUsablePickaxe](../../../tasks/mining-pickaxes.ts)
+
+Verify — Confirm J1, 55 points and route to rockslide
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | pack | One Steel pickaxe in pack. Verify it at the J1 handoff. | Leave earlier sources empty. Preserve the other quest supplies. | i1269-pack | Pending |
+| 2 | worn | One Steel pickaxe in worn. Verify it at the J1 handoff. | Leave earlier sources empty. Preserve the other quest supplies. | i1269-worn | Pending |
+| 3 | bank | One Steel pickaxe in bank. Verify it at the J1 handoff. | Leave earlier sources empty. Preserve the other quest supplies. | i1269-bank | Pending |
+
+## accept--ice-kit 1273
+
+**Mithril pickaxe × 1** · Pre-owned items only. The ice-kit cohort separately probes acquisition and replacement.
+
+Resolver — [control/tasks/mining-pickaxes.ts#ensureUsablePickaxe](../../../tasks/mining-pickaxes.ts)
+
+Verify — Confirm J1, 55 points and route to rockslide
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | pack | One Mithril pickaxe in pack. Verify it at the J1 handoff. | Leave earlier sources empty. Preserve the other quest supplies. | i1273-pack | Pending |
+| 2 | worn | One Mithril pickaxe in worn. Verify it at the J1 handoff. | Leave earlier sources empty. Preserve the other quest supplies. | i1273-worn | Pending |
+| 3 | bank | One Mithril pickaxe in bank. Verify it at the J1 handoff. | Leave earlier sources empty. Preserve the other quest supplies. | i1273-bank | Pending |
+
+## accept--ice-kit 1271
+
+**Adamant pickaxe × 1** · Pre-owned items only. The ice-kit cohort separately probes acquisition and replacement.
+
+Resolver — [control/tasks/mining-pickaxes.ts#ensureUsablePickaxe](../../../tasks/mining-pickaxes.ts)
+
+Verify — Confirm J1, 55 points and route to rockslide
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | pack | One Adamant pickaxe in pack. Verify it at the J1 handoff. | Leave earlier sources empty. Preserve the other quest supplies. | i1271-pack | Pending |
+| 2 | worn | One Adamant pickaxe in worn. Verify it at the J1 handoff. | Leave earlier sources empty. Preserve the other quest supplies. | i1271-worn | Pending |
+| 3 | bank | One Adamant pickaxe in bank. Verify it at the J1 handoff. | Leave earlier sources empty. Preserve the other quest supplies. | i1271-bank | Pending |
+
+## accept--ice-kit 1275
+
+**Rune pickaxe × 1** · Pre-owned items only. The ice-kit cohort separately probes acquisition and replacement.
+
+Resolver — [control/tasks/mining-pickaxes.ts#ensureUsablePickaxe](../../../tasks/mining-pickaxes.ts)
+
+Verify — Confirm J1, 55 points and route to rockslide
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | pack | One Rune pickaxe in pack. Verify it at the J1 handoff. | Leave earlier sources empty. Preserve the other quest supplies. | i1275-pack | Pending |
+| 2 | worn | One Rune pickaxe in worn. Verify it at the J1 handoff. | Leave earlier sources empty. Preserve the other quest supplies. | i1275-worn | Pending |
+| 3 | bank | One Rune pickaxe in bank. Verify it at the J1 handoff. | Leave earlier sources empty. Preserve the other quest supplies. | i1275-bank | Pending |
+
+## phoenix--phoenix-outbound 556
+
+**Air rune × 55** · Wind Strike uses one per cast. Verify both stacks, including after loss.
+
+Resolver — [control/tasks/quests/heroes-quest/phoenix-supplies.ts#preparePhoenixRunes](../../../tasks/quests/heroes-quest/phoenix-supplies.ts)
+
+Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and public 1588.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 556-held | Pending |
+| 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 556-bank | Pending |
+| 3 | aubury | Varrock. Verify access, stock, 995 and price. | Disable through bank. | 556-aubury | Pending |
+| 4 | betty | Port Sarim. Verify access, stock, 995 and price. | Disable through aubury. | 556-betty | Pending |
+| 5 | yanille | Magic 66. Verify access, stock, 995 and price. | Disable through betty. | 556-yanille | Pending |
+| 6 | spawn-3150-3247 | Plane 0, (3150, 3247), accessible unclaimed spawn and return. | Disable through yanille. | 556-spawn-3150-3247 | Pending |
+| 7 | spawn-2938-3158 | Plane 0, (2938, 3158), accessible unclaimed spawn and return. | Disable through spawn-3150-3247. | 556-spawn-2938-3158 | Pending |
+| 8 | craft | Runecraft 1, 1438 + 1436 per batch. Count output. | Disable through spawn-2938-3158. | 556-craft | Pending |
+| 9 | drop-wizard | Accessible wizard, safe HP, own drop, spare slot. | Disable through craft. | 556-drop-wizard | Pending |
+| 10 | drop-dark-wizard | Accessible dark wizard, safe HP, own drop, spare slot. | Disable through drop-wizard. | 556-drop-dark-wizard | Pending |
+| 11 | drop-zombie | Accessible zombie, safe HP, own drop, spare slot. | Disable through drop-dark-wizard. | 556-drop-zombie | Pending |
+| 12 | drop-chaos-druid | Accessible chaos druid, safe HP, own drop, spare slot. | Disable through drop-zombie. | 556-drop-chaos-druid | Pending |
+| 13 | drop-chaos-dwarf | Accessible chaos dwarf, safe HP, own drop, spare slot. | Disable through drop-chaos-druid. | 556-drop-chaos-dwarf | Pending |
+| 14 | drop-necromancer | Accessible necromancer, safe HP, own drop, spare slot. | Disable through drop-chaos-dwarf. | 556-drop-necromancer | Pending |
+| 15 | drop-guard | Accessible guard, safe HP, own drop, spare slot. | Disable through drop-necromancer. | 556-drop-guard | Pending |
+| 16 | drop-skeleton | Accessible skeleton, safe HP, own drop, spare slot. | Disable through drop-guard. | 556-drop-skeleton | Pending |
+| 17 | drop-moss-giant | Accessible moss giant, safe HP, own drop, spare slot. | Disable through drop-skeleton. | 556-drop-moss-giant | Pending |
+| 18 | drop-pirate | Accessible pirate, safe HP, own drop, spare slot. | Disable through drop-moss-giant. | 556-drop-pirate | Pending |
+| 19 | drop-yanille-soldier-tower-guard | Accessible yanille soldier tower guard, safe HP, own drop, spare slot. | Disable through drop-pirate. | 556-drop-yanille-soldier-tower-guard | Pending |
+| 20 | drop-chaos-druid-warrior | Accessible chaos druid warrior, safe HP, own drop, spare slot. | Disable through drop-yanille-soldier-tower-guard. | 556-drop-chaos-druid-warrior | Pending |
+| 21 | drop-black-demon | Accessible black demon, safe HP, own drop, spare slot. | Disable through drop-chaos-druid-warrior. | 556-drop-black-demon | Pending |
+| 22 | drop-elemental-air | Accessible elemental air, safe HP, own drop, spare slot. | Disable through drop-black-demon. | 556-drop-elemental-air | Pending |
+| 23 | drop-death-guard | Accessible death guard, safe HP, own drop, spare slot. | Disable through drop-elemental-air. | 556-drop-death-guard | Pending |
+| 24 | drop-death-archer | Accessible death archer, safe HP, own drop, spare slot. | Disable through drop-death-guard. | 556-drop-death-archer | Pending |
+
+## phoenix--phoenix-outbound 558
+
+**Mind rune × 55** · Wind Strike uses one per cast. Verify both stacks, including after loss.
+
+Resolver — [control/tasks/quests/heroes-quest/phoenix-supplies.ts#preparePhoenixRunes](../../../tasks/quests/heroes-quest/phoenix-supplies.ts)
+
+Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and public 1588.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 558-held | Pending |
+| 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 558-bank | Pending |
+| 3 | aubury | Varrock. Verify access, stock, 995 and price. | Disable through bank. | 558-aubury | Pending |
+| 4 | betty | Port Sarim. Verify access, stock, 995 and price. | Disable through aubury. | 558-betty | Pending |
+| 5 | yanille | Magic 66. Verify access, stock, 995 and price. | Disable through betty. | 558-yanille | Pending |
+| 6 | spawn-3206-3208 | Plane 0, (3206, 3208), accessible unclaimed spawn and return. | Disable through yanille. | 558-spawn-3206-3208 | Pending |
+| 7 | spawn-3224-9910 | Plane 0, (3224, 9910), accessible unclaimed spawn and return. | Disable through spawn-3206-3208. | 558-spawn-3224-9910 | Pending |
+| 8 | craft | Runecraft 2, 1448 + 1436 per batch. Count output. | Disable through spawn-3224-9910. | 558-craft | Pending |
+| 9 | drop-wizard | Accessible wizard, safe HP, own drop, spare slot. | Disable through craft. | 558-drop-wizard | Pending |
+| 10 | drop-dark-wizard | Accessible dark wizard, safe HP, own drop, spare slot. | Disable through drop-wizard. | 558-drop-dark-wizard | Pending |
+| 11 | drop-zombie | Accessible zombie, safe HP, own drop, spare slot. | Disable through drop-dark-wizard. | 558-drop-zombie | Pending |
+| 12 | drop-chaos-druid | Accessible chaos druid, safe HP, own drop, spare slot. | Disable through drop-zombie. | 558-drop-chaos-druid | Pending |
+| 13 | drop-chaos-dwarf | Accessible chaos dwarf, safe HP, own drop, spare slot. | Disable through drop-chaos-druid. | 558-drop-chaos-dwarf | Pending |
+| 14 | drop-necromancer | Accessible necromancer, safe HP, own drop, spare slot. | Disable through drop-chaos-dwarf. | 558-drop-necromancer | Pending |
+| 15 | drop-man | Accessible man, safe HP, own drop, spare slot. | Disable through drop-necromancer. | 558-drop-man | Pending |
+| 16 | drop-goblin | Accessible goblin, safe HP, own drop, spare slot. | Disable through drop-man. | 558-drop-goblin | Pending |
+| 17 | drop-barbarian | Accessible barbarian, safe HP, own drop, spare slot. | Disable through drop-goblin. | 558-drop-barbarian | Pending |
+| 18 | drop-farmer | Accessible farmer, safe HP, own drop, spare slot. | Disable through drop-barbarian. | 558-drop-farmer | Pending |
+| 19 | drop-mugger | Accessible mugger, safe HP, own drop, spare slot. | Disable through drop-farmer. | 558-drop-mugger | Pending |
+| 20 | drop-giant | Accessible giant, safe HP, own drop, spare slot. | Disable through drop-mugger. | 558-drop-giant | Pending |
+| 21 | drop-white-knight | Accessible white knight, safe HP, own drop, spare slot. | Disable through drop-giant. | 558-drop-white-knight | Pending |
+| 22 | drop-black-knight | Accessible black knight, safe HP, own drop, spare slot. | Disable through drop-white-knight. | 558-drop-black-knight | Pending |
+| 23 | drop-ice-giant | Accessible ice giant, safe HP, own drop, spare slot. | Disable through drop-black-knight. | 558-drop-ice-giant | Pending |
+| 24 | drop-afflicted | Accessible afflicted, safe HP, own drop, spare slot. | Disable through drop-ice-giant. | 558-drop-afflicted | Pending |
+
+## phoenix--phoenix-outbound 1436
+
+**Rune essence × 1** · Per batch, ceil(deficit / (1 + floor(Runecraft / (11 air or 14 mind)))).
+
+Resolver — extend [control/tasks/runecrafting-supplies.ts](../../../tasks/runecrafting-supplies.ts)
+
+Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and public 1588.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 1436-held | Pending |
+| 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 1436-bank | Pending |
+| 3 | aubury | Rune Mysteries, accessible teleport, ice-kit pickaxe. Mine and confirm exit. | Disable through bank. | 1436-aubury | Pending |
+| 4 | sedridor | Rune Mysteries, accessible teleport, ice-kit pickaxe. Mine and confirm exit. | Disable through aubury. | 1436-sedridor | Pending |
+| 5 | cromperty | Rune Mysteries, accessible teleport, ice-kit pickaxe. Mine and confirm exit. | Disable through sedridor. | 1436-cromperty | Pending |
+| 6 | brimstail | Rune Mysteries, accessible teleport, ice-kit pickaxe. Mine and confirm exit. | Disable through cromperty. | 1436-brimstail | Pending |
+| 7 | distentor | Rune Mysteries, accessible teleport, ice-kit pickaxe, Magic 66. Mine and confirm exit. | Disable through brimstail. | 1436-distentor | Pending |
+
+## phoenix--phoenix-outbound 1438
+
+**Air talisman × 1** · Use on air ruins. Retain for later batches.
+
+Resolver — extend [control/tasks/runecrafting-supplies.ts](../../../tasks/runecrafting-supplies.ts)
+
+Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and public 1588.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 1438-held | Pending |
+| 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 1438-bank | Pending |
+| 3 | drop-goblin | Accessible goblin, safe HP, own drop, spare slot. | Disable through bank. | 1438-drop-goblin | Pending |
+| 4 | duke | Active Rune Mysteries and no talisman anywhere. Reissue only, preserve its quest flag. | Disable through drop-goblin. | 1438-duke | Pending |
+
+## phoenix--phoenix-outbound 1448
+
+**Mind talisman × 1** · Use on mind ruins. Retain for later batches.
+
+Resolver — extend [control/tasks/runecrafting-supplies.ts](../../../tasks/runecrafting-supplies.ts)
+
+Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and public 1588.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 1448-held | Pending |
+| 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 1448-bank | Pending |
+| 3 | drop-wizard | Accessible wizard, safe HP, own drop, spare slot. | Disable through bank. | 1448-drop-wizard | Pending |
+| 4 | drop-imp | Accessible imp, safe HP, own drop, spare slot. | Disable through drop-wizard. | 1448-drop-imp | Pending |
+| 5 | drop-yanille-soldier-tower-guard | Accessible yanille soldier tower guard, safe HP, own drop, spare slot. | Disable through drop-imp. | 1448-drop-yanille-soldier-tower-guard | Pending |
+
+## phoenix--phoenix-outbound 995
+
+**Coins × 60** · Each crossing 30. Island requires local targets.
+
+Resolver — [control/tasks/coin-supply.ts#ensureCoins](../../../tasks/coin-supply.ts)
+
+Verify — Pay once, observe landing and balance.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | inventory | Exact balance before purchase | No banked reserve | i995-inventory | Pending |
+| 2 | bank | Cash in bank | Empty pack | i995-bank | Pending |
+| 3 | citizens | Thieving 1, safe HP, space | Earlier routes disabled, then release NPC | i995-citizens | Pending |
+| 4 | farmer | Thieving 10, safe HP, space | Earlier routes disabled, then release NPC | i995-farmer | Pending |
+| 5 | warrior | Thieving 25, safe HP, space | Earlier routes disabled, then release NPC | i995-warrior | Pending |
+| 6 | rogue | Thieving 32, safe HP, space, local only | Earlier routes disabled, then release NPC | i995-rogue | Pending |
+| 7 | guard | Thieving 40, safe HP, space | Earlier routes disabled, then release NPC | i995-guard | Pending |
+| 8 | fremennik | Thieving 45, safe HP, space, Fremennik Trials | Earlier routes disabled, then release NPC | i995-fremennik | Pending |
+| 9 | knight | Thieving 55, safe HP, space | Earlier routes disabled, then release NPC | i995-knight | Pending |
+| 10 | watchman | Thieving 65, safe HP, space. Local or Watchtower access using Agility 18 or started Watchtower. Verify descent. | Earlier routes disabled, then release NPC | i995-watchman | Pending |
+| 11 | paladin | Thieving 70, safe HP, space | Earlier routes disabled, then release NPC | i995-paladin | Pending |
+| 12 | gnome | Thieving 75, safe HP, space | Earlier routes disabled, then release NPC | i995-gnome | Pending |
+| 13 | hero | Thieving 80, safe HP, space | Earlier routes disabled, then release NPC | i995-hero | Pending |
+| 14 | ground-local | Reachable pile on current landmass | No pocket target, empty bank | i995-ground-local | Pending |
+| 15 | ground-varrock-west | Varrock 3228,3504 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-west | Pending |
+| 16 | ground-varrock-east | Varrock 3232,3500 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-east | Pending |
+
+## phoenix-outbound--alfonse 995
+
+**Coins × 60** · Each crossing 30. Island requires local targets.
+
+Resolver — [control/tasks/coin-supply.ts#ensureCoins](../../../tasks/coin-supply.ts)
+
+Verify — Pay once, observe landing and balance.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | inventory | Exact balance before purchase | No banked reserve | i995-inventory | Pending |
+| 2 | bank | Cash in bank | Empty pack | i995-bank | Pending |
+| 3 | citizens | Thieving 1, safe HP, space | Earlier routes disabled, then release NPC | i995-citizens | Pending |
+| 4 | farmer | Thieving 10, safe HP, space | Earlier routes disabled, then release NPC | i995-farmer | Pending |
+| 5 | warrior | Thieving 25, safe HP, space | Earlier routes disabled, then release NPC | i995-warrior | Pending |
+| 6 | rogue | Thieving 32, safe HP, space, local only | Earlier routes disabled, then release NPC | i995-rogue | Pending |
+| 7 | guard | Thieving 40, safe HP, space | Earlier routes disabled, then release NPC | i995-guard | Pending |
+| 8 | fremennik | Thieving 45, safe HP, space, Fremennik Trials | Earlier routes disabled, then release NPC | i995-fremennik | Pending |
+| 9 | knight | Thieving 55, safe HP, space | Earlier routes disabled, then release NPC | i995-knight | Pending |
+| 10 | watchman | Thieving 65, safe HP, space. Local or Watchtower access using Agility 18 or started Watchtower. Verify descent. | Earlier routes disabled, then release NPC | i995-watchman | Pending |
+| 11 | paladin | Thieving 70, safe HP, space | Earlier routes disabled, then release NPC | i995-paladin | Pending |
+| 12 | gnome | Thieving 75, safe HP, space | Earlier routes disabled, then release NPC | i995-gnome | Pending |
+| 13 | hero | Thieving 80, safe HP, space | Earlier routes disabled, then release NPC | i995-hero | Pending |
+| 14 | ground-local | Reachable pile on current landmass | No pocket target, empty bank | i995-ground-local | Pending |
+| 15 | ground-varrock-west | Varrock 3228,3504 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-west | Pending |
+| 16 | ground-varrock-east | Varrock 3232,3500 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-east | Pending |
+
+## phoenix-return--straven 995
+
+**Coins × 30** · Each crossing 30. Island requires local targets.
+
+Resolver — [control/tasks/coin-supply.ts#ensureCoins](../../../tasks/coin-supply.ts)
+
+Verify — Pay once, observe landing and balance.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | inventory | Exact balance before purchase | No banked reserve | i995-inventory | Pending |
+| 2 | bank | Cash in bank | Empty pack | i995-bank | Pending |
+| 3 | citizens | Thieving 1, safe HP, space | Earlier routes disabled, then release NPC | i995-citizens | Pending |
+| 4 | farmer | Thieving 10, safe HP, space | Earlier routes disabled, then release NPC | i995-farmer | Pending |
+| 5 | warrior | Thieving 25, safe HP, space | Earlier routes disabled, then release NPC | i995-warrior | Pending |
+| 6 | rogue | Thieving 32, safe HP, space, local only | Earlier routes disabled, then release NPC | i995-rogue | Pending |
+| 7 | guard | Thieving 40, safe HP, space | Earlier routes disabled, then release NPC | i995-guard | Pending |
+| 8 | fremennik | Thieving 45, safe HP, space, Fremennik Trials | Earlier routes disabled, then release NPC | i995-fremennik | Pending |
+| 9 | knight | Thieving 55, safe HP, space | Earlier routes disabled, then release NPC | i995-knight | Pending |
+| 10 | watchman | Thieving 65, safe HP, space. Local or Watchtower access using Agility 18 or started Watchtower. Verify descent. | Earlier routes disabled, then release NPC | i995-watchman | Pending |
+| 11 | paladin | Thieving 70, safe HP, space | Earlier routes disabled, then release NPC | i995-paladin | Pending |
+| 12 | gnome | Thieving 75, safe HP, space | Earlier routes disabled, then release NPC | i995-gnome | Pending |
+| 13 | hero | Thieving 80, safe HP, space | Earlier routes disabled, then release NPC | i995-hero | Pending |
+| 14 | ground-local | Reachable pile on current landmass | No pocket target, empty bank | i995-ground-local | Pending |
+
+## phoenix-return--straven 1579
+
+**Thieves' armband × 1** · Exchange J5. Recovery J6.
+
+Resolver — [control/tasks/quests/heroes-quest/phoenix.ts#continueHeroesPhoenix](../../../tasks/quests/heroes-quest/phoenix.ts)
+
+Verify — J6 and reward.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | exchange | Straven takes 1577 ×1 | Delay NPC after credit | straven-1579-exchange | Pending |
+
+## black-arm--disguise 1165
+
+**Black full helm × 1** · Plain, Defence 10, 995 at live price. Replace until J10.
+
+Resolver — [control/tasks/quests/heroes-quest/black-arm-disguise.ts#prepareHeroesDisguise](../../../tasks/quests/heroes-quest/black-arm-disguise.ts)
+
+Verify — Confirm all worn, then J10.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact ID in pack | Mixed lookalikes | disguise-1165-held | Pending |
+| 2 | worn | Exact equipped slot | Empty pack | disguise-1165-worn | Pending |
+| 3 | bank | Withdraw observed deficit | None on player | disguise-1165-bank | Pending |
+| 4 | valaine | Valaine, 32 QP | No owned helm | disguise-1165-valaine | Pending |
+| 5 | resale | Observed all-stock shop resale | Fixed stock absent | disguise-1165-resale | Pending |
+| 6 | easy-clue | Eligible easy trail normal reward | Shops dry, prove exact roll | disguise-1165-easy-clue | Pending |
+| 7 | restock | Observe actual refill | All alternatives dry | disguise-1165-restock | Pending |
+
+## black-arm--disguise 1125
+
+**Black platebody × 1** · Plain, Defence 10, 995 at live price. Replace until J10.
+
+Resolver — [control/tasks/quests/heroes-quest/black-arm-disguise.ts#prepareHeroesDisguise](../../../tasks/quests/heroes-quest/black-arm-disguise.ts)
+
+Verify — Confirm all worn, then J10.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact ID in pack | Mixed lookalikes | disguise-1125-held | Pending |
+| 2 | worn | Exact equipped slot | Empty pack | disguise-1125-worn | Pending |
+| 3 | bank | Withdraw observed deficit | None on player | disguise-1125-bank | Pending |
+| 4 | horvik | Horvik, Varrock | No owned body | disguise-1125-horvik | Pending |
+| 5 | zenesha | Zenesha, Ardougne | Horvik depleted | disguise-1125-zenesha | Pending |
+| 6 | resale | Observed all-stock shop resale | Fixed stock absent | disguise-1125-resale | Pending |
+| 7 | easy-clue | Eligible easy trail normal reward | Shops dry, prove exact roll | disguise-1125-easy-clue | Pending |
+| 8 | restock | Observe actual refill | All alternatives dry | disguise-1125-restock | Pending |
+
+## black-arm--disguise 1077
+
+**Black platelegs × 1** · Plain, Defence 10, 995 at live price. Replace until J10.
+
+Resolver — [control/tasks/quests/heroes-quest/black-arm-disguise.ts#prepareHeroesDisguise](../../../tasks/quests/heroes-quest/black-arm-disguise.ts)
+
+Verify — Confirm all worn, then J10.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact ID in pack | Mixed lookalikes | disguise-1077-held | Pending |
+| 2 | worn | Exact equipped slot | Empty pack | disguise-1077-worn | Pending |
+| 3 | bank | Withdraw observed deficit | None on player | disguise-1077-bank | Pending |
+| 4 | louie | Louie legs, Al Kharid | No owned legs | disguise-1077-louie | Pending |
+| 5 | valaine | Valaine, 32 QP | Louie depleted | disguise-1077-valaine | Pending |
+| 6 | resale | Observed all-stock shop resale | Fixed stock absent | disguise-1077-resale | Pending |
+| 7 | easy-clue | Eligible easy trail normal reward | Shops dry, prove exact roll | disguise-1077-easy-clue | Pending |
+| 8 | restock | Observe actual refill | All alternatives dry | disguise-1077-restock | Pending |
+
+## black-arm--disguise 995
+
+**Coins × 1372** · Conditional minimum. Recompute total at live prices, protect fare.
+
+Resolver — [control/tasks/coin-supply.ts#ensureCoins](../../../tasks/coin-supply.ts)
+
+Verify — Check current prices. Equip all three, preserve fare.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | inventory | Exact balance before purchase | No banked reserve | i995-inventory | Pending |
+| 2 | bank | Cash in bank | Empty pack | i995-bank | Pending |
+| 3 | citizens | Thieving 1, safe HP, space | Earlier routes disabled, then release NPC | i995-citizens | Pending |
+| 4 | farmer | Thieving 10, safe HP, space | Earlier routes disabled, then release NPC | i995-farmer | Pending |
+| 5 | warrior | Thieving 25, safe HP, space | Earlier routes disabled, then release NPC | i995-warrior | Pending |
+| 6 | rogue | Thieving 32, safe HP, space, local only | Earlier routes disabled, then release NPC | i995-rogue | Pending |
+| 7 | guard | Thieving 40, safe HP, space | Earlier routes disabled, then release NPC | i995-guard | Pending |
+| 8 | fremennik | Thieving 45, safe HP, space, Fremennik Trials | Earlier routes disabled, then release NPC | i995-fremennik | Pending |
+| 9 | knight | Thieving 55, safe HP, space | Earlier routes disabled, then release NPC | i995-knight | Pending |
+| 10 | watchman | Thieving 65, safe HP, space. Local or Watchtower access using Agility 18 or started Watchtower. Verify descent. | Earlier routes disabled, then release NPC | i995-watchman | Pending |
+| 11 | paladin | Thieving 70, safe HP, space | Earlier routes disabled, then release NPC | i995-paladin | Pending |
+| 12 | gnome | Thieving 75, safe HP, space | Earlier routes disabled, then release NPC | i995-gnome | Pending |
+| 13 | hero | Thieving 80, safe HP, space | Earlier routes disabled, then release NPC | i995-hero | Pending |
+| 14 | ground-local | Reachable pile on current landmass | No pocket target, empty bank | i995-ground-local | Pending |
+| 15 | ground-varrock-west | Varrock 3228,3504 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-west | Pending |
+| 16 | ground-varrock-east | Varrock 3232,3500 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-east | Pending |
+
+## disguise--black-arm-outbound 995
+
+**Coins × 60** · Each crossing 30. Island requires local targets.
+
+Resolver — [control/tasks/coin-supply.ts#ensureCoins](../../../tasks/coin-supply.ts)
+
+Verify — Pay once, observe landing and balance.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | inventory | Exact balance before purchase | No banked reserve | i995-inventory | Pending |
+| 2 | bank | Cash in bank | Empty pack | i995-bank | Pending |
+| 3 | citizens | Thieving 1, safe HP, space | Earlier routes disabled, then release NPC | i995-citizens | Pending |
+| 4 | farmer | Thieving 10, safe HP, space | Earlier routes disabled, then release NPC | i995-farmer | Pending |
+| 5 | warrior | Thieving 25, safe HP, space | Earlier routes disabled, then release NPC | i995-warrior | Pending |
+| 6 | rogue | Thieving 32, safe HP, space, local only | Earlier routes disabled, then release NPC | i995-rogue | Pending |
+| 7 | guard | Thieving 40, safe HP, space | Earlier routes disabled, then release NPC | i995-guard | Pending |
+| 8 | fremennik | Thieving 45, safe HP, space, Fremennik Trials | Earlier routes disabled, then release NPC | i995-fremennik | Pending |
+| 9 | knight | Thieving 55, safe HP, space | Earlier routes disabled, then release NPC | i995-knight | Pending |
+| 10 | watchman | Thieving 65, safe HP, space. Local or Watchtower access using Agility 18 or started Watchtower. Verify descent. | Earlier routes disabled, then release NPC | i995-watchman | Pending |
+| 11 | paladin | Thieving 70, safe HP, space | Earlier routes disabled, then release NPC | i995-paladin | Pending |
+| 12 | gnome | Thieving 75, safe HP, space | Earlier routes disabled, then release NPC | i995-gnome | Pending |
+| 13 | hero | Thieving 80, safe HP, space | Earlier routes disabled, then release NPC | i995-hero | Pending |
+| 14 | ground-local | Reachable pile on current landmass | No pocket target, empty bank | i995-ground-local | Pending |
+| 15 | ground-varrock-west | Varrock 3228,3504 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-west | Pending |
+| 16 | ground-varrock-east | Varrock 3232,3500 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-east | Pending |
+
+## grubor--papers 1584
+
+**Id papers × 1** · J8 issue or J9–10 recovery. Consumed J11.
+
+Resolver — [control/tasks/quests/heroes-quest/black-arm.ts#continueHeroesBlackArm](../../../tasks/quests/heroes-quest/black-arm.ts)
+
+Verify — Garv J10 then Grip J11.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact ID in pack | Mixed lookalikes | papers-1584-held | Pending |
+| 2 | bank | Withdraw observed deficit | None on player | papers-1584-bank | Pending |
+| 3 | trobert | Volunteer at HQ | Unowned, delay NPC | papers-1584-trobert | Pending |
+| 4 | spare | Ask Trobert with total zero | Lose at J9 and J10 | papers-1584-spare | Pending |
+
+## present-papers--misc-key 1586
+
+**Miscellaneous key × 1** · Grip checks own total. Trade only after both checks.
+
+Resolver — [control/tasks/quests/heroes-quest/black-arm.ts#continueHeroesBlackArm](../../../tasks/quests/heroes-quest/black-arm.ts)
+
+Verify — 1586 reaches Phoenix.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact ID in pack | Mixed lookalikes | misc-key-1586-held | Pending |
+| 2 | bank | Withdraw observed deficit | None on player | misc-key-1586-bank | Pending |
+| 3 | grip | Duties then work at J11 | Unowned, Grip absent then returns | misc-key-1586-grip | Pending |
+| 4 | reissue | Repeat with total zero | Lost after issue | misc-key-1586-reissue | Pending |
+
+## treasure--chest 1577
+
+**Pete's candlestick × 2** · J11 needs chest credit. Held/bank recovery only at J12.
+
+Resolver — [control/tasks/quests/heroes-quest/black-arm.ts#continueHeroesBlackArm](../../../tasks/quests/heroes-quest/black-arm.ts)
+
+Verify — J12 then one each.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact ID in pack | Mixed lookalikes | chest-1577-held | Pending |
+| 2 | bank | Withdraw observed deficit | None on player | chest-1577-bank | Pending |
+| 3 | search | Two slots, zero total | Ring access, chest closed | chest-1577-search | Pending |
+| 4 | repeat | Zero total at J12 | Lost after credit | chest-1577-repeat | Pending |
+
+## black-arm-return--katrine 1577
+
+**Pete's candlestick × 1** · Black Arm must have J12.
+
+Resolver — [control/tasks/quests/heroes-quest/black-arm.ts#continueHeroesBlackArm](../../../tasks/quests/heroes-quest/black-arm.ts)
+
+Verify — Katrine J13.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact ID in pack | Mixed lookalikes | katrine-1577-held | Pending |
+| 2 | bank | Withdraw observed deficit | None on player | katrine-1577-bank | Pending |
+| 3 | retained | Keep one of chest pair | Transfer first to partner | katrine-1577-retained | Pending |
+| 4 | repeat | Reopen chest with zero total | Lost retained candle | katrine-1577-repeat | Pending |
+| 5 | partner | Verified surplus via trade | No ring after loss | katrine-1577-partner | Pending |
+| 6 | resale | Observed all-stock resale | No partner surplus | katrine-1577-resale | Pending |
+
+## black-arm-return--katrine 1579
+
+**Thieves' armband × 1** · Exchange J12. Recovery J13.
+
+Resolver — [control/tasks/quests/heroes-quest/black-arm.ts#continueHeroesBlackArm](../../../tasks/quests/heroes-quest/black-arm.ts)
+
+Verify — J13 and reward.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact ID in pack | Mixed lookalikes | katrine-1579-held | Pending |
+| 2 | bank | Withdraw observed deficit | None on player | katrine-1579-bank | Pending |
+| 3 | exchange | Katrine takes 1577 ×1 | Delay NPC after credit | katrine-1579-exchange | Pending |
+| 4 | spare | Katrine with zero total | Lost before reward | katrine-1579-spare | Pending |
+
+## charlie--side-key 1586
+
+**Miscellaneous key × 1** · Phoenix J4. Not consumed.
+
+Resolver — [control/tasks/quests/heroes-quest.ts](../../../tasks/quests/heroes-quest.ts) (planned)
+
+Verify — Cross 2622.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact ID in pack | Mixed lookalikes | side-key-1586-held | Pending |
+| 2 | bank | Withdraw observed deficit | None on player | side-key-1586-bank | Pending |
+| 3 | partner | Named Black Arm with 1586 | Unowned, delay transfer | side-key-1586-partner | Pending |
+| 4 | retrade | Partner returns to Grip | Lost after transfer | side-key-1586-retrade | Pending |
+| 5 | resale | Observed all-stock resale | No partner stock | side-key-1586-resale | Pending |
+
+## grip--receive-candle 1577
+
+**Pete's candlestick × 1** · Phoenix must have J5.
+
+Resolver — [control/tasks/quests/heroes-quest.ts](../../../tasks/quests/heroes-quest.ts) (planned)
+
+Verify — Straven J6.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact ID in pack | Mixed lookalikes | receive-candle-1577-held | Pending |
+| 2 | bank | Withdraw observed deficit | None on player | receive-candle-1577-bank | Pending |
+| 3 | partner | Verified Black Arm surplus | Delay partner | receive-candle-1577-partner | Pending |
+| 4 | retrade | Partner reopens chest | Lost after receipt | receive-candle-1577-retrade | Pending |
+| 5 | resale | Observed all-stock resale | No partner stock | receive-candle-1577-resale | Pending |
+
+## receive-candle--phoenix-return 995
+
+**Coins × 30** · Each crossing 30. Island requires local targets.
+
+Resolver — [control/tasks/coin-supply.ts#ensureCoins](../../../tasks/coin-supply.ts)
+
+Verify — Pay once, observe landing and balance.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | inventory | Exact balance before purchase | No banked reserve | i995-inventory | Pending |
+| 2 | bank | Cash in bank | Empty pack | i995-bank | Pending |
+| 3 | citizens | Thieving 1, safe HP, space | Earlier routes disabled, then release NPC | i995-citizens | Pending |
+| 4 | farmer | Thieving 10, safe HP, space | Earlier routes disabled, then release NPC | i995-farmer | Pending |
+| 5 | warrior | Thieving 25, safe HP, space | Earlier routes disabled, then release NPC | i995-warrior | Pending |
+| 6 | rogue | Thieving 32, safe HP, space, local only | Earlier routes disabled, then release NPC | i995-rogue | Pending |
+| 7 | guard | Thieving 40, safe HP, space | Earlier routes disabled, then release NPC | i995-guard | Pending |
+| 8 | fremennik | Thieving 45, safe HP, space, Fremennik Trials | Earlier routes disabled, then release NPC | i995-fremennik | Pending |
+| 9 | knight | Thieving 55, safe HP, space | Earlier routes disabled, then release NPC | i995-knight | Pending |
+| 10 | watchman | Thieving 65, safe HP, space. Local or Watchtower access using Agility 18 or started Watchtower. Verify descent. | Earlier routes disabled, then release NPC | i995-watchman | Pending |
+| 11 | paladin | Thieving 70, safe HP, space | Earlier routes disabled, then release NPC | i995-paladin | Pending |
+| 12 | gnome | Thieving 75, safe HP, space | Earlier routes disabled, then release NPC | i995-gnome | Pending |
+| 13 | hero | Thieving 80, safe HP, space | Earlier routes disabled, then release NPC | i995-hero | Pending |
+| 14 | ground-local | Reachable pile on current landmass | No pocket target, empty bank | i995-ground-local | Pending |
+
+## share-candle--black-arm-return 995
+
+**Coins × 30** · Each crossing 30. Island requires local targets.
+
+Resolver — [control/tasks/coin-supply.ts#ensureCoins](../../../tasks/coin-supply.ts)
+
+Verify — Pay once, observe landing and balance.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | inventory | Exact balance before purchase | No banked reserve | i995-inventory | Pending |
+| 2 | bank | Cash in bank | Empty pack | i995-bank | Pending |
+| 3 | citizens | Thieving 1, safe HP, space | Earlier routes disabled, then release NPC | i995-citizens | Pending |
+| 4 | farmer | Thieving 10, safe HP, space | Earlier routes disabled, then release NPC | i995-farmer | Pending |
+| 5 | warrior | Thieving 25, safe HP, space | Earlier routes disabled, then release NPC | i995-warrior | Pending |
+| 6 | rogue | Thieving 32, safe HP, space, local only | Earlier routes disabled, then release NPC | i995-rogue | Pending |
+| 7 | guard | Thieving 40, safe HP, space | Earlier routes disabled, then release NPC | i995-guard | Pending |
+| 8 | fremennik | Thieving 45, safe HP, space, Fremennik Trials | Earlier routes disabled, then release NPC | i995-fremennik | Pending |
+| 9 | knight | Thieving 55, safe HP, space | Earlier routes disabled, then release NPC | i995-knight | Pending |
+| 10 | watchman | Thieving 65, safe HP, space. Local or Watchtower access using Agility 18 or started Watchtower. Verify descent. | Earlier routes disabled, then release NPC | i995-watchman | Pending |
+| 11 | paladin | Thieving 70, safe HP, space | Earlier routes disabled, then release NPC | i995-paladin | Pending |
+| 12 | gnome | Thieving 75, safe HP, space | Earlier routes disabled, then release NPC | i995-gnome | Pending |
+| 13 | hero | Thieving 80, safe HP, space | Earlier routes disabled, then release NPC | i995-hero | Pending |
+| 14 | ground-local | Reachable pile on current landmass | No pocket target, empty bank | i995-ground-local | Pending |
+| 15 | ground-brimhaven-1 | Already J12 with 1588, pile at 2765,3198 | No local cash. Prove exit. | i995-ground-brimhaven-1 | Pending |
+| 16 | ground-brimhaven-2 | Already J12 with 1588, pile at 2767,3197 | No local cash. Prove exit. | i995-ground-brimhaven-2 | Pending |
+| 17 | ground-brimhaven-3 | Already J12 with 1588, pile at 2767,3199 | No local cash. Prove exit. | i995-ground-brimhaven-3 | Pending |
+| 18 | ground-brimhaven-4 | Already J12 with 1588, pile at 2768,3198 | No local cash. Prove exit. | i995-ground-brimhaven-4 | Pending |
+| 19 | ground-brimhaven-5 | Already J12 with 1588, pile at 2772,3197 | No local cash. Prove exit. | i995-ground-brimhaven-5 | Pending |
+
+## eel-kit--phoenix 2149
+
+**Lava eel × 1** · Direct J1 handoff requires a cooked eel in the pack or bank.
+
+Resolver — [control/tasks/quests/heroes-quest/eel-kit.ts#prepareHeroesEelKit](../../../tasks/quests/heroes-quest/eel-kit.ts)
+
+Verify — Verify journal and reserve one for Achietties.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Already carried at required count | No bank stock. Start with exact count. | eel-2149-held | Pending |
+| 2 | bank | Banked stock and a free slot | No carried or worn stock. Interrupt withdrawal and reconcile. | eel-2149-bank | Pending |
+
+## eel-kit--phoenix 556
+
+**Air rune × 55** · Wind Strike uses one per cast. Verify both stacks, including after loss.
+
+Resolver — [control/tasks/quests/heroes-quest/phoenix-supplies.ts#preparePhoenixRunes](../../../tasks/quests/heroes-quest/phoenix-supplies.ts)
+
+Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and public 1588.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 556-held | Pending |
+| 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 556-bank | Pending |
+| 3 | aubury | Varrock. Verify access, stock, 995 and price. | Disable through bank. | 556-aubury | Pending |
+| 4 | betty | Port Sarim. Verify access, stock, 995 and price. | Disable through aubury. | 556-betty | Pending |
+| 5 | yanille | Magic 66. Verify access, stock, 995 and price. | Disable through betty. | 556-yanille | Pending |
+| 6 | spawn-3150-3247 | Plane 0, (3150, 3247), accessible unclaimed spawn and return. | Disable through yanille. | 556-spawn-3150-3247 | Pending |
+| 7 | spawn-2938-3158 | Plane 0, (2938, 3158), accessible unclaimed spawn and return. | Disable through spawn-3150-3247. | 556-spawn-2938-3158 | Pending |
+| 8 | craft | Runecraft 1, 1438 + 1436 per batch. Count output. | Disable through spawn-2938-3158. | 556-craft | Pending |
+| 9 | drop-wizard | Accessible wizard, safe HP, own drop, spare slot. | Disable through craft. | 556-drop-wizard | Pending |
+| 10 | drop-dark-wizard | Accessible dark wizard, safe HP, own drop, spare slot. | Disable through drop-wizard. | 556-drop-dark-wizard | Pending |
+| 11 | drop-zombie | Accessible zombie, safe HP, own drop, spare slot. | Disable through drop-dark-wizard. | 556-drop-zombie | Pending |
+| 12 | drop-chaos-druid | Accessible chaos druid, safe HP, own drop, spare slot. | Disable through drop-zombie. | 556-drop-chaos-druid | Pending |
+| 13 | drop-chaos-dwarf | Accessible chaos dwarf, safe HP, own drop, spare slot. | Disable through drop-chaos-druid. | 556-drop-chaos-dwarf | Pending |
+| 14 | drop-necromancer | Accessible necromancer, safe HP, own drop, spare slot. | Disable through drop-chaos-dwarf. | 556-drop-necromancer | Pending |
+| 15 | drop-guard | Accessible guard, safe HP, own drop, spare slot. | Disable through drop-necromancer. | 556-drop-guard | Pending |
+| 16 | drop-skeleton | Accessible skeleton, safe HP, own drop, spare slot. | Disable through drop-guard. | 556-drop-skeleton | Pending |
+| 17 | drop-moss-giant | Accessible moss giant, safe HP, own drop, spare slot. | Disable through drop-skeleton. | 556-drop-moss-giant | Pending |
+| 18 | drop-pirate | Accessible pirate, safe HP, own drop, spare slot. | Disable through drop-moss-giant. | 556-drop-pirate | Pending |
+| 19 | drop-yanille-soldier-tower-guard | Accessible yanille soldier tower guard, safe HP, own drop, spare slot. | Disable through drop-pirate. | 556-drop-yanille-soldier-tower-guard | Pending |
+| 20 | drop-chaos-druid-warrior | Accessible chaos druid warrior, safe HP, own drop, spare slot. | Disable through drop-yanille-soldier-tower-guard. | 556-drop-chaos-druid-warrior | Pending |
+| 21 | drop-black-demon | Accessible black demon, safe HP, own drop, spare slot. | Disable through drop-chaos-druid-warrior. | 556-drop-black-demon | Pending |
+| 22 | drop-elemental-air | Accessible elemental air, safe HP, own drop, spare slot. | Disable through drop-black-demon. | 556-drop-elemental-air | Pending |
+| 23 | drop-death-guard | Accessible death guard, safe HP, own drop, spare slot. | Disable through drop-elemental-air. | 556-drop-death-guard | Pending |
+| 24 | drop-death-archer | Accessible death archer, safe HP, own drop, spare slot. | Disable through drop-death-guard. | 556-drop-death-archer | Pending |
+
+## eel-kit--phoenix 558
+
+**Mind rune × 55** · Wind Strike uses one per cast. Verify both stacks, including after loss.
+
+Resolver — [control/tasks/quests/heroes-quest/phoenix-supplies.ts#preparePhoenixRunes](../../../tasks/quests/heroes-quest/phoenix-supplies.ts)
+
+Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and public 1588.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 558-held | Pending |
+| 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 558-bank | Pending |
+| 3 | aubury | Varrock. Verify access, stock, 995 and price. | Disable through bank. | 558-aubury | Pending |
+| 4 | betty | Port Sarim. Verify access, stock, 995 and price. | Disable through aubury. | 558-betty | Pending |
+| 5 | yanille | Magic 66. Verify access, stock, 995 and price. | Disable through betty. | 558-yanille | Pending |
+| 6 | spawn-3206-3208 | Plane 0, (3206, 3208), accessible unclaimed spawn and return. | Disable through yanille. | 558-spawn-3206-3208 | Pending |
+| 7 | spawn-3224-9910 | Plane 0, (3224, 9910), accessible unclaimed spawn and return. | Disable through spawn-3206-3208. | 558-spawn-3224-9910 | Pending |
+| 8 | craft | Runecraft 2, 1448 + 1436 per batch. Count output. | Disable through spawn-3224-9910. | 558-craft | Pending |
+| 9 | drop-wizard | Accessible wizard, safe HP, own drop, spare slot. | Disable through craft. | 558-drop-wizard | Pending |
+| 10 | drop-dark-wizard | Accessible dark wizard, safe HP, own drop, spare slot. | Disable through drop-wizard. | 558-drop-dark-wizard | Pending |
+| 11 | drop-zombie | Accessible zombie, safe HP, own drop, spare slot. | Disable through drop-dark-wizard. | 558-drop-zombie | Pending |
+| 12 | drop-chaos-druid | Accessible chaos druid, safe HP, own drop, spare slot. | Disable through drop-zombie. | 558-drop-chaos-druid | Pending |
+| 13 | drop-chaos-dwarf | Accessible chaos dwarf, safe HP, own drop, spare slot. | Disable through drop-chaos-druid. | 558-drop-chaos-dwarf | Pending |
+| 14 | drop-necromancer | Accessible necromancer, safe HP, own drop, spare slot. | Disable through drop-chaos-dwarf. | 558-drop-necromancer | Pending |
+| 15 | drop-man | Accessible man, safe HP, own drop, spare slot. | Disable through drop-necromancer. | 558-drop-man | Pending |
+| 16 | drop-goblin | Accessible goblin, safe HP, own drop, spare slot. | Disable through drop-man. | 558-drop-goblin | Pending |
+| 17 | drop-barbarian | Accessible barbarian, safe HP, own drop, spare slot. | Disable through drop-goblin. | 558-drop-barbarian | Pending |
+| 18 | drop-farmer | Accessible farmer, safe HP, own drop, spare slot. | Disable through drop-barbarian. | 558-drop-farmer | Pending |
+| 19 | drop-mugger | Accessible mugger, safe HP, own drop, spare slot. | Disable through drop-farmer. | 558-drop-mugger | Pending |
+| 20 | drop-giant | Accessible giant, safe HP, own drop, spare slot. | Disable through drop-mugger. | 558-drop-giant | Pending |
+| 21 | drop-white-knight | Accessible white knight, safe HP, own drop, spare slot. | Disable through drop-giant. | 558-drop-white-knight | Pending |
+| 22 | drop-black-knight | Accessible black knight, safe HP, own drop, spare slot. | Disable through drop-white-knight. | 558-drop-black-knight | Pending |
+| 23 | drop-ice-giant | Accessible ice giant, safe HP, own drop, spare slot. | Disable through drop-black-knight. | 558-drop-ice-giant | Pending |
+| 24 | drop-afflicted | Accessible afflicted, safe HP, own drop, spare slot. | Disable through drop-ice-giant. | 558-drop-afflicted | Pending |
+
+## eel-kit--phoenix 1436
+
+**Rune essence × 1** · Per batch, ceil(deficit / (1 + floor(Runecraft / (11 air or 14 mind)))).
+
+Resolver — extend [control/tasks/runecrafting-supplies.ts](../../../tasks/runecrafting-supplies.ts)
+
+Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and public 1588.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 1436-held | Pending |
+| 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 1436-bank | Pending |
+| 3 | aubury | Rune Mysteries, accessible teleport, ice-kit pickaxe. Mine and confirm exit. | Disable through bank. | 1436-aubury | Pending |
+| 4 | sedridor | Rune Mysteries, accessible teleport, ice-kit pickaxe. Mine and confirm exit. | Disable through aubury. | 1436-sedridor | Pending |
+| 5 | cromperty | Rune Mysteries, accessible teleport, ice-kit pickaxe. Mine and confirm exit. | Disable through sedridor. | 1436-cromperty | Pending |
+| 6 | brimstail | Rune Mysteries, accessible teleport, ice-kit pickaxe. Mine and confirm exit. | Disable through cromperty. | 1436-brimstail | Pending |
+| 7 | distentor | Rune Mysteries, accessible teleport, ice-kit pickaxe, Magic 66. Mine and confirm exit. | Disable through brimstail. | 1436-distentor | Pending |
+
+## eel-kit--phoenix 1438
+
+**Air talisman × 1** · Use on air ruins. Retain for later batches.
+
+Resolver — extend [control/tasks/runecrafting-supplies.ts](../../../tasks/runecrafting-supplies.ts)
+
+Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and public 1588.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 1438-held | Pending |
+| 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 1438-bank | Pending |
+| 3 | drop-goblin | Accessible goblin, safe HP, own drop, spare slot. | Disable through bank. | 1438-drop-goblin | Pending |
+| 4 | duke | Active Rune Mysteries and no talisman anywhere. Reissue only, preserve its quest flag. | Disable through drop-goblin. | 1438-duke | Pending |
+
+## eel-kit--phoenix 1448
+
+**Mind talisman × 1** · Use on mind ruins. Retain for later batches.
+
+Resolver — extend [control/tasks/runecrafting-supplies.ts](../../../tasks/runecrafting-supplies.ts)
+
+Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and public 1588.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 1448-held | Pending |
+| 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 1448-bank | Pending |
+| 3 | drop-wizard | Accessible wizard, safe HP, own drop, spare slot. | Disable through bank. | 1448-drop-wizard | Pending |
+| 4 | drop-imp | Accessible imp, safe HP, own drop, spare slot. | Disable through drop-wizard. | 1448-drop-imp | Pending |
+| 5 | drop-yanille-soldier-tower-guard | Accessible yanille soldier tower guard, safe HP, own drop, spare slot. | Disable through drop-imp. | 1448-drop-yanille-soldier-tower-guard | Pending |
+
+## eel-kit--phoenix 995
+
+**Coins × 1** · Conditional minimum. Recompute total at live prices, protect fare.
+
+Resolver — [control/tasks/coin-supply.ts#ensureCoins](../../../tasks/coin-supply.ts)
+
+Verify — Buy missing runes and verify both stacks.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | inventory | Exact balance before purchase | No banked reserve | i995-inventory | Pending |
+| 2 | bank | Cash in bank | Empty pack | i995-bank | Pending |
+| 3 | citizens | Thieving 1, safe HP, space | Earlier routes disabled, then release NPC | i995-citizens | Pending |
+| 4 | farmer | Thieving 10, safe HP, space | Earlier routes disabled, then release NPC | i995-farmer | Pending |
+| 5 | warrior | Thieving 25, safe HP, space | Earlier routes disabled, then release NPC | i995-warrior | Pending |
+| 6 | rogue | Thieving 32, safe HP, space, local only | Earlier routes disabled, then release NPC | i995-rogue | Pending |
+| 7 | guard | Thieving 40, safe HP, space | Earlier routes disabled, then release NPC | i995-guard | Pending |
+| 8 | fremennik | Thieving 45, safe HP, space, Fremennik Trials | Earlier routes disabled, then release NPC | i995-fremennik | Pending |
+| 9 | knight | Thieving 55, safe HP, space | Earlier routes disabled, then release NPC | i995-knight | Pending |
+| 10 | watchman | Thieving 65, safe HP, space. Local or Watchtower access using Agility 18 or started Watchtower. Verify descent. | Earlier routes disabled, then release NPC | i995-watchman | Pending |
+| 11 | paladin | Thieving 70, safe HP, space | Earlier routes disabled, then release NPC | i995-paladin | Pending |
+| 12 | gnome | Thieving 75, safe HP, space | Earlier routes disabled, then release NPC | i995-gnome | Pending |
+| 13 | hero | Thieving 80, safe HP, space | Earlier routes disabled, then release NPC | i995-hero | Pending |
+| 14 | ground-local | Reachable pile on current landmass | No pocket target, empty bank | i995-ground-local | Pending |
+| 15 | ground-varrock-west | Varrock 3228,3504 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-west | Pending |
+| 16 | ground-varrock-east | Varrock 3232,3500 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-east | Pending |
+
+## eel-kit--black-arm 2149
+
+**Lava eel × 1** · Direct J1 handoff requires a cooked eel in the pack or bank.
+
+Resolver — [control/tasks/quests/heroes-quest/eel-kit.ts#prepareHeroesEelKit](../../../tasks/quests/heroes-quest/eel-kit.ts)
+
+Verify — Verify journal and reserve one for Achietties.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Already carried at required count | No bank stock. Start with exact count. | eel-2149-held | Pending |
+| 2 | bank | Banked stock and a free slot | No carried or worn stock. Interrupt withdrawal and reconcile. | eel-2149-bank | Pending |
+
+## eel-cook--phoenix 2149
+
+**Lava eel × 1** · Cooking 53. Both cooked and burnt outputs map to 2149. Protect from eating.
+
+Resolver — [control/tasks/quests/heroes-quest/eel-cook.ts#continueHeroesEelCook](../../../tasks/quests/heroes-quest/eel-cook.ts)
+
+Verify — Verify journal and reserve one for Achietties.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | range | 2148 on range | No earlier source available. Verify transfer and replacement. | eel-2149-range | Pending |
+| 2 | fire | 2148 on active fire | No earlier source available. Verify transfer and replacement. | eel-2149-fire | Pending |
+| 3 | recook | After loss recheck 2148, recatch only if necessary | No earlier source available. Verify transfer and replacement. | eel-2149-recook | Pending |
+
+## eel-cook--phoenix 556
+
+**Air rune × 55** · Wind Strike uses one per cast. Verify both stacks, including after loss.
+
+Resolver — [control/tasks/quests/heroes-quest/phoenix-supplies.ts#preparePhoenixRunes](../../../tasks/quests/heroes-quest/phoenix-supplies.ts)
+
+Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and public 1588.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 556-held | Pending |
+| 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 556-bank | Pending |
+| 3 | aubury | Varrock. Verify access, stock, 995 and price. | Disable through bank. | 556-aubury | Pending |
+| 4 | betty | Port Sarim. Verify access, stock, 995 and price. | Disable through aubury. | 556-betty | Pending |
+| 5 | yanille | Magic 66. Verify access, stock, 995 and price. | Disable through betty. | 556-yanille | Pending |
+| 6 | spawn-3150-3247 | Plane 0, (3150, 3247), accessible unclaimed spawn and return. | Disable through yanille. | 556-spawn-3150-3247 | Pending |
+| 7 | spawn-2938-3158 | Plane 0, (2938, 3158), accessible unclaimed spawn and return. | Disable through spawn-3150-3247. | 556-spawn-2938-3158 | Pending |
+| 8 | craft | Runecraft 1, 1438 + 1436 per batch. Count output. | Disable through spawn-2938-3158. | 556-craft | Pending |
+| 9 | drop-wizard | Accessible wizard, safe HP, own drop, spare slot. | Disable through craft. | 556-drop-wizard | Pending |
+| 10 | drop-dark-wizard | Accessible dark wizard, safe HP, own drop, spare slot. | Disable through drop-wizard. | 556-drop-dark-wizard | Pending |
+| 11 | drop-zombie | Accessible zombie, safe HP, own drop, spare slot. | Disable through drop-dark-wizard. | 556-drop-zombie | Pending |
+| 12 | drop-chaos-druid | Accessible chaos druid, safe HP, own drop, spare slot. | Disable through drop-zombie. | 556-drop-chaos-druid | Pending |
+| 13 | drop-chaos-dwarf | Accessible chaos dwarf, safe HP, own drop, spare slot. | Disable through drop-chaos-druid. | 556-drop-chaos-dwarf | Pending |
+| 14 | drop-necromancer | Accessible necromancer, safe HP, own drop, spare slot. | Disable through drop-chaos-dwarf. | 556-drop-necromancer | Pending |
+| 15 | drop-guard | Accessible guard, safe HP, own drop, spare slot. | Disable through drop-necromancer. | 556-drop-guard | Pending |
+| 16 | drop-skeleton | Accessible skeleton, safe HP, own drop, spare slot. | Disable through drop-guard. | 556-drop-skeleton | Pending |
+| 17 | drop-moss-giant | Accessible moss giant, safe HP, own drop, spare slot. | Disable through drop-skeleton. | 556-drop-moss-giant | Pending |
+| 18 | drop-pirate | Accessible pirate, safe HP, own drop, spare slot. | Disable through drop-moss-giant. | 556-drop-pirate | Pending |
+| 19 | drop-yanille-soldier-tower-guard | Accessible yanille soldier tower guard, safe HP, own drop, spare slot. | Disable through drop-pirate. | 556-drop-yanille-soldier-tower-guard | Pending |
+| 20 | drop-chaos-druid-warrior | Accessible chaos druid warrior, safe HP, own drop, spare slot. | Disable through drop-yanille-soldier-tower-guard. | 556-drop-chaos-druid-warrior | Pending |
+| 21 | drop-black-demon | Accessible black demon, safe HP, own drop, spare slot. | Disable through drop-chaos-druid-warrior. | 556-drop-black-demon | Pending |
+| 22 | drop-elemental-air | Accessible elemental air, safe HP, own drop, spare slot. | Disable through drop-black-demon. | 556-drop-elemental-air | Pending |
+| 23 | drop-death-guard | Accessible death guard, safe HP, own drop, spare slot. | Disable through drop-elemental-air. | 556-drop-death-guard | Pending |
+| 24 | drop-death-archer | Accessible death archer, safe HP, own drop, spare slot. | Disable through drop-death-guard. | 556-drop-death-archer | Pending |
+
+## eel-cook--phoenix 558
+
+**Mind rune × 55** · Wind Strike uses one per cast. Verify both stacks, including after loss.
+
+Resolver — [control/tasks/quests/heroes-quest/phoenix-supplies.ts#preparePhoenixRunes](../../../tasks/quests/heroes-quest/phoenix-supplies.ts)
+
+Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and public 1588.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 558-held | Pending |
+| 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 558-bank | Pending |
+| 3 | aubury | Varrock. Verify access, stock, 995 and price. | Disable through bank. | 558-aubury | Pending |
+| 4 | betty | Port Sarim. Verify access, stock, 995 and price. | Disable through aubury. | 558-betty | Pending |
+| 5 | yanille | Magic 66. Verify access, stock, 995 and price. | Disable through betty. | 558-yanille | Pending |
+| 6 | spawn-3206-3208 | Plane 0, (3206, 3208), accessible unclaimed spawn and return. | Disable through yanille. | 558-spawn-3206-3208 | Pending |
+| 7 | spawn-3224-9910 | Plane 0, (3224, 9910), accessible unclaimed spawn and return. | Disable through spawn-3206-3208. | 558-spawn-3224-9910 | Pending |
+| 8 | craft | Runecraft 2, 1448 + 1436 per batch. Count output. | Disable through spawn-3224-9910. | 558-craft | Pending |
+| 9 | drop-wizard | Accessible wizard, safe HP, own drop, spare slot. | Disable through craft. | 558-drop-wizard | Pending |
+| 10 | drop-dark-wizard | Accessible dark wizard, safe HP, own drop, spare slot. | Disable through drop-wizard. | 558-drop-dark-wizard | Pending |
+| 11 | drop-zombie | Accessible zombie, safe HP, own drop, spare slot. | Disable through drop-dark-wizard. | 558-drop-zombie | Pending |
+| 12 | drop-chaos-druid | Accessible chaos druid, safe HP, own drop, spare slot. | Disable through drop-zombie. | 558-drop-chaos-druid | Pending |
+| 13 | drop-chaos-dwarf | Accessible chaos dwarf, safe HP, own drop, spare slot. | Disable through drop-chaos-druid. | 558-drop-chaos-dwarf | Pending |
+| 14 | drop-necromancer | Accessible necromancer, safe HP, own drop, spare slot. | Disable through drop-chaos-dwarf. | 558-drop-necromancer | Pending |
+| 15 | drop-man | Accessible man, safe HP, own drop, spare slot. | Disable through drop-necromancer. | 558-drop-man | Pending |
+| 16 | drop-goblin | Accessible goblin, safe HP, own drop, spare slot. | Disable through drop-man. | 558-drop-goblin | Pending |
+| 17 | drop-barbarian | Accessible barbarian, safe HP, own drop, spare slot. | Disable through drop-goblin. | 558-drop-barbarian | Pending |
+| 18 | drop-farmer | Accessible farmer, safe HP, own drop, spare slot. | Disable through drop-barbarian. | 558-drop-farmer | Pending |
+| 19 | drop-mugger | Accessible mugger, safe HP, own drop, spare slot. | Disable through drop-farmer. | 558-drop-mugger | Pending |
+| 20 | drop-giant | Accessible giant, safe HP, own drop, spare slot. | Disable through drop-mugger. | 558-drop-giant | Pending |
+| 21 | drop-white-knight | Accessible white knight, safe HP, own drop, spare slot. | Disable through drop-giant. | 558-drop-white-knight | Pending |
+| 22 | drop-black-knight | Accessible black knight, safe HP, own drop, spare slot. | Disable through drop-white-knight. | 558-drop-black-knight | Pending |
+| 23 | drop-ice-giant | Accessible ice giant, safe HP, own drop, spare slot. | Disable through drop-black-knight. | 558-drop-ice-giant | Pending |
+| 24 | drop-afflicted | Accessible afflicted, safe HP, own drop, spare slot. | Disable through drop-ice-giant. | 558-drop-afflicted | Pending |
+
+## eel-cook--phoenix 1436
+
+**Rune essence × 1** · Per batch, ceil(deficit / (1 + floor(Runecraft / (11 air or 14 mind)))).
+
+Resolver — extend [control/tasks/runecrafting-supplies.ts](../../../tasks/runecrafting-supplies.ts)
+
+Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and public 1588.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 1436-held | Pending |
+| 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 1436-bank | Pending |
+| 3 | aubury | Rune Mysteries, accessible teleport, ice-kit pickaxe. Mine and confirm exit. | Disable through bank. | 1436-aubury | Pending |
+| 4 | sedridor | Rune Mysteries, accessible teleport, ice-kit pickaxe. Mine and confirm exit. | Disable through aubury. | 1436-sedridor | Pending |
+| 5 | cromperty | Rune Mysteries, accessible teleport, ice-kit pickaxe. Mine and confirm exit. | Disable through sedridor. | 1436-cromperty | Pending |
+| 6 | brimstail | Rune Mysteries, accessible teleport, ice-kit pickaxe. Mine and confirm exit. | Disable through cromperty. | 1436-brimstail | Pending |
+| 7 | distentor | Rune Mysteries, accessible teleport, ice-kit pickaxe, Magic 66. Mine and confirm exit. | Disable through brimstail. | 1436-distentor | Pending |
+
+## eel-cook--phoenix 1438
+
+**Air talisman × 1** · Use on air ruins. Retain for later batches.
+
+Resolver — extend [control/tasks/runecrafting-supplies.ts](../../../tasks/runecrafting-supplies.ts)
+
+Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and public 1588.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 1438-held | Pending |
+| 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 1438-bank | Pending |
+| 3 | drop-goblin | Accessible goblin, safe HP, own drop, spare slot. | Disable through bank. | 1438-drop-goblin | Pending |
+| 4 | duke | Active Rune Mysteries and no talisman anywhere. Reissue only, preserve its quest flag. | Disable through drop-goblin. | 1438-duke | Pending |
+
+## eel-cook--phoenix 1448
+
+**Mind talisman × 1** · Use on mind ruins. Retain for later batches.
+
+Resolver — extend [control/tasks/runecrafting-supplies.ts](../../../tasks/runecrafting-supplies.ts)
+
+Verify — Stage 2 with 55 casts. On replacement at 4 verify damage, stage 5 and public 1588.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 1448-held | Pending |
+| 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 1448-bank | Pending |
+| 3 | drop-wizard | Accessible wizard, safe HP, own drop, spare slot. | Disable through bank. | 1448-drop-wizard | Pending |
+| 4 | drop-imp | Accessible imp, safe HP, own drop, spare slot. | Disable through drop-wizard. | 1448-drop-imp | Pending |
+| 5 | drop-yanille-soldier-tower-guard | Accessible yanille soldier tower guard, safe HP, own drop, spare slot. | Disable through drop-imp. | 1448-drop-yanille-soldier-tower-guard | Pending |
+
+## eel-cook--phoenix 995
+
+**Coins × 1** · Conditional minimum. Recompute total at live prices, protect fare.
+
+Resolver — [control/tasks/coin-supply.ts#ensureCoins](../../../tasks/coin-supply.ts)
+
+Verify — Buy missing runes and verify both stacks.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | inventory | Exact balance before purchase | No banked reserve | i995-inventory | Pending |
+| 2 | bank | Cash in bank | Empty pack | i995-bank | Pending |
+| 3 | citizens | Thieving 1, safe HP, space | Earlier routes disabled, then release NPC | i995-citizens | Pending |
+| 4 | farmer | Thieving 10, safe HP, space | Earlier routes disabled, then release NPC | i995-farmer | Pending |
+| 5 | warrior | Thieving 25, safe HP, space | Earlier routes disabled, then release NPC | i995-warrior | Pending |
+| 6 | rogue | Thieving 32, safe HP, space, local only | Earlier routes disabled, then release NPC | i995-rogue | Pending |
+| 7 | guard | Thieving 40, safe HP, space | Earlier routes disabled, then release NPC | i995-guard | Pending |
+| 8 | fremennik | Thieving 45, safe HP, space, Fremennik Trials | Earlier routes disabled, then release NPC | i995-fremennik | Pending |
+| 9 | knight | Thieving 55, safe HP, space | Earlier routes disabled, then release NPC | i995-knight | Pending |
+| 10 | watchman | Thieving 65, safe HP, space. Local or Watchtower access using Agility 18 or started Watchtower. Verify descent. | Earlier routes disabled, then release NPC | i995-watchman | Pending |
+| 11 | paladin | Thieving 70, safe HP, space | Earlier routes disabled, then release NPC | i995-paladin | Pending |
+| 12 | gnome | Thieving 75, safe HP, space | Earlier routes disabled, then release NPC | i995-gnome | Pending |
+| 13 | hero | Thieving 80, safe HP, space | Earlier routes disabled, then release NPC | i995-hero | Pending |
+| 14 | ground-local | Reachable pile on current landmass | No pocket target, empty bank | i995-ground-local | Pending |
+| 15 | ground-varrock-west | Varrock 3228,3504 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-west | Pending |
+| 16 | ground-varrock-east | Varrock 3232,3500 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-east | Pending |
+
+## eel-cook--black-arm 2149
+
+**Lava eel × 1** · Cooking 53. Both cooked and burnt outputs map to 2149. Protect from eating.
+
+Resolver — [control/tasks/quests/heroes-quest/eel-cook.ts#continueHeroesEelCook](../../../tasks/quests/heroes-quest/eel-cook.ts)
+
+Verify — Verify journal and reserve one for Achietties.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | range | 2148 on range | No earlier source available. Verify transfer and replacement. | eel-2149-range | Pending |
+| 2 | fire | 2148 on active fire | No earlier source available. Verify transfer and replacement. | eel-2149-fire | Pending |
+| 3 | recook | After loss recheck 2148, recatch only if necessary | No earlier source available. Verify transfer and replacement. | eel-2149-recook | Pending |
+
+## eel-rod--eel-fish 1585
+
+**Oily fishing rod × 1** · West of gate 2623 with worn shield, bait and either a rod or both coating inputs. Bank retrieval requires leaving the dungeon and returning through eel-entry.
+
+Resolver — [control/tasks/quests/heroes-quest/eel-rod.ts#prepareHeroesEelRod](../../../tasks/quests/heroes-quest/eel-rod.ts)
+
+Verify — Verify 313 and reach a fishing approach.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | held | Already carried at required count | No bank stock. Start with exact count. | eel-1585-held | Pending |
+| 2 | coat | 307 + 1582, verify both consumed and 229 returned | No earlier source available. Verify transfer and replacement. | eel-1585-coat | Pending |
+
+## eel-rod--eel-fish 2148
+
+**Raw lava eel × 1** · Fishing 53, 1585, 313. Need room unless final bait. Verify reachability separately for both static sites.
+
+Resolver — [control/tasks/quests/heroes-quest/eel-fish.ts#continueHeroesEelFish](../../../tasks/quests/heroes-quest/eel-fish.ts)
+
+Verify — Cook to 2149.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | taverley | NPC 800, follow fishing movement enum | No earlier source available. Verify transfer and replacement. | eel-2148-taverley | Pending |
+
+## ice-lair 1275
+
+**Rune pickaxe × 1** · Owned tools on entry and recovery inside the mountain. The ice-kit cohort covers acquisition before crossing.
+
+Resolver — [control/tasks/quests/heroes-quest/ice-lair.ts#continueHeroesIceLair](../../../tasks/quests/heroes-quest/ice-lair.ts)
+
+Verify — Retain the pickaxe and eight meals at (2866,9954) on plane 0 at J1 and on reload.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | pack | One rune pickaxe in inventory. | No worn or banked pickaxe. | lair-pack | Pending |
+| 2 | worn | One rune pickaxe in slot 3. | No carried or banked pickaxe. | lair-worn | Pending |
+| 3 | bank | One banked rune pickaxe west of the slide. | No carried or worn pickaxe. | lair-bank | Pending |
+| 4 | ground | Drop a rune pickaxe east of the slide before starting the controller. | No held, worn or banked pickaxe. Recover the dropped tool. | lair-ground | Pending |
+| 5 | teleport-bank | One banked rune pickaxe and one Falador teleport with Magic 70, one water rune (555), three air runes (556) and one law rune (563). | Start underground without a held, worn or reachable pickaxe. Escape and withdraw the tool. | lair-teleport-bank | Pending |
+
+## rockslide--ice-lair 1275
+
+**Rune pickaxe × 1** · Owned tools on entry and recovery inside the mountain. The ice-kit cohort covers acquisition before crossing.
+
+Resolver — [control/tasks/quests/heroes-quest/ice-lair.ts#continueHeroesIceLair](../../../tasks/quests/heroes-quest/ice-lair.ts)
+
+Verify — Retain the pickaxe and eight meals at (2866,9954) on plane 0 at J1 and on reload.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | pack | One rune pickaxe in inventory. | No worn or banked pickaxe. | lair-pack | Pending |
+| 2 | worn | One rune pickaxe in slot 3. | No carried or banked pickaxe. | lair-worn | Pending |
+| 3 | bank | One banked rune pickaxe west of the slide. | No carried or worn pickaxe. | lair-bank | Pending |
+
+## rockslide 1275
+
+**Rune pickaxe × 1** · Owned tool recovery at the crossing. The ice-kit cohort separately gates acquisition and replacements.
+
+Resolver — [control/tasks/quests/heroes-quest/ice-kit.ts#prepareHeroesIceKit](../../../tasks/quests/heroes-quest/ice-kit.ts)
+
+Verify — Retain the same pickaxe at (2840,3516) P0 on J1 and reload.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | pack | One rune pickaxe in pack. Retain it across the slide. | No other tool. Leave higher priority locations empty. | mine-pack | Pending |
+| 2 | worn | One rune pickaxe in worn. Retain it across the slide. | No other tool. Leave higher priority locations empty. | mine-worn | Pending |
+| 3 | bank | One rune pickaxe in bank. Retain it across the slide. | No other tool. Leave higher priority locations empty. | mine-bank | Pending |
+
+## ice-kit--rockslide 1275
+
+**Rune pickaxe × 1** · Owned tool recovery at the crossing. The ice-kit cohort separately gates acquisition and replacements.
+
+Resolver — [control/tasks/quests/heroes-quest/ice-kit.ts#prepareHeroesIceKit](../../../tasks/quests/heroes-quest/ice-kit.ts)
+
+Verify — Retain the same pickaxe at (2840,3516) P0 on J1 and reload.
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | pack | One rune pickaxe in pack. Retain it across the slide. | No other tool. Leave higher priority locations empty. | mine-pack | Pending |
+| 2 | worn | One rune pickaxe in worn. Retain it across the slide. | No other tool. Leave higher priority locations empty. | mine-worn | Pending |
+| 3 | bank | One rune pickaxe in bank. Retain it across the slide. | No other tool. Leave higher priority locations empty. | mine-bank | Pending |
+
+<!-- item-fallbacks:end -->

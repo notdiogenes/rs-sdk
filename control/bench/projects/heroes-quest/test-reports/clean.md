@@ -1,5 +1,20 @@
 # clean · Clean controls
 
+<!-- campaign preflight-p17 -->
+## Preflight · p17
+
+Start with all four prerequisite quests complete and exactly 55 points. Confirm both gangs can apply without changing the journal or inventory.
+
+[P17 receipts](../evidence/preflight-p17.json) · [controller and bench `cea7495d`](https://github.com/notdiogenes/rs-sdk/commit/cea7495d8c9d946b9b40d667688979291b66f3cf) · campaign `213396724841553` · Bun 1.3.14 · 400 ms ticks.
+
+**2 eligible accounts** in this test. The [campaign](../stage-reports/preflight.md#preflight--p17) recorded ten fresh passes and five expected refusals. All 15 saves reloaded at J0.
+
+| Case and gang | Fixture seed | Seconds | Decision and saved state |
+| --- | --- | ---: | --- |
+| clean · black-arm | [6972097727005](../evidence/preflight-p17.json#L112) | 14.916 | Eligible at tick 8. Reload preserved J0, 55 points and 0 occupied slots. |
+| clean · phoenix | [49478052412076](../evidence/preflight-p17.json#L371) | 16.883 | Eligible at tick 9. Reload preserved J0, 55 points and 0 occupied slots. |
+<!-- end preflight-p17 -->
+
 <!-- campaign end-to-end-full1 -->
 ## Paired completion · full1
 
