@@ -6,6 +6,8 @@ Use [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for the next 
 
 ## Local results
 
+At the [P17 report revision](https://github.com/notdiogenes/rs-sdk/commit/ce7a0d5e83983645024ee6c59ada583e4bb54287), [preflight](stage-reports/preflight.md#preflight--p17) had ten fresh successes and five expected refusals on [cea7495d](https://github.com/notdiogenes/rs-sdk/commit/cea7495d8c9d946b9b40d667688979291b66f3cf). [All 15 accounts](evidence/preflight-p17.json) reloaded. Acceptance A11 and the next [joint J0 trial](stage-reports/end-to-end.md) were pending. See [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for subsequent runs and [scoped validation](checks.md#scoped-validation) before reusing results.
+
 [Deck and shore restarts](stage-reports/entrana.md#deck-and-shore-replays) passed on 87e43ac. Restricted gear on deck and a full pack ashore produced the expected blocks. Both mainland probes failed on that revision. The [surface approach](stage-reports/entrana.md#surface-route-replays), [Fire Bird](stage-reports/fire-feather.md#surface-route-replays) and [return and recovery](stage-reports/sarim-return.md#surface-route-replays) passed seven replays on e14d70e. Direct tests of the [route](../../../tasks/quests/heroes-quest.ts) and the [fixture verifier](heroes_feather.py) are separate from local gameplay.
 
 ## Prior opening campaigns
@@ -42,19 +44,40 @@ The pinned [1151cee build](https://github.com/notdiogenes/rs-sdk/commit/1151ceeb
 
 [Ice-kit probes](stage-reports/ice-kit.md) · [Individual tests](test-reports/README.md) · [Checks](checks.md)
 
-The [source matrix](item-fallbacks.md) covers 460 ice-kit routes. The [manifest](suite.json) supplies 121 [tool setups](pickaxe-cases.md), 323 meal and 16 [funding setups](meal-cases.md). Each still requires its own gameplay evidence. Earlier probes refer to their recorded revisions.
+The [source index](item-fallbacks.md#source-index) links each item and quantity to its ordered routes. See [tools and gloves](pickaxe-cases.md), [meals and funding](meal-cases.md) and [the two J1 feather sources](item-fallbacks.md#ice-kit-1583). Each source needs its own gameplay evidence. Earlier probes describe their recorded revisions.
 
 ## Local replay
 
-From the repository root use Python 3.9+ and [Bun 1.3.14](../../../../.github/workflows/ci.yml). Complete the [four frozen installs and engine build](../../../../docs/agents/quest-development.md#bring-up-a-playable-local-account). The [bench](../../script-project/local_game.py) starts a 400 ms members world, gateway and Bun Lite client per fixture. Use a new output directory. Keep raw profiles, credentials and logs private.
+### Inspect the current setup
+
+Run these commands from the repository root with Python 3.12, the version used for [P17](evidence/preflight-p17.json). They read the [manifest](suite.json) and [adapter](adapter.py) without starting the engine. The [fixture inventory](fixture-coverage.md) counts the actual planned variants and distinguishes missing item setups, pending scenario tests and unexpected errors. The [source table check](item_fallbacks.py) verifies the published rows against the same manifest.
+
+```sh
+project=control/bench/projects/heroes-quest
+suite="$project/suite.json"
+bench=control/bench/script-project/main.py
+python3 -B "$bench" list "$suite"
+python3 -B "$bench" plan "$suite" preflight --seed 193
+python3 -B "$project/fixture_coverage.py" --seed 193
+python3 -B "$project/item_fallbacks.py"
+python3 -B "$bench" run --help
+```
+
+### Run the opening stages
+
+Use [Bun 1.3.14](../../../../.github/workflows/ci.yml) and complete the [four frozen installs and engine build](../../../../docs/agents/quest-development.md#bring-up-a-playable-local-account). The [bench](../../script-project/local_game.py) starts a 400 ms members world, gateway and Bun Lite client per fixture. Keep profiles, credentials and logs private.
+
+The [runner](../../script-project/main.py) requires two passing individual results with matching inputs before a scoped pair, including a targeted paired replay. Pass them to `--qualified` in handoff order. These commands create a fresh parent directory and run the two stages and their pair serially. Retain `$runs` for the [verification command](checks.md#scoped-validation).
 
 ```sh
 suite=control/bench/projects/heroes-quest/suite.json
 bench=control/bench/script-project/main.py
-python3 "$bench" list "$suite"
-python3 "$bench" plan "$suite" preflight --seed 123
-bun test control/tasks/quests/heroes-quest.test.ts
-python3 "$bench" run "$suite" preflight ../heroes-preflight --engine . --jobs 2
+runs=$(mktemp -d ../heroes-opening.XXXXXXXX) &&
+bun test control/tasks/quests/heroes-quest.test.ts &&
+python3 -B "$bench" run "$suite" preflight "$runs/preflight" --engine . --jobs 1 &&
+python3 -B "$bench" run "$suite" accept "$runs/accept" --engine . --jobs 1 &&
+python3 -B "$bench" run "$suite" preflight--accept "$runs/preflight--accept" \
+    --qualified "$runs/preflight" "$runs/accept" --engine . --jobs 1
 ```
 
 The [seed builder](heroes_seeds.py) supplies completed quest variables. [Login](../../../../server/content/scripts/login_logout/login.rs2) [recounts points](../../../../server/content/scripts/general/scripts/quests.rs2). Expect ten eligibility reads across both gang profiles and five isolated prerequisite refusals. Assert no gameplay actions, unchanged journal, points, kit and tile on reload. Use the receipt’s campaign and fixture seeds for diagnostic replays.
@@ -65,17 +88,18 @@ The [equipment bench](ice_bench.py) verifies the saved stage, same point total, 
 
 [Tool and glove cases](pickaxe-cases.md) · [Meals and funding](meal-cases.md) · [Loss cases](ice_death.py) · [Interrupted withdrawal](ice_restart.py) · [Unexpected dialogue](ice_dialog.py)
 
-The [manifest tests](test_ice_manifest.py) check 460 source fixtures against the ordered declarations and generate the starting saves for all 481 individual and 19 paired cases. These checks establish setup only. Select individual diagnostics from the [plan](suite.json) while unresolved cases remain. Each targeted replay earns zero fresh credit. Use a new directory for every run.
+The [manifest tests](test_ice_manifest.py) check the ordered source declarations and starting configurations. The [admission pair](item-fallbacks.md#accept--ice-kit-1580) starts at J0. It covers pre-owned ice gloves and six pickaxe tiers in the pack, worn or in the bank. The [Fire feather pickup](../../../../server/content/scripts/quests/quest_hero/scripts/objs/fire_feather.rs2) rejects J0. Exercise a carried or banked feather on a single-stage J1 resume. The [adjacency rules](eel-sources.md#which-handoffs-are-adjacent) explain why `accept--eel-kit` is absent and when `eel-rod--eel-fish` applies.
+
+For a single diagnostic, select the fixture from the exact cohort and campaign seed. The example runs the clean J1 case from campaign 123. For a recorded incident, match its ID and both seeds before running. Each targeted replay earns zero fresh credit.
 
 ```sh
 suite=control/bench/projects/heroes-quest/suite.json
 bench=control/bench/script-project/main.py
-python3 "$bench" plan "$suite" ice-kit --seed 123
-fixture=$(python3 -c 'import json,sys
-sys.path.insert(0,"control/bench/script-project")
-from suite import plan
-print(next(row["seed"] for row in plan(json.load(open(sys.argv[1])), "ice-kit", 123) if row["id"]=="clean"))' "$suite")
-python3 "$bench" run "$suite" ice-kit ../heroes-ice-clean --engine . --jobs 1 --seed 123 --fixture-seed "$fixture"
+fixture=$(python3 -B "$bench" plan "$suite" ice-kit --seed 123 | python3 -B -c 'import json, sys
+seed, = [row["seed"] for row in json.load(sys.stdin) if row["id"] == "clean"]
+print(seed)') &&
+out=$(mktemp -d ../heroes-ice.XXXXXXXX) &&
+python3 -B "$bench" run "$suite" ice-kit "$out/clean" --engine . --jobs 1 --seed 123 --fixture-seed "$fixture"
 ```
 
 ## Route and recovery

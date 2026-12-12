@@ -1,5 +1,100 @@
 # Accept the quest
 
+<!-- campaign accept-a11 -->
+## Apply to Achietties · A11
+
+**Fresh stage passed · 14/14.** All applicants completed the conversation, including one planned restart after J1. Every new save passed its CRC check and reloaded at J1 with 55 points, the original inventory and closed interfaces. No refusals, failures or incomplete attempts.
+
+[A11 receipts](../evidence/accept-a11.json) · [controller and engine `cea7495d`](https://github.com/notdiogenes/rs-sdk/commit/cea7495d8c9d946b9b40d667688979291b66f3cf) · campaign `104797516470182` · Bun 1.3.14 · 400 ms ticks.
+
+Stage checksum `9d451756db595069a12060a45eee195a6cb594660856c3312b6469fa899b0592`. Each account used 27 to 37 distinct SDK methods.
+
+On this candidate the [resume guard](https://github.com/notdiogenes/rs-sdk/blob/cea7495d8c9d946b9b40d667688979291b66f3cf/control/tasks/quests/heroes-quest.ts#L344-L351) returns before loading the ice lair at the acceptance checkpoint. The [A10 receipts](../evidence/accept-a10.json) remain available under their prior checksum.
+
+Start at J0 with 55 points. The [controller](https://github.com/notdiogenes/rs-sdk/blob/cea7495d8c9d946b9b40d667688979291b66f3cf/control/tasks/quests/heroes-quest.ts#L99-L162) must select both [Achietties dialogue choices](https://github.com/notdiogenes/rs-sdk/blob/cea7495d8c9d946b9b40d667688979291b66f3cf/server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) in order. The [verifier](https://github.com/notdiogenes/rs-sdk/blob/cea7495d8c9d946b9b40d667688979291b66f3cf/control/bench/projects/heroes-quest/adapter.py#L192-L312) checks the firebird feather, cooked lava eel, master thief’s armband and gang hint. The tick columns show the first eligibility decision and the confirmed journal read. Times include startup and reload.
+
+### [clean](../test-reports/clean.md) — Both gangs
+
+Start at the guild with an empty backpack. Apply to Achietties and read all three objectives, including the hint for the applicant’s own gang. [Application checks](https://github.com/notdiogenes/rs-sdk/blob/cea7495d8c9d946b9b40d667688979291b66f3cf/control/bench/projects/heroes-quest/adapter.py#L192-L312)
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Observed effect | Reload |
+| --- | --- | ---: | --- | --- | --- |
+| clean · Black Arm | [81748483635522](../evidence/accept-a11.json#L525) | 26.685 | 9 → 35 | Spoke to Achietties at tick 9. Both choices and the gang hint matched. | J1, 55 QP, (2904,3510) |
+| clean · Phoenix | [126808777508496](../evidence/accept-a11.json#L1674) | 26.500 | 9 → 35 | Spoke to Achietties at tick 9. Both choices and the gang hint matched. | J1, 55 QP, (2904,3510) |
+
+### [I01](../test-reports/I01.md) · [Q01](../test-reports/Q01.md) — A full backpack
+
+Fill all 28 slots with buckets. Verify that the application advances the journal with every bucket in place and the four prerequisites still complete. [Application checks](https://github.com/notdiogenes/rs-sdk/blob/cea7495d8c9d946b9b40d667688979291b66f3cf/control/bench/projects/heroes-quest/adapter.py#L192-L312)
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Observed effect | Reload |
+| --- | --- | ---: | --- | --- | --- |
+| full-pack · Black Arm | [13737057146598](../evidence/accept-a11.json#L91) | 25.658 | 8 → 34 | The journal advanced with all four prerequisites complete. | J1, 55 QP, (2904,3510), 28 buckets |
+
+### [T01](../test-reports/T01.md) — A missing target
+
+Hide Achietties for the first lookup tick. The controller must find NPC 796 again before starting the application. [Injected interruption](https://github.com/notdiogenes/rs-sdk/blob/cea7495d8c9d946b9b40d667688979291b66f3cf/control/bench/projects/heroes-quest/accept-faults.ts)
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Observed effect | Reload |
+| --- | --- | ---: | --- | --- | --- |
+| reacquire · Phoenix | [201288571509811](../evidence/accept-a11.json#L155) | 28.175 | 9 → 37 | Achietties was hidden at tick 9. The controller found her and sent the talk action at 11. | J1, 55 QP, (2904,3510) |
+
+### [A01](../test-reports/A01.md) — Talk without a dispatch
+
+Suppress the first conversation request and return either success or rejection. Require a later talk action and both application choices before crediting the journal change. [Injected interruption](https://github.com/notdiogenes/rs-sdk/blob/cea7495d8c9d946b9b40d667688979291b66f3cf/control/bench/projects/heroes-quest/accept-faults.ts)
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Observed effect | Reload |
+| --- | --- | ---: | --- | --- | --- |
+| talk-zero · Black Arm | [29476612110064](../evidence/accept-a11.json#L1403) | 27.209 | 8 → 38 | The first request returned success without a dispatch at 8. The controller sent a new request at 12. | J1, 55 QP, (2904,3510) |
+| talk-rejection · Phoenix | [233782395902088](../evidence/accept-a11.json#L296) | 26.463 | 8 → 38 | The first request returned rejection without a dispatch at 8. The controller sent a new request at 12. | J1, 55 QP, (2903,3510) |
+
+### [N01](../test-reports/N01.md) · [N02](../test-reports/N02.md) — A blocked approach
+
+Start ten tiles south at (2904,3500). Report a successful first walk without moving the character. The controller must observe the unchanged tile and complete the approach before talking. [Injected interruption](https://github.com/notdiogenes/rs-sdk/blob/cea7495d8c9d946b9b40d667688979291b66f3cf/control/bench/projects/heroes-quest/accept-faults.ts)
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Observed effect | Reload |
+| --- | --- | ---: | --- | --- | --- |
+| approach · Phoenix | [179668038374437](../evidence/accept-a11.json#L9) | 30.524 | 8 → 40 | The walk at tick 8 left the player at (2904,3500). The controller approached again and spoke to Achietties at 14. | J1, 55 QP, (2903,3510) |
+
+### [D01](../test-reports/D01.md) — Interrupted dialogue
+
+Reject a stale choice, delay acknowledgement of a real choice or interrupt observation after J1 with the dialogue open or closed. Require both choices in order without a duplicate. During an observation gap, require a fresh frame before any further action. [Injected interruption](https://github.com/notdiogenes/rs-sdk/blob/cea7495d8c9d946b9b40d667688979291b66f3cf/control/bench/projects/heroes-quest/accept-faults.ts)
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Observed effect | Reload |
+| --- | --- | ---: | --- | --- | --- |
+| late-choice · Phoenix | [87942858220812](../evidence/accept-a11.json#L1535) | 26.896 | 9 → 37 | The first choice advanced the page from tick 15 to 17. The controller continued without repeating it. | J1, 55 QP, (2904,3510) |
+| gap-open · Phoenix | [215577324067196](../evidence/accept-a11.json#L453) | 28.550 | 11 → 37 | Observation failed at 27 with the dialogue open. A fresh frame arrived at 28. Observation resumed at 29 without a duplicate click. | J1, 55 QP, (2904,3511) |
+| gap-closed · Black Arm | [136913647232082](../evidence/accept-a11.json#L1602) | 25.009 | 9 → 35 | Observation failed at 29 with the dialogue closed. A fresh frame arrived at 30. Observation resumed at 31 without a duplicate click. | J1, 55 QP, (2904,3510) |
+| stale-choice · Black Arm | [67050733203976](../evidence/accept-a11.json#L224) | 27.011 | 9 → 36 | Ignored the stale frame at 8 and spoke to Achietties at 9. Recovered from a stale application choice at 15. | J1, 55 QP, (2903,3510), 28 buckets |
+
+`stale-choice` also covers [I01](../test-reports/I01.md) · [R02](../test-reports/R02.md).
+
+### [R02](../test-reports/R02.md) — A stale entry frame
+
+Make the first advancing frame appear three seconds old. Require a fresh eligibility decision before the first conversation. [Stale frame](https://github.com/notdiogenes/rs-sdk/blob/cea7495d8c9d946b9b40d667688979291b66f3cf/control/bench/projects/heroes-quest/stale.ts)
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Observed effect | Reload |
+| --- | --- | ---: | --- | --- | --- |
+| stale-frame · Black Arm | [208342761522710](../evidence/accept-a11.json#L1472) | 27.048 | 10 → 36 | Ignored the stale frame at 9 and spoke to Achietties at 10. | J1, 55 QP, (2903,3510) |
+
+### [R01](../test-reports/R01.md) — Restart after the journal advances
+
+Stop the controller with the journal open after the application commits. Keep the same client and full backpack. The restarted controller must read J1 without repeating the conversation. [Injected interruption](https://github.com/notdiogenes/rs-sdk/blob/cea7495d8c9d946b9b40d667688979291b66f3cf/control/bench/projects/heroes-quest/accept-faults.ts)
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Observed effect | Reload |
+| --- | --- | ---: | --- | --- | --- |
+| restart-after-acceptance · Phoenix | [135577509065870](../evidence/accept-a11.json#L365) | 30.234 | 9 → 44 | The controller stopped with the journal open at tick 33 (exit 143). It resumed at 38 and read J1 without repeating the dialogue. | J1, 55 QP, (2903,3510), 28 buckets |
+
+`restart-after-acceptance` also covers [I01](../test-reports/I01.md) · [Q01](../test-reports/Q01.md).
+
+### [C01](../test-reports/C01.md) — Two deaths during the application
+
+Trigger two deaths while Achietties is speaking. The same controller must wait for a new life after each death, return from Lumbridge and complete the application without acting while dead. [Death trigger](https://github.com/notdiogenes/rs-sdk/blob/cea7495d8c9d946b9b40d667688979291b66f3cf/control/bench/projects/heroes-quest/heroes-death.ts)
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Observed effect | Reload |
+| --- | --- | ---: | --- | --- | --- |
+| repeat-death · Phoenix | [72303731704595](../evidence/accept-a11.json#L586) | 253.693 | 9 → 600 | No dispatch while dead at client ticks 11–19 and 297–305. Death → respawn → return took place at engine ticks 24 → 31 → 310 and 310 → 317 → 589. The engine recorded J1 at 601. | J1, 55 QP, (2904,3510) |
+<!-- end accept-a11 -->
+
 <!-- campaign accept-a10 -->
 ## Apply to Achietties · A10
 

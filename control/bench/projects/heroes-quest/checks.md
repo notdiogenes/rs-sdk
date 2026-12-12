@@ -1,5 +1,27 @@
 # Heroes’ Quest kickoff checks
 
+## Current setup and source checks
+
+Run [the setup commands](README.md#inspect-the-current-setup) on the checkout under review. The [fixture inventory](fixture-coverage.md) derives stage, adjacent pair and end-to-end totals from the current graph. The [source index](item-fallbacks.md#source-index) counts each item once per cohort and ranks its sources. Keep source cases, expanded fixture variants and live outcomes separate.
+
+The [ce7a0d5 manifest](https://github.com/notdiogenes/rs-sdk/blob/ce7a0d5e83983645024ee6c59ada583e4bb54287/control/bench/projects/heroes-quest/suite.json) listed 46 stages, 53 pairs and one end-to-end group. Its [item index](https://github.com/notdiogenes/rs-sdk/blob/ce7a0d5e83983645024ee6c59ada583e4bb54287/control/bench/projects/heroes-quest/item-fallbacks.md#source-index) covered 197 item rows, 99 distinct IDs and 1,637 ranked sources. The [earlier 54-pair graph](#earlier-kickoff-checks) included `accept--eel-kit`. [J0 cannot supply a Fire feather](eel-sources.md#which-handoffs-are-adjacent). Exercise `accept--ice-kit` at J0 and the two [owned feather cases](item-fallbacks.md#ice-kit-1583) on J1 resumes.
+
+At that revision, the planner expanded 481 individual ice-kit fixtures, including 462 source checks, and 35 admission-to-ice fixtures, including 21 source checks. To inspect the chosen revision without launching a world, run the following from the repository root.
+
+```sh
+project=control/bench/projects/heroes-quest
+for cohort in ice-kit accept--ice-kit
+do
+    python3 -B control/bench/script-project/main.py plan "$project/suite.json" "$cohort" --seed 193 |
+        python3 -B -c 'import json, sys
+rows = json.load(sys.stdin)
+print(sys.argv[1], len(rows), "variants,", sum("supplyTarget" in r for r in rows), "sources")' "$cohort"
+done
+python3 -B -m unittest discover -s "$project" -p test_ice_manifest.py
+python3 -B -m unittest discover -s "$project" -p test_fixture_coverage.py
+python3 -B -m unittest discover -s "$project" -p test_item_fallbacks.py
+```
+
 ## Ice supply and glove regressions
 
 [Comparison against 387b72a](ice-scope-impact.json) retained both opening stages and their pair. All three receipt indexes verified together after the changes. Four ice stages and four pairs require new checks. [Coin fixtures](test_ice_manifest.py) record the bronze pickaxe exclusions at generation time. The controller launch uses those exact options. All 481 case IDs and seeds stayed in order. Only the 16 funding cases changed.
@@ -24,13 +46,24 @@ The [audit item label report and proposed patch](https://github.com/notdiogenes/
 
 ## Scoped validation
 
-The [Entrana impact report](entrana-impact.json) lists the opening stages and their adjacent pair for recheck. The old P14, A9 and PA9 receipts describe the commits below. Run the comparison from the repository root after each controller and verifier change.
+For [a scoped comparison](../../../../docs/agents/scoped-validation.md#decide-what-to-rerun), use the candidate SHA from the last qualified receipt for the stage under review. This example compares the checkout with the candidate in [P17](evidence/preflight-p17.json). A removed edge appears in a cross-revision comparison even when it is absent from the current plan.
 
 ```sh
-python3 -B control/bench/script-project/impact.py control/bench/projects/heroes-quest/suite.json --base d750200
+project=control/bench/projects/heroes-quest
+base=$(python3 -B -c 'import json, sys
+print(json.load(open(sys.argv[1]))["candidate"])' "$project/evidence/preflight-p17.json") &&
+python3 -B control/bench/script-project/impact.py "$project/suite.json" --base "$base"
 ```
 
-Qualify each affected stage on the current build before its pair. A fixed fixture seed is a diagnostic replay.
+Qualify each affected stage before its pair. Use the `runs` directory created by [the opening example](README.md#run-the-opening-stages) to verify all three results against the checkout. Targeted diagnostic replays earn zero fresh credit.
+
+```sh
+python3 -B control/bench/script-project/impact.py control/bench/projects/heroes-quest/suite.json \
+    --cohort preflight --cohort accept --cohort preflight--accept \
+    --verify "$runs/preflight" "$runs/accept" "$runs/preflight--accept"
+```
+
+The [Entrana impact report](entrana-impact.json) lists the older P14, A9 and PA9 inputs for recheck. Their results describe the commits below.
 
 ### Earlier comparisons
 
@@ -53,7 +86,7 @@ The two SDK experiments replaced the prayer action reason with `test` and the st
 
 The five Bun controller test files passed 73 tests with 386 assertions. The project passed 71 Python tests. The shared runner passed 27 offline tests and both [live smoke tests](../../script-project/test_live.py) in separate runs. The Tutorial Island exit passed all ten fresh accounts and Doric’s Quest passed one end-to-end run.
 
-Run from the repository root after [installing the dependencies](../../../../docs/agents/scoped-validation.md#declare-a-checkpoint). The historical check requires both named commits locally.
+Run from the repository root after [installing the dependencies](../../../../docs/agents/scoped-validation.md#declare-a-checkpoint). The historical check requires both named commits locally. The P14, A9 and PA9 verification below illustrates stale inputs and can fail on a later revision.
 
 ```bash
 bench=control/bench/script-project
@@ -70,6 +103,8 @@ bun test control/tasks/quests/heroes-quest{,-gloves}.test.ts control/tasks/quest
 
 ## Earlier kickoff checks
 
+These counts belong to the original read-only preflight campaign. Use [current setup and source checks](#current-setup-and-source-checks) to select a new case.
+
 The [candidate and SHA-256 values](evidence/preflight.json) identify the tested controller, suite and runner. These results apply to the read-only entry checkpoint. [Next assignment](ISSUE.md) · [Test reports](test-reports/README.md)
 
 | Check | Outcome |
@@ -78,18 +113,24 @@ The [candidate and SHA-256 values](evidence/preflight.json) identify the tested 
 | [Controller tests](../../../tasks/quests/heroes-quest.test.ts) | 3 passed. The unit test for respawn checks the observation guard. Same-run death during gameplay is still pending. |
 | Quest regression suite | 207 passed, 0 failed across 23 files. |
 | [Python bench tests](../../script-project) | 16 passed. Two optional live examples skipped. |
-| Manifest and evidence | 46 individual checkpoints, 54 pairs, one end-to-end group. All 15 preflight cases reproduced from the saved campaign seed. All recorded candidate and suite file digests matched. |
-| [Supply plan](item-fallbacks.md) | 121 item rows covering 99 distinct [object IDs](../../../../server/content/pack/obj.pack). All 1,149 source cases point to their declared item, source and required checks. No in-game I02 credit. |
+| Manifest and evidence | The kickoff manifest had 46 individual checkpoints, 54 pairs and one end-to-end group. All 15 preflight cases reproduced from the saved campaign seed. All recorded candidate and suite file digests matched. |
+| [Supply plan](item-fallbacks.md) | The kickoff plan had 121 item rows covering 99 distinct [object IDs](../../../../server/content/pack/obj.pack). All 1,149 source cases pointed to their declared item, source and required checks. No in-game I02 credit. |
 | [Runner checks](../../script-project/main.py) | The handoff validator passed. The list and preflight plan commands ran successfully. |
 | TypeScript | Root and web client type checks passed. |
 
 ## Reproduce
 
-From the repository root after [setup](README.md#local-replay), run the following checks.
+When updating [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193), save its complete proposed Markdown body to `../heroes-issue.md` relative to the repository root. [ISSUE.md](ISSUE.md) links to the public tracker. The [handoff validator](../../../../docs/agents/script-project.md#mandatory-agent-handoff) needs the full body.
+
+```sh
+python3 -B control/bench/script-project/main.py check-handoff ../heroes-issue.md
+```
+
+From the repository root after [setup](README.md#local-replay), run the project and shared checks.
 
 ```sh
 python3 -m unittest discover -s control/bench/script-project
-python3 control/bench/script-project/main.py check-handoff control/bench/projects/heroes-quest/ISSUE.md
+python3 -B -m unittest discover -s control/bench/projects/heroes-quest
 bun test control/tasks/quests/
 LITE_TEST_ORIGIN=http://127.0.0.1:8888 bun run check
 ```
@@ -118,21 +159,22 @@ Two accounts on [the original pair](stage-reports/preflight--accept.md) exited d
 
 ### Replay the original two failures
 
-Both [talk without effect](evidence/preflight--accept-retry-zero.json) and [clean](evidence/preflight--accept-retry-clean.json) passed with the earlier fixture definitions on the new candidate. Each verified a single application and journal stage 1 after reload. The additional gap cases change the shuffled seed assignment. Use the [original case list](https://github.com/notdiogenes/rs-sdk/blob/702b22a567b6456a6473fbbc7aaf62d73596121a/control/bench/projects/heroes-quest/suite.json) with the candidate adapter. Each diagnostic creates a new output directory and earns zero fresh credit.
+Both [talk without effect](evidence/preflight--accept-retry-zero.json) and [clean](evidence/preflight--accept-retry-clean.json) passed with the earlier fixture definitions on the new candidate. Each verified a single application and journal stage 1 after reload. The additional gap cases change the shuffled seed assignment. The historical run used the [original case list](https://github.com/notdiogenes/rs-sdk/blob/702b22a567b6456a6473fbbc7aaf62d73596121a/control/bench/projects/heroes-quest/suite.json) with the candidate adapter. Each diagnostic creates a new output directory and earns zero fresh credit.
+
+Recover those IDs from the archived manifest without changing the working copy. Its campaign associates `talk-zero` with `52887566430338` and `clean` with `277472082445944`. A [new paired campaign](README.md#run-the-opening-stages) requires both qualified parents and the current manifest.
 
 ```sh
-folder=control/bench/projects/heroes-quest
-old=$(mktemp "$folder/replay-XXXXXXXX.json")
-trap 'rm -f -- "$old"' EXIT
-git show "702b22a567b6456a6473fbbc7aaf62d73596121a:$folder/suite.json" >"$old"
-for seed in 52887566430338 277472082445944; do
-    python3 control/bench/script-project/main.py run "$old" preflight--accept "../heroes-replay-$seed" --engine . --jobs 1 --seed 155616524585165 --fixture-seed "$seed"
-done
+suite=control/bench/projects/heroes-quest/suite.json
+git show "702b22a567b6456a6473fbbc7aaf62d73596121a:$suite" | python3 -B -c 'import json, sys
+sys.path.insert(0, "control/bench/script-project")
+from suite import plan
+rows = plan(json.load(sys.stdin), "preflight--accept", 155616524585165)
+print([(r["id"], r["seed"]) for r in rows if r["seed"] in (52887566430338, 277472082445944)])'
 ```
 
 ## Ice-kit candidate
 
-Validation of [the plan](suite.json) produced 481 single-stage cases. Of those, 257 source cases and 21 other checks have seed configurations. The 203 remaining supply rows are explicitly pending. The adjacent pair has 19 planned cases. These counts give no fresh credit. [Meal and funding status](meal-cases.md) · [Pickaxes and gloves](pickaxe-cases.md)
+At this earlier milestone, validation of [the plan](suite.json) produced 481 single-stage cases. Of those, 257 source cases and 21 other checks had seed configurations. The 203 remaining supply rows were pending. The adjacent pair then had 19 planned cases. These counts give no fresh credit. [Meal and funding status](meal-cases.md) · [Pickaxes and gloves](pickaxe-cases.md)
 
 The first type check found a new argument passed to the old cake provider. The [provider](../../../tasks/food-cake.ts) and [caller](../../../tasks/food.ts) now agree. TypeScript passed. Python bench tests ran 18 with 2 optional examples skipped. The following regression command passed 570 tests in 37 files.
 
@@ -170,7 +212,7 @@ The commands in the integrated supply checks passed 723 Bun tests in 43 files, 1
 
 The [guild](../../../tasks/food-chef.ts) takes the mapped stairs and checks both landings. Each [hat scenario](test_chef_isolation.py) excludes unrelated meals. The [merchant verifier](meal_remote.py) checks the purchase separately from later [return tolls](coin_proof.py). The [failed attempts](stage-reports/ice-kit.md) remain in the record.
 
-The [suite](suite.json) generates all 481 ice-kit fixtures, including the 460 supply routes. The first combined run failed the map test because it omitted the Castle Wars table. [The revised test](test_pickaxe_race.py) checks both gang starts and the initial absence of the tool. The rerun passed 18 project tests, 16 runner tests with two skips, and 743 Bun tests in 43 files. No fresh credit is awarded for these checks.
+At this milestone the [suite](suite.json) generated all 481 ice-kit fixtures, then including 460 supply routes. The first combined run failed the map test because it omitted the Castle Wars table. [The revised test](test_pickaxe_race.py) checks both gang starts and the initial absence of the tool. The rerun passed 18 project tests, 16 runner tests with two skips, and 743 Bun tests in 43 files. No fresh credit is awarded for these checks.
 
 The [Haunted Mine crossing changes](../../../tasks/mining-pickaxes.ts) added six [focused tests](../../../tasks/mining-pickaxes.test.ts). The combined suite passed 749 Bun tests across 43 files, 18 project checks and 16 runner checks with two skips.
 The root TypeScript check also passed.
@@ -236,17 +278,9 @@ Run `python3 -B control/bench/projects/heroes-quest/ice_replays.py --pending` at
 
 ## Opening pair replays on a192f57
 
-Use the original fixture ordering for the replay seeds. Keep the current runner, adapter and controller. The [missed conversation](evidence/preflight--accept-r752887566430338.json) observed the two handoffs at 7 and 38. [Clean entry](evidence/preflight--accept-r7277472082445944.json) observed them at 9 and 35. Both reloaded from new saves and earned zero fresh passes.
+These replays used the [original fixture ordering](#replay-the-original-two-failures) with the runner, adapter and controller on a192f57. The [missed conversation](evidence/preflight--accept-r752887566430338.json) observed the two handoffs at 7 and 38. [Clean entry](evidence/preflight--accept-r7277472082445944.json) observed them at 9 and 35. Both reloaded from new saves and earned zero fresh passes.
 
-```sh
-project=control/bench/projects/heroes-quest
-git show "702b22a567b6456a6473fbbc7aaf62d73596121a:$project/suite.json" > "$project/replay-local.json"
-out=$(mktemp -d)
-for fixture in 52887566430338 277472082445944; do
-    python3 control/bench/script-project/main.py run "$project/replay-local.json" preflight--accept \
-        "$out/$fixture" --engine . --jobs 1 --seed 155616524585165 --fixture-seed "$fixture"
-done
-```
+Check the [original seed lookup](#replay-the-original-two-failures) before comparing either result. For a current scoped pair, use [the opening commands](README.md#run-the-opening-stages) and supply both individual results to `--qualified`.
 
 ## Opening checks on a192f57
 
