@@ -574,3 +574,14 @@ Candidate `9275d582cc7898191d16944aa5dc82a4bdf8543f` · campaign seed `180486114
 
 - [I02 · Supply fallback](I02.md)
 <!-- end ice-kit-ice-t22a -->
+
+<!-- campaign ice-kit-ice-t20a -->
+## [Ice kit · ice-t20a](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, no fresh credit.** 1 verified, 0 expected blocks, 0 failures, 0 missing receipts.
+
+Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · campaign seed `171584770736408` · [Evidence index and SHA-256 checksums](../evidence/ice-kit-ice-t20a.json)
+
+- [C01 · Death and recovery](C01.md)
+- [I02 · Supply fallback](I02.md)
+<!-- end ice-kit-ice-t20a -->
