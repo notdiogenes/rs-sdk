@@ -6,6 +6,8 @@ Use [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for the next 
 
 ## Delivery order for 193
 
+**[MVP passed](stage-reports/end-to-end.md#mvp-passed--full4)** on 47828f8. Both J0 players earned and saved J15 with 56 QP and completed unchanged reruns in the 140 ms diagnostic. The [400 ms island replay](evidence/brimhaven-j15.json) also passed. **Continue at step 2.** Repeat the MVP after a relevant route change or a reproduced blocker.
+
 These priorities apply only to Heroes’ Quest. Use [the issue](https://github.com/notdiogenes/rs-sdk/issues/193) for current results. The historical reports below document earlier revisions.
 
 1. **Finish the MVP.** Run the [two-account control](full_cases.py) from J0. Follow both named players through the key and candlestick exchanges, both armbands and both three-item hand-ins. Confirm J15, 55 → 56 QP each, closed interfaces, clean exits, independent reloads and unchanged reruns. At a failure record each player's last effect and the first missing effect. Reproduce that transition, fix it, then retry the joint route. Keep the available game worker on this path. Skip unrelated admission campaigns, supply expansion and report refactoring.
@@ -27,6 +29,24 @@ python3 -B control/bench/script-project/main.py run "$suite" end-to-end "$out/fu
 Keep **observed progress** separate from **formal qualification**. A targeted replay earns zero fresh passes. Report both players’ last handoffs, exchanges, saved rewards and reruns before the gate counts. Link the revision and evidence, including failed attempts. Keep credentials and raw logs private.
 
 Use [scoped validation](checks.md#scoped-validation) against the last qualified inputs. Retain matching passes. Identify the first changed dependency before resetting an affected row. Batch rechecks on stable inputs. Keep historical counts visible. For release, require the [normal gates](../../../../docs/agents/quest-development.md#count-local-stage-and-pair-results), including ten fresh successes, all applicable variants and both current parents for each pair. Leave live verification to the user.
+
+### Fast diagnostics for 193
+
+Use the 140 ms development replay for a quick route check or a targeted item regression. Keep release qualification at 400 ms. Select a single recorded fixture, keep the campaign seed and verify `tickMs`, `gate` and `freshGatePasses` in the summary. The setting below lasts for this one process. A passing result must read `replay` with zero fresh passes. Recheck timing-sensitive failures at 400 ms.
+
+```sh
+suite=control/bench/projects/heroes-quest/suite.json
+out=$(mktemp -d ../heroes-diagnostic.XXXXXXXX)
+python3 -B -c '
+import runpy, sys
+sys.path.insert(0, "control/bench/script-project")
+import local_game
+local_game.TICK_MS = 140
+runpy.run_path("control/bench/script-project/main.py", run_name="__main__")
+' run "$suite" end-to-end "$out/full" --engine . --jobs 1 --seed 193 --fixture-seed 262190084633637
+```
+
+For an individual item probe use the relevant cohort and its two seeds from the [source report](test-reports/I02.md). Start with observed shortages and the first feasible substitute. Keep the order in the manifest intact.
 
 ### Reproduce the Brimhaven handoff
 

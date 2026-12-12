@@ -1,5 +1,22 @@
 # End-to-end — paired completion
 
+## MVP passed · full4
+
+**Both accounts completed Heroes’ Quest from J0, saved J15 and reran cleanly.** [Full4](../evidence/end-to-end-full4.json) ran the [47828f8 controller](https://github.com/notdiogenes/rs-sdk/commit/47828f8f3ad1a3ccc12c1363bd8f389f32add91b) on the packed f15d628 engine with Bun 1.3.14. The local 140 ms replay took 769.496 seconds. One verified, zero failures, zero fresh passes. The separate 400 ms island result below starts later in the quest. Full release qualification and live verification remain open.
+
+| Confirmed handoff | Phoenix tick | Black Arm tick |
+| --- | ---: | ---: |
+| Accepted at 55 QP | 81 | 579 |
+| Gloves and exit | 783 | 1295 |
+| Fire feather | 1223 | 1742 |
+| Cooked lava eel | 2484 | 3002 |
+| Key transfer | 4164 | 4116 |
+| Candlestick transfer | 4490 | 4455 |
+| Armband | 5003 | 5018 |
+| Reward at 56 QP | 5263 | 5265 |
+
+[Both named trades](../evidence/end-to-end-full4.json#L86-L90) conserved the key and candlesticks. Each [reward](../evidence/end-to-end-full4.json#L95-L100) consumed 1583, 2149 and 1579 exactly once. The [earned reruns](../evidence/end-to-end-full4.json#L91-L94) exited zero and the [reloaded saves](../evidence/end-to-end-full4.json#L177-L181) retained J15 and 56 points. Both roles used one life. [Reproduction](../README.md#fast-diagnostics-for-193).
+
 ## Brimhaven to two saved J15s
 
 **Passed from the island at 400 ms.** The [two-player result](../evidence/brimhaven-j15.json) used [47828f8](https://github.com/notdiogenes/rs-sdk/commit/47828f8f3ad1a3ccc12c1363bd8f389f32add91b) and the packed f15d628 engine. [Replay from J2 and J7](../README.md#reproduce-the-brimhaven-handoff). This starts after the outbound ferry and earns zero fresh credit.

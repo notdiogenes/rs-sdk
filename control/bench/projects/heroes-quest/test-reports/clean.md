@@ -1,5 +1,9 @@
 # clean · Clean controls
 
+## Joint completion from J0
+
+[Full4](../stage-reports/end-to-end.md#mvp-passed--full4) passed on both accounts, including both trades, saved J15 and unchanged reruns. [Full3](../stage-reports/end-to-end.md#paired-completion--full3) disconnected after both glove pickups. [Brimhaven to J15](../evidence/brimhaven-j15.json) passed at 400 ms from J2 and J7. These are diagnostics with zero fresh gate credit.
+
 <!-- campaign preflight--accept-pa11 -->
 ## Preflight through acceptance · PA11
 
