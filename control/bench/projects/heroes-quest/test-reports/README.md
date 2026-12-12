@@ -1,5 +1,15 @@
 # Heroes’ Quest test results
 
+## [Ice lair · campaign seed 193](../stage-reports/ice-lair.md)
+
+Three diagnostic passes on `4991e13`. Three earlier failures retained. No expected refusals or fresh credit in these replays.
+
+| Test | What happened | Receipts |
+| --- | --- | --- |
+| [Clean traversal](clean.md#ice-lair) | One missing module and two logout failures preceded a verified reload after all five crossings. | [01](../evidence/ice-lair-lair01.json) · [02](../evidence/ice-lair-lair02.json) · [03](../evidence/ice-lair-lair03.json) · [04](../evidence/ice-lair-lair04.json) |
+| [N01](N01.md#ice-lair) · [Q01](Q01.md#ice-lair) | Resumed on the last landing. No duplicated crossing. J1 and 55 quest points survived reload. | [05](../evidence/ice-lair-lair05.json) |
+| [N01](N01.md#ice-lair) · [N02](N02.md#ice-lair) | Recovered after a walk produced no movement and verified the saved cavern position. | [06](../evidence/ice-lair-lair06.json) |
+
 <!-- campaign ice-kit-ice8 -->
 ## [Ice kit · ice8](../stage-reports/ice-kit.md)
 

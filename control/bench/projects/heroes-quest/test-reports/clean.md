@@ -1,5 +1,16 @@
 # clean · Clean controls
 
+## Ice lair
+
+The [clean route](../stage-reports/ice-lair.md#clean-traversal) starts east of the slide at (2840,3516) on plane 0. The [Phoenix control](../ice_lair_cases.py) injects no movement failure. Verify all five ladder landings, Protect from Melee, and the saved cavern tile at (2866,9954). Each diagnostic uses campaign seed `193` and fixture `clean` seed `61623132357633`. [Verifier](../ice_lair.py)
+
+| Run | Candidate | Seconds | Result |
+| --- | --- | ---: | --- |
+| [lair01](../evidence/ice-lair-lair01.json) | `3905916` | 14.349 | Failed to load `rsmod-pathfinder`. The controller exited 1 before the first ladder. |
+| [lair02](../evidence/ice-lair-lair02.json) | `3905916` | 133.708 | All five landings verified. Reached the cavern on tick 223 with 14 Prayer. Combat continued and the logout helper timed out. No verified reload. |
+| [lair03](../evidence/ice-lair-lair03.json) | `7dbbaad` | 141.314 | All five landings verified. Reached the cavern on tick 225 with 8 Prayer. The logout helper again timed out in combat. No verified reload. |
+| [lair04](../evidence/ice-lair-lair04.json) | `4991e13` | 208.091 | Passed after the [world restart fix](../world.py#L59-L78). Reached the cavern on tick 250 with 9 Prayer. Reloaded there with 8 Prayer, 70/70 HP, J1, 55 quest points and all 11 items. |
+
 <!-- campaign rockslide-rs1 -->
 ## Rockslide · rs1
 
