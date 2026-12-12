@@ -1,5 +1,25 @@
 # Ice kit
 
+<!-- campaign ice-kit-ice8 -->
+## Ice kit · ice8
+
+**In progress, zero fresh credit.** Fresh campaign · 1 passed · 0 expected refusals · 0 failed · 480 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-ice8.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `281430916079261` · Bun 1.3.14 · 400 ms ticks.
+
+Use the candidate revision above and a packed local engine at ENGINE. Replace FIXTURE with the row seed. Use a new output directory for each attempt.
+
+```bash
+python3 -B control/bench/script-project/main.py run control/bench/projects/heroes-quest/suite.json ice-kit ../heroes-replay-FIXTURE --engine ENGINE --jobs 1 --seed 281430916079261 --fixture-seed FIXTURE
+```
+
+### [I02](../test-reports/I02.md)
+
+| Case and receipt | Seed | Seconds | Result | Checks and observed outcome |
+| --- | --- | --- | --- | --- |
+| [food-cook-2138](../evidence/ice-kit-ice8/001.json) | 52995730373073 | 58.963 | pass | cook-2138 × 1 of 2140. ice-kit at 102. Confirmed 1 × 2140. Reload in-progress, 55 QP, [2837, 3517, 0], pick 1265, 8 meals. |
+<!-- end ice-kit-ice8 -->
+
 <!-- campaign ice-kit-castle3 -->
 ## Ice kit · castle3
 

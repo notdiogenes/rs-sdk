@@ -1,5 +1,56 @@
 # Rockslide
 
+<!-- campaign rockslide-rs1 -->
+## Rockslide · rs1
+
+**In progress, zero fresh credit.** 6 passed, 0 expected refusals, 0 failures, 14 outstanding.
+
+[Receipts and checksums](../evidence/rockslide-rs1.json) · candidate `541ae11d389762d11cb4ff9f60a2c080ffb72217` · seed `75911718789007` · Bun 1.3.14 · 400 ms ticks.
+
+### [A01](../test-reports/A01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| mine-no-effect · phoenix | 119429429951901 | 23.42 | The first acknowledged Mine produced no movement. Rescanned the rock before retrying. Sent Mine on 2634 from (2837,3517) at tick 23. Confirmed the east tile at tick 31. Reloaded (2840,3516) P0 with pickaxe 1273, 8 meals, 43 Prayer, J1 and 55 points. |
+| mine-rejected · black-arm | 138403326304328 | 24.65 | The first Mine was rejected. Retried from the west. Sent Mine on 2634 from (2837,3517) at tick 22. Confirmed the east tile at tick 30. Reloaded (2840,3516) P0 with pickaxe 1271, 8 meals, 43 Prayer, J1 and 55 points. |
+
+### [I02](../test-reports/I02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| mine-pack · phoenix | 171298823762447 | 19.89 | Used the only pickaxe from the pack. Sent Mine on 2634 from (2837,3517) at tick 13. Confirmed the east tile at tick 21. Reloaded (2840,3516) P0 with pickaxe 1275, 8 meals, 43 Prayer, J1 and 55 points. |
+
+### [N02](../test-reports/N02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| mine-no-effect · phoenix | 119429429951901 | 23.42 | The first acknowledged Mine produced no movement. Rescanned the rock before retrying. Sent Mine on 2634 from (2837,3517) at tick 23. Confirmed the east tile at tick 31. Reloaded (2840,3516) P0 with pickaxe 1273, 8 meals, 43 Prayer, J1 and 55 points. |
+
+### [Q01](../test-reports/Q01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| mine-pack · phoenix | 171298823762447 | 19.89 | Used the only pickaxe from the pack. Sent Mine on 2634 from (2837,3517) at tick 13. Confirmed the east tile at tick 21. Reloaded (2840,3516) P0 with pickaxe 1275, 8 meals, 43 Prayer, J1 and 55 points. |
+
+### [R01](../test-reports/R01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| restart-on-landing · phoenix | 15400736472763 | 27.26 | Stopped after landing and resumed from the east without another mine action. Sent Mine on 2634 from (2837,3517) at tick 15. Confirmed the east tile at tick 31. Reloaded (2840,3516) P0 with pickaxe 1265, 8 meals, 43 Prayer, J1 and 55 points. |
+
+### [T01](../test-reports/T01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| slide-hidden · phoenix | 211860641027633 | 19.91 | Waited for the missing rock to reappear before mining. Sent Mine on 2634 from (2837,3517) at tick 14. Confirmed the east tile at tick 22. Reloaded (2840,3516) P0 with pickaxe 1267, 8 meals, 43 Prayer, J1 and 55 points. |
+
+### [clean](../test-reports/clean.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| clean · phoenix | 73746489025529 | 19.33 | Sent Mine on 2634 from (2837,3517) at tick 13. Confirmed the east tile at tick 21. Reloaded (2840,3516) P0 with pickaxe 1265, 8 meals, 43 Prayer, J1 and 55 points. |
+<!-- end rockslide-rs1 -->
+
 <!-- campaign rockslide-slidevisible -->
 ## Rockslide · slidevisible
 

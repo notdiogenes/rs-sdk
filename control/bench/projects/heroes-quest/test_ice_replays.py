@@ -58,6 +58,9 @@ class IceReplayTests(unittest.TestCase):
                     target.write_bytes(b'changed input')
                     self.assertNotEqual(current_inputs(checkout), (controller, suite))
                     self.assertEqual(replays(pending=True, checkout=checkout), history)
+                    target.unlink()
+                    with self.assertRaisesRegex(ValueError, 'Missing file'):
+                        replays(pending=True, checkout=checkout)
                     shutil.copyfile(file, target)
 
     def test_recheck_campaign_seeds_against_the_selected_manifest(self):
