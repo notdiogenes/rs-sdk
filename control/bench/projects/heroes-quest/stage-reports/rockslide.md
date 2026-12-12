@@ -1,5 +1,16 @@
 # Rockslide
 
+## Main route · post-MVP
+
+[Clean replay](../evidence/rockslide-mvp.json) passed at 400 ms on [47828f8](https://github.com/notdiogenes/rs-sdk/commit/47828f8f3ad1a3ccc12c1363bd8f389f32add91b). The fresh login retained J1, 55 QP, pickaxe 1265, eight meals and 43 Prayer at (2840, 3516, 0). This single replay earned zero fresh passes. Retain earlier failures and outstanding variants.
+
+From the repository root with a packed engine, use campaign 193 and fixture 146472704908631.
+
+```sh
+out=$(mktemp -d ../heroes-stage.XXXXXXXX)
+python3 -B control/bench/script-project/main.py run control/bench/projects/heroes-quest/suite.json rockslide "$out/check" --engine . --jobs 1 --seed 193 --fixture-seed 146472704908631
+```
+
 <!-- campaign rockslide-rs1 -->
 ## Rockslide · rs1
 

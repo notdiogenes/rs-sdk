@@ -1,5 +1,11 @@
 # clean · Clean controls
 
+## Completed accounts · 1/1 passed
+
+The [400 ms rerun campaign](../stage-reports/rerun.md) verified `clean`. Each reloaded at J15 and 56 QP. [Receipts](../evidence/rerun-fresh1.json)
+
+[Ice-kit](../stage-reports/ice-kit.md) and [rockslide](../stage-reports/rockslide.md) each passed one separate 400 ms replay at J1. Both earned zero fresh credit.
+
 ## Joint completion from J0
 
 [Full4](../stage-reports/end-to-end.md#mvp-passed--full4) passed on both accounts, including both trades, saved J15 and unchanged reruns. [Full3](../stage-reports/end-to-end.md#paired-completion--full3) disconnected after both glove pickups. [Brimhaven to J15](../evidence/brimhaven-j15.json) passed at 400 ms from J2 and J7. These are diagnostics with zero fresh gate credit.
