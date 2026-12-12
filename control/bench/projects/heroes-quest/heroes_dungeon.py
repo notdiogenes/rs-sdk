@@ -27,7 +27,7 @@ class DungeonGame(eel.EelGame):
 
 def create_game(case,*args):
     if case['steps'] not in STEPS or case['fixture'].get('group')!='dungeon':
-        raise ValueError('Pending dungeon bypass with no cell handoff: '+case['id'])
+        raise ValueError('Unsupported dungeon fixture: '+case['id'])
     game = DungeonGame(*args)
     game.case = case
     return game
@@ -229,7 +229,11 @@ def key(events, ready, trace):
 def proof_source(case, initial, trace, ready, receipts, proof):
     item,source = case['fixture']['itemId'],case['fixture']['source']
     assert case['supplyTarget']==dict(id=item,count=1,source=source)
-    assert ready['source']==source and pack(ready['state'])[item]==1
+    if case['fixture'].get('bypass'):
+        assert item==1590 and ready['source']=='dusty-key' and proof['source']==source
+    else:
+        assert ready['source']==source
+    assert pack(ready['state'])[item]==1
     assert items(initial['inventory'])[item]==int(source=='held')
     assert items(initial['equipment'])[item]==int(source=='worn')
     assert items(trace[0]['bank'])[item]==int(source=='bank')
@@ -237,6 +241,8 @@ def proof_source(case, initial, trace, ready, receipts, proof):
         detail = dict(tick=initial['tick'],observed=source)
     elif source=='bank':
         detail, = [r for r in receipts if r['source']=='bank' and r['itemId']==item]
+    elif source=='spawn-m45-152-0-20-38':
+        detail = proof['spawn']
     elif source=='duke-reissue':
         detail = proof['issuer']
     elif source in ('jailer','jailer-reissue'):
@@ -310,10 +316,66 @@ def verify(case,initial,live,events,trace,native,queen,bird,code):
     receipts.sort(key=lambda r:r['tick'])
     # Never equate a previous life or a second process with the requested
     # adjacent handoff. Preserve the actual ordered first transition.
-    chosen = [named(events,'heroes-'+step+'-ready')[0 if i==0 and len(steps)==2 else -1]
-              for i,step in enumerate(steps)]
+    bypass = f.get('bypass')
+    if bypass:
+        assert steps==[KEY] and case['supplyTarget']==dict(id=1590,count=1,source=f['source'])
+        assert not any(named(events,'heroes-eel-'+name) for name in
+                       ('key-ready','key-received','jail-ready','velrak','jailer-attack','cast'))
+        chosen = [single(events,'heroes-eel-gate-ready')]
+    else:
+        chosen = [named(events,'heroes-'+step+'-ready')[0 if i==0 and len(steps)==2 else -1]
+                  for i,step in enumerate(steps)]
+
+    def bypass_key(span, ready):
+        # Both bypasses must use a real key from the east. A west-side
+        # restart or an inventory-only assertion cannot prove this boundary.
+        from heroes_eel_finish import gate, surface
+        gate_proof = gate(span,ready)
+        assert ready['source']=='dusty-key' and ready['lifeId']==life and not ready['jail']
+        enter = single(span,'heroes-eel-entry-ready')
+        inbound = entry(span[:span.index(enter)+1],enter,trace)
+        assert enter['lifeId']==life and enter['next']=='eel-gate' and enter['dusty']==1 and not enter['jail']
+        assert inbound['tick']<=gate_proof['gate']['dispatch'] and not items(trace[-1]['bank'])[1590]
+        assert all(pack(r)[1583]==pack(r)[1585]==items(r['equipment'])[1540]==1 and not pack(r)[1591]
+                   for r in trace)
+        assert not any(e['id']==2631 for e in named(span,'heroes-eel-cross'))
+        assert not any((e.get('target') or {}).get('id')==798 for e in ferry.actions(span,'talkToNpc'))
+        gain, = eel.changes(trace,[1590])
+        index = trace.index(gain[1])
+        assert all(pack(r)[1590]==int(j>=index) for j,r in enumerate(trace))
+        proof = dict(gate_proof,itemId=1590,count=1,source=f['source'],entry=inbound)
+        receipt, = receipts
+        assert receipt['source']=='bank' and receipt['tick']<=inbound['ladder']['dispatch']
+        if f['source']=='bank':
+            assert not native and enter['keySource']=='bank' and receipt['itemId']==1590
+            assert receipt['engine']==gain[1]['tick'] and not named(span,'heroes-eel-key-spawn')
+            assert not ferry.actions(span,'pickupItem') and not items(trace[-1]['bank'])
+            assert all(pack(r)[313]==1 for r in trace)
+        else:
+            assert f['source']=='spawn-m45-152-0-20-38' and enter['keySource']=='held' and receipt['itemId']==313
+            spawn, = native
+            assert spawn['event']=='dusty-spawn' and spawn['stage']==1 and spawn['qp']==55 and spawn['worn']==1
+            assert (spawn['x'],spawn['z'],spawn['level'],spawn['itemId'])==(2900,9766,0,1590)
+            assert spawn['before']==spawn['bank']==spawn['held']==spawn['stored']==0
+            assert spawn['count']==spawn['after']==1
+            assert not spawn['active'] and spawn['respawn']>0 and spawn['tick']<=gain[1]['tick']<receipt['engine']
+            assert gain[0]['bank']==gain[1]['bank'] and items(gain[1]['bank'])==Counter({313:1})
+            assert [gain[1][k] for k in ('x','z','level')]==[2900,9766,0]
+            pickup = single(span,'heroes-eel-key-spawn')
+            assert pickup['source']==f['source'] and pack(ferry.frame(pickup,life))==pack(gain[1])
+            recovery = single(span,'heroes-eel-resupply')
+            assert recovery['reason']=='missing rod or bait' and not pack(recovery['state'])[313]
+            exit_route = surface(span[:span.index(single(span,'heroes-eel-surface'))+1],life)
+            assert span.index(recovery)<span.index(pickup) and pickup['tick']<=exit_route[0]['dispatch']
+            assert exit_route[-1]['tick']<=receipt['dispatch'] and items(trace[-1]['bank'])==Counter()
+            rod = single(span,'heroes-eel-rod-ready')
+            assert rod['baitSource']=='bank' and receipt['tick']<=rod['tick']<=inbound['ladder']['dispatch']
+            assert pack(ferry.frame(rod,life))[313]==1
+            proof.update(spawn=dict(tick=pickup['tick'],native=spawn),surface=exit_route,bait=receipt)
+        return proof
+
     prior = None
-    kills = jailer(events,native)
+    kills = jailer(events,[] if bypass else native)
     for i,(step,ready) in enumerate(zip(steps,chosen)):
         stop = events.index(ready)
         if prior:
@@ -332,6 +394,8 @@ def verify(case,initial,live,events,trace,native,queen,bird,code):
                 ids = [j for j,r in enumerate(kills) if r['lifeId']==ready['lifeId'] and r['tick']<=ready['tick']]
                 local = [dict(row,attempt=k+1) for k,j in enumerate(ids) for row in native[3*j:3*j+3]]
                 proof = jail(segment,ready,trace,local)
+            elif bypass:
+                proof = bypass_key(segment,ready)
             else:
                 proof = key(segment,ready,trace)
         prior = proof

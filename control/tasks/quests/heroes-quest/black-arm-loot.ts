@@ -3,13 +3,13 @@ import { continueDialog, type QuestContext } from '../shared';
 import { blackArmIslandBank } from './black-arm-disguise';
 import { blackFrame, carried, inMansion, inTreasure, type BlackArmRoute } from './black-arm-rooms';
 import { heroesPartnerStatus, syncHeroesPartner } from './gang-partner-sync';
+import { atGripWindow as atWindow, inGripRange } from './grip-window';
 
 const quickLook = /^He won't notice me having a quick look\.$/i;
 // m43_49 places gripcbshut with angle 3. Its rotated 1×2 footprint
 // occupies (2775..2776,3196); only the north face permits interaction.
 export const cupboardStand = [2775, 3197] as const;
 const ring = 1588;
-const atWindow = (x: number, z: number) => x >= 2776 && x <= 2779 && z === 3198;
 type Lure = { index: number; x: number; z: number };
 // A journal read separates the two checkpoints. Grip can move or die while
 // it is open. Keep this observation for the same client and life only.
@@ -40,6 +40,10 @@ export async function summonGrip(ctx: QuestContext, route: BlackArmRoute, paired
         await route.current();
         const request = await route.interact(2775, 3196, { 2635: /^open$/i, 2636: /^search$/i });
         await continueDialog(ctx, [quickLook]);
+        // summon_grip starts the walk after the player's last chat page.
+        // Measuring from Open used up the observation window in dialogue
+        // and sent another Search just before Grip reached the window.
+        const dialogueEnd = (await route.current()).tick;
         for (;;) {
             const s = await route.current();
             const grip = s.nearbyNpcs.find(n => n.id === 792 && n.index === target.index);
@@ -50,7 +54,7 @@ export async function summonGrip(ctx: QuestContext, route: BlackArmRoute, paired
                 auditEvent('milestone', 'heroes-grip-lured', arrived);
                 return arrived;
             }
-            if (s.tick >= request.tick + 12) break;
+            if (s.tick >= dialogueEnd + 12) break;
             await route.observe(s.tick);
         }
     }
@@ -90,7 +94,10 @@ export async function collectGripKeyring(ctx: QuestContext, route: BlackArmRoute
             return source;
         }
         const grip = s.nearbyNpcs.find(n => n.id === 792);
-        if (grip && (last || grip.inCombat) && atWindow(grip.tileX ?? grip.x, grip.tileZ ?? grip.z)) {
+        // A projectile can hit after Grip moves away from the window.
+        // Follow only the same NPC and require the drop on its observed tile.
+        if (grip && (last ? last.index === grip.index && inGripRange(grip.tileX ?? grip.x, grip.tileZ ?? grip.z)
+                          : grip.inCombat && atWindow(grip.tileX ?? grip.x, grip.tileZ ?? grip.z))) {
             last = { index: grip.index, x: grip.tileX ?? grip.x, z: grip.tileZ ?? grip.z };
         }
         if (!grip || grip.hp === 0) {
@@ -100,7 +107,8 @@ export async function collectGripKeyring(ctx: QuestContext, route: BlackArmRoute
                 continue;
             }
             const pile = (await sdk.scanGroundItems(10)).find(g => g.id === ring && g.count === 1 &&
-                g.reachable === true && atWindow(g.x, g.z) && (!last || (last.x === g.x && last.z === g.z)));
+                g.reachable === true && (last ? inGripRange(g.x, g.z) && last.x === g.x && last.z === g.z
+                                              : atWindow(g.x, g.z)));
             if (route.stale()) continue;
             const before = await route.current();
             if (carried(before, ring)) continue;

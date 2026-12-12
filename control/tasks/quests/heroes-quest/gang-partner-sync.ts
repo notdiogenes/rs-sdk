@@ -7,6 +7,7 @@ import { auditEvent, auditState } from '../../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../../sdk/execution-context';
 import { hostedBotName } from '../../../hosted-bot';
 import { questPhase, type QuestContext } from '../shared';
+import { inGripRange } from './grip-window';
 import { observeHeroesTick } from './quest-credit';
 import { freshHeroesState } from './state';
 
@@ -167,7 +168,7 @@ export async function syncHeroesPartner(ctx: QuestContext, signal: Signal): Prom
     const validate = (s: PartnerState) => {
         const { x, z, level, ring } = snapshot(s);
         const valid = phoenix ? x >= 2780 && x <= 2782 && z >= 3197 && z <= 3199 :
-            signal === 'keyring-ready' ? Math.abs(x - 2777) <= 2 && Math.abs(z - 3198) <= 2 :
+            signal === 'keyring-ready' ? inGripRange(x, z) || (Math.abs(x - 2777) <= 2 && Math.abs(z - 3198) <= 2) :
             Math.abs(x - 2775) <= 2 && Math.abs(z - 3196) <= 2;
         if (level !== 0 || !valid || signal === 'keyring-ready' && !ring)
             throw new Error('Invalid Heroes’ Quest partner position or keyring.');

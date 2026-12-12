@@ -354,3 +354,16 @@ test('a new life or wrong plane cannot acknowledge the prior scene', async () =>
     f.arm.d.step = () => f.arm.d.lifeId++;
     await expect(syncHeroesPartner(f.arm.ctx, 'cupboard-ready')).rejects.toThrow('Life');
 });
+
+test('confirm an off-row Grip pickup only with the keyring and a mapped pickup tile', async () => {
+    const f = partners();
+    Object.assign(f.phoenix.p, { worldX: 2780, worldZ: 3198 });
+    Object.assign(f.arm.p, { worldX: 2774, worldZ: 3197 });
+    await expect(syncHeroesPartner(f.arm.ctx, 'keyring-ready')).rejects.toThrow('keyring');
+    f.arm.pack.push(1588);
+    f.arm.p.worldZ = 3196;
+    await expect(syncHeroesPartner(f.arm.ctx, 'keyring-ready')).rejects.toThrow('position');
+    f.arm.p.worldZ = 3197;
+    expect(await Promise.all([syncHeroesPartner(f.arm.ctx, 'keyring-ready'),
+        syncHeroesPartner(f.phoenix.ctx, 'grip-defeated')])).toEqual(['ready', 'ready']);
+});

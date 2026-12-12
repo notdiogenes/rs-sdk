@@ -279,6 +279,7 @@
         "eel-faults.ts",
         "eel-kit-faults.ts",
         "eel_cases.py",
+        "eel_finish_cases.py",
         "eel_probes.py",
         "entrana-engine.ts",
         "entrana-faults.ts",
@@ -292,6 +293,7 @@
         "gloves-engine.ts",
         "heroes_dungeon.py",
         "heroes_eel.py",
+        "heroes_eel_finish.py",
         "heroes_entrana.py",
         "heroes_feather.py",
         "ice_bench.py",
@@ -881,7 +883,76 @@
     "control/tasks/quests/heroes-quest/black-arm.ts",
     "control/tasks/quests/heroes-quest/black-arm-disguise.ts",
     "control/tasks/quests/heroes-quest/black-arm-rooms.ts",
-    "control/tasks/quests/heroes-quest/black-arm-loot.ts"
+    "control/tasks/quests/heroes-quest/black-arm-loot.ts",
+    "control/tasks/quests/heroes-quest/grip-window.ts",
+    "control/tasks/monastery-robes.ts",
+    "bun.lock",
+    "control/crafting-selection.ts",
+    "control/dashboard-last-activity.ts",
+    "control/dashboard-pickpocket-activity.ts",
+    "control/dashboard-supply-finish.ts",
+    "control/dashboard-task-catalog.ts",
+    "control/fletching-selection.ts",
+    "control/hosted-bot.ts",
+    "control/melee-training.ts",
+    "control/mining-routes.ts",
+    "control/ranged-training-ammo.ts",
+    "control/task-update-safety.ts",
+    "control/tasks/adventure.ts",
+    "control/tasks/bank-stock.ts",
+    "control/tasks/bread-loot.ts",
+    "control/tasks/bread.ts",
+    "control/tasks/gather-ore.ts",
+    "control/tasks/gnome-stronghold.ts",
+    "control/tasks/merlin-bones.ts",
+    "control/tasks/merlin-gear.ts",
+    "control/tasks/merlin-smith.ts",
+    "control/tasks/merlin-tools.ts",
+    "control/tasks/merlin-wax.ts",
+    "control/tasks/quests/burthorpe-quest.ts",
+    "control/tasks/quests/flour.ts",
+    "control/tasks/quests/toolkit-quest.ts",
+    "control/tasks/tool-shop.ts",
+    "control/tasks/train-cows.ts",
+    "control/woodcutting-routes.ts",
+    "package.json",
+    "sdk/actions-helpers.ts",
+    "sdk/chat-history.ts",
+    "sdk/chunking.ts",
+    "sdk/collision-data.json",
+    "sdk/essence-mine.ts",
+    "sdk/formatter.ts",
+    "sdk/ge-actions.ts",
+    "sdk/market.ts",
+    "sdk/navgrid/blocked-tiles.ts",
+    "sdk/navgrid/collision-tables.ts",
+    "sdk/navgrid/diagonal-doors.json",
+    "sdk/navgrid/door-states.json",
+    "sdk/navgrid/edge-blocks.ts",
+    "sdk/navgrid/format.ts",
+    "sdk/navgrid/levels.ts",
+    "sdk/navgrid/live-accepted-edges.json",
+    "sdk/navgrid/live-leaves.ts",
+    "sdk/navgrid/locmeta.ts",
+    "sdk/navgrid/manual-portals.json",
+    "sdk/navgrid/planner-client.ts",
+    "sdk/navgrid/portal-suspects.json",
+    "sdk/navgrid/portals.json",
+    "sdk/navgrid/quest-gated-doors.json",
+    "sdk/navgrid/reach.ts",
+    "sdk/navgrid/requirements.ts",
+    "sdk/navgrid/routing-collision.ts",
+    "sdk/navgrid/scripted-door-ids.json",
+    "sdk/navgrid/transport-catalog.ts",
+    "sdk/navgrid/unopenable-doors.json",
+    "sdk/pathfinding-doors.ts",
+    "sdk/pathfinding-protocol.ts",
+    "sdk/pathfinding-transport.ts",
+    "sdk/pathfinding.ts",
+    "sdk/redact.ts",
+    "sdk/trade-helpers.ts",
+    "sdk/travel-portals.ts",
+    "tsconfig.json"
   ],
   "adapterFiles": [
     "accept-faults.ts",
@@ -8419,7 +8490,7 @@
       "item": "Dusty key",
       "itemId": 1590,
       "count": 1,
-      "resolver": "control/tasks/quests/heroes-quest/eel-key.ts#continueHeroesEelKey",
+      "resolver": "control/tasks/quests/heroes-quest/eel-route.ts#continueHeroesEelRoute",
       "limits": "Legends’ shop requires prior Heroes completion. Ground spawn is a recovery candidate only from a reachable side.",
       "handoff": "Verify door 2623 crossing, key retained.",
       "sources": [
@@ -8449,7 +8520,7 @@
         },
         {
           "id": "spawn-m45-152-0-20-38",
-          "requires": "Only if already able to reach 2900,9766 p0. Verify ground stock and later re-entry. Recovery only from dragon side. Recovery only from dragon side.",
+          "requires": "Recover 1590 on the dragon side at (2900,9766,0) before leaving for bait and re-entering.",
           "fault": "No earlier source available. Force one miss, then release.",
           "case": "eel-1590-spawn-m45-152-0-20-38"
         }
@@ -108228,14 +108299,27 @@
           "id": "eel-1590-bank",
           "outcome": "pass",
           "fixture": {
-            "item": 1590,
-            "force": "bank",
-            "disableEarlier": true
+            "group": "dungeon",
+            "start": [
+              2885,
+              3397,
+              0
+            ],
+            "itemId": 1590,
+            "source": "bank",
+            "bypass": true,
+            "fault": "withdraw"
           },
           "scenarios": [
             "I02"
           ],
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
           "checks": [
+            "handoff-1",
             "source-bank",
             "required-items"
           ],
@@ -108308,14 +108392,27 @@
           "id": "eel-1590-spawn-m45-152-0-20-38",
           "outcome": "pass",
           "fixture": {
-            "item": 1590,
-            "force": "spawn-m45-152-0-20-38",
-            "disableEarlier": true
+            "group": "dungeon",
+            "start": [
+              2900,
+              9766,
+              0
+            ],
+            "itemId": 1590,
+            "source": "spawn-m45-152-0-20-38",
+            "bypass": true,
+            "fault": "key-spawn"
           },
           "scenarios": [
             "I02"
           ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
           "checks": [
+            "handoff-1",
             "source-spawn-m45-152-0-20-38",
             "required-items"
           ],

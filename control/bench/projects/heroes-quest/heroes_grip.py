@@ -59,21 +59,33 @@ def _lure(arm_events, phoenix_events, arm_name, phoenix_name):
     p = matched(phoenix_events, arm_name, 'phoenix-ready', 'cupboard-ready')
     assert tile(a['state']) == CUPBOARD and tile(p['state']) == WINDOW
     assert p['key'] == 1 and not a['ring'] and not a['key']
-    lure = single(arm_events, 'heroes-grip-lured')
-    assert lure['npcId'] == 792 and lure['cupboard'] in (2635, 2636)
-    assert lure['lifeId'] == a['lifeId'] and tile(lure['state']) == CUPBOARD
-    window(lure)
-    span = arm_events[arm_events.index(a)+1:arm_events.index(lure)]
-    requests = arm.dispatch(span, 'interactLoc', locId=lure['cupboard'], x=2775, z=3196, optionIndex=1)
-    assert requests
-    request = requests[-1]
-    assert tile(request['before']) == CUPBOARD
-    choices = arm.dispatch(span[span.index(request)+1:], 'clickDialogOption')
-    choice, = [e for e in choices if e.get('option') == "He won't notice me having a quick look."]
-    assert a['tick'] <= request['before']['tick'] <= choice['before']['tick'] <= lure['tick']
+    # Grip can move out of sight between casts. Each return needs a new
+    # dispatched choice on the same life and NPC, never a recycled page.
+    lures = named(arm_events, 'heroes-grip-lured')
+    assert lures, 'Missing cupboard lure'
+    lure = lures[0]
+    previous = a
+    for current in lures:
+        assert current['npcId'] == 792 and current['cupboard'] in (2635, 2636)
+        assert current['lifeId'] == a['lifeId'] and tile(current['state']) == CUPBOARD
+        assert current['index'] == lure['index']
+        window(current)
+        span = arm_events[arm_events.index(previous)+1:arm_events.index(current)]
+        requests = arm.dispatch(span, 'interactLoc', x=2775, z=3196, optionIndex=1)
+        assert requests and requests[-1]['parameters']['locId'] == current['cupboard']
+        request = requests[-1]
+        assert tile(request['before']) == CUPBOARD
+        choices = arm.dispatch(span[span.index(request)+1:], 'clickDialogOption')
+        selected = [e for e in choices if e.get('option') == "He won't notice me having a quick look."]
+        assert len(selected) == 1, 'Missing or duplicated cupboard choice'
+        choice = selected[0]
+        assert previous['tick'] <= request['before']['tick'] <= choice['before']['tick'] <= current['tick']
+        if current is lure:
+            initial_request, initial_choice = request, choice
+        previous = current
     assert not arm.dispatch(arm_events, 'spellOnNpc') and not arm.dispatch(arm_events, 'interactNpc', optionIndex=2)
     assert not arm.dispatch(phoenix_events, 'pickupItem', itemId=1588)
-    return dict(lure=lure, arm=arm_name, phoenix=phoenix_name, request=request, choice=choice)
+    return dict(lure=lure, arm=arm_name, phoenix=phoenix_name, request=initial_request, choice=initial_choice, lures=lures)
 
 
 def verify_lure(arm_events, phoenix_events, arm_name, phoenix_name):
@@ -94,7 +106,11 @@ def verify_fight(arm_events, phoenix_events, arm_name, phoenix_name):
     a = matched(arm_events, phoenix_name, 'keyring-ready', 'grip-defeated')
     p = matched(phoenix_events, arm_name, 'grip-defeated', 'keyring-ready')
     defeat = single(phoenix_events, 'heroes-grip-defeat')
-    window(defeat)
+    def follow(event):
+        # Independently checked against m43_49 by check-grip-window.ts.
+        reachable = {3197: range(2774, 2778), 3198: range(2774, 2780), 3199: range(2777, 2779)}
+        assert event['x'] in reachable.get(event['z'], ()), 'Unreachable Grip tile'
+    follow(defeat)
     index = defeat['index']
     assert index == proof['lure']['index'] and defeat['damage'] > 0 and defeat['itemId'] == 1588
     ready = single(phoenix_events, 'heroes-grip-ready')
@@ -116,7 +132,7 @@ def verify_fight(arm_events, phoenix_events, arm_name, phoenix_name):
     spent = 0
     for packet, cast in zip(packets, casts, strict=True):
         assert packet['target']['id'] == cast['npc'] == 792 and cast['index'] == index
-        window(cast)
+        (follow if spent else window)(cast)
         assert tile(packet['before']) == tile(cast['state']) == WINDOW
         assert cast['success'] and cast['lifeId'] == p['lifeId']
         assert cast['previous'] <= packet['before']['tick'] <= cast['tick']

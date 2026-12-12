@@ -33,13 +33,15 @@ function fixture([worldX, worldZ]: Tile = meadow) {
     const player = { worldX, worldZ, level: 0, lifeId: 1, hp: 70, maxHp: 70, isDead: false,
         animId: -1, combat: { inCombat: false } };
     const clicks: (readonly number[])[] = [], walks: Tile[] = [], arrived: Tile[] = [], prayers: boolean[] = [];
-    const data = { tick: 1, age: 0, questPoints: 55, journal: 'in-progress', mining: 50, prayer: 43,
+    const data = { tick: 1, age: 0, questPoints: 55, journal: 'in-progress', mining: 50, prayer: 43, prayerLevel: 43,
+        attacker: false,
         open: false, ground: 0, westZ: 3518, allowTravel: true,
         dialog: false, active: false, protect: true, listeners: 0, scans: 0, ack: true, skip: 0, delay: 1,
         afterWalk: () => {}, afterLanding: () => {}, advance: () => {}, scan: (loc: Loc) => [loc] };
     const state = () => ({ player: { ...player }, tick: data.tick, inGame: true, inventory: pack.map(row),
-        equipment: [...equipment], nearbyNpcs: [], skills: [{ name: 'Mining', level: data.mining, baseLevel: 50 }],
-        prayers: { prayerPoints: data.prayer, prayerLevel: 43, activePrayers: [...Array(14).fill(false), data.active] },
+        equipment: [...equipment], nearbyNpcs: data.attacker ? [{ inCombat: true, distance: 3, hp: 40 }] : [],
+        skills: [{ name: 'Mining', level: data.mining, baseLevel: 50 }],
+        prayers: { prayerPoints: data.prayer, prayerLevel: data.prayerLevel, activePrayers: [...Array(14).fill(false), data.active] },
         dialog: { isOpen: data.dialog }, modalInterface: -1, questPoints: data.questPoints,
         questJournal: { 7363: data.journal }, openQuestJournal: { title: "Heroes' Quest", text: page } });
     const tile = (): Tile => [player.worldX, player.worldZ];
@@ -122,7 +124,7 @@ function fixture([worldX, worldZ]: Tile = meadow) {
             },
             interactLoc: async ({ id }: { id: number }) => {
                 if (id !== 410) throw new Error('Unexpected interaction');
-                data.prayer = 43;
+                data.prayer = data.prayerLevel;
                 supplies.push('altar');
                 return ok;
             },
@@ -345,6 +347,31 @@ test('observe a committed descent before reversing course for exhausted Prayer',
     expect(await runHeroesIceRoute(f.ctx, page, 'ice-lair')).toMatchObject({ next: 'ice-gloves', prayer: 43 });
     expect(f.clicks).toEqual([legs[0], reverse[4], mine, mine, ...legs]);
     expect(f.supplies).toEqual(['travel-2925,3482', 'altar', 'travel-2837,3517']);
+});
+
+test('a rebuilt 43 Prayer kit saves points only after threats recede, and protects the final descent', async () => {
+    for (const risk of ['stale', 'recent', 'fragile', 'unknown', 'attacker', 'high-prayer']) {
+        const f = fixture();
+        f.data.prayer = 0;
+        f.data.prayerLevel = risk === 'high-prayer' ? 99 : 43;
+        f.data.tick = 20;
+        f.player.hp = risk === 'fragile' ? 52 : 56;
+        f.data.advance = () => {
+            if (f.clicks.length < 2) return;
+            f.data.attacker = risk === 'attacker';
+            Object.assign(f.player.combat, { inCombat: true, lastDamageTick:
+                risk === 'recent' ? f.data.tick - 8 : risk === 'unknown' ? -1 : 1 });
+        };
+        const cover: boolean[] = [];
+        f.data.scan = loc => {
+            if (loc.id !== 2634) cover.push(f.data.active);
+            return [loc];
+        };
+        expect(await runHeroesIceRoute(f.ctx, page, 'ice-lair')).toMatchObject({ next: 'ice-gloves', meals: 8 });
+        expect(f.supplies).toContain('altar');
+        expect(cover).toEqual(risk === 'stale' ? [true, false, false, false, true] : [true, true, true, true, true]);
+        expect(f.data.active).toBe(true);
+    }
 });
 
 test('a full pack goes back for one slot, and a newly acquired objective leaves the lair only once', async () => {

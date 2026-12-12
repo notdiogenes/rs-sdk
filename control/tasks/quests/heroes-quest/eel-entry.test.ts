@@ -1,8 +1,66 @@
 import { expect, test } from 'bun:test';
 import { dungeonFixture } from './eel-dungeon-fixture';
-import { continueHeroesEelEntry, eelDungeon, leaveHeroesEelDungeon } from './eel-entry';
+import { continueHeroesEelEntry, eelDungeon, heroesEelDungeonStage, leaveHeroesEelDungeon } from './eel-entry';
 
 const ladder = [2884, 3397, 1759, 1], prison = [2889, 9831, 2143, 1];
+
+test('resume the eastern bend on the jail route and leave adjacent rooms alone', () => {
+    const stage = (x: number, z: number) => heroesEelDungeonStage(dungeonFixture(x, z).ctx.sdk.getState()!.player!);
+    for (const [x,z] of [[2945,9798], [2951,9793], [2951,9777], [2952,9782], [2948,9774]] as const)
+        expect(stage(x,z)).toBe('eel-jail');
+    for (const [x,z] of [[2958,9780], [2947,9784], [2951,9805]] as const) expect(stage(x,z)).toBeUndefined();
+});
+
+test('break the long jail approach at the double doors and confirm both directions even after missed clicks', async () => {
+    const f = dungeonFixture(2907, 9720);
+    const route = await eelDungeon(f.ctx);
+    const walk = f.ctx.bot.walkTo, direct = f.ctx.sdk.sendWalk;
+    let closed = true, attempt = 0, miss = true;
+    f.ctx.bot.walkTo = async (...args) => {
+        expect(args[1] < 9698).toBe(f.player.worldZ < 9698);
+        return walk(...args);
+    };
+    f.ctx.sdk.sendWalk = async (...args) => {
+        expect(closed).toBe(false);
+        if (miss) {
+            miss = false;
+            return { success: true, message: 'no movement' };
+        }
+        return direct(...args);
+    };
+    Object.assign(f.ctx.sdk, {
+        scanNearbyLocs: async () => {
+            const leaf = (id: number, x: number, z: number, text: string) => ({ id, x, z, level: 0, reachable: true,
+                optionsWithIndex: [{ opIndex: 1, text }] });
+            const south = f.player.worldZ < 9698;
+            return [leaf(1519, 2907, 9701, 'Open'), closed ? leaf(south ? 1516 : 1519, south ? 2908 : 2907, 9698, 'Open') :
+                leaf(1520, 2907, 9697, 'Close')];
+        },
+        sendInteractLoc: async (x: number, z: number, id: number, op: number) => {
+            f.clicks.push([x,z,id,op]);
+            if (++attempt > 1) closed = false;
+            return { success: false, message: 'lost acknowledgement' };
+        },
+    });
+    expect((await route.walk(2933, 9693, 3)).player.worldZ).toBe(9693);
+    closed = true;
+    expect((await route.walk(2924, 9803)).player.worldZ).toBe(9803);
+    expect(f.clicks).toEqual([[2907,9698,1519,1], [2907,9698,1519,1], [2908,9698,1516,1]]);
+    expect(f.walks).toEqual([[2907,9700,0], [2907,9696,0], [2933,9693,3], [2907,9696,0], [2907,9700,0], [2924,9803,0]]);
+    expect(f.listeners.size).toBe(0);
+});
+
+test('already-open jail doors need a confirmed walk, and a changed life during the scan cancels it', async () => {
+    for (const changed of [false,true]) {
+        const f = dungeonFixture(2907, 9697);
+        const route = await eelDungeon(f.ctx);
+        if (changed) f.d.scan = () => { f.player.lifeId++; };
+        if (changed) await expect(route.walk(2924, 9803)).rejects.toThrow(/changed/);
+        else expect((await route.walk(2924, 9803)).player.worldZ).toBe(9803);
+        expect(f.clicks).toEqual([]);
+        expect(f.walks).toEqual(changed ? [] : [[2907,9700,0], [2924,9803,0]]);
+    }
+});
 
 test('confirm the +6400 landing and both armour interruptions before marking the east side', async () => {
     const f = dungeonFixture(2885, 3397);

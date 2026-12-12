@@ -102,6 +102,23 @@ def verify(case, initial, live, events, trace, queen, bird, end):
     assert fault['lifeId']==initial['player']['lifeId']==live['player']['lifeId']
     assert not fault['dispatched'] and fault['fault']==mode and tick==state['tick']<end
     assert state['questPoints']==55 and dict(state['journal'])['7363']=='in-progress'
+    if mode=='key-spawn':
+        assert not fault['success'] and (fault['x'],fault['z'],fault['itemId'])==(2900,9766,1590)
+        assert tile(state)==[2900,9766,0] and items(state['equipment'])[1540]==1
+        assert all(pack(state)[i]==1 for i in (1583,1585)) and not any(pack(state)[i] for i in (313,1590,1591))
+        missed,sent = named(events,'heroes-eel-key-pickup')
+        packet, = ferry.actions(events,'pickupItem')
+        gain = single(events,'heroes-eel-key-spawn')
+        assert packet['parameters']==dict(x=2900,z=9766,itemId=1590)
+        assert [events.index(e) for e in (fault,missed,packet,sent,gain)]==sorted(
+            events.index(e) for e in (fault,missed,packet,sent,gain))
+        assert missed['tick']==tick and not missed['success'] and tick+6<=sent['tick']==packet['before']['tick']
+        assert all(e['itemId']==1590 and e['x']==2900 and e['z']==9766 and e['lifeId']==fault['lifeId']
+                   for e in (missed,sent,gain))
+        assert sent['tick']<gain['tick']<end and gain['before']==0 and gain['after']==1
+        assert pack(ferry.frame(missed,fault['lifeId']))==pack(state)==pack(ferry.frame(sent,fault['lifeId']))
+        assert pack(ferry.frame(gain,fault['lifeId']))==pack(state)+Counter({1590:1})
+        return dict(I02=dict(fault=fault,retry=sent['tick'],gained=gain['tick']))
     assert all(pack(state)[k] for k in (1583,1585,313))
     rest = events[events.index(fault)+1:]
     proof = dict(fault=fault,completed=end)

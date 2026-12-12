@@ -119,3 +119,36 @@ class GripCases(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class GripRecovery(unittest.TestCase):
+    def test_repeat_lure_requires_fresh_dialogue_and_same_grip(self):
+        arm, phoenix = encounter(True)
+        again = deepcopy(arm[2:5])
+        again[0]['before']['tick'] = 16
+        again[0]['parameters']['locId'] = again[2]['cupboard'] = 2636
+        again[1]['before']['tick'] = 17
+        again[2]['tick'] = again[2]['state']['tick'] = 18
+        arm[5:5] = again
+        self.assertEqual(bench.verify_fight(arm, phoenix, 'arm', 'phoenix')['lure']['tick'], 15)
+        again[2]['index'] = 72
+        with self.assertRaises(AssertionError):
+            bench.verify_fight(arm, phoenix, 'arm', 'phoenix')
+        again[2]['index'] = 71
+        del arm[6]
+        with self.assertRaises(AssertionError):
+            bench.verify_fight(arm, phoenix, 'arm', 'phoenix')
+
+    def test_projectile_can_land_on_the_chase_path_but_not_outside_it(self):
+        arm, phoenix = encounter(True)
+        for effect in (phoenix[4], arm[5]['parameters'], arm[6], arm[7]):
+            effect.update(x=2774, z=3197)
+        self.assertEqual(bench.verify_fight(arm, phoenix, 'arm', 'phoenix')['defeat']['x'], 2774)
+        phoenix[3].update(x=2774, z=3197)
+        with self.assertRaises(AssertionError):
+            bench.verify_fight(arm, phoenix, 'arm', 'phoenix')
+        phoenix[3].update(x=2777, z=3198)
+        for effect in (phoenix[4], arm[5]['parameters'], arm[6], arm[7]):
+            effect.update(x=2774, z=3196)
+        with self.assertRaises(AssertionError):
+            bench.verify_fight(arm, phoenix, 'arm', 'phoenix')

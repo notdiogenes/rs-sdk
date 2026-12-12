@@ -128,12 +128,19 @@ async function walkLair(ctx: QuestContext, returning: boolean, conservePrayer = 
         // Never cross into the Queen's chamber or approach her unprotected.
         if (!returning && (!ladder || ladder.next === 5)) return true;
         const { combat, hp, maxHp } = s.player;
+        const minimum = conservePrayer && s.prayers.prayerLevel === PRAYER_LEVELS[melee];
+        // A recovering player can take two hits on the first exposed
+        // walk before the ladder scan reports combat.
+        if (!returning && minimum && ladder?.next === 1 && hp <= maxHp * 0.85) return true;
         if (!combat.inCombat || s.prayers.prayerPoints <= 0) return false;
         // On repeated visits the combat flag can outlast an attacker by a
         // whole tunnel. Preserve Prayer between encounters, but keep cover
         // for recent hits (including zeroes), nearby combat or low health.
-        if (!conservePrayer || hp <= maxHp * 0.85 || !Number.isInteger(combat.lastDamageTick)) return true;
-        return (combat.lastDamageTick >= 0 && s.tick - combat.lastDamageTick <= 5) ||
+        if (!conservePrayer || hp <= maxHp * (minimum ? 0.75 : 0.85) || !Number.isInteger(combat.lastDamageTick)) return true;
+        // Below 85% require a known hit history and twice the quiet period.
+        // The flag alone can otherwise spend the rest of a 43-point reserve.
+        const hurt = hp <= maxHp * 0.85;
+        return (combat.lastDamageTick < 0 ? hurt : s.tick - combat.lastDamageTick <= (hurt ? 10 : 5)) ||
             s.nearbyNpcs.some(npc => npc.inCombat && npc.distance <= 3 && npc.hp !== 0);
     }
     async function check() {
@@ -400,8 +407,9 @@ export async function continueHeroesIceLair(ctx: QuestContext, conservePrayer = 
             await verify();
             if (kit.next !== 'rockslide') return kit;
             const slide = await crossHeroesRockslide(ctx);
-            await verify();
+            const after = await verify();
             if (slide.next !== 'ice-lair') return slide;
+            if (after.prayers.prayerLevel === PRAYER_LEVELS[melee]) conservePrayer = true;
         }
     }
 }

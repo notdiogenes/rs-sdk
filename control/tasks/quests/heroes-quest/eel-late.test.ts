@@ -195,6 +195,36 @@ test('missing key on east approach returns to the surface before a fresh supply 
     expect(f.calls).toEqual(['open-2143', 'open-1755']);
 });
 
+test('a dusty key from outside the cell must open the east gate before the key checkpoint', async () => {
+    const { continueHeroesEelRoute } = await import('./eel-route');
+    const f = fixture();
+    expect(await continueHeroesEelRoute(f.ctx, 'eel-key')).toMatchObject({
+        next: 'eel-fish', source: 'dusty-key', dusty: 1, position: { x: 2923, z: 9803, level: 0 },
+    });
+    expect(f.calls).toEqual(['key']);
+});
+
+test('missing bait and key on the dragon side retries a failed map pickup before leaving for supplies', async () => {
+    const f = fixture();
+    f.go(2900, 9766);
+    f.remove(1590);
+    f.d.bait = 0;
+    const attempts: number[] = [];
+    Object.assign(f.ctx.sdk, {
+        scanGroundItems: async () => [{ id: 1590, count: 1, x: 2900, z: 9766, reachable: true }],
+        sendPickup: async (x: number, z: number, id: number) => {
+            expect([x,z,id]).toEqual([2900,9766,1590]);
+            attempts.push(f.d.tick);
+            if (attempts.length === 2) f.pack.push(id);
+            return { ...ok, success: attempts.length === 2 };
+        },
+    });
+    expect(await continueHeroesEelFish(f.ctx)).toMatchObject({ next: 'eel-kit', dusty: 1, bait: 0 });
+    expect(attempts).toHaveLength(2);
+    expect(attempts[1]! - attempts[0]!).toBeGreaterThanOrEqual(6);
+    expect(f.calls).toEqual(['open-2623', 'open-2143', 'open-1755']);
+});
+
 test('discard a stale gate scan and check the key again on a fresh observation', async () => {
     const f = fixture();
     let scans = 0;

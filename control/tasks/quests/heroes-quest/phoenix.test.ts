@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { QuestContext } from '../shared';
 import * as sync from './gang-partner-sync';
 import { openHeroesPartner } from './gang-partner-sync';
+import { atGripWindow, inGripRange } from './grip-window';
 import { continueHeroesPhoenix } from './phoenix';
 import { leaveHeroesSideRoom, leaveHeroesStraven, reachHeroesSideRoom } from './phoenix-routes';
 
@@ -20,7 +21,8 @@ function fixture(stage: number, x: number, z: number) {
     const messages: { type: number; sender: string; text: string; tick: number }[] = [];
     const withdrawals: number[][] = [];
     const data = { withdrawals, shots: 0, splash: true, hit: true, stage, tick: 1, open: false, ack: true, skip: 0, remove: false,
-        menu: [] as string[], alternate: false, missingArm: false, listeners: 0, scan: () => {} };
+        menu: [] as string[], alternate: false, missingArm: false, listeners: 0, scan: () => {},
+        drop: { x: 2777, z: 3198 } };
     const row = (id: number, slot: number) => ({ id, slot, name: 'Item ' + id, count: [556, 558].includes(id) ? 55 - data.shots : 1 });
     const dialog = () => ({ isOpen: !!data.menu.length, isWaiting: false, options: data.menu.map(text => ({ text })) });
     const state = () => ({ tick: data.tick, player: { ...player }, inGame: true, inventory: pack.map(row), equipment: [],
@@ -75,7 +77,7 @@ function fixture(stage: number, x: number, z: number) {
                 else data.menu = ['Sun, sand and the fresh sea air!', "I want to steal Scarface Pete's candlesticks."];
                 return ok;
             },
-            scanGroundItems: async () => data.stage === 5 ? [{ id: 1588, count: 1, x: 2777, z: 3198 }] : [],
+            scanGroundItems: async () => data.stage === 5 ? [{ id: 1588, count: 1, ...data.drop }] : [],
             sendSpellOnNpc: async (index: number, spell: number) => {
                 expect([index, spell, player.worldX, player.worldZ]).toEqual([792, 1152, 2780, 3198]);
                 advance();
@@ -84,7 +86,7 @@ function fixture(stage: number, x: number, z: number) {
                 for (const event of data.hit ? ['hit', 'kill'] : ['kill']) {
                     const tick = data.tick;
                     messages.push({ type: 0, sender: '', tick, text: '[rs-sdk-combat-v1]' + JSON.stringify([
-                        messages.length + 1, tick, event, 'npc', index, 792, 'Grip', 2777, 3198, 0, 2,
+                        messages.length + 1, tick, event, 'npc', index, 792, 'Grip', data.drop.x, data.drop.z, 0, 2,
                     ]) });
                 }
                 data.stage = 5;
@@ -230,6 +232,76 @@ for (const hit of [true, false]) {
         } finally { rendezvous.mockRestore(); }
     });
 }
+
+test('Grip at the window follows the route tile through a delayed lure and a stale sprite', async () => {
+    const f = fixture(4, 2780, 3198);
+    f.pack.push(1586);
+    const rendezvous = spyOn(sync, 'syncHeroesPartner').mockResolvedValue('ready');
+    const { sdk } = f.ctx;
+    const read = sdk.getState;
+    const cast = sdk.sendSpellOnNpc;
+    const shots: number[] = [];
+    sdk.getState = () => {
+        const s = read()!;
+        const grip = s.nearbyNpcs.find(n => n.id === 792)!;
+        const atWindow = s.tick === 21 || s.tick === 42;
+        grip.tileX = 2777;
+        grip.tileZ = atWindow ? 3198 : 3196;
+        grip.z = atWindow ? 3197 : 3198;
+        return s;
+    };
+    sdk.sendSpellOnNpc = async (index, spell) => {
+        shots.push(f.data.tick);
+        return cast(index, spell);
+    };
+    try {
+        expect(await continueHeroesPhoenix(f.ctx, 'grip')).toMatchObject({ stage: 5, next: 'receive-candle' });
+        expect(shots).toEqual([21, 42]);
+        expect(f.data.listeners).toBe(0);
+    } finally { rendezvous.mockRestore(); }
+});
+
+test('follow the same lured Grip to the cupboard, but never start there or accept a kill behind the wall', async () => {
+    for (const valid of [true, false]) {
+        const f = fixture(4, 2780, 3198);
+        f.pack.push(1586);
+        f.data.drop = { x: valid ? 2774 : 2778, z: 3197 };
+        const rendezvous = spyOn(sync, 'syncHeroesPartner').mockResolvedValue('ready');
+        const { sdk } = f.ctx;
+        const read = sdk.getState;
+        const cast = sdk.sendSpellOnNpc;
+        const shots: number[] = [];
+        sdk.getState = () => {
+            const s = read()!;
+            const grip = s.nearbyNpcs.find(n => n.id === 792)!;
+            if (s.tick !== 21) Object.assign(grip, { x: 2774, z: 3197 });
+            if (s.tick > 21 && s.tick < 32) grip.index = 888;
+            return s;
+        };
+        sdk.sendSpellOnNpc = async (index, spell) => {
+            shots.push(f.data.tick);
+            return cast(index, spell);
+        };
+        try {
+            const run = continueHeroesPhoenix(f.ctx, 'grip');
+            if (valid) expect(await run).toMatchObject({ stage: 5, next: 'receive-candle' });
+            else await expect(run).rejects.toThrow('positive Wind Strike');
+            expect(shots).toEqual([21, 32]);
+            expect(f.data.listeners).toBe(0);
+        } finally { rendezvous.mockRestore(); }
+    }
+});
+
+test('only a subset of the mapped follow-up tiles starts the Grip encounter', () => {
+    const approach = [], range = [];
+    for (let z = 3192; z <= 3199; z++) for (let x = 2772; x <= 2779; x++) {
+        if (atGripWindow(x, z)) approach.push([x, z]);
+        if (inGripRange(x, z)) range.push([x, z]);
+    }
+    expect(approach).toEqual([[2776, 3198], [2777, 3198], [2778, 3198], [2779, 3198]]);
+    expect(range).toEqual([[2774, 3197], [2775, 3197], [2776, 3197], [2777, 3197],
+        [2774, 3198], [2775, 3198], ...approach, [2777, 3199], [2778, 3199]]);
+});
 
 test('one missing rune stack withdraws only its deficit before returning to Straven', async () => {
     const f = fixture(1, 3246, 9781);

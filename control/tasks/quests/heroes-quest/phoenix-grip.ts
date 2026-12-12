@@ -4,6 +4,7 @@ import { Spells } from '../../../../sdk/spells';
 import type { QuestContext } from '../shared';
 import { readHeroesGangPage } from './gang-journal';
 import { syncHeroesPartner } from './gang-partner-sync';
+import { atGripWindow, inGripRange } from './grip-window';
 import { phoenixCount, phoenixReader, phoenixTick, reachHeroesSideRoom } from './phoenix-routes';
 import { preparePhoenixRunes, phoenixRunes } from './phoenix-supplies';
 
@@ -13,8 +14,26 @@ type Damage = { targetType: string; targetIndex: number; targetId: number; x: nu
     tick: number; damage: number; level: number };
 
 const atWindow = (s: State) => s.player.level === 0 && s.player.worldX === 2780 && s.player.worldZ === 3198;
-const inSight = (s: State) => s.nearbyNpcs.find(n => n.id === 792 && n.hp !== 0 && n.z === 3198 &&
-    n.x >= 2776 && n.x <= 2779 && n.optionsWithIndex.some(o => o.opIndex === 2 && /^attack$/i.test(o.text)));
+// Use the same route tile as Black Arm. The rendered sprite may still
+// appear in the window for a frame after Grip has already moved away.
+function watchGrip() {
+    let last: string | undefined;
+    return (s: State, engaged?: number) => {
+        const n = s.nearbyNpcs.find(n => n.id === 792);
+        const tile = n && { index: n.index, x: n.tileX ?? n.x, z: n.tileZ ?? n.z };
+        const attack = n?.optionsWithIndex.some(o => o.opIndex === 2 && /^attack$/i.test(o.text));
+        const visible = tile && n?.hp !== 0 && attack && (engaged === undefined
+            ? atGripWindow(tile.x, tile.z) : tile.index === engaged && inGripRange(tile.x, tile.z));
+        const status = { ...tile, hp: n?.hp, inCombat: n?.inCombat, attack, inSight: !!visible };
+        const key = JSON.stringify(status);
+        if (last !== key) {
+            last = key;
+            auditEvent('check', 'heroes-grip-watch', { ...status, tick: s.tick, lifeId: s.player.lifeId,
+                rendered: n && { x: n.x, z: n.z } });
+        }
+        return visible ? tile : undefined;
+    };
+}
 
 // The cupboard checkpoint ends when both players see Grip at the window.
 // Phoenix must leave the shared world unchanged for the next checkpoint.
@@ -23,12 +42,13 @@ export async function observeHeroesCupboard(ctx: QuestContext) {
     await readHeroesGangPage(ctx, 4);
     await reachHeroesSideRoom(ctx);
     await syncHeroesPartner(ctx, 'phoenix-ready');
+    const inSight = watchGrip();
     for (;;) {
         const s = await current();
         if (!atWindow(s)) throw new Error('Left the Phoenix side-room window.');
         const grip = inSight(s);
         if (grip) {
-            const result = { stage: 4, next: 'grip' as const, npcId: grip.id, index: grip.index,
+            const result = { stage: 4, next: 'grip' as const, npcId: 792, index: grip.index,
                 x: grip.x, z: grip.z, tick: s.tick, lifeId: s.player.lifeId };
             auditEvent('milestone', 'heroes-cupboard-observed', { ...result, state: auditState(s) });
             return result;
@@ -42,6 +62,7 @@ export async function observeHeroesCupboard(ctx: QuestContext) {
 async function windowFight(ctx: QuestContext, current: Read) {
     const { sdk } = ctx;
     const entry = await current();
+    const inSight = watchGrip();
     const old = (await sdk.scanGroundItems(10)).filter(i => i.id === 1588);
     let index: number | undefined;
     const credit: { hit?: Damage; death?: Damage } = {};
@@ -66,7 +87,7 @@ async function windowFight(ctx: QuestContext, current: Read) {
                 await phoenixTick(ctx, s.tick);
                 continue;
             }
-            const npc = inSight(s);
+            const npc = inSight(s, spent ? index : undefined);
             if (!npc) {
                 await phoenixTick(ctx, s.tick);
                 continue;
@@ -97,7 +118,7 @@ async function windowFight(ctx: QuestContext, current: Read) {
         }
     } finally { off(); }
     const { hit, death } = credit;
-    if (!death || !hit || !spent || hit.tick > death.tick || death.x < 2776 || death.x > 2779 || death.z !== 3198)
+    if (!death || !hit || !spent || hit.tick > death.tick || !inGripRange(death.x, death.z))
         throw new Error('Missing a credited positive Wind Strike and Grip defeat.');
     const { x, z } = death;
     let observed: number | undefined;

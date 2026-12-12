@@ -14,14 +14,16 @@ const { SERVER, GATEWAY_URL, BOT_USERNAME, RS_HEROES_STOP, HEROES_EEL_STOP: stop
 if (!/^127\.0\.0\.1:\d+$/.test(SERVER ?? '') || !/^ws:\/\/127\.0\.0\.1:\d+$/.test(GATEWAY_URL ?? '') ||
     !actor || !/^sp[0-9a-f]{9}$/.test(actor) || actor !== BOT_USERNAME || !dir ||
     !/^eel-(entry|jail|key)$/.test(stop ?? '') || stop !== RS_HEROES_STOP ||
-    !/^((entry|jail|key)-(target|zero|rejected|walk|stale|restart|death)|withdraw|duke-dialog|velrak-dialog|jail-expiry|jail-loss|key-loss)$/.test(fault ?? '') ||
+    !/^((entry|jail|key)-(target|zero|rejected|walk|stale|restart|death)|withdraw|duke-dialog|velrak-dialog|jail-expiry|jail-loss|key-loss|key-spawn)$/.test(fault ?? '') ||
+    (fault === 'key-spawn' && (stop !== 'eel-key' || item !== '1590')) ||
     (fault?.endsWith('-death') && (!/^[12]$/.test(deaths ?? '') || !/^[01]$/.test(skull ?? ''))))
     throw new Error('Expected an isolated Heroes’ dungeon fixture.');
 
 function frame(s: BotWorldState | null) {
     if (!s?.inGame || !s.player || s.player.isDead || s.player.hp <= 0 || s.questPoints !== 55 ||
-        s.questJournal?.[7363] !== 'in-progress' || ![1583,1585,313].every(id => s.inventory.some(i => i.id === id)))
-        throw new Error('Expected a live J1 account with a feather, oily rod and bait.');
+        s.questJournal?.[7363] !== 'in-progress' || ![1583,1585].every(id => s.inventory.some(i => i.id === id)) ||
+        s.inventory.some(i => i.id === 313) !== (fault !== 'key-spawn'))
+        throw new Error('Expected a live J1 account with a feather, oily rod and the fixture’s bait balance.');
     return { tick: s.tick, lifeId: s.player.lifeId, state: auditState(s) };
 }
 function record(s: BotWorldState | null, detail: object) {
@@ -75,7 +77,20 @@ async function interrupt(sdk: BotSDK, x: number, z: number, id: number, itemSlot
     return { success, message: 'Suppressed dungeon crossing', reason: success ? undefined : 'rejected' as const };
 }
 
-if (fault === 'withdraw') {
+if (fault === 'key-spawn') {
+    const pickup = BotSDK.prototype.sendPickup;
+    BotSDK.prototype.sendPickup = async function (x,z,itemId) {
+        if (itemId !== 1590) return pickup.call(this,x,z,itemId);
+        const s = this.getState();
+        if (x !== 2900 || z !== 9766 || !s?.player || s.player.level !== 0 ||
+            s.player.worldX !== x || s.player.worldZ !== z ||
+            !s.equipment.some(i => i.id === 1540 && i.slot === 5) || s.inventory.some(i => i.id === itemId))
+            throw new Error('Unexpected dusty key pickup.');
+        BotSDK.prototype.sendPickup = pickup;
+        record(s,{x,z,itemId,success:false});
+        return { success:false,message:'Suppressed the first dusty key pickup.' };
+    };
+} else if (fault === 'withdraw') {
     const withdraw = BotActions.prototype.withdrawItem;
     BotActions.prototype.withdrawItem = async function (target,count,options) {
         if (typeof target !== 'object' || !('id' in target) || target.id !== Number(item))

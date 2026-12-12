@@ -3,7 +3,7 @@ import { findLongPath, isTileWalkable, reachedLoc } from '../../../../sdk/navgri
 import type { QuestContext } from '../shared';
 import { continueHeroesBlackArm, leaveHeroesMansion } from './black-arm';
 import { prepareHeroesDisguise, wearingBlackArmour } from './black-arm-disguise';
-import { cupboardStand } from './black-arm-loot';
+import { collectGripKeyring, cupboardStand, summonGrip } from './black-arm-loot';
 import { blackArmRooms } from './black-arm-rooms';
 import * as trade from './gang-partner';
 import * as partner from './gang-partner-sync';
@@ -349,6 +349,56 @@ test('A respawned Grip needs a renewed Phoenix handshake before the next lure', 
     await continueHeroesBlackArm(ctx, 'cupboard');
     expect(sync.mock.calls.map(([, signal]) => signal)).toEqual(['cupboard-ready', 'cupboard-ready']);
     expect(calls.filter(c => c === 'loc-2636')).toHaveLength(1);
+});
+
+test('Grip can reach the window fourteen ticks after Open without a second cupboard search', async () => {
+    const { ctx, data, calls } = fixture(11, ...cupboardStand);
+    const route = await blackArmRooms(ctx);
+    const open = ctx.sdk.sendInteractLoc.bind(ctx.sdk);
+    data.tick = 19;
+    // The guard speaks on 21, the player chooses on 23 and continues on 25.
+    spyOn(ctx.sdk, 'sendInteractLoc').mockImplementationOnce(async (...args) => {
+        const result = await open(...args);
+        data.choices = [];
+        return result;
+    });
+    data.advance = () => {
+        if (data.tick === 21) data.choices = ['Click here to continue',
+            "He won't notice me having a quick look.", 'Click here to continue'];
+        if (data.tick === 33) data.grip = 3198;
+    };
+    expect(await summonGrip(ctx, route)).toMatchObject({ tick: 33, cupboard: 2635, x: 2777, z: 3198 });
+    expect(calls).toEqual(['cupboard-ready', 'loc-2635', 'Click here to continue',
+        "He won't notice me having a quick look.", 'Click here to continue']);
+});
+
+test('The last observed tile of the lured Grip selects the keyring after he steps away', async () => {
+    const { ctx, data, calls, pack } = fixture(11, ...cupboardStand);
+    const route = await blackArmRooms(ctx);
+    data.lures = 1;
+    const lure = await summonGrip(ctx, route);
+    expect([lure.x, lure.z]).toEqual([2777,3198]);
+    const state = ctx.sdk.getState.bind(ctx.sdk);
+    spyOn(ctx.sdk, 'getState').mockImplementation(() => {
+        const s = state()!;
+        const grip = s.nearbyNpcs.find(n => n.index === lure.index);
+        if (grip) Object.assign(grip, { tileX: 2776, tileZ: 3197, inCombat: true });
+        return s;
+    });
+    data.advance = () => { data.grip = 0; data.signal = 'grip-defeated'; };
+    const decoys = await ctx.sdk.scanGroundItems(10);
+    // The old window tile has a reachable keyring, as does a different
+    // tile in range. Neither is the observed final tile of this Grip.
+    spyOn(ctx.sdk, 'scanGroundItems').mockResolvedValue([...decoys,
+        { ...decoys[0]!, x: 2777, z: 3199 }, { ...decoys[0]!, x: 2776, z: 3197 }]);
+    const pickup = spyOn(ctx.sdk, 'sendPickup').mockImplementation(async (_x, _z, id) => {
+        pack.push(id);
+        return ok;
+    });
+    expect(await collectGripKeyring(ctx, route)).toBe('drop');
+    expect(pickup.mock.calls).toEqual([[2776,3197,1588]]);
+    expect(calls.at(-1)).toBe('keyring-ready');
+    expect(data.lures).toBe(2);
 });
 
 test('Black Arm rejects wrong-gang pages, missing protection and a changed life', async () => {

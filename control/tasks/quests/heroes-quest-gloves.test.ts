@@ -22,15 +22,15 @@ function fixture() {
         reachable: true, hp: 104, inCombat: false, optionsWithIndex: [{ opIndex: 2, text: 'Attack' }] };
     const drop = { id: 1580, x: 2866, z: 9956, distance: 2, reachable: true, count: 1 };
     const actions: number[][] = [], attacks: number[] = [], pickups: number[] = [];
-    const data = { tick: 1, prayer: 43, active: true, visible: true, spawned: false, seq: 0, message: '', dialog: false,
+    const data = { tick: 1, prayer: 43, prayerLevel: 43, active: true, visible: true, spawned: false, seq: 0, message: '', dialog: false,
         hit: false, ack: true, claimed: 0, scans: 0, age: 0, journal: 'in-progress', qp: 55, result: found,
         attacked: () => {}, advance: () => {}, scan: () => {}, take: () => pack.push(drop.id), ladder: () => {} };
     const state = () => ({ tick: data.tick, player: { ...player }, inGame: true,
-        prayers: { prayerLevel: 43, prayerPoints: data.prayer, activePrayers: [...Array(14).fill(false), data.active] },
+        prayers: { prayerLevel: data.prayerLevel, prayerPoints: data.prayer, activePrayers: [...Array(14).fill(false), data.active] },
         inventory: pack.map(row), equipment: [...equipment], nearbyNpcs: data.visible ? [{ ...npc }] : [],
         dialog: { isOpen: data.dialog }, modalInterface: -1, questPoints: data.qp, questJournal: { 7363: data.journal },
         skills: [{ name: 'Mining', level: 50, baseLevel: 50 }],
-        openQuestJournal: { title: "Heroes' Quest", text: pack.includes(1580) || equipment.length ? data.result : page },
+        openQuestJournal: { title: "Heroes' Quest", text: pack.includes(1580) || equipment.some(i => i.id === 1580) ? data.result : page },
         gameMessages: data.message ? [{ type: 0, sender: '', text: data.message, tick: data.tick }] : [],
         combatEvents: data.hit ? [{ type: 'damage_dealt', tick: data.tick, sourceType: 'player', targetType: 'npc',
             targetIndex: npc.index, damage: 6 }] : [] });
@@ -111,7 +111,7 @@ function fixture() {
                 player.worldZ = z;
                 return ok;
             },
-            interactLoc: async () => { data.prayer = 43; return ok; },
+            interactLoc: async () => { data.prayer = data.prayerLevel; return ok; },
             walkTo: async (x: number, z: number) => {
                 player.worldX = x;
                 player.worldZ = z;
@@ -321,6 +321,41 @@ test('an engaged Queen through forty hitless ticks only gets a second attack aft
     expect(f.actions.slice(0, 6)).toEqual(reverse);
     expect(f.actions.slice(-6)).toEqual(reverse);
     expect(f.listeners.size).toBe(0);
+});
+
+test('only repeated minimum-Prayer exhaustion equips the robes and rechecks the kit before a protected third visit', async () => {
+    for (const level of [43, 99]) {
+        const f = fixture();
+        f.data.prayerLevel = f.data.prayer = level;
+        f.pack.push(544, 542);
+        const worn: number[] = [];
+        f.ctx.bot.equipItem = async item => {
+            if (typeof item === 'string' || item instanceof RegExp) throw new Error('Need an exact robe.');
+            expect(f.attacks).toHaveLength(2);
+            expect(f.player.worldX).toBe(2837);
+            expect(f.data.prayer).toBe(43);
+            worn.push(item.id);
+            f.pack.splice(item.slot, 1);
+            f.equipment.push(row(item.id, item.id === 544 ? 4 : 7));
+            return ok;
+        };
+        f.data.attacked = () => {
+            expect(f.data.active).toBe(true);
+            expect(f.data.prayer).toBe(level);
+            if (f.attacks.length < 3) {
+                expect(worn).toHaveLength(0);
+                f.data.active = false;
+                f.data.prayer = f.attacks.length === 1 ? 0 : 1;
+            } else {
+                expect(worn).toEqual(level === 43 ? [544, 542] : []);
+                f.kill();
+            }
+        };
+        expect(await continueHeroesIceGloves(f.ctx)).toMatchObject({ next: 'entrana', meals: 8, count: 1 });
+        expect(f.attacks).toHaveLength(3);
+        expect(f.pickups).toHaveLength(1);
+        expect(f.listeners.size).toBe(0);
+    }
 });
 
 test('the last Prayer frame settles before attempting to reactivate on retreat', async () => {

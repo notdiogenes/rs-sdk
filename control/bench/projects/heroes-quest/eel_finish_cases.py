@@ -111,6 +111,8 @@ def build(suite):
             copy = deepcopy(original if stage==GATE else solo)
             if stage==GATE and key==SKIP:
                 copy['resolver']=TASK+'eel-entry.ts#continueHeroesEelEntry'
+            if stage==GATE and key==VELRAK:
+                copy['resolver']=TASK+'eel-key.ts#continueHeroesEelKey'
             copy['cohort'] = key
             copy['sources'] = [s for s in copy['sources'] if s['id'] in sources]
             items[:] = [r for r in items if r['cohort']!=key or r['itemId']!=item]

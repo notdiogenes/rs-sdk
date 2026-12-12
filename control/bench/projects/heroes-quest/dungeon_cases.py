@@ -24,6 +24,11 @@ REQUIRED = 'Taverley dungeon needs a worn dragonfire shield, oily rod and bait.'
 
 def source_fields(key,source):
     stage = key.split('--')[-1]
+    # These sources bypass the cell. They cannot satisfy the incoming jail pair.
+    if key==KEY and source in ('bank','spawn-m45-152-0-20-38'):
+        return dict(itemId=1590,source=source,bypass=True,
+                    start=TOP[:] if source=='bank' else [2900,9766,0],
+                    fault='withdraw' if source=='bank' else 'key-spawn')
     assert source in AVAILABLE[stage]
     fields = dict(itemId=ITEMS[stage],source=source)
     if stage==ENTRY:
@@ -45,7 +50,7 @@ def seed(case):
     key = '--'.join(case['steps'])
     f = case['fixture']
     if key not in COHORTS or f.get('group')!='dungeon':
-        raise ValueError('Pending dungeon source without a cell handoff: '+case['id'])
+        raise ValueError('Unsupported dungeon fixture: '+case['id'])
     first, stage = case['steps'][0],case['steps'][-1]
     if 'supplyTarget' in case:
         assert case['supplyTarget']==dict(id=ITEMS[stage],count=1,source=f['source'])
@@ -57,7 +62,7 @@ def seed(case):
     cfg['skills']['Prayer'] = 99
     cfg['position'] = dict(zip(('x','z','level'),f['start']))
     bag = [1583,313] + ([1582,307] if key==ROD else [1585]) + [379]*8
-    if first==KEY:
+    if first==KEY and not f.get('bypass'):
         bag.append(1591)
     if f.get('held'):
         bag.append(ITEMS[stage])
@@ -68,10 +73,13 @@ def seed(case):
         cfg['equipment'] = [dict(id=1540,count=1,slot=5)]
     elif shield=='held':
         bag.append(1540)
-    elif shield=='bank' or f.get('source')=='bank':
+    if shield=='bank' or f.get('source')=='bank':
         cfg['bank'] = [dict(id=ITEMS[stage],count=1)]
-    if stage==JAIL and f.get('source')=='bank':
-        cfg['bank'] = [dict(id=1591,count=1)]
+    if f.get('fault')=='key-spawn':
+        bag.remove(313)
+        # Spare meals for the trip out before checking the eight-meal entry reserve.
+        bag.extend([379]*4)
+        cfg['bank'] = [dict(id=313,count=1)]
     if f.get('banked'):
         # Never seed a dusty key. It would cause the gate branch to skip the jail.
         stock = [1583,1585,313,1540] + ([1591] if stage==KEY else [])
@@ -90,6 +98,8 @@ def dependencies(suite):
                                       'dungeon-faults.ts','dungeon-engine.ts'}
     for stage in ITEMS:
         scopes[stage] = sorted(files | set(scopes.get(stage,())))
+    # The key bypasses prove the same two-way crossings as the gate verifier.
+    scopes[KEY] = sorted(set(scopes[KEY]) | {'heroes_eel_finish.py','eel_finish_cases.py'})
     suite['adapterFiles'].extend(sorted(files.difference(suite['adapterFiles'])))
 
 
@@ -113,6 +123,11 @@ def contracts(suite):
                 items.remove(old)
             items.insert(pos,copy)
             pos += 1
+        if stage==KEY:
+            # The cell pair keeps its own resolver and cannot exercise either bypass.
+            solo['resolver']=TASK+'eel-route.ts#continueHeroesEelRoute'
+            spawn = next(s for s in solo['sources'] if s['id']=='spawn-m45-152-0-20-38')
+            spawn['requires']='Recover 1590 on the dragon side at (2900,9766,0) before leaving for bait and re-entering.'
 
 
 def build(suite):
@@ -121,7 +136,6 @@ def build(suite):
     for key,steps in zip(COHORTS,STEPS):
         cohort = suite['cohorts'][key]
         assert cohort['steps']==steps
-        prior = {r['id']:r for r in cohort['cases']}
         cases = cohort['cases'] = []
         stage, pair = steps[-1],len(steps)==2
         prefix = stage[4:]
@@ -141,9 +155,6 @@ def build(suite):
         contract = next(r for r in suite['itemFallbacks'] if r['cohort']==key and r['itemId']==ITEMS[stage])
         for src in contract['sources']:
             source = src['id']
-            if source not in AVAILABLE[stage]:
-                cases.append(prior[src['case']])
-                continue
             fields = source_fields(key,source)
             row = add(src['case'],'I02',gang='black-arm' if source=='bank' else 'phoenix',**fields)
             row['checks'].extend(['source-'+source,'required-items'])

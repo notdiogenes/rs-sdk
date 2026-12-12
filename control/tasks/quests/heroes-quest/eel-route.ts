@@ -28,6 +28,10 @@ export async function continueHeroesEelRoute(ctx: QuestContext, stop?: string) {
         try {
             const result = await run(step);
             throwIfExecutionAborted();
+            // A banked or recovered dusty key skips Velrak. The key checkpoint
+            // on this branch ends only after a verified crossing with the key.
+            if (stop === 'eel-key' && step === 'eel-gate' && result.next === 'eel-fish' &&
+                result.source === 'dusty-key') return result;
             if ((step === stop && result.next !== 'eel-kit') || !result.next.startsWith('eel-')) return result;
             if ('keySource' in result) keySource = result.keySource;
             if (result.next === 'eel-kit') keySource = undefined;

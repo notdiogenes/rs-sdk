@@ -82,7 +82,14 @@ class PartnerGame(HeroesGame):
 
 
 def create_game(case, *args, peer_config=None):
-    game = PartnerGame(*args)
+    class EncounterGame(PartnerGame):
+        def _spawn(self, command, cwd, env, log):
+            if log == 'engine.log':
+                env = dict(env, COMBAT_AUDIT_MESSAGES='1')
+            return super()._spawn(command, cwd, env, log)
+
+    fight = any(key in ('cupboard', 'grip', 'keyring') for key in case['steps'])
+    game = (EncounterGame if fight else PartnerGame)(*args)
     game.case = case
     game.peer_config = peer_config
     return game

@@ -23,7 +23,9 @@ export const eelFrame = (s: State) => ({ tick: s.tick, lifeId: s.player.lifeId, 
 
 export function heroesEelDungeonStage(p: PlayerState) {
     const { worldX: x, worldZ: z } = p;
-    if (p.level !== 0 || x < 2880 || (x > 2943 && !(x <= 2950 && z >= 9768 && z <= 9786)) || z < 9664 || z >= 9856) return;
+    // The east passage bends into m46_152 before turning back to the jail.
+    const bend = x <= 2952 && z >= 9771 && z <= 9801 && (z <= 9776 || z >= 9793 || x >= 2951);
+    if (p.level !== 0 || x < 2880 || (x > 2943 && !bend) || z < 9664 || z >= 9856) return;
     // m45_151: two jail doors at x2931. Only the southern cell holds Velrak.
     if (x >= 2928 && x <= 2934 && z >= 9683 && z <= 9689) return 'eel-key' as const;
     if (x <= 2888 && z >= 9792) return 'eel-entry' as const;
@@ -92,7 +94,7 @@ export async function eelDungeon(ctx: QuestContext, { fishing = false, exiting =
         }
         return s;
     }
-    async function walk(x: number, z: number, tolerance = 0) {
+    async function walkLeg(x: number, z: number, tolerance = 0) {
         for (;;) {
             const s = await maintain();
             if (blocked(s)) {
@@ -108,6 +110,50 @@ export async function eelDungeon(ctx: QuestContext, { fishing = false, exiting =
             if (distance(after.player, x, z) <= tolerance) return after;
             if (after.player.worldX === s.player.worldX && after.player.worldZ === s.player.worldZ) await observe(after.tick);
         }
+    }
+    // m45_151, (27,34) and (28,34). The long straight waypoint from
+    // z9720 reaches beyond the closed double doors before either leaf is
+    // in the walker's scan. Open moves the leaves south, not the player.
+    async function passJailDoors(inbound: boolean) {
+        const approach = inbound ? 9700 : 9696;
+        const destination = inbound ? 9696 : 9700;
+        let pending: { tick: number; opening: boolean } | undefined;
+        for (;;) {
+            const s = await maintain();
+            if ((s.player.worldZ < 9698) === inbound) return;
+            if (blocked(s)) {
+                await clear(s);
+                if (blocked(await current())) await observe(s.tick);
+                continue;
+            }
+            if (distance(s.player, 2907, 9698) > 3) {
+                await walkLeg(2907, approach);
+                continue;
+            }
+            const locs = await sdk.scanNearbyLocs(5);
+            if (!visibleHeroesPlayer(sdk.getState()) || sdk.getStateAge() >= 2000) continue;
+            const before = await current();
+            if ((before.player.worldZ < 9698) === inbound || blocked(before)) continue;
+            const closed = locs.find(l => l.level === 0 && l.z === 9698 &&
+                (l.x === 2907 && l.id === 1519 || l.x === 2908 && l.id === 1516) &&
+                l.reachable !== false && l.optionsWithIndex.some(o => o.opIndex === 1 && /^open$/i.test(o.text)));
+            if (!pending || pending.opening !== !!closed || before.tick >= pending.tick + 6) {
+                pending = { tick: before.tick, opening: !!closed };
+                const sent = closed ? await sdk.sendInteractLoc(closed.x, closed.z, closed.id, 1) :
+                    await sdk.sendWalk(2907, destination);
+                auditEvent('check', 'heroes-eel-jail-doors', { inbound, id: closed?.id, x: closed?.x ?? 2907,
+                    z: closed?.z ?? destination, success: sent.success, ...eelFrame(before), state: auditState(before) });
+            }
+            await observe(before.tick);
+        }
+    }
+    async function walk(x: number, z: number, tolerance = 0) {
+        const { player } = await current();
+        const jail = x === 2933 && z === 9693 || x === 2931 && z === 9690;
+        const passage = x === 2924 && z === 9803 || x === 2895 && z === 9831;
+        if (heroesEelDungeonStage(player) && (player.worldZ >= 9698 ? jail : passage))
+            await passJailDoors(jail);
+        return walkLeg(x, z, tolerance);
     }
     return { current, maintain, walk, observe, blocked, clear };
 }

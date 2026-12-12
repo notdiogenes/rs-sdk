@@ -10,11 +10,13 @@ if (!actor || !/^sp[0-9a-f]{9}$/.test(actor) || !dir || !/^sp[0-9a-f]{16}$/.test
 const src = process.cwd() + '/src';
 const { default: World } = await import(src + '/engine/World');
 const { default: InvType } = await import(src + '/cache/config/InvType');
+const { EntityLifeCycle } = await import(src + '/engine/entity/EntityLifeCycle');
 const { default: ScriptRunner } = await import(src + '/engine/script/ScriptRunner');
 const { ScriptOpcode: op } = await import(src + '/engine/script/ScriptOpcode');
 type Tile = {x: number; z: number; level: number};
 type Jailer = Tile & {type: number; nid: number; isActive: boolean};
-type Obj = Tile & {type: number; count: number; receiver64: bigint; isActive: boolean; isValid(hash: bigint): boolean};
+type Obj = Tile & {type: number; count: number; receiver64: bigint; isActive: boolean; isValid(hash: bigint): boolean;
+    lifecycle: number; lifecycleTick: number};
 type Player = Tile & {username: string; hash64: bigint; getVar(id: number): number; invTotal(inv: number, id: number): number};
 type Context = {
     _activePlayer: Player | null; _activeNpc: Jailer | null; _activeObj: Obj | null;
@@ -63,6 +65,17 @@ handlers[op.OBJ_ADD] = (s: Context) => {
 };
 handlers[op.OBJ_TAKEITEM] = (s: Context) => {
     const obj = s._activeObj, p = s._activePlayer;
+    if (fault === 'key-spawn' && obj?.type === 1590 && p) {
+        check(p);
+        if (obj.lifecycle !== EntityLifeCycle.RESPAWN || obj.receiver64 !== -1n || !obj.isValid(p.hash64) ||
+            obj.count !== 1 || obj.level || obj.x !== 2900 || obj.z !== 9766)
+            throw new Error('Expected the public map spawn at 2900,9766.');
+        const before = p.invTotal(InvType.INV, 1590);
+        const result = take(s);
+        trace('dusty-spawn', p, { ...key(obj), before, after: p.invTotal(InvType.INV, 1590),
+            bank: p.invTotal(InvType.getId('bank'), 1590), active: obj.isActive, respawn: obj.lifecycleTick });
+        return result;
+    }
     if (obj?.type !== 1591 || !p) return take(s);
     const n = drops.get(obj);
     if (!n || p !== owner || !obj.isActive || !obj.isValid(p.hash64) || p.invTotal(InvType.WORN, 1540) !== 1)

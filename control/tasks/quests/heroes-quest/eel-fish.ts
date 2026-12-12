@@ -34,7 +34,16 @@ export async function locateHeroesEel(ctx: QuestContext, current: Read) {
 }
 
 export async function resupplyHeroesEel(ctx: QuestContext, current: Read, reason: string) {
-    auditEvent('setback', 'heroes-eel-resupply', { reason, state: auditState(await current()) });
+    const s = await current();
+    auditEvent('setback', 'heroes-eel-resupply', { reason, state: auditState(s) });
+    // A resupply trip needs another east-to-west crossing. Collect the
+    // reachable western key now, before the gate locks behind us.
+    if (onHeroesEelDragonSide(s.player) && !eelCount(s, 1590) && !eelCount(s, raw) && !eelCount(s, cooked) &&
+        (!eelCount(s, rod) || !eelCount(s, bait)) && s.inventory.length < 28) {
+        const { recoverHeroesDustyKey } = await import('./eel-key');
+        await recoverHeroesDustyKey(ctx);
+        await current();
+    }
     await exitHeroesEelRoute(ctx);
     return { next: 'eel-kit', ...eelFrame(await current()) } as const;
 }

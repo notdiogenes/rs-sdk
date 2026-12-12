@@ -54,6 +54,34 @@ class HeroesScopesTest(unittest.TestCase):
         self.assertIn('bench/meal_direct.py', self.proofs['ice-kit--rockslide'])
         self.assertNotIn('control/tasks/quests/heroes-quest/ice-lair.ts#walkLair', self.proofs['rockslide'])
 
+    def test_heroes_route_boundaries(self):
+        base = 'control/tasks/quests/heroes-quest/'
+        # The cavern guard runs on a resumed life before the journal. A rockslide
+        # or earlier stop must never load the lair, even through recovery.
+        guard = base + 'ice-lair.ts#protectHeroesCavernResume'
+        for key in ('preflight', 'accept', 'ice-kit', 'rockslide', 'ice-kit--rockslide'):
+            self.assertNotIn(guard, self.proofs[key], key)
+        for key in ('ice-lair', 'rockslide--ice-lair', 'ice-gloves', 'entrana'):
+            self.assertIn(guard, self.proofs[key], key)
+        for before, after, function in (
+                ('ice-kit', 'rockslide', 'rockslide.ts#crossHeroesRockslide'),
+                ('ice-gloves', 'entrana', 'entrana.ts#continueHeroesEntrana'),
+                ('entrana', 'fire-feather', 'fire-feather.ts#continueHeroesFireFeather'),
+                ('sarim-return', 'eel-kit', 'eel-route.ts#continueHeroesEelRoute'),
+                ('eel-cook', 'phoenix', 'gang-route.ts#continueHeroesGang'),
+                ('eel-kit', 'black-arm', 'gang-route.ts#continueHeroesGang')):
+            with self.subTest(before=before, after=after):
+                self.assertNotIn(base + function, self.proofs[before])
+                self.assertIn(base + function, self.proofs[after])
+                self.assertIn(base + function, self.proofs[before + '--' + after])
+
+    def test_heroes_end_to_end_covers_transitive_inputs(self):
+        # No stage stop is enforced during continuous play. The unscoped
+        # runner locks the entry point and checksumFiles directly.
+        spec = self.scope.spec
+        full_run = {spec['script'], *spec['checksumFiles']}
+        self.assertFalse((self.scope.sources.keys() | self.scope.data.keys()) - full_run)
+
     def test_missing_unpredicted_and_repeat_calls(self):
         case = {'id': 'clean'}
         for calls in ([], ['sdk/index.ts#BotSDK.sendTogglePrayer']):
