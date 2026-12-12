@@ -1,5 +1,37 @@
 # Heroes’ Quest test results
 
+<!-- campaign rockslide-slideworn -->
+## [Rockslide · slideworn](../stage-reports/rockslide.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/rockslide-slideworn.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `193` · Bun 1.3.14 · 400 ms ticks.
+<!-- end rockslide-slideworn -->
+
+<!-- campaign rockslide-slidepack -->
+## [Rockslide · slidepack](../stage-reports/rockslide.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/rockslide-slidepack.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `193` · Bun 1.3.14 · 400 ms ticks.
+<!-- end rockslide-slidepack -->
+
+<!-- campaign rockslide-slidestale -->
+## [Rockslide · slidestale](../stage-reports/rockslide.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/rockslide-slidestale.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `193` · Bun 1.3.14 · 400 ms ticks.
+<!-- end rockslide-slidestale -->
+
+<!-- campaign rockslide-slidehidden -->
+## [Rockslide · slidehidden](../stage-reports/rockslide.md)
+
+**Gate reset to 0/10.** 0 passed, 0 expected refusals, 1 failure, 0 outstanding.
+
+[Receipts and checksums](../evidence/rockslide-slidehidden.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `193` · Bun 1.3.14 · 400 ms ticks.
+<!-- end rockslide-slidehidden -->
+
 <!-- campaign rockslide-slidelate -->
 ## [Rockslide · slidelate](../stage-reports/rockslide.md)
 
