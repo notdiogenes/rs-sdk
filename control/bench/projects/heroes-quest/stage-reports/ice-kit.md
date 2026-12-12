@@ -1,5 +1,18 @@
 # Ice kit
 
+## Scoped meal replays
+
+Each [I02 fixture](../meal_cases.py) started one meal short. The [controller and bench `d750200`](https://github.com/notdiogenes/rs-sdk/commit/d750200a1f8cf1b9dfd62ee3daf34915a97ffcd0) ran on Bun 1.3.14 at 400 ms per tick. Each account reloaded at (2837,3517) with eight meals, bronze pickaxe 1265, cooked lava eel 2149, 43 Prayer, J1 and 55 quest points. These targeted replays earn zero fresh credit.
+
+| Route and receipt | Campaign and fixture seeds | Seconds | Supply and recovery | Eighth meal and handoff |
+| --- | --- | ---: | --- | --- |
+| [Rellekka lobster](../evidence/ice-kit-viking8.json) | 281430916079261 · 151054111998579 | 139.388 | Used stall 4277 at tick 14. The controlled rolls yielded one raw lobster by tick 17. The combat check deferred logout from tick 319 to 322. | Cooked one lobster at (2817,3444) at tick 236. Reached the slide at tick 315. |
+| [Karamja pot](../evidence/ice-kit-pot4.json) | 180486114475335 · 94243606100098 | 217.347 | Waited for the empty shop to restock. Bought one pot for one coin by tick 30, teleported to Lumbridge and milled flour by tick 163. Reload retained the pot. | One range was unreachable. Cooked one cake at (3230,3196) at tick 393. Reached the slide at tick 510. |
+| [Entrana egg](../evidence/ice-kit-egg4.json) | 180486114475335 · 62260052496281 | 259.388 | Picked up one egg at (2851,3372) by tick 15. Landed at Port Sarim at tick 109 and mixed the cake by tick 111. Retrieved the banked pickaxe by tick 506. | Two ranges were unreachable. Cooked one cake at (3230,3196) at tick 418. Reached the slide at tick 603. |
+| [Cooking Guild hat](../evidence/ice-kit-guild4.json) | 180486114475335 · 80793478349193 | 348.843 | Equipped the carried chef’s hat by tick 15. Took tin 1887 upstairs by tick 28 and left the guild at tick 38. Reload retained the worn hat and the tin. | Three ranges were unreachable. Cooked one cake at (3271,3180) at tick 753. Reached the slide at tick 839. |
+
+The [interrupted pull](../stage-reports/ice-kit.md#interrupted-stall-diagnostic) used a separate guard probe.
+
 ## Scoped coin replays
 
 [Coin fixtures](../test_ice_manifest.py) now carry the exact bronze pickaxe exclusions. [The controller and bench](https://github.com/notdiogenes/rs-sdk/commit/ce4ecbed53f3bfe8f2aa3555bbf69abb45b05045) ran on Bun 1.3.14 at 400 ms per tick. Each targeted account bought one bronze pickaxe from Bob for one coin. Each reloaded at (2837,3517) with pickaxe 1265, eight meals, J1 and 55 quest points. These replays earn zero fresh credit.

@@ -709,7 +709,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 | 7 | misc | Miscellania. Verify access, stock, 995 and price. | Disable through rellekka. | 377-misc | Pending |
 | 8 | etc | Etceteria. Verify access, stock, 995 and price. | Disable through misc. | 377-etc | Pending |
 | 9 | fish | Fishing 40, 301. Check actual catch. | Disable through etc. | 377-fish | [Probe pass · 190037195887224](evidence/ice-kit-ice-t13b/001.json) |
-| 10 | stall-viking | Fish stall, local access, Thieving 42, guard clear. Verify loot. | Disable through fish. | 377-stall-viking | [Earlier replay](evidence/ice-kit-viking7.json) · [Interrupted diagnostic](stage-reports/ice-kit.md#interrupted-stall-diagnostic) · Current regular replay pending |
+| 10 | stall-viking | Fish stall, local access, Thieving 42, guard clear. Verify loot. | Disable through fish. | 377-stall-viking | [Earlier replay](evidence/ice-kit-viking7.json) · [Interrupted diagnostic](stage-reports/ice-kit.md#interrupted-stall-diagnostic) · [Scoped pass](evidence/ice-kit-viking8.json) |
 | 11 | stall-misc | Fish stall, local access, Thieving 42, guard clear. Verify loot. | Disable through stall-viking. | 377-stall-misc | Pending |
 | 12 | stall-etc | Fish stall, local access, Thieving 42, guard clear. Verify loot. | Disable through stall-misc. | 377-stall-etc | Pending |
 
@@ -850,7 +850,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 | Rank | Source | Requires | Force | I02 case | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 1949-held | [Probe fail · 80793478349193](evidence/ice-kit-ice-t14c/001.json) · [Replay failed on slot](evidence/ice-kit-ice-t16a/001.json) · [Replay pass · 80793478349193](evidence/ice-kit-ice-t22a/001.json) |
+| 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 1949-held | [Probe fail · 80793478349193](evidence/ice-kit-ice-t14c/001.json) · [Replay failed on slot](evidence/ice-kit-ice-t16a/001.json) · [Replay pass · 80793478349193](evidence/ice-kit-ice-t22a/001.json) · [Scoped pass](evidence/ice-kit-guild4.json) |
 | 2 | worn | Chef’s hat already worn. | No carried or banked hat. | 1949-worn | Pending |
 | 3 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 1949-bank | Pending |
 | 4 | varrock | Fancy clothes store, surplus only. Verify access, stock, 995 and price. | Disable through bank. | 1949-varrock | Pending |
@@ -872,7 +872,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 | 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 1944-bank | Pending |
 | 3 | spawn-3226-3301 | Plane 0, (3226, 3301), accessible unclaimed spawn and return. | Disable through bank. | 1944-spawn-3226-3301 | Pending |
 | 4 | spawn-3229-3299 | Plane 0, (3229, 3299), accessible unclaimed spawn and return. | Disable through spawn-3226-3301. | 1944-spawn-3229-3299 | Pending |
-| 5 | spawn-2851-3372 | Plane 0, (2851, 3372), accessible unclaimed spawn and return. | Disable through spawn-3229-3299. | 1944-spawn-2851-3372 | [Probe fail · 62260052496281](evidence/ice-kit-ice-t14b/001.json) · [Replay pass · 62260052496281](evidence/ice-kit-ice-t19b/001.json) |
+| 5 | spawn-2851-3372 | Plane 0, (2851, 3372), accessible unclaimed spawn and return. | Disable through spawn-3229-3299. | 1944-spawn-2851-3372 | [Probe fail · 62260052496281](evidence/ice-kit-ice-t14b/001.json) · [Replay pass · 62260052496281](evidence/ice-kit-ice-t19b/001.json) · [Scoped pass](evidence/ice-kit-egg4.json) |
 | 6 | spawn-2852-3369 | Plane 0, (2852, 3369), accessible unclaimed spawn and return. | Disable through spawn-2851-3372. | 1944-spawn-2852-3369 | Pending |
 | 7 | spawn-2853-3370 | Plane 0, (2853, 3370), accessible unclaimed spawn and return. | Disable through spawn-2852-3369. | 1944-spawn-2853-3370 | Pending |
 | 8 | spawn-3016-3295 | Plane 0, (3016, 3295), accessible unclaimed spawn and return. | Disable through spawn-2853-3370. | 1944-spawn-3016-3295 | Pending |
@@ -1027,7 +1027,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 | 16 | burthorpe | Verify access, stock, 995 and price. | Disable through rimmington. | 1931-burthorpe | Pending |
 | 17 | alkharid | Verify access, stock, 995 and price. | Disable through burthorpe. | 1931-alkharid | Pending |
 | 18 | dwarven-mine | Verify access, stock, 995 and price. | Disable through alkharid. | 1931-dwarven-mine | Pending |
-| 19 | karamja | Verify access, stock, 995 and price. | Disable through dwarven-mine. | 1931-karamja | [Probe fail · 94243606100098](evidence/ice-kit-ice-t14d/001.json) · [Interrupted replay](evidence/ice-kit-interrupted-replays.json) · [Replay pass · 94243606100098](evidence/ice-kit-ice-t19a/001.json) |
+| 19 | karamja | Verify access, stock, 995 and price. | Disable through dwarven-mine. | 1931-karamja | [Probe fail · 94243606100098](evidence/ice-kit-ice-t14d/001.json) · [Interrupted replay](evidence/ice-kit-interrupted-replays.json) · [Replay pass · 94243606100098](evidence/ice-kit-ice-t19a/001.json) · [Scoped pass](evidence/ice-kit-pot4.json) |
 | 20 | gnome | Verify access, stock, 995 and price. | Disable through karamja. | 1931-gnome | Pending |
 | 21 | rellekka | Fremennik trade access. Verify access, stock, 995 and price. | Disable through gnome. | 1931-rellekka | Pending |
 | 22 | canifis | Morytania access. Verify access, stock, 995 and price. | Disable through rellekka. | 1931-canifis | Pending |

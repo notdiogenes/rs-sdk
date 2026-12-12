@@ -1,5 +1,9 @@
 # Ice gloves
 
+## Minimum Prayer · first attempt
+
+[Fixture 265301345312085](../evidence/ice-gloves-prayer43.json) in campaign 193 on [d750200](https://github.com/notdiogenes/rs-sdk/commit/d750200a1f8cf1b9dfd62ee3daf34915a97ffcd0) starts at J1 with 43 Prayer inside the cavern. The [controller](../../../../tasks/quests/heroes-quest.ts) requested journal 7363 at tick 10 in combat. The SDK timed out at 27. The verifier tried to read a missing `status` field from the failed event. The run ended before the Queen encounter, with no checkpoint or fresh credit. Repeat on the same seed after repairing the journal retry and diagnostic.
+
 **Fresh gate 0/10.** Diagnostic replay passed on [ce4ecbe](https://github.com/notdiogenes/rs-sdk/commit/ce4ecbed53f3bfe8f2aa3555bbf69abb45b05045). Verify the credited Ice Queen drop, a single pair of gloves through five return ladders and the west rockslide, then reload at (2837, 3518, 0) with J1 and 55 quest points. [glove02](../evidence/ice-gloves-glove02.json) · [Scope](../suite.json) · [Counting rule](../../../../../docs/agents/quest-development.md#count-local-stage-and-pair-results)
 
 ## [Clean encounter](../test-reports/clean.md#ice-gloves)
