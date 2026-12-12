@@ -3,7 +3,7 @@
 <!-- campaign preflight--accept-pa3 -->
 ## Preflight → acceptance · pa3
 
-**Provisional receipts, no fresh credit.** 3 verified, 0 expected blocks, 0 failures, 10 missing receipts.
+**Provisional receipts, no fresh credit.** 5 verified, 0 expected blocks, 0 failures, 8 missing receipts.
 
 Observe eligibility and then accept the quest in one controller invocation. Verify the journal and points after reload.
 
@@ -11,7 +11,7 @@ Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · [Run evidence and SHA-25
 
 The [controller](../../../../tasks/quests/heroes-quest.ts) used [seeded accounts](../heroes_seeds.py) and the [bench checks](../adapter.py). See [Achietties’ dialogue](../../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) and the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2).
 
-Outstanding fixtures include `repeat-death` (170478453946248), `stale-frame` (232925241924762), `gap-closed` (85923016266853), `approach` (221296797076695), `late-choice` (147140243998493), `talk-rejection` (76695558961853), `full-pack` (277799054631833), `gap-open` (96212995034910), `clean` (7577759578627), `reacquire` (271233366205444).
+Outstanding fixtures include `repeat-death` (170478453946248), `approach` (221296797076695), `late-choice` (147140243998493), `talk-rejection` (76695558961853), `full-pack` (277799054631833), `gap-open` (96212995034910), `clean` (7577759578627), `reacquire` (271233366205444).
 
 ### [A01 · Talk without effect](../test-reports/A01.md)
 
@@ -23,7 +23,7 @@ A synthetic success opened no conversation. The controller observed the unchange
 
 Reject a guarded application choice as stale or delay its response until the next page. Re-read the page and submit the intended answer without selecting another option.
 
-The first application choice was rejected as stale. The subsequent guarded choice advanced the dialogue. The controller waited for a later tick in 1 case with a stale frame. All full-pack fixtures in this group retained the 28 buckets after reload. 1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
+The first application choice was rejected as stale. The subsequent guarded choice advanced the dialogue. The closed dialogue was confirmed after the interrupted wait. The controller waited for a later tick in 1 case with a stale frame. All full-pack fixtures in this group retained the 28 buckets after reload. 2 accounts reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 2 application clicks. The reloaded journal read `in-progress`.
 
 ### [I01 · Backpack capacity](../test-reports/I01.md)
 
@@ -35,7 +35,7 @@ The first application choice was rejected as stale. The subsequent guarded choic
 
 The [age probe](../stale.ts) makes a frame appear 3,000 ms old. The controller must wait for a fresh observation before deciding eligibility.
 
-The first application choice was rejected as stale. The subsequent guarded choice advanced the dialogue. The controller waited for a later tick in 1 case with a stale frame. All full-pack fixtures in this group retained the 28 buckets after reload. 1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
+The first application choice was rejected as stale. The subsequent guarded choice advanced the dialogue. The controller waited for a later tick in 2 cases with a stale frame. All full-pack fixtures in this group retained the 28 buckets after reload. 2 accounts reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 2 application clicks. The reloaded journal read `in-progress`.
 
 ### [clean · Clean controls](../test-reports/clean.md)
 
