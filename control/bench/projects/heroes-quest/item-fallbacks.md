@@ -1053,7 +1053,7 @@ Verify — Fund Bob reserve, verify the pick and approach.
 | Rank | Source | Requires | Force | I02 case | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | inventory | Exact balance before purchase | No banked reserve | i995-inventory | [Probe fail · 226595249551973](evidence/ice-kit-ice-t9a/001.json) · [Import failure](evidence/ice-kit-ice-t10a/001.json) · [Replay passed](evidence/ice-kit-ice-t11a/001.json) |
-| 2 | bank | Cash in bank | Empty pack | i995-bank | [Probe fail · 212896606458741](evidence/ice-kit-ice-t9b/001.json) |
+| 2 | bank | Cash in bank | Empty pack | i995-bank | [Probe fail · 212896606458741](evidence/ice-kit-ice-t9b/001.json) · [Import failure](evidence/ice-kit-ice-t10b/001.json) · [Replay passed](evidence/ice-kit-ice-t11b/001.json) |
 | 3 | citizens | Thieving 1, safe HP, space | Earlier routes disabled, then release NPC | i995-citizens | [Probe fail · 256969555223934](evidence/ice-kit-ice-t9c/001.json) · [Import failure](evidence/ice-kit-ice-t10c/001.json) · [Replay passed](evidence/ice-kit-ice-t11c/001.json) |
 | 4 | farmer | Thieving 10, safe HP, space | Earlier routes disabled, then release NPC | i995-farmer | Pending |
 | 5 | warrior | Thieving 25, safe HP, space | Earlier routes disabled, then release NPC | i995-warrior | Pending |
