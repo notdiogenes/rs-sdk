@@ -3,10 +3,28 @@
 <!-- campaign accept-a8 -->
 ## [Apply to Achietties · a8](../stage-reports/accept.md)
 
-**In progress, zero fresh credit.** 6 passed, 0 expected refusals, 0 failures, 8 outstanding.
+**Fresh gate passed.** 14 passed, 0 expected refusals, 0 failures, 0 outstanding.
 
 [Receipts and checksums](../evidence/accept-a8.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `69413635007103` · Bun 1.3.14 · 400 ms ticks.
 <!-- end accept-a8 -->
+
+<!-- campaign ice-kit-citizen3 -->
+## [Ice kit · citizen3](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-citizen3.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `151090084698025` · Bun 1.3.14 · 400 ms ticks.
+<!-- end ice-kit-citizen3 -->
+
+<!-- campaign ice-kit-purse3 -->
+## [Ice kit · purse3](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-purse3.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `151090084698025` · Bun 1.3.14 · 400 ms ticks.
+<!-- end ice-kit-purse3 -->
+
+
 
 <!-- campaign ice-kit-loss2 -->
 ## [Ice kit · loss2](../stage-reports/ice-kit.md)

@@ -1,5 +1,39 @@
 # Ice kit
 
+<!-- campaign ice-kit-citizen3 -->
+## Ice kit · citizen3
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-citizen3.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `151090084698025` · Bun 1.3.14 · 400 ms ticks.
+
+### [I02](../test-reports/I02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| i995-citizens · fixed setup | 256969555223934 | 105.08 | Earned local funds from citizens. Bob sold the bronze pickaxe for 1 coin at tick 99. Toll debit 10. Reached (2837,3517) P0 at 228. Reload preserved pickaxe 1265, eight meals, 1 coin, Prayer 43, J1 and 55 points. |
+
+### [T01](../test-reports/T01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| i995-citizens · fixed setup | 256969555223934 | 105.08 | Earned local funds from citizens. Bob sold the bronze pickaxe for 1 coin at tick 99. Toll debit 10. Reached (2837,3517) P0 at 228. Reload preserved pickaxe 1265, eight meals, 1 coin, Prayer 43, J1 and 55 points. |
+<!-- end ice-kit-citizen3 -->
+
+<!-- campaign ice-kit-purse3 -->
+## Ice kit · purse3
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-purse3.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `151090084698025` · Bun 1.3.14 · 400 ms ticks.
+
+### [I02](../test-reports/I02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| i995-inventory · fixed setup | 226595249551973 | 71.78 | Used carried funds. Bob sold the bronze pickaxe for 1 coin at tick 17. Toll debit 10. Reached (2837,3517) P0 at 145. Reload preserved pickaxe 1265, eight meals, 1 coin, Prayer 43, J1 and 55 points. |
+<!-- end ice-kit-purse3 -->
+
 <!-- campaign ice-kit-loss2 -->
 ## Ice kit · loss2
 

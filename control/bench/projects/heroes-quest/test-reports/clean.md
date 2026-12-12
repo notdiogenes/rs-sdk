@@ -8,6 +8,7 @@
 | Case | Seed | Seconds | Intent and observed result |
 | --- | --- | --- | --- |
 | clean · black-arm | 85727653915051 | 28.12 | Applied from a fresh journal. Confirmed at tick 34. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+| clean · phoenix | 98724435192417 | 27.01 | Applied from a fresh journal. Confirmed at tick 35. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
 <!-- end accept-a8 -->
 
 <!-- campaign preflight-p12 -->

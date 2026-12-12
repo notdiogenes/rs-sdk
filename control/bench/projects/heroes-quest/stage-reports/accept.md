@@ -3,7 +3,7 @@
 <!-- campaign accept-a8 -->
 ## Apply to Achietties · a8
 
-**In progress, zero fresh credit.** 6 passed, 0 expected refusals, 0 failures, 8 outstanding.
+**Fresh gate passed.** 14 passed, 0 expected refusals, 0 failures, 0 outstanding.
 
 [Receipts and checksums](../evidence/accept-a8.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `69413635007103` · Bun 1.3.14 · 400 ms ticks.
 
@@ -14,6 +14,7 @@ Start at J0 with 55 points. The [controller](../../../../tasks/quests/heroes-que
 | Case | Seed | Seconds | Intent and observed result |
 | --- | --- | --- | --- |
 | talk-zero · black-arm | 2990293969338 | 28.25 | A successful talk opened nothing. Retried and opened the conversation. Talk ticks 9, 15. Confirmed at tick 39. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+| talk-rejection · phoenix | 129527544672172 | 26.15 | The first talk was rejected. Retried and opened dialogue. Confirmed at tick 38. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
 
 ### [C01](../test-reports/C01.md)
 
@@ -26,12 +27,17 @@ Start at J0 with 55 points. The [controller](../../../../tasks/quests/heroes-que
 | Case | Seed | Seconds | Intent and observed result |
 | --- | --- | --- | --- |
 | gap-open · phoenix | 56875281454372 | 26.26 | Lost an observation with dialogue open after J1. Resumed without repeating a click. Confirmed at tick 35. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+| stale-choice · black-arm | 259777599126931 | 28.93 | A stale choice appeared with a full pack. Recovered the application dialogue. Confirmed at tick 37. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+| late-choice · phoenix | 199788741131765 | 26.58 | The application click took effect before its acknowledgement. No repeat click. Confirmed at tick 37. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+| gap-closed · black-arm | 204018763597810 | 26.57 | Lost an observation after dialogue closed. Resumed without repeating the application. Confirmed at tick 34. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
 
 ### [I01](../test-reports/I01.md)
 
 | Case | Seed | Seconds | Intent and observed result |
 | --- | --- | --- | --- |
 | restart-after-acceptance · phoenix | 71142032514984 | 29.31 | Stopped after the application took effect. Resumed from J1 without repeating the conversation. Confirmed at tick 42. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+| stale-choice · black-arm | 259777599126931 | 28.93 | A stale choice appeared with a full pack. Recovered the application dialogue. Confirmed at tick 37. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+| full-pack · black-arm | 207725156802259 | 25.71 | Applied with all 28 slots occupied. Confirmed at tick 34. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
 
 ### [N01](../test-reports/N01.md)
 
@@ -50,6 +56,7 @@ Start at J0 with 55 points. The [controller](../../../../tasks/quests/heroes-que
 | Case | Seed | Seconds | Intent and observed result |
 | --- | --- | --- | --- |
 | restart-after-acceptance · phoenix | 71142032514984 | 29.31 | Stopped after the application took effect. Resumed from J1 without repeating the conversation. Confirmed at tick 42. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+| full-pack · black-arm | 207725156802259 | 25.71 | Applied with all 28 slots occupied. Confirmed at tick 34. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
 
 ### [R01](../test-reports/R01.md)
 
@@ -57,11 +64,25 @@ Start at J0 with 55 points. The [controller](../../../../tasks/quests/heroes-que
 | --- | --- | --- | --- |
 | restart-after-acceptance · phoenix | 71142032514984 | 29.31 | Stopped after the application took effect. Resumed from J1 without repeating the conversation. Confirmed at tick 42. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
 
+### [R02](../test-reports/R02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| stale-choice · black-arm | 259777599126931 | 28.93 | A stale choice appeared with a full pack. Recovered the application dialogue. Confirmed at tick 37. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+| stale-frame · black-arm | 99122951580900 | 26.33 | Waited for a new observation before acting. Confirmed at tick 36. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+
+### [T01](../test-reports/T01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| reacquire · phoenix | 67685966101595 | 27.22 | Achietties was temporarily missing. Found her again and applied. Confirmed at tick 37. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+
 ### [clean](../test-reports/clean.md)
 
 | Case | Seed | Seconds | Intent and observed result |
 | --- | --- | --- | --- |
 | clean · black-arm | 85727653915051 | 28.12 | Applied from a fresh journal. Confirmed at tick 34. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+| clean · phoenix | 98724435192417 | 27.01 | Applied from a fresh journal. Confirmed at tick 35. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
 <!-- end accept-a8 -->
 
 <!-- campaign accept-a7 -->

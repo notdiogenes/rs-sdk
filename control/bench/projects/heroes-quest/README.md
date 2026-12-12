@@ -6,7 +6,7 @@ Use [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for the next 
 
 ## Local results
 
-The [tool source fix](checks.md#source-after-healing) and [rockslide integration](rockslide.py) change the controller and bench checksums. On [99cb0ec](https://github.com/notdiogenes/rs-sdk/commit/99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90), [preflight p12](evidence/preflight-p12.json) passed 10/10 with five expected refusals. All 15 new saves passed the version, CRC and SHA-256 checks. Acceptance and the pair need fresh results. Keep the ice-kit pair pending until its individual gates pass. The [slide cases](rockslide_cases.py) include 18 positive cases, two refusals and 18 paired cases. [Regression tests](test_rockslide.py) cover the plans and verifier only. Gameplay remains pending.
+The [tool source fix](checks.md#source-after-healing) and [rockslide integration](rockslide.py) change the controller and bench checksums. On [99cb0ec](https://github.com/notdiogenes/rs-sdk/commit/99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90), [preflight p12](evidence/preflight-p12.json) passed 10/10 with five expected refusals. All 15 new saves passed the version, CRC and SHA-256 checks. [Acceptance a8](evidence/accept-a8.json) passed 14/14, including two deaths and two returns without relaunch. The adjacent pair needs fresh results. Keep the ice-kit pair pending until its individual gates pass. The [slide cases](rockslide_cases.py) include 18 positive cases, two refusals and 18 paired cases. [Regression tests](test_rockslide.py) cover the plans and verifier only. Gameplay remains pending.
 
 ### Previous opening gates
 
