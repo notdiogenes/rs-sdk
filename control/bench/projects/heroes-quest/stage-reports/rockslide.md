@@ -1,5 +1,61 @@
 # Rockslide
 
+<!-- campaign rockslide-slideroom0 -->
+## Rockslide · slideroom0
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/rockslide-slideroom0.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `193` · Bun 1.3.14 · 400 ms ticks.
+
+### [I01](../test-reports/I01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| slide-room-0 · black-arm | 237229868452537 | 89.12 | Started full and made one free slot. Sent Mine on 2634 from (2837,3517) at tick 179. Confirmed the east tile at tick 187. Reloaded (2840,3516) P0 with pickaxe 1265, 8 meals, 43 Prayer, J1 and 55 points. |
+<!-- end rockslide-slideroom0 -->
+
+<!-- campaign rockslide-slideroom2 -->
+## Rockslide · slideroom2
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/rockslide-slideroom2.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `193` · Bun 1.3.14 · 400 ms ticks.
+
+### [I01](../test-reports/I01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| slide-room-2 · black-arm | 73079799645732 | 21.12 | Retained two free slots. Sent Mine on 2634 from (2837,3517) at tick 14. Confirmed the east tile at tick 22. Reloaded (2840,3516) P0 with pickaxe 1265, 8 meals, 43 Prayer, J1 and 55 points. |
+<!-- end rockslide-slideroom2 -->
+
+<!-- campaign rockslide-slideroom1 -->
+## Rockslide · slideroom1
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/rockslide-slideroom1.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `193` · Bun 1.3.14 · 400 ms ticks.
+
+### [I01](../test-reports/I01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| slide-room-1 · black-arm | 205045871907708 | 22.29 | Kept the last free slot. Sent Mine on 2634 from (2837,3517) at tick 15. Confirmed the east tile at tick 23. Reloaded (2840,3516) P0 with pickaxe 1265, 8 meals, 43 Prayer, J1 and 55 points. |
+<!-- end rockslide-slideroom1 -->
+
+<!-- campaign rockslide-slidebank -->
+## Rockslide · slidebank
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/rockslide-slidebank.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `193` · Bun 1.3.14 · 400 ms ticks.
+
+### [I02](../test-reports/I02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| mine-bank · phoenix | 25386325891887 | 87.92 | Withdrew the only pickaxe from the bank. Sent Mine on 2634 from (2837,3517) at tick 179. Confirmed the east tile at tick 187. Reloaded (2840,3516) P0 with pickaxe 1275, 8 meals, 43 Prayer, J1 and 55 points. |
+<!-- end rockslide-slidebank -->
+
 <!-- campaign rockslide-slideworn -->
 ## Rockslide · slideworn
 

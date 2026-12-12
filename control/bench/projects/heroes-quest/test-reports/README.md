@@ -1,5 +1,53 @@
 # Heroes’ Quest test results
 
+<!-- campaign rockslide-slideroom0 -->
+## [Rockslide · slideroom0](../stage-reports/rockslide.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/rockslide-slideroom0.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `193` · Bun 1.3.14 · 400 ms ticks.
+<!-- end rockslide-slideroom0 -->
+
+<!-- campaign rockslide-slideroom2 -->
+## [Rockslide · slideroom2](../stage-reports/rockslide.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/rockslide-slideroom2.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `193` · Bun 1.3.14 · 400 ms ticks.
+<!-- end rockslide-slideroom2 -->
+
+<!-- campaign rockslide-slideroom1 -->
+## [Rockslide · slideroom1](../stage-reports/rockslide.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/rockslide-slideroom1.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `193` · Bun 1.3.14 · 400 ms ticks.
+<!-- end rockslide-slideroom1 -->
+
+<!-- campaign rockslide-slidebank -->
+## [Rockslide · slidebank](../stage-reports/rockslide.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/rockslide-slidebank.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `193` · Bun 1.3.14 · 400 ms ticks.
+<!-- end rockslide-slidebank -->
+
+<!-- campaign ice-kit-loss3 -->
+## [Ice kit · loss3](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-loss3.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `171584770736408` · Bun 1.3.14 · 400 ms ticks.
+<!-- end ice-kit-loss3 -->
+
+<!-- campaign ice-kit-rogue3 -->
+## [Ice kit · rogue3](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-rogue3.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `138362884145047` · Bun 1.3.14 · 400 ms ticks.
+<!-- end ice-kit-rogue3 -->
+
 <!-- campaign rockslide-slideworn -->
 ## [Rockslide · slideworn](../stage-reports/rockslide.md)
 

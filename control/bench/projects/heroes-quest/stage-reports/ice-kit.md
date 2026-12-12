@@ -1,5 +1,45 @@
 # Ice kit
 
+<!-- campaign ice-kit-loss3 -->
+## Ice kit · loss3
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-loss3.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `171584770736408` · Bun 1.3.14 · 400 ms ticks.
+
+### [C01](../test-reports/C01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| ice-death-total-empty · phoenix | 209507206275072 | 1404.14 | Death at 113 and respawn at 120 emptied the pack and gear. With no bank stock, took pickaxe 1265 at 657, earned 441 coins and spent 153 on three cakes. Replaced missing food at the bakery stall after healing. At tick 3477 the handoff still credited spawn-2963-3216. Reload verified J1, 55 points, 288 coins, the pickaxe and eight meals. |
+
+### [I02](../test-reports/I02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| ice-death-total-empty · phoenix | 209507206275072 | 1404.14 | Death at 113 and respawn at 120 emptied the pack and gear. With no bank stock, took pickaxe 1265 at 657, earned 441 coins and spent 153 on three cakes. Replaced missing food at the bakery stall after healing. At tick 3477 the handoff still credited spawn-2963-3216. Reload verified J1, 55 points, 288 coins, the pickaxe and eight meals. |
+<!-- end ice-kit-loss3 -->
+
+<!-- campaign ice-kit-rogue3 -->
+## Ice kit · rogue3
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-rogue3.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `138362884145047` · Bun 1.3.14 · 400 ms ticks.
+
+### [I02](../test-reports/I02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| i995-rogue · fixed setup | 20453459376711 | 267.65 | Earned local funds after a missed Rogue. Bob sold the bronze pickaxe for 1 coin at tick 520. Toll debit 10. Reached (2837,3517) P0 at 638. Reload preserved pickaxe 1265, eight meals, 14 coins, Prayer 43, J1 and 55 points. |
+
+### [T01](../test-reports/T01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| i995-rogue · fixed setup | 20453459376711 | 267.65 | Earned local funds after a missed Rogue. Bob sold the bronze pickaxe for 1 coin at tick 520. Toll debit 10. Reached (2837,3517) P0 at 638. Reload preserved pickaxe 1265, eight meals, 14 coins, Prayer 43, J1 and 55 points. |
+<!-- end ice-kit-rogue3 -->
+
 <!-- campaign ice-kit-guild3 -->
 ## Ice kit · guild3
 
