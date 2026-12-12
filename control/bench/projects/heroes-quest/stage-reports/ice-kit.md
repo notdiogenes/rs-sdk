@@ -1,5 +1,23 @@
 # Ice kit
 
+<!-- campaign ice-kit-ice-t9b -->
+## Ice kit · ice-t9b
+
+**Diagnostic replay with 1 failed attempt.** 0 verified, 0 expected blocks. No fresh credit.
+
+Candidate `9e55bba0d884e5bc2473c22cd82ce0c1994f7981` · campaign seed `151090084698025` · [Evidence index and SHA-256 checksums](../evidence/ice-kit-ice-t9b.json)
+
+The [controller](../../../../tasks/quests/heroes-quest.ts) must preserve the active journal and points. Confirm the fire feather for eel preparation or ice gloves for Entrana. Without either, verify the pickaxe, food, health, Prayer and space at (2837, 3517) on plane 0. See the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2), [supply cases](../item-fallbacks.md) and [adapter](../adapter.py).
+
+### [I02 · Supply fallback](../test-reports/I02.md)
+
+Isolate the declared source with earlier alternatives unavailable. Verify the exact item count, source tick and next handoff in one invocation.
+
+Failed attempts total 1. First listed failure `i995-bank`, seed 212896606458741. [Observed balances](../evidence/bob-ice-t9b.json) confirm the Bob purchase and [Al Kharid gate](../../../../../sdk/al-kharid-toll.ts) charge. The verifier omitted the paid crossing. Preserve the original and replay after separately checking this debit.
+
+These results cover preparation only. The rockslide crossing, encounters and later objectives need separate checks.
+<!-- end ice-kit-ice-t9b -->
+
 <!-- campaign ice-kit-ice-t9a -->
 ## Ice kit · ice-t9a
 
