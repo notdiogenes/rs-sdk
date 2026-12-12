@@ -1,5 +1,50 @@
 # Preflight — eligibility before speaking to Achietties
 
+<!-- campaign preflight-p12 -->
+## Preflight · p12
+
+**Fresh gate passed.** 10 passed, 5 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/preflight-p12.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `159662795222871` · Bun 1.3.14 · 400 ms ticks.
+
+### [I01](../test-reports/I01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| stale-full · black-arm | 95835546034128 | 15.61 | Waited for a fresh tick. Eligible at tick 11. No gameplay action. Reload preserved J0, 55 points and 28 occupied slots. |
+| pack-full · black-arm | 1737144476796 | 13.51 | Eligible at tick 8. No gameplay action. Reload preserved J0, 55 points and 28 occupied slots. |
+| pack-full · phoenix | 4138798041947 | 14.79 | Eligible at tick 9. No gameplay action. Reload preserved J0, 55 points and 28 occupied slots. |
+| stale-full · phoenix | 265387010422708 | 15.52 | Waited for a fresh tick. Eligible at tick 10. No gameplay action. Reload preserved J0, 55 points and 28 occupied slots. |
+
+### [Q01](../test-reports/Q01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| missing-points · black-arm | 19639776860293 | 16.13 | Withhold points. Refused before action. Reload preserved 54 points and J0. |
+| missing-dragon · black-arm | 165674183149424 | 15.64 | Withhold dragon. Refused before action. Reload preserved 55 points and J0. |
+| missing-shield · phoenix | 199299933620500 | 14.44 | Withhold shield. Refused before action. Reload preserved 55 points and J0. |
+| missing-merlin · phoenix | 118245900836036 | 14.75 | Withhold merlin. Refused before action. Reload preserved 55 points and J0. |
+| gang-threshold · black-arm | 107894696888781 | 15.59 | Eligible at tick 9. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+| gang-threshold · phoenix | 16882955037592 | 14.5 | Eligible at tick 9. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+| missing-lost-city · black-arm | 53016047191249 | 13.65 | Withhold lost-city. Refused before action. Reload preserved 55 points and J0. |
+
+### [R02](../test-reports/R02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| stale · phoenix | 127567153281832 | 15.88 | Waited for a fresh tick. Eligible at tick 11. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+| stale-full · black-arm | 95835546034128 | 15.61 | Waited for a fresh tick. Eligible at tick 11. No gameplay action. Reload preserved J0, 55 points and 28 occupied slots. |
+| stale · black-arm | 143797629541496 | 14.57 | Waited for a fresh tick. Eligible at tick 10. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+| stale-full · phoenix | 265387010422708 | 15.52 | Waited for a fresh tick. Eligible at tick 10. No gameplay action. Reload preserved J0, 55 points and 28 occupied slots. |
+
+### [clean](../test-reports/clean.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| clean · black-arm | 215497943997262 | 14.99 | Eligible at tick 9. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+| clean · phoenix | 17859112554192 | 15.07 | Eligible at tick 8. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+<!-- end preflight-p12 -->
+
 <!-- campaign preflight-p11 -->
 ## Preflight · p11
 

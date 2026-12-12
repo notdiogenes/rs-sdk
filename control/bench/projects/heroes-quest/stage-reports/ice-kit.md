@@ -1,5 +1,19 @@
 # Ice kit
 
+<!-- campaign ice-kit-guild2 -->
+## Ice kit · guild2
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-guild2.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `180486114475335` · Bun 1.3.14 · 400 ms ticks.
+
+### [I02](../test-reports/I02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| 1949-held · fixed setup | 80793478349193 | 338.49 | Used the held chef’s hat to reach tin 1887 upstairs. After mixing, three ranges consumed nothing. The fourth at (3271,3180) took one mix and produced one cake at tick 737. Reached the slide at 811. Reload confirmed J1, 55 points, 8 meals and pickaxe 1265. |
+<!-- end ice-kit-guild2 -->
+
 <!-- campaign ice-kit-rogue2 -->
 ## Ice kit · rogue2
 

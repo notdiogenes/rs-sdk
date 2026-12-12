@@ -1,5 +1,21 @@
 # Heroes’ Quest test results
 
+<!-- campaign preflight-p12 -->
+## [Preflight · p12](../stage-reports/preflight.md)
+
+**Fresh gate passed.** 10 passed, 5 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/preflight-p12.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `159662795222871` · Bun 1.3.14 · 400 ms ticks.
+<!-- end preflight-p12 -->
+
+<!-- campaign ice-kit-guild2 -->
+## [Ice kit · guild2](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-guild2.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `180486114475335` · Bun 1.3.14 · 400 ms ticks.
+<!-- end ice-kit-guild2 -->
+
 <!-- campaign ice-kit-rogue2 -->
 ## [Ice kit · rogue2](../stage-reports/ice-kit.md)
 
