@@ -456,7 +456,7 @@ Candidate `31ae200b028e14958d741ea56a79e4c606b6e51c` · campaign seed `180486114
 <!-- campaign accept-a3 -->
 ## [Accept the quest · a3](../stage-reports/accept.md)
 
-**Provisional receipts, no fresh credit.** 8 verified, 0 expected blocks, 0 failures, 6 missing receipts. [Evidence](../evidence/accept-a3.json) · [Coverage](../suite.json)
+**Provisional receipts, no fresh credit.** 11 verified, 0 expected blocks, 0 failures, 3 missing receipts. [Evidence](../evidence/accept-a3.json) · [Coverage](../suite.json)
 
 - [A01 · Talk without effect](A01.md)
 - [D01 · Stale application choice](D01.md)
@@ -464,5 +464,6 @@ Candidate `31ae200b028e14958d741ea56a79e4c606b6e51c` · campaign seed `180486114
 - [Q01 · Journal handoff](Q01.md)
 - [R01 · Restart after application](R01.md)
 - [R02 · Stale state](R02.md)
+- [T01 · Missing quest giver](T01.md)
 - [clean · Clean controls](clean.md)
 <!-- end accept-a3 -->
