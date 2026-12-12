@@ -6,9 +6,26 @@ from pathlib import Path
 import re
 import sys
 
+import fixture_coverage
+
 PROJECT = Path(__file__).resolve().parent
 START = '<!-- item-fallbacks:start -->'
 END = '<!-- item-fallbacks:end -->'
+SETUP = 'Needs setup'
+UNRUN = 'No matching run'
+
+
+def missing_sources(spec):
+    """Use the fixture inventory and surface unexpected seed errors."""
+    report = fixture_coverage.inventory(spec, fixture_coverage.load_adapter(PROJECT / 'adapter.py'))
+    missing = set()
+    for cohort, row in report['rows'].items():
+        if row['errors']:
+            raise ValueError(f"Fixture check failed for {cohort}: {row['errors'][0]}")
+        for entry in row['pending']:
+            if entry['kind'] == 'missingSources':
+                missing.add((cohort, entry['case']))
+    return missing
 
 
 def statuses(text):
@@ -25,7 +42,9 @@ def statuses(text):
             if not group or not count or not line.endswith(' |'):
                 raise ValueError(f'Unrecognized item row: {line}')
             _, source, _, _, case, status = line[2:-2].split(' | ', 5)
-            if status != 'Pending':
+            # Refresh availability without losing earlier probe links.
+            status = status.removeprefix(SETUP + ' · ').removeprefix(UNRUN + ' · ')
+            if status not in ('Pending', SETUP, UNRUN):
                 key = (*group, count, source, case)
                 if key in saved:
                     raise ValueError(f'Duplicate item result: {key}')
@@ -53,6 +72,7 @@ def render(spec, previous, root):
     before, tables = previous.split(START)
     tables, after = tables.split(END)
     saved = statuses(tables)
+    missing = missing_sources(spec) if 'cohorts' in spec else set()
     notes = {(m[1], int(m[2])): m[3].strip() for m in re.finditer(
         r'^## ([a-z0-9-]+) (\d+)\n\n(.*?)^\*\*', tables, re.M | re.S) if m[3].strip()}
     items = spec['itemFallbacks']
@@ -89,7 +109,11 @@ def render(spec, previous, root):
             for rank, source in enumerate(item['sources'], 1):
                 key = (group, item_id, count, source['id'], source['case'])
                 fields = [rank, source['id'], source['requires'], source['fault'], source['case']]
-                lines.append('| ' + ' | '.join(map(cell, fields)) + ' | ' + saved.pop(key, 'Pending') + ' |')
+                status = saved.pop(key, '')
+                if not status or status.startswith('Earlier probe · '):
+                    label = SETUP if (group, source['case']) in missing else UNRUN
+                    status = label + (' · ' + status if status else '')
+                lines.append('| ' + ' | '.join(map(cell, fields)) + ' | ' + status + ' |')
     if notes:
         raise ValueError(f'Move retired notes to history before regenerating: {list(notes)}')
     if saved:

@@ -3,6 +3,7 @@ from copy import deepcopy
 import json
 import re
 import unittest
+from unittest.mock import patch
 
 import item_fallbacks as items
 
@@ -34,7 +35,23 @@ class ItemTableTests(unittest.TestCase):
         spec = dict(itemFallbacks=[row, pair])
         text = items.render(spec, items.START + items.END, items.PROJECT)
         result = '[Recorded attempt](evidence/example.json)'
-        return spec, text.replace('Pending |', result + ' |', 1), result
+        return spec, text.replace('No matching run |', result + ' |', 1), result
+
+    def test_setup_is_recomputed_per_cohort_without_losing_evidence(self):
+        spec, text, result = self.example()
+        spec['cohorts'] = {}
+        old = 'Earlier probe · [old](evidence/old.json)'
+        text = text.replace('No matching run |', old + ' |', 1).replace('No matching run |', 'Pending |')
+        with patch.object(items, 'missing_sources', return_value={('ice-kit', 'i1265-bank')}):
+            new = items.render(spec, text, items.PROJECT)
+            self.assertIn('i1265-bank | Needs setup · ' + old, new)
+            self.assertIn('i1265-bank | No matching run |', new)
+            self.assertEqual(items.render(spec, new, items.PROJECT), new)
+        with patch.object(items, 'missing_sources', return_value=set()):
+            ready = items.render(spec, new, items.PROJECT)
+            self.assertIn('i1265-bank | No matching run · ' + old, ready)
+            self.assertNotIn('Needs setup', ready)
+            self.assertEqual(set(items.statuses(ready).values()), {old, result})
 
     def test_duplicate_case_names_do_not_transfer_history(self):
         spec, text, result = self.example()

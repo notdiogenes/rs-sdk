@@ -6,14 +6,30 @@ Use [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for the next 
 
 ## Delivery order for 193
 
-**[MVP passed](stage-reports/end-to-end.md#mvp-passed--full4)** on 47828f8. Both J0 players earned and saved J15 with 56 QP and completed unchanged reruns in the 140 ms diagnostic. The [400 ms island replay](evidence/brimhaven-j15.json) also passed. The [completed-account check](stage-reports/rerun.md) passed 10/10 fresh at 400 ms. **Continue at step 2.** [All 40 checks from ice gloves through reward](test-reports/clean.md#normal-route-checks) have a verified replay, including [keyring recovery](stage-reports/keyring.md). [Six common supply checks](test-reports/I02.md#common-item-checks), [full-pack and alternate-gang rewards](test-reports/Q01.md#reward-replays) passed. Use [#193](https://github.com/notdiogenes/rs-sdk/issues/193) for the next formal pair. Repeat the MVP after a relevant route change or a reproduced blocker.
+**Local MVP passed. Release verification is incomplete.** Only the [completed-account rerun](stage-reports/rerun.md) qualifies on the current controller. [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) tracks the current results. [Case coverage](case-coverage.md) shows historical outcomes and missing setups.
 
-These priorities apply only to Heroes’ Quest. Use [the issue](https://github.com/notdiogenes/rs-sdk/issues/193) for current results. The historical reports below document earlier revisions.
+| Scope | Currently qualified | Evidence and next action |
+| --- | ---: | --- |
+| Quest progression | **0/45** | [43 replayed stages](test-reports/clean.md#normal-route-checks) and two [earlier opening passes](#prior-opening-campaigns). Start with Fire Feather and Port Sarim return. |
+| After completion | **1/1** | [10/10 fresh at 400 ms](stage-reports/rerun.md). |
+| Adjacent pairs | **0/53** | Qualify both stages before pairing them. |
 
-1. **Finish the MVP.** Run the [two-account control](full_cases.py) from J0. Follow both named players through the key and candlestick exchanges, both armbands and both three-item hand-ins. Confirm J15, 55 → 56 QP each, closed interfaces, clean exits, independent reloads and unchanged reruns. At a failure record each player's last effect and the first missing effect. Reproduce that transition, fix it, then retry the joint route. Keep the available game worker on this path. Skip unrelated admission campaigns, supply expansion and report refactoring.
+The [joint MVP](stage-reports/end-to-end.md) ran at 140 ms. The [six supply checks](test-reports/I02.md#common-item-checks) and [two reward checks](test-reports/Q01.md#reward-replays) are targeted examples. Repeat the MVP after relevant route changes.
+
+1. **MVP passed.** When retesting a route change, run the [two-account control](full_cases.py) from J0. Follow both named players through the key and candlestick exchanges, both armbands and both three-item hand-ins. Confirm J15, 55 → 56 QP each, closed interfaces, clean exits, independent reloads and unchanged reruns. At a failure record each player's last effect and the first missing effect. Reproduce that transition, fix it, then retry the joint route. Keep the available game worker on this path. Skip unrelated admission campaigns, supply expansion and report refactoring.
 2. **Check stages and transitions.** Walk the normal route in order, including both gang branches. Use seeded individual checks with the expected effect, next handoff and reload. Record transitions seen during continuous play. Repair actual blockers first. Run formal pairs when both parents qualify. A pending rare source can wait while testing the next independent stage.
 3. **Regress likely item failures.** Start with failures seen in the MVP or earlier runs. Exercise missing or short supplies, unavailable primary stock, the first viable substitute, and loss of required trade or reward items. Check skipped routes, quantities, the next effect and the saved state. Prioritize blockers over source rank.
 4. **Finish rare cases and release checks.** Queue unlikely chains such as a tenth-choice source, nested ingredients, unusual builds and compound faults here. Keep all [source cases](item-fallbacks.md), death, total loss and other required checks for sign-off. Promote a case immediately if it blocks a normal run.
+
+### Reporting progress for Heroes’ Quest
+
+In [#193](https://github.com/notdiogenes/rs-sdk/issues/193), lead with qualified stages and pairs. List the completed-account check separately from progression. Include the next stage, its required successes and expected refusals, and the first unresolved failure. Link the individual result.
+
+- **Qualified** requires a current [verified campaign](../../script-project/scopes.py) covering the full plan. Only this changes the qualification totals.
+- **Historical cases matched** counts each case once across revisions. A passing normal-route replay is one case. Name any remaining failure or missing setup.
+- Use “clean” only for the fixture named `clean`. Distinguish missing setup, no recorded run, failed verification and an older campaign needing revalidation.
+
+After evidence changes, refresh [case coverage](case-coverage.md#method) with `python3 -B control/bench/projects/heroes-quest/case_coverage.py --write`. Check the saved issue with [the table checker](issue_tables.py) and [handoff checker](../../script-project/main.py). Preserve [prior evidence](issue-history.md).
 
 ### Route reference
 
