@@ -876,7 +876,9 @@
     "eel-finish-faults.ts",
     "eel_finish_cases.py",
     "eel_finish_probes.py",
-    "heroes_eel_finish.py"
+    "heroes_eel_finish.py",
+    "full_cases.py",
+    "heroes_full.py"
   ],
   "sources": [
     "[Entry, rewards](https://github.com/notdiogenes/rs-sdk/blob/3e71c9c502148211f63162df9d198a967b346b02/server/content/scripts/quests/quest_hero/scripts/quest_hero.rs2)",
@@ -117163,8 +117165,8 @@
             "group": "grip-pair",
             "stage": 11,
             "start": [
-              2776,
-              3196,
+              2775,
+              3197,
               0
             ],
             "peerStep": "grip",
@@ -117190,8 +117192,8 @@
             "group": "black-arm",
             "stage": 11,
             "start": [
-              2776,
-              3196,
+              2775,
+              3197,
               0
             ],
             "itemId": 1588,
@@ -117252,8 +117254,8 @@
             "group": "grip-pair",
             "stage": 11,
             "start": [
-              2776,
-              3196,
+              2775,
+              3197,
               0
             ],
             "peerStep": "grip",
@@ -132417,32 +132419,104 @@
         "completion"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
-        "N01": null,
-        "N02": null,
-        "T01": null,
-        "I01": null,
-        "I02": null,
-        "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
-        "C01": null,
+        "H01": {
+          "inapplicable": "No prior production task in this standalone entry fixture. Exercise inherited menus on Fleet Desk integration."
+        },
+        "H02": {
+          "inapplicable": "No pending task switch in this controller invocation. Verify ownership on Fleet Desk handover."
+        },
+        "N01": {
+          "inapplicable": "Continuous two-account completion from J0. Exercise navigation interruption in the corresponding checkpoint and adjacent pair campaigns."
+        },
+        "N02": {
+          "inapplicable": "Continuous two-account completion from J0. Exercise route obstruction in the corresponding checkpoint and adjacent pair campaigns."
+        },
+        "T01": {
+          "inapplicable": "Continuous two-account completion from J0. Exercise missing target in the corresponding checkpoint and adjacent pair campaigns."
+        },
+        "I01": {
+          "inapplicable": "Continuous two-account completion from J0. Exercise inventory boundary in the corresponding checkpoint and adjacent pair campaigns."
+        },
+        "I02": {
+          "inapplicable": "Continuous two-account completion from J0. Exercise individual source in the corresponding checkpoint and adjacent pair campaigns."
+        },
+        "D01": {
+          "inapplicable": "Continuous two-account completion from J0. Exercise dialogue change in the corresponding checkpoint and adjacent pair campaigns."
+        },
+        "A01": {
+          "inapplicable": "Continuous two-account completion from J0. Exercise dispatch failure in the corresponding checkpoint and adjacent pair campaigns."
+        },
+        "R01": {
+          "inapplicable": "Continuous two-account completion from J0. Exercise mid-stage restart in the corresponding checkpoint and adjacent pair campaigns."
+        },
+        "R02": {
+          "inapplicable": "Continuous two-account completion from J0. Exercise stale frame in the corresponding checkpoint and adjacent pair campaigns."
+        },
+        "C01": {
+          "inapplicable": "Continuous two-account completion from J0. Exercise death or partner disruption in the corresponding checkpoint and adjacent pair campaigns."
+        },
         "Q01": "apply",
         "S01": {
-          "inapplicable": "A single quest read has no repeatable production cycle."
+          "inapplicable": "Quest completion and rerun have no repeatable production target."
         },
-        "V01": null
+        "V01": {
+          "inapplicable": "No release worker or task-specific assets at this checkpoint. Test the installed release on integration."
+        }
       },
       "cases": [
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
           "scenarios": [],
+          "fixture": {
+            "group": "full",
+            "peerStep": "completion",
+            "start": [
+              2904,
+              3510,
+              0
+            ]
+          },
           "checks": [
-            "handoff-1"
+            "handoff-1",
+            "both-trades",
+            "both-rewards",
+            "earned-reruns"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "other-gang",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "fixture": {
+            "group": "full",
+            "peerStep": "completion",
+            "start": [
+              2904,
+              3510,
+              0
+            ]
+          },
+          "checks": [
+            "handoff-1",
+            "both-trades",
+            "both-rewards",
+            "earned-reruns"
           ],
           "reloadChecks": [
             "saved-checkpoint"

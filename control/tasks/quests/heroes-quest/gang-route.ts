@@ -41,6 +41,8 @@ export function gangResume(page: string, s: Snapshot, stop?: string) {
             return held(1586) && !meeting ? 'side-room' : 'side-key';
         case 5:
             if (inHeroesHideout(s)) return 'straven';
+            // J5 commits on the kill, before Black Arm acknowledges the drop.
+            if (!held(1577) && phoenixRoom(s) === 'side') return 'grip';
             return held(1577) && !meeting ? 'phoenix-return' : 'receive-candle';
         case 6: case 13: return 'reward';
         case 7:
@@ -51,9 +53,11 @@ export function gangResume(page: string, s: Snapshot, stop?: string) {
         case 10: return 'present-papers';
         case 11:
             if (inTreasure(s.player)) return 'chest';
+            // A restart after pickup can still owe Phoenix a keyring reply.
+            if (level === 0 && Math.max(Math.abs(x - 2777), Math.abs(z - 3198)) <= 2 &&
+                (held(1588) || !held(1586))) return 'keyring';
             if (held(1588)) return 'treasure';
             if (held(1586)) return 'give-key';
-            if (Math.max(Math.abs(x - 2777), Math.abs(z - 3198)) <= 2) return 'keyring';
             return 'misc-key';
         case 12:
             if (level === 0 && Math.max(Math.abs(x - 3186), Math.abs(z - 3385)) <= 3) return 'katrine';

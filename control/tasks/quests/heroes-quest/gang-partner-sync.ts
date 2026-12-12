@@ -115,6 +115,14 @@ export function inView(s: PartnerState, partner: string) {
     return s.nearbyPlayers.find(p => canonicalPlayer(p.name) === partner);
 }
 
+// A restarted client at the window may be one handoff behind its partner.
+// Only a reply to this invocation can redirect it to the candle meeting.
+function atCandleMeeting(signal: SignalName, earlier: SignalName, position: ReturnType<typeof snapshot>) {
+    if (position.level !== 0 || position.z !== 3185) return false;
+    return (signal === 'share-candle' && earlier === 'grip-defeated' && position.x === 2784) ||
+        (signal === 'receive-candle' && earlier === 'keyring-ready' && position.x === 2785);
+}
+
 export async function exchange(ctx: QuestContext, current: PartnerRead, link: Link, signal: SignalName,
     match: (peer: Receipt) => boolean, validate: (s: PartnerState) => void, nearby = true) {
     const nonce = randomUUID();
@@ -128,6 +136,11 @@ export async function exchange(ctx: QuestContext, current: PartnerRead, link: Li
         link.publish(s, signal, nonce);
         const peer = link.read();
         const reply = link.read(nonce);
+        // Answer a lagging partner without accepting its old step as a
+        // trade. Both players still need to meet and reconcile balances.
+        if (peer && atCandleMeeting(signal, peer.signal, snapshot(s)))
+            link.publish(s, signal, nonce, peer.nonce);
+        if (reply && atCandleMeeting(reply.signal, signal, reply)) return reply;
         if (!nearby || inView(s, link.partner)) {
             if (peer && match(peer)) link.publish(s, signal, nonce, peer.nonce);
             if (reply && match(reply)) {
@@ -160,13 +173,26 @@ export async function syncHeroesPartner(ctx: QuestContext, signal: Signal): Prom
             throw new Error('Invalid Heroes’ Quest partner position or keyring.');
     };
     const expected: Record<Signal, Signal[]> = {
-        'phoenix-ready': ['cupboard-ready'], 'cupboard-ready': ['phoenix-ready'],
-        'grip-defeated': ['keyring-ready', 'retry-lure'], 'keyring-ready': ['grip-defeated'],
+        'phoenix-ready': ['cupboard-ready'], 'cupboard-ready': ['phoenix-ready', 'grip-defeated'],
+        'grip-defeated': ['keyring-ready', 'retry-lure', 'cupboard-ready'], 'keyring-ready': ['grip-defeated'],
         'retry-lure': ['grip-defeated'],
     };
     const peer = await exchange(ctx, current, link, signal, p => expected[signal].some(v => v === p.signal), validate);
     const s = await current();
     validate(s);
+    if (atCandleMeeting(peer.signal, signal, peer)) {
+        auditEvent('decision', 'heroes-resume-candle-meeting', { partner: peer.name, signal, peer: peer.signal,
+            ...snapshot(s), state: auditState(s) });
+        return 'ready';
+    }
+    // A restarted Black Arm can find a respawn before Phoenix returns.
+    // Neither player can act until the new lure has a fresh ready pair.
+    if ((signal === 'cupboard-ready' && peer.signal === 'grip-defeated') ||
+        (signal === 'grip-defeated' && peer.signal === 'cupboard-ready')) {
+        auditEvent('setback', 'heroes-resume-lure', { partner: peer.name, signal, peer: peer.signal,
+            ...snapshot(s), state: auditState(s) });
+        return 'retry';
+    }
     auditEvent('milestone', 'heroes-sync-' + signal, { partner: peer.name, peer: peer.signal,
         ...snapshot(s), state: auditState(s) });
     return peer.signal === 'retry-lure' ? 'retry' : 'ready';

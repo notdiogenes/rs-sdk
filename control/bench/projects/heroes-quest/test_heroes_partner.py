@@ -1,7 +1,9 @@
 """Offline partner evidence checks. No game or candidate processes are launched."""
 from copy import deepcopy
+import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -74,6 +76,32 @@ def example(step, scenario=None):
 
 
 class PartnerTests(unittest.TestCase):
+    def test_delayed_partner_waits_at_the_first_real_handshake(self):
+        for step, signal, position in (('side-key', 'side-key', [2785, 3185, 0]),
+                                       ('receive-candle', 'grip-defeated', [2780, 3198, 0])):
+            case, (name, other, _, _, state, *_) = example(step, 'I02')
+            state['player'].update(worldX=position[0], worldZ=position[1])
+            state['tick'] = 15
+            event = dict(name='heroes-partner-wait', signal=signal, partner=other, lifeId=1, tick=11,
+                         x=position[0], z=position[1], level=0, key=int(step == 'receive-candle'), candles=0)
+            alive = SimpleNamespace(poll=lambda: None)
+            with self.subTest(step=step), TemporaryDirectory() as directory:
+                game = SimpleNamespace(case=case, account=name, directory=Path(directory), lite=alive,
+                    peer=SimpleNamespace(account=other, lite=alive), checkpoint_engine=alive, state=lambda: state)
+                path = game.directory / 'task.log'
+                path.write_text('[rs-activity-audit] ' + json.dumps(event) + '\n')
+                delayed = bench.delay_partner(game, alive, step)
+                self.assertEqual(delayed, dict(wait=11, released=15, itemId=bench.STEPS[step][2],
+                                               signal=signal, position=position))
+                state['player']['worldX'] += 1
+                with self.assertRaisesRegex(ValueError, 'Receiver did not wait'):
+                    bench.delay_partner(game, alive, step)
+                state['player']['worldX'] -= 1
+                for change in (dict(partner='other'), dict(signal='trading'), dict(key=1, candles=1)):
+                    path.write_text('[rs-activity-audit] ' + json.dumps(dict(event, **change)) + '\n')
+                    with self.assertRaisesRegex(ValueError, 'Unexpected partner'):
+                        bench.delay_partner(game, alive, step)
+
     def test_both_roles_and_journal_checkpoints(self):
         for step in bench.STEPS:
             for scenario in (None, 'Q01', 'I02'):

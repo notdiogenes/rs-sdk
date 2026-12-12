@@ -3,7 +3,7 @@ import { createCombatAudit } from '../../../../sdk/combat-audit';
 import { Spells } from '../../../../sdk/spells';
 import type { QuestContext } from '../shared';
 import { readHeroesGangPage } from './gang-journal';
-import { heroesPartnerStatus, syncHeroesPartner } from './gang-partner-sync';
+import { syncHeroesPartner } from './gang-partner-sync';
 import { phoenixCount, phoenixReader, phoenixTick, reachHeroesSideRoom } from './phoenix-routes';
 import { preparePhoenixRunes, phoenixRunes } from './phoenix-supplies';
 
@@ -96,8 +96,7 @@ async function windowFight(ctx: QuestContext, current: Read) {
 
 export async function defeatHeroesGrip(ctx: QuestContext, stage: number) {
     const current = await phoenixReader(ctx);
-    if (stage === 5 && ((await heroesPartnerStatus(ctx, 'phoenix'))?.signal === 'share-candle' ||
-        await syncHeroesPartner(ctx, 'grip-defeated') === 'ready'))
+    if (stage === 5 && await syncHeroesPartner(ctx, 'grip-defeated') === 'ready')
         return { resumed: true, stage: 5 };
     let synced = false;
     for (;;) {

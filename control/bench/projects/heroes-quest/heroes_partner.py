@@ -179,6 +179,11 @@ def delay_partner(game, task, step):
     """Let the receiver reach a real wait before starting the sender. No gameplay deadline."""
     item = STEPS[step][2]
     require(STEPS[step][1] == 'phoenix', 'Only Phoenix receives partner stock')
+    # J5 still owes the keyring handshake when resuming at the window.
+    # Phoenix cannot get to the outside meeting until Black Arm replies.
+    window = step == 'receive-candle' and game.case['fixture']['start'] == [2780, 3198, 0]
+    signal = 'grip-defeated' if window else step
+    position = [2780, 3198, 0] if window else [2785, 3185, 0]
     wait = None
     while True:
         require(task.poll() is None and game.lite.poll() is None and game.peer.lite.poll() is None and
@@ -187,16 +192,22 @@ def delay_partner(game, task, step):
             prefix = '[rs-activity-audit] '
             with (game.directory / 'task.log').open() as log:
                 events = (json.loads(line[len(prefix):]) for line in log if line.startswith(prefix) and line.endswith('\n'))
-                wait = next((e for e in events if e['name'] == 'heroes-partner-wait' and e['signal'] == step), None)
+                wait = next((e for e in events if e['name'] == 'heroes-partner-wait'), None)
+                if wait:
+                    require(wait['signal'] == signal and wait['partner'] == game.peer.account and
+                            [wait[k] for k in ('x', 'z', 'level')] == position and
+                            not wait['key' if item == 1586 else 'candles'],
+                            'Unexpected partner, stock or location before delayed trade')
         if wait:
             state = game.state()
             if state and state['tick'] >= wait['tick'] + 4:
                 p = state['player']
-                require(p['lifeId'] == wait['lifeId'] and not p['isDead'] and p['hp'] > 0 and
-                        [p[k] for k in ('worldX','worldZ','level')] == [2785, 3185, 0] and
+                require(state['inGame'] and p['name'].casefold() == game.account and
+                        p['lifeId'] == wait['lifeId'] and not p['isDead'] and p['hp'] > 0 and
+                        [p[k] for k in ('worldX','worldZ','level')] == position and
                         not inventory(state['inventory'])[item] and not state.get('trade', {}).get('isOpen'),
                         'Receiver did not wait with an empty trade slot')
-                return dict(wait=wait['tick'], released=state['tick'], itemId=item)
+                return dict(wait=wait['tick'], released=state['tick'], itemId=item, signal=signal, position=position)
         time.sleep(0.1)
 
 

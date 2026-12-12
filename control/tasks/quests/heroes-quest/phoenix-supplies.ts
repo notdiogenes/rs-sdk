@@ -1,5 +1,6 @@
 import { countItems } from '../../../../sdk/action-quantity';
 import { auditEvent, auditState } from '../../../../sdk/audit-trace';
+import { onKaramja } from '../../bread-merchants';
 import { mealCount } from '../../food';
 import { ensureQuestMeals } from '../../quest-meals';
 import { buyShopSupply, ShopSupplyError, type ShopSupply } from '../../shop-supply';
@@ -9,10 +10,15 @@ import { inHeroesHideout, leaveHeroesSideRoom, leaveHeroesStraven, phoenixCount,
     phoenixTick } from './phoenix-routes';
 
 export const casts = 55;
-const keep = [1577, 1579, 1580, 1583, 1585, 1586, 1588, 2149, 556, 558, 995];
+const reserved = [1577, 1579, 1580, 1583, 1584, 1585, 1586, 1588, 2149, 556, 558];
+const keep = [...reserved, 995];
 type Read = Awaited<ReturnType<typeof phoenixReader>>;
 export const phoenixRunes = (s: Awaited<ReturnType<Read>>) =>
     ({ air: phoenixCount(s, 556), mind: phoenixCount(s, 558), meals: mealCount(s.inventory) });
+export function phoenixStockReady(s: Awaited<ReturnType<Read>>) {
+    const { air, mind, meals } = phoenixRunes(s);
+    return air >= casts && mind >= casts && meals >= 8;
+}
 
 async function bankRunes(ctx: QuestContext, current: Read) {
     const { sdk, bot } = ctx;
@@ -74,10 +80,8 @@ function runeSpawn(ctx: QuestContext, current: Read, id: number, x: number, z: n
 export async function preparePhoenixRunes(ctx: QuestContext) {
     const current = await phoenixReader(ctx);
     const entry = await current();
-    const ready = (s: typeof entry) => phoenixCount(s, 556) >= casts && phoenixCount(s, 558) >= casts &&
-        mealCount(s.inventory) >= 8;
-    if (ready(entry)) return phoenixRunes(entry);
-    const island = !!phoenixRoom(entry);
+    if (phoenixStockReady(entry)) return phoenixRunes(entry);
+    const island = !!phoenixRoom(entry) || onKaramja(ctx);
     if (island) {
         await leaveHeroesSideRoom(ctx);
         const { crossHeroesFerry } = await import('./gang-travel');
@@ -85,8 +89,14 @@ export async function preparePhoenixRunes(ctx: QuestContext) {
     }
     if (inHeroesHideout(await current())) await leaveHeroesStraven(ctx);
     for (;;) {
-        if (mealCount((await current()).inventory) < 8)
-            await ensureQuestMeals(ctx, 8, { protectIds: keep, freeSlots: 2 });
+        const before = await current();
+        if (mealCount(before.inventory) < 8) {
+            // Meal acquisition can spend coins. The sailing controller
+            // reserves the fare from the post-purchase balance.
+            const freeSlots = [556,558].filter(id => !phoenixCount(before, id)).length;
+            await ensureQuestMeals(ctx, 8, { protectIds: reserved, freeSlots });
+            await current();
+        }
         await bankRunes(ctx, current);
         for (const itemId of [556, 558]) {
             if (phoenixCount(await current(), itemId) >= casts) continue;
@@ -99,7 +109,7 @@ export async function preparePhoenixRunes(ctx: QuestContext) {
                 ] });
         }
         const stocked = await current();
-        if (ready(stocked)) break;
+        if (phoenixStockReady(stocked)) break;
         auditEvent('setback', 'heroes-phoenix-resupply', { ...phoenixRunes(stocked), state: auditState(stocked) });
         await phoenixTick(ctx, stocked.tick);
     }
@@ -109,6 +119,6 @@ export async function preparePhoenixRunes(ctx: QuestContext) {
         await travel(ctx, 2793, 3188, 1);
     }
     const done = await current();
-    if (!ready(done)) throw new Error('Wind Strike supplies missing after travel.');
+    if (!phoenixStockReady(done)) throw new Error('Wind Strike supplies missing after travel.');
     return phoenixRunes(done);
 }

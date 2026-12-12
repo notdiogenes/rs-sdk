@@ -1,8 +1,9 @@
-"""Verify the Heroes' Quest eligibility checkpoint in a disposable world."""
+"""Verify Heroes’ Quest checkpoints and paired completion in a disposable world."""
 import json
 import heroes_eel_finish
 import black_arm_solo, gang_solo, heroes_partner
 import heroes_reward
+import heroes_full
 import heroes_dungeon
 from pathlib import Path
 
@@ -15,6 +16,8 @@ COMPONENTS = {'shield': '7345', 'lost-city': '7367', 'merlin': '7368', 'dragon':
 
 
 def create_game(case, *args):
+    if case['steps'] == ['completion']:
+        return heroes_full.create_game(case, *args)
     if case['steps'] in heroes_dungeon.STEPS:
         return heroes_dungeon.create_game(case, *args)
     if case['steps'] in heroes_reward.STEPS:
@@ -35,6 +38,8 @@ def create_game(case, *args):
 
 
 def seed_config(case):
+    if case['steps'] == ['completion']:
+        return heroes_full.seed(case)
     if case['steps'] in heroes_dungeon.STEPS:
         return heroes_dungeon.seed(case)
     if case['steps'] in heroes_reward.STEPS:
@@ -93,6 +98,8 @@ def verify(case, state, accepted=False):
 
 
 def exercise(game, case, initial):
+    if case['steps'] == ['completion']:
+        return heroes_full.exercise(game, case, initial)
     if case['steps'] in heroes_dungeon.STEPS:
         return heroes_dungeon.exercise(game, case, initial)
     if case['steps'] in heroes_reward.STEPS:
@@ -287,6 +294,8 @@ def test_acceptance(game, case, initial, snapshot):
 
 
 def verify_reload(game, case, live, reloaded):
+    if case['steps'] == ['completion']:
+        return heroes_full.reload(game, case, live, reloaded)
     if case['steps'] in heroes_dungeon.STEPS:
         return heroes_dungeon.reload(game, case, live, reloaded)
     if case['steps'] in heroes_reward.STEPS:

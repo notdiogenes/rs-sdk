@@ -1,9 +1,14 @@
 import { afterEach, expect, mock, spyOn, test } from 'bun:test';
+import { findLongPath, isTileWalkable, reachedLoc } from '../../../../sdk/navgrid/routing-collision';
 import type { QuestContext } from '../shared';
 import { continueHeroesBlackArm, leaveHeroesMansion } from './black-arm';
 import { prepareHeroesDisguise, wearingBlackArmour } from './black-arm-disguise';
+import { cupboardStand } from './black-arm-loot';
 import { blackArmRooms } from './black-arm-rooms';
+import * as trade from './gang-partner';
 import * as partner from './gang-partner-sync';
+import { continueHeroesGang } from './gang-route';
+import * as voyage from './gang-travel';
 
 const pages: Record<number, string> = {
     1: 'Katrine (the leader of the Black Arm Gang in south-west Varrock) can help me.',
@@ -52,6 +57,7 @@ function fixture(stage = 1, worldX = 3186, worldZ = 3385) {
     }
     const sdk = {
         getState: state, getStateAge: () => 0, isBankOpen: () => false, getDialog: dialog, getInventory: inventory,
+        sendWalk: async (x: number, z: number) => move(x, z),
         waitForTicks: async (n: number) => { while (n-- > 0) advance(); return state(); },
         onStateUpdate: (notify: (s: ReturnType<typeof state>) => void) => {
             advance();
@@ -190,6 +196,49 @@ test('Black Arm reconciles an already-transferred key before moving to the cupbo
     expect(calls).toEqual([]);
 });
 
+test('A late J11 arrival joins the public keyring pickup without a duplicate key offer or lure', async () => {
+    const { ctx, data, calls } = fixture(11, 2784, 3185);
+    data.signal = 'grip-defeated';
+    data.grip = 0;
+    expect(await continueHeroesBlackArm(ctx, 'misc-key')).toMatchObject({
+        next: 'keyring', source: 'transferred', position: { x: cupboardStand[0], z: cupboardStand[1] },
+    });
+    expect(await continueHeroesBlackArm(ctx, 'keyring')).toMatchObject({ next: 'treasure', ring: 1 });
+    expect(calls).toEqual(['loc-2627', 'pickup', 'keyring-ready']);
+});
+
+test('The J12 chest reissue from a failed trade returns through both doors and keeps the keyring', async () => {
+    const { ctx, pack, calls } = fixture(12, 2784, 3185);
+    pack.push(1588);
+    expect(await continueHeroesBlackArm(ctx, 'chest')).toMatchObject({
+        next: 'share-candle', stage: 12, ring: 1, candles: 2, source: 'repeat',
+    });
+    expect(calls).toEqual(['loc-2627', 'keyring-door', 'loc-2632', 'loc-2633']);
+});
+
+test('Leaving the treasure room approaches 2621 without auto-opening and walking back through it', async () => {
+    const { ctx, calls, data, pack, player } = fixture(12, 2766, 3198);
+    pack.push(1588, 1577, 1577);
+    const routed = spyOn(ctx.bot, 'walkTo');
+    const direct = spyOn(ctx.sdk, 'sendWalk').mockResolvedValueOnce(ok);
+    await leaveHeroesMansion(ctx);
+    expect(direct.mock.calls).toEqual([[2764, 3197], [2764, 3197]]);
+    expect(routed.mock.calls.some(([x, z]) => x === 2764 && z === 3197)).toBe(false);
+    expect(data.tick).toBeGreaterThan(8);
+    expect(calls).toEqual(['loc-2621', 'loc-2627']);
+    expect([player.worldX, player.worldZ]).toEqual([2774, 3187]);
+    expect(pack.slice(-3)).toEqual([1588, 1577, 1577]);
+});
+
+test('A respawned Grip needs a renewed Phoenix handshake before the next lure', async () => {
+    const { ctx, calls, data } = fixture(11, ...cupboardStand);
+    data.lures = 1;
+    const sync = spyOn(partner, 'syncHeroesPartner').mockResolvedValueOnce('retry').mockResolvedValueOnce('ready');
+    await continueHeroesBlackArm(ctx, 'cupboard');
+    expect(sync.mock.calls.map(([, signal]) => signal)).toEqual(['cupboard-ready', 'cupboard-ready']);
+    expect(calls.filter(c => c === 'loc-2636')).toHaveLength(1);
+});
+
 test('Black Arm rejects wrong-gang pages, missing protection and a changed life', async () => {
     const { ctx, data, calls, discard, player } = fixture();
     data.override = 'I worked with the Phoenix Gang when I was searching for the Shield of Arrav.';
@@ -230,7 +279,7 @@ test('Black Arm checks inventory space and rejects partial chest gains or an uns
 });
 
 test('A missed Grip window across the journal read reuses the authenticated cupboard handoff', async () => {
-    const { ctx, data, calls } = fixture(11, 2776, 3196);
+    const { ctx, data, calls } = fixture(11, ...cupboardStand);
     data.lures = 1;
     await continueHeroesBlackArm(ctx, 'cupboard');
     data.grip = 3192;
@@ -245,4 +294,64 @@ test('A missed Grip window across the journal read reuses the authenticated cupb
     expect(calls.filter(c => c === 'cupboard-ready')).toHaveLength(1);
     expect(calls.filter(c => c === 'loc-2636')).toHaveLength(2);
     expect(calls).not.toContain('retry-lure');
+});
+
+test('The cupboard is approached from an accessible tile on the usable face of its rotated footprint', () => {
+    const [x, z] = cupboardStand;
+    expect(isTileWalkable(0, 2776, 3196)).toBe(false);
+    expect(isTileWalkable(0, x, z)).toBe(true);
+    // gripcbshut and gripcbopen are both 1×2, shape 10, angle 3, forceapproach=east.
+    expect(reachedLoc(0, x, z, 2775, 3196, 1, 2, 3, 10, 13)).toBe(true);
+    expect(findLongPath(0, 2774, 3188, x, z).at(-1)).toEqual({ x, z, level: 0 });
+});
+
+test('Without a stop, the gang dispatcher takes Black Arm from J1 to J13 across both voyages and trades', async () => {
+    const { ctx, data, calls, move, discard, pack, equipment, player } = fixture();
+    const handoffs: string[] = [];
+    for (const piece of equipment.splice(0)) pack.push(piece.id);
+    // Travel and the bilateral trade protocol have separate tests. Keep the
+    // actual journal, stage dispatch, doors, dialogues and item checks here.
+    spyOn(voyage, 'continueHeroesGangTravel').mockImplementation(async (_ctx, step) => {
+        const outbound = step === 'black-arm-outbound';
+        expect(step).toBe(outbound ? 'black-arm-outbound' : 'black-arm-return');
+        expect(data.stage).toBe(outbound ? 7 : 12);
+        expect(equipment.map(i => [i.slot, i.id])).toEqual([[0, 1165], [4, 1125], [7, 1077]]);
+        expect(data.coins).toBe(outbound ? 60 : 30);
+        if (!outbound) expect(pack.filter(id => id === 1577)).toHaveLength(1);
+        data.coins -= 30;
+        if (!data.coins) discard(995);
+        if (outbound) move(2811, 3170);
+        else move(3186, 3385);
+        handoffs.push(step);
+        return { step, next: outbound ? 'grubor' : 'katrine', stage: outbound ? 7 : 12, route: 'brimhaven',
+            cost: 30, coins: data.coins, lifeId: player.lifeId, tick: data.tick } as const;
+    });
+    spyOn(trade, 'continueHeroesPartner').mockImplementation(async (_ctx, step) => {
+        const key = step === 'give-key';
+        expect(step).toBe(key ? 'give-key' : 'share-candle');
+        const id = key ? 1586 : 1577;
+        expect(pack.filter(i => i === id)).toHaveLength(key ? 1 : 2);
+        expect(data.stage).toBe(key ? 11 : 12);
+        await leaveHeroesMansion(ctx);
+        move(2784, 3185);
+        discard(id);
+        handoffs.push(step);
+        return { next: key ? 'cupboard' : 'black-arm-return', source: 'partner', partner: 'partner',
+            itemId: id, count: key ? 0 : 1, balances: { mine: key ? 0 : 1, theirs: 1 },
+            position: { x: 2784, z: 3185, level: 0 }, lifeId: player.lifeId, tick: data.tick, questPoints: 55 } as const;
+    });
+    let ticks = 0;
+    data.advance = () => {
+        if (data.lures === 2 && ++ticks === 5) {
+            data.grip = 0;
+            data.signal = 'grip-defeated';
+        }
+    };
+    await continueHeroesGang(ctx, pages[1]!);
+    expect(handoffs).toEqual(['black-arm-outbound', 'give-key', 'share-candle', 'black-arm-return']);
+    expect(data.stage).toBe(13);
+    expect(pack).toEqual([1583, 2149, 1588, 1579]);
+    const count = calls.length;
+    await continueHeroesGang(ctx, pages[13]!);
+    expect(calls).toHaveLength(count);
 });

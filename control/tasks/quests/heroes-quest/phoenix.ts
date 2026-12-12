@@ -1,11 +1,11 @@
 import { auditEvent, auditState } from '../../../../sdk/audit-trace';
-import { continueDialog, questPhase, type QuestContext } from '../shared';
+import { continueDialog, questPhase, walk, type QuestContext } from '../shared';
 import { resolveEelBank } from './eel-kit';
 import { readHeroesGangPage } from './gang-journal';
 import { heroesPartner } from './gang-partner-sync';
 import { inHeroesHideout, leaveHeroesStraven, phoenixCount, phoenixReader, phoenixRoom,
     phoenixTick, reachHeroesKitchen, reachHeroesSideRoom, reachHeroesStraven } from './phoenix-routes';
-import { preparePhoenixRunes, phoenixRunes } from './phoenix-supplies';
+import { phoenixStockReady, preparePhoenixRunes, phoenixRunes } from './phoenix-supplies';
 export { reachHeroesStraven, leaveHeroesStraven, leaveHeroesSideRoom } from './phoenix-routes';
 
 const next = { phoenix: 'phoenix-outbound', alfonse: 'charlie', charlie: 'side-key',
@@ -38,8 +38,26 @@ async function dialogue(ctx: QuestContext, current: Read, step: 'phoenix' | 'alf
     if (step === 'phoenix') {
         await preparePhoenixRunes(ctx);
         await reachHeroesStraven(ctx);
-    } else if (step === 'charlie') await reachHeroesKitchen(ctx);
-    else if (phoenixRoom(await current()) !== 'restaurant') throw new Error('Expected the Shrimp and Parrot.');
+    } else {
+        // A mainland respawn after Alfonse still has J3. Recover the kit
+        // and return to the restaurant without replaying either password.
+        const here = await current();
+        if (stage === from && (!phoenixRoom(here) || !phoenixStockReady(here))) {
+            await preparePhoenixRunes(ctx);
+            const supplied = await current();
+            if (!phoenixRoom(supplied)) {
+                if (inHeroesHideout(supplied)) await leaveHeroesStraven(ctx);
+                const { crossHeroesFerry } = await import('./gang-travel');
+                await crossHeroesFerry(ctx, 'outbound', 'phoenix');
+                await current();
+                await walk(ctx, 2793, 3188, 1);
+            }
+            await readHeroesGangPage(ctx, stage);
+            if (!phoenixStockReady(await current())) throw new Error('Lost Phoenix supplies before the restaurant.');
+        }
+        if (step === 'charlie') await reachHeroesKitchen(ctx);
+        else if (phoenixRoom(await current()) !== 'restaurant') throw new Error('Expected the Shrimp and Parrot.');
+    }
     while (stage === from) {
         const after = await speak(ctx, current, id, [...choices]);
         if (after.stage !== from && after.stage !== from + 1) throw new Error('Unexpected Phoenix dialogue progress.');

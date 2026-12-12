@@ -98,7 +98,12 @@ export async function blackArmRooms(ctx: QuestContext) {
         const [x, z] = entering ? door.outside : door.inside;
         const [dx, dz] = entering ? door.inside : door.outside;
         const key = name === 'treasure' && entering ? 1588 : undefined;
-        await reach(x, z);
+        // A route ending on the loc can auto-open it, cross, then try to
+        // walk back through the locked side. Send only the final walk here.
+        const standOnDoor = x === door.x && z === door.z;
+        if (!standOnDoor) await reach(x, z);
+        else if (near((await current()).player, x, z) > 12) await reach(x, z, 3);
+        let walking: number | undefined;
         let pending: number | undefined;
         for (;;) {
             const s = await current();
@@ -108,8 +113,18 @@ export async function blackArmRooms(ctx: QuestContext) {
                 auditEvent('check', 'heroes-black-arm-crossed', { id: door.id, entering, x: dx, z: dz, ...blackFrame(s) });
                 return s;
             }
-            if (near(s.player, x, z) || s.dialog.isOpen)
-                throw new Error('Unverified Black Arm door access ' + door.id);
+            if (s.dialog.isOpen) throw new Error('Unverified Black Arm door access ' + door.id);
+            if (near(s.player, x, z)) {
+                if (!standOnDoor || pending !== undefined) throw new Error('Unexpected Black Arm door landing ' + door.id);
+                if (walking === undefined || s.tick >= walking + 8) {
+                    walking = s.tick;
+                    const moved = await sdk.sendWalk(x, z);
+                    auditEvent('check', 'heroes-black-arm-approach', { id: door.id, entering, x, z,
+                        success: moved.success, ...blackFrame(s) });
+                }
+                await observe(s.tick);
+                continue;
+            }
             // open_and_close_door rotates the replacement for three ticks.
             if (pending !== undefined && s.tick < pending + 6) await observe(s.tick);
             else pending = (await interact(door.x, door.z, { [door.id]: /^open$/i }, key)).tick;

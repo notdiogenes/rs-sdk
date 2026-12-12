@@ -5,6 +5,9 @@ import { blackFrame, carried, inMansion, inTreasure, type BlackArmRoute } from '
 import { heroesPartnerStatus, syncHeroesPartner } from './gang-partner-sync';
 
 const quickLook = /^He won't notice me having a quick look\.$/i;
+// m43_49 places gripcbshut with angle 3. Its rotated 1×2 footprint
+// occupies (2775..2776,3196); only the north face permits interaction.
+export const cupboardStand = [2775, 3197] as const;
 const ring = 1588;
 const atWindow = (x: number, z: number) => x >= 2776 && x <= 2779 && z === 3198;
 type Lure = { index: number; x: number; z: number };
@@ -19,8 +22,13 @@ async function mansion(route: BlackArmRoute) {
 
 export async function summonGrip(ctx: QuestContext, route: BlackArmRoute, paired = false) {
     await mansion(route);
-    await route.reach(2776, 3196);
-    if (!paired) await syncHeroesPartner(ctx, 'cupboard-ready');
+    await route.reach(...cupboardStand);
+    if (!paired) {
+        while (await syncHeroesPartner(ctx, 'cupboard-ready') === 'retry') {
+            const s = await route.current();
+            await route.observe(s.tick);
+        }
+    }
     for (;;) {
         const before = await route.current();
         if (before.inventory.length >= 28) throw new Error('Need room for Grip’s keyring.');
@@ -57,7 +65,7 @@ export async function collectGripKeyring(ctx: QuestContext, route: BlackArmRoute
     lured.delete(sdk);
     if (carried(start, ring)) {
         if ((await heroesPartnerStatus(ctx, 'black-arm'))?.signal === 'grip-defeated') {
-            await route.reach(2776, 3196);
+            await route.reach(...cupboardStand);
             await syncHeroesPartner(ctx, 'keyring-ready');
         }
         return 'held';
@@ -106,7 +114,7 @@ export async function collectGripKeyring(ctx: QuestContext, route: BlackArmRoute
         } else if (!grip.inCombat && (!last || !atWindow(grip.tileX ?? grip.x, grip.tileZ ?? grip.z))) {
             const defeated = (await heroesPartnerStatus(ctx, 'black-arm'))?.signal === 'grip-defeated';
             if (defeated) {
-                await route.reach(2776, 3196);
+                await route.reach(...cupboardStand);
                 await syncHeroesPartner(ctx, 'retry-lure');
             }
             const next = await summonGrip(ctx, route, !!last && !defeated);

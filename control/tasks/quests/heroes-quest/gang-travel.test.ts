@@ -1,6 +1,9 @@
 import { test, expect } from 'bun:test';
+import { randomUUID } from 'node:crypto';
 import type { QuestContext } from '../shared';
 import { continueHeroesGangTravel, crossHeroesFerry, openHeroesGangBank, MissingHeroesCandle, type HeroesGangTravelStep } from './gang-travel';
+import { openHeroesPartner } from './gang-partner-sync';
+import { continueHeroesPhoenix } from './phoenix';
 
 const pages = {
     'phoenix-outbound': 'I spoke to Straven about the Master Thieves Armband.',
@@ -17,7 +20,7 @@ const plank = (id: number, x: number, z: number) => ({ id, level: 1, x, z, reach
 
 function fixture(step: HeroesGangTravelStep = 'black-arm-outbound') {
     const returning = step.endsWith('return');
-    const player = { worldX: returning ? 2772 : 2683, worldZ: returning ? 3232 : 3272, level: 0,
+    const player = { name: 'herotest', worldX: returning ? 2772 : 2683, worldZ: returning ? 3232 : 3272, level: 0,
         hp: 70, maxHp: 70, lifeId: 1, isDead: false, animId: -1, combat: { inCombat: false } };
     const set = (worldX: number, worldZ: number, level = 0) => Object.assign(player, { worldX, worldZ, level });
     const calls: string[] = [];
@@ -37,7 +40,7 @@ function fixture(step: HeroesGangTravelStep = 'black-arm-outbound') {
     const inventory = () => pack.filter(i => i.count).map(i => ({ ...i }));
     const state = () => ({ inGame: true, player: { ...player }, tick: data.tick, inventory: inventory(), equipment: worn,
         nearbyNpcs: data.hideAll || data.hidePrimary && !data.fallback ? [] :
-            (returning ? [380] : data.fallback ? [376,377,378] : [381]).map(sailor),
+            (player.worldZ === 3190 ? [794] : returning ? [380] : data.fallback ? [376,377,378] : [381]).map(sailor),
         questJournal: data.sailing ? undefined : { 7363: 'in-progress', 7376: data.shilo ? 'complete' : 'not-started' },
         questPoints: data.sailing ? undefined : data.qp, dialog: dialog(), modalOpen: !!data.sailing,
         modalInterface: data.sailing ? 3281 : -1, openQuestJournal: { title: "Heroes' Quest", text: data.page },
@@ -94,18 +97,27 @@ function fixture(step: HeroesGangTravelStep = 'black-arm-outbound') {
             scanNearbyLocs: async () => {
                 data.scans++;
                 return [plank(2086,2683,3269),plank(2088,2774,3234),plank(2082,2956,3144),plank(2084,3031,3217),
-                    { ...plank(1754,3244,3383), level: 0 }, { ...plank(2405,3244,9783), level: 0 }];
+                    { ...plank(1754,3244,3383), level: 0 }, { ...plank(2405,3244,9783), level: 0 },
+                    { ...plank(2628,2788,3189), level: 0 }];
             },
             sendInteractLoc: async (...args: number[]) => {
                 calls.push('cross-' + args.join(','));
                 if (args[2] === 1754) { advance(); set(3244,9782); return ok; }
                 if (args[2] === 2405) { advance(); set(3244,3382); return ok; }
+                if (args[2] === 2628) { advance(); set(2788,3190); return ok; }
                 if (data.skip-- <= 0) data.crossing = 3;
                 return { success: false, message: 'delayed' };
             },
         },
         bot: {
             closeInterface: async () => ok,
+            talkTo: async ({ id }: { id: number }) => {
+                if (id !== 794 || player.worldZ !== 3190) throw new Error('Unexpected NPC before Charlie');
+                calls.push('charlie');
+                data.page = "Charlie told me about a secret door into Scarface Pete's hideout.";
+                advance();
+                return ok;
+            },
             walkTo: async (x: number, z: number) => {
                 calls.push('walk-' + [x,z].join(','));
                 if (x === 3029 || x === 2954) data.fallback = true;
@@ -124,7 +136,9 @@ function fixture(step: HeroesGangTravelStep = 'black-arm-outbound') {
             withdrawItem: async (item: typeof money, amount: number) => {
                 item.count -= amount;
                 const held = pack.find(i => i.id === item.id);
-                if (held) held.count += amount;
+                if (item.id === 379) {
+                    for (let n = 0; n < amount; n++) pack.push(row(379,pack.length));
+                } else if (held) held.count += amount;
                 else pack.push(row(item.id, pack.length, amount));
                 calls.push('withdraw-' + item.id);
                 return ok;
@@ -154,6 +168,76 @@ test('Port Sarim fallback uses a seaman with the competing Tobias clue and verif
     expect(await run()).toMatchObject({ next: 'alfonse', route: 'karamja', cost: 30, coins: 30 });
     expect(calls).toEqual(['walk-3029,3217','talk-1377','choose-Yes please.',
         'cross-2956,3144,2082,1','walk-2793,3188']);
+});
+
+test('J2 after a death rebuilds both rune stacks and eight meals before reserving the two fares', async () => {
+    const f = fixture('phoenix-outbound');
+    f.set(3221,3218);
+    f.player.lifeId = 2;
+    f.pack.splice(1);
+    f.worn.length = 0;
+    f.money.count = 0;
+    f.bank.push(row(379,0,8),row(556,1,55),row(558,2,55),row(995,3,60));
+    expect(f.ctx.sdk.getInventory()).toHaveLength(0);
+    expect(await f.run()).toMatchObject({ stage: 2, lifeId: 2, next: 'alfonse', coins: 30, cost: 30 });
+    expect(f.calls.filter(c => c.startsWith('withdraw-') || c.startsWith('talk-'))).toEqual([
+        'withdraw-379', 'withdraw-556', 'withdraw-558', 'withdraw-995', 'talk-1381',
+    ]);
+    expect(f.ctx.sdk.getInventory().filter(i => i.id === 379)).toHaveLength(8);
+    expect(f.bank.every(i => i.count === 0)).toBe(true);
+    expect(f.data.bankOpen).toBe(false);
+});
+
+test('J2 preserves held coins, partial rune stacks and quest items while restocking only the deficits', async () => {
+    const f = fixture('phoenix-outbound');
+    f.set(3246,9781);
+    f.pack.pop();
+    f.pack[3]!.count = 54;
+    f.bank.push(row(379,0,10),row(556,1,50),row(558,2,10));
+    expect(await f.run()).toMatchObject({ next: 'alfonse', coins: 30 });
+    expect(f.calls.filter(c => c.startsWith('withdraw-'))).toEqual(['withdraw-379','withdraw-556']);
+    expect(f.bank.map(i => i.count)).toEqual([9,49,10]);
+    expect(f.calls.filter(c => c.includes('2405'))).toHaveLength(1);
+    expect(f.ctx.sdk.getInventory().map(i => i.id)).toEqual(expect.arrayContaining([1583,2149]));
+});
+
+test('J3 after a mainland death restores stock and reaches Charlie without repeating Alfonse or Straven', async () => {
+    const f = fixture('phoenix-outbound');
+    f.set(3221,3218);
+    f.player.lifeId = 2;
+    f.data.page = "Then I told Alfonse the password 'Gherkin'.";
+    f.pack.splice(1);
+    f.worn.length = 0;
+    f.money.count = 0;
+    f.bank.push(row(379,0,8),row(556,1,55),row(558,2,55),row(995,3,60));
+    openHeroesPartner(f.ctx, 'phoenix', { SERVER: 'test', RS_ACTIVITY_HEROES_RUN: randomUUID(),
+        RS_ACTIVITY_HEROES_PARTNER: 'bherotest' });
+    expect(await continueHeroesPhoenix(f.ctx,'charlie')).toMatchObject({ stage: 4, lifeId: 2, next: 'side-key',
+        air: 55, mind: 55, meals: 8 });
+    expect(f.calls.filter(c => c.startsWith('talk-'))).toEqual(['talk-1381']);
+    expect(f.calls.slice(-2)).toEqual(['cross-2788,3189,2628,1','charlie']);
+    expect(f.money.count).toBe(30);
+    expect(f.data.bankOpen).toBe(false);
+});
+
+test('a changed life, journal, quest item or false withdrawal blocks J2 departure during restock', async () => {
+    for (const fault of ['life','journal','item','balance']) {
+        const f = fixture('phoenix-outbound');
+        f.pack[3]!.count = 54;
+        f.bank.push(row(556,0,1));
+        const withdraw = f.ctx.bot.withdrawItem.bind(f.ctx.bot);
+        f.ctx.bot.withdrawItem = async (...args) => {
+            const result = await withdraw(...args);
+            if (fault === 'life') f.player.lifeId++;
+            if (fault === 'journal') f.data.page = pages['black-arm-outbound'];
+            if (fault === 'item') f.pack.splice(1,1);
+            if (fault === 'balance') f.bank[0]!.count++;
+            return result;
+        };
+        await expect(f.run()).rejects.toThrow();
+        expect(f.calls).toEqual(['withdraw-556']);
+        expect(f.money.count).toBe(60);
+    }
 });
 
 test('return via Brimhaven Customs, with exact candlestick, rum deposits and optional search', async () => {
@@ -193,12 +277,9 @@ test('resume in flight, on deck or already ashore without purchasing a second fa
 });
 
 test('reject substitutes, missing prerequisites and wrong gang or plane before travel', async () => {
-    for (const fault of ['trim','runes','meals','journal','deck','extra','note','rum']) {
-        const f = fixture(['trim','journal','deck'].includes(fault) ? 'black-arm-outbound' :
-            ['meals','runes'].includes(fault) ? 'phoenix-outbound' : 'black-arm-return');
+    for (const fault of ['trim','journal','deck','extra','note','rum']) {
+        const f = fixture(['trim','journal','deck'].includes(fault) ? 'black-arm-outbound' : 'black-arm-return');
         if (fault === 'trim') f.worn[0]!.id = 2587;
-        if (fault === 'runes') f.pack[3]!.count = 54;
-        if (fault === 'meals') f.pack.pop();
         if (fault === 'journal') f.data.page = pages['phoenix-outbound'];
         if (fault === 'deck') f.set(2775,3235,1);
         if (fault === 'extra') f.pack.push(row(1577,4));

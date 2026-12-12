@@ -233,6 +233,23 @@ test('reconcile completed balances after restart without another trade', async (
     expect(f.calls).toHaveLength(0);
 });
 
+test('J5 waits at the window for J12, then both meet outside for the actual candle transfer', async () => {
+    const f = partners(1577);
+    Object.assign(f.phoenix.p, { worldX: 2780, worldZ: 3198 });
+    f.phoenix.d.visible = f.arm.d.visible = false;
+    const receiver = async () => {
+        expect(await syncHeroesPartner(f.phoenix.ctx, 'grip-defeated')).toBe('ready');
+        expect(f.calls).toHaveLength(0);
+        Object.assign(f.phoenix.p, { worldX: 2785, worldZ: 3185 });
+        f.phoenix.d.visible = f.arm.d.visible = true;
+        return continueHeroesPartner(f.phoenix.ctx, 'receive-candle');
+    };
+    const [received, shared] = await Promise.all([receiver(), continueHeroesPartner(f.arm.ctx, 'share-candle')]);
+    expect(received).toMatchObject({ source: 'partner', itemId: 1577, count: 1, next: 'phoenix-return' });
+    expect(shared).toMatchObject({ source: 'partner', itemId: 1577, count: 1, next: 'black-arm-return' });
+    expect(f.t.completed).toBe(1);
+});
+
 test('restore one or both banked candles on the island and preserve one per account', async () => {
     for (const deposited of [1, 2]) {
         const f = partners(1577);

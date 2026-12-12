@@ -9,6 +9,7 @@ import { continueDialog, makeQuestBankSpace, openNearestQuestBank, questPhase, w
 import { wearingBlackArmour } from './black-arm-disguise';
 import { readHeroesGangPage } from './gang-journal';
 import { inHeroesHideout, leaveHeroesStraven, reachHeroesStraven } from './phoenix-routes';
+import { phoenixStockReady, preparePhoenixRunes } from './phoenix-supplies';
 import { freshHeroesState, freshHeroesVoyageState, visibleHeroesPlayer } from './state';
 
 type Snapshot = Awaited<ReturnType<typeof freshHeroesState>>;
@@ -58,7 +59,7 @@ function assertKit(s: Snapshot, step: HeroesGangTravelStep) {
         if (n !== 1) throw new Error('Each partner must have exactly one candlestick before returning.');
     } else if (step === 'black-arm-outbound') {
         if (!wearingBlackArmour(s)) throw new Error('Missing plain black disguise for Brimhaven.');
-    } else if (countItems(s.inventory, 556) < 55 || countItems(s.inventory, 558) < 55 || mealCount(s.inventory) < 8)
+    } else if (!phoenixStockReady(s))
         throw new Error('Missing Wind Strike runes or eight meals for Brimhaven.');
 }
 
@@ -338,16 +339,34 @@ export async function continueHeroesGangTravel(ctx: QuestContext, step: HeroesGa
     };
     questPhase('heroes-' + step, { stage, step, state: auditState(entry) },
         direction === 'outbound' ? 'Sailing to Brimhaven' : 'Returning to Varrock with Pete’s candlestick');
-    const aboard = routes[direction].some(r => onDeck(entry.player, r));
+    let aboard = routes[direction].some(r => onDeck(entry.player, r));
+    if (aboard && step === 'phoenix-outbound' && !phoenixStockReady(entry)) {
+        // Complete the already-paid landing before any attempt to bank.
+        await cross(ctx, read, direction, gang);
+        aboard = false;
+    }
     if (!aboard) {
-        if (!inHeroesHideout(entry) || gang !== 'phoenix') island(ctx, entry);
+        const start = await read();
+        if (!inHeroesHideout(start) || gang !== 'phoenix') island(ctx, start);
         await readHeroesGangPage(ctx, stage);
         const s = await read();
         if (direction === 'return' && !countItems(s.inventory, candle)) {
             if (inHeroesHideout(s)) await leaveHeroesStraven(ctx);
             await bankKit(ctx, read, true);
         }
-        if (step === 'phoenix-outbound' && inHeroesHideout(await checked())) await leaveHeroesStraven(ctx);
+        if (step === 'phoenix-outbound') {
+            // A death preserves Straven's password but can remove the full
+            // travel kit. Rebuild it before any checked departure or fare.
+            if (!phoenixStockReady(s)) {
+                const stock = await preparePhoenixRunes(ctx);
+                await checked();
+                await readHeroesGangPage(ctx, stage);
+                const after = await checked();
+                auditEvent('check', 'heroes-phoenix-restocked', { ...stock, lifeId: after.player.lifeId,
+                    tick: after.tick, state: auditState(after) });
+            }
+            if (inHeroesHideout(await checked())) await leaveHeroesStraven(ctx);
+        }
     }
     const voyage = next === 'straven' && inHeroesHideout(await checked()) ?
         { route: 'ashore' as const, cost: 0 as const } : await cross(ctx, checked, direction, gang);

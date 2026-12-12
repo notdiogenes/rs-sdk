@@ -1,7 +1,7 @@
 import { auditEvent, auditState } from '../../../../sdk/audit-trace';
 import { continueDialog, questPhase, type QuestContext } from '../shared';
 import { blackArmIslandBank, prepareHeroesDisguise, wearingBlackArmour } from './black-arm-disguise';
-import { collectGripKeyring, summonGrip, takeCandles } from './black-arm-loot';
+import { collectGripKeyring, cupboardStand, summonGrip, takeCandles } from './black-arm-loot';
 import { blackArmRooms, blackFrame, carried, inHideout, inMansion, inTreasure,
     leaveHeroesMansion, type BlackArmRoute } from './black-arm-rooms';
 import { resolveEelBank } from './eel-kit';
@@ -64,6 +64,17 @@ async function enterMansion(ctx: QuestContext, route: BlackArmRoute, stage: numb
     if (!inMansion((await route.current()).player)) await route.cross('mansion', true);
 }
 
+async function enterTreasure(ctx: QuestContext, route: BlackArmRoute, stage: number) {
+    const s = await route.current();
+    if (inTreasure(s.player)) return;
+    if (!carried(s, 1588)) {
+        if (inMansion(s.player)) await leaveHeroesMansion(ctx);
+        if (!await blackArmIslandBank(ctx, [1588])) throw new Error('Recover Grip’s keyring before entering the treasure room.');
+    }
+    await enterMansion(ctx, route, stage);
+    await route.cross('treasure', true);
+}
+
 async function katrine(ctx: QuestContext, route: BlackArmRoute, stage: number) {
     if (stage === 13) {
         if (carried(await route.current(), 1579)) return 'held';
@@ -95,7 +106,7 @@ export async function continueHeroesBlackArm(ctx: QuestContext, step: BlackArmSt
     const s = await route.current();
     let source: string = 'journal';
     let details: object = {};
-    let skipTrade = false;
+    let resume: 'cupboard' | 'keyring' | undefined;
     switch (step) {
         case 'black-arm':
             if (stage === 1) await route.talk(642, 3186, 3385, [rank]);
@@ -129,10 +140,19 @@ export async function continueHeroesBlackArm(ctx: QuestContext, step: BlackArmSt
             break;
         case 'misc-key': {
             const peer = await heroesPartnerStatus(ctx, 'black-arm');
-            if (carried(s, 1586)) source = 'held';
+            if (peer?.signal === 'grip-defeated') {
+                // Phoenix is already waiting for the pickup, not a fresh
+                // offer. Rejoin the public pile before asking for a new lure.
+                await enterMansion(ctx, route, stage);
+                await route.reach(...cupboardStand);
+                source = 'transferred';
+                resume = 'keyring';
+            } else if (peer?.key && peer.signal === 'phoenix-ready') {
+                source = 'transferred';
+                resume = 'cupboard';
+            } else if (carried(s, 1586)) source = 'held';
             else if (peer?.key) {
                 source = 'transferred';
-                skipTrade = peer.signal === 'phoenix-ready' || peer.signal === 'grip-defeated';
             } else {
                 if (s.inventory.length >= 28) throw new Error('Need space for the miscellaneous key.');
                 await enterMansion(ctx, route, stage);
@@ -155,14 +175,13 @@ export async function continueHeroesBlackArm(ctx: QuestContext, step: BlackArmSt
             source = await collectGripKeyring(ctx, route);
             break;
         case 'treasure':
-            if (!inTreasure(s.player)) {
-                if (!carried(s, 1588)) throw new Error('Recover Grip’s keyring before entering the treasure room.');
-                await enterMansion(ctx, route, stage);
-                await route.cross('treasure', true);
-            }
+            await enterTreasure(ctx, route, stage);
             if (!carried(await route.current(), 1588)) throw new Error('Missing retained keyring in treasure room.');
             break;
         case 'chest':
+            // A failed trade reconciliation returns to this checkpoint from
+            // outside the mansion. Re-enter through both doors for a reissue.
+            if (stage === 12 && !carried(s, 1577)) await enterTreasure(ctx, route, stage);
             source = await takeCandles(ctx, route);
             if (stage === 12 && source === 'search') source = 'repeat';
             break;
@@ -174,7 +193,7 @@ export async function continueHeroesBlackArm(ctx: QuestContext, step: BlackArmSt
     const { page, stage: verified } = await readHeroesGangPage(ctx, recovering ? stage : goal);
     const after = await route.current();
     const { worldX: x, worldZ: z, level } = after.player;
-    const result = { next: skipTrade ? 'cupboard' as const : next, stage: verified, page,
+    const result = { next: resume ?? next, stage: verified, page,
         source, partner, tick: after.tick, lifeId: after.player.lifeId, position: { x, z, level },
         papers: carried(after, 1584), miscKey: carried(after, 1586), ring: carried(after, 1588),
         candles: carried(after, 1577), armband: carried(after, 1579), coins: carried(after, 995), ...details };

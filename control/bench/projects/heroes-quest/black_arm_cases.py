@@ -17,7 +17,7 @@ STAGES = {
     'present-papers': (10, [2774,3188,0], 'misc-key', 11),
     'misc-key': (11, [2774,3192,0], 'give-key', 11),
     'cupboard': (11, [2784,3185,0], 'keyring', 11),
-    'keyring': (11, [2776,3196,0], 'treasure', 11),
+    'keyring': (11, [2775,3197,0], 'treasure', 11),
     'treasure': (11, [2777,3198,0], 'chest', 11),
     'chest': (11, [2764,3197,0], 'share-candle', 12),
     'black-arm-return': (12, [2793,3188,0], 'katrine', 12),
