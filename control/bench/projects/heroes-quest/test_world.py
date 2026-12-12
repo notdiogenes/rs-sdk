@@ -108,10 +108,21 @@ class LairCheckpointTest(TestCase):
             self.game.reload()
         self.game.attach.assert_not_called()
 
+    def test_refusals_that_stay_under_attack_use_cavern_save(self):
+        self.game._spawn(*self.start, 'engine.log')
+        self.game.case.update(steps=['ice-gloves'], outcome='block')
+        for fixture in ('queen-untrained', 'queen-no-exit'):
+            self.game.case['id'] = fixture
+            self.game.lite.poll.return_value = 1
+            with self.assertRaisesRegex(ValueError, 'disconnected'):
+                self.game.reload()
+        self.engine.terminate.assert_not_called()
+
     def test_other_stages_and_refusals_keep_standard_logout(self):
         with patch.object(world.LocalGame, 'reload', return_value={'tick': 99}) as original:
-            for step, outcome in [('ice-kit', 'pass'), ('rockslide', 'pass'), ('ice-lair', 'block')]:
+            for step, outcome in [('ice-kit', 'pass'), ('rockslide', 'pass'), ('ice-lair', 'block'),
+                                  ('ice-gloves', 'pass'), ('ice-gloves', 'block')]:
                 self.game.case.update(steps=[step], outcome=outcome)
                 self.assertEqual(self.game.reload(), {'tick': 99})
-            self.assertEqual(original.call_count, 3)
+            self.assertEqual(original.call_count, 5)
         self.spawn.assert_not_called()

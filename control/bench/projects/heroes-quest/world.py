@@ -60,7 +60,13 @@ class HeroesGame(LocalGame):
         return process
 
     def reload(self):
-        if not self.case or self.case['steps'][-1] != 'ice-lair' or self.case['outcome'] != 'pass':
+        if not self.case:
+            return super().reload()
+        step, outcome = self.case['steps'][-1], self.case['outcome']
+        arrival = step == 'ice-lair' and outcome == 'pass'
+        refused_in_cavern = (step == 'ice-gloves' and outcome == 'block' and
+                             self.case.get('id') in ('queen-untrained', 'queen-no-exit'))
+        if not (arrival or refused_in_cavern):
             return super().reload()
         # The verified cavern tile is in continuous combat. A normal logout
         # click is denied there. app.ts maps SIGTERM to the world's native
