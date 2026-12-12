@@ -40,7 +40,7 @@ Verify — Verify exact tool at 2634, then test crossing in pair.
 | 24 | rock-crab | Eligible rock crab kill | No earlier source, contested drop | i1265-rock-crab | Pending |
 | 25 | spawn-3288-9431 | 3288,9431 Desert mining camp access | Earlier routes unavailable, contest then release | i1265-spawn-3288-9431 | Pending |
 | 26 | spawn-3288-9442 | 3288,9442 Desert mining camp access | Earlier routes unavailable, contest then release | i1265-spawn-3288-9442 | Pending |
-| 27 | castle-wars | Active match and table, verify retained on exit | Other sources unavailable | i1265-castle-wars | [Probe fail · 156701043948200](evidence/ice-kit-ice-t17a/001.json) |
+| 27 | castle-wars | Active match and table, verify retained on exit | Other sources unavailable | i1265-castle-wars | [Probe fail · 156701043948200](evidence/ice-kit-ice-t17a/001.json) · [Replay pass · 156701043948200](evidence/ice-kit-ice-t18a/001.json) |
 | 28 | spawn-2795-4579 | 2795,4579 Haunted Mine access | Earlier routes unavailable, contest then release | i1265-spawn-2795-4579 | Pending |
 | 29 | spawn-2811-4572 | 2811,4572 Haunted Mine access | Earlier routes unavailable, contest then release | i1265-spawn-2811-4572 | Pending |
 | 30 | spawn-2801-4493 | 2801,4493 Haunted Mine access | Earlier routes unavailable, contest then release | i1265-spawn-2801-4493 | Pending |
