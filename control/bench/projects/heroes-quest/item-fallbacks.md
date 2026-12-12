@@ -341,9 +341,9 @@ Verify — Ready for monk inspection.
 
 | Rank | Source | Requires | Force | I02 case | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | worn | Hands | Empty inventory | i1580-worn | Pending |
-| 2 | pack | Carry gloves | Bare hands | i1580-pack | Pending |
-| 3 | bank | Withdraw one | No pair on person | i1580-bank | Pending |
+| 1 | worn | Hands | Empty inventory | i1580-worn | [Probe pass · 85971439077145](evidence/ice-kit-ice-t2/001.json) |
+| 2 | pack | Carry gloves | Bare hands | i1580-pack | [Probe pass · 113545289334009](evidence/ice-kit-ice-t2/001.json) |
+| 3 | bank | Withdraw one | No pair on person | i1580-bank | [Probe pass · 223865161699442](evidence/ice-kit-ice-t2/001.json) |
 
 ## ice-kit 1891
 
@@ -2494,8 +2494,8 @@ Verify — Confirm J1, 55 points and route to entrana
 
 | Rank | Source | Requires | Force | I02 case | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | pack | One carried Ice gloves. Verify after the application. | No matching item in earlier locations. Preserve the other quest items. | gloves-carried | Pending |
-| 2 | worn | One worn Ice gloves. Verify after the application. | No matching item in earlier locations. Preserve the other quest items. | gloves-worn | Pending |
+| 1 | pack | One carried Ice gloves. Verify after the application. | No matching item in earlier locations. Preserve the other quest items. | gloves-carried | [Probe pass · 271781713771082](evidence/ice-kit-ice-t1/001.json) |
+| 2 | worn | One worn Ice gloves. Verify after the application. | No matching item in earlier locations. Preserve the other quest items. | gloves-worn | [Probe pass · 131832684206333](evidence/ice-kit-ice-t1/001.json) |
 | 3 | bank | One banked Ice gloves. Verify after the application. | No matching item in earlier locations. Preserve the other quest items. | gloves-banked | Pending |
 
 ## accept--ice-kit 1583
@@ -2508,5 +2508,5 @@ Verify — Confirm J1, 55 points and route to eel-kit
 
 | Rank | Source | Requires | Force | I02 case | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | pack | One carried Fire feather. Verify after the application. | No matching item in earlier locations. Preserve the other quest items. | feather-carried | Pending |
-| 2 | bank | One banked Fire feather. Verify after the application. | No matching item in earlier locations. Preserve the other quest items. | feather-banked | Pending |
+| 1 | pack | One carried Fire feather. Verify after the application. | No matching item in earlier locations. Preserve the other quest items. | feather-carried | [Probe pass · 180757821862221](evidence/ice-kit-ice-t1/001.json) |
+| 2 | bank | One banked Fire feather. Verify after the application. | No matching item in earlier locations. Preserve the other quest items. | feather-banked | [Probe pass · 264857023025929](evidence/ice-kit-ice-t2/001.json) |
