@@ -1,5 +1,5 @@
 import { auditEnabled, auditEvent, auditFeedback, auditFrame } from '../../../sdk/audit-trace';
-import { throwIfExecutionAborted } from '../../../sdk/execution-context';
+import { executionWait, throwIfExecutionAborted } from '../../../sdk/execution-context';
 import type { InventoryItem } from '../../../sdk/types';
 import { fleetBanks } from '../../bank-locations';
 import { sameWalkingRegion } from '../../../sdk/travel-route';
@@ -133,6 +133,33 @@ export async function talk(ctx: QuestContext, npc: RegExp, choices: RegExp[], ma
     await continueDialog(ctx, choices, maxPages, stopAt);
 }
 
+// A late observation does not tell us whether the server committed the click.
+// Resume only after the same living client advances. The caller will then
+// re-read the current dialogue, including its page token and pending state.
+async function observeDialogue(sdk: QuestContext['sdk'], ticks: number) {
+    try {
+        await sdk.waitForTicks(ticks);
+    } catch (error) {
+        throwIfExecutionAborted();
+        if (!(error instanceof Error) ||
+            error.message !== `waitForTicks(${ticks}) safety timeout - no state updates received`) throw error;
+        const state = sdk.getState();
+        if (!state?.inGame || !state.player || state.player.isDead || state.player.hp <= 0) throw error;
+        const { tick: fromTick, player: { lifeId } } = state;
+        auditEvent('setback', 'quest-dialogue-observation-gap', { fromTick, lifeId, ticks });
+        const tick = await executionWait<number>((resolve, reject) => sdk.onStateUpdate(next => {
+            if (!next.inGame || !next.player || next.player.lifeId !== lifeId ||
+                next.player.isDead || next.player.hp <= 0) {
+                reject(new Error('Player changed while waiting for quest dialogue'));
+            } else if (next.tick >= fromTick + ticks && sdk.getStateAge() < 2000) {
+                resolve(next.tick);
+            }
+        }));
+        throwIfExecutionAborted();
+        auditEvent('check', 'quest-dialogue-observation-resumed', { fromTick, lifeId, tick });
+    }
+}
+
 export async function continueDialog({ sdk }: QuestContext, choices: RegExp[] = [], maxPages = 24, stopAt?: RegExp) {
     // Observe the result of the last allowed click before reporting exhaustion.
     let retries = 0;
@@ -140,13 +167,13 @@ export async function continueDialog({ sdk }: QuestContext, choices: RegExp[] = 
     for (let page = 0; page <= maxPages;) {
         let dialog = sdk.getDialog();
         if (!dialog?.isOpen) {
-            await sdk.waitForTicks(2);
+            await observeDialogue(sdk, 2);
             dialog = sdk.getDialog();
             if (!dialog?.isOpen) return;
         }
         if (dialog.isWaiting) {
             if (++retries > 8) throw new Error('Quest dialogue did not advance after a pending continue');
-            await sdk.waitForTicks(1);
+            await observeDialogue(sdk, 1);
             continue;
         }
         if (stopAt && dialog.options.some(option => stopAt.test(option.text))) return;
@@ -172,7 +199,7 @@ export async function continueDialog({ sdk }: QuestContext, choices: RegExp[] = 
                     retry: retries, reason: chosen.reason, message: chosen.message,
                     pageId: dialog.pageId, waiting: sdk.getDialog()?.isWaiting,
                 });
-                await sdk.waitForTicks(1);
+                await observeDialogue(sdk, 1);
                 continue;
             }
             if (!chosen.success) throw new Error(chosen.message);
@@ -181,7 +208,7 @@ export async function continueDialog({ sdk }: QuestContext, choices: RegExp[] = 
         }
         retries = 0;
         page++;
-        await sdk.waitForTicks(2);
+        await observeDialogue(sdk, 2);
     }
 }
 

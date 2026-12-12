@@ -151,7 +151,33 @@ def test_acceptance(game, case, initial, snapshot):
     if mode:
         fault, = named('heroes-fault')
         assert fault['fault'] == mode and fault['tick'] < accepted['tick']
-        assert fault['before']['journal'] == ('in-progress' if restart else 'not-started')
+        gap = mode in ('gap-open', 'gap-closed')
+        assert fault['before']['journal'] == ('in-progress' if restart or gap else 'not-started')
+        if gap:
+            frame, = named('heroes-gap-frame')
+            resumed, = named('quest-dialogue-observation-resumed')
+            page = 7 if mode == 'gap-open' else 8
+            assert fault['signal'] == 'waitForTicks(2) safety timeout - no state updates received'
+            assert fault['page'] == page and not fault['dispatched']
+            assert fault['before'] == fault['after'] and fault['before']['dialog'] == (page == 7)
+            assert fault['before']['modal'] == -1 and frame['journal'] == 'in-progress'
+            assert frame['inGame'] and frame['hp'] > 0
+            assert fault['lifeId'] == frame['lifeId'] == resumed['lifeId'] == accepted['lifeId'] == initial['player']['lifeId']
+            assert fault['tick'] == resumed['fromTick'] < frame['tick'] <= resumed['tick'] < accepted['tick']
+            assert len(game.scripts) == 1 and not named('heroes-death')
+            talk, = named('talkToNpc')
+            button, = named('clickComponent')
+            assert talk['target']['id'] == 796 and talk['outcome'] == 'dispatched'
+            assert button['parameters']['componentId'] == 7363 and button['outcome'] == 'dispatched'
+            clicks = [e for e in named('clickDialogOption') if e['outcome'] == 'dispatched']
+            cont = 'Click here to continue'
+            assert [e['option'] for e in clicks] == [cont, cont, choices[0], cont, cont, cont, choices[1], cont, cont]
+            before, after = clicks[page], clicks[8] if page == 7 else button
+            assert before['after']['tick'] <= fault['tick'] and after['before']['tick'] >= resumed['tick']
+            start, end = events.index(fault), events.index(resumed)
+            assert events.index(before) < start < events.index(frame) < end < events.index(after)
+            assert not any(e['kind'] == 'action' for e in events[start+1:end])
+            fault.update(observed=frame, resumed=resumed, clicks=len(clicks), journalButtonTick=button['before']['tick'])
         if mode in ('dialog', 'zero', 'rejected', 'movement'):
             assert not fault['dispatched']
         if mode == 'movement':

@@ -96,6 +96,55 @@ if (fault === 'dialog' || fault === 'late') {
     };
 }
 
+if (fault === 'gap-open' || fault === 'gap-closed') {
+    // Follow only successful, guarded clicks. Both choices must have reached the
+    // real client before any two-tick observation can be interrupted.
+    const click = BotSDK.prototype.clickDialogByText;
+    const wait = BotSDK.prototype.waitForTicks;
+    let applicant: BotSDK | undefined;
+    let continues = -1;
+    let settled = false;
+    BotSDK.prototype.clickDialogByText = async function (pattern) {
+        const re = new RegExp(pattern, typeof pattern === 'string' ? 'i' : pattern.flags);
+        const selected = this.getDialog()?.options.find(o => re.test(o.text))?.text;
+        const sent = await click.call(this, pattern);
+        if (!sent.success || !selected) return sent;
+        if (application.test(selected)) applicant = this;
+        if (applicant === this) {
+            if (selected === "I'll start looking for all those things then.") continues = 0;
+            else if (continues >= 0 && selected === 'Click here to continue') continues++;
+        }
+        return sent;
+    };
+    BotSDK.prototype.waitForTicks = async function (ticks) {
+        if (this !== applicant || ticks !== 2 || continues < 1) return wait.call(this, ticks);
+        // Page 8 has its own post-click wait. Let it finish before targeting
+        // continueDialog's separate confirmation that the dialogue stayed closed.
+        if (fault === 'gap-closed' && continues === 2 && !settled) {
+            const result = await wait.call(this, ticks);
+            settled = true;
+            return result;
+        }
+        const frame = snapshot(this);
+        const hit = fault === 'gap-open' ? continues === 1 && frame.dialog
+            : continues === 2 && settled && !frame.dialog;
+        if (!hit || frame.journal !== 'in-progress' || frame.modal !== -1) return wait.call(this, ticks);
+        BotSDK.prototype.clickDialogByText = click;
+        BotSDK.prototype.waitForTicks = wait;
+        const error = new Error('waitForTicks(2) safety timeout - no state updates received');
+        record(frame, snapshot(this), { signal: error.message, page: 6 + continues, dispatched: false,
+            lifeId: this.getState()?.player?.lifeId });
+        // Observe a real advancing frame independently of the controller's receipt.
+        const stop = this.onStateUpdate(state => {
+            if (state.tick <= frame.tick) return;
+            stop();
+            auditEvent('check', 'heroes-gap-frame', { tick: state.tick, lifeId: state.player?.lifeId,
+                hp: state.player?.hp, journal: state.questJournal?.[7363], inGame: state.inGame });
+        });
+        throw error;
+    };
+}
+
 if (fault === 'restart') {
     // Hold the first live journal read before journalText can return the receipt.
     // Stop this controller only. The same Lite client remains in the world.

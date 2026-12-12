@@ -9645,6 +9645,60 @@
               "phoenix"
             ]
           }
+        },
+        {
+          "id": "gap-open",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "D01"
+          ],
+          "fixture": {
+            "slots": 0,
+            "fault": "gap-open",
+            "start": null,
+            "deaths": 0,
+            "injected": [
+              "D01"
+            ]
+          },
+          "checks": [
+            "acceptance"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "gap-closed",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "D01"
+          ],
+          "fixture": {
+            "slots": 0,
+            "fault": "gap-closed",
+            "start": null,
+            "deaths": 0,
+            "injected": [
+              "D01"
+            ]
+          },
+          "checks": [
+            "acceptance"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
         }
       ]
     },
@@ -33455,6 +33509,60 @@
               "phoenix"
             ]
           }
+        },
+        {
+          "id": "gap-open",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "D01"
+          ],
+          "fixture": {
+            "slots": 0,
+            "fault": "gap-open",
+            "start": null,
+            "deaths": 0,
+            "injected": [
+              "D01"
+            ]
+          },
+          "checks": [
+            "acceptance"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "gap-closed",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "D01"
+          ],
+          "fixture": {
+            "slots": 0,
+            "fault": "gap-closed",
+            "start": null,
+            "deaths": 0,
+            "injected": [
+              "D01"
+            ]
+          },
+          "checks": [
+            "acceptance"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
         }
       ]
     },
