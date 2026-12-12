@@ -3,7 +3,7 @@
 <!-- campaign preflight--accept-pa3 -->
 ## Preflight → acceptance · pa3
 
-**Provisional receipts, no fresh credit.** 5 verified, 0 expected blocks, 0 failures, 8 missing receipts.
+**Provisional receipts, no fresh credit.** 6 verified, 0 expected blocks, 0 failures, 7 missing receipts.
 
 Observe eligibility and then accept the quest in one controller invocation. Verify the journal and points after reload.
 
@@ -11,7 +11,7 @@ Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · [Run evidence and SHA-25
 
 The [controller](../../../../tasks/quests/heroes-quest.ts) used [seeded accounts](../heroes_seeds.py) and the [bench checks](../adapter.py). See [Achietties’ dialogue](../../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) and the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2).
 
-Outstanding fixtures include `repeat-death` (170478453946248), `approach` (221296797076695), `late-choice` (147140243998493), `talk-rejection` (76695558961853), `full-pack` (277799054631833), `gap-open` (96212995034910), `clean` (7577759578627), `reacquire` (271233366205444).
+Outstanding fixtures include `repeat-death` (170478453946248), `late-choice` (147140243998493), `talk-rejection` (76695558961853), `full-pack` (277799054631833), `gap-open` (96212995034910), `clean` (7577759578627), `reacquire` (271233366205444).
 
 ### [A01 · Talk without effect](../test-reports/A01.md)
 
@@ -30,6 +30,18 @@ The first application choice was rejected as stale. The subsequent guarded choic
 Fill the pack with buckets (1925). The controller must preserve their counts while completing this checkpoint without making room for new items.
 
 The first application choice was rejected as stale. The subsequent guarded choice advanced the dialogue. The controller waited for a later tick in 1 case with a stale frame. All full-pack fixtures in this group retained the 28 buckets after reload. 1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
+
+### [N01 · Approach to the guild](../test-reports/N01.md)
+
+Begin away from the intended speaking position. Verify the actual landing on the guild plane before applying.
+
+The player stayed put after a reported success. The controller detected the missing arrival, travelled again and reached the guild. 1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
+
+### [N02 · Travel without arrival](../test-reports/N02.md)
+
+Report travel success while keeping the character in place. A fresh position check must trigger another approach before dialogue.
+
+The player stayed put after a reported success. The controller detected the missing arrival, travelled again and reached the guild. 1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
 
 ### [R02 · Stale state](../test-reports/R02.md)
 

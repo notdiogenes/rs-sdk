@@ -6,7 +6,17 @@ Use [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for the next 
 
 ## Local results
 
-[Preflight report](stage-reports/preflight.md) · [Acceptance report](stage-reports/accept.md) · [Paired report](stage-reports/preflight--accept.md) · [Ice-kit probes](stage-reports/ice-kit.md) · [Individual tests](test-reports/README.md) · [Preflight evidence](evidence/preflight-p4.json) · [Acceptance evidence](evidence/accept-a2.json) · [Checks](checks.md)
+The pinned [1151cee build](https://github.com/notdiogenes/rs-sdk/commit/1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449) uses the same code and suite checksums for the three fresh campaigns.
+
+| Checkpoint | Fresh cases | Receipt set |
+| --- | --- | --- |
+| [Preflight](stage-reports/preflight.md) | 10/10 plus five expected prerequisite blocks | [p6](evidence/preflight-p6.json) |
+| [Acceptance](stage-reports/accept.md) | 14/14 including two deaths in one run | [a3](evidence/accept-a3.json) |
+| [Preflight through acceptance](stage-reports/preflight--accept.md) | Verification in progress | [pa3](evidence/preflight--accept-pa3.json) |
+
+[Missed conversation](evidence/preflight--accept-r3talk.json) and [clean entry](evidence/preflight--accept-r3clean.json) both passed their original seeds. Neither contributes to the fresh count. The [interrupted preflight](evidence/preflight-p5.json) also has zero fresh credit.
+
+[Ice-kit probes](stage-reports/ice-kit.md) · [Individual tests](test-reports/README.md) · [Checks](checks.md)
 
 The [source matrix](item-fallbacks.md) covers 460 ice-kit routes. The [manifest](suite.json) supplies 121 [tool setups](pickaxe-cases.md), 323 meal and 16 [funding setups](meal-cases.md). Each still requires its own gameplay evidence. Earlier probes refer to their recorded revisions.
 
