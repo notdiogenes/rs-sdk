@@ -1,5 +1,45 @@
 # Preflight → acceptance
 
+<!-- campaign preflight--accept-retry-clean -->
+## Preflight → acceptance · retry-clean
+
+**Diagnostic replay, no fresh credit.** 1 verified, 0 expected blocks, 0 failures, 0 missing receipts.
+
+Observe eligibility and then accept the quest in one controller invocation. Verify the journal and points after reload.
+
+Candidate `3cfbd5b08a7d09a226a9484dcca328093a66ed66` · [Run evidence and SHA-256 checksums](../evidence/preflight--accept-retry-clean.json) · campaign seed `155616524585165` · Bun 1.3.14, Lite bun, revision 289, 400 ms ticks.
+
+The [controller](../../../../tasks/quests/heroes-quest.ts) used [seeded accounts](../heroes_seeds.py) and the [bench checks](../adapter.py). See [Achietties’ dialogue](../../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) and the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2).
+
+### [clean · Clean controls](../test-reports/clean.md)
+
+Start an eligible account with either Shield of Arrav affiliation. Check normal progression from an untouched journal.
+
+1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
+
+This run covers only the stated checkpoint and its recorded fixtures. See the [suite](../suite.json) for remaining work.
+<!-- end preflight--accept-retry-clean -->
+
+<!-- campaign preflight--accept-retry-zero -->
+## Preflight → acceptance · retry-zero
+
+**Diagnostic replay, no fresh credit.** 1 verified, 0 expected blocks, 0 failures, 0 missing receipts.
+
+Observe eligibility and then accept the quest in one controller invocation. Verify the journal and points after reload.
+
+Candidate `3cfbd5b08a7d09a226a9484dcca328093a66ed66` · [Run evidence and SHA-256 checksums](../evidence/preflight--accept-retry-zero.json) · campaign seed `155616524585165` · Bun 1.3.14, Lite bun, revision 289, 400 ms ticks.
+
+The [controller](../../../../tasks/quests/heroes-quest.ts) used [seeded accounts](../heroes_seeds.py) and the [bench checks](../adapter.py). See [Achietties’ dialogue](../../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) and the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2).
+
+### [A01 · Talk without effect](../test-reports/A01.md)
+
+Return success without dispatch or reject the first attempt. A talk result cannot establish progress. The controller must retry and verify the new journal.
+
+A synthetic success opened no conversation. The controller observed the unchanged journal and tried again. 1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
+
+This run covers only the stated checkpoint and its recorded fixtures. See the [suite](../suite.json) for remaining work.
+<!-- end preflight--accept-retry-zero -->
+
 <!-- campaign preflight--accept-pa1 -->
 ## Preflight → acceptance · pa1
 

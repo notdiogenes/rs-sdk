@@ -94,3 +94,19 @@
 - [T01 · Missing quest giver](T01.md)
 - [clean · Clean controls](clean.md)
 <!-- end accept-a2 -->
+
+<!-- campaign preflight--accept-retry-zero -->
+## [Preflight → acceptance · retry-zero](../stage-reports/preflight--accept.md)
+
+**Diagnostic replay, no fresh credit.** 1 verified, 0 expected blocks, 0 failures, 0 missing receipts. [Evidence](../evidence/preflight--accept-retry-zero.json) · [Coverage](../suite.json)
+
+- [A01 · Talk without effect](A01.md)
+<!-- end preflight--accept-retry-zero -->
+
+<!-- campaign preflight--accept-retry-clean -->
+## [Preflight → acceptance · retry-clean](../stage-reports/preflight--accept.md)
+
+**Diagnostic replay, no fresh credit.** 1 verified, 0 expected blocks, 0 failures, 0 missing receipts. [Evidence](../evidence/preflight--accept-retry-clean.json) · [Coverage](../suite.json)
+
+- [clean · Clean controls](clean.md)
+<!-- end preflight--accept-retry-clean -->

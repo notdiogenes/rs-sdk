@@ -45,3 +45,17 @@ bun test control/tasks/quests/ control/tasks/quest-meals.test.ts control/tasks/m
 ## Interrupted observations
 
 Two accounts on [the original pair](stage-reports/preflight--accept.md) exited during a two-tick dialogue wait. [Shared dialogue handling](../../../tasks/quests/shared.ts) now waits for a fresh advancing frame in the same life after this observation expires. It checks the current page before any additional click. [Cancellation and same-life tests](../../../tasks/quests/dialogue-observation.test.ts) passed along with the other quest tests, 213 in all. The root type check passed. [Fresh preflight](evidence/preflight-p4.json) and [14 acceptance receipts](evidence/accept-a2.json) include separate [interruptions before and after the final dialogue closes](test-reports/D01.md).
+
+### Replay the original two failures
+
+Both [talk without effect](evidence/preflight--accept-retry-zero.json) and [clean](evidence/preflight--accept-retry-clean.json) passed with the earlier fixture definitions on the new candidate. Each verified a single application and journal stage 1 after reload. The additional gap cases change the shuffled seed assignment. Use the [original case list](https://github.com/notdiogenes/rs-sdk/blob/702b22a567b6456a6473fbbc7aaf62d73596121a/control/bench/projects/heroes-quest/suite.json) with the candidate adapter. Each diagnostic creates a new output directory and earns zero fresh credit.
+
+```sh
+folder=control/bench/projects/heroes-quest
+old=$(mktemp "$folder/replay-XXXXXXXX.json")
+trap 'rm -f -- "$old"' EXIT
+git show "702b22a567b6456a6473fbbc7aaf62d73596121a:$folder/suite.json" >"$old"
+for seed in 52887566430338 277472082445944; do
+    python3 control/bench/script-project/main.py run "$old" preflight--accept "../heroes-replay-$seed" --engine . --jobs 1 --seed 155616524585165 --fixture-seed "$seed"
+done
+```
