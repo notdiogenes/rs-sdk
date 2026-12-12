@@ -1,0 +1,53 @@
+{
+  "case": "i995-citizens",
+  "seed": 256969555223934,
+  "timeline": [
+    {
+      "tick": 9,
+      "x": 3231,
+      "z": 3203,
+      "coins": 0
+    },
+    {
+      "tick": 59,
+      "x": 3219,
+      "z": 3237,
+      "coins": 3
+    },
+    {
+      "tick": 101,
+      "spent": 1,
+      "id": 1265,
+      "gained": 1
+    },
+    {
+      "tick": 109,
+      "x": 3233,
+      "z": 3203,
+      "coins": 11
+    },
+    {
+      "tick": 159,
+      "x": 3267,
+      "z": 3227,
+      "coins": 11
+    },
+    {
+      "gate": "Al Kharid",
+      "east": true,
+      "accepted": true
+    },
+    {
+      "tick": 209,
+      "x": 2849,
+      "z": 3498,
+      "coins": 1
+    },
+    {
+      "tick": 228,
+      "x": 2837,
+      "z": 3517,
+      "coins": 1
+    }
+  ]
+}
