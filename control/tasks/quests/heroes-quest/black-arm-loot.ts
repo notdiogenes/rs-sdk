@@ -29,6 +29,7 @@ export async function summonGrip(ctx: QuestContext, route: BlackArmRoute, paired
             await route.observe(s.tick);
         }
     }
+    let searches = 0;
     for (;;) {
         const before = await route.current();
         if (before.inventory.length >= 28) throw new Error('Need room for Grip’s keyring.');
@@ -44,6 +45,7 @@ export async function summonGrip(ctx: QuestContext, route: BlackArmRoute, paired
         // Measuring from Open used up the observation window in dialogue
         // and sent another Search just before Grip reached the window.
         const dialogueEnd = (await route.current()).tick;
+        searches++;
         for (;;) {
             const s = await route.current();
             const grip = s.nearbyNpcs.find(n => n.id === 792 && n.index === target.index);
@@ -54,7 +56,13 @@ export async function summonGrip(ctx: QuestContext, route: BlackArmRoute, paired
                 auditEvent('milestone', 'heroes-grip-lured', arrived);
                 return arrived;
             }
-            if (s.tick >= dialogueEnd + 12) break;
+            // Repeated searches can send Grip back and forth just west of the
+            // window. Give him room to finish walking or return south before
+            // asking again. Only the original window tiles count as a lure.
+            if (s.tick >= dialogueEnd + 12) {
+                const west = grip && (grip.tileX ?? grip.x) < 2776 && (grip.tileZ ?? grip.z) >= 3197;
+                if (searches < 2 || !west || s.tick >= dialogueEnd + 36) break;
+            }
             await route.observe(s.tick);
         }
     }

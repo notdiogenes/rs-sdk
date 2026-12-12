@@ -491,6 +491,26 @@ test('Grip can reach the window fourteen ticks after Open without a second cupbo
         "He won't notice me having a quick look.", 'Click here to continue']);
 });
 
+test('A late window arrival after two cupboard choices needs no third search', async () => {
+    const { ctx, data, calls } = fixture(11, ...cupboardStand);
+    const route = await blackArmRooms(ctx);
+    const observe = route.observe;
+    let secondEnd: number | undefined;
+    route.observe = async tick => {
+        if (data.lures === 2) secondEnd ??= tick;
+        await observe(tick);
+    };
+    // Grip stays at (2774,3197) past the ordinary wait, without returning south.
+    data.advance = () => {
+        if (data.lures) data.grip = secondEnd !== undefined && data.tick >= secondEnd + 18 ? 3198 : 3197;
+    };
+    const lure = await summonGrip(ctx, route);
+    expect(secondEnd).toBeDefined();
+    expect(lure).toMatchObject({ tick: secondEnd! + 18, cupboard: 2636, x: 2777, z: 3198 });
+    const look = "He won't notice me having a quick look.";
+    expect(calls).toEqual(['cupboard-ready', 'loc-2635', look, 'loc-2636', look]);
+});
+
 test('The last observed tile of the lured Grip selects the keyring after he steps away', async () => {
     const { ctx, data, calls, pack } = fixture(11, ...cupboardStand);
     const route = await blackArmRooms(ctx);
