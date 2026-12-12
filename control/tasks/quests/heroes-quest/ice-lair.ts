@@ -24,11 +24,12 @@ function passage(id: Ladder['id'], x: number, z: number, next: number): Leg {
     const landing = { x: stand.x, z: z + (id === 1759 ? 6400 : -6400) };
     return { stand, ladder: { x, z, id, option: id === 1759 ? 'climb-down' : 'climb-up', landing, next } };
 }
+const cavern: Leg = { stand: { x: 2866, z: 9954 } }; // Two tiles south of the Queen’s spawn in m44_155.
 const route: Leg[] = [
     passage(1759, 2848, 3513, 1), passage(1755, 2824, 9907, 2),
     passage(1759, 2827, 3510, 3), passage(1755, 2857, 9917, 4),
     passage(1759, 2859, 3519, 5),
-    { stand: { x: 2866, z: 9954 } }, // Two tiles south of the Queen's spawn in m44_155.
+    cavern,
 ];
 // A landing on the outward route is the east-face approach to the
 // matching ladder on the return. Keep the same component indices both ways.
@@ -82,6 +83,30 @@ function ready(s: BotWorldState & { player: PlayerState }, kit: ReturnType<typeo
         throw new Resupply('Incomplete ice kit in the Heroes’ ice lair.');
 }
 
+// The journal can close on every melee hit, including zeroes. Protect a
+// returning fighter before the first read. A nearby tunnel is a different
+// walking component, even where its coordinates overlap the chamber.
+export async function protectHeroesCavernResume(ctx: QuestContext, lifeId: number) {
+    const entry = await freshHeroesState(ctx);
+    if (entry.player.lifeId !== lifeId || entry.questJournal?.[7363] !== 'in-progress' ||
+        !entry.player.combat.inCombat || entry.player.worldZ < 9856) return;
+    // Avoid loading collision data under fire at the exact checkpoint.
+    if (!at(entry.player, cavern.stand) && !path(entry.player, cavern)) return;
+    const verify = sameLife(ctx, entry);
+    const before = await verify();
+    const kit = loadout(before);
+    if (!at(before.player, { x: entry.player.worldX, z: entry.player.worldZ }) ||
+        !before.player.combat.inCombat || kit.protected || !kit.trained || kit.prayer <= 0 ||
+        kit.objective || !kit.pickaxe || kit.meals < 8 || kit.freeSlots < 1) return;
+    const result = await ctx.bot.activatePrayer(melee);
+    const after = await verify();
+    const observed = loadout(after);
+    auditEvent(observed.protected ? 'check' : 'setback', 'heroes-cavern-resume-protection', {
+        lifeId, tick: after.tick, before: kit.prayer, ...observed, success: result.success, state: auditState(after),
+    });
+    if (!observed.protected && observed.prayer > 0) throw new Error('Unconfirmed Protect from Melee before the cavern journal.');
+}
+
 // Run in the existing controller's life scope. It owns death recovery and
 // must reconcile the journal and supplies again after any life change.
 async function walkLair(ctx: QuestContext, returning: boolean, conservePrayer = false) {
@@ -98,6 +123,7 @@ async function walkLair(ctx: QuestContext, returning: boolean, conservePrayer = 
     }));
     const blocked = (s: BotWorldState) => s.dialog.isOpen || s.dialog.isWaiting || s.modalOpen ||
         s.modalInterface !== -1 || sdk.isBankOpen();
+    const needsMeal = (p: PlayerState, meals: number) => returning && meals > 0 && p.hp <= p.maxHp * 0.7;
     function needsProtection(s: typeof entry, ladder?: Ladder) {
         // Never cross into the Queen's chamber or approach her unprotected.
         if (!returning && (!ladder || ladder.next === 5)) return true;
@@ -170,9 +196,10 @@ async function walkLair(ctx: QuestContext, returning: boolean, conservePrayer = 
             if (blocked((await check()).s)) await observe();
             continue;
         }
-        // Conserve points between fights on the long middle passage. Leave
-        // protection active into the Queen encounter, including a saved resume.
-        if (returning && p.hp <= p.maxHp * 0.7) {
+        const protect = needsProtection(s, ladder);
+        // Taking hits throughout every bite can consume the whole reserve.
+        // Restore cover first unless the last point may already be gone.
+        if (needsMeal(p, kit.meals) && !(protect && !kit.protected && kit.prayer > 1)) {
             const food = s.inventory.find(i => mealCount([i]));
             if (food) {
                 const eaten = await bot.eatFood(food);
@@ -197,7 +224,6 @@ async function walkLair(ctx: QuestContext, returning: boolean, conservePrayer = 
                 continue;
             }
         }
-        const protect = needsProtection(s, ladder);
         if ((protect && !kit.protected) || (!protect && activated && kit.protected)) {
             // The inactive flag can arrive one frame before the last point vanishes.
             // On the way out, recheck once before waiting for a futile activation.
@@ -246,6 +272,7 @@ async function walkLair(ctx: QuestContext, returning: boolean, conservePrayer = 
         if (!visibleHeroesPlayer(sdk.getState()) || sdk.getStateAge() >= 2000) continue;
         const before = await check();
         if (!at(before.s.player, stand) || blocked(before.s) ||
+            needsMeal(before.s.player, before.kit.meals) ||
             (pending !== undefined && before.s.player.animId >= 0) ||
             (needsProtection(before.s, ladder) && !before.kit.protected)) continue;
         if (!returning) ready(before.s, before.kit);
@@ -323,9 +350,22 @@ export async function retreatHeroesIceLair(ctx: QuestContext) {
         await verify();
         await leaveHeroesRockslide(ctx);
     }
-    const after = await verify();
+    let after = await verify();
+    // A partial cake leaves all eight meal slots filled. Without a bank
+    // detour the altar step can then try to disable protection while the
+    // last fight still registers. Keep cover until that flag clears.
+    for (;;) {
+        const { player: p, tick } = after;
+        if (!at(p, west) && !at(p, { x: 2837, z: 3518 })) throw new Error('Missing west rockslide landing.');
+        const kit = loadout(after);
+        if (kit.objective || kit.meals < 8 || !kit.protected || !p.combat.inCombat) break;
+        auditEvent('check', 'heroes-ice-west-combat', { lifeId: p.lifeId, tick, prayer: kit.prayer, hp: p.hp });
+        await executionWait<void>(resolve => ctx.sdk.onStateUpdate(s => {
+            if (s.tick > tick || !s.inGame || s.player?.isDead) resolve();
+        }));
+        after = await verify();
+    }
     const { player: p, tick } = after;
-    if (!at(p, west) && !at(p, { x: 2837, z: 3518 })) throw new Error('Missing west rockslide landing.');
     for (const id of [1580, 1583]) {
         if (countItems(after.inventory, id) + countItems(after.equipment, id) <
             countItems(entry.inventory, id) + countItems(entry.equipment, id)) throw new Error('Lost ice objective ' + id);

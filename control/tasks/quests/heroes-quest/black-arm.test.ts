@@ -32,7 +32,8 @@ function fixture(stage = 1, worldX = 3186, worldZ = 3385) {
     const player = { lifeId: 1, worldX, worldZ, level: 0, isDead: false, hp: 70, maxHp: 70, name: 'katagent',
         animId: -1, combat: { inCombat: false } };
     const data = { stage, tick: 1, defence: 10, coins: 60, override: '', missing: 0, suppressed: 0, lures: 0,
-        chest: 2632, grip: 3192, choices: [] as string[], advance: () => {}, loot: 2, signal: '' };
+        chest: 2632, grip: 3192, choices: [] as string[], advance: () => {}, loot: 2, signal: '',
+        shilo: false, bankOpen: false, bankedCandles: 0 };
     const pack = [1583, 2149, 995];
     const equipment = Array.from(slot, ([id, index]) => row(id, index));
     const calls: string[] = [];
@@ -49,14 +50,16 @@ function fixture(stage = 1, worldX = 3186, worldZ = 3385) {
         nearbyNpcs: [npc(642, 3186, 3385), npc(790, 2806, 3174), npc(788, 2776, 3186),
             ...data.grip ? [npc(792, data.grip === 3198 ? 2777 : 2774, data.grip)] : []],
         dialog: dialog(), modalInterface: -1, modalOpen: false, questPoints: 55,
-        questJournal: { 7363: 'in-progress' }, openQuestJournal: { title: "Heroes' Quest", text: data.override || pages[data.stage] },
+        questJournal: { 7363: 'in-progress', 7376: data.shilo ? 'complete' : 'not-started' },
+        openQuestJournal: { title: "Heroes' Quest", text: data.override || pages[data.stage] },
         skills: [{ name: 'Defence', baseLevel: data.defence }], prayers: { prayerLevel: 43, prayerPoints: 43, activePrayers: [] } });
     function advance() {
         if (++data.tick > 300) throw new Error('Unexpected Black Arm observation loop');
         data.advance();
     }
     const sdk = {
-        getState: state, getStateAge: () => 0, isBankOpen: () => false, getDialog: dialog, getInventory: inventory,
+        getState: state, getStateAge: () => 0, isBankOpen: () => data.bankOpen, getDialog: dialog, getInventory: inventory,
+        getBankItems: () => data.bankedCandles ? [{ ...row(1577, 0), count: data.bankedCandles }] : [],
         sendWalk: async (x: number, z: number) => move(x, z),
         waitForTicks: async (n: number) => { while (n-- > 0) advance(); return state(); },
         onStateUpdate: (notify: (s: ReturnType<typeof state>) => void) => {
@@ -114,6 +117,20 @@ function fixture(stage = 1, worldX = 3186, worldZ = 3385) {
         },
     };
     const bot = {
+        openBank: async () => {
+            expect([player.worldX, player.worldZ]).toEqual([2852, 2953]);
+            data.bankOpen = true;
+            return ok;
+        },
+        closeBank: async () => { data.bankOpen = false; return ok; },
+        withdrawItem: async (item: { id: number }, count: number, options: { asNote: boolean }) => {
+            expect([data.bankOpen, item.id, options.asNote]).toEqual([true, 1577, false]);
+            expect(count).toBeLessThanOrEqual(data.bankedCandles);
+            calls.push('bank-' + count);
+            data.bankedCandles -= count;
+            pack.push(...Array(count).fill(1577));
+            return ok;
+        },
         closeInterface: async () => ok, walkTo: async (x: number, z: number) => move(x, z),
         travelTo: async ({ x, z }: { x: number; z: number }) => move(x, z),
         equipItem: async (item: { id: number }) => { discard(item.id); equipment.push(row(item.id, slot.get(item.id)!)); return ok; },
@@ -216,6 +233,31 @@ test('The J12 chest reissue from a failed trade returns through both doors and k
     expect(calls).toEqual(['loc-2627', 'keyring-door', 'loc-2632', 'loc-2633']);
 });
 
+test('J12 restores only the missing candles from Shilo and closes the bank before the trade handoff', async () => {
+    for (const held of [0, 1]) {
+        const { ctx, data, calls, pack } = fixture(12, 2852, 2953);
+        pack.push(1588, ...Array(held).fill(1577));
+        data.shilo = true;
+        data.bankedCandles = 2 - held;
+        expect(await continueHeroesBlackArm(ctx, 'chest')).toMatchObject({
+            next: 'share-candle', stage: 12, ring: 1, candles: 2, source: 'bank',
+        });
+        expect(calls).toEqual(['bank-' + (2 - held)]);
+        expect(data.bankOpen).toBe(false);
+        expect(data.bankedCandles).toBe(0);
+    }
+});
+
+test('A partial bank withdrawal cannot justify another search or a two-candle handoff', async () => {
+    const { ctx, data, calls, pack } = fixture(12, 2852, 2953);
+    pack.push(1588);
+    data.shilo = true;
+    data.bankedCandles = 1;
+    await expect(continueHeroesBlackArm(ctx, 'chest')).rejects.toThrow('two candlesticks');
+    expect(calls).toEqual(['bank-1']);
+    expect(data.bankOpen).toBe(false);
+});
+
 test('Leaving the treasure room approaches 2621 without auto-opening and walking back through it', async () => {
     const { ctx, calls, data, pack, player } = fixture(12, 2766, 3198);
     pack.push(1588, 1577, 1577);
@@ -228,6 +270,63 @@ test('Leaving the treasure room approaches 2621 without auto-opening and walking
     expect(calls).toEqual(['loc-2621', 'loc-2627']);
     expect([player.worldX, player.worldZ]).toEqual([2774, 3187]);
     expect(pack.slice(-3)).toEqual([1588, 1577, 1577]);
+});
+
+test('A late exit during the next door scan cannot dispatch a second interaction from the far side', async () => {
+    const { ctx, calls, data, move, pack, player } = fixture(12, 2764, 3197);
+    pack.push(1588, 1577, 1577);
+    data.suppressed = 1;
+    const scan = ctx.sdk.scanNearbyLocs.bind(ctx.sdk);
+    let scans = 0;
+    spyOn(ctx.sdk, 'scanNearbyLocs').mockImplementation(async radius => {
+        const locs = await scan(radius);
+        if (++scans === 2) move(2763, 3197);
+        return locs;
+    });
+    await leaveHeroesMansion(ctx);
+    expect(calls).toEqual(['loc-2621', 'loc-2627']);
+    expect([player.worldX, player.worldZ]).toEqual([2774, 3187]);
+});
+
+test('A delayed chest search can award both candles after the initial dialogue check', async () => {
+    const { ctx, calls, data, pack } = fixture(11, 2766, 3198);
+    pack.push(1588);
+    data.chest = 2633;
+    data.suppressed = 1;
+    let delayed = 0;
+    data.advance = () => {
+        if (calls.includes('loc-2633') && ++delayed === 5) {
+            data.stage = 12;
+            pack.push(1577, 1577);
+        }
+    };
+    expect(await continueHeroesBlackArm(ctx, 'chest')).toMatchObject({ stage: 12, candles: 2, ring: 1, source: 'search' });
+    expect(calls).toEqual(['loc-2633']);
+});
+
+test('A suppressed search is retried only if the chest is still open and the pack is unchanged', async () => {
+    const { ctx, calls, data, pack } = fixture(11, 2766, 3198);
+    pack.push(1588);
+    data.chest = 2633;
+    data.suppressed = 1;
+    expect(await continueHeroesBlackArm(ctx, 'chest')).toMatchObject({ stage: 12, candles: 2, ring: 1, source: 'search' });
+    expect(calls).toEqual(['loc-2633', 'loc-2633']);
+});
+
+test('A single candle cannot establish a resumed two-candle handoff', async () => {
+    const { ctx, pack, calls } = fixture(12, 2766, 3198);
+    pack.push(1588, 1577);
+    await expect(continueHeroesBlackArm(ctx, 'chest')).rejects.toThrow('two candlesticks');
+    expect(calls).toEqual([]);
+});
+
+test('Treasure room paths reach the usable face of the chest and the exact door tile', () => {
+    // m43_49 places the 1×1 candle chest at angle 2 with forceapproach=north.
+    expect(isTileWalkable(0, 2766, 3198)).toBe(true);
+    expect(reachedLoc(0, 2766, 3198, 2766, 3199, 1, 1, 2, 10, 14)).toBe(true);
+    expect(reachedLoc(0, 2765, 3199, 2766, 3199, 1, 1, 2, 10, 14)).toBe(false);
+    expect(findLongPath(0, 2764, 3197, 2766, 3198).at(-1)).toEqual({ x: 2766, z: 3198, level: 0 });
+    expect(findLongPath(0, 2766, 3198, 2764, 3197).at(-1)).toEqual({ x: 2764, z: 3197, level: 0 });
 });
 
 test('Entering on 2621 walks directly to the chest without auto-opening the exit', async () => {

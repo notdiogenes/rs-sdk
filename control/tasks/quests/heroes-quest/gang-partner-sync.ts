@@ -25,7 +25,7 @@ function snapshot(s: PartnerState) {
         freeSlots: 28 - s.inventory.length };
 }
 
-type SignalName = Signal | Rendezvous | 'trading' | 'stock-checked';
+type SignalName = Signal | Rendezvous | `trading-${Rendezvous}` | `stock-checked-${Rendezvous}`;
 type Receipt = ReturnType<typeof snapshot> & { name: string; partner: string; role: Gang; signal: SignalName;
     at: number; nonce: string; ack?: string };
 

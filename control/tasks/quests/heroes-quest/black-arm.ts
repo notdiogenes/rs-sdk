@@ -179,6 +179,18 @@ export async function continueHeroesBlackArm(ctx: QuestContext, step: BlackArmSt
             if (!carried(await route.current(), 1588)) throw new Error('Missing retained keyring in treasure room.');
             break;
         case 'chest':
+            // A saved J12 account can still own one or both candles in
+            // Shilo bank. obj_gettotal then prevents a fresh chest award.
+            if (stage === 12 && carried(s, 1577) < 2 && s.questJournal?.[7376] === 'complete') {
+                if (inMansion(s.player)) await leaveHeroesMansion(ctx);
+                const { withdrawHeroesCandles } = await import('./gang-partner');
+                if (await withdrawHeroesCandles(ctx, route.current)) {
+                    if (carried(await route.current(), 1577) !== 2)
+                        throw new Error('Need exactly two candlesticks after checking the bank.');
+                    source = 'bank';
+                    break;
+                }
+            }
             // A failed trade reconciliation returns to this checkpoint from
             // outside the mansion. Re-enter through both doors for a reissue.
             if (stage === 12 && !carried(s, 1577)) await enterTreasure(ctx, route, stage);

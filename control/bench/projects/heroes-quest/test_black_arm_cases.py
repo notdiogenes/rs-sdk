@@ -86,6 +86,28 @@ class BlackArmCases(unittest.TestCase):
             self.assertEqual(list(phoenix['position'].values()),[2780,3198,0])
             self.assertEqual((pack(phoenix)[556],pack(phoenix)[558]),(55,55))
 
+    def test_banked_chest_pair_requires_both_candles_and_a_matching_withdrawal(self):
+        row, = [r for r in self.rows['chest'] if r['id'] == 'chest-1577-bank']
+        cfg = arm.seed(row)
+        self.assertEqual([cfg['varps'][188],cfg['varps'][116]],[12,15])
+        self.assertNotIn(17,cfg['varps'])
+        self.assertEqual(list(cfg['position'].values()),arm.SHILO)
+        self.assertEqual(cfg['bank'],[dict(id=1577,count=2)])
+        self.assertEqual([pack(cfg)[1577],pack(cfg)[1588]],[0,1])
+        packet = dict(name='bankWithdraw',kind='action',outcome='dispatched',
+                      parameters=dict(slot=0,amount=2),before=dict(tick=4))
+        live = dict(inventory=[dict(id=1577,count=1)]*2)
+        gain = dict(name='heroes-trade-spare',itemId=1577,before=2,after=0,take=2,state=dict(live,tick=6))
+        end = dict(tick=10,source='bank')
+        proof = verifier.source_proof(row,[packet,gain],end,live)
+        self.assertEqual((proof['count'],proof['source'],proof['tick']),(2,'bank',6))
+        for bad in ([gain],[gain,packet],[packet,dict(gain,after=1)],[packet,dict(gain,take=1)],
+                    [dict(packet,parameters=dict(slot=1,amount=2)),gain],[dict(packet,outcome='failed'),gain]):
+            with self.assertRaises(AssertionError):
+                verifier.source_proof(row,bad,end,live)
+        with self.assertRaises(AssertionError):
+            verifier.source_proof(row,[packet,gain],end,dict(inventory=live['inventory'][:1]))
+
     def test_treasure_requires_packet_item_and_actual_landing(self):
         action = dict(name='useItemOnLoc',kind='action',outcome='dispatched',item=dict(id=1588),
                       parameters=dict(x=2764,z=3197,locId=2621))

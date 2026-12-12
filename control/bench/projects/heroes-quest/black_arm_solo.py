@@ -153,10 +153,15 @@ def solo_effect(step, f, span, before, live, end):
             crossed(span,2621,2764,3197)
         assert after[1588] == 1
     elif step == 'chest':
-        if not expected[1577]:
+        if source == 'bank':
+            assert stage == 12 and f.get('source') == 'bank' and not expected[1577]
+            assert not named(span,'heroes-chest-received') and not dispatch(span,'interactLoc',locId=2633)
+        elif not expected[1577]:
             assert dispatch(span,'interactLoc',locId=2633,x=2766,z=3199,optionIndex=1)
             chest = single(span,'heroes-chest-received')
             assert (chest['itemId'],chest['before'],chest['after']) == (1577,0,2)
+        else:
+            assert expected[1577] == 2 and source == 'held'
         expected[1577] = 2
     elif step == 'katrine':
         if source in ('exchange','spare'):
@@ -174,6 +179,19 @@ def source_proof(case, events, end, live):
     f, target = case['fixture'], case['supplyTarget']
     item, source = target['id'], target['source']
     assert (item,source) == (f['itemId'],f['source'])
+    if source == 'bank' and case['steps'] == ['chest']:
+        assert item == 1577 and target['count'] == 2 and end['source'] == 'bank'
+        # The fixture has a single bank slot. SDK slot labels can refer to
+        # the backpack, so match the packet and both measured balances.
+        packets, gains = dispatch(events,'bankWithdraw'), named(events,'heroes-trade-spare')
+        assert len(packets) == len(gains) == 1
+        packet, gain = packets[0], gains[0]
+        assert (packet['parameters']['slot'],packet['parameters']['amount']) == (0,2)
+        assert (gain['itemId'],gain['before'],gain['after'],gain['take']) == (1577,2,0,2)
+        assert events.index(packet) < events.index(gain)
+        assert packet['before']['tick'] < gain['state']['tick'] <= end['tick']
+        assert items(gain['state']['inventory'])[item] == items(live['inventory'])[item] == 2
+        return dict(target, tick=gain['state']['tick'], dispatch=packet, gain=gain)
     if source == 'bank':
         withdrawn, = [e for e in named(events,'heroes-eel-withdraw') if e['id'] == item and e['confirmed']]
         assert withdrawn['bankBefore'] - withdrawn['bankAfter'] == withdrawn['acquired'] == 1

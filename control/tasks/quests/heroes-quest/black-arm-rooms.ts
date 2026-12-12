@@ -33,7 +33,7 @@ export async function blackArmRooms(ctx: QuestContext) {
         throwIfExecutionAborted();
         if (s.player.lifeId !== entry.player.lifeId || s.questJournal?.[7363] !== 'in-progress' ||
             s.questPoints !== entry.questPoints) throw new Error('Player or quest changed on the Black Arm route.');
-        for (const id of [1583, 2149, 1579]) if (carried(s, id) < carried(entry, id))
+        for (const id of [1583, 2149, 1579, 1588]) if (carried(s, id) < carried(entry, id))
             throw new Error('Lost protected Heroes’ Quest item ' + id);
         return s;
     }
@@ -70,27 +70,31 @@ export async function blackArmRooms(ctx: QuestContext) {
             await observe(before.tick);
         }
     }
-    async function interact(x: number, z: number, choices: Readonly<Record<number, RegExp>>, key?: number) {
+    // A scan can span a server update. Recheck the approach and any pending
+    // effect after it returns, before dispatching a potentially reversing click.
+    async function tryInteract(x: number, z: number, choices: Readonly<Record<number, RegExp>>,
+        ready: (s: BlackArmState) => boolean, key?: number) {
+        const scan = await sdk.scanNearbyLocs(6);
+        if (stale()) return;
+        const s = await current();
+        if (!ready(s)) return;
+        if (s.player.level !== 0 || near(s.player, x, z) > 4) throw new Error('Wrong side of the Black Arm interaction.');
+        const loc = scan.find(l => l.x === x && l.z === z && l.level === 0 && l.reachable !== false &&
+            l.optionsWithIndex.some(o => o.opIndex === 1 && choices[l.id]?.test(o.text)));
+        if (!loc) return;
+        const item = key ? s.inventory.find(i => i.id === key) : undefined;
+        if (key && !item) throw new Error('Missing Grip’s keyring at the treasure door.');
+        const result = item ? await sdk.sendUseItemOnLoc(item.slot, x, z, loc.id) : await sdk.sendInteractLoc(x, z, loc.id, 1);
+        auditEvent('check', 'heroes-black-arm-loc', { id: loc.id, x, z, itemId: item?.id, itemSlot: item?.slot,
+            optionIndex: item ? undefined : 1, success: result.success, ...blackFrame(s) });
+        return { id: loc.id, tick: s.tick };
+    }
+    async function interact(x: number, z: number, choices: Readonly<Record<number, RegExp>>) {
         for (;;) {
-            const scan = await sdk.scanNearbyLocs(6);
-            if (stale()) {
-                await current();
-                continue;
-            }
             const s = await current();
-            if (s.player.level !== 0 || near(s.player, x, z) > 4) throw new Error('Wrong side of the Black Arm interaction.');
-            const loc = scan.find(l => l.x === x && l.z === z && l.level === 0 && l.reachable !== false &&
-                l.optionsWithIndex.some(o => o.opIndex === 1 && choices[l.id]?.test(o.text)));
-            if (!loc) {
-                await observe(s.tick);
-                continue;
-            }
-            const item = key ? s.inventory.find(i => i.id === key) : undefined;
-            if (key && !item) throw new Error('Missing Grip’s keyring at the treasure door.');
-            const result = item ? await sdk.sendUseItemOnLoc(item.slot, x, z, loc.id) : await sdk.sendInteractLoc(x, z, loc.id, 1);
-            auditEvent('check', 'heroes-black-arm-loc', { id: loc.id, x, z, itemId: item?.id, itemSlot: item?.slot,
-                optionIndex: item ? undefined : 1, success: result.success, ...blackFrame(s) });
-            return { id: loc.id, tick: s.tick };
+            const sent = await tryInteract(x, z, choices, () => true);
+            if (sent) return sent;
+            await observe(s.tick);
         }
     }
     async function cross(name: keyof typeof doors, entering: boolean) {
@@ -126,11 +130,18 @@ export async function blackArmRooms(ctx: QuestContext) {
                 continue;
             }
             // open_and_close_door rotates the replacement for three ticks.
-            if (pending !== undefined && s.tick < pending + 6) await observe(s.tick);
-            else pending = (await interact(door.x, door.z, { [door.id]: /^open$/i }, key)).tick;
+            if (pending === undefined || s.tick >= pending + 6) {
+                const sent = await tryInteract(door.x, door.z, { [door.id]: /^open$/i },
+                    now => !near(now.player, x, z) && !now.dialog.isOpen && !now.dialog.isWaiting, key);
+                if (sent) {
+                    pending = sent.tick;
+                    continue;
+                }
+            }
+            await observe(s.tick);
         }
     }
-    return { current, reach, observe, talk, interact, cross, stale };
+    return { current, reach, observe, talk, interact, tryInteract, cross, stale };
 }
 
 export async function leaveHeroesMansion(ctx: QuestContext) {

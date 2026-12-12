@@ -18,7 +18,7 @@ function partners(item: 1586 | 1577 = 1586) {
     const calls: string[] = [];
     const accepted = new Set<number>(), requests = new Set<number>();
     const t = { phase: null as TradeState['screen'], offered: 0, wrong: false, extra: false,
-        changed: false, declined: 0, completed: 0, released: 0, miss: false, attempts: 0, closing: 0 };
+        changed: false, declined: 0, completed: 0, released: 0, miss: false, attempts: 0, closing: 0, oldConfirm: false };
     function close() {
         t.phase = null;
         t.offered = 0;
@@ -77,7 +77,10 @@ function partners(item: 1586 | 1577 = 1586) {
                     calls.push('request-' + side);
                     if (t.miss && !t.attempts++) return { ...ok, success: false };
                     requests.add(side);
-                    if (requests.size === 2) t.phase = 'offer';
+                    if (requests.size === 2) {
+                        t.phase = t.oldConfirm ? 'confirm' : 'offer';
+                        if (t.oldConfirm) t.offered = 1;
+                    }
                     return ok;
                 },
                 sendOfferItem: async (slot: number, count: number) => {
@@ -110,7 +113,7 @@ function partners(item: 1586 | 1577 = 1586) {
                 },
                 sendDeclineTrade: async () => {
                     t.declined++;
-                    t.wrong = t.changed = t.extra = false;
+                    t.wrong = t.changed = t.extra = t.oldConfirm = false;
                     close();
                     return ok;
                 },
@@ -183,8 +186,50 @@ test('late partner, rejected request and exact key across both screens with actu
     expect(f.calls.filter(v => v === 'offer')).toHaveLength(1);
 });
 
-test('decline wrong partner, added payment or substituted confirmation, then split exactly two candles', async () => {
-    for (const fault of ['wrong', 'extra', 'changed'] as const) {
+test('renew a missed rendezvous reply after the other client has advanced to trading', async () => {
+    for (const item of [1586, 1577] as const) for (const side of ['arm', 'phoenix'] as const) {
+        const f = partners(item);
+        const { link } = f[side];
+        const read = link.read;
+        let missed: string | undefined;
+        link.read = ack => {
+            const message = read(ack);
+            if (ack && message) {
+                // This client missed the original reply before it expired.
+                // Only a later response to its outstanding nonce can unblock it.
+                missed ??= message.nonce;
+                if (message.nonce === missed) return;
+            }
+            return message;
+        };
+        const [a, b] = await f.exchange();
+        expect(missed).toBeDefined();
+        expect([a.source, b.source]).toEqual(['partner', 'partner']);
+        expect(f.t.completed).toBe(1);
+        expect(f.t.declined).toBe(0);
+        expect(f.calls.filter(v => v === 'offer')).toHaveLength(1);
+    }
+});
+
+test('never send a key request on a candle signal or a wrong meeting tile', async () => {
+    const f = partners();
+    const read = f.arm.link.read;
+    let hidden = 8;
+    f.arm.link.read = ack => {
+        const message = read(ack);
+        if (!ack && message?.signal === 'trading-side-key' && hidden) {
+            expect(f.calls).not.toContain('request-0');
+            return --hidden >= 4 ? { ...message, signal: 'trading-receive-candle' } : { ...message, x: 2787 };
+        }
+        return message;
+    };
+    await f.exchange();
+    expect(hidden).toBe(0);
+    expect(f.t.completed).toBe(1);
+});
+
+test('decline wrong partner, added payment, stale or substituted confirmation, then split exactly two candles', async () => {
+    for (const fault of ['wrong', 'extra', 'changed', 'oldConfirm'] as const) {
         const f = partners(1577);
         f.t[fault] = true;
         const [giver, receiver] = await f.exchange();
@@ -231,6 +276,24 @@ test('reconcile completed balances after restart without another trade', async (
     expect(a).toMatchObject({ count: 1, source: 'held' });
     expect(b).toMatchObject({ count: 1, source: 'held' });
     expect(f.calls).toHaveLength(0);
+});
+
+test('a suppressed stale-trade decline on restart is retried before reading the journal', async () => {
+    const f = partners();
+    f.t.phase = 'confirm';
+    f.t.offered = 1;
+    const decline = f.arm.ctx.sdk.sendDeclineTrade;
+    let attempts = 0;
+    f.arm.ctx.sdk.sendDeclineTrade = async () => ++attempts === 1 ? ok : decline();
+    const joining = new Promise<void>(resolve => {
+        f.arm.d.step = () => { if (f.arm.d.tick === 12) resolve(); };
+    });
+    const [a, b] = await Promise.all([continueHeroesPartner(f.arm.ctx, 'give-key'),
+        joining.then(() => continueHeroesPartner(f.phoenix.ctx, 'side-key'))]);
+    expect(attempts).toBe(2);
+    expect([a.source, b.source]).toEqual(['partner', 'partner']);
+    expect(f.t.completed).toBe(1);
+    expect(f.t.declined).toBe(1);
 });
 
 test('J5 waits at the window for J12, then both meet outside for the actual candle transfer', async () => {

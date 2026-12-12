@@ -130,18 +130,34 @@ export async function collectGripKeyring(ctx: QuestContext, route: BlackArmRoute
 
 export async function takeCandles(ctx: QuestContext, route: BlackArmRoute) {
     const start = await route.current();
-    if (carried(start, 1577)) return 'held';
+    if (carried(start, 1577) === 2) return 'held';
+    if (carried(start, 1577)) throw new Error('Need exactly two candlesticks for the chest handoff.');
     if (!inTreasure(start.player)) throw new Error('Enter the treasure room before opening the chest.');
     if (start.inventory.length > 26) throw new Error('Need two free slots for Pete’s candlesticks.');
     // The room starts on door 2621 itself. The general route walker can
     // auto-open that door and leave the room before walking to the chest.
     let walking: number | undefined;
+    let search: number | undefined;
     for (;;) {
         const before = await route.current();
         if (!inTreasure(before.player)) throw new Error('Left the treasure room before the chest search.');
-        if (carried(before, 1577) === 2) return 'search';
+        if (search !== undefined && before.dialog.isOpen) {
+            const empty = [before.dialog.text, ...before.dialog.allComponents?.map(c => c.text) ?? []]
+                .some(text => /The chest is empty\./i.test(text ?? ''));
+            await continueDialog(ctx);
+            if (empty) throw new Error('The chest is empty. Recover the banked candlesticks.');
+            continue;
+        }
+        if (search !== undefined && carried(before, 1577) === 2) {
+            auditEvent('milestone', 'heroes-chest-received', { itemId: 1577, before: 0, after: 2, ...blackFrame(before) });
+            return 'search';
+        }
         if (carried(before, 1577) || before.inventory.length > 26)
-            throw new Error('Unexpected candlestick balance at the chest.');
+            throw new Error('The chest did not yield two candlesticks.');
+        if (before.dialog.isWaiting || (search !== undefined && before.tick < search + 6)) {
+            await route.observe(before.tick);
+            continue;
+        }
         if (before.player.worldX !== 2766 || before.player.worldZ !== 3198) {
             if (walking === undefined || before.tick >= walking + 8) {
                 walking = before.tick;
@@ -152,15 +168,10 @@ export async function takeCandles(ctx: QuestContext, route: BlackArmRoute) {
             await route.observe(before.tick);
             continue;
         }
-        const result = await route.interact(2766, 3199, { 2632: /^open$/i, 2633: /^search$/i });
-        if (result.id === 2632) {
-            await route.observe(result.tick);
-            continue;
-        }
-        await continueDialog(ctx);
-        const after = await route.current();
-        if (carried(after, 1577) !== 2) throw new Error('The chest did not yield two candlesticks.');
-        auditEvent('milestone', 'heroes-chest-received', { itemId: 1577, before: 0, after: 2, ...blackFrame(after) });
-        return 'search';
+        const result = await route.tryInteract(2766, 3199, { 2632: /^open$/i, 2633: /^search$/i },
+            s => s.player.worldX === 2766 && s.player.worldZ === 3198 && !s.dialog.isOpen && !s.dialog.isWaiting &&
+                !carried(s, 1577) && s.inventory.length <= 26);
+        if (result?.id === 2633) search = result.tick;
+        await route.observe(result?.tick ?? before.tick);
     }
 }

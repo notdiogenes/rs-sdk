@@ -15,6 +15,8 @@ export const trades = {
 
 const exact = (items: TradeItem[], id: number) => items.length === 1 && items[0]?.id === id && items[0].count === 1;
 export const amount = (s: PartnerState, id: number) => countItems(s.inventory, id);
+// Adjacent pathable tiles outside the mansion and restaurant on m43_49.
+export const tradeMeeting = (give: boolean) => ({ x: give ? 2784 : 2785, z: 3185, level: 0 });
 
 // Request, offer and confirm are separate server transitions. A changed
 // offer on either side cancels this session. Never rely on a name substring,
@@ -24,12 +26,13 @@ export async function tradeHeroesItem(ctx: QuestContext, current: PartnerRead, s
     const { id, before, after, peer } = trades[step];
     const give = before > after;
     const link = partnerLink(ctx, give ? 'black-arm' : 'phoenix');
+    const meet = tradeMeeting(give), other = tradeMeeting(!give);
     const nonce = randomUUID();
     let lastRequest = -Infinity, lastOffer = -Infinity, open = -Infinity;
     let showing: 'offer' | 'confirm' | null = null;
     let firstFrame = -Infinity;
     let clearing: number | undefined;
-    let confirmed = false, offered = false;
+    let confirmed = false, acceptedOffer = false;
     for (;;) {
         const s = await current();
         const t = s.trade;
@@ -37,12 +40,21 @@ export async function tradeHeroesItem(ctx: QuestContext, current: PartnerRead, s
         const details = { step, partner: link.partner, itemId: id, tick: s.tick, lifeId: s.player.lifeId };
         const player = inView(s, link.partner);
         const remote = link.read();
-        const paired = !!player && !!remote && (remote.signal === peer || remote.signal === 'trading');
+        const together = !!player && !!remote && s.player.worldX === meet.x && s.player.worldZ === meet.z &&
+            s.player.level === meet.level && remote.x === other.x && remote.z === other.z && remote.level === other.level;
+        const paired = together && remote.signal === `trading-${peer}`;
         const local = amount(s, id);
-        link.publish(s, 'trading', nonce);
+        link.publish(s, `trading-${step}`, nonce);
+        // The first reply can expire while the peer reconnects. Renew its
+        // exact challenge only at the original meeting, with both starting
+        // balances. Wait for both controllers to enter this same trade.
+        if (together && !t.isOpen && (remote.signal === peer || remote.signal === `stock-checked-${peer}`) &&
+            local === before && (id === 1586 ? remote.key : remote.candles) === trades[peer].before &&
+            (give ? remote.freeSlots > 0 : s.inventory.length < 28))
+            link.publish(s, step, nonce, remote.nonce);
         if (t.isOpen) {
             if (s.tick > open + 2) {
-                offered = false;
+                acceptedOffer = false;
                 confirmed = false;
                 lastOffer = -Infinity;
                 showing = null;
@@ -56,7 +68,7 @@ export async function tradeHeroesItem(ctx: QuestContext, current: PartnerRead, s
             const theirs = give ? t.theirOffer : t.myOffer;
             const valid = exact(ours, id) && !theirs.length;
             const identity = !!t.partner && canonicalPlayer(t.partner) === link.partner;
-            const changed = theirs.length > 0 || (!valid && (offered || !!ours.length || t.screen === 'confirm'));
+            const changed = theirs.length > 0 || (!valid && (acceptedOffer || !!ours.length || t.screen === 'confirm'));
             // trade.rs2 moves both offers before closing tradeconfirm. Lite
             // can publish empty lists on 3443 for that tick. Do not decline
             // an accepted trade or use this as proof of either balance.
@@ -79,14 +91,18 @@ export async function tradeHeroesItem(ctx: QuestContext, current: PartnerRead, s
                 await observeHeroesTick(ctx, s.tick);
                 continue;
             }
-            if (!paired || !identity || changed || (t.screen !== 'offer' && t.screen !== 'confirm')) {
+            // A delayed confirmation can reappear after closing a previous
+            // session. Even an exact gift needs our own first-screen accept.
+            const expectedScreen = t.screen === 'offer' || (t.screen === 'confirm' && acceptedOffer);
+            if (!paired || !identity || changed || !expectedScreen) {
                 const declined = await sdk.sendDeclineTrade();
                 auditEvent('setback', 'heroes-trade-decline', { ...details, identity, paired, changed,
-                    screen: t.screen, success: declined.success });
+                    screen: t.screen, acceptedOffer, success: declined.success });
+                acceptedOffer = confirmed = false;
             } else if (valid && !t.myAccepted) {
-                offered = true;
                 const sent = await sdk.sendAcceptTrade();
-                if (t.screen === 'confirm') confirmed = true;
+                if (sent.success && t.screen === 'offer') acceptedOffer = true;
+                if (sent.success && t.screen === 'confirm') confirmed = true;
                 auditEvent('check', 'heroes-trade-accept', { ...details, screen: t.screen, success: sent.success,
                     myOffer: t.myOffer, theirOffer: t.theirOffer });
             } else if (!valid && give && s.tick >= lastOffer + 4) {
@@ -108,8 +124,7 @@ export async function tradeHeroesItem(ctx: QuestContext, current: PartnerRead, s
             }
             if (local !== before) throw new Error('Unverified inventory change during Heroes’ Quest trade.');
             if (!give && s.inventory.length >= 28) throw new Error('Need a free slot before the partner trade.');
-            if (paired && player && player.distance <= 2 && player.reachable !== false &&
-                remote.signal === 'trading' && s.tick >= lastRequest + 5) {
+            if (paired && player && player.distance <= 2 && player.reachable !== false && s.tick >= lastRequest + 5) {
                 lastRequest = s.tick;
                 const sent = await sdk.sendTradeRequest(player.index);
                 auditEvent('check', 'heroes-trade-request', { ...details, index: player.index, success: sent.success });

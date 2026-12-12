@@ -121386,19 +121386,31 @@
         },
         {
           "id": "chest-1577-bank",
-          "outcome": "pass",
           "fixture": {
-            "item": 1577,
-            "force": "bank",
-            "disableEarlier": true
+            "group": "black-arm",
+            "stage": 12,
+            "start": [
+              2852,
+              2953,
+              0
+            ],
+            "itemId": 1577,
+            "source": "bank"
           },
-          "scenarios": [
-            "I02"
-          ],
           "checks": [
+            "handoff-1",
             "source-bank",
             "required-items"
           ],
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
           "reloadChecks": [
             "saved-checkpoint"
           ]

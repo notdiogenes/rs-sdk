@@ -51,9 +51,11 @@ def fixture(key, item=None, source=None):
     elif key == 'keyring' and source in ('held','bank','drop'):
         if source == 'bank':
             f.update(start=SHILO[:])
-    elif key == 'chest' and source in ('held','search','repeat'):
+    elif key == 'chest' and item == 1577 and source in ('held','bank','search','repeat'):
         if source != 'search':
             f.update(stage=12)
+        if source == 'bank':
+            f.update(start=SHILO[:])
     elif key == 'katrine' and ((item == 1577 and source in ('held','bank')) or
                               (item == 1579 and source in ('held','bank','spare','exchange'))):
         if item == 1579 and source != 'exchange':
@@ -86,8 +88,8 @@ def seed(case):
         bag.extend(dict(id=i, count=1) for _ in range(count))
 
     if source == 'bank':
-        bank.append(dict(id=item, count=1))
-        if key in ('papers','misc-key','keyring'):
+        bank.append(dict(id=item, count=2 if key == 'chest' else 1))
+        if key in ('papers','misc-key','keyring','chest'):
             # Fight Arena and Shilo Village are each worth two points.
             del cfg['varps'][17]
             cfg['varps'][116] = 15

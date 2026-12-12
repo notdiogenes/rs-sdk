@@ -4,15 +4,49 @@ import { leaveHeroesMansion } from './black-arm-rooms';
 import { resolveEelBank } from './eel-kit';
 import { readHeroesGangPage } from './gang-journal';
 import { openHeroesGangBank } from './gang-travel';
-import { exchange, partnerLink, partnerReader, type PartnerState, type Rendezvous } from './gang-partner-sync';
-import { amount, tradeHeroesItem, trades } from './gang-partner-trade';
+import { exchange, partnerLink, partnerReader, type PartnerRead, type PartnerState, type Rendezvous } from './gang-partner-sync';
+import { amount, tradeHeroesItem, tradeMeeting, trades } from './gang-partner-trade';
 import { leaveHeroesSideRoom } from './phoenix-routes';
 import { observeHeroesTick } from './quest-credit';
 
 export { heroesPartner, heroesPartnerHasKey, heroesPartnerStatus, syncHeroesPartner } from './gang-partner-sync';
 
-// Adjacent pathable tiles outside the mansion and restaurant on m43_49.
-const outside = (give: boolean) => ({ x: give ? 2784 : 2785, z: 3185, level: 0 });
+// Black Arm needs one candlestick for each partner. Account for the
+// receiver's verified stock before restoring the chest pair from the bank.
+export async function withdrawHeroesCandles(ctx: QuestContext, current: PartnerRead, theirs = 0): Promise<boolean> {
+    const id = 1577;
+    try {
+        await openHeroesGangBank(ctx);
+        const s = await current();
+        const carried = amount(s, id);
+        const needed = 2 - carried - theirs;
+        if (needed <= 0) return false;
+        if (28 - s.inventory.length < needed) {
+            await resolveEelBank(ctx, [], needed);
+            await openHeroesGangBank(ctx);
+        }
+        const spare = ctx.sdk.getBankItems().find(i => i.id === id && i.count > 0);
+        if (!spare) return false;
+        const before = spare.count;
+        const take = Math.min(needed, before);
+        const start = await current();
+        if (28 - start.inventory.length < take || amount(start, id) !== carried)
+            throw new Error('Changed candlestick balance at the bank.');
+        await ctx.bot.withdrawItem(spare, take, { asNote: false });
+        const balance = () => ctx.sdk.getBankItems().find(i => i.id === id)?.count ?? 0;
+        let after = await current();
+        while ((amount(after, id) !== carried + take || balance() !== before - take) && after.tick < start.tick + 6) {
+            await observeHeroesTick(ctx, after.tick);
+            after = await current();
+        }
+        if (!ctx.sdk.isBankOpen() || amount(after, id) !== carried + take || balance() !== before - take)
+            throw new Error('Unconfirmed spare candlestick withdrawal.');
+        auditEvent('check', 'heroes-trade-spare', { itemId: id, before, after: balance(), take, state: auditState(after) });
+        return true;
+    } finally {
+        if (ctx.sdk.isBankOpen()) await ctx.bot.closeBank();
+    }
+}
 
 export async function continueHeroesPartner(ctx: QuestContext, step: Rendezvous) {
     const { id, journal, before, after, peer, next } = trades[step];
@@ -25,9 +59,14 @@ export async function continueHeroesPartner(ctx: QuestContext, step: Rendezvous)
     // A resumed controller has no evidence for an open confirmation.
     // Close it before establishing either baseline, even for a known name.
     if (start.trade?.isOpen) {
-        await ctx.sdk.sendDeclineTrade();
-        let s = await current();
-        while (s.trade?.isOpen || s.tick < start.tick + 3) {
+        let s = start, last = -Infinity;
+        while (s.trade?.isOpen || s.tick < last + 3) {
+            if (s.trade?.isOpen && s.tick >= last + 3) {
+                last = s.tick;
+                const declined = await ctx.sdk.sendDeclineTrade();
+                auditEvent('setback', 'heroes-trade-decline', { step, tick: s.tick, lifeId: s.player.lifeId,
+                    partner: link.partner, itemId: id, screen: s.trade.screen, resumed: true, success: declined.success });
+            }
             await observeHeroesTick(ctx, s.tick);
             s = await current();
         }
@@ -36,41 +75,14 @@ export async function continueHeroesPartner(ctx: QuestContext, step: Rendezvous)
     await current();
     if (give) await leaveHeroesMansion(ctx);
     else await leaveHeroesSideRoom(ctx);
-    const meet = outside(give), other = outside(!give);
+    const meet = tradeMeeting(give), other = tradeMeeting(!give);
     const reserved = [995, 1579, 1583, 1588, 2149].map(item => [item, amount(start, item)] as const);
     async function bank(spaceOnly = false, theirs = 0) {
+        if (!spaceOnly && id === 1577 && give) return withdrawHeroesCandles(ctx, current, theirs);
         try {
             await openHeroesGangBank(ctx);
-            const s = await current();
-            if (spaceOnly || id !== 1577 || !give)
-                return (await resolveEelBank(ctx, spaceOnly ? [] : [id], Number(spaceOnly))) === id;
-            const carried = amount(s, id);
-            const needed = 2 - carried - theirs;
-            if (needed <= 0) return false;
-            // Never give away the last candle. A previously deposited
-            // spare can restore the chest pair before the transfer.
-            if (28 - s.inventory.length < needed) {
-                await resolveEelBank(ctx, [], needed);
-                await openHeroesGangBank(ctx);
-            }
-            const spare = ctx.sdk.getBankItems().find(i => i.id === id && i.count > 0);
-            if (!spare) return false;
-            const before = spare.count;
-            const take = Math.min(needed, before);
-            const start = await current();
-            if (28 - start.inventory.length < take || amount(start, id) !== carried)
-                throw new Error('Changed candlestick balance at the bank.');
-            await ctx.bot.withdrawItem(spare, take, { asNote: false });
-            const balance = () => ctx.sdk.getBankItems().find(i => i.id === id)?.count ?? 0;
-            let after = await current();
-            while ((amount(after, id) !== carried + take || balance() !== before - take) && after.tick < start.tick + 6) {
-                await observeHeroesTick(ctx, after.tick);
-                after = await current();
-            }
-            if (!ctx.sdk.isBankOpen() || amount(after, id) !== carried + take || balance() !== before - take)
-                throw new Error('Unconfirmed spare candlestick withdrawal.');
-            auditEvent('check', 'heroes-trade-spare', { itemId: id, before, after: balance(), take, state: auditState(after) });
-            return true;
+            await current();
+            return (await resolveEelBank(ctx, spaceOnly ? [] : [id], Number(spaceOnly))) === id;
         } finally {
             if (ctx.sdk.isBankOpen()) await ctx.bot.closeBank();
         }
@@ -94,8 +106,8 @@ export async function continueHeroesPartner(ctx: QuestContext, step: Rendezvous)
     for (;;) {
         const s = await current();
         const mine = amount(s, id);
-        const p = await exchange(ctx, current, link, checked ? 'stock-checked' : step, otherSide =>
-            otherSide.signal === (checked ? 'stock-checked' : peer) && otherSide.level === 0 &&
+        const p = await exchange(ctx, current, link, checked ? `stock-checked-${step}` : step, otherSide =>
+            (otherSide.signal === peer || otherSide.signal === `stock-checked-${peer}`) && otherSide.level === 0 &&
                 otherSide.x === other.x && otherSide.z === other.z,
         state => {
             validate(state);
@@ -129,6 +141,11 @@ export async function continueHeroesPartner(ctx: QuestContext, step: Rendezvous)
             if (await bank(false, theirs)) source = 'bank';
             await approach();
             checked = true;
+            continue;
+        }
+        // A restarted partner may still owe its own bank check.
+        if (p.signal === peer) {
+            await observeHeroesTick(ctx, s.tick);
             continue;
         }
         if (!mine && !theirs) {

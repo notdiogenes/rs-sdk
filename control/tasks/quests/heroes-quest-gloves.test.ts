@@ -1,9 +1,9 @@
 import { expect, spyOn, test } from 'bun:test';
 import * as trace from '../../../sdk/audit-trace';
 import { executionContext } from '../../../sdk/execution-context';
-import { runHeroesIceRoute } from './heroes-quest';
+import { readResumedHeroesJournal, runHeroesIceRoute } from './heroes-quest';
 import { continueHeroesIceGloves } from './heroes-quest-gloves';
-import { traverseHeroesIceLair } from './heroes-quest/ice-lair';
+import { protectHeroesCavernResume, traverseHeroesIceLair } from './heroes-quest/ice-lair';
 import type { QuestContext } from './shared';
 
 const row = (id: number, slot: number) => ({ slot, id, count: 1, name: 'Item ' + id });
@@ -122,6 +122,73 @@ function fixture() {
     } as unknown as QuestContext;
     return { ctx, player, data, kill, listeners, actions, attacks, pickups, equipment, npc, drop, pack };
 }
+
+test('a 43 Prayer cavern resume stays protected through interrupted journal reads and the Queen approach', async () => {
+    const f = fixture();
+    f.data.active = false;
+    f.player.combat.inCombat = true;
+    let toggles = 0, reads = 0;
+    const activate = f.ctx.bot.activatePrayer;
+    f.ctx.bot.activatePrayer = async prayer => { toggles++; return activate(prayer); };
+    const wait = f.ctx.sdk.waitForCondition.bind(f.ctx.sdk);
+    f.ctx.sdk.waitForCondition = async (...args) => {
+        expect(f.data.active).toBe(true);
+        if (++reads <= 2) {
+            await f.ctx.sdk.waitForTicks(17);
+            f.data.prayer -= 3;
+            throw new Error('waitForCondition timed out');
+        }
+        return wait(...args);
+    };
+    await protectHeroesCavernResume(f.ctx, f.player.lifeId);
+    expect(await readResumedHeroesJournal(f.ctx)).toBe(page);
+    expect(await traverseHeroesIceLair(f.ctx)).toMatchObject({ protected: true, prayer: 37, meals: 8 });
+    expect(toggles).toBe(1);
+    expect(reads).toBe(3);
+    expect(f.listeners.size).toBe(0);
+    expect(f.actions).toHaveLength(0);
+    expect(f.attacks).toHaveLength(0);
+});
+
+test('the resume guard ignores calm players, other tunnels, unusable kits and inactive quests', async () => {
+    for (const fault of ['calm', 'other-tunnel', 'surface', 'plane', 'depleted', 'active', 'lost', 'full', 'held', 'journal', 'life']) {
+        const f = fixture();
+        f.player.combat.inCombat = fault !== 'calm';
+        f.data.active = fault === 'active';
+        if (fault === 'other-tunnel') Object.assign(f.player, { worldX: 2891, worldZ: 9941 });
+        if (fault === 'surface') Object.assign(f.player, { worldX: 2840, worldZ: 3517 });
+        if (fault === 'plane') f.player.level++;
+        if (fault === 'depleted') f.data.prayer = 0;
+        if (fault === 'lost') f.pack.shift();
+        if (fault === 'full') while (f.pack.length < 28) f.pack.push(1925);
+        if (fault === 'held') f.pack.push(1580);
+        if (fault === 'journal') f.data.journal = 'complete';
+        if (fault === 'life') f.player.lifeId++;
+        f.ctx.bot.activatePrayer = async () => { throw new Error('Unexpected toggle for ' + fault); };
+        await protectHeroesCavernResume(f.ctx, 1);
+        expect(f.actions).toHaveLength(0);
+        expect(f.listeners.size).toBe(0);
+    }
+});
+
+test('a cavern resume verifies actual protection and the same active quest after the toggle', async () => {
+    for (const fault of ['unchanged', 'life', 'journal', 'points']) {
+        const f = fixture();
+        f.player.worldZ--;
+        f.player.combat.inCombat = true;
+        f.data.active = false;
+        f.ctx.bot.activatePrayer = async () => {
+            f.data.active = fault !== 'unchanged';
+            if (fault === 'life') f.player.lifeId++;
+            if (fault === 'journal') f.data.journal = 'complete';
+            if (fault === 'points') f.data.qp++;
+            return ok;
+        };
+        await expect(protectHeroesCavernResume(f.ctx, 1)).rejects.toThrow();
+        expect(f.actions).toHaveLength(0);
+        expect(f.listeners.size).toBe(0);
+    }
+});
 
 test('a new life on the mainland without gloves repeats the Queen route and respects the ice-gloves stop', async () => {
     const f = fixture();
@@ -348,6 +415,71 @@ function returnWithCake() {
     f.data.prayer = 0;
     return f;
 }
+
+test('protect before eating under attack, but do not wait on a vanishing final point', async () => {
+    for (const prayer of [1, 2, 43]) {
+        const f = returnWithCake();
+        f.player.hp = 46;
+        f.data.prayer = prayer;
+        f.ctx.bot.eatFood = async () => {
+            expect(f.data.active).toBe(prayer > 1);
+            expect(f.actions).toHaveLength(0);
+            if (prayer === 1) f.data.prayer = 0;
+            f.pack[1] = 1893;
+            f.player.hp = 50;
+            return { ...ok, hpGained: 4 };
+        };
+        expect(await continueHeroesIceGloves(f.ctx)).toMatchObject({ next: 'entrana', meals: 8, count: 1 });
+        expect(f.actions).toEqual(reverse.slice(3));
+        expect(f.listeners.size).toBe(0);
+    }
+});
+
+test('damage observed during a return ladder scan requires healing and a fresh scan before climbing', async () => {
+    const f = returnWithCake();
+    f.player.hp = 54;
+    let scans = 0;
+    f.data.ladder = () => { if (++scans === 1) f.player.hp = 49; };
+    f.ctx.bot.eatFood = async () => {
+        expect(f.actions).toHaveLength(0);
+        f.pack[1] = 1893;
+        f.player.hp = 53;
+        return { ...ok, hpGained: 4 };
+    };
+    expect(await continueHeroesIceGloves(f.ctx)).toMatchObject({ next: 'entrana', meals: 8, count: 1 });
+    expect(scans).toBe(3);
+    expect(f.actions).toEqual(reverse.slice(3));
+    expect(f.listeners.size).toBe(0);
+});
+
+test('a partial cake keeps eight meals, so wait out residual combat west of the slide before suspending protection', async () => {
+    const f = fixture();
+    f.pack[1] = 1891;
+    f.player.hp = 46;
+    f.player.combat.inCombat = true;
+    f.data.prayer = 19;
+    let westTicks = 0, visits = 0;
+    f.ctx.bot.eatFood = async () => {
+        f.pack[1] = 1893;
+        f.player.hp = 50;
+        return { ...ok, hpGained: 4 };
+    };
+    f.data.advance = () => {
+        if (f.player.worldX === 2837 && f.player.combat.inCombat && ++westTicks === 9) f.player.combat.inCombat = false;
+    };
+    const restore = f.ctx.bot.interactLoc;
+    f.ctx.bot.interactLoc = async (...args) => {
+        expect(f.player.combat.inCombat).toBe(false);
+        expect(f.data.active).toBe(false);
+        visits++;
+        return restore(...args);
+    };
+    expect(await continueHeroesIceGloves(f.ctx)).toMatchObject({ next: 'entrana', prayer: 43, meals: 8 });
+    expect(westTicks).toBe(9);
+    expect(visits).toBe(1);
+    expect(f.attacks).toHaveLength(1);
+    expect(f.listeners.size).toBe(0);
+});
 
 test('a confirmed second cake bite under an incoming hit must recheck HP and eat again before leaving', async () => {
     const f = returnWithCake();
