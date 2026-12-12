@@ -14,9 +14,9 @@ Verify — Verify exact tool at 2634, then test crossing in pair.
 
 | Rank | Source | Requires | Force | I02 case | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | pack | Usable in inventory | No equipped pick | i1265-pack | Pending |
-| 2 | worn | Right hand, required Attack | Empty backpack | i1265-worn | Pending |
-| 3 | bank | Exact ID in bank | No usable pick on person | i1265-bank | Pending |
+| 1 | pack | Usable in inventory | No equipped pick | i1265-pack | [Probe pass · 61867884499457](evidence/ice-kit-ice-t3/001.json) |
+| 2 | worn | Right hand, required Attack | Empty backpack | i1265-worn | [Probe pass · 81063583524448](evidence/ice-kit-ice-t3/001.json) |
+| 3 | bank | Exact ID in bank | No usable pick on person | i1265-bank | [Probe pass · 229431870771517](evidence/ice-kit-ice-t3/001.json) |
 | 4 | reattach | 466 + 480 in inventory | No intact pick, detached head | i1265-reattach | Pending |
 | 5 | repair | Use 468 on Nurmof, 0 coins | Only broken tool | i1265-repair | Pending |
 | 6 | spawn-2963-3216 | 2963,3216 P0 | Earlier routes unavailable, contest then release | i1265-spawn-2963-3216 | Pending |
@@ -420,8 +420,8 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 | Rank | Source | Requires | Force | I02 case | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 379-held | Pending |
-| 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 379-bank | Pending |
+| 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 379-held | [Probe pass · 254942792610900](evidence/ice-kit-ice-t3/001.json) |
+| 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 379-bank | [Probe pass · 177550016140732](evidence/ice-kit-ice-t3/001.json) |
 | 3 | brimhaven-379 | On Karamja with coins and lobster in stock | Disable all meal sources through brimhaven-361. | food-brimhaven-379 | Pending |
 | 4 | cook-377 | Raw 377, a range and Cooking 40 | Disable all meal sources through cook-371. | food-cook-377 | Pending |
 | 5 | gerrant-377 | At Gerrant with one surplus raw fish and Cooking 40 | Disable all meal sources through gerrant-359. | food-gerrant-377 | Pending |
