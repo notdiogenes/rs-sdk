@@ -108,12 +108,14 @@
     "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
     "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
   },
-  "verified": 7,
-  "expectedBlocks": 3,
-  "failures": 1,
-  "gate": "running",
+  "verified": 9,
+  "expectedBlocks": 4,
+  "failures": 2,
+  "incomplete": 0,
+  "unchanged": true,
+  "interrupted": false,
+  "gate": "fail",
   "freshGatePasses": 0,
-  "incomplete": 4,
   "planSha256": "e058cab889e543d4c2ed61bb35f4ba5fc91a6afd324601a403311751b345b073",
   "fixtures": [
     {
@@ -2494,6 +2496,870 @@
       ],
       "checkpointHeader": "2004000a",
       "matchesSeedFile": false
+    },
+    {
+      "startedAt": "2026-12-12T03:11:28.176631+00:00",
+      "finishedAt": "2026-12-12T03:11:47.686671+00:00",
+      "outcome": "pass",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "b5712237982e941c246624cafd577820b32c5d575ea52511c0d6ffb49a225f00",
+      "checkpointSaveSha256": "38109c9866c06fc9008c0654d7df6da5e43564791ee07b4939a4fa064d47b244",
+      "case": {
+        "id": "gang-threshold",
+        "outcome": "pass",
+        "fixture": {
+          "slots": 0
+        },
+        "dimensions": {
+          "gang": [
+            "phoenix",
+            "black-arm"
+          ]
+        },
+        "scenarios": [
+          "Q01"
+        ],
+        "checks": [
+          "decision"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "values": {
+          "gang": "black-arm"
+        },
+        "seed": 52639778777019,
+        "steps": [
+          "preflight"
+        ]
+      },
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "decision": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "eligible",
+            "reason": null,
+            "actions": 0,
+            "entryTick": 13,
+            "decisionTick": 14
+          }
+        },
+        "faults": {
+          "Q01": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "eligible",
+            "reason": null,
+            "actions": 0,
+            "entryTick": 13,
+            "decisionTick": 14
+          }
+        },
+        "handoffs": [
+          {
+            "step": "preflight",
+            "tick": 14,
+            "evidence": {
+              "questPoints": 55,
+              "journal": "not-started",
+              "slots": 0,
+              "prerequisites": {
+                "7345": "complete",
+                "7367": "complete",
+                "7368": "complete",
+                "7383": "complete"
+              },
+              "tile": [
+                2904,
+                3510,
+                0
+              ],
+              "decision": "eligible",
+              "reason": null,
+              "actions": 0,
+              "entryTick": 13,
+              "decisionTick": 14
+            }
+          }
+        ]
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 55,
+          "journal": "not-started",
+          "slots": 0,
+          "prerequisites": {
+            "7345": "complete",
+            "7367": "complete",
+            "7368": "complete",
+            "7383": "complete"
+          },
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "stage": 0
+        }
+      },
+      "elapsedSeconds": 19.51,
+      "scriptExits": [
+        {
+          "script": "control/tasks/quests/heroes-quest.ts",
+          "log": "task.log",
+          "exit": 0
+        },
+        {
+          "script": "control/bench/script-project/logout.ts",
+          "log": "logout.log",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "journal": "not-started",
+          "points": 55,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        },
+        "final": {
+          "tick": 14,
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "journal": "not-started",
+          "points": 55,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        },
+        "reloaded": {
+          "tick": 3,
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "journal": "not-started",
+          "points": 55,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        }
+      },
+      "audit": [
+        {
+          "kind": "phase",
+          "name": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "kind": "task-event",
+          "name": "fleet-activity",
+          "tick": null
+        },
+        {
+          "kind": "check",
+          "name": "heroes-entry",
+          "tick": 13
+        },
+        {
+          "kind": "milestone",
+          "name": "heroes-preflight-result",
+          "tick": 14,
+          "step": "eligible",
+          "questPoints": 55,
+          "journal": "not-started"
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "tick": 14,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickComponent",
+          "tick": 19,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "tick": 19,
+          "outcome": "complete"
+        }
+      ],
+      "checkpointHeader": "2004000a",
+      "matchesSeedFile": false
+    },
+    {
+      "startedAt": "2026-12-12T03:11:47.702312+00:00",
+      "finishedAt": "2026-12-12T03:12:07.762043+00:00",
+      "outcome": "block",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "0394ccf1baa926594bc3e546de0b547003f877ca0d9223695d636ef69848e748",
+      "checkpointSaveSha256": "7ba49c12d35798c866cbad2a6b17da79500acefea309bea2f6b6413807ded5ce",
+      "case": {
+        "id": "missing-points",
+        "outcome": "block",
+        "fixture": {
+          "slots": 0
+        },
+        "dimensions": {
+          "gang": [
+            "black-arm"
+          ]
+        },
+        "scenarios": [
+          "Q01"
+        ],
+        "checks": [
+          "decision"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "reason": "points",
+        "values": {
+          "gang": "black-arm"
+        },
+        "seed": 100951096292329,
+        "steps": [
+          "preflight"
+        ]
+      },
+      "observation": {
+        "outcome": "block",
+        "checks": {
+          "decision": {
+            "questPoints": 54,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "blocked",
+            "reason": "points",
+            "actions": 0,
+            "entryTick": 17,
+            "decisionTick": 18
+          }
+        },
+        "faults": {
+          "Q01": {
+            "questPoints": 54,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "blocked",
+            "reason": "points",
+            "actions": 0,
+            "entryTick": 17,
+            "decisionTick": 18
+          }
+        },
+        "reason": "points"
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 54,
+          "journal": "not-started",
+          "slots": 0,
+          "prerequisites": {
+            "7345": "complete",
+            "7367": "complete",
+            "7368": "complete",
+            "7383": "complete"
+          },
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "stage": 0
+        }
+      },
+      "elapsedSeconds": 20.06,
+      "scriptExits": [
+        {
+          "script": "control/tasks/quests/heroes-quest.ts",
+          "log": "task.log",
+          "exit": 1
+        },
+        {
+          "script": "control/bench/script-project/logout.ts",
+          "log": "logout.log",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "journal": "not-started",
+          "points": 54,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        },
+        "final": {
+          "tick": 18,
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "journal": "not-started",
+          "points": 54,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        },
+        "reloaded": {
+          "tick": 3,
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "journal": "not-started",
+          "points": 54,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        }
+      },
+      "audit": [
+        {
+          "kind": "phase",
+          "name": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "kind": "task-event",
+          "name": "fleet-activity",
+          "tick": null
+        },
+        {
+          "kind": "check",
+          "name": "heroes-entry",
+          "tick": 17
+        },
+        {
+          "kind": "failure",
+          "name": "heroes-preflight-result",
+          "tick": 18,
+          "step": "blocked",
+          "reason": "points",
+          "questPoints": 54,
+          "journal": "not-started"
+        },
+        {
+          "kind": "failure",
+          "name": "script-finish",
+          "tick": 18,
+          "outcome": "failed"
+        },
+        {
+          "kind": "failure",
+          "name": "heroes-exit",
+          "tick": 18
+        },
+        {
+          "kind": "action",
+          "name": "clickComponent",
+          "tick": 22,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "tick": 22,
+          "outcome": "complete"
+        }
+      ],
+      "checkpointHeader": "2004000a",
+      "matchesSeedFile": false
+    },
+    {
+      "startedAt": "2026-12-12T03:12:07.773543+00:00",
+      "finishedAt": "2026-12-12T03:12:22.828880+00:00",
+      "outcome": "pass",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "bef4564c89e5be0d48371c164e9220eb7a777c123cebc9673287325c3a6a370d",
+      "checkpointSaveSha256": "3b3a6d4139bebeca41f02114034ed6d0de368e674bf1db08bc6c78c5414c0a4c",
+      "case": {
+        "id": "stale",
+        "outcome": "pass",
+        "fixture": {
+          "slots": 0
+        },
+        "dimensions": {
+          "gang": [
+            "phoenix",
+            "black-arm"
+          ]
+        },
+        "scenarios": [
+          "R02"
+        ],
+        "checks": [
+          "decision"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "values": {
+          "gang": "phoenix"
+        },
+        "seed": 86324133149300,
+        "steps": [
+          "preflight"
+        ]
+      },
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "decision": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "eligible",
+            "reason": null,
+            "actions": 0,
+            "entryTick": 8,
+            "decisionTick": 10
+          }
+        },
+        "faults": {
+          "R02": {
+            "kind": "setback",
+            "name": "heroes-stale-probe",
+            "tick": 9,
+            "ageMs": 3000
+          }
+        },
+        "handoffs": [
+          {
+            "step": "preflight",
+            "tick": 10,
+            "evidence": {
+              "questPoints": 55,
+              "journal": "not-started",
+              "slots": 0,
+              "prerequisites": {
+                "7345": "complete",
+                "7367": "complete",
+                "7368": "complete",
+                "7383": "complete"
+              },
+              "tile": [
+                2904,
+                3510,
+                0
+              ],
+              "decision": "eligible",
+              "reason": null,
+              "actions": 0,
+              "entryTick": 8,
+              "decisionTick": 10
+            }
+          }
+        ]
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 55,
+          "journal": "not-started",
+          "slots": 0,
+          "prerequisites": {
+            "7345": "complete",
+            "7367": "complete",
+            "7368": "complete",
+            "7383": "complete"
+          },
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "stage": 0
+        }
+      },
+      "elapsedSeconds": 15.06,
+      "scriptExits": [
+        {
+          "script": "control/tasks/quests/heroes-quest.ts",
+          "log": "task.log",
+          "exit": 0
+        },
+        {
+          "script": "control/bench/script-project/logout.ts",
+          "log": "logout.log",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "journal": "not-started",
+          "points": 55,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        },
+        "final": {
+          "tick": 10,
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "journal": "not-started",
+          "points": 55,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        },
+        "reloaded": {
+          "tick": 3,
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "journal": "not-started",
+          "points": 55,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        }
+      },
+      "audit": [
+        {
+          "kind": "phase",
+          "name": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "kind": "task-event",
+          "name": "fleet-activity",
+          "tick": null
+        },
+        {
+          "kind": "check",
+          "name": "heroes-entry",
+          "tick": 8
+        },
+        {
+          "kind": "setback",
+          "name": "heroes-stale-probe",
+          "tick": 9
+        },
+        {
+          "kind": "milestone",
+          "name": "heroes-preflight-result",
+          "tick": 10,
+          "step": "eligible",
+          "questPoints": 55,
+          "journal": "not-started"
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "tick": 10,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickComponent",
+          "tick": 13,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "tick": 13,
+          "outcome": "complete"
+        }
+      ],
+      "checkpointHeader": "2004000a",
+      "matchesSeedFile": false
+    },
+    {
+      "startedAt": "2026-12-12T03:12:22.857777+00:00",
+      "finishedAt": "2026-12-12T03:12:45.489209+00:00",
+      "outcome": "fail",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "38572e1d3dd17786bffd9f792ca3306df4ad7eb8ad366a5e4e4fc7f3e90acb38",
+      "case": {
+        "id": "missing-dragon",
+        "outcome": "block",
+        "fixture": {
+          "slots": 0
+        },
+        "dimensions": {
+          "gang": [
+            "black-arm"
+          ]
+        },
+        "scenarios": [
+          "Q01"
+        ],
+        "checks": [
+          "decision"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "reason": "dragon",
+        "values": {
+          "gang": "black-arm"
+        },
+        "seed": 263538120439463,
+        "steps": [
+          "preflight"
+        ]
+      },
+      "observation": {
+        "outcome": "block",
+        "checks": {
+          "decision": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "not-started"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "blocked",
+            "reason": "dragon",
+            "actions": 0,
+            "entryTick": 13,
+            "decisionTick": 14
+          }
+        },
+        "faults": {
+          "Q01": {
+            "questPoints": 55,
+            "journal": "not-started",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "not-started"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "decision": "blocked",
+            "reason": "dragon",
+            "actions": 0,
+            "entryTick": 13,
+            "decisionTick": 14
+          }
+        },
+        "reason": "dragon"
+      },
+      "error": "Expected a revision 289 v10 checkpoint",
+      "elapsedSeconds": 22.63,
+      "scriptExits": [
+        {
+          "script": "control/tasks/quests/heroes-quest.ts",
+          "log": "task.log",
+          "exit": 1
+        },
+        {
+          "script": "control/bench/script-project/logout.ts",
+          "log": "logout.log",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "journal": "not-started",
+          "points": 55,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        },
+        "final": {
+          "tick": 14,
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "journal": "not-started",
+          "points": 55,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        },
+        "reloaded": {
+          "tick": 3,
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "journal": "not-started",
+          "points": 55,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        }
+      },
+      "audit": [
+        {
+          "kind": "phase",
+          "name": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "kind": "task-event",
+          "name": "fleet-activity",
+          "tick": null
+        },
+        {
+          "kind": "check",
+          "name": "heroes-entry",
+          "tick": 13
+        },
+        {
+          "kind": "failure",
+          "name": "heroes-preflight-result",
+          "tick": 14,
+          "step": "blocked",
+          "reason": "dragon",
+          "questPoints": 55,
+          "journal": "not-started"
+        },
+        {
+          "kind": "failure",
+          "name": "script-finish",
+          "tick": 14,
+          "outcome": "failed"
+        },
+        {
+          "kind": "failure",
+          "name": "heroes-exit",
+          "tick": 14
+        },
+        {
+          "kind": "action",
+          "name": "clickComponent",
+          "tick": 18,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "tick": 18,
+          "outcome": "complete"
+        }
+      ],
+      "checkpointHeader": "20040006",
+      "checkpointSaveSha256": "38572e1d3dd17786bffd9f792ca3306df4ad7eb8ad366a5e4e4fc7f3e90acb38",
+      "matchesSeedFile": true
     }
   ]
 }

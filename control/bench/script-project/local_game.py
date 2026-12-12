@@ -11,6 +11,7 @@ import signal
 import socket
 import subprocess
 import time
+from zlib import crc32
 from urllib.request import ProxyHandler, build_opener
 
 from suite import require, write
@@ -22,6 +23,25 @@ TICK_MS = 400
 
 def digest(path):
     return sha256(path.read_bytes()).hexdigest()
+
+
+def checkpoint_bytes(path, previous):
+    """Read one complete login-worker write, never the seed or an earlier autosave."""
+    try:
+        with path.open("rb") as stream:
+            before = os.fstat(stream.fileno())
+            if (before.st_ino, before.st_mtime_ns) == (previous.st_ino, previous.st_mtime_ns):
+                return None
+            data = stream.read()
+            after = os.fstat(stream.fileno())
+    except FileNotFoundError:
+        return None
+    if before.st_mtime_ns != after.st_mtime_ns or len(data) != after.st_size:
+        return None
+    # PlayerLoading.verify checks the magic number and the trailing big-endian CRC.
+    if len(data) < 8 or data[:2] != b"\x20\x04" or crc32(data[:-4]) != int.from_bytes(data[-4:], "big"):
+        return None
+    return data
 
 
 def stop(process):
@@ -180,9 +200,12 @@ class LocalGame:
         return process
 
     def reload(self):
-        # A successful logout persists the save before the Lite client disconnects.
+        # LoginThread writes asynchronously relative to the client disconnect.
+        previous = self.save.stat()
         require(self.start_script(TOOLS / "logout.ts", (self.candidate,), log="logout.log").wait(timeout=30) == 0,
                 "Checkpoint logout failed; see logout.log")
         self.lite.wait(timeout=30)
-        shutil.copyfile(self.save, self.directory / "checkpoint.sav")
+        data = wait_for(lambda: checkpoint_bytes(self.save, previous), (), 30,
+                        "No new complete checkpoint after logout")
+        (self.directory / "checkpoint.sav").write_bytes(data)
         return self.attach("reload-lite.log")

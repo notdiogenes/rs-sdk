@@ -3,7 +3,7 @@
 <!-- campaign preflight-p9 -->
 ## Preflight · p9
 
-**In progress, zero fresh credit.** 7 passed, 3 expected refusals, 1 failure, 4 outstanding.
+**Gate reset to 0/10.** 9 passed, 4 expected refusals, 2 failures, 0 outstanding.
 
 [Receipts and checksums](../evidence/preflight-p9.json) · candidate `d564a86b0d651857997de030a8254b6f4d62d56a` · seed `260913981217417` · Bun 1.3.14 · 400 ms ticks.
 
@@ -24,6 +24,9 @@
 | missing-shield · phoenix | 279273050734709 | 18.27 | Withhold shield. Refused before action. Reload preserved 55 points and J0. |
 | missing-merlin · phoenix | 140815575356957 | 25.18 | Withhold merlin. Refused before action. Reload preserved 55 points and J0. |
 | gang-threshold · phoenix | 76484074442835 | 25.82 | Eligible at tick 14. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+| gang-threshold · black-arm | 52639778777019 | 19.51 | Eligible at tick 14. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+| missing-points · black-arm | 100951096292329 | 20.06 | Withhold points. Refused before action. Reload preserved 54 points and J0. |
+| missing-dragon · black-arm | 263538120439463 | 22.63 | The checkpoint was byte-identical to the original version 6 seed. Reload showed 55 points, but version 10 was never captured. No credit. |
 
 ### [R02](../test-reports/R02.md)
 
@@ -32,6 +35,7 @@
 | stale-full · phoenix | 232421587210623 | 19.04 | Waited for a fresh tick. Eligible at tick 10. No gameplay action. Reload preserved J0, 55 points and 28 occupied slots. |
 | stale · black-arm | 67389870089202 | 19.46 | Waited for a fresh tick. Eligible at tick 11. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
 | stale-full · black-arm | 269748453482966 | 23.62 | Waited for a fresh tick. Eligible at tick 21. No gameplay action. Reload preserved J0, 55 points and 28 occupied slots. |
+| stale · phoenix | 86324133149300 | 15.06 | Waited for a fresh tick. Eligible at tick 10. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
 
 ### [clean](../test-reports/clean.md)
 

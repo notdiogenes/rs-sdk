@@ -3,7 +3,7 @@
 <!-- campaign preflight-p9 -->
 ## [Preflight · p9](../stage-reports/preflight.md)
 
-**In progress, zero fresh credit.** 7 passed, 3 expected refusals, 1 failure, 4 outstanding.
+**Gate reset to 0/10.** 9 passed, 4 expected refusals, 2 failures, 0 outstanding.
 
 [Receipts and checksums](../evidence/preflight-p9.json) · candidate `d564a86b0d651857997de030a8254b6f4d62d56a` · seed `260913981217417` · Bun 1.3.14 · 400 ms ticks.
 <!-- end preflight-p9 -->
