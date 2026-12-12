@@ -1,4 +1,5 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
+import * as trace from '../../../sdk/audit-trace';
 import { executionContext } from '../../../sdk/execution-context';
 import { continueHeroesIceGloves } from './heroes-quest-gloves';
 import type { QuestContext } from './shared';
@@ -19,13 +20,13 @@ function fixture() {
         reachable: true, hp: 104, inCombat: false, optionsWithIndex: [{ opIndex: 2, text: 'Attack' }] };
     const drop = { id: 1580, x: 2866, z: 9956, distance: 2, reachable: true, count: 1 };
     const actions: number[][] = [], attacks: number[] = [], pickups: number[] = [];
-    const data = { tick: 1, prayer: 43, active: true, visible: true, spawned: false, seq: 0, message: '',
+    const data = { tick: 1, prayer: 43, active: true, visible: true, spawned: false, seq: 0, message: '', dialog: false,
         hit: false, ack: true, claimed: 0, scans: 0, age: 0, journal: 'in-progress', qp: 55, result: found,
         attacked: () => {}, advance: () => {}, scan: () => {}, take: () => pack.push(drop.id), ladder: () => {} };
     const state = () => ({ tick: data.tick, player: { ...player }, inGame: true,
         prayers: { prayerLevel: 43, prayerPoints: data.prayer, activePrayers: [...Array(14).fill(false), data.active] },
         inventory: pack.map(row), equipment: [...equipment], nearbyNpcs: data.visible ? [{ ...npc }] : [],
-        dialog: { isOpen: false }, modalInterface: -1, questPoints: data.qp, questJournal: { 7363: data.journal },
+        dialog: { isOpen: data.dialog }, modalInterface: -1, questPoints: data.qp, questJournal: { 7363: data.journal },
         skills: [{ name: 'Mining', level: 50, baseLevel: 50 }],
         openQuestJournal: { title: "Heroes' Quest", text: pack.includes(1580) || equipment.length ? data.result : page },
         gameMessages: data.message ? [{ type: 0, sender: '', text: data.message, tick: data.tick }] : [],
@@ -101,7 +102,7 @@ function fixture() {
             activatePrayer: async () => { data.active = true; return ok; },
             deactivatePrayer: async () => { data.active = false; return ok; },
             deactivateAllPrayers: async () => { data.active = false; return ok; },
-            closeInterface: async () => ok,
+            closeInterface: async () => { data.dialog = false; advance(); return ok; },
             travelTo: async ({ x, z }: { x: number; z: number }) => {
                 player.worldX = x;
                 player.worldZ = z;
@@ -149,6 +150,47 @@ test('hold through a disputed spawn and retry a no-effect attack only after a fr
     expect(f.pickups).toHaveLength(1);
 });
 
+for (const interrupted of [false, true]) {
+    test(`an inconclusive pickup followed by a late inventory gain is credited once (dialogue ${interrupted})`, async () => {
+        const f = fixture();
+        f.data.take = () => { f.data.ack = false; return 0; };
+        f.data.advance = () => {
+            if (!f.pickups.length || f.pack.includes(1580)) return;
+            if (interrupted && f.data.tick === f.pickups[0]! + 1) f.data.dialog = true;
+            else f.pack.push(1580);
+        };
+        const log = spyOn(trace, 'auditEvent');
+        try {
+            expect(await continueHeroesIceGloves(f.ctx)).toMatchObject({ next: 'entrana' });
+            expect(log.mock.calls.find(([, name]) => name === 'heroes-ice-queen-attack')?.[2])
+                .toMatchObject({ success: true, index: f.npc.index });
+            const gains = log.mock.calls.filter(([, name, data]) =>
+                name === 'heroes-ice-gloves-pickup' && (data as { after?: number }).after === 1);
+            expect(gains).toHaveLength(1);
+            expect(gains[0]![2]).toMatchObject({ success: false, delayed: true, scanTick: f.pickups[0],
+                index: f.npc.index, x: f.drop.x, z: f.drop.z, itemId: 1580, before: 0 });
+            expect(log.mock.calls.filter(([, name]) => name === 'heroes-ice-gloves-received')).toHaveLength(1);
+            expect(f.pickups).toHaveLength(1);
+            expect(f.actions).toEqual(reverse);
+            expect(f.listeners.size).toBe(0);
+        } finally {
+            log.mockRestore();
+        }
+    });
+}
+
+test('a delayed double gain cannot authorize a return', async () => {
+    const f = fixture();
+    f.data.take = () => 0;
+    f.data.advance = () => {
+        if (f.pickups.length && !f.pack.includes(1580)) f.pack.push(1580, 1580);
+    };
+    await expect(continueHeroesIceGloves(f.ctx)).rejects.toThrow('Unexpected ice glove balance after pickup.');
+    expect(f.pickups).toHaveLength(1);
+    expect(f.actions).toHaveLength(0);
+    expect(f.listeners.size).toBe(0);
+});
+
 test('missing pickup requires another Queen and a fresh drop before the return', async () => {
     const f = fixture();
     f.data.take = () => f.pickups.length === 2 ? f.pack.push(1580) : 0;
@@ -172,6 +214,30 @@ test('losing a pair at the first ladder retraces the mountain, rebuilds and veri
     expect(f.attacks).toHaveLength(2);
     expect(f.actions.slice(0, 6)).toEqual(reverse);
     expect(f.actions.slice(-6)).toEqual(reverse);
+});
+
+test('an engaged Queen through forty hitless ticks only gets a second attack after resupply', async () => {
+    const f = fixture();
+    f.data.prayer = 8;
+    f.data.attacked = () => {
+        if (f.attacks.length === 1)
+            Object.assign(f.player.combat, { inCombat: true, targetType: 'npc', targetIndex: f.npc.index });
+        else f.kill();
+    };
+    f.data.advance = () => {
+        if (!f.player.combat.inCombat || (f.data.tick - f.attacks[0]!) % 5) return;
+        if (--f.data.prayer === 0) {
+            f.data.active = false;
+            f.player.combat.inCombat = false;
+        }
+    };
+    expect(await continueHeroesIceGloves(f.ctx)).toMatchObject({ next: 'entrana', prayer: 43 });
+    expect(f.attacks).toHaveLength(2);
+    expect(f.attacks[1]).toBeGreaterThan(f.attacks[0]! + 40);
+    expect(f.pickups).toHaveLength(1);
+    expect(f.actions.slice(0, 6)).toEqual(reverse);
+    expect(f.actions.slice(-6)).toEqual(reverse);
+    expect(f.listeners.size).toBe(0);
 });
 
 test('depleted Prayer in combat forces retreat, altar and a second protected visit', async () => {

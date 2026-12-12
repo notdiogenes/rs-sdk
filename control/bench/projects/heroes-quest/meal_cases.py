@@ -420,6 +420,10 @@ def meal_cases(suite):
             case = deepcopy(definitions[src['case']])
             case['fixture'] = {**(case.get('fixture') or {}), **_plan(item, src)}
             d = case['fixture']
+            if d['group'] == 'coins':
+                # Bind Bob's bronze pickaxe exclusions to the targeted replay.
+                from pickaxe_cases import pickaxe_for_bob
+                d['pickaxeOptions'] = pickaxe_for_bob(suite)
             d.update(earlier=list(earlier), stimulus=src['fault'],
                      unproven=[d['unproven']] if d['unproven'] else [])
             earlier.append(src['id'])

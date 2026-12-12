@@ -86753,7 +86753,40 @@
               }
             ],
             "earlier": [],
-            "stimulus": "No banked reserve"
+            "stimulus": "No banked reserve",
+            "pickaxeOptions": {
+              "itemId": 1265,
+              "unavailable": [
+                "i1265-bank",
+                "i1265-reattach",
+                "i1265-repair",
+                "i1265-spawn-2963-3216",
+                "i1265-spawn-3081-3429",
+                "i1265-spawn-3009-3342",
+                "i1265-spawn-3229-3215",
+                "i1265-spawn-3229-3223",
+                "i1265-dwarf",
+                "i1265-arhein",
+                "i1265-drogo",
+                "i1265-aemad",
+                "i1265-kortan",
+                "i1265-khazard",
+                "i1265-bolkoy",
+                "i1265-chadwell",
+                "i1265-jiminua",
+                "i1265-obli",
+                "i1265-taxfree",
+                "i1265-nurmof",
+                "i1265-rock-crab",
+                "i1265-spawn-3288-9431",
+                "i1265-spawn-3288-9442",
+                "i1265-castle-wars",
+                "i1265-spawn-2795-4579",
+                "i1265-spawn-2811-4572",
+                "i1265-spawn-2801-4493",
+                "i1265-spawn-2801-4513"
+              ]
+            }
           },
           "scenarios": [
             "I02"
@@ -86844,7 +86877,40 @@
             "earlier": [
               "inventory"
             ],
-            "stimulus": "Empty pack"
+            "stimulus": "Empty pack",
+            "pickaxeOptions": {
+              "itemId": 1265,
+              "unavailable": [
+                "i1265-bank",
+                "i1265-reattach",
+                "i1265-repair",
+                "i1265-spawn-2963-3216",
+                "i1265-spawn-3081-3429",
+                "i1265-spawn-3009-3342",
+                "i1265-spawn-3229-3215",
+                "i1265-spawn-3229-3223",
+                "i1265-dwarf",
+                "i1265-arhein",
+                "i1265-drogo",
+                "i1265-aemad",
+                "i1265-kortan",
+                "i1265-khazard",
+                "i1265-bolkoy",
+                "i1265-chadwell",
+                "i1265-jiminua",
+                "i1265-obli",
+                "i1265-taxfree",
+                "i1265-nurmof",
+                "i1265-rock-crab",
+                "i1265-spawn-3288-9431",
+                "i1265-spawn-3288-9442",
+                "i1265-castle-wars",
+                "i1265-spawn-2795-4579",
+                "i1265-spawn-2811-4572",
+                "i1265-spawn-2801-4493",
+                "i1265-spawn-2801-4513"
+              ]
+            }
           },
           "scenarios": [
             "I02"
@@ -86933,7 +86999,40 @@
               "inventory",
               "bank"
             ],
-            "stimulus": "Earlier routes disabled, then release NPC"
+            "stimulus": "Earlier routes disabled, then release NPC",
+            "pickaxeOptions": {
+              "itemId": 1265,
+              "unavailable": [
+                "i1265-bank",
+                "i1265-reattach",
+                "i1265-repair",
+                "i1265-spawn-2963-3216",
+                "i1265-spawn-3081-3429",
+                "i1265-spawn-3009-3342",
+                "i1265-spawn-3229-3215",
+                "i1265-spawn-3229-3223",
+                "i1265-dwarf",
+                "i1265-arhein",
+                "i1265-drogo",
+                "i1265-aemad",
+                "i1265-kortan",
+                "i1265-khazard",
+                "i1265-bolkoy",
+                "i1265-chadwell",
+                "i1265-jiminua",
+                "i1265-obli",
+                "i1265-taxfree",
+                "i1265-nurmof",
+                "i1265-rock-crab",
+                "i1265-spawn-3288-9431",
+                "i1265-spawn-3288-9442",
+                "i1265-castle-wars",
+                "i1265-spawn-2795-4579",
+                "i1265-spawn-2811-4572",
+                "i1265-spawn-2801-4493",
+                "i1265-spawn-2801-4513"
+              ]
+            }
           },
           "scenarios": [
             "I02",
@@ -87025,7 +87124,40 @@
               "bank",
               "citizens"
             ],
-            "stimulus": "Earlier routes disabled, then release NPC"
+            "stimulus": "Earlier routes disabled, then release NPC",
+            "pickaxeOptions": {
+              "itemId": 1265,
+              "unavailable": [
+                "i1265-bank",
+                "i1265-reattach",
+                "i1265-repair",
+                "i1265-spawn-2963-3216",
+                "i1265-spawn-3081-3429",
+                "i1265-spawn-3009-3342",
+                "i1265-spawn-3229-3215",
+                "i1265-spawn-3229-3223",
+                "i1265-dwarf",
+                "i1265-arhein",
+                "i1265-drogo",
+                "i1265-aemad",
+                "i1265-kortan",
+                "i1265-khazard",
+                "i1265-bolkoy",
+                "i1265-chadwell",
+                "i1265-jiminua",
+                "i1265-obli",
+                "i1265-taxfree",
+                "i1265-nurmof",
+                "i1265-rock-crab",
+                "i1265-spawn-3288-9431",
+                "i1265-spawn-3288-9442",
+                "i1265-castle-wars",
+                "i1265-spawn-2795-4579",
+                "i1265-spawn-2811-4572",
+                "i1265-spawn-2801-4493",
+                "i1265-spawn-2801-4513"
+              ]
+            }
           },
           "scenarios": [
             "I02",
@@ -87119,7 +87251,40 @@
               "citizens",
               "farmer"
             ],
-            "stimulus": "Earlier routes disabled, then release NPC"
+            "stimulus": "Earlier routes disabled, then release NPC",
+            "pickaxeOptions": {
+              "itemId": 1265,
+              "unavailable": [
+                "i1265-bank",
+                "i1265-reattach",
+                "i1265-repair",
+                "i1265-spawn-2963-3216",
+                "i1265-spawn-3081-3429",
+                "i1265-spawn-3009-3342",
+                "i1265-spawn-3229-3215",
+                "i1265-spawn-3229-3223",
+                "i1265-dwarf",
+                "i1265-arhein",
+                "i1265-drogo",
+                "i1265-aemad",
+                "i1265-kortan",
+                "i1265-khazard",
+                "i1265-bolkoy",
+                "i1265-chadwell",
+                "i1265-jiminua",
+                "i1265-obli",
+                "i1265-taxfree",
+                "i1265-nurmof",
+                "i1265-rock-crab",
+                "i1265-spawn-3288-9431",
+                "i1265-spawn-3288-9442",
+                "i1265-castle-wars",
+                "i1265-spawn-2795-4579",
+                "i1265-spawn-2811-4572",
+                "i1265-spawn-2801-4493",
+                "i1265-spawn-2801-4513"
+              ]
+            }
           },
           "scenarios": [
             "I02",
@@ -87215,7 +87380,40 @@
               "farmer",
               "warrior"
             ],
-            "stimulus": "Earlier routes disabled, then release NPC"
+            "stimulus": "Earlier routes disabled, then release NPC",
+            "pickaxeOptions": {
+              "itemId": 1265,
+              "unavailable": [
+                "i1265-bank",
+                "i1265-reattach",
+                "i1265-repair",
+                "i1265-spawn-2963-3216",
+                "i1265-spawn-3081-3429",
+                "i1265-spawn-3009-3342",
+                "i1265-spawn-3229-3215",
+                "i1265-spawn-3229-3223",
+                "i1265-dwarf",
+                "i1265-arhein",
+                "i1265-drogo",
+                "i1265-aemad",
+                "i1265-kortan",
+                "i1265-khazard",
+                "i1265-bolkoy",
+                "i1265-chadwell",
+                "i1265-jiminua",
+                "i1265-obli",
+                "i1265-taxfree",
+                "i1265-nurmof",
+                "i1265-rock-crab",
+                "i1265-spawn-3288-9431",
+                "i1265-spawn-3288-9442",
+                "i1265-castle-wars",
+                "i1265-spawn-2795-4579",
+                "i1265-spawn-2811-4572",
+                "i1265-spawn-2801-4493",
+                "i1265-spawn-2801-4513"
+              ]
+            }
           },
           "scenarios": [
             "I02",
@@ -87313,7 +87511,40 @@
               "warrior",
               "rogue"
             ],
-            "stimulus": "Earlier routes disabled, then release NPC"
+            "stimulus": "Earlier routes disabled, then release NPC",
+            "pickaxeOptions": {
+              "itemId": 1265,
+              "unavailable": [
+                "i1265-bank",
+                "i1265-reattach",
+                "i1265-repair",
+                "i1265-spawn-2963-3216",
+                "i1265-spawn-3081-3429",
+                "i1265-spawn-3009-3342",
+                "i1265-spawn-3229-3215",
+                "i1265-spawn-3229-3223",
+                "i1265-dwarf",
+                "i1265-arhein",
+                "i1265-drogo",
+                "i1265-aemad",
+                "i1265-kortan",
+                "i1265-khazard",
+                "i1265-bolkoy",
+                "i1265-chadwell",
+                "i1265-jiminua",
+                "i1265-obli",
+                "i1265-taxfree",
+                "i1265-nurmof",
+                "i1265-rock-crab",
+                "i1265-spawn-3288-9431",
+                "i1265-spawn-3288-9442",
+                "i1265-castle-wars",
+                "i1265-spawn-2795-4579",
+                "i1265-spawn-2811-4572",
+                "i1265-spawn-2801-4493",
+                "i1265-spawn-2801-4513"
+              ]
+            }
           },
           "scenarios": [
             "I02",
@@ -87416,7 +87647,40 @@
               "rogue",
               "guard"
             ],
-            "stimulus": "Earlier routes disabled, then release NPC"
+            "stimulus": "Earlier routes disabled, then release NPC",
+            "pickaxeOptions": {
+              "itemId": 1265,
+              "unavailable": [
+                "i1265-bank",
+                "i1265-reattach",
+                "i1265-repair",
+                "i1265-spawn-2963-3216",
+                "i1265-spawn-3081-3429",
+                "i1265-spawn-3009-3342",
+                "i1265-spawn-3229-3215",
+                "i1265-spawn-3229-3223",
+                "i1265-dwarf",
+                "i1265-arhein",
+                "i1265-drogo",
+                "i1265-aemad",
+                "i1265-kortan",
+                "i1265-khazard",
+                "i1265-bolkoy",
+                "i1265-chadwell",
+                "i1265-jiminua",
+                "i1265-obli",
+                "i1265-taxfree",
+                "i1265-nurmof",
+                "i1265-rock-crab",
+                "i1265-spawn-3288-9431",
+                "i1265-spawn-3288-9442",
+                "i1265-castle-wars",
+                "i1265-spawn-2795-4579",
+                "i1265-spawn-2811-4572",
+                "i1265-spawn-2801-4493",
+                "i1265-spawn-2801-4513"
+              ]
+            }
           },
           "scenarios": [
             "I02",
@@ -87518,7 +87782,40 @@
               "guard",
               "fremennik"
             ],
-            "stimulus": "Earlier routes disabled, then release NPC"
+            "stimulus": "Earlier routes disabled, then release NPC",
+            "pickaxeOptions": {
+              "itemId": 1265,
+              "unavailable": [
+                "i1265-bank",
+                "i1265-reattach",
+                "i1265-repair",
+                "i1265-spawn-2963-3216",
+                "i1265-spawn-3081-3429",
+                "i1265-spawn-3009-3342",
+                "i1265-spawn-3229-3215",
+                "i1265-spawn-3229-3223",
+                "i1265-dwarf",
+                "i1265-arhein",
+                "i1265-drogo",
+                "i1265-aemad",
+                "i1265-kortan",
+                "i1265-khazard",
+                "i1265-bolkoy",
+                "i1265-chadwell",
+                "i1265-jiminua",
+                "i1265-obli",
+                "i1265-taxfree",
+                "i1265-nurmof",
+                "i1265-rock-crab",
+                "i1265-spawn-3288-9431",
+                "i1265-spawn-3288-9442",
+                "i1265-castle-wars",
+                "i1265-spawn-2795-4579",
+                "i1265-spawn-2811-4572",
+                "i1265-spawn-2801-4493",
+                "i1265-spawn-2801-4513"
+              ]
+            }
           },
           "scenarios": [
             "I02",
@@ -87623,7 +87920,40 @@
               "fremennik",
               "knight"
             ],
-            "stimulus": "Earlier routes disabled, then release NPC"
+            "stimulus": "Earlier routes disabled, then release NPC",
+            "pickaxeOptions": {
+              "itemId": 1265,
+              "unavailable": [
+                "i1265-bank",
+                "i1265-reattach",
+                "i1265-repair",
+                "i1265-spawn-2963-3216",
+                "i1265-spawn-3081-3429",
+                "i1265-spawn-3009-3342",
+                "i1265-spawn-3229-3215",
+                "i1265-spawn-3229-3223",
+                "i1265-dwarf",
+                "i1265-arhein",
+                "i1265-drogo",
+                "i1265-aemad",
+                "i1265-kortan",
+                "i1265-khazard",
+                "i1265-bolkoy",
+                "i1265-chadwell",
+                "i1265-jiminua",
+                "i1265-obli",
+                "i1265-taxfree",
+                "i1265-nurmof",
+                "i1265-rock-crab",
+                "i1265-spawn-3288-9431",
+                "i1265-spawn-3288-9442",
+                "i1265-castle-wars",
+                "i1265-spawn-2795-4579",
+                "i1265-spawn-2811-4572",
+                "i1265-spawn-2801-4493",
+                "i1265-spawn-2801-4513"
+              ]
+            }
           },
           "scenarios": [
             "I02",
@@ -87729,7 +88059,40 @@
               "knight",
               "watchman"
             ],
-            "stimulus": "Earlier routes disabled, then release NPC"
+            "stimulus": "Earlier routes disabled, then release NPC",
+            "pickaxeOptions": {
+              "itemId": 1265,
+              "unavailable": [
+                "i1265-bank",
+                "i1265-reattach",
+                "i1265-repair",
+                "i1265-spawn-2963-3216",
+                "i1265-spawn-3081-3429",
+                "i1265-spawn-3009-3342",
+                "i1265-spawn-3229-3215",
+                "i1265-spawn-3229-3223",
+                "i1265-dwarf",
+                "i1265-arhein",
+                "i1265-drogo",
+                "i1265-aemad",
+                "i1265-kortan",
+                "i1265-khazard",
+                "i1265-bolkoy",
+                "i1265-chadwell",
+                "i1265-jiminua",
+                "i1265-obli",
+                "i1265-taxfree",
+                "i1265-nurmof",
+                "i1265-rock-crab",
+                "i1265-spawn-3288-9431",
+                "i1265-spawn-3288-9442",
+                "i1265-castle-wars",
+                "i1265-spawn-2795-4579",
+                "i1265-spawn-2811-4572",
+                "i1265-spawn-2801-4493",
+                "i1265-spawn-2801-4513"
+              ]
+            }
           },
           "scenarios": [
             "I02",
@@ -87837,7 +88200,40 @@
               "watchman",
               "paladin"
             ],
-            "stimulus": "Earlier routes disabled, then release NPC"
+            "stimulus": "Earlier routes disabled, then release NPC",
+            "pickaxeOptions": {
+              "itemId": 1265,
+              "unavailable": [
+                "i1265-bank",
+                "i1265-reattach",
+                "i1265-repair",
+                "i1265-spawn-2963-3216",
+                "i1265-spawn-3081-3429",
+                "i1265-spawn-3009-3342",
+                "i1265-spawn-3229-3215",
+                "i1265-spawn-3229-3223",
+                "i1265-dwarf",
+                "i1265-arhein",
+                "i1265-drogo",
+                "i1265-aemad",
+                "i1265-kortan",
+                "i1265-khazard",
+                "i1265-bolkoy",
+                "i1265-chadwell",
+                "i1265-jiminua",
+                "i1265-obli",
+                "i1265-taxfree",
+                "i1265-nurmof",
+                "i1265-rock-crab",
+                "i1265-spawn-3288-9431",
+                "i1265-spawn-3288-9442",
+                "i1265-castle-wars",
+                "i1265-spawn-2795-4579",
+                "i1265-spawn-2811-4572",
+                "i1265-spawn-2801-4493",
+                "i1265-spawn-2801-4513"
+              ]
+            }
           },
           "scenarios": [
             "I02",
@@ -87947,7 +88343,40 @@
               "paladin",
               "gnome"
             ],
-            "stimulus": "Earlier routes disabled, then release NPC"
+            "stimulus": "Earlier routes disabled, then release NPC",
+            "pickaxeOptions": {
+              "itemId": 1265,
+              "unavailable": [
+                "i1265-bank",
+                "i1265-reattach",
+                "i1265-repair",
+                "i1265-spawn-2963-3216",
+                "i1265-spawn-3081-3429",
+                "i1265-spawn-3009-3342",
+                "i1265-spawn-3229-3215",
+                "i1265-spawn-3229-3223",
+                "i1265-dwarf",
+                "i1265-arhein",
+                "i1265-drogo",
+                "i1265-aemad",
+                "i1265-kortan",
+                "i1265-khazard",
+                "i1265-bolkoy",
+                "i1265-chadwell",
+                "i1265-jiminua",
+                "i1265-obli",
+                "i1265-taxfree",
+                "i1265-nurmof",
+                "i1265-rock-crab",
+                "i1265-spawn-3288-9431",
+                "i1265-spawn-3288-9442",
+                "i1265-castle-wars",
+                "i1265-spawn-2795-4579",
+                "i1265-spawn-2811-4572",
+                "i1265-spawn-2801-4493",
+                "i1265-spawn-2801-4513"
+              ]
+            }
           },
           "scenarios": [
             "I02",
@@ -88060,7 +88489,40 @@
               "gnome",
               "hero"
             ],
-            "stimulus": "No pocket target, empty bank"
+            "stimulus": "No pocket target, empty bank",
+            "pickaxeOptions": {
+              "itemId": 1265,
+              "unavailable": [
+                "i1265-bank",
+                "i1265-reattach",
+                "i1265-repair",
+                "i1265-spawn-2963-3216",
+                "i1265-spawn-3081-3429",
+                "i1265-spawn-3009-3342",
+                "i1265-spawn-3229-3215",
+                "i1265-spawn-3229-3223",
+                "i1265-dwarf",
+                "i1265-arhein",
+                "i1265-drogo",
+                "i1265-aemad",
+                "i1265-kortan",
+                "i1265-khazard",
+                "i1265-bolkoy",
+                "i1265-chadwell",
+                "i1265-jiminua",
+                "i1265-obli",
+                "i1265-taxfree",
+                "i1265-nurmof",
+                "i1265-rock-crab",
+                "i1265-spawn-3288-9431",
+                "i1265-spawn-3288-9442",
+                "i1265-castle-wars",
+                "i1265-spawn-2795-4579",
+                "i1265-spawn-2811-4572",
+                "i1265-spawn-2801-4493",
+                "i1265-spawn-2801-4513"
+              ]
+            }
           },
           "scenarios": [
             "I02"
@@ -88174,7 +88636,40 @@
               "hero",
               "ground-local"
             ],
-            "stimulus": "No closer pile or earlier source"
+            "stimulus": "No closer pile or earlier source",
+            "pickaxeOptions": {
+              "itemId": 1265,
+              "unavailable": [
+                "i1265-bank",
+                "i1265-reattach",
+                "i1265-repair",
+                "i1265-spawn-2963-3216",
+                "i1265-spawn-3081-3429",
+                "i1265-spawn-3009-3342",
+                "i1265-spawn-3229-3215",
+                "i1265-spawn-3229-3223",
+                "i1265-dwarf",
+                "i1265-arhein",
+                "i1265-drogo",
+                "i1265-aemad",
+                "i1265-kortan",
+                "i1265-khazard",
+                "i1265-bolkoy",
+                "i1265-chadwell",
+                "i1265-jiminua",
+                "i1265-obli",
+                "i1265-taxfree",
+                "i1265-nurmof",
+                "i1265-rock-crab",
+                "i1265-spawn-3288-9431",
+                "i1265-spawn-3288-9442",
+                "i1265-castle-wars",
+                "i1265-spawn-2795-4579",
+                "i1265-spawn-2811-4572",
+                "i1265-spawn-2801-4493",
+                "i1265-spawn-2801-4513"
+              ]
+            }
           },
           "scenarios": [
             "I02"
@@ -88289,7 +88784,40 @@
               "ground-local",
               "ground-varrock-west"
             ],
-            "stimulus": "No closer pile or earlier source"
+            "stimulus": "No closer pile or earlier source",
+            "pickaxeOptions": {
+              "itemId": 1265,
+              "unavailable": [
+                "i1265-bank",
+                "i1265-reattach",
+                "i1265-repair",
+                "i1265-spawn-2963-3216",
+                "i1265-spawn-3081-3429",
+                "i1265-spawn-3009-3342",
+                "i1265-spawn-3229-3215",
+                "i1265-spawn-3229-3223",
+                "i1265-dwarf",
+                "i1265-arhein",
+                "i1265-drogo",
+                "i1265-aemad",
+                "i1265-kortan",
+                "i1265-khazard",
+                "i1265-bolkoy",
+                "i1265-chadwell",
+                "i1265-jiminua",
+                "i1265-obli",
+                "i1265-taxfree",
+                "i1265-nurmof",
+                "i1265-rock-crab",
+                "i1265-spawn-3288-9431",
+                "i1265-spawn-3288-9442",
+                "i1265-castle-wars",
+                "i1265-spawn-2795-4579",
+                "i1265-spawn-2811-4572",
+                "i1265-spawn-2801-4493",
+                "i1265-spawn-2801-4513"
+              ]
+            }
           },
           "scenarios": [
             "I02"

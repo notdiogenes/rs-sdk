@@ -126,8 +126,7 @@ def exercise(game, case, initial):
         env['RS_HEROES_MEAL_OPTIONS'] = json.dumps(meal_options(case))
         preloads.append(HERE / 'meal-probe.ts')
         if group == 'coins':
-            from pickaxe_cases import pickaxe_for_bob
-            env['RS_HEROES_PICKAXE_OPTIONS'] = json.dumps(pickaxe_for_bob(json.loads((HERE/'suite.json').read_text())))
+            env['RS_HEROES_PICKAXE_OPTIONS'] = json.dumps(f['pickaxeOptions'])
             preloads.append(HERE / 'pickaxe-probe.ts')
     planned = {}
     faults = {}

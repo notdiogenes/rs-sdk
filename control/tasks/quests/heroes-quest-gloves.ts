@@ -141,6 +141,19 @@ async function encounter(ctx: QuestContext, current: Verify, source: Source) {
         auditEvent('setback', 'heroes-ice-gloves-ambiguous', { ...details, ...frame(await current()) });
         return;
     }
+    // An inconclusive pickup result can precede the server's inventory update.
+    // Keep the attempt local to this credited Queen and this life.
+    let pending: { tick: number; success: boolean } | undefined;
+    function received(s: State, delayed: boolean) {
+        if (!pending) return false;
+        const gained = countItems(s.inventory, gloves);
+        auditEvent('check', 'heroes-ice-gloves-pickup', { ...details, after: gained, success: pending.success,
+            scanTick: pending.tick, delayed, ...frame(s) });
+        if (!held(s)) return false;
+        if (gained !== 1 || held(s) !== 1) throw new Error('Unexpected ice glove balance after pickup.');
+        auditEvent('milestone', 'heroes-ice-gloves-received', { ...details, after: gained, ...frame(s) });
+        return true;
+    }
     // Re-scan until we confirm a gain or the pile is gone. A replacement
     // Queen is a new encounter, even when it reuses the same world index.
     for (;;) {
@@ -151,7 +164,17 @@ async function encounter(ctx: QuestContext, current: Verify, source: Source) {
             continue;
         }
         const s = await current();
-        if (held(s) || busy(s)) return;
+        if (held(s)) {
+            received(s, true);
+            return;
+        }
+        if (busy(s) || sdk.isBankOpen()) {
+            if (!pending) return;
+            // Preserve the pickup evidence while closing a transient interface.
+            await bot.closeInterface();
+            if (busy(await current()) || sdk.isBankOpen()) await observe(ctx, s.tick);
+            continue;
+        }
         checkCavern(s);
         if (!drop) {
             if (available(s)) {
@@ -163,14 +186,9 @@ async function encounter(ctx: QuestContext, current: Verify, source: Source) {
         }
         auditEvent('check', 'heroes-ice-gloves-drop', { ...details, ...frame(s) });
         const sent = await bot.pickupItem(drop);
+        pending = { tick: s.tick, success: sent.success };
         const after = await current();
-        const gained = countItems(after.inventory, gloves);
-        auditEvent('check', 'heroes-ice-gloves-pickup', { ...details, after: gained, success: sent.success, ...frame(after) });
-        if (gained === 1 && held(after) === 1) {
-            auditEvent('milestone', 'heroes-ice-gloves-received', { ...details, after: gained, ...frame(after) });
-            return;
-        }
-        if (held(after)) throw new Error('Unexpected ice glove balance after pickup.');
+        if (received(after, false)) return;
         await observe(ctx, after.tick);
     }
 }
@@ -219,7 +237,10 @@ export async function continueHeroesIceGloves(ctx: QuestContext) {
             } catch (error) {
                 throwIfExecutionAborted();
                 if (!(error instanceof Resupply)) throw error;
-                auditEvent('setback', 'heroes-ice-gloves-resupply', { reason: error.message, ...frame(await current()) });
+                const retreat = await current();
+                const target = retreat.nearbyNpcs.find(n => n.id === queen);
+                auditEvent('setback', 'heroes-ice-gloves-resupply', { reason: error.message, ...stock(retreat),
+                    queenHp: target?.hp, queenIndex: target?.index, ...frame(retreat) });
             }
         }
         if (heroesRockslideSide(await current()) !== 'west') {

@@ -1,0 +1,126 @@
+{
+  "accept": {
+    "status": "unchanged",
+    "changed": []
+  },
+  "accept--ice-kit": {
+    "status": "recheck",
+    "changed": [
+      "bench/ice_bench.py",
+      "bench/meal_cases.py",
+      "case/ice-kit/i995-bank",
+      "case/ice-kit/i995-citizens",
+      "case/ice-kit/i995-farmer",
+      "case/ice-kit/i995-fremennik",
+      "case/ice-kit/i995-gnome",
+      "case/ice-kit/i995-ground-local",
+      "case/ice-kit/i995-ground-varrock-east",
+      "case/ice-kit/i995-ground-varrock-west",
+      "case/ice-kit/i995-guard",
+      "case/ice-kit/i995-hero",
+      "case/ice-kit/i995-inventory",
+      "case/ice-kit/i995-knight",
+      "case/ice-kit/i995-paladin",
+      "case/ice-kit/i995-rogue",
+      "case/ice-kit/i995-warrior",
+      "case/ice-kit/i995-watchman",
+      "parent/ice-kit"
+    ]
+  },
+  "ice-gloves": {
+    "status": "recheck",
+    "changed": [
+      "bench/ice_bench.py",
+      "bench/ice_gloves.py",
+      "control/tasks/quests/heroes-quest-gloves.ts#continueHeroesIceGloves",
+      "control/tasks/quests/heroes-quest-gloves.ts#encounter"
+    ]
+  },
+  "ice-kit": {
+    "status": "recheck",
+    "changed": [
+      "bench/ice_bench.py",
+      "bench/meal_cases.py",
+      "case/ice-kit/i995-bank",
+      "case/ice-kit/i995-citizens",
+      "case/ice-kit/i995-farmer",
+      "case/ice-kit/i995-fremennik",
+      "case/ice-kit/i995-gnome",
+      "case/ice-kit/i995-ground-local",
+      "case/ice-kit/i995-ground-varrock-east",
+      "case/ice-kit/i995-ground-varrock-west",
+      "case/ice-kit/i995-guard",
+      "case/ice-kit/i995-hero",
+      "case/ice-kit/i995-inventory",
+      "case/ice-kit/i995-knight",
+      "case/ice-kit/i995-paladin",
+      "case/ice-kit/i995-rogue",
+      "case/ice-kit/i995-warrior",
+      "case/ice-kit/i995-watchman"
+    ]
+  },
+  "ice-kit--rockslide": {
+    "status": "recheck",
+    "changed": [
+      "bench/ice_bench.py",
+      "bench/meal_cases.py",
+      "case/ice-kit/i995-bank",
+      "case/ice-kit/i995-citizens",
+      "case/ice-kit/i995-farmer",
+      "case/ice-kit/i995-fremennik",
+      "case/ice-kit/i995-gnome",
+      "case/ice-kit/i995-ground-local",
+      "case/ice-kit/i995-ground-varrock-east",
+      "case/ice-kit/i995-ground-varrock-west",
+      "case/ice-kit/i995-guard",
+      "case/ice-kit/i995-hero",
+      "case/ice-kit/i995-inventory",
+      "case/ice-kit/i995-knight",
+      "case/ice-kit/i995-paladin",
+      "case/ice-kit/i995-rogue",
+      "case/ice-kit/i995-warrior",
+      "case/ice-kit/i995-watchman",
+      "parent/ice-kit",
+      "parent/rockslide"
+    ]
+  },
+  "ice-lair": {
+    "status": "recheck",
+    "changed": [
+      "bench/ice_bench.py"
+    ]
+  },
+  "ice-lair--ice-gloves": {
+    "status": "recheck",
+    "changed": [
+      "bench/ice_bench.py",
+      "bench/ice_gloves.py",
+      "control/tasks/quests/heroes-quest-gloves.ts#continueHeroesIceGloves",
+      "control/tasks/quests/heroes-quest-gloves.ts#encounter",
+      "parent/ice-gloves",
+      "parent/ice-lair"
+    ]
+  },
+  "preflight": {
+    "status": "unchanged",
+    "changed": []
+  },
+  "preflight--accept": {
+    "status": "unchanged",
+    "changed": []
+  },
+  "rockslide": {
+    "status": "recheck",
+    "changed": [
+      "bench/ice_bench.py"
+    ]
+  },
+  "rockslide--ice-lair": {
+    "status": "recheck",
+    "changed": [
+      "bench/ice_bench.py",
+      "parent/ice-lair",
+      "parent/rockslide"
+    ]
+  }
+}

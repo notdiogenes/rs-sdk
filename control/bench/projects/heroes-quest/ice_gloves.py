@@ -120,8 +120,10 @@ def verify_kills(events, trace, mode, life):
         assert not pack(attack['state'])[1580] and not pack(defeat['state'])[1580]
         assert len(attack['state']['inventory']) < 28 and attack['state']['player']['hp'] > 0
         span = events[events.index(defeat)+1:events.index(gain)]
-        dispatch = [e for e in named(span, 'pickupItem') if e['kind'] == 'action' and e['outcome'] == 'dispatched'
-                    and e['parameters'] == dict(itemId=1580, x=x, z=z)][-1]
+        dispatched = [e for e in named(span, 'pickupItem') if e['kind'] == 'action' and e['outcome'] == 'dispatched'
+                      and e['parameters'] == dict(itemId=1580, x=x, z=z)]
+        assert dispatched, 'Missing dispatched pickup for the credited Queen drop'
+        dispatch = dispatched[-1]
         seen = named(span, 'heroes-ice-gloves-drop')[-1]
         picked = named(span, 'heroes-ice-gloves-pickup')[-1]
         assert span.index(seen) < span.index(dispatch) < span.index(picked)

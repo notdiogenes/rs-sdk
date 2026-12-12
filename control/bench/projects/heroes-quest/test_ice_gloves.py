@@ -75,7 +75,7 @@ class GloveTests(unittest.TestCase):
                 self.assertEqual(env['COMBAT_AUDIT_MESSAGES'], '1')
                 self.assertEqual(env['HEROES_DEATH_COUNT'], str(f['deaths']))
 
-    def example(self, pair=False):
+    def example(self, pair=False, *, delayed=False):
         g = self.g
         case = next(r for r in self.rows[manifest.COHORTS[int(pair)]] if r['id'] == 'clean')
         cfg = self.adapter.seed_config(case)
@@ -132,7 +132,11 @@ class GloveTests(unittest.TestCase):
         loot = dict(**target, itemId=1580, before=0, source='queen')
         add('heroes-ice-gloves-drop', 141, **loot)
         packet('pickupItem', 142, g.lair.CAVERN, dict(itemId=1580, x=2866, z=9956))
-        add('heroes-ice-gloves-pickup', 145, after=1, success=True, **loot)
+        if delayed:
+            add('heroes-ice-gloves-pickup', 143, after=0, success=False, delayed=False, **loot)
+            add('heroes-ice-gloves-pickup', 145, after=1, success=False, delayed=True, **loot)
+        else:
+            add('heroes-ice-gloves-pickup', 145, after=1, success=True, **loot)
         add('heroes-ice-gloves-received', 145, after=1, **loot)
         for i, step in enumerate(reversed(g.lair.BACK)):
             ladder(step, 150+i*15, True)
@@ -158,6 +162,21 @@ class GloveTests(unittest.TestCase):
             self.assertEqual([leg['landing'] for leg in route['legs']],
                              [[2860,3519,0], [2858,9917,0], [2828,3510,0], [2825,9907,0], [2849,3513,0]])
             self.assertEqual(route['west'], 244)
+
+    def test_delayed_gain_requires_a_dispatched_pickup(self):
+        for pair in (False, True):
+            with self.subTest(pair=pair):
+                args = self.example(pair, delayed=True)
+                result = self.g.verify(*args)
+                verify_outcome(result, args[0])
+                encounter = result['handoffs'][-1]['evidence']['encounter']
+                kill, = encounter['kills']
+                self.assertEqual((kill['pickup'], kill['tick'], kill['after']), (142, 145, 1))
+
+                # Preserve the inventory gain and native trace. Only the packet outcome changes.
+                self.g.single(args[3], 'pickupItem')['outcome'] = 'failed'
+                with self.assertRaisesRegex(AssertionError, 'Missing dispatched pickup'):
+                    self.g.verify(*args)
 
     def test_missing_credit_or_no_effect_cannot_pass(self):
         for change in (

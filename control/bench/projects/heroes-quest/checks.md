@@ -1,5 +1,21 @@
 # Heroes’ Quest kickoff checks
 
+## Ice supply and glove regressions
+
+[Comparison against 387b72a](ice-scope-impact.json) retained both opening stages and their pair. All three receipt indexes verified together after the changes. Four ice stages and four pairs require new checks. [Coin fixtures](test_ice_manifest.py) record the bronze pickaxe exclusions at generation time. The controller launch uses those exact options. All 481 case IDs and seeds stayed in order. Only the 16 funding cases changed.
+
+[Glove recovery](../../../tasks/quests/heroes-quest-gloves.ts) keeps a pending pickup local to one encounter. [Controller tests](../../../tasks/quests/heroes-quest-gloves.test.ts) exercise delayed inventory with and without a dialogue, reject two gloves and check reserve diagnostics. [Bench tests](test_ice_gloves.py) require the dispatch on both the individual and paired paths even after a delayed gain. The five Bun files passed 77 tests with 417 assertions, the project passed 75 Python tests and the glove controller, tests and guard preload passed strict type checking.
+
+### Interrupted Rellekka stall
+
+The [first diagnostic](evidence/diagnostics/ice-kit-interruption-01.json) failed. Its local staging copy on top of `77a34e3` required exactly two attempts. The controller made three attempts with two retreats and gained one lobster. The original probe stopped recording guard checks too early. This run has no reload credit.
+
+The [updated probe](viking_guard.py) uses a separate case and a temporary copy of the adapter. The [local engine preload](viking-guard.ts) places a short-lived guard at the first native check and records each subsequent hunt and challenge. The verifier checks the player’s outbound walk, ten-tick wait and return for each retry, followed by the normal meal and saved-kit checks. This diagnostic uses controlled reward rolls and grants no fresh or regular replay credit.
+
+```bash
+python3 -B control/bench/projects/heroes-quest/viking_guard.py ../heroes-guard --engine .
+```
+
 ## Scoped validation
 
 [PA9](stage-reports/preflight--accept.md) used [P14](evidence/preflight-p14.json) and [A9](evidence/accept-a9.json) as qualified inputs on [c211d1f](https://github.com/notdiogenes/rs-sdk/commit/c211d1f0979ad9785db799b2525c1710f37c790e). All [13 accounts](evidence/preflight--accept-pa9.json) passed the transition from J0 through eligibility to J1 in one invocation. The paired result and its two parent checksums verified together. Seed `48894799489845` includes two deaths in one run, both gang paths and a full inventory.
