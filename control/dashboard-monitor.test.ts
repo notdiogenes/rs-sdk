@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { createDashboardMonitor, downsampleMonitorHistory, parseMonitorHost, parseProcStat, type MonitorProcess, type MonitorSnapshot } from './dashboard-monitor';
+import { createDashboardMonitor, downsampleMonitorHistory, summarizeMonitorHistory, parseMonitorHost, parseProcStat, type MonitorProcess, type MonitorSnapshot } from './dashboard-monitor';
 
 test('parses CPU ticks, RSS, and process birth despite spaces and parentheses in comm', () => {
     const fields = Array.from({ length: 24 }, () => '0');
@@ -140,3 +140,20 @@ test.skipIf(process.platform !== 'linux')('samples a shared native child once ac
         await child.exited;
     }
 }, 10000);
+
+test('raw monitor distributions exclude incomplete totals and separate reused PIDs', () => {
+    const common = { kind: 'task' as const, bot: null, startedAt: 'one' };
+    const history = Array.from({ length: 1001 }, (_, i) => ({
+        at: i,
+        processes: [
+            { ...common, pid: 1, cpuPercent: i === 0 ? null : i, rssBytes: 100, startedAt: i < 500 ? 'one' : 'two' },
+            { ...common, pid: 2, cpuPercent: 10, rssBytes: i === 1 ? null : 10 },
+        ],
+    }));
+    const summary = summarizeMonitorHistory(history);
+    expect(downsampleMonitorHistory(history).length).toBeLessThan(summary.samples);
+    expect(summary.fleet.cpuPercent).toEqual({ count: 1000, mean: 510.5, p50: 510, p95: 960, max: 1010 });
+    expect(summary.fleet.rssBytes).toEqual({ count: 1000, mean: 110, p50: 110, p95: 110, max: 110 });
+    expect(summary.processes.map(row => row.cpuPercent?.count)).toEqual([499, 1001, 501]);
+    expect(summarizeMonitorHistory([]).fleet.cpuPercent).toBeNull();
+});

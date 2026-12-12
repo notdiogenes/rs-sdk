@@ -25,7 +25,7 @@ export function compatibilitySearch(entry: string, idleMs = 30_000) {
         });
         return current;
     }
-    return (body: string, text?: string) => {
+    const search = (body: string, text?: string) => {
         clearTimeout(idle);
         const current = worker ??= start();
         const id = ++serial;
@@ -39,6 +39,7 @@ export function compatibilitySearch(entry: string, idleMs = 30_000) {
             try { current.postMessage({ id, body, text }); } catch { stop(current); }
         });
     };
+    return Object.assign(search, { active: () => worker !== undefined });
 }
 
 export type NativePlanner = { socket: string; pid: number };
@@ -71,6 +72,7 @@ export function nativeRoutes(entry: string, native: () => NativePlanner | undefi
         return publishing;
     }
     return {
+        compatibilityActive: compatibility.active,
         async install(text: string) {
             const target = native();
             if (!target) return;

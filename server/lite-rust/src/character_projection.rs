@@ -415,9 +415,16 @@ impl Character {
         let (name, combat) = appearance_identity(&scene.local_entity.appearance)
             .unwrap_or_else(|| ("Unknown".into(), 0));
         let player = self.project_player(scene, catalog, &name, combat, tick);
-        let mut out = json!({"player":player,"inventory":self.project_inventory(3214,catalog),
-            "equipment":self.project_inventory(1688,catalog),"bank":self.project_bank(catalog),
+        let mut out = json!({"player":player,"bank":self.project_bank(catalog),
             "gameMessages":self.project_chat(&name,tick,revision,publish),"combatEvents":self.telemetry.events});
+        if !incremental || self.inventory_changed {
+            out["inventory"] = Value::Array(self.project_inventory(3214, catalog));
+            self.inventory_changed = false;
+        }
+        if !incremental || self.equipment_changed {
+            out["equipment"] = Value::Array(self.project_inventory(1688, catalog));
+            self.equipment_changed = false;
+        }
         if !incremental || self.skills_changed {
             out["skills"] = Value::Array(SKILLS.iter().zip(self.stats).map(|(name,s)| {
                 json!({"name":name,"level":s.effective,"baseLevel":s.base,"experience":s.xp})

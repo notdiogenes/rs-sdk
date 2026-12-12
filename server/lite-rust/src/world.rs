@@ -345,6 +345,7 @@ impl Scene {
                 self.zone_z = b.u8()? as i32;
                 let (zx, zz) = (self.base_x + self.zone_x, self.base_z + self.zone_z);
                 if op == 144 {
+                    self.nearby_cache.ground_changed();
                     self.ground.retain(|&(l, x, z), _| {
                         l != self.level || !(zx..zx + 8).contains(&x) || !(zz..zz + 8).contains(&z)
                     });
@@ -377,6 +378,9 @@ impl Scene {
         let pos = b.u8()?;
         let x = self.zone_x + ((pos >> 4) & 7) as i32;
         let z = self.zone_z + (pos & 7) as i32;
+        if matches!(op, 60 | 176 | 117 | 71) {
+            self.nearby_cache.ground_changed();
+        }
         let k = (self.level, self.base_x + x, self.base_z + z);
         let in_area = inside(x, z);
         match op {
@@ -389,8 +393,13 @@ impl Scene {
                     0
                 };
                 if in_area {
-                    self.overlay.insert((layer(sh), k.0, k.1, k.2), value);
-                    self.dirty = true;
+                    let key = (layer(sh), k.0, k.1, k.2);
+                    // Replayed updates with the same location do not change collision.
+                    let old = self
+                        .overlay
+                        .insert(key, value)
+                        .unwrap_or_else(|| self.shared.at(key.0, k.0, k.1, k.2));
+                    self.dirty |= old != value;
                 }
             }
             60 | 176 => {
@@ -528,7 +537,9 @@ impl Scene {
             let appearance = if npc {
                 Vec::new()
             } else {
-                self.player_appearances.remove(&(slot as u16)).unwrap_or_default()
+                self.player_appearances
+                    .remove(&(slot as u16))
+                    .unwrap_or_default()
             };
             ents.insert(
                 slot as u16,
@@ -894,7 +905,16 @@ mod tests {
         };
         let enter = |name: Option<u64>| {
             // No local change or previously visible players. The new player is on our tile.
-            let mut packet = encode(&[(1, 0), (8, 0), (11, SLOT), (5, 0), (5, 0), (1, 0), (1, 1), (11, 2047)]);
+            let mut packet = encode(&[
+                (1, 0),
+                (8, 0),
+                (11, SLOT),
+                (5, 0),
+                (5, 0),
+                (1, 0),
+                (1, 1),
+                (11, 2047),
+            ]);
             packet.push(if name.is_some() { 0x21 } else { 0x20 });
             if let Some(name) = name {
                 packet.push(44);
@@ -907,7 +927,10 @@ mod tests {
         };
         let leave = encode(&[(1, 0), (8, 1), (1, 1), (2, 3)]);
         let reset_visibility = encode(&[(1, 0), (8, 0)]);
-        let world = Arc::new(SharedWorld { layers: Default::default(), defs: Vec::new() });
+        let world = Arc::new(SharedWorld {
+            layers: Default::default(),
+            defs: Vec::new(),
+        });
         let mut scene = Scene::new(world.clone(), Arc::default());
         let identity = |s: &Scene| crate::state::appearance_identity(&s.players[&SLOT].appearance);
 

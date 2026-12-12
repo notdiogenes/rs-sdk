@@ -169,6 +169,7 @@
 
 | Signature | Description |
 |---|---|
+| `getStateDeliveryMode(): StateDeliveryMode` | Return the negotiated state stream mode, or pending before the first frame. |
 | `isConnected(): boolean` | Check if WebSocket is connected. |
 | `isAuthenticated(): boolean` | Check if the gateway has accepted our credentials. True means the transport and auth are both fine - if state is still missing after this, the problem is that no game client is logged in, not the connection. |
 | `getConnectionState(): ConnectionState` | Get current connection state (connecting, connected, reconnecting, disconnected). |

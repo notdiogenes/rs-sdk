@@ -572,9 +572,23 @@ Use `GET /bots/activity?view=monitor&window=30` with a dashboard session or
 control Bearer credential. The window is in seconds and accepts `30`, `300`,
 or `3600`. Samples include timestamps for matching PIDs against `atop`.
 
+The `summary` field covers the original samples in that window before the
+chart is reduced to 240 points. Fleet and per-process CPU and RSS include
+the count, mean, nearest-rank p50 and p95, and maximum. CPU uses 100% per
+core. A missing reading excludes that metric from the fleet total for that
+sample. PID and start time identify a process across restarts.
+
+Expand the delivery summary below the process table to see the Lite → Gateway
+and Gateway → SDK modes per bot. Each connection negotiates patches separately.
+Older peers can keep sending full frames. The SDK worker's JavaScript heap
+estimate refreshes every ten seconds after startup. It is part of the pool's
+RSS and is never added to fleet memory. Worker details appear only in the
+current `processes` array.
+
 **Host available memory** shows Linux available memory, the 10-second share of time
 all non-idle tasks were stalled on memory or I/O, and the number of live route
-planners reported by instrumented tasks. Cold planner starts appear on the CPU
+planners reported by instrumented tasks and the runtime, including an active
+compatibility worker. Cold planner starts appear on the CPU
 and memory timeline. Hover over a sample to see its host memory and pressure.
 
 In **Audit history**, a run's `toolkit-planner-cold-started` and

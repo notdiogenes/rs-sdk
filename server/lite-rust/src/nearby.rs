@@ -142,15 +142,72 @@ pub(crate) fn arrived(
     }
 }
 
+// Compare the inputs that affect rendered entities, including timers that can
+// expire without a packet. Preserve slot order for equal-distance ties.
+#[derive(PartialEq)]
+struct EntityKey {
+    slot: u16,
+    kind: i32,
+    x: i32,
+    z: i32,
+    target: i32,
+    anim: i32,
+    spot: i32,
+    health: Option<[u8; 4]>,
+    combat_tick: Option<u32>,
+    appearance: Vec<u8>,
+}
+
+impl EntityKey {
+    fn new(slot: u16, entity: &super::Entity, cycle: u32, npc: Option<&Character>) -> Self {
+        Self {
+            slot,
+            kind: entity.kind,
+            x: entity.x,
+            z: entity.z,
+            target: entity.target(),
+            anim: entity.anim(),
+            spot: entity.spotanim(),
+            health: (entity.combat_until > cycle).then_some(entity.hit),
+            combat_tick: npc.and_then(|c| c.npc_combat_tick(slot)),
+            appearance: if npc.is_none() {
+                entity.appearance.clone()
+            } else {
+                Vec::new()
+            },
+        }
+    }
+}
+
+// Reachability from A is identical to reachability from B if A can reach B
+// and B can get back to A on the same map. Check the return edge explicitly:
+// collision can be directional. A two-step return handles running.
+fn can_reuse(flags: &[u32], visited: &[bool], old: Tile, new: Tile) -> bool {
+    let (x, z) = new;
+    if !visited[index(x, z)] || (old.0 - x).abs().max((old.1 - z).abs()) > 2 {
+        return false;
+    }
+    next_steps(flags, x, z).any(|(nx, nz, _)| {
+        (nx, nz) == old || next_steps(flags, nx, nz).any(|(tx, tz, _)| (tx, tz) == old)
+    })
+}
+
 #[derive(Default)]
 pub(super) struct ScanCache {
     origin: Option<(i32, i32, i32, i32, i32)>,
     visited: Vec<bool>,
     locations: Option<(i32, Vec<Value>)>,
     published: bool,
+    ground_dirty: bool,
+    npc_keys: Vec<EntityKey>,
+    player_keys: Vec<EntityKey>,
 }
 impl ScanCache {
+    pub(super) fn ground_changed(&mut self) {
+        self.ground_dirty = true;
+    }
     pub(super) fn invalidate(&mut self) {
+        self.published = false;
         self.origin = None;
         self.locations = None;
     }
@@ -506,10 +563,19 @@ impl Scene {
         if self.nearby_cache.origin != Some(origin) {
             let n = (SIZE * SIZE) as usize;
             let offset = cell(self.level, 0, 0);
-            self.nearby_cache.fill(
-                &self.collision[offset..offset + n],
-                (self.local_x, self.local_z),
-            );
+            let flags = &self.collision[offset..offset + n];
+            let position = (self.local_x, self.local_z);
+            let reuse = self
+                .nearby_cache
+                .origin
+                .is_some_and(|(bx, bz, level, x, z)| {
+                    (bx, bz, level) == (self.base_x, self.base_z, self.level)
+                        && can_reuse(flags, &self.nearby_cache.visited, (x, z), position)
+                });
+            if !reuse {
+                self.nearby_cache.fill(flags, position);
+            }
+            self.nearby_cache.published = false;
             self.nearby_cache.locations = None;
             self.nearby_cache.origin = Some(origin);
         }
@@ -540,34 +606,52 @@ impl Scene {
         self.nearby_cache.published = false;
     }
 
-    pub(crate) fn nearby(&mut self, catalog: &Catalog, incremental: bool, character: &Character) -> Value {
+    pub(crate) fn nearby(
+        &mut self,
+        catalog: &Catalog,
+        incremental: bool,
+        character: &Character,
+    ) -> Value {
         self.refresh_for_scan();
         self.refresh_locations(catalog, DEFAULT_RADIUS);
         let reuse = incremental && self.nearby_cache.published;
         self.nearby_cache.published = true;
-        let reach = self.reach();
-        // Values are moved directly into the object. The immutable per-area loc
-        // result is the only array cloned for an owned SDK publication.
-        let locations = &self.nearby_cache.locations.as_ref().unwrap().1;
-        let mut out = Value::Object(
-            [
-                (
-                    "nearbyNpcs".into(),
-                    Value::Array(self.collect_npcs(catalog, character, reach.as_ref())),
-                ),
-                (
-                    "nearbyPlayers".into(),
-                    Value::Array(self.collect_players(catalog, reach.as_ref())),
-                ),
-                (
-                    "groundItems".into(),
-                    Value::Array(self.collect_ground(catalog, DEFAULT_RADIUS, reach.as_ref())),
-                ),
-            ]
-            .into_iter()
-            .collect(),
-        );
+        let npcs: Vec<_> = self
+            .npc_order
+            .iter()
+            .filter_map(|slot| {
+                self.npcs
+                    .get(slot)
+                    .map(|e| EntityKey::new(*slot, e, self.client_cycle, Some(character)))
+            })
+            .collect();
+        let players: Vec<_> = self
+            .player_order
+            .iter()
+            .filter_map(|slot| {
+                self.players
+                    .get(slot)
+                    .map(|e| EntityKey::new(*slot, e, self.client_cycle, None))
+            })
+            .collect();
+        let mut out = Value::Object(Default::default());
+        if !reuse || npcs != self.nearby_cache.npc_keys {
+            out["nearbyNpcs"] =
+                Value::Array(self.collect_npcs(catalog, character, self.reach().as_ref()));
+            self.nearby_cache.npc_keys = npcs;
+        }
+        if !reuse || players != self.nearby_cache.player_keys {
+            out["nearbyPlayers"] =
+                Value::Array(self.collect_players(catalog, self.reach().as_ref()));
+            self.nearby_cache.player_keys = players;
+        }
+        if !reuse || self.nearby_cache.ground_dirty {
+            out["groundItems"] =
+                Value::Array(self.collect_ground(catalog, DEFAULT_RADIUS, self.reach().as_ref()));
+            self.nearby_cache.ground_dirty = false;
+        }
         if !reuse {
+            let locations = &self.nearby_cache.locations.as_ref().unwrap().1;
             out["nearbyLocs"] = Value::Array(locations.clone());
         }
         out
@@ -588,6 +672,36 @@ mod tests {
     use super::*;
     use crate::world::SharedWorld;
     use std::sync::Arc;
+
+    #[test]
+    fn reuse_requires_a_return_path_and_the_old_search_to_include_the_new_tile() {
+        let mut flags = vec![0; (SIZE * SIZE) as usize];
+        let mut scan = ScanCache::default();
+        scan.fill(&flags, (40, 40));
+        assert!(can_reuse(&flags, &scan.visited, (40, 40), (42, 41)));
+        assert!(!can_reuse(&flags, &scan.visited, (40, 40), (44, 40)));
+        flags[index(40, 40)] = COLLISION;
+        scan.fill(&flags, (40, 40));
+        assert!(scan.visited[index(41, 40)]);
+        assert!(!can_reuse(&flags, &scan.visited, (40, 40), (41, 40)));
+        flags[index(41, 40)] = COLLISION;
+        scan.fill(&flags, (40, 40));
+        assert!(!can_reuse(&flags, &scan.visited, (40, 40), (41, 40)));
+    }
+
+    #[test]
+    fn entity_inputs_track_expiration_appearance_and_animation() {
+        let mut e = super::super::Entity::default();
+        e.combat_until = 10;
+        let key = EntityKey::new(42, &e, 9, None);
+        assert!(key != EntityKey::new(42, &e, 10, None));
+        assert!(key != EntityKey::new(43, &e, 9, None));
+        e.appearance.push(7);
+        assert!(key != EntityKey::new(42, &e, 9, None));
+        e.appearance.clear();
+        e.animation = Some((33, 0));
+        assert!(key != EntityKey::new(42, &e, 9, None));
+    }
 
     #[test]
     fn scans_refresh_when_the_route_or_collision_changes() {

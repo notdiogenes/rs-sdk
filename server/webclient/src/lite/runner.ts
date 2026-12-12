@@ -41,7 +41,7 @@ const NPC_APPEARANCE_STALE_MS = 1200;
 const MAX_ADJACENT_NPC_APPEARANCES = 32;
 const INVENTORY_TIMEOUT_MS = 4500;
 
-export type LiteRunnerMessage = FleetBankFrame | FleetStateFrame | InventoryReply | { type: 'inventory-ready' };
+export type LiteRunnerMessage = { type: 'lite-stream'; mode: 'pending' | 'patch' | 'full' } | FleetBankFrame | FleetStateFrame | InventoryReply | { type: 'inventory-ready' };
 
 function sendToParent(message: LiteRunnerMessage): void {
     if (!process.connected) return;
@@ -113,6 +113,7 @@ export class LiteGatewayRunner {
     private ws: WebSocket | null = null;
     private wsConnected = false;
     private publisher?: StatePublisher;
+    private delivery: 'pending' | 'patch' | 'full' = 'pending';
     private preventReconnect = false;
     private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
     private resolvingGateway = false;
@@ -256,6 +257,8 @@ export class LiteGatewayRunner {
         socket.onclose = () => {
             if (this.ws !== socket) return;
             this.publisher = undefined;
+            this.delivery = 'pending';
+            this.publish?.({ type: 'lite-stream', mode: 'pending' });
             this.wsConnected = false;
             this.ws = null;
             if (this.npcAppearance) {
@@ -301,6 +304,11 @@ export class LiteGatewayRunner {
 
     private publishState(state: BotWorldState): void {
         if (this.ws?.readyState !== WebSocket.OPEN) return;
+        const mode = this.publisher ? 'patch' : 'full';
+        if (this.delivery !== mode) {
+            this.delivery = mode;
+            this.publish?.({ type: 'lite-stream', mode });
+        }
         this.send(this.publisher?.next(state) ?? { type: 'state', state });
     }
 

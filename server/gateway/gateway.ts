@@ -13,7 +13,7 @@ import type {
 import { PLAYER_CHAT_TYPES } from './types';
 import { ChatHistory } from '../../sdk/chat-history';
 import { chunkMessage } from '../../sdk/chunking';
-import { applyPatch } from './state-patches';
+import { StatePublisher, applyPatch } from './state-patches';
 import { repeatsLastFanout } from './state-fanout';
 import { StateFieldSampler, TrafficMeter, formatFieldReport, formatTrafficReport, type ConnectionLabel } from './traffic';
 import { isIP } from 'node:net';
@@ -224,6 +224,7 @@ function getSessionStatus(session: BotSession): SessionStatus {
  * claim another client's id and rebind its session (cross-account action injection).
  */
 interface SDKSession {
+    publisher?: StatePublisher;
     ws: any;
     sessionId: string;
     sdkClientId: string;
@@ -309,10 +310,20 @@ const SyncModule = {
             try {
                 if (message.type === 'sdk_state' && networkPressure.skipState(session.ws)) return;
                 if (!networkPressure.beforeSend(session.ws)) return;
+                // Only advance the per-subscriber baseline after both pressure
+                // checks. A skipped frame must not create a gap in this stream.
+                if (session.publisher && message.type === 'sdk_state' && message.state) {
+                    const frame = session.publisher.next(message.state);
+                    message = frame.type === 'state'
+                        ? { ...message, sequence: frame.sequence }
+                        : { type: 'sdk_state_patch', stateReceivedAt: message.stateReceivedAt,
+                            base: frame.base, changes: frame.changes, removed: frame.removed };
+                }
                 const json = JSON.stringify(message);
                 traffic.record('sdk_out', session.targetUsername, session.mode, session.ws.data, json.length);
                 networkPressure.afterSend(session.ws, session.ws.send(json, true));
             } catch (error) {
+                if (session.publisher) session.publisher = new StatePublisher();
                 console.error(`[Gateway] [${session.sdkClientId}] Failed to send to SDK:`, error);
             }
         }
@@ -588,7 +599,8 @@ const SyncModule = {
             }
 
             const sessionId = newSDKSessionId();
-            const session: SDKSession = { ws, sessionId, sdkClientId, targetUsername, mode };
+            const session: SDKSession = { ws, sessionId, sdkClientId, targetUsername, mode,
+                publisher: message.statePatches === true ? new StatePublisher() : undefined };
             sdkSessions.set(sessionId, session);
             wsToType.set(ws, { type: 'sdk', id: sessionId });
 
@@ -628,6 +640,17 @@ const SyncModule = {
                     stateReceivedAt: botSession.lastStateReceivedAt
                 });
             }
+            return;
+        }
+
+        if (message.type === 'sdk_state_resync') {
+            const subscriber = this.getSessionForSocket(ws);
+            if (!subscriber?.publisher) return;
+            subscriber.publisher = new StatePublisher();
+            const bot = botSessions.get(subscriber.targetUsername);
+            if (bot?.lastState) this.sendToSDK(subscriber, {
+                type: 'sdk_state', state: bot.lastState, stateReceivedAt: bot.lastStateReceivedAt,
+            });
             return;
         }
 

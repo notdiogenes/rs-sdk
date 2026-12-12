@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { selectPathfinder } from './dashboard-pathfinder';
+import { compatibilitySearch } from './dashboard-native-routes';
 
 let repo: string;
 let config: string;
@@ -61,4 +62,21 @@ test.skipIf(platform !== 'linux-x64' && platform !== 'linux-arm64')('a bundled e
     git('add', 'sdk');
     git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'new core');
     expect((await selectPathfinder(repo, config, socket, 'native')).implementation).toBe('bun');
+});
+
+test('a compatibility search reports one active thread until it retires', async () => {
+    const entry = join(repo, 'planner-service.ts');
+    write(join(repo, 'compatibility-worker.ts'), `
+        import { parentPort } from 'node:worker_threads';
+        parentPort.on('message', ({ id }) => parentPort.postMessage({ id, status: 200, reply: '{}' }));
+    `);
+    const search = compatibilitySearch(entry, 100);
+    expect(search.active()).toBeFalse();
+    const pending = search('{}');
+    expect(search.active()).toBeTrue();
+    expect((await pending).status).toBe(200);
+    expect(search.active()).toBeTrue();
+    const deadline = Date.now() + 2000;
+    while (search.active() && Date.now() < deadline) await Bun.sleep(20);
+    expect(search.active()).toBeFalse();
 });

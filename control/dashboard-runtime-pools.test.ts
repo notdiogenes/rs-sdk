@@ -627,3 +627,23 @@ test('backend handoff keeps accounts isolated and reuses each backend host when 
     rust.kill('SIGTERM');
     await Promise.all([rollback.exited, rust.exited]);
 });
+
+test('stream and heap telemetry are scoped to a live worker and stay out of task IPC', async () => {
+    const { pools, hosts } = fakePools();
+    const inbox: unknown[] = [];
+    const task = pools.startSdk(alpha, { bot: 'Scout', script: 'task.ts', cwd: '.', env: {}, receive: m => inbox.push(m) });
+    const host = hosts[0]!;
+    const start = await until(() => host.packets.find(p => p.type === 'sdk-start'));
+    const emit = (message: unknown) => host.receive({ type: 'sdk-message', sessionId: start.sessionId, message });
+    emit({ type: 'sdk-stream', mode: 'patch' });
+    emit({ type: 'worker-heap', heapBytes: 123 });
+    emit({ type: 'worker-heap', heapBytes: -1 });
+    expect(pools.monitoredProcesses()[0]?.workers).toEqual([{ bot: 'Scout', delivery: 'patch', heapBytes: 123 }]);
+    emit({ type: 'sdk-stream', mode: 'pending' });
+    expect(pools.monitoredProcesses()[0]?.workers?.[0]?.delivery).toBe('pending');
+    expect(inbox).toEqual([]);
+    task.kill('SIGTERM');
+    await task.exited;
+    emit({ type: 'sdk-stream', mode: 'full' });
+    expect(pools.monitoredProcesses()[0]?.workers).toBeUndefined();
+});

@@ -1,4 +1,5 @@
 import { auditAction, auditDispatch, auditEnabled, auditEvent, auditFeedback, auditFrame } from './audit-trace';
+import { StateReceiver, type StatePatch } from './state-stream';
 import { createCombatAudit } from './combat-audit';
 import type { GEState } from './ge-types';
 export type { GEState, GEOffer, GEOfferRequest, GEActionResult } from './ge-types';
@@ -141,8 +142,9 @@ export function forgetDirectGateway(url: string, directGateways: Record<string, 
     if (direct) directGatewayChecks.delete(direct);
 }
 
-interface SyncToSDKMessage {
-    type: 'sdk_connected' | 'sdk_state' | 'sdk_action_result' | 'sdk_error' | 'sdk_screenshot_response' | 'sdk_info';
+interface SyncToSDKMessage extends Partial<StatePatch> {
+    sequence?: number;
+    type: 'sdk_connected' | 'sdk_state' | 'sdk_state_patch' | 'sdk_action_result' | 'sdk_error' | 'sdk_screenshot_response' | 'sdk_info';
     success?: boolean;
     state?: BotWorldState;
     stateReceivedAt?: number;  // Timestamp when gateway received state from bot
@@ -189,10 +191,23 @@ export { chunkMessage } from './chunking';
 import { chunkMessage } from './chunking';
 export { Spells, type SpellName } from './spells';
 
+export type StateDeliveryMode = 'full' | 'patch' | 'pending';
+
 export class BotSDK {
     readonly config: Required<SDKConfig>;
     private ws: WebSocket | null = null;
     private state: BotWorldState | null = null;
+    private readonly receiver = new StateReceiver<BotWorldState>();
+    private stateMode: StateDeliveryMode = 'pending';
+
+    private updateDeliveryMode(mode: StateDeliveryMode) {
+        if (this.stateMode === mode) return;
+        this.stateMode = mode;
+        if (typeof process !== 'undefined' && process.env.RS_FLEET_TASK_ENTRY && process.connected) {
+            process.send?.({ type: 'sdk-stream', mode });
+        }
+    }
+
     private stateReceivedAt: number = 0;
     /**
      * Server-configured max chat length, learned from the gateway handshake
@@ -294,7 +309,9 @@ export class BotSDK {
                 reject(new Error('Disconnected while connecting'));
                 return;
             }
-            this.ws = new WebSocket(url);
+            const socket = this.ws = new WebSocket(url);
+            this.receiver.reset();
+            this.updateDeliveryMode('pending');
 
             // One deadline for the whole handshake - socket open AND the
             // gateway's sdk_connected/sdk_error answer. The old timer was
@@ -312,7 +329,7 @@ export class BotSDK {
 
             this.ws.onopen = () => {
                 this.send({
-                    type: 'sdk_connect',
+                    type: 'sdk_connect', statePatches: true,
                     username: this.config.botUsername,
                     password: this.config.password,
                     clientId: this.sdkClientId,
@@ -321,7 +338,7 @@ export class BotSDK {
             };
 
             this.ws.onmessage = (event) => {
-                this.handleMessage(event.data);
+                if (socket === this.ws) this.handleMessage(event.data);
             };
 
             this.ws.onclose = () => {
@@ -335,6 +352,8 @@ export class BotSDK {
                 }
                 this.connectPromise = null;
                 this.ws = null;
+                this.receiver.reset();
+                this.updateDeliveryMode('pending');
                 this.authenticated = false;
 
                 for (const [actionId, pending] of this.pendingActions) {
@@ -482,6 +501,9 @@ export class BotSDK {
         this.reconnectAttempt = 0;
         this.setConnectionState('disconnected');
     }
+
+    /** Return the negotiated state stream mode, or pending before the first frame. */
+    getStateDeliveryMode(): StateDeliveryMode { return this.stateMode; }
 
     /** Check if WebSocket is connected. */
     isConnected(): boolean {
@@ -2128,13 +2150,26 @@ export class BotSDK {
             this.serverMaxMessageLength = message.maxMessageLength;
         }
 
-        if (message.type === 'sdk_state' && message.state) {
+        const incremental = message.type === 'sdk_state_patch';
+        if (incremental) {
+            const next = this.receiver.patch(this.state, message, () => this.send({ type: 'sdk_state_resync' }));
+            if (!next) return;
+            message.state = next;
+        } else if (message.type === 'sdk_state' && message.state) {
+            this.receiver.snapshot(message.sequence);
+        }
+        if ((message.type === 'sdk_state' || incremental) && message.state) {
+            const mode = incremental || message.sequence === 1 ? 'patch' : 'full';
+            this.updateDeliveryMode(mode);
+            // Unchanged fields already have their SDK aliases, filters and skill
+            // proxy. Keep references stable without wrapping a proxy again.
+            const changed = (key: string) => !incremental || Object.hasOwn(message.changes!, key);
             // Filter out player chat messages unless showChat is enabled. Player
             // chat = public (types 1/2) and private (3/6/7); system/game messages
             // (level-ups, combat, examines) always pass through. Note this also
             // hides DMs from getNewChat/waitForChat - keep showChat on (the
             // default) for any bot that talks to other bots.
-            if (this.config.showChat === false && message.state.gameMessages) {
+            if (changed('gameMessages') && this.config.showChat === false && message.state.gameMessages) {
                 message.state.gameMessages = message.state.gameMessages.filter(
                     msg => !isPlayerChat(msg.type)
                 );
@@ -2143,14 +2178,14 @@ export class BotSDK {
             // Accumulate chat into the deep history buffer (post-showChat
             // filter, so hidden player chat stays hidden). Must happen before
             // state listeners fire so waitForChat sees the new messages.
-            if (message.state.gameMessages) {
+            if (changed('gameMessages') && message.state.gameMessages) {
                 this.chatHistory.record(message.state.gameMessages);
             }
 
             // Players publish coordinates as x/z (NPCs/locs also carry
             // worldX/worldZ) - fill the aliases in so walkTo(p.worldX, ...)
             // can't silently become walkTo(undefined, undefined).
-            if (message.state.nearbyPlayers) {
+            if (changed('nearbyPlayers') && message.state.nearbyPlayers) {
                 for (const p of message.state.nearbyPlayers) {
                     if (p.worldX === undefined) { p.worldX = p.x; p.worldZ = p.z; }
                 }
@@ -2158,7 +2193,7 @@ export class BotSDK {
 
             // Trade offers publish counts as `count`; mirror to `amount` so
             // either spelling works (TradeResult item lists do the same).
-            if (message.state.trade) {
+            if (changed('trade') && message.state.trade) {
                 for (const list of [message.state.trade.myOffer, message.state.trade.theirOffer]) {
                     if (!list) continue;
                     for (const item of list) {
@@ -2168,7 +2203,7 @@ export class BotSDK {
             }
 
             // Wrap skills array with a Proxy so both state.skills[0] and state.skills.Woodcutting work
-            if (message.state.skills) {
+            if (changed('skills') && message.state.skills) {
                 const nameMap: Record<string, SkillState> = {};
                 for (const skill of message.state.skills) {
                     if (/^Stat\d+$/i.test(skill.name)) continue;

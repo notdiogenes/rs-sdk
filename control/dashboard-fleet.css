@@ -102,6 +102,13 @@ dialog{border:1px solid var(--line);border-radius:11px;padding:0;background:var(
 .monitor-summary .metric{gap:4px;min-width:0}
 .monitor-summary .metric strong{font-variant-numeric:tabular-nums;font-size:clamp(19px,3vw,29px)}
 .monitor-bots{border-top:2px solid var(--green)}.monitor-shared{border-top:2px solid var(--blue)}
+.monitor-rollup,#monitor-workers p{margin:0 0 12px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+#monitor-workers{margin-top:12px}
+#monitor-workers summary{cursor:pointer;color:var(--gold);overflow-wrap:anywhere}
+#monitor-workers p{margin-top:8px}
+#monitor-workers table{min-width:470px}
+#monitor-workers td:first-child{overflow-wrap:anywhere}
+.monitor-table .monitor-stat{font-size:11px;display:block;white-space:normal;line-height:1.25;font-weight:400;color:var(--muted)}
 .monitor-workspace{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(370px,1fr);gap:12px;align-items:start}
 .monitor-panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;min-width:0}
 .monitor-panel-header,.monitor-chart-footer{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:7px;padding:11px 13px}

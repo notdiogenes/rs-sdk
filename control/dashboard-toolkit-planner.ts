@@ -13,6 +13,7 @@ type InstallReply = { type: 'transports-installed'; token: string; ok: boolean; 
 type PlannerMessage = InstallReply | { type: 'ready'; hotTransportCatalog?: boolean };
 type TransportRelease = { revision: string; text: string };
 type RunningPlanner = {
+    compatibilityActive?(): boolean;
     install(text: string): Promise<InstallReply | undefined>;
     installedRevision: string | undefined;
     checkedRevision?: string;
@@ -95,7 +96,9 @@ export function dashboardToolkitPlanner(socket: string, revisions: ReturnType<ty
                         const target = native.current();
                         if (target && await plannerAvailable(target.socket, await plannerInputs(native.repo, pinnedRevision))) {
                             const router = nativeRoutes(release.path, native.current);
-                            const planner: RunningPlanner = { installedRevision: undefined, install: router.install };
+                            const planner: RunningPlanner = {
+                                installedRevision: undefined, install: router.install, compatibilityActive: router.compatibilityActive,
+                            };
                             const text = await revisions.toolkitTransportCatalog(pinnedRevision);
                             if ((await router.install(text))?.ok) {
                                 planner.installedRevision = pinnedRevision;
@@ -228,6 +231,7 @@ export function dashboardToolkitPlanner(socket: string, revisions: ReturnType<ty
             return socket;
         },
         monitoredProcess: () => processReading,
+        compatibilityActive: () => active?.compatibilityActive?.() ?? false,
         monitorTimeline: (since: number) => events.filter(event => event.at >= since),
     };
 }

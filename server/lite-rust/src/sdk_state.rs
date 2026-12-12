@@ -325,7 +325,7 @@ fn quests_ge(c: &Character, cat: &Catalog, out: &mut Value) {
     });
     out["ge"] = ge;
 }
-fn combat_style(c: &Character, cat: &Catalog, equipment: &Value) -> Value {
+fn combat_style(c: &Character, cat: &Catalog) -> Value {
     let tab = c.ui.icons[0];
     let known = cat.combat_styles.get(&tab);
     let rows = if let Some(styles) = known {
@@ -346,12 +346,14 @@ fn combat_style(c: &Character, cat: &Catalog, equipment: &Value) -> Value {
     if !rows.is_empty() {
         index = index.min(rows.len() as i32 - 1);
     }
-    let weapon = equipment
-        .as_array()
-        .and_then(|items| items.iter().find(|v| v["slot"] == 3))
-        .and_then(|v| v["name"].as_str())
-        .filter(|s| !s.is_empty())
-        .unwrap_or("Unarmed");
+    // The patch can omit equipment, but style and tab can change independently.
+    let weapon = c.inventory_id(1688, 3).map_or("Unarmed", |id| {
+        cat.items
+            .get(usize::from(id))
+            .map(|item| cat.text(item.name))
+            .filter(|s| !s.is_empty())
+            .unwrap_or("Unknown")
+    });
     json!({"currentStyle":index,"weaponName":weapon,"styles":rows,"tabInterfaceId":tab,"known":known.is_some()})
 }
 
@@ -387,7 +389,7 @@ pub fn collect(
     out["menuActions"] = json!([]);
     out["shop"] = shop(c, cat);
     out["trade"] = trade(c, cat);
-    out["combatStyle"] = combat_style(c, cat, &out["equipment"]);
+    out["combatStyle"] = combat_style(c, cat);
     let (_, prayer_max, prayer) = c.skill(5);
     let mut active = [false; 15];
     for (i, [_, id]) in cat.prayers.iter().take(15).enumerate() {

@@ -1,5 +1,4 @@
 import { insideEssenceMine } from './essence-mine';
-import { portalRows } from './travel-portals';
 
 export type TravelTile = { level: number; x: number; z: number };
 type PortalEntrance = {
@@ -21,11 +20,17 @@ export type TravelLeg = { approach: TravelTile } & (
     { portal: Portal; liveApproach?: false } | { portal: ObservedPortal; liveApproach: true }
 );
 
-const portals: readonly FixedPortal[] = portalRows.map(([level, x, z, locId, op, arrivalLevel, arrivalX, arrivalZ, approaches, closedLocId]) => ({
-    kind: 'fixed', location: { level, x, z }, locId, op, closedLocId,
-    landing: { level: arrivalLevel, x: arrivalX, z: arrivalZ },
-    approaches: approaches.map(([x, z]) => ({ level, x, z })),
-}));
+// Region checks are common even when a script never plans a transition.
+let fixedPortals: readonly FixedPortal[] | undefined;
+function portals(): readonly FixedPortal[] {
+    if (fixedPortals) return fixedPortals;
+    const { portalRows }: typeof import('./travel-portals') = require('./travel-portals');
+    return fixedPortals = portalRows.map(([level, x, z, locId, op, arrivalLevel, arrivalX, arrivalZ, approaches, closedLocId]) => ({
+        kind: 'fixed', location: { level, x, z }, locId, op, closedLocId,
+        landing: { level: arrivalLevel, x: arrivalX, z: arrivalZ },
+        approaches: approaches.map(([x, z]) => ({ level, x, z })),
+    }));
+}
 
 // The map places loc 2492 at these four tiles in m45_75.jm2. Its four
 // cardinal approach tiles satisfy the loc reach rule.
@@ -116,7 +121,7 @@ export async function planTravelRoute(
 
     const used = new Set(unavailable);
     const search = async (start: TravelTile, goal: TravelTile, depth: number): Promise<TravelLeg[] | null> => {
-        const candidates = portals.filter(portal => canProbe(portal.landing, goal) &&
+        const candidates = portals().filter(portal => canProbe(portal.landing, goal) &&
             (depth > 1 || canProbe(start, portal.location)) && !used.has(travelPortalKey(portal)));
         candidates.sort((a, b) => (proximity(start, a.location) + distance(a.landing, goal)) -
             (proximity(start, b.location) + distance(b.landing, goal)));
@@ -144,7 +149,7 @@ export async function planTravelRoute(
     // may be inside an enclosure that needs one more transition, such as the
     // Stronghold gate after leaving Brimstail's cave.
     if (planeRegion(from.z) === 2 && planeRegion(to.z) === 0) {
-        const exits = portals.filter(portal => canProbe(from, portal.location) &&
+        const exits = portals().filter(portal => canProbe(from, portal.location) &&
             canProbe(portal.landing, to) && !used.has(travelPortalKey(portal)));
         exits.sort((a, b) => distance(from, a.location) - distance(from, b.location));
         for (const portal of exits) {
