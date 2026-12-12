@@ -1,0 +1,5 @@
+# Passage to Entrana
+
+[Mainland replay 141009404381965](../evidence/entrana-ferry1.json) on [d4f6b63](https://github.com/notdiogenes/rs-sdk/commit/d4f6b63910cad35555994dcbdcf6d1d62c96d7e3) reached Monk 657 and chose the affirmative reply. At tick 520 the controller reported a quest change while interface 3281 was open. The [sailing procedure](../../../../../server/content/scripts/interface_boat/scripts/sail.rs2) hides the tabs. The [client](../../../../../server/webclient/src/bot/StateCollector.ts) omits both the journal and points without the quest tab. The [voyage check](../../../../tasks/quests/heroes-quest/state.ts) waits for both fields to return and checks the life before continuing. Any observed change still fails the controller.
+
+The [suite builder](../entrana_cases.py) also defines the guild shortcut through ice-kit for worn, packed and banked gloves. The [verifier](../heroes_entrana.py) requires both checkpoints in one invocation and a saved shore checkpoint after reload. The plan alone earns no gate credit.

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import entrana_probes
-from entrana_cases import STEPS, seed
+from entrana_cases import KIT_START, STEPS, seed
 import ice_bench as ice
 from ice_death import items, pack
 from ice_dialog import single
@@ -33,7 +33,7 @@ class EntranaGame(HeroesGame):
             f = self.case['fixture']
             death = f.get('fault') == 'death'
             preloads = []
-            if len(self.case['steps']) == 2 or (death and not f['banked']):
+            if self.case['steps'][0] == 'ice-gloves' or (death and not f['banked']):
                 # Observe the original Queen and any replacement after a loss.
                 # The death itself belongs to the monk probe, never to the Queen.
                 preloads += ['--preload', HERE / 'gloves-engine.ts']
@@ -60,7 +60,9 @@ def start(case, initial):
     assert state['worn'] == sorted((r['slot'], r['id']) for r in cfg['equipment'])
     assert items(initial['inventory']) == items(cfg['inventory']) + Counter({995: cfg.get('coins', 0)})
     assert not pack(initial)[1583] and not items(cfg['bank'])[1583]
-    if len(case['steps']) == 2:
+    if case['steps'][0] == 'ice-kit':
+        assert state['tile'] == KIT_START and pack(initial)[1580] + items(cfg['bank'])[1580] == 1
+    if case['steps'][0] == 'ice-gloves':
         assert state['tile'] == CAVERN and state['meals'] == 8 and state['pickaxe'] in ice.PICKS
         assert not pack(initial)[1580] and not items(cfg['bank'])[1580]
     return state
@@ -118,6 +120,49 @@ def equipped(state):
 
 def actions(events, name):
     return [e for e in named(events, name) if e['kind'] == 'action' and e['outcome'] == 'dispatched']
+
+
+def ice_handoff(case, initial, events, accepted, entrance):
+    """The guild kit resolves the gloves first. A bank withdrawal changes the next source to pack."""
+    span = events[events.index(accepted)+1:events.index(entrance)]
+    begin = single(span, 'heroes-ice-kit')
+    route = single(span, 'heroes-ice-kit-route')
+    ready = single(span, 'heroes-ice-kit-ready')
+    assert span.index(begin) < span.index(route) < span.index(ready)
+    life = initial['player']['lifeId']
+    state = frame(ready, life)
+    assert begin['lifeId'] == entrance['lifeId'] == life and tile(begin['state']) == KIT_START
+    assert accepted['tick'] <= begin['state']['tick'] <= ready['tick'] <= entrance['state']['tick']
+    assert all(route[k] == ready[k] for k in ('next', 'source', 'tick', 'lifeId', 'itemId', 'position'))
+    assert ready['next'] == 'entrana' and ready['itemId'] == 1580 and ready['position']['level'] == 0
+    assert ready['position'] == dict(zip(('x', 'z', 'level'), tile(state)))
+    assert not state['dialog'] and state['modal'] == -1 and ready['freeSlots'] == 28-len(state['inventory'])
+    assert tile(state) == tile(entrance['state'])
+    assert pack(state)[1580] == 1 and not pack(state)[1583]
+    source = case['fixture']['source']
+    assert ready['source'] == source
+    worn = items(initial['equipment'])[1580]
+    carried = items(initial['inventory'])[1580]
+    assert (carried, worn) == {'pack':(1,0), 'worn':(0,1), 'bank':(0,0)}[source]
+    for key in ('inventory', 'equipment'):
+        assert items(begin['state'][key]) == items(initial[key])
+        assert items(state[key]) == items(entrance['state'][key])
+    assert items(initial['equipment']) == items(state['equipment'])
+    expected = items(initial['inventory'])
+    result = dict(tick=ready['tick'], lifeId=life, source=source, itemId=1580, observed=state)
+    if source == 'bank':
+        stock = single(span, 'heroes-ice-bank')
+        packet, = actions(span, 'bankWithdraw')
+        assert stock['requested'] == 1580 and items(stock['stock']) == Counter({1580:1})
+        assert packet['parameters']['amount'] == 1 and span.index(stock) < span.index(packet) < span.index(ready)
+        assert begin['state']['tick'] <= stock['tick'] <= packet['before']['tick'] < ready['tick']
+        expected[1580] += 1
+        result['withdrawal'] = dict(before=carried, after=items(state['inventory'])[1580],
+                                    stock=stock['tick'], dispatch=packet['before']['tick'])
+    else:
+        assert not named(span, 'bankWithdraw') and not named(span, 'heroes-ice-bank')
+    assert items(state['inventory']) == expected
+    return result
 
 
 def kit_proof(events, ready):
@@ -271,10 +316,16 @@ def shore(state):
 
 
 def verify(case, initial, live, events, trace, native, code):
+    if case['outcome'] == 'pass' and code:
+        exits = named(events, 'heroes-exit')
+        message = exits[-1].get('message') if exits else None
+        raise AssertionError(message or 'Entrana controller exited before its checkpoint. Inspect task.log.')
     before = start(case, initial)
     after = ice.inspect(live, 1)
     f = case['fixture']
-    pair, fault = len(case['steps']) == 2, f.get('fault')
+    queen_pair = case['steps'][0] == 'ice-gloves'
+    kit_pair = case['steps'][0] == 'ice-kit'
+    fault = f.get('fault')
     restart, deaths = fault == 'restart', f.get('deaths', 0)
     life, first_life = live['player']['lifeId'], initial['player']['lifeId']
     assert live['questJournal'] == initial['questJournal'] and after['questPoints'] == 55
@@ -304,7 +355,6 @@ def verify(case, initial, live, events, trace, native, code):
         return dict(outcome='block', reason=case['reason'], faults=faults,
                     checks={'blocked': dict(reason=failure['message'], preserved=after)})
 
-    assert code == 0, 'Entrana controller did not reach a verified handoff. Inspect task.log.'
     shore(live)
     ready = single(events, 'heroes-entrana-ready')
     assert ready['tick'] <= live['tick'] and pack(ready['state']) == pack(live)
@@ -312,8 +362,8 @@ def verify(case, initial, live, events, trace, native, code):
     for item in ice.PROTECTED:
         assert pack(initial)[item] == pack(live)[item]
     queens = queen_proofs(events, native)
-    assert len(queens) == int(pair) + (deaths if not f.get('banked') else 0)
-    if pair:
+    assert len(queens) == int(queen_pair) + (deaths if not f.get('banked') else 0)
+    if queen_pair:
         first = queens[0]
         assert first['lifeId'] == first_life and accepted[0]['tick'] <= first['encounter']['kills'][0]['attack']
         checks['handoff-1'] = first
@@ -331,6 +381,10 @@ def verify(case, initial, live, events, trace, native, code):
             faults['R02']['entry'] = stale
     phases = named(events, 'heroes-entrana')
     assert len(phases) == len(accepted) == len(named(events, 'heroes-entrana-kit-ready'))
+    if kit_pair:
+        first = ice_handoff(case, initial, events, accepted[0], phases[0])
+        checks['handoff-1'] = first
+        handoffs.append(dict(step='ice-kit', tick=first['tick'], evidence=first))
     kits, crossings = [], []
     for i, phase in enumerate(phases):
         last = i == len(phases)-1
@@ -338,10 +392,10 @@ def verify(case, initial, live, events, trace, native, code):
         segment = events[events.index(phase):stop]
         current_life = phase['lifeId']
         assert accepted[i]['lifeId'] == current_life and accepted[i]['tick'] <= phase['state']['tick']
-        if not i:
-            entering = queens[0]['observed'] if pair else initial
+        if not i and not kit_pair:
+            entering = queens[0]['observed'] if queen_pair else initial
             assert pack(phase['state']) == pack(entering)
-            if pair:
+            if queen_pair:
                 assert queens[0]['tick'] <= phase['state']['tick'] and tile(phase['state']) == gloves.WEST
             else:
                 assert tile(phase['state']) == before['tile']
@@ -351,6 +405,9 @@ def verify(case, initial, live, events, trace, native, code):
         assert phase['source'] == prepared['source']
         assert pack(kit['state']) == pack(prepared['state'])
         kits.append(kit_proof(segment[:segment.index(prepared)], kit))
+        if kit_pair and not i:
+            assert kits[0]['source'] == ('worn' if first['source'] == 'worn' else 'pack')
+            assert kit['withdrawn'] == 0
         if deaths and not last:
             assert crossing_frame(prepared, current_life, 'mainland')[2] == 0
             assert not named(segment, 'heroes-entrana-boarded') and not named(segment, 'heroes-entrana-ready')
@@ -362,7 +419,7 @@ def verify(case, initial, live, events, trace, native, code):
     assert crossings[-1]['tick'] == ready['tick'] and crossings[-1]['landing'] == SHORE
     if 'I01' in faults:
         faults['I01']['freeSlots'] = kits[-1]['freeSlots']
-        if pair:
+        if queen_pair:
             deposits = actions(events[:events.index(phases[0])], 'bankDeposit')
             assert len(deposits) == int(f['slots'] == 0) and all(e['item']['id'] == 1925 for e in deposits)
         elif not f['slots']:
@@ -371,18 +428,21 @@ def verify(case, initial, live, events, trace, native, code):
         source = case['supplyTarget']['source']
         assert source == f['source'] and case['supplyTarget']['id'] == 1580
         if source in ('queen', 'queen-again'):
-            assert pair == (source == 'queen') and kits[-1]['source'] == 'pack'
+            assert queen_pair == (source == 'queen') and kits[-1]['source'] == 'pack'
             assert not items(seed(case)['bank'])[1580]
             proof = dict(queens[-1], source=source)
+        elif kit_pair:
+            assert source == first['source'] and not deaths
+            proof = first
         else:
-            assert not pair and not deaths and kits[0]['source'] == source
+            assert not queen_pair and not deaths and kits[0]['source'] == source
             assert items(seed(case)['bank'])[1580] == int(source == 'bank')
             proof = kits[0]
         checks['source-' + source] = proof
         checks['required-items'] = dict(id=1580, count=items(live['equipment'])[1580], slot=9)
         faults.setdefault('I02', {}).update(source=source, tick=proof['tick'], equipped=ready['tick'])
     evidence = dict(observed=after, next=ready['next'], kits=kits, crossings=crossings,
-                    journal=ready['objectives'], recoveries=queens[int(pair):])
+                    journal=ready['objectives'], recoveries=queens[int(queen_pair):])
     checks['handoff-' + str(len(case['steps']))] = evidence
     handoffs.append(dict(step='entrana', tick=ready['tick'], evidence=evidence))
     return dict(outcome='pass', checks=checks, faults=faults, handoffs=handoffs)

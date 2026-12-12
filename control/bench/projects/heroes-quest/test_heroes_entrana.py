@@ -25,6 +25,12 @@ class EntranaTests(unittest.TestCase):
         suite = json.loads((PROJECT / 'suite.json').read_text())
         cls.rows = {r['id']: r for r in plan(suite, 'entrana', 193)}
         cls.pair = {r['id']: r for r in plan(suite, 'ice-gloves--entrana', 193)}
+        cls.kit = {r['id']: r for r in plan(suite, 'ice-kit--entrana', 193)}
+
+    def test_failed_voyage_reports_exit_before_reading_an_incomplete_snapshot(self):
+        events = [dict(kind='failure', name='heroes-exit', message='Failed while sailing')]
+        with self.assertRaisesRegex(AssertionError, 'Failed while sailing'):
+            bench.verify(self.rows['clean'], {}, {}, events, [], [], 1)
 
     def test_death_after_queen_observes_both_engine_traces(self):
         game = object.__new__(bench.EntranaGame)
@@ -40,8 +46,8 @@ class EntranaTests(unittest.TestCase):
         self.assertEqual(env['HEROES_GLOVE_FAULT'], '')
         self.assertEqual(env['HEROES_DEATH_COUNT'], '1')
 
-    def example(self, name='clean', pair=False):
-        case = (self.pair if pair else self.rows)[name]
+    def example(self, name='clean', pair=False, kit_pair=False):
+        case = (self.kit if kit_pair else self.pair if pair else self.rows)[name]
         cfg = bench.seed(case)
         start = case['fixture']['start']
         source = 'aboard' if start == bench.DECK else 'ashore' if start == bench.SHORE else 'mainland'
@@ -85,6 +91,20 @@ class EntranaTests(unittest.TestCase):
                   position=dict(zip(('x','z','level'), pos)), **data)
 
         origin = 'worn' if equipment else 'pack' if bench.items(inventory)[1580] else 'bank'
+        if kit_pair:
+            events.append(dict(name='heroes-ice-kit', kind='phase', lifeId=3, state=state(5)))
+            if origin == 'bank':
+                pos = [2946,3368,0]
+                events.append(dict(name='heroes-ice-bank', kind='check', tick=200, requested=1580,
+                                   stock=[dict(id=1580, count=1)]))
+                packet('bankWithdraw', 201, dict(slot=0, amount=1))
+                inventory.append(dict(id=1580, count=1))
+            handoff = dict(tick=205, itemId=1580, lifeId=3, source=origin, next='entrana',
+                           position=dict(zip(('x','z','level'),pos)), freeSlots=28-len(inventory))
+            events.append(dict(name='heroes-ice-kit-route', kind='decision', **handoff))
+            events.append(dict(name='heroes-ice-kit-ready', kind='milestone', state=state(205), **handoff))
+            if origin == 'bank':
+                origin = 'pack'
         event('', 270, source=source)
         event('-kit', 271, source=origin)
         if case['outcome'] == 'block':
@@ -140,6 +160,34 @@ class EntranaTests(unittest.TestCase):
                     route, = result['checks']['handoff-1']['crossings']
                     self.assertEqual('monk' in route, args[0]['fixture']['start'] == bench.gloves.WEST)
                     self.assertEqual('plank' in route, name != 'entrana-shore')
+
+    def test_ice_kit_pair_binds_each_source_to_its_first_handoff(self):
+        cases_by_source = {r['supplyTarget']['source']:r['id'] for r in self.kit.values() if 'supplyTarget' in r}
+        self.assertEqual(set(cases_by_source), {'worn', 'pack', 'bank'})
+        for source, name in cases_by_source.items():
+            with self.subTest(source=source):
+                args = self.example(name, kit_pair=True)
+                result = bench.verify(*args)
+                verify_outcome(result, args[0])
+                first, second = result['handoffs']
+                self.assertEqual((first['step'], second['step']), ('ice-kit', 'entrana'))
+                self.assertEqual(first['evidence']['source'], source)
+                self.assertEqual(result['checks']['source-'+source], first['evidence'])
+                self.assertEqual(second['evidence']['kits'][0]['source'], 'worn' if source == 'worn' else 'pack')
+                self.assertEqual(len(bench.named(args[3], 'bankWithdraw')), int(source == 'bank'))
+                self.assertFalse(args[5])
+        for name, change in (
+            ('heroes-ice-kit-ready', lambda e: e.update(next='rockslide')),
+            ('heroes-ice-kit-route', lambda e: e.update(source='worn')),
+            ('heroes-ice-bank', lambda e: e.update(stock=[])),
+            ('bankWithdraw', lambda e: e['parameters'].update(amount=2)),
+            ('heroes-entrana', lambda e: e['state']['inventory'].pop()),
+        ):
+            with self.subTest(event=name):
+                args = self.example(cases_by_source['bank'], kit_pair=True)
+                change(bench.single(args[3], name))
+                with self.assertRaises(AssertionError):
+                    bench.verify(*args)
 
     def test_pair_requires_its_own_queen_and_west_handoff(self):
         args = self.example('i1580-queen', pair=True)

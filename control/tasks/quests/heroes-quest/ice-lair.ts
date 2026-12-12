@@ -124,6 +124,7 @@ async function walkLair(ctx: QuestContext, returning: boolean) {
     questPhase(returning ? 'heroes-ice-lair-retreat' : 'heroes-ice-lair', { lifeId, leg, state: auditState(start.s) },
         returning ? 'Retracing the Ice Queen’s tunnels' : 'Tracing the Ice Queen’s tunnels');
     let activated = returning && start.kit.protected;
+    let checkedLastPoint = false;
     for (;;) {
         const { s, kit } = await check();
         const p = s.player;
@@ -174,10 +175,25 @@ async function walkLair(ctx: QuestContext, returning: boolean) {
         }
         const protect = (!returning && (!ladder || ladder.next === 5)) || (p.combat.inCombat && kit.prayer > 0);
         if ((protect && !kit.protected) || (!protect && activated && kit.protected)) {
+            // The inactive flag can arrive one frame before the last point vanishes.
+            // On the way out, recheck once before waiting for a futile activation.
+            if (returning && protect && kit.prayer === 1 && !checkedLastPoint) {
+                checkedLastPoint = true;
+                auditEvent('check', 'heroes-ice-lair-prayer-recheck', { lifeId, tick: s.tick, ...kit });
+                await observe(s.tick);
+                continue;
+            }
             if (protect) await bot.activatePrayer(melee);
             else await bot.deactivatePrayer(melee);
             const after = await check();
             auditEvent('check', 'heroes-ice-lair-protection', { tick: after.s.tick, protect, ...after.kit });
+            // Depletion may also land while the toggle is outstanding. Re-enter
+            // the ordinary zero-Prayer retreat and recheck health before moving.
+            if (returning && protect && after.kit.prayer === 0 && !after.kit.protected) {
+                activated = false;
+                auditEvent('setback', 'heroes-ice-lair-prayer-empty', { lifeId, tick: after.s.tick, ...after.kit });
+                continue;
+            }
             if (after.kit.protected !== protect) throw new Error('Unconfirmed Protect from Melee in the ice lair.');
             activated = protect;
             continue;

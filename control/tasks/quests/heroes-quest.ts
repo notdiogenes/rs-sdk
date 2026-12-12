@@ -201,11 +201,13 @@ export async function runHeroesIceRoute(ctx: QuestContext, page: string, stop = 
     }
     if (stop === 'ice-gloves') return reachGloves();
 
-    // The journal checks pack, worn and bank, and only shows this line without
-    // a feather. Let Entrana verify the actual gloves and handle its own bank
-    // withdrawal. After a death with no gloves, rebuild through the mountain.
+    // At the guild, resolve the first objective through the ice kit, even if
+    // the journal reports banked gloves. Away from the guild a saved voyage
+    // can resume directly. A life without gloves still needs the mountain.
+    const p = state.player;
+    const atGuild = p.level === 0 && Math.max(Math.abs(p.worldX - guild[0]), Math.abs(p.worldZ - guild[1])) <= 6;
     const side = heroesRockslideSide(state);
-    const resume = !inLair && side !== 'east' && side !== 'crossing' &&
+    const resume = !atGuild && !inLair && side !== 'east' && side !== 'crossing' &&
         state.questJournal?.[journal] === 'in-progress' && !state.inventory.some(i => i.id === 1583) &&
         /I obtained ice gloves from the Ice Queen/i.test(page);
     if (!resume) {

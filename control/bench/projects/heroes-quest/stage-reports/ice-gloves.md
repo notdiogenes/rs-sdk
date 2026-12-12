@@ -1,5 +1,9 @@
 # Ice gloves
 
+## Minimum Prayer · retreat
+
+[Replay 265301345312085](../evidence/ice-gloves-prayer43b.json) on [d4f6b63](https://github.com/notdiogenes/rs-sdk/commit/d4f6b63910cad35555994dcbdcf6d1d62c96d7e3) read the journal, then exited at tick 244 after an unconfirmed protection request during retreat. The previous attempt failed at the journal. The [retreat checks](../../../../tasks/quests/heroes-quest/ice-lair.ts) now check for a depleted point before retrying and again after the request. The same fixture must reach the west side and reload before it can be marked as a successful replay.
+
 ## Minimum Prayer · first attempt
 
 [Fixture 265301345312085](../evidence/ice-gloves-prayer43.json) in campaign 193 on [d750200](https://github.com/notdiogenes/rs-sdk/commit/d750200a1f8cf1b9dfd62ee3daf34915a97ffcd0) starts at J1 with 43 Prayer inside the cavern. The [controller](../../../../tasks/quests/heroes-quest.ts) requested journal 7363 at tick 10 in combat. The SDK timed out at 27. The verifier tried to read a missing `status` field from the failed event. The run ended before the Queen encounter, with no checkpoint or fresh credit. Repeat on the same seed after repairing the journal retry and diagnostic.

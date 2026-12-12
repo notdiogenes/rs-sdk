@@ -254,6 +254,76 @@ test('an engaged Queen through forty hitless ticks only gets a second attack aft
     expect(f.listeners.size).toBe(0);
 });
 
+test('the last Prayer frame settles before attempting to reactivate on retreat', async () => {
+    const f = fixture();
+    f.data.prayer = 1;
+    f.data.active = false;
+    f.player.combat.inCombat = true;
+    const activate = f.ctx.bot.activatePrayer;
+    f.ctx.bot.activatePrayer = async prayer => {
+        expect(f.data.prayer).toBe(43);
+        return activate(prayer);
+    };
+    f.data.advance = () => {
+        if (f.data.prayer === 1) f.data.prayer = 0;
+        if (f.actions.length) f.player.combat.inCombat = false;
+    };
+    expect(await continueHeroesIceGloves(f.ctx)).toMatchObject({ next: 'entrana', prayer: 43 });
+    expect(f.actions.slice(0, 6)).toEqual(reverse);
+    expect(f.actions.slice(-6)).toEqual(reverse);
+    expect(f.attacks).toHaveLength(1);
+    expect(f.pickups).toHaveLength(1);
+    expect(f.listeners.size).toBe(0);
+});
+
+test('depletion during a retreat toggle still requires the altar and a fresh protected Queen attack', async () => {
+    const f = fixture();
+    const activate = f.ctx.bot.activatePrayer;
+    let exhausted = false;
+    f.data.attacked = () => {
+        if (f.attacks.length === 1) {
+            f.data.prayer = 1;
+            f.data.active = false;
+            f.player.hp = 66;
+            f.player.combat.inCombat = true;
+            f.npc.hp = 30;
+        } else {
+            expect(exhausted).toBe(true);
+            expect(f.data.prayer).toBe(43);
+            expect(f.data.active).toBe(true);
+            f.kill();
+        }
+    };
+    f.ctx.bot.activatePrayer = async prayer => {
+        if (f.data.prayer !== 1) return activate(prayer);
+        await f.ctx.sdk.waitForTicks(12);
+        f.data.prayer = 0;
+        f.player.hp = 56;
+        exhausted = true;
+        return { success: false, message: 'Prayer activation timed out', reason: 'timeout' as const };
+    };
+    f.data.advance = () => { if (f.actions.length) f.player.combat.inCombat = false; };
+    expect(await continueHeroesIceGloves(f.ctx)).toMatchObject({ next: 'entrana', lifeId: 1, prayer: 43 });
+    expect(f.actions.slice(0, 6)).toEqual(reverse);
+    expect(f.actions.slice(-6)).toEqual(reverse);
+    expect(f.attacks).toHaveLength(2);
+    expect(f.pickups).toHaveLength(1);
+    expect(f.listeners.size).toBe(0);
+});
+
+test('an unconfirmed retreat toggle with Prayer remaining still blocks movement', async () => {
+    const f = fixture();
+    f.data.prayer = 1;
+    f.data.active = false;
+    f.player.combat.inCombat = true;
+    f.ctx.bot.activatePrayer = async () => ok;
+    await expect(continueHeroesIceGloves(f.ctx)).rejects.toThrow('Unconfirmed Protect from Melee');
+    expect(f.actions).toHaveLength(0);
+    expect(f.attacks).toHaveLength(0);
+    expect(f.pickups).toHaveLength(0);
+    expect(f.listeners.size).toBe(0);
+});
+
 test('depleted Prayer in combat forces retreat, altar and a second protected visit', async () => {
     const f = fixture();
     f.data.attacked = () => {

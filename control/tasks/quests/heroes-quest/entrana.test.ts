@@ -1,4 +1,5 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
+import * as trace from '../../../../sdk/audit-trace';
 import { executionContext } from '../../../../sdk/execution-context';
 import { runHeroesIceRoute } from '../heroes-quest';
 import type { QuestContext } from '../shared';
@@ -15,7 +16,7 @@ const plank = { id: 2415, level: 1, x: 2834, z: 3333, reachable: true, optionsWi
 function fixture(worldX = 2837, worldZ = 3518, level = 0) {
     const player = { lifeId: 1, worldX, worldZ, level, isDead: false, hp: 70, maxHp: 70, animId: -1,
         combat: { inCombat: false } };
-    const data = { tick: 1, age: 0, listeners: 0, modal: -1, points: 55, journal: 'in-progress', page,
+    const data = { tick: 1, age: 0, listeners: 0, modal: -1, hideTabs: false, points: 55, journal: 'in-progress', page,
         dialog: '', sailing: 0, crossing: 0, scans: 0, ack: true, skip: 0, scan: () => [plank],
         advance: () => {}, dock: () => {}, landing: () => {} };
     const pack = [1577];
@@ -26,8 +27,9 @@ function fixture(worldX = 2837, worldZ = 3518, level = 0) {
     const inventory = () => pack.map(row);
     const state = () => ({ inGame: true, player: { ...player }, tick: data.tick, inventory: inventory(), equipment,
         nearbyNpcs: [{ ...monk, index: 7, id: 658 }, { ...monk, index: 9, reachable: false }, monk],
-        dialog: dialog(), modalInterface: data.modal, modalOpen: data.modal !== -1, questPoints: data.points,
-        questJournal: { 7363: data.journal }, openQuestJournal: { title: "Heroes' Quest", text: data.page },
+        dialog: dialog(), modalInterface: data.modal, modalOpen: data.modal !== -1,
+        questPoints: data.hideTabs && data.modal === 3281 ? undefined : data.points,
+        questJournal: data.hideTabs && data.modal === 3281 ? undefined : { 7363: data.journal }, openQuestJournal: { title: "Heroes' Quest", text: data.page },
         skills: [], prayers: { prayerLevel: 43, prayerPoints: 43, activePrayers: Array(15).fill(false) } });
     function advance() {
         if (++data.tick > 150) throw new Error('Unexpected observation loop');
@@ -99,6 +101,27 @@ test('uses the reachable monk, affirmative dialogue and exact plank after the de
     expect(data.listeners).toBe(0);
 });
 
+test('waits for the journal tab to return, then verifies the same life and points before acting', async () => {
+    for (const change of ['none', 'life', 'points', 'journal']) {
+        const { ctx, calls, data, player } = fixture(3047, 3235);
+        data.hideTabs = true;
+        data.advance = () => {
+            if (data.modal !== 3281) return;
+            if (change === 'life') player.lifeId++;
+            if (change === 'points') data.points++;
+            if (change === 'journal') data.journal = 'complete';
+        };
+        if (change === 'none') {
+            await continueHeroesEntrana(ctx);
+            expect(calls).toEqual(['talk-48', 'option-2', 'continue-0', cross, 'journal-7363']);
+        } else {
+            await expect(continueHeroesEntrana(ctx)).rejects.toThrow(/changed/);
+            expect(calls).toEqual(['talk-48', 'option-2']);
+        }
+        expect(data.listeners).toBe(0);
+    }
+});
+
 test('reconciles a pending journey without closing it or boarding twice', async () => {
     const { ctx, calls, data } = fixture(3047, 3235);
     data.modal = 3281;
@@ -124,9 +147,10 @@ test('the normal route resumes ashore without a second crossing', async () => {
     expect(calls).toEqual(['journal-7363']);
 });
 
-test('the normal route verifies a banked glove claim before sailing', async () => {
-    const { ctx, calls, equipment, pack } = fixture(2904, 3510);
-    const stock = equipment.splice(0);
+function departure(x: number, z: number, source: 'worn' | 'pack' | 'bank') {
+    const { ctx, calls, equipment, pack } = fixture(x, z);
+    const stock = source === 'bank' ? equipment.splice(0) : [];
+    if (source === 'pack') pack.push(equipment.pop()!.id);
     let open = false;
     Object.assign(ctx.sdk, { isBankOpen: () => open, getBankItems: () => stock });
     Object.assign(ctx.bot, {
@@ -144,10 +168,38 @@ test('the normal route verifies a banked glove claim before sailing', async () =
             return ok;
         },
     });
-    expect(await runHeroesIceRoute(ctx, page, 'entrana')).toMatchObject({ source: 'mainland', next: 'fire-feather' });
-    expect(calls).toEqual(['bank', 'withdraw-1580', 'close-bank', 'equip-1580',
-        '3047,3235,0', 'talk-48', 'option-2', 'continue-0', cross, 'journal-7363']);
-});
+    return { ctx, calls };
+}
+
+for (const [x, z, source] of [[2904, 3510, 'bank'], [2904, 3510, 'pack'], [2904, 3510, 'worn'],
+    [2837, 3518, 'bank']] as const) {
+    test(`verified ${source} gloves from ${x},${z} hand off once before boarding`, async () => {
+        const { ctx, calls } = departure(x, z, source);
+        const log = spyOn(trace, 'auditEvent');
+        try {
+            expect(await runHeroesIceRoute(ctx, page, 'entrana')).toMatchObject({
+                source: 'mainland', next: 'fire-feather',
+            });
+            const ready = log.mock.calls.filter(([, name]) =>
+                name === 'heroes-ice-kit-ready' || name === 'heroes-entrana-kit-ready');
+            if (x === 2904) {
+                expect(ready.map(([, name]) => name)).toEqual(['heroes-ice-kit-ready', 'heroes-entrana-kit-ready']);
+                expect(ready[0]![2]).toMatchObject({ source, itemId: 1580, next: 'entrana' });
+                expect(ready[1]![2]).toMatchObject({ source: source === 'bank' ? 'pack' : source, withdrawn: 0 });
+            } else {
+                expect(ready.map(([, name]) => name)).toEqual(['heroes-entrana-kit-ready']);
+                expect(ready[0]![2]).toMatchObject({ source: 'bank', withdrawn: 1 });
+            }
+            expect(calls).toEqual([
+                ...(source === 'bank' ? ['bank', 'withdraw-1580', 'close-bank'] : []),
+                ...(source !== 'worn' ? ['equip-1580'] : []),
+                '3047,3235,0', 'talk-48', 'option-2', 'continue-0', cross, 'journal-7363',
+            ]);
+        } finally {
+            log.mockRestore();
+        }
+    });
+}
 
 test('requires the right deck, a real landing, and the journal without a feather', async () => {
     const mainland = fixture(3047, 3235, 1);

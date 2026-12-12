@@ -1,11 +1,11 @@
 import { countItems } from '../../../../sdk/action-quantity';
 import { auditEvent, auditState } from '../../../../sdk/audit-trace';
-import { executionWait, throwIfExecutionAborted } from '../../../../sdk/execution-context';
+import { executionWait } from '../../../../sdk/execution-context';
 import type { PlayerState } from '../../../../sdk/types';
 import { onEntrana } from '../../food-ingredients';
 import { continueDialog, journalText, questPhase, travel, type QuestContext } from '../shared';
 import { entranaRestricted, prepareEntranaKit } from './entrana-kit';
-import { freshHeroesState, visibleHeroesPlayer } from './state';
+import { freshHeroesState, freshHeroesVoyageState, visibleHeroesPlayer } from './state';
 
 const dock = { x: 3047, z: 3235 };
 const plank = { x: 2834, z: 3333, id: 2415, optionIndex: 1 };
@@ -24,12 +24,10 @@ export async function continueHeroesEntrana(ctx: QuestContext) {
     const { sdk, bot } = ctx;
     const entry = await freshHeroesState(ctx);
     const { lifeId } = entry.player;
-    const { questPoints } = entry;
+    const { questPoints } = await freshHeroesVoyageState(ctx, lifeId);
     const observe = () => executionWait<void>(resolve => sdk.onStateUpdate(() => resolve()));
     async function check() {
-        const s = await freshHeroesState(ctx);
-        throwIfExecutionAborted();
-        if (s.player.lifeId !== lifeId) throw new Error('Life changed during the Entrana crossing.');
+        const s = await freshHeroesVoyageState(ctx, lifeId);
         if (s.questJournal?.[7363] !== 'in-progress' || s.questPoints !== questPoints)
             throw new Error('Heroes’ Quest changed during the Entrana crossing.');
         if (countItems(s.inventory, 1583)) throw new Error('Already carrying a fire feather.');

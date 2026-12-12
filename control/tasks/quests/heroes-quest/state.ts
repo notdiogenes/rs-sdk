@@ -20,3 +20,17 @@ export async function freshHeroesState({ sdk }: QuestContext) {
         await executionWait<void>(resolve => sdk.onStateUpdate(() => resolve()));
     }
 }
+
+// set_sail hides the side tabs while ship_journey is visible. The client
+// omits both fields until the journal tab returns. No actions are safe in
+// that interval. A partial or changed observation must reach the verifier.
+export async function freshHeroesVoyageState(ctx: QuestContext, lifeId: number) {
+    for (;;) {
+        const state = await freshHeroesState(ctx);
+        throwIfExecutionAborted();
+        if (state.player.lifeId !== lifeId) throw new Error('Life changed during the Entrana crossing.');
+        if (state.questJournal !== undefined || state.questPoints !== undefined || state.modalInterface !== 3281)
+            return state;
+        await executionWait<void>(resolve => ctx.sdk.onStateUpdate(() => resolve()));
+    }
+}

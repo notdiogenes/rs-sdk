@@ -1,4 +1,4 @@
-"""Check both Entrana plans and their starting saves without launching a world."""
+"""Check the Entrana plans and their starting saves without launching a world."""
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -9,6 +9,7 @@ PROJECT = Path(__file__).resolve().parent
 sys.path.insert(0, str(PROJECT.parents[1] / 'script-project'))
 try:
     from suite import plan
+    import ice_bench
     import ice_gloves
 finally:
     sys.path.pop(0)
@@ -16,7 +17,8 @@ finally:
 import entrana_cases as manifest
 from ice_death import items, pack
 
-SOLO, PAIR = 'entrana', 'ice-gloves--entrana'
+SOLO, PAIR, KIT = 'entrana', 'ice-gloves--entrana', 'ice-kit--entrana'
+GUILD = [2904, 3510, 0]
 WEST, CAVERN = [2837, 3518, 0], [2866, 9954, 0]
 DECK, SHORE = [2834, 3331, 1], [2834, 3335, 0]
 
@@ -25,7 +27,7 @@ class EntranaManifestTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.suite = json.loads((PROJECT / 'suite.json').read_text())
-        cls.plans = {key: plan(cls.suite, key, 193) for key in (SOLO, PAIR)}
+        cls.plans = {key: plan(cls.suite, key, 193) for key in (SOLO, PAIR, KIT)}
         cls.cases = {key: {r['id']: r for r in rows} for key, rows in cls.plans.items()}
 
     def test_rebuild_plans_and_handoffs(self):
@@ -34,7 +36,7 @@ class EntranaManifestTests(unittest.TestCase):
         self.assertEqual(manifest.build(rebuilt), self.suite)
         for key, rows in self.plans.items():
             self.assertEqual(rows, plan(self.suite, key, 193))
-            self.assertEqual(len(rows), 25 if key == SOLO else 12)
+            self.assertEqual(len(rows), {SOLO: 25, PAIR: 12, KIT: 16}[key])
             self.assertEqual(len(rows), len(self.cases[key]))
             self.assertEqual(len(rows), len({r['seed'] for r in rows}))
             self.assertEqual({r['values']['gang'] for r in rows}, {'phoenix', 'black-arm'})
@@ -64,7 +66,7 @@ class EntranaManifestTests(unittest.TestCase):
             coverage = self.suite['cohorts'][key]['coverage']
             self.assertEqual({code for code, status in coverage.items() if status == 'apply'}, applicable)
             self.assertEqual({code for code, status in coverage.items() if status != 'apply'},
-                             {'H01', 'H02', 'V01', 'S01'} | ({'R01'} if key == PAIR else set()))
+                             {'H01', 'H02', 'V01', 'S01'} | ({'R01'} if key != SOLO else set()))
 
     def test_clean_entries_and_cavern_continuity(self):
         for key, rows in self.plans.items():
@@ -75,13 +77,14 @@ class EntranaManifestTests(unittest.TestCase):
                     self.assertEqual(f['group'], 'entrana')
                     self.assertEqual([data['position'][k] for k in ('x', 'z', 'level')], f['start'])
                     self.assertEqual(data['varps'][188], 1)
-                    self.assertEqual(data['skills']['Prayer'], 99)
+                    kit_control = key == KIT and 'supplyTarget' in row
+                    self.assertEqual(data['skills']['Prayer'], 43 if kit_control else 99)
                     self.assertLessEqual(len(data['inventory']), 28)
                     self.assertEqual(len(data['equipment']), len({r['slot'] for r in data['equipment']}))
                     self.assertFalse(pack(data)[1583] or items(data['bank'])[1583])
-                    if key == SOLO:
+                    if key != PAIR:
                         if row['id'] == 'clean':
-                            self.assertEqual(f['start'], WEST)
+                            self.assertEqual(f['start'], GUILD if key == KIT else WEST)
                             self.assertEqual(pack(data), {379: 8, 2149: 1, 1584: 1, 1265: 1, 1580: 1})
                             self.assertFalse(data['bank'] or data['equipment'])
                         continue
@@ -95,11 +98,30 @@ class EntranaManifestTests(unittest.TestCase):
                     if 'C01' not in row['scenarios']:
                         self.assertEqual(data, ice_gloves.seed(first))
 
+    def test_guild_pair_reuses_ice_kit_glove_starts(self):
+        self.assertEqual(manifest.KIT_START, GUILD)
+        self.assertIn(['ice-kit', 'entrana'], manifest.STEPS)
+        kit = {r['id']: r for r in plan(self.suite, 'ice-kit', 193)}
+        variants = {'worn': 'worn', 'pack': 'carried', 'bank': 'banked'}
+        for row in self.plans[KIT]:
+            with self.subTest(case=row['id']):
+                data = manifest.seed(row)
+                self.assertEqual(row['fixture']['start'], GUILD)
+                self.assertEqual(row['outcome'], 'pass')
+                source = row['fixture']['source']
+                self.assertEqual(tuple(items(data[k])[1580] for k in ('equipment', 'inventory', 'bank')),
+                                 tuple(int(source == name) for name in ('worn', 'pack', 'bank')))
+                if 'supplyTarget' in row:
+                    original = kit['gloves-' + variants[source]]
+                    self.assertEqual(original['fixture']['next'], 'entrana')
+                    self.assertEqual(data, ice_bench.seed(original))
+
     def test_ranked_glove_sources(self):
         for key, rows in self.plans.items():
             route, = [item for item in self.suite['itemFallbacks'] if item['cohort'] == key]
             self.assertEqual((route['itemId'], route['count']), (1580, 1))
-            expected = ['worn', 'pack', 'bank', 'queen-again'] if key == SOLO else ['queen']
+            expected = {SOLO: ['worn', 'pack', 'bank', 'queen-again'], PAIR: ['queen'],
+                        KIT: ['worn', 'pack', 'bank']}[key]
             self.assertEqual([s['id'] for s in route['sources']], expected)
             targets = {r['id']: r for r in rows if 'supplyTarget' in r}
             for source in route['sources']:
@@ -130,7 +152,7 @@ class EntranaManifestTests(unittest.TestCase):
                 data = manifest.seed(row)
                 free = row['fixture']['slots']
                 self.assertEqual(28 - len(data['inventory']), free)
-                if key == SOLO:
+                if key != PAIR:
                     self.assertEqual(items(data['inventory']), {1511: 25-free, 2149: 1, 1584: 1, 995: 12})
                     self.assertEqual(items(data['equipment']), {1580: 1})
         cases = self.cases[SOLO]
@@ -156,7 +178,7 @@ class EntranaManifestTests(unittest.TestCase):
         for key, rows in self.plans.items():
             losses = [r for r in rows if 'C01' in r['scenarios']]
             expected = {(False, False), (True, False), (False, True), (True, True)}
-            if key == PAIR:
+            if key != SOLO:
                 expected = {(False, False)}
             self.assertEqual(len(losses), len(expected))
             self.assertEqual({(r['fixture']['skull'], r['fixture']['banked']) for r in losses}, expected)
@@ -167,5 +189,5 @@ class EntranaManifestTests(unittest.TestCase):
                 self.assertEqual(f['deaths'], 2 if f['skull'] and f['banked'] else 1)
                 data = manifest.seed(row)
                 self.assertEqual(items(data['bank']), {1580: f['deaths']} if f['banked'] else {})
-                self.assertEqual(pack(data), {379: 8, 1580: 1} if key == SOLO else {379: 8, 1265: 1})
+                self.assertEqual(pack(data), {379: 8, 1580: 1} if key != PAIR else {379: 8, 1265: 1})
                 self.assertEqual(bool(data['equipment']), f['worn'])

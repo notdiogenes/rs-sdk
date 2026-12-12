@@ -4473,6 +4473,35 @@
       ]
     },
     {
+      "cohort": "ice-kit--entrana",
+      "itemId": 1580,
+      "count": 1,
+      "item": "Ice gloves",
+      "resolver": "control/tasks/quests/heroes-quest/ice-kit.ts#prepareHeroesIceKit",
+      "limits": "One pair required. Recover a lost pair through the Ice Queen when the bank has none.",
+      "handoff": "Wear 1580 in slot 9 ashore on Entrana with one free slot for 1583 and reload at J1.",
+      "sources": [
+        {
+          "id": "worn",
+          "case": "i1580-worn",
+          "requires": "Wear one pair in slot 9.",
+          "fault": "No spare gloves in the pack or bank."
+        },
+        {
+          "id": "pack",
+          "case": "i1580-pack",
+          "requires": "Carry one pair.",
+          "fault": "Empty hands and no banked pair. Equip the carried gloves."
+        },
+        {
+          "id": "bank",
+          "case": "i1580-bank",
+          "requires": "Store one pair in the bank.",
+          "fault": "No worn or carried pair. Withdraw and equip one."
+        }
+      ]
+    },
+    {
       "cohort": "fire-feather",
       "item": "Fire feather",
       "itemId": 1583,
@@ -107943,30 +107972,499 @@
         "entrana"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
-        "N01": null,
-        "N02": null,
-        "T01": null,
-        "I01": null,
-        "I02": null,
-        "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
-        "C01": null,
+        "H01": {
+          "inapplicable": "No prior production task in this standalone entry fixture. Exercise inherited menus on Fleet Desk integration."
+        },
+        "H02": {
+          "inapplicable": "No pending task switch in this controller invocation. Verify ownership on Fleet Desk handover."
+        },
+        "N01": "apply",
+        "N02": "apply",
+        "T01": "apply",
+        "I01": "apply",
+        "I02": "apply",
+        "D01": "apply",
+        "A01": "apply",
+        "R01": {
+          "inapplicable": "The pair requires one invocation. Restart on deck in the solo stage."
+        },
+        "R02": "apply",
+        "C01": "apply",
         "Q01": "apply",
         "S01": {
-          "inapplicable": "A single quest read has no repeatable production cycle."
+          "inapplicable": "The monk voyage and plank crossing have no production cycle."
         },
-        "V01": null
+        "V01": {
+          "inapplicable": "No release worker or task-specific assets at this checkpoint. Test the installed release on integration."
+        }
       },
       "cases": [
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
           "scenarios": [],
+          "fixture": {
+            "group": "entrana",
+            "start": [
+              2904,
+              3510,
+              0
+            ],
+            "source": "pack"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "plank-zero",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "N01",
+            "N02"
+          ],
+          "fixture": {
+            "group": "entrana",
+            "start": [
+              2904,
+              3510,
+              0
+            ],
+            "fault": "plank",
+            "source": "pack"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "monk-zero",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "fixture": {
+            "group": "entrana",
+            "start": [
+              2904,
+              3510,
+              0
+            ],
+            "fault": "zero",
+            "source": "pack"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "monk-rejected",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "fixture": {
+            "group": "entrana",
+            "start": [
+              2904,
+              3510,
+              0
+            ],
+            "fault": "rejected",
+            "source": "pack"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "monk-hidden",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "T01"
+          ],
+          "fixture": {
+            "group": "entrana",
+            "start": [
+              2904,
+              3510,
+              0
+            ],
+            "fault": "target",
+            "source": "pack"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "monk-choice",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "D01"
+          ],
+          "fixture": {
+            "group": "entrana",
+            "start": [
+              2904,
+              3510,
+              0
+            ],
+            "fault": "dialog",
+            "source": "pack"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "crossing-stale",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "R02"
+          ],
+          "fixture": {
+            "group": "entrana",
+            "start": [
+              2904,
+              3510,
+              0
+            ],
+            "fault": "stale",
+            "source": "pack"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "entrana-room-0",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "fixture": {
+            "group": "entrana",
+            "start": [
+              2904,
+              3510,
+              0
+            ],
+            "slots": 0,
+            "worn": true,
+            "source": "worn"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "entrana-room-1",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "fixture": {
+            "group": "entrana",
+            "start": [
+              2904,
+              3510,
+              0
+            ],
+            "slots": 1,
+            "worn": true,
+            "source": "worn"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "entrana-room-2",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "fixture": {
+            "group": "entrana",
+            "start": [
+              2904,
+              3510,
+              0
+            ],
+            "slots": 2,
+            "worn": true,
+            "source": "worn"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1580-worn",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "fixture": {
+            "group": "entrana",
+            "start": [
+              2904,
+              3510,
+              0
+            ],
+            "worn": true,
+            "source": "worn"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-worn",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1580-pack",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "fixture": {
+            "group": "entrana",
+            "start": [
+              2904,
+              3510,
+              0
+            ],
+            "source": "pack"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-pack",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1580-bank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "fixture": {
+            "group": "entrana",
+            "start": [
+              2904,
+              3510,
+              0
+            ],
+            "source": "bank"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "entrana-armour-pack",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "fixture": {
+            "group": "entrana",
+            "start": [
+              2904,
+              3510,
+              0
+            ],
+            "restricted": "pack",
+            "source": "pack"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "entrana-armour-worn",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "fixture": {
+            "group": "entrana",
+            "start": [
+              2904,
+              3510,
+              0
+            ],
+            "restricted": "worn",
+            "source": "pack"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "entrana-death-partial-empty",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "C01",
+            "I02"
+          ],
+          "fixture": {
+            "group": "entrana",
+            "start": [
+              2904,
+              3510,
+              0
+            ],
+            "fault": "death",
+            "deaths": 1,
+            "skull": false,
+            "banked": false,
+            "worn": false,
+            "source": "pack"
+          },
           "checks": [
             "handoff-1",
             "handoff-2"
