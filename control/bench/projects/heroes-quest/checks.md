@@ -163,3 +163,17 @@ The regression first failed on the old resolver. A first change passed a short i
 Run `python3 -B control/bench/projects/heroes-quest/ice_replays.py --pending` at the repository root. The [list](ice_replays.py) omits a case only when a successful targeted replay matches its ID, both seeds, and the controller, fixture and runner checksums. The record must include a handoff and a reloaded checkpoint distinct from the initial save. Omit the flag for the full historical list. A diagnostic adds zero fresh passes.
 
 [Tests](test_ice_replays.py) cover the [Entrana egg replay](evidence/ice-kit-egg2.json), mismatched checksums, incomplete outcomes, absent reloads and unchanged saves. All 35 project tests passed with `python3 -B -m unittest discover -s control/bench/projects/heroes-quest`.
+
+## Opening pair replays on a192f57
+
+Use the original fixture ordering for the replay seeds. Keep the current runner, adapter and controller. The [missed conversation](evidence/preflight--accept-r752887566430338.json) observed the two handoffs at 7 and 38. [Clean entry](evidence/preflight--accept-r7277472082445944.json) observed them at 9 and 35. Both reloaded from new saves and earned zero fresh passes.
+
+```sh
+project=control/bench/projects/heroes-quest
+git show "702b22a567b6456a6473fbbc7aaf62d73596121a:$project/suite.json" > "$project/replay-local.json"
+out=$(mktemp -d)
+for fixture in 52887566430338 277472082445944; do
+    python3 control/bench/script-project/main.py run "$project/replay-local.json" preflight--accept \
+        "$out/$fixture" --engine . --jobs 1 --seed 155616524585165 --fixture-seed "$fixture"
+done
+```

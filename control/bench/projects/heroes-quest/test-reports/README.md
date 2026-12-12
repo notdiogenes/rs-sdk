@@ -1,5 +1,29 @@
 # Heroes’ Quest test results
 
+<!-- campaign preflight--accept-r7277472082445944 -->
+## [Preflight through acceptance · r7277472082445944](../stage-reports/preflight--accept.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/preflight--accept-r7277472082445944.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `155616524585165` · Bun 1.3.14 · 400 ms ticks.
+<!-- end preflight--accept-r7277472082445944 -->
+
+<!-- campaign preflight--accept-r752887566430338 -->
+## [Preflight through acceptance · r752887566430338](../stage-reports/preflight--accept.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/preflight--accept-r752887566430338.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `155616524585165` · Bun 1.3.14 · 400 ms ticks.
+<!-- end preflight--accept-r752887566430338 -->
+
+<!-- campaign ice-kit-pot2 -->
+## [Ice kit · pot2](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-pot2.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `180486114475335` · Bun 1.3.14 · 400 ms ticks.
+<!-- end ice-kit-pot2 -->
+
 <!-- campaign accept-a7 -->
 ## [Apply to Achietties · a7](../stage-reports/accept.md)
 
