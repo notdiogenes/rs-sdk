@@ -456,11 +456,13 @@ Candidate `31ae200b028e14958d741ea56a79e4c606b6e51c` · campaign seed `180486114
 <!-- campaign accept-a3 -->
 ## [Accept the quest · a3](../stage-reports/accept.md)
 
-**Provisional receipts, no fresh credit.** 11 verified, 0 expected blocks, 0 failures, 3 missing receipts. [Evidence](../evidence/accept-a3.json) · [Coverage](../suite.json)
+**Provisional receipts, no fresh credit.** 13 verified, 0 expected blocks, 0 failures, 1 missing receipt. [Evidence](../evidence/accept-a3.json) · [Coverage](../suite.json)
 
 - [A01 · Talk without effect](A01.md)
 - [D01 · Stale application choice](D01.md)
 - [I01 · Backpack capacity](I01.md)
+- [N01 · Approach to the guild](N01.md)
+- [N02 · Travel without arrival](N02.md)
 - [Q01 · Journal handoff](Q01.md)
 - [R01 · Restart after application](R01.md)
 - [R02 · Stale state](R02.md)
