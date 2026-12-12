@@ -2496,7 +2496,7 @@ Verify — Confirm J1, 55 points and route to entrana
 | --- | --- | --- | --- | --- | --- |
 | 1 | pack | One carried Ice gloves. Verify after the application. | No matching item in earlier locations. Preserve the other quest items. | gloves-carried | [Probe pass · 271781713771082](evidence/ice-kit-ice-t1/001.json) |
 | 2 | worn | One worn Ice gloves. Verify after the application. | No matching item in earlier locations. Preserve the other quest items. | gloves-worn | [Probe pass · 131832684206333](evidence/ice-kit-ice-t1/001.json) |
-| 3 | bank | One banked Ice gloves. Verify after the application. | No matching item in earlier locations. Preserve the other quest items. | gloves-banked | Pending |
+| 3 | bank | One banked Ice gloves. Verify after the application. | No matching item in earlier locations. Preserve the other quest items. | gloves-banked | [Probe pass · 214376610260276](evidence/ice-kit-ice-t4/001.json) |
 
 ## accept--ice-kit 1583
 

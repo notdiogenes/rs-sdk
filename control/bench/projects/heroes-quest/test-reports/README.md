@@ -162,3 +162,17 @@ Candidate `9e55bba0d884e5bc2473c22cd82ce0c1994f7981` · campaign seed `621339814
 
 - [I02 · Supply fallback](I02.md)
 <!-- end ice-kit-ice-t3 -->
+
+<!-- campaign ice-kit-ice-t4 -->
+## [Ice kit · ice-t4](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, no fresh credit.** 6 verified, 0 expected blocks, 0 failures, 0 missing receipts.
+
+Candidate `9e55bba0d884e5bc2473c22cd82ce0c1994f7981` · campaign seed `87045814292326` · [Evidence index and SHA-256 checksums](../evidence/ice-kit-ice-t4.json)
+
+- [I01 · Space and retention](I01.md)
+- [N01 · Approach](N01.md)
+- [N02 · Movement setback](N02.md)
+- [R02 · Stale state](R02.md)
+- [clean · Clean controls](clean.md)
+<!-- end ice-kit-ice-t4 -->

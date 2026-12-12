@@ -173,3 +173,17 @@ Candidate `9e55bba0d884e5bc2473c22cd82ce0c1994f7981` · campaign seed `160673853
 
 [Fixtures 1](ice-kit-ice-t2/001.md)
 <!-- end ice-kit-ice-t2 -->
+
+<!-- campaign ice-kit-ice-t4 -->
+## [Ice kit · ice-t4](../stage-reports/ice-kit.md)
+
+Check the selected route on an active quest with the planned supplies.
+
+2 reached the western rockslide tile with a usable pickaxe and at least eight meals. 1 reached the Entrana route with ice gloves.
+
+Candidate `9e55bba0d884e5bc2473c22cd82ce0c1994f7981` · campaign seed `87045814292326` · [Evidence index and SHA-256 checksums](../evidence/ice-kit-ice-t4.json)
+
+**Diagnostic replay, no fresh credit.** 6 verified, 0 expected blocks, 0 failures, 0 missing receipts.
+
+[Fixtures 1](ice-kit-ice-t4/001.md)
+<!-- end ice-kit-ice-t4 -->

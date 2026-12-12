@@ -1,5 +1,47 @@
 # Ice kit
 
+<!-- campaign ice-kit-ice-t4 -->
+## Ice kit · ice-t4
+
+**Diagnostic replay, no fresh credit.** 6 verified, 0 expected blocks, 0 failures, 0 missing receipts.
+
+Candidate `9e55bba0d884e5bc2473c22cd82ce0c1994f7981` · campaign seed `87045814292326` · [Evidence index and SHA-256 checksums](../evidence/ice-kit-ice-t4.json)
+
+The [controller](../../../../tasks/quests/heroes-quest.ts) must preserve the active journal and points. Confirm the fire feather for eel preparation or ice gloves for Entrana. Without either, verify the pickaxe, food, health, Prayer and space at (2837, 3517) on plane 0. See the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2), [supply cases](../item-fallbacks.md) and [adapter](../adapter.py).
+
+### [I01 · Space and retention](../test-reports/I01.md)
+
+Verify inventory space, retained objectives and equipped items before the route handoff.
+
+1 reached the western rockslide tile with a usable pickaxe and at least eight meals.
+
+### [N01 · Approach](../test-reports/N01.md)
+
+Verify the actual location and plane on arrival.
+
+1 reached the western rockslide tile with a usable pickaxe and at least eight meals.
+
+### [N02 · Movement setback](../test-reports/N02.md)
+
+Verify the player reaches the intended tile after movement stalls.
+
+1 reached the western rockslide tile with a usable pickaxe and at least eight meals.
+
+### [R02 · Stale state](../test-reports/R02.md)
+
+Require fresh state before the controller selects a supply or route.
+
+1 reached the western rockslide tile with a usable pickaxe and at least eight meals.
+
+### [clean · Clean controls](../test-reports/clean.md)
+
+Check the selected route on an active quest with the planned supplies.
+
+2 reached the western rockslide tile with a usable pickaxe and at least eight meals. 1 reached the Entrana route with ice gloves.
+
+These results cover preparation only. The rockslide crossing, encounters and later objectives need separate checks.
+<!-- end ice-kit-ice-t4 -->
+
 <!-- campaign ice-kit-ice-t3 -->
 ## Ice kit · ice-t3
 
