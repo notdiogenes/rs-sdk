@@ -169,9 +169,20 @@ class LocalGame:
 
         return wait_for(advancing, (self.lite,), 80, "Lite attachment did not produce advancing game ticks")
 
+    scope = None
+
     def start_script(self, script, args=(), *, preload=(), env=None, log="task.log"):
         """Start a candidate script on the isolated client and retain its output."""
         command = [self.bun, f"--env-file={self.bot_env}"]
+        if self.scope and (self.candidate / script).resolve() == self.scope['entry']:
+            require((env or {}).get(self.scope['env']) == self.scope['stop'],
+                    "Controller boundary differs from the scoped checkpoint")
+            require(all(Path(module).resolve() in self.scope['preloads'] for module in preload),
+                    "Undeclared controller preload")
+            trace = self.directory / f"sdk-{len(self.scripts)}.trace"
+            self.scope['traces'].append(trace)
+            env = dict(env, RS_BENCH_SDK_TRACE=str(trace))
+            command.extend(("--preload", TOOLS / "observe-sdk.mjs"))
         for module in preload:
             command.extend(("--preload", module))
         command.extend((script, *args))

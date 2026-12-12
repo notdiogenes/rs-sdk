@@ -6,6 +6,8 @@ Start every tracking issue with the [mandatory agent handoff](https://github.com
 
 For RS SDK quest work, read and follow [Quest Development in notdiogenes/rs-sdk](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/quest-development.md).
 
+For every new or resumed quest or activity, follow [scoped validation](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/scoped-validation.md). Declare checkpoint and recovery dependencies. Compare the last qualifying result with the checkout before resetting any counter. Retain matching passes across commits. Record the first changed input on each affected row and verify both current individual passes before a pair. Keep fresh results, expected refusals and diagnostic replays separate.
+
 Include [item fallback specifications](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#specify-and-test-item-fallbacks) in each quest or activity issue. Cover all feasible acquisition and replacement paths for every item and dependency. Reuse shared requirements, add missing reusable sources and regressions globally, and link a passing I02 receipt per source before sign-off.
 
 Require [seeded death and catastrophic loss tests](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#test-death-and-catastrophic-loss) in one invocation. Exiting on death fails recovery, including repeated deaths. Apply the [no scheduled timeout rule](https://github.com/notdiogenes/rs-sdk/blob/main/AGENTS.md#script-lifetime-and-audit-evidence) to scripts and gameplay tests.

@@ -83,6 +83,21 @@ def validate_spec(spec):
                 f"{checkpoint['id']} has unknown successors")
         require(len(set(successors)) == len(successors), f"{checkpoint['id']} repeats a successor")
     validate_fallbacks(spec)
+    if 'dependencyScopes' in spec:
+        policy = spec['dependencyScopes']
+        require(isinstance(policy, dict) and set(policy) <= {'stopEnv', 'stages', 'groups', 'always'}
+                and isinstance(policy.get('stopEnv'), str)
+                and re.fullmatch(r'[A-Z][A-Z0-9_]*', policy['stopEnv']), 'Invalid dependency scope policy')
+        scoped = policy.get('stages')
+        groups = policy.get('groups', {})
+        require(isinstance(scoped, dict) and scoped and set(scoped) <= set(ids)
+                and isinstance(groups, dict) and all(slug(g) for g in groups), 'Unknown dependency scope')
+        for files in [*scoped.values(), *groups.values()]:
+            require(isinstance(files, list) and all(name in helpers for name in files)
+                    and len(files) == len(set(files)), 'Undeclared or duplicate adapter dependency')
+        always = policy.get('always', [])
+        require(isinstance(always, list) and all(text(n) and '#' in n for n in always),
+                'Invalid shared dependency')
 
 
 def cohort_layout(spec):
@@ -175,6 +190,7 @@ def bootstrap(spec, projects):
             f"`python3 control/bench/script-project/main.py list {suite_argument(suite_path)}`.\n\n"
             "- [Contract, fixture inputs, and coverage](suite.json)\n"
             "- [Initial issue draft](ISSUE.md) · [Mandatory handoff](../../../../docs/agents/script-project.md#mandatory-agent-handoff)\n"
+            "- [Declare checkpoint inputs and verify retained results](../../../../docs/agents/scoped-validation.md)\n"
             "- [Adapter, fault cases, and receipt contract](../../../../docs/agents/script-project.md)\n"
             "- Link each stage postmortem under `stage-reports/` from its row in the tracking issue.\n"
             "- Publish one Markdown report per executed test under `test-reports/` and link it in the tracking issue.\n"
@@ -278,9 +294,9 @@ def issue_body(spec, suite_path=None):
 
 **Last verified** TODO Record the tested revision, results, evidence and blockers. At kickoff, distinguish scaffolding from gameplay.
 
-**Next assignment** Wire the `{first['id']}` fixture and adapter for `{spec['script']}`. Resolve the coverage matrix before running the cohort.
+**Next assignment** Declare `dependencyScopes` for `{first['id']}` and wire its fixture and adapter for `{spec['script']}`. Resolve the coverage matrix before running the cohort.
 
-**Acceptance criteria** Require {GATE} fresh passes on one candidate. Record expected blocks separately.
+**Acceptance criteria** Require {GATE} independent passes in one fresh campaign per checkpoint and pair. Record expected blocks separately.
 
 - **Entry** {first['entry']}
 - **Effect** {first['effect']}
@@ -329,11 +345,11 @@ If no items are required, replace the pending row with a sourced explanation.
 
 **Status** · 🟢 Passed the applicable gate · 🟡 Pending, ready, running, or waiting · 🔴 Failed, reset, or blocked
 
+Use [scoped validation](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/scoped-validation.md) for every checkpoint. Compare the last passing inputs with the checkout. Keep unchanged results and show the previous count and first changed input on any row needing a rerun. Preserve failures and replays separately. Run a pair with `--qualified LEFT RIGHT` only after both individual results match their own current inputs. Verify both handoffs in one invocation.
+
 {tables}
 
 Link the run JSON in **Evidence** and the Markdown postmortem in **Stage report** on the same row. Use `stage-reports/<cohort-id>.md` for the report. For each test, explain the sourced runtime condition it represents, how the fixture creates it, the expected recovery, and the exact observed outcome. Describe earlier failures, the recorded cause, and what the retest verified.
-
-Run paired checkpoints after their individual cohorts pass on the same candidate. Record both handoffs under one controller invocation.
 
 ## Coverage and replay
 
@@ -364,8 +380,9 @@ Link one Markdown report per executed test under `test-reports/`, including the 
 - [ ] Prove any no-source block separately. A temporary shortage, a stocked success or an expected block cannot satisfy a fallback case.
 - [ ] Verify death and catastrophic loss recovery in one invocation, including repeated deaths, replacement supplies and the next handoff. Exiting on death fails this check.
 - [ ] Verify there is no scheduled timeout in the script or gameplay harness. Confirm a delayed effect still advances the run.
+- [ ] Declare stage dependencies, check actual SDK calls and record the inputs responsible for each reset. Verify both parents before a pair.
 - [ ] Record the candidate commit, script and helper checksums, engine revision, and receipt links. Update the stage report and the reports for the tests that ran.
-- [ ] Verify all required individual cohorts and adjacent pairs with ten fresh accounts on one candidate. Record expected blocks separately.
+- [ ] Verify all required individual cohorts and adjacent pairs with ten fresh accounts per independent campaign. Record expected blocks separately.
 - [ ] Run the local `end-to-end` cohort and verify completion, clean stop or next work cycle, and safe rerun.
 - [ ] Record local readiness and the user-directed Fleet Desk or production verification separately.
 """

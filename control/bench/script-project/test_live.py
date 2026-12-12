@@ -62,7 +62,7 @@ def arrived(state):
 def exercise(game, case, initial):
     x, _ = STARTS[case["values"]["start"]]
     assert tile(initial) == [x, 3106, 0], f"Unexpected tutorial entry tile {tile(initial)}"
-    assert game.start_script("control/tasks/skip-tutorial.ts").wait() == 0, "See task.log"
+    assert game.start_script("control/tasks/skip-tutorial.ts", env={"RS_BENCH_STOP": case["steps"][-1]}).wait() == 0, "See task.log"
     observed = game.wait_for_state(arrived)
     evidence = {"arrival": tile(observed)}
     return {"outcome": "pass", "checks": {"handoff-1": evidence},
@@ -101,7 +101,17 @@ class LiveScriptSuiteTest(unittest.TestCase):
         subprocess.run(command, cwd=ROOT, check=True)
         summary = load(run / "summary.json")
         self.assertEqual(summary["freshGatePasses"], passes)
+        if "dependencyScopes" in spec:
+            self.assertEqual(summary["scope"]["cohort"], cohort_id)
+            dependencies = load(run / "dependencies.json")
+        else:
+            self.assertNotIn("scope", summary)
         receipts = [json.loads(path.read_text()) for path in run.glob("*/receipt.json")]
+        if "dependencyScopes" in spec:
+            for row in receipts:
+                self.assertTrue(row["sdkCalls"])
+                self.assertTrue(set(row["sdkCalls"]) <= dependencies.keys())
+                self.assertEqual(row["scope"], summary["scope"])
         self.assertEqual(len({receipt["account"] for receipt in receipts}), passes)
         self.assertEqual(len({receipt["case"]["seed"] for receipt in receipts}), passes)
         self.assertTrue(all(receipt["candidateChecksums"] == summary["candidateChecksums"] for receipt in receipts))
@@ -124,6 +134,7 @@ class LiveScriptSuiteTest(unittest.TestCase):
             "goal": "Leave Tutorial Island and verify arrival in Lumbridge.",
             "script": "control/tasks/skip-tutorial.ts", "sources": ["control/tasks/tutorial.ts"],
             "checksumFiles": ["control/tasks/tutorial.ts", "control/dashboard-task-catalog.ts", "sdk/runner.ts"],
+            "dependencyScopes": {"stopEnv": "RS_BENCH_STOP", "stages": {"leave-island": []}},
             "checkpoints": [{"id": "leave-island", "kind": "setup", "entry": "Tutorial Island",
                              "effect": "Arrival on the Lumbridge surface",
                              "resume": "Observe the saved Lumbridge tile", "next": []}],
