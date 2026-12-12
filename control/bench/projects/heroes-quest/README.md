@@ -28,6 +28,15 @@ Keep **observed progress** separate from **formal qualification**. A targeted re
 
 Use [scoped validation](checks.md#scoped-validation) against the last qualified inputs. Retain matching passes. Identify the first changed dependency before resetting an affected row. Batch rechecks on stable inputs. Keep historical counts visible. For release, require the [normal gates](../../../../docs/agents/quest-development.md#count-local-stage-and-pair-results), including ten fresh successes, all applicable variants and both current parents for each pair. Leave live verification to the user.
 
+### Reproduce the Brimhaven handoff
+
+When a later failure needs isolation, use the [joint island replay](brimhaven_replay.py). It starts Phoenix at J2 and Black Arm at J7 on the same shore. Neither has the key, candlesticks or armband. Both must play through the exchanges, return fares, rewards and saved reruns. The result in `diagnostic.json` reports zero fresh passes even on success. Keep the [full J0 control](#run-the-mvp-first) as the MVP check.
+
+```sh
+out=$(mktemp -d ../heroes-island.XXXXXXXX)
+python3 -B control/bench/projects/heroes-quest/brimhaven_replay.py "$out/shore" --engine .
+```
+
 ## Local results
 
 At the [P17 report revision](https://github.com/notdiogenes/rs-sdk/commit/ce7a0d5e83983645024ee6c59ada583e4bb54287), [preflight](stage-reports/preflight.md#preflight--p17) had ten fresh successes and five expected refusals on [cea7495d](https://github.com/notdiogenes/rs-sdk/commit/cea7495d8c9d946b9b40d667688979291b66f3cf). [All 15 accounts](evidence/preflight-p17.json) reloaded. Acceptance A11 and the next [joint J0 trial](stage-reports/end-to-end.md) were pending. See [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for subsequent runs and [scoped validation](checks.md#scoped-validation) before reusing results.
