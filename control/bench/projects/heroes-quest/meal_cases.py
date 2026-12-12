@@ -477,8 +477,11 @@ def verify_meal(case, initial, events, final):
                 proof.update(climb=climb,descent=descent)
         receipt = one('requirement-satisfied',goal='pickaxe',itemId=1265,source='bob',carried=1)
         trade = purchase('supply','bob',1265,achieved)
-        require(achieved>=12 and proof['tick']<=trade['stock']['state']['tick']<=receipt['tick']<=last and
-                end[995]==achieved-trade['sale']['coinsSpent'], 'Coin balance or Bob purchase mismatch')
+        from coin_proof import return_balance
+        require(achieved>=12 and proof['tick']<=trade['stock']['state']['tick']<=
+                trade['sale']['state']['tick']<=receipt['tick']<=last, 'Coin balance or Bob purchase mismatch')
+        proof['returnGates'] = return_balance(achieved-trade['sale']['coinsSpent'], receipt['tick'], last,
+                                               end[995], rows('al-kharid-toll-crossed'))
         if src.startswith('ground-'):
             crossings = rows('quest-coin-varrock-crossing', arrived=True)
             require([(e['id'],e['x'],e['z'],e['toZ']) for e in crossings]==[

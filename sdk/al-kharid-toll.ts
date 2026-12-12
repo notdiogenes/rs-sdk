@@ -38,6 +38,8 @@ export function alKharidTollOnSegment(from: { x: number; z: number }, to: { x: n
 export async function resolveAlKharidToll(sdk: BotSDK, gate: NearbyLoc, openIndex: number): Promise<'reroute' | 'cant_reach'> {
     const initial = sdk.getState();
     if (!initial?.player || initial.player.level !== 0) return 'cant_reach';
+    const coins = (frame: BotWorldState) => frame.inventory.find(item => item.id === 995)?.count ?? 0;
+    const before = coins(initial);
     const east = initial.player.worldX >= gateX;
     const crossed = (state: BotWorldState) => state.player?.level === 0 && (state.player.worldX >= gateX) !== east;
     const observe = (predicate: (state: BotWorldState) => boolean) => sdk.waitForCondition(predicate, 6000).catch(error => {
@@ -58,7 +60,10 @@ export async function resolveAlKharidToll(sdk: BotSDK, gate: NearbyLoc, openInde
 
     for (let page = 0; page < 6; page++) {
         if (crossed(state)) {
-            auditEvent('milestone', 'al-kharid-toll-crossed', { east: !east, accepted });
+            auditEvent('milestone', 'al-kharid-toll-crossed', {
+                east: !east, accepted, gate: gate.id, start: initial.tick, tick: state.tick,
+                before, after: coins(state), fromX: initial.player.worldX, toX: state.player!.worldX,
+            });
             return 'reroute';
         }
         const { dialog } = state;

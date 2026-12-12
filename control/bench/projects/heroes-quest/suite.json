@@ -6,6 +6,7 @@
   "goal": "Complete Heroes’ Quest from either gang with a named opposite-gang partner. Verify the three-item exchange, J15, +1 QP, closed UI, clean exit and a safe rerun.",
   "checksumFiles": [
     "sdk/runner.ts",
+    "sdk/al-kharid-toll.ts",
     "sdk/index.ts",
     "sdk/audit-trace.ts",
     "sdk/execution-context.ts",
@@ -37,6 +38,7 @@
   ],
   "adapterFiles": [
     "accept-faults.ts",
+    "coin_proof.py",
     "heroes-death.ts",
     "heroes_seeds.py",
     "ice-death.ts",
