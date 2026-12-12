@@ -1,5 +1,13 @@
 # Heroes’ Quest test results
 
+<!-- campaign ice-kit-iron -->
+## [Ice kit · iron](../stage-reports/ice-kit.md)
+
+**Gate reset to 0/10.** 0 passed, 0 expected refusals, 1 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-iron.json) · candidate `e111c59fd8cadbc1b22fa6af98da70dfe7bb415d` · seed `138362884145047` · Bun 1.3.14 · 400 ms ticks.
+<!-- end ice-kit-iron -->
+
 <!-- campaign preflight--accept-pa4 -->
 ## [Preflight through acceptance · pa4](../stage-reports/preflight--accept.md)
 

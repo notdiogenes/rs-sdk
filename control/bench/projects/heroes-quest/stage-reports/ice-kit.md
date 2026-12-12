@@ -1,5 +1,19 @@
 # Ice kit
 
+<!-- campaign ice-kit-iron -->
+## Ice kit · iron
+
+**Gate reset to 0/10.** 0 passed, 0 expected refusals, 1 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-iron.json) · candidate `e111c59fd8cadbc1b22fa6af98da70dfe7bb415d` · seed `138362884145047` · Bun 1.3.14 · 400 ms ticks.
+
+### [I02](../test-reports/I02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| i1267-possessed · both routes | 56543276241764 | 229.87 | First zero HP at client tick 206 fell between attempts. No pickup was requested. The first drop became public at engine tick 321. The next zero HP came at client tick 525 and the only drop check at 527. The rival could no longer claim the original item. No handoff or reload. |
+<!-- end ice-kit-iron -->
+
 ## Interrupted iron replay on 9275d58
 
 [Fixture 56543276241764 and checksums](../evidence/ice-kit-interrupted-iron.json) · I02 · exit 130 · no receipt or fresh credit. The rival took the first iron pickaxe at engine tick 362. The player collected the second at 567. The verifier rejected six drop checks for two defeats. Four negative checks followed the creature going dormant. The return journey then recorded three unavailable crossings at 3443,3457. The invalid drop history could no longer pass, so the run was stopped. Replay both the loss and the return after correcting the controller and gate route.
