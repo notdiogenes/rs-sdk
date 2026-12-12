@@ -1,4 +1,6 @@
 import { countItems } from '../../../../sdk/action-quantity';
+// The executable is still awaiting this route. A dynamic import of it would wait on itself.
+import { readResumedHeroesJournal } from '../heroes-quest';
 import { auditEvent, auditState } from '../../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../../sdk/execution-context';
 import { PRAYER_INDICES, PRAYER_LEVELS, type BotWorldState } from '../../../../sdk/types';
@@ -124,7 +126,6 @@ export async function prepareHeroesIceKit(ctx: QuestContext, page?: string, opti
     if (page === undefined) {
         // The final hit can interrupt this page after returning west. Keep
         // the retry inside the read, before any supply or bank action.
-        const { readResumedHeroesJournal } = await import('../heroes-quest');
         verify();
         page = await readResumedHeroesJournal(ctx);
     }

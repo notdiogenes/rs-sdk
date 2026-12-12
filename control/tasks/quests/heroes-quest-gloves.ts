@@ -1,4 +1,6 @@
 import { countItems } from '../../../sdk/action-quantity';
+// The executable is still awaiting this route. A dynamic import of it would wait on itself.
+import { readResumedHeroesJournal } from './heroes-quest';
 import { auditEvent, auditState } from '../../../sdk/audit-trace';
 import { createCombatAudit } from '../../../sdk/combat-audit';
 import { executionWait, throwIfExecutionAborted } from '../../../sdk/execution-context';
@@ -297,7 +299,6 @@ export async function continueHeroesIceGloves(ctx: QuestContext) {
         if (held(west) && !countItems(west.inventory, 1583)) {
             // A late combat interruption must never replay the kill,
             // pickup, or west crossing. Retry the same-life page alone.
-            const { readResumedHeroesJournal } = await import('./heroes-quest');
             await current();
             const page = await readResumedHeroesJournal(ctx);
             const after = await current();
