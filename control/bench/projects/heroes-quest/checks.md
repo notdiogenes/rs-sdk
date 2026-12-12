@@ -248,3 +248,11 @@ This gameplay run included combat eating and replacement meals. The separate hea
 [Preflight](evidence/preflight-p12.json) passed for 10 eligible accounts with five expected prerequisite refusals. [Acceptance](evidence/accept-a8.json) passed for 14 accounts. [Preflight through acceptance](evidence/preflight--accept-pa8.json) passed for 13. Each pair recorded the preflight tick before the acceptance tick in one controller invocation. The repeated-death pair returned at engine ticks 307 and 584 and accepted at 596. Neither dead interval contained a dispatched action.
 
 All three campaigns matched the same 52 controller and helper hashes and 48 suite and runner hashes. None of the 42 seeds repeated. Every checkpoint was a version 10 save with a valid CRC, different from the initial seed file. All 84 save digests matched. The unchanged runner passed 18 tests, with two optional skips.
+
+## First local rockslide diagnostics on 99cb0ec
+
+The [first crossing](evidence/rockslide-slideclean.json) mined 2634 at client tick 14 and reached (2840,3516) at 22. Reload retained the kit. [East resume](evidence/rockslide-slideeast.json) required no click. The [no-effect case](evidence/rockslide-slidezero.json) waited ten ticks before retrying. [Rejection](evidence/rockslide-slidereject.json) and [late acknowledgement](evidence/rockslide-slidelate.json) both recovered. The [Mining 49](evidence/rockslide-slidelow.json) and [protected pack](evidence/rockslide-slideprotected.json) runs each refused before crossing.
+
+[Restart on landing](evidence/rockslide-sliderestart.json) recorded the intended stop at exit 143. The resumed script confirmed the east tile at tick 31 and exited zero. In the combined audit the two journal reads at offsets 8 and 32 had identical contents. The verifier used list.index on each dictionary, attributed both to offset 8 and rejected the resume before reload. This attempt remains a failure.
+
+These are diagnostic runs with campaign seed 193. Use the fixture seeds in the [stage report](stage-reports/rockslide.md). No fresh or paired credit.

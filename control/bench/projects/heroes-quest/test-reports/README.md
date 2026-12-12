@@ -1,5 +1,85 @@
 # Heroes’ Quest test results
 
+<!-- campaign rockslide-slidelate -->
+## [Rockslide · slidelate](../stage-reports/rockslide.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/rockslide-slidelate.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `193` · Bun 1.3.14 · 400 ms ticks.
+<!-- end rockslide-slidelate -->
+
+<!-- campaign rockslide-slidereject -->
+## [Rockslide · slidereject](../stage-reports/rockslide.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/rockslide-slidereject.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `193` · Bun 1.3.14 · 400 ms ticks.
+<!-- end rockslide-slidereject -->
+
+<!-- campaign rockslide-slideprotected -->
+## [Rockslide · slideprotected](../stage-reports/rockslide.md)
+
+**Diagnostic replay, zero fresh credit.** 0 passed, 1 expected refusal, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/rockslide-slideprotected.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `193` · Bun 1.3.14 · 400 ms ticks.
+<!-- end rockslide-slideprotected -->
+
+<!-- campaign rockslide-slidelow -->
+## [Rockslide · slidelow](../stage-reports/rockslide.md)
+
+**Diagnostic replay, zero fresh credit.** 0 passed, 1 expected refusal, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/rockslide-slidelow.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `193` · Bun 1.3.14 · 400 ms ticks.
+<!-- end rockslide-slidelow -->
+
+<!-- campaign rockslide-sliderestart -->
+## [Rockslide · sliderestart](../stage-reports/rockslide.md)
+
+**Gate reset to 0/10.** 0 passed, 0 expected refusals, 1 failure, 0 outstanding.
+
+[Receipts and checksums](../evidence/rockslide-sliderestart.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `193` · Bun 1.3.14 · 400 ms ticks.
+<!-- end rockslide-sliderestart -->
+
+<!-- campaign ice-kit-guild3 -->
+## [Ice kit · guild3](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-guild3.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `180486114475335` · Bun 1.3.14 · 400 ms ticks.
+<!-- end ice-kit-guild3 -->
+
+<!-- campaign rockslide-slidezero -->
+## [Rockslide · slidezero](../stage-reports/rockslide.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/rockslide-slidezero.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `193` · Bun 1.3.14 · 400 ms ticks.
+<!-- end rockslide-slidezero -->
+
+<!-- campaign rockslide-slideeast -->
+## [Rockslide · slideeast](../stage-reports/rockslide.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/rockslide-slideeast.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `193` · Bun 1.3.14 · 400 ms ticks.
+<!-- end rockslide-slideeast -->
+
+<!-- campaign rockslide-slideclean -->
+## [Rockslide · slideclean](../stage-reports/rockslide.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/rockslide-slideclean.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `193` · Bun 1.3.14 · 400 ms ticks.
+<!-- end rockslide-slideclean -->
+
+<!-- campaign ice-kit-pot3 -->
+## [Ice kit · pot3](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-pot3.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `180486114475335` · Bun 1.3.14 · 400 ms ticks.
+<!-- end ice-kit-pot3 -->
+
 <!-- campaign ice-kit-egg3 -->
 ## [Ice kit · egg3](../stage-reports/ice-kit.md)
 

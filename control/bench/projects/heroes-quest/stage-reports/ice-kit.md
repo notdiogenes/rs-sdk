@@ -1,5 +1,33 @@
 # Ice kit
 
+<!-- campaign ice-kit-guild3 -->
+## Ice kit · guild3
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-guild3.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `180486114475335` · Bun 1.3.14 · 400 ms ticks.
+
+### [I02](../test-reports/I02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| 1949-held · fixed setup | 80793478349193 | 338.33 | Collected tin 1887 upstairs wearing the chef’s hat. Turned the mix into a cake. Reached (2837,3517) at tick 813. Reload confirmed J1, 55 points, eight meals, pickaxe 1265 and 43 Prayer. |
+<!-- end ice-kit-guild3 -->
+
+<!-- campaign ice-kit-pot3 -->
+## Ice kit · pot3
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-pot3.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `180486114475335` · Bun 1.3.14 · 400 ms ticks.
+
+### [I02](../test-reports/I02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| 1931-karamja · fixed setup | 94243606100098 | 220.77 | Waited through an empty shop, bought pot 1931 in Karamja, teleported and milled flour. Turned the mix into a cake. Reached (2837,3517) at tick 519. Reload confirmed J1, 55 points, eight meals, pickaxe 1265 and 43 Prayer. |
+<!-- end ice-kit-pot3 -->
+
 <!-- campaign ice-kit-egg3 -->
 ## Ice kit · egg3
 

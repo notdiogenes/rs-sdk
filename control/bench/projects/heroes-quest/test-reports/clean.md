@@ -1,5 +1,15 @@
 # clean · Clean controls
 
+<!-- campaign rockslide-slideclean -->
+## Rockslide · slideclean
+
+[Receipts and checksums](../evidence/rockslide-slideclean.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `193` · Bun 1.3.14 · 400 ms ticks.
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| clean · phoenix | 146472704908631 | 20.21 | Sent Mine on 2634 from (2837,3517) at tick 14. Confirmed the east tile at tick 22. Reloaded (2840,3516) P0 with pickaxe 1265, 8 meals, 43 Prayer, J1 and 55 points. |
+<!-- end rockslide-slideclean -->
+
 <!-- campaign preflight--accept-pa8 -->
 ## Preflight through acceptance · pa8
 
