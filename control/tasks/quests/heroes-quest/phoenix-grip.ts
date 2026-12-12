@@ -16,6 +16,27 @@ const atWindow = (s: State) => s.player.level === 0 && s.player.worldX === 2780 
 const inSight = (s: State) => s.nearbyNpcs.find(n => n.id === 792 && n.hp !== 0 && n.z === 3198 &&
     n.x >= 2776 && n.x <= 2779 && n.optionsWithIndex.some(o => o.opIndex === 2 && /^attack$/i.test(o.text)));
 
+// The cupboard checkpoint ends when both players see Grip at the window.
+// Phoenix must leave the shared world unchanged for the next checkpoint.
+export async function observeHeroesCupboard(ctx: QuestContext) {
+    const current = await phoenixReader(ctx);
+    await readHeroesGangPage(ctx, 4);
+    await reachHeroesSideRoom(ctx);
+    await syncHeroesPartner(ctx, 'phoenix-ready');
+    for (;;) {
+        const s = await current();
+        if (!atWindow(s)) throw new Error('Left the Phoenix side-room window.');
+        const grip = inSight(s);
+        if (grip) {
+            const result = { stage: 4, next: 'grip' as const, npcId: grip.id, index: grip.index,
+                x: grip.x, z: grip.z, tick: s.tick, lifeId: s.player.lifeId };
+            auditEvent('milestone', 'heroes-cupboard-observed', { ...result, state: auditState(s) });
+            return result;
+        }
+        await phoenixTick(ctx, s.tick);
+    }
+}
+
 // Wall 2637 at (2780,3198) allows ranged interaction. A walking path to
 // Grip is unnecessary. A dispatched spell or an XP gain can be a splash.
 async function windowFight(ctx: QuestContext, current: Read) {

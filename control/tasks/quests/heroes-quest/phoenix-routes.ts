@@ -43,7 +43,28 @@ async function cross(ctx: QuestContext, current: Read, door: Passage, entering: 
     for (;;) {
         let s = await current();
         if (at(s, to)) return;
-        if (!at(s, from)) await walk(ctx, ...from, 0);
+        if (!at(s, from)) {
+            // Generic pathing may open a locked door before reaching its
+            // approach tile. These short walks stay inside the current room.
+            if ([kitchen, panel, side].includes(door)) {
+                // The ordinary east-west door (1530) separates the two
+                // garden paths. Let the walker open only that door en route.
+                if (door === panel && !entering && s.player.worldX <= 2782) {
+                    await walk(ctx, 2784, 3194, 0);
+                    continue;
+                }
+                if (door === side && entering && s.player.worldX >= 2783) {
+                    await walk(ctx, 2782, 3195, 0);
+                    continue;
+                }
+                const moved = await ctx.sdk.sendWalk(...from);
+                auditEvent('check', 'heroes-phoenix-approach', { id: door.id, from,
+                    tick: s.tick, success: moved.success, state: auditState(s) });
+                await phoenixTick(ctx, s.tick);
+                continue;
+            }
+            await walk(ctx, ...from, 0);
+        }
         const loc = (await ctx.sdk.scanNearbyLocs(5)).find(l => l.id === door.id && l.x === x && l.z === z &&
             l.level === 0 && l.reachable !== false && l.optionsWithIndex.some(o => o.opIndex === 1));
         s = await current();

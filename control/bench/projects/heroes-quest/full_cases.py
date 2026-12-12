@@ -36,6 +36,7 @@ def build(suite):
     require(cohort['steps'] == STEPS, 'Expected the end-to-end completion boundary')
     require(not any(i['cohort'] == 'end-to-end' for i in suite['itemFallbacks']),
             'Implement declared whole-route supply cases before replacing this cohort')
+    suite['dependencyScopes']['groups']['full'] = ['full_cases.py', 'heroes_full.py']
     helpers = {'full_cases.py', 'heroes_full.py', 'heroes_partner.py', 'heroes_reward.py'}
     suite['adapterFiles'].extend(sorted(helpers.difference(suite['adapterFiles'])))
     coverage = cohort['coverage']

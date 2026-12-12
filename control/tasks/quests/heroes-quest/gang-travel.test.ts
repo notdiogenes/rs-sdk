@@ -70,6 +70,7 @@ function fixture(step: HeroesGangTravelStep = 'black-arm-outbound') {
                 queueMicrotask(() => notify(state()));
                 return () => data.listeners--;
             },
+            sendWalk: async (x: number, z: number) => { set(x, z); advance(); return ok; },
             sendClickComponent: async () => { advance(); return ok; },
             waitForCondition: async (predicate: (s: ReturnType<typeof state>) => boolean) => {
                 if (!predicate(state())) throw new Error('Unverified effect');

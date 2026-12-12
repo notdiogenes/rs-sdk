@@ -49,6 +49,12 @@ function fixture(stage: number, x: number, z: number) {
         sdk: {
             getState: state, getStateAge: () => 0, getInventory: () => pack.map(row),
             getDialog: dialog, isBankOpen: () => data.open, getBankItems: () => bank.map(row),
+            sendWalk: async (x: number, z: number) => {
+                if (x === 2786 && z === 3190) expect(player.worldX).toBeGreaterThan(2782);
+                if (x === 2781 && z === 3196) expect(player.worldX).toBeLessThan(2783);
+                move(x, z);
+                return ok;
+            },
             waitForTicks: async () => advance(),
             onStateUpdate: (notify: (s: ReturnType<typeof state>) => void) => {
                 data.listeners++;
@@ -107,7 +113,10 @@ function fixture(stage: number, x: number, z: number) {
                 return ok;
             },
             travelTo: async ({ x, z }: { x: number; z: number }) => { move(x, z); return ok; },
-            walkTo: async (x: number, z: number) => { move(x, z); return ok; },
+            walkTo: async (x: number, z: number) => {
+                if (x === 2781 && z === 3197) throw new Error('An automatic Open would recross the side door.');
+                move(x, z); return ok;
+            },
             talkTo: async ({ id }: { id: number }) => {
                 talks.push(id);
                 if (id === 644 && data.stage === 1) data.stage = 2;

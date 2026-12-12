@@ -111,3 +111,11 @@ for (const side of ['arm', 'phoenix'] as const) {
         expect([a.signal, b.signal].sort()).toEqual(['receive-candle', 'share-candle']);
     });
 }
+
+test('a stop beyond the initial room still requires the preceding handoff', () => {
+    expect(gangResume(stage11, at(2775, 3197), 'keyring')).toBe('cupboard');
+    expect(gangResume(stage11, at(2774, 3192), 'cupboard')).toBe('cupboard');
+    expect(gangResume(stage11, at(2777, 3198), 'treasure')).toBe('keyring');
+    expect(gangResume(stage11, at(2777, 3198, 1588), 'treasure')).toBe('treasure');
+    expect(gangResume(stage12, at(2793, 3188, 1577), 'katrine')).toBe('black-arm-return');
+});

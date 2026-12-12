@@ -26,12 +26,15 @@ export function gangResume(page: string, s: Snapshot, stop?: string) {
     if (stage === 8 && stop === 'grubor') return stop;
     if (stage === 9 && stop === 'papers') return stop;
     if (stage === 10 && stop === 'garv') return stop;
-    if (stage === 11 && (stop === 'misc-key' || stop === 'present-papers' || stop === 'treasure')) return stop;
+    if (stage === 11 && (stop === 'misc-key' || stop === 'present-papers')) return stop;
+    if (stage === 11 && stop === 'cupboard' && !held(1586) && !held(1588)) return 'cupboard';
+    if (stage === 11 && stop === 'treasure' && held(1588)) return 'treasure';
     if (stage === 11 && stop === 'keyring') {
+        if (level === 0 && x === 2775 && z === 3197 && !held(1586) && !held(1588)) return 'cupboard';
         if (held(1588) || !island || Math.max(Math.abs(x - 2777), Math.abs(z - 3198)) <= 2) return 'keyring';
         return 'cupboard';
     }
-    if (stage === 12 && (stop === 'chest' || stop === 'katrine')) return stop;
+    if (stage === 12 && (stop === 'chest' || (stop === 'katrine' && !island && level === 0))) return stop;
     switch (stage) {
         case 1: return heroesGangRoute(page);
         case 2: return phoenixRoom(s) === 'restaurant' ? 'alfonse' : 'phoenix-outbound';
@@ -92,6 +95,8 @@ export async function continueHeroesGang(ctx: QuestContext, page: string, stop?:
         if (s.player.lifeId !== now.player.lifeId || now.questJournal?.[7363] !== 'in-progress')
             throw new Error('Player or quest changed during the gang assignment.');
         auditEvent('decision', 'heroes-gang-route', { step, lifeId: s.player.lifeId, state: auditState(now) });
+        if (step === 'grip' && stop === 'cupboard')
+            return (await import('./phoenix-grip')).observeHeroesCupboard(ctx);
         const result = await continueStage(ctx, step);
         throwIfExecutionAborted();
         if (step === stop) return result;

@@ -114,9 +114,14 @@ def verify_state(account, step, config, state, *, initial=False):
 
 
 def verify_transfer(account, partner, step, config, initial, live, events):
-    stage, role, item, before, after, destination, position = STEPS[step]
     start = verify_state(account, step, config, initial, initial=True)
     end = verify_state(account, step, config, live)
+    return verify_trade_events(account, partner, step, start, end, events)
+
+
+def verify_trade_events(account, partner, step, start, end, events):
+    """Use the same trade checks for a standalone run or a phase between other handoffs."""
+    stage, role, item, before, after, destination, position = STEPS[step]
     require(start['lifeId'] == end['lifeId'] and start['tick'] < end['tick'], 'Not the same advancing client')
     give = role == 'black-arm'
     named = lambda name: [e for e in events if e['name'] == name]

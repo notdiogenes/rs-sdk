@@ -230,6 +230,19 @@ test('Leaving the treasure room approaches 2621 without auto-opening and walking
     expect(pack.slice(-3)).toEqual([1588, 1577, 1577]);
 });
 
+test('Entering on 2621 walks directly to the chest without auto-opening the exit', async () => {
+    const { ctx, calls, pack } = fixture(11, 2764, 3197);
+    pack.push(1588);
+    const routed = spyOn(ctx.bot, 'walkTo');
+    const direct = spyOn(ctx.sdk, 'sendWalk').mockResolvedValueOnce(ok);
+    expect(await continueHeroesBlackArm(ctx, 'chest')).toMatchObject({
+        position: { x: 2766, z: 3198 }, next: 'share-candle', candles: 2, ring: 1, stage: 12,
+    });
+    expect(direct.mock.calls).toEqual([[2766, 3198], [2766, 3198]]);
+    expect(routed).not.toHaveBeenCalled();
+    expect(calls).toEqual(['loc-2632', 'loc-2633']);
+});
+
 test('A respawned Grip needs a renewed Phoenix handshake before the next lure', async () => {
     const { ctx, calls, data } = fixture(11, ...cupboardStand);
     data.lures = 1;

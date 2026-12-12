@@ -4,6 +4,12 @@ import heroes_eel_finish
 import black_arm_solo, gang_solo, heroes_partner
 import heroes_reward
 import heroes_full
+import heroes_grip
+import heroes_bridges
+import heroes_phoenix_pairs
+import heroes_arm_pairs
+import heroes_transfers
+import heroes_reward_pairs
 import heroes_dungeon
 from pathlib import Path
 
@@ -15,7 +21,17 @@ HERE = Path(__file__).resolve().parent
 COMPONENTS = {'shield': '7345', 'lost-city': '7367', 'merlin': '7368', 'dragon': '7383'}
 
 
+def additional_route(case):
+    for route in (heroes_grip, heroes_bridges, heroes_phoenix_pairs, heroes_arm_pairs,
+                  heroes_transfers, heroes_reward_pairs):
+        if case['steps'] in route.STEPS:
+            return route
+    return None
+
+
 def create_game(case, *args):
+    if route := additional_route(case):
+        return route.create_game(case, *args)
     if case['steps'] == ['completion']:
         return heroes_full.create_game(case, *args)
     if case['steps'] in heroes_dungeon.STEPS:
@@ -38,6 +54,8 @@ def create_game(case, *args):
 
 
 def seed_config(case):
+    if route := additional_route(case):
+        return route.seed(case)
     if case['steps'] == ['completion']:
         return heroes_full.seed(case)
     if case['steps'] in heroes_dungeon.STEPS:
@@ -98,6 +116,8 @@ def verify(case, state, accepted=False):
 
 
 def exercise(game, case, initial):
+    if route := additional_route(case):
+        return route.exercise(game, case, initial)
     if case['steps'] == ['completion']:
         return heroes_full.exercise(game, case, initial)
     if case['steps'] in heroes_dungeon.STEPS:
@@ -294,6 +314,8 @@ def test_acceptance(game, case, initial, snapshot):
 
 
 def verify_reload(game, case, live, reloaded):
+    if route := additional_route(case):
+        return route.reload(game, case, live, reloaded)
     if case['steps'] == ['completion']:
         return heroes_full.reload(game, case, live, reloaded)
     if case['steps'] in heroes_dungeon.STEPS:

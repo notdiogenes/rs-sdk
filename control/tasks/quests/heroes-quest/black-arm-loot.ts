@@ -133,12 +133,25 @@ export async function takeCandles(ctx: QuestContext, route: BlackArmRoute) {
     if (carried(start, 1577)) return 'held';
     if (!inTreasure(start.player)) throw new Error('Enter the treasure room before opening the chest.');
     if (start.inventory.length > 26) throw new Error('Need two free slots for Pete’s candlesticks.');
-    await route.reach(2766, 3198);
+    // The room starts on door 2621 itself. The general route walker can
+    // auto-open that door and leave the room before walking to the chest.
+    let walking: number | undefined;
     for (;;) {
         const before = await route.current();
+        if (!inTreasure(before.player)) throw new Error('Left the treasure room before the chest search.');
         if (carried(before, 1577) === 2) return 'search';
         if (carried(before, 1577) || before.inventory.length > 26)
             throw new Error('Unexpected candlestick balance at the chest.');
+        if (before.player.worldX !== 2766 || before.player.worldZ !== 3198) {
+            if (walking === undefined || before.tick >= walking + 8) {
+                walking = before.tick;
+                const sent = await ctx.sdk.sendWalk(2766, 3198);
+                auditEvent('check', 'heroes-chest-approach', { x: 2766, z: 3198,
+                    success: sent.success, ...blackFrame(before) });
+            }
+            await route.observe(before.tick);
+            continue;
+        }
         const result = await route.interact(2766, 3199, { 2632: /^open$/i, 2633: /^search$/i });
         if (result.id === 2632) {
             await route.observe(result.tick);

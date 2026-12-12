@@ -242,7 +242,7 @@ def dialogue(events, proof, step):
     assert talk['npc'] == npc and talk['success'] and talk['lifeId'] == proof['lifeId']
     packet = talk_packet(segment[:segment.index(talk)], npc, talk['index'])
     assert reads[0]['tick'] <= talk['tick'] <= packet['before']['tick'] < reads[-1]['tick']
-    options = [e['option'].lower() for e in dispatched(segment[segment.index(packet):], 'clickDialogOption') if e.get('option')]
+    options = [e['option'].lower() for e in dispatched(segment[segment.index(packet):], 'clickDialogOption') if e.get('option') and e['option'].lower() != 'click here to continue']
     if step == 'alfonse':
         assert options == ['do you sell gherkins?']
     if step == 'charlie':

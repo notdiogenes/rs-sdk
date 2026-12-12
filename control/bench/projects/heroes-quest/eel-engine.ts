@@ -7,7 +7,8 @@ const { HEROES_EEL_ACTOR: actor, HEROES_EEL_DIR: dir, HEROES_EEL_STOP: stop, HER
     HEROES_DEATH_COUNT: deaths, HEROES_DEATH_SKULL: skull, LOGIN_SERVER, NODE_PROFILE, COMBAT_AUDIT_MESSAGES } = process.env;
 const dying = /^(kit|oil|rod|entry|jail|key|gate|fish|cook)-death$/.test(fault ?? '');
 if (!actor || !/^sp[0-9a-f]{9}$/.test(actor) || !dir || !/^sp[0-9a-f]{16}$/.test(NODE_PROFILE ?? '') ||
-    LOGIN_SERVER !== 'false' || COMBAT_AUDIT_MESSAGES !== '1' || !/^eel-(kit|oil|rod|entry|jail|key|gate|fish|cook)$/.test(stop ?? '') ||
+    LOGIN_SERVER !== 'false' || COMBAT_AUDIT_MESSAGES !== '1' ||
+    ((fault || !/^(phoenix|black-arm)$/.test(stop ?? '')) && !/^eel-(kit|oil|rod|entry|jail|key|gate|fish|cook)$/.test(stop ?? '')) ||
     (dying && (!/^[12]$/.test(deaths ?? '') || !/^[01]$/.test(skull ?? ''))))
     throw new Error('Expected an isolated Heroes’ eel preparation fixture.');
 
