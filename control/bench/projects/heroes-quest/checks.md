@@ -216,3 +216,11 @@ The [entry point](../../../tasks/quests/heroes-quest.ts) now includes the [rocks
 A separate checkout of [99cb0ec](https://github.com/notdiogenes/rs-sdk/commit/99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90) matched the published Git tree. The full `./node_modules/.bin/tsc --noEmit` check exited successfully with no diagnostics.
 
 The [Rogue replay](evidence/ice-kit-rogue2.json) ran on a192f57. The first target was hidden. After a rejected acknowledgement, the observed balance rose from zero to 38. One bronze pickaxe and a toll cost 11 coins total. The saved balance was 27. Treat this as historical after the source fix.
+
+## Ice lair route in isolation
+
+The [route](../../../tasks/quests/heroes-quest/ice-lair.ts) follows the [ladder script](../../../../server/content/scripts/ladders+stairs/scripts/ladders.rs2). It selects the next ladder by walking connectivity and observes the player’s tile before and after each interaction. The expected landings when using the east side are (2849,9913), (2825,3507), (2828,9910), (2858,3517) and (2860,9919), all on plane 0.
+
+The [tests](../../../tasks/quests/heroes-quest/ice-lair.test.ts) cover the five transitions, interrupted observations, re-entry along the route, returns from three side tunnels, lost supplies, a change of life and protection before the chamber. All 13 passed with 101 assertions. TypeScript reported zero diagnostics for the two files. Run `RS_ACTIVITY_AUDIT=1 bun test control/tasks/quests/heroes-quest/ice-lair.test.ts`.
+
+The controller still stops after the rockslide. Integrating the lair requires resupply handling and a new round of gameplay checks. No live traversal or gate credit.
