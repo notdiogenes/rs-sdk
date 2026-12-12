@@ -1,5 +1,13 @@
 # Heroes’ Quest test results
 
+<!-- campaign ice-kit-rogue2 -->
+## [Ice kit · rogue2](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-rogue2.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `138362884145047` · Bun 1.3.14 · 400 ms ticks.
+<!-- end ice-kit-rogue2 -->
+
 <!-- campaign ice-kit-bank2 -->
 ## [Ice kit · bank2](../stage-reports/ice-kit.md)
 

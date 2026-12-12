@@ -212,3 +212,7 @@ The [iron replay](evidence/ice-kit-iron3.json) failed at the [source assertion](
 [Ice-kit preparation](../../../tasks/quests/heroes-quest/ice-kit.ts) retains the original receipt while the same usable pickaxe is held in this life. After a loss or a change of tool it resolves the source again. The [healing regression](../../../tasks/quests/heroes-quest/ice-kit.test.ts) first failed with pack instead of bank. Both healing and replacing a lost tool of the same tier now pass. Replay the original contested drop through the entire handoff before counting this route.
 
 The [entry point](../../../tasks/quests/heroes-quest.ts) now includes the [rockslide checkpoint](rockslide.py). The bench can still stop at the west tile. The [plan](rockslide_cases.py) keeps the original five case sets and adds rockslide and ice-kit--rockslide. The same regression commands as above passed 783 Bun tests across 44 files and 40 project tests. Run fresh checks after the checksum changes.
+
+A separate checkout of [99cb0ec](https://github.com/notdiogenes/rs-sdk/commit/99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90) matched the published Git tree. The full `./node_modules/.bin/tsc --noEmit` check exited successfully with no diagnostics.
+
+The [Rogue replay](evidence/ice-kit-rogue2.json) ran on a192f57. The first target was hidden. After a rejected acknowledgement, the observed balance rose from zero to 38. One bronze pickaxe and a toll cost 11 coins total. The saved balance was 27. Treat this as historical after the source fix.
