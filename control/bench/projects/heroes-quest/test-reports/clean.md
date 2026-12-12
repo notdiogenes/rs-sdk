@@ -12,6 +12,13 @@ Campaign 193 on [47828f8](https://github.com/notdiogenes/rs-sdk/commit/47828f8f3
 | [eel-kit](../evidence/eel-kit-route193.json) | 223667756044701 | 140 | 1 / 0 | (3016, 3223, 0) | J1 · in-progress · 55 QP | 1581 ×0→1 · → eel-oil |
 | [eel-oil](../evidence/eel-oil-route193.json) | 45606386121609 | 140 | 1 / 0 | (3092, 3245, 0) | J1 · in-progress · 55 QP | 1582 ×0→1 · → eel-rod |
 | [eel-rod](../evidence/eel-rod-route193.json) | 227667711776973 | 140 | 1 / 0 | (3092, 3245, 0) | J1 · in-progress · 55 QP | 1585 ×0→1, 313 ×1 · → eel-entry |
+| [eel-entry](../evidence/eel-entry-route193.json) | 153908022364517 | 140 | 1 / 0 | (2889, 9831, 0) | J1 · in-progress · 55 QP | 1585 ×1, 313 ×1 · → eel-jail |
+| [eel-jail](../evidence/eel-jail-route193.json) | 146472704908631 | 140 | 1 / 0 | (2931, 9689, 0) | J1 · in-progress · 55 QP | 1591 ×0→1, 1585 ×1 · → eel-key |
+| [eel-key](../evidence/eel-key-route193.json) | 153908022364517 | 140 | 1 / 0 | (2931, 9690, 0) | J1 · in-progress · 55 QP | 1590 ×0→1 · → eel-gate |
+| [eel-gate](../evidence/eel-gate-route193.json) | 214902736819431 | 140 | 1 / 0 | (2923, 9803, 0) | J1 · in-progress · 55 QP | 1590 ×1, 1585 ×1 · → eel-fish |
+| [eel-fish](../evidence/eel-fish-route193.json) | 172855916574386 | 140 | 1 / 0 | (2887, 9767, 0) | J1 · in-progress · 55 QP | 2148 ×0→1, 313 ×1→0 · → eel-cook |
+| [eel-cook](../evidence/eel-cook-route193.json) | 146472704908631 | 140 | 1 / 0 | (2817, 3443, 0) | J1 · in-progress · 55 QP | 2149 ×0→1 · → phoenix |
+| [phoenix](../evidence/phoenix-route193.json) | 55097760064937 | 140 | 1 / 0 | (3247, 9781, 0) | J2 · in-progress · 55 QP | 556 ×55, 558 ×55 · → phoenix-outbound |
 
 ## Completed accounts · 1/1 passed
 
