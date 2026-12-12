@@ -17,8 +17,8 @@ Verify — Verify exact tool at 2634, then test crossing in pair.
 | 1 | pack | Usable in inventory | No equipped pick | i1265-pack | [Probe pass · 61867884499457](evidence/ice-kit-ice-t3/001.json) |
 | 2 | worn | Right hand, required Attack | Empty backpack | i1265-worn | [Probe pass · 81063583524448](evidence/ice-kit-ice-t3/001.json) |
 | 3 | bank | Exact ID in bank | No usable pick on person | i1265-bank | [Probe pass · 229431870771517](evidence/ice-kit-ice-t3/001.json) |
-| 4 | reattach | 466 + 480 in inventory | No intact pick, detached head | i1265-reattach | Pending |
-| 5 | repair | Use 468 on Nurmof, 0 coins | Only broken tool | i1265-repair | Pending |
+| 4 | reattach | 466 + 480 in inventory | No intact pick, detached head | i1265-reattach | [Probe pass · 215982377582173](evidence/ice-kit-ice-t7/001.json) |
+| 5 | repair | Use 468 on Nurmof, 0 coins | Only broken tool | i1265-repair | [Probe pass · 2933461498974](evidence/ice-kit-ice-t7/001.json) |
 | 6 | spawn-2963-3216 | 2963,3216 P0 | Earlier routes unavailable, contest then release | i1265-spawn-2963-3216 | Pending |
 | 7 | spawn-3081-3429 | 3081,3429 P0 | Earlier routes unavailable, contest then release | i1265-spawn-3081-3429 | Pending |
 | 8 | spawn-3009-3342 | 3009,3342 P0 | Earlier routes unavailable, contest then release | i1265-spawn-3009-3342 | Pending |
@@ -173,7 +173,7 @@ Verify — Verify reassembled tool.
 
 | Rank | Source | Requires | Force | I02 case | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | pack | Retained head | No fixed pick | i480-pack | Pending |
+| 1 | pack | Retained head | No fixed pick | i480-pack | [Probe pass · 150686889557290](evidence/ice-kit-ice-t7/001.json) |
 | 2 | bank | Stored head | No carried head | i480-bank | Pending |
 | 3 | lost-head | Recover loose head after mining event | Head on ground, empty bank | i480-lost-head | Pending |
 
