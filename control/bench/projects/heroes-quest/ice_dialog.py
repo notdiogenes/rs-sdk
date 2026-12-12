@@ -20,39 +20,53 @@ def single(events, name):
 def verify_journal(events, count, initial, *, strict=False):
     """Validate J1 resumes. Strict routes have no later objective reads."""
     # Journal contents can be identical across lives. Walk through the stream in order.
-    active, read, receipts = None, False, []
+    active, admitted, read, receipts = None, None, False, []
     life = initial['player']['lifeId']
     click = timeout = failed = retry = None
     reason = 'waitForCondition timed out'
     missing = 'Journal 7363: waitForCondition timed out without a verified same-life reread'
     for e in events:
         name = e['name']
+        # A later read (e.g. immediately after catching a lava eel) can
+        # have its own combat interruption. It never starts a new admission.
+        window = active or admitted
+        if admitted and (failed or retry):
+            assert not name.endswith('-ready') and name != 'heroes-exit', missing
+            if e.get('kind') == 'action' and e.get('outcome') == 'dispatched':
+                assert name == 'closeModal' or (name == 'clickComponent' and
+                    e.get('parameters', {}).get('componentId') == 7363), missing
         if name == 'heroes-preflight-result':
+            assert not failed and not retry, missing
             assert active is None and e['step'] == 'resume' and e['journal'] == 'in-progress'
             assert e['tick'] >= initial['tick'] and e['questPoints'] == 55
-            active, read = e, False
+            active, admitted, read = e, None, False
             click = timeout = failed = retry = None
         elif name == 'heroes-death':
-            assert not active, 'Life changed during journal verification'
+            assert not (active or failed or retry), 'Life changed during journal verification'
+            admitted = click = timeout = None
         elif name == 'heroes-respawn':
             # The controller emits this after the new preflight and before its first click.
             assert active and not (click or read or failed or retry) and e['previousLife'] == life
             life = e['lifeId']
-        elif active and name == 'clickComponent' and e.get('parameters', {}).get('componentId') == 7363:
+        elif window and name == 'clickComponent' and e.get('parameters', {}).get('componentId') == 7363:
             assert not failed and (not retry or not click), missing
             click, timeout = e, None
-        elif active and name == 'state-observation':
+        elif window and name == 'state-observation':
             timeout = e
         elif name == 'quest-journal-read' and e.get('outcome') == 'failed':
-            assert e['component'] == 7363 and active and not read and not failed, 'Unexpected failed journal read'
+            assert e['component'] == 7363 and window and not read and not failed, 'Unexpected failed journal read'
             assert click and click['kind'] == 'action' and click['outcome'] == 'dispatched', 'Missing journal click'
             assert timeout and timeout.get('kind') == 'check' and timeout.get('outcome') == 'timeout' and \
                 timeout.get('timeoutMs') == 7000 and timeout.get('message') == reason, 'Unmatched journal failure'
             assert e.get('expectedTitle') == "^Heroes' Quest$" and e['after'] == timeout['after'], missing
             start = click['before']
             assert start['player']['inCombat'] or e['after']['player']['inCombat'], missing
-            assert active['tick'] <= start['tick'] <= timeout['before']['tick'] \
+            assert window['tick'] <= start['tick'] <= timeout['before']['tick'] \
                 < e['after']['tick'], missing
+            if admitted:
+                assert admitted.get('lifeId') == life, missing
+                for frame in (start, timeout['before'], e['after']):
+                    assert frame['questPoints'] == 55 and frame['player']['hp'] > 0, missing
             if retry:
                 assert retry['tick'] <= start['tick'], missing
             failed = e
@@ -61,7 +75,7 @@ def verify_journal(events, count, initial, *, strict=False):
             shift = 0 if not retry else (2 if retry['shift'] == 1 else 1)
             assert e.get('shift') == shift and failed['after']['tick'] + shift <= e['tick'], missing
             assert not retry or e['previous'] == retry['tick'], missing
-            assert active['tick'] <= e['previous'] <= click['before']['tick'] < failed['after']['tick'] <= e['tick'], missing
+            assert window['tick'] <= e['previous'] <= click['before']['tick'] < failed['after']['tick'] <= e['tick'], missing
             assert e['lifeId'] == life and e['questPoints'] == 55 and e['journal'] == 'in-progress', missing
             state = e['state']
             assert state['tick'] == e['tick'] and state['player']['hp'] > 0 and state['modal'] == -1 and not state['dialog']
@@ -71,18 +85,27 @@ def verify_journal(events, count, initial, *, strict=False):
             assert not strict or (active and not read), 'Unexpected extra journal confirmation'
             assert not failed and e['component'] == 7363 and e.get('outcome') == 'complete' and \
                 e.get('status') == 'in-progress', 'Missing successful Heroes journal read'
-            if active and retry:
+            if retry:
                 assert not read and not timeout and click and click['kind'] == 'action' and click['outcome'] == 'dispatched', missing
                 assert click['before']['tick'] >= retry['tick'], missing
-            read = True
+                if admitted:
+                    assert click['before']['questPoints'] == 55 and click['before']['player']['hp'] > 0, missing
+            if active:
+                read = True
+            else:
+                # A completed objective read consumes its click and resets
+                # the 0, 1, 2, 1 ... retry shifts for the next independent page.
+                click = timeout = retry = None
         elif name == 'heroes-accepted':
             assert not failed and not (retry and not read), missing
             assert active and read and e['tick'] >= active['tick'] and e['journal'] == 'in-progress'
             if retry:
                 assert e['lifeId'] == life and e['tick'] >= click['before']['tick'], missing
             receipts.append(e)
-            active = None
-    assert not failed and not (active and retry), missing
+            admitted = None if strict else e
+            active, read = None, False
+            click = timeout = retry = None
+    assert not failed and not retry, missing
     assert active is None and len(receipts) == count
     return receipts
 

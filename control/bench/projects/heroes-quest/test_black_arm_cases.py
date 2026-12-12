@@ -86,6 +86,52 @@ class BlackArmCases(unittest.TestCase):
             self.assertEqual(list(phoenix['position'].values()),[2780,3198,0])
             self.assertEqual((pack(phoenix)[556],pack(phoenix)[558]),(55,55))
 
+    def test_reissue_requires_two_grip_requests_separated_by_a_verified_key_loss(self):
+        row, = [r for r in self.rows['misc-key'] if r['id'] == 'misc-key-1586-reissue']
+        cfg = arm.seed(row)
+        self.assertEqual((cfg['varps'][188],pack(cfg)[1586],items(cfg['bank'])[1586]),(11,0,0))
+        self.assertEqual([s for s,files in self.suite['dependencyScopes']['stages'].items()
+                          if 'misc-key-loss.ts' in files],['misc-key'])
+        self.assertIn('misc-key-loss.ts',self.suite['adapterFiles'])
+        base = cfg['inventory']
+        full = base + [dict(id=1586,count=1)]
+
+        def frame(name,tick,bag=base,**extra):
+            state = dict(tick=tick,inventory=bag,player=dict(x=2774,z=3192))
+            return dict(name=name,tick=tick,lifeId=1,state=state,**extra)
+
+        def packet(name,option=None,**params):
+            return dict(name=name,kind='action',parameters=params,option=option,outcome='dispatched')
+
+        def request(tick):
+            return [packet('talkToNpc',npcIndex=9),
+                    frame('heroes-black-arm-talk',tick,id=792,index=9,success=True),
+                    packet('clickDialogOption','So what do my duties involve?'),
+                    packet('clickDialogOption','Click here to continue'),
+                    packet('clickDialogOption','Anything I can do now?')]
+
+        issued = frame('issued',8,full)
+        drop = frame('heroes-misc-key-drop',9,before=issued['state'],drop=dict(x=2774,z=3192,id=1586,count=1))
+        loss = frame('heroes-misc-key-lost',11,before=issued,itemId=1586,source='grip')
+        journal = 'heroes-gang-journal'
+        end = frame('heroes-misc-key-ready',19,full,source='reissue')
+        before = [frame('heroes-misc-key',1),frame(journal,2,stage=11),*request(3)]
+        middle = [drop,frame(journal,10,stage=11),loss]
+        after = [*request(12),frame(journal,18,full,stage=11),end]
+        live = dict(inventory=full)
+        proof = verifier.source_proof(row,before+middle+after,end,live)
+        self.assertEqual([r['tick'] for r in proof['requests']],[3,12])
+        for bad in ([dict(drop,lifeId=2),*middle[1:],*after],
+                    [dict(drop,drop=dict(drop['drop'],x=2775)),*middle[1:],*after],
+                    [drop,frame(journal,10,full,stage=11),loss,*after],
+                    [drop,loss,middle[1],*after],
+                    [*middle,packet('pickupItem',itemId=1586),*after],
+                    [*middle,after[0],dict(after[1],success=False),*after[2:]],
+                    [*middle,*after[:2],*after[3:]],
+                    [*middle,dict(after[0],outcome='failed'),*after[1:]]):
+            with self.assertRaises((AssertionError,ValueError)):
+                verifier.source_proof(row,before+bad,end,live)
+
     def test_banked_chest_pair_requires_both_candles_and_a_matching_withdrawal(self):
         row, = [r for r in self.rows['chest'] if r['id'] == 'chest-1577-bank']
         cfg = arm.seed(row)

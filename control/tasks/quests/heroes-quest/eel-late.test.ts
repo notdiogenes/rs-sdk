@@ -25,7 +25,8 @@ function fixture() {
     const has = (id: number) => pack.includes(id) || bank.includes(id);
     const objective = () => has(2149) ? 'A cooked lava eel - I now have one!' :
         has(2148) ? 'I now have a @dre@raw lava eel@dbl@, but I need to cook it.' :
-        has(1585) ? 'I can catch a lava eel with my oily fishing rod.' : 'I should speak to a fishing expert.';
+        has(1585) ? 'I can catch a lava eel with my oily fishing rod.' :
+        has(1582) ? "I can make an oily fishing rod with Gerrant's slime." : 'I should speak to a fishing expert.';
     const state = () => ({ inGame: true, player: { ...player }, tick: d.tick, inventory: inventory(),
         equipment: d.shield ? [row(1540, 5)] : [], nearbyNpcs: d.visible ? [{ ...spot }] : [], questPoints: 55,
         skills: [{ name: 'Fishing', level: d.fishing }, { name: 'Cooking', level: d.cooking }],
@@ -76,6 +77,14 @@ function fixture() {
                 d.enter();
                 advance();
                 return { ...ok, success: false };
+            },
+            sendUseItemOnItem: async (oil: number, rod: number) => {
+                expect([pack[oil], pack[rod]]).toEqual([1582, 307]);
+                calls.push('coat');
+                pack[oil] = 229;
+                pack[rod] = 1585;
+                advance();
+                return ok;
             },
             sendInteractLoc: async (x: number, z: number, id: number, op: number) => {
                 expect(op).toBe(1);
@@ -147,6 +156,61 @@ test('gate → fish → cook uses exact key, Bait and range then preserves the c
         itemId: 2149, count: 1, raw: 0, consumed: 1 });
     expect(f.calls).toEqual(['key', 'bait-71', 'open-2623', 'open-2143', 'open-1755', 'cook-2728']);
     expect(f.pack).toEqual([1583, 1585, 2149]);
+});
+
+test('west-side resume coats the rod once and casts without a trip to the bank or gate', async () => {
+    const { continueHeroesEelRoute } = await import('./eel-route');
+    const f = fixture();
+    f.go(2923, 9803);
+    f.remove(1585);
+    f.pack.push(1582, 307);
+    expect(await continueHeroesEelRoute(f.ctx, 'eel-rod')).toMatchObject({
+        next: 'eel-fish', itemId: 1585, count: 1, bait: 1, source: 'coat',
+    });
+    expect(f.pack).toEqual([1583, 1590, 229, 1585]);
+    expect(await continueHeroesEelRoute(f.ctx, 'eel-fish')).toMatchObject({
+        next: 'eel-cook', itemId: 2148, count: 1, rod: 1, spent: 1, bait: 0,
+    });
+    expect(f.calls).toEqual(['coat', 'bait-71']);
+    expect(f.pack).toEqual([1583, 1590, 229, 1585, 2148]);
+});
+
+test('one invocation carries the local coating through the first catch', async () => {
+    const { continueHeroesEelRoute } = await import('./eel-route');
+    const f = fixture();
+    f.go(2889, 9767);
+    f.remove(1585);
+    f.pack.push(1582, 307);
+    f.d.bait = 2;
+    expect(await continueHeroesEelRoute(f.ctx, 'eel-fish')).toMatchObject({
+        next: 'eel-cook', itemId: 2148, spent: 1, bait: 1, rod: 1,
+    });
+    expect(f.calls).toEqual(['coat', 'bait-71']);
+});
+
+test('a banked eel takes precedence over coating a second rod west of the gate', async () => {
+    const { continueHeroesEelRoute } = await import('./eel-route');
+    const f = fixture();
+    f.go(2889, 9767);
+    f.remove(1585);
+    f.pack.push(1582, 307);
+    f.bank.push(2148);
+    expect(await continueHeroesEelRoute(f.ctx, 'eel-fish')).toMatchObject({
+        next: 'eel-cook', source: 'bank', itemId: 2148, spent: 0, bait: 1,
+    });
+    expect(f.calls).toEqual(['open-2623', 'open-2143', 'open-1755', 'take-2148']);
+    expect(f.pack).toEqual([1583, 1590, 1582, 307, 2148]);
+});
+
+test('losing the shield before coating blocks both the recipe and the cast', async () => {
+    const { continueHeroesEelRoute } = await import('./eel-route');
+    const f = fixture();
+    f.go(2889, 9767);
+    f.remove(1585);
+    f.pack.push(1582, 307);
+    f.d.read = () => { f.d.shield = false; };
+    await expect(continueHeroesEelRoute(f.ctx, 'eel-fish')).rejects.toThrow(/worn shield/);
+    expect(f.calls).toEqual([]);
 });
 
 test('a normal run exits the dungeon, cooks once, then enters the saved gang assignment', async () => {

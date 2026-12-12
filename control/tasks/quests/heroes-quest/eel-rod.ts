@@ -1,6 +1,9 @@
 import { auditEvent, auditState } from '../../../../sdk/audit-trace';
+import { readResumedHeroesJournal } from '../heroes-quest';
 import { questPhase, travel, type QuestContext } from '../shared';
-import { prepareHeroesEelKit, resolveEelBank } from './eel-kit';
+import { LostFishingSupply } from './eel-entry';
+import { onHeroesEelDragonSide } from './eel-gate';
+import { eelJournalItems, prepareHeroesEelKit, resolveEelBank } from './eel-kit';
 import { clearEelInterface, eelCount, eelDrop, eelHandoff, eelReader, eelRecipe, eelShop, eelSpawn, eelSupply, eelTick,
     prepareHeroesEelOil } from './eel-oil';
 
@@ -35,31 +38,49 @@ async function fishingSupply(ctx: QuestContext, current: Read, itemId: 307 | 313
 // oily_fishing_rod.rs2 consumes one plain rod and one oil and returns both
 // the oily rod and an empty vial. Fishing bait remains a separate requirement.
 export async function prepareHeroesEelRod(ctx: QuestContext) {
-    const current = await eelReader(ctx);
-    const entry = await current();
+    const read = await eelReader(ctx);
+    const entry = await read();
+    const west = onHeroesEelDragonSide(entry.player);
+    const current: Read = async () => {
+        const s = await read();
+        if (west && (!onHeroesEelDragonSide(s.player) || !s.equipment.some(i => i.slot === 5 && i.id === 1540)))
+            throw new Error('Lost the dragon-side fishing approach or worn shield.');
+        if (west && !eelCount(s, 313)) throw new LostFishingSupply('Missing bait on the dragon side.');
+        return s;
+    };
     questPhase('heroes-eel-rod', { state: auditState(entry) }, 'Preparing the oily fishing rod and bait');
     if (!eelCount(entry, 1583)) throw new Error('Need the fire feather before preparing the oily rod.');
     let source = 'held', baitSource = 'held';
     let hadRod = !!eelCount(entry, 1585);
     for (;;) {
         const s = await current();
-        if (eelCount(s, 2149) || eelCount(s, 2148)) return prepareHeroesEelKit(ctx);
+        if (eelCount(s, 2149) || eelCount(s, 2148))
+            return west ? { next: 'eel-fish' as const } : prepareHeroesEelKit(ctx);
         if (s.dialog.isOpen || s.dialog.isWaiting || s.modalOpen || s.modalInterface !== -1) {
             await clearEelInterface(ctx, s);
             if ((await current()).tick === s.tick) await eelTick(ctx, s.tick);
             continue;
         }
         if (!eelCount(s, 1585)) {
-            if (await resolveEelBank(ctx, [1585])) {
-                source = 'bank';
-                continue;
+            if (west) {
+                // The quest journal includes bank stock. Check for an eel
+                // or oily rod before consuming the carried ingredients.
+                const [best] = eelJournalItems(await readResumedHeroesJournal(ctx));
+                if (best === 2148 || best === 2149) return { next: 'eel-fish' as const };
+                if (best !== 1582 || !eelCount(s, 1582) || !eelCount(s, 307))
+                    throw new LostFishingSupply('Reconcile fishing supplies at the bank.');
+            } else {
+                if (await resolveEelBank(ctx, [1585])) {
+                    source = 'bank';
+                    continue;
+                }
+                if (!eelCount(await current(), 1582)) {
+                    const prior = await prepareHeroesEelOil(ctx);
+                    if (prior.next !== 'eel-rod') return prior;
+                    continue;
+                }
+                await fishingSupply(ctx, current, 307);
             }
-            if (!eelCount(await current(), 1582)) {
-                const prior = await prepareHeroesEelOil(ctx);
-                if (prior.next !== 'eel-rod') return prior;
-                continue;
-            }
-            await fishingSupply(ctx, current, 307);
             const before = await current();
             if (!eelCount(before, 307) || !eelCount(before, 1582) || eelCount(before, 1585)) continue;
             source = hadRod ? 'recoat' : 'coat';
@@ -71,7 +92,7 @@ export async function prepareHeroesEelRod(ctx: QuestContext) {
             baitSource = await fishingSupply(ctx, current, 313) ?? 'held';
             continue;
         }
-        const result = { ...eelHandoff(s, 1585, source), next: 'eel-entry' as const,
+        const result = { ...eelHandoff(s, 1585, source), next: west ? 'eel-fish' as const : 'eel-entry' as const,
             bait: eelCount(s, 313), baitSource };
         auditEvent('milestone', 'heroes-eel-rod-ready', { ...result, state: auditState(s) });
         return result;

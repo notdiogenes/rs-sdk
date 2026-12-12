@@ -22,7 +22,7 @@ function fixture() {
         reachable: true, hp: 104, inCombat: false, optionsWithIndex: [{ opIndex: 2, text: 'Attack' }] };
     const drop = { id: 1580, x: 2866, z: 9956, distance: 2, reachable: true, count: 1 };
     const actions: number[][] = [], attacks: number[] = [], pickups: number[] = [];
-    const data = { tick: 1, prayer: 43, prayerLevel: 43, active: true, visible: true, spawned: false, seq: 0, message: '', dialog: false,
+    const data = { tick: 1, maxTicks: 250, prayer: 43, prayerLevel: 43, active: true, visible: true, spawned: false, seq: 0, message: '', dialog: false,
         hit: false, ack: true, claimed: 0, scans: 0, age: 0, journal: 'in-progress', qp: 55, result: found,
         attacked: () => {}, advance: () => {}, scan: () => {}, take: () => pack.push(drop.id), ladder: () => {} };
     const state = () => ({ tick: data.tick, player: { ...player }, inGame: true,
@@ -44,7 +44,7 @@ function fixture() {
     data.attacked = () => kill();
     const listeners = new Set<(s: ReturnType<typeof state>) => void>();
     function advance() {
-        if (++data.tick > 250) throw new Error('Unexpected extra observation');
+        if (++data.tick > data.maxTicks) throw new Error('Unexpected extra observation');
         data.advance();
         for (const notify of [...listeners]) notify(state());
     }
@@ -353,6 +353,44 @@ test('only repeated minimum-Prayer exhaustion equips the robes and rechecks the 
         };
         expect(await continueHeroesIceGloves(f.ctx)).toMatchObject({ next: 'entrana', meals: 8, count: 1 });
         expect(f.attacks).toHaveLength(3);
+        expect(f.pickups).toHaveLength(1);
+        expect(f.listeners.size).toBe(0);
+    }
+});
+
+test('require two depleted fights in both robes before equipping a Holy symbol for an unarmed return', async () => {
+    for (const mode of ['rebuild', 'already-robed', 'occupied', 'armed', 'partial', 'high']) {
+        const f = fixture();
+        f.data.maxTicks = 500;
+        if (mode === 'high') f.data.prayerLevel = f.data.prayer = 99;
+        if (mode === 'rebuild') f.pack.push(544, 542);
+        else f.equipment.push(row(544,4), row(mode === 'partial' ? 1077 : 542,7));
+        if (mode === 'occupied') f.equipment.push(row(1704,2));
+        if (mode === 'armed') f.equipment.push(row(1265,3));
+        f.pack.push(1718);
+        const wear: number[][] = [];
+        f.ctx.bot.equipItem = async item => {
+            if (typeof item === 'string' || item instanceof RegExp) throw new Error('Expected an exact item.');
+            expect(f.data.prayer).toBe(43);
+            expect([f.player.worldX,f.player.worldZ]).toEqual([2837,3517]);
+            wear.push([f.attacks.length,item.id]);
+            f.pack.splice(item.slot, 1);
+            f.equipment.push(row(item.id, item.id === 544 ? 4 : item.id === 542 ? 7 : 2));
+            return ok;
+        };
+        const visits = mode === 'rebuild' ? 5 : 3;
+        f.data.attacked = () => {
+            expect(f.data.active).toBe(true);
+            expect(f.data.prayer).toBe(f.data.prayerLevel);
+            if (f.attacks.length < visits) {
+                expect(f.pack).toContain(1718);
+                f.data.active = false;
+                f.data.prayer = 0;
+            } else f.kill();
+        };
+        expect(await continueHeroesIceGloves(f.ctx)).toMatchObject({ next: 'entrana', meals: 8, count: 1 });
+        expect(wear).toEqual(mode === 'rebuild' ? [[2,544],[2,542],[4,1718]] : mode === 'already-robed' ? [[2,1718]] : []);
+        expect(f.attacks).toHaveLength(visits);
         expect(f.pickups).toHaveLength(1);
         expect(f.listeners.size).toBe(0);
     }

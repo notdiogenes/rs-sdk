@@ -1,6 +1,6 @@
 """J1 eel preparation controls and reachable adjacent pairs.
 
-accept--eel-kit stays pending. suite.json requires J0 at acceptance, but
+accept--eel-kit is not adjacent. suite.json requires J0 at acceptance, but
 quest_hero/scripts/objs/fire_feather.rs2:1-5 rejects J0 pickup, hot_feather
 is untradeable (quest_hero/configs/quest_hero.obj:71-85) and telegrab.rs2:35
 excludes it. quest-development.md:21-24 requires the first stage's entry.

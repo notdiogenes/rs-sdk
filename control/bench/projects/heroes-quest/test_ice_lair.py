@@ -142,6 +142,61 @@ class LairTests(unittest.TestCase):
                 edited[index].update(change)
                 verify(edited, 1, initial)
 
+    def test_interrupted_objective_reads_are_independent_of_admission(self):
+        verify = self.lair.verify_journal
+        initial = dict(tick=8, player=dict(lifeId=1))
+        reason = 'waitForCondition timed out'
+        def frame(tick):
+            return dict(tick=tick, player=dict(hp=51, inCombat=True), modal=-1, dialog=False, questPoints=55)
+        def click(tick):
+            return dict(name='clickComponent', kind='action', outcome='dispatched',
+                        parameters=dict(componentId=7363), before=frame(tick))
+        def miss(start, end, shift):
+            return [
+                click(start),
+                dict(name='state-observation', kind='check', outcome='timeout', message=reason,
+                     timeoutMs=7000, before=frame(start), after=frame(end)),
+                dict(name='quest-journal-read', kind='check', component=7363, expectedTitle="^Heroes' Quest$",
+                     outcome='failed', after=frame(end)),
+                dict(name='heroes-journal-retry', kind='setback', component=7363, previous=start, shift=shift,
+                     tick=end+shift, lifeId=1, journal='in-progress', questPoints=55, reason=reason,
+                     state=dict(frame(end+shift), journal=[['7363', 'in-progress']])),
+            ]
+        read = dict(name='quest-journal-read', component=7363, status='in-progress', outcome='complete')
+        # prayer1 opened at 9, missed at 26/43, succeeded at 46 and
+        # revisited the journal at 263. Later misses below are injected.
+        entry = dict(name='heroes-preflight-result', tick=9, step='resume', journal='in-progress', questPoints=55)
+        accepted = dict(name='heroes-accepted', tick=46, lifeId=1, journal='in-progress')
+        opening = [entry, *miss(9, 26, 0), *miss(26, 43, 1), click(44), read, accepted]
+        self.assertEqual(verify(opening, 1, initial, strict=True), [accepted])
+        prefix = opening + [click(263), read]
+        late = [*miss(280, 297, 0), click(297), read]
+        another = [*miss(320, 337, 0), *miss(337, 354, 1), *miss(355, 372, 2), click(374), read]
+        self.assertEqual(verify(prefix + late + another, 1, initial), [accepted])
+        for invalid in (opening + late, prefix):
+            with self.assertRaises(AssertionError):
+                verify(invalid, 1, initial, strict=True)
+        for index in range(len(late)):
+            with self.subTest(missing=index), self.assertRaises(AssertionError):
+                verify(prefix + late[:index] + late[index+1:], 1, initial)
+        for index, change in [(0, dict(outcome='rejected')), (1, dict(timeoutMs=3000)), (1, dict(after=frame(298))),
+                              (2, dict(component=7345)), (2, dict(expectedTitle='other')), (3, dict(previous=9)),
+                              (3, dict(lifeId=2)), (3, dict(shift=1)), (3, dict(questPoints=56)),
+                              (4, dict(before=frame(296))), (4, dict(outcome='rejected')), (5, dict(component=7345)),
+                              (5, dict(status='complete'))]:
+            with self.subTest(index=index, change=change), self.assertRaises(AssertionError):
+                edited = deepcopy(late)
+                edited[index].update(change)
+                verify(prefix + edited, 1, initial)
+        for extra in [entry, accepted, dict(name='heroes-death'), dict(name='heroes-eel-fish-ready'),
+                      dict(name='interactNpc', kind='action', outcome='dispatched')]:
+            with self.subTest(interrupt=extra), self.assertRaises(AssertionError):
+                verify(prefix + late[:4] + [extra] + late[4:], 1, initial)
+        for invalid in ([*opening, dict(name='heroes-death'), *late], [*prefix, *late[:-2]],
+                        [*prefix, *late[:-1], *another], [*opening[:-1], dict(accepted, lifeId=2), *late]):
+            with self.assertRaises(AssertionError):
+                verify(invalid, 1, initial)
+
     def test_solo_pair_and_suppressed_retry(self):
         for options in ({}, {'pair': True}, {'mode': 'zero'}):
             args = self.example(**options)

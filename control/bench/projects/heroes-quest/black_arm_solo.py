@@ -179,6 +179,44 @@ def source_proof(case, events, end, live):
     f, target = case['fixture'], case['supplyTarget']
     item, source = target['id'], target['source']
     assert (item,source) == (f['itemId'],f['source'])
+    if source == 'reissue' and case['steps'] == ['misc-key']:
+        assert item == 1586 and target['count'] == 1 and end['source'] == 'reissue'
+        begin = single(events,'heroes-misc-key')
+        dropped = single(events,'heroes-misc-key-drop')
+        lost = single(events,'heroes-misc-key-lost')
+        first, empty, last = named(events[events.index(begin):events.index(end)],'heroes-gang-journal')
+        assert all(e['stage'] == 11 for e in (first,empty,last))
+        assert (lost['itemId'],lost['source']) == (1586,'grip')
+        assert not dispatch(events,'pickupItem',itemId=item) and not dispatch(events,'bankWithdraw')
+        base = items(begin['state']['inventory'])
+        assert not base[item] and base[1583] == base[2149] == 1
+        full = base + Counter({item:1})
+        assert items(live['inventory']) == full
+        issued = lost['before']
+        assert items(dropped['before']['inventory']) == full
+        p = dropped['before']['player']
+        assert dropped['drop'] == dict(x=p['x'],z=p['z'],id=item,count=1)
+        assert issued['tick'] <= dropped['before']['tick'] < dropped['tick']
+        for event in (begin,first,issued,dropped,empty,lost,last,end):
+            assert event['lifeId'] == end['lifeId'] and event['tick'] == event['state']['tick']
+            assert items(event['state']['inventory']) == (full if event in (issued,last,end) else base)
+        order = [events.index(row) for row in (begin,first,dropped,empty,lost,last,end)]
+        assert order == sorted(set(order))
+        assert first['tick'] <= issued['tick'] < dropped['tick'] <= empty['tick'] <= lost['tick'] < last['tick'] <= end['tick']
+        # Require a second real conversation. A pickup or a ready label
+        # alone cannot demonstrate Grip's replacement dialogue.
+        requests = []
+        for start,finish in ((first,dropped),(lost,last)):
+            span = events[events.index(start):events.index(finish)]
+            talk = single(span,'heroes-black-arm-talk')
+            assert talk['id'] == 792 and talk['success'] and talk['lifeId'] == end['lifeId']
+            assert items(talk['state']['inventory']) == base
+            packet, = dispatch(span,'talkToNpc',npcIndex=talk['index'])
+            choices = [row for row in dispatch(span,'clickDialogOption') if row.get('option') != 'Click here to continue']
+            assert [row.get('option') for row in choices] == ['So what do my duties involve?', 'Anything I can do now?']
+            assert span.index(packet) < span.index(choices[0])
+            requests.append(dict(index=talk['index'],tick=talk['tick'],choices=[row['option'] for row in choices]))
+        return dict(target,tick=end['tick'],requests=requests,drop=dropped,loss=lost)
     if source == 'bank' and case['steps'] == ['chest']:
         assert item == 1577 and target['count'] == 2 and end['source'] == 'bank'
         # The fixture has a single bank slot. SDK slot labels can refer to
@@ -318,8 +356,12 @@ def exercise(game, case, initial):
         return verify(case,initial,game.state(),events,0,peer=peer)
     env = dict(RS_HEROES_STOP=case['steps'][-1], RS_ACTIVITY_HEROES_PARTNER='peerfixture',
                RS_ACTIVITY_HEROES_RUN=secrets.token_hex(16))
+    preloads = []
+    if case['steps'] == ['misc-key'] and case['fixture'].get('source') == 'reissue':
+        env['HEROES_KEY_ACTOR'] = game.account
+        preloads.append(ice.HERE / 'misc-key-loss.ts')
     lite = game.lite
-    code = game.start_script(ice.SCRIPT,env=env).wait()
+    code = game.start_script(ice.SCRIPT,env=env,preload=preloads).wait()
     assert game.lite is lite and lite.poll() is None and len(game.scripts) == 1
     return verify(case,initial,game.state(),ice.records(game.directory / 'task.log'),code)
 

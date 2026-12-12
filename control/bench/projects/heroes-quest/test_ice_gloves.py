@@ -163,6 +163,46 @@ class GloveTests(unittest.TestCase):
                              [[2860,3519,0], [2858,9917,0], [2828,3510,0], [2825,9907,0], [2849,3513,0]])
             self.assertEqual(route['west'], 244)
 
+    def test_west_return_needs_exactly_one_confirmed_page_after_a_combat_retry(self):
+        args = self.example()
+        events = args[3]
+        returned = self.g.single(events, 'heroes-ice-lair-returned')
+        def frame(tick):
+            state = deepcopy(returned['state'])
+            state['player']['inCombat'] = True
+            state['tick'] = tick
+            return state
+        def click(tick):
+            return dict(name='clickComponent', kind='action', outcome='dispatched',
+                        parameters=dict(componentId=7363), before=frame(tick))
+        reason = 'waitForCondition timed out'
+        retry = [click(244),
+                 dict(name='state-observation', kind='check', message=reason, outcome='timeout',
+                      timeoutMs=7000, before=frame(244), after=frame(248)),
+                 dict(name='quest-journal-read', kind='check', component=7363, expectedTitle="^Heroes' Quest$",
+                      outcome='failed', after=frame(248)),
+                 dict(name='heroes-journal-retry', kind='setback', component=7363, reason=reason,
+                      previous=244, shift=0, tick=248, lifeId=3, journal='in-progress', questPoints=55, state=frame(248)),
+                 click(248)]
+        events[-2:-2] = retry
+        verify_outcome(self.g.verify(*args), args[0])
+        for fault in ('duplicate', 'no-retry', 'too-early', 'too-late', 'no-success'):
+            edited = deepcopy(args)
+            rows = edited[3]
+            if fault == 'duplicate':
+                rows.insert(-1, rows[-2])
+            if fault == 'no-retry':
+                rows.pop(-4)
+            if fault == 'too-early':
+                rows[-7]['before'] = frame(243)
+                rows[-4]['previous'] = 243
+            if fault == 'too-late':
+                rows[-3]['before'] = frame(251)
+            if fault == 'no-success':
+                rows.pop(-2)
+            with self.subTest(fault=fault), self.assertRaises(AssertionError):
+                self.g.verify(*edited)
+
     def test_delayed_gain_requires_a_dispatched_pickup(self):
         for pair in (False, True):
             with self.subTest(pair=pair):

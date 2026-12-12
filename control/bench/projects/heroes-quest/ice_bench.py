@@ -241,22 +241,59 @@ def exercise(game, case, initial):
             hidden, returned = measured['faults']['I02']['release']
             assert hidden['tick'] < returned['tick'] <= ready['tick']
             faults['T01'] = dict(hidden=hidden, returned=returned)
+    if group == 'core':
+        for item in (307, 227):
+            assert inventory(live['inventory'])[item] >= expected[item], 'Fishing supplies lost'
     if group == 'core' and f.get('source'):
         assert ready['source'] == f['source']
         if 'supplyTarget' in case:
-            item = case['supplyTarget']['id']
-            assert pair and item == ready['itemId']
-            source = ready['source']
-            carried = inventory(initial['inventory'])[item]
-            equipped = inventory(initial['equipment'])[item]
-            assert (carried, equipped) == {'pack':(1,0), 'worn':(0,1), 'bank':(0,0)}[source]
-            assert inventory(live['inventory'])[item] + inventory(live['equipment'])[item] == 1
+            source, item = f['source'], f['itemId']
+            assert case['supplyTarget'] == dict(id=item, count=1, source=source)
+            assert item == ready['itemId'] and (item in (*PICKS, 1580) if pair else item == 1583)
+            assert initial['player']['lifeId'] == ready['lifeId'] and before['questPoints'] == 55
+            carried, equipped = inventory(initial['inventory']), inventory(initial['equipment'])
+            banked = inventory(data['bank'])
+            assert (carried[item], equipped[item], banked[item]) == (
+                int(source == 'pack'), int(source == 'worn'), int(source == 'bank'))
+            final_pack, final_worn = inventory(live['inventory']), inventory(live['equipment'])
+            assert (final_pack[item], final_worn[item]) == (int(source != 'worn'), int(source == 'worn'))
+            if source == 'worn':
+                slot = 9 if item == 1580 else 3
+                assert (slot, item) in before['worn'] and (slot, item) in verified['worn']
+            evidence = dict(tick=ready['tick'], item=item, origin=source)
+            if item in PICKS:
+                assert ready['next'] == 'rockslide' and ready['pickaxe'] == item
+                assert sum(carried[i] + equipped[i] + banked[i] for i in PICKS) == 1
+                assert sum(final_pack[i] + final_worn[i] for i in PICKS) == 1
+                receipt, = [e for e in named('requirement-satisfied') if e.get('goal') == 'pickaxe']
+                assert receipt['source'] == source and receipt['itemId'] == item and receipt['target'] == 1
+                assert receipt['carried'] == final_pack[item] and receipt['equipped'] == bool(final_worn[item])
+                assert accepted['tick'] <= receipt['tick'] <= ready['tick']
+                evidence.update(tick=receipt['tick'], receipt=receipt)
             if source == 'bank':
-                observed, = named('heroes-ice-bank')
-                assert observed['requested'] == item and inventory(observed['stock'])[item] == 1
-                assert accepted['tick'] <= observed['tick'] <= ready['tick']
-                assert any(v['outcome']=='dispatched' for v in named('bankWithdraw'))
-            checks['source-'+source] = dict(tick=ready['tick'], item=item, origin=source)
+                withdrawal, = named('bankWithdraw')
+                assert withdrawal['outcome'] == 'dispatched' and withdrawal['parameters']['amount'] == 1
+                start, end = withdrawal['before']['tick'], withdrawal['after']['tick']
+                assert accepted['tick'] <= start <= end <= evidence['tick']
+                supplied, = [s for e in named('quest-bank-loadout') if e['outcome'] == 'complete'
+                             for s in e['supplies'] if s.get('id') == item and s['count'] == s['carried'] == 1]
+                evidence.update(withdrawal=withdrawal, bankItem=supplied)
+                if item in PICKS:
+                    gain, = [e for e in named('requirement-source-outcome') if e.get('goal') == 'pickaxe']
+                    assert gain['source'] == source and gain['itemId'] == item and gain['outcome'] == 'complete'
+                    assert gain['before'] == gain['remaining'] == 0
+                    assert gain['requested'] == gain['acquired'] == gain['after'] == 1
+                    assert accepted['tick'] <= gain['state']['tick'] <= start
+                    assert end <= gain['resultState']['tick'] <= evidence['tick']
+                    evidence['gain'] = gain
+                else:
+                    observed, = named('heroes-ice-bank')
+                    assert observed['requested'] == item and inventory(observed['stock'])[item] == 1
+                    assert accepted['tick'] <= observed['tick'] <= start
+                    evidence['stock'] = observed
+            else:
+                assert not named('bankWithdraw')
+            checks['source-'+source] = evidence
             checks['required-items'] = dict(id=item, count=1)
             faults['I02'] = dict(before=before, after=verified, source=source)
     if group == 'core' and f.get('fault') in ('movement','withdraw-zero','withdraw-rejected'):

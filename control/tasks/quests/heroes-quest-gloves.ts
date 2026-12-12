@@ -16,6 +16,10 @@ const queen = 795, gloves = 1580, melee = PRAYER_INDICES.protect_from_melee;
 type State = Awaited<ReturnType<typeof freshHeroesState>>;
 type Verify = () => Promise<State>;
 type Source = 'queen' | 'queen-again';
+type Support = 'robes' | 'symbol';
+const unarmedMinimum = (s: State) => s.prayers.prayerLevel === PRAYER_LEVELS[melee] && !s.equipment.some(i => i.slot === 3);
+const fullRobes = (s: State) => s.equipment.some(i => i.slot === 4 && i.id === 544) &&
+    s.equipment.some(i => i.slot === 7 && i.id === 542);
 const held = (s: State) => countItems(s.inventory, gloves) + countItems(s.equipment.filter(i => i.slot === 9), gloves);
 const frame = (s: State) => ({ tick: s.tick, lifeId: s.player.lifeId, state: auditState(s) });
 const tile = (n: NearbyNpc) => ({ x: n.tileX ?? n.x, z: n.tileZ ?? n.z });
@@ -83,7 +87,7 @@ function trackQueen(start: State, index: number) {
     return { update, defeat };
 }
 
-async function encounter(ctx: QuestContext, current: Verify, source: Source, attacked: () => void) {
+async function encounter(ctx: QuestContext, current: Verify, source: Source, attacked: (s: State) => void) {
     const { sdk, bot } = ctx;
     const baseline = (await sdk.scanGroundItems(15)).filter(g => g.id === gloves);
     // Discard scans that crossed a disconnect, even when the next state
@@ -123,7 +127,7 @@ async function encounter(ctx: QuestContext, current: Verify, source: Source, att
                     if (available(s)?.index !== index) return;
                     lastAttack = s.tick;
                     const sent = await sdk.sendInteractNpc(index, 2);
-                    if (sent.success) attacked();
+                    if (sent.success) attacked(s);
                     auditEvent('check', 'heroes-ice-queen-attack', { npcId: queen, index, hp: npc.hp, ...tile(npc),
                         ...stock(s), success: sent.success, ...frame(s) });
                 }
@@ -194,18 +198,24 @@ async function encounter(ctx: QuestContext, current: Verify, source: Source, att
     }
 }
 
-async function rebuild(ctx: QuestContext, verify: Verify, seekRobes: boolean) {
+async function rebuild(ctx: QuestContext, verify: Verify, support?: Support) {
     let kit = await prepareHeroesIceKit(ctx);
     const before = await verify();
     if (kit.next !== 'rockslide') return kit;
     // Banked gloves or a feather still take priority. Only change empty
     // clothing slots after repeated depletion on an unarmed minimum build.
-    if (seekRobes && before.prayers.prayerLevel === PRAYER_LEVELS[melee] &&
-        !before.equipment.some(i => i.slot === 3) &&
-        [4, 7].some(slot => !before.equipment.some(i => i.slot === slot))) {
-        const { equipMonasteryRobes } = await import('../monastery-robes');
-        const robes = await equipMonasteryRobes(ctx, 7363);
-        auditEvent('check', 'heroes-ice-prayer-robes', { robes, ...frame(await verify()) });
+    const symbol = support === 'symbol' && fullRobes(before) && !before.equipment.some(i => i.slot === 2);
+    const clothing = support === 'robes' && [4, 7].some(slot => !before.equipment.some(i => i.slot === slot));
+    if (unarmedMinimum(before) && (symbol || clothing)) {
+        if (symbol) {
+            const { equipHolySymbol } = await import('../holy-symbol');
+            const receipt = await equipHolySymbol(ctx, 7363);
+            auditEvent('check', 'heroes-ice-prayer-symbol', { receipt, ...frame(await verify()) });
+        } else {
+            const { equipMonasteryRobes } = await import('../monastery-robes');
+            const robes = await equipMonasteryRobes(ctx, 7363);
+            auditEvent('check', 'heroes-ice-prayer-robes', { robes, ...frame(await verify()) });
+        }
         // Recheck the journal, supplies, health, Prayer and precise slide
         // approach on return, even after a partial equipment recovery.
         kit = await prepareHeroesIceKit(ctx);
@@ -236,10 +246,11 @@ export async function continueHeroesIceGloves(ctx: QuestContext) {
     }
     questPhase('heroes-ice-gloves', frame(entry), 'Recovering ice gloves from the Ice Queen');
     let source: Source = 'queen';
-    let depletedVisits = 0, attacked = false;
+    let depletedVisits = 0, robedDepletions = 0;
+    let attacked: State | undefined;
     for (;;) {
         const s = await current();
-        let seekRobes = false;
+        let support: Support | undefined;
         if (busy(s) || ctx.sdk.isBankOpen()) {
             await ctx.bot.closeInterface();
             if (busy(await current())) await observe(ctx, s.tick);
@@ -248,7 +259,7 @@ export async function continueHeroesIceGloves(ctx: QuestContext) {
         if (!held(s) && !countItems(s.inventory, 1583)) {
             try {
                 checkCavern(s);
-                if (available(s)) await encounter(ctx, current, source, () => { attacked = true; });
+                if (available(s)) await encounter(ctx, current, source, attack => { attacked ??= attack; });
                 else await observe(ctx, s.tick);
                 continue;
             } catch (error) {
@@ -257,9 +268,13 @@ export async function continueHeroesIceGloves(ctx: QuestContext) {
                 const retreat = await current();
                 const target = retreat.nearbyNpcs.find(n => n.id === queen);
                 const kit = stock(retreat);
-                if (attacked && (kit.prayer === 0 || (kit.prayer === 1 && !kit.protected)))
-                    seekRobes = ++depletedVisits >= 2;
-                auditEvent('setback', 'heroes-ice-gloves-resupply', { reason: error.message, ...kit, depletedVisits,
+                if (attacked && unarmedMinimum(attacked) && unarmedMinimum(retreat) &&
+                    (kit.prayer === 0 || (kit.prayer === 1 && !kit.protected))) {
+                    if (++depletedVisits >= 2) support = 'robes';
+                    // Count distinct attempted fights, not attack packets.
+                    if (fullRobes(attacked) && fullRobes(retreat) && ++robedDepletions >= 2) support = 'symbol';
+                }
+                auditEvent('setback', 'heroes-ice-gloves-resupply', { reason: error.message, ...kit, depletedVisits, robedDepletions,
                     queenHp: target?.hp, queenIndex: target?.index, ...frame(retreat) });
             }
         }
@@ -294,8 +309,8 @@ export async function continueHeroesIceGloves(ctx: QuestContext) {
             source = 'queen-again';
             auditEvent('setback', 'heroes-ice-gloves-lost', { ...frame(after), source });
         }
-        attacked = false;
-        const next = await rebuild(ctx, current, seekRobes);
+        attacked = undefined;
+        const next = await rebuild(ctx, current, support);
         if (next.next !== 'ice-gloves') return next;
     }
 }

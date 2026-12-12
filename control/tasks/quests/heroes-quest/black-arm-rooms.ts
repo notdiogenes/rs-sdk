@@ -102,10 +102,15 @@ export async function blackArmRooms(ctx: QuestContext) {
         const [x, z] = entering ? door.outside : door.inside;
         const [dx, dz] = entering ? door.inside : door.outside;
         const key = name === 'treasure' && entering ? 1588 : undefined;
-        // A route ending on the loc can auto-open it, cross, then try to
-        // walk back through the locked side. Send only the final walk here.
-        const standOnDoor = x === door.x && z === door.z;
-        if (!standOnDoor) await reach(x, z);
+        // The walker can auto-open a door even when its destination is
+        // the adjacent tile. In the mansion let it handle the interior
+        // door at (2767,3194), then use sendWalk down the clear corridor.
+        const mansionExit = name === 'mansion' && !entering;
+        const directApproach = mansionExit || (x === door.x && z === door.z);
+        if (mansionExit) {
+            const p = (await current()).player;
+            if (p.worldX !== x || p.worldZ > 3191) await reach(2774, 3191);
+        } else if (!directApproach) await reach(x, z);
         else if (near((await current()).player, x, z) > 12) await reach(x, z, 3);
         let walking: number | undefined;
         let pending: number | undefined;
@@ -119,7 +124,7 @@ export async function blackArmRooms(ctx: QuestContext) {
             }
             if (s.dialog.isOpen) throw new Error('Unverified Black Arm door access ' + door.id);
             if (near(s.player, x, z)) {
-                if (!standOnDoor || pending !== undefined) throw new Error('Unexpected Black Arm door landing ' + door.id);
+                if (!directApproach || pending !== undefined) throw new Error('Unexpected Black Arm door landing ' + door.id);
                 if (walking === undefined || s.tick >= walking + 8) {
                     walking = s.tick;
                     const moved = await sdk.sendWalk(x, z);

@@ -14,17 +14,16 @@ const join = /^Well can I join your order\?$/i;
 const heal = /^Can you heal me\?/i;
 const abbot = /^Abbot Langley$/i;
 
-// Optional equipment for a player on the mainland. Never exchange a worn
-// item, clear a backpack slot, or assume an empty bank from the journal.
-export async function equipMonasteryRobes(ctx: QuestContext, journal?: number) {
+// Reuse the same ladder, membership and life checks for Brother Jered.
+// The caller lists the items that its own verified transactions may consume.
+export function monasteryAccess(ctx: QuestContext, journal: number | undefined, consumables: readonly number[]) {
     const { sdk, bot } = ctx;
     const entry = sdk.getState();
     if (!entry?.player || entry.player.level !== 0) throw new Error('Start the monastery visit on the mainland.');
     const { lifeId } = entry.player;
     const { questPoints, equipment, inventory } = entry;
-    const saved = new Map(inventory.filter(i => !robes.some(r => r.id === i.id))
+    const saved = new Map(inventory.filter(i => !consumables.includes(i.id))
         .map(i => [i.id, countItems(inventory, i.id)]));
-    const sources = new Map<number, Source>();
     function current() {
         throwIfExecutionAborted();
         const s = sdk.getState();
@@ -38,14 +37,95 @@ export async function equipMonasteryRobes(ctx: QuestContext, journal?: number) {
             throw new Error('Lost protected item during the monastery visit: ' + id);
         return s;
     }
-    const held = ({ id }: Piece) => countItems(current().inventory, id);
-    const worn = ({ id, slot }: Piece) => current().equipment.some(i => i.slot === slot && i.id === id);
-    const occupied = ({ slot }: Piece) => current().equipment.some(i => i.slot === slot || (slot === 4 && i.slot === 6));
-    const pending = () => robes.filter(piece => !occupied(piece) && !held(piece));
     const here = (x: number, z: number, level: number) => {
         const p = current().player!;
         return p.worldX === x && p.worldZ === z && p.level === level;
     };
+    async function withBank(work: () => Promise<void>) {
+        try {
+            await openNearestQuestBank(ctx);
+        } catch (error) {
+            const state = current();
+            if (!(error instanceof Error) || error.message !== 'Could not open a nearby bank or reach a known bank.' ||
+                sdk.isBankOpen() || state.player!.level !== 0) throw error;
+            auditEvent('setback', 'monastery-bank-unavailable', { lifeId, tick: state.tick, reason: error.message });
+            return;
+        }
+        try {
+            current();
+            await work();
+        } finally {
+            if (sdk.isBankOpen() && sdk.getState()?.player?.lifeId === lifeId) await bot.closeBank();
+        }
+        if (sdk.isBankOpen()) throw new Error('Bank still open during the monastery visit.');
+    }
+    async function withdraw(id: number) {
+        const stock = () => sdk.getBankItems().find(i => i.id === id);
+        const held = () => countItems(current().inventory, id);
+        const item = stock();
+        if (!item?.count || held() || current().inventory.length >= 28) return;
+        const before = item.count;
+        await bot.withdrawItem(item, 1, { asNote: false });
+        if (!held() || (stock()?.count ?? 0) !== before - 1) await sdk.waitForTicks(2);
+        if (!sdk.isBankOpen() || held() !== 1 || (stock()?.count ?? 0) !== before - 1)
+            throw new Error('Unconfirmed monastery withdrawal ' + id);
+    }
+    async function climb(from: 0 | 1) {
+        const id = from === 0 ? 2641 : 1746;
+        const option = from === 0 ? /^climb-up$/i : /^climb-down$/i;
+        for (let attempt = 1; attempt <= 2; attempt++) {
+            if (!here(stand.x, stand.z, from)) await walk(ctx, stand.x, stand.z, 0);
+            const loc = (await sdk.scanNearbyLocs(4)).find(l => l.id === id && l.level === from &&
+                l.x === stand.x && l.z === stand.z - 1 && l.reachable !== false &&
+                l.optionsWithIndex.some(o => o.opIndex === 1 && option.test(o.text)));
+            if (!here(stand.x, stand.z, from) || !loc) throw new Error('Missing monastery ladder or approach.');
+            const start = current().tick;
+            await sdk.sendInteractLoc(loc.x, loc.z, id, 1);
+            await sdk.waitForTicks(5);
+            if (current().dialog.isOpen) await continueDialog(ctx, [join]);
+            const arrived = current().tick > start && here(stand.x, stand.z, 1 - from);
+            auditEvent(arrived ? 'check' : 'setback', 'monastery-ladder', { id, attempt, from, arrived, start,
+                tick: current().tick, state: auditState(current()) });
+            if (arrived) return;
+            if (!here(stand.x, stand.z, from)) break;
+        }
+        throw new Error('Unconfirmed monastery ladder landing.');
+    }
+    async function upstairs(label: string, work: () => Promise<void>) {
+        questPhase('monastery-visit', { lifeId, tick: current().tick }, label);
+        await travel(ctx, stand.x, stand.z, 0);
+        if (!here(stand.x, stand.z, 0)) throw new Error('Missing monastery approach.');
+        // Members see only the heal and location choices. Non-members
+        // must ask to join. Verify access from the actual ladder landing.
+        if (sdk.findNearbyNpc(abbot)?.id === 801) {
+            await talk(ctx, abbot, [/^How do I get further into the monastery\?$/i, join, heal]);
+            const p = current().player!;
+            if (p.hp < p.maxHp && sdk.findNearbyNpc(abbot)?.id === 801) {
+                await talk(ctx, abbot, [heal]);
+                auditEvent('check', 'monastery-heal', { lifeId, before: p.hp, after: current().player!.hp, tick: current().tick });
+            }
+        }
+        await climb(0);
+        try {
+            await work();
+        } finally {
+            throwIfExecutionAborted();
+            if (current().player!.level === 1) await climb(1);
+        }
+    }
+    return { current, lifeId, here, upstairs, withBank, withdraw };
+}
+
+// Optional equipment for a player on the mainland. Never exchange a worn
+// item, clear a backpack slot, or assume an empty bank from the journal.
+export async function equipMonasteryRobes(ctx: QuestContext, journal?: number) {
+    const { sdk, bot } = ctx;
+    const { current, lifeId, here, upstairs, withBank, withdraw } = monasteryAccess(ctx, journal, robes.map(r => r.id));
+    const sources = new Map<number, Source>();
+    const held = ({ id }: Piece) => countItems(current().inventory, id);
+    const worn = ({ id, slot }: Piece) => current().equipment.some(i => i.slot === slot && i.id === id);
+    const occupied = ({ slot }: Piece) => current().equipment.some(i => i.slot === slot || (slot === 4 && i.slot === 6));
+    const pending = () => robes.filter(piece => !occupied(piece) && !held(piece));
     async function wear(piece: Piece, source: Source) {
         const { id, slot } = piece;
         if (!worn(piece)) {
@@ -70,58 +150,17 @@ export async function equipMonasteryRobes(ctx: QuestContext, journal?: number) {
         const checked = new Set<number>();
         while (pending().some(r => !checked.has(r.id)) && current().inventory.length < 28) {
             const acquired: Piece[] = [];
-            try {
-                await openNearestQuestBank(ctx);
-            } catch (error) {
-                const state = current();
-                if (!(error instanceof Error) || error.message !== 'Could not open a nearby bank or reach a known bank.' ||
-                    sdk.isBankOpen() || state.player!.level !== 0) throw error;
-                auditEvent('setback', 'monastery-bank-unavailable', { lifeId, tick: state.tick, reason: error.message });
-                return;
-            }
-            try {
+            await withBank(async () => {
                 for (const piece of pending()) {
                     if (checked.has(piece.id) || current().inventory.length === 28) continue;
                     checked.add(piece.id);
-                    const stock = () => sdk.getBankItems().find(i => i.id === piece.id);
-                    const result = await supply(piece, 'bank', async () => {
-                        const item = stock();
-                        if (!item?.count) return;
-                        const before = item.count;
-                        await bot.withdrawItem(item, 1, { asNote: false });
-                        if (!held(piece) || (stock()?.count ?? 0) !== before - 1) await sdk.waitForTicks(2);
-                        if (!sdk.isBankOpen() || held(piece) !== 1 || (stock()?.count ?? 0) !== before - 1)
-                            throw new Error('Unconfirmed monastery withdrawal ' + piece.id);
-                    });
+                    const result = await supply(piece, 'bank', () => withdraw(piece.id));
                     if (!result.shortage) acquired.push(piece);
                 }
-            } finally {
-                if (sdk.isBankOpen() && sdk.getState()?.player?.lifeId === lifeId) await bot.closeBank();
-            }
-            if (sdk.isBankOpen()) throw new Error('Bank still open during the monastery visit.');
+            });
+            if (!acquired.length) return;
             for (const piece of acquired) await wear(piece, 'bank');
         }
-    }
-    async function climb(from: 0 | 1) {
-        const id = from === 0 ? 2641 : 1746;
-        const option = from === 0 ? /^climb-up$/i : /^climb-down$/i;
-        for (let attempt = 1; attempt <= 2; attempt++) {
-            if (!here(stand.x, stand.z, from)) await walk(ctx, stand.x, stand.z, 0);
-            const loc = (await sdk.scanNearbyLocs(4)).find(l => l.id === id && l.level === from &&
-                l.x === stand.x && l.z === stand.z - 1 && l.reachable !== false &&
-                l.optionsWithIndex.some(o => o.opIndex === 1 && option.test(o.text)));
-            if (!here(stand.x, stand.z, from) || !loc) throw new Error('Missing monastery ladder or approach.');
-            const start = current().tick;
-            await sdk.sendInteractLoc(loc.x, loc.z, id, 1);
-            await sdk.waitForTicks(5);
-            if (current().dialog.isOpen) await continueDialog(ctx, [join]);
-            const arrived = current().tick > start && here(stand.x, stand.z, 1 - from);
-            auditEvent(arrived ? 'check' : 'setback', 'monastery-ladder', { id, attempt, from, arrived, start,
-                tick: current().tick, state: auditState(current()) });
-            if (arrived) return;
-            if (!here(stand.x, stand.z, from)) break;
-        }
-        throw new Error('Unconfirmed monastery ladder landing.');
     }
     async function collect(piece: Piece) {
         const { id, z } = piece;
@@ -150,29 +189,12 @@ export async function equipMonasteryRobes(ctx: QuestContext, journal?: number) {
     }
     await bank();
     if (pending().length && current().inventory.length < 28 && current().prayers.prayerLevel >= 31) {
-        questPhase('monastery-visit', { lifeId, tick: current().tick }, 'Collecting the monastery robes');
-        await travel(ctx, stand.x, stand.z, 0);
-        if (!here(stand.x, stand.z, 0)) throw new Error('Missing monastery approach.');
-        // Members see only the heal and location choices. Non-members
-        // must ask to join. Verify access from the actual ladder landing.
-        if (sdk.findNearbyNpc(abbot)?.id === 801) {
-            await talk(ctx, abbot, [/^How do I get further into the monastery\?$/i, join, heal]);
-            const p = current().player!;
-            if (p.hp < p.maxHp && sdk.findNearbyNpc(abbot)?.id === 801) {
-                await talk(ctx, abbot, [heal]);
-                auditEvent('check', 'monastery-heal', { lifeId, before: p.hp, after: current().player!.hp, tick: current().tick });
-            }
-        }
-        await climb(0);
-        try {
+        await upstairs('Collecting the monastery robes', async () => {
             for (const piece of pending()) {
                 await supply(piece, 'monastery', () => collect(piece));
                 await wear(piece, 'monastery');
             }
-        } finally {
-            throwIfExecutionAborted();
-            if (current().player!.level === 1) await climb(1);
-        }
+        });
     }
     for (const piece of robes) if (sources.has(piece.id) && !worn(piece))
         throw new Error('Lost a monastery robe before returning.');

@@ -13,7 +13,8 @@ const { SERVER, GATEWAY_URL, BOT_USERNAME, RS_HEROES_STOP, HEROES_EEL_STOP: stop
 if (!/^127\.0\.0\.1:\d+$/.test(SERVER ?? '') || !/^ws:\/\/127\.0\.0\.1:\d+$/.test(GATEWAY_URL ?? '') ||
     !actor || !/^sp[0-9a-f]{9}$/.test(actor) || actor !== BOT_USERNAME || !dir ||
     !/^eel-(gate|fish|cook)$/.test(stop ?? '') || stop !== RS_HEROES_STOP ||
-    !fault || !/^(withdraw|velrak-dialog|(gate|fish|cook)-(walk|target|zero|rejected|restart|death|loss))$/.test(fault) ||
+    !fault || !/^(withdraw|velrak-dialog|fish-web|(gate|fish|cook)-(walk|target|zero|rejected|restart|death|loss))$/.test(fault) ||
+    (fault === 'fish-web' && item !== '946') ||
     (fault === 'velrak-dialog' ? stop !== 'eel-gate' : fault !== 'withdraw' && !fault.startsWith(stop!.slice(4)+'-')) ||
     (fault.endsWith('-death') && (!/^[12]$/.test(deaths ?? '') || !/^[01]$/.test(skull ?? ''))))
     throw new Error('Expected an isolated Heroes’ lava eel fixture.');
@@ -50,7 +51,19 @@ function interrupt(s: BotWorldState, detail: object) {
     return { success, message: 'Interrupted lava eel step', reason: success ? undefined : 'rejected' as const };
 }
 
-if (fault === 'velrak-dialog') {
+if (fault === 'fish-web') {
+    const use = BotSDK.prototype.sendUseItemOnLoc;
+    BotSDK.prototype.sendUseItemOnLoc = async function (slot,x,z,id) {
+        if (id !== 733) return use.call(this,slot,x,z,id);
+        const s = this.getState();
+        if (x !== 3030 || z !== 3852 || s?.player?.level !== 0 || s.player.worldX !== 3029 ||
+            s.player.worldZ !== z || !s.inventory.some(i => i.id === 946 && i.slot === slot && i.count === 1))
+            throw new Error('Expected a held knife at the western Lava Maze web.');
+        BotSDK.prototype.sendUseItemOnLoc = use;
+        record(s,{ slot,x,z,id,itemId:946,success:false });
+        return { success:false,message:'Suppressed first knife use at the web.' };
+    };
+} else if (fault === 'velrak-dialog') {
     const click = BotSDK.prototype.clickDialogByText;
     BotSDK.prototype.clickDialogByText = async function (pattern) {
         const s = this.getState(), page = s?.dialog;

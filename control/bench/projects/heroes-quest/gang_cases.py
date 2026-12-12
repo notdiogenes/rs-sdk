@@ -114,7 +114,7 @@ def supply(step, item, source):
     elif step == 'phoenix' and item in (556,558) and source in ('held','bank'):
         if source == 'bank':
             f.update(start=BANK[:])
-    elif step == 'phoenix' and ((item in (556,558) and source == 'aubury') or (item,source) == (995,'inventory')):
+    elif step == 'phoenix' and ((item in (556,558) and source in ('aubury','betty')) or (item,source) == (995,'inventory')):
         f.update(start=BANK[:], coins=1000, purchase=item if item != 995 else 556)
     elif step in ('phoenix-outbound', 'phoenix-return') and (item, source) == (995, 'inventory'):
         pass
@@ -142,6 +142,8 @@ def dependencies(suite):
             files.add('heroes_partner.py')
         else:
             files.update({'gang_solo.py', 'ice_dialog.py', 'ice_death.py', 'rockslide.py'})
+        if step == 'phoenix':
+            files.add('phoenix-rune-stock.ts')
         stages[step] = sorted(files.union(stages.get(step, [])))
         suite['adapterFiles'].extend(sorted(files.difference(suite['adapterFiles'])))
 

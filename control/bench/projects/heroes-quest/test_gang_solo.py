@@ -13,6 +13,7 @@ try:
     import gang_cases as cases
     import gang_solo as bench
     import heroes_seeds
+    import world
 finally:
     sys.path.pop(0)
 
@@ -96,6 +97,57 @@ class GangCases(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 bench.rune_purchase(item,initial,live,events)
 
+    def test_empty_rune_row_only_in_betty_engine(self):
+        game = world.HeroesGame.__new__(world.HeroesGame)
+        game.account = 'sp123456789'
+        command, env = ['bun', 'src/app.ts'], {'LOGIN_SERVER':'false'}
+        with patch.object(world.LocalGame, '_spawn') as spawn:
+            for name in ('clean', '556-bank', '558-aubury', '556-betty', '558-betty'):
+                game.case = self.rows['phoenix'][name]
+                for log in ('engine.log', 'task.log'):
+                    game._spawn(command, PROJECT, env, log)
+                    actual, _, variables, _ = spawn.call_args.args
+                    if name.endswith('-betty') and log == 'engine.log':
+                        self.assertEqual(actual, ['bun','--preload',PROJECT/'phoenix-rune-stock.ts','src/app.ts'])
+                        self.assertEqual(variables, dict(env, HEROES_RUNE_ACTOR=game.account, HEROES_RUNE_ITEM=name[:3]))
+                    else:
+                        self.assertEqual((actual, variables), (['bun','src/app.ts'], {'LOGIN_SERVER':'false'}))
+                self.assertEqual(game.engine_start, (command, PROJECT, env))
+        altered = deepcopy(self.rows['phoenix']['556-betty'])
+        altered['fixture']['purchase'] = 558
+        with self.assertRaises(AssertionError):
+            bench.seed(altered)
+
+    def test_betty_requires_empty_aubury_native_sale_and_handoff(self):
+        for item,slot in ((556,2), (558,4)):
+            case, before, after, events = self.example('phoenix',f'{item}-betty')
+            self.assertFalse(bench.pack(before)[item])
+            self.assertEqual(bench.pack(after)[item],55)
+            self.assertFalse(bench.seed(case)['bank'])
+            phases = ['depleted','empty-open','empty-closed','stocked-open','sold']
+            trace = [dict(event=phase,tick=20+i,itemId=item,slot=slot,stage=1,aubury=0,
+                          betty=946 if i==4 else 1000,carried=55 if i==4 else 0,coins=835 if i==4 else 1000)
+                     for i,phase in enumerate(phases)]
+            result = bench.verify(case,before,after,events,0,trace)
+            verify_outcome(result,case)
+            self.assertEqual(result['faults']['I02']['source'],'betty')
+            self.assertEqual(result['checks']['handoff-1']['stage'],2)
+            with patch.object(bench,'saved_stage',return_value=2):
+                bench.reload(type('Game',(),{'directory':PROJECT}),case,after,deepcopy(after))
+            for key, change in [('supply-shop-stock',dict(stock=1)), ('interactNpc',dict(target={'id':583})),
+                                ('requirement-source-outcome',dict(acquired=1)),
+                                ('shopBuy',dict(parameters=dict(slot=0,amount=10))),
+                                ('supply-shop-purchase',dict(coinsSpent=164)),
+                                ('heroes-phoenix-ready',dict(stage=1))]:
+                wrong = deepcopy(events)
+                bench.named(wrong,key)[0].update(change)
+                with self.subTest(item=item, event=key), self.assertRaises(AssertionError):
+                    bench.verify(case,before,after,wrong,0,trace)
+            for wrong in ([],trace[1:],trace[:-1]+[dict(trace[-1],carried=54)],
+                          [dict(trace[0],aubury=1)]+trace[1:],trace[:-1]+[dict(trace[-1],coins=834)]):
+                with self.assertRaises(AssertionError):
+                    bench.verify(case,before,after,events,0,wrong)
+
     def example(self, step, name='clean'):
         case = self.rows[step][name]
         cfg = bench.seed(case)
@@ -137,7 +189,38 @@ class GangCases(unittest.TestCase):
         log('heroes-accepted','milestone',journal='in-progress')
         j, _, successor, stage = cases.SOLO[step]
         read(j)
-        if step == 'side-room':
+        if step == 'phoenix':
+            item = case['fixture']['purchase']
+            slot = {556:2,558:4}[item]
+            for source, npc in [('aubury',553),('betty',583)]:
+                tick += 2
+                action('interactNpc',target=dict(id=npc),option='Trade')
+                tick += 1
+                log('supply-shop-stock',source=source,itemId=item,stock=0 if npc==553 else 1000,
+                    rowPresent=True,requested=55,coins=1000,price=3)
+                if npc==583:
+                    for quantity in (10,10,10,10,10,5):
+                        action('shopBuy',parameters=dict(slot=slot,amount=quantity))
+                        tick += 1
+                    bag.append(dict(id=item,count=55))
+                    next(i for i in bag if i['id']==995)['count'] -= 165
+                    log('supply-shop-purchase',source=source,itemId=item,before=0,
+                        requested=55,acquired=55,quantity=55,coinsSpent=165)
+                count = bench.items(bag)[item]
+                log('requirement-source-outcome',source=source,itemId=item,before=0,after=count,target=55,requested=55,
+                    remaining=55-count,acquired=count,outcome='complete' if count else 'failed')
+            (x,z),place,landing = bench.DOORS[1754]
+            action('interactLoc',parameters=dict(locId=1754,x=x,z=z,optionIndex=1))
+            log('heroes-phoenix-cross',id=1754,x=x,z=z,entering=True,useKey=False,success=True)
+            tick += 1
+            place = landing
+            log('heroes-phoenix-crossed','milestone',id=1754,entering=True)
+            place = [3246,9781,0]
+            action('talkToNpc',parameters=dict(npcIndex=22),target=dict(id=644))
+            log('heroes-phoenix-talk',npc=644,index=22,success=True)
+            tick += 1
+            read(stage)
+        elif step == 'side-room':
             for loc in (2628,2629,2622):
                 (x,z),place,landing = bench.DOORS[loc]
                 key = loc==2622

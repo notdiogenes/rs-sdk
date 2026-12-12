@@ -47,7 +47,24 @@ JOURNAL = {
 def seed(case):
     if case['steps'] not in STEPS or case['fixture'].get('group') != 'phoenix':
         raise ValueError('Pending Phoenix probe: ' + case['id'])
+    if case['fixture'].get('source') == 'betty' or case.get('supplyTarget', {}).get('source') == 'betty':
+        from gang_cases import supply
+        item = case['fixture'].get('purchase')
+        assert item in (556, 558) and case['steps'] == ['phoenix'] and case['values']['gang'] == 'phoenix'
+        assert case['id'] == f'{item}-betty' and case['fixture'] == supply('phoenix', item, 'betty')
+        assert case['outcome'] == 'pass' and case['scenarios'] == ['I02']
+        assert case['supplyTarget'] == dict(id=item, count=55, source='betty')
     return make_gang_seed(case)
+
+
+def rune_probe(game, command, env):
+    from pathlib import Path
+    seed(game.case)
+    f = game.case['fixture']
+    assert f.get('source') == 'betty'
+    preload = Path(__file__).with_name('phoenix-rune-stock.ts')
+    return [command[0], '--preload', preload, *command[1:]], dict(
+        env, HEROES_RUNE_ACTOR=game.account, HEROES_RUNE_ITEM=str(f['purchase']))
 
 
 def named(events, label):
@@ -251,17 +268,52 @@ def dialogue(events, proof, step):
     proof.update(talk=packet, options=options)
 
 
-def rune_purchase(item, initial, live, events):
+def betty_sale(item, events, trades, stocks, buys, purchase, trace):
+    assert [t['target']['id'] for t in trades] == [553, 583]
+    assert len(stocks) == 2 and buys
+    dry, stock = stocks
+    assert dry['source'] == 'aubury' and dry['itemId'] == item and dry['rowPresent'] and dry['stock'] == 0
+    assert dry['requested'] == 55 and dry['coins'] == stock['coins'] == 1000
+    outcomes = [e for e in named(events, 'requirement-source-outcome') if e.get('itemId') == item]
+    assert len(outcomes) == 2 and all(e['requested'] == e['target'] == 55 for e in outcomes)
+    failed, complete = outcomes
+    assert failed['source'] == 'aubury' and failed['outcome'] == 'failed' and failed['remaining'] == 55
+    assert failed['before'] == failed['after'] == failed['acquired'] == 0
+    assert complete['source'] == 'betty' and complete['outcome'] == 'complete' and complete['remaining'] == 0
+    assert complete['before'] == 0 and complete['after'] == complete['acquired'] == 55
+    order = [trades[0], dry, failed, trades[1], stock, *buys, purchase, complete]
+    assert all(events.index(a) < events.index(b) for a,b in zip(order, order[1:]))
+    assert trades[0]['before']['tick'] <= dry['state']['tick'] < trades[1]['before']['tick'] <= stock['state']['tick']
+    assert [row['event'] for row in trace] == ['depleted','empty-open','empty-closed','stocked-open','sold']
+    assert all(a['tick'] < b['tick'] for a,b in zip(trace, trace[1:]))
+    slot = {556: 2, 558: 4}[item]
+    assert all(row['itemId'] == item and row['slot'] == slot and row['stage'] == 1 and row['aubury'] == 0
+               for row in trace)
+    assert all(row['carried'] == 0 and row['coins'] == 1000 and row['betty'] == 1000 for row in trace[:-1])
+    assert all(b['parameters']['slot'] == slot and b['parameters']['amount'] in (1, 5, 10) for b in buys)
+    sold = trace[-1]
+    assert stock['stock'] == trace[-2]['betty'] and stock['stock'] - 55 <= sold['betty'] < stock['stock']
+    assert sold['carried'] == 55 and 1000 - sold['coins'] == purchase['coinsSpent']
+    return dict(emptyTrade=trades[0], emptyStock=dry, failed=failed, complete=complete, engine=trace)
+
+
+def rune_purchase(item, initial, live, events, source='aubury', trace=()):
     assert not pack(initial)[item] and pack(live)[item] == 55
     assert not dispatched(events,'bankWithdraw') and not dispatched(events,'pickupItem')
-    trades = [e for e in dispatched(events,'interactNpc') if e.get('target',{}).get('id') == 553
+    trades = [e for e in dispatched(events,'interactNpc') if e.get('target',{}).get('id') in (553, 583)
               and e.get('option','').lower() == 'trade']
-    stock = single(events,'supply-shop-stock')
+    stocks = named(events,'supply-shop-stock')
     purchase = single(events,'supply-shop-purchase')
     buys = dispatched(events,'shopBuy')
+    if source == 'betty':
+        fallback = betty_sale(item, events, trades, stocks, buys, purchase, trace)
+        stock = stocks[-1]
+    else:
+        assert source == 'aubury' and not trace and all(t['target']['id'] == 553 for t in trades)
+        stock = single(events,'supply-shop-stock')
     assert trades and buys and events.index(trades[-1]) < events.index(stock) < events.index(buys[0])
     assert events.index(buys[-1]) < events.index(purchase)
-    assert stock['source'] == purchase['source'] == 'aubury'
+    assert stock['source'] == purchase['source'] == source
     assert stock['itemId'] == purchase['itemId'] == item
     assert stock['rowPresent'] and stock['stock'] >= stock['requested'] == 55
     assert stock['coins'] == pack(initial)[995] >= 55 * stock['price'] > 0
@@ -270,7 +322,10 @@ def rune_purchase(item, initial, live, events):
     assert sum(e['parameters']['amount'] for e in buys) == 55
     assert len({e['parameters']['slot'] for e in buys}) == 1
     assert stock['state']['tick'] <= buys[0]['before']['tick'] <= buys[-1]['before']['tick'] < purchase['state']['tick']
-    return dict(trade=trades[-1], stock=stock, packets=buys, purchase=purchase)
+    sale = dict(trade=trades[-1], stock=stock, packets=buys, purchase=purchase)
+    if source == 'betty':
+        sale['fallback'] = fallback
+    return sale
 
 
 def source_receipt(case, initial, live, events, proof):
@@ -285,7 +340,8 @@ def source_receipt(case, initial, live, events, proof):
         if item == 995:
             assert source == 'inventory'
             return dict(id=item, count=sale['stock']['coins'], tick=sale['stock']['state']['tick'], source=source)
-        assert source == 'aubury' and item == sale['purchase']['itemId']
+        assert source == sale['purchase']['source'] and item == sale['purchase']['itemId']
+        assert source == 'aubury' or source == 'betty' and sale.get('fallback')
         return dict(id=item, count=sale['purchase']['acquired'], tick=sale['purchase']['state']['tick'], source=source)
     count = pack(live)[item]
     assert count == target['count']
@@ -312,7 +368,7 @@ def source_receipt(case, initial, live, events, proof):
     return dict(row, tick=proof['exchange']['tick'], gain=proof['exchange'])
 
 
-def verify(case, initial, live, events, code):
+def verify(case, initial, live, events, code, trace=()):
     cfg = seed(case)
     f = case['fixture']
     assert items(cfg['inventory']) == pack(initial) and not initial['equipment']
@@ -333,7 +389,8 @@ def verify(case, initial, live, events, code):
         doors = [] if f['start'][1] > 9700 else [1754]
         assert ready['air'] == ready['mind'] == 55 and ready['meals'] == 8
         if 'purchase' in f:
-            proof['sale'] = rune_purchase(f['purchase'], initial, live, events)
+            shop = 'betty' if f['source'] == 'betty' else 'aubury'
+            proof['sale'] = rune_purchase(f['purchase'], initial, live, events, shop, trace)
             expected[f['purchase']] += 55
             expected[995] -= proof['sale']['purchase']['coinsSpent']
         assert 3235 <= end[0] <= 3254 and 9760 <= end[1] <= 9787 and end[2] == 0
@@ -372,6 +429,12 @@ def verify(case, initial, live, events, code):
         dialogue(events, proof, step)
     elif step == 'side-room':
         assert not named(events,'heroes-phoenix-talk')
+    if f.get('source') == 'betty':
+        sale = proof['sale']
+        door = proof['crossings'][0]
+        assert events.index(sale['fallback']['complete']) < events.index(door['packet']) < events.index(proof['talk'])
+        assert sale['purchase']['state']['tick'] <= door['packet']['before']['tick']
+        assert pack(single(events,'heroes-phoenix-crossed')['state']) == pack(live)
     source = source_receipt(case, initial, live, events, proof)
     return finish(case, proof, source)
 
@@ -385,7 +448,13 @@ def exercise(game, case, initial):
     code = game.start_script(ice.SCRIPT, env=env).wait()
     events = ice.records(game.directory/'task.log')
     assert game.lite is lite and lite.poll() is None and len(game.scripts) == 1
-    result = verify(case, initial, game.state(), events, code)
+    trace = []
+    if case['fixture'].get('source') == 'betty':
+        import json
+        prefix = '[heroes-runes] '
+        trace = [json.loads(line[len(prefix):]) for line in (game.directory/'engine.log').read_text().splitlines()
+                 if line.startswith(prefix)]
+    result = verify(case, initial, game.state(), events, code, trace)
     if case['steps'][0] not in TRAVEL:
         ready = single(events,'heroes-' + case['steps'][0] + '-ready')
         assert ready['partner'] == peer.lower()

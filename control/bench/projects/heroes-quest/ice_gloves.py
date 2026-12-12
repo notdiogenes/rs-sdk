@@ -179,7 +179,15 @@ def verify_return(events, gain, ready, mode, faults):
     assert mine['lifeId'] == west['lifeId'] == returned['lifeId'] == life and returned['outcome'] == 'west'
     assert prior <= mine['tick'] == packet['before']['tick'] < west['state']['tick'] <= returned['tick'] <= ready['tick']
     assert pack(west['state'])[1580] == pack(returned['state'])[1580] == 1
-    journal = single(route[route.index(returned)+1:], 'quest-journal-read')
+    # verify_journal checks the timeout, combat, life and re-dispatch for
+    # every retry. Only the one successful read after crossing can count.
+    west_span = route[route.index(returned)+1:]
+    reads = named(west_span, 'quest-journal-read')
+    assert reads and all(r['outcome'] == 'failed' for r in reads[:-1])
+    if len(reads) > 1:
+        clicks = [e for e in named(west_span, 'clickComponent') if e['parameters']['componentId'] == 7363]
+        assert len(clicks) == len(reads) and all(returned['tick'] <= e['before']['tick'] <= ready['tick'] for e in clicks)
+    journal = reads[-1]
     assert journal['component'] == 7363 and journal['status'] == 'in-progress' and journal['outcome'] == 'complete'
     if mode == 'ladder':
         faults['N01'] = dict(legs=proof, west=returned['tick'])

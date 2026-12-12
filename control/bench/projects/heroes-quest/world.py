@@ -17,6 +17,9 @@ class HeroesGame(LocalGame):
         if log == 'engine.log' and group == 'gloves':
             from ice_gloves import engine_probe
             command, env = engine_probe(self, command, env)
+        elif log == 'engine.log' and group == 'phoenix' and self.case['fixture'].get('source') == 'betty':
+            from gang_solo import rune_probe
+            command, env = rune_probe(self, command, env)
         elif log == 'engine.log' and group == 'death':
             from ice_death import ice_env
             preload = Path(__file__).with_name('ice-death.ts')

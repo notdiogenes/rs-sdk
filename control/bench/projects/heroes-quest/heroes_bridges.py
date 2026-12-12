@@ -23,6 +23,41 @@ def create_game(case, *args):
     return game
 
 
+def rod_handoff(case, events, ready, trace):
+    """Check the first life and the actual native exchange before the first cast."""
+    phase = single(events, 'heroes-eel-rod')
+    start = phase['state']
+    accepted = single(events, 'heroes-accepted')
+    life = accepted['lifeId']
+    end = finish.active(ready, life)
+    assert events.index(accepted) < events.index(phase) < events.index(ready)
+    assert accepted['tick'] <= start['tick'] <= ready['tick']
+    assert ready['next'] == finish.FISH and ready['itemId'] == 1585 and ready['count'] == pack(end)[1585] == 1
+    assert ready['baitSource'] == 'held' and ready['bait'] == pack(start)[313] == pack(end)[313] >= 1
+    assert not end['dialog'] and end['modal'] == -1
+    assert tile(start) == tile(end) == case['fixture']['start']
+    assert pack(trace[0]) == pack(start) == pack(accepted['state'])
+    assert all(eel.items(s['equipment']) == {1540: 1} for s in (start, end))
+    assert not any(named(events, name) for name in ('heroes-eel-bank', 'heroes-eel-withdraw', 'heroes-eel-cast'))
+    proof = dict(tick=ready['tick'], lifeId=life, next=ready['next'], observed=end,
+                 itemId=1585, count=1, source=ready['source'], bait=ready['bait'])
+    if case['fixture'].get('source') == 'held':
+        assert ready['source'] == 'held' and pack(start) == pack(end)
+        assert not named(events, 'heroes-eel-recipe') and not eel.ferry.actions(events, 'useItemOnItem')
+    else:
+        assert ready['source'] == 'coat' and not pack(start)[1585]
+        after = trace[1]
+        assert trace[0]['tick'] < after['tick'] and trace[0]['equipment'] == after['equipment']
+        assert not after['bank'] and pack(after) == pack(end)
+        assert [after['x'], after['z'], after['level']] == tile(end) and after['hp'] > 0
+        effect, = eel.recipes(case, events[events.index(phase):], trace[:2])
+        assert effect['source'] == 'coat' and effect['before'] == [1, 1, 0, 0]
+        assert effect['after'] == [0, 0, 1, 1] and start['tick'] <= effect['dispatch'] < effect['tick'] <= ready['tick']
+        assert single(events, 'heroes-eel-recipe')['lifeId'] == life
+        proof.update(effect=effect)
+    return proof
+
+
 def stock(case, initial, live, trace):
     """Require an actual stage transition with the right stock on both sides."""
     first, gang = case['steps']
@@ -190,6 +225,8 @@ def verify(case, initial, live, events, trace, code, partner):
 
 
 def exercise(game, case, initial):
+    if case['steps'] == [eel.ROD, finish.FISH]:
+        return finish.exercise(game, case, initial)
     partner = ('ba' if case['steps'][-1] == 'phoenix' else 'ph') + game.account[2:]
     env = dict(eel.environment(game), RS_ACTIVITY_HEROES_PARTNER=partner, RS_ACTIVITY_HEROES_RUN=secrets.token_hex(16))
     lite = game.lite
@@ -203,6 +240,8 @@ def exercise(game, case, initial):
 
 
 def reload(game, case, live, reloaded):
+    if case['steps'] == [eel.ROD, finish.FISH]:
+        return finish.reload(game, case, live, reloaded)
     stage = GANGS[case['steps'][-1]][3]
     assert saved_stage(game.directory / 'checkpoint.sav') == stage
     assert live['questJournal'] == reloaded['questJournal'] and live['player']['name'] == reloaded['player']['name']

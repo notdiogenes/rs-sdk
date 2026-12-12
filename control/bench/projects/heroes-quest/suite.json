@@ -353,6 +353,7 @@
         "ice_bench.py",
         "ice_death.py",
         "ice_dialog.py",
+        "phoenix-rune-stock.ts",
         "rockslide.py"
       ],
       "phoenix-outbound": [
@@ -495,7 +496,8 @@
         "ice_bench.py",
         "ice_death.py",
         "ice_dialog.py",
-        "ice_lair.py"
+        "ice_lair.py",
+        "misc-key-loss.ts"
       ],
       "cupboard": [
         "black_arm_cases.py",
@@ -788,6 +790,10 @@
         "gang_solo.py",
         "heroes_bridges.py",
         "heroes_eel_finish.py"
+      ],
+      "eel-coating": [
+        "bridge_cases.py",
+        "heroes_bridges.py"
       ]
     },
     "always": [
@@ -952,7 +958,9 @@
     "sdk/redact.ts",
     "sdk/trade-helpers.ts",
     "sdk/travel-portals.ts",
-    "tsconfig.json"
+    "tsconfig.json",
+    "control/tasks/quests/heroes-quest/eel-maze.ts",
+    "control/tasks/holy-symbol.ts"
   ],
   "adapterFiles": [
     "accept-faults.ts",
@@ -1031,6 +1039,7 @@
     "reward_cases.py",
     "gang_cases.py",
     "gang_solo.py",
+    "phoenix-rune-stock.ts",
     "heroes_partner.py",
     "black_arm_cases.py",
     "black_arm_solo.py",
@@ -1051,7 +1060,8 @@
     "heroes_transfers.py",
     "transfer_cases.py",
     "heroes_reward_pairs.py",
-    "reward_pairs.py"
+    "reward_pairs.py",
+    "misc-key-loss.ts"
   ],
   "sources": [
     "[Entry, rewards](https://github.com/notdiogenes/rs-sdk/blob/3e71c9c502148211f63162df9d198a967b346b02/server/content/scripts/quests/quest_hero/scripts/quest_hero.rs2)",
@@ -1088,8 +1098,7 @@
       "effect": "Apply to Achietties 796. Confirm J1, exit hints, read the three objectives, QP unchanged.",
       "resume": "If already started, dismiss only matching hints. Read progress before reapplying.",
       "next": [
-        "ice-kit",
-        "eel-kit"
+        "ice-kit"
       ]
     },
     {
@@ -8675,7 +8684,7 @@
       "item": "Knife",
       "itemId": 946,
       "count": 1,
-      "resolver": "promote control/tasks/quests/artisan-training.ts#ensureKnife to shared supplies",
+      "resolver": "control/tasks/quests/heroes-quest/eel-maze.ts#catchHeroesMazeEel",
       "limits": "Optional loc 2630 route only if web 733 blocks access. Check existing slash option first.",
       "handoff": "Verify web crossed and bait fishing available.",
       "sources": [
@@ -10618,49 +10627,223 @@
       "item": "Ice gloves",
       "count": 1,
       "resolver": "control/tasks/quests/heroes-quest/ice-kit.ts#prepareHeroesIceKit",
-      "limits": "Already-owned objective or equipment at admission. Missing-item acquisition in ice-kit.",
+      "limits": "Pre-owned items only. The ice-kit cohort separately probes acquisition and replacement.",
       "handoff": "Confirm J1, 55 points and route to entrana",
       "sources": [
         {
-          "id": "pack",
-          "case": "gloves-carried",
-          "requires": "One carried Ice gloves. Verify after the application.",
-          "fault": "No matching item in earlier locations. Preserve the other quest items."
-        },
-        {
           "id": "worn",
           "case": "gloves-worn",
-          "requires": "One worn Ice gloves. Verify after the application.",
-          "fault": "No matching item in earlier locations. Preserve the other quest items."
+          "requires": "One Ice gloves in worn. Verify it at the J1 handoff.",
+          "fault": "Leave earlier sources empty. Preserve the other quest supplies."
+        },
+        {
+          "id": "pack",
+          "case": "gloves-carried",
+          "requires": "One Ice gloves in pack. Verify it at the J1 handoff.",
+          "fault": "Leave earlier sources empty. Preserve the other quest supplies."
         },
         {
           "id": "bank",
           "case": "gloves-banked",
-          "requires": "One banked Ice gloves. Verify after the application.",
-          "fault": "No matching item in earlier locations. Preserve the other quest items."
+          "requires": "One Ice gloves in bank. Verify it at the J1 handoff.",
+          "fault": "Leave earlier sources empty. Preserve the other quest supplies."
         }
       ]
     },
     {
-      "cohort": "accept--ice-kit",
+      "cohort": "ice-kit",
       "itemId": 1583,
       "item": "Fire feather",
       "count": 1,
       "resolver": "control/tasks/quests/heroes-quest/ice-kit.ts#prepareHeroesIceKit",
-      "limits": "Already-owned objective or equipment at admission. Missing-item acquisition in ice-kit.",
+      "limits": "Pre-owned items only. The ice-kit cohort separately probes acquisition and replacement.",
       "handoff": "Confirm J1, 55 points and route to eel-kit",
       "sources": [
         {
           "id": "pack",
           "case": "feather-carried",
-          "requires": "One carried Fire feather. Verify after the application.",
-          "fault": "No matching item in earlier locations. Preserve the other quest items."
+          "requires": "One Fire feather in pack. Verify it at the J1 handoff.",
+          "fault": "Leave earlier sources empty. Preserve the other quest supplies."
         },
         {
           "id": "bank",
           "case": "feather-banked",
-          "requires": "One banked Fire feather. Verify after the application.",
-          "fault": "No matching item in earlier locations. Preserve the other quest items."
+          "requires": "One Fire feather in bank. Verify it at the J1 handoff.",
+          "fault": "Leave earlier sources empty. Preserve the other quest supplies."
+        }
+      ]
+    },
+    {
+      "cohort": "accept--ice-kit",
+      "itemId": 1265,
+      "item": "Bronze pickaxe",
+      "count": 1,
+      "resolver": "control/tasks/mining-pickaxes.ts#ensureUsablePickaxe",
+      "limits": "Pre-owned items only. The ice-kit cohort separately probes acquisition and replacement.",
+      "handoff": "Confirm J1, 55 points and route to rockslide",
+      "sources": [
+        {
+          "id": "pack",
+          "case": "i1265-pack",
+          "requires": "One Bronze pickaxe in pack. Verify it at the J1 handoff.",
+          "fault": "Leave earlier sources empty. Preserve the other quest supplies."
+        },
+        {
+          "id": "worn",
+          "case": "i1265-worn",
+          "requires": "One Bronze pickaxe in worn. Verify it at the J1 handoff.",
+          "fault": "Leave earlier sources empty. Preserve the other quest supplies."
+        },
+        {
+          "id": "bank",
+          "case": "i1265-bank",
+          "requires": "One Bronze pickaxe in bank. Verify it at the J1 handoff.",
+          "fault": "Leave earlier sources empty. Preserve the other quest supplies."
+        }
+      ]
+    },
+    {
+      "cohort": "accept--ice-kit",
+      "itemId": 1267,
+      "item": "Iron pickaxe",
+      "count": 1,
+      "resolver": "control/tasks/mining-pickaxes.ts#ensureUsablePickaxe",
+      "limits": "Pre-owned items only. The ice-kit cohort separately probes acquisition and replacement.",
+      "handoff": "Confirm J1, 55 points and route to rockslide",
+      "sources": [
+        {
+          "id": "pack",
+          "case": "i1267-pack",
+          "requires": "One Iron pickaxe in pack. Verify it at the J1 handoff.",
+          "fault": "Leave earlier sources empty. Preserve the other quest supplies."
+        },
+        {
+          "id": "worn",
+          "case": "i1267-worn",
+          "requires": "One Iron pickaxe in worn. Verify it at the J1 handoff.",
+          "fault": "Leave earlier sources empty. Preserve the other quest supplies."
+        },
+        {
+          "id": "bank",
+          "case": "i1267-bank",
+          "requires": "One Iron pickaxe in bank. Verify it at the J1 handoff.",
+          "fault": "Leave earlier sources empty. Preserve the other quest supplies."
+        }
+      ]
+    },
+    {
+      "cohort": "accept--ice-kit",
+      "itemId": 1269,
+      "item": "Steel pickaxe",
+      "count": 1,
+      "resolver": "control/tasks/mining-pickaxes.ts#ensureUsablePickaxe",
+      "limits": "Pre-owned items only. The ice-kit cohort separately probes acquisition and replacement.",
+      "handoff": "Confirm J1, 55 points and route to rockslide",
+      "sources": [
+        {
+          "id": "pack",
+          "case": "i1269-pack",
+          "requires": "One Steel pickaxe in pack. Verify it at the J1 handoff.",
+          "fault": "Leave earlier sources empty. Preserve the other quest supplies."
+        },
+        {
+          "id": "worn",
+          "case": "i1269-worn",
+          "requires": "One Steel pickaxe in worn. Verify it at the J1 handoff.",
+          "fault": "Leave earlier sources empty. Preserve the other quest supplies."
+        },
+        {
+          "id": "bank",
+          "case": "i1269-bank",
+          "requires": "One Steel pickaxe in bank. Verify it at the J1 handoff.",
+          "fault": "Leave earlier sources empty. Preserve the other quest supplies."
+        }
+      ]
+    },
+    {
+      "cohort": "accept--ice-kit",
+      "itemId": 1273,
+      "item": "Mithril pickaxe",
+      "count": 1,
+      "resolver": "control/tasks/mining-pickaxes.ts#ensureUsablePickaxe",
+      "limits": "Pre-owned items only. The ice-kit cohort separately probes acquisition and replacement.",
+      "handoff": "Confirm J1, 55 points and route to rockslide",
+      "sources": [
+        {
+          "id": "pack",
+          "case": "i1273-pack",
+          "requires": "One Mithril pickaxe in pack. Verify it at the J1 handoff.",
+          "fault": "Leave earlier sources empty. Preserve the other quest supplies."
+        },
+        {
+          "id": "worn",
+          "case": "i1273-worn",
+          "requires": "One Mithril pickaxe in worn. Verify it at the J1 handoff.",
+          "fault": "Leave earlier sources empty. Preserve the other quest supplies."
+        },
+        {
+          "id": "bank",
+          "case": "i1273-bank",
+          "requires": "One Mithril pickaxe in bank. Verify it at the J1 handoff.",
+          "fault": "Leave earlier sources empty. Preserve the other quest supplies."
+        }
+      ]
+    },
+    {
+      "cohort": "accept--ice-kit",
+      "itemId": 1271,
+      "item": "Adamant pickaxe",
+      "count": 1,
+      "resolver": "control/tasks/mining-pickaxes.ts#ensureUsablePickaxe",
+      "limits": "Pre-owned items only. The ice-kit cohort separately probes acquisition and replacement.",
+      "handoff": "Confirm J1, 55 points and route to rockslide",
+      "sources": [
+        {
+          "id": "pack",
+          "case": "i1271-pack",
+          "requires": "One Adamant pickaxe in pack. Verify it at the J1 handoff.",
+          "fault": "Leave earlier sources empty. Preserve the other quest supplies."
+        },
+        {
+          "id": "worn",
+          "case": "i1271-worn",
+          "requires": "One Adamant pickaxe in worn. Verify it at the J1 handoff.",
+          "fault": "Leave earlier sources empty. Preserve the other quest supplies."
+        },
+        {
+          "id": "bank",
+          "case": "i1271-bank",
+          "requires": "One Adamant pickaxe in bank. Verify it at the J1 handoff.",
+          "fault": "Leave earlier sources empty. Preserve the other quest supplies."
+        }
+      ]
+    },
+    {
+      "cohort": "accept--ice-kit",
+      "itemId": 1275,
+      "item": "Rune pickaxe",
+      "count": 1,
+      "resolver": "control/tasks/mining-pickaxes.ts#ensureUsablePickaxe",
+      "limits": "Pre-owned items only. The ice-kit cohort separately probes acquisition and replacement.",
+      "handoff": "Confirm J1, 55 points and route to rockslide",
+      "sources": [
+        {
+          "id": "pack",
+          "case": "i1275-pack",
+          "requires": "One Rune pickaxe in pack. Verify it at the J1 handoff.",
+          "fault": "Leave earlier sources empty. Preserve the other quest supplies."
+        },
+        {
+          "id": "worn",
+          "case": "i1275-worn",
+          "requires": "One Rune pickaxe in worn. Verify it at the J1 handoff.",
+          "fault": "Leave earlier sources empty. Preserve the other quest supplies."
+        },
+        {
+          "id": "bank",
+          "case": "i1275-bank",
+          "requires": "One Rune pickaxe in bank. Verify it at the J1 handoff.",
+          "fault": "Leave earlier sources empty. Preserve the other quest supplies."
         }
       ]
     },
@@ -13548,6 +13731,46 @@
       ]
     },
     {
+      "cohort": "eel-rod--eel-fish",
+      "item": "Oily fishing rod",
+      "itemId": 1585,
+      "count": 1,
+      "resolver": "control/tasks/quests/heroes-quest/eel-rod.ts#prepareHeroesEelRod",
+      "limits": "West of gate 2623 with worn shield, bait and either a rod or both coating inputs. Bank retrieval requires leaving the dungeon and returning through eel-entry.",
+      "handoff": "Verify 313 and reach a fishing approach.",
+      "sources": [
+        {
+          "id": "held",
+          "requires": "Already carried at required count",
+          "fault": "No bank stock. Start with exact count.",
+          "case": "eel-1585-held"
+        },
+        {
+          "id": "coat",
+          "requires": "307 + 1582, verify both consumed and 229 returned",
+          "fault": "No earlier source available. Verify transfer and replacement.",
+          "case": "eel-1585-coat"
+        }
+      ]
+    },
+    {
+      "cohort": "eel-rod--eel-fish",
+      "item": "Raw lava eel",
+      "itemId": 2148,
+      "count": 1,
+      "resolver": "control/tasks/quests/heroes-quest/eel-fish.ts#continueHeroesEelFish",
+      "limits": "Fishing 53, 1585, 313. Need room unless final bait. Verify reachability separately for both static sites.",
+      "handoff": "Cook to 2149.",
+      "sources": [
+        {
+          "id": "taverley",
+          "requires": "NPC 800, follow fishing movement enum",
+          "fault": "No earlier source available. Verify transfer and replacement.",
+          "case": "eel-2148-taverley"
+        }
+      ]
+    },
+    {
       "cohort": "ice-lair",
       "itemId": 1275,
       "item": "Rune pickaxe",
@@ -14378,7 +14601,7 @@
               2142,
               2140,
               2149,
-              1584
+              227
             ],
             "bank": [],
             "worn": [],
@@ -14460,7 +14683,7 @@
               2142,
               2140,
               2149,
-              1584,
+              227,
               1925,
               1925,
               1925,
@@ -14517,7 +14740,7 @@
               2142,
               2140,
               2149,
-              1584,
+              227,
               1925,
               1925,
               1925,
@@ -14571,7 +14794,7 @@
               2142,
               2140,
               2149,
-              1584,
+              227,
               1925,
               1925,
               1925,
@@ -14714,16 +14937,25 @@
             "next": "eel-kit",
             "source": "pack",
             "skills": {},
-            "fault": null
+            "fault": null,
+            "itemId": 1583,
+            "force": "pack",
+            "disableEarlier": true,
+            "unproven": [],
+            "earlier": []
           },
           "dimensions": {
             "gang": [
               "phoenix"
             ]
           },
-          "scenarios": [],
+          "scenarios": [
+            "I02"
+          ],
           "checks": [
-            "handoff-1"
+            "handoff-1",
+            "source-pack",
+            "required-items"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -14744,16 +14976,27 @@
             "next": "eel-kit",
             "source": "bank",
             "skills": {},
-            "fault": null
+            "fault": null,
+            "itemId": 1583,
+            "force": "bank",
+            "disableEarlier": true,
+            "unproven": [],
+            "earlier": [
+              "pack"
+            ]
           },
           "dimensions": {
             "gang": [
               "black-arm"
             ]
           },
-          "scenarios": [],
+          "scenarios": [
+            "I02"
+          ],
           "checks": [
-            "handoff-1"
+            "handoff-1",
+            "source-bank",
+            "required-items"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -14839,7 +15082,7 @@
               2142,
               2140,
               2149,
-              1584
+              227
             ],
             "bank": [],
             "worn": [],
@@ -14944,7 +15187,7 @@
               2142,
               2140,
               2149,
-              1584
+              227
             ],
             "bank": [],
             "worn": [],
@@ -14987,7 +15230,7 @@
               2142,
               2140,
               2149,
-              1584
+              227
             ],
             "bank": [],
             "worn": [],
@@ -109511,14 +109754,28 @@
           "id": "eel-2148-lava-maze",
           "outcome": "pass",
           "fixture": {
-            "item": 2148,
-            "force": "lava-maze",
-            "disableEarlier": true
+            "group": "eel-finish",
+            "start": [
+              3029,
+              3852,
+              0
+            ],
+            "itemId": 2148,
+            "source": "lava-maze",
+            "maze": true,
+            "bait": 2,
+            "fault": "fish-loss"
           },
           "scenarios": [
             "I02"
           ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
           "checks": [
+            "handoff-1",
             "source-lava-maze",
             "required-items"
           ],
@@ -109581,14 +109838,28 @@
           "id": "eel-946-held",
           "outcome": "pass",
           "fixture": {
-            "item": 946,
-            "force": "held",
-            "disableEarlier": true
+            "group": "eel-finish",
+            "start": [
+              3029,
+              3852,
+              0
+            ],
+            "itemId": 946,
+            "source": "held",
+            "maze": true,
+            "bait": 1,
+            "fault": "fish-web"
           },
           "scenarios": [
             "I02"
           ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
           "checks": [
+            "handoff-1",
             "source-held",
             "required-items"
           ],
@@ -111213,15 +111484,29 @@
         {
           "id": "556-betty",
           "outcome": "pass",
-          "fixture": {
-            "item": 556,
-            "force": "betty",
-            "disableEarlier": true
-          },
           "scenarios": [
             "I02"
           ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "phoenix",
+            "stage": 1,
+            "start": [
+              3253,
+              3420,
+              0
+            ],
+            "coins": 1000,
+            "purchase": 556,
+            "source": "betty",
+            "itemId": 556
+          },
           "checks": [
+            "handoff-1",
             "source-betty",
             "required-items"
           ],
@@ -111707,15 +111992,29 @@
         {
           "id": "558-betty",
           "outcome": "pass",
-          "fixture": {
-            "item": 558,
-            "force": "betty",
-            "disableEarlier": true
-          },
           "scenarios": [
             "I02"
           ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "phoenix",
+            "stage": 1,
+            "start": [
+              3253,
+              3420,
+              0
+            ],
+            "coins": 1000,
+            "purchase": 558,
+            "source": "betty",
+            "itemId": 558
+          },
           "checks": [
+            "handoff-1",
             "source-betty",
             "required-items"
           ],
@@ -119913,19 +120212,31 @@
         },
         {
           "id": "misc-key-1586-reissue",
-          "outcome": "pass",
           "fixture": {
-            "item": 1586,
-            "force": "reissue",
-            "disableEarlier": true
+            "group": "black-arm",
+            "stage": 11,
+            "start": [
+              2774,
+              3192,
+              0
+            ],
+            "itemId": 1586,
+            "source": "reissue"
           },
-          "scenarios": [
-            "I02"
-          ],
           "checks": [
+            "handoff-1",
             "source-reissue",
             "required-items"
           ],
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
           "reloadChecks": [
             "saved-checkpoint"
           ]
@@ -124912,8 +125223,8 @@
               385,
               2142,
               2140,
-              2149,
-              1584
+              307,
+              227
             ],
             "bank": [],
             "worn": [],
@@ -124996,8 +125307,8 @@
               385,
               2142,
               2140,
-              2149,
-              1584,
+              307,
+              227,
               1925,
               1925,
               1925,
@@ -125054,8 +125365,8 @@
               385,
               2142,
               2140,
-              2149,
-              1584,
+              307,
+              227,
               1925,
               1925,
               1925,
@@ -125109,8 +125420,8 @@
               385,
               2142,
               2140,
-              2149,
-              1584,
+              307,
+              227,
               1925,
               1925,
               1925,
@@ -125155,14 +125466,21 @@
             "group": "core",
             "pack": [
               1580,
-              2149
+              307
             ],
             "bank": [],
             "worn": [],
             "next": "entrana",
             "source": "pack",
             "skills": {},
-            "fault": null
+            "fault": null,
+            "itemId": 1580,
+            "force": "pack",
+            "disableEarlier": true,
+            "unproven": [],
+            "earlier": [
+              "worn"
+            ]
           },
           "dimensions": {
             "gang": [
@@ -125188,7 +125506,7 @@
           "fixture": {
             "group": "core",
             "pack": [
-              2149
+              307
             ],
             "bank": [],
             "worn": [
@@ -125200,7 +125518,12 @@
             "next": "entrana",
             "source": "worn",
             "skills": {},
-            "fault": null
+            "fault": null,
+            "itemId": 1580,
+            "force": "worn",
+            "disableEarlier": true,
+            "unproven": [],
+            "earlier": []
           },
           "dimensions": {
             "gang": [
@@ -125226,7 +125549,7 @@
           "fixture": {
             "group": "core",
             "pack": [
-              2149
+              307
             ],
             "bank": [
               1580
@@ -125235,76 +125558,15 @@
             "next": "entrana",
             "source": "bank",
             "skills": {},
-            "fault": null
-          },
-          "dimensions": {
-            "gang": [
-              "black-arm"
+            "fault": null,
+            "itemId": 1580,
+            "force": "bank",
+            "disableEarlier": true,
+            "unproven": [],
+            "earlier": [
+              "worn",
+              "pack"
             ]
-          },
-          "scenarios": [
-            "I02"
-          ],
-          "checks": [
-            "handoff-1",
-            "handoff-2",
-            "source-bank",
-            "required-items"
-          ],
-          "reloadChecks": [
-            "saved-checkpoint"
-          ]
-        },
-        {
-          "id": "feather-carried",
-          "outcome": "pass",
-          "fixture": {
-            "group": "core",
-            "pack": [
-              1583,
-              2149
-            ],
-            "bank": [],
-            "worn": [],
-            "next": "eel-kit",
-            "source": "pack",
-            "skills": {},
-            "fault": null
-          },
-          "dimensions": {
-            "gang": [
-              "phoenix"
-            ]
-          },
-          "scenarios": [
-            "I02"
-          ],
-          "checks": [
-            "handoff-1",
-            "handoff-2",
-            "source-pack",
-            "required-items"
-          ],
-          "reloadChecks": [
-            "saved-checkpoint"
-          ]
-        },
-        {
-          "id": "feather-banked",
-          "outcome": "pass",
-          "fixture": {
-            "group": "core",
-            "pack": [
-              1580
-            ],
-            "bank": [
-              1583
-            ],
-            "worn": [],
-            "next": "eel-kit",
-            "source": "bank",
-            "skills": {},
-            "fault": null
           },
           "dimensions": {
             "gang": [
@@ -125330,7 +125592,7 @@
           "fixture": {
             "group": "core",
             "pack": [
-              2149
+              307
             ],
             "bank": [
               1580
@@ -125363,7 +125625,7 @@
           "fixture": {
             "group": "core",
             "pack": [
-              2149
+              307
             ],
             "bank": [
               1580
@@ -125405,8 +125667,8 @@
               385,
               2142,
               2140,
-              2149,
-              1584
+              307,
+              227
             ],
             "bank": [],
             "worn": [],
@@ -125447,8 +125709,8 @@
               385,
               2142,
               2140,
-              2149,
-              1584
+              307,
+              227
             ],
             "bank": [],
             "worn": [],
@@ -125488,8 +125750,8 @@
               385,
               2142,
               2140,
-              2149,
-              1584
+              307,
+              227
             ],
             "bank": [],
             "worn": [],
@@ -125621,42 +125883,890 @@
             "C01",
             "I02"
           ]
-        }
-      ]
-    },
-    "accept--eel-kit": {
-      "steps": [
-        "accept",
-        "eel-kit"
-      ],
-      "coverage": {
-        "H01": null,
-        "H02": null,
-        "N01": null,
-        "N02": null,
-        "T01": null,
-        "I01": null,
-        "I02": null,
-        "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
-        "C01": null,
-        "Q01": "apply",
-        "S01": {
-          "inapplicable": "A single quest read has no repeatable production cycle."
         },
-        "V01": null
-      },
-      "cases": [
         {
-          "id": "clean",
+          "id": "i1265-pack",
           "outcome": "pass",
-          "fixture": null,
-          "scenarios": [],
+          "fixture": {
+            "group": "core",
+            "pack": [
+              1265,
+              379,
+              333,
+              329,
+              361,
+              373,
+              385,
+              2142,
+              2140
+            ],
+            "bank": [],
+            "worn": [],
+            "next": "rockslide",
+            "source": "pack",
+            "skills": {},
+            "fault": null,
+            "itemId": 1265,
+            "force": "pack",
+            "disableEarlier": true,
+            "unproven": [],
+            "earlier": []
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
           "checks": [
             "handoff-1",
-            "handoff-2"
+            "handoff-2",
+            "source-pack",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1265-worn",
+          "outcome": "pass",
+          "fixture": {
+            "group": "core",
+            "pack": [
+              379,
+              333,
+              329,
+              361,
+              373,
+              385,
+              2142,
+              2140
+            ],
+            "bank": [],
+            "worn": [
+              [
+                3,
+                1265
+              ]
+            ],
+            "next": "rockslide",
+            "source": "worn",
+            "skills": {},
+            "fault": null,
+            "itemId": 1265,
+            "force": "worn",
+            "disableEarlier": true,
+            "unproven": [],
+            "earlier": [
+              "pack"
+            ]
+          },
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-worn",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1265-bank",
+          "outcome": "pass",
+          "fixture": {
+            "group": "core",
+            "pack": [
+              379,
+              333,
+              329,
+              361,
+              373,
+              385,
+              2142,
+              2140
+            ],
+            "bank": [
+              1265
+            ],
+            "worn": [],
+            "next": "rockslide",
+            "source": "bank",
+            "skills": {},
+            "fault": null,
+            "itemId": 1265,
+            "force": "bank",
+            "disableEarlier": true,
+            "unproven": [],
+            "earlier": [
+              "pack",
+              "worn"
+            ]
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1267-pack",
+          "outcome": "pass",
+          "fixture": {
+            "group": "core",
+            "pack": [
+              1267,
+              379,
+              333,
+              329,
+              361,
+              373,
+              385,
+              2142,
+              2140
+            ],
+            "bank": [],
+            "worn": [],
+            "next": "rockslide",
+            "source": "pack",
+            "skills": {},
+            "fault": null,
+            "itemId": 1267,
+            "force": "pack",
+            "disableEarlier": true,
+            "unproven": [],
+            "earlier": []
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-pack",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1267-worn",
+          "outcome": "pass",
+          "fixture": {
+            "group": "core",
+            "pack": [
+              379,
+              333,
+              329,
+              361,
+              373,
+              385,
+              2142,
+              2140
+            ],
+            "bank": [],
+            "worn": [
+              [
+                3,
+                1267
+              ]
+            ],
+            "next": "rockslide",
+            "source": "worn",
+            "skills": {},
+            "fault": null,
+            "itemId": 1267,
+            "force": "worn",
+            "disableEarlier": true,
+            "unproven": [],
+            "earlier": [
+              "pack"
+            ]
+          },
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-worn",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1267-bank",
+          "outcome": "pass",
+          "fixture": {
+            "group": "core",
+            "pack": [
+              379,
+              333,
+              329,
+              361,
+              373,
+              385,
+              2142,
+              2140
+            ],
+            "bank": [
+              1267
+            ],
+            "worn": [],
+            "next": "rockslide",
+            "source": "bank",
+            "skills": {},
+            "fault": null,
+            "itemId": 1267,
+            "force": "bank",
+            "disableEarlier": true,
+            "unproven": [],
+            "earlier": [
+              "pack",
+              "worn"
+            ]
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1269-pack",
+          "outcome": "pass",
+          "fixture": {
+            "group": "core",
+            "pack": [
+              1269,
+              379,
+              333,
+              329,
+              361,
+              373,
+              385,
+              2142,
+              2140
+            ],
+            "bank": [],
+            "worn": [],
+            "next": "rockslide",
+            "source": "pack",
+            "skills": {},
+            "fault": null,
+            "itemId": 1269,
+            "force": "pack",
+            "disableEarlier": true,
+            "unproven": [],
+            "earlier": []
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-pack",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1269-worn",
+          "outcome": "pass",
+          "fixture": {
+            "group": "core",
+            "pack": [
+              379,
+              333,
+              329,
+              361,
+              373,
+              385,
+              2142,
+              2140
+            ],
+            "bank": [],
+            "worn": [
+              [
+                3,
+                1269
+              ]
+            ],
+            "next": "rockslide",
+            "source": "worn",
+            "skills": {},
+            "fault": null,
+            "itemId": 1269,
+            "force": "worn",
+            "disableEarlier": true,
+            "unproven": [],
+            "earlier": [
+              "pack"
+            ]
+          },
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-worn",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1269-bank",
+          "outcome": "pass",
+          "fixture": {
+            "group": "core",
+            "pack": [
+              379,
+              333,
+              329,
+              361,
+              373,
+              385,
+              2142,
+              2140
+            ],
+            "bank": [
+              1269
+            ],
+            "worn": [],
+            "next": "rockslide",
+            "source": "bank",
+            "skills": {},
+            "fault": null,
+            "itemId": 1269,
+            "force": "bank",
+            "disableEarlier": true,
+            "unproven": [],
+            "earlier": [
+              "pack",
+              "worn"
+            ]
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1273-pack",
+          "outcome": "pass",
+          "fixture": {
+            "group": "core",
+            "pack": [
+              1273,
+              379,
+              333,
+              329,
+              361,
+              373,
+              385,
+              2142,
+              2140
+            ],
+            "bank": [],
+            "worn": [],
+            "next": "rockslide",
+            "source": "pack",
+            "skills": {},
+            "fault": null,
+            "itemId": 1273,
+            "force": "pack",
+            "disableEarlier": true,
+            "unproven": [],
+            "earlier": []
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-pack",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1273-worn",
+          "outcome": "pass",
+          "fixture": {
+            "group": "core",
+            "pack": [
+              379,
+              333,
+              329,
+              361,
+              373,
+              385,
+              2142,
+              2140
+            ],
+            "bank": [],
+            "worn": [
+              [
+                3,
+                1273
+              ]
+            ],
+            "next": "rockslide",
+            "source": "worn",
+            "skills": {},
+            "fault": null,
+            "itemId": 1273,
+            "force": "worn",
+            "disableEarlier": true,
+            "unproven": [],
+            "earlier": [
+              "pack"
+            ]
+          },
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-worn",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1273-bank",
+          "outcome": "pass",
+          "fixture": {
+            "group": "core",
+            "pack": [
+              379,
+              333,
+              329,
+              361,
+              373,
+              385,
+              2142,
+              2140
+            ],
+            "bank": [
+              1273
+            ],
+            "worn": [],
+            "next": "rockslide",
+            "source": "bank",
+            "skills": {},
+            "fault": null,
+            "itemId": 1273,
+            "force": "bank",
+            "disableEarlier": true,
+            "unproven": [],
+            "earlier": [
+              "pack",
+              "worn"
+            ]
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1271-pack",
+          "outcome": "pass",
+          "fixture": {
+            "group": "core",
+            "pack": [
+              1271,
+              379,
+              333,
+              329,
+              361,
+              373,
+              385,
+              2142,
+              2140
+            ],
+            "bank": [],
+            "worn": [],
+            "next": "rockslide",
+            "source": "pack",
+            "skills": {},
+            "fault": null,
+            "itemId": 1271,
+            "force": "pack",
+            "disableEarlier": true,
+            "unproven": [],
+            "earlier": []
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-pack",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1271-worn",
+          "outcome": "pass",
+          "fixture": {
+            "group": "core",
+            "pack": [
+              379,
+              333,
+              329,
+              361,
+              373,
+              385,
+              2142,
+              2140
+            ],
+            "bank": [],
+            "worn": [
+              [
+                3,
+                1271
+              ]
+            ],
+            "next": "rockslide",
+            "source": "worn",
+            "skills": {},
+            "fault": null,
+            "itemId": 1271,
+            "force": "worn",
+            "disableEarlier": true,
+            "unproven": [],
+            "earlier": [
+              "pack"
+            ]
+          },
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-worn",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1271-bank",
+          "outcome": "pass",
+          "fixture": {
+            "group": "core",
+            "pack": [
+              379,
+              333,
+              329,
+              361,
+              373,
+              385,
+              2142,
+              2140
+            ],
+            "bank": [
+              1271
+            ],
+            "worn": [],
+            "next": "rockslide",
+            "source": "bank",
+            "skills": {},
+            "fault": null,
+            "itemId": 1271,
+            "force": "bank",
+            "disableEarlier": true,
+            "unproven": [],
+            "earlier": [
+              "pack",
+              "worn"
+            ]
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1275-pack",
+          "outcome": "pass",
+          "fixture": {
+            "group": "core",
+            "pack": [
+              1275,
+              379,
+              333,
+              329,
+              361,
+              373,
+              385,
+              2142,
+              2140
+            ],
+            "bank": [],
+            "worn": [],
+            "next": "rockslide",
+            "source": "pack",
+            "skills": {},
+            "fault": null,
+            "itemId": 1275,
+            "force": "pack",
+            "disableEarlier": true,
+            "unproven": [],
+            "earlier": []
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-pack",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1275-worn",
+          "outcome": "pass",
+          "fixture": {
+            "group": "core",
+            "pack": [
+              379,
+              333,
+              329,
+              361,
+              373,
+              385,
+              2142,
+              2140
+            ],
+            "bank": [],
+            "worn": [
+              [
+                3,
+                1275
+              ]
+            ],
+            "next": "rockslide",
+            "source": "worn",
+            "skills": {},
+            "fault": null,
+            "itemId": 1275,
+            "force": "worn",
+            "disableEarlier": true,
+            "unproven": [],
+            "earlier": [
+              "pack"
+            ]
+          },
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-worn",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1275-bank",
+          "outcome": "pass",
+          "fixture": {
+            "group": "core",
+            "pack": [
+              379,
+              333,
+              329,
+              361,
+              373,
+              385,
+              2142,
+              2140
+            ],
+            "bank": [
+              1275
+            ],
+            "worn": [],
+            "next": "rockslide",
+            "source": "bank",
+            "skills": {},
+            "fault": null,
+            "itemId": 1275,
+            "force": "bank",
+            "disableEarlier": true,
+            "unproven": [],
+            "earlier": [
+              "pack",
+              "worn"
+            ]
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-bank",
+            "required-items"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -135612,33 +136722,378 @@
         "eel-fish"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
-        "N01": null,
-        "N02": null,
-        "T01": null,
-        "I01": null,
-        "I02": null,
-        "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
-        "C01": null,
+        "H01": {
+          "inapplicable": "No prior production task in this standalone entry fixture. Exercise inherited menus on Fleet Desk integration."
+        },
+        "H02": {
+          "inapplicable": "No pending task switch in this controller invocation. Verify ownership on Fleet Desk handover."
+        },
+        "N01": "apply",
+        "N02": "apply",
+        "T01": "apply",
+        "I01": "apply",
+        "I02": "apply",
+        "D01": {
+          "inapplicable": "No dialogue choice on this handoff. The quest journal confirms progress."
+        },
+        "A01": "apply",
+        "R01": {
+          "inapplicable": "Stop and resume covered by the solo checkpoint. Pairs run in one invocation."
+        },
+        "R02": "apply",
+        "C01": "apply",
         "Q01": "apply",
         "S01": {
-          "inapplicable": "A single quest read has no repeatable production cycle."
+          "inapplicable": "One required eel or crossing per route. Repeated production is not a quest target."
         },
-        "V01": null
+        "V01": {
+          "inapplicable": "No release worker or task-specific assets at this checkpoint. Test the installed release on integration."
+        }
       },
       "cases": [
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "group": "eel-coating",
+            "start": [
+              2889,
+              9767,
+              0
+            ]
+          },
           "scenarios": [],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
           "checks": [
             "handoff-1",
             "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "eel-2148-taverley",
+          "outcome": "pass",
+          "fixture": {
+            "group": "eel-coating",
+            "start": [
+              2889,
+              9767,
+              0
+            ],
+            "itemId": 2148,
+            "source": "taverley"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-taverley",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "last-bait",
+          "outcome": "pass",
+          "fixture": {
+            "group": "eel-coating",
+            "start": [
+              2889,
+              9767,
+              0
+            ],
+            "slots": 0
+          },
+          "scenarios": [
+            "I01",
+            "Q01"
+          ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bait-stack",
+          "outcome": "pass",
+          "fixture": {
+            "group": "eel-coating",
+            "start": [
+              2889,
+              9767,
+              0
+            ],
+            "bait": 2
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "fish-zero",
+          "outcome": "pass",
+          "fixture": {
+            "group": "eel-coating",
+            "start": [
+              2889,
+              9767,
+              0
+            ],
+            "fault": "fish-zero"
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "fish-rejected",
+          "outcome": "pass",
+          "fixture": {
+            "group": "eel-coating",
+            "start": [
+              2889,
+              9767,
+              0
+            ],
+            "fault": "fish-rejected"
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "fish-target",
+          "outcome": "pass",
+          "fixture": {
+            "group": "eel-coating",
+            "start": [
+              2889,
+              9767,
+              0
+            ],
+            "fault": "fish-target"
+          },
+          "scenarios": [
+            "T01"
+          ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "fish-stale",
+          "outcome": "pass",
+          "fixture": {
+            "group": "eel-coating",
+            "start": [
+              2889,
+              9767,
+              0
+            ],
+            "fault": "fish-stale"
+          },
+          "scenarios": [
+            "R02"
+          ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "fish-walk",
+          "outcome": "pass",
+          "fixture": {
+            "group": "eel-coating",
+            "start": [
+              2923,
+              9803,
+              0
+            ],
+            "fault": "fish-walk"
+          },
+          "scenarios": [
+            "N01",
+            "N02"
+          ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "fish-death-partial-empty",
+          "outcome": "pass",
+          "fixture": {
+            "group": "eel-coating",
+            "start": [
+              2889,
+              9767,
+              0
+            ],
+            "fault": "fish-death",
+            "deaths": 1,
+            "banked": false,
+            "skull": false
+          },
+          "scenarios": [
+            "C01",
+            "I02"
+          ],
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "eel-1585-held",
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "fixture": {
+            "group": "eel-coating",
+            "start": [
+              2889,
+              9767,
+              0
+            ],
+            "itemId": 1585,
+            "source": "held"
+          },
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-held",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "eel-1585-coat",
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "fixture": {
+            "group": "eel-coating",
+            "start": [
+              2889,
+              9767,
+              0
+            ],
+            "itemId": 1585,
+            "source": "coat"
+          },
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-coat",
+            "required-items"
           ],
           "reloadChecks": [
             "saved-checkpoint"

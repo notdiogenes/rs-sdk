@@ -1,8 +1,7 @@
-"""Taverley gate, fishing and cooking. Never substitute a different fishing site.
+"""Taverley gate, fishing and cooking, plus the surface Lava Maze route.
 
-eel-rod--eel-fish remains pending. Preparing the rod hands off to eel-entry.
-The two loc 2630 sites, including their conditional knife supplies, have no
-supported acquisition and return path in this controller.
+The maze starts require a carried knife and a round trip before fishing.
+Keep the underground site and other knife supplies pending.
 """
 from copy import deepcopy
 import json
@@ -25,11 +24,18 @@ ORIGIN = {GATE:EAST,FISH:SPOT,COOK:SPOT,SKIP:TOP,VELRAK:INSIDE,CAST:EAST,CATCH:S
 TASK = 'control/tasks/quests/heroes-quest/'
 ITEMS = {GATE:1590,FISH:2148,COOK:2149}
 PAIRS = {SKIP:('held','bank'),VELRAK:('velrak',),CAST:('taverley',),CATCH:('range',),RAW:('range',)}
-SUPPORTED = {GATE:('held',),FISH:('held','bank','taverley','refish'),COOK:('held','bank','range','fire','recook'),**PAIRS}
+SUPPORTED = {GATE:('held',),FISH:('held','bank','taverley','refish','lava-maze'),
+             COOK:('held','bank','range','fire','recook'),**PAIRS}
 
 
-def supply(key, source):
+def supply(key, source, item=None):
     stage = key.split('--')[-1]
+    if key==FISH and (source=='lava-maze' or item==946):
+        knife = item==946
+        assert source==('held' if knife else 'lava-maze')
+        return dict(itemId=946 if knife else 2148,source=source,
+                    start=[3029,3852,0],maze=True,bait=1 if knife else 2,
+                    fault='fish-web' if knife else 'fish-loss')
     assert source in SUPPORTED[key]
     f = dict(itemId=ITEMS[stage],source=source)
     if stage==GATE:
@@ -56,7 +62,7 @@ def seed(case):
         raise ValueError('Pending eel source or unsupported handoff: '+case['id'])
     if 'supplyTarget' in case:
         expected = dict(group='eel-finish',start=ORIGIN[key][:])
-        expected.update(supply(key,f['source']))
+        expected.update(supply(key,f['source'],f['itemId']))
         assert f==expected and case['supplyTarget']==dict(id=f['itemId'],count=1,source=f['source'])
         assert case['id']==f"eel-{f['itemId']}-{f['source']}"
     cfg = make_seed(case['values']['gang'])
@@ -65,6 +71,9 @@ def seed(case):
     cfg['position'] = dict(zip(('x','z','level'),f['start']))
     cfg['equipment'] = [dict(id=1540,slot=5,count=1)]
     bag = [1583,1585,1591 if key==VELRAK else 1590] + [379]*8
+    if f.get('maze'):
+        bag.remove(1590)
+        bag.append(946)
     if key in (COOK, RAW) and not (f.get('held') or f.get('bank')):
         bag.append(2148)
     if f.get('held'):
@@ -86,6 +95,8 @@ def seed(case):
 
 
 def build(suite):
+    if TASK+'eel-maze.ts' not in suite['checksumFiles']:
+        suite['checksumFiles'].append(TASK+'eel-maze.ts')
     scopes = suite['dependencyScopes']['stages']
     files = set(scopes[KEY]) | {'eel_finish_cases.py','heroes_eel_finish.py','eel_finish_probes.py',
                                 'eel-finish-faults.ts','heroes_dungeon.py','dungeon_cases.py','dungeon_probes.py'}
@@ -93,6 +104,8 @@ def build(suite):
         scopes[stage] = sorted(files | set(scopes.get(stage,())))
     suite['adapterFiles'].extend(sorted(files.difference(suite['adapterFiles'])))
     items = suite['itemFallbacks']
+    knife = next(r for r in items if r['cohort']==FISH and r['itemId']==946)
+    knife['resolver'] = TASK+'eel-maze.ts#catchHeroesMazeEel'
     items[:] = [r for r in items if r['cohort']!=GATE or r['itemId']!=1590]
     original = next(r for r in items if r['cohort']==KEY and r['itemId']==1590)
     gate = deepcopy(original)
@@ -142,11 +155,12 @@ def build(suite):
                 continue
             for s in contract['sources']:
                 source = s['id']
-                if contract['itemId']!=ITEMS.get(stage) or source not in SUPPORTED[key]:
+                knife = key==FISH and contract['itemId']==946 and source=='held'
+                if not knife and (contract['itemId']!=ITEMS.get(stage) or source not in SUPPORTED[key]):
                     cases.append(prior[s['case']])
                     continue
-                row = add(s['case'],'I02',gang='black-arm' if source in ('bank','range') else 'phoenix',
-                          **supply(key,source))
+                fields = supply(key,source,contract['itemId'])
+                row = add(s['case'],'I02',gang='black-arm' if source in ('bank','range') else 'phoenix',**fields)
                 row['checks'].extend(['source-'+source,'required-items'])
         if key==VELRAK:
             add('velrak-dialog','D01',fault='velrak-dialog',gang='black-arm')

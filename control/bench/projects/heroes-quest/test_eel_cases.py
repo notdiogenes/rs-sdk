@@ -35,7 +35,10 @@ class EelCases(unittest.TestCase):
         self.assertEqual(feather_cases.build(deepcopy(self.spec)), self.spec)
         self.assertEqual(eel.COHORTS, (KIT, OIL, ROD, RETURN, MIX, SKIP, COAT))
         self.assertNotIn(['accept', KIT], eel.STEPS)
-        self.assertIsNone(self.spec['cohorts']['accept--eel-kit']['cases'][0]['fixture'])
+        self.assertNotIn('accept--eel-kit', self.spec['cohorts'])
+        acceptance = next(s for s in self.spec['checkpoints'] if s['id'] == 'accept')
+        self.assertEqual(acceptance['next'], ['ice-kit'])
+        self.assertIn('sarim-return--eel-kit', self.spec['cohorts'])
         for key, rows in self.plans.items():
             self.assertEqual(rows, plan(self.spec, key, 193))
             self.assertEqual(len(rows), len({r['seed'] for r in rows}))

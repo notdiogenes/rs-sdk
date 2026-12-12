@@ -1,18 +1,15 @@
-"""Clean J1 handoffs from the eel objective to the first gang assignment.
-
-The J0 entry to accept cannot start with a legally obtained 1583. A rod
-currently hands off to eel-entry, including after coating. Leave these
-two proposed edges untouched until there is an adjacent production route.
-"""
+"""J1 bridges from the dragon-side rod to fishing and from eel to gang."""
 from copy import deepcopy
 
 from black_arm_cases import STAGES
-from eel_cases import KIT, PORT
-from eel_finish_cases import COOK, RANGE
+from eel_cases import KIT, PORT, ROD
+from eel_finish_cases import CAST, COOK, FISH, RANGE, SPOT, WEST
 from gang_cases import SOLO, make_gang_seed
+from heroes_seeds import make_seed
 
 GANGS = {'phoenix': SOLO['phoenix'], 'black-arm': STAGES['black-arm']}
-STEPS = tuple([first, gang] for first in (KIT, COOK) for gang in GANGS)
+ASSIGNMENTS = tuple([first, gang] for first in (KIT, COOK) for gang in GANGS)
+STEPS = (*ASSIGNMENTS, [ROD, FISH])
 COHORTS = tuple('--'.join(steps) for steps in STEPS)
 HELD = {'556-held': (556, 55), '558-held': (558, 55)}
 
@@ -25,6 +22,8 @@ def fixture(first, gang, alternate=False):
 
 
 def seed(case):
+    if case['steps'] == [ROD, FISH]:
+        return fishing_seed(case)
     if case['steps'] not in STEPS or (case.get('fixture') or {}).get('group') != 'eel-gang':
         raise ValueError('Pending Heroes’ Quest bridge: ' + case['id'])
     first, gang = case['steps']
@@ -54,6 +53,66 @@ def seed(case):
         eel, = [i for i in cfg['inventory'] if i['id'] == 2149]
         eel['id'] = 2148
     return cfg
+
+
+def fishing_seed(case):
+    f = case['fixture']
+    assert case['steps'] == [ROD, FISH] and case['outcome'] == 'pass'
+    assert f['group'] == 'eel-coating' and f['start'] == (WEST if case['id'] == 'fish-walk' else SPOT)
+    if 'supplyTarget' in case:
+        assert case['scenarios'] == ['I02'] and case['id'] == f"eel-{f['itemId']}-{f['source']}"
+        assert case['supplyTarget'] == dict(id=f['itemId'], count=1, source=f['source'])
+        assert (f['itemId'], f['source']) in ((1585, 'held'), (1585, 'coat'), (2148, 'taverley'))
+    else:
+        assert 'source' not in f and 'itemId' not in f
+    cfg = make_seed(case['values']['gang'])
+    cfg['varps'][188] = 1
+    cfg['position'] = dict(zip(('x', 'z', 'level'), f['start']))
+    cfg['skills']['Prayer'] = 99
+    cfg['equipment'] = [dict(slot=5, id=1540, count=1)]
+    # Local coating replaces two slots with two products. One final bait
+    # leaves the slot for the eel even when no other slot is free.
+    bag = [1583, 1590] + [379] * 8 + ([1585] if f.get('source') == 'held' else [1582, 307])
+    if 'slots' in f:
+        bag.extend([1511] * (27 - len(bag) - f['slots']))
+    cfg['inventory'] = [dict(id=i, count=1) for i in bag] + [dict(id=313, count=f.get('bait', 1))]
+    return cfg
+
+
+def fishing_pair(suite):
+    key = ROD + '--' + FISH
+    pair = suite['cohorts'][key]
+    assert pair['steps'] == [ROD, FISH]
+    # Both starts are already west of the gate. Use the same fault and
+    # catch contracts as the gate-to-fishing pair after the first handoff.
+    parent = suite['cohorts'][CAST]
+    pair['coverage'] = deepcopy(parent['coverage'])
+    pair['cases'] = deepcopy(parent['cases'])
+    for case in pair['cases']:
+        f = case['fixture']
+        f.update(group='eel-coating', start=(WEST if case['id'] == 'fish-walk' else SPOT)[:])
+    items = suite['itemFallbacks']
+    rod = deepcopy(next(r for r in items if r['cohort'] == ROD and r['itemId'] == 1585))
+    rod.update(cohort=key, resolver='control/tasks/quests/heroes-quest/eel-rod.ts#prepareHeroesEelRod',
+               limits='West of gate 2623 with worn shield, bait and either a rod or both coating inputs. '
+                      'Bank retrieval requires leaving the dungeon and returning through eel-entry.')
+    rod['sources'] = [s for s in rod['sources'] if s['id'] in ('held', 'coat')]
+    fish = deepcopy(next(r for r in items if r['cohort'] == CAST and r['itemId'] == 2148))
+    fish['cohort'] = key
+    for row in (rod, fish):
+        existing = [r for r in items if r['cohort'] == key and r['itemId'] == row['itemId']]
+        if existing:
+            assert existing == [row], 'Review existing rod-to-fishing fallback'
+        else:
+            # The lair and rockslide generators keep their source rows at the end.
+            index = next((i for i, item in enumerate(items) if item['cohort'] in ('ice-lair', 'rockslide')), len(items))
+            items.insert(index, row)
+    for source in rod['sources']:
+        pair['cases'].append(dict(id=source['case'], outcome='pass', scenarios=['I02'],
+                                  fixture=dict(group='eel-coating', start=SPOT[:], itemId=1585, source=source['id']),
+                                  dimensions={'gang': ['black-arm']},
+                                  checks=['handoff-1', 'handoff-2', 'source-' + source['id'], 'required-items'],
+                                  reloadChecks=['saved-checkpoint']))
 
 
 def contracts(suite, key, first, gang):
@@ -88,7 +147,9 @@ def build(suite):
         'gang_cases.py', 'gang_solo.py', 'black_arm_cases.py', 'black_arm_solo.py',
         'eel_finish_cases.py', 'heroes_eel_finish.py',
     })
-    for first, gang in STEPS:
+    suite['dependencyScopes']['groups']['eel-coating'] = sorted(files)
+    fishing_pair(suite)
+    for first, gang in ASSIGNMENTS:
         key = first + '--' + gang
         cohort = suite['cohorts'][key]
         assert cohort['steps'] == [first, gang]

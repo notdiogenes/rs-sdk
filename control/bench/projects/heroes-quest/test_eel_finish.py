@@ -49,9 +49,8 @@ class FinishCases(unittest.TestCase):
                     bad['supplyTarget']['count'] += 1
                     with self.assertRaises(AssertionError):
                         cases.seed(bad)
-        sites = {'eel-2148-lava-maze','eel-2148-underground'}
+        sites = {'eel-2148-underground'}
         self.assertEqual({s for s in pending if not s.startswith('eel-946-')},sites)
-        self.assertNotIn(['eel-rod','eel-fish'],cases.STEPS)
 
     def sample(self):
         case = next(r for r in self.rows[cases.CAST] if r['id']=='eel-2148-taverley')

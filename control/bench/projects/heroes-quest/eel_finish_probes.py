@@ -78,6 +78,11 @@ def losses(mode,fault,later,trace,receipts):
     if item==2148:
         assert single(later,'heroes-eel-resupply')['reason']=='lost eel before handoff'
         assert first['before']==2 and second['after']==0
+        assert first['after']==second['before']==pack(after)[313]==1
+        assert first['source']==second['source'] and first['lifeId']==second['lifeId']==fault['lifeId']
+        if first['source']=='lava-maze':
+            assert tile(s)==tile(after)==[3029,3852,0] and pack(after)[946]==1
+            assert first['web'][-1]['tick']<=fault['tick']<after['tick']<=second['web'][0]['dispatch']
     else:
         assert not pack(single(later,'heroes-eel-cooked-lost')['state'])[2149]
         assert pack(after)[2148]==1 and not named(later,'heroes-eel-cast')
@@ -103,6 +108,19 @@ def verify(case,initial,live,events,trace,queen,bird,end,receipts):
     assert fault['lifeId']==initial['player']['lifeId']==live['player']['lifeId']
     assert pack(s)[1583] and s['questPoints']==55 and dict(s['journal'])['7363']=='in-progress'
     later = events[events.index(fault)+1:]
+    if mode=='fish-web':
+        assert case['fixture']['maze'] and tile(s)==[3029,3852,0] and not fault['success']
+        assert (fault['id'],fault['x'],fault['z'],fault['itemId'])==(733,3030,3852,946)
+        assert pack(s)[946]==pack(s)[1585]==pack(s)[313]==items(s['equipment'])[1540]==1
+        missed,sent = named(later,'heroes-eel-web-cut')[:2]
+        packet = next(p for p in actions(later,'useItemOnLoc') if p['parameters']['locId']==733)
+        assert later.index(missed)<later.index(packet)<later.index(sent)
+        assert missed['tick']==tick and not missed['success'] and missed['itemSlot']==fault['slot']
+        assert missed['inbound'] and sent['inbound'] and missed['lifeId']==sent['lifeId']==fault['lifeId']
+        catch, = receipts
+        assert tick+5<=sent['tick']==packet['before']['tick']==catch['web'][0]['cuts'][0]
+        assert catch['source']=='lava-maze' and catch['web'][-1]['tick']<=end
+        return dict(I02=dict(fault=fault,retry=sent['tick'],returned=catch['web'][-1]['tick']))
     if mode.endswith('-loss'):
         return losses(mode,fault,later,trace,receipts)
     stage = case['steps'][-1]

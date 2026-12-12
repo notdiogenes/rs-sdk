@@ -97,30 +97,97 @@ def surface(events,life):
     return result
 
 
+def maze_trip(events,got):
+    """Require a scouting round trip, then a second round trip with the catch."""
+    life = got['lifeId']
+    phase = named(events[:events.index(got)],'heroes-eel-fish')[-1]
+    start = events.index(phase)
+    end = next(i for i in range(events.index(got)+1,len(events)) if events[i]['name'] in
+               ('heroes-eel-resupply','heroes-eel-fish-ready','heroes-eel-fish'))
+    span = events[start:end]
+    assert tile(active(phase,life))==[3029,3852,0]
+    assert len(named(span,'heroes-eel-caught'))==1
+    crossed = named(span,'heroes-eel-web-through')
+    assert [r['inbound'] for r in crossed]==[True,False,True,False]
+    trips = []
+    previous = phase
+    for arrival in crossed:
+        inbound = arrival['inbound']
+        before = span[span.index(previous)+1:span.index(arrival)]
+        here,there = (3029,3031) if inbound else (3031,3029)
+        send = named(before,'heroes-eel-web-walk')[-1]
+        assert send['inbound']==inbound and (send['id'],send['x'],send['z'])==(734,there,3852)
+        packet = [p for p in ferry.actions(before,'walkTo') if
+                  p['parameters']['x']==there and p['parameters']['z']==3852][-1]
+        assert before.index(packet)<before.index(send)
+        assert previous['tick']<=packet['before']['tick']==send['tick']==arrival['dispatch']<arrival['tick']
+        first,last = active(send,life),active(arrival,life)
+        assert tile(packet['before'])==tile(first)==[here,3852,0] and tile(last)==[there,3852,0]
+        for state in (first,last):
+            assert pack(state)[946]==pack(state)[1585]==items(state['equipment'])[1540]==1
+            assert pack(state)[2148]==int(len(trips)==3)
+        assert pack(first)[313]==pack(last)[313]
+        cuts = []
+        for use in [p for p in ferry.actions(before,'useItemOnLoc') if p['parameters']['locId']==733]:
+            params = use['parameters']
+            assert (params['x'],params['z'])==(3030,3852) and use['item']['id']==946
+            assert tile(use['before'])==[here,3852,0]
+            cut, = [e for e in named(before,'heroes-eel-web-cut') if e['tick']==use['before']['tick']]
+            assert before.index(use)<before.index(cut)<before.index(send)
+            assert (cut['x'],cut['z'],cut['id'],cut['itemSlot'])==(3030,3852,733,params['itemSlot'])
+            assert cut['inbound']==inbound and tile(active(cut,life))==[here,3852,0]
+            assert previous['tick']<=cut['tick']<send['tick']
+            cuts.append(cut['tick'])
+        if not trips and not named(events[:start],'heroes-eel-caught'):
+            assert cuts, 'First entrance needs a dispatched knife use'
+        trips.append(dict(inbound=inbound,cuts=cuts,dispatch=send['tick'],tick=arrival['tick']))
+        previous = arrival
+    site = single(span,'heroes-eel-maze-site')
+    assert (site['id'],site['x'],site['z'],site['optionIndex'])==(2630,3070,3839,1)
+    assert tile(active(site,life))==[3070,3838,0]
+    assert trips[0]['tick']<site['tick']<trips[1]['dispatch']
+    assert trips[2]['tick']<got['cast']['tick']<got['tick']<trips[3]['dispatch']
+    assert all(p['before']['tick']>trips[2]['tick'] for p in ferry.actions(span,'interactLoc')
+               if p['parameters']['locId']==2630)
+    return trips
+
+
 def catch(events,got):
     prior = events[:events.index(got)]
     cast = got['cast']
     click = [e for e in named(prior,'heroes-eel-cast') if e['cast']==cast][-1]
-    assert click['npcId']==800 and click['optionIndex']==1
-    packet = [e for e in ferry.actions(prior,'interactNpc') if
-              e['parameters']==dict(npcIndex=cast['index'],optionIndex=1)][-1]
-    assert prior.index(packet)<prior.index(click)
-    target = packet['target']
+    assert click['optionIndex']==1
     x,z = cast['x'],cast['z']
-    assert (x,z) in ((2894,9764),(2884,9765)) or z==9766 and 2887<=x<=2891
-    assert target['id']==800 and target['reachable'] and packet['option'].lower()=='bait'
+    maze = got['source']=='lava-maze'
+    if maze:
+        assert click['locId']==2630 and (x,z)==(3070,3839)
+        packet = [e for e in ferry.actions(prior,'interactLoc') if
+                  e['parameters']==dict(locId=2630,x=x,z=z,optionIndex=1)][-1]
+        assert (packet['target']['id'],packet['target']['x'],packet['target']['z'])==(2630,x,z)
+        assert tile(packet['before'])==tile(got['state'])==[3070,3838,0]
+    else:
+        assert got['source']=='taverley' and click['npcId']==800
+        packet = [e for e in ferry.actions(prior,'interactNpc') if
+                  e['parameters']==dict(npcIndex=cast['index'],optionIndex=1)][-1]
+        assert (x,z) in ((2894,9764),(2884,9765)) or z==9766 and 2887<=x<=2891
+        assert packet['target']['id']==800
+    assert prior.index(packet)<prior.index(click)
+    assert packet['target']['reachable'] and packet['option'].lower()=='bait'
     # NearbyNpc.x/z in auditAction are render coordinates. The cast records
     # the authoritative tileX/tileZ and we check adjacency at the catch.
     assert packet['before']['tick']==cast['tick']==click['tick']<got['tick']
     before = active(click,got['lifeId'])
     after = active(got,got['lifeId'])
-    assert got['itemId']==2148 and got['source']=='taverley' and got['spent']==got['acquired']==1
+    assert got['itemId']==2148 and got['spent']==got['acquired']==1
     assert pack(before)[313]==pack(after)[313]+1 and pack(before)[1585]==pack(after)[1585]==1
     assert not pack(before)[2148] and pack(after)[2148]==1 and not pack(after)[2149]
     assert items(before['equipment'])[1540]==items(after['equipment'])[1540]==1
     assert max(abs(tile(after)[0]-x),abs(tile(after)[1]-z))<=1
-    return dict(source='taverley',itemId=2148,cast=cast,dispatch=click['tick'],tick=got['tick'],
-                before=pack(before)[313],after=pack(after)[313],lifeId=got['lifeId'])
+    receipt = dict(source=got['source'],itemId=2148,cast=cast,dispatch=click['tick'],tick=got['tick'],
+                   before=pack(before)[313],after=pack(after)[313],lifeId=got['lifeId'])
+    if maze:
+        receipt['web'] = maze_trip(events,got)
+    return receipt
 
 
 def conversion(events,done):
@@ -206,13 +273,15 @@ def finish(step,events,ready,receipts,gang):
         assert proof['tick']<=click['before']['tick']
         result['effect']=proof
     if step==FISH:
-        assert ready['next']==COOK and source in ('held','bank','taverley')
+        assert ready['next']==COOK and source in ('held','bank','taverley','lava-maze')
         assert ready['bait']==pack(end)[313] and ready['rod']==pack(end)[1585]==pack(start)[1585]
-        assert ready['spent']==pack(start)[313]-pack(end)[313]==int(source=='taverley')
-        if source!='taverley':
+        assert ready['spent']==pack(start)[313]-pack(end)[313]==int(source in ('taverley','lava-maze'))
+        if source in ('held','bank'):
             assert not named(span,'heroes-eel-cast')
         else:
             assert len(named(span,'heroes-eel-caught'))==1 and result['effect']['lifeId']==life
+        if source=='lava-maze':
+            assert result['effect']['web'][-1]['tick']<=result['journal'] and tile(end)==[3029,3852,0]
         result.update(spent=ready['spent'],bait=ready['bait'])
     else:
         assert ready['next']==gang and tile(end)[1]<4000
@@ -232,8 +301,11 @@ def source_check(case,initial,trace,proof,checks,faults):
     f = case['fixture']
     source,item = f['source'],f['itemId']
     target = case['supplyTarget']
-    assert target==dict(id=item,count=1,source=source) and proof['itemId']==item
-    if item==1590:
+    assert target==dict(id=item,count=1,source=source) and proof['itemId']==(2148 if item==946 else item)
+    if item==946:
+        assert f['maze'] and source=='held' and proof['source']=='lava-maze'
+        assert pack(proof['observed'])[946]==1 and proof['effect']['web'][0]['cuts']
+    elif item==1590:
         assert proof['source']=='dusty-key' and pack(proof['observed'])[item]==1
         if source=='velrak':
             prior = checks['handoff-1']
@@ -252,9 +324,9 @@ def source_check(case,initial,trace,proof,checks,faults):
         detail.update(effect=proof['gate'])
     elif 'bankedAtKit' in proof:
         detail.update(effect=proof['bankedAtKit'])
-    elif source!='held':
+    elif source!='held' or item==946:
         detail.update(effect=proof['effect'])
-    if source in ('bank','recook','refish'):
+    if source in ('bank','recook','refish','lava-maze') or item==946:
         detail.update(recovery=faults['I02'])
     checks['source-'+source] = detail
     checks['required-items'] = dict(id=item,count=detail['count'],tick=proof['tick'],next=proof['next'])
@@ -267,7 +339,12 @@ def verify(case,initial,live,events,trace,queen,bird,code):
         raise AssertionError(errors[-1]['message'] if errors else f'Controller exit {code}. Inspect task.log.')
     assert not named(events,'heroes-exit') and case['outcome']=='pass'
     f,steps = case['fixture'],case['steps']
-    cfg = seed(case)
+    if steps == [eel.ROD, FISH]:
+        from heroes_bridges import rod_handoff, seed as bridge_seed
+        cfg = bridge_seed(case)
+        assert initial['player']['name'] == live['player']['name']
+    else:
+        cfg = seed(case)
     before,after = eel.state(initial),eel.state(live)
     assert before['tile']==f['start'] and initial['questJournal']==live['questJournal']
     assert items(initial['inventory'])==items(cfg['inventory'])
@@ -285,7 +362,16 @@ def verify(case,initial,live,events,trace,queen,bird,code):
     assert len(named(events,'heroes-death'))==len(named(events,'heroes-respawn'))==deaths
     if not deaths:
         assert life==initial['player']['lifeId'] and all(pack(r)[1583]==1 for r in trace)
-    assert not any(p['parameters']['locId']==2630 for p in ferry.actions(events,'interactLoc'))
+    if f.get('maze'):
+        assert steps==[FISH] and not any((p.get('target') or {}).get('id')==800 for p in ferry.actions(events,'interactNpc'))
+        assert all(pack(r)[946]==pack(r)[1585]==items(r['equipment'])[1540]==1 and not r['bank']
+                   and not any(pack(r)[i] for i in (1590,1591,2149)) for r in trace)
+        assert all((p['parameters']['x'],p['parameters']['z'],p['parameters']['optionIndex'])==(3070,3839,1)
+                   for p in ferry.actions(events,'interactLoc') if p['parameters']['locId']==2630)
+        assert len(named(events,'heroes-eel-caught'))==f['bait'] and not pack(live)[313]
+        assert all(e['source']=='lava-maze' for e in named(events,'heroes-eel-caught'))
+    else:
+        assert not any(p['parameters']['locId']==2630 for p in ferry.actions(events,'interactLoc'))
     receipts = eel.withdrawals(events,trace) + exchanges(events,trace)
     receipts.sort(key=lambda r:r['tick'])
     chosen = [named(events,'heroes-'+step+'-ready')[0 if i==0 and len(steps)==2 else -1]
@@ -304,6 +390,8 @@ def verify(case,initial,live,events,trace,queen,bird,code):
         segment = events[start:stop+1]
         if step==KIT:
             proof = eel.handoff(step,ready,segment,None,receipts)
+        elif step==eel.ROD:
+            proof = rod_handoff(case,segment,ready,trace)
         elif step==ENTRY:
             proof = dungeon.entry(segment,ready,trace)
         elif step==KEY:
@@ -339,7 +427,8 @@ def verify(case,initial,live,events,trace,queen,bird,code):
             assert not pack(live)[313] and before['slots']==28
         faults['Q01']=detail
     if 'supplyTarget' in case:
-        source_check(case,initial,trace,prior,checks,faults)
+        target = checks['handoff-1'] if steps == [eel.ROD,FISH] and f['itemId'] == 1585 else prior
+        source_check(case,initial,trace,target,checks,faults)
     assert set(case['scenarios'])<=set(faults)
     return dict(outcome='pass',checks=checks,faults=faults,handoffs=handoffs)
 

@@ -5,6 +5,7 @@ import { questPhase, type QuestContext } from '../shared';
 import { eelDungeon, eelFrame, type EelDungeon } from './eel-entry';
 import { exitHeroesEelRoute, onHeroesEelDragonSide } from './eel-gate';
 import { eelJournalItems, monitorEelRoute, resolveEelBank } from './eel-kit';
+import { canUseHeroesMaze, catchHeroesMazeEel } from './eel-maze';
 import { eelCount, eelHandoff } from './eel-oil';
 import { freshHeroesState } from './state';
 
@@ -126,17 +127,19 @@ export async function continueHeroesEelFish(ctx: QuestContext) {
     const before = eelCount(start, bait);
     questPhase('heroes-eel-fish', { ...eelFrame(start), state: auditState(start) }, 'Checking lava eel stock and fishing supplies');
     const stock = await locateHeroesEel(ctx, current);
-    const source: 'held' | 'bank' | 'taverley' = stock?.source ?? 'taverley';
+    const source = stock?.source ?? (canUseHeroesMaze(start) ? 'lava-maze' : 'taverley');
     if (!stock) {
         const s = await current();
         if (!eelCount(s, rod) || !eelCount(s, bait)) return resupplyHeroesEel(ctx, current, 'missing rod or bait');
         if (s.inventory.length >= 28 && eelCount(s, bait) > 1)
             return resupplyHeroesEel(ctx, current, 'no slot for a raw eel');
-        if (!onHeroesEelDragonSide(s.player)) throw new Error('Need the Taverley lava eel approach.');
+        if (source === 'lava-maze' ? !canUseHeroesMaze(s) : !onHeroesEelDragonSide(s.player))
+            throw new Error('Need the Taverley lava eel approach or the Lava Maze web.');
         if ((s.skills.find(skill => skill.name === 'Fishing')?.level ?? 0) < 53)
             throw new Error('Need Fishing 53 for a lava eel.');
         const route = await eelDungeon(ctx, { fishing: true });
-        await catchEel(ctx, route, s);
+        if (source === 'lava-maze') await catchHeroesMazeEel(ctx, route);
+        else await catchEel(ctx, route, s);
         await route.current();
     }
     const id = stock?.id ?? raw;

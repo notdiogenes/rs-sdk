@@ -1,4 +1,5 @@
 import { afterEach, expect, mock, spyOn, test } from 'bun:test';
+import { planRoute } from '../../../../sdk/navgrid';
 import { findLongPath, isTileWalkable, reachedLoc } from '../../../../sdk/navgrid/routing-collision';
 import type { QuestContext } from '../shared';
 import { continueHeroesBlackArm, leaveHeroesMansion } from './black-arm';
@@ -204,6 +205,53 @@ test('Black Arm can resume the papers handoff with Trobert’s spare at J10', as
     expect(pack).not.toContain(1584);
 });
 
+test('J11 replaces a key lost during journal confirmation and verifies the replacement', async () => {
+    const { ctx, calls, pack, discard } = fixture(11, 2774, 3192);
+    const open = ctx.sdk.sendClickComponent;
+    let reads = 0;
+    ctx.sdk.sendClickComponent = async id => {
+        if (++reads === 2) discard(1586);
+        return open(id);
+    };
+    expect(await continueHeroesBlackArm(ctx, 'misc-key')).toMatchObject({
+        next: 'give-key', stage: 11, miscKey: 1, source: 'reissue',
+    });
+    const request = ['talk-792', 'So what do my duties involve?', 'Anything I can do now?'];
+    expect(calls).toEqual([...request, ...request]);
+    expect(reads).toBe(3);
+    expect(pack).toEqual([1583, 2149, 995, 1586]);
+});
+
+test('J11 checks the recipient before requesting a replacement for a missing key', async () => {
+    const { ctx, calls, data, discard } = fixture(11, 2774, 3192);
+    const open = ctx.sdk.sendClickComponent;
+    let reads = 0;
+    ctx.sdk.sendClickComponent = async id => {
+        if (++reads === 2) {
+            discard(1586);
+            data.signal = 'phoenix-ready';
+        }
+        return open(id);
+    };
+    expect(await continueHeroesBlackArm(ctx, 'misc-key')).toMatchObject({
+        next: 'cupboard', stage: 11, miscKey: 0, source: 'transferred',
+    });
+    expect(calls).toEqual(['talk-792', 'So what do my duties involve?', 'Anything I can do now?']);
+});
+
+test('J11 refuses a duplicated key at the journal boundary', async () => {
+    const { ctx, calls, pack } = fixture(11, 2774, 3192);
+    pack.push(1586);
+    const open = ctx.sdk.sendClickComponent;
+    let reads = 0;
+    ctx.sdk.sendClickComponent = async id => {
+        if (++reads === 2) pack.push(1586);
+        return open(id);
+    };
+    await expect(continueHeroesBlackArm(ctx, 'misc-key')).rejects.toThrow('exactly one miscellaneous key');
+    expect(calls).toEqual([]);
+});
+
 test('Black Arm reconciles an already-transferred key before moving to the cupboard', async () => {
     const { ctx, data, calls } = fixture(11, 2774, 3192);
     data.signal = 'side-key';
@@ -258,18 +306,46 @@ test('A partial bank withdrawal cannot justify another search or a two-candle ha
     expect(data.bankOpen).toBe(false);
 });
 
-test('Leaving the treasure room approaches 2621 without auto-opening and walking back through it', async () => {
+test('Leaving the chest routes through the corridor and walks directly to both door approaches', async () => {
     const { ctx, calls, data, pack, player } = fixture(12, 2766, 3198);
     pack.push(1588, 1577, 1577);
     const routed = spyOn(ctx.bot, 'walkTo');
     const direct = spyOn(ctx.sdk, 'sendWalk').mockResolvedValueOnce(ok);
     await leaveHeroesMansion(ctx);
-    expect(direct.mock.calls).toEqual([[2764, 3197], [2764, 3197]]);
-    expect(routed.mock.calls.some(([x, z]) => x === 2764 && z === 3197)).toBe(false);
+    expect(direct.mock.calls).toEqual([[2764, 3197], [2764, 3197], [2774, 3188]]);
+    expect(routed.mock.calls).toEqual([[2774, 3191, 0]]);
     expect(data.tick).toBeGreaterThan(8);
     expect(calls).toEqual(['loc-2621', 'loc-2627']);
     expect([player.worldX, player.worldZ]).toEqual([2774, 3187]);
     expect(pack.slice(-3)).toEqual([1588, 1577, 1577]);
+});
+
+test('A delayed approach from the mansion corridor cannot open 2627 until standing on its north side', async () => {
+    const { ctx, calls, data, pack, player } = fixture(12, 2774, 3190);
+    pack.push(1588, 1577, 1577);
+    const routed = spyOn(ctx.bot, 'walkTo');
+    const direct = spyOn(ctx.sdk, 'sendWalk').mockResolvedValueOnce(ok);
+    const open = ctx.sdk.sendInteractLoc.bind(ctx.sdk);
+    spyOn(ctx.sdk, 'sendInteractLoc').mockImplementation(async (...args) => {
+        expect([player.worldX, player.worldZ, player.level]).toEqual([2774,3188,0]);
+        expect(args).toEqual([2774,3187,2627,1]);
+        return open(...args);
+    });
+    await leaveHeroesMansion(ctx);
+    expect(data.tick).toBeGreaterThan(8);
+    expect(routed).not.toHaveBeenCalled();
+    expect(direct.mock.calls).toEqual([[2774,3188], [2774,3188]]);
+    expect(calls).toEqual(['loc-2627']);
+    expect([player.worldX,player.worldZ]).toEqual([2774,3187]);
+    await leaveHeroesMansion(ctx);
+    expect(calls).toEqual(['loc-2627']);
+});
+
+test('The interior corridor leaves the ordinary door to the walker and keeps Garv’s door out of its route', () => {
+    const corridor = planRoute(2763,3197,2774,3191,{ level: 0, arrive: 0 });
+    expect(corridor?.doors?.map(door => [door.x,door.z])).toEqual([[2767,3194]]);
+    expect(findLongPath(0,2774,3191,2774,3188)).toEqual([{ x: 2774, z: 3188, level: 0 }]);
+    expect(planRoute(2774,3191,2774,3188,{ level: 0, arrive: 0 })?.doors).toEqual([]);
 });
 
 test('A late exit during the next door scan cannot dispatch a second interaction from the far side', async () => {

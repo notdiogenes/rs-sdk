@@ -9,7 +9,10 @@ from pickaxe_cases import pickaxe_cases
 
 def core(pair=False):
     meals = [379,333,329,361,373,385,2142,2140]
-    gear = [1265, *meals, 2149, 1584]
+    # ID papers advance the gang journal to J9. Keep the slot pressure with
+    # a vial of water, and use the ordinary fishing rod until admission.
+    supply = 307 if pair else 2149
+    gear = [1265, *meals, supply, 227]
     def row(id, pack, *, scenarios=(), worn=(), bank=(), role='phoenix', next='rockslide',
             source=None, skills=None, reason=None, fault=None):
         return dict(id=id, outcome='block' if reason else 'pass',
@@ -24,17 +27,23 @@ def core(pair=False):
         row('room-zero', gear+[1925]*17, scenarios=['I01']),
         row('room-one', gear+[1925]*16, role='black-arm'),
         row('room-two', gear+[1925]*15),
-        row('gloves-carried', [1580,2149], next='entrana', source='pack', role='black-arm'),
-        row('gloves-worn', [2149], worn=[(9,1580)], next='entrana', source='worn'),
-        row('gloves-banked', [2149], bank=[1580], next='entrana', source='bank', role='black-arm'),
-        row('feather-carried', [1583,2149], next='eel-kit', source='pack'),
-        row('feather-banked', [1580], bank=[1583], next='eel-kit', source='bank', role='black-arm'),
-        row('withdraw-zero', [2149], bank=[1580], next='entrana', source='bank',
+        row('gloves-carried', [1580,supply], next='entrana', source='pack', role='black-arm'),
+        row('gloves-worn', [supply], worn=[(9,1580)], next='entrana', source='worn'),
+        row('gloves-banked', [supply], bank=[1580], next='entrana', source='bank', role='black-arm'),
+    ]
+    # fire_feather.rs2 prevents a J0 pickup. Only the J1 resume can own it.
+    if not pair:
+        cases.extend([
+            row('feather-carried', [1583,2149], next='eel-kit', source='pack'),
+            row('feather-banked', [1580], bank=[1583], next='eel-kit', source='bank', role='black-arm'),
+        ])
+    cases.extend([
+        row('withdraw-zero', [supply], bank=[1580], next='entrana', source='bank',
             scenarios=['A01'], fault='withdraw-zero'),
-        row('withdraw-rejected', [2149], bank=[1580], next='entrana', source='bank',
+        row('withdraw-rejected', [supply], bank=[1580], next='entrana', source='bank',
             scenarios=['A01'], fault='withdraw-rejected', role='black-arm'),
         row('approach', gear, fault='movement', scenarios=['N01','N02']),
-    ]
+    ])
     if not pair:
         cases += [
             restart_case(), dialogue_case(),
@@ -49,10 +58,25 @@ def core(pair=False):
         for recovery in death_cases():
             recovery['checks'] = ['handoff-1','handoff-2']
             cases.append(recovery)
+        from pickaxe_cases import PICKS
+        for pick in PICKS:
+            cases.extend([
+                row(f'i{pick}-pack', [pick, *meals], source='pack'),
+                row(f'i{pick}-worn', meals, worn=[[3, pick]], source='worn', role='black-arm'),
+                row(f'i{pick}-bank', meals, bank=[pick], source='bank'),
+            ])
     return cases
 
 
 def build(suite):
+    from pickaxe_cases import PICKS
+    # Regenerate the pre-owned sources in place without moving unrelated cohorts.
+    def owned(r):
+        return r['cohort'] == 'accept--ice-kit' or (r['cohort'] == 'ice-kit' and r['itemId'] == 1583)
+
+    fallbacks = suite['itemFallbacks']
+    start = next((i for i, r in enumerate(fallbacks) if owned(r)), len(fallbacks))
+    suite['itemFallbacks'] = [r for r in fallbacks if not owned(r)]
     tools, meals = pickaxe_cases(suite), meal_cases(suite)
     assert len({c['id'] for c in tools+meals}) == len(tools)+len(meals)
     required = {s['case'] for r in suite['itemFallbacks'] if r['cohort']=='ice-kit' for s in r['sources']}
@@ -72,27 +96,35 @@ def build(suite):
             cohort['coverage'][code] = deepcopy(suite['cohorts']['accept']['coverage'][code])
     paired = suite['cohorts']['accept--ice-kit']
     paired['coverage']['R01'] = deepcopy(suite['cohorts']['preflight--accept']['coverage']['R01'])
-    # This pair must preserve pre-existing objectives across application.
-    # Full source-by-source recovery is independently tested by ice-kit.
-    key = 'accept--ice-kit'
-    suite['itemFallbacks'] = [r for r in suite['itemFallbacks'] if r['cohort'] != key]
-    rows = {row['id']: row for row in paired['cases']}
-    for item_id, item, forms, handoff in [
-        (1580, 'Ice gloves', ['carried','worn','banked'], 'entrana'),
-        (1583, 'Fire feather', ['carried','banked'], 'eel-kit'),
-    ]:
-        prefix = 'gloves' if item_id == 1580 else 'feather'
+    additions = []
+    kit = 'control/tasks/quests/heroes-quest/ice-kit.ts#prepareHeroesIceKit'
+
+    def declare(key, item_id, name, cases, handoff, resolver=kit):
+        rows = {row['id']: row for row in suite['cohorts'][key]['cases']}
         sources = []
-        for form in forms:
-            row = rows[prefix+'-'+form]
-            origin = row['fixture']['source']
-            row['scenarios'].append('I02')
-            row['checks'].extend(['source-'+origin, 'required-items'])
-            sources.append(dict(id=origin, case=row['id'],
-                                requires=f'One {form} {item}. Verify after the application.',
-                                fault='No matching item in earlier locations. Preserve the other quest items.'))
-        suite['itemFallbacks'].append(dict(cohort=key, itemId=item_id, item=item, count=1,
-            resolver='control/tasks/quests/heroes-quest/ice-kit.ts#prepareHeroesIceKit',
-            limits='Already-owned objective or equipment at admission. Missing-item acquisition in ice-kit.',
-            handoff='Confirm J1, 55 points and route to '+handoff, sources=sources))
+        for case_id in cases:
+            case = rows[case_id]
+            f = case['fixture']
+            source = f['source']
+            f.update(itemId=item_id, force=source, disableEarlier=True, unproven=[],
+                     earlier=[s['id'] for s in sources])
+            case['scenarios'].append('I02')
+            case['checks'].extend(['source-' + source, 'required-items'])
+            sources.append(dict(id=source, case=case_id,
+                                requires=f'One {name} in {source}. Verify it at the J1 handoff.',
+                                fault='Leave earlier sources empty. Preserve the other quest supplies.'))
+        additions.append(dict(cohort=key, itemId=item_id, item=name, count=1, resolver=resolver,
+            limits='Pre-owned items only. The ice-kit cohort separately probes acquisition and replacement.',
+            handoff='Confirm J1, 55 points and route to ' + handoff, sources=sources))
+
+    pair = 'accept--ice-kit'
+    declare(pair, 1580, 'Ice gloves', ['gloves-worn', 'gloves-carried', 'gloves-banked'], 'entrana')
+    declare('ice-kit', 1583, 'Fire feather', ['feather-carried', 'feather-banked'], 'eel-kit')
+    for row in suite['itemFallbacks']:
+        if row['cohort'] == 'ice-kit' and row['itemId'] in PICKS:
+            locations = [s['id'] for s in row['sources'][:3]]
+            assert locations == ['pack', 'worn', 'bank']
+            declare(pair, row['itemId'], row['item'], [f"i{row['itemId']}-{s}" for s in locations],
+                    'rockslide', 'control/tasks/mining-pickaxes.ts#ensureUsablePickaxe')
+    suite['itemFallbacks'][start:start] = additions
     return suite

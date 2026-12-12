@@ -312,3 +312,45 @@ test('one missing rune stack withdraws only its deficit before returning to Stra
     expect(f.moves).toEqual([2405, 1754]);
     expect(f.bank).toEqual([556]);
 });
+
+test('an empty Aubury row sends Phoenix to Betty before entering the hideout', async () => {
+    for (const itemId of [556, 558]) {
+        const f = fixture(1, 3253, 3420);
+        f.pack.splice(f.pack.indexOf(itemId), 1);
+        const read = f.ctx.sdk.getState.bind(f.ctx.sdk);
+        const shops: number[] = [];
+        let vendor = 0, coins = 1000;
+        const inventory = () => [...read()!.inventory, { id: 995, count: coins, slot: 20, name: 'Coins' }];
+        Object.assign(f.ctx.sdk, {
+            getInventory: inventory,
+            getState: () => {
+                const state = read()!;
+                const id = f.player.worldX === 3253 ? 553 : 583;
+                const npc = { id, name: id === 553 ? 'Aubury' : 'Betty', reachable: true, hp: 10,
+                    optionsWithIndex: [{ opIndex: 3, text: 'Trade' }] };
+                return { ...state, inventory: inventory(), nearbyNpcs: [...state.nearbyNpcs, npc],
+                    shop: { isOpen: !!vendor, shopItems: [{ id: itemId, count: vendor === 553 ? 0 : 1000, buyPrice: 3 }] } };
+            },
+        });
+        Object.assign(f.ctx.bot, {
+            openShop: async ({ id }: { id: number }) => {
+                expect(vendor).toBe(0);
+                vendor = id;
+                shops.push(id);
+                return ok;
+            },
+            closeShop: async () => { vendor = 0; return ok; },
+            buyFromShop: async ({ id }: { id: number }, quantity: number) => {
+                expect([vendor, id, quantity]).toEqual([583, itemId, 55]);
+                f.pack.push(id);
+                coins -= quantity * 3;
+                return ok;
+            },
+        });
+        expect(await continueHeroesPhoenix(f.ctx, 'phoenix')).toMatchObject({ stage: 2, air: 55, mind: 55 });
+        expect(shops).toEqual([553, 583]);
+        expect(f.data.withdrawals).toEqual([]);
+        expect([coins, vendor]).toEqual([835, 0]);
+        expect(f.moves).toEqual([1754]);
+    }
+});

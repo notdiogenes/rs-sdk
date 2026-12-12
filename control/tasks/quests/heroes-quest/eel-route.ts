@@ -3,6 +3,7 @@ import { throwIfExecutionAborted } from '../../../../sdk/execution-context';
 import type { QuestContext } from '../shared';
 import { heroesEelDungeonStage, LostDungeonKey, LostFishingSupply } from './eel-entry';
 import { onHeroesEelDragonSide } from './eel-gate';
+import { canUseHeroesMaze, insideHeroesMaze, leaveHeroesMaze } from './eel-maze';
 import { freshHeroesState } from './state';
 
 export async function continueHeroesEelRoute(ctx: QuestContext, stop?: string) {
@@ -13,9 +14,11 @@ export async function continueHeroesEelRoute(ctx: QuestContext, stop?: string) {
     let step: string = 'eel-kit';
     let keySource: string | undefined;
     if (dungeon) {
-        if (stop === 'eel-fish' && onHeroesEelDragonSide(start.player)) step = 'eel-fish';
-        else if (held(2148) || held(2149)) step = 'eel-cook';
-        else if (onHeroesEelDragonSide(start.player)) step = stop === 'eel-gate' ? 'eel-gate' : 'eel-fish';
+        const west = onHeroesEelDragonSide(start.player);
+        if (held(2148) || held(2149)) step = west && stop === 'eel-fish' ? 'eel-fish' : 'eel-cook';
+        else if (west && stop === 'eel-gate') step = 'eel-gate';
+        else if (west && held(313) && (held(1585) || held(1582) && held(307))) step = 'eel-rod';
+        else if (west) step = 'eel-fish';
         else if (dungeon === 'eel-jail' && held(1590)) step = 'eel-gate';
         else step = dungeon;
     }
@@ -24,6 +27,11 @@ export async function continueHeroesEelRoute(ctx: QuestContext, stop?: string) {
         const s = await freshHeroesState(ctx);
         if (s.player.lifeId !== life) throw new Error('Life changed on the lava eel route.');
         if (!s.inventory.some(i => i.id === 1583)) throw new Error('Missing fire feather on the lava eel route.');
+        if (step === 'eel-kit' && insideHeroesMaze(s)) {
+            await leaveHeroesMaze(ctx);
+            continue;
+        }
+        if (step === 'eel-kit' && canUseHeroesMaze(s)) step = 'eel-fish';
         auditEvent('decision', 'heroes-eel-resume', { step, lifeId: life, tick: s.tick, state: auditState(s) });
         try {
             const result = await run(step);
@@ -31,7 +39,7 @@ export async function continueHeroesEelRoute(ctx: QuestContext, stop?: string) {
             // A banked or recovered dusty key skips Velrak. The key checkpoint
             // on this branch ends only after a verified crossing with the key.
             if (stop === 'eel-key' && step === 'eel-gate' && result.next === 'eel-fish' &&
-                result.source === 'dusty-key') return result;
+                'source' in result && result.source === 'dusty-key') return result;
             if ((step === stop && result.next !== 'eel-kit') || !result.next.startsWith('eel-')) return result;
             if ('keySource' in result) keySource = result.keySource;
             if (result.next === 'eel-kit') keySource = undefined;

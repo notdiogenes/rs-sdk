@@ -75,6 +75,29 @@ async function enterTreasure(ctx: QuestContext, route: BlackArmRoute, stage: num
     await route.cross('treasure', true);
 }
 
+async function miscKey(ctx: QuestContext, route: BlackArmRoute, stage: number):
+        Promise<{ source: string; resume?: 'cupboard' | 'keyring' }> {
+    const peer = await heroesPartnerStatus(ctx, 'black-arm');
+    if (peer?.signal === 'grip-defeated') {
+        // Phoenix is already waiting for the pickup, not a fresh
+        // offer. Rejoin the public pile before asking for a new lure.
+        await enterMansion(ctx, route, stage);
+        await route.reach(...cupboardStand);
+        return { source: 'transferred', resume: 'keyring' };
+    }
+    if (peer?.key && peer.signal === 'phoenix-ready') return { source: 'transferred', resume: 'cupboard' };
+    const s = await route.current();
+    if (carried(s, 1586)) return { source: 'held' };
+    if (peer?.key) return { source: 'transferred' };
+    if (s.inventory.length >= 28) throw new Error('Need space for the miscellaneous key.');
+    await enterMansion(ctx, route, stage);
+    const after = await route.talk(792, 2774, 3192, duties);
+    if (carried(after, 1586)) return { source: 'grip' };
+    await leaveHeroesMansion(ctx);
+    if (!await blackArmIslandBank(ctx, [1586])) throw new Error('Could not recover Grip’s miscellaneous key.');
+    return { source: 'bank' };
+}
+
 async function katrine(ctx: QuestContext, route: BlackArmRoute, stage: number) {
     if (stage === 13) {
         if (carried(await route.current(), 1579)) return 'held';
@@ -107,6 +130,7 @@ export async function continueHeroesBlackArm(ctx: QuestContext, step: BlackArmSt
     let source: string = 'journal';
     let details: object = {};
     let resume: 'cupboard' | 'keyring' | undefined;
+    let checked: Awaited<ReturnType<typeof readHeroesGangPage>> | undefined;
     switch (step) {
         case 'black-arm':
             if (stage === 1) await route.talk(642, 3186, 3385, [rank]);
@@ -139,33 +163,27 @@ export async function continueHeroesBlackArm(ctx: QuestContext, step: BlackArmSt
             }
             break;
         case 'misc-key': {
-            const peer = await heroesPartnerStatus(ctx, 'black-arm');
-            if (peer?.signal === 'grip-defeated') {
-                // Phoenix is already waiting for the pickup, not a fresh
-                // offer. Rejoin the public pile before asking for a new lure.
-                await enterMansion(ctx, route, stage);
-                await route.reach(...cupboardStand);
-                source = 'transferred';
-                resume = 'keyring';
-            } else if (peer?.key && peer.signal === 'phoenix-ready') {
-                source = 'transferred';
-                resume = 'cupboard';
-            } else if (carried(s, 1586)) source = 'held';
-            else if (peer?.key) {
-                source = 'transferred';
-            } else {
-                if (s.inventory.length >= 28) throw new Error('Need space for the miscellaneous key.');
-                await enterMansion(ctx, route, stage);
-                const after = await route.talk(792, 2774, 3192, duties);
-                source = 'grip';
-                if (!carried(after, 1586)) {
-                    await leaveHeroesMansion(ctx);
-                    if (!await blackArmIslandBank(ctx, [1586])) throw new Error('Could not recover Grip’s miscellaneous key.');
-                    source = 'bank';
+            let lost = false;
+            for (;;) {
+                ({ source, resume } = await miscKey(ctx, route, stage));
+                if (source === 'transferred') break;
+                const issued = await route.current();
+                if (carried(issued, 1586) !== 1) throw new Error('Need exactly one miscellaneous key before trading.');
+                const page = await readHeroesGangPage(ctx, goal);
+                const confirmed = await route.current();
+                const count = carried(confirmed, 1586);
+                if (count) {
+                    if (count !== 1) throw new Error('Need exactly one miscellaneous key before trading.');
+                    checked = { ...page, state: confirmed };
+                    if (lost && source === 'grip') source = 'reissue';
+                    break;
                 }
+                // Losing the key during the journal read must not publish an
+                // empty offer. Check Phoenix again before asking Grip twice.
+                auditEvent('check', 'heroes-misc-key-lost', { itemId: 1586, source,
+                    before: blackFrame(issued), ...blackFrame(confirmed) });
+                lost = true;
             }
-            if (source !== 'transferred' && carried(await route.current(), 1586) !== 1)
-                throw new Error('Need exactly one miscellaneous key before trading.');
             break;
         }
         case 'cupboard':
@@ -201,9 +219,9 @@ export async function continueHeroesBlackArm(ctx: QuestContext, step: BlackArmSt
             source = await katrine(ctx, route, stage);
             break;
     }
-    await route.current();
-    const { page, stage: verified } = await readHeroesGangPage(ctx, recovering ? stage : goal);
-    const after = await route.current();
+    if (!checked) await route.current();
+    const { page, stage: verified } = checked ?? await readHeroesGangPage(ctx, recovering ? stage : goal);
+    const after = checked?.state ?? await route.current();
     const { worldX: x, worldZ: z, level } = after.player;
     const result = { next: resume ?? next, stage: verified, page,
         source, partner, tick: after.tick, lifeId: after.player.lifeId, position: { x, z, level },

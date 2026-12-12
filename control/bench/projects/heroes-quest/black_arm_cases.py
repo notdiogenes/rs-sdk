@@ -46,7 +46,7 @@ def fixture(key, item=None, source=None):
     elif key == 'papers' and source in ('held','bank','trobert','spare'):
         if source != 'trobert':
             f.update(stage=9)
-    elif key == 'misc-key' and source in ('held','bank','grip'):
+    elif key == 'misc-key' and source in ('held','bank','grip','reissue'):
         pass
     elif key == 'keyring' and source in ('held','bank','drop'):
         if source == 'bank':
@@ -134,6 +134,8 @@ def wire_black_arm_cases(suite):
             files.update(('gang_solo.py','rockslide.py'))
         if step in ('cupboard','keyring'):
             files.add('heroes_partner.py')
+        if step == 'misc-key':
+            files.add('misc-key-loss.ts')
         scopes[step] = sorted(files | set(scopes.get(step, ())))
         suite['adapterFiles'].extend(sorted(files.difference(suite['adapterFiles'])))
     for key in COHORTS:
