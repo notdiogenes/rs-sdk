@@ -1,5 +1,29 @@
 # Ice kit
 
+<!-- campaign ice-kit-ice-t18b -->
+## Ice kit · ice-t18b
+
+**Diagnostic replay with 1 failed attempt.** 0 verified, 0 expected blocks. No fresh credit.
+
+Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · campaign seed `138362884145047` · [Evidence index and SHA-256 checksums](../evidence/ice-kit-ice-t18b.json)
+
+The [controller](../../../../tasks/quests/heroes-quest.ts) must preserve the active journal and points. Confirm the fire feather for eel preparation or ice gloves for Entrana. Without either, verify the pickaxe, food, health, Prayer and space at (2837, 3517) on plane 0. See the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2), [supply cases](../item-fallbacks.md) and [adapter](../adapter.py).
+
+### [I02 · Supply fallback](../test-reports/I02.md)
+
+Isolate the declared source with earlier alternatives unavailable. Verify the exact item count, source tick and next handoff in one invocation.
+
+Failed attempts total 1. First listed failure `i995-rogue`, seed 20453459376711. Rogue yielded 29 coins and the approach was observed at 646. The local dispatch, XP or pre-reward travel check failed. No verified reload.
+
+### [T01 · Missing target](../test-reports/T01.md)
+
+Reacquire a missing target or use a verified alternative before the handoff.
+
+Failed attempts total 1. First listed failure `i995-rogue`, seed 20453459376711. Rogue yielded 29 coins and the approach was observed at 646. The local dispatch, XP or pre-reward travel check failed. No verified reload.
+
+These results cover preparation only. The rockslide crossing, encounters and later objectives need separate checks.
+<!-- end ice-kit-ice-t18b -->
+
 <!-- campaign ice-kit-ice-t20a -->
 ## Ice kit · ice-t20a
 

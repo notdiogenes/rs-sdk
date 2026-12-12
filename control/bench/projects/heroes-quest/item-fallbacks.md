@@ -1057,7 +1057,7 @@ Verify — Fund Bob reserve, verify the pick and approach.
 | 3 | citizens | Thieving 1, safe HP, space | Earlier routes disabled, then release NPC | i995-citizens | [Probe fail · 256969555223934](evidence/ice-kit-ice-t9c/001.json) · [Import failure](evidence/ice-kit-ice-t10c/001.json) · [Replay passed](evidence/ice-kit-ice-t11c/001.json) · [Replay pass · 256969555223934](evidence/ice-kit-ice-t21c/001.json) |
 | 4 | farmer | Thieving 10, safe HP, space | Earlier routes disabled, then release NPC | i995-farmer | Pending |
 | 5 | warrior | Thieving 25, safe HP, space | Earlier routes disabled, then release NPC | i995-warrior | Pending |
-| 6 | rogue | Thieving 32, safe HP, space, local only | Earlier routes disabled, then release NPC | i995-rogue | Pending |
+| 6 | rogue | Thieving 32, safe HP, space, local only | Earlier routes disabled, then release NPC | i995-rogue | [Probe fail · 20453459376711](evidence/ice-kit-ice-t18b/001.json) |
 | 7 | guard | Thieving 40, safe HP, space | Earlier routes disabled, then release NPC | i995-guard | Pending |
 | 8 | fremennik | Thieving 45, safe HP, space, Fremennik Trials | Earlier routes disabled, then release NPC | i995-fremennik | Pending |
 | 9 | knight | Thieving 55, safe HP, space | Earlier routes disabled, then release NPC | i995-knight | Pending |
