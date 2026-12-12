@@ -1,0 +1,21 @@
+# Ice gloves
+
+**Fresh gate 0/10.** Diagnostic replay passed on [ce4ecbe](https://github.com/notdiogenes/rs-sdk/commit/ce4ecbed53f3bfe8f2aa3555bbf69abb45b05045). Verify the credited Ice Queen drop, a single pair of gloves through five return ladders and the west rockslide, then reload at (2837, 3518, 0) with J1 and 55 quest points. [glove02](../evidence/ice-gloves-glove02.json) · [Scope](../suite.json) · [Counting rule](../../../../../docs/agents/quest-development.md#count-local-stage-and-pair-results)
+
+## [Clean encounter](../test-reports/clean.md#ice-gloves)
+
+[glove02](../evidence/ice-gloves-glove02.json) · [ce4ecbe](https://github.com/notdiogenes/rs-sdk/commit/ce4ecbed53f3bfe8f2aa3555bbf69abb45b05045) · `clean` seed `146472704908631` · campaign `193` · 253.295 seconds · Bun 1.3.14 · 400 ms ticks
+
+The [Phoenix control](../ice_gloves_cases.py) starts in the cavern at (2866, 9954, 0) with no injected fault. The [seed](../ice_gloves.py#L25-L46) supplies eight lobsters, pickaxe 1265 and 99 Prayer. The [controller](../../../../tasks/quests/heroes-quest-gloves.ts) must distinguish its own drop from a pre-existing pile. The [verifier](../ice_gloves.py#L73-L186) matches the Queen, tile and item against the [engine trace](../gloves-engine.ts) and checks each return landing.
+
+On life 1, the player reached the cavern checkpoint with Protect from Melee active and 99 Prayer. The controller recorded attacks on Ice Queen 795, index 4123, at client ticks 18 and 367. Defeat followed at 387. The pickup at (2865, 9955, 0) was dispatched at 388. Item 1580 rose from zero to one at 392. [glove02](../evidence/ice-gloves-glove02.json)
+
+On the engine clock, kill credit and the drop were recorded at 397 and pickup at 400. The [combat check](../ice_gloves.py#L73-L141) matches the index and tile across the two clocks. [glove02](../evidence/ice-gloves-glove02.json)
+
+The five return landings were observed at client ticks 421, 426, 545, 552, 584. The player mined the rockslide at 590, reached the west side at 598 and handed off to `entrana` at 602. [glove02](../evidence/ice-gloves-glove02.json)
+
+After [reload](../ice_gloves.py#L345-L354) at (2837, 3518, 0), the player held one pair of gloves, pickaxe 1265 and 8 meals, with 55/70 HP, 0 Prayer, J1, 55 quest points and no feather. [glove02](../evidence/ice-gloves-glove02.json)
+
+## Pending coverage
+
+The [stage manifest](../suite.json) also requires `N01`, `N02`, `T01`, `I01`, `I02`, `A01`, `R01`, `R02`, `C01`, `Q01`. The [clean replay](../evidence/ice-gloves-glove02.json) covers none of those scenarios. In particular, the [43 Prayer case](../ice_gloves_cases.py#L41) still needs its own run.

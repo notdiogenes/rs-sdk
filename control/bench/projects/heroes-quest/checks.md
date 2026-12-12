@@ -16,6 +16,12 @@ The [updated probe](viking_guard.py) uses a separate case and a temporary copy o
 python3 -B control/bench/projects/heroes-quest/viking_guard.py ../heroes-guard --engine .
 ```
 
+The [revised guard diagnostic](evidence/diagnostics/ice-kit-interruption-02.json) passed. [Five offline regressions](test_viking_guard.py) exercised missing and repeated interceptions, short waits, bad dispatches and premature rewards. [The replay test](test_ice_replays.py) keeps isolated diagnostics outside the regular ledger.
+
+[Four targeted coin cases](stage-reports/ice-kit.md#scoped-coin-replays) passed with fresh credit zero. The [replay checker](ice_replays.py) removed only the four matching IDs and seed pairs from the eleven pending on `ce4ecbe`. Seven still require regular checks. The normal Viking stall replay is among them. All 80 project tests passed with the new evidence present.
+
+The [audit item label report and proposed patch](https://github.com/notdiogenes/rs-sdk/issues/193#issuecomment-7651948105) cover backpack, bank, shop and equipment slots. The temporary SDK edit changed all 11 Heroes rows in the impact comparison. The shared SDK remains unchanged.
+
 ## Scoped validation
 
 [PA9](stage-reports/preflight--accept.md) used [P14](evidence/preflight-p14.json) and [A9](evidence/accept-a9.json) as qualified inputs on [c211d1f](https://github.com/notdiogenes/rs-sdk/commit/c211d1f0979ad9785db799b2525c1710f37c790e). All [13 accounts](evidence/preflight--accept-pa9.json) passed the transition from J0 through eligibility to J1 in one invocation. The paired result and its two parent checksums verified together. Seed `48894799489845` includes two deaths in one run, both gang paths and a full inventory.

@@ -1,5 +1,29 @@
 # Ice kit
 
+## Scoped coin replays
+
+[Coin fixtures](../test_ice_manifest.py) now carry the exact bronze pickaxe exclusions. [The controller and bench](https://github.com/notdiogenes/rs-sdk/commit/ce4ecbed53f3bfe8f2aa3555bbf69abb45b05045) ran on Bun 1.3.14 at 400 ms per tick. Each targeted account bought one bronze pickaxe from Bob for one coin. Each reloaded at (2837,3517) with pickaxe 1265, eight meals, J1 and 55 quest points. These replays earn zero fresh credit.
+
+| Route and receipt | Campaign and fixture seeds | Seconds | Observed funding | Pickaxe confirmed | Return toll and saved balance |
+| --- | --- | --- | --- | --- | --- |
+| [inventory](../evidence/ice-kit-purse4.json) | 151090084698025 · 226595249551973 | 70.53 | Started with 12 coins in the backpack. | Tick 22 | 11 to 1 at tick 85. Reloaded with 1. |
+| [bank](../evidence/ice-kit-bank4.json) | 151090084698025 · 212896606458741 | 230.84 | Withdrew 12 from bank slot 0. Balance 0 to 12 by tick 242. | Tick 421 | 11 to 1 at tick 483. Reloaded with 1. |
+| [citizens](../evidence/ice-kit-citizen4.json) | 151090084698025 · 256969555223934 | 105.03 | 4 confirmed gains totaling 12 coins by tick 82. | Tick 104 | 11 to 1 at tick 166. Reloaded with 1. |
+| [rogue](../evidence/ice-kit-rogue4.json) | 138362884145047 · 20453459376711 | 269.12 | 1 confirmed gain totaling 28 coins by tick 26. | Tick 527 | 27 to 17 at tick 578. Reloaded with 17. |
+
+The [SDK audit report](https://github.com/notdiogenes/rs-sdk/issues/193#issuecomment-7651948105) explains why slot-based actions can display the wrong backpack item. The receipts retain the original labels. [Verification](../meal_cases.py#L585-L620) uses the opening bank contents, dispatched slot and amount, shop stock, purchase, inventory changes and [return crossings](../coin_proof.py).
+
+## Interrupted stall diagnostic
+
+The [isolated case](../viking_guard.py) starts with seven meals in Rellekka. The [preload](../viking-guard.ts) introduces one guard at the first native check and fixes the reward rolls. Campaign 193, fixture 82430317724914. Both attempts are separate from regular replay and fresh credit.
+
+| Run | What the player did | What the verifier observed |
+| --- | --- | --- |
+| [First attempt](../evidence/diagnostics/ice-kit-interruption-01.json) | Retreated twice, made three attempts and obtained one lobster. | Failed before reload. The first probe allowed one retreat and stopped recording subsequent guard checks. |
+| [Revised probe](../evidence/diagnostics/ice-kit-interruption-02.json) on [ce4ecbe](https://github.com/notdiogenes/rs-sdk/commit/ce4ecbed53f3bfe8f2aa3555bbf69abb45b05045) | Retreated at client tick 18, waited from 30 through 40, returned by 53 and retried at 78. Gained one lobster by 82 and cooked it at 301. | The engine recorded guard 1317 at tick 26, a second attempt at 90 after the guard expired, and reward rolls at 91. The player reloaded at (2837,3517) with eight meals, pickaxe 1265, Prayer 43, Mining 50, J1 and 55 points. |
+
+[Regression tests](../test_viking_guard.py) also check multiple interruptions, missed dispatches, short waits, repeated injection, missing speech and premature rewards.
+
 ## Guarded Rellekka stall
 
 Campaign 281430916079261, fixture 151054111998579 starts with seven meals and an empty bank. [Isolate the Viking stall](../meal_cases.py) and require raw lobster 377, cooked lobster 379, the mountain handoff and a saved J1. The [earlier failure](../evidence/ice-kit-viking5.json) stopped on a guarded miss.

@@ -709,7 +709,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 | 7 | misc | Miscellania. Verify access, stock, 995 and price. | Disable through rellekka. | 377-misc | Pending |
 | 8 | etc | Etceteria. Verify access, stock, 995 and price. | Disable through misc. | 377-etc | Pending |
 | 9 | fish | Fishing 40, 301. Check actual catch. | Disable through etc. | 377-fish | [Probe pass · 190037195887224](evidence/ice-kit-ice-t13b/001.json) |
-| 10 | stall-viking | Fish stall, local access, Thieving 42, guard clear. Verify loot. | Disable through fish. | 377-stall-viking | Pending |
+| 10 | stall-viking | Fish stall, local access, Thieving 42, guard clear. Verify loot. | Disable through fish. | 377-stall-viking | [Earlier replay](evidence/ice-kit-viking7.json) · [Interrupted diagnostic](stage-reports/ice-kit.md#interrupted-stall-diagnostic) · Current regular replay pending |
 | 11 | stall-misc | Fish stall, local access, Thieving 42, guard clear. Verify loot. | Disable through stall-viking. | 377-stall-misc | Pending |
 | 12 | stall-etc | Fish stall, local access, Thieving 42, guard clear. Verify loot. | Disable through stall-misc. | 377-stall-etc | Pending |
 
@@ -1052,12 +1052,12 @@ Verify — Fund Bob reserve, verify the pick and approach.
 
 | Rank | Source | Requires | Force | I02 case | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | inventory | Exact balance before purchase | No banked reserve | i995-inventory | [Probe fail · 226595249551973](evidence/ice-kit-ice-t9a/001.json) · [Import failure](evidence/ice-kit-ice-t10a/001.json) · [Replay passed](evidence/ice-kit-ice-t11a/001.json) · [Replay pass · 226595249551973](evidence/ice-kit-ice-t21a/001.json) |
-| 2 | bank | Cash in bank | Empty pack | i995-bank | [Probe fail · 212896606458741](evidence/ice-kit-ice-t9b/001.json) · [Import failure](evidence/ice-kit-ice-t10b/001.json) · [Replay passed](evidence/ice-kit-ice-t11b/001.json) · [Replay pass · 212896606458741](evidence/ice-kit-ice-t21b/001.json) |
-| 3 | citizens | Thieving 1, safe HP, space | Earlier routes disabled, then release NPC | i995-citizens | [Probe fail · 256969555223934](evidence/ice-kit-ice-t9c/001.json) · [Import failure](evidence/ice-kit-ice-t10c/001.json) · [Replay passed](evidence/ice-kit-ice-t11c/001.json) · [Replay pass · 256969555223934](evidence/ice-kit-ice-t21c/001.json) |
+| 1 | inventory | Exact balance before purchase | No banked reserve | i995-inventory | [Probe fail · 226595249551973](evidence/ice-kit-ice-t9a/001.json) · [Import failure](evidence/ice-kit-ice-t10a/001.json) · [Replay passed](evidence/ice-kit-ice-t11a/001.json) · [Replay pass · 226595249551973](evidence/ice-kit-ice-t21a/001.json) · [Scoped pass](evidence/ice-kit-purse4.json) |
+| 2 | bank | Cash in bank | Empty pack | i995-bank | [Probe fail · 212896606458741](evidence/ice-kit-ice-t9b/001.json) · [Import failure](evidence/ice-kit-ice-t10b/001.json) · [Replay passed](evidence/ice-kit-ice-t11b/001.json) · [Replay pass · 212896606458741](evidence/ice-kit-ice-t21b/001.json) · [Scoped pass](evidence/ice-kit-bank4.json) |
+| 3 | citizens | Thieving 1, safe HP, space | Earlier routes disabled, then release NPC | i995-citizens | [Probe fail · 256969555223934](evidence/ice-kit-ice-t9c/001.json) · [Import failure](evidence/ice-kit-ice-t10c/001.json) · [Replay passed](evidence/ice-kit-ice-t11c/001.json) · [Replay pass · 256969555223934](evidence/ice-kit-ice-t21c/001.json) · [Scoped pass](evidence/ice-kit-citizen4.json) |
 | 4 | farmer | Thieving 10, safe HP, space | Earlier routes disabled, then release NPC | i995-farmer | Pending |
 | 5 | warrior | Thieving 25, safe HP, space | Earlier routes disabled, then release NPC | i995-warrior | Pending |
-| 6 | rogue | Thieving 32, safe HP, space, local only | Earlier routes disabled, then release NPC | i995-rogue | [Probe fail · 20453459376711](evidence/ice-kit-ice-t18b/001.json) |
+| 6 | rogue | Thieving 32, safe HP, space, local only | Earlier routes disabled, then release NPC | i995-rogue | [Probe fail · 20453459376711](evidence/ice-kit-ice-t18b/001.json) · [Scoped pass](evidence/ice-kit-rogue4.json) |
 | 7 | guard | Thieving 40, safe HP, space | Earlier routes disabled, then release NPC | i995-guard | Pending |
 | 8 | fremennik | Thieving 45, safe HP, space, Fremennik Trials | Earlier routes disabled, then release NPC | i995-fremennik | Pending |
 | 9 | knight | Thieving 55, safe HP, space | Earlier routes disabled, then release NPC | i995-knight | Pending |
@@ -1070,6 +1070,8 @@ Verify — Fund Bob reserve, verify the pick and approach.
 | 16 | ground-varrock-east | Varrock 3232,3500 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-east | Pending |
 
 ## ice-gloves 1580
+
+[Clean replay](stage-reports/ice-gloves.md) confirmed one credited drop and the west return. Both contested and replacement fixtures below remain pending.
 
 **Ice gloves × 1** · Retain through pickup.
 

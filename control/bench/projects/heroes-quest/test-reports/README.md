@@ -1,5 +1,17 @@
 # Heroes’ Quest test results
 
+## [Four coin replays](../stage-reports/ice-kit.md#scoped-coin-replays)
+
+[Inventory, bank, citizens and Rogue](I02.md#scoped-coin-replays) · [NPC timing](T01.md#scoped-coin-replays). All four earlier cases passed on their original seeds. [The audit label defect](https://github.com/notdiogenes/rs-sdk/issues/193#issuecomment-7651948105) affects the item name attached to a slot. The bank contents, purchase, travel cost and saved balances reconcile.
+
+## [Ice gloves · clean replay](../stage-reports/ice-gloves.md)
+
+[Clean case](clean.md#ice-gloves) · [Receipt](../evidence/ice-gloves-glove02.json). One credited pickup, five return landings and a west-side reload with one pair of gloves and zero Prayer. The clean case started at 99 Prayer. Full qualification remains pending.
+
+## [Interrupted stall diagnostic](../stage-reports/ice-kit.md#interrupted-stall-diagnostic)
+
+[I02](I02.md#interrupted-stall-diagnostic) · [Initial verifier failure](../evidence/diagnostics/ice-kit-interruption-01.json) · [Revised probe passed](../evidence/diagnostics/ice-kit-interruption-02.json). One guard interrupted the first attempt. After the retreat and wait, the player obtained and cooked one lobster. All eight meals survived reload. Zero fresh credit.
+
 ## [Preflight through acceptance · PA9](../stage-reports/preflight--accept.md)
 
 [13 fresh passes](../evidence/preflight--accept-pa9.json) on `c211d1f`. Each account passed preflight and applied in one invocation, then reloaded at J1 with 55 points. [Repeated death](C01.md) · [Stale choice](D01.md) · [Full pack](I01.md).

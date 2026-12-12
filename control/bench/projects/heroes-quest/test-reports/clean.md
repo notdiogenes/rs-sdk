@@ -523,3 +523,17 @@ Candidate `ab810da0651df0a19acaf48ab7371a5893822bcc` · [Run evidence and SHA-25
 | clean | 60564234692684 | phoenix | 2904, 3510, 0 | 15.14 | eligible at 8 | Verified · reset | not-started (0) / 55 / 0 |
 | clean | 237529004309600 | black-arm | 2904, 3510, 0 | 14.83 | eligible at 9 | Verified · reset | not-started (0) / 55 / 0 |
 <!-- end preflight-p7 -->
+
+## Ice gloves
+
+**Diagnostic replay passed.** [glove02](../evidence/ice-gloves-glove02.json) · [ce4ecbe](https://github.com/notdiogenes/rs-sdk/commit/ce4ecbed53f3bfe8f2aa3555bbf69abb45b05045) · `clean` seed `146472704908631` · campaign `193` · 253.295 seconds · Bun 1.3.14 · 400 ms ticks · [Stage report](../stage-reports/ice-gloves.md#clean-encounter)
+
+The [clean Phoenix fixture](../ice_gloves_cases.py) starts in the cavern with no injected fault. Verify personal kill credit, exact-tile pickup and retention through the west return. [Checks](../ice_gloves.py)
+
+On life 1, the player reached the cavern checkpoint with Protect from Melee active and 99 Prayer. The controller recorded attacks on Ice Queen 795, index 4123, at client ticks 18 and 367. Defeat followed at 387. The pickup at (2865, 9955, 0) was dispatched at 388. Item 1580 rose from zero to one at 392. [glove02](../evidence/ice-gloves-glove02.json)
+
+The five return landings were observed at client ticks 421, 426, 545, 552, 584. The player mined the rockslide at 590, reached the west side at 598 and handed off to `entrana` at 602. [glove02](../evidence/ice-gloves-glove02.json)
+
+After [reload](../ice_gloves.py#L345-L354) at (2837, 3518, 0), the player held one pair of gloves, pickaxe 1265 and 8 meals, with 55/70 HP, 0 Prayer, J1, 55 quest points and no feather. [glove02](../evidence/ice-gloves-glove02.json)
+
+Fresh gate credit remains zero. [The 43 Prayer case](../ice_gloves_cases.py#L41) still needs its own run.
