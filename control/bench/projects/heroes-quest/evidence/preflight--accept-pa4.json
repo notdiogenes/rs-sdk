@@ -108,12 +108,12 @@
     "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
     "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
   },
-  "verified": 8,
+  "verified": 12,
   "expectedBlocks": 0,
   "failures": 0,
   "gate": "running",
   "freshGatePasses": 0,
-  "incomplete": 5,
+  "incomplete": 1,
   "planSha256": "e65b3fbd4941cfe1ba3b52738fd8bc75ec7d2088944b521ca7778c2873229cc4",
   "fixtures": [
     {
@@ -3674,6 +3674,1976 @@
           "kind": "milestone",
           "name": "script-finish",
           "tick": 40,
+          "outcome": "complete"
+        }
+      ]
+    },
+    {
+      "startedAt": "2026-12-12T02:52:32.885405+00:00",
+      "finishedAt": "2026-12-12T02:53:00.664473+00:00",
+      "outcome": "pass",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "92f72eb22f41be8e2fedde4b17926d4d299eff96344776132853918b84315823",
+      "checkpointSaveSha256": "bd0ba53b77893df4a81290531493512a37913557553c386f38f0ba349e9c2131",
+      "case": {
+        "id": "approach",
+        "outcome": "pass",
+        "fixture": {
+          "slots": 0,
+          "fault": "movement",
+          "start": [
+            2904,
+            3500,
+            0
+          ],
+          "deaths": 0,
+          "injected": [
+            "N01",
+            "N02"
+          ]
+        },
+        "scenarios": [
+          "N01",
+          "N02"
+        ],
+        "checks": [
+          "acceptance"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "dimensions": {
+          "gang": [
+            "phoenix"
+          ]
+        },
+        "values": {
+          "gang": "phoenix"
+        },
+        "seed": 159260221415152,
+        "steps": [
+          "preflight",
+          "accept"
+        ]
+      },
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "acceptance": {
+            "questPoints": 55,
+            "journal": "in-progress",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2903,
+              3511,
+              0
+            ],
+            "objectives": "Achietties will let me into the Heroes' Guild if I can get: 1) An Entranan firebird feather. I should check if anyone important on Entrana knows where I can find an Entrana firebird. 2) A cooked lava eel. I should speak to a fishing expert. 3) A master thief's armband. I worked with the Phoenix Gang when I was searching for the Shield of Arrav. I should visit their hideout, maybe they can help me.",
+            "choices": [
+              "I'm a hero, may I apply to join?",
+              "I'll start looking for all those things then."
+            ],
+            "lifeId": 1
+          }
+        },
+        "handoffs": [
+          {
+            "step": "preflight",
+            "tick": 8,
+            "evidence": {
+              "questPoints": 55,
+              "journal": "not-started",
+              "slots": 0,
+              "prerequisites": {
+                "7345": "complete",
+                "7367": "complete",
+                "7368": "complete",
+                "7383": "complete"
+              },
+              "tile": [
+                2904,
+                3500,
+                0
+              ],
+              "decision": "eligible"
+            }
+          },
+          {
+            "step": "accept",
+            "tick": 40,
+            "evidence": {
+              "questPoints": 55,
+              "journal": "in-progress",
+              "slots": 0,
+              "prerequisites": {
+                "7345": "complete",
+                "7367": "complete",
+                "7368": "complete",
+                "7383": "complete"
+              },
+              "tile": [
+                2903,
+                3511,
+                0
+              ],
+              "objectives": "Achietties will let me into the Heroes' Guild if I can get: 1) An Entranan firebird feather. I should check if anyone important on Entrana knows where I can find an Entrana firebird. 2) A cooked lava eel. I should speak to a fishing expert. 3) A master thief's armband. I worked with the Phoenix Gang when I was searching for the Shield of Arrav. I should visit their hideout, maybe they can help me.",
+              "choices": [
+                "I'm a hero, may I apply to join?",
+                "I'll start looking for all those things then."
+              ],
+              "lifeId": 1
+            }
+          }
+        ],
+        "faults": {
+          "N01": {
+            "kind": "setback",
+            "name": "heroes-fault",
+            "fault": "movement",
+            "tick": 8,
+            "before": {
+              "tick": 8,
+              "revision": 8,
+              "player": {
+                "x": 2904,
+                "z": 3500,
+                "plane": 0,
+                "hp": 70,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 0,
+              "questPoints": 55,
+              "waiting": false,
+              "application": false,
+              "journal": "not-started"
+            },
+            "after": {
+              "tick": 8,
+              "revision": 8,
+              "player": {
+                "x": 2904,
+                "z": 3500,
+                "plane": 0,
+                "hp": 70,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 0,
+              "questPoints": 55,
+              "waiting": false,
+              "application": false,
+              "journal": "not-started"
+            },
+            "destination": {
+              "x": 2904,
+              "z": 3510,
+              "level": 0
+            },
+            "success": true,
+            "dispatched": false
+          },
+          "N02": {
+            "kind": "setback",
+            "name": "heroes-fault",
+            "fault": "movement",
+            "tick": 8,
+            "before": {
+              "tick": 8,
+              "revision": 8,
+              "player": {
+                "x": 2904,
+                "z": 3500,
+                "plane": 0,
+                "hp": 70,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 0,
+              "questPoints": 55,
+              "waiting": false,
+              "application": false,
+              "journal": "not-started"
+            },
+            "after": {
+              "tick": 8,
+              "revision": 8,
+              "player": {
+                "x": 2904,
+                "z": 3500,
+                "plane": 0,
+                "hp": 70,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 0,
+              "questPoints": 55,
+              "waiting": false,
+              "application": false,
+              "journal": "not-started"
+            },
+            "destination": {
+              "x": 2904,
+              "z": 3510,
+              "level": 0
+            },
+            "success": true,
+            "dispatched": false
+          }
+        },
+        "plannedStops": {}
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 55,
+          "journal": "in-progress",
+          "slots": 0,
+          "prerequisites": {
+            "7345": "complete",
+            "7367": "complete",
+            "7368": "complete",
+            "7383": "complete"
+          },
+          "tile": [
+            2903,
+            3511,
+            0
+          ],
+          "stage": 1
+        }
+      },
+      "elapsedSeconds": 27.78,
+      "scriptExits": [
+        {
+          "script": "control/tasks/quests/heroes-quest.ts",
+          "log": "task.log",
+          "exit": 0
+        },
+        {
+          "script": "control/bench/script-project/logout.ts",
+          "log": "logout.log",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2904,
+            3500,
+            0
+          ],
+          "journal": "not-started",
+          "points": 55,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        },
+        "final": {
+          "tick": 40,
+          "tile": [
+            2903,
+            3511,
+            0
+          ],
+          "journal": "in-progress",
+          "points": 55,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        },
+        "reloaded": {
+          "tick": 3,
+          "tile": [
+            2903,
+            3511,
+            0
+          ],
+          "journal": "in-progress",
+          "points": 55,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        }
+      },
+      "audit": [
+        {
+          "kind": "phase",
+          "name": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "kind": "task-event",
+          "name": "fleet-activity",
+          "tick": null
+        },
+        {
+          "kind": "check",
+          "name": "heroes-entry",
+          "tick": 7
+        },
+        {
+          "kind": "milestone",
+          "name": "heroes-preflight-result",
+          "tick": 8,
+          "step": "eligible",
+          "questPoints": 55,
+          "journal": "not-started"
+        },
+        {
+          "kind": "phase",
+          "name": "heroes-accept",
+          "tick": 8
+        },
+        {
+          "kind": "task-event",
+          "name": "fleet-activity",
+          "tick": null
+        },
+        {
+          "kind": "setback",
+          "name": "heroes-fault",
+          "tick": 8,
+          "success": true,
+          "fault": "movement"
+        },
+        {
+          "kind": "check",
+          "name": "quest-travel",
+          "tick": 8,
+          "outcome": "complete"
+        },
+        {
+          "kind": "setback",
+          "name": "heroes-approach-missing",
+          "tick": 8
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 9,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "check",
+          "name": "travel-route-outcome",
+          "tick": 14,
+          "outcome": "complete"
+        },
+        {
+          "kind": "check",
+          "name": "quest-travel",
+          "tick": 9,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 14,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "talkToNpc",
+          "tick": 14,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "check",
+          "name": "heroes-apply-talk",
+          "tick": 16,
+          "success": true,
+          "opened": true
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 16,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 18,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 20,
+          "outcome": "dispatched",
+          "option": "I'm a hero, may I apply to join?"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 22,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 24,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 26,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 28,
+          "outcome": "dispatched",
+          "option": "I'll start looking for all those things then."
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 30,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 32,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "action",
+          "name": "clickComponent",
+          "tick": 36,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "check",
+          "name": "quest-journal-read",
+          "tick": null,
+          "outcome": "complete",
+          "component": 7363
+        },
+        {
+          "kind": "action",
+          "name": "closeModal",
+          "tick": 38,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "milestone",
+          "name": "heroes-accepted",
+          "tick": 40,
+          "journal": "in-progress"
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "tick": 40,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickComponent",
+          "tick": 44,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "tick": 44,
+          "outcome": "complete"
+        }
+      ]
+    },
+    {
+      "startedAt": "2026-12-12T02:52:34.454659+00:00",
+      "finishedAt": "2026-12-12T02:53:01.017734+00:00",
+      "outcome": "pass",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "e177760169328eaea679fc76d1e0885a8ea4312f68e1f00ebbb8274f6fa659a4",
+      "checkpointSaveSha256": "109bf85038c3a69c1c72788a9ea6bdbe20f7f10f2b065d66a2a4af4e4a5f797e",
+      "case": {
+        "id": "gap-closed",
+        "outcome": "pass",
+        "dimensions": {
+          "gang": [
+            "black-arm"
+          ]
+        },
+        "scenarios": [
+          "D01"
+        ],
+        "fixture": {
+          "slots": 0,
+          "fault": "gap-closed",
+          "start": null,
+          "deaths": 0,
+          "injected": [
+            "D01"
+          ]
+        },
+        "checks": [
+          "acceptance"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "values": {
+          "gang": "black-arm"
+        },
+        "seed": 83452414800980,
+        "steps": [
+          "preflight",
+          "accept"
+        ]
+      },
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "acceptance": {
+            "questPoints": 55,
+            "journal": "in-progress",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2903,
+              3510,
+              0
+            ],
+            "objectives": "Achietties will let me into the Heroes' Guild if I can get: 1) An Entranan firebird feather. I should check if anyone important on Entrana knows where I can find an Entrana firebird. 2) A cooked lava eel. I should speak to a fishing expert. 3) A master thief's armband. Katrine (the leader of the Black Arm Gang in south-west Varrock) can help me.",
+            "choices": [
+              "I'm a hero, may I apply to join?",
+              "I'll start looking for all those things then."
+            ],
+            "lifeId": 1
+          }
+        },
+        "handoffs": [
+          {
+            "step": "preflight",
+            "tick": 10,
+            "evidence": {
+              "questPoints": 55,
+              "journal": "not-started",
+              "slots": 0,
+              "prerequisites": {
+                "7345": "complete",
+                "7367": "complete",
+                "7368": "complete",
+                "7383": "complete"
+              },
+              "tile": [
+                2904,
+                3510,
+                0
+              ],
+              "decision": "eligible"
+            }
+          },
+          {
+            "step": "accept",
+            "tick": 36,
+            "evidence": {
+              "questPoints": 55,
+              "journal": "in-progress",
+              "slots": 0,
+              "prerequisites": {
+                "7345": "complete",
+                "7367": "complete",
+                "7368": "complete",
+                "7383": "complete"
+              },
+              "tile": [
+                2903,
+                3510,
+                0
+              ],
+              "objectives": "Achietties will let me into the Heroes' Guild if I can get: 1) An Entranan firebird feather. I should check if anyone important on Entrana knows where I can find an Entrana firebird. 2) A cooked lava eel. I should speak to a fishing expert. 3) A master thief's armband. Katrine (the leader of the Black Arm Gang in south-west Varrock) can help me.",
+              "choices": [
+                "I'm a hero, may I apply to join?",
+                "I'll start looking for all those things then."
+              ],
+              "lifeId": 1
+            }
+          }
+        ],
+        "faults": {
+          "D01": {
+            "kind": "setback",
+            "name": "heroes-fault",
+            "fault": "gap-closed",
+            "tick": 30,
+            "before": {
+              "tick": 30,
+              "revision": 40,
+              "player": {
+                "x": 2903,
+                "z": 3510,
+                "plane": 0,
+                "hp": 70,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 1,
+              "questPoints": 55,
+              "waiting": false,
+              "application": false,
+              "journal": "in-progress"
+            },
+            "after": {
+              "tick": 30,
+              "revision": 40,
+              "player": {
+                "x": 2903,
+                "z": 3510,
+                "plane": 0,
+                "hp": 70,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 1,
+              "questPoints": 55,
+              "waiting": false,
+              "application": false,
+              "journal": "in-progress"
+            },
+            "signal": "waitForTicks(2) safety timeout - no state updates received",
+            "page": 8,
+            "dispatched": false,
+            "lifeId": 1,
+            "observed": {
+              "kind": "check",
+              "name": "heroes-gap-frame",
+              "tick": 31,
+              "lifeId": 1,
+              "hp": 70,
+              "journal": "in-progress",
+              "inGame": true
+            },
+            "resumed": {
+              "kind": "check",
+              "name": "quest-dialogue-observation-resumed",
+              "fromTick": 30,
+              "lifeId": 1,
+              "tick": 32
+            },
+            "clicks": 9,
+            "journalButtonTick": 32
+          }
+        },
+        "plannedStops": {}
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 55,
+          "journal": "in-progress",
+          "slots": 0,
+          "prerequisites": {
+            "7345": "complete",
+            "7367": "complete",
+            "7368": "complete",
+            "7383": "complete"
+          },
+          "tile": [
+            2903,
+            3510,
+            0
+          ],
+          "stage": 1
+        }
+      },
+      "elapsedSeconds": 26.56,
+      "scriptExits": [
+        {
+          "script": "control/tasks/quests/heroes-quest.ts",
+          "log": "task.log",
+          "exit": 0
+        },
+        {
+          "script": "control/bench/script-project/logout.ts",
+          "log": "logout.log",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "journal": "not-started",
+          "points": 55,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        },
+        "final": {
+          "tick": 36,
+          "tile": [
+            2903,
+            3510,
+            0
+          ],
+          "journal": "in-progress",
+          "points": 55,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        },
+        "reloaded": {
+          "tick": 3,
+          "tile": [
+            2903,
+            3510,
+            0
+          ],
+          "journal": "in-progress",
+          "points": 55,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        }
+      },
+      "audit": [
+        {
+          "kind": "phase",
+          "name": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "kind": "task-event",
+          "name": "fleet-activity",
+          "tick": null
+        },
+        {
+          "kind": "check",
+          "name": "heroes-entry",
+          "tick": 9
+        },
+        {
+          "kind": "milestone",
+          "name": "heroes-preflight-result",
+          "tick": 10,
+          "step": "eligible",
+          "questPoints": 55,
+          "journal": "not-started"
+        },
+        {
+          "kind": "phase",
+          "name": "heroes-accept",
+          "tick": 10
+        },
+        {
+          "kind": "task-event",
+          "name": "fleet-activity",
+          "tick": null
+        },
+        {
+          "kind": "action",
+          "name": "talkToNpc",
+          "tick": 10,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "check",
+          "name": "heroes-apply-talk",
+          "tick": 12,
+          "success": true,
+          "opened": true
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 12,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 14,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 16,
+          "outcome": "dispatched",
+          "option": "I'm a hero, may I apply to join?"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 18,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 20,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 22,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 24,
+          "outcome": "dispatched",
+          "option": "I'll start looking for all those things then."
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 26,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 28,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "setback",
+          "name": "heroes-fault",
+          "tick": 30,
+          "fault": "gap-closed"
+        },
+        {
+          "kind": "setback",
+          "name": "quest-dialogue-observation-gap",
+          "tick": null
+        },
+        {
+          "kind": "check",
+          "name": "heroes-gap-frame",
+          "tick": 31,
+          "journal": "in-progress"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-observation-resumed",
+          "tick": 32
+        },
+        {
+          "kind": "action",
+          "name": "clickComponent",
+          "tick": 32,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "check",
+          "name": "quest-journal-read",
+          "tick": null,
+          "outcome": "complete",
+          "component": 7363
+        },
+        {
+          "kind": "action",
+          "name": "closeModal",
+          "tick": 34,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "milestone",
+          "name": "heroes-accepted",
+          "tick": 36,
+          "journal": "in-progress"
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "tick": 36,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickComponent",
+          "tick": 41,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "tick": 41,
+          "outcome": "complete"
+        }
+      ]
+    },
+    {
+      "startedAt": "2026-12-12T02:53:00.670680+00:00",
+      "finishedAt": "2026-12-12T02:53:31.909219+00:00",
+      "outcome": "pass",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "c5f7c9cd5fa50440bc9b0a89ec6796bcbd926cf7e70db31a2751109df8019fd1",
+      "checkpointSaveSha256": "76a5de964ca2ff693b8346fe8ba96c8ac7bef033c6cdb4316b01d15fd8dcb040",
+      "case": {
+        "id": "late-choice",
+        "outcome": "pass",
+        "fixture": {
+          "slots": 0,
+          "fault": "late",
+          "start": null,
+          "deaths": 0,
+          "injected": [
+            "D01"
+          ]
+        },
+        "scenarios": [
+          "D01"
+        ],
+        "checks": [
+          "acceptance"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "dimensions": {
+          "gang": [
+            "phoenix"
+          ]
+        },
+        "values": {
+          "gang": "phoenix"
+        },
+        "seed": 87642749836691,
+        "steps": [
+          "preflight",
+          "accept"
+        ]
+      },
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "acceptance": {
+            "questPoints": 55,
+            "journal": "in-progress",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3510,
+              0
+            ],
+            "objectives": "Achietties will let me into the Heroes' Guild if I can get: 1) An Entranan firebird feather. I should check if anyone important on Entrana knows where I can find an Entrana firebird. 2) A cooked lava eel. I should speak to a fishing expert. 3) A master thief's armband. I worked with the Phoenix Gang when I was searching for the Shield of Arrav. I should visit their hideout, maybe they can help me.",
+            "choices": [
+              "I'm a hero, may I apply to join?",
+              "I'll start looking for all those things then."
+            ],
+            "lifeId": 1
+          }
+        },
+        "handoffs": [
+          {
+            "step": "preflight",
+            "tick": 16,
+            "evidence": {
+              "questPoints": 55,
+              "journal": "not-started",
+              "slots": 0,
+              "prerequisites": {
+                "7345": "complete",
+                "7367": "complete",
+                "7368": "complete",
+                "7383": "complete"
+              },
+              "tile": [
+                2904,
+                3510,
+                0
+              ],
+              "decision": "eligible"
+            }
+          },
+          {
+            "step": "accept",
+            "tick": 44,
+            "evidence": {
+              "questPoints": 55,
+              "journal": "in-progress",
+              "slots": 0,
+              "prerequisites": {
+                "7345": "complete",
+                "7367": "complete",
+                "7368": "complete",
+                "7383": "complete"
+              },
+              "tile": [
+                2904,
+                3510,
+                0
+              ],
+              "objectives": "Achietties will let me into the Heroes' Guild if I can get: 1) An Entranan firebird feather. I should check if anyone important on Entrana knows where I can find an Entrana firebird. 2) A cooked lava eel. I should speak to a fishing expert. 3) A master thief's armband. I worked with the Phoenix Gang when I was searching for the Shield of Arrav. I should visit their hideout, maybe they can help me.",
+              "choices": [
+                "I'm a hero, may I apply to join?",
+                "I'll start looking for all those things then."
+              ],
+              "lifeId": 1
+            }
+          }
+        ],
+        "faults": {
+          "D01": {
+            "kind": "setback",
+            "name": "heroes-fault",
+            "fault": "late",
+            "tick": 22,
+            "before": {
+              "tick": 22,
+              "revision": 25,
+              "player": {
+                "x": 2904,
+                "z": 3510,
+                "plane": 0,
+                "hp": 70,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": true,
+              "rejected": 0,
+              "questPoints": 55,
+              "pageId": "mxjtl7ng-9o9s49qihxu:5",
+              "waiting": false,
+              "application": true,
+              "journal": "not-started"
+            },
+            "after": {
+              "tick": 24,
+              "revision": 28,
+              "player": {
+                "x": 2904,
+                "z": 3510,
+                "plane": 0,
+                "hp": 70,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": true,
+              "rejected": 0,
+              "questPoints": 55,
+              "pageId": "mxjtl7ng-9o9s49qihxu:6",
+              "waiting": false,
+              "application": false,
+              "journal": "not-started"
+            },
+            "option": 1,
+            "dispatched": true
+          }
+        },
+        "plannedStops": {}
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 55,
+          "journal": "in-progress",
+          "slots": 0,
+          "prerequisites": {
+            "7345": "complete",
+            "7367": "complete",
+            "7368": "complete",
+            "7383": "complete"
+          },
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "stage": 1
+        }
+      },
+      "elapsedSeconds": 31.24,
+      "scriptExits": [
+        {
+          "script": "control/tasks/quests/heroes-quest.ts",
+          "log": "task.log",
+          "exit": 0
+        },
+        {
+          "script": "control/bench/script-project/logout.ts",
+          "log": "logout.log",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "journal": "not-started",
+          "points": 55,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        },
+        "final": {
+          "tick": 44,
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "journal": "in-progress",
+          "points": 55,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        },
+        "reloaded": {
+          "tick": 3,
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "journal": "in-progress",
+          "points": 55,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        }
+      },
+      "audit": [
+        {
+          "kind": "phase",
+          "name": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "kind": "task-event",
+          "name": "fleet-activity",
+          "tick": null
+        },
+        {
+          "kind": "check",
+          "name": "heroes-entry",
+          "tick": 15
+        },
+        {
+          "kind": "milestone",
+          "name": "heroes-preflight-result",
+          "tick": 16,
+          "step": "eligible",
+          "questPoints": 55,
+          "journal": "not-started"
+        },
+        {
+          "kind": "phase",
+          "name": "heroes-accept",
+          "tick": 16
+        },
+        {
+          "kind": "task-event",
+          "name": "fleet-activity",
+          "tick": null
+        },
+        {
+          "kind": "action",
+          "name": "talkToNpc",
+          "tick": 16,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "check",
+          "name": "heroes-apply-talk",
+          "tick": 18,
+          "success": true,
+          "opened": true
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 18,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 20,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 22,
+          "outcome": "dispatched",
+          "option": "I'm a hero, may I apply to join?"
+        },
+        {
+          "kind": "setback",
+          "name": "heroes-fault",
+          "tick": 22,
+          "fault": "late",
+          "option": 1
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 26,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 28,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 30,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 32,
+          "outcome": "dispatched",
+          "option": "I'll start looking for all those things then."
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 34,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 36,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "action",
+          "name": "clickComponent",
+          "tick": 40,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "check",
+          "name": "quest-journal-read",
+          "tick": null,
+          "outcome": "complete",
+          "component": 7363
+        },
+        {
+          "kind": "action",
+          "name": "closeModal",
+          "tick": 42,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "milestone",
+          "name": "heroes-accepted",
+          "tick": 44,
+          "journal": "in-progress"
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "tick": 44,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickComponent",
+          "tick": 48,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "tick": 48,
+          "outcome": "complete"
+        }
+      ]
+    },
+    {
+      "startedAt": "2026-12-12T02:53:01.023480+00:00",
+      "finishedAt": "2026-12-12T02:53:32.862750+00:00",
+      "outcome": "pass",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "208dbb714c2451e3b5d7d9e3482fe05265385827a732f4055d37640b13776ba5",
+      "checkpointSaveSha256": "91d8b58f26ea1b7eb2d2d75ccabea3e8e6811ed12a04f834c0b16dc3c5c52c67",
+      "case": {
+        "id": "talk-rejection",
+        "outcome": "pass",
+        "fixture": {
+          "slots": 0,
+          "fault": "rejected",
+          "start": null,
+          "deaths": 0,
+          "injected": [
+            "A01"
+          ]
+        },
+        "scenarios": [
+          "A01"
+        ],
+        "checks": [
+          "acceptance"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "dimensions": {
+          "gang": [
+            "phoenix"
+          ]
+        },
+        "values": {
+          "gang": "phoenix"
+        },
+        "seed": 157626710980354,
+        "steps": [
+          "preflight",
+          "accept"
+        ]
+      },
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "acceptance": {
+            "questPoints": 55,
+            "journal": "in-progress",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2902,
+              3510,
+              0
+            ],
+            "objectives": "Achietties will let me into the Heroes' Guild if I can get: 1) An Entranan firebird feather. I should check if anyone important on Entrana knows where I can find an Entrana firebird. 2) A cooked lava eel. I should speak to a fishing expert. 3) A master thief's armband. I worked with the Phoenix Gang when I was searching for the Shield of Arrav. I should visit their hideout, maybe they can help me.",
+            "choices": [
+              "I'm a hero, may I apply to join?",
+              "I'll start looking for all those things then."
+            ],
+            "lifeId": 1
+          }
+        },
+        "handoffs": [
+          {
+            "step": "preflight",
+            "tick": 13,
+            "evidence": {
+              "questPoints": 55,
+              "journal": "not-started",
+              "slots": 0,
+              "prerequisites": {
+                "7345": "complete",
+                "7367": "complete",
+                "7368": "complete",
+                "7383": "complete"
+              },
+              "tile": [
+                2904,
+                3510,
+                0
+              ],
+              "decision": "eligible"
+            }
+          },
+          {
+            "step": "accept",
+            "tick": 44,
+            "evidence": {
+              "questPoints": 55,
+              "journal": "in-progress",
+              "slots": 0,
+              "prerequisites": {
+                "7345": "complete",
+                "7367": "complete",
+                "7368": "complete",
+                "7383": "complete"
+              },
+              "tile": [
+                2902,
+                3510,
+                0
+              ],
+              "objectives": "Achietties will let me into the Heroes' Guild if I can get: 1) An Entranan firebird feather. I should check if anyone important on Entrana knows where I can find an Entrana firebird. 2) A cooked lava eel. I should speak to a fishing expert. 3) A master thief's armband. I worked with the Phoenix Gang when I was searching for the Shield of Arrav. I should visit their hideout, maybe they can help me.",
+              "choices": [
+                "I'm a hero, may I apply to join?",
+                "I'll start looking for all those things then."
+              ],
+              "lifeId": 1
+            }
+          }
+        ],
+        "faults": {
+          "A01": {
+            "kind": "setback",
+            "name": "heroes-fault",
+            "fault": "rejected",
+            "tick": 13,
+            "before": {
+              "tick": 13,
+              "revision": 13,
+              "player": {
+                "x": 2904,
+                "z": 3510,
+                "plane": 0,
+                "hp": 70,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 0,
+              "questPoints": 55,
+              "waiting": false,
+              "application": false,
+              "journal": "not-started"
+            },
+            "after": {
+              "tick": 13,
+              "revision": 13,
+              "player": {
+                "x": 2904,
+                "z": 3510,
+                "plane": 0,
+                "hp": 70,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 0,
+              "questPoints": 55,
+              "waiting": false,
+              "application": false,
+              "journal": "not-started"
+            },
+            "npcId": 796,
+            "index": 5679,
+            "success": false,
+            "dispatched": false
+          }
+        },
+        "plannedStops": {}
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 55,
+          "journal": "in-progress",
+          "slots": 0,
+          "prerequisites": {
+            "7345": "complete",
+            "7367": "complete",
+            "7368": "complete",
+            "7383": "complete"
+          },
+          "tile": [
+            2902,
+            3510,
+            0
+          ],
+          "stage": 1
+        }
+      },
+      "elapsedSeconds": 31.84,
+      "scriptExits": [
+        {
+          "script": "control/tasks/quests/heroes-quest.ts",
+          "log": "task.log",
+          "exit": 0
+        },
+        {
+          "script": "control/bench/script-project/logout.ts",
+          "log": "logout.log",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2904,
+            3510,
+            0
+          ],
+          "journal": "not-started",
+          "points": 55,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        },
+        "final": {
+          "tick": 44,
+          "tile": [
+            2902,
+            3510,
+            0
+          ],
+          "journal": "in-progress",
+          "points": 55,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        },
+        "reloaded": {
+          "tick": 3,
+          "tile": [
+            2902,
+            3510,
+            0
+          ],
+          "journal": "in-progress",
+          "points": 55,
+          "slots": 0,
+          "dialog": false,
+          "modal": -1
+        }
+      },
+      "audit": [
+        {
+          "kind": "phase",
+          "name": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "kind": "task-event",
+          "name": "fleet-activity",
+          "tick": null
+        },
+        {
+          "kind": "check",
+          "name": "heroes-entry",
+          "tick": 12
+        },
+        {
+          "kind": "milestone",
+          "name": "heroes-preflight-result",
+          "tick": 13,
+          "step": "eligible",
+          "questPoints": 55,
+          "journal": "not-started"
+        },
+        {
+          "kind": "phase",
+          "name": "heroes-accept",
+          "tick": 13
+        },
+        {
+          "kind": "task-event",
+          "name": "fleet-activity",
+          "tick": null
+        },
+        {
+          "kind": "setback",
+          "name": "heroes-fault",
+          "tick": 13,
+          "success": false,
+          "fault": "rejected"
+        },
+        {
+          "kind": "check",
+          "name": "heroes-apply-talk",
+          "tick": 13,
+          "success": false,
+          "opened": false
+        },
+        {
+          "kind": "setback",
+          "name": "heroes-application-unconfirmed",
+          "tick": 15
+        },
+        {
+          "kind": "action",
+          "name": "talkToNpc",
+          "tick": 17,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "check",
+          "name": "heroes-apply-talk",
+          "tick": 20,
+          "success": true,
+          "opened": true
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 20,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 22,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 24,
+          "outcome": "dispatched",
+          "option": "I'm a hero, may I apply to join?"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 26,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 28,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 30,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 32,
+          "outcome": "dispatched",
+          "option": "I'll start looking for all those things then."
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 34,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "check",
+          "name": "quest-dialogue-choice",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 36,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "action",
+          "name": "clickComponent",
+          "tick": 40,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "check",
+          "name": "quest-journal-read",
+          "tick": null,
+          "outcome": "complete",
+          "component": 7363
+        },
+        {
+          "kind": "action",
+          "name": "closeModal",
+          "tick": 42,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "milestone",
+          "name": "heroes-accepted",
+          "tick": 44,
+          "journal": "in-progress"
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "tick": 44,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickComponent",
+          "tick": 48,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "tick": 48,
           "outcome": "complete"
         }
       ]
