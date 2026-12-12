@@ -1,5 +1,29 @@
 # Ice kit
 
+<!-- campaign ice-kit-ice-t11c -->
+## Ice kit · ice-t11c
+
+**Diagnostic replay, no fresh credit.** 1 verified, 0 expected blocks, 0 failures, 0 missing receipts.
+
+Candidate `350d50bdb2eab4de879e2affacd43ace3449f693` · campaign seed `151090084698025` · [Evidence index and SHA-256 checksums](../evidence/ice-kit-ice-t11c.json)
+
+The [controller](../../../../tasks/quests/heroes-quest.ts) must preserve the active journal and points. Confirm the fire feather for eel preparation or ice gloves for Entrana. Without either, verify the pickaxe, food, health, Prayer and space at (2837, 3517) on plane 0. See the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2), [supply cases](../item-fallbacks.md) and [adapter](../adapter.py).
+
+### [I02 · Supply fallback](../test-reports/I02.md)
+
+Isolate the declared source with earlier alternatives unavailable. Verify the exact item count, source tick and next handoff in one invocation.
+
+1 reached the western rockslide tile with a usable pickaxe and at least eight meals. 1 source receipts include a source tick, an item count and a subsequent handoff.
+
+### [T01 · Missing target](../test-reports/T01.md)
+
+Reacquire a missing target or use a verified alternative before the handoff.
+
+1 reached the western rockslide tile with a usable pickaxe and at least eight meals. 1 source receipts include a source tick, an item count and a subsequent handoff.
+
+These results cover preparation only. The rockslide crossing, encounters and later objectives need separate checks.
+<!-- end ice-kit-ice-t11c -->
+
 <!-- campaign ice-kit-ice-t11a -->
 ## Ice kit · ice-t11a
 
