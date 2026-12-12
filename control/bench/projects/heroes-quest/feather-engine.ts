@@ -98,6 +98,7 @@ if (fault === 'bird-absent') {
     // is fabricated. The actor must observe absence, wait and earn the drop.
     let missing: Bird | undefined;
     const watch = setInterval(() => {
+        if (!World.getTotalPlayers()) return; // Username lookup includes queued logins.
         const p = World.getPlayerByUsername(actor);
         if (!p) return;
         if (missing) {

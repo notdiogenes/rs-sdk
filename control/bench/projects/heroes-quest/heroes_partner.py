@@ -1,0 +1,284 @@
+"""Real Heroes' Quest pair. Two normal controllers and saves share one disposable world."""
+from contextlib import contextmanager
+import json
+import re
+import secrets
+import shutil
+import time
+
+import local_game as local
+from suite import require, write
+from gang_cases import PEER, make_gang_seed
+from ice_bench import SCRIPT, inventory, records
+from world import HeroesGame, saved_stage
+
+
+# Stage, role, trade item, starting count, ending count, next controller step, end tile.
+STEPS = {
+    'side-key': (4, 'phoenix', 1586, 0, 1, 'side-room', [2793, 3188, 0]),
+    'give-key': (11, 'black-arm', 1586, 1, 0, 'cupboard', [2784, 3185, 0]),
+    'receive-candle': (5, 'phoenix', 1577, 0, 1, 'phoenix-return', [2785, 3185, 0]),
+    'share-candle': (12, 'black-arm', 1577, 2, 1, 'black-arm-return', [2784, 3185, 0]),
+}
+
+
+def seed(case):
+    step, = case['steps']
+    f = case['fixture']
+    require(f['group'] == 'gang-pair' and f['peerStep'] == PEER[step] and f['paired'] is True,
+            'Expected a named partner fixture')
+    require(case['values']['gang'] == STEPS[step][1] and f['itemId'] == STEPS[step][2],
+            'Wrong primary account or trade item')
+    require(case['outcome'] == 'pass' and not f.get('fault') and set(case['scenarios']) <= {'Q01', 'I02'},
+            'Unimplemented partner interruption')
+    return make_gang_seed(case, STEPS[step][1])
+
+
+def snapshot(state):
+    return {key: state[key] for key in ('tick', 'inGame', 'player', 'inventory', 'equipment', 'skills',
+                                        'questJournal', 'questPoints', 'dialog', 'modalInterface', 'trade') if key in state}
+
+
+class PartnerGame(HeroesGame):
+    @contextmanager
+    def started(self, config):
+        with super().started(config) as first:
+            require(re.fullmatch('sp[0-9a-f]{9}', self.account), 'Expected a disposable bench account')
+            directory = self.directory / 'partner'
+            directory.mkdir(mode=0o700)
+            peer = self.peer = local.LocalGame(self.candidate, self.engine, self.bun, directory,
+                                               None, 'hp' + self.account[2:])
+            peer.profile = self.profile
+            peer.profile_dir = self.profile_dir
+            peer.save = self.profile_dir / (peer.account + '.sav')
+            peer.gateway_port = self.gateway_port
+            for key in ('SERVER', 'GATEWAY_URL'):
+                peer.task_env[key] = self.task_env[key]
+            peer.bot_env.touch(mode=0o600, exist_ok=False)
+            peer.bot_env.write_text(''.join(f'{key}={value}\n' for key, value in peer.task_env.items()))
+            peer_step = self.case['fixture']['peerStep']
+            if self.scope:
+                peer.scope = dict(self.scope, stop=peer_step, traces=[])
+            if self.peer_config is None:
+                self.peer_config = make_gang_seed(self.case, STEPS[peer_step][1])
+            write(directory / 'seed-config.json', self.peer_config)
+            try:
+                process = peer._spawn([self.bun, local.TOOLS / 'seed.ts', self.candidate, peer.save,
+                                       directory / 'seed-config.json'], self.candidate, {}, 'seed.log')
+                require(process.wait() == 0, 'Partner seed generation failed')
+                shutil.copyfile(peer.save, directory / 'initial.sav')
+                self.peer_initial = peer.attach('lite.log')
+                write(directory / 'initial.json', snapshot(self.peer_initial))
+                require(self.lite.poll() is None, 'Primary client left during partner login')
+                yield self.wait_for_state(lambda state: state.get('inGame') and state['tick'] > first['tick'])
+            finally:
+                for process in reversed(peer.processes):
+                    local.stop(process)
+
+    def reload(self):
+        self.peer_reloaded = self.peer.reload()
+        write(self.peer.directory / 'reloaded.json', snapshot(self.peer_reloaded))
+        return super().reload()
+
+
+def create_game(case, *args, peer_config=None):
+    game = PartnerGame(*args)
+    game.case = case
+    game.peer_config = peer_config
+    return game
+
+
+def verify_state(account, step, config, state, *, initial=False):
+    stage, role, item, before, after, _, end = STEPS[step]
+    require(config['varps'][188] == stage and config['varps'][146 if role == 'phoenix' else 145] ==
+            (10 if role == 'phoenix' else 4), 'Wrong gang or journal seed')
+    require(state and state['inGame'] and state.get('player'), 'Partner client is not in game')
+    p = state['player']
+    require(p['name'].casefold() == account and not p['isDead'] and p['hp'] > 0, 'Unexpected trade account or death')
+    require(state['questJournal']['7363'] == 'in-progress' and state['questPoints'] == 55,
+            'Wrong Heroes journal or quest points')
+    require(not state.get('trade', {}).get('isOpen') and not state['dialog']['isOpen'] and
+            state['modalInterface'] == -1, 'Open interface at trade checkpoint')
+    tile = [p[k] for k in ('worldX', 'worldZ', 'level')]
+    require(tile == ([config['position'][k] for k in ('x', 'z', 'level')] if initial else end),
+            'Wrong trade checkpoint tile or plane')
+    pack = inventory(config['inventory'])
+    pack[995] += config.get('coins', 0)
+    require(pack[item] == before and not inventory(config['bank'])[item], 'Wrong initial supply')
+    if not initial:
+        pack[item] = after
+    require(inventory(state['inventory']) == pack, 'Wrong trade balance or unrelated inventory change')
+    require(inventory(state['equipment']) == inventory(config['equipment']), 'Changed worn supplies')
+    return dict(account=account, stage=stage, itemId=item, count=pack[item], fare=pack[995], position=tile,
+                lifeId=p['lifeId'], tick=state['tick'])
+
+
+def verify_transfer(account, partner, step, config, initial, live, events):
+    stage, role, item, before, after, destination, position = STEPS[step]
+    start = verify_state(account, step, config, initial, initial=True)
+    end = verify_state(account, step, config, live)
+    require(start['lifeId'] == end['lifeId'] and start['tick'] < end['tick'], 'Not the same advancing client')
+    give = role == 'black-arm'
+    named = lambda name: [e for e in events if e['name'] == name]
+    require(not named('heroes-death') and not named('heroes-trade-decline'), 'Unexpected clean trade interruption')
+    requests = named('heroes-trade-request')
+    require(any(e['success'] and type(e['index']) is int for e in requests), 'No request sent to the partner')
+    accept = named('heroes-trade-accept')
+    confirmed = []
+    for event in accept:
+        gift, payment = (event['myOffer'], event['theirOffer']) if give else (event['theirOffer'], event['myOffer'])
+        require(not payment and len(gift) == 1 and gift[0]['id'] == item and gift[0]['count'] == 1,
+                'Wrong item, quantity or payment')
+        if event['success'] and event['screen'] not in confirmed:
+            confirmed.append(event['screen'])
+    require(confirmed == ['offer', 'confirm'], 'Missing two-screen confirmation')
+    actions = [e for e in events if e.get('kind') == 'action' and e.get('outcome') == 'dispatched']
+    clicks = [e['parameters']['componentId'] for e in actions if e['name'] == 'clickComponent' and
+              e['parameters'].get('componentId') in (3420, 3546)]
+    require(clicks and clicks[0] == 3420 and clicks[-1] == 3546 and clicks == sorted(clicks),
+            'Missing or out-of-order SDK trade accepts')
+    offers = [e for e in actions if e['name'] == 'clickComponentWithOption' and
+              e['parameters'].get('componentId') == 3322]
+    require(len(offers) == int(give) and len(named('heroes-trade-offer')) == int(give),
+            'Only Black Arm may offer a single item')
+    if give:
+        offer, = named('heroes-trade-offer')
+        require(offer['success'] and offer['count'] == 1 and offers[0]['parameters']['optionIndex'] == 1 and
+                offers[0]['parameters']['slot'] == offer['slot'] and offers[0]['item']['id'] == item,
+                'No matching Offer 1 from the exact inventory slot')
+    balance, = named('heroes-trade-balance')
+    require(balance['before'] == before and balance['after'] == after, 'Wrong controller delta')
+    for e in [*requests, *named('heroes-trade-offer'), *accept, balance]:
+        require(e['partner'] == partner and e['itemId'] == item and e['step'] == step and
+                e['lifeId'] == start['lifeId'], 'Wrong account, step or life in the trade')
+    verified = named('heroes-partner-verified')
+    require(len(verified) >= 2 and all(e['partner'] == partner and e['signal'] == step and
+                                     e['peer'] == PEER[step] for e in verified), 'Missing partner reconciliation')
+    field = 'key' if item == 1586 else 'candles'
+    for observation, i in ((verified[0], 3), (verified[-1], 4)):
+        require(observation['local'][field] == STEPS[step][i] and
+                observation['remote'][field] == STEPS[PEER[step]][i], 'Partner counts disagree')
+    ready, = named('heroes-' + step + '-ready')
+    require(ready['next'] == destination and ready['source'] == 'partner' and ready['itemId'] == item and
+            ready['count'] == after and ready['partner'] == partner and ready['lifeId'] == end['lifeId'] and
+            ready['balances'] == dict(mine=after, theirs=STEPS[PEER[step]][4]) and
+            [ready['position'][key] for key in ('x','z','level')] == position, 'Invalid partner handoff')
+    require(start['tick'] <= requests[0]['tick'] <= accept[0]['tick'] <= accept[-1]['tick'] <=
+            balance['tick'] <= ready['tick'] <= end['tick'], 'Trade observations out of order')
+    pages = named('heroes-gang-journal')
+    require(len(pages) >= 2 and all(e['stage'] == stage for e in pages) and
+            pages[0]['tick'] <= requests[0]['tick'] and pages[-1]['tick'] >= balance['tick'],
+            'Missing gang journal before and after transfer')
+    return dict(account=account, partner=partner, stage=stage, itemId=item, before=before, after=after,
+                next=destination, position=position, screens=confirmed, offerCount=len(offers),
+                request=requests[0]['tick'], confirmed=accept[-1]['tick'], balanced=balance['tick'],
+                tick=ready['tick'], lifeId=end['lifeId'], fare=end['fare'])
+
+
+def delay_partner(game, task, step):
+    """Let the receiver reach a real wait before starting the sender. No gameplay deadline."""
+    item = STEPS[step][2]
+    require(STEPS[step][1] == 'phoenix', 'Only Phoenix receives partner stock')
+    wait = None
+    while True:
+        require(task.poll() is None and game.lite.poll() is None and game.peer.lite.poll() is None and
+                game.checkpoint_engine.poll() is None, 'Partner wait interrupted before the sender started')
+        if not wait:
+            prefix = '[rs-activity-audit] '
+            with (game.directory / 'task.log').open() as log:
+                events = (json.loads(line[len(prefix):]) for line in log if line.startswith(prefix) and line.endswith('\n'))
+                wait = next((e for e in events if e['name'] == 'heroes-partner-wait' and e['signal'] == step), None)
+        if wait:
+            state = game.state()
+            if state and state['tick'] >= wait['tick'] + 4:
+                p = state['player']
+                require(p['lifeId'] == wait['lifeId'] and not p['isDead'] and p['hp'] > 0 and
+                        [p[k] for k in ('worldX','worldZ','level')] == [2785, 3185, 0] and
+                        not inventory(state['inventory'])[item] and not state.get('trade', {}).get('isOpen'),
+                        'Receiver did not wait with an empty trade slot')
+                return dict(wait=wait['tick'], released=state['tick'], itemId=item)
+        time.sleep(0.1)
+
+
+def run_pair(game, step, other, delay=False):
+    """Launch both normal controllers and retain the partner's live result for the adapter."""
+    peer = game.peer
+    require(game.case['steps'][-1] == step and game.case['fixture']['peerStep'] == other,
+            'Incorrect paired controller boundaries')
+    run = secrets.token_hex(16)
+    def launch(client, partner, stop):
+        return client.start_script(SCRIPT, env=dict(RS_HEROES_STOP=stop,
+            RS_ACTIVITY_HEROES_PARTNER=partner.account, RS_ACTIVITY_HEROES_RUN=run))
+    first = launch(game, peer, step)
+    delayed = delay_partner(game, first, step) if delay else None
+    tasks = [first, launch(peer, game, other)]
+    while any(task.poll() is None for task in tasks):
+        require(game.lite.poll() is None and peer.lite.poll() is None and game.checkpoint_engine.poll() is None,
+                'A partner client or the shared engine left during the exchange')
+        require(all(task.poll() in (None, 0) for task in tasks), 'Partner controller failed during trade')
+        time.sleep(0.1)
+    require(all(task.returncode == 0 for task in tasks) and len(game.scripts) == len(peer.scripts) == 1,
+            'Expected a single clean invocation per account')
+    game.peer_live = peer.state()
+    require(game.peer_live and game.peer_live.get('inGame'), 'Partner left before recording live state')
+    write(peer.directory / 'final.json', snapshot(game.peer_live))
+    game.peer_exit = tasks[1].returncode
+    game.peer_calls = []
+    if peer.scope:
+        trace, = peer.scope['traces']
+        lines = trace.read_text().splitlines()
+        require(lines and lines[0] == 'ready', 'Missing partner SDK trace')
+        game.peer_calls = sorted(set(lines[1:]))
+    return delayed
+
+
+def exercise(game, case, initial):
+    step, = case['steps']
+    other = PEER[step]
+    peer = game.peer
+    config = seed(case)
+    verify_state(game.account, step, config, initial, initial=True)
+    verify_state(peer.account, other, game.peer_config, game.peer_initial, initial=True)
+    delayed = run_pair(game, step, other, delay='I02' in case['scenarios'])
+    main = verify_transfer(game.account, peer.account, step, config, initial, game.state(),
+                           records(game.directory / 'task.log'))
+    partner = verify_transfer(peer.account, game.account, other, game.peer_config, game.peer_initial,
+                              game.peer_live, records(peer.directory / 'task.log'))
+    partner.update(saveSha256=local.digest(peer.directory / 'initial.sav'), exit=game.peer_exit, sdkCalls=game.peer_calls)
+    require(main['before'] + partner['before'] == main['after'] + partner['after'],
+            'Trade did not conserve total stock')
+    evidence = dict(primary=main, partner=partner)
+    write(peer.directory / 'transfer.json', evidence)
+    checks = {'handoff-1': evidence, 'both-balances': evidence}
+    faults = {}
+    if 'Q01' in case['scenarios']:
+        require(config['position'] == dict(x=2785 if main['stage'] in (4,5) else 2784, z=3185, level=0) and
+                game.peer_config['position'] == dict(x=2785 if partner['stage'] in (4,5) else 2784, z=3185, level=0),
+                'Missing outside restart positions')
+        faults['Q01'] = dict(primary=main['stage'], partner=partner['stage'], live=evidence)
+    if delayed:
+        target = case['supplyTarget']
+        require(target['source'] == 'partner' and target['id'] == main['itemId'] and
+                target['count'] == 1 and delayed['released'] <= main['request'] and
+                main['before'] == 0 and main['after'] == 1 and partner['before'] - partner['after'] == 1,
+                'Missing verified partner source')
+        checks['source-partner'] = dict(delayed, source='partner', tick=main['balanced'], partner=partner)
+        checks['required-items'] = dict(id=main['itemId'], count=main['after'])
+        faults['I02'] = checks['source-partner']
+    return dict(outcome='pass', checks=checks, faults=faults,
+                handoffs=[dict(step=step, tick=main['tick'], evidence=evidence)])
+
+
+def reload(game, case, live, reloaded):
+    step, = case['steps']
+    proof = {}
+    for key, client, phase, config, before, after in (
+            ('primary', game, step, seed(case), live, reloaded),
+            ('partner', game.peer, PEER[step], game.peer_config, game.peer_live, game.peer_reloaded)):
+        save = client.directory / 'checkpoint.sav'
+        require(saved_stage(save) == STEPS[phase][0], 'Wrong gang stage in the saved profile')
+        require(before['questJournal'] == after['questJournal'], 'Journal changed on reload')
+        verify_state(client.account, phase, config, before)
+        saved = verify_state(client.account, phase, config, after)
+        proof[key] = dict(saved, checkpointSaveSha256=local.digest(save))
+    return {'saved-checkpoint': proof}

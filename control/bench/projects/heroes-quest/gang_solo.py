@@ -1,0 +1,399 @@
+"""Observed journal, crossings, fares and inventory for individual gang checkpoints."""
+from collections import Counter
+import re
+import secrets
+
+from gang_cases import SOLO, make_gang_seed
+import ice_bench as ice
+from ice_death import items
+from ice_dialog import single, verify_journal
+from rockslide import tile
+from world import saved_stage
+
+STEPS = tuple([name] for name in SOLO)
+TRAVEL = {
+    'phoenix-outbound': (2, 'alfonse', [2793,3188,0], 1),
+    'phoenix-return': (5, 'straven', [3246,9781,0], 0),
+    'black-arm-outbound': (7, 'grubor', [2811,3170,0], 0),
+    'black-arm-return': (12, 'katrine', [3186,3385,0], 2),
+}
+# Authorized sailors, paid arrival, plank, exact landing.
+SAILINGS = {
+    ('outbound','brimhaven'): ((381,), [2775,3234,1], 2088, [2772,3234,0]),
+    ('outbound','karamja'): ((376,377,378), [2956,3143,1], 2082, [2956,3146,0]),
+    ('return','brimhaven'): ((380,), [2683,3268,1], 2086, [2683,3271,0]),
+    ('return','karamja'): ((380,), [3032,3217,1], 2084, [3029,3217,0]),
+}
+# Location, approach, landing.
+DOORS = {
+    1754: ([3244,3383], [3244,3382,0], [3244,9782,0]),
+    2405: ([3244,9783], [3244,9782,0], [3244,3382,0]),
+    2628: ([2788,3189], [2788,3189,0], [2788,3190,0]),
+    2629: ([2787,3190], [2787,3190,0], [2786,3190,0]),
+    2622: ([2781,3197], [2781,3196,0], [2781,3197,0]),
+}
+JOURNAL = {
+    1: 'I worked with the Phoenix Gang',
+    2: 'I spoke to Straven about the Master Thieves Armband',
+    3: "Then I told Alfonse the password 'Gherkin'",
+    4: "Charlie told me about a secret door into Scarface Pete's",
+    5: 'killed Grip and got the Treasure Room key for them',
+    6: "I gave Straven Scarface Pete's candlestick",
+    7: "I spoke to Katrine about the master thief's armband",
+    12: 'With the help of a Phoenix Gang member who killed Grip',
+}
+
+
+def seed(case):
+    if case['steps'] not in STEPS or case['fixture'].get('group') != 'phoenix':
+        raise ValueError('Pending Phoenix probe: ' + case['id'])
+    return make_gang_seed(case)
+
+
+def named(events, label):
+    return [e for e in events if e['name'] == label]
+
+
+def dispatched(events, label):
+    return [e for e in named(events, label) if e['kind'] == 'action' and e['outcome'] == 'dispatched']
+
+
+def pack(state):
+    return items(state['inventory'])
+
+
+def inspect(state, stage):
+    view = ice.inspect(state, stage)
+    assert view['questPoints'] == 55 and view['feather'] == pack(state)[2149] == 1
+    assert not state.get('modalOpen') and not state['dialog'].get('isWaiting')
+    return view
+
+
+def page_number(page):
+    text = ' '.join(re.sub(r'@[a-z0-9]{3}@', '', page.lower()).replace('|', ' ').split())
+    return next((j for j in sorted(JOURNAL, reverse=True) if JOURNAL[j].lower() in text), None)
+
+
+def verify_common(case, initial, live, events, code, next_stage, label):
+    assert code == 0 and not named(events,'heroes-exit'), 'Controller failed, see task.log'
+    assert not named(events,'heroes-death') and not named(events,'heroes-respawn')
+    f = case['fixture']
+    before, after = inspect(initial, f['stage']), inspect(live, next_stage)
+    assert before['tile'] == f['start'] and before['worn'] == after['worn']
+    life = initial['player']['lifeId']
+    accepted, = verify_journal(events, 1, initial)
+    ready = single(events, label)
+    assert ready['kind'] == 'milestone' and ready['stage'] == next_stage
+    assert life == ready['lifeId'] == live['player']['lifeId']
+    assert initial['tick'] <= accepted['tick'] <= ready['tick'] <= live['tick']
+    observed = ready['state']
+    assert tile(observed) == after['tile'] and pack(observed) == pack(live)
+    assert items(observed['equipment']) == items(live['equipment'])
+    assert observed['tick'] == ready['tick'] and observed['questPoints'] == 55
+    assert dict(observed['journal'])['7363'] == 'in-progress'
+    assert observed['player']['hp'] > 0 and observed['modal'] == -1 and not observed['dialog']
+    reads, previous = [], -1
+    for i,e in enumerate(events):
+        if e['name'] != 'heroes-gang-journal':
+            continue
+        assert e['lifeId'] == life and accepted['tick'] <= e['tick'] <= ready['tick']
+        assert e['stage'] == page_number(e['page']), 'Mismatched journal content'
+        segment = events[previous+1:i]
+        clicks = [a for a in dispatched(segment, 'clickComponent') if a['parameters']['componentId'] == 7363]
+        read = named(segment, 'quest-journal-read')[-1]
+        assert clicks and segment.index(clicks[-1]) < segment.index(read)
+        assert read['component'] == 7363 and read['status'] == 'in-progress' and read['outcome'] == 'complete'
+        assert read['tail'] == e['page'][-400:] and clicks[-1]['before']['tick'] <= e['tick']
+        previous = i
+        reads.append(e)
+    assert reads and previous < events.index(ready), 'Missing journal before handoff'
+    assert reads[0]['stage'] == f['stage'] and reads[-1]['stage'] == next_stage
+    assert all(row['stage'] in (f['stage'], next_stage) for row in reads)
+    assert all(a['stage'] <= b['stage'] and a['tick'] <= b['tick'] for a,b in zip(reads, reads[1:]))
+    proof = dict(tick=ready['tick'], lifeId=life, stage=next_stage, next=ready['next'], start=before['tile'],
+                 observed=observed, journal=[dict(stage=e['stage'],tick=e['tick'],page=e['page']) for e in reads])
+    return ready, proof
+
+
+def finish(case, proof, source=None):
+    step, = case['steps']
+    checks, faults = {'handoff-1':proof}, {}
+    if 'Q01' in case['scenarios']:
+        assert case['fixture']['resumed']
+        faults['Q01'] = dict(start=proof['start'], stage=proof['journal'][0]['stage'],
+                             end=tile(proof['observed']), next=proof['next'], tick=proof['tick'])
+    if 'supplyTarget' in case:
+        target = case['supplyTarget']
+        assert source and source['source'] == target['source'] and source['id'] == target['id']
+        assert source['count'] >= target['count'] and source['tick'] <= proof['tick']
+        checks['source-' + source['source']] = faults['I02'] = source
+        checks['required-items'] = dict(id=source['id'], count=source['count'])
+    assert set(faults) == set(case['scenarios'])
+    return dict(outcome='pass', checks=checks, faults=faults,
+                handoffs=[dict(step=step,tick=proof['tick'],evidence=proof)])
+
+
+def location_packet(events, loc, xy, start, *, key=False):
+    name = 'useItemOnLoc' if key else 'interactLoc'
+    for event in reversed(dispatched(events, name)):
+        args = event['parameters']
+        if args.get('locId') != loc or [args['x'],args['z']] != xy or tile(event['before']) != start:
+            continue
+        if key:
+            assert event['item']['id'] == 1586 and event['item']['count'] == 1
+        else:
+            assert args['optionIndex'] == 1
+        return event
+    raise AssertionError('No successful dispatch at location ' + str(loc))
+
+
+def crossings(events, expected, proof):
+    landings = named(events, 'heroes-phoenix-crossed')
+    assert [e['id'] for e in landings] == expected
+    proof['crossings'] = []
+    previous = 0
+    for end in landings:
+        loc = end['id']
+        xy, start, target = DOORS[loc]
+        until = events.index(end)
+        segment = events[previous:until]
+        sent = named(segment,'heroes-phoenix-cross')[-1]
+        assert sent['id'] == loc and sent['success'] and [sent['x'],sent['z']] == xy
+        assert sent['entering'] == end['entering'] == (loc != 2405)
+        assert sent['useKey'] == (loc == 2622)
+        assert sent['lifeId'] == end['lifeId'] == proof['lifeId']
+        packet = location_packet(segment[:segment.index(sent)], loc, xy, start, key=loc == 2622)
+        assert sent['tick'] <= packet['before']['tick'] < end['tick'] <= proof['tick']
+        assert tile(sent['state']) == start and tile(end['state']) == target
+        assert pack(sent['state']) == pack(end['state'])
+        proof['crossings'].append(dict(loc=loc, start=start, landing=target, tick=end['tick'], packet=packet))
+        previous = until+1
+
+
+def talk_packet(events, npc, index):
+    for action in reversed(dispatched(events, 'talkToNpc')):
+        if action['parameters']['npcIndex'] == index and action.get('target',{}).get('id') == npc:
+            return action
+    raise AssertionError('No talk dispatch for NPC ' + str(npc))
+
+
+def verify_travel(case, initial, live, events, code):
+    step, = case['steps']
+    stage, successor, destination, tolerance = TRAVEL[step]
+    assert case['fixture']['stage'] == stage
+    direction = step.rsplit('-',1)[1]
+    gang = case['values']['gang']
+    assert step == gang + '-' + direction
+    ready, proof = verify_common(case, initial, live, events, code, stage, 'heroes-gang-travel-ready')
+    assert ready['step'] == step and ready['next'] == successor and ready['cost'] == 30
+    assert ready['page'] == proof['journal'][-1]['page']
+    route = ready['route']
+    sailors, deck, plank, shore = SAILINGS[direction,route]
+    fare = single(events, 'heroes-gang-fare')
+    board = single(events, 'heroes-gang-deck')
+    land = single(events, 'heroes-gang-ashore')
+    sailor = named(events,'heroes-gang-sailor')[-1]
+    cross = named(events,'heroes-gang-plank')[-1]
+    balance = pack(initial)[995]
+    required = 60 if direction == 'outbound' else 30
+    assert fare['target'] == required and fare['before'] == fare['coins'] == balance >= required
+    assert pack(live) + Counter({995:30}) == pack(initial)
+    assert ready['coins'] == balance - 30
+    for e in (fare, sailor, board, cross, land):
+        assert e['lifeId'] == proof['lifeId'] and e['direction'] == direction and e['gang'] == gang
+        assert e['state']['tick'] == e['tick'] and e['coins'] == pack(e['state'])[995]
+        assert pack(e['state']) == (pack(initial) if e is fare or e is sailor else pack(live))
+        if e is not fare:
+            assert e['route'] == route
+    assert events.index(fare) < events.index(sailor) < events.index(board) < events.index(cross) < events.index(land) < events.index(ready)
+    assert fare['tick'] <= sailor['tick'] < board['tick'] <= cross['tick'] < land['tick'] <= ready['tick']
+    assert sailor['id'] in sailors and sailor['success'] and sailor['command'] == 'talkToNpc'
+    talk = talk_packet(events[events.index(fare):events.index(sailor)], sailor['id'], sailor['index'])
+    assert sailor['tick'] <= talk['before']['tick'] < board['tick']
+    assert board['source'] == 'paid' and board['beforeCoins'] == land['beforeCoins'] == balance
+    assert board['cost'] == land['cost'] == 30 and tile(board['state']) == deck
+    xy = [a + (b-a)//3 for a,b in zip(deck[:2], shore[:2])]
+    assert cross['success'] and cross['id'] == plank and [cross['x'],cross['z']] == xy
+    packet = location_packet(events[events.index(board):events.index(cross)], plank, xy, deck)
+    assert cross['tick'] <= packet['before']['tick'] < land['tick'] and tile(land['state']) == shore
+    end = tile(ready['state'])
+    assert end[2] == 0 and max(abs(end[i]-destination[i]) for i in (0,1)) <= tolerance
+    if direction == 'return':
+        assert pack(initial)[1577] == pack(live)[1577] == 1
+    elif gang == 'black-arm':
+        assert {(0,1165),(4,1125),(7,1077)} <= {(i['slot'],i['id']) for i in live['equipment']}
+    else:
+        assert pack(live)[556] >= 55 and pack(live)[558] >= 55 and pack(live)[379] >= 8
+    proof.update(sailing=route, fare=fare, sailor=talk, deck=board, plank=packet, shore=land)
+    if gang == 'phoenix':
+        doors = [1754] if direction == 'return' else [2405] if proof['start'][1] > 9700 else []
+        crossings(events, doors, proof)
+    return finish(case,proof,dict(id=995, source='inventory', tick=fare['tick'], count=fare['before']))
+
+
+def dialogue(events, proof, step):
+    npc = {'phoenix':644, 'alfonse':793, 'charlie':794, 'straven':644}[step]
+    reads = named(events,'heroes-gang-journal')
+    segment = events[events.index(reads[0])+1:events.index(reads[-1])]
+    talk = named(segment, 'heroes-phoenix-talk')[-1]
+    assert talk['npc'] == npc and talk['success'] and talk['lifeId'] == proof['lifeId']
+    packet = talk_packet(segment[:segment.index(talk)], npc, talk['index'])
+    assert reads[0]['tick'] <= talk['tick'] <= packet['before']['tick'] < reads[-1]['tick']
+    options = [e['option'].lower() for e in dispatched(segment[segment.index(packet):], 'clickDialogOption') if e.get('option')]
+    if step == 'alfonse':
+        assert options == ['do you sell gherkins?']
+    if step == 'charlie':
+        assert len(options) == 2 and options[0] in ("i'm a fellow member of the phoenix gang.", "i'm looking for a gherkin...")
+        assert options[1] == "i want to steal scarface pete's candlesticks."
+    proof.update(talk=packet, options=options)
+
+
+def rune_purchase(item, initial, live, events):
+    assert not pack(initial)[item] and pack(live)[item] == 55
+    assert not dispatched(events,'bankWithdraw') and not dispatched(events,'pickupItem')
+    trades = [e for e in dispatched(events,'interactNpc') if e.get('target',{}).get('id') == 553
+              and e.get('option','').lower() == 'trade']
+    stock = single(events,'supply-shop-stock')
+    purchase = single(events,'supply-shop-purchase')
+    buys = dispatched(events,'shopBuy')
+    assert trades and buys and events.index(trades[-1]) < events.index(stock) < events.index(buys[0])
+    assert events.index(buys[-1]) < events.index(purchase)
+    assert stock['source'] == purchase['source'] == 'aubury'
+    assert stock['itemId'] == purchase['itemId'] == item
+    assert stock['rowPresent'] and stock['stock'] >= stock['requested'] == 55
+    assert stock['coins'] == pack(initial)[995] >= 55 * stock['price'] > 0
+    assert not purchase['before'] and purchase['acquired'] == purchase['quantity'] == purchase['requested'] == 55
+    assert purchase['coinsSpent'] == pack(initial)[995] - pack(live)[995] > 0
+    assert sum(e['parameters']['amount'] for e in buys) == 55
+    assert len({e['parameters']['slot'] for e in buys}) == 1
+    assert stock['state']['tick'] <= buys[0]['before']['tick'] <= buys[-1]['before']['tick'] < purchase['state']['tick']
+    return dict(trade=trades[-1], stock=stock, packets=buys, purchase=purchase)
+
+
+def source_receipt(case, initial, live, events, proof):
+    f = case['fixture']
+    target = case.get('supplyTarget')
+    if not target:
+        return None
+    item, source = target['id'], target['source']
+    assert (item, source) == (f['itemId'],f['source'])
+    if 'sale' in proof:
+        sale = proof['sale']
+        if item == 995:
+            assert source == 'inventory'
+            return dict(id=item, count=sale['stock']['coins'], tick=sale['stock']['state']['tick'], source=source)
+        assert source == 'aubury' and item == sale['purchase']['itemId']
+        return dict(id=item, count=sale['purchase']['acquired'], tick=sale['purchase']['state']['tick'], source=source)
+    count = pack(live)[item]
+    assert count == target['count']
+    row = dict(id=item, count=count, source=source)
+    if source == 'held':
+        assert pack(initial)[item] == count and not dispatched(events, 'bankWithdraw')
+        return dict(row, tick=initial['tick'])
+    if source == 'bank':
+        assert not pack(initial)[item]
+        actions = dispatched(events,'bankWithdraw')
+        assert actions and sum(a['parameters']['amount'] for a in actions) == count
+        if item == 1579:
+            check = single(events,'heroes-eel-withdraw')
+            assert check['id'] == item and check['confirmed'] and check['acquired'] == count
+            assert check['bankBefore'] == count and check['bankAfter'] == 0
+            assert check['lifeId'] == proof['lifeId'] and pack(check['state'])[item] == 1
+        else:
+            check = single(events,'heroes-phoenix-runes')
+            assert check['source'] == source and check['itemId'] == item
+            assert check['before'] == check['remaining'] == 0 and check['acquired'] == check['requested'] == count
+        assert events.index(actions[-1]) < events.index(check) and actions[-1]['before']['tick'] < check['tick']
+        return dict(row, tick=check['tick'], dispatch=actions, gain=check)
+    assert item == 1579 and source in ('spare','exchange') and proof['exchange']['source'] == source
+    return dict(row, tick=proof['exchange']['tick'], gain=proof['exchange'])
+
+
+def verify(case, initial, live, events, code):
+    cfg = seed(case)
+    f = case['fixture']
+    assert items(cfg['inventory']) == pack(initial) and not initial['equipment']
+    step, = case['steps']
+    if step in TRAVEL:
+        return verify_travel(case, initial, live, events, code)
+    _, _, successor, stage = SOLO[step]
+    ready, proof = verify_common(case, initial, live, events, code, stage, 'heroes-'+step+'-ready')
+    assert ready['next'] == successor and ready['questPoints'] == 55
+    assert ready['partner'] and ready['partner'] != initial['player']['name'].lower().replace('_',' ')
+    end = tile(ready['state'])
+    assert [ready['position'][k] for k in ('x','z','level')] == end
+    for key,item in (('key',1586),('candles',1577),('armband',1579),('air',556),('mind',558),('meals',379)):
+        assert ready[key] == pack(live)[item]
+    expected = pack(initial) + items(cfg['bank'])
+    doors = []
+    if step == 'phoenix':
+        doors = [] if f['start'][1] > 9700 else [1754]
+        assert ready['air'] == ready['mind'] == 55 and ready['meals'] == 8
+        if 'purchase' in f:
+            proof['sale'] = rune_purchase(f['purchase'], initial, live, events)
+            expected[f['purchase']] += 55
+            expected[995] -= proof['sale']['purchase']['coinsSpent']
+        assert 3235 <= end[0] <= 3254 and 9760 <= end[1] <= 9787 and end[2] == 0
+    elif step == 'alfonse':
+        assert 2787 <= end[0] <= 2800 and 3182 <= end[1] <= 3189 and end[2] == 0
+    elif step == 'charlie':
+        doors = [] if f['start'][1] == 3190 else [2628]
+        assert 2787 <= end[0] <= 2800 and 3190 <= end[1] <= 3193 and end[2] == 0
+    elif step == 'side-room':
+        doors = ([2628] if f['start'][1] < 3190 else []) + [2629,2622]
+        assert end == [2780,3198,0] and ready['key'] == 1
+    else:
+        assert step == 'straven'
+        source = f.get('source','exchange')
+        assert ready['source'] == source and ready['armband'] == 1 and not ready['candles']
+        if source in ('exchange','spare'):
+            exchange = single(events, 'heroes-straven-exchange')
+            cost = int(source == 'exchange')
+            assert exchange['spent'] == exchange['candles'] == pack(initial)[1577] == cost
+            assert exchange['stage'] == 6 and exchange['source'] == source and exchange['gained'] == 1
+            assert exchange['lifeId'] == proof['lifeId'] and exchange['tick'] <= proof['tick']
+            assert pack(exchange['state']) == pack(live)
+            expected[1577] -= cost
+            expected[1579] += 1
+            if source == 'spare':
+                doors = [2405,1754]
+                visit = next(e for e in named(events,'heroes-eel-bank') if e['ids'] == [1579])
+                assert not visit['taking'] and not items(visit['stock'])[1579]
+                assert not dispatched(events,'bankWithdraw')
+            proof['exchange'] = exchange
+        else:
+            assert not named(events,'heroes-straven-exchange') and not named(events,'heroes-phoenix-talk')
+    assert pack(live) == +expected, 'Unexpected stock change at Phoenix handoff'
+    crossings(events, doors, proof)
+    if step in ('phoenix','alfonse','charlie') or 'exchange' in proof:
+        dialogue(events, proof, step)
+    elif step == 'side-room':
+        assert not named(events,'heroes-phoenix-talk')
+    source = source_receipt(case, initial, live, events, proof)
+    return finish(case, proof, source)
+
+
+def exercise(game, case, initial):
+    seed(case)
+    peer = 'ba' + game.account[2:]
+    env = dict(RS_HEROES_STOP=case['steps'][-1], RS_ACTIVITY_HEROES_PARTNER=peer,
+               RS_ACTIVITY_HEROES_RUN=secrets.token_hex(16))
+    lite = game.lite
+    code = game.start_script(ice.SCRIPT, env=env).wait()
+    events = ice.records(game.directory/'task.log')
+    assert game.lite is lite and lite.poll() is None and len(game.scripts) == 1
+    result = verify(case, initial, game.state(), events, code)
+    if case['steps'][0] not in TRAVEL:
+        ready = single(events,'heroes-' + case['steps'][0] + '-ready')
+        assert ready['partner'] == peer.lower()
+        result['checks']['handoff-1']['partner'] = peer
+    return result
+
+
+def reload(game, case, live, reloaded):
+    stage = SOLO[case['steps'][0]][3]
+    assert saved_stage(game.directory/'checkpoint.sav') == stage
+    before, after = inspect(live, stage), inspect(reloaded, stage)
+    assert live['questJournal'] == reloaded['questJournal']
+    assert {k:v for k,v in before.items() if k!='prayer'} == {k:v for k,v in after.items() if k!='prayer'}
+    return {'saved-checkpoint':dict(after, prayerAtExit=before['prayer'])}

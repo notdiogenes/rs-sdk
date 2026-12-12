@@ -1,0 +1,144 @@
+"""Offline partner evidence checks. No game or candidate processes are launched."""
+from copy import deepcopy
+from pathlib import Path
+import sys
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+PROJECT = Path(__file__).resolve().parent
+sys.path.insert(0, str(PROJECT.parents[1] / 'script-project'))
+try:
+    from main import verify_outcome
+    from gang_cases import fixture, make_gang_seed, PEER
+    import heroes_partner as bench
+finally:
+    sys.path.pop(0)
+
+
+def example(step, scenario=None):
+    stage, role, item, before, after, successor, end = bench.STEPS[step]
+    f = fixture(step, scenario == 'Q01')
+    case = dict(steps=[step], values={'gang': role}, fixture=f, outcome='pass',
+                checks=['handoff-1', 'both-balances'], scenarios=[scenario] if scenario else [])
+    if scenario == 'I02':
+        case.update(supplyTarget=dict(id=item, count=1, source='partner'))
+        case['checks'] += ['source-partner', 'required-items']
+    cfg = make_gang_seed(case)
+    give = role == 'black-arm'
+    name, other = ('black', 'bird') if give else ('bird', 'black')
+    state = dict(inGame=True, tick=6, player=dict(name=name.title(), lifeId=1, hp=70, isDead=False,
+                 worldX=f['start'][0], worldZ=f['start'][1], level=0), inventory=deepcopy(cfg['inventory']),
+                 equipment=cfg['equipment'], dialog={'isOpen': False}, modalInterface=-1, questPoints=55,
+                 questJournal={'7363': 'in-progress'}, trade={'isOpen': False})
+    live = deepcopy(state)
+    live['tick'] = 44
+    live['player'].update(worldX=end[0], worldZ=end[1])
+    row = dict(id=item, count=1)
+    if give:
+        live['inventory'].remove(row)
+    else:
+        live['inventory'].append(row)
+    field = 'key' if item == 1586 else 'candles'
+    events = []
+
+    def controller(name, tick, **fields):
+        events.append(dict(name=name, tick=tick, lifeId=1, partner=other, step=step, itemId=item,
+                           success=True, **fields))
+
+    def paired(column):
+        controller('heroes-partner-verified', 12 if column == 3 else 40, signal=step, peer=PEER[step],
+                   local={field: bench.STEPS[step][column]}, remote={field: bench.STEPS[PEER[step]][column]})
+
+    def dispatch(name, component, **fields):
+        events.append(dict(kind='action', name=name, outcome='dispatched', item=row,
+                           parameters=dict(componentId=component, **fields)))
+
+    controller('heroes-gang-journal', 8, stage=stage)
+    paired(3)
+    controller('heroes-trade-request', 13, index=57)
+    if give:
+        dispatch('clickComponentWithOption', 3322, optionIndex=1, slot=3)
+        controller('heroes-trade-offer', 18, slot=3, count=1)
+    for tick, component, screen in [(22, 3420, 'offer'), (29, 3546, 'confirm')]:
+        dispatch('clickComponent', component)
+        controller('heroes-trade-accept', tick, screen=screen,
+                   myOffer=[dict(row)] if give else [], theirOffer=[] if give else [dict(row)])
+    controller('heroes-trade-balance', 38, before=before, after=after)
+    paired(4)
+    controller('heroes-gang-journal', 41, stage=stage)
+    controller('heroes-' + step + '-ready', 42, next=successor, source='partner', count=after,
+               balances=dict(mine=after, theirs=bench.STEPS[PEER[step]][4]),
+               position=dict(zip(('x', 'z', 'level'), end, strict=True)))
+    return case, (name, other, step, cfg, state, live, events)
+
+
+class PartnerTests(unittest.TestCase):
+    def test_both_roles_and_journal_checkpoints(self):
+        for step in bench.STEPS:
+            for scenario in (None, 'Q01', 'I02'):
+                if scenario == 'I02' and bench.STEPS[step][1] != 'phoenix':
+                    continue
+                case, (name, other, _, cfg, start, end, events) = example(step, scenario)
+                _, peer = example(PEER[step], 'Q01' if scenario == 'Q01' else None)
+                game = SimpleNamespace(account=name, directory=Path('primary'), state=lambda: end,
+                    peer=SimpleNamespace(account=other, directory=Path('peer')), peer_config=peer[3],
+                    peer_initial=peer[4], peer_live=peer[5], peer_exit=0, peer_calls=[])
+                delay = dict(wait=7, released=11, itemId=bench.STEPS[step][2]) if scenario == 'I02' else None
+                with self.subTest(step=step, scenario=scenario), patch.object(bench, 'records', side_effect=[events, peer[-1]]), \
+                        patch.object(bench, 'run_pair', return_value=delay), patch.object(bench, 'write'), \
+                        patch.object(bench.local, 'digest', return_value='offline'):
+                    self.assertEqual(bench.seed(case), cfg)
+                    result = bench.exercise(game, case, start)
+                    verify_outcome(result, case)
+                    self.assertEqual(result['checks']['both-balances']['partner']['account'], other)
+
+    def test_reject_forged_accepts_wrong_partner_and_silent_inventory_loss(self):
+        for mode in ('identity', 'new-life', 'missing-click', 'slot', 'changed-offer', 'unrelated-loss',
+                     'missing-journal', 'wrong-peer', 'wrong-count', 'wrong-stage', 'one-sided'):
+            _, args = example('share-candle')
+            _, _, _, _, _, live, events = args
+            if mode == 'identity':
+                events[2]['partner'] = 'wrong'
+            elif mode == 'new-life':
+                live['player']['lifeId'] += 1
+            elif mode == 'missing-click':
+                events[:] = [e for e in events if e.get('parameters', {}).get('componentId') != 3546]
+            elif mode == 'slot':
+                events[3]['parameters']['slot'] += 1
+            elif mode == 'changed-offer':
+                next(e for e in events if e.get('screen') == 'confirm')['myOffer'][0]['id'] = 1586
+            elif mode == 'unrelated-loss':
+                live['inventory'].pop(0)
+            elif mode == 'missing-journal':
+                events.pop(-2)
+            elif mode == 'wrong-peer':
+                events[-3]['remote']['candles'] = 0
+            elif mode == 'wrong-count':
+                events[-1]['count'] = 0
+            elif mode == 'wrong-stage':
+                events[0]['stage'] = 11
+            else:
+                events.pop(1)
+            with self.subTest(mode=mode), self.assertRaises(ValueError):
+                bench.verify_transfer(*args)
+
+    def test_both_saved_profiles_must_match_their_own_gang(self):
+        case, args = example('side-key')
+        _, peer = example('give-key')
+        game = SimpleNamespace(account='bird', directory=Path('primary'),
+            peer=SimpleNamespace(account='black', directory=Path('peer')), peer_config=peer[3],
+            peer_live=peer[5], peer_reloaded=deepcopy(peer[5]))
+        with patch.object(bench.local, 'digest', return_value='offline'):
+            with patch.object(bench, 'saved_stage', side_effect=[4, 11]):
+                saved = bench.reload(game, case, args[5], args[5])
+                self.assertEqual(saved['saved-checkpoint']['partner']['count'], 0)
+            with patch.object(bench, 'saved_stage', side_effect=[4, 4]), self.assertRaises(ValueError):
+                bench.reload(game, case, args[5], args[5])
+            game.peer_reloaded['inventory'].append(dict(id=1586, count=1))
+            with patch.object(bench, 'saved_stage', side_effect=[4, 11]), self.assertRaises(ValueError):
+                bench.reload(game, case, args[5], args[5])
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,145 @@
+import { auditEvent } from '../../../../sdk/audit-trace';
+import { continueDialog, type QuestContext } from '../shared';
+import { blackArmIslandBank } from './black-arm-disguise';
+import { blackFrame, carried, inMansion, inTreasure, type BlackArmRoute } from './black-arm-rooms';
+import { heroesPartnerStatus, syncHeroesPartner } from './gang-partner-sync';
+
+const quickLook = /^He won't notice me having a quick look\.$/i;
+const ring = 1588;
+const atWindow = (x: number, z: number) => x >= 2776 && x <= 2779 && z === 3198;
+type Lure = { index: number; x: number; z: number };
+// A journal read separates the two checkpoints. Grip can move or die while
+// it is open. Keep this observation for the same client and life only.
+const lured = new WeakMap<QuestContext['sdk'], Lure & { tick: number; lifeId: number }>();
+
+async function mansion(route: BlackArmRoute) {
+    if (inTreasure((await route.current()).player)) await route.cross('treasure', false);
+    if (!inMansion((await route.current()).player)) await route.cross('mansion', true);
+}
+
+export async function summonGrip(ctx: QuestContext, route: BlackArmRoute, paired = false) {
+    await mansion(route);
+    await route.reach(2776, 3196);
+    if (!paired) await syncHeroesPartner(ctx, 'cupboard-ready');
+    for (;;) {
+        const before = await route.current();
+        if (before.inventory.length >= 28) throw new Error('Need room for Grip’s keyring.');
+        const target = before.nearbyNpcs.find(n => n.id === 792 && n.hp !== 0);
+        if (!target) {
+            await route.observe(before.tick);
+            continue;
+        }
+        await route.current();
+        const request = await route.interact(2775, 3196, { 2635: /^open$/i, 2636: /^search$/i });
+        await continueDialog(ctx, [quickLook]);
+        for (;;) {
+            const s = await route.current();
+            const grip = s.nearbyNpcs.find(n => n.id === 792 && n.index === target.index);
+            if (grip && atWindow(grip.tileX ?? grip.x, grip.tileZ ?? grip.z)) {
+                const arrived = { npcId: 792, index: grip.index, x: grip.tileX ?? grip.x, z: grip.tileZ ?? grip.z,
+                    cupboard: request.id, ...blackFrame(s) };
+                lured.set(ctx.sdk, arrived);
+                auditEvent('milestone', 'heroes-grip-lured', arrived);
+                return arrived;
+            }
+            if (s.tick >= request.tick + 12) break;
+            await route.observe(s.tick);
+        }
+    }
+}
+
+// grip.rs2 publishes a public pile at the NPC's death tile. Black Arm never
+// attacks Grip. A missed pile needs another cooperative lure and defeat.
+export async function collectGripKeyring(ctx: QuestContext, route: BlackArmRoute) {
+    const { sdk } = ctx;
+    const start = await route.current();
+    const previous = lured.get(sdk);
+    lured.delete(sdk);
+    if (carried(start, ring)) {
+        if ((await heroesPartnerStatus(ctx, 'black-arm'))?.signal === 'grip-defeated') {
+            await route.reach(2776, 3196);
+            await syncHeroesPartner(ctx, 'keyring-ready');
+        }
+        return 'held';
+    }
+    if (start.inventory.length >= 28) throw new Error('Need room for Grip’s keyring.');
+    if (!inMansion(start.player)) {
+        if (await blackArmIslandBank(ctx, [ring])) return 'bank';
+        throw new Error('Reach Grip’s cupboard before looking for the keyring.');
+    }
+    let source = 'drop';
+    let last: Lure | undefined = previous?.lifeId === start.player.lifeId && previous.tick <= start.tick
+        ? { index: previous.index, x: previous.x, z: previous.z } : undefined;
+    let pending: number | undefined;
+    for (;;) {
+        const s = await route.current();
+        if (carried(s, ring)) {
+            if (pending === undefined || carried(s, ring) !== 1) throw new Error('Unverified keyring gain.');
+            auditEvent('milestone', 'heroes-keyring-received', { ...last, itemId: ring, source,
+                before: 0, after: 1, scanTick: pending, ...blackFrame(s) });
+            if (await syncHeroesPartner(ctx, 'keyring-ready') !== 'ready')
+                throw new Error('Phoenix has not confirmed the Grip defeat.');
+            return source;
+        }
+        const grip = s.nearbyNpcs.find(n => n.id === 792);
+        if (grip && (last || grip.inCombat) && atWindow(grip.tileX ?? grip.x, grip.tileZ ?? grip.z)) {
+            last = { index: grip.index, x: grip.tileX ?? grip.x, z: grip.tileZ ?? grip.z };
+        }
+        if (!grip || grip.hp === 0) {
+            const peer = await heroesPartnerStatus(ctx, 'black-arm');
+            if (!last && peer?.signal !== 'grip-defeated') {
+                await route.observe(s.tick);
+                continue;
+            }
+            const pile = (await sdk.scanGroundItems(10)).find(g => g.id === ring && g.count === 1 &&
+                g.reachable === true && atWindow(g.x, g.z) && (!last || (last.x === g.x && last.z === g.z)));
+            if (route.stale()) continue;
+            const before = await route.current();
+            if (carried(before, ring)) continue;
+            if (pile && (pending === undefined || before.tick >= pending + 6)) {
+                if (before.inventory.length >= 28) throw new Error('Need room for Grip’s keyring.');
+                pending = before.tick;
+                const sent = await sdk.sendPickup(pile.x, pile.z, ring);
+                auditEvent('check', 'heroes-keyring-pickup', { itemId: ring, x: pile.x, z: pile.z,
+                    index: last?.index, source, success: sent.success, ...blackFrame(before) });
+            }
+        } else if (!grip.inCombat && (!last || !atWindow(grip.tileX ?? grip.x, grip.tileZ ?? grip.z))) {
+            const defeated = (await heroesPartnerStatus(ctx, 'black-arm'))?.signal === 'grip-defeated';
+            if (defeated) {
+                await route.reach(2776, 3196);
+                await syncHeroesPartner(ctx, 'retry-lure');
+            }
+            const next = await summonGrip(ctx, route, !!last && !defeated);
+            lured.delete(sdk);
+            last = { index: next.index, x: next.x, z: next.z };
+            pending = undefined;
+            if (defeated) source = 'retry';
+            continue;
+        }
+        await route.observe(s.tick);
+    }
+}
+
+export async function takeCandles(ctx: QuestContext, route: BlackArmRoute) {
+    const start = await route.current();
+    if (carried(start, 1577)) return 'held';
+    if (!inTreasure(start.player)) throw new Error('Enter the treasure room before opening the chest.');
+    if (start.inventory.length > 26) throw new Error('Need two free slots for Pete’s candlesticks.');
+    await route.reach(2766, 3198);
+    for (;;) {
+        const before = await route.current();
+        if (carried(before, 1577) === 2) return 'search';
+        if (carried(before, 1577) || before.inventory.length > 26)
+            throw new Error('Unexpected candlestick balance at the chest.');
+        const result = await route.interact(2766, 3199, { 2632: /^open$/i, 2633: /^search$/i });
+        if (result.id === 2632) {
+            await route.observe(result.tick);
+            continue;
+        }
+        await continueDialog(ctx);
+        const after = await route.current();
+        if (carried(after, 1577) !== 2) throw new Error('The chest did not yield two candlesticks.');
+        auditEvent('milestone', 'heroes-chest-received', { itemId: 1577, before: 0, after: 2, ...blackFrame(after) });
+        return 'search';
+    }
+}

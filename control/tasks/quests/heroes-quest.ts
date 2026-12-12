@@ -260,6 +260,54 @@ export async function runHeroesIceRoute(ctx: QuestContext, page: string, stop = 
     }
 }
 
+export async function runHeroesObjectives(ctx: QuestContext, page: string, stop = process.env.RS_HEROES_STOP) {
+    if (stop && ['ice-kit', 'rockslide', 'ice-lair', 'ice-gloves', 'entrana', 'fire-feather', 'sarim-return'].includes(stop))
+        return runHeroesIceRoute(ctx, page, stop);
+    const start = await freshHeroesState(ctx);
+    const { sarimReturnPosition } = await import('./heroes-quest/sarim-return');
+    const position = sarimReturnPosition(start.player);
+    if (!start.inventory.some(i => i.id === 1583) || position === 'aboard' || position === 'entrana') {
+        const result = await runHeroesIceRoute(ctx, page, stop);
+        throwIfExecutionAborted();
+        if (result.next !== 'eel-kit') return result;
+    }
+    const { continueHeroesEelRoute } = await import('./heroes-quest/eel-route');
+    return continueHeroesEelRoute(ctx, stop);
+}
+
+export async function completeHeroesObjectives(ctx: QuestContext, page: string, stop = process.env.RS_HEROES_STOP) {
+    const { heroesGangProgress } = await import('./heroes-quest/gang-journal');
+    const stage = heroesGangProgress(page);
+    if (!stage || stage === 1) {
+        const item = await runHeroesObjectives(ctx, page, stop);
+        throwIfExecutionAborted();
+        if (stop && !['phoenix', 'black-arm', 'gang'].includes(item.next)) return item;
+        if (stop === 'eel-kit' || stop === 'eel-cook') return item;
+        if (!['phoenix', 'black-arm', 'gang'].includes(item.next))
+            throw new Error('Interrupted before the armband assignment at ' + item.next);
+    }
+    if ((stage !== 6 && stage !== 13) || (stage === 6 && stop === 'straven') ||
+        (stage === 13 && stop === 'katrine')) {
+        const { continueHeroesGang } = await import('./heroes-quest/gang-route');
+        const boundary = await continueHeroesGang(ctx, page, stop);
+        if (boundary) return boundary;
+    }
+    const { continueHeroesReward } = await import('./heroes-quest/reward');
+    return continueHeroesReward(ctx, async missing => {
+        throwIfExecutionAborted();
+        if (missing === 'fire-feather') {
+            await runHeroesIceRoute(ctx, await readResumedHeroesJournal(ctx), 'sarim-return');
+        } else if (missing === 'eel-cook') {
+            const { continueHeroesEelRoute } = await import('./heroes-quest/eel-route');
+            await continueHeroesEelRoute(ctx, 'eel-cook');
+        } else if (missing === 'straven') {
+            await (await import('./heroes-quest/phoenix')).continueHeroesPhoenix(ctx, 'straven');
+        } else {
+            await (await import('./heroes-quest/black-arm')).continueHeroesBlackArm(ctx, 'katrine');
+        }
+    });
+}
+
 async function runHeroes(ctx: QuestContext) {
     const { sdk } = ctx;
     const parent = executionContext.getStore();
@@ -267,7 +315,7 @@ async function runHeroes(ctx: QuestContext) {
     for (;;) {
         const result = await checkHeroesEntry(ctx);
         if (result.step === 'blocked') throw new Error('Heroes’ Quest requires ' + result.need);
-        if (process.env.RS_HEROES_STOP === 'preflight' || result.step === 'complete') return;
+        if (process.env.RS_HEROES_STOP === 'preflight') return;
         const current = sdk.getState();
         if (!visibleHeroesPlayer(current) || current.player.isDead || current.player.hp <= 0 || sdk.getStateAge() >= 2000) continue;
         const lifeId = current.player.lifeId;
@@ -290,10 +338,14 @@ async function runHeroes(ctx: QuestContext) {
         try {
             throwIfExecutionAborted();
             await executionContext.run({ ...parent, signal: attempt.signal }, async () => {
+                if (result.step === 'complete') {
+                    await (await import('./heroes-quest/reward')).continueHeroesReward(ctx);
+                    return;
+                }
                 const page = await accept(ctx);
                 throwIfExecutionAborted();
                 if (process.env.RS_HEROES_STOP === 'accept') return;
-                await runHeroesIceRoute(ctx, page);
+                await completeHeroesObjectives(ctx, page);
                 throwIfExecutionAborted();
             });
             return;

@@ -1,0 +1,320 @@
+"""Verify Black Arm milestones against SDK actions, journal pages and both clients at Grip."""
+from collections import Counter
+import secrets
+
+import ice_bench as ice
+from black_arm_cases import ARMOUR, STAGES, STEPS, TRAVEL, seed
+from gang_cases import make_gang_seed
+from ice_death import items
+from ice_dialog import single
+from ice_lair import named
+from world import saved_stage
+
+PAGES = {
+    1: 'Katrine (the leader of the Black Arm Gang',
+    7: "I spoke to Katrine about the master thief's armband",
+    8: 'I used the Black Arm password to enter',
+    9: 'Trobert, the Brimhaven Black Arm leader',
+    10: 'I managed to pass myself off as Hartigen the Black',
+    11: 'I presented myself to Grip',
+    12: 'With the help of a Phoenix Gang member who killed Grip',
+    13: "I gave Scarface Pete's candlestick to Katrine",
+}
+DOORS = {2626:(2811,3170), 2627:(2774,3187), 2621:(2764,3197)}
+
+
+def create_game(case, *args):
+    if case['fixture'].get('group') == 'grip-pair':
+        import heroes_partner
+        return heroes_partner.create_game(case, *args, peer_config=make_gang_seed(case, 'phoenix'))
+    import world
+    return world.create_game(case, *args)
+
+
+def tile(s):
+    return [s['player'][k] for k in ('worldX','worldZ','level')]
+
+
+def worn(s):
+    return {i['slot']: i['id'] for i in s['equipment']}
+
+
+def account(s):
+    p = s['player']
+    assert s['inGame'] and p['hp'] > 0 and not p['isDead'] and p['level'] == 0
+    assert s['questPoints'] == 55 and s['questJournal']['7363'] == 'in-progress'
+    assert not s['dialog']['isOpen'] and not s['dialog'].get('isWaiting') and s['modalInterface'] == -1
+    assert not s.get('modalOpen') and not s.get('trade',{}).get('isOpen')
+    assert items(s['inventory'])[1583] == items(s['inventory'])[2149] == 1
+    return dict(name=p['name'], tile=tile(s), worn=sorted(worn(s).items()),
+                pack=sorted(items(s['inventory']).items()), points=s['questPoints'])
+
+
+def start(cfg, initial):
+    account(initial)
+    assert tile(initial) == [cfg['position'][k] for k in ('x','z','level')]
+    assert items(initial['inventory']) == items(cfg['inventory']) + Counter({995:cfg['coins']})
+    assert worn(initial) == {item['slot']:item['id'] for item in cfg['equipment']}
+    if cfg['varps'].get(116) == 15:
+        assert initial['questJournal']['7376'] == 'complete'
+
+
+def dispatch(events, name, **params):
+    return [e for e in named(events, name) if e.get('kind') == 'action' and e.get('outcome') == 'dispatched'
+            and all(e['parameters'].get(k) == v for k,v in params.items())]
+
+
+def timeline(events, step, initial, live, stage):
+    begin, end = (single(events, 'heroes-' + step + suffix) for suffix in ('','-ready'))
+    span = events[events.index(begin):events.index(end)+1]
+    journals = named(span, 'heroes-gang-journal')
+    expected = STAGES[step][3]
+    life = live['player']['lifeId']
+    assert len(journals) >= 2 and len(dispatch(span,'clickComponent',componentId=7363)) >= 2
+    assert journals[0]['stage'] == stage and journals[-1]['stage'] == end['stage'] == expected
+    assert journals[-1]['page'] == end['page'] and end['next'] == STAGES[step][2]
+    assert initial['tick'] <= begin['tick'] <= journals[0]['tick'] <= journals[-1]['tick'] <= end['tick'] <= live['tick']
+    for event in (begin,*journals,end):
+        state = event['state']
+        assert event['lifeId'] == life and state['tick'] == event['tick'] and state['questPoints'] == 55
+        assert not state['dialog'] and state['modal'] == -1 and state['player']['hp'] > 0
+        if 'page' in event:
+            assert PAGES[event['stage']].lower() in event['page'].lower()
+    assert begin['partner'] == end['partner'] != live['player']['name'].casefold()
+    return span, end
+
+
+def talked(span, npc):
+    assert any(e['success'] and e['id'] == npc and dispatch(span, 'talkToNpc', npcIndex=e['index'])
+               for e in named(span, 'heroes-black-arm-talk'))
+
+
+def crossed(span, door, x, z, entering=True):
+    proof, = [e for e in named(span,'heroes-black-arm-crossed') if e['id'] == door and e['entering'] is entering]
+    assert (proof['x'], proof['z']) == (x,z)
+    assert (proof['state']['player']['x'],proof['state']['player']['z'],proof['state']['player']['plane']) == (x,z,0)
+    dx,dz = DOORS[door]
+    if door == 2621 and entering:
+        assert any(e['item']['id'] == 1588 for e in dispatch(span,'useItemOnLoc',x=dx,z=dz,locId=door))
+    else:
+        assert dispatch(span,'interactLoc',x=dx,z=dz,locId=door,optionIndex=1)
+
+
+def solo_effect(step, f, span, before, live, end):
+    stage = f['stage']
+    expected, after = items(before['inventory']), items(live['inventory'])
+    source = end['source']
+    assert tile(live) == [end['position'][k] for k in ('x','z','level')]
+    if step != 'disguise':
+        assert worn(before) == worn(live)
+    if step == 'black-arm' and stage == 1:
+        talked(span,642)
+    elif step == 'disguise':
+        assert worn(live) == {slot:item for item,slot in ARMOUR.items()}
+        pieces = named(span,'heroes-disguise-piece')
+        assert len(pieces) == 3 and {p['id']:p['slot'] for p in pieces} == ARMOUR
+        for p in pieces:
+            assert p['lifeId'] == end['lifeId'] and items(p['state']['equipment'])[p['id']] == 1
+            if p['source'] == 'held':
+                expected[p['id']] -= 1
+            elif p['source'] in ('valaine','horvik','louie'):
+                buy, = [e for e in named(span,'supply-shop-purchase') if e['itemId'] == p['id']]
+                assert buy['source'] == p['source'] and buy['coinsSpent'] > 0 and buy['acquired'] == 1
+                expected[995] -= buy['coinsSpent']
+        assert after[995] >= 60 and len(live['inventory']) <= 25
+    elif step == 'grubor':
+        crossed(span,2626,2810,3170)
+        if stage == 7:
+            assert len(dispatch(span,'interactLoc',locId=2626,x=2811,z=3170,optionIndex=1)) >= 2
+            assert any(e.get('option') == 'Four leaved clover.' for e in dispatch(span,'clickDialogOption'))
+    elif step == 'papers':
+        if not expected[1584]:
+            talked(span,790)
+        expected[1584] = 1
+    elif step == 'garv':
+        if stage == 9:
+            assert worn(live) == {slot:item for item,slot in ARMOUR.items()}
+            talked(span,788)
+            crossed(span,2626,2811,3170,False)
+        crossed(span,2627,2774,3188)
+        assert after[1584] == 1
+    elif step == 'present-papers' and stage == 10:
+        talked(span,792)
+        expected[1584] -= 1
+        assert not after[1584]
+    elif step == 'misc-key':
+        if not expected[1586]:
+            talked(span,792)
+        expected[1586] = 1
+    elif step == 'keyring':
+        expected[1588] = 1
+    elif step == 'treasure':
+        if not f.get('resumed'):
+            crossed(span,2621,2764,3197)
+        assert after[1588] == 1
+    elif step == 'chest':
+        if not expected[1577]:
+            assert dispatch(span,'interactLoc',locId=2633,x=2766,z=3199,optionIndex=1)
+            chest = single(span,'heroes-chest-received')
+            assert (chest['itemId'],chest['before'],chest['after']) == (1577,0,2)
+        expected[1577] = 2
+    elif step == 'katrine':
+        if source in ('exchange','spare'):
+            talked(span,642)
+        if stage == 12 and expected[1577]:
+            expected[1577] -= 1
+        expected[1579] = 1
+    assert after == expected, (expected, after)
+    assert items(end['state']['inventory']) == after and items(end['state']['equipment']) == items(live['equipment'])
+    for name,item in [('papers',1584),('miscKey',1586),('ring',1588),('candles',1577),('armband',1579),('coins',995)]:
+        assert end[name] == after[item]
+
+
+def source_proof(case, events, end, live):
+    f, target = case['fixture'], case['supplyTarget']
+    item, source = target['id'], target['source']
+    assert (item,source) == (f['itemId'],f['source'])
+    if source == 'bank':
+        withdrawn, = [e for e in named(events,'heroes-eel-withdraw') if e['id'] == item and e['confirmed']]
+        assert withdrawn['bankBefore'] - withdrawn['bankAfter'] == withdrawn['acquired'] == 1
+        assert dispatch(events,'bankWithdraw')
+    if item in ARMOUR:
+        p, = [entry for entry in end['pieces'] if entry['id'] == item]
+        assert p['source'] == source and p['slot'] == ARMOUR[item]
+        count = int(worn(live).get(ARMOUR[item]) == item)
+    elif item == 1577 and case['steps'] == ['katrine']:
+        assert end['source'] == 'exchange' and end['armband'] == 1
+        count = 1  # consumed by the verified exchange
+    else:
+        assert end['source'] == source
+        count = items(live['inventory'])[item]
+    assert count == target['count']
+    return dict(id=item,count=count,source=source,tick=end['tick'])
+
+
+def verify(case, initial, live, events, code, *, peer=None):
+    from ice_dialog import verify_journal
+    start(seed(case), initial)
+    account(live)
+    step = case['steps'][-1]
+    if step in TRAVEL:
+        from gang_solo import verify_travel
+        return verify_travel(case, initial, live, events, code)
+    assert code == 0 and not named(events,'heroes-exit') and not named(events,'heroes-death')
+    assert initial['questJournal'] == live['questJournal'] and initial['player']['name'] == live['player']['name']
+    assert initial['player']['lifeId'] == live['player']['lifeId']
+    verify_journal(events, 1, initial)
+    f = case['fixture']
+    assert (peer is not None) == (f['group'] == 'grip-pair')
+    checks, faults, handoffs = {}, {}, []
+    for n, current in enumerate(case['steps'], 1):
+        span, end = timeline(events, current, initial, live, f['stage'])
+        proof = dict(tick=end['tick'], lifeId=end['lifeId'], next=end['next'], stage=end['stage'],
+                     position=end['position'], source=end['source'], observed=end['state'], page=end['page'],
+                     actions=named(span,'heroes-black-arm-loc') + named(span,'heroes-black-arm-talk'),
+                     crossings=named(span,'heroes-black-arm-crossed'))
+        if current == step:
+            solo_effect(current, f, span, initial, live, end)
+        if peer:
+            assert end['partner'] == peer['account']
+            proof['grip'] = peer
+        if handoffs:
+            assert handoffs[-1]['tick'] < end['tick'] and handoffs[-1]['evidence']['next'] == current
+        handoffs.append(dict(step=current, tick=end['tick'], evidence=proof))
+        checks['handoff-' + str(n)] = proof
+    if 'Q01' in case['scenarios']:
+        assert f['resumed']
+        faults['Q01'] = dict(initial=f['stage'], stage=end['stage'], start=tile(initial), end=tile(live))
+    if 'I01' in case['scenarios']:
+        assert len(initial['inventory']) == 28 - f['slots'] and len(live['inventory']) == 28
+        faults['I01'] = dict(start=f['slots'], end=0)
+    if 'supplyTarget' in case:
+        supply = source_proof(case, events, end, live)
+        checks['source-' + supply['source']] = faults['I02'] = supply
+        checks['required-items'] = dict(id=supply['id'], count=supply['count'])
+    assert set(faults) == set(case['scenarios'])
+    return dict(outcome='pass', checks=checks, faults=faults, handoffs=handoffs)
+
+
+def verify_grip(game, initial, entries):
+    from ice_dialog import verify_journal
+    import local_game
+    peer, before, live = game.peer, game.peer_initial, game.peer_live
+    start(game.peer_config, before)
+    account(live)
+    events = ice.records(peer.directory / 'task.log')
+    assert not named(events, 'heroes-death') and not named(events,'heroes-exit')
+    verify_journal(events,1,before)
+    assert before['player']['name'].casefold() == live['player']['name'].casefold() == peer.account
+    assert initial['player']['name'].casefold() == game.account != peer.account
+    ready = single(events,'heroes-grip-ready')
+    assert ready['partner'] == game.account and ready['stage'] == 5 and ready['next'] == 'receive-candle'
+    assert ready['lifeId'] == live['player']['lifeId'] == before['player']['lifeId']
+    assert tile(live) == [2780,3198,0] and ready['key'] == 1 and not ready['candles'] and not ready['armband']
+    reads = named(events, 'heroes-gang-journal')
+    assert reads[0]['stage'] == 4 and reads[-1]['stage'] == 5
+    assert 'killed Grip and got the Treasure Room key for them' in reads[-1]['page']
+    assert len(dispatch(events,'clickComponent',componentId=7363)) >= 2
+    defeat = single(events,'heroes-grip-defeat')
+    assert defeat['damage'] > 0 and defeat['itemId'] == 1588 and defeat['spent'] > 0
+    assert defeat['lifeId'] == ready['lifeId'] and defeat['hitTick'] <= defeat['defeat'] <= ready['tick']
+    spells = named(events,'heroes-grip-cast')
+    assert spells and dispatch(events,'spellOnNpc',npcIndex=defeat['index'])
+    assert all(e['npc'] == 792 and e['lifeId'] == ready['lifeId'] for e in spells)
+    expected = items(before['inventory'])
+    for rune, name in ((556,'air'),(558,'mind')):
+        spent = sum(e['before'][name] - e['after'][name] for e in spells)
+        assert spent == defeat['spent'] and expected[rune] - spent == ready[name]
+        expected[rune] -= spent
+    assert expected == items(live['inventory']) and worn(before) == worn(live)
+    for stream, other, signals in (
+        (entries, peer.account, [('cupboard-ready','phoenix-ready'),('keyring-ready','grip-defeated')]),
+        (events, game.account, [('phoenix-ready','cupboard-ready'),('grip-defeated','keyring-ready')])):
+        checks = named(stream,'heroes-partner-verified')
+        assert [(e['signal'],e['peer']) for e in checks] == signals
+        assert all(e['partner'] == other for e in checks)
+    assert not dispatch(entries,'spellOnNpc') and not dispatch(entries,'interactNpc',optionIndex=2)
+    assert not dispatch(events,'pickupItem',itemId=1588)
+    lures = named(entries,'heroes-grip-lured')
+    assert any(e['index'] == defeat['index'] and e['npcId'] == 792 and
+               dispatch(entries,'interactLoc',locId=e['cupboard'],x=2775,z=3196,optionIndex=1) for e in lures)
+    pickup = single(entries,'heroes-keyring-received')
+    assert pickup['itemId'] == 1588 and pickup['before'] == 0 and pickup['after'] == 1
+    assert pickup['source'] == 'drop' and pickup['scanTick'] <= pickup['tick']
+    assert dispatch(entries,'pickupItem',x=defeat['x'],z=defeat['z'],itemId=1588)
+    assert any(e['success'] and (e['x'],e['z']) == (defeat['x'],defeat['z'])
+               for e in named(entries,'heroes-keyring-pickup'))
+    return dict(account=peer.account, stage=5, next=ready['next'], tick=ready['tick'], defeat=defeat,
+                casts=len(spells), pickup=pickup, sdkCalls=game.peer_calls, exit=game.peer_exit,
+                initialSaveSha256=local_game.digest(peer.directory / 'initial.sav'))
+
+
+def exercise(game, case, initial):
+    start(seed(case), initial)
+    if case['fixture']['group'] == 'grip-pair':
+        from heroes_partner import run_pair
+        start(game.peer_config, game.peer_initial)
+        run_pair(game,'keyring','grip')
+        events = ice.records(game.directory / 'task.log')
+        peer = verify_grip(game, initial, events)
+        return verify(case,initial,game.state(),events,0,peer=peer)
+    env = dict(RS_HEROES_STOP=case['steps'][-1], RS_ACTIVITY_HEROES_PARTNER='peerfixture',
+               RS_ACTIVITY_HEROES_RUN=secrets.token_hex(16))
+    lite = game.lite
+    code = game.start_script(ice.SCRIPT,env=env).wait()
+    assert game.lite is lite and lite.poll() is None and len(game.scripts) == 1
+    return verify(case,initial,game.state(),ice.records(game.directory / 'task.log'),code)
+
+
+def reload(game, case, live, reloaded):
+    def saved(client, stage, before, after):
+        import local_game
+        path = client.directory / 'checkpoint.sav'
+        assert saved_stage(path) == stage and before['questJournal'] == after['questJournal']
+        proof = account(after)
+        assert proof == account(before)
+        return dict(proof, stage=stage, checkpointSaveSha256=local_game.digest(path))
+    result = saved(game,STAGES[case['steps'][-1]][3],live,reloaded)
+    if case['fixture']['group'] == 'grip-pair':
+        result['peer'] = saved(game.peer,5,game.peer_live,game.peer_reloaded)
+    return {'saved-checkpoint':result}

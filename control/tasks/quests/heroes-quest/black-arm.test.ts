@@ -1,0 +1,248 @@
+import { afterEach, expect, mock, spyOn, test } from 'bun:test';
+import type { QuestContext } from '../shared';
+import { continueHeroesBlackArm, leaveHeroesMansion } from './black-arm';
+import { prepareHeroesDisguise, wearingBlackArmour } from './black-arm-disguise';
+import { blackArmRooms } from './black-arm-rooms';
+import * as partner from './gang-partner-sync';
+
+const pages: Record<number, string> = {
+    1: 'Katrine (the leader of the Black Arm Gang in south-west Varrock) can help me.',
+    7: "I spoke to Katrine about the master thief's armband.",
+    8: 'I used the Black Arm password to enter the Brimhaven Black',
+    9: 'Trobert, the Brimhaven Black Arm leader, told me that the',
+    10: 'I managed to pass myself off as Hartigen the Black',
+    11: 'I presented myself to Grip, who has the key to the',
+    12: 'With the help of a Phoenix Gang member who killed Grip',
+    13: "I gave Scarface Pete's candlestick to Katrine, and in",
+};
+const ok = { success: true, message: 'ok' };
+const row = (id: number, slot: number) => ({ id, slot, name: 'Item ' + id, count: 1 });
+const slot = new Map([[1165, 0], [1125, 4], [1077, 7]]);
+const loc = (id: number, x: number, z: number, text = 'Open') =>
+    ({ id, x, z, level: 0, reachable: true, optionsWithIndex: [{ opIndex: 1, text }] });
+const npc = (id: number, x: number, z: number) =>
+    ({ id, index: id + 1, x, z, hp: 10, reachable: true, optionsWithIndex: [{ opIndex: 1, text: 'Talk-to' }] });
+
+function fixture(stage = 1, worldX = 3186, worldZ = 3385) {
+    const player = { lifeId: 1, worldX, worldZ, level: 0, isDead: false, hp: 70, maxHp: 70, name: 'katagent',
+        animId: -1, combat: { inCombat: false } };
+    const data = { stage, tick: 1, defence: 10, coins: 60, override: '', missing: 0, suppressed: 0, lures: 0,
+        chest: 2632, grip: 3192, choices: [] as string[], advance: () => {}, loot: 2, signal: '' };
+    const pack = [1583, 2149, 995];
+    const equipment = Array.from(slot, ([id, index]) => row(id, index));
+    const calls: string[] = [];
+    const move = (x: number, z: number) => { player.worldX = x; player.worldZ = z; return ok; };
+    const discard = (id: number) => {
+        const index = pack.indexOf(id);
+        if (index < 0) throw new Error('Missing test item ' + id);
+        pack.splice(index, 1);
+    };
+    const inventory = () => pack.map((id, i) => ({ ...row(id, i), count: id === 995 ? data.coins : 1 }));
+    const dialog = () => ({ isOpen: !!data.choices.length, isWaiting: false,
+        options: [{ text: 'Ignore' }, { text: data.choices[0] ?? '' }] });
+    const state = () => ({ inGame: true, player: { ...player }, tick: data.tick, inventory: inventory(), equipment,
+        nearbyNpcs: [npc(642, 3186, 3385), npc(790, 2806, 3174), npc(788, 2776, 3186),
+            ...data.grip ? [npc(792, data.grip === 3198 ? 2777 : 2774, data.grip)] : []],
+        dialog: dialog(), modalInterface: -1, modalOpen: false, questPoints: 55,
+        questJournal: { 7363: 'in-progress' }, openQuestJournal: { title: "Heroes' Quest", text: data.override || pages[data.stage] },
+        skills: [{ name: 'Defence', baseLevel: data.defence }], prayers: { prayerLevel: 43, prayerPoints: 43, activePrayers: [] } });
+    function advance() {
+        if (++data.tick > 300) throw new Error('Unexpected Black Arm observation loop');
+        data.advance();
+    }
+    const sdk = {
+        getState: state, getStateAge: () => 0, isBankOpen: () => false, getDialog: dialog, getInventory: inventory,
+        waitForTicks: async (n: number) => { while (n-- > 0) advance(); return state(); },
+        onStateUpdate: (notify: (s: ReturnType<typeof state>) => void) => {
+            advance();
+            queueMicrotask(() => notify(state()));
+            return () => {};
+        },
+        waitForCondition: async (test: (s: ReturnType<typeof state>) => boolean) => {
+            if (!test(state())) throw new Error('Missing journal result');
+            return state();
+        },
+        sendClickComponent: async (id: number) => { expect(id).toBe(7363); advance(); return ok; },
+        clickDialogByText: async (match: RegExp) => {
+            const text = data.choices.shift()!;
+            expect(match.test(text)).toBe(true);
+            calls.push(text);
+            if (text.startsWith('Is there')) data.stage = 7;
+            if (text.startsWith('Four leaved')) data.stage = 8;
+            if (text.startsWith('I volunteer')) { data.stage = 9; pack.push(1584); }
+            if (text.startsWith('Anything')) pack.push(1586);
+            if (text.startsWith("He won't") && ++data.lures > 1) data.grip = 3198;
+            if (text.startsWith('I have a candlestick')) { discard(1577); pack.push(1579); data.stage = 13; }
+            return ok;
+        },
+        scanNearbyLocs: async () => data.missing-- > 0 ? [] : [
+            loc(2626, 2811, 3170), loc(2627, 2774, 3187), loc(2621, 2764, 3197),
+            loc(data.lures ? 2636 : 2635, 2775, 3196, data.lures ? 'Search' : 'Open'),
+            loc(data.chest, 2766, 3199, data.chest === 2632 ? 'Open' : 'Search'),
+        ],
+        sendInteractLoc: async (_x: number, _z: number, id: number, op: number) => {
+            expect(op).toBe(1);
+            calls.push('loc-' + id);
+            if (data.suppressed-- > 0) return ok;
+            if (id === 2626 && data.stage === 7) data.choices = ['Four leaved clover.'];
+            else if (id === 2626) move(player.worldX === 2810 ? 2811 : 2810, 3170);
+            if (id === 2627) move(2774, player.worldZ === 3187 ? 3188 : 3187);
+            if (id === 2621) move(2763, 3197);
+            if (id === 2635 || id === 2636) data.choices = ["He won't notice me having a quick look."];
+            if (id === 2632) data.chest = 2633;
+            if (id === 2633) { data.stage = 12; pack.push(...Array(data.loot).fill(1577)); }
+            return ok;
+        },
+        sendUseItemOnLoc: async (index: number, x: number, z: number, id: number) => {
+            expect([pack[index], x, z, id]).toEqual([1588, 2764, 3197, 2621]);
+            calls.push('keyring-door');
+            return move(2764, 3197);
+        },
+        scanGroundItems: async () => [{ id: 1588, count: 1, reachable: true, x: 2763, z: 3197 },
+            { id: 1588, count: 1, reachable: true, x: 2777, z: 3198 }],
+        sendPickup: async (x: number, z: number, id: number) => {
+            expect([x, z, id]).toEqual([2777, 3198, 1588]);
+            calls.push('pickup');
+            if (data.suppressed-- <= 0) pack.push(id);
+            return ok;
+        },
+    };
+    const bot = {
+        closeInterface: async () => ok, walkTo: async (x: number, z: number) => move(x, z),
+        travelTo: async ({ x, z }: { x: number; z: number }) => move(x, z),
+        equipItem: async (item: { id: number }) => { discard(item.id); equipment.push(row(item.id, slot.get(item.id)!)); return ok; },
+        talkTo: async ({ id }: { id: number }) => {
+            calls.push('talk-' + id);
+            if (id === 642) data.choices = [data.stage === 1 ? 'Is there any way I can get the rank of master thief?' : 'I have a candlestick now!'];
+            if (id === 790 && data.stage >= 9) pack.push(1584);
+            else if (id === 790) data.choices = ["So can you help me get Scarface Pete's candlesticks?", 'I volunteer to undertake that mission!'];
+            if (id === 788) data.stage = 10;
+            if (id === 792 && data.stage === 10) {
+                data.stage = 11; discard(1584); data.choices = ["Well, I'd better sort my new room out."];
+            } else if (id === 792) data.choices = ['So what do my duties involve?', 'Anything I can do now?'];
+            return ok;
+        },
+    };
+    const ctx = { sdk, bot } as unknown as QuestContext;
+    spyOn(partner, 'heroesPartner').mockReturnValue('partner');
+    spyOn(partner, 'heroesPartnerStatus').mockImplementation(async () =>
+        (data.signal ? { signal: data.signal, key: 1 } : undefined) as Awaited<ReturnType<typeof partner.heroesPartnerStatus>>);
+    spyOn(partner, 'syncHeroesPartner').mockImplementation(async (_ctx, signal) => { calls.push(signal); return 'ready' as const; });
+    return { ctx, data, calls, player, pack, equipment, move, discard };
+}
+
+afterEach(() => mock.restore());
+
+test('Black Arm controller proves each solo checkpoint, preserving earlier quest items and the keyring', async () => {
+    const { ctx, data, calls, pack, move, discard } = fixture();
+    expect(await continueHeroesBlackArm(ctx, 'black-arm')).toMatchObject({ stage: 7, next: 'disguise' });
+    expect(await continueHeroesBlackArm(ctx, 'disguise')).toMatchObject({ stage: 7, next: 'black-arm-outbound', coins: 60 });
+    move(2811, 3170);
+    data.coins = 30;
+    expect(await continueHeroesBlackArm(ctx, 'grubor')).toMatchObject({ stage: 8, position: { x: 2810, z: 3170 } });
+    expect(await continueHeroesBlackArm(ctx, 'papers')).toMatchObject({ stage: 9, papers: 1, source: 'trobert' });
+    expect(await continueHeroesBlackArm(ctx, 'garv')).toMatchObject({ stage: 10, papers: 1, position: { x: 2774, z: 3188 } });
+    expect(await continueHeroesBlackArm(ctx, 'present-papers')).toMatchObject({ stage: 11, papers: 0 });
+    expect(await continueHeroesBlackArm(ctx, 'misc-key')).toMatchObject({ stage: 11, miscKey: 1, next: 'give-key' });
+    discard(1586);
+    expect(await continueHeroesBlackArm(ctx, 'cupboard')).toMatchObject({ next: 'keyring' });
+    expect(calls.filter(c => c === 'cupboard-ready')).toHaveLength(1);
+    expect(data.lures).toBe(2);
+    data.signal = 'grip-defeated';
+    data.grip = 0;
+    data.suppressed = 1;
+    expect(await continueHeroesBlackArm(ctx, 'keyring')).toMatchObject({ ring: 1, next: 'treasure' });
+    expect(calls.filter(c => c === 'pickup')).toHaveLength(2);
+    expect(calls.at(-1)).toBe('keyring-ready');
+    expect(await continueHeroesBlackArm(ctx, 'treasure')).toMatchObject({ ring: 1, position: { x: 2764, z: 3197 } });
+    expect(await continueHeroesBlackArm(ctx, 'chest')).toMatchObject({ ring: 1, candles: 2, stage: 12, next: 'share-candle' });
+    expect(calls.slice(-3)).toEqual(['keyring-door', 'loc-2632', 'loc-2633']);
+    await leaveHeroesMansion(ctx);
+    expect(calls.slice(-2)).toEqual(['loc-2621', 'loc-2627']);
+    discard(1577);
+    move(3186, 3385);
+    expect(await continueHeroesBlackArm(ctx, 'katrine')).toMatchObject({ stage: 13, candles: 0, armband: 1, next: 'reward' });
+    expect(pack).toEqual([1583, 2149, 995, 1588, 1579]);
+});
+
+test('Black Arm door retry needs the exact destination and a fresh tick after no movement', async () => {
+    const { ctx, calls, data } = fixture(8, 2811, 3170);
+    data.suppressed = data.missing = 1;
+    expect(await continueHeroesBlackArm(ctx, 'grubor')).toMatchObject({ position: { x: 2810, z: 3170 } });
+    expect(calls).toEqual(['loc-2626', 'loc-2626']);
+    expect(data.tick).toBeGreaterThan(7);
+});
+
+test('Black Arm can resume the papers handoff with Trobert’s spare at J10', async () => {
+    const { ctx, calls, pack } = fixture(10, 2774, 3192);
+    expect(await continueHeroesBlackArm(ctx, 'present-papers')).toMatchObject({ stage: 11, papers: 0 });
+    expect(calls).toContain('talk-790');
+    expect(calls).not.toContain('talk-788');
+    expect(pack).not.toContain(1584);
+});
+
+test('Black Arm reconciles an already-transferred key before moving to the cupboard', async () => {
+    const { ctx, data, calls } = fixture(11, 2774, 3192);
+    data.signal = 'side-key';
+    expect(await continueHeroesBlackArm(ctx, 'misc-key')).toMatchObject({ next: 'give-key', source: 'transferred' });
+    data.signal = 'phoenix-ready';
+    expect(await continueHeroesBlackArm(ctx, 'misc-key')).toMatchObject({ next: 'cupboard', source: 'transferred' });
+    expect(calls).toEqual([]);
+});
+
+test('Black Arm rejects wrong-gang pages, missing protection and a changed life', async () => {
+    const { ctx, data, calls, discard, player } = fixture();
+    data.override = 'I worked with the Phoenix Gang when I was searching for the Shield of Arrav.';
+    await expect(continueHeroesBlackArm(ctx, 'black-arm')).rejects.toThrow('Unexpected');
+    const route = await blackArmRooms(ctx);
+    discard(2149);
+    await expect(route.current()).rejects.toThrow('2149');
+    player.lifeId++;
+    await expect(route.current()).rejects.toThrow('Player or quest changed');
+    expect(calls).toEqual([]);
+});
+
+test('Black Arm only accepts the plain disguise in the proper slots', async () => {
+    const { ctx, data, pack, equipment } = fixture(7);
+    const wrong = equipment.pop()!;
+    equipment.push({ ...wrong, id: 1075 });
+    expect(wearingBlackArmour(await (await blackArmRooms(ctx)).current())).toBe(false);
+    equipment.pop();
+    pack.push(wrong.id);
+    data.coins = 30;
+    const pieces = await prepareHeroesDisguise(ctx, { fares: 30 });
+    expect(pieces).toContainEqual({ id: 1077, slot: 7, source: 'held' });
+    data.defence = 9;
+    await expect(prepareHeroesDisguise(ctx)).rejects.toThrow('Defence 10');
+});
+
+test('Black Arm checks inventory space and rejects partial chest gains or an unshared pair', async () => {
+    const { ctx, data, pack, calls } = fixture(11, 2766, 3198);
+    pack.push(1588);
+    while (pack.length < 27) pack.push(379);
+    await expect(continueHeroesBlackArm(ctx, 'chest')).rejects.toThrow('two free slots');
+    expect(calls).toEqual([]);
+    pack.pop();
+    data.loot = 1;
+    await expect(continueHeroesBlackArm(ctx, 'chest')).rejects.toThrow('did not yield two');
+    pack.push(1577);
+    await expect(continueHeroesBlackArm(ctx, 'katrine')).rejects.toThrow('Share one');
+});
+
+test('A missed Grip window across the journal read reuses the authenticated cupboard handoff', async () => {
+    const { ctx, data, calls } = fixture(11, 2776, 3196);
+    data.lures = 1;
+    await continueHeroesBlackArm(ctx, 'cupboard');
+    data.grip = 3192;
+    let ticks = 0;
+    data.advance = () => {
+        if (data.lures > 2 && ++ticks >= 5) {
+            data.grip = 0;
+            data.signal = 'grip-defeated';
+        }
+    };
+    expect(await continueHeroesBlackArm(ctx, 'keyring')).toMatchObject({ ring: 1, source: 'drop' });
+    expect(calls.filter(c => c === 'cupboard-ready')).toHaveLength(1);
+    expect(calls.filter(c => c === 'loc-2636')).toHaveLength(2);
+    expect(calls).not.toContain('retry-lure');
+});

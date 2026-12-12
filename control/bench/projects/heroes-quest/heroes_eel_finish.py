@@ -1,0 +1,354 @@
+"""Heroes' eel completion. Prove dispatched crossings, casts and conversions."""
+from collections import Counter
+import json
+from pathlib import Path
+
+from dungeon_cases import ENTRY, KEY, TOP, BELOW, EAST as PRISON
+from eel_finish_cases import KIT, GATE, FISH, COOK, STEPS, EAST, WEST, seed
+import eel_finish_probes as probes
+import heroes_dungeon as dungeon
+import heroes_eel as eel
+import heroes_entrana as ferry
+import ice_bench as ice
+from ice_death import items, pack
+from ice_dialog import single, verify_journal
+from ice_lair import named
+from rockslide import tile
+
+HERE = Path(__file__).resolve().parent
+reload = eel.reload
+
+
+def create_game(case, *args):
+    if case['steps'] not in STEPS or (case.get('fixture') or {}).get('group')!='eel-finish':
+        raise ValueError('Pending unsupported eel site or handoff: '+case['id'])
+    game = eel.EelGame(*args)
+    game.case = case
+    return game
+
+
+def active(e,life):
+    s = ferry.frame(e,life)
+    assert tile(s)==[e['position'][k] for k in ('x','z','level')] and e['questPoints']==55
+    assert tile(s)[2]==0 and items(s['inventory'])[1583]==1
+    return s
+
+
+def crossing(events,life,loc,start,end,key=False):
+    """A reverse trip can be out of bait. Check preservation on both sides."""
+    id,x,z = loc
+    arrival = [r for r in named(events,'heroes-eel-landing') if (r['id'],r['x'],r['z'])==loc and
+               tile(r['state'])==end and r['lifeId']==life][-1]
+    after = active(arrival,life)
+    span = events[:events.index(arrival)]
+    send = [r for r in named(span,'heroes-eel-cross') if (r['id'],r['x'],r['z'])==loc and
+            tile(r['state'])==start and r['lifeId']==life][-1]
+    before = active(send,life)
+    assert before['tick'] < after['tick']
+    expected = dict(locId=id,x=x,z=z)
+    if key:
+        assert send['itemId']==1590 and pack(before)[1590]==1
+        expected['itemSlot'] = send['itemSlot']
+    else:
+        assert send['optionIndex']==1 and not send.get('itemId')
+        expected['optionIndex']=1
+    packet = [p for p in ferry.actions(span,'useItemOnLoc' if key else 'interactLoc')
+              if p['parameters']==expected][-1]
+    assert span.index(packet)<span.index(send) and packet['before']['tick']==send['tick']
+    assert tile(packet['before'])==start
+    if key:
+        assert packet['item']['id']==1590
+    for s in (before,after):
+        assert items(s['equipment'])[1540]==1
+    assert all(pack(before)[i]==pack(after)[i] for i in (1583,1585,313,1591,1590,2148,2149))
+    return dict(id=id,approach=start,landing=end,dispatch=send['tick'],tick=arrival['tick'],parameters=expected)
+
+
+def gate(events,ready):
+    life = ready['lifeId']
+    s = dungeon.frame(ready,life)
+    assert ready['next']==FISH and tile(s)==WEST and ready['dusty']==1
+    phase = named(events,'heroes-eel-gate')[-1]
+    span = events[events.index(phase):]
+    initial = active(phase,life)
+    assert all(pack(s)[id]==pack(initial)[id] for id in (1590,1585,313,1583,1540))
+    proof = dungeon.result(ready)
+    if ready['source']=='west':
+        assert tile(initial)==WEST and not named(span,'heroes-eel-cross')
+    else:
+        assert ready['source']=='dusty-key'
+        proof['gate'] = crossing(span,life,(2623,2924,9803),EAST,WEST,True)
+        assert proof['gate']['tick']<=ready['tick']
+    return proof
+
+
+def surface(events,life):
+    result = []
+    for loc,start,end in [((2623,2924,9803),WEST,EAST),((2143,2889,9831),PRISON,[2888,9831,0]),
+                          ((1755,2884,9797),BELOW,TOP)]:
+        proof = crossing(events,life,loc,start,end)
+        if result:
+            assert proof['dispatch']>=result[-1]['tick']
+        result.append(proof)
+    east = single(events,'heroes-eel-gate-east')
+    final = single(events,'heroes-eel-surface')
+    assert tile(active(east,life))==EAST and tile(active(final,life))==TOP
+    assert result[0]['tick']<=east['tick']<=result[1]['dispatch'] and result[-1]['tick']<=final['tick']
+    return result
+
+
+def catch(events,got):
+    prior = events[:events.index(got)]
+    cast = got['cast']
+    click = [e for e in named(prior,'heroes-eel-cast') if e['cast']==cast][-1]
+    assert click['npcId']==800 and click['optionIndex']==1
+    packet = [e for e in ferry.actions(prior,'interactNpc') if
+              e['parameters']==dict(npcIndex=cast['index'],optionIndex=1)][-1]
+    assert prior.index(packet)<prior.index(click)
+    target = packet['target']
+    x,z = cast['x'],cast['z']
+    assert (x,z) in ((2894,9764),(2884,9765)) or z==9766 and 2887<=x<=2891
+    assert target['id']==800 and target['reachable'] and packet['option'].lower()=='bait'
+    assert (target['x'],target['z'])==(x,z)
+    assert packet['before']['tick']==cast['tick']==click['tick']<got['tick']
+    before = active(click,got['lifeId'])
+    after = active(got,got['lifeId'])
+    assert got['itemId']==2148 and got['source']=='taverley' and got['spent']==got['acquired']==1
+    assert pack(before)[313]==pack(after)[313]+1 and pack(before)[1585]==pack(after)[1585]==1
+    assert not pack(before)[2148] and pack(after)[2148]==1 and not pack(after)[2149]
+    assert items(before['equipment'])[1540]==items(after['equipment'])[1540]==1
+    assert max(abs(tile(after)[0]-x),abs(tile(after)[1]-z))<=1
+    return dict(source='taverley',itemId=2148,cast=cast,dispatch=click['tick'],tick=got['tick'],
+                before=pack(before)[313],after=pack(after)[313],lifeId=got['lifeId'])
+
+
+def conversion(events,done):
+    assert done['raw']==2148 and done['cooked']==2149 and done['consumed']==done['acquired']==1
+    method = done['source']
+    assert method in ('range','fire')
+    prior = events[:events.index(done)]
+    loc = 2728 if method=='range' else 2732
+    packet = [p for p in ferry.actions(prior,'useItemOnLoc') if p['parameters']['locId']==loc and
+              p['item']['id']==2148][-1]
+    params = packet['parameters']
+    site = [params['x'],params['z']]
+    later = prior[prior.index(packet):]
+    if method=='range':
+        event = [e for e in named(later,'food-cooking') if e['raw']==2148 and e['acquired']==1][-1]
+        assert event['cooked']==2149 and event['tile']==site and event['level']==0 and event['consumed']==1
+    else:
+        event = single(later,'heroes-eel-fire')
+        assert event['id']==2732 and site==[event['x'],event['z']]==[3245,3246]
+        assert event['before']==1 and not event['raw'] and event['cooked']==1
+    end = done['state']
+    assert pack(end)[2149]==1 and pack(end)[1583]==1 and tile(end)[2]==0
+    assert packet['before']['tick']<end['tick'] and max(abs(tile(end)[i]-site[i]) for i in range(2))<=2
+    return dict(source=method,itemId=2149,site=site,tick=end['tick'],dispatch=packet['before']['tick'])
+
+
+def exchanges(events,trace):
+    receipts = []
+    for label,verify,plus,minus in [('heroes-eel-caught',catch,2148,313),('heroes-eel-conversion',conversion,2149,2148)]:
+        actual = eel.changes(trace,[plus],[minus])
+        grants = named(events,label)
+        assert len(grants)==len(actual), ('Unaccounted eel exchange',label)
+        for grant,(a,b) in zip(grants,actual):
+            receipt = verify(events,grant)
+            assert a['bank']==b['bank'] and a['equipment']==b['equipment'] and pack(b)==pack(grant['state'])
+            assert a['level']==b['level']==0 and b['hp']>0
+            assert b['x']==tile(grant['state'])[0] and b['z']==tile(grant['state'])[1]
+            receipt.update(native=b['tick'])
+            receipts.append(receipt)
+    return receipts
+
+
+def finish(step,events,ready,receipts,gang):
+    life = ready['lifeId']
+    phase = named(events,'heroes-'+step)[-1]
+    start = active(phase,life)
+    span = events[events.index(phase):]
+    end = active(ready,life)
+    text = ready['page'].lower()
+    item = 2148 if step==FISH else 2149
+    source = ready['source']
+    assert ready['itemId']==item and ready['count']==pack(end)[item]==1
+    assert not end['dialog'] and end['modal']==-1
+    assert 'entranan firebird feather - i now have one!' in text
+    assert ('i now have a raw lava eel' if step==FISH else 'a cooked lava eel - i now have one!') in text
+    journal = named(span,'quest-journal-read')[-1]
+    assert journal['component']==7363 and journal['status']=='in-progress' and journal['outcome']=='complete'
+    click = [p for p in ferry.actions(span,'clickComponent') if p['parameters']['componentId']==7363][-1]
+    assert span.index(click)<span.index(journal) and start['tick']<=click['before']['tick']<ready['tick']
+    result = dict(tick=ready['tick'],lifeId=life,source=source,itemId=item,count=1,observed=end,next=ready['next'],
+                  page=ready['page'],journal=click['before']['tick'])
+    if tile(start)[1]>9000 and (step==COOK or source=='bank'):
+        result['surface'] = surface(span,life)
+    if source=='held':
+        assert pack(start)[item]==1 and not named(span,'heroes-eel-withdraw')
+    else:
+        method = ready.get('method',source)
+        proof = [r for r in receipts if r['itemId']==item and r['source']==method and
+                 start['tick']<=r['tick']<=ready['tick']][-1]
+        assert proof['tick']<=click['before']['tick']
+        result['effect']=proof
+    if step==FISH:
+        assert ready['next']==COOK and source in ('held','bank','taverley')
+        assert ready['bait']==pack(end)[313] and ready['rod']==pack(end)[1585]==pack(start)[1585]
+        assert ready['spent']==pack(start)[313]-pack(end)[313]==int(source=='taverley')
+        if source!='taverley':
+            assert not named(span,'heroes-eel-cast')
+        else:
+            assert len(named(span,'heroes-eel-caught'))==1 and result['effect']['lifeId']==life
+        result.update(spent=ready['spent'],bait=ready['bait'])
+    else:
+        assert ready['next']==gang and tile(end)[1]<4000
+        assert ('i worked with the phoenix gang' if gang=='phoenix' else 'katrine (the leader of the black arm gang') in text
+        used = named(span,'heroes-eel-conversion')
+        assert ready['raw']==pack(end)[2148] and ready['consumed']==int(bool(used))
+        if source in ('held','bank'):
+            assert not used and ready['method']==source
+        else:
+            assert source in ('range','fire','recook') and len(used)==1+int(source=='recook')
+            assert pack(start)[2148]==pack(end)[2148]+len(used)
+            assert ready['method']==used[-1]['source']
+    return result
+
+
+def source_check(case,initial,trace,proof,checks,faults):
+    f = case['fixture']
+    source,item = f['source'],f['itemId']
+    target = case['supplyTarget']
+    assert target==dict(id=item,count=1,source=source) and proof['itemId']==item
+    if item==1590:
+        assert proof['source']=='dusty-key' and pack(proof['observed'])[item]==1
+        if source=='velrak':
+            prior = checks['handoff-1']
+            assert prior['source']=='velrak' and prior['grants'] and prior['tick']<=proof['gate']['dispatch']
+        if source=='bank':
+            assert checks['handoff-1']['keySource']=='bank'
+            assert faults['I02']['gained']<=proof['gate']['dispatch']
+    else:
+        assert proof['source']==('taverley' if source=='refish' else source)
+    assert pack(initial)[item]==int(source=='held') and items(trace[0]['bank'])[item]==int(source=='bank')
+    detail = dict(itemId=item,source=source,count=pack(proof['observed'])[item],tick=proof['tick'])
+    if item==1590:
+        detail.update(effect=proof['gate'])
+    elif source!='held':
+        detail.update(effect=proof['effect'])
+    if source in ('bank','recook','refish'):
+        detail.update(recovery=faults['I02'])
+    checks['source-'+source] = detail
+    checks['required-items'] = dict(id=item,count=detail['count'],tick=proof['tick'],next=proof['next'])
+    faults['I02'] = detail
+
+
+def verify(case,initial,live,events,trace,queen,bird,code):
+    if code:
+        errors = named(events,'heroes-exit')
+        raise AssertionError(errors[-1]['message'] if errors else f'Controller exit {code}. Inspect task.log.')
+    assert not named(events,'heroes-exit') and case['outcome']=='pass'
+    f,steps = case['fixture'],case['steps']
+    cfg = seed(case)
+    before,after = eel.state(initial),eel.state(live)
+    assert before['tile']==f['start'] and initial['questJournal']==live['questJournal']
+    assert items(initial['inventory'])==items(cfg['inventory'])
+    assert before['worn']==sorted((i['slot'],i['id']) for i in cfg['equipment'])
+    assert all(next(s['level'] for s in initial['skills'] if s['name']==name)==53 for name in ('Fishing','Cooking'))
+    assert trace and items(trace[0]['bank'])==items(cfg['bank'])
+    assert all(r['stage']==1 and r['qp']==55 for r in trace)
+    assert all(a['tick']<=b['tick'] for a,b in zip(trace,trace[1:]))
+    for row,state in ((trace[0],initial),(trace[-1],live)):
+        assert all(items(row[k])==items(state[k]) for k in ('inventory','equipment'))
+    deaths, restart = f.get('deaths',0), f.get('fault','').endswith('-restart')
+    accepted = verify_journal(events,1+deaths+int(restart),initial)
+    life = live['player']['lifeId']
+    assert accepted[0]['lifeId']==initial['player']['lifeId'] and accepted[-1]['lifeId']==life
+    assert len(named(events,'heroes-death'))==len(named(events,'heroes-respawn'))==deaths
+    if not deaths:
+        assert life==initial['player']['lifeId'] and all(pack(r)[1583]==1 for r in trace)
+    assert not any(p['parameters']['locId']==2630 for p in ferry.actions(events,'interactLoc'))
+    receipts = eel.withdrawals(events,trace) + exchanges(events,trace)
+    receipts.sort(key=lambda r:r['tick'])
+    chosen = [named(events,'heroes-'+step+'-ready')[0 if i==0 and len(steps)==2 else -1]
+              for i,step in enumerate(steps)]
+    prior,checks,handoffs = None,{},[]
+    for i,(step,ready) in enumerate(zip(steps,chosen)):
+        stop = events.index(ready)
+        if prior:
+            assert prior['next']==step and events.index(chosen[i-1])<stop
+            span = events[events.index(chosen[i-1])+1:stop]
+            phase = named(span,'heroes-'+step)[0]
+            start = active(phase,prior['lifeId'])
+            assert start['tick']>=prior['tick'] and pack(prior['observed'])==pack(start)
+            assert tile(prior['observed'])==tile(start) and not named(span[:span.index(phase)],'heroes-death')
+        start = [j for j,e in enumerate(events[:stop]) if e['name']=='heroes-accepted' and e['lifeId']==ready['lifeId']][-1]
+        segment = events[start:stop+1]
+        if step==KIT:
+            proof = eel.handoff(step,ready,segment,None,receipts)
+        elif step==ENTRY:
+            proof = dungeon.entry(segment,ready,trace)
+        elif step==KEY:
+            proof = dungeon.key(segment,ready,trace)
+            assert proof['source']=='velrak' and proof['grants']
+        elif step==GATE:
+            proof = gate(segment,ready)
+        else:
+            assert step in (FISH,COOK)
+            proof = finish(step,segment,ready,receipts,case['values']['gang'])
+        prior = proof
+        checks['handoff-'+str(i+1)] = proof
+        handoffs.append(dict(step=step,tick=proof['tick'],evidence=proof))
+    end = prior['tick']
+    assert prior['lifeId']==life and accepted[-1]['tick']<=end<=live['tick']
+    assert tile(prior['observed'])==after['tile'] and pack(prior['observed'])==pack(live)
+    assert items(prior['observed']['equipment'])==items(live['equipment']) and (5,1540) in after['worn']
+    assert all(r['tick']<=end for r in receipts)
+    prior.update(engine=trace,effects=receipts)
+    faults = probes.verify(case,initial,live,events,trace,queen,bird,end,receipts)
+    if 'I01' in case['scenarios']:
+        assert before['slots']==28-f['slots']
+        faults['I01']=dict(free=f['slots'],final=28-after['slots'],bait=pack(initial)[313])
+    if 'Q01' in case['scenarios']:
+        detail = dict(start=before['tile'],arrival=after['tile'],next=prior['next'],source=prior['source'],tick=end)
+        if case['id']=='full-stack':
+            lost = single(events,'heroes-eel-resupply')
+            assert lost['reason']=='no slot for a raw eel' and not named(events[:events.index(lost)],'heroes-eel-cast')
+            surface_event = named(events,'heroes-eel-surface')[0]
+            detail['exit'] = surface(events[:events.index(surface_event)+1],life)
+            assert surface_event['tick']<prior['effect']['dispatch']
+        if case['id']=='last-bait':
+            assert not pack(live)[313] and before['slots']==28
+        faults['Q01']=detail
+    if 'supplyTarget' in case:
+        source_check(case,initial,trace,prior,checks,faults)
+    assert set(case['scenarios'])<=set(faults)
+    return dict(outcome='pass',checks=checks,faults=faults,handoffs=handoffs)
+
+
+def exercise(game, case, initial):
+    mode = case['fixture'].get('fault','')
+    preloads = [HERE/'stale.ts'] if mode.endswith('-stale') else [HERE/'eel-finish-faults.ts'] if mode else []
+    lite = game.lite
+    code = game.start_script(ice.SCRIPT,env=eel.environment(game),preload=preloads).wait()
+    events = ice.records(game.directory/'task.log')
+    restart = mode.endswith('-restart')
+    if restart:
+        assert len(case['steps'])==1 and code==143 and lite.poll() is None
+        cut = single(events,'heroes-dungeon-fault')
+        assert cut['signal']=='SIGTERM' and cut['fault']==mode
+        code = game.start_script(ice.SCRIPT,log='resume.log',env={'RS_HEROES_STOP':case['steps'][-1]}).wait()
+        resumed = ice.records(game.directory/'resume.log')
+        entry = single(resumed,'heroes-preflight-result')
+        assert entry['tick']>cut['tick']
+        events += resumed
+    assert game.lite is lite and lite.poll() is None and len(game.scripts)==1+int(restart)
+    lines = (game.directory/'engine.log').read_text().splitlines()
+
+    def records(prefix):
+        return [json.loads(line[len(prefix):]) for line in lines if line.startswith(prefix)]
+
+    result = verify(case,initial,game.state(),events,records('[heroes-eel] '),records('[heroes-gloves] '),
+                    records('[heroes-feather] '),code)
+    if restart:
+        result['plannedStops']={'1':dict(exit=143,interrupted=cut['tick'],resumed=entry['tick'])}
+    return result

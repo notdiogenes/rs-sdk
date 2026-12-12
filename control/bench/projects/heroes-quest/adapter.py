@@ -1,8 +1,12 @@
 """Verify the Heroes' Quest eligibility checkpoint in a disposable world."""
 import json
+import heroes_eel_finish
+import black_arm_solo, gang_solo, heroes_partner
+import heroes_reward
+import heroes_dungeon
 from pathlib import Path
 
-import heroes_entrana, heroes_feather, ice_bench, ice_gloves, ice_lair, rockslide
+import heroes_eel, heroes_entrana, heroes_feather, ice_bench, ice_gloves, ice_lair, rockslide
 from heroes_seeds import make_seed
 from world import create_game as create_base_game, saved_stage
 
@@ -11,6 +15,18 @@ COMPONENTS = {'shield': '7345', 'lost-city': '7367', 'merlin': '7368', 'dragon':
 
 
 def create_game(case, *args):
+    if case['steps'] in heroes_dungeon.STEPS:
+        return heroes_dungeon.create_game(case, *args)
+    if case['steps'] in heroes_reward.STEPS:
+        return heroes_reward.create_game(case, *args)
+    if case['fixture'].get('group') == 'gang-pair':
+        return heroes_partner.create_game(case, *args)
+    if case['steps'] in black_arm_solo.STEPS:
+        return black_arm_solo.create_game(case, *args)
+    if case['steps'] in heroes_eel_finish.STEPS:
+        return heroes_eel_finish.create_game(case, *args)
+    if case['steps'] in heroes_eel.STEPS:
+        return heroes_eel.create_game(case, *args)
     if case['steps'] in heroes_feather.STEPS:
         return heroes_feather.create_game(case, *args)
     if case['steps'] in heroes_entrana.STEPS:
@@ -19,6 +35,20 @@ def create_game(case, *args):
 
 
 def seed_config(case):
+    if case['steps'] in heroes_dungeon.STEPS:
+        return heroes_dungeon.seed(case)
+    if case['steps'] in heroes_reward.STEPS:
+        return heroes_reward.seed(case)
+    if case['fixture'].get('group') == 'gang-pair':
+        return heroes_partner.seed(case)
+    if case['steps'] in black_arm_solo.STEPS:
+        return black_arm_solo.seed(case)
+    if case['steps'] in gang_solo.STEPS:
+        return gang_solo.seed(case)
+    if case['steps'] in heroes_eel_finish.STEPS:
+        return heroes_eel_finish.seed(case)
+    if case['steps'] in heroes_eel.STEPS:
+        return heroes_eel.seed(case)
     if case['steps'] in heroes_feather.STEPS:
         return heroes_feather.seed(case)
     if case['steps'] in heroes_entrana.STEPS:
@@ -63,6 +93,20 @@ def verify(case, state, accepted=False):
 
 
 def exercise(game, case, initial):
+    if case['steps'] in heroes_dungeon.STEPS:
+        return heroes_dungeon.exercise(game, case, initial)
+    if case['steps'] in heroes_reward.STEPS:
+        return heroes_reward.exercise(game, case, initial)
+    if case['fixture'].get('group') == 'gang-pair':
+        return heroes_partner.exercise(game, case, initial)
+    if case['steps'] in black_arm_solo.STEPS:
+        return black_arm_solo.exercise(game, case, initial)
+    if case['steps'] in gang_solo.STEPS:
+        return gang_solo.exercise(game, case, initial)
+    if case['steps'] in heroes_eel_finish.STEPS:
+        return heroes_eel_finish.exercise(game, case, initial)
+    if case['steps'] in heroes_eel.STEPS:
+        return heroes_eel.exercise(game, case, initial)
     if case['steps'] in heroes_feather.STEPS:
         return heroes_feather.exercise(game, case, initial)
     if case['steps'] in heroes_entrana.STEPS:
@@ -243,6 +287,20 @@ def test_acceptance(game, case, initial, snapshot):
 
 
 def verify_reload(game, case, live, reloaded):
+    if case['steps'] in heroes_dungeon.STEPS:
+        return heroes_dungeon.reload(game, case, live, reloaded)
+    if case['steps'] in heroes_reward.STEPS:
+        return heroes_reward.reload(game, case, live, reloaded)
+    if case['fixture'].get('group') == 'gang-pair':
+        return heroes_partner.reload(game, case, live, reloaded)
+    if case['steps'] in black_arm_solo.STEPS:
+        return black_arm_solo.reload(game, case, live, reloaded)
+    if case['steps'] in gang_solo.STEPS:
+        return gang_solo.reload(game, case, live, reloaded)
+    if case['steps'] in heroes_eel_finish.STEPS:
+        return heroes_eel_finish.reload(game, case, live, reloaded)
+    if case['steps'] in heroes_eel.STEPS:
+        return heroes_eel.reload(game, case, live, reloaded)
     if case['steps'] in heroes_feather.STEPS:
         return heroes_feather.reload(game, case, live, reloaded)
     if case['steps'] in heroes_entrana.STEPS:
