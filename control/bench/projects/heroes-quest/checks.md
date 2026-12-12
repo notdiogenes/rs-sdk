@@ -177,3 +177,17 @@ for fixture in 52887566430338 277472082445944; do
         "$out/$fixture" --engine . --jobs 1 --seed 155616524585165 --fixture-seed "$fixture"
 done
 ```
+
+## Opening checks on a192f57
+
+[Preflight](evidence/preflight-p11.json) and [acceptance](evidence/accept-a7.json) used the same 50 controller and helper checksums and 45 fixture and runner checksums. Both used Bun 1.3.14 and the [e111c59 engine](https://github.com/notdiogenes/rs-sdk/commit/e111c59fd8cadbc1b22fa6af98da70dfe7bb415d). All 29 seeds were distinct. All 29 checkpoint files differed from their initial saves. The version 10 header, trailing CRC and both SHA-256 digests matched on every account.
+
+[Repeat death](test-reports/C01.md) returned to the guild twice in the same invocation. The two client death intervals contained no dispatched actions. The final journal remained at J1 with 55 quest points on reload.
+
+The commands below passed 763 Bun tests across 43 files, 35 project tests and 18 runner tests. Two optional runner tests were skipped.
+
+```bash
+bun test control/tasks/quests/ control/tasks/{food-*,food,quest-meals,mining-pickaxes,bread-thieving,shop-supply,supply-requirements,supply-sources}.test.ts control/requirements.test.ts sdk/test/{toolkit-travel,travel-route,transport-catalog,al-kharid-toll}.test.ts
+python3 -B -m unittest discover -s control/bench/projects/heroes-quest
+python3 -B -m unittest discover -s control/bench/script-project
+```

@@ -1,5 +1,16 @@
 # clean · Clean controls
 
+<!-- campaign preflight--accept-pa7 -->
+## Preflight through acceptance · pa7
+
+[Receipts and checksums](../evidence/preflight--accept-pa7.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `40322611248505` · Bun 1.3.14 · 400 ms ticks.
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| clean · phoenix | 262163137643119 | 27.05 | Applied from a fresh journal. Confirmed at tick 10 → 36. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+| clean · black-arm | 253136808162536 | 26.31 | Applied from a fresh journal. Confirmed at tick 8 → 34. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+<!-- end preflight--accept-pa7 -->
+
 <!-- campaign preflight--accept-r7277472082445944 -->
 ## Preflight through acceptance · r7277472082445944
 

@@ -1,5 +1,71 @@
 # Preflight → acceptance
 
+<!-- campaign preflight--accept-pa7 -->
+## Preflight through acceptance · pa7
+
+**In progress, zero fresh credit.** 9 passed, 0 expected refusals, 0 failures, 4 outstanding.
+
+[Receipts and checksums](../evidence/preflight--accept-pa7.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `40322611248505` · Bun 1.3.14 · 400 ms ticks.
+
+Start at J0 with 55 points. The [controller](../../../../tasks/quests/heroes-quest.ts) must apply to [Achietties](../../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) once. The [bench](../adapter.py) checks the dialogue choices, gang and objectives in the journal, closed interfaces, unchanged points and J1 on reload. In a pair, the first tick shows eligibility and the second shows acceptance in the same invocation.
+
+### [A01](../test-reports/A01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| talk-zero · black-arm | 80920256475758 | 27.61 | A successful talk opened nothing. Retried and opened the conversation. Talk ticks 9, 15. Confirmed at tick 9 → 39. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+| talk-rejection · phoenix | 116832373561773 | 26.31 | The first talk was rejected. Retried and opened dialogue. Confirmed at tick 8 → 38. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+
+### [D01](../test-reports/D01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| gap-open · phoenix | 163225650321110 | 26.15 | Lost an observation with dialogue open after J1. Resumed without repeating a click. Confirmed at tick 9 → 35. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+
+### [I01](../test-reports/I01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| full-pack · black-arm | 270299517088498 | 25.61 | Applied with all 28 slots occupied. Confirmed at tick 9 → 35. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+
+### [N01](../test-reports/N01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| approach · phoenix | 106567303017499 | 28.74 | Recovered from movement without arrival and reached Achietties. Confirmed at tick 8 → 40. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+
+### [N02](../test-reports/N02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| approach · phoenix | 106567303017499 | 28.74 | Recovered from movement without arrival and reached Achietties. Confirmed at tick 8 → 40. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+
+### [Q01](../test-reports/Q01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| full-pack · black-arm | 270299517088498 | 25.61 | Applied with all 28 slots occupied. Confirmed at tick 9 → 35. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+
+### [R02](../test-reports/R02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| stale-frame · black-arm | 163454762481884 | 27.43 | Waited for a new observation before acting. Confirmed at tick 11 → 37. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+
+### [T01](../test-reports/T01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| reacquire · phoenix | 21084309278365 | 27.4 | Achietties was temporarily missing. Found her again and applied. Confirmed at tick 10 → 38. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+
+### [clean](../test-reports/clean.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| clean · phoenix | 262163137643119 | 27.05 | Applied from a fresh journal. Confirmed at tick 10 → 36. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+| clean · black-arm | 253136808162536 | 26.31 | Applied from a fresh journal. Confirmed at tick 8 → 34. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+<!-- end preflight--accept-pa7 -->
+
 <!-- campaign preflight--accept-r7277472082445944 -->
 ## Preflight through acceptance · r7277472082445944
 
