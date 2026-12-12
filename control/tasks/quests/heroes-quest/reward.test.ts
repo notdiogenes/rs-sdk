@@ -125,6 +125,32 @@ for (const prefix of [phoenix, black]) {
     });
 }
 
+test('after Straven, climb out with all three items before travel to Achietties', async () => {
+    const { ctx, player, inventory, calls, data } = fixture();
+    Object.assign(player, { worldX: 3246, worldZ: 9781 });
+    Object.assign(ctx.bot, {
+        walkTo: async (x: number, z: number) => {
+            expect([x, z]).toEqual([3244, 9782]);
+            Object.assign(player, { worldX: x, worldZ: z });
+            return ok;
+        },
+    });
+    Object.assign(ctx.sdk, {
+        scanNearbyLocs: async () => [{ id: 2405, x: 3244, z: 9783, level: 0, optionsWithIndex: [{ opIndex: 1 }] }],
+        sendInteractLoc: async (...args: number[]) => {
+            expect(args).toEqual([3244, 9783, 2405, 1]);
+            expect(inventory).toEqual(required);
+            calls.push('climb-out');
+            Object.assign(player, { worldX: 3244, worldZ: 3382 });
+            data.tick++;
+            return ok;
+        },
+    });
+    expect(await continueHeroesReward(ctx)).toMatchObject({ source: 'claim', delta: 1 });
+    expect(calls).toEqual(['journal-7363', 'climb-out', 'visit-2904-3510', 'talk-11',
+        'continue-0', 'close-297']);
+});
+
 test('a completed rerun only closes outstanding UI and never reads or submits the objectives', async () => {
     const { ctx, data, calls, inventory } = fixture();
     Object.assign(data, { journal: 'complete', points: 56, modal: 297, late: true });

@@ -4,6 +4,7 @@ import { throwIfExecutionAborted } from '../../../../sdk/execution-context';
 import { continueDialog, questPhase, travel, type QuestContext } from '../shared';
 import { resolveEelBank } from './eel-kit';
 import { heroesGangProgress, readHeroesGangPage } from './gang-journal';
+import { inHeroesHideout, leaveHeroesStraven } from './phoenix-routes';
 import { observeHeroesTick } from './quest-credit';
 import { freshHeroesState } from './state';
 
@@ -152,6 +153,12 @@ export async function continueHeroesReward(ctx: QuestContext, recover?: (step: R
         if (s.questJournal?.[journal] === 'complete')
             return dispatched ? finish(ctx, dispatched, 'claim') : finish(ctx, entry, 'resume');
         active(s);
+        // Straven hands over the armband underground. His ladder is a
+        // quest crossing, including when recovering a replacement armband.
+        if (first.stage === 6 && inHeroesHideout(s)) {
+            await leaveHeroesStraven(ctx);
+            continue;
+        }
         if (!atGuild(s)) {
             await travel(ctx, 2904, 3510, 2);
             await observeHeroesTick(ctx, s.tick);
