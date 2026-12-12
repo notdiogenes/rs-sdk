@@ -5,3 +5,7 @@ The [controller](../../../../tasks/quests/heroes-quest/fire-feather.ts) checks f
 ## Local plan
 
 [Campaign 193](../feather_cases.py) defines 15 positive cases and three expected blocks. Seed 214902736819431 starts at the bird. Seed 156948856320874 starts on shore. Seed 24876176528144 restarts after pickup. The incoming pair from Entrana has 13 cases. [Verification](../heroes_feather.py) includes the saved checkpoint and the [scenario evidence](../feather_probes.py). No fresh passes are credited by a plan or a fixed seed.
+
+## Published diagnostics
+
+The [ordinary start](../evidence/fire-feather-bird2.json) and [interrupted start](../evidence/fire-feather-birdrestart2.json) on [7557432](https://github.com/notdiogenes/rs-sdk/commit/7557432d3e88e6e5340cfd723d7dc756474d2da3) both passed the checkpoint and reload. The second case restarted after the actual feather pickup. Both are seed replays before this stage was added to the dependency manifest. The [comparison with 87e43ac](../feather-impact.json) requires a new qualification.

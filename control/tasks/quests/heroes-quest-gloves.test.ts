@@ -74,7 +74,8 @@ function fixture() {
             },
             scanNearbyLocs: async () => {
                 const { worldX: x, worldZ: z } = player;
-                if (x === 2932) return [{ id: 411, x, z, level: 0 }];
+                if (x === 2925) return [{ id: 410, x: 2925, z: 3483, level: 0, reachable: true,
+                    optionsWithIndex: [{ opIndex: 1, text: 'Pray-at' }] }];
                 if ((x === 2840 || x === 2837) && z === 3517) return [{ id: 2634, x: 2838, z, level: 0,
                     optionsWithIndex: [{ text: 'Mine', opIndex: 2 }] }];
                 data.ladder();

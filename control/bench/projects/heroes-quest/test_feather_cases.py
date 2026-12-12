@@ -30,6 +30,17 @@ class FeatherManifestTests(unittest.TestCase):
         cls.plans = {key: plan(cls.suite, key, 193) for key in COUNTS}
         cls.rows = {key: {r['id']: r for r in rows} for key, rows in cls.plans.items()}
 
+    def test_scopes_cover_both_stages_and_the_local_imports(self):
+        stages = self.suite['dependencyScopes']['stages']
+        required = {'heroes_feather.py', 'feather_cases.py', 'feather_probes.py',
+                    'feather-engine.ts', 'feather-faults.ts'}
+        self.assertTrue(required <= set(self.suite['adapterFiles']))
+        for stage in (BIRD, RETURN):
+            self.assertTrue(required <= set(stages[stage]))
+            self.assertTrue(set(stages[stage]) <= set(self.suite['adapterFiles']))
+        for filename in (BIRD, RETURN, 'quest-credit'):
+            self.assertIn(f'control/tasks/quests/heroes-quest/{filename}.ts', self.suite['checksumFiles'])
+
     def test_rebuild_and_handoffs(self):
         self.assertEqual(manifest.build(deepcopy(self.suite)), self.suite)
         self.assertEqual(entrana_cases.build(deepcopy(self.suite)), self.suite)

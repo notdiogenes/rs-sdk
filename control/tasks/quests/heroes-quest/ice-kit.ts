@@ -42,20 +42,31 @@ async function restorePrayer(ctx: QuestContext, current: () => BotWorldState) {
     }
     const before = current().prayers;
     if (before.prayerPoints >= before.prayerLevel) return;
-    questPhase('heroes-ice-prayer', 'Restoring Prayer at the Burthorpe altar');
-    await travel(ctx, 2932, 3513, 2);
-    if (current().player?.level !== 0) throw new Error('Wrong floor for the Burthorpe altar.');
+    // m45_54, local (45,27). Approach the outdoor 2x2 Guthix altar from
+    // the south. The Chaos altar at (2932,3513) triggers wilderness_warning.
+    questPhase('heroes-ice-prayer', 'Restoring Prayer at the altar of Guthix in Taverley');
+    await travel(ctx, 2925, 3482, 0);
+    function atAltar() {
+        const s = current();
+        if (s.player?.level !== 0 || s.player.worldX !== 2925 || s.player.worldZ !== 3482 ||
+            s.modalInterface !== -1 || s.modalOpen || s.dialog.isOpen || s.dialog.isWaiting || sdk.isBankOpen())
+            throw new Error('Could not verify the south approach to the Guthix altar.');
+        return s;
+    }
+    atAltar();
     const altar = (await sdk.scanNearbyLocs(8)).find(loc =>
-        loc.id === 411 && loc.level === 0 && loc.x === 2932 && loc.z === 3513);
-    current();
-    if (!altar) throw new Error('Could not find the Burthorpe altar.');
+        loc.id === 410 && loc.level === 0 && loc.x === 2925 && loc.z === 3483 && loc.reachable === true &&
+        loc.optionsWithIndex.some(o => o.opIndex === 1 && /^pray-at$/i.test(o.text)));
+    const start = atAltar();
+    if (!altar) throw new Error('Could not find a reachable Guthix altar.');
     const action = await bot.interactLoc(altar, /^pray-at$/i);
     await sdk.waitForCondition(s => s.prayers.prayerPoints >= s.prayers.prayerLevel, 8000,
         { expectedTimeout: true }).catch(() => null);
     const after = current().prayers;
     auditEvent('check', 'heroes-ice-prayer', { before: before.prayerPoints, after: after.prayerPoints,
+        loc: altar.id, x: altar.x, z: altar.z, lifeId: start.player?.lifeId, state: auditState(start),
         message: action.message, tick: current().tick });
-    if (after.prayerPoints < after.prayerLevel) throw new Error('Burthorpe altar did not restore Prayer.');
+    if (after.prayerPoints < after.prayerLevel) throw new Error('Guthix altar did not restore Prayer.');
 }
 
 // The caller owns the life-scoped executionContext and restarts on a new life.

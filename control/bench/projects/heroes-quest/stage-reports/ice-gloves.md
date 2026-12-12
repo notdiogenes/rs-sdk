@@ -2,7 +2,7 @@
 
 ## Minimum Prayer · altar
 
-[Replay 265301345312085](../evidence/ice-gloves-prayer43c.json) on [87e43ac](https://github.com/notdiogenes/rs-sdk/commit/87e43ac08182086c0ffb8f1e3860ef868e5a8879) completed the retreat west at tick 442 and returned to eight meals. At tick 1265 the altar interaction at (2932, 3513) targeted an unreachable location and opened [interface 1908](../../../../../server/content/pack/interface.pack). The controller reported zero Prayer before and after, then exited at tick 1285. The encounter remains unqualified.
+[Replay 265301345312085](../evidence/ice-gloves-prayer43c.json) on [87e43ac](https://github.com/notdiogenes/rs-sdk/commit/87e43ac08182086c0ffb8f1e3860ef868e5a8879) completed the retreat west at tick 442 and returned to eight meals. At tick 1265 the altar interaction at (2932, 3513) targeted an unreachable location and opened [interface 1908](../../../../../server/content/pack/interface.pack). The controller reported zero Prayer before and after, then exited at tick 1285. The encounter remains unqualified. The [revised approach](../../../../tasks/quests/heroes-quest/ice-kit.ts) uses the Guthix altar on [map 45,54](../../../../../server/content/maps/m45_54.jm2#L5892) and checks for full Prayer before continuing.
 
 ## Minimum Prayer · retreat
 

@@ -82,6 +82,48 @@
         "ice_lair.py",
         "rockslide.py",
         "stale.ts"
+      ],
+      "fire-feather": [
+        "entrana-engine.ts",
+        "entrana-faults.ts",
+        "entrana_cases.py",
+        "entrana_death_check.py",
+        "entrana_probes.py",
+        "feather-engine.ts",
+        "feather-faults.ts",
+        "feather_cases.py",
+        "feather_probes.py",
+        "gloves-engine.ts",
+        "heroes_entrana.py",
+        "heroes_feather.py",
+        "ice_bench.py",
+        "ice_death.py",
+        "ice_dialog.py",
+        "ice_gloves.py",
+        "ice_lair.py",
+        "rockslide.py",
+        "stale.ts"
+      ],
+      "sarim-return": [
+        "entrana-engine.ts",
+        "entrana-faults.ts",
+        "entrana_cases.py",
+        "entrana_death_check.py",
+        "entrana_probes.py",
+        "feather-engine.ts",
+        "feather-faults.ts",
+        "feather_cases.py",
+        "feather_probes.py",
+        "gloves-engine.ts",
+        "heroes_entrana.py",
+        "heroes_feather.py",
+        "ice_bench.py",
+        "ice_death.py",
+        "ice_dialog.py",
+        "ice_gloves.py",
+        "ice_lair.py",
+        "rockslide.py",
+        "stale.ts"
       ]
     },
     "groups": {
@@ -184,7 +226,10 @@
     "control/tasks/quests/heroes-quest-gloves.ts",
     "control/tasks/quests/heroes-quest/entrana.ts",
     "control/tasks/quests/heroes-quest/entrana-kit.ts",
-    "sdk/navgrid/obj-tables.json"
+    "sdk/navgrid/obj-tables.json",
+    "control/tasks/quests/heroes-quest/fire-feather.ts",
+    "control/tasks/quests/heroes-quest/sarim-return.ts",
+    "control/tasks/quests/heroes-quest/quest-credit.ts"
   ],
   "adapterFiles": [
     "accept-faults.ts",
@@ -240,7 +285,12 @@
     "entrana_cases.py",
     "entrana_death_check.py",
     "entrana_probes.py",
-    "heroes_entrana.py"
+    "heroes_entrana.py",
+    "feather-engine.ts",
+    "feather-faults.ts",
+    "feather_cases.py",
+    "feather_probes.py",
+    "heroes_feather.py"
   ],
   "sources": [
     "[Entry, rewards](https://github.com/notdiogenes/rs-sdk/blob/3e71c9c502148211f63162df9d198a967b346b02/server/content/scripts/quests/quest_hero/scripts/quest_hero.rs2)",

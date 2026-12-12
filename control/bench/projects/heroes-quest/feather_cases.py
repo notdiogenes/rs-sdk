@@ -71,6 +71,18 @@ def seed(case):
 
 def build(suite):
     """Replace these four plans without changing the other cohorts' case order."""
+    stages = suite['dependencyScopes']['stages']
+    helpers = ['feather-engine.ts', 'feather-faults.ts', 'feather_cases.py',
+               'feather_probes.py', 'heroes_feather.py']
+    for name in helpers:
+        if name not in suite['adapterFiles']:
+            suite['adapterFiles'].append(name)
+    for stage in ['fire-feather', 'sarim-return']:
+        stages[stage] = sorted(set(stages['entrana'] + helpers))
+    for name in ['fire-feather', 'sarim-return', 'quest-credit']:
+        path = 'control/tasks/quests/heroes-quest/' + name + '.ts'
+        if path not in suite['checksumFiles']:
+            suite['checksumFiles'].append(path)
     items = suite['itemFallbacks']
     insert = next(i for i, item in enumerate(items) if item['cohort'] == 'fire-feather' and item['itemId'] == 1583)
     items[:] = [item for item in items if not (item['cohort'] in COHORTS and item['itemId'] == 1583)]

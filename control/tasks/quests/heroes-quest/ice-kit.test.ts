@@ -18,7 +18,7 @@ function fixture(pack: number[] = [], bank: number[] = []) {
     const calls: string[] = [];
     const ok = { success: true, message: 'ok' };
     const data = { tick: 1, page: noGloves, journal: 'in-progress', age: 0, mining: 50, open: false,
-        restore: true, take: true, arrive: () => {}, waited: () => {} };
+        modal: -1, reachable: true, restore: true, take: true, arrive: () => {}, waited: () => {} };
     const player = { lifeId: 1, worldX: 2904, worldZ: 3510, level: 0, isDead: false, hp: 70, maxHp: 70,
         combat: { inCombat: false } };
     const equipment: ReturnType<typeof row>[] = [];
@@ -26,7 +26,7 @@ function fixture(pack: number[] = [], bank: number[] = []) {
     const inventory = () => pack.map(row);
     const state = () => ({ inGame: true, tick: data.tick, player: { ...player }, prayers: { ...prayers },
         equipment, inventory: inventory(), nearbyNpcs: [], skills: [{ name: 'Mining', level: data.mining, baseLevel: 50 }],
-        modalInterface: -1, dialog: { isOpen: false }, questJournal: { 7363: data.journal },
+        modalInterface: data.modal, dialog: { isOpen: false }, questJournal: { 7363: data.journal },
         openQuestJournal: { title: "Heroes' Quest", text: data.page } });
     const ctx = {
         sdk: {
@@ -42,7 +42,8 @@ function fixture(pack: number[] = [], bank: number[] = []) {
                 if (!fn(state())) throw new Error('Unconfirmed effect');
                 return state();
             },
-            scanNearbyLocs: async () => [{ id: 411, x: 2932, z: 3513, level: 0 }],
+            scanNearbyLocs: async () => [{ id: 410, x: 2925, z: 3483, level: 0, reachable: data.reachable,
+                optionsWithIndex: [{ opIndex: 1, text: 'Pray-at' }] }],
         },
         bot: {
             closeInterface: async () => ok,
@@ -67,7 +68,7 @@ function fixture(pack: number[] = [], bank: number[] = []) {
             },
             deactivateAllPrayers: async () => { prayers.activePrayers.fill(false); return ok; },
             interactLoc: async ({ id }: { id: number }) => {
-                if (id !== 411) throw new Error('Unexpected interaction');
+                if (id !== 410) throw new Error('Unexpected interaction');
                 calls.push('altar');
                 if (data.restore) prayers.prayerPoints = prayers.prayerLevel;
                 return ok;
@@ -161,13 +162,28 @@ test('heal and replace the meal, then replenish Prayer before approaching the ro
     f.prayers.activePrayers[14] = true;
     f.player.hp = 43;
     expect(await prepareHeroesIceKit(f.ctx, noGloves)).toMatchObject({ meals: 8, prayer: 43 });
-    expect(f.calls).toEqual(['ate-379', 'bank', 'take-379', '2932,3513,0', 'altar', '2837,3517,0']);
+    expect(f.calls).toEqual(['ate-379', 'bank', 'take-379', '2925,3482,0', 'altar', '2837,3517,0']);
     const missed = fixture([1265, ...meals]);
     missed.data.restore = false;
     missed.prayers.prayerPoints = 0;
     await expect(prepareHeroesIceKit(missed.ctx, noGloves)).rejects.toThrow('restore Prayer');
-    expect(missed.calls).toEqual(['2932,3513,0', 'altar']);
+    expect(missed.calls).toEqual(['2925,3482,0', 'altar']);
 });
+
+for (const fault of ['warning', 'wrong-tile', 'unreachable']) {
+    test('do not click the altar on ' + fault, async () => {
+        const f = fixture([1265, ...meals]);
+        f.prayers.prayerPoints = 0;
+        f.data.arrive = () => {
+            if (fault === 'warning') f.data.modal = 1908;
+            if (fault === 'wrong-tile') f.player.worldZ--;
+            if (fault === 'unreachable') f.data.reachable = false;
+        };
+        await expect(prepareHeroesIceKit(f.ctx, noGloves)).rejects.toThrow('Guthix altar');
+        expect(f.calls).toEqual(['2925,3482,0']);
+        expect(f.prayers.prayerPoints).toBe(0);
+    });
+}
 
 test('reject stale, inactive, untrained or depleted entry observations before any supply action', async () => {
     for (const key of ['age', 'journal', 'mining', 'prayer'] as const) {

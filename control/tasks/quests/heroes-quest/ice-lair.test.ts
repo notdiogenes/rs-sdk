@@ -72,7 +72,8 @@ function fixture([worldX, worldZ]: Tile = meadow) {
             },
             scanNearbyLocs: async () => {
                 data.scans++;
-                if (player.worldX === 2932) return [{ id: 411, x: 2932, z: 3513, level: 0 }];
+                if (player.worldX === 2925) return [{ id: 410, x: 2925, z: 3483, level: 0, reachable: true,
+                    optionsWithIndex: [{ opIndex: 1, text: 'Pray-at' }] }];
                 if ((player.worldX === 2840 || player.worldX === 2837) && player.worldZ === 3517)
                     return data.scan({ id: 2634, x: 2838, z: 3517, level: 0, reachable: true,
                         optionsWithIndex: [{ text: 'Mine', opIndex: 2 }] });
@@ -120,7 +121,7 @@ function fixture([worldX, worldZ]: Tile = meadow) {
                 return ok;
             },
             interactLoc: async ({ id }: { id: number }) => {
-                if (id !== 411) throw new Error('Unexpected interaction');
+                if (id !== 410) throw new Error('Unexpected interaction');
                 data.prayer = 43;
                 supplies.push('altar');
                 return ok;
@@ -343,7 +344,7 @@ test('observe a committed descent before reversing course for exhausted Prayer',
     f.data.afterLanding = () => { if (f.arrived.length === 1) f.data.prayer = 0; };
     expect(await runHeroesIceRoute(f.ctx, page, 'ice-lair')).toMatchObject({ next: 'ice-gloves', prayer: 43 });
     expect(f.clicks).toEqual([legs[0], reverse[4], mine, mine, ...legs]);
-    expect(f.supplies).toEqual(['travel-2932,3513', 'altar', 'travel-2837,3517']);
+    expect(f.supplies).toEqual(['travel-2925,3482', 'altar', 'travel-2837,3517']);
 });
 
 test('a full pack goes back for one slot, and a newly acquired objective leaves the lair only once', async () => {
