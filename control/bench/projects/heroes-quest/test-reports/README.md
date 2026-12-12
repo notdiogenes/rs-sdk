@@ -48,3 +48,20 @@
 - [T01 · Missing quest giver](T01.md)
 - [clean · Clean controls](clean.md)
 <!-- end accept-a1 -->
+
+<!-- campaign preflight--accept-pa1 -->
+## [Preflight → acceptance · pa1](../stage-reports/preflight--accept.md)
+
+**Gate reset to 0/10.** 9 verified, 0 expected blocks, 2 failures, 0 missing receipts. [Evidence](../evidence/preflight--accept-pa1.json) · [Coverage](../suite.json)
+
+- [A01 · Talk without effect](A01.md)
+- [C01 · Death during application](C01.md)
+- [D01 · Stale application choice](D01.md)
+- [I01 · Backpack capacity](I01.md)
+- [N01 · Approach to the guild](N01.md)
+- [N02 · Travel without arrival](N02.md)
+- [Q01 · Journal handoff](Q01.md)
+- [R02 · Stale state](R02.md)
+- [T01 · Missing quest giver](T01.md)
+- [clean · Clean controls](clean.md)
+<!-- end preflight--accept-pa1 -->

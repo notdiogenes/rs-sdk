@@ -61,3 +61,20 @@ Candidate `702b22a567b6456a6473fbbc7aaf62d73596121a` · [Run evidence and SHA-25
 | clean | 223615840093964 | black-arm | 2904, 3510, 0 | 27.58 | eligible at 8, accepted at 34 | Fresh pass | in-progress (1) / 55 / 0 |
 | clean | 261227419455616 | phoenix | 2904, 3510, 0 | 27.03 | eligible at 8, accepted at 34 | Fresh pass | in-progress (1) / 55 / 0 |
 <!-- end accept-a1 -->
+
+<!-- campaign preflight--accept-pa1 -->
+## [Preflight → acceptance · pa1](../stage-reports/preflight--accept.md)
+
+Start an eligible account with either Shield of Arrav affiliation. Check normal progression from an untouched journal.
+
+1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`. Fixture `clean` (seed 277472082445944) failed. SDK tick wait expired after 30111 ms at tick 27. No reload verified. Underlying cause [information not in sources].
+
+Candidate `702b22a567b6456a6473fbbc7aaf62d73596121a` · [Run evidence and SHA-256 checksums](../evidence/preflight--accept-pa1.json) · campaign seed `155616524585165` · Bun 1.3.14, Lite bun, revision 289, 400 ms ticks.
+
+**Gate reset to 0/10.** 9 verified, 0 expected blocks, 2 failures, 0 missing receipts.
+
+| Fixture | Seed | Gang | Start (x, z, plane) | Seconds | Observed ticks | Result | Saved journal / points / slots |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| clean | 129006293719934 | phoenix | 2904, 3510, 0 | 44.27 | eligible at 9, accepted at 35 | Verified · reset | in-progress (1) / 55 / 0 |
+| clean | 277472082445944 | black-arm | 2904, 3510, 0 | 59.39 | eligible at 10 | SDK tick wait expired after 30111 ms at tick 27. No reload verified | Unverified |
+<!-- end preflight--accept-pa1 -->
