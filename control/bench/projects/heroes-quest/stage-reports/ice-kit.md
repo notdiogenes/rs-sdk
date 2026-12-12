@@ -1,5 +1,57 @@
 # Ice kit
 
+<!-- campaign ice-kit-iron3 -->
+## Ice kit · iron3
+
+**Gate reset to 0/10.** 0 passed, 0 expected refusals, 1 failure, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-iron3.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `138362884145047` · Bun 1.3.14 · 400 ms ticks.
+
+### [I02](../test-reports/I02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| i1267-possessed · fixed setup | 56543276241764 | 947.36 | The rival took the first pickaxe. The player won the second at engine tick 295. Healing at 42 HP triggered another kit check. The resolver now reported pack at client tick 293, overwriting possessed. After spoilage, 111 coins funded two cakes for 101 coins. At 2346 the player had pickaxe 1267, eight meals and 43 Prayer at the west tile. The bench rejected the incorrect source before reload. Zero credit. |
+<!-- end ice-kit-iron3 -->
+
+<!-- campaign ice-kit-citizen2 -->
+## Ice kit · citizen2
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-citizen2.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `151090084698025` · Bun 1.3.14 · 400 ms ticks.
+
+### [I02](../test-reports/I02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| i995-citizens · fixed setup | 256969555223934 | 93.62 | Earned local funds from citizens. Bob sold the bronze pickaxe for 1 coin at tick 79. Toll debit 10. Reached (2837,3517) P0 at 205. Reload preserved pickaxe 1265, eight meals, 1 coin, Prayer 43, J1 and 55 points. |
+
+### [T01](../test-reports/T01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| i995-citizens · fixed setup | 256969555223934 | 93.62 | Earned local funds from citizens. Bob sold the bronze pickaxe for 1 coin at tick 79. Toll debit 10. Reached (2837,3517) P0 at 205. Reload preserved pickaxe 1265, eight meals, 1 coin, Prayer 43, J1 and 55 points. |
+<!-- end ice-kit-citizen2 -->
+
+<!-- campaign ice-kit-purse2 -->
+## Ice kit · purse2
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-purse2.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `151090084698025` · Bun 1.3.14 · 400 ms ticks.
+
+### [I02](../test-reports/I02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| i995-inventory · fixed setup | 226595249551973 | 68.66 | Used carried funds. Bob sold the bronze pickaxe for 1 coin at tick 17. Toll debit 10. Reached (2837,3517) P0 at 144. Reload preserved pickaxe 1265, eight meals, 1 coin, Prayer 43, J1 and 55 points. |
+<!-- end ice-kit-purse2 -->
+
+
+
+
+
 <!-- campaign ice-kit-pot2 -->
 ## Ice kit · pot2
 

@@ -1,5 +1,33 @@
 # Heroes’ Quest test results
 
+<!-- campaign ice-kit-iron3 -->
+## [Ice kit · iron3](../stage-reports/ice-kit.md)
+
+**Gate reset to 0/10.** 0 passed, 0 expected refusals, 1 failure, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-iron3.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `138362884145047` · Bun 1.3.14 · 400 ms ticks.
+<!-- end ice-kit-iron3 -->
+
+<!-- campaign ice-kit-citizen2 -->
+## [Ice kit · citizen2](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-citizen2.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `151090084698025` · Bun 1.3.14 · 400 ms ticks.
+<!-- end ice-kit-citizen2 -->
+
+<!-- campaign ice-kit-purse2 -->
+## [Ice kit · purse2](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-purse2.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `151090084698025` · Bun 1.3.14 · 400 ms ticks.
+<!-- end ice-kit-purse2 -->
+
+
+
+
+
 <!-- campaign preflight--accept-pa7 -->
 ## [Preflight through acceptance · pa7](../stage-reports/preflight--accept.md)
 
