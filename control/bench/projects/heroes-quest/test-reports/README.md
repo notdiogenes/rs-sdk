@@ -1,5 +1,37 @@
 # Heroes’ Quest test results
 
+<!-- campaign preflight-r9 -->
+## [Preflight · r9](../stage-reports/preflight.md)
+
+**Diagnostic replay, zero fresh credit.** 0 passed, 1 expected refusal, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/preflight-r9.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `132364182464834` · Bun 1.3.14 · 400 ms ticks.
+<!-- end preflight-r9 -->
+
+<!-- campaign preflight-r9263538120439463 -->
+## [Preflight · r9263538120439463](../stage-reports/preflight.md)
+
+**Diagnostic replay, zero fresh credit.** 0 passed, 1 expected refusal, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/preflight-r9263538120439463.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `260913981217417` · Bun 1.3.14 · 400 ms ticks.
+<!-- end preflight-r9263538120439463 -->
+
+<!-- campaign preflight-r974177953260155 -->
+## [Preflight · r974177953260155](../stage-reports/preflight.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/preflight-r974177953260155.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `260913981217417` · Bun 1.3.14 · 400 ms ticks.
+<!-- end preflight-r974177953260155 -->
+
+<!-- campaign ice-kit-citizen -->
+## [Ice kit · citizen](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-citizen.json) · candidate `e111c59fd8cadbc1b22fa6af98da70dfe7bb415d` · seed `151090084698025` · Bun 1.3.14 · 400 ms ticks.
+<!-- end ice-kit-citizen -->
+
 <!-- campaign preflight-p9 -->
 ## [Preflight · p9](../stage-reports/preflight.md)
 

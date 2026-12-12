@@ -1,5 +1,15 @@
 # clean · Clean controls
 
+<!-- campaign preflight-r974177953260155 -->
+## Preflight · r974177953260155
+
+[Receipts and checksums](../evidence/preflight-r974177953260155.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `260913981217417` · Bun 1.3.14 · 400 ms ticks.
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| clean · black-arm | 74177953260155 | 19.56 | Eligible at tick 11. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+<!-- end preflight-r974177953260155 -->
+
 <!-- campaign preflight-p9 -->
 ## Preflight · p9
 

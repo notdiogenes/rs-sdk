@@ -1,5 +1,47 @@
 # Preflight — eligibility before speaking to Achietties
 
+<!-- campaign preflight-r9 -->
+## Preflight · r9
+
+**Diagnostic replay, zero fresh credit.** 0 passed, 1 expected refusal, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/preflight-r9.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `132364182464834` · Bun 1.3.14 · 400 ms ticks.
+
+### [Q01](../test-reports/Q01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| missing-points · black-arm | 56545968171095 | 15.78 | Withhold points. Refused before action. Reload preserved 54 points and J0. |
+<!-- end preflight-r9 -->
+
+<!-- campaign preflight-r9263538120439463 -->
+## Preflight · r9263538120439463
+
+**Diagnostic replay, zero fresh credit.** 0 passed, 1 expected refusal, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/preflight-r9263538120439463.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `260913981217417` · Bun 1.3.14 · 400 ms ticks.
+
+### [Q01](../test-reports/Q01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| missing-dragon · black-arm | 263538120439463 | 15.1 | Withhold dragon. Refused before action. Reload preserved 55 points and J0. |
+<!-- end preflight-r9263538120439463 -->
+
+<!-- campaign preflight-r974177953260155 -->
+## Preflight · r974177953260155
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/preflight-r974177953260155.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `260913981217417` · Bun 1.3.14 · 400 ms ticks.
+
+### [clean](../test-reports/clean.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| clean · black-arm | 74177953260155 | 19.56 | Eligible at tick 11. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+<!-- end preflight-r974177953260155 -->
+
 <!-- campaign preflight-p9 -->
 ## Preflight · p9
 
