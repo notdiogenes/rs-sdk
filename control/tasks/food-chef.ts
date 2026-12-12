@@ -95,31 +95,64 @@ export async function guildCakeTin(ctx: QuestContext, keep: RegExp, stock?: Read
         auditEvent('check', 'food-chef-ship', { source, before, spent: coins - count(995), after: auditFrame(current()) });
     }
 
-    // chefdoor is a temporary door. Wait for the actual side change, not a click.
+    // Automatic travel can reopen the entrance from the inside. Walk only
+    // between verified tiles once through the door, never onto the tin table.
+    function at(x: number, z: number, level: number) {
+        const p = current().player!;
+        return p.worldX === x && p.worldZ === z && p.level === level;
+    }
+    async function arrive(x: number, z: number, level: number) {
+        if (!at(x, z, level)) await sdk.waitForCondition(() => at(x, z, level), 8000);
+        if (!at(x, z, level)) throw new Error(`Unconfirmed guild arrival at ${x}, ${z}, plane ${level}.`);
+    }
+    async function walkInside(x: number, z: number, level: number) {
+        if (at(x, z, level)) return;
+        if (current().player!.level !== level) throw new Error('Wrong guild floor.');
+        const result = await sdk.sendWalk(x, z);
+        if (!result.success) throw new Error(result.message);
+        await arrive(x, z, level);
+    }
+    async function useLoc(x: number, z: number, level: number, id: number) {
+        // open_and_close_door temporarily replaces chefdoor with an invisible wall for three ticks.
+        for (let retry = 0; retry <= 4; retry++) {
+            const loc = (await sdk.scanNearbyLocs(6)).find(l => l.id === id && l.level === level && l.x === x && l.z === z);
+            if (current().player!.level !== level) throw new Error('Unexpected guild floor change.');
+            if (loc) {
+                const result = await sdk.sendInteractLoc(x, z, id, 1);
+                if (!result.success) throw new Error(result.message);
+                return;
+            }
+            if (retry < 4) await sdk.waitForTicks(1);
+        }
+        throw new Error(`Guild location ${id} unavailable at ${x}, ${z}, plane ${level}.`);
+    }
     async function cross(entering: boolean) {
         const from = entering ? 3443 : 3444, to = entering ? 3444 : 3443;
-        await travel(ctx, 3143, from, 0);
-        const before = auditFrame(current()), p = current().player!;
-        if (p.level !== 0 || p.worldX !== 3143 || p.worldZ !== from || entering && (!worn() || cooking() < 32))
-            throw new Error('Invalid guild approach.');
-        const door = (await sdk.scanNearbyLocs(4)).find(l => l.id === 2712 && l.level === 0 && l.x === 3143 && l.z === 3444);
-        current();
-        if (!door) throw new Error('Guild door unavailable.');
-        const result = await sdk.sendInteractLoc(3143, 3444, 2712, 1);
-        if (!result.success) throw new Error(result.message);
-        const arrived = () => {
-            const next = current().player!;
-            return next.level === 0 && next.worldX === 3143 && next.worldZ === to;
-        };
-        if (!arrived()) await sdk.waitForCondition(arrived, 8000);
-        if (!arrived() || !worn()) throw new Error('Guild door crossing unconfirmed.');
+        if (entering) await travel(ctx, 3143, from, 0);
+        else await walkInside(3143, from, 0);
+        const before = auditFrame(current());
+        if (!at(3143, from, 0) || entering && (!worn() || cooking() < 32)) throw new Error('Invalid guild approach.');
+        await useLoc(3143, 3444, 0, 2712);
+        await arrive(3143, to, 0);
+        if (!worn()) throw new Error('Missing chef hat after crossing.');
         auditEvent('check', 'food-chef-door', { entering, hat, cooking: cooking(), before,
             after: auditFrame(current()) });
     }
 
+    // stairs.rs2 sends both directions to the west face of the spiral stairs.
+    async function climb(up: boolean) {
+        const level = up ? 0 : 1, id = up ? 1738 : 1740, z = up ? 3447 : 3448;
+        await walkInside(3143, 3448, level);
+        const before = auditFrame(current());
+        await useLoc(3144, z, level, id);
+        await arrive(3143, 3448, 1 - level);
+        auditEvent('check', 'food-chef-stairs', { up, id, before, after: auditFrame(current()) });
+    }
+
     await cross(true);
     try {
-        await travel(ctx, 3141, 3452, 1, 1);
+        await climb(true);
+        await walkInside(3141, 3451, 1);
         for (let attempt = 1; attempt <= 23; attempt++) {
             const item = (await sdk.scanGroundItems(5)).find(i => i.id === tin && i.x === 3141 && i.z === 3452);
             if (current().player!.level !== 1 || !worn()) throw new Error('Missing guild access.');
@@ -135,8 +168,11 @@ export async function guildCakeTin(ctx: QuestContext, keep: RegExp, stock?: Read
             await sdk.waitForTicks(5);
         }
         throw new Error('No guild tin available.');
+    } catch (error) {
+        auditEvent('setback', 'food-chef-visit', { reason: String(error), state: auditFrame(current()) });
+        throw error;
     } finally {
-        current();
+        if (current().player!.level === 1) await climb(false);
         await cross(false);
     }
 }

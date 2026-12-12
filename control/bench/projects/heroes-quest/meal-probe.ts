@@ -122,12 +122,27 @@ if (plan.group === 'meal') {
                 if (!matches.length || tick === undefined || released) return rows;
                 hiddenAt ??= tick;
                 released = tick > hiddenAt;
-                auditEvent('check', 'heroes-npc-filter', { tick, released, types:matches.map(r => r.id) });
+                auditEvent('check', 'heroes-npc-filter', { tick, released, types:matches.map(r => r.id),
+                    ...(options?.localRogue && { targets:matches.map(r => ({ id:r.id,index:r.index,
+                        x:r.tileX ?? r.x,z:r.tileZ ?? r.z })) }) });
                 return released ? rows : rows.filter(r => !types.includes(r.id));
             };
+            const observe = (phase: 'entry' | 'exit') => {
+                if (!options?.localRogue) return;
+                const s = sdk.getState(), p = s?.player;
+                if (!s?.inGame || !p || p.isDead || p.hp <= 0) throw new Error('Missing local coin observation');
+                const skill = s.skills.find(k => k.name === 'Thieving');
+                auditEvent('check', 'heroes-rogue-inventory', { phase, tick:s.tick, target, lifeId:p.lifeId,
+                    x:p.worldX,z:p.worldZ,level:p.level,hp:p.hp,combat:p.combat?.inCombat,
+                    thieving:skill?.level,xp:skill?.experience,
+                    inventory:s.inventory.map(({id,count}) => ({id,count})) });
+            };
             try {
-                return await resolve(ctx, target, bank, tile, { ...options,
+                observe('entry');
+                const result = await resolve(ctx, target, bank, tile, { ...options,
                     unavailable: exclude(plan.unavailableCoins, options?.unavailable) });
+                observe('exit');
+                return result;
             } finally { sdk.getNearbyNpcs = nearby; sdk.scanGroundItems = scan; }
         },
     }));

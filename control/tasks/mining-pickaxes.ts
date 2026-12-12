@@ -4,7 +4,7 @@ import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import type { BotWorldState } from '../../sdk/types';
 import { nextRequirement, type RequirementSource } from '../requirements';
 import { breadMerchants } from './bread-merchants';
-import { CoinReturnError, ensureCoins } from './coin-supply';
+import { CoinReturnError, ensureCoins, inRogueArea } from './coin-supply';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood } from './quests/quest-combat';
 import { continueDialog, prepareQuestStep, questPhase, travel,
     type QuestContext, type QuestStepSupplies } from './quests/shared';
@@ -17,7 +17,7 @@ type ToolId = Pick['id'];
 type Tile = readonly [number, number];
 type Goal = 'pickaxe' | number;
 type Source = RequirementSource<Goal, () => Promise<void>> & {
-    itemId: number; blocked?: () => string | undefined;
+    itemId: number; blocked?: () => string | undefined; minePath?: Passage;
 };
 export type PickaxeOptions = {
     /** Restrict to one material only when it is actually required or isolating a source. */
@@ -60,8 +60,30 @@ const spawns: Partial<Record<ToolId, Tile[]>> = {
     1265: [[2963, 3216], [3081, 3429], [3009, 3342], [3229, 3215], [3229, 3223]],
     1267: [[2672, 3728], [3348, 9754], [3349, 9753], [3351, 9752], [3348, 9818], [3349, 9817], [3350, 9816]],
 };
-const mine: Partial<Record<ToolId, Tile[]>> = {
-    1265: [[2795, 4579], [2811, 4572], [2801, 4493], [2801, 4513]], 1267: [[2770, 4515]], 1269: [[2812, 4571]],
+// quest_hauntedmine/scripts/hauntedmine_locs.rs2. Ladders preserve the player's
+// offset within a map square. Cart tunnels use fixed arrivals. Each side is
+// [loc ID, loc X, common Z, standing X] with the opposite side as the landing.
+type MineSide = readonly [number, number, number, number];
+type Crossing = readonly [MineSide, MineSide];
+type Passage = readonly Crossing[];
+const east: Passage = [
+    [[4969, 2797, 4599, 2798], [4970, 2733, 4535, 2734]],
+    [[4967, 2732, 4529, 2733], [4968, 2796, 4529, 2797]],
+];
+const carts: Passage = [
+    [[4966, 2773, 4577, 2774], [4965, 3413, 9633, 3414]],
+    [[4921, 3404, 9631, 3405], [4914, 3430, 3233, 3429]],
+    [[4915, 3429, 3225, 3428], [4922, 3408, 9623, 3409]],
+    [[4965, 3422, 9625, 3423], [4966, 2782, 4569, 2783]],
+];
+const deep: Passage = [
+    ...carts,
+    [[4969, 2798, 4567, 2799], [4970, 2734, 4503, 2735]],
+    [[4967, 2725, 4486, 2726], [4968, 2789, 4486, 2790]],
+];
+const mine: Partial<Record<ToolId, [Tile, Passage][]>> = {
+    1265: [[[2795, 4579], []], [[2811, 4572], carts], [[2801, 4493], east], [[2801, 4513], east]],
+    1267: [[[2770, 4515], deep]], 1269: [[[2812, 4571], carts]],
 };
 // Only eligible held caskets from obj.pack. The server may give another clue or a different reward.
 const caskets: Partial<Record<ToolId, number[]>> = {
@@ -139,6 +161,39 @@ export async function ensureUsablePickaxe(ctx: QuestContext, options: PickaxeOpt
         auditEvent('check', 'pickaxe-pickup', { itemId, x: drop.x, z: drop.z, level: state().player.level,
             message: result.message, received: count(itemId) });
     }
+    async function crossMine([id, x, z, stand]: MineSide, [, , endZ, endX]: MineSide) {
+        const at = (x: number, z: number) => {
+            const p = state().player;
+            return p.level === 0 && p.worldX === x && p.worldZ === z;
+        };
+        await travel(ctx, stand, z, 0);
+        const loc = (await sdk.scanNearbyLocs(3)).find(l => l.id === id && l.level === 0 &&
+            l.x === x && l.z === z && l.reachable !== false && l.optionsWithIndex.some(o => o.opIndex === 1));
+        if (!loc || !at(stand, z)) throw new Error('Missing Haunted Mine approach for ' + id);
+        const before = auditFrame(state());
+        const result = await sdk.sendInteractLoc(x, z, id, 1);
+        if (!result.success) throw new Error(result.message);
+        await sdk.waitForCondition(() => at(endX, endZ), 12_000);
+        auditEvent('check', 'pickaxe-mine-crossing', { id, x, z, before, after: auditFrame(state()) });
+    }
+    async function minePickup(itemId: number, tile: Tile, path: Passage) {
+        // Locate the current connected room. A contested spawn must be rescanned
+        // from the same room without first going back to the entrance.
+        const { planRoute } = await import('../../sdk/navgrid/index');
+        const p = state().player;
+        if (p.level !== 0) throw new Error('Unknown Haunted Mine area');
+        const near = (x: number, z: number) => !!planRoute(p.worldX, p.worldZ, x, z, { arrive: 0, maxExpansions: 4096 });
+        const from = [path, [], carts, east, deep].find(route => {
+            const end = route.at(-1)?.[1];
+            return end ? near(end[3], end[2]) : near(2792, 4597);
+        });
+        if (!from) throw new Error('No known passage from this mine room');
+        let common = 0;
+        while (common < from.length && from[common] === path[common]) common++;
+        for (const [a, b] of from.slice(common).reverse()) await crossMine(b, a);
+        for (const [a, b] of path.slice(common)) await crossMine(a, b);
+        await pickup(itemId, tile);
+    }
     async function reattach(pick: Pick) {
         const head = parts[pick.id].head;
         const a = count(handle), b = count(head);
@@ -191,6 +246,16 @@ export async function ensureUsablePickaxe(ctx: QuestContext, options: PickaxeOpt
     }
     async function buy(shop: Shop, itemId: ToolId) {
         if (shop.id === 'bolkoy') return bolkoy(shop);
+        // Bob is already selected by the tool planner. Only use a local opportunity before leaving.
+        // The shop still quotes its live price and funds any outstanding deficit in the usual way.
+        if (shop.id === 'bob' && itemId === 1265 && !options.fund && !disabled(coins, 'rogue') &&
+            count(coins) < 12 && inRogueArea(state().player)) {
+            const before = count(coins), start = auditFrame(state());
+            await ensureCoins(ctx, 12, { ...bank, slots: 1 + Number(!before) }, [], { localRogue: true, reserveBread: true });
+            auditEvent('check', 'pickaxe-local-reserve', { source: shop.id, itemId, target: 12,
+                before, after: count(coins), state: start, resultState: auditFrame(state()) });
+            if (held()) return;
+        }
         let balance = count(coins);
         const purchase = (tile: Tile) => buyShopSupply(ctx, { ...shop, tile, itemId }, () => Number(!held()), {
             fund: async target => {
@@ -330,7 +395,10 @@ export async function ensureUsablePickaxe(ctx: QuestContext, options: PickaxeOpt
                 choices.push({ id: 'castle-wars', itemId, work: table,
                     blocked: () => atTable() ? undefined : 'No table in an active match' });
             }
-            for (const tile of mine[itemId] ?? []) spawn(tile, inMine);
+            for (const [tile, minePath] of mine[itemId] ?? []) choices.push({
+                id: 'spawn-' + tile.join('-'), itemId, minePath, work: () => minePickup(itemId, tile, minePath),
+                blocked: () => inMine() ? undefined : 'No access to this mine',
+            });
             if (itemId !== 1265) choices.push({ id: 'possessed', itemId,
                 blocked: () => combatReady() && inMine() ? undefined : 'Requires an accessible Haunted Mine encounter',
                 work: () => drop(pick, 'possessed') });
@@ -404,6 +472,12 @@ export async function ensureUsablePickaxe(ctx: QuestContext, options: PickaxeOpt
         state();
         await sdk.waitForTicks(1);
         const tool = held();
+        // A pickup deep in the mine is unusable until the return path is confirmed.
+        // Keep this outside acquisition fallback so a failed crossing cannot be credited.
+        if (tool && source.minePath) {
+            for (const [a, b] of source.minePath.slice().reverse()) await crossMine(b, a);
+            if (held()?.id !== tool.id) throw new Error('Lost pickaxe before returning to the mine entrance');
+        }
         const actual = goal === 'pickaxe' && tool ? tool.id : itemId;
         const after = count(actual);
         const received = goal === 'pickaxe' ? !!tool : after > 0;

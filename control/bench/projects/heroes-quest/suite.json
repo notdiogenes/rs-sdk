@@ -47,6 +47,7 @@
     "sdk/spells.ts",
     "sdk/al-kharid-toll.ts",
     "sdk/navgrid/teleports.ts",
+    "sdk/navgrid/index.ts",
     "control/tasks/food-cake-drops.ts",
     "control/tasks/food-chef.ts",
     "control/tasks/food-ingredients.ts",
@@ -87,7 +88,10 @@
     "pickaxe_race.py",
     "pickaxe_rolls.py",
     "stale.ts",
-    "world.py"
+    "world.py",
+    "castle-match.ts",
+    "castle-watch.ts",
+    "castle_match.py"
   ],
   "sources": [
     "[Entry, rewards](https://github.com/notdiogenes/rs-sdk/blob/3e71c9c502148211f63162df9d198a967b346b02/server/content/scripts/quests/quest_hero/scripts/quest_hero.rs2)",
@@ -13994,17 +13998,15 @@
               "Prayer": 43
             },
             "position": {
-              "x": 2904,
-              "z": 3510,
+              "x": 2438,
+              "z": 3096,
               "level": 0
             },
             "varps": {
               "188": 1
             },
             "coins": 0,
-            "unproven": [
-              "No match in SaveConfig. Prove entry in an active match and actual lobby exit with the pick"
-            ],
+            "unproven": [],
             "stimulus": {
               "kind": "active-match",
               "table": 4464
@@ -14144,6 +14146,7 @@
             "varps": {
               "188": 1,
               "302": 60,
+              "307": 10,
               "382": 11
             },
             "coins": 0,
@@ -14297,6 +14300,7 @@
             "varps": {
               "188": 1,
               "302": 60,
+              "307": 10,
               "382": 11
             },
             "coins": 0,
@@ -14451,6 +14455,7 @@
             "varps": {
               "188": 1,
               "302": 60,
+              "307": 10,
               "382": 11
             },
             "coins": 0,
@@ -14606,6 +14611,7 @@
             "varps": {
               "188": 1,
               "302": 60,
+              "307": 10,
               "382": 11
             },
             "coins": 0,
@@ -16245,6 +16251,7 @@
             "varps": {
               "188": 1,
               "302": 60,
+              "307": 10,
               "382": 11
             },
             "coins": 0,
@@ -16370,12 +16377,11 @@
             "varps": {
               "188": 1,
               "302": 60,
+              "307": 10,
               "382": 11
             },
             "coins": 0,
-            "unproven": [
-              "Iron is guaranteed. Wrong-tier-only first drop is impossible. Prove a contested first iron instead"
-            ],
+            "unproven": [],
             "stimulus": {
               "kind": "possessed",
               "itemId": 1267
@@ -17027,6 +17033,7 @@
             "varps": {
               "188": 1,
               "302": 60,
+              "307": 10,
               "382": 11
             },
             "coins": 0,
@@ -17137,6 +17144,7 @@
             "varps": {
               "188": 1,
               "302": 60,
+              "307": 10,
               "382": 11
             },
             "coins": 0,
@@ -17886,6 +17894,7 @@
             "varps": {
               "188": 1,
               "302": 60,
+              "307": 10,
               "382": 11
             },
             "coins": 0,
@@ -18529,6 +18538,7 @@
             "varps": {
               "188": 1,
               "302": 60,
+              "307": 10,
               "382": 11
             },
             "coins": 0,
@@ -19278,6 +19288,7 @@
             "varps": {
               "188": 1,
               "302": 60,
+              "307": 10,
               "382": 11
             },
             "coins": 0,
@@ -86876,13 +86887,11 @@
             ],
             "stock": [],
             "burn": null,
-            "unproven": [
-              "Rogue 187 is local only. Its mapped spawns in m48_61 and m51_61 require a Wilderness detour from Bob."
-            ],
+            "unproven": [],
             "nested": null,
             "position": {
-              "x": 3231,
-              "z": 3203,
+              "x": 3079,
+              "z": 3909,
               "level": 0
             },
             "inventory": [

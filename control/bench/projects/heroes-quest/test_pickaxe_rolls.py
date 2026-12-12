@@ -79,6 +79,26 @@ def _crab(item):
     return ['rock-crab',item,rows,action,gain]
 
 
+def _iron(origin='default'):
+    _,item,rows,action,gain = _crab(1267)
+    gain['source']='possessed'
+    for row in [*rows,rows[-3]['dispatch']]:
+        if 'source' in row: row['source']='possessed'
+        if 'npcId' in row: row['npcId']=1536
+        if 'target' in row: row['target']['id']=1536
+        for loc in (row,row.get('parameters',{})):
+            if 'x' in loc: loc.update(x=2769+loc['x'],z=4591)
+        if row['name']!='heroes-pickaxe-roll': continue
+        row['kind']='possessed'
+        if 'script' in row: row['script']='[ai_queue3,possessed_pickaxe]'
+        if row['event']=='roll': row.update(bound=500, selected=475 if row['attempt']==1 else 0)
+    rows[2]['dropId']=1269
+    rows[8]['origin']=origin
+    for idx in (5,0):
+        rows.insert(idx+1,dict(rows[idx+2],event='default',dropId=1267))
+    return ['possessed',item,rows,action,gain]
+
+
 class ControlledRollTests(unittest.TestCase):
     def check_rejections(self,args,mutations):
         verify_rolls(*args)
@@ -102,7 +122,7 @@ class ControlledRollTests(unittest.TestCase):
                 (2,-1,dict(reward=1)),(3,0,dict(item={'id':1})),(4,0,dict(after=2))])
 
     def test_dwarf_and_noniron_possessed(self):
-        for source,item in [('dwarf',1265),*[('possessed',i) for i in POSSESSED]]:
+        for source,item in [('dwarf',1265),*[('possessed',i) for i in POSSESSED if i!=1267]]:
             self.check_rejections(_sample(source,item),[
                 (2,0,dict(npcId=999)),(2,0,dict(index=2)),(2,1,dict(selected=30)),
                 (2,2,dict(dropId=item)),(2,3,dict(attempt=1)),(2,4,dict(rolled=-1)),
@@ -119,8 +139,20 @@ class ControlledRollTests(unittest.TestCase):
                 (2,14,dict(success=True)),(2,15,dict(after=0)),(2,16,dict(outcome='failed')),
                 (2,17,dict(outcome='failed'))])
 
+    def test_contested_default_iron(self):
+        for origin in ('default','roll'):
+            self.check_rejections(_iron(origin), [
+                (2,0,dict(npcId=1537)),(2,1,dict(dropId=1269)),(2,1,dict(count=2)),
+                (2,1,dict(x=2771)),(2,2,dict(selected=0)),(2,3,dict(dropId=1267)),
+                (2,4,dict(tick=104)),(2,5,dict(after=0)),(2,5,dict(active=True)),
+                (2,6,dict(tick=103)),(2,7,dict(dropId=1269)),(2,7,dict(attempt=1)),
+                (2,8,dict(selected=475)),(2,9,dict(dropId=1269)),(2,10,dict(origin='first')),
+                (2,10,dict(carried=2)),(2,10,dict(active=True)),(2,12,dict(available=False)),
+                (2,-4,dict(success=True)),(2,-3,dict(itemId=1269)),(2,-2,dict(outcome='failed')),
+                (2,-1,dict(outcome='failed'))])
+
     def test_uncontrolled_sources(self):
-        for source,item in [('trail-reward',1267),('possessed',1267),('rock-crab',1269),('dwarf',1269),('bob',1265)]:
+        for source,item in [('trail-reward',1267),('possessed',1265),('rock-crab',1269),('dwarf',1269),('bob',1265)]:
             self.assertIsNone(stimulus(source,item))
 
 

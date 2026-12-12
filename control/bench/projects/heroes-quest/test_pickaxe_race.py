@@ -27,6 +27,17 @@ class RaceTests(unittest.TestCase):
                 continue
             fixture = case['fixture']
             target = pickaxe_world(case)
+            if fixture['source'] == 'castle-wars':
+                self.assertEqual(case['id'], 'i1265-castle-wars')
+                self.assertEqual(target, dict(kind='active-match', table=4464))
+                self.assertEqual(target, pickaxe_world(generated[case['id']]))
+                for gang in ('phoenix', 'black-arm'):
+                    seed = pickaxe_seed(dict(case, values={'gang':gang}), make_seed)
+                    self.assertEqual(seed['position'], dict(x=2438,z=3096,level=0))
+                    self.assertFalse(seed['bank'])
+                    self.assertNotIn(1265, [item['id'] for item in seed['inventory']])
+                self.assertNotIn('watchSpawn', pickaxe_options(case))
+                continue
             if fixture['source'] == 'lost-head':
                 head = fixture['itemId']
                 remaining.remove(head)

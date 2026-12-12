@@ -21,6 +21,8 @@ assert return_balance(11, 20, 150, 11, []) == []
 from loose_head import verify
 from pickaxe_race import verify_spawn
 from meal_direct import verify_direct
+from castle_match import exercise, verify_match
+assert callable(exercise) and callable(verify_match)
 assert all(callable(op) for op in (adapter.exercise, verify, verify_spawn, verify_direct))
 """,str(project)],capture_output=True,text=True)
         self.assertEqual(result.returncode, 0, result.stderr)

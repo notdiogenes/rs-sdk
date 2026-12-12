@@ -2,7 +2,7 @@
 
 [The generator](meal_cases.py) keeps the case IDs, requested checks, scenarios and reload checks from the [Heroes’ Quest suite](suite.json). Run `python3 control/bench/projects/heroes-quest/meal_cases.py` for the counts, add `--case food-baker` for a full row or `--emit` for the complete set.
 
-The [suite](suite.json) has 323 meal and 16 coin cases. The [adapter](meal_cases.py) can prepare 323 meal and 15 funding cases. The Rogue case still declines startup. Each source still needs controller, handoff and reload evidence.
+The [suite](suite.json) has 323 meal and 16 coin cases. The [adapter](meal_cases.py) can prepare all 323 meal and 16 funding cases. Each source still needs controller, handoff and reload evidence.
 
 The [fish provider](../../../tasks/food-fishing.ts) checks the catch and tackle, including ordinary feather consumption. The [raw drop](../../../tasks/food-drops.ts), [stall](../../../tasks/food-theft.ts), [cooked](../../../tasks/food-direct.ts) and [vessel](vessel-sources.md) cases use separate source and conversion checks. Return spells use a [worn staff of air](../../../../sdk/navgrid/teleports.ts), preserving the [reserved air runes](../../../tasks/quests/heroes-quest/ice-kit.ts).
 
@@ -18,7 +18,7 @@ The [fish provider](../../../tasks/food-fishing.ts) checks the catch and tackle,
 
 ## Bob’s coin reserve
 
-Require a positive [live quote](../../../tasks/shop-supply.ts) before funding, then a fresh shop observation, the exact debit and the tool. Empty stock cannot trigger earnings. The following [fixtures](meal_cases.py) still require local gameplay runs.
+For funding at Bob, require a positive [live quote](../../../tasks/shop-supply.ts), a fresh shop observation after earning the balance, the exact debit and the tool. The local Rogue case starts with an opportunity to earn the reserve before travelling to Bob. The following [fixtures](meal_cases.py) still require local gameplay runs.
 
 - For Watchman 34, verify the [Agility 18 wall](../../../../server/content/scripts/quests/quest_itwatchtower/scripts/quest_itwatchtower.rs2), [first-floor target](../../../../server/content/maps/m39_48.jm2), [60 coins and bread](../../../../server/content/scripts/skill_thieving/configs/pickpocking/pickpocket.dbrow), and [descent](../../../tasks/bread-thieving.ts). The shared route also accepts an existing Watchtower quest for the guarded ladder.
 - For the [Varrock piles](../../../../server/content/maps/m50_54.jm2), enter through the [manhole](../../../../server/content/scripts/general_use/scripts/manholes.rs2), cross the [sewer](../../../../server/content/maps/m50_154.jm2) to the [second ladder](../../../../server/content/scripts/ladders+stairs/scripts/ladders.rs2), and retrace both transitions. Verify four western gains of three coins or three eastern gains of four. Each pickup must have a separate dispatch and inventory delta. Static pickups use the [object respawn rate](../../../../server/engine/src/engine/script/handlers/ObjOps.ts), which [defaults to 100 ticks](../../../../server/engine/src/cache/config/ObjType.ts).
@@ -50,9 +50,11 @@ The [cake resolver](../../../tasks/food-cake.ts) applies the requested exclusion
 
 The [egg and milk setups](ingredient-sources.md) include an Entrana start with the pickaxe banked until departure. Each [chef’s hat fixture](meal_chef.py) checks the [guild access route](../../../tasks/food-chef.ts). Other setups exercise [NPC drops](meal_cake_drops.py) and [remote stores](meal_remote.py). The [manifest](suite.json) defines each isolated starting state and the [stage report](stage-reports/ice-kit.md) lists actual results.
 
-### Rogue availability
+### Local Rogue reserve
 
-- `i995-rogue` remains unavailable from Bob. [Rogue 187](../../../../server/content/pack/npc.pack) spawns in [m48_61](../../../../server/content/maps/m48_61.jm2) and [m51_61](../../../../server/content/maps/m51_61.jm2). The [coin resolver](../../../tasks/coin-supply.ts) allows an existing nearby Rogue and avoids Wilderness travel.
+The [fixture](meal_cases.py) for `i995-rogue` starts at (3079, 3909) in [m48_61](../../../../server/content/maps/m48_61.jm2) with no coins or pickaxe. [Rogue 187](../../../../server/content/pack/npc.pack) also spawns in [m51_61](../../../../server/content/maps/m51_61.jm2). Only after [Bob’s bronze purchase](../../../tasks/mining-pickaxes.ts) is selected can the [coin resolver](../../../tasks/coin-supply.ts) attempt a nearby Rogue before departure. The resolver never travels to the Wilderness to earn coins. Require Thieving 32, more than four HP, no combat and space for a coin stack, four possible extra rewards and the tool. The [isolated probe](meal-probe.ts) excludes the earlier coin providers and hides the first eligible target until a later tick.
+
+The [reward loop](../../../../server/content/scripts/skill_thieving/scripts/thieving.rs2) checks each [loot row](../../../../server/content/scripts/skill_thieving/configs/pickpocking/pickpocket.dbrow) using an [inclusive range](../../../../server/content/scripts/general/scripts/misc/random_range.rs2). Require 25–40 coins and account for any combination of eight air runes, one jug of wine, one lockpick and one additional item with [ID 1219](../../../../server/content/pack/obj.pack). The [verifier](coin_proof.py) reconciles the real pickup of coins with the NPC index, XP and pack changes, the journey to [Bob 519](../../../../server/content/pack/npc.pack), live quote, payment, remaining balance and returned supplies. The [ice adapter](ice_bench.py) checks the approach and reload. [Unit tests](../../../tasks/mining-pickaxes.test.ts) exercise local earning and unchanged ordinary purchases. A live pass remains outstanding.
 
 ## How to add the pending faults
 

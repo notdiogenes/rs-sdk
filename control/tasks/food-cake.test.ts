@@ -18,6 +18,7 @@ function fixture(items: number[], bank: number[] = [], disabled: string[] = []) 
     const player = { lifeId: 1, worldX: 3231, worldZ: 3197, hp: 30, level: 0, combat: { inCombat: false } };
     const setup = { coins: 90, debit: 10, stock: 1, wrongFloor: false, cooking: 40, hat: false, burn: false, loseEgg: false, die: false, noTin: false };
     const trips: string[] = [];
+    const guild = { actions: [] as number[], reopen: 0, stall: 0, missing: 0 };
     const fault = { badLanding: false, hideOnce: false, restock: false, wrongDrop: false, noGain: false, dead: false, leak: false };
     const questJournal: Record<number, string> = {};
     const events: string[] = [];
@@ -66,17 +67,38 @@ function fixture(items: number[], bank: number[] = [], disabled: string[] = []) 
             countInventoryItems: (p: RegExp) => slots().filter(item => p.test(item.name)).length,
             getSkill: () => ({ level: setup.cooking }), getEquipment: () => setup.hat ? [{ id: 1949, slot: 0 }] : [],
             isBankOpen: () => true, getBankItems: () => bank.map(id => ({ id, name: names[id], count: 1 })),
+            async sendWalk(x: number, z: number) {
+                if (!setup.hat || !['3143,3448', player.level ? '3141,3451' : '3143,3444'].includes([x,z].join(',')))
+                    throw new Error('Invalid indoor walk');
+                return move(x, z, player.level);
+            },
             async sendInteractLoc(x: number, z: number, loc: number, op: number) {
-                if (!setup.hat || x !== 3143 || z !== 3444 || loc !== 2712 || op !== 1) throw new Error('Wrong door');
-                return move(x, player.worldZ === 3443 ? 3444 : 3443);
+                if (!setup.hat || op !== 1) throw new Error('Invalid guild interaction');
+                if (loc === 2712 && x === 3143 && z === 3444 && !player.level && tick >= guild.reopen &&
+                    ['3143,3443','3143,3444'].includes(tile())) {
+                    guild.actions.push(loc);
+                    guild.reopen = tick + 3;
+                    return move(x, player.worldZ === 3443 ? 3444 : 3443);
+                }
+                if (tile() !== '3143,3448' || x !== 3144 || z !== 3447 + player.level ||
+                    loc !== (player.level ? 1740 : 1738)) throw new Error('Wrong stairs');
+                guild.actions.push(loc);
+                if (guild.stall === loc) return ok;
+                return move(3143, 3448, 1 - player.level);
             },
             async scanNearbyLocs() {
-                if (player.worldX === 3143) return [{ id: 2712, level: 0, x: 3143, z: 3444 }];
+                if (tile() === '3143,3448') {
+                    const id = player.level ? 1740 : 1738;
+                    return [{ id: guild.missing === id ? 1747 : id, level: player.level, x: 3144, z: 3447 + player.level }];
+                }
+                if (['3143,3443','3143,3444'].includes(tile()))
+                    return [{ id: tick >= guild.reopen ? 2712 : 1535, level: 0, x: 3143, z: 3444 }];
                 return [{ id: 2728, x: player.worldX, z: player.worldZ, level: setup.wrongFloor ? 0 : player.level }, { name: 'Flour bin' }];
             },
             async scanGroundItems() {
                 const table = tile() === '3221,9595' && spawns.has('3221,9596');
-                const id = spawns.get(table ? '3221,9596' : tile());
+                const tin = tile() === '3141,3451' && player.level === 1;
+                const id = spawns.get(tin ? '3141,3452' : table ? '3221,9596' : tile());
                 if (fault.hideOnce && id) {
                     events.push('miss-' + id);
                     fault.hideOnce = false;
@@ -85,7 +107,7 @@ function fixture(items: number[], bank: number[] = [], disabled: string[] = []) 
                 if (fault.dead) player.lifeId++;
                 if (fault.wrongDrop && id) return [{ id, x: player.worldX + 1, z: player.worldZ },
                     { id: 1927, x: player.worldX, z: player.worldZ }];
-                return id ? [{ id, name: names[id], x: player.worldX, z: table ? 9596 : player.worldZ, reachable: true, distance: 0 }] : [];
+                return id ? [{ id, name: names[id], x: player.worldX, z: tin ? 3452 : table ? 9596 : player.worldZ, reachable: true, distance: 0 }] : [];
             },
             async waitForTicks(n: number) {
                 if (!open && fault.restock && setup.stock === 0 && events.some(e=>e.startsWith('shop-'))) {
@@ -194,7 +216,7 @@ function fixture(items: number[], bank: number[] = [], disabled: string[] = []) 
     } as unknown as QuestContext;
     const [oven, mix] = cakeSources(ctx, keep, () => new Map(bank.map(id => [id, 1])),
         new Map(disabled.map(key => [key, 'Unavailable'])));
-    return { ctx, remote, trips, fault, questJournal, inventory, events, setup, shops, spawns, player, nearbyNpcs, oven: oven!, mix: mix! };
+    return { ctx, remote, trips, guild, fault, questJournal, inventory, events, setup, shops, spawns, player, nearbyNpcs, oven: oven!, mix: mix! };
 }
 
 test('cake sources check Cooking 40 before collecting or mixing ingredients', () => {
@@ -512,6 +534,38 @@ for (const source of ['pack', 'bank', 'shop']) {
         expect(f.inventory).not.toContain(1949);
         expect(f.inventory).toContain(1891);
     });
+}
+
+test('guild pickup bypasses the indoor door planner and waits for chefdoor to reset', async () => {
+    const f = fixture([1933, 1927, 1944, 1949], [], ['cake-bank', 'tin-arhein', 'tin-frenita']);
+    Object.assign(f.player, { worldX: 3143, worldZ: 3443 });
+    f.spawns.set('3141,3452', 1887);
+    const travel = f.ctx.bot.travelTo.bind(f.ctx.bot);
+    f.ctx.bot.travelTo = async (...args) => {
+        if (f.guild.actions.length && f.guild.actions.length < 4) throw new Error('Reopened entrance');
+        return travel(...args);
+    };
+    await f.mix.work();
+    expect(f.guild.actions).toEqual([2712, 1738, 1740, 2712]);
+    expect(f.trips.slice(0, 9)).toEqual(['3143,3443,0', '3143,3444,0', '3143,3448,0', '3143,3448,1',
+        '3141,3451,1', '3143,3448,1', '3143,3448,0', '3143,3444,0', '3143,3443,0']);
+    expect(f.events).toEqual(['wear-1949', 'pickup-1887', 'mix', 'bake']);
+});
+
+for (const fault of ['missing', 'stall'] as const) {
+    for (const id of [1738, 1740]) {
+        test('guild stair ' + id + ' ' + fault + ' cannot count as a crossing', async () => {
+            const f = fixture([1933, 1927, 1944, 1949], [], ['cake-bank', 'tin-arhein', 'tin-frenita']);
+            f.guild[fault] = id;
+            f.spawns.set('3141,3452', 1887);
+            await expect(f.mix.work()).rejects.toThrow();
+            expect(f.guild.actions).toEqual([2712, ...(id === 1740 ? [1738] : []),
+                ...(fault === 'stall' ? [id] : []), ...(id === 1738 ? [2712] : [])]);
+            expect(f.player.level).toBe(id === 1738 ? 0 : 1);
+            expect(f.inventory.includes(1887)).toBe(id === 1740);
+            expect(f.events).not.toContain('mix');
+        });
+    }
 }
 
 test('an acknowledged equip without a worn hat cannot open the guild door', async () => {

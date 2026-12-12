@@ -13,7 +13,7 @@ Place the Python helper under this project's directory as `pickaxe_cases.py`. Ge
 | Before the normal quest entry point | `verify_pickaxe_initial(case, initial)` |
 | Optional Bun preload | `RS_HEROES_PICKAXE_OPTIONS=json.dumps(pickaxe_options(case) or {})` |
 | Coin test buying bronze from Bob | `json.dumps(pickaxe_for_bob(suite))`, with the coin probe before the pickaxe probe |
-| Engine setup | For `restock` preload `pickaxe-stock.ts`. For `trail-award`, `dwarf`, `rock-crab` or a selected `possessed` row use `pickaxe-rolls.ts`. For `spawn-release` use the [rival setup](pickaxe_race.py) and [observer](pickaxe-spawn.ts). Both run with `HEROES_PICKAXE_ACTOR=self.account` and `HEROES_PICKAXE_WORLD=json.dumps(pickaxe_world(case))` |
+| Engine setup | For `restock` preload `pickaxe-stock.ts`. For `trail-award`, `dwarf`, `rock-crab` or any `possessed` row use `pickaxe-rolls.ts`. For `spawn-release` use the [rival setup](pickaxe_race.py) and [observer](pickaxe-spawn.ts). Both run with `HEROES_PICKAXE_ACTOR=self.account` and `HEROES_PICKAXE_WORLD=json.dumps(pickaxe_world(case))` |
 | Shop evidence | Add `pickaxe_engine_events(game.directory / 'engine.log')` to the parsed script events before verification |
 | Live evidence | Merge `verify_pickaxe(case, initial, events, live)` into checks and faults. Supply the measured ice-kit handoff in the adapter |
 | Saved evidence | `verify_pickaxe_reload(case, live, reloaded, stage)` checks the stage, tile, quest points and items |
@@ -71,13 +71,18 @@ The [coordinator](pickaxe_race.py) compares the controller tile and the public o
 
 Each tier starts beside the Catherby bank with the intact tool, eight meals and an empty bank. The [engine probe](loose-head.ts) invokes the [mining event](../../../../server/content/scripts/macro%20events/scripts/mining/macro_event_lost_pickaxe.rs2) before the controller starts. The server selects the landing tile. The [verifier](loose_head.py) requires the matching component, inventory changes, an empty bank, exact pickup, reassembly and return to the slide. This proves recovery only when the case passes in a live world.
 
-## Other world-dependent rows
+## Iron from a Possessed Pickaxe
 
-The remaining two rows carry `fixture.unproven` and a proposed `fixture.stimulus`. Do not run them unattended on the strength of the seed alone. A local world must provide the missing precondition and record its effect. The [save format](../../../../sdk/test/utils/save-generator.ts) describes player state. The [stock preload](pickaxe-stock.ts) does not supply these other conditions.
+The [iron scenario](suite.json) contests the [guaranteed iron](../../../../server/content/scripts/quests/quest_hauntedmine/configs/hauntedmine.npc) created before the [random drop](../../../../server/content/scripts/drop%20tables/scripts/possessed_pickaxe.rs2). First roll 475 adds steel. The only eligible iron is the default object. The [coordinator](pickaxe_race.py) waits for [native public reveal](../../../../server/engine/src/engine/World.ts), starts the empty rival, and resumes the first pickup only after the rival takes that exact iron. A second credited kill uses roll 0. The [observer](pickaxe-rolls.ts) requires two distinct new iron objects and records which one the original account takes. The [verifier](pickaxe_rolls.py) rejects a fixed spawn at 2770,4515, a different NPC, or a successful first pickup.
 
-| Rows | Missing proof or condition |
-|---|---|
-| 1 iron Possessed Pickaxe | A credited possessed pickaxe includes the default iron drop. The iron row's wrong-tier-only condition needs review. [Drops](../../../../server/content/scripts/drop%20tables/scripts/possessed_pickaxe.rs2), [default drop](../../../../server/content/scripts/quests/quest_hauntedmine/configs/hauntedmine.npc), [matrix](suite.json) |
-| 1 Castle Wars table | A real active match, table interaction and retained tool outside the match remain unverified. [Table handler](../../../tasks/mining-pickaxes.ts) |
+The [mine fixtures](pickaxe_cases.py) start inside the mine with Priest in Peril and Haunted Mine complete and [Nature Spirit at entered swamp](../../../../server/content/scripts/quests/quest_druidspirit/configs/quest_druidspirit.constant). The [Mort Myre gate](../../../../server/content/scripts/quests/quest_druidspirit/scripts/quest_druidspirit.rs2) checks quest progress. The [V3 planner](../../../../sdk/navgrid/planner-engine.ts) returned a path from 2770,4591 through the [inside exit](../../../../server/content/scripts/quests/quest_hauntedmine/scripts/hauntedmine_locs.rs2) at 4923, then 3506, 3433 and 1755 to the slide. It found no route back from 3454,3242 to 2792,4592. The [resolver](../../../tasks/mining-pickaxes.ts) limits this encounter to the mine.
 
-Additional world stimuli require corresponding observed evidence and verification before those rows can pass. Local Haunted Mine and Karamja starts are synthetic variants. They establish no route from the guild. The [runner](../../script-project/main.py) requires one script invocation and live and saved observations for each I02 success.
+## Castle Wars table
+
+The [coordinator](castle_match.py) starts a second local account on the opposing team. [Setup](castle-match.ts) enters both portals, waits for the judge, passes the barrier and descends to the untouched table. The [quest controller](../../../tasks/mining-pickaxes.ts) must take the bronze pickaxe itself. The [observer](castle-watch.ts) reads team membership, the game clock, possession and the two draw tickets. Both players must leave through normal match completion. The controller must retain the tool at the lobby and reach the approach. A verified save and reload are required.
+
+[Local starts](suite.json) inside the mine or beside a portal establish only the specified route. Travel from the guild remains unverified.
+
+## Returning from a mine spawn
+
+[Six mapped supplies](../../../tasks/mining-pickaxes.ts) use the [native ladder and cart landings](../../../../server/content/scripts/quests/quest_hauntedmine/scripts/hauntedmine_locs.rs2). After a contested pickup the controller rescans in the current room. After acquisition it verifies the return crossings and the retained tool. [Regression tests](../../../tasks/mining-pickaxes.test.ts) cover the return and failed crossing. A live trial is still required for each source.

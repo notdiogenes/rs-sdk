@@ -16,12 +16,20 @@ type Source = RequirementSource<string, () => Promise<void>> & { blocked?: () =>
 export type CoinSupplyOptions = {
     /** true repeats all sources. 'ground' only retries mapped spawns for one respawn window per actual gain. */
     revisitSources?: boolean | 'ground';
+    /** Optional reserve before leaving a nearby Rogue. No travel, bank visit or guarantee of a balance. */
+    localRogue?: boolean;
     reserveBread?: boolean;
     unavailable?: ReadonlyMap<string, string>;
     withdrawCoins?: (target: number, slots: number, visit: QuestBankVisit) => Promise<void>;
 };
 
 const coins = 995;
+
+/** Limit local earning to the map squares that already contain Rogues. Never route to either square. */
+export function inRogueArea(player: BotWorldState['player']) {
+    return !!player && player.level === 0 && Math.floor(player.worldZ / 64) === 61 &&
+        [48, 51].includes(Math.floor(player.worldX / 64));
+}
 // NPC pack IDs and current-level requirements in skill_thieving/configs/pickpocking/pickpocket.dbrow.
 // Never travel to the Wilderness for a Rogue. Watchmen use the existing Watchtower access rules.
 const pockets: Pocket[] = [
@@ -210,13 +218,34 @@ export async function ensureCoins(ctx: QuestContext, target: number, bank: Quest
     const meals = options.reserveBread ? new RegExp(`(?!bread$)${questFood.source}`, questFood.flags) : questFood;
     const root = { goal: 'coins', itemId: coins, target };
     const earning = () => questPhase('quest-earn-coins', { target, carried: held() }, `Earning ${target} coins for quest supplies`);
+    const reserveOrigin = options.localRogue ? { ...state().player! } : undefined;
+    const local = (x: number, z: number) => !reserveOrigin ||
+        Math.max(Math.abs(reserveOrigin.worldX - x), Math.abs(reserveOrigin.worldZ - z)) <= 8;
     const pickable = (pocket: Pocket) => sdk.getNearbyNpcs().filter(n => pocket.types.includes(n.id) &&
+        local(n.tileX ?? n.x, n.tileZ ?? n.z) &&
         n.hp !== 0 && !n.inCombat && n.reachable !== false && n.optionsWithIndex.some(o => /^pickpocket$/i.test(o.text)));
     const thieving = () => sdk.getSkill('Thieving')?.level ?? 0;
     // The caller's slot budget includes the coin stack only when starting without one.
     const reserved = Math.max(0, (bank.slots ?? 0) - Number(!held()));
     const spare = () => 28 - state().inventory.length - Number(!held()) - reserved;
     let reached = false;
+    // The server checks each optional reward independently. Leave space for eight air runes
+    // and three unstackable items as well as the coin stack and the caller's tool.
+    function localReady() {
+        const player = state().player!;
+        return inRogueArea(player) && local(player.worldX, player.worldZ) && player.hp > 4 &&
+            !player.combat?.inCombat && spare() >= 4;
+    }
+    if (reserveOrigin) {
+        const rogue = pockets.find(p => p.id === 'rogue')!;
+        if (!localReady() || thieving() < rogue.level || options.unavailable?.has(rogue.id)) return;
+        // Recheck the current scene for a few ticks. Never seek another target area.
+        for (let attempt = 1; attempt <= 3 && !pickable(rogue).length; attempt++) {
+            auditEvent('check', 'quest-rogue-unavailable', { ...root, attempt, state: auditFrame(state()) });
+            await sdk.waitForTicks(1);
+            if (!localReady()) return;
+        }
+    }
 
     // m41_52 encloses the southern farmer. The west stile occupies (2638..2639,3350).
     // skill_agility/scripts/shortcuts.rs2 [oploc1,fullstyle] moves the player one tile beyond it.
@@ -258,7 +287,7 @@ export async function ensureCoins(ctx: QuestContext, target: number, bank: Quest
         const origin = state().player!;
         const distance = ([x, z]: Tile) => Math.max(Math.abs(origin.worldX - x), Math.abs(origin.worldZ - z));
         const spots = pocket.id === 'citizens' ? [...nearbySpots, ...pocket.spots] : [...pocket.spots];
-        const route: (Tile | undefined)[] = onKaramja(ctx) ? [] : spots.sort((a, b) => distance(a) - distance(b));
+        const route: (Tile | undefined)[] = options.localRogue || onKaramja(ctx) ? [] : spots.sort((a, b) => distance(a) - distance(b));
         if (pickable(pocket).length) route.unshift(undefined);
         for (const tile of route) {
             if (tile) {
@@ -280,6 +309,7 @@ export async function ensureCoins(ctx: QuestContext, target: number, bank: Quest
             let misses = 0, previous = -1;
             while (missing() && misses < 12 && thieving() >= pocket.level) {
                 const p = state().player!;
+                if (reserveOrigin && !localReady()) return;
                 if (pocket.extra && spare() < 1) return;
                 const npc = pickable(pocket).sort((a, b) =>
                     Number(a.index === previous) - Number(b.index === previous) || a.distance - b.distance)[0];
@@ -388,6 +418,7 @@ export async function ensureCoins(ctx: QuestContext, target: number, bank: Quest
                 key: String, met: () => !missing(), sources: () => sources,
                 unavailable: (goal, candidate) => {
                     const reason = options.unavailable?.get(candidate.id) ?? failed.get(candidate.id) ??
+                        (reserveOrigin && candidate.id !== 'rogue' ? 'Local Rogue opportunity only' : undefined) ??
                         (candidate.id !== 'bank' && spare() < 0 ? 'No space for quest coins and supplies' : candidate.blocked?.());
                     if (reason === undefined) return false;
                     const signature = candidate.id + ':' + reason;
@@ -400,6 +431,7 @@ export async function ensureCoins(ctx: QuestContext, target: number, bank: Quest
                 },
             });
             if (!step) {
+                if (reserveOrigin) return; // The ordinary purchase still resolves any real shortfall at the shop.
                 // ObjOps.ts removes static objects using ObjType's default 100-tick respawn.
                 // Allow one extra poll for the next state publication. Never keep a shop
                 // waiting indefinitely when its pile is contested or the route is lost.

@@ -105,6 +105,21 @@ class RemoteTests(unittest.TestCase):
                 self.assertEqual(meal_world(c)['remoteReturn'],d['itemId'])
                 result=verify_meal(c,*sample(c))
                 self.assertEqual(result['checks']['required-items'],dict(id=d['itemId'],count=1))
+    def test_karamja_return_toll(self):
+        c=next(c for c in self.cases if c['id']=='1931-karamja')
+        initial,events,final=sample(c)
+        # Keep the shop observation independent of the later post-toll balance.
+        final=deepcopy(final)
+        coins=next(i for i in final['inventory'] if i['id']==995)
+        gate=dict(name='al-kharid-toll-crossed',kind='milestone',gate=2882,east=True,accepted=True,
+                  start=80,tick=85,fromX=3263,toX=3268,before=coins['count'],after=coins['count']-10)
+        coins['count']-=10
+        verify_meal(c,initial,events+[gate],final)
+        for crossing in ([],[gate,gate],[dict(gate,kind='check')],[dict(gate,start=40)],
+                         [dict(gate,toX=3267)],[dict(gate,after=gate['after']-1)]):
+            with self.subTest(crossing=crossing), self.assertRaises(ValueError):
+                verify_meal(c,initial,events+crossing,final)
+
     def test_reject(self):
         for c in self.cases:
             with self.subTest(c['id']):

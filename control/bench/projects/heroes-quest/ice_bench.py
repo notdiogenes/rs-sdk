@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from heroes_seeds import make_seed
 import ice_death, pickaxe_cases, meal_cases, ice_restart, ice_dialog
-import loose_head, pickaxe_race
+import loose_head, pickaxe_race, castle_match
 from world import saved_stage
 
 HERE = Path(__file__).resolve().parent
@@ -146,7 +146,9 @@ def exercise(game, case, initial):
             env['RS_HEROES_ICE_FAULT'] = f['fault']
             preloads.append(HERE / 'ice-faults.ts')
         rival = None
-        if group == 'tool' and (f['source'].startswith('spawn-') or f['source'] == 'rock-crab'):
+        if group == 'tool' and f['source'] == 'castle-wars':
+            code, rival = castle_match.exercise(game,case,initial,SCRIPT,env,preloads)
+        elif group == 'tool' and (f['source'].startswith('spawn-') or pickaxe_cases.contested(f['source'], f['itemId'])):
             code, rival = pickaxe_race.exercise(game, pickaxe_cases.pickaxe_world(case), SCRIPT, env, preloads)
         else:
             task = game.start_script(SCRIPT, env=env, preload=preloads)

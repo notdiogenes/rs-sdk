@@ -9,7 +9,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 from meal_remote import remote_plan, verify_remote
-from coin_proof import return_balance
+from coin_proof import return_balance, verify_rogue_reserve
 from meal_chef import chef_plan, verify_chef
 from meal_ingredients import SITES, ingredient_plan, verify_entrana_kit, verify_ingredient
 from meal_cake_drops import CAKE_DROPS, cake_drop_plan, cake_drop_restrictions, verify_cake_drop
@@ -230,7 +230,8 @@ def _plan(item, source):
             if src == 'bank':
                 d['bank'] = [dict(id=995,count=12)]
             if src == 'rogue':
-                d['unproven'] = 'Rogue 187 is local only. Its mapped spawns in m48_61 and m51_61 require a Wilderness detour from Bob.'
+                # m48_61, local tile (7, 5). Only the trip OUT to Bob belongs to this fixture.
+                d['position'] = dict(x=3079,z=3909,level=0)
             if src in ('ground-local', 'ground-varrock-west'):
                 # Keep the first western visit available. Local uses it only to reach the piles.
                 d['unavailableCoins'].append('ground-varrock-east')
@@ -449,7 +450,13 @@ def meal_seed(case, make_seed):
 
 def meal_options(case):
     d = case['fixture']
-    return dict(group=d['group'],unavailableMeals=d['unavailableMeals'],unavailableCoins=d['unavailableCoins'],
+    denied = d['unavailableMeals']
+    if d.get('chefSource'):
+        # Keep nested exclusions and prevent a failed guild attempt from
+        # funding or gathering an unrelated meal in this isolated fixture.
+        later = ORDER[ORDER.index(d['mealRoute']) + 1:]
+        denied = list(dict.fromkeys([*denied, *later]))
+    return dict(group=d['group'],unavailableMeals=denied,unavailableCoins=d['unavailableCoins'],
                 contestWest=d['group']=='coins' and d['source']=='ground-local',
                 bite=d.get('bite'), direct=d.get('direct'),
                 interrupt=d.get('interrupt'), itemId=d['itemId'], ground=d.get('ground'), npcIds=NPCS.get(d['source']))
@@ -518,6 +525,8 @@ def verify_meal(case, initial, events, final):
     skipped = {e['source'] for e in rows('requirement-source-skipped',goal=goal,
         reason='Unavailable in isolated Heroes I02 fixture') if first<=e['state']['tick']<=last}
     if d.get('chefSource'):
+        require(all(e['source']==route for e in rows('requirement-source-outcome',goal='food')),
+                'Unrelated meal attempt during guild recipe')
         skipped.update(e['source'] for e in rows('food-cake-skip',reason='Unavailable in isolated Heroes I02 fixture')
                        if first<=e['state']['tick']<=last)
         skipped.update(e['source'] for e in rows('requirement-source-skipped',goal='chef hat',itemId=1949,
@@ -613,7 +622,8 @@ def verify_meal(case, initial, events, final):
         fault['pickaxe'] = isolation[0]
         if route!='inventory':
             achieved = gain['after']
-            require(rows('supply-shop-stock', source='bob', itemId=1265,coins=0), 'No actual funding deficit')
+            if src!='rogue':
+                require(rows('supply-shop-stock', source='bob', itemId=1265,coins=0), 'No actual funding deficit')
         if src.startswith('ground-'):
             piles = {(3228,3504):3, (3232,3500):4}
             coords = {'ground-varrock-west':(3228,3504), 'ground-varrock-east':(3232,3500)}
@@ -661,6 +671,8 @@ def verify_meal(case, initial, events, final):
                 proof.update(climb=climb,descent=descent)
         receipt = one('requirement-satisfied',goal='pickaxe',itemId=1265,source='bob',carried=1)
         trade = purchase('supply','bob',1265,achieved)
+        if src=='rogue':
+            proof['reserve'] = verify_rogue_reserve(initial,start,end,rows,one,require,_counts,proof,fault,trade)
         require(achieved>=12 and proof['tick']<=trade['stock']['state']['tick']<=
                 trade['sale']['state']['tick']<=receipt['tick']<=last, 'Coin balance or Bob purchase mismatch')
         proof['returnGates'] = return_balance(achieved-trade['sale']['coinsSpent'], receipt['tick'], last,

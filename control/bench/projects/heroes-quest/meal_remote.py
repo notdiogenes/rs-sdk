@@ -1,5 +1,6 @@
 """Isolated traveller starts, active shop checks and measured Lumbridge returns."""
 from collections import Counter
+from coin_proof import return_balance
 
 # Start beside the actual merchant. Fixed actor coordinates remain in food-vessels.json.
 STARTS={532:(2902,3145), 516:(2823,2959), 560:(2767,3121), 1208:(2194,3141),
@@ -106,7 +107,7 @@ def verify_remote(d, initial, final, first, last, rows, one, require, proof, fau
             sale['state']['tick']<=gain['resultState']['tick'] and
             all(s['player']['plane']==0 for s in (views[0]['before'],views[1]['before'],dry['state'],closed['state'],
                 stock['state'],buy['before'],sale['state'])) and
-            sale['coinsSpent']==gain['coinsSpent']==start[995]-bag(proof['observation']['inventory'])[995]==start[995]-end[995],
+            sale['coinsSpent']==gain['coinsSpent']==start[995]-bag(proof['observation']['inventory'])[995],
             'Remote merchant, order, floor, debit or inventory mismatch')
     cast,=clicks('clickComponent',componentId=1167)
     receipt=one('cake-mainland-return',itemId=item,arrived=True,runes=[0,1,1],remaining=[0,0,0],airStaff=True)
@@ -118,6 +119,9 @@ def verify_remote(d, initial, final, first, last, rows, one, require, proof, fau
             sold['tick']<landing['tick'] and
             gain['resultState']['tick']<=receipt['before']['tick']<=cast['before']['tick']<=receipt['after']['tick'],
             'No independent landing with the purchased row or incorrect rune debit')
+    # The merchant debit is measured at purchase. Post-landing travel can cross the Al Kharid toll.
+    proof['returnGates'] = return_balance(start[995]-sale['coinsSpent'], receipt['after']['tick'], last,
+                                          end[995], rows('al-kharid-toll-crossed',kind='milestone'))
     if npc==1436:
         remove,=clicks('useEquipmentItem',slot=3)
         equip,=[e for e in clicks('useInventoryItem') if (e.get('item') or {}).get('id')==1381]

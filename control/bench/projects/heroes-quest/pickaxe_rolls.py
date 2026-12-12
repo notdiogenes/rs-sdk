@@ -7,7 +7,11 @@ def require(ok, reason):
 
 # game_trail/scripts/{easy,medium,hard}/trail_clue_*_reward.rs2 and configs/trail.constant
 TRAILS = {1269:(2714,'easy',4,84,28,19), 1271:(2802,'medium',5,66,27,19), 1275:(2724,'hard',6,45,21,15)}
-POSSESSED = {1269:475,1273:485,1271:495,1275:499}
+POSSESSED = {1267:0,1269:475,1273:485,1271:495,1275:499}
+
+
+def contested(source, item):
+    return (source == 'rock-crab' and item in (1265,1267)) or (source == 'possessed' and item == 1267)
 
 
 def stimulus(source, item):
@@ -54,7 +58,7 @@ def _kill(item, source, trace, events, action, gain):
     def same_tile(a,b):
         return all(a[k] == b[k] for k in ('x','z','level'))
     drops = [e for e in events if e['name']=='pickaxe-drop' and e['source']==source and e['itemId']==item]
-    require(len(drops)==2 and drops[0]['available'] == crab and drops[1]['available'], 'No miss before fresh drop')
+    require(len(drops)==2 and drops[0]['available'] == contested(source,item) and drops[1]['available'], 'No miss before fresh drop')
     failures = [e for e in events if e['name']=='requirement-source-outcome' and e.get('goal')=='pickaxe' and
                 e['source']==source and e['itemId']==item and e['outcome']=='failed' and
                 e['state']['tick'] <= drops[0]['state']['tick'] <= e['resultState']['tick']]
@@ -66,9 +70,14 @@ def _kill(item, source, trace, events, action, gain):
         require(credit['script']==script and credit['npcId'] in npcs and
                 credit['attempt']==roll['attempt']==drop['attempt']==n+1 and
                 credit['npcId']==probe['npcId'] and credit['index']==probe['index'], 'Wrong kill attribution')
-        choice = (0 if item==1265 else 6) if crab else (13 if dwarf else 0) if n==0 else (0 if dwarf else POSSESSED[item])
+        if crab:
+            choice = 0 if item==1265 else 6
+            expected = item
+        elif dwarf:
+            choice,expected = (13,1139) if n==0 else (0,item)
+        else:
+            choice,expected = (475,1269) if n==0 and item==1267 else (0,1267) if n==0 else (POSSESSED[item],item)
         _roll(roll,script,128 if dwarf or crab else 500,choice)
-        expected = (1139 if dwarf else 1267) if n==0 and not crab else item
         require(drop['count']==1 and drop['dropId']==expected and same_tile(credit,drop) and
                 drop['x']==probe['x'] and drop['z']==probe['z'] and drop['level']==probe['state']['player']['plane'],
                 'Wrong tier, quantity or drop tile')
@@ -88,15 +97,28 @@ def _kill(item, source, trace, events, action, gain):
     return dict(first=miss, probes=drops, picked=picked)
 
 
-def _race(item,trace,events,gain):
+def _race(item,source,trace,events,gain):
+    if source == 'possessed':
+        require([e['event'] for e in trace] == ['credit','default','roll','drop','public','rival',
+                                                'credit','default','roll','drop','pickup'],
+                'Missing default or additional possessed drop')
+        for idx in (1,7):
+            credit,default,roll,drop = trace[idx-1:idx+3]
+            require(default['dropId']==1267 and default['count']==1 and
+                    all(default[k]==credit[k]==drop[k] for k in ('x','z','level','attempt','tick')) and
+                    default['tick']==roll['tick'] and default['level']==0 and
+                    2688 <= default['x'] < 2816 and 4416 <= default['z'] < 4608,
+                    'Wrong default iron or mine tile')
+        require(trace[-1].get('origin') in ('default','roll'), 'Missing second-kill object identity')
+        trace = [e for e in trace if e['event']!='default']
     require([e['event'] for e in trace] == ['credit','roll','drop','public','rival','credit','roll','drop','pickup'],
-            'Missing public crab competition')
+            'Missing public drop competition')
     first,public,seized = trace[2:5]
     require(first['tick'] < public['tick'] < seized['tick'] < trace[5]['tick'] and
             seized['before']==0 and seized['after']==1 and not seized['active'], 'Rival did not take native reveal')
     tile = [first[k] for k in ('x','z','level')]
-    require(tile[2]==0 and tile[:2] != [2672,3728] and [trace[7]['x'],trace[7]['z']] != [2672,3728],
-            'Static map spawn cannot prove a crab drop')
+    require(all(d['level']==0 and (d['x'],d['z']) not in ((2672,3728),(2770,4515))
+                for d in (first,trace[7])), 'Static map spawn cannot prove an NPC drop')
     delay, = [e for e in events if e['name']=='heroes-crab-race']
     rival, = [e for e in events if e['name']=='heroes-pickaxe-rival']
     require(all([e[k] for k in ('x','z','level')]==tile for e in (public,seized,rival)) and
@@ -107,7 +129,7 @@ def _race(item,trace,events,gain):
                 and action['parameters']['itemId']==item and [action['parameters'][k] for k in ('x','z')]==tile[:2]
                 and action['before']['player']['plane']==tile[2], 'Wrong first pickup dispatch')
     regular = trace[:3]+trace[5:]
-    proof = _kill(item,'rock-crab',regular,events,last,gain)
+    proof = _kill(item,source,regular,events,last,gain)
     require(not delay['success'] and delay['itemId']==item and [delay['x'],delay['z']]==tile[:2] and
             proof['probes'][0]['state']['tick'] <= delay['start'] < delay['resume'] <= lost['before']['tick']
             <= lost['after']['tick'] <= delay['tick'] <= proof['first']['resultState']['tick'],
@@ -126,8 +148,8 @@ def verify_rolls(source,item,events,action,gain):
             gain['before']==gain['remaining']==0 and gain['acquired']==gain['after']==1, 'Missing exact tier gain')
     if source=='trail-reward':
         proof = _trail(item,trace,action,gain)
-    elif source=='rock-crab':
-        proof = _race(item,trace,events,gain)
+    elif contested(source,item):
+        proof = _race(item,source,trace,events,gain)
     else:
         proof = _kill(item,source,trace,events,action,gain)
     return dict(engine=trace, **proof)

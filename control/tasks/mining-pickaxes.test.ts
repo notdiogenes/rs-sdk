@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { planRoute } from '../../sdk/navgrid/index';
+import { readFileSync, realpathSync } from 'node:fs';
 import { ensureUsablePickaxe, type PickaxeOptions } from './mining-pickaxes';
 import type { QuestContext } from './quests/shared';
 import { TaskUpdateAccepted } from './update-checkpoint';
@@ -128,6 +129,53 @@ function fixture() {
     return { ctx, data, player, targets, kit, worn, stock, drops, rows, locs, npcs, travel, shops, traded };
 }
 
+// Use map locations and the walk grid independently of the resolver's route list.
+// Destination map squares and fixed crawl arrivals are from hauntedmine_locs.rs2.
+function mineRoom(f: ReturnType<typeof fixture>) {
+    const { ctx, player } = f;
+    const landings: Record<number, [number, number]> = {
+        4965: [43, 71], 4966: [53, 150], 4967: [43, 70], 4968: [42, 70], 4969: [42, 70], 4970: [43, 71],
+    };
+    const crawls: Record<number, [number, number]> = {
+        4921: [3429, 3233], 4914: [3405, 9631], 4915: [3409, 9623], 4922: [3428, 3225],
+    };
+    const crossings: number[] = [];
+    const control = { crossings, before: (_n: number) => {}, landed: (_n: number) => {} };
+    const walk = ctx.bot.travelTo.bind(ctx.bot);
+    ctx.bot.travelTo = async (destination, options) => {
+        if (!planRoute(player.worldX, player.worldZ, destination.x, destination.z, { arrive: 0, maxExpansions: 4096 }))
+            throw new Error('Simulated walk between disconnected mine rooms');
+        return walk(destination, options);
+    };
+    Object.assign(ctx.sdk, {
+        scanNearbyLocs: async () => {
+            control.before(crossings.length);
+            const mx = player.worldX >> 6, mz = player.worldZ >> 6;
+            const data = readFileSync(realpathSync(new URL('../../sdk', import.meta.url)) +
+                '/../server/content/maps/m' + mx + '_' + mz + '.jm2', 'utf8').split('==== LOC ====')[1]!;
+            return [...data.matchAll(/^0 (\d+) (\d+): (49\d+) 10\b/gm)].map(([, x, z, id]) => ({
+                x: mx * 64 + Number(x), z: mz * 64 + Number(z), id: Number(id), level: 0,
+                optionsWithIndex: [{ opIndex: 1 }],
+            }));
+        },
+        sendInteractLoc: async (x: number, z: number, id: number, op: number) => {
+            if (op !== 1 || Math.abs(player.worldX - x) + Math.abs(player.worldZ - z) !== 1)
+                throw new Error('Wrong mine approach');
+            const [a, b] = crawls[id] ?? landings[id]!;
+            player.worldX = crawls[id] ? a : a * 64 + player.worldX % 64;
+            player.worldZ = crawls[id] ? b : b * 64 + player.worldZ % 64;
+            crossings.push(id);
+            control.landed(crossings.length);
+            return ok;
+        },
+        waitForCondition: async (check: () => boolean) => {
+            if (!check()) throw new Error('Wrong landing');
+            return ctx.sdk.getState();
+        },
+    });
+    return control;
+}
+
 const shops: Record<string, [string, string]> = {
     bob: ['Bob', '3231,3203,0'], arhein: ['Arhein', '2803,3430,0'], drogo: ['Drogo dwarf', '3036,9846,0'],
     aemad: ['Aemad', '2613,3294,0'], kortan: ['Kortan', '2615,3292,0'], khazard: ['Shop keeper', '2641,3171,0'],
@@ -156,7 +204,7 @@ for (const row of rows) for (const { id: source } of row.sources) {
         else if (source === 'lost-head') f.drops.push({ id, x: 2901, z: 3500 });
         else if (source.startsWith('spawn-')) {
             const [, x, z] = source.split('-').map(Number);
-            if (z! < 4608 && z! > 4400) start(2770, 4591);
+            if (z! < 4608 && z! > 4400) { start(2792, 4597); mineRoom(f); }
             f.drops.push({ id, x: x!, z: z! });
         } else if (shops[source]) {
             if (['jiminua', 'obli'].includes(source)) start(2824, 2959);
@@ -189,7 +237,10 @@ for (const row of rows) for (const { id: source } of row.sources) {
         }
         if (source.startsWith('spawn-')) {
             const [, x, z] = source.split('-');
-            expect(f.travel).toEqual([[x, z, x === '3229' ? 2 : 0].join(',')]);
+            if (Number(z) < 4608 && Number(z) > 4400) {
+                expect(f.travel.filter(t => t === [x, z, 0].join(','))).toHaveLength(1);
+                expect(!!planRoute(f.player.worldX, f.player.worldZ, 2792, 4597, { arrive: 0 })).toBe(true);
+            } else expect(f.travel).toEqual([[x, z, x === '3229' ? 2 : 0].join(',')]);
         }
         if (f.targets.length) expect(f.data.attacks).toBe(1);
         if (source === 'trail-reward') expect(f.data.modalInterface).toBe(-1);
@@ -478,3 +529,146 @@ test('an exact table pickup beside a blocked tile still needs the real tool gain
     expect(result.source).toBe('spawn-2963-3216');
     expect(f.kit).toEqual([1265]);
 });
+
+function localRogue() {
+    const f = fixture(), opts = options(1265, 'bob');
+    const plan = { attempts: 0, scans: 0, gain: 25, level: 32, offscreen: false, stun: false };
+    const npc = { id: 187, index: 32, x: 3079, z: 3909, reachable: true, inCombat: false,
+        hp: 17, distance: 1, optionsWithIndex: [{ text: 'Pickpocket', opIndex: 3 }] };
+    Object.assign(f.player, { worldX: 3079, worldZ: 3909 });
+    f.rows.push({ id: 1265, count: 1, buyPrice: 12 });
+    Object.assign(f.ctx.sdk, {
+        getSkill: () => ({ level: plan.level }),
+        getNearbyNpcs: () => {
+            plan.scans++;
+            return f.data.tick === 5 || plan.offscreen ? [] : [npc];
+        },
+    });
+    Object.assign(f.ctx.bot, {
+        pickpocketNpc: async (target: typeof npc) => {
+            expect(target.id).toBe(187);
+            expect(f.travel).toEqual([]);
+            expect(f.shops).toEqual([]);
+            expect(f.data.tick).toBeGreaterThan(5);
+            plan.attempts++;
+            if (plan.stun && plan.attempts === 1) return { success: false, reason: 'stunned' };
+            f.data.coins += plan.gain;
+            f.kit.push(556, 1993, 1523, 1219);
+            return { ...ok, xpGained: 36 };
+        },
+    });
+    return { ...f, opts, plan, npc };
+}
+
+for (const amount of [25, 40]) {
+    test('a local Rogue releases before Bob, pays ' + amount + ' coins and keeps secondary loot', async () => {
+        const f = localRogue();
+        f.plan.gain = amount;
+        f.plan.stun = amount === 40;
+        expect(await ensureUsablePickaxe(f.ctx, f.opts)).toMatchObject({ source: 'bob', itemId: 1265 });
+        expect(f.plan.attempts).toBe(f.plan.stun ? 2 : 1);
+        expect(f.travel).toEqual(['3231,3203,0']);
+        expect(f.shops).toEqual(['^Bob$']);
+        expect(f.data.coins).toBe(amount - 12);
+        expect(f.kit).toEqual([556, 1993, 1523, 1219, 1265]);
+    });
+}
+
+for (const fault of ['absent', 'too far', 'not Rogue', 'unreachable', 'level', 'hp', 'combat', 'blocked',
+    'wrong floor', 'outside region', 'no loot room']) {
+    test('no Rogue detour before the ordinary Bob visit with ' + fault, async () => {
+        const f = localRogue();
+        if (fault === 'absent') f.plan.offscreen = true;
+        if (fault === 'too far') f.npc.x += 9;
+        if (fault === 'not Rogue') f.npc.id = 9;
+        if (fault === 'unreachable') f.npc.reachable = false;
+        if (fault === 'level') f.plan.level = 31;
+        if (fault === 'hp') f.player.hp = 4;
+        if (fault === 'combat') f.player.combat.inCombat = true;
+        if (fault === 'blocked') f.opts.unavailable = new Map<string, string>([...(f.opts.unavailable ?? []), ['i995-rogue','Blocked']]);
+        if (fault === 'wrong floor') f.player.level = 1;
+        if (fault === 'outside region') f.player.worldZ = f.npc.z = 3203;
+        if (fault === 'no loot room') f.kit.push(...Array(23).fill(42));
+        f.data.onTravel = () => { throw new TaskUpdateAccepted(); };
+        await expect(ensureUsablePickaxe(f.ctx, f.opts)).rejects.toBeInstanceOf(TaskUpdateAccepted);
+        expect(f.plan.attempts).toBe(0);
+        expect(f.travel).toEqual(['3231,3203,0']);
+        expect(f.data.coins).toBe(0);
+    });
+}
+
+test('a usable or banked tool, a full reserve and a custom funder all precede local earning', async () => {
+    for (const first of ['held', 'bank', 'balance', 'fund']) {
+        const f = localRogue();
+        if (first === 'held') f.kit.push(1265);
+        if (first === 'bank') {
+            f.opts.unavailable = disabled(1265, 'bank','bob');
+            f.stock.set(1265,1);
+        }
+        if (first === 'balance') f.data.coins = 12;
+        if (first === 'fund') f.opts.fund = async target => { f.data.coins = target; };
+        const result = await ensureUsablePickaxe(f.ctx, f.opts);
+        expect(result.source).toBe(first === 'held' ? 'pack' : first === 'bank' ? 'bank' : 'bob');
+        expect(f.plan.attempts).toBe(0);
+        expect(f.plan.scans).toBe(0);
+    }
+});
+
+test('a changed life before Rogue release cancels the purchase', async () => {
+    const f = localRogue();
+    f.data.next = () => { f.player.lifeId++; };
+    await expect(ensureUsablePickaxe(f.ctx, f.opts)).rejects.toThrow('same living player');
+    expect(f.travel).toEqual([]);
+    expect(f.plan.attempts).toBe(0);
+});
+
+test('a contested deep iron is rescanned in place and carried back over the reverse crossings', async () => {
+    const f = fixture();
+    Object.assign(f.player, { worldX: 2792, worldZ: 4597 });
+    const { crossings } = mineRoom(f);
+    const outward = [4966, 4921, 4915, 4965, 4969, 4967];
+    f.data.onWait = () => {
+        expect(crossings).toEqual(outward);
+        expect([f.player.worldX, f.player.worldZ]).toEqual([2770, 4515]);
+        f.drops.push({ id: 1267, x: 2770, z: 4515 });
+    };
+    const result = await ensureUsablePickaxe(f.ctx, options(1267, 'spawn-2770-4515'));
+    expect(result.source).toBe('spawn-2770-4515');
+    expect(f.data.waits).toBe(1);
+    expect(crossings).toEqual([...outward, 4968, 4970, 4966, 4922, 4914, 4965]);
+    expect(f.travel.filter(x => x === '2770,4515,0')).toHaveLength(2);
+    expect([f.player.worldX, f.player.worldZ]).toEqual([2774, 4577]);
+});
+
+test('switch between mine branches without assuming a direct walk or an entrance start', async () => {
+    const f = fixture();
+    Object.assign(f.player, { worldX: 2801, worldZ: 4493 });
+    const { crossings } = mineRoom(f);
+    f.drops.push({ id: 1265, x: 2811, z: 4572 });
+    const result = await ensureUsablePickaxe(f.ctx, options(1265, 'spawn-2811-4572'));
+    expect(result.source).toBe('spawn-2811-4572');
+    expect(crossings).toEqual([4968, 4970, 4966, 4921, 4915, 4965, 4966, 4922, 4914, 4965]);
+});
+
+for (const [fault, reason] of Object.entries({
+    'wrong landing': /Wrong landing/, 'wrong approach': /Missing Haunted Mine approach/,
+    'lost tool': /Lost pickaxe/, 'changed life': /same living player/,
+})) {
+    test('no mine receipt on the return trip after ' + fault, async () => {
+        const f = fixture();
+        Object.assign(f.player, { worldX: 2792, worldZ: 4597 });
+        const sim = mineRoom(f);
+        f.drops.push({ id: 1265, x: 2801, z: 4493 });
+        sim.before = n => { if (n === 2 && fault === 'wrong approach') f.player.worldX++; };
+        sim.landed = n => {
+            if (n !== 3) return;
+            if (fault === 'wrong landing') f.player.worldZ++;
+            if (fault === 'changed life') f.player.lifeId++;
+            if (fault === 'lost tool') f.kit.length = 0;
+        };
+        await expect(ensureUsablePickaxe(f.ctx, options(1265, 'spawn-2801-4493')))
+            .rejects.toThrow(reason);
+        expect(sim.crossings.length).toBeGreaterThanOrEqual(2);
+        expect(f.data.waits).toBe(0);
+    });
+}

@@ -3,7 +3,7 @@ from collections import Counter
 from copy import deepcopy
 import json
 from pathlib import Path
-from pickaxe_rolls import stimulus as roll_stimulus, verify_rolls
+from pickaxe_rolls import stimulus as roll_stimulus, verify_rolls, contested
 
 PICKS = (1265, 1267, 1269, 1273, 1271, 1275)
 HEADS = (480, 482, 484, 486, 488, 490)
@@ -104,6 +104,9 @@ def pickaxe_world(case):
     if f.get('group') == 'tool' and (roll := roll_stimulus(f['source'],f['itemId'])):
         require(f['stimulus'] == roll, 'Wrong controlled reward fixture')
         return roll
+    if f.get('group') == 'tool' and f.get('source') == 'castle-wars':
+        require(f['itemId']==1265 and f['stimulus']==dict(kind='active-match',table=4464), 'Wrong match setup')
+        return f['stimulus']
     if f.get('group') == 'tool' and f.get('source') == 'lost-head':
         return dict(kind='loose-head', itemId=f['itemId'], tool=f['target'])
     if f.get('group') == 'tool' and f.get('source','').startswith('spawn-'):
@@ -167,7 +170,7 @@ def _fixture(routes, item, row, previous):
         f['pickaxeOptions'] = _isolate(routes, target, result, allow_bank=True)
     elif source == 'castle-wars':
         f['stimulus'] = dict(kind='active-match', table=4464)
-        f['unproven'].append('No match in SaveConfig. Prove entry in an active match and actual lobby exit with the pick')
+        f['position'] = dict(x=2438,z=3096,level=0)
     elif source == 'trail-reward':
         casket, progress = CASKETS[item]
         f['varps'][292] = progress
@@ -198,10 +201,9 @@ def _fixture(routes, item, row, previous):
             f['varps'][197] = 30
     elif source in ('dwarf', 'rock-crab', 'possessed'):
         f['stimulus'] = dict(kind=source, itemId=item)
-        if source == 'possessed' and item == 1267:
-            f['unproven'].append('Iron is guaranteed. Wrong-tier-only first drop is impossible. Prove a contested first iron instead')
     if source == 'possessed' or (source.startswith('spawn-') and 4400 < f['stimulus']['z'] < 4608):
-        f['varps'].update({302: 60, 382: 11})
+        # Priest in Peril, Nature Spirit (entered swamp) for gate 3506, Haunted Mine.
+        f['varps'].update({302: 60, 307: 10, 382: 11})
         # Synthetic local checkpoint. It does not establish the entrance route.
         f['position'] = dict(x=2792, z=4597, level=0)
     return f
@@ -273,6 +275,10 @@ def verify_pickaxe_initial(case, initial):
     """Check the actual attached frame before launching any script."""
     f = case['fixture']
     stats = _base(initial)
+    if f['source']=='possessed' or (f['source'].startswith('spawn-') and 4400 < f['stimulus']['z'] < 4608):
+        journal = initial['questJournal']
+        require(journal['8115']=='complete' and journal['8137']=='in-progress' and journal['11857']=='complete',
+                'Missing mine or return route quests')
     require(_tile(initial) == [f['position'][k] for k in ('x','z','level')], 'Wrong starting tile')
     expected = _counts(f['inventory'])
     if f['coins']:
@@ -480,19 +486,24 @@ def verify_pickaxe(case, initial, events, final):
                 empty['resultState']['tick'] <= source_proof['partGain']['state']['tick'], 'Missing empty bank check')
         fault['lostHead'] = verify(item, tool, trace, dispatch('pickupItem'), pickup, source_proof['partGain'],
                                    start['tick'])
+    if source == 'castle-wars':
+        from castle_match import verify_match
+        match = verify_match(named, initial, final, source_proof['gain'])
+        source_proof['action'] = match['table']
+        fault['match'] = match
     if source == 'trail-reward':
         casket = f['stimulus']['casket']
         require(_counts(initial['inventory'])[casket] == 1 and not _counts(final['inventory'])[casket], 'Casket unchanged')
         source_proof.update(action=dispatch('useInventoryItem', item=casket))
     if roll_stimulus(source,item):
-        if source == 'rock-crab':
+        if contested(source,item):
             first, last = named('pickupItem',kind='action')
             source_proof.update(action=last, contested=first)
         elif source != 'trail-reward':
             source_proof['action'] = dispatch('pickupItem')
         fault['controlled'] = verify_rolls(source,item,events,source_proof['action'],source_proof['gain'])
-        if source == 'rock-crab':
-            require(fault['controlled']['race']['delay']['lifeId'] == ready['lifeId'], 'Different crab life')
+        if contested(source,item):
+            require(fault['controlled']['race']['delay']['lifeId'] == ready['lifeId'], 'Different life in drop race')
     elif f['unproven']:
         raise ValueError('World evidence missing for ' + case['id'] + ' — ' + ' '.join(f['unproven']))
     source_proof.update(tick=acquired_at)

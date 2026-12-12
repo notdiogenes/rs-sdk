@@ -1,4 +1,4 @@
-// Hold only the first real crab pickup until the public drop has been claimed by the rival.
+// Hold only the first actual contested pickup until the public drop has been claimed by the rival.
 import { existsSync, writeFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { BotActions } from '../../../../sdk/actions';
@@ -8,7 +8,7 @@ const { BOT_USERNAME, SERVER, GATEWAY_URL, HEROES_PICKAXE_DIR: dir } = process.e
 const id = Number(process.env.HEROES_CRAB_ITEM);
 if (!dir || ![1265,1267].includes(id) || !/^sp[0-9a-f]{9}$/.test(BOT_USERNAME ?? '') ||
     !/^127\.0\.0\.1:\d+$/.test(SERVER ?? '') || !/^ws:\/\/127\.0\.0\.1:\d+$/.test(GATEWAY_URL ?? ''))
-    throw new Error('Requires an isolated crab trial.');
+    throw new Error('Requires an isolated drop trial.');
 const ready = join(dir,'ready'), claim = join(dir,'claim'), taken = join(dir,'taken');
 const pickup = BotActions.prototype.pickupItem;
 BotActions.prototype.pickupItem = async function (target) {

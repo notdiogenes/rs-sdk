@@ -92,6 +92,15 @@ done
 
 ## Additional ingredient and tool coverage
 
-The [fixture register](suite.json) now prepares 457 of the 460 ice-kit supply cases. These include [egg and milk routes](ingredient-sources.md), [remote stores](meal_remote.py), [chef’s hats](meal_chef.py), [NPC drops](meal_cake_drops.py), and [tool rewards and contention](pickaxe_rolls.py). The remaining three report their reasons before launch.
+The [fixture register](suite.json) at `b224c49` prepared 457 of the 460 ice-kit supply cases. These include [egg and milk routes](ingredient-sources.md), [remote stores](meal_remote.py), [chef’s hats](meal_chef.py), [NPC drops](meal_cake_drops.py), and [tool rewards and contention](pickaxe_rolls.py). The remaining three reported their reasons before launch.
 
 The commands in the integrated supply checks passed 723 Bun tests in 43 files, 15 project tests and 16 runner tests. Two optional runner checks were skipped. The root TypeScript check passed. These are offline checks. See [the live report](stage-reports/ice-kit.md) for revision-specific results.
+
+## Guild stairs, merchant debit and remaining fixtures
+
+The [guild](../../../tasks/food-chef.ts) takes the mapped stairs and checks both landings. Each [hat scenario](test_chef_isolation.py) excludes unrelated meals. The [merchant verifier](meal_remote.py) checks the purchase separately from later [return tolls](coin_proof.py). The [failed attempts](stage-reports/ice-kit.md) remain in the record.
+
+The [suite](suite.json) generates all 481 ice-kit fixtures, including the 460 supply routes. The first combined run failed the map test because it omitted the Castle Wars table. [The revised test](test_pickaxe_race.py) checks both gang starts and the initial absence of the tool. The rerun passed 18 project tests, 16 runner tests with two skips, and 743 Bun tests in 43 files. No fresh credit is awarded for these checks.
+
+The [Haunted Mine crossing changes](../../../tasks/mining-pickaxes.ts) added six [focused tests](../../../tasks/mining-pickaxes.test.ts). The combined suite passed 749 Bun tests across 43 files, 18 project checks and 16 runner checks with two skips.
+The root TypeScript check also passed.

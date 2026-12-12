@@ -7,6 +7,9 @@ if (!actor || !/^sp[0-9a-f]{9}$/.test(actor) || !/^sp[0-9a-f]{16}$/.test(NODE_PR
     LOGIN_SERVER !== 'false' || !config) throw new Error('Requires an isolated Heroes roll fixture.');
 const { kind, itemId, casket } = JSON.parse(config) as {kind: string; itemId: number; casket?: number};
 const crab = kind === 'rock-crab', rival = 'rp' + actor.slice(2), dir = process.env.HEROES_PICKAXE_DIR;
+const iron = kind === 'possessed' && itemId === 1267;
+const race = crab || iron;
+if (race && !dir) throw new Error('Missing isolated race directory.');
 const src = process.cwd() + '/src';
 const { default: World } = await import(src + '/engine/World');
 const { default: InvType } = await import(src + '/cache/config/InvType');
@@ -24,7 +27,7 @@ let owner: Player | undefined;
 function eligible(p: Player | null): p is Player {
     if (!p || p.username !== actor) return false;
     const players = World.getTotalPlayers();
-    const isolated = players === 1 || (crab && players === 2 && World.getPlayerByUsername(rival));
+    const isolated = players === 1 || (race && players === 2 && World.getPlayerByUsername(rival));
     if (!isolated || p.getVar(188) !== 1 || (owner && owner !== p))
         throw new Error('Not the original active quest account.');
     owner = p;
@@ -90,19 +93,20 @@ if (kind === 'trail-award') {
     const dwarf = kind === 'dwarf';
     const script = crab ? '[label,rockcrab_drops]' : dwarf ? '[label,dwarf_drop_table]' : '[ai_queue3,possessed_pickaxe]';
     const ids = crab ? [1265,1267] : dwarf ? [118,120,121] : [1536], bound = dwarf || crab ? 128 : 500;
-    const winning:Record<number,number> = {1269:475,1273:485,1271:495,1275:499};
+    const winning:Record<number,number> = {1267:0,1269:475,1273:485,1271:495,1275:499};
     if (crab ? !dir || !ids.includes(itemId) : dwarf ? itemId !== 1265 : kind !== 'possessed' || winning[itemId] === undefined)
         throw new Error('Unsupported credited drop.');
     const credit = handlers[op.NPC_FINDHERO], add = handlers[op.OBJ_ADD], take = handlers[op.OBJ_TAKEITEM];
     let attempt = 0, selected = false, loot:Ground | undefined, credited:Context | undefined;
     let contested: Ground | undefined, lost = false;
-    if (crab && dir) {
+    let secondDefault: Ground | undefined;
+    if (race && dir) {
         const reveal = World.revealObj;
         World.revealObj = function (this:object, obj:Ground) {
             const result = reveal.call(this,obj);
             if (obj !== contested || !owner) return result;
             if (!obj.isActive || obj.receiver64 !== -1n || obj.type !== itemId)
-                throw new Error('Crab drop did not become public.');
+                throw new Error('Contested drop did not become public.');
             const tile = {x:obj.x,z:obj.z,level:obj.level,itemId};
             trace('public',owner,tile);
             writeFileSync(join(dir,'pending'),JSON.stringify(tile),{flag:'wx'});
@@ -114,7 +118,7 @@ if (kind === 'trail-award') {
     handlers[op.NPC_FINDHERO] = (s:Context) => {
         const result = credit(s);
         if (s.script.name !== script || s.intStack[s.isp-1] !== 1 || !eligible(s._activePlayer)) return result;
-        if (crab && attempt === 1 && !lost) return result;
+        if (race && attempt === 1 && !lost) return result;
         const npc = s._activeNpc;
         if (!npc || !ids.includes(npc.type) || ++attempt > 2) throw new Error('Unexpected credited kill.');
         credited = s;
@@ -126,17 +130,33 @@ if (kind === 'trail-award') {
         const n = s.intStack[s.isp-1];
         random(s);
         if (s !== credited || selected || s.script.name !== script || n !== bound || !eligible(s._activePlayer)) return;
-        const choice = crab ? (itemId === 1265 ? 0 : 6) : attempt === 1 ? (dwarf ? 13 : 0) : (dwarf ? 0 : winning[itemId]!);
+        const choice = crab ? (itemId === 1265 ? 0 : 6) : attempt === 1 ? (dwarf ? 13 : iron ? 475 : 0) : (dwarf ? 0 : winning[itemId]!);
         select(s,s._activePlayer,bound,choice,{attempt});
         selected = true;
     };
     handlers[op.OBJ_ADD] = (s:Context) => {
         const result = add(s);
-        if (s !== credited || !selected || s.script.name !== script || !eligible(s._activePlayer)) return result;
+        if (s !== credited || (!selected && !iron) || s.script.name !== script || !eligible(s._activePlayer)) return result;
         const obj = s._activeObj, p = s._activePlayer;
         if (!obj || !obj.isActive || obj.receiver64 !== p.hash64 || obj.count !== 1)
             throw new Error('No credited ground object.');
-        trace('drop',p,{attempt,dropId:obj.type, count:obj.count, x:obj.x,z:obj.z,level:obj.level});
+        const details = {attempt,dropId:obj.type,count:obj.count,x:obj.x,z:obj.z,level:obj.level};
+        // Possessed pickaxes always add an iron pickaxe before the table roll.
+        if (!selected) {
+            if (obj.type !== 1267 || (attempt === 1 ? contested : secondDefault))
+                throw new Error('Wrong default iron drop.');
+            if (attempt === 1) contested = obj;
+            else secondDefault = obj;
+            trace('default',p,details);
+            return result;
+        }
+        if (iron) {
+            const guaranteed = attempt === 1 ? contested : secondDefault;
+            if (!guaranteed || guaranteed === obj || !guaranteed.isActive ||
+                obj.type !== (attempt === 1 ? 1269 : 1267))
+                throw new Error('Expected two distinct possessed pickaxe drops.');
+        }
+        trace('drop',p,details);
         if (crab && attempt === 1) contested = obj;
         if (attempt === 2) {
             loot = obj;
@@ -148,7 +168,9 @@ if (kind === 'trail-award') {
         return result;
     };
     handlers[op.OBJ_TAKEITEM] = (s:Context) => {
-        const p = s._activePlayer, target = loot;
+        const p = s._activePlayer;
+        // Both second-kill irons are separate native objects. Accept only one of these exact references.
+        const target = loot && secondDefault && s._activeObj === secondDefault ? secondDefault : loot;
         if (contested && s._activeObj === contested && p && p.username === rival && owner) {
             const obj = contested;
             if (obj.receiver64 !== -1n || !obj.isActive || World.getTotalPlayers() !== 2)
@@ -162,7 +184,8 @@ if (kind === 'trail-award') {
         if (!target || s._activeObj !== target || !eligible(p)) return take(s);
         const before = p.invTotal(InvType.INV,itemId);
         const result = take(s);
-        trace('pickup',p,{before,dropId:target.type,x:target.x,z:target.z,level:target.level,active:target.isActive});
+        trace('pickup',p,{before,dropId:target.type,x:target.x,z:target.z,level:target.level,active:target.isActive,
+            origin:iron ? (target === secondDefault ? 'default' : 'roll') : undefined});
         handlers[op.OBJ_TAKEITEM] = take;
         return result;
     };
