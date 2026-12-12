@@ -42,13 +42,22 @@ class Bridges(unittest.TestCase):
                 self.assertEqual(case['values']['gang'], gang)
                 self.assertEqual(cfg['varps'][188], 1)
                 self.assertNotIn(101, cfg['varps'])
-                self.assertFalse(cfg['bank'] or cfg['equipment'])
+                self.assertFalse(cfg['equipment'])
+                f = case['fixture']
+                bank = [dict(id=2149,count=1)] if name=='eel-2149-bank' else []
+                if f.get('firstWithdrawal'):
+                    bank = [dict(id=f['itemId'],count=55)]
+                self.assertEqual(cfg['bank'], bank)
                 self.assertEqual(bench.pack(cfg)[1583], 1)
-                self.assertEqual(bench.pack(cfg)[2148], int(first == cases.COOK))
-                self.assertEqual(bench.pack(cfg)[2149], int(first == cases.KIT))
+                self.assertEqual(bench.pack(cfg)[2148], int(first == cases.COOK) + int(name=='eel-2149-recook'))
+                self.assertEqual(bench.pack(cfg)[2149], int(first == cases.KIT and name!='eel-2149-bank'))
                 if gang == 'phoenix':
                     self.assertEqual(cfg['varps'][146], 10)
-                    self.assertEqual([bench.pack(cfg)[i] for i in (556, 558, 379)], [55, 55, 8])
+                    missing = f['itemId'] if f.get('firstWithdrawal') else f.get('purchase')
+                    for rune in (556,558):
+                        self.assertEqual(bench.pack(cfg)[rune], 0 if rune == missing else 55)
+                    self.assertEqual(bench.pack(cfg)[995], 1000 if 'purchase' in f else 60)
+                    self.assertEqual(bench.pack(cfg)[379], 8)
                 else:
                     self.assertEqual(cfg['varps'][145], 4)
 
@@ -227,6 +236,176 @@ class Bridges(unittest.TestCase):
                        event('heroes-black-arm-ready', 20, target, stage=7, page=seven, partner='peer', next='disguise')])
         trace.append(native(30, target, cooked, 7))
         return case, view(1, start, opening), view(21, target, cooked), events, trace, 0, 'peer'
+
+    def test_kit_bank_retry_must_reach_the_assignment(self):
+        args = list(self.sample(False, True))
+        args[0] = self.rows['eel-kit--black-arm']['eel-2149-bank']
+        before, _, events, native = args[1:5]
+        cfg = cases.seed(args[0])
+        before['inventory'] = cfg['inventory']
+        for name in ('heroes-accepted', 'heroes-eel-kit'):
+            bench.single(events,name)['state']['inventory'] = cfg['inventory']
+        ready = bench.single(events,'heroes-eel-kit-ready')
+        ready.update(source='bank',tick=10)
+        ready['state']['tick'] = 10
+        def check(name,tick,bag,**extra):
+            return dict(kind='check', name=name, tick=tick, lifeId=3,
+                        state=dict(ready['state'], tick=tick, inventory=bag), **extra)
+        bag = cfg['inventory']
+        missed = check('heroes-eel-withdraw', 6, bag, id=2149, acquired=0, confirmed=False,
+                       attempt=1, bankBefore=1, bankAfter=1)
+        gained = check('heroes-eel-withdraw', 8, ready['state']['inventory'], id=2149, acquired=1, confirmed=True,
+                       attempt=2, bankBefore=1, bankAfter=0)
+        events[5:5] = [
+            check('heroes-eel-bank',4,bag,ids=[2149],stock=cfg['bank'],id=2149,taking=True),
+            check('heroes-eel-fault',5,bag,id=2149,itemId=2149,count=1,dispatched=False,success=True,fault='kit-bank'),
+            missed, dict(name='bankWithdraw',kind='action',outcome='dispatched',before={'tick':7},parameters={'amount':1}),
+            gained,
+        ]
+        events[10]['before']['tick'] = 9
+        native.insert(0, dict(native[0],tick=10,inventory=bag,bank=cfg['bank']))
+        result = bench.verify(*args)
+        verify_outcome(result,args[0])
+        self.assertEqual(result['faults']['I02']['gained'], 8)
+        for row, key, value in ((missed,'bankAfter',0),(gained,'attempt',1),(native[1],'bank',cfg['bank'])):
+            with self.subTest(key=key), self.assertRaises((AssertionError,ValueError)):
+                old = row[key]
+                row[key] = value
+                try:
+                    bench.verify(*args)
+                finally:
+                    row[key] = old
+
+    def test_nearby_fire_needs_a_real_exchange_and_the_specific_site(self):
+        args = list(self.sample(True, True))
+        args[0] = self.rows['eel-cook--black-arm']['eel-2149-fire']
+        start = args[0]['fixture']['start']
+        before, _, events, native = args[1:5]
+        before['player'].update(worldX=start[0],worldZ=start[1])
+        for name in ('heroes-accepted','heroes-eel-kit','heroes-eel-kit-ready','heroes-eel-cook','heroes-eel-conversion',
+                     'heroes-eel-cook-ready','heroes-gang-route','heroes-black-arm'):
+            e = bench.single(events,name)
+            e['state']['player'].update(x=start[0],z=start[1])
+            e['position'].update(x=start[0],z=start[1])
+        for row in native[:2]:
+            row.update(x=start[0],z=start[1])
+        packet = bench.single(events,'useItemOnLoc')
+        packet['parameters'].update(locId=2732,x=3245,z=3246)
+        bench.single(events,'food-cooking').update(name='heroes-eel-fire',id=2732,x=3245,z=3246,before=1,raw=0,cooked=1)
+        bench.single(events,'heroes-eel-conversion').update(source='fire')
+        bench.single(events,'heroes-eel-cook-ready').update(source='fire',method='fire')
+        result = bench.verify(*args)
+        verify_outcome(result,args[0])
+        self.assertEqual(result['checks']['source-fire']['site'],[3245,3246])
+        packet['parameters']['x'] += 1
+        with self.assertRaises(AssertionError):
+            bench.verify(*args)
+
+    def test_recooking_requires_loss_before_a_second_conversion(self):
+        args = list(self.sample(True, False))
+        args[0] = self.rows['eel-cook--black-arm']['eel-2149-recook']
+        initial, _, events, trace = args[1:5]
+        initial['inventory'].append(dict(id=2148,count=1))
+        bench.single(events,'heroes-eel-kit-ready')['count'] = 2
+        conversion = bench.single(events,'heroes-eel-conversion')
+        packet = bench.single(events,'useItemOnLoc')
+        product = deepcopy(conversion['state'])
+        product['inventory'].append(dict(id=2148,count=1))
+        lost = deepcopy(product)
+        lost['inventory'] = [i for i in lost['inventory'] if i['id']!=2149]
+        lost['tick'] = 10
+        start = events.index(packet)
+        first = deepcopy(events[start:events.index(conversion)+1])
+        first[-1]['state'] = deepcopy(product)
+        for e in events[start:]:
+            for field in (e,e.get('state',{}),e.get('before',{})):
+                if isinstance(field, dict) and 'tick' in field:
+                    field['tick'] += 10
+        args[2]['tick'] += 10
+        ready = bench.single(events,'heroes-eel-cook-ready')
+        ready['source'] = 'recook'
+        fault = dict(name='heroes-dungeon-fault',kind='setback',tick=9,lifeId=3,state=product,
+                     itemId=2149,fault='cook-loss',dispatched=False,after=dict(lifeId=3,state=lost),
+                     drop=dict(id=2149,x=product['player']['x'],z=product['player']['z']))
+        events[start:start] = [*first,fault,dict(name='heroes-eel-cooked-lost',kind='setback',state=lost)]
+        trace[1:1] = [dict(trace[1],tick=16,inventory=product['inventory']),
+                      dict(trace[1],tick=18,inventory=lost['inventory'])]
+        result = bench.verify(*args)
+        verify_outcome(result,args[0])
+        self.assertGreater(result['faults']['I02']['restored']['tick'],fault['tick'])
+        fault['drop']['id'] = 2148
+        with self.assertRaises(AssertionError):
+            bench.verify(*args)
+
+    def test_phoenix_supplies_follow_the_eel_and_precede_the_hideout(self):
+        import gang_cases
+        from test_gang_solo import GangCases
+        solo = GangCases()
+        spec = gang_cases.wire_gang_cases(deepcopy(self.spec))
+        solo.rows = {'phoenix':{r['id']:r for r in plan(spec,'phoenix',193)}}
+        for name in ('556-betty','558-betty','558-aubury','i995-inventory','556-bank','558-bank'):
+            case = self.rows['eel-kit--phoenix'][name]
+            cfg = cases.seed(case)
+            f = case['fixture']
+            item = f.get('purchase') or f['itemId']
+            bank = f.get('firstWithdrawal')
+            _, before, after, events = solo.example('phoenix', name if bank else f'{item}-betty')
+            start = case['fixture']['start']
+            before['player'].update(worldX=start[0],worldZ=start[1])
+            self.assertEqual(bench.pack(before),bench.pack(cfg))
+            for frame in (before,after):
+                frame['skills'] = [dict(name=k,level=v) for k,v in cfg['skills'].items()]
+            after['tick'] += 10
+            accepted = bench.single(events, 'heroes-accepted')
+            for e in events[events.index(accepted)+1:]:
+                e['tick'] += 10
+                e['state']['tick'] += 10
+                if isinstance(e.get('before'),dict):
+                    e['before']['tick'] += 10
+            accepted['state']['player'].update(x=start[0],z=start[1])
+            def frame(tick):
+                return dict(deepcopy(accepted['state']),tick=tick)
+            text = "Entranan firebird feather - I now have one! A cooked lava eel - I now have one! " + bench.phoenix.JOURNAL[1]
+            events[3:3] = [
+                dict(name='heroes-eel-kit',tick=2,lifeId=7,state=frame(2)),
+                dict(name='clickComponent',kind='action',outcome='dispatched',parameters=dict(componentId=7363),before=frame(3)),
+                dict(name='quest-journal-read',component=7363,status='in-progress',outcome='complete',tail=text),
+                dict(name='heroes-eel-kit-ready',tick=4,lifeId=7,state=frame(4),position=dict(x=start[0],z=start[1],level=0),
+                     source='held',itemId=2149,count=1,next='phoenix',objectives=text,journal='in-progress',questPoints=55),
+                dict(name='heroes-gang-route',step='phoenix',lifeId=7,state=frame(5)),
+                dict(name='heroes-phoenix',partner='batest',lifeId=7,state=frame(5)),
+            ]
+            trace = [dict(event='stock',tick=n,life=1,hp=70,qp=55,stage=stage,level=0,
+                          inventory=deepcopy(s['inventory']),equipment=[],bank=[])
+                     for n,stage,s in [(10,1,before),(24,1,after),(40,2,after)]]
+            if bank:
+                trace[0]['bank'] = cfg['bank']
+                short = bench.named(events,'heroes-phoenix-runes')[0]
+                trace.insert(1,dict(trace[1],tick=20,inventory=deepcopy(short['state']['inventory']),
+                                    bank=[dict(id=item,count=45)]))
+            elif case['fixture']['source']=='betty':
+                phases = ['depleted','empty-open','empty-closed','stocked-open','sold']
+                trace.extend(dict(event=phase,tick=20+i,itemId=item,slot=2 if item==556 else 4,stage=1,aubury=0,
+                                  betty=946 if i==4 else 1000,carried=55 if i==4 else 0,coins=835 if i==4 else 1000)
+                             for i,phase in enumerate(phases))
+            else:
+                first, second = bench.named(events,'interactNpc')
+                del events[events.index(first):events.index(second)]
+                second['target']['id'] = 553
+                for e in events:
+                    if e.get('source') == 'betty':
+                        e['source'] = 'aubury'
+            args = case,before,after,events,trace,0,'batest'
+            result = bench.verify(*args)
+            verify_outcome(result,case)
+            if bank:
+                self.assertEqual(result['faults']['I02']['source'],'bank')
+                self.assertEqual(result['checks']['source-bank']['gain']['acquired'],45)
+            else:
+                self.assertEqual(result['checks']['handoff-2']['sale']['purchase']['itemId'], item)
+            trace[1]['inventory'][-1]['count'] = 54
+            with self.assertRaises((AssertionError,StopIteration)):
+                bench.verify(*args)
 
     def test_exact_stock_dialogue_and_same_life(self):
         for cooking in (False, True):

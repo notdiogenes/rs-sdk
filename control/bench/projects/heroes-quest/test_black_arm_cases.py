@@ -3,13 +3,16 @@ from copy import deepcopy
 import json
 from pathlib import Path
 import sys
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 PROJECT = Path(__file__).resolve().parent
 sys.path.insert(0, str(PROJECT.parents[1] / 'script-project'))
 try:
     from suite import plan
     import black_arm_solo as verifier
+    import heroes_partner
 finally:
     sys.path.pop(0)
 
@@ -85,6 +88,72 @@ class BlackArmCases(unittest.TestCase):
             self.assertEqual([pack(s)[1588]+items(s['bank'])[1588] for s in (black,phoenix)],[0,0])
             self.assertEqual(list(phoenix['position'].values()),[2780,3198,0])
             self.assertEqual((pack(phoenix)[556],pack(phoenix)[558]),(55,55))
+
+    def test_expired_keyring_needs_two_verified_fights_and_only_the_second_pickup(self):
+        row, = [r for r in self.rows['keyring'] if r['id'] == 'keyring-1588-retry']
+        cfg = arm.seed(row)
+        with patch.object(heroes_partner,'create_game') as create:
+            verifier.create_game(row)
+        peer = create.call_args.kwargs['peer_config']
+        self.assertEqual((pack(cfg)[1588],pack(peer)[1588],pack(peer)[556],pack(peer)[558]),(0,0,110,110))
+        self.assertEqual([k for k,v in self.suite['dependencyScopes']['stages'].items()
+                          if 'keyring-expiry.ts' in v],['keyring'])
+        self.assertIn('keyring-expiry.ts',self.suite['adapterFiles'])
+        initial = dict(player=dict(name='arm',lifeId=1),inventory=cfg['inventory'])
+        before = dict(player=dict(name='phoenix',lifeId=2,worldX=2780,worldZ=3198,level=0),
+                      inventory=peer['inventory'],equipment=[])
+        live = deepcopy(before)
+        for stack in live['inventory']:
+            if stack['id'] in (556,558):
+                stack['count'] -= 2
+        game = SimpleNamespace(case=row, account='arm',peer=SimpleNamespace(account='phoenix',directory=PROJECT),
+                               peer_config=peer,peer_initial=before,peer_live=live,peer_calls=1,peer_exit=0)
+
+        def packet(name,**params):
+            return dict(name=name,kind='action',outcome='dispatched',parameters=params)
+
+        def signal(a,b,partner='phoenix'):
+            return dict(name='heroes-partner-verified',signal=a,peer=b,partner=partner)
+
+        def fight(tick,index,air,x):
+            return [packet('spellOnNpc',npcIndex=index),
+                    dict(name='heroes-grip-cast',npc=792,index=index,lifeId=2,before=dict(air=air,mind=air),
+                         after=dict(air=air-1,mind=air-1)),
+                    dict(name='heroes-grip-defeat',index=index,damage=1,itemId=1588,spent=1,lifeId=2,hitTick=tick-1,
+                         defeat=tick,x=x,z=3198),packet('clickComponent',componentId=7363),
+                    dict(name='heroes-gang-journal',stage=5,tick=tick+2,page='killed Grip and got the Treasure Room key for them')]
+
+        def lure(index):
+            return [signal('cupboard-ready','phoenix-ready'),packet('interactLoc',locId=2636,x=2775,z=3196,optionIndex=1),
+                    dict(name='heroes-grip-lured',index=index,npcId=792,cupboard=2636)]
+
+        def frame(tick):
+            return dict(tick=tick,lifeId=1,state=dict(tick=tick,inventory=initial['inventory']))
+
+        expiry = dict(name='heroes-keyring-expiry',dispatched=False,itemId=1588,x=2777,z=3198,before=frame(11),
+                      lastSeen=209,absent=210,respawn=dict(id=792,index=6),**frame(211))
+        miss = dict(name='heroes-keyring-pickup',x=2777,z=3198,itemId=1588,source='drop',success=False,**frame(11))
+        packet2 = packet('pickupItem',x=2776,z=3198,itemId=1588)
+        arm_events = [*lure(5),expiry,miss,signal('retry-lure','grip-defeated'),*lure(6),packet2,
+                      dict(name='heroes-keyring-pickup',x=2776,z=3198,source='retry',success=True),
+                      dict(name='heroes-keyring-received',before=0,after=1,itemId=1588,source='retry',scanTick=231,tick=233),
+                      signal('keyring-ready','grip-defeated')]
+        replies = [signal(e['peer'],e['signal'],'arm') for e in arm_events if e['name'] == 'heroes-partner-verified']
+        events = [dict(name='heroes-gang-journal',stage=4),replies[0],*fight(10,5,110,2777),replies[1],
+                  replies[2],*fight(230,6,109,2776),replies[3],
+                  dict(name='heroes-grip-ready',partner='arm',stage=5,next='receive-candle',lifeId=2,key=1,
+                       candles=0,armband=0,air=108,mind=108,tick=235)]
+        with patch.object(verifier,'start'), patch.object(verifier,'account'), patch('ice_dialog.verify_journal'), \
+                patch('local_game.digest'), patch.object(verifier.ice,'records',return_value=events):
+            proof = verifier.verify_grip(game,initial,arm_events)
+            self.assertEqual((proof['retry']['defeat']['index'],proof['defeat']['index']),(5,6))
+            for changed,delta in ((expiry,dict(dispatched=True)),(expiry,dict(absent=209)),(miss,dict(success=True)),
+                                  (replies[1],dict(peer='keyring-ready')),(events[4],dict(spent=2)),
+                                  (packet2,dict(parameters=dict(x=2777,z=3198,itemId=1588)))):
+                with patch.dict(changed,delta), self.assertRaises((AssertionError,ValueError)):
+                    verifier.verify_grip(game,initial,arm_events)
+            with self.assertRaises(AssertionError):
+                verifier.verify_grip(game,initial,[packet2,*arm_events])
 
     def test_reissue_requires_two_grip_requests_separated_by_a_verified_key_loss(self):
         row, = [r for r in self.rows['misc-key'] if r['id'] == 'misc-key-1586-reissue']

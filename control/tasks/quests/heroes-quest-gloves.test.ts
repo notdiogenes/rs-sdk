@@ -203,6 +203,39 @@ test('a new life on the mainland without gloves repeats the Queen route and resp
     expect(f.listeners.size).toBe(0);
 });
 
+test('late combat retries only the west glove page and preserves the credited pickup and all return crossings', async () => {
+    for (const fault of ['combat', 'life', 'quest', 'points', 'idle']) {
+        const f = fixture();
+        const wait = f.ctx.sdk.waitForCondition.bind(f.ctx.sdk);
+        let reads = 0;
+        f.ctx.sdk.waitForCondition = async (...args) => {
+            expect([f.player.worldX, f.player.worldZ]).toEqual([2837, 3518]);
+            expect(f.pack).toContain(1580);
+            if (++reads <= 2) {
+                f.player.combat.inCombat = fault !== 'idle';
+                await f.ctx.sdk.waitForTicks(17);
+                if (fault === 'life') f.player.lifeId++;
+                if (fault === 'quest') f.data.journal = 'complete';
+                if (fault === 'points') f.data.qp++;
+                throw new Error('waitForCondition timed out');
+            }
+            return wait(...args);
+        };
+        const result = continueHeroesIceGloves(f.ctx);
+        if (fault === 'combat') {
+            expect(await result).toMatchObject({ next: 'entrana', count: 1, page: found });
+            expect(reads).toBe(3);
+        } else {
+            await expect(result).rejects.toThrow('waitForCondition timed out');
+            expect(reads).toBe(1);
+        }
+        expect(f.attacks).toHaveLength(1);
+        expect(f.pickups).toHaveLength(1);
+        expect(f.actions).toEqual(reverse);
+        expect(f.listeners.size).toBe(0);
+    }
+});
+
 test('lost attack and pickup acknowledgements still require a credited drop, five reverse landings, west slide and journal', async () => {
     const f = fixture();
     f.data.ack = false;

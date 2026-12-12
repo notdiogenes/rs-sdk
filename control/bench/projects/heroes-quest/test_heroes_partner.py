@@ -49,14 +49,29 @@ def example(step, scenario=None):
                            success=True, **fields))
 
     def paired(column):
-        controller('heroes-partner-verified', 12 if column == 3 else 40, signal=step, peer=PEER[step],
-                   local={field: bench.STEPS[step][column]}, remote={field: bench.STEPS[PEER[step]][column]})
+        tick = 12 if column == 3 else 40
+        controller('heroes-partner-verified', tick, signal=step, peer=PEER[step],
+                   local=dict({field: bench.STEPS[step][column]}, x=2784 if give else 2785, z=3185,
+                              level=0, lifeId=1, tick=tick),
+                   remote=dict({field: bench.STEPS[PEER[step]][column]}, x=2785 if give else 2784, z=3185,
+                               level=0, lifeId=2, tick=tick+9))
 
     def dispatch(name, component, **fields):
         events.append(dict(kind='action', name=name, outcome='dispatched', item=row,
                            parameters=dict(componentId=component, **fields)))
 
-    controller('heroes-gang-journal', 8, stage=stage)
+    def journal(tick):
+        page = {4:"Charlie told me about a secret door into Scarface Pete's",
+                5:"killed Grip and got the Treasure Room key for them",
+                11:"I presented myself to Grip",
+                12:"With the help of a Phoenix Gang member who killed Grip"}[stage]
+        dispatch('clickComponent', 7363)
+        events[-1]['before'] = dict(tick=tick-1)
+        events.append(dict(name='quest-journal-read', component=7363, status='in-progress', outcome='complete',
+                           tail=page))
+        controller('heroes-gang-journal', tick, stage=stage, page=page)
+
+    journal(8)
     if step == 'share-candle' and scenario != 'Q01':
         for door, source, destination, loc, tick in (
                 (2621, (2764,3197), (2763,3197), (2764,3197), 9),
@@ -78,7 +93,7 @@ def example(step, scenario=None):
                    myOffer=[dict(row)] if give else [], theirOffer=[] if give else [dict(row)])
     controller('heroes-trade-balance', 38, before=before, after=after)
     paired(4)
-    controller('heroes-gang-journal', 41, stage=stage)
+    journal(41)
     controller('heroes-' + step + '-ready', 42, next=successor, source='partner', count=after,
                balances=dict(mine=after, theirs=bench.STEPS[PEER[step]][4]),
                position=dict(zip(('x', 'z', 'level'), end, strict=True)))
@@ -86,6 +101,34 @@ def example(step, scenario=None):
 
 
 class PartnerTests(unittest.TestCase):
+    def test_trade_needs_fresh_page_on_the_same_life_and_both_meeting_tiles(self):
+        for step in bench.STEPS:
+            for fault in ('click', 'stale-read', 'tail', 'stage-text', 'life', 'position', 'remote-life', 'timing'):
+                _, args = example(step)
+                events = args[-1]
+                page = [e for e in events if e['name'] == 'heroes-gang-journal'][-1]
+                read = [e for e in events if e['name'] == 'quest-journal-read'][-1]
+                final = [e for e in events if e['name'] == 'heroes-partner-verified'][-1]
+                if fault == 'click':
+                    events[-4]['parameters']['componentId'] = 7364
+                elif fault == 'stale-read':
+                    events[-4], events[-3] = events[-3], events[-4]
+                elif fault == 'tail':
+                    read['tail'] = 'Earlier page'
+                elif fault == 'stage-text':
+                    page['page'] += "|@str@I gave Scarface Pete's candlestick to Katrine"
+                    read['tail'] = page['page']
+                elif fault == 'life':
+                    page['lifeId'] += 1
+                elif fault == 'position':
+                    final['remote']['x'] += 1
+                elif fault == 'remote-life':
+                    final['remote']['lifeId'] += 1
+                else:
+                    final['local']['tick'] = 1
+                with self.subTest(step=step, fault=fault), self.assertRaises(ValueError):
+                    bench.verify_transfer(*args)
+
     def test_delayed_partner_waits_at_the_first_real_handshake(self):
         for step, signal, position in (('side-key', 'side-key', [2785, 3185, 0]),
                                        ('receive-candle', 'grip-defeated', [2780, 3198, 0])):
@@ -193,11 +236,11 @@ class PartnerTests(unittest.TestCase):
             elif mode == 'missing-journal':
                 events.pop(-2)
             elif mode == 'wrong-peer':
-                events[-3]['remote']['candles'] = 0
+                [e for e in events if e['name'] == 'heroes-partner-verified'][-1]['remote']['candles'] = 0
             elif mode == 'wrong-count':
                 events[-1]['count'] = 0
             elif mode == 'wrong-stage':
-                events[0]['stage'] = 11
+                next(e for e in events if e['name'] == 'heroes-gang-journal')['stage'] = 11
             else:
                 events.remove(next(e for e in events if e['name'] == 'heroes-partner-verified'))
             with self.subTest(mode=mode), self.assertRaises(ValueError):

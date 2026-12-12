@@ -25,11 +25,13 @@ finally:
 
 def trade_log(step):
     _, (account, partner, _, _, before, after, events) = transfer(step)
+    events.insert(0, dict(name='heroes-gang-route', step=step, tick=6, lifeId=1))
     for e in events:
         e.setdefault('kind', 'check')
         state = before if e.get('tick', 0) < 38 else after
         p = state['player']
-        e.setdefault('state',dict(inventory=state['inventory'],player=dict(x=p['worldX'],z=p['worldZ'],plane=p['level'])))
+        e.setdefault('state',dict(inventory=state['inventory'],tick=e.get('tick'),
+                                  player=dict(x=p['worldX'],z=p['worldZ'],plane=p['level'])))
     return account, partner, events
 
 
@@ -231,6 +233,22 @@ class FullTests(unittest.TestCase):
         events[0]['state']['player'].update(x=2784,z=3185)
         with self.assertRaisesRegex(ValueError,'must leave'):
             full.trade(events,'share-candle',peer,1)
+
+    def test_full_audit_preserves_fresh_journal_read_after_trade(self):
+        _, peer, events = trade_log('side-key')
+        with TemporaryDirectory() as directory:
+            path = Path(directory)/'task.log'
+            path.write_text(''.join('[rs-activity-audit] ' + json.dumps(e) + '\n' for e in events))
+            stream = list(full.audit(path))
+        self.assertEqual(full.trade(stream,'side-key',peer,1)['stage'],4)
+        final = full.reward.named(stream,'heroes-gang-journal')[-1]
+        final['state']['inventory'].append(dict(id=995,count=1))
+        with self.assertRaisesRegex(ValueError,'inventory changed'):
+            full.trade(stream,'side-key',peer,1)
+        final['state']['inventory'].pop()
+        stream.pop(next(i for i in reversed(range(len(stream))) if stream[i]['name']=='quest-journal-read'))
+        with self.assertRaisesRegex(ValueError,'journal click and read'):
+            full.trade(stream,'side-key',peer,1)
 
     def test_wrong_kill_credit_or_reused_stock_is_not_a_pair(self):
         reports = {}

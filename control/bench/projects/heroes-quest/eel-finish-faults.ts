@@ -10,12 +10,13 @@ import type { BotWorldState } from '../../../../sdk/types';
 const { SERVER, GATEWAY_URL, BOT_USERNAME, RS_HEROES_STOP, HEROES_EEL_STOP: stop, HEROES_EEL_ITEM: item,
     HEROES_EEL_ACTOR: actor, HEROES_EEL_DIR: dir, HEROES_EEL_FAULT: fault,
     HEROES_DEATH_COUNT: deaths, HEROES_DEATH_SKULL: skull } = process.env;
+const recook = /^(phoenix|black-arm)$/.test(stop ?? '') && fault === 'cook-loss' && item === '2149';
 if (!/^127\.0\.0\.1:\d+$/.test(SERVER ?? '') || !/^ws:\/\/127\.0\.0\.1:\d+$/.test(GATEWAY_URL ?? '') ||
     !actor || !/^sp[0-9a-f]{9}$/.test(actor) || actor !== BOT_USERNAME || !dir ||
-    !/^eel-(gate|fish|cook)$/.test(stop ?? '') || stop !== RS_HEROES_STOP ||
+    (!recook && !/^eel-(gate|fish|cook)$/.test(stop ?? '')) || stop !== RS_HEROES_STOP ||
     !fault || !/^(withdraw|velrak-dialog|fish-web|(gate|fish|cook)-(walk|target|zero|rejected|restart|death|loss))$/.test(fault) ||
     (fault === 'fish-web' && item !== '946') ||
-    (fault === 'velrak-dialog' ? stop !== 'eel-gate' : fault !== 'withdraw' && !fault.startsWith(stop!.slice(4)+'-')) ||
+    (!recook && (fault === 'velrak-dialog' ? stop !== 'eel-gate' : fault !== 'withdraw' && !fault.startsWith(stop!.slice(4)+'-'))) ||
     (fault.endsWith('-death') && (!/^[12]$/.test(deaths ?? '') || !/^[01]$/.test(skull ?? ''))))
     throw new Error('Expected an isolated Heroes’ lava eel fixture.');
 

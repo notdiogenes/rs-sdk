@@ -1525,15 +1525,15 @@ Verify — Fill with water. Verify 227.
 | --- | --- | --- | --- | --- | --- |
 | 1 | held | Already carried at required count | No bank stock. Start with exact count. | eel-229-held | Pending |
 | 2 | bank | Banked stock and a free slot | No carried or worn stock. Interrupt withdrawal and reconcile. | eel-229-bank | Pending |
-| 3 | spawn-m40-48-2-27-18 | Reachable 2587,3090 p2, observed ground stock | No earlier source available. Force one miss, then release. | eel-229-spawn-m40-48-2-27-18 | Pending |
-| 4 | spawn-m40-48-2-28-18 | Reachable 2588,3090 p2, observed ground stock | No earlier source available. Force one miss, then release. | eel-229-spawn-m40-48-2-28-18 | Pending |
-| 5 | spawn-m43-52-0-56-15 | Reachable 2808,3343 p0, observed ground stock | No earlier source available. Force one miss, then release. | eel-229-spawn-m43-52-0-56-15 | Pending |
-| 6 | spawn-m43-52-0-57-14 | Reachable 2809,3342 p0, observed ground stock | No earlier source available. Force one miss, then release. | eel-229-spawn-m43-52-0-57-14 | Pending |
-| 7 | spawn-m49-59-0-52-63 | Reachable 3188,3839 p0, observed ground stock | No earlier source available. Force one miss, then release. | eel-229-spawn-m49-59-0-52-63 | Pending |
-| 8 | spawn-m49-60-0-60-9 | Reachable 3196,3849 p0, observed ground stock | No earlier source available. Force one miss, then release. | eel-229-spawn-m49-60-0-60-9 | Pending |
-| 9 | spawn-m54-51-0-25-14 | Reachable 3481,3278 p0, observed ground stock | No earlier source available. Force one miss, then release. | eel-229-spawn-m54-51-0-25-14 | Pending |
-| 10 | spawn-m54-51-0-25-15 | Reachable 3481,3279 p0, observed ground stock | No earlier source available. Force one miss, then release. | eel-229-spawn-m54-51-0-25-15 | Pending |
-| 11 | shop-herbloreshop | herbloreshop access, 995 for quoted price and a stocked row | No earlier source available. Force one miss, then release. | eel-229-shop-herbloreshop | Pending |
+| 3 | spawn-m43-52-0-56-15 | Reachable 2808,3343 p0, observed ground stock | No earlier source available. Force one miss, then release. | eel-229-spawn-m43-52-0-56-15 | Pending |
+| 4 | spawn-m43-52-0-57-14 | Reachable 2809,3342 p0, observed ground stock | No earlier source available. Force one miss, then release. | eel-229-spawn-m43-52-0-57-14 | Pending |
+| 5 | shop-herbloreshop | herbloreshop access, 995 for quoted price and a stocked row | No earlier source available. Force one miss, then release. | eel-229-shop-herbloreshop | Pending |
+| 6 | spawn-m40-48-2-27-18 | Reachable 2587,3090 p2, observed ground stock | No earlier source available. Force one miss, then release. | eel-229-spawn-m40-48-2-27-18 | Pending |
+| 7 | spawn-m40-48-2-28-18 | Reachable 2588,3090 p2, observed ground stock | No earlier source available. Force one miss, then release. | eel-229-spawn-m40-48-2-28-18 | Pending |
+| 8 | spawn-m49-59-0-52-63 | Reachable 3188,3839 p0, observed ground stock | No earlier source available. Force one miss, then release. | eel-229-spawn-m49-59-0-52-63 | Pending |
+| 9 | spawn-m49-60-0-60-9 | Reachable 3196,3849 p0, observed ground stock | No earlier source available. Force one miss, then release. | eel-229-spawn-m49-60-0-60-9 | Pending |
+| 10 | spawn-m54-51-0-25-14 | Reachable 3481,3278 p0, observed ground stock | No earlier source available. Force one miss, then release. | eel-229-spawn-m54-51-0-25-14 | Pending |
+| 11 | spawn-m54-51-0-25-15 | Reachable 3481,3279 p0, observed ground stock | No earlier source available. Force one miss, then release. | eel-229-spawn-m54-51-0-25-15 | Pending |
 | 12 | shop-herbloreshop2 | herbloreshop2 access, 995 for quoted price and a stocked row | No earlier source available. Force one miss, then release. | eel-229-shop-herbloreshop2 | Pending |
 | 13 | shop-herbloreshopogre | herbloreshopogre access, 995 for quoted price and a stocked row | No earlier source available. Force one miss, then release. | eel-229-shop-herbloreshopogre | Pending |
 | 14 | shop-junglestore | junglestore access, 995 for quoted price and a stocked row | No earlier source available. Force one miss, then release. | eel-229-shop-junglestore | Pending |

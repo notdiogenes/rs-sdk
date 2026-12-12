@@ -10,7 +10,7 @@ import { continueHeroesIceLair, heroesIceLairStep, retreatHeroesIceLair } from '
 import { crossHeroesRockslide, heroesRockslideSide } from './heroes-quest/rockslide';
 import { freshHeroesState, visibleHeroesPlayer } from './heroes-quest/state';
 import { availableQuestTarget } from './quest-combat';
-import { journalText, questPhase, type QuestContext } from './shared';
+import { questPhase, type QuestContext } from './shared';
 
 const queen = 795, gloves = 1580, melee = PRAYER_INDICES.protect_from_melee;
 type State = Awaited<ReturnType<typeof freshHeroesState>>;
@@ -295,7 +295,11 @@ export async function continueHeroesIceGloves(ctx: QuestContext) {
         }
         const west = await current();
         if (held(west) && !countItems(west.inventory, 1583)) {
-            const page = await journalText(ctx, 7363, /^Heroes' Quest$/i);
+            // A late combat interruption must never replay the kill,
+            // pickup, or west crossing. Retry the same-life page alone.
+            const { readResumedHeroesJournal } = await import('./heroes-quest');
+            await current();
+            const page = await readResumedHeroesJournal(ctx);
             const after = await current();
             const { player: p } = after;
             if (held(after) === 1 && heroesRockslideSide(after) === 'west' && !busy(after) && !ctx.sdk.isBankOpen() &&

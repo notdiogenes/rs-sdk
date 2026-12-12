@@ -6,9 +6,11 @@ import { join } from 'node:path';
 const { HEROES_EEL_ACTOR: actor, HEROES_EEL_DIR: dir, HEROES_EEL_STOP: stop, HEROES_EEL_FAULT: fault,
     HEROES_DEATH_COUNT: deaths, HEROES_DEATH_SKULL: skull, LOGIN_SERVER, NODE_PROFILE, COMBAT_AUDIT_MESSAGES } = process.env;
 const dying = /^(kit|oil|rod|entry|jail|key|gate|fish|cook)-death$/.test(fault ?? '');
+const gang = /^(phoenix|black-arm)$/.test(stop ?? '') &&
+    (!fault || /^(kit-bank|kit-walk|kit-stale|cook-loss)$/.test(fault));
 if (!actor || !/^sp[0-9a-f]{9}$/.test(actor) || !dir || !/^sp[0-9a-f]{16}$/.test(NODE_PROFILE ?? '') ||
     LOGIN_SERVER !== 'false' || COMBAT_AUDIT_MESSAGES !== '1' ||
-    ((fault || !/^(phoenix|black-arm)$/.test(stop ?? '')) && !/^eel-(kit|oil|rod|entry|jail|key|gate|fish|cook)$/.test(stop ?? '')) ||
+    (!gang && !/^eel-(kit|oil|rod|entry|jail|key|gate|fish|cook)$/.test(stop ?? '')) ||
     (dying && (!/^[12]$/.test(deaths ?? '') || !/^[01]$/.test(skull ?? ''))))
     throw new Error('Expected an isolated Heroes’ eel preparation fixture.');
 
@@ -20,6 +22,32 @@ const { default: ScriptRunner } = await import(src + '/engine/script/ScriptRunne
 const { default: ScriptProvider } = await import(src + '/engine/script/ScriptProvider');
 
 let owner: unknown, last: string | undefined, life = 1, waiting = false;
+let ground: object | undefined;
+if (fault === 'oil-pile' || fault === 'oil-pile-second' || fault === 'rod-pile') {
+    const { EntityLifeCycle } = await import(src + '/engine/entity/EntityLifeCycle');
+    const { ScriptOpcode } = await import(src + '/engine/script/ScriptOpcode');
+    const handlers = ScriptRunner.HANDLERS;
+    const take = handlers[ScriptOpcode.OBJ_TAKEITEM];
+    const [id, x, z] = fault === 'rod-pile' ? [307, 2860, 3335] as const :
+        fault === 'oil-pile' ? [229, 2808, 3343] as const : [229, 2809, 3342] as const;
+    type Obj = { type: number; count: number; level: number; x: number; z: number; receiver64: bigint;
+        isValid(hash: bigint): boolean; lifecycle: number; lifecycleTick: number; isActive: boolean };
+    type Player = { username: string; hash64: bigint; invTotal(inv: number, item: number): number };
+    handlers[ScriptOpcode.OBJ_TAKEITEM] = (s: { _activeObj: Obj | null; _activePlayer: Player | null }) => {
+        const obj = s._activeObj, p = s._activePlayer;
+        if (obj?.type !== id || !p) return take(s);
+        if (p !== owner || p.username !== actor || World.getTotalPlayers() !== 1 || ground ||
+            obj.lifecycle !== EntityLifeCycle.RESPAWN || obj.receiver64 !== -1n || !obj.isValid(p.hash64) ||
+            obj.count !== 1 || obj.level !== 0 || obj.x !== x || obj.z !== z)
+            throw new Error('Expected the exact public eel supply spawn on the original account.');
+        const before = p.invTotal(InvType.INV, id);
+        const result = take(s);
+        ground = { itemId: id, x, z, level: obj.level, count: obj.count, tick: World.currentTick,
+            before, after: p.invTotal(InvType.INV, id), bank: p.invTotal(InvType.getId('bank'), id),
+            active: obj.isActive, respawn: obj.lifecycleTick };
+        return result;
+    };
+}
 const observe = setInterval(() => {
     // Username lookup includes queued logins. Only observe active slots.
     const total = World.getTotalPlayers();
@@ -39,7 +67,8 @@ const observe = setInterval(() => {
     const snapshot = (event: string, state = read()) => {
         last = JSON.stringify(state);
         console.log('[heroes-eel] ' + JSON.stringify({ event, tick: World.currentTick, life, hp: p.levels[3],
-            x: p.x, z: p.z, level: p.level, herblore: p.levels[15], skulled: p.getVar(78) > 0, ...state }));
+            x: p.x, z: p.z, level: p.level, herblore: p.levels[15], skulled: p.getVar(78) > 0, ground, ...state }));
+        ground = undefined;
     };
     if (waiting) {
         if (p.levels[3] === 0) return;

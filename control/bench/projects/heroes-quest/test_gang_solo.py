@@ -190,9 +190,23 @@ class GangCases(unittest.TestCase):
         j, _, successor, stage = cases.SOLO[step]
         read(j)
         if step == 'phoenix':
-            item = case['fixture']['purchase']
+            item = case['fixture'].get('purchase') or case['fixture']['itemId']
+            bank = case['fixture'].get('firstWithdrawal')
+            if bank:
+                tick += 1
+                log('heroes-phoenix-short-withdrawal','setback',itemId=item,slot=0,requested=55,amount=10,bankBefore=55)
+                for held,got in ((0,10),(10,45)):
+                    action('bankWithdraw',parameters=dict(slot=0,amount=got))
+                    tick += 1
+                    if held:
+                        bag[-1]['count'] += got
+                    else:
+                        bag.append(dict(id=item,count=got))
+                    log('heroes-phoenix-runes',source='bank',itemId=item,slot=0,requested=55-held,before=held,
+                        acquired=got,remaining=55-held-got,bankBefore=55-held,bankAfter=55-held-got,
+                        success=held>0,partial=held==0)
             slot = {556:2,558:4}[item]
-            for source, npc in [('aubury',553),('betty',583)]:
+            for source, npc in ([] if bank else [('aubury',553),('betty',583)]):
                 tick += 2
                 action('interactNpc',target=dict(id=npc),option='Trade')
                 tick += 1
@@ -271,6 +285,30 @@ class GangCases(unittest.TestCase):
             position=dict(x=place[0],z=place[1],level=0),air=55,mind=55,meals=8,key=stock[1586],
             candles=stock[1577],armband=stock[1579],source='exchange' if step=='straven' else None)
         return case,initial,state(),events
+
+    def test_partial_rune_bank_requires_balance_and_residual_before_entry(self):
+        for item in (556,558):
+            case, before, after, events = self.example('phoenix',f'{item}-bank')
+            result = bench.verify(case,before,after,events,0)
+            verify_outcome(result,case)
+            proof = result['checks']['source-bank']
+            self.assertEqual([proof[key]['acquired'] for key in ('partial','gain')], [10,45])
+            for label, n, change in [('heroes-phoenix-short-withdrawal',0,dict(amount=11)),
+                                     ('bankWithdraw',0,dict(parameters=dict(slot=1,amount=10))),
+                                     ('bankWithdraw',1,dict(parameters=dict(slot=0,amount=44))),
+                                     ('heroes-phoenix-runes',0,dict(bankAfter=44)),
+                                     ('heroes-phoenix-runes',0,dict(partial=False)),
+                                     ('heroes-phoenix-runes',1,dict(remaining=1)),
+                                     ('heroes-phoenix-runes',1,dict(lifeId=8))]:
+                wrong = deepcopy(events)
+                bench.named(wrong,label)[n].update(change)
+                with self.subTest(item=item, label=label, change=change), self.assertRaises(AssertionError):
+                    bench.verify(case,before,after,wrong,0)
+            wrong = deepcopy(events)
+            last = bench.named(wrong,'bankWithdraw')[-1]
+            wrong.insert(wrong.index(last),dict(last,name='shopBuy'))
+            with self.assertRaises(AssertionError):
+                bench.verify(case,before,after,wrong,0)
 
     def test_real_effect_requirements(self):
         for step,name in [('alfonse','clean'),('side-room','clean'),('phoenix-outbound','alternate-departure'),

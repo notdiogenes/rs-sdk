@@ -61,8 +61,6 @@ def key_trade(step):
     log('heroes-gang-route',7,stocked,step=step)
     log('heroes-'+step,7,stocked,partner=other,itemId=1586)
     for e in raw:
-        if e['name'] == 'heroes-gang-journal':
-            click()
         if e['name'] in ('heroes-trade-balance','heroes-'+step+'-ready'):
             e['state'] = frame(live,e['tick'])
         if e['name'] == 'heroes-'+step+'-ready':

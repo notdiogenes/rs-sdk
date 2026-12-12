@@ -103,6 +103,37 @@ test('a banked pair is still withdrawn at the ice-kit stop before admission', as
     expect(f.calls).toEqual(['bank', 'take-1580']);
 });
 
+test('after a west retreat retry the interrupted page before any withdrawal and take the banked pair once', async () => {
+    for (const fault of ['combat', 'idle', 'life', 'other']) {
+        const f = fixture([1265, ...meals, 2149], [1580]);
+        Object.assign(f.player, { worldX: 2837, worldZ: 3518 });
+        f.data.page = noGloves;
+        const wait = f.ctx.sdk.waitForCondition.bind(f.ctx.sdk);
+        let reads = 0;
+        f.ctx.sdk.waitForCondition = async (...args) => {
+            if (++reads === 1) {
+                f.player.combat.inCombat = fault !== 'idle';
+                f.data.tick += 17;
+                if (fault === 'life') f.player.lifeId++;
+                f.data.page = hasGloves;
+                throw new Error(fault === 'other' ? 'Disconnected' : 'waitForCondition timed out');
+            }
+            return wait(...args);
+        };
+        const result = prepareHeroesIceKit(f.ctx);
+        if (fault === 'combat') {
+            expect(await result).toMatchObject({ next: 'entrana', source: 'bank', itemId: 1580, meals: 8 });
+            expect(f.calls).toEqual(['page-7363', 'page-7363', 'bank', 'take-1580']);
+            expect(f.bank).toHaveLength(0);
+        } else {
+            await expect(result).rejects.toThrow(fault === 'other' ? 'Disconnected' : 'waitForCondition timed out');
+            expect(f.calls).toEqual(['page-7363']);
+            expect(f.bank).toEqual([1580]);
+        }
+        expect(f.data.open).toBe(false);
+    }
+});
+
 test('resume past Entrana when the feather is already carried or in the bank', async () => {
     const carried = fixture([1580, 1583]);
     expect(await runHeroesIceRoute(carried.ctx, hasFeather, 'entrana')).toMatchObject({
@@ -210,6 +241,42 @@ test('travel success alone cannot prove a valid handoff', async () => {
         await expect(prepareHeroesIceKit(f.ctx, noGloves)).rejects.toThrow();
         expect(f.calls).toEqual(['2837,3517,0']);
     }
+});
+
+test('a stale west return with seven meals stops during funding and rechecks all supplies on a fresh resume', async () => {
+    // prayer2 reached the west landing at 54 HP after one lobster, then
+    // lost updates during the 11-tick wait after a pickpocket stun.
+    const f = fixture([1265, 1584, 2149, ...Array<number>(7).fill(379)]);
+    Object.assign(f.player, { worldX: 2837, worldZ: 3518, hp: 54 });
+    f.prayers.prayerPoints = 0;
+    let attempts = 0;
+    Object.assign(f.ctx.sdk, {
+        getNearbyNpcs: () => [{ id: 1, index: 12, distance: 1,
+            optionsWithIndex: [{ opIndex: 3, text: 'Pickpocket' }] }],
+        waitForTicks: async (n: number) => {
+            if (n === 11) {
+                f.data.age = 92_040;
+                throw new Error('waitForTicks(11) safety timeout - no state updates received');
+            }
+            f.data.tick += n;
+        },
+    });
+    Object.assign(f.ctx.bot, { pickpocketNpc: async () => {
+        attempts++;
+        return { success: false, reason: 'stunned', message: 'Stunned while pickpocketing Man' };
+    } });
+    await expect(prepareHeroesIceKit(f.ctx)).rejects.toThrow('fresh state');
+    expect(attempts).toBe(1);
+    expect(f.calls).not.toContain('altar');
+    expect(f.data.open).toBe(false);
+    expect(f.pack).toEqual([1265, 1584, 2149, ...Array<number>(7).fill(379)]);
+    f.data.age = 0;
+    f.data.tick++;
+    f.bank.push(379);
+    expect(await prepareHeroesIceKit(f.ctx)).toMatchObject({ next: 'rockslide', pickaxe: 1265, meals: 8, prayer: 43 });
+    expect(f.calls.filter(c => c === 'page-7363' || c === 'take-379' || c === 'altar'))
+        .toEqual(['page-7363', 'page-7363', 'take-379', 'altar']);
+    expect(attempts).toBe(1);
 });
 
 test('a lost meal after arrival is replenished before credit', async () => {

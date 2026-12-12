@@ -185,6 +185,13 @@ def supplies(events, trace):
             continue
         assert not row['before'] and row['after'] == row['acquired'] and row['outcome'] == 'complete'
         prior = events[:events.index(row)]
+        if source == 'fill':
+            # recipes() verifies the slot, water source and 229 -> 227
+            # exchange. This supply outcome is the same conversion.
+            fill = named(prior,'heroes-eel-recipe')[-1]
+            assert item == 227 and row['acquired'] == 1 and fill['source'] == source and fill['done']
+            assert fill['ids'] == [229,227] and fill['after'][1] == row['after']
+            continue
         if source.startswith('shop-'):
             def match(name):
                 return [e for e in named(prior,name) if e['source']==source and e['itemId']==item][-1]
@@ -196,8 +203,24 @@ def supplies(events, trace):
             assert packet['parameters']['amount'] == 1
             a,b = next((a,b) for a,b in changes(trace,[item],{995:paid['coinsSpent']})
                        if items(a['inventory'])[995] == quote['coins'])
-            result.append(dict(source=source,itemId=item,tick=paid['state']['tick'],price=quote['price'],
-                               stock=quote['stock'],engine=b['tick'],acquired=1))
+            receipt = dict(source=source,itemId=item,tick=paid['state']['tick'],price=quote['price'],
+                           stock=quote['stock'],engine=b['tick'],acquired=1)
+            if source in ('shop-herbloreshop','shop-fishingshop2'):
+                npc,x,z = (587,2899,3427) if source == 'shop-herbloreshop' else (576,2834,3445)
+                assert item in ((229,) if npc == 587 else (307,313))
+                order = single(prior,'heroes-eel-shop-order')
+                assert prior.index(quote) < prior.index(order) < prior.index(packet)
+                assert order['itemId'] == item and order['amount'] == quote['requested'] == 1
+                assert order['slot'] == packet['parameters']['slot'] and order['stock'] == quote['stock']
+                assert order['price'] == quote['price'] and order['tick'] == order['state']['tick']
+                assert quote['state']['tick'] <= order['tick'] <= packet['before']['tick'] < receipt['tick']
+                assert not pack(a)[item] and pack(a) == pack(order['state']) and pack(b)[item] == 1
+                assert a['bank'] == b['bank'] and not items(b['bank'])[item] and a['equipment'] == b['equipment']
+                assert b['level'] == 0 and max(abs(b['x']-x),abs(b['z']-z)) <= 12
+                assert len(changes(trace,[item],{995:paid['coinsSpent']})) == 1
+                receipt.update(npcId=npc, slot=order['slot'], dispatch=packet['before']['tick'],
+                               location=[b['x'],b['z'],b['level']], coinsSpent=paid['coinsSpent'])
+            result.append(receipt)
         else:
             packet = [e for e in ferry.actions(prior,'pickupItem') if e['parameters']['itemId']==item][-1]
             p = packet['parameters']
@@ -205,6 +228,22 @@ def supplies(events, trace):
                 sites = {'spawn-m44-52-0-44-7':(307,2860,3335),'spawn-m43-52-0-56-15':(229,2808,3343),
                          'spawn-m43-52-0-57-14':(229,2809,3342)}
                 assert (item,p['x'],p['z']) == sites[source]
+                if any(e['fault'] in ('oil-pile','oil-pile-second','rod-pile') for e in named(prior,'heroes-eel-fault')):
+                    obtained = named(prior,'heroes-eel-pile')[-1]
+                    assert prior.index(packet) < prior.index(obtained) and obtained['source'] == source
+                    assert obtained['itemId'] == item and packet['before']['tick'] < obtained['tick']
+                    (a,b), = changes(trace,[item])
+                    ground, = [r['ground'] for r in trace if 'ground' in r]
+                    assert b['ground'] == ground and ground['tick'] <= b['tick']
+                    assert (ground['itemId'], ground['x'], ground['z']) == sites[source]
+                    assert ground['level'] == b['level'] == 0 and max(abs(b['x']-p['x']),abs(b['z']-p['z'])) <= 1
+                    assert ground['count'] == ground['after'] == row['acquired'] == pack(b)[item] == 1
+                    assert ground['before'] == ground['bank'] == pack(a)[item] == items(a['bank'])[item] == 0
+                    assert not ground['active'] and ground['respawn'] > 0 and a['bank'] == b['bank']
+                    assert a['equipment'] == b['equipment'] and pack(b) == pack(obtained['state'])
+                    result.append(dict(source=source,itemId=item,tick=obtained['tick'],acquired=1,pickup=p,
+                                       dispatch=packet['before']['tick'],engine=b['tick'],ground=ground))
+                    continue
             else:
                 drop = named(prior,'heroes-eel-drop')[-1]
                 assert (drop['itemId'],drop['x'],drop['z']) == (item,p['x'],p['z'])
@@ -287,6 +326,19 @@ def source_check(case, initial, trace, receipts, checks, faults, end):
         assert proof['acquired'] >= goal['count'] and initial['tick'] <= proof['tick'] <= end
         if source == 'bank':
             assert 'I02' in faults and faults['I02']['gained'] == proof['tick']
+        if case['fixture'].get('fault') in ('oil-pile','oil-pile-second','rod-pile','oil-jatix','rod-harry'):
+            assert proof['acquired'] == 1 and faults['I02']['gained'] == proof['tick']
+            assert faults['I02']['retry'] == proof['dispatch'] and 'engine' in proof
+            if item == 313:
+                assert pack(trace[-1])[313] == pack(trace[-1])[1585] == 1
+            else:
+                previous = proof
+                for step in (('fill','mix','brew') if item == 229 else ('coat',)):
+                    recipe, = [r for r in receipts if r['source'] == step]
+                    assert previous['tick'] <= recipe['dispatch'] < recipe['tick'] <= end
+                    assert previous['engine'] < recipe['engine']
+                    previous = recipe
+                assert not pack(trace[-1])[item] and pack(trace[-1])[previous['itemId']] == 1
     checks['source-'+source] = proof
     # An intermediate can be consumed by the next recipe in this same handoff.
     checks['required-items'] = dict(id=item, count=proof['acquired'], tick=proof['tick'])

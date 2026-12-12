@@ -33,7 +33,7 @@ SHILO = [2852,2953,0]
 def fixture(key, item=None, source=None):
     stage, start, _, _ = STAGES[key.split('--')[0]]
     f = dict(group='black-arm', stage=stage, start=start[:])
-    if key == GRIP or key == 'keyring' and source in (None, 'drop'):
+    if key == GRIP or key == 'keyring' and source in (None, 'drop', 'retry'):
         f.update(group='grip-pair', peerStep='grip', paired=True)
     if not source:
         return f
@@ -48,9 +48,11 @@ def fixture(key, item=None, source=None):
             f.update(stage=9)
     elif key == 'misc-key' and source in ('held','bank','grip','reissue'):
         pass
-    elif key == 'keyring' and source in ('held','bank','drop'):
+    elif key == 'keyring' and source in ('held','bank','drop','retry'):
         if source == 'bank':
             f.update(start=SHILO[:])
+        if source == 'retry':
+            f.update(runes=110)
     elif key == 'chest' and item == 1577 and source in ('held','bank','search','repeat'):
         if source != 'search':
             f.update(stage=12)
@@ -136,6 +138,8 @@ def wire_black_arm_cases(suite):
             files.add('heroes_partner.py')
         if step == 'misc-key':
             files.add('misc-key-loss.ts')
+        if step == 'keyring':
+            files.add('keyring-expiry.ts')
         scopes[step] = sorted(files | set(scopes.get(step, ())))
         suite['adapterFiles'].extend(sorted(files.difference(suite['adapterFiles'])))
     for key in COHORTS:

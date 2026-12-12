@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { prepareHeroesEelRod } from './eel-rod';
+import { eelReader, eelShop } from './eel-oil';
 import type { QuestContext } from '../shared';
 
 const row = (id: number, slot: number) => ({ id, slot, count: 1, name: 'Item ' + id });
@@ -95,6 +96,46 @@ test('the plain rod spawn and a zero-stock Gerrant fallback yield one paid bait 
     expect(f.pack).toEqual([1583, 1585, 313, 229]);
     expect(f.data.shop).toBe(0);
 });
+
+test('Harry is reopened after a rejected order and only one bait is bought', async () => {
+    const f = fixture(1585, 995);
+    const buy = f.ctx.bot.buyFromShop;
+    const attempts: number[] = [];
+    f.ctx.bot.buyFromShop = async (target, amount) => {
+        attempts.push(f.data.tick);
+        if (attempts.length === 1) return { success: false, message: 'rejected' };
+        return buy(target, amount);
+    };
+    expect(await prepareHeroesEelRod(f.ctx)).toMatchObject({ baitSource: 'shop-fishingshop2', bait: 1 });
+    expect(f.landings).toEqual([[3013, 3225], [2834, 3445], [2834, 3445]]);
+    expect(attempts).toEqual([1, 2]);
+    expect(f.buys).toEqual([576]);
+    expect(f.data.listeners).toBe(0);
+});
+
+for (const effect of ['debit', 'late', 'rejected']) {
+    test('bounded retry for a shop order with ' + effect + ' effect', async () => {
+        const f = fixture(1585, 995);
+        let count = 0;
+        f.ctx.bot.buyFromShop = async () => {
+            count++;
+            if (effect === 'debit') f.pack.pop();
+            if (effect === 'late') queueMicrotask(() => f.pack.splice(f.pack.indexOf(995), 1, 313));
+            return { success: false, message: 'no reply' };
+        };
+        const shop = eelShop(f.ctx, await eelReader(f.ctx), { id: 'shop-fishingshop2', itemId: 313,
+            tile: [2834, 3445], npc: /^Harry$/, npcId: 576 });
+        if (effect === 'late') {
+            await shop.acquire(1);
+            expect(f.pack).toContain(313);
+        } else {
+            await expect(shop.acquire(1)).rejects.toThrow('No purchase effect');
+        }
+        expect(count).toBe(effect === 'rejected' ? 2 : 1);
+        expect(f.data.shop).toBe(0);
+        expect(f.data.listeners).toBe(0);
+    });
+}
 
 test('only unchanged balances permit retry after a suppressed coating', async () => {
     const f = fixture(1582, 307, 313);

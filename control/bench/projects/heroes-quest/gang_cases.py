@@ -113,7 +113,7 @@ def supply(step, item, source):
         assert item == f['itemId']
     elif step == 'phoenix' and item in (556,558) and source in ('held','bank'):
         if source == 'bank':
-            f.update(start=BANK[:])
+            f.update(start=BANK[:], firstWithdrawal=10)
     elif step == 'phoenix' and ((item in (556,558) and source in ('aubury','betty')) or (item,source) == (995,'inventory')):
         f.update(start=BANK[:], coins=1000, purchase=item if item != 995 else 556)
     elif step in ('phoenix-outbound', 'phoenix-return') and (item, source) == (995, 'inventory'):
@@ -143,7 +143,7 @@ def dependencies(suite):
         else:
             files.update({'gang_solo.py', 'ice_dialog.py', 'ice_death.py', 'rockslide.py'})
         if step == 'phoenix':
-            files.add('phoenix-rune-stock.ts')
+            files.update({'phoenix-rune-stock.ts', 'phoenix-rune-bank.ts'})
         stages[step] = sorted(files.union(stages.get(step, [])))
         suite['adapterFiles'].extend(sorted(files.difference(suite['adapterFiles'])))
 

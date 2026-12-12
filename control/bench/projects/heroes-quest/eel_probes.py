@@ -116,6 +116,106 @@ def verify(case, initial, live, events, trace, queen, bird, end):
     assert fault['dispatched'] == (mode in ('oil-restart','rod-restart'))
     rest = events[events.index(fault)+1:]
     proof = dict(fault=fault, completed=end)
+    if mode in ('oil-pile','oil-pile-second','rod-pile','oil-jatix','rod-harry'):
+        item, source = case['fixture']['itemId'], case['fixture']['source']
+        first, second = 'spawn-m43-52-0-56-15','spawn-m43-52-0-57-14'
+        rod, shop = 'spawn-m44-52-0-44-7','shop-fishingshop'
+        routes = {229: [first,second,'shop-herbloreshop'], 307: [rod,shop,'shop-fishingshop2'],
+                  313: [shop,'shop-fishingshop2']}
+        sites = {first:(2808,3343),second:(2809,3342),rod:(2860,3335),shop:(3013,3225),
+                 'shop-herbloreshop':(2899,3427),'shop-fishingshop2':(2834,3445)}
+        earlier = routes[item][:routes[item].index(source)]
+        assert source != shop and fault['itemId'] == item and fault['count'] == 1 and not fault['success']
+        assert pack(initial) == pack(state) and not pack(state)[item] and not items(trace[0]['bank'])[item]
+        stock, = [e for e in named(events,'heroes-eel-bank') if e['ids'] == ([227,229] if item==229 else [item])]
+        assert stock['lifeId'] == fault['lifeId'] and not stock['stock'] and not stock['taking'] and not stock.get('id')
+        assert pack(stock['state']) == pack(state) and stock['tick'] == stock['state']['tick'] <= tick
+        disabled = named(events,'heroes-eel-unavailable')
+        outcomes = [e for e in named(events,'requirement-source-outcome') if e['goal'] == 'Heroes lava eel '+str(item)]
+        assert [r['source'] for r in disabled] == earlier
+        assert [r['source'] for r in outcomes] == earlier + [source]
+        assert all(r['itemId'] == item and not r['before'] and r['requested'] == r['target'] == 1 for r in outcomes)
+        result = outcomes[-1]
+        assert result['outcome'] == 'complete' and result['acquired'] == result['after'] == 1 and not result['remaining']
+
+        def near(s, src, radius):
+            x,z = sites[src]
+            a,b,plane = tile(s)
+            assert plane == 0 and max(abs(a-x),abs(b-z)) <= radius
+
+        def arrival(start, finish, src):
+            area = events[events.index(start)+1:events.index(finish)]
+            travel = named(area,'quest-travel')[-1]
+            x,z = sites[src]
+            radius = 3 if src.startswith('shop-') else 2
+            assert travel['destination'] == dict(x=x,z=z,level=0,tolerance=radius) and travel['outcome']=='complete'
+            near(travel['after'],src,radius)
+            return travel
+
+        last = stock
+        for absent,row in zip(disabled,outcomes):
+            src = row['source']
+            travel = arrival(last,absent,src)
+            assert events.index(absent) < events.index(row) < events.index(fault)
+            assert not absent['dispatched'] and absent['itemId'] == item and absent['lifeId'] == fault['lifeId']
+            assert travel['after']['tick'] <= absent['tick'] == absent['state']['tick'] <= tick
+            assert pack(absent['state']) == pack(state) and row['outcome'] == 'failed'
+            assert not row['after'] and not row['acquired'] and row['remaining'] == 1
+            if src == shop:
+                x,z = sites[src]
+                near(absent['state'],src,3)
+                assert absent['npcId'] == 558 and absent['index'] >= 0 and row['reason']=='Gerrant unavailable.'
+                assert max(abs(absent['x']-x),abs(absent['z']-z)) <= 12
+                assert not any((e.get('target') or {}).get('id')==558 for e in actions(events,'interactNpc'))
+            else:
+                near(absent['state'],src,2)
+                assert (absent['x'],absent['z']) == sites[src] and absent['radius'] == 8
+                assert absent['count'] == 1 and absent['reachable'] and row['reason']=='No item gain observed'
+            last = row
+        x,z = sites[source]
+        if source.startswith('spawn-'):
+            assert arrival(last,fault,source)['after']['tick'] <= tick
+            near(state,source,2)
+            assert (fault['x'],fault['z']) == (x,z) and fault['source'] == source
+            missed, gain = named(events,'heroes-eel-pile')
+            retry, = actions(events,'pickupItem')
+            assert not actions(events,'shopBuy') and retry['parameters'] == dict(itemId=item,x=x,z=z)
+            assert rest.index(missed) < rest.index(retry) < rest.index(gain) < rest.index(result)
+            for n,e in enumerate((missed,gain),1):
+                assert e['itemId'] == item and e['source'] == source and (e['x'],e['z']) == (x,z)
+                assert e['attempt'] == n and e['lifeId'] == fault['lifeId'] and e['tick'] == e['state']['tick']
+                assert e['count'] == 1 and e['reachable'] and e['acquired'] == n-1 and e['success'] == (n==2)
+                assert pack(e['state']) == pack(state) + Counter([item]*(n-1))
+            assert missed['previous'] <= tick <= missed['tick'] < gain['previous'] <= retry['before']['tick']
+            gained = gain['tick']
+        else:
+            npc = 587 if item == 229 else 576
+            first_quote, quote = named(events,'supply-shop-stock')
+            missed, paid = named(events,'supply-shop-purchase')
+            retry, = actions(events,'shopBuy')
+            order = single(events,'heroes-eel-shop-order')
+            assert not actions(events,'pickupItem') and order['lifeId'] == fault['lifeId']
+            assert pack(order['state']) == pack(state) and order['slot'] == fault['slot']
+            for start,offer,attempt,purchase in ((last,first_quote,fault,missed),(missed,quote,order,paid)):
+                travel = arrival(start,offer,source)
+                trade, = [a for a in actions(events[events.index(travel):events.index(offer)],'interactNpc')
+                          if a.get('option','').lower()=='trade']
+                target = trade['target']
+                assert target['id']==npc and max(abs(target['x']-x),abs(target['z']-z)) <= 12
+                assert events.index(offer) < events.index(attempt) < events.index(purchase)
+                assert trade['before']['tick'] <= offer['state']['tick'] <= attempt['tick'] <= purchase['state']['tick']
+                assert offer['source'] == purchase['source'] == source and offer['itemId'] == purchase['itemId'] == item
+                assert offer['rowPresent'] and offer['stock'] == attempt['stock'] >= 1
+                assert offer['coins'] == pack(state)[995] >= offer['price'] == attempt['price'] > 0
+                assert offer['requested'] == purchase['requested'] == purchase['quantity'] == 1 and not purchase['before']
+                for s in (attempt['state'],offer['state'],purchase['state']):
+                    near(s,source,12)
+            assert not missed['acquired'] and not missed['coinsSpent'] and missed['state']['tick'] < quote['state']['tick']
+            assert rest.index(order) < rest.index(retry) < rest.index(paid) < rest.index(result)
+            gained = paid['state']['tick']
+        assert tick < retry['before']['tick'] < gained <= end
+        return dict(I02=dict(proof, bank=stock['tick'], unavailable=disabled, attempts=outcomes,
+                             retry=retry['before']['tick'], gained=gained))
     talks = [e for e in actions(rest, 'talkToNpc') if (e.get('target') or {}).get('id') == 558]
     if mode.endswith('-walk'):
         retry = actions(rest, 'walkTo')[0]

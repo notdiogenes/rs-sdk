@@ -15,10 +15,36 @@ HELD = {'556-held': (556, 55), '558-held': (558, 55)}
 
 
 def fixture(first, gang, alternate=False):
-    # A stocked mainland player can resume next to the corresponding
-    # hideout or at the range, as well as on the Port Sarim dock.
-    start = (RANGE if first == COOK else GANGS[gang][1]) if alternate else PORT
-    return dict(group='eel-gang', stage=1, start=start[:], alternate=alternate)
+    from eel_finish_cases import FIRE
+    # Use the same exact fixture contract to build and to validate each
+    # plan row. A string selects a named probe, True selects the resume.
+    start = (RANGE if first == COOK else GANGS[gang][1]) if alternate is True else PORT
+    entry = dict(group='eel-gang', stage=1, start=start[:], alternate=alternate is True)
+    if not isinstance(alternate, str):
+        return entry
+    if alternate == 'eel-2149-bank' and first == KIT:
+        entry.update(itemId=2149, source='bank', fault='kit-bank')
+    elif alternate == 'eel-2149-held' and first == KIT:
+        entry.update(itemId=2149, source='held')
+    elif alternate == 'eel-2149-range' and first == COOK:
+        entry.update(itemId=2149, source='range')
+    elif alternate == 'eel-2149-fire' and first == COOK:
+        entry.update(itemId=2149, source='fire', start=FIRE[:])
+    elif alternate == 'eel-2149-recook' and first == COOK:
+        entry.update(itemId=2149, source='recook', start=RANGE[:], fault='cook-loss')
+    elif alternate in ('movement', 'stale'):
+        entry['fault'] = 'kit-walk' if alternate == 'movement' else 'kit-stale'
+    elif gang == 'phoenix' and alternate in HELD:
+        entry.update(itemId=HELD[alternate][0], source='held')
+    elif gang == 'phoenix' and alternate in ('556-bank', '558-bank'):
+        entry.update(itemId=int(alternate[:3]), source='bank', firstWithdrawal=10)
+    elif gang == 'phoenix' and alternate in ('556-aubury','558-aubury','556-betty','558-betty','i995-inventory'):
+        item, source = alternate.split('-')
+        entry.update(itemId=995 if source=='inventory' else int(item), source=source, coins=1000,
+                     purchase=556 if source=='inventory' else int(item))
+    else:
+        return None
+    return entry
 
 
 def seed(case):
@@ -27,31 +53,28 @@ def seed(case):
     if case['steps'] not in STEPS or (case.get('fixture') or {}).get('group') != 'eel-gang':
         raise ValueError('Pending Heroes’ Quest bridge: ' + case['id'])
     first, gang = case['steps']
-    alternate = case['id'] == 'resume'
     assert case['values']['gang'] == gang and case['outcome'] == 'pass'
-    entry = fixture(first, gang, alternate)
-    if 'supplyTarget' in case:
-        source = 'held' if first == KIT else 'range'
-        item, count = 2149, 1
-        if case['id'] in HELD:
-            assert gang == 'phoenix'
-            item, count = HELD[case['id']]
-            source = 'held'
-        else:
-            assert case['id'] == 'eel-2149-' + source
-        assert case['supplyTarget'] == dict(id=item, count=count, source=source)
-        assert case['scenarios'] == ['I02']
-        entry.update(itemId=item, source=source)
+    name = case['id']
+    entry = fixture(first, gang, {'clean':False, 'resume':True}.get(name, name))
+    assert entry and case['fixture'] == entry
+    scenarios = {'clean':[], 'resume':['Q01'], 'movement':['N02'], 'stale':['R02']}
+    assert case['scenarios'] == scenarios.get(name, ['I02'])
+    if 'itemId' in entry:
+        item = entry['itemId']
+        assert case['supplyTarget'] == dict(id=item, count=55 if item in (556,558) else 1, source=entry['source'])
     else:
-        assert case['id'] in ('clean', 'resume')
-        assert case['scenarios'] == (['Q01'] if alternate else [])
-    assert case['fixture'] == entry
+        assert 'supplyTarget' not in case
     # Reuse the genuine solo supplies, with no J2/J7 credit. Cooking
     # enters with only the raw eel and must make its own cooked eel.
     cfg = make_gang_seed(dict(case, steps=[gang], fixture=dict(case['fixture'], group=gang)))
-    if first == COOK:
-        eel, = [i for i in cfg['inventory'] if i['id'] == 2149]
+    eel, = [i for i in cfg['inventory'] if i['id'] == 2149]
+    if entry.get('source') == 'bank' and entry['itemId'] == 2149:
+        cfg['inventory'].remove(eel)
+        cfg['bank'].append(eel)
+    elif first == COOK:
         eel['id'] = 2148
+        if entry.get('source') == 'recook':
+            cfg['inventory'].append(eel.copy())
     return cfg
 
 
@@ -145,7 +168,8 @@ def build(suite):
     suite['adapterFiles'].extend(sorted(files.difference(suite['adapterFiles'])))
     suite['dependencyScopes']['groups']['eel-gang'] = sorted(files | {
         'gang_cases.py', 'gang_solo.py', 'black_arm_cases.py', 'black_arm_solo.py',
-        'eel_finish_cases.py', 'heroes_eel_finish.py',
+        'eel_finish_cases.py', 'heroes_eel_finish.py', 'eel_finish_probes.py', 'eel_probes.py',
+        'eel-kit-faults.ts', 'eel-finish-faults.ts', 'stale.ts',
     })
     suite['dependencyScopes']['groups']['eel-coating'] = sorted(files)
     fishing_pair(suite)
@@ -169,9 +193,10 @@ def build(suite):
         for row in contracts(suite, key, first, gang):
             for source in row['sources']:
                 name, method = source['case'], source['id']
-                f = dict(fixture(first, gang), itemId=row['itemId'], source=method)
-                if name not in HELD and name not in ('eel-2149-held', 'eel-2149-range'):
-                    f.update(group='bridge-pending', disableEarlier=True)
+                f = fixture(first, gang, name)
+                if not f:
+                    f = dict(fixture(first, gang), itemId=row['itemId'], source=method,
+                             group='bridge-pending', disableEarlier=True)
                 add(name, f, 'I02')
         coverage = cohort['coverage']
         for code in ('H01', 'H02', 'V01'):
@@ -181,6 +206,9 @@ def build(suite):
         for code, status in coverage.items():
             if status is None or status == 'apply':
                 coverage[code] = 'apply'
-                if code not in ('Q01', 'I02'):
+                if code in ('N02', 'R02'):
+                    probe = 'movement' if code == 'N02' else 'stale'
+                    add(probe, fixture(first, gang, probe), code)
+                elif code not in ('Q01', 'I02'):
                     add('pending-' + code.lower(), dict(group='bridge-pending', probe=code), code)
     return suite

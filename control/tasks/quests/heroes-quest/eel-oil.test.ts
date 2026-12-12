@@ -84,6 +84,46 @@ test('a banked unfinished potion wins over the ingredients in the pack', async (
     expect(f.pack).toEqual([1583, 1579, 255, 227, 1582]);
 });
 
+test('the second vial needs a fresh scan after rejection and one receipt before filling', async () => {
+    const f = fixture(1581, 255);
+    const vial = { id: 229, count: 1, x: 2809, z: 3342, reachable: true };
+    const scans: number[] = [], pickupTicks: number[] = [];
+    Object.assign(f.ctx.sdk, {
+        scanGroundItems: async () => {
+            scans.push(f.data.tick);
+            return [{ ...vial, x: 2808 }, { ...vial, id: 227 }, { ...vial, version: scans.length }];
+        },
+    });
+    Object.assign(f.ctx.bot, {
+        pickupItem: async (target: typeof vial & { version: number }) => {
+            expect(target).toEqual({ ...vial, version: pickupTicks.length + 2 });
+            pickupTicks.push(f.data.tick);
+            if (pickupTicks.length === 1) return { success: false, message: 'rejected' };
+            f.pack.push(229);
+            return ok;
+        },
+    });
+    expect(await prepareHeroesEelOil(f.ctx)).toMatchObject({ source: 'brew', itemId: 1582 });
+    expect(pickupTicks).toEqual([1, 2]);
+    expect(scans).toEqual([1, 1, 2]);
+    expect(f.calls).toEqual([[229], [255, 227], [1581, 97]]);
+    expect(f.data.listeners).toBe(0);
+});
+
+test('a late vial receipt cancels the second pickup', async () => {
+    const f = fixture(1581, 255);
+    let count = 0;
+    Object.assign(f.ctx.sdk, { scanGroundItems: async () => [{ id: 229, count: 1, x: 2808, z: 3343, reachable: true }] });
+    Object.assign(f.ctx.bot, { pickupItem: async () => {
+        count++;
+        f.data.late = () => { f.pack.push(229); f.data.late = () => {}; };
+        return { success: false, message: 'timeout' };
+    } });
+    expect(await prepareHeroesEelOil(f.ctx)).toMatchObject({ itemId: 1582 });
+    expect(count).toBe(1);
+    expect(f.pack).not.toContain(229);
+});
+
 test('a no-effect dose retries only while the same inputs remain, then reload skips the brew', async () => {
     const f = fixture(1581, 97, 97);
     f.data.skip = true;

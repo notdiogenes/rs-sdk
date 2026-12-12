@@ -169,19 +169,27 @@ def source_entry(key, item, source):
         pass
     elif (item, source) == (255, 'identify'):
         fields['pack'] = [1581, 205, 227]
-    elif (item, source) == (229, 'spawn-m43-52-0-56-15'):
-        fields['pack'] = [1581, 255]
+    elif item == 229 and source in ('spawn-m43-52-0-56-15', 'spawn-m43-52-0-57-14', 'shop-herbloreshop'):
+        fields['pack'] = inputs[item][:]
+        if source == 'shop-herbloreshop':
+            fields.update(fault='oil-jatix', coins=100)
+        else:
+            fields['fault'] = 'oil-pile' if source.endswith('-56-15') else 'oil-pile-second'
     elif (item, source) in ((227, 'fill'), (227, 'shop-adventurershop')):
         fields['pack'] = [1581, 255, 229]
         if source != 'fill':
             fields.update(fault='oil-target', coins=100)
     elif (item, source) == (1585, 'recoat'):
         fields.update(pack=[1582, 307, 1582, 307], bank=[313], fault='rod-recoat')
+    elif item in (307, 313) and source == 'shop-fishingshop2':
+        fields.update(fault='rod-harry', coins=100, pack=inputs[item][:])
     elif (item, source) in ((307, 'spawn-m44-52-0-44-7'), (307, 'shop-fishingshop')):
         base.remove(307)
         fields['pack'] = base
         if source == 'shop-fishingshop':
             fields.update(fault='rod-target', coins=100)
+        else:
+            fields['fault'] = 'rod-pile'
     elif (item, source) == (313, 'shop-fishingshop'):
         fields.update(pack=[1585], coins=100)
     else:

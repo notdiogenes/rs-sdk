@@ -26,7 +26,14 @@ DOORS = {2626:(2811,3170), 2627:(2774,3187), 2621:(2764,3197)}
 def create_game(case, *args):
     if case['fixture'].get('group') == 'grip-pair':
         import heroes_partner
-        return heroes_partner.create_game(case, *args, peer_config=make_gang_seed(case, 'phoenix'))
+        peer = make_gang_seed(case, 'phoenix')
+        if case['fixture'].get('source') == 'retry':
+            # Two complete Wind Strike loads let Phoenix stay at the window
+            # for both encounters, with every rune accounted for below.
+            for stack in peer['inventory']:
+                if stack['id'] in (556,558):
+                    stack['count'] = case['fixture']['runes']
+        return heroes_partner.create_game(case, *args, peer_config=peer)
     import world
     return world.create_game(case, *args)
 
@@ -311,36 +318,70 @@ def verify_grip(game, initial, entries):
     assert reads[0]['stage'] == 4 and reads[-1]['stage'] == 5
     assert 'killed Grip and got the Treasure Room key for them' in reads[-1]['page']
     assert len(dispatch(events,'clickComponent',componentId=7363)) >= 2
-    defeat = single(events,'heroes-grip-defeat')
-    assert defeat['damage'] > 0 and defeat['itemId'] == 1588 and defeat['spent'] > 0
-    assert defeat['lifeId'] == ready['lifeId'] and defeat['hitTick'] <= defeat['defeat'] <= ready['tick']
+    retry = game.case['fixture'].get('source') == 'retry'
+    defeats = named(events,'heroes-grip-defeat')
+    assert len(defeats) == (2 if retry else 1)
     spells = named(events,'heroes-grip-cast')
-    assert spells and dispatch(events,'spellOnNpc',npcIndex=defeat['index'])
-    assert all(e['npc'] == 792 and e['lifeId'] == ready['lifeId'] for e in spells)
     expected = items(before['inventory'])
-    for rune, name in ((556,'air'),(558,'mind')):
-        spent = sum(e['before'][name] - e['after'][name] for e in spells)
-        assert spent == defeat['spent'] and expected[rune] - spent == ready[name]
-        expected[rune] -= spent
+    offset = 0
+    for defeat in defeats:
+        span = events[offset:events.index(defeat)]
+        offset += len(span) + 1
+        assert defeat['damage'] > 0 and defeat['itemId'] == 1588 and defeat['spent'] > 0
+        assert defeat['lifeId'] == ready['lifeId'] and defeat['hitTick'] <= defeat['defeat'] <= ready['tick']
+        casts = named(span,'heroes-grip-cast')
+        assert casts and dispatch(span,'spellOnNpc',npcIndex=defeat['index'])
+        assert all(e['npc'] == 792 and e['index'] == defeat['index'] and e['lifeId'] == ready['lifeId'] for e in casts)
+        for rune, name in ((556,'air'),(558,'mind')):
+            spent = sum(e['before'][name] - e['after'][name] for e in casts)
+            assert spent == defeat['spent'] and casts[0]['before'][name] == expected[rune]
+            expected[rune] -= spent
+            assert casts[-1]['after'][name] == expected[rune]
+    assert not named(events[offset:],'heroes-grip-cast')
+    assert expected[556] == ready['air'] and expected[558] == ready['mind']
     assert expected == items(live['inventory']) and worn(before) == worn(live)
-    for stream, other, signals in (
-        (entries, peer.account, [('cupboard-ready','phoenix-ready'),('keyring-ready','grip-defeated')]),
-        (events, game.account, [('phoenix-ready','cupboard-ready'),('grip-defeated','keyring-ready')])):
+    signals = [('cupboard-ready','phoenix-ready')]
+    if retry:
+        signals.extend([('retry-lure','grip-defeated'),('cupboard-ready','phoenix-ready')])
+    signals.append(('keyring-ready','grip-defeated'))
+    for stream, other, pairs in ((entries,peer.account,signals), (events,game.account,[(b,a) for a,b in signals])):
         checks = named(stream,'heroes-partner-verified')
-        assert [(e['signal'],e['peer']) for e in checks] == signals
+        assert [(e['signal'],e['peer']) for e in checks] == pairs
         assert all(e['partner'] == other for e in checks)
     assert not dispatch(entries,'spellOnNpc') and not dispatch(entries,'interactNpc',optionIndex=2)
     assert not dispatch(events,'pickupItem',itemId=1588)
-    lures = named(entries,'heroes-grip-lured')
-    assert any(e['index'] == defeat['index'] and e['npcId'] == 792 and
-               dispatch(entries,'interactLoc',locId=e['cupboard'],x=2775,z=3196,optionIndex=1) for e in lures)
     pickup = single(entries,'heroes-keyring-received')
     assert pickup['itemId'] == 1588 and pickup['before'] == 0 and pickup['after'] == 1
-    assert pickup['source'] == 'drop' and pickup['scanTick'] <= pickup['tick']
-    assert dispatch(entries,'pickupItem',x=defeat['x'],z=defeat['z'],itemId=1588)
-    assert any(e['success'] and (e['x'],e['z']) == (defeat['x'],defeat['z'])
-               for e in named(entries,'heroes-keyring-pickup'))
-    return dict(account=peer.account, stage=5, next=ready['next'], tick=ready['tick'], defeat=defeat,
+    assert pickup['source'] == ('retry' if retry else 'drop') and pickup['scanTick'] <= pickup['tick']
+    spans = [entries[:entries.index(pickup)]]
+    extra = {}
+    if retry:
+        first, second = defeats
+        assert first['defeat'] < second['hitTick']
+        assert any(e['stage'] == 5 and first['defeat'] <= e['tick'] < second['hitTick'] for e in reads)
+        expiry = single(entries,'heroes-keyring-expiry')
+        failed, = [e for e in named(entries,'heroes-keyring-pickup') if not e['success']]
+        assert expiry['dispatched'] is False and failed['source'] == 'drop'
+        for e in (expiry,failed):
+            assert (e['x'],e['z'],e['itemId']) == (first['x'],first['z'],1588)
+        for e in (failed,expiry['before'],expiry):
+            assert e['lifeId'] == initial['player']['lifeId'] and e['tick'] == e['state']['tick']
+            assert items(e['state']['inventory']) == items(initial['inventory'])
+        assert expiry['respawn'] == dict(id=792,index=second['index'])
+        assert failed['tick'] <= expiry['before']['tick'] <= expiry['lastSeen'] < expiry['absent'] < expiry['tick']
+        assert expiry['tick'] < pickup['scanTick'] and entries.index(expiry) < entries.index(failed) < entries.index(pickup)
+        spans = [entries[:entries.index(expiry)],entries[entries.index(failed)+1:entries.index(pickup)]]
+        assert not dispatch(spans[0],'pickupItem',itemId=1588)
+        extra['retry'] = dict(defeat=first,expiry=expiry,missed=failed)
+    for span, result in zip(spans,defeats,strict=True):
+        assert any(e['index'] == result['index'] and e['npcId'] == 792 and
+                   dispatch(span,'interactLoc',locId=e['cupboard'],x=2775,z=3196,optionIndex=1)
+                   for e in named(span,'heroes-grip-lured'))
+    final = defeats[-1]
+    assert dispatch(spans[-1],'pickupItem',x=final['x'],z=final['z'],itemId=1588)
+    assert any(e['success'] and e['source'] == pickup['source'] and (e['x'],e['z']) == (final['x'],final['z'])
+               for e in named(spans[-1],'heroes-keyring-pickup'))
+    return dict(account=peer.account, stage=5, next=ready['next'], tick=ready['tick'], defeat=final, **extra,
                 casts=len(spells), pickup=pickup, sdkCalls=game.peer_calls, exit=game.peer_exit,
                 initialSaveSha256=local_game.digest(peer.directory / 'initial.sav'))
 

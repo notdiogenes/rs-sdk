@@ -90,12 +90,25 @@ export async function eelRecipe(ctx: QuestContext, current: Read, source: string
 export function eelShop(ctx: QuestContext, current: Read, shop: ShopSupply): ItemSupplySource {
     return { id: shop.id, recover: error => error instanceof ShopSupplyError, async acquire() {
         const held = () => countItems(ctx.sdk.getInventory(), shop.itemId);
-        await buyShopSupply(ctx, shop, () => Number(!held()), { fund: async target => {
+        const purchase = () => buyShopSupply(ctx, shop, () => Number(!held()), { fund: async target => {
             const s = await current();
             const keep = new RegExp(s.inventory.map(i => itemNamed(i.name).source).join('|'), 'i');
             await ensureCoins(ctx, target, { slots: 1 + Number(!eelCount(s, 995)), keep });
             await current();
         } });
+        const before = await current();
+        try {
+            await purchase();
+        } catch (error) {
+            if (!(error instanceof ShopSupplyError) || error.reason !== 'no-effect') throw error;
+            // Reopen once for a fresh quote. Never repeat a debited order or
+            // a delayed receipt that arrived while closing the first shop.
+            await eelTick(ctx, (await current()).tick);
+            const now = await current();
+            if (eelCount(now, shop.itemId)) return;
+            if (eelCount(now, 995) !== eelCount(before, 995)) throw error;
+            await purchase();
+        }
         await current();
     } };
 }
@@ -103,11 +116,20 @@ export function eelShop(ctx: QuestContext, current: Read, shop: ShopSupply): Ite
 export function eelSpawn(ctx: QuestContext, current: Read, id: string, item: number, x: number, z: number): ItemSupplySource {
     return { id, async acquire() {
         await travel(ctx, x, z, 2);
-        const pile = (await ctx.sdk.scanGroundItems(8)).find(g => g.id === item && g.x === x && g.z === z &&
-            g.count > 0 && g.reachable === true);
-        const s = await current();
-        if (pile && s.player.level === 0 && !eelCount(s, item) && s.inventory.length < 28)
-            await ctx.bot.pickupItem(pile);
+        for (let attempt = 1; attempt <= 2; attempt++) {
+            const pile = (await ctx.sdk.scanGroundItems(8)).find(g => g.id === item && g.x === x && g.z === z &&
+                g.count > 0 && g.reachable === true);
+            const s = await current();
+            if (!pile || s.player.level !== 0 || eelCount(s, item) || s.inventory.length >= 28) return;
+            const sent = await ctx.bot.pickupItem(pile);
+            const now = await current();
+            const acquired = eelCount(now, item);
+            auditEvent(acquired ? 'check' : 'setback', 'heroes-eel-pile', { source: id, itemId: item, x, z,
+                count: pile.count, reachable: pile.reachable, attempt, previous: s.tick, tick: now.tick,
+                lifeId: now.player.lifeId, success: sent.success, acquired, state: auditState(now) });
+            if (acquired || sent.success || attempt === 2) return;
+            await eelTick(ctx, now.tick);
+        }
     } };
 }
 

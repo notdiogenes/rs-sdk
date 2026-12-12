@@ -29,23 +29,30 @@ async function bankRunes(ctx: QuestContext, current: Read) {
         await makeQuestBankSpace(ctx, needed, undefined, i => keep.includes(i.id) || !!mealCount([i]));
         for (const id of [556, 558]) {
             const stock = () => sdk.getBankItems().find(i => i.id === id);
-            const row = stock();
-            const before = await current();
-            const held = phoenixCount(before, id);
-            if (!row || !row.count || held >= casts) continue;
-            const bankBefore = row.count;
-            const amount = Math.min(casts - held, bankBefore);
-            const sent = await bot.withdrawItem(row, amount, { asNote: false });
-            let after = await current();
-            if (phoenixCount(after, id) === held) {
-                await phoenixTick(ctx, after.tick);
-                after = await current();
+            // A short withdrawal can leave usable stock in the bank. Only
+            // retry a smaller deficit after both sides of the transfer agree.
+            for (;;) {
+                const before = await current();
+                const row = stock();
+                const held = phoenixCount(before, id);
+                if (!row || !row.count || held >= casts) break;
+                const bankBefore = row.count;
+                const amount = Math.min(casts - held, bankBefore);
+                const sent = await bot.withdrawItem(row, amount, { asNote: false });
+                let after = await current();
+                if (phoenixCount(after, id) === held || stock()?.count === bankBefore) {
+                    await phoenixTick(ctx, after.tick);
+                    after = await current();
+                }
+                const acquired = phoenixCount(after, id) - held;
+                const bankAfter = stock()?.count ?? 0;
+                if (!sdk.isBankOpen() || acquired <= 0 || acquired > amount || acquired !== bankBefore - bankAfter)
+                    throw new Error('Unconfirmed Phoenix rune withdrawal.');
+                auditEvent('check', 'heroes-phoenix-runes', { itemId: id, source: 'bank', requested: amount,
+                    before: held, acquired, remaining: casts - held - acquired, bankBefore, bankAfter,
+                    lifeId: after.player.lifeId, slot: row.slot, tick: after.tick, success: sent.success,
+                    partial: sent.partial, state: auditState(after) });
             }
-            const acquired = phoenixCount(after, id) - held;
-            if (!sdk.isBankOpen() || acquired < 0 || acquired > amount || acquired !== bankBefore - (stock()?.count ?? 0))
-                throw new Error('Unconfirmed Phoenix rune withdrawal.');
-            auditEvent('check', 'heroes-phoenix-runes', { itemId: id, source: 'bank', requested: amount,
-                before: held, acquired, remaining: casts - held - acquired, tick: after.tick, success: sent.success });
         }
     } finally {
         if (sdk.isBankOpen() && sdk.getState()?.player?.lifeId === (await current()).player.lifeId) await bot.closeBank();

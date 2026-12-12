@@ -13,7 +13,7 @@ const { SERVER, GATEWAY_URL, BOT_USERNAME, RS_HEROES_STOP, HEROES_EEL_STOP: stop
 if (!/^127\.0\.0\.1:\d+$/.test(SERVER ?? '') || !/^ws:\/\/127\.0\.0\.1:\d+$/.test(GATEWAY_URL ?? '') ||
     !actor || !/^sp[0-9a-f]{9}$/.test(actor) || actor !== BOT_USERNAME || !dir ||
     !/^eel-(kit|oil|rod)$/.test(stop ?? '') || stop !== RS_HEROES_STOP ||
-    !/^((oil|rod)-(target|zero|rejected|bank|stale|restart|death)|kit-death|rod-recoat)$/.test(fault ?? '') ||
+    !/^((oil|rod)-(target|zero|rejected|bank|stale|restart|death|pile)|kit-death|rod-recoat|oil-pile-second|oil-jatix|rod-harry)$/.test(fault ?? '') ||
     (fault?.endsWith('-death') && (!/^[12]$/.test(deaths ?? '') || !/^[01]$/.test(skull ?? ''))))
     throw new Error('Expected an isolated Heroes’ eel preparation fixture.');
 
@@ -40,7 +40,81 @@ function interrupt(s: BotWorldState, detail: object) {
     return executionWait<never>(() => () => {});
 }
 
-if (fault === 'kit-death') {
+if (fault === 'oil-pile' || fault === 'oil-pile-second' || fault === 'oil-jatix' ||
+    fault === 'rod-pile' || fault === 'rod-harry') {
+    const id = Number(item);
+    if (stop !== (oil ? 'eel-oil' : 'eel-rod') || !(oil ? id === 229 : id === 307 || (fault === 'rod-harry' && id === 313)))
+        throw new Error('Wrong eel supply probe.');
+    const first = { source: 'spawn-m43-52-0-56-15', x: 2808, z: 3343 };
+    const second = { source: 'spawn-m43-52-0-57-14', x: 2809, z: 3342 };
+    const rod = { source: 'spawn-m44-52-0-44-7', x: 2860, z: 3335 };
+    // Adjacent vial tiles can be visible in the same scan. Only mark a
+    // source unavailable when its own resolver reaches the real pile.
+    const blocked = fault === 'oil-pile-second' ? [first] : fault === 'oil-jatix' ? [first, second] :
+        fault === 'rod-harry' && id === 307 ? [rod] : [];
+    if (blocked.length) {
+        const scan = BotSDK.prototype.scanGroundItems;
+        BotSDK.prototype.scanGroundItems = async function (radius) {
+            const rows = await scan.call(this, radius);
+            const site = blocked[0];
+            if (radius !== 8 || !site) return rows;
+            const target = rows.find(i => i.id === id && i.x === site.x && i.z === site.z && i.reachable && i.count === 1);
+            if (!target) return rows;
+            const s = this.getState();
+            if (s?.player?.level !== 0 || Math.max(Math.abs(s.player.worldX - site.x), Math.abs(s.player.worldZ - site.z)) > 2)
+                throw new Error('Did not reach the unavailable pile.');
+            auditEvent('setback', 'heroes-eel-unavailable', { ...frame(s), ...site, itemId: id,
+                radius, count: target.count, reachable: target.reachable, dispatched: false });
+            blocked.shift();
+            if (!blocked.length) BotSDK.prototype.scanGroundItems = scan;
+            return rows.filter(i => i !== target);
+        };
+    }
+    if (fault === 'rod-harry') {
+        const open = BotActions.prototype.openShop;
+        BotActions.prototype.openShop = async function (target) {
+            if (typeof target !== 'object' || !('id' in target) || target.id !== 558) return open.call(this, target);
+            BotActions.prototype.openShop = open;
+            auditEvent('setback', 'heroes-eel-unavailable', { ...frame(this['sdk'].getState()), itemId: id,
+                source: 'shop-fishingshop', npcId: target.id, index: target.index,
+                x: target.tileX ?? target.x, z: target.tileZ ?? target.z, dispatched: false });
+            return { success: false, message: 'Gerrant unavailable.' };
+        };
+    }
+    if (fault === 'oil-jatix' || fault === 'rod-harry') {
+        const buy = BotActions.prototype.buyFromShop;
+        BotActions.prototype.buyFromShop = async function (target, count) {
+            if (typeof target !== 'object' || !('id' in target) || target.id !== id)
+                return buy.call(this, target, count);
+            BotActions.prototype.buyFromShop = buy;
+            const s = this['sdk'].getState();
+            if (blocked.length || !s?.shop.isOpen || count !== 1 || held(s, id) || target.count < 1 || target.buyPrice <= 0)
+                throw new Error('Missing the live fallback offer.');
+            record(s, { itemId: id, slot: target.slot, stock: target.count, price: target.buyPrice, count, success: false });
+            return { success: false, message: 'Suppressed initial eel supply purchase.' };
+        };
+        const send = BotSDK.prototype.sendShopBuy;
+        BotSDK.prototype.sendShopBuy = async function (slot, amount) {
+            const s = this.getState();
+            const row = s?.shop.shopItems.find(i => i.slot === slot);
+            if (!s?.shop.isOpen || !row || row.id !== id || amount !== 1 || held(s, id))
+                throw new Error('Unexpected fallback purchase.');
+            auditEvent('check', 'heroes-eel-shop-order', { ...frame(s), itemId: row.id, slot, amount,
+                stock: row.count, price: row.buyPrice });
+            return send.call(this, slot, amount);
+        };
+    } else {
+        const site = oil ? (fault === 'oil-pile' ? first : second) : rod;
+        const pickup = BotSDK.prototype.sendPickup;
+        BotSDK.prototype.sendPickup = async function (x, z, itemId) {
+            if (x !== site.x || z !== site.z || itemId !== id) return pickup.call(this, x, z, itemId);
+            BotSDK.prototype.sendPickup = pickup;
+            if (blocked.length) throw new Error('Skipped an earlier pile.');
+            record(this.getState(), { ...site, itemId, count: 1, success: false });
+            return { success: false, message: 'Suppressed initial eel supply pickup.' };
+        };
+    }
+} else if (fault === 'kit-death') {
     const send = BotSDK.prototype.sendTalkToNpc;
     BotSDK.prototype.sendTalkToNpc = async function (index) {
         const s = this.getState();

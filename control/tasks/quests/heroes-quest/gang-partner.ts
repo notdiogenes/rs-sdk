@@ -112,7 +112,7 @@ export async function continueHeroesPartner(ctx: QuestContext, step: Rendezvous)
         state => {
             validate(state);
             if (amount(state, id) !== mine) throw new Error('Heroes’ Quest stock changed while meeting the partner.');
-        });
+        }, true, otherSide => mine === after && (id === 1586 ? otherSide.key : otherSide.candles) === trades[peer].after);
         const theirs = id === 1586 ? p.key : p.candles;
         if (mine === after && theirs === trades[peer].after) {
             // A verified post-trade pair can resume after either process

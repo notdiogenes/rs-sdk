@@ -18,7 +18,15 @@ pack = phoenix.pack
 
 def create_game(case, *args):
     seed(case)  # Reject pending scenarios before launching the observer.
-    game = eel.EelGame(*args)
+    class BettyGame(eel.EelGame):
+        def _spawn(self, command, cwd, env, log):
+            if log == 'engine.log':
+                command = [command[0], '--preload', eel.HERE/'phoenix-rune-stock.ts', *command[1:]]
+                env = dict(env, HEROES_RUNE_ACTOR=self.account, HEROES_RUNE_ITEM=str(case['fixture']['purchase']))
+            return super()._spawn(command, cwd, env, log)
+
+    game_type = BettyGame if case['fixture'].get('source') == 'betty' else eel.EelGame
+    game = game_type(*args)
     game.case = case
     return game
 
@@ -70,22 +78,56 @@ def stock(case, initial, live, trace):
     assert initial['player']['name'] == live['player']['name']
     assert initial['player']['lifeId'] == live['player']['lifeId']
     after = phoenix.inspect(live, stage)
+    f = case['fixture']
+    rows = iter(trace)
+    def observed(expected, journal=1, banked=()):
+        row = next(rows)
+        assert row['stage'] == journal and pack(row) == expected
+        assert eel.items(row['bank']) == eel.items(banked)
+
     expected = pack(initial)
+    observed(expected, banked=cfg['bank'])
+    if f.get('source') == 'bank' and f['itemId'] == 2149:
+        assert not expected[2149] and eel.items(cfg['bank']) == {2149:1}
+        expected[2149] = 1
+        observed(expected)
     if first == COOK:
+        if f.get('source') == 'recook':
+            assert expected[2148] == 2 and not expected[2149]
+            expected[2148], expected[2149] = 1, 1
+            observed(expected)
+            del expected[2149]
+            observed(expected)
         assert expected[2148] == 1 and not expected[2149]
         del expected[2148]
         expected[2149] = 1
+        observed(expected, banked=cfg['bank'])
+    if f.get('firstWithdrawal'):
+        item = f['itemId']
+        assert gang == 'phoenix' and not expected[item] and cfg['bank'] == [dict(id=item, count=55)]
+        expected[item] = f['firstWithdrawal']
+        observed(expected, banked=[dict(id=item, count=55-expected[item])])
+        expected[item] = 55
+        observed(expected)
+    if 'purchase' in f:
+        # A single sale may consist of several shop packets. Every native
+        # change must add the missing rune and spend only carried coins.
+        item = f['purchase']
+        assert gang == 'phoenix' and expected[995] == 1000 and not expected[item]
+        while expected[item] < 55:
+            row = next(rows)
+            bag = pack(row)
+            assert row['stage'] == 1 and not row['bank']
+            assert expected[item] < bag[item] <= 55 and 0 < bag[995] < expected[995]
+            expected[item], expected[995] = bag[item], bag[995]
+            assert bag == expected
+    observed(expected, stage)
+    assert next(rows, None) is None
     assert expected == pack(live) and not live['equipment']
-    # The local observer emits one row on stock or varp changes. No
-    # purchases, banking, death, or additional quest changes on this path.
-    stages = [1, 1, stage] if first == COOK else [1, stage]
-    assert [r['stage'] for r in trace] == stages
-    assert pack(trace[0]) == pack(initial)
-    assert all(pack(r) == expected for r in trace[1:])
     assert all(a['tick'] < b['tick'] for a, b in zip(trace, trace[1:]))
     for r in trace:
         assert r['event'] == 'stock' and r['life'] == 1 and r['hp'] > 0 and r['qp'] == 55
-        assert not r['bank'] and not r['equipment'] and r['level'] == 0
+        assert not r['equipment'] and r['level'] == 0
     return after
 
 
@@ -105,14 +147,22 @@ def objective(first, gang, events, trace, life):
     entering = single(events, 'heroes-eel-kit')
     assert entering['lifeId'] == kit['lifeId'] == life
     segment = events[events.index(entering):events.index(kit)+1]
-    proof = eel.handoff(KIT, kit, segment, None, [])
-    assert proof['source'] == 'held' and proof['count'] == 1
+    withdrawals = eel.withdrawals(segment, trace)
+    proof = eel.handoff(KIT, kit, segment, None, withdrawals)
+    banked_eel = eel.items(trace[0]['bank'])[2149]
+    assert proof['source'] == ('bank' if banked_eel else 'held')
+    assert proof['count'] == pack(kit['state'])[proof['itemId']] >= 1
     assert proof['itemId'] == (2148 if first == COOK else 2149)
-    assert pack(entering['state']) == pack(kit['state']) == pack(trace[0])
+    assert pack(entering['state']) == pack(trace[0])
+    if banked_eel:
+        assert withdrawals == [proof['effect']] and proof['effect']['engine'] == trace[1]['tick']
+        assert pack(kit['state']) == pack(trace[1])
+    else:
+        assert not withdrawals and pack(kit['state']) == pack(trace[0])
     page_read(segment, kit['objectives'], kit['tick'])
     receipts = finish.exchanges(events, trace)
     if first == COOK:
-        assert proof['next'] == COOK and len(receipts) == 1
+        assert proof['next'] == COOK and len(receipts) == proof['count']
         phase = single(events, 'heroes-eel-cook')
         end = single(events, 'heroes-eel-cook-ready')
         assert events.index(kit) < events.index(phase) < events.index(end)
@@ -120,12 +170,13 @@ def objective(first, gang, events, trace, life):
         assert pack(phase['state']) == pack(kit['state']) and tile(phase['state']) == tile(kit['state'])
         segment = events[events.index(phase):events.index(end)+1]
         proof = finish.finish(COOK, segment, end, receipts, gang)
-        assert proof['source'] == 'range' and proof['effect']['native'] == trace[1]['tick']
+        assert proof['source'] in ('range','fire','recook')
+        assert proof['effect']['native'] == trace[3 if proof['source']=='recook' else 1]['tick']
         page_read(segment, end['page'], end['tick'])
     else:
         assert not receipts and not named(events, 'heroes-eel-cook')
         end = kit
-    assert proof['next'] == gang and pack(proof['observed']) == pack(trace[-1])
+    assert proof['next'] == gang and pack(proof['observed'])[2149] == 1
     return end, proof
 
 
@@ -150,7 +201,7 @@ def assignment(gang, span, prior, live, partner):
     end = eel.ferry.frame(ready, life)
     assert not end['equipment'] and not end['dialog'] and end['modal'] == -1
     assert tile(end) == black.tile(live) == [ready['position'][k] for k in ('x', 'z', 'level')]
-    assert pack(prior['observed']) == pack(end) == pack(live)
+    assert pack(end) == pack(live)
     body = span[span.index(begin):span.index(ready)]
     reads = named(body, 'heroes-gang-journal')
     assert reads[0]['stage'] == 1 and reads[-1]['stage'] == stage
@@ -161,7 +212,8 @@ def assignment(gang, span, prior, live, partner):
         if e['name'] != 'heroes-gang-journal':
             continue
         s = eel.ferry.frame(e, life)
-        assert not s['dialog'] and s['modal'] == -1 and pack(s) == pack(end)
+        expected = prior['observed'] if e is reads[0] else end
+        assert not s['dialog'] and s['modal'] == -1 and pack(s) == pack(expected)
         assert e['stage'] in (1, stage) and e['stage'] >= seen and tick <= e['tick'] <= ready['tick']
         assert hint[e['stage']].lower() in e['page'].lower()
         page_read(body[previous:n], e['page'], e['tick'])
@@ -191,6 +243,10 @@ def assignment(gang, span, prior, live, partner):
 
 def verify(case, initial, live, events, trace, code, partner):
     assert code == 0 and not any(named(events, k) for k in ('heroes-exit', 'heroes-death', 'heroes-respawn'))
+    f = case['fixture']
+    sales = [row for row in trace if 'aubury' in row]
+    assert bool(sales) == (f.get('source') == 'betty')
+    trace = [row for row in trace if 'aubury' not in row]
     after = stock(case, initial, live, trace)
     first, gang = case['steps']
     accepted, = verify_journal(events, 1, initial)
@@ -199,27 +255,62 @@ def verify(case, initial, live, events, trace, code, partner):
     assert events.index(accepted) < events.index(single(events, 'heroes-eel-kit'))
     end, one = objective(first, gang, events, trace, life)
     assert accepted['tick'] <= one['tick']
-    two = assignment(gang, events[events.index(end)+1:], one, live, partner)
+    span = events[events.index(end)+1:]
+    two = assignment(gang, span, one, live, partner)
+    if 'purchase' in f:
+        shop = 'betty' if f['source'] == 'betty' else 'aubury'
+        sale = phoenix.rune_purchase(f['purchase'], one['observed'], live, span, shop, sales)
+        crossing = two['crossings'][0]['packet']
+        assert span.index(sale['purchase']) < span.index(crossing) < span.index(two['talk'])
+        assert sale['purchase']['state']['tick'] <= crossing['before']['tick']
+        assert pack(single(span, 'heroes-phoenix-crossed')['state']) == pack(live)
+        two.update(sale=sale)
+    elif f.get('firstWithdrawal'):
+        expected = pack(one['observed'])
+        assert not expected[f['itemId']]
+        expected[f['itemId']] = 55
+        assert expected == pack(live)
+    else:
+        assert pack(one['observed']) == pack(live)
     two['engine'] = trace
     checks = {'handoff-1': one, 'handoff-2': two}
     faults = {}
+    mode = f.get('fault')
+    if mode in ('kit-bank','kit-walk'):
+        probes = eel.eel_probes.verify(case,initial,live,events,trace,[],[],two['tick'])
+        faults.update({k:v for k,v in probes.items() if k in case['scenarios']})
+    elif mode in ('kit-stale','cook-loss'):
+        receipts = finish.exchanges(events, trace)
+        faults = finish.probes.verify(case,initial,live,events,trace,[],[],one['tick'],receipts)
     if 'supplyTarget' in case:
         target = case['supplyTarget']
         item, source = target['id'], target['source']
-        count = pack(live)[item]
-        assert count == target['count'] == pack(one['observed'])[item] == pack(two['observed'])[item]
-        if source == 'held':
+        if 'purchase' in f or f.get('firstWithdrawal'):
+            evidence = phoenix.source_receipt(case, one['observed'], live, span, two)
+            assert evidence['count'] >= target['count']
+        elif source == 'held':
+            count = pack(live)[item]
+            assert count == target['count'] == pack(one['observed'])[item] == pack(two['observed'])[item]
             assert pack(initial)[item] == count and all(pack(row)[item] == count for row in trace)
             evidence = dict(id=item, source=source, count=count, tick=initial['tick'])
         else:
-            assert item == 2149 and source == 'range' and not pack(initial)[item] and pack(initial)[2148] == 1
+            assert item == 2149 and not pack(initial)[item]
+            assert pack(live)[item] == target['count'] == pack(one['observed'])[item] == 1
             assert one['source'] == source and not pack(live)[2148]
-            evidence = dict(one['effect'], id=item, count=count)
+            evidence = dict(one['effect'], id=item, count=1)
+            if source == 'bank':
+                assert faults['I02']['gained'] == evidence['tick'] and evidence['before'] == 1 and not evidence['after']
+            elif source == 'recook':
+                assert faults['I02']['restored'] == one['effect'] and pack(initial)[2148] == 2
+            else:
+                assert source in ('range','fire') and pack(initial)[2148] == 1
         checks['source-' + source] = evidence
-        checks['required-items'] = dict(id=item, count=count, tick=two['tick'])
-        faults['I02'] = dict(opening=pack(initial)[item], bank=0, source=source, tick=evidence['tick'])
+        checks['required-items'] = dict(id=item, count=evidence['count'], tick=evidence['tick'])
+        faults.setdefault('I02', {}).update(opening=pack(initial)[item], bank=eel.items(trace[0]['bank'])[item],
+                                            source=source, tick=evidence['tick'])
     if case['fixture']['alternate']:
         faults['Q01'] = dict(start=case['fixture']['start'], end=after['tile'], next=two['next'], stage=two['stage'])
+    assert set(faults) == set(case['scenarios'])
     return dict(outcome='pass', checks=checks, faults=faults,
                 handoffs=[dict(step=k, tick=p['tick'], evidence=p) for k, p in ((first, one), (gang, two))])
 
@@ -230,12 +321,18 @@ def exercise(game, case, initial):
     partner = ('ba' if case['steps'][-1] == 'phoenix' else 'ph') + game.account[2:]
     env = dict(eel.environment(game), RS_ACTIVITY_HEROES_PARTNER=partner, RS_ACTIVITY_HEROES_RUN=secrets.token_hex(16))
     lite = game.lite
-    code = game.start_script(ice.SCRIPT, env=env).wait()
+    preload = {'kit-bank':'eel-kit-faults.ts', 'kit-walk':'eel-kit-faults.ts',
+               'kit-stale':'stale.ts', 'cook-loss':'eel-finish-faults.ts'}
+    mode = case['fixture'].get('fault')
+    files = [eel.HERE/preload[mode]] if mode else []
+    if case['fixture'].get('firstWithdrawal'):
+        env.update(HEROES_RUNE_ACTOR=game.account, HEROES_RUNE_ITEM=str(case['fixture']['itemId']))
+        files.append(eel.HERE/'phoenix-rune-bank.ts')
+    code = game.start_script(ice.SCRIPT, env=env, preload=files).wait()
     assert game.lite is lite and lite.poll() is None and len(game.scripts) == 1
     events = ice.records(game.directory / 'task.log')
-    prefix = '[heroes-eel] '
-    trace = [json.loads(line[len(prefix):]) for line in (game.directory / 'engine.log').read_text().splitlines()
-             if line.startswith(prefix)]
+    trace = [json.loads(line.split(' ', 1)[1]) for line in (game.directory / 'engine.log').read_text().splitlines()
+             if line.startswith(('[heroes-eel] ', '[heroes-runes] '))]
     return verify(case, initial, game.state(), events, trace, code, partner)
 
 

@@ -47,6 +47,14 @@ JOURNAL = {
 def seed(case):
     if case['steps'] not in STEPS or case['fixture'].get('group') != 'phoenix':
         raise ValueError('Pending Phoenix probe: ' + case['id'])
+    if case['steps'] == ['phoenix'] and (case['fixture'].get('firstWithdrawal') or
+            case['fixture'].get('source') == 'bank' or case.get('supplyTarget', {}).get('source') == 'bank'):
+        from gang_cases import supply
+        item = case['fixture']['itemId']
+        assert item in (556,558) and case['values']['gang'] == 'phoenix'
+        assert case['id'] == f'{item}-bank' and case['fixture'] == supply('phoenix',item,'bank')
+        assert case['outcome'] == 'pass' and case['scenarios'] == ['I02']
+        assert case['supplyTarget'] == dict(id=item, count=55, source='bank')
     if case['fixture'].get('source') == 'betty' or case.get('supplyTarget', {}).get('source') == 'betty':
         from gang_cases import supply
         item = case['fixture'].get('purchase')
@@ -359,9 +367,33 @@ def source_receipt(case, initial, live, events, proof):
             assert check['bankBefore'] == count and check['bankAfter'] == 0
             assert check['lifeId'] == proof['lifeId'] and pack(check['state'])[item] == 1
         else:
-            check = single(events,'heroes-phoenix-runes')
-            assert check['source'] == source and check['itemId'] == item
-            assert check['before'] == check['remaining'] == 0 and check['acquired'] == check['requested'] == count
+            assert item in (556,558) and count == 55 and f['firstWithdrawal'] == 10
+            assert not any(dispatched(events,label) for label in ('shopBuy','pickupItem','bankDeposit'))
+            assert not any(a.get('option','').lower() == 'trade' for a in dispatched(events,'interactNpc'))
+            fault = single(events,'heroes-phoenix-short-withdrawal')
+            first, last = actions
+            short, check = named(events,'heroes-phoenix-runes')
+            assert fault['requested'] == fault['bankBefore'] == 55 and fault['amount'] == 10
+            assert fault['itemId'] == item and fault['lifeId'] == proof['lifeId']
+            assert pack(fault['state']) == pack(initial) and fault['tick'] == fault['state']['tick']
+            door = proof['crossings'][0]['packet']
+            ordered = (fault,first,short,last,check,door,proof['talk'])
+            assert all(events.index(a) < events.index(b) for a,b in zip(ordered,ordered[1:]))
+            assert fault['tick'] <= first['before']['tick'] < short['tick'] <= last['before']['tick']
+            assert last['before']['tick'] < check['tick'] <= door['before']['tick'] <= proof['tick']
+            for event, packet, held, got in ((short,first,0,10),(check,last,10,45)):
+                assert event['source'] == source and event['itemId'] == item and event['lifeId'] == proof['lifeId']
+                assert event['slot'] == packet['parameters']['slot'] == fault['slot']
+                assert event['before'] == held and event['acquired'] == packet['parameters']['amount'] == got
+                assert event['requested'] == event['bankBefore'] == 55-held
+                assert event['remaining'] == event['bankAfter'] == 55-held-got
+                assert event['success'] == (held > 0) and event['partial'] == (held == 0)
+                state = event['state']
+                assert state['tick'] == event['tick'] and state['questPoints'] == 55 and state['player']['hp'] > 0
+                assert dict(state['journal'])['7363'] == 'in-progress'
+                assert pack(state) == pack(initial) + Counter({item:held+got})
+            assert pack(single(events,'heroes-phoenix-crossed')['state']) == pack(live)
+            row.update(fault=fault, partial=short)
         assert events.index(actions[-1]) < events.index(check) and actions[-1]['before']['tick'] < check['tick']
         return dict(row, tick=check['tick'], dispatch=actions, gain=check)
     assert item == 1579 and source in ('spare','exchange') and proof['exchange']['source'] == source
@@ -444,8 +476,13 @@ def exercise(game, case, initial):
     peer = 'ba' + game.account[2:]
     env = dict(RS_HEROES_STOP=case['steps'][-1], RS_ACTIVITY_HEROES_PARTNER=peer,
                RS_ACTIVITY_HEROES_RUN=secrets.token_hex(16))
+    preload = []
+    if case['fixture'].get('firstWithdrawal'):
+        from pathlib import Path
+        env.update(HEROES_RUNE_ACTOR=game.account, HEROES_RUNE_ITEM=str(case['fixture']['itemId']))
+        preload.append(Path(__file__).with_name('phoenix-rune-bank.ts'))
     lite = game.lite
-    code = game.start_script(ice.SCRIPT, env=env).wait()
+    code = game.start_script(ice.SCRIPT, env=env, preload=preload).wait()
     events = ice.records(game.directory/'task.log')
     assert game.lite is lite and lite.poll() is None and len(game.scripts) == 1
     trace = []

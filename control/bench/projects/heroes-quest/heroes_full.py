@@ -122,7 +122,8 @@ def audit(path):
             if not line.startswith(prefix):
                 continue
             e = json.loads(line[len(prefix):])
-            if e['name'].startswith('heroes-') or e.get('kind') == 'action' and e.get('outcome') == 'dispatched':
+            if (e['name'].startswith('heroes-') or e['name'] == 'quest-journal-read' or
+                    e.get('kind') == 'action' and e.get('outcome') == 'dispatched'):
                 yield e
 
 
@@ -138,7 +139,13 @@ def trade(events, step, partner, life):
     require(reward.tile(ready['state']) == position, 'Wrong trade handoff')
     # The full verifier binds account identity to the two live profiles. Reuse
     # the standalone packet, journal and partner checks within this step.
-    start = dict(lifeId=life, tick=pages[0]['tick'], position=reward.tile(pages[0]['state']))
+    begin = events[0]
+    require(begin['name'] == 'heroes-gang-route' and begin.get('step') == step and begin.get('lifeId') == life,
+            'Missing trade entry on the current life')
+    require(reward.bag(begin['state']) == reward.bag(pages[0]['state']) and
+            reward.bag(balance['state']) == reward.bag(pages[-1]['state']) == reward.bag(ready['state']),
+            'Trade inventory changed across the journal check')
+    start = dict(lifeId=life, tick=begin['state']['tick'], position=reward.tile(begin['state']))
     end = dict(lifeId=life, tick=ready['tick'], fare=reward.bag(ready['state'])[995])
     proof = pair.verify_trade_events(None, partner, step, start, end, events)
     result = dict(itemId=item, partnerRole=OTHER[role], before=before, after=after, stage=stage,

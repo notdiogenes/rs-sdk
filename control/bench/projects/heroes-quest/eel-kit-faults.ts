@@ -6,9 +6,11 @@ import type { BotWorldState } from '../../../../sdk/types';
 
 const { SERVER, GATEWAY_URL, BOT_USERNAME, RS_HEROES_STOP, HEROES_EEL_STOP: stop,
     HEROES_EEL_ACTOR: actor, HEROES_EEL_FAULT: fault, HEROES_EEL_ITEM: item } = process.env;
+const gang = /^(phoenix|black-arm)$/.test(stop ?? '') &&
+    (fault === 'kit-walk' || (fault === 'kit-bank' && item === '2149'));
 if (!/^127\.0\.0\.1:\d+$/.test(SERVER ?? '') || !/^ws:\/\/127\.0\.0\.1:\d+$/.test(GATEWAY_URL ?? '') ||
     !actor || !/^sp[0-9a-f]{9}$/.test(actor) || actor !== BOT_USERNAME || stop !== RS_HEROES_STOP ||
-    !/^eel-(kit|oil|rod)$/.test(stop ?? '') ||
+    (!gang && !/^eel-(kit|oil|rod)$/.test(stop ?? '')) ||
     !/^(gerrant-reissue|kit-(bank|restart|dialog|zero|rejected|target|walk|stale)|oil-walk|rod-walk)$/.test(fault ?? '') ||
     (fault === 'kit-bank' && !/^(1581|1582|1585|2148|2149)$/.test(item ?? '')))
     throw new Error('Expected an isolated Heroes’ eel kit fixture.');

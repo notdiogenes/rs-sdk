@@ -353,6 +353,7 @@
         "ice_bench.py",
         "ice_death.py",
         "ice_dialog.py",
+        "phoenix-rune-bank.ts",
         "phoenix-rune-stock.ts",
         "rockslide.py"
       ],
@@ -521,7 +522,8 @@
         "ice_bench.py",
         "ice_death.py",
         "ice_dialog.py",
-        "ice_lair.py"
+        "ice_lair.py",
+        "keyring-expiry.ts"
       ],
       "treasure": [
         "black_arm_cases.py",
@@ -785,11 +787,16 @@
         "black_arm_cases.py",
         "black_arm_solo.py",
         "bridge_cases.py",
+        "eel-finish-faults.ts",
+        "eel-kit-faults.ts",
         "eel_finish_cases.py",
+        "eel_finish_probes.py",
+        "eel_probes.py",
         "gang_cases.py",
         "gang_solo.py",
         "heroes_bridges.py",
-        "heroes_eel_finish.py"
+        "heroes_eel_finish.py",
+        "stale.ts"
       ],
       "eel-coating": [
         "bridge_cases.py",
@@ -1061,7 +1068,9 @@
     "transfer_cases.py",
     "heroes_reward_pairs.py",
     "reward_pairs.py",
-    "misc-key-loss.ts"
+    "misc-key-loss.ts",
+    "keyring-expiry.ts",
+    "phoenix-rune-bank.ts"
   ],
   "sources": [
     "[Entry, rewards](https://github.com/notdiogenes/rs-sdk/blob/3e71c9c502148211f63162df9d198a967b346b02/server/content/scripts/quests/quest_hero/scripts/quest_hero.rs2)",
@@ -6175,18 +6184,6 @@
           "case": "eel-229-bank"
         },
         {
-          "id": "spawn-m40-48-2-27-18",
-          "requires": "Reachable 2587,3090 p2, observed ground stock",
-          "fault": "No earlier source available. Force one miss, then release.",
-          "case": "eel-229-spawn-m40-48-2-27-18"
-        },
-        {
-          "id": "spawn-m40-48-2-28-18",
-          "requires": "Reachable 2588,3090 p2, observed ground stock",
-          "fault": "No earlier source available. Force one miss, then release.",
-          "case": "eel-229-spawn-m40-48-2-28-18"
-        },
-        {
           "id": "spawn-m43-52-0-56-15",
           "requires": "Reachable 2808,3343 p0, observed ground stock",
           "fault": "No earlier source available. Force one miss, then release.",
@@ -6197,6 +6194,24 @@
           "requires": "Reachable 2809,3342 p0, observed ground stock",
           "fault": "No earlier source available. Force one miss, then release.",
           "case": "eel-229-spawn-m43-52-0-57-14"
+        },
+        {
+          "id": "shop-herbloreshop",
+          "requires": "herbloreshop access, 995 for quoted price and a stocked row",
+          "fault": "No earlier source available. Force one miss, then release.",
+          "case": "eel-229-shop-herbloreshop"
+        },
+        {
+          "id": "spawn-m40-48-2-27-18",
+          "requires": "Reachable 2587,3090 p2, observed ground stock",
+          "fault": "No earlier source available. Force one miss, then release.",
+          "case": "eel-229-spawn-m40-48-2-27-18"
+        },
+        {
+          "id": "spawn-m40-48-2-28-18",
+          "requires": "Reachable 2588,3090 p2, observed ground stock",
+          "fault": "No earlier source available. Force one miss, then release.",
+          "case": "eel-229-spawn-m40-48-2-28-18"
         },
         {
           "id": "spawn-m49-59-0-52-63",
@@ -6221,12 +6236,6 @@
           "requires": "Reachable 3481,3279 p0, observed ground stock",
           "fault": "No earlier source available. Force one miss, then release.",
           "case": "eel-229-spawn-m54-51-0-25-15"
-        },
-        {
-          "id": "shop-herbloreshop",
-          "requires": "herbloreshop access, 995 for quoted price and a stocked row",
-          "fault": "No earlier source available. Force one miss, then release.",
-          "case": "eel-229-shop-herbloreshop"
         },
         {
           "id": "shop-herbloreshop2",
@@ -100506,6 +100515,112 @@
           ]
         },
         {
+          "id": "eel-229-spawn-m43-52-0-56-15",
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "eel",
+            "start": [
+              3048,
+              3234,
+              0
+            ],
+            "itemId": 229,
+            "source": "spawn-m43-52-0-56-15",
+            "pack": [
+              1581,
+              255
+            ],
+            "fault": "oil-pile"
+          },
+          "checks": [
+            "handoff-1",
+            "source-spawn-m43-52-0-56-15",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "eel-229-spawn-m43-52-0-57-14",
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "eel",
+            "start": [
+              3048,
+              3234,
+              0
+            ],
+            "itemId": 229,
+            "source": "spawn-m43-52-0-57-14",
+            "pack": [
+              1581,
+              255
+            ],
+            "fault": "oil-pile-second"
+          },
+          "checks": [
+            "handoff-1",
+            "source-spawn-m43-52-0-57-14",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "eel-229-shop-herbloreshop",
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "eel",
+            "start": [
+              3048,
+              3234,
+              0
+            ],
+            "itemId": 229,
+            "source": "shop-herbloreshop",
+            "pack": [
+              1581,
+              255
+            ],
+            "fault": "oil-jatix",
+            "coins": 100
+          },
+          "checks": [
+            "handoff-1",
+            "source-shop-herbloreshop",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
           "id": "eel-229-spawn-m40-48-2-27-18",
           "outcome": "pass",
           "fixture": {
@@ -100537,59 +100652,6 @@
           ],
           "checks": [
             "source-spawn-m40-48-2-28-18",
-            "required-items"
-          ],
-          "reloadChecks": [
-            "saved-checkpoint"
-          ]
-        },
-        {
-          "id": "eel-229-spawn-m43-52-0-56-15",
-          "outcome": "pass",
-          "scenarios": [
-            "I02"
-          ],
-          "dimensions": {
-            "gang": [
-              "phoenix"
-            ]
-          },
-          "fixture": {
-            "group": "eel",
-            "start": [
-              3048,
-              3234,
-              0
-            ],
-            "itemId": 229,
-            "source": "spawn-m43-52-0-56-15",
-            "pack": [
-              1581,
-              255
-            ]
-          },
-          "checks": [
-            "handoff-1",
-            "source-spawn-m43-52-0-56-15",
-            "required-items"
-          ],
-          "reloadChecks": [
-            "saved-checkpoint"
-          ]
-        },
-        {
-          "id": "eel-229-spawn-m43-52-0-57-14",
-          "outcome": "pass",
-          "fixture": {
-            "item": 229,
-            "force": "spawn-m43-52-0-57-14",
-            "disableEarlier": true
-          },
-          "scenarios": [
-            "I02"
-          ],
-          "checks": [
-            "source-spawn-m43-52-0-57-14",
             "required-items"
           ],
           "reloadChecks": [
@@ -100666,25 +100728,6 @@
           ],
           "checks": [
             "source-spawn-m54-51-0-25-15",
-            "required-items"
-          ],
-          "reloadChecks": [
-            "saved-checkpoint"
-          ]
-        },
-        {
-          "id": "eel-229-shop-herbloreshop",
-          "outcome": "pass",
-          "fixture": {
-            "item": 229,
-            "force": "shop-herbloreshop",
-            "disableEarlier": true
-          },
-          "scenarios": [
-            "I02"
-          ],
-          "checks": [
-            "source-shop-herbloreshop",
             "required-items"
           ],
           "reloadChecks": [
@@ -105780,7 +105823,8 @@
             "pack": [
               1582,
               313
-            ]
+            ],
+            "fault": "rod-pile"
           },
           "checks": [
             "handoff-1",
@@ -105831,15 +105875,32 @@
         {
           "id": "eel-307-shop-fishingshop2",
           "outcome": "pass",
-          "fixture": {
-            "item": 307,
-            "force": "shop-fishingshop2",
-            "disableEarlier": true
-          },
           "scenarios": [
             "I02"
           ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "eel",
+            "start": [
+              3048,
+              3234,
+              0
+            ],
+            "itemId": 307,
+            "source": "shop-fishingshop2",
+            "fault": "rod-harry",
+            "coins": 100,
+            "pack": [
+              1582,
+              313
+            ]
+          },
           "checks": [
+            "handoff-1",
             "source-shop-fishingshop2",
             "required-items"
           ],
@@ -106031,15 +106092,31 @@
         {
           "id": "eel-313-shop-fishingshop2",
           "outcome": "pass",
-          "fixture": {
-            "item": 313,
-            "force": "shop-fishingshop2",
-            "disableEarlier": true
-          },
           "scenarios": [
             "I02"
           ],
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "eel",
+            "start": [
+              3048,
+              3234,
+              0
+            ],
+            "itemId": 313,
+            "source": "shop-fishingshop2",
+            "fault": "rod-harry",
+            "coins": 100,
+            "pack": [
+              1585
+            ]
+          },
           "checks": [
+            "handoff-1",
             "source-shop-fishingshop2",
             "required-items"
           ],
@@ -111436,6 +111513,7 @@
               3420,
               0
             ],
+            "firstWithdrawal": 10,
             "source": "bank",
             "itemId": 556
           },
@@ -111944,6 +112022,7 @@
               3420,
               0
             ],
+            "firstWithdrawal": 10,
             "source": "bank",
             "itemId": 558
           },
@@ -121174,19 +121253,34 @@
         },
         {
           "id": "keyring-1588-retry",
-          "outcome": "pass",
           "fixture": {
-            "item": 1588,
-            "force": "retry",
-            "disableEarlier": true
+            "group": "grip-pair",
+            "stage": 11,
+            "start": [
+              2775,
+              3197,
+              0
+            ],
+            "peerStep": "grip",
+            "paired": true,
+            "runes": 110,
+            "itemId": 1588,
+            "source": "retry"
           },
-          "scenarios": [
-            "I02"
-          ],
           "checks": [
+            "handoff-1",
             "source-retry",
             "required-items"
           ],
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
           "reloadChecks": [
             "saved-checkpoint"
           ]
@@ -132495,7 +132589,7 @@
             "I02"
           ],
           "fixture": {
-            "group": "bridge-pending",
+            "group": "eel-gang",
             "stage": 1,
             "start": [
               3048,
@@ -132505,7 +132599,7 @@
             "alternate": false,
             "itemId": 2149,
             "source": "bank",
-            "disableEarlier": true
+            "fault": "kit-bank"
           },
           "dimensions": {
             "gang": [
@@ -132562,7 +132656,7 @@
             "I02"
           ],
           "fixture": {
-            "group": "bridge-pending",
+            "group": "eel-gang",
             "stage": 1,
             "start": [
               3048,
@@ -132572,7 +132666,7 @@
             "alternate": false,
             "itemId": 556,
             "source": "bank",
-            "disableEarlier": true
+            "firstWithdrawal": 10
           },
           "dimensions": {
             "gang": [
@@ -132596,7 +132690,7 @@
             "I02"
           ],
           "fixture": {
-            "group": "bridge-pending",
+            "group": "eel-gang",
             "stage": 1,
             "start": [
               3048,
@@ -132606,7 +132700,8 @@
             "alternate": false,
             "itemId": 556,
             "source": "aubury",
-            "disableEarlier": true
+            "coins": 1000,
+            "purchase": 556
           },
           "dimensions": {
             "gang": [
@@ -132630,7 +132725,7 @@
             "I02"
           ],
           "fixture": {
-            "group": "bridge-pending",
+            "group": "eel-gang",
             "stage": 1,
             "start": [
               3048,
@@ -132640,7 +132735,8 @@
             "alternate": false,
             "itemId": 556,
             "source": "betty",
-            "disableEarlier": true
+            "coins": 1000,
+            "purchase": 556
           },
           "dimensions": {
             "gang": [
@@ -133377,7 +133473,7 @@
             "I02"
           ],
           "fixture": {
-            "group": "bridge-pending",
+            "group": "eel-gang",
             "stage": 1,
             "start": [
               3048,
@@ -133387,7 +133483,7 @@
             "alternate": false,
             "itemId": 558,
             "source": "bank",
-            "disableEarlier": true
+            "firstWithdrawal": 10
           },
           "dimensions": {
             "gang": [
@@ -133411,7 +133507,7 @@
             "I02"
           ],
           "fixture": {
-            "group": "bridge-pending",
+            "group": "eel-gang",
             "stage": 1,
             "start": [
               3048,
@@ -133421,7 +133517,8 @@
             "alternate": false,
             "itemId": 558,
             "source": "aubury",
-            "disableEarlier": true
+            "coins": 1000,
+            "purchase": 558
           },
           "dimensions": {
             "gang": [
@@ -133445,7 +133542,7 @@
             "I02"
           ],
           "fixture": {
-            "group": "bridge-pending",
+            "group": "eel-gang",
             "stage": 1,
             "start": [
               3048,
@@ -133455,7 +133552,8 @@
             "alternate": false,
             "itemId": 558,
             "source": "betty",
-            "disableEarlier": true
+            "coins": 1000,
+            "purchase": 558
           },
           "dimensions": {
             "gang": [
@@ -134703,7 +134801,7 @@
             "I02"
           ],
           "fixture": {
-            "group": "bridge-pending",
+            "group": "eel-gang",
             "stage": 1,
             "start": [
               3048,
@@ -134713,7 +134811,8 @@
             "alternate": false,
             "itemId": 995,
             "source": "inventory",
-            "disableEarlier": true
+            "coins": 1000,
+            "purchase": 556
           },
           "dimensions": {
             "gang": [
@@ -135264,14 +135363,21 @@
           ]
         },
         {
-          "id": "pending-n02",
+          "id": "movement",
           "outcome": "pass",
           "scenarios": [
             "N02"
           ],
           "fixture": {
-            "group": "bridge-pending",
-            "probe": "N02"
+            "group": "eel-gang",
+            "stage": 1,
+            "start": [
+              3048,
+              3234,
+              0
+            ],
+            "alternate": false,
+            "fault": "kit-walk"
           },
           "dimensions": {
             "gang": [
@@ -135402,14 +135508,21 @@
           ]
         },
         {
-          "id": "pending-r02",
+          "id": "stale",
           "outcome": "pass",
           "scenarios": [
             "R02"
           ],
           "fixture": {
-            "group": "bridge-pending",
-            "probe": "R02"
+            "group": "eel-gang",
+            "stage": 1,
+            "start": [
+              3048,
+              3234,
+              0
+            ],
+            "alternate": false,
+            "fault": "kit-stale"
           },
           "dimensions": {
             "gang": [
@@ -135576,7 +135689,7 @@
             "I02"
           ],
           "fixture": {
-            "group": "bridge-pending",
+            "group": "eel-gang",
             "stage": 1,
             "start": [
               3048,
@@ -135586,7 +135699,7 @@
             "alternate": false,
             "itemId": 2149,
             "source": "bank",
-            "disableEarlier": true
+            "fault": "kit-bank"
           },
           "dimensions": {
             "gang": [
@@ -135627,14 +135740,21 @@
           ]
         },
         {
-          "id": "pending-n02",
+          "id": "movement",
           "outcome": "pass",
           "scenarios": [
             "N02"
           ],
           "fixture": {
-            "group": "bridge-pending",
-            "probe": "N02"
+            "group": "eel-gang",
+            "stage": 1,
+            "start": [
+              3048,
+              3234,
+              0
+            ],
+            "alternate": false,
+            "fault": "kit-walk"
           },
           "dimensions": {
             "gang": [
@@ -135765,14 +135885,21 @@
           ]
         },
         {
-          "id": "pending-r02",
+          "id": "stale",
           "outcome": "pass",
           "scenarios": [
             "R02"
           ],
           "fixture": {
-            "group": "bridge-pending",
-            "probe": "R02"
+            "group": "eel-gang",
+            "stage": 1,
+            "start": [
+              3048,
+              3234,
+              0
+            ],
+            "alternate": false,
+            "fault": "kit-stale"
           },
           "dimensions": {
             "gang": [
@@ -139579,17 +139706,16 @@
             "I02"
           ],
           "fixture": {
-            "group": "bridge-pending",
+            "group": "eel-gang",
             "stage": 1,
             "start": [
-              3048,
-              3234,
+              3244,
+              3246,
               0
             ],
             "alternate": false,
             "itemId": 2149,
-            "source": "fire",
-            "disableEarlier": true
+            "source": "fire"
           },
           "dimensions": {
             "gang": [
@@ -139613,17 +139739,17 @@
             "I02"
           ],
           "fixture": {
-            "group": "bridge-pending",
+            "group": "eel-gang",
             "stage": 1,
             "start": [
-              3048,
-              3234,
+              2818,
+              3444,
               0
             ],
             "alternate": false,
             "itemId": 2149,
             "source": "recook",
-            "disableEarlier": true
+            "fault": "cook-loss"
           },
           "dimensions": {
             "gang": [
@@ -139680,7 +139806,7 @@
             "I02"
           ],
           "fixture": {
-            "group": "bridge-pending",
+            "group": "eel-gang",
             "stage": 1,
             "start": [
               3048,
@@ -139690,7 +139816,7 @@
             "alternate": false,
             "itemId": 556,
             "source": "bank",
-            "disableEarlier": true
+            "firstWithdrawal": 10
           },
           "dimensions": {
             "gang": [
@@ -139714,7 +139840,7 @@
             "I02"
           ],
           "fixture": {
-            "group": "bridge-pending",
+            "group": "eel-gang",
             "stage": 1,
             "start": [
               3048,
@@ -139724,7 +139850,8 @@
             "alternate": false,
             "itemId": 556,
             "source": "aubury",
-            "disableEarlier": true
+            "coins": 1000,
+            "purchase": 556
           },
           "dimensions": {
             "gang": [
@@ -139748,7 +139875,7 @@
             "I02"
           ],
           "fixture": {
-            "group": "bridge-pending",
+            "group": "eel-gang",
             "stage": 1,
             "start": [
               3048,
@@ -139758,7 +139885,8 @@
             "alternate": false,
             "itemId": 556,
             "source": "betty",
-            "disableEarlier": true
+            "coins": 1000,
+            "purchase": 556
           },
           "dimensions": {
             "gang": [
@@ -140495,7 +140623,7 @@
             "I02"
           ],
           "fixture": {
-            "group": "bridge-pending",
+            "group": "eel-gang",
             "stage": 1,
             "start": [
               3048,
@@ -140505,7 +140633,7 @@
             "alternate": false,
             "itemId": 558,
             "source": "bank",
-            "disableEarlier": true
+            "firstWithdrawal": 10
           },
           "dimensions": {
             "gang": [
@@ -140529,7 +140657,7 @@
             "I02"
           ],
           "fixture": {
-            "group": "bridge-pending",
+            "group": "eel-gang",
             "stage": 1,
             "start": [
               3048,
@@ -140539,7 +140667,8 @@
             "alternate": false,
             "itemId": 558,
             "source": "aubury",
-            "disableEarlier": true
+            "coins": 1000,
+            "purchase": 558
           },
           "dimensions": {
             "gang": [
@@ -140563,7 +140692,7 @@
             "I02"
           ],
           "fixture": {
-            "group": "bridge-pending",
+            "group": "eel-gang",
             "stage": 1,
             "start": [
               3048,
@@ -140573,7 +140702,8 @@
             "alternate": false,
             "itemId": 558,
             "source": "betty",
-            "disableEarlier": true
+            "coins": 1000,
+            "purchase": 558
           },
           "dimensions": {
             "gang": [
@@ -141821,7 +141951,7 @@
             "I02"
           ],
           "fixture": {
-            "group": "bridge-pending",
+            "group": "eel-gang",
             "stage": 1,
             "start": [
               3048,
@@ -141831,7 +141961,8 @@
             "alternate": false,
             "itemId": 995,
             "source": "inventory",
-            "disableEarlier": true
+            "coins": 1000,
+            "purchase": 556
           },
           "dimensions": {
             "gang": [
@@ -142382,14 +142513,21 @@
           ]
         },
         {
-          "id": "pending-n02",
+          "id": "movement",
           "outcome": "pass",
           "scenarios": [
             "N02"
           ],
           "fixture": {
-            "group": "bridge-pending",
-            "probe": "N02"
+            "group": "eel-gang",
+            "stage": 1,
+            "start": [
+              3048,
+              3234,
+              0
+            ],
+            "alternate": false,
+            "fault": "kit-walk"
           },
           "dimensions": {
             "gang": [
@@ -142520,14 +142658,21 @@
           ]
         },
         {
-          "id": "pending-r02",
+          "id": "stale",
           "outcome": "pass",
           "scenarios": [
             "R02"
           ],
           "fixture": {
-            "group": "bridge-pending",
-            "probe": "R02"
+            "group": "eel-gang",
+            "stage": 1,
+            "start": [
+              3048,
+              3234,
+              0
+            ],
+            "alternate": false,
+            "fault": "kit-stale"
           },
           "dimensions": {
             "gang": [
@@ -142694,17 +142839,16 @@
             "I02"
           ],
           "fixture": {
-            "group": "bridge-pending",
+            "group": "eel-gang",
             "stage": 1,
             "start": [
-              3048,
-              3234,
+              3244,
+              3246,
               0
             ],
             "alternate": false,
             "itemId": 2149,
-            "source": "fire",
-            "disableEarlier": true
+            "source": "fire"
           },
           "dimensions": {
             "gang": [
@@ -142728,17 +142872,17 @@
             "I02"
           ],
           "fixture": {
-            "group": "bridge-pending",
+            "group": "eel-gang",
             "stage": 1,
             "start": [
-              3048,
-              3234,
+              2818,
+              3444,
               0
             ],
             "alternate": false,
             "itemId": 2149,
             "source": "recook",
-            "disableEarlier": true
+            "fault": "cook-loss"
           },
           "dimensions": {
             "gang": [
@@ -142779,14 +142923,21 @@
           ]
         },
         {
-          "id": "pending-n02",
+          "id": "movement",
           "outcome": "pass",
           "scenarios": [
             "N02"
           ],
           "fixture": {
-            "group": "bridge-pending",
-            "probe": "N02"
+            "group": "eel-gang",
+            "stage": 1,
+            "start": [
+              3048,
+              3234,
+              0
+            ],
+            "alternate": false,
+            "fault": "kit-walk"
           },
           "dimensions": {
             "gang": [
@@ -142917,14 +143068,21 @@
           ]
         },
         {
-          "id": "pending-r02",
+          "id": "stale",
           "outcome": "pass",
           "scenarios": [
             "R02"
           ],
           "fixture": {
-            "group": "bridge-pending",
-            "probe": "R02"
+            "group": "eel-gang",
+            "stage": 1,
+            "start": [
+              3048,
+              3234,
+              0
+            ],
+            "alternate": false,
+            "fault": "kit-stale"
           },
           "dimensions": {
             "gang": [

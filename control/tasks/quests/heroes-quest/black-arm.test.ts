@@ -534,6 +534,33 @@ test('A missed Grip window across the journal read reuses the authenticated cupb
     expect(calls).not.toContain('retry-lure');
 });
 
+test('An expired public keyring needs a second lure and defeat before the pickup acknowledgement', async () => {
+    const { ctx, data, calls, pack } = fixture(11, ...cupboardStand);
+    data.lures = 1;
+    await continueHeroesBlackArm(ctx, 'cupboard');
+    data.grip = 0;
+    data.signal = 'grip-defeated';
+    const pickup = ctx.sdk.sendPickup;
+    ctx.sdk.sendPickup = async (x, z, id) => {
+        expect([x, z, id]).toEqual([2777, 3198, 1588]);
+        ctx.sdk.sendPickup = pickup;
+        data.grip = 3192;
+        calls.push('expired');
+        return { success: false, message: 'Expired before pickup' };
+    };
+    let ticks = 0;
+    data.advance = () => {
+        if (data.lures > 2 && ++ticks >= 5) data.grip = 0;
+    };
+    expect(await continueHeroesBlackArm(ctx, 'keyring')).toMatchObject({
+        ring: 1, source: 'retry', next: 'treasure', stage: 11,
+    });
+    expect(calls.filter(v => !v.startsWith('He won'))).toEqual([
+        'cupboard-ready', 'loc-2636', 'expired', 'retry-lure', 'cupboard-ready', 'loc-2636', 'pickup', 'keyring-ready',
+    ]);
+    expect(pack).toEqual([1583, 2149, 995, 1588]);
+});
+
 test('The cupboard is approached from an accessible tile on the usable face of its rotated footprint', () => {
     const [x, z] = cupboardStand;
     expect(isTileWalkable(0, 2776, 3196)).toBe(false);

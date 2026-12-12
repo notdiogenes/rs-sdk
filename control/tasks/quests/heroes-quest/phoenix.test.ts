@@ -313,6 +313,47 @@ test('one missing rune stack withdraws only its deficit before returning to Stra
     expect(f.bank).toEqual([556]);
 });
 
+test('a partial bank delivery uses the verified remainder before going to a shop', async () => {
+    for (const id of [556, 558]) {
+        const f = fixture(1, 3253, 3420);
+        f.pack.splice(f.pack.indexOf(id), 1);
+        const read = f.ctx.sdk.getState.bind(f.ctx.sdk);
+        let held = 0, banked = 55;
+        const row = (slot: number, count: number) => ({ id, slot, count, name: 'Rune', optionsWithIndex: [] });
+        f.ctx.sdk.getState = () => {
+            const state = read()!;
+            return { ...state, inventory: held ? [...state.inventory, row(20, held)] : state.inventory };
+        };
+        f.ctx.sdk.getBankItems = () => banked ? [row(1, banked)] : [];
+        f.ctx.bot.withdrawItem = async (_item, requested) => {
+            const amount = held ? 45 : 10;
+            expect(requested).toBe(55-held);
+            f.data.withdrawals.push([id, requested!]);
+            held += amount;
+            banked -= amount;
+            f.data.tick++;
+            return { ...ok, success: banked === 0, partial: banked > 0, amountWithdrawn: amount };
+        };
+        expect(await continueHeroesPhoenix(f.ctx, 'phoenix')).toMatchObject({ stage: 2, air: 55, mind: 55 });
+        expect(f.data.withdrawals).toEqual([[id,55],[id,45]]);
+        expect([held, banked]).toEqual([55,0]);
+        expect(f.moves).toEqual([1754]);
+        expect(f.talks).toEqual([644]);
+    }
+});
+
+test('a changed bank balance without the corresponding stack cannot authorize another withdrawal', async () => {
+    const f = fixture(1, 3253, 3420);
+    f.pack.splice(f.pack.indexOf(558), 1);
+    let attempts = 0;
+    f.ctx.sdk.getBankItems = () => [{ id: 558, slot: 1, count: attempts ? 45 : 55, name: 'Mind rune' }];
+    f.ctx.bot.withdrawItem = async () => { attempts++; return ok; };
+    await expect(continueHeroesPhoenix(f.ctx, 'phoenix')).rejects.toThrow(/Unconfirmed Phoenix rune withdrawal/);
+    expect(attempts).toBe(1);
+    expect(f.talks).toEqual([]);
+    expect(f.data.open).toBe(false);
+});
+
 test('an empty Aubury row sends Phoenix to Betty before entering the hideout', async () => {
     for (const itemId of [556, 558]) {
         const f = fixture(1, 3253, 3420);

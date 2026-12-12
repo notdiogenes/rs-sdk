@@ -7,7 +7,7 @@ import { onEntrana } from '../../food-ingredients';
 import { ensureUsablePickaxe, type PickaxeOptions } from '../../mining-pickaxes';
 import { ensureQuestMeals, type QuestMealOptions } from '../../quest-meals';
 import { eligibleMiningPickaxes, miningPickaxes } from '../../supply-requirements';
-import { itemNamed, journalText, prepareQuestStep, questPhase, travel, type QuestContext } from '../shared';
+import { itemNamed, prepareQuestStep, questPhase, travel, type QuestContext } from '../shared';
 
 const feather = 1583, gloves = 1580, meals = 8;
 const meleePrayer = PRAYER_LEVELS[PRAYER_INDICES.protect_from_melee]!;
@@ -121,7 +121,13 @@ export async function prepareHeroesIceKit(ctx: QuestContext, page?: string, opti
     // hero_journal.rs2 uses obj_gettotal (inventory + worn + bank). Its explicit
     // absence lines avoid a bank detour on a stocked start. Verify positive
     // claims with the real item before skipping any part of the route.
-    page ??= await journalText(ctx, 7363, /^Heroes' Quest$/i);
+    if (page === undefined) {
+        // The final hit can interrupt this page after returning west. Keep
+        // the retry inside the read, before any supply or bank action.
+        const { readResumedHeroesJournal } = await import('../heroes-quest');
+        verify();
+        page = await readResumedHeroesJournal(ctx);
+    }
     const held = gloveSource(verify());
     const missingFeather = /Entranan firebird feather\./i.test(page) && !/Entranan firebird feather - I now have one!/i.test(page);
     if (!missingFeather || (!held && !/where I can find an Entrana firebird/i.test(page))) {

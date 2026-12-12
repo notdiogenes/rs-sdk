@@ -170,6 +170,17 @@ def verify_trade_events(account, partner, step, start, end, events):
     for observation, i in ((verified[0], 3), (verified[-1], 4)):
         require(observation['local'][field] == STEPS[step][i] and
                 observation['remote'][field] == STEPS[PEER[step]][i], 'Partner counts disagree')
+        here, there = observation['local'], observation['remote']
+        require(here.get('lifeId') == start['lifeId'] and there.get('lifeId') == verified[0]['remote'].get('lifeId')
+                and type(there.get('lifeId')) is int and here.get('level') == there.get('level') == 0
+                and here.get('z') == there.get('z') == 3185
+                and (here.get('x'), there.get('x')) == ((2784, 2785) if give else (2785, 2784)),
+                'Wrong meeting position or changed partner life')
+    require(events.index(verified[0]) < events.index(requests[0]) < events.index(balance) < events.index(verified[-1])
+            and start['tick'] <= verified[0]['local']['tick'] <= requests[0]['tick']
+            and balance['tick'] <= verified[-1]['local']['tick'] <= end['tick']
+            and verified[0]['remote']['tick'] < verified[-1]['remote']['tick'],
+            'Partner reconciliation must bracket the transfer')
     ready, = named('heroes-' + step + '-ready')
     require(ready['next'] == destination and ready['source'] == 'partner' and ready['itemId'] == item and
             ready['count'] == after and ready['partner'] == partner and ready['lifeId'] == end['lifeId'] and
@@ -177,10 +188,40 @@ def verify_trade_events(account, partner, step, start, end, events):
             [ready['position'][key] for key in ('x','z','level')] == position, 'Invalid partner handoff')
     require(start['tick'] <= requests[0]['tick'] <= accept[0]['tick'] <= accept[-1]['tick'] <=
             balance['tick'] <= ready['tick'] <= end['tick'], 'Trade observations out of order')
-    pages = named('heroes-gang-journal')
-    require(len(pages) >= 2 and all(e['stage'] == stage for e in pages) and
-            pages[0]['tick'] <= requests[0]['tick'] and pages[-1]['tick'] >= balance['tick'],
+    # The journal appends earlier entries. Check the latest assignment in
+    # each actual page, including when two reads have identical text.
+    markers = ((13, "I gave Scarface Pete's candlestick to Katrine"),
+               (12, 'With the help of a Phoenix Gang member who killed Grip'),
+               (11, 'I presented myself to Grip'),
+               (6, "I gave Straven Scarface Pete's candlestick"),
+               (5, 'killed Grip and got the Treasure Room key for them'),
+               (4, "Charlie told me about a secret door into Scarface Pete's"))
+    pages = [(i, e) for i,e in enumerate(events) if e['name'] == 'heroes-gang-journal']
+    first, last, done = events.index(verified[0]), events.index(verified[-1]), events.index(ready)
+    require(len(pages) >= 2 and pages[0][0] < first < last < pages[-1][0] < done,
             'Missing gang journal before and after transfer')
+    previous = -1
+    for index, page in pages:
+        post = index > last
+        require(index < first or post and index < done, 'Unexpected mid-trade journal')
+        start_at = max(previous, last if post else -1)
+        segment = events[start_at + 1:index]
+        clicks = [k for k,e in enumerate(segment) if e['name'] == 'clickComponent' and
+                  e.get('kind') == 'action' and e['outcome'] == 'dispatched' and
+                  e['parameters'].get('componentId') == 7363]
+        reads = [k for k,e in enumerate(segment) if e['name'] == 'quest-journal-read']
+        require(clicks and reads and clicks[-1] < reads[-1], 'Missing fresh journal click and read')
+        click, read = segment[clicks[-1]], segment[reads[-1]]
+        text = page.get('page', '')
+        clean = ' '.join(re.sub(r'@[a-z0-9]{3}@', '', text.lower()).replace('|',' ').split())
+        observed = next((j for j, phrase in markers if phrase.lower() in clean), None)
+        low, high = ((verified[-1]['local']['tick'], ready['tick']) if post else
+                     (start['tick'], verified[0]['local']['tick']))
+        require(read.get('component') == 7363 and read.get('status') == 'in-progress' and
+                read.get('outcome') == 'complete' and read.get('tail') == text[-400:] and
+                page.get('lifeId') == start['lifeId'] and page.get('stage') == observed == stage and
+                low <= click['before']['tick'] <= page['tick'] <= high, 'Invalid gang journal evidence')
+        previous = index
 
     def candle_exit():
         """Require only the doors still ahead of Black Arm at the start of the trade."""
@@ -193,7 +234,7 @@ def verify_trade_events(account, partner, step, start, end, events):
             doors.append((2627, (2774,3187), (2774,3188), (2774,3187)))
         crossings = [e for e in events if e['name'] == 'heroes-black-arm-crossed']
         require([e['id'] for e in crossings] == [door[0] for door in doors], 'Wrong Black Arm exit sequence')
-        previous = pages[0]
+        previous = pages[0][1]
         request = requests[0]
         proof = []
         for (door, loc, origin, destination), crossing in zip(doors, crossings):
@@ -272,8 +313,12 @@ def run_pair(game, step, other, delay=False):
             'Incorrect paired controller boundaries')
     run = secrets.token_hex(16)
     def launch(client, partner, stop):
-        return client.start_script(SCRIPT, env=dict(RS_HEROES_STOP=stop,
-            RS_ACTIVITY_HEROES_PARTNER=partner.account, RS_ACTIVITY_HEROES_RUN=run))
+        env = dict(RS_HEROES_STOP=stop, RS_ACTIVITY_HEROES_PARTNER=partner.account, RS_ACTIVITY_HEROES_RUN=run)
+        if stop == 'keyring' and game.case['fixture'].get('source') == 'retry':
+            from ice_bench import HERE
+            env['HEROES_RING_ACTOR'] = client.account
+            return client.start_script(SCRIPT, env=env, preload=[HERE / 'keyring-expiry.ts'])
+        return client.start_script(SCRIPT, env=env)
     first = launch(game, peer, step)
     delayed = delay_partner(game, first, step) if delay else None
     tasks = [first, launch(peer, game, other)]

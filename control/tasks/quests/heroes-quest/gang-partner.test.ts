@@ -228,6 +228,30 @@ test('never send a key request on a candle signal or a wrong meeting tile', asyn
     expect(f.t.completed).toBe(1);
 });
 
+test('neither player leaves before a delayed peer reads the final balance reply', async () => {
+    for (const item of [1586, 1577] as const) for (const side of ['arm', 'phoenix'] as const) {
+        const f = partners(item);
+        const { link } = f[side];
+        const read = link.read;
+        let missed: number | undefined, renewed = false;
+        link.read = ack => {
+            const reply = read(ack);
+            if (ack && reply && f.t.completed) {
+                // Require renewed observations past the first reply's lifetime.
+                missed ??= reply.tick;
+                if (reply.tick < missed + 8) return;
+                renewed = true;
+            }
+            return reply;
+        };
+        const [gave, received] = await f.exchange();
+        expect(renewed).toBe(true);
+        expect([gave.source, received.source]).toEqual(['partner', 'partner']);
+        expect(f.t.completed).toBe(1);
+        expect(f.calls.filter(v => v === 'offer')).toHaveLength(1);
+    }
+});
+
 test('decline wrong partner, added payment, stale or substituted confirmation, then split exactly two candles', async () => {
     for (const fault of ['wrong', 'extra', 'changed', 'oldConfirm'] as const) {
         const f = partners(1577);
@@ -276,6 +300,44 @@ test('reconcile completed balances after restart without another trade', async (
     expect(a).toMatchObject({ count: 1, source: 'held' });
     expect(b).toMatchObject({ count: 1, source: 'held' });
     expect(f.calls).toHaveLength(0);
+});
+
+test('a partner waiting at Grip renews the missed post-key reply before a new lure', async () => {
+    for (const blackArmAhead of [true, false]) {
+        const f = partners();
+        f.arm.pack.splice(f.arm.pack.indexOf(1586), 1);
+        f.phoenix.pack.push(1586);
+        const [ahead, waiting] = blackArmAhead ? [f.arm, f.phoenix] : [f.phoenix, f.arm];
+        const cupboard = { worldX: 2775, worldZ: 3197 }, window = { worldX: 2780, worldZ: 3198 };
+        Object.assign(ahead.p, blackArmAhead ? cupboard : window);
+        ahead.d.visible = waiting.d.visible = false;
+        const arrived = syncHeroesPartner(ahead.ctx, blackArmAhead ? 'cupboard-ready' : 'phoenix-ready');
+        const handoff = await continueHeroesPartner(waiting.ctx, blackArmAhead ? 'side-key' : 'give-key');
+        expect(handoff).toMatchObject({ source: 'held', next: blackArmAhead ? 'side-room' : 'cupboard' });
+        expect(f.calls).toEqual([]);
+        Object.assign(waiting.p, blackArmAhead ? window : cupboard);
+        ahead.d.visible = waiting.d.visible = true;
+        expect(await Promise.all([arrived, syncHeroesPartner(waiting.ctx, blackArmAhead ?
+            'phoenix-ready' : 'cupboard-ready')])).toEqual(['ready', 'ready']);
+    }
+});
+
+test('a mismatched key balance, location or old challenge cannot bypass the meeting', async () => {
+    for (const reason of ['duplicate', 'missing', 'position', 'stale']) {
+        const f = partners();
+        if (reason !== 'duplicate') f.arm.pack.splice(f.arm.pack.indexOf(1586), 1);
+        if (reason !== 'missing') f.phoenix.pack.push(1586);
+        Object.assign(f.phoenix.p, { worldX: reason === 'position' ? 2781 : 2780, worldZ: 3198 });
+        f.arm.d.step = () => {
+            const peer = f.phoenix.link.read();
+            const state = f.phoenix.ctx.sdk.getState()!;
+            if (peer && state.player) f.phoenix.link.publish({ ...state, player: state.player }, 'phoenix-ready',
+                'new', reason === 'stale' ? 'stale' : peer.nonce);
+            if (f.arm.d.tick > 8) f.arm.d.lifeId++;
+        };
+        await expect(continueHeroesPartner(f.arm.ctx, 'give-key')).rejects.toThrow('Life');
+        expect(f.calls).toEqual([]);
+    }
 });
 
 test('a suppressed stale-trade decline on restart is retried before reading the journal', async () => {
