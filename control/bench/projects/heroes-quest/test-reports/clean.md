@@ -7,8 +7,8 @@
 
 | Case | Seed | Seconds | Intent and observed result |
 | --- | --- | --- | --- |
-| clean · black-arm | 257420884114178 | 27.47 | Applied from a fresh journal. Handoff ticks 35. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
-| clean · phoenix | 18603137343337 | 27.18 | Applied from a fresh journal. Handoff ticks 35. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+| clean · black-arm | 257420884114178 | 27.47 | Applied from a fresh journal. Confirmed at tick 35. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+| clean · phoenix | 18603137343337 | 27.18 | Applied from a fresh journal. Confirmed at tick 35. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
 <!-- end accept-a4 -->
 
 <!-- campaign preflight-p8 -->

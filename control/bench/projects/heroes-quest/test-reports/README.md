@@ -3,7 +3,7 @@
 <!-- campaign accept-a4 -->
 ## [Apply to Achietties · a4](../stage-reports/accept.md)
 
-**In progress, zero fresh credit.** 13 passed, 0 expected refusals, 0 failures, 1 outstanding.
+**Fresh gate passed.** 14 passed, 0 expected refusals, 0 failures, 0 outstanding.
 
 [Receipts and checksums](../evidence/accept-a4.json) · candidate `e111c59fd8cadbc1b22fa6af98da70dfe7bb415d` · seed `2407564110997` · Bun 1.3.14 · 400 ms ticks.
 <!-- end accept-a4 -->

@@ -125,3 +125,23 @@ python3 -B -m unittest discover -s control/bench/script-project
 [Preflight](evidence/preflight-p8.json) matched all 50 controller and helper checksums and all 45 suite and runner checksums in [p7](evidence/preflight-p7.json). The [failed startup replay](evidence/preflight-r7.json) reloaded with 54 points and no application. The fresh run then verified all ten positive cases and five separate refusals.
 
 The commands above passed 762 Bun tests in 43 files, 29 project checks, 16 runner checks with two optional skips, and TypeScript. Adding the [two fixture regressions](test_ice_manifest.py) brought the project total to 31 passing checks. The supply and journal checks do not award gameplay credit.
+
+## Reproduce the ice-kit setbacks
+
+[Build the replay list](ice_replays.py) from the [evidence](evidence). The list checks the SHA-256 of each indexed receipt part and verifies the case ID at the original fixture seed before printing it. Repeated failures with identical case and seed values share one row. The interrupted iron return is included separately. The list at e111c59 contains nine distinct failed fixtures from 13 failures, plus the iron case.
+
+Run these commands from the repository root after [local setup](README.md#local-replay). The first command lists the fixture ID, campaign seed, fixture seed and evidence names. The loop runs the selected fixture in a new directory. Change the selection to replay another row. Replays earn zero fresh credit.
+
+```bash
+project=control/bench/projects/heroes-quest
+python3 -B "$project/ice_replays.py"
+selection=i1267-possessed
+out=$(mktemp -d ../heroes-replay-XXXXXXXX)
+python3 -B "$project/ice_replays.py" > "$out/cases"
+while read -r name campaign fixture files; do
+    if [ "$name" = "$selection" ]; then
+        python3 control/bench/script-project/main.py run "$project/suite.json" ice-kit \
+            "$out/$name-$fixture" --engine . --jobs 1 --seed "$campaign" --fixture-seed "$fixture"
+    fi
+done < "$out/cases"
+```
