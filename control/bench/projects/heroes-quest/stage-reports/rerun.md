@@ -1,5 +1,13 @@
 # Completed-account rerun
 
+## Requalified after the cupboard change
+
+**10/10 fresh passes at 400 ms.** All ten [profiles](../evidence/rerun-fresh2.json) reloaded at J15 with 56 points. Zero blocks, failures or incomplete fixtures. The completed controller exited without another reward. Each account had a distinct checkpoint hash.
+
+The [candidate](https://github.com/notdiogenes/rs-sdk/commit/bbd1a30f583ae04018939cfd69eec8ee3d505725) used engine f15d628, Bun 1.3.14 and Python 3.12.16. Campaign seed 203129638944836. The scoped verifier accepted `afc3adb87d707cdc39448179ad869b91d2bd420c5cee4ae62a69da0a472cade8`.
+
+## Earlier campaign on 47828f8
+
 **10/10 fresh passes at 400 ms.** All ten [profiles](../evidence/rerun-fresh1.json) reloaded at J15 with 56 points. Zero blocks, failures or incomplete fixtures. The completed controller exited without another reward. Each account had a distinct checkpoint hash.
 
 The [candidate](https://github.com/notdiogenes/rs-sdk/commit/47828f8f3ad1a3ccc12c1363bd8f389f32add91b) used engine f15d628, Bun 1.3.14 and Python 3.12.16. Campaign seed 246602543490099. The scoped verifier accepted `b63d339513782f540a360602c068398700b0a4e19b5f13a01d0bf9c543d90f9a`.
