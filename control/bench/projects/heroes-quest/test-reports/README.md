@@ -448,3 +448,13 @@ Candidate `31ae200b028e14958d741ea56a79e4c606b6e51c` · campaign seed `180486114
 - [R02 · Stale state](R02.md)
 - [clean · Clean controls](clean.md)
 <!-- end preflight-p6 -->
+
+<!-- campaign accept-a3 -->
+## [Accept the quest · a3](../stage-reports/accept.md)
+
+**Provisional receipts, no fresh credit.** 2 verified, 0 expected blocks, 0 failures, 12 missing receipts. [Evidence](../evidence/accept-a3.json) · [Coverage](../suite.json)
+
+- [A01 · Talk without effect](A01.md)
+- [I01 · Backpack capacity](I01.md)
+- [Q01 · Journal handoff](Q01.md)
+<!-- end accept-a3 -->
