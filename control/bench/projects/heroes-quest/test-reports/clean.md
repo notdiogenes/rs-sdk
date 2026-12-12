@@ -8,6 +8,7 @@
 | Case | Seed | Seconds | Intent and observed result |
 | --- | --- | --- | --- |
 | clean · phoenix | 163177284820691 | 21.34 | Eligible at tick 15. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+| clean · black-arm | 74177953260155 | 23.17 | The checkpoint was byte-identical to the original version 6 seed. Reload showed 55 points, but version 10 was never captured. No credit. |
 <!-- end preflight-p9 -->
 
 <!-- campaign preflight--accept-pa4 -->

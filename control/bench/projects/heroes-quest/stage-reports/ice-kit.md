@@ -1,5 +1,19 @@
 # Ice kit
 
+<!-- campaign ice-kit-bank -->
+## Ice kit · bank
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-bank.json) · candidate `e111c59fd8cadbc1b22fa6af98da70dfe7bb415d` · seed `151090084698025` · Bun 1.3.14 · 400 ms ticks.
+
+### [I02](../test-reports/I02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| i995-bank · fixed setup | 212896606458741 | 232.09 | Confirmed the isolated funding source, one coin at Bob, then ten at the toll. Verified the bronze pickaxe and eight meals at the slide. Saved J1 with 55 points and 1 coin(s). |
+<!-- end ice-kit-bank -->
+
 <!-- campaign ice-kit-purse -->
 ## Ice kit · purse
 

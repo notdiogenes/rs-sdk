@@ -3,7 +3,7 @@
 <!-- campaign preflight-p9 -->
 ## Preflight · p9
 
-**In progress, zero fresh credit.** 2 passed, 2 expected refusals, 0 failures, 11 outstanding.
+**In progress, zero fresh credit.** 7 passed, 3 expected refusals, 1 failure, 4 outstanding.
 
 [Receipts and checksums](../evidence/preflight-p9.json) · candidate `d564a86b0d651857997de030a8254b6f4d62d56a` · seed `260913981217417` · Bun 1.3.14 · 400 ms ticks.
 
@@ -12,6 +12,9 @@
 | Case | Seed | Seconds | Intent and observed result |
 | --- | --- | --- | --- |
 | pack-full · black-arm | 236406214234931 | 18.59 | Eligible at tick 12. No gameplay action. Reload preserved J0, 55 points and 28 occupied slots. |
+| pack-full · phoenix | 41209899039797 | 16.18 | Eligible at tick 8. No gameplay action. Reload preserved J0, 55 points and 28 occupied slots. |
+| stale-full · phoenix | 232421587210623 | 19.04 | Waited for a fresh tick. Eligible at tick 10. No gameplay action. Reload preserved J0, 55 points and 28 occupied slots. |
+| stale-full · black-arm | 269748453482966 | 23.62 | Waited for a fresh tick. Eligible at tick 21. No gameplay action. Reload preserved J0, 55 points and 28 occupied slots. |
 
 ### [Q01](../test-reports/Q01.md)
 
@@ -19,12 +22,23 @@
 | --- | --- | --- | --- |
 | missing-lost-city · black-arm | 82732864773706 | 24.08 | Withhold lost-city. Refused before action. Reload preserved 55 points and J0. |
 | missing-shield · phoenix | 279273050734709 | 18.27 | Withhold shield. Refused before action. Reload preserved 55 points and J0. |
+| missing-merlin · phoenix | 140815575356957 | 25.18 | Withhold merlin. Refused before action. Reload preserved 55 points and J0. |
+| gang-threshold · phoenix | 76484074442835 | 25.82 | Eligible at tick 14. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+
+### [R02](../test-reports/R02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| stale-full · phoenix | 232421587210623 | 19.04 | Waited for a fresh tick. Eligible at tick 10. No gameplay action. Reload preserved J0, 55 points and 28 occupied slots. |
+| stale · black-arm | 67389870089202 | 19.46 | Waited for a fresh tick. Eligible at tick 11. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+| stale-full · black-arm | 269748453482966 | 23.62 | Waited for a fresh tick. Eligible at tick 21. No gameplay action. Reload preserved J0, 55 points and 28 occupied slots. |
 
 ### [clean](../test-reports/clean.md)
 
 | Case | Seed | Seconds | Intent and observed result |
 | --- | --- | --- | --- |
 | clean · phoenix | 163177284820691 | 21.34 | Eligible at tick 15. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+| clean · black-arm | 74177953260155 | 23.17 | The checkpoint was byte-identical to the original version 6 seed. Reload showed 55 points, but version 10 was never captured. No credit. |
 <!-- end preflight-p9 -->
 
 <!-- campaign preflight-r8 -->

@@ -3,10 +3,20 @@
 <!-- campaign preflight-p9 -->
 ## [Preflight · p9](../stage-reports/preflight.md)
 
-**In progress, zero fresh credit.** 2 passed, 2 expected refusals, 0 failures, 11 outstanding.
+**In progress, zero fresh credit.** 7 passed, 3 expected refusals, 1 failure, 4 outstanding.
 
 [Receipts and checksums](../evidence/preflight-p9.json) · candidate `d564a86b0d651857997de030a8254b6f4d62d56a` · seed `260913981217417` · Bun 1.3.14 · 400 ms ticks.
 <!-- end preflight-p9 -->
+
+<!-- campaign ice-kit-bank -->
+## [Ice kit · bank](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-bank.json) · candidate `e111c59fd8cadbc1b22fa6af98da70dfe7bb415d` · seed `151090084698025` · Bun 1.3.14 · 400 ms ticks.
+<!-- end ice-kit-bank -->
+
+
 
 <!-- campaign preflight-r8 -->
 ## [Preflight · r8](../stage-reports/preflight.md)
