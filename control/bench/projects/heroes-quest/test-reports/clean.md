@@ -145,3 +145,17 @@ Candidate `3cfbd5b08a7d09a226a9484dcca328093a66ed66` · [Run evidence and SHA-25
 | clean | 190133514532512 | black-arm | 2904, 3510, 0 | 25.41 | eligible at 9, accepted at 35 | Fresh pass | in-progress (1) / 55 / 0 |
 | clean | 231075961471118 | phoenix | 2904, 3510, 0 | 25.87 | eligible at 9, accepted at 35 | Fresh pass | in-progress (1) / 55 / 0 |
 <!-- end preflight--accept-pa2 -->
+
+<!-- campaign ice-kit-ice-t1 -->
+## [Ice kit · ice-t1](../stage-reports/ice-kit.md)
+
+Check the selected route on an active quest with the planned supplies.
+
+2 reached the Entrana route with ice gloves. 1 reached eel preparation with a fire feather.
+
+Candidate `9e55bba0d884e5bc2473c22cd82ce0c1994f7981` · campaign seed `225445259120671` · [Evidence index and SHA-256 checksums](../evidence/ice-kit-ice-t1.json)
+
+**Diagnostic replay, no fresh credit.** 4 verified, 2 expected blocks, 0 failures, 0 missing receipts.
+
+[Fixtures 1](ice-kit-ice-t1/001.md)
+<!-- end ice-kit-ice-t1 -->
