@@ -1,5 +1,13 @@
 # Heroes’ Quest test results
 
+<!-- campaign ice-kit-castle3 -->
+## [Ice kit · castle3](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-castle3.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `138362884145047` · Bun 1.3.14 · 400 ms ticks.
+<!-- end ice-kit-castle3 -->
+
 <!-- campaign rockslide-slidevisible -->
 ## [Rockslide · slidevisible](../stage-reports/rockslide.md)
 

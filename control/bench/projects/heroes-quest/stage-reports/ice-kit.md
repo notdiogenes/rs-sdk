@@ -1,5 +1,19 @@
 # Ice kit
 
+<!-- campaign ice-kit-castle3 -->
+## Ice kit · castle3
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-castle3.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `138362884145047` · Bun 1.3.14 · 400 ms ticks.
+
+### [I02](../test-reports/I02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| i1265-castle-wars · fixed setup | 156701043948200 | 1186.11 | The two-player match began at engine tick 540. The player held the only bronze pickaxe by 569. At 2540 both players exited with one ticket each. Reached the slide at client tick 2931. Reload confirmed J1, 55 points, eight meals, pickaxe 1265 and ticket 4067. |
+<!-- end ice-kit-castle3 -->
+
 <!-- campaign ice-kit-loss3 -->
 ## Ice kit · loss3
 

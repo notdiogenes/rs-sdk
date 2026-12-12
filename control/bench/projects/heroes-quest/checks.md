@@ -267,3 +267,17 @@ Both original failure seeds passed in local worlds after two bench corrections. 
 - [Hidden rock](evidence/rockslide-slidevisible.json) used campaign 193 and fixture 163746007710984. The [preload](rockslide-faults.ts) filtered every scan at tick 14. It reported actual visibility at 15 before Mine. Landing followed at 23.
 
 Both reloaded at (2840,3516) P0 with J1, 55 points, their retained pickaxe, eight meals and 43 Prayer. Both are diagnostic replays with zero fresh credit. See the [stage report](stage-reports/rockslide.md) for the original failures, the banked pickaxe and zero, one and two free slots.
+
+## All ten ice-kit replays on 99cb0ec
+
+The historical list now has a successful targeted replay and confirmed reload for each of its ten original campaign and fixture seed pairs. All ten match the [99cb0ec](https://github.com/notdiogenes/rs-sdk/commit/99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90) controller and suite. These checks and the three [opening campaigns](#opening-checks-on-99cb0ec) used 52 distinct fixture seeds. All 52 checkpoint hashes, version 10 headers and CRCs matched. Targeted replays give zero fresh credit.
+
+| Source | Evidence |
+| --- | --- |
+| Pickaxe purchase | [Carried coins](evidence/ice-kit-purse3.json), [bank](evidence/ice-kit-bank3.json), [citizens](evidence/ice-kit-citizen3.json), [Rogue](evidence/ice-kit-rogue3.json) |
+| Contested iron | [Replacement 1267 and retained encounter source](evidence/ice-kit-iron4.json) |
+| Baking | [Ground egg](evidence/ice-kit-egg3.json), [Karamja pot](evidence/ice-kit-pot3.json), [held chef’s hat](evidence/ice-kit-guild3.json) |
+| Complete loss | [Empty pack and bank](evidence/ice-kit-loss3.json). Recovered 1265, replaced food after healing and handed off at tick 3477 with eight meals and 288 coins. |
+| Castle Wars | [Two-player draw](evidence/ice-kit-castle3.json). Pickaxe at engine tick 569. One ticket each at 2540. Reload retained 1265 and 4067 at the mountain following handoff at client tick 2931. |
+
+Fresh individual campaigns started separately. The ice kit uses 481 cases on 99cb0ec with seed 281430916079261. The rockslide uses 20 on [541ae11](https://github.com/notdiogenes/rs-sdk/commit/541ae11d389762d11cb4ff9f60a2c080ffb72217) with seed 75911718789007. The two rockslide bench checksums differ. Keep adjacent pairs pending until both individual stages pass on matching inputs.
