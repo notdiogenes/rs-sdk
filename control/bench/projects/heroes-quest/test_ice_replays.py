@@ -1,7 +1,10 @@
 import json
+from pathlib import Path
+import shutil
+from tempfile import TemporaryDirectory
 import unittest
 
-from ice_replays import PROJECT, completed_replay
+from ice_replays import BENCH, PROJECT, ROOT, completed_replay, current_inputs, replays
 
 
 class IceReplayTests(unittest.TestCase):
@@ -31,3 +34,38 @@ class IceReplayTests(unittest.TestCase):
             with self.subTest(field=key):
                 self.index['fixtures'] = [{**row, key: value}]
                 self.assertIsNone(completed_replay(self.index, self.inputs))
+
+    def test_checkout_uses_selected_inputs_and_local_evidence(self):
+        controller, suite = current_inputs()
+        with TemporaryDirectory() as tmp:
+            checkout = Path(tmp)
+            files = [ROOT / name for name in controller]
+            files.extend(BENCH / name.removeprefix('runner/') if name.startswith('runner/') else PROJECT / name
+                         for name in suite)
+            for file in files:
+                target = checkout / file.relative_to(ROOT)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(file, target)
+
+            history = replays()
+            self.assertTrue(history)
+            self.assertEqual(replays(checkout=checkout), history)
+            self.assertEqual(current_inputs(checkout), (controller, suite))
+            self.assertEqual(replays(pending=True, checkout=checkout), replays(pending=True))
+            for file in (ROOT / next(iter(controller)), PROJECT / 'rockslide.py', BENCH / 'suite.py'):
+                with self.subTest(file=file.name):
+                    target = checkout / file.relative_to(ROOT)
+                    target.write_bytes(b'changed input')
+                    self.assertNotEqual(current_inputs(checkout), (controller, suite))
+                    self.assertEqual(replays(pending=True, checkout=checkout), history)
+                    shutil.copyfile(file, target)
+
+    def test_recheck_campaign_seeds_against_the_selected_manifest(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / PROJECT.relative_to(ROOT) / 'suite.json'
+            path.parent.mkdir(parents=True)
+            suite = json.loads((PROJECT / 'suite.json').read_text())
+            suite['cohorts']['ice-kit']['cases'].reverse()
+            path.write_text(json.dumps(suite))
+            with self.assertRaisesRegex(ValueError, 'Fixture changed'):
+                replays(checkout=tmp)

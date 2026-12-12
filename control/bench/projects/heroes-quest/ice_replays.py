@@ -10,23 +10,24 @@ PROJECT = Path(__file__).resolve().parent
 BENCH = PROJECT.parents[1] / 'script-project'
 sys.path.insert(0, str(BENCH))
 try:
+    from main import checked_paths, hashes
     from suite import ROOT, plan, require
 finally:
     sys.path.pop(0)
 
 
-def current_inputs():
-    spec = json.loads((PROJECT / 'suite.json').read_text())
+def current_inputs(checkout=ROOT):
+    checkout = Path(checkout).resolve()
+    project = checkout / PROJECT.relative_to(ROOT)
+    bench = checkout / BENCH.relative_to(ROOT)
+    spec = json.loads((project / 'suite.json').read_text())
     controller = [spec['script'], *spec.get('checksumFiles', [])]
     fixtures = ['suite.json', 'adapter.py', *spec.get('adapterFiles', [])]
     runner = ['main.py', 'suite.py', 'local_game.py', 'seed.ts', 'logout.ts']
 
-    def digest(path):
-        return sha256(path.read_bytes()).hexdigest()
-
-    return ({name: digest(ROOT / name) for name in controller},
-            {**{name: digest(PROJECT / name) for name in fixtures},
-             **{'runner/' + name: digest(BENCH / name) for name in runner}})
+    files = checked_paths(project, fixtures)
+    files.update({'runner/' + name: path for name, path in checked_paths(bench, runner).items()})
+    return hashes(checked_paths(checkout, controller)), hashes(files)
 
 
 def completed_replay(index, inputs):
@@ -48,11 +49,12 @@ def completed_replay(index, inputs):
     return row['case']['id'], index['campaignSeed'], row['case']['seed']
 
 
-def replays(*, pending=False):
-    inputs = current_inputs() if pending else None
+def replays(*, pending=False, checkout=ROOT):
+    # Evidence stays with this report, even when checking an older candidate.
+    inputs = current_inputs(checkout) if pending else None
     passed = set()
     evidence = PROJECT / 'evidence'
-    suite = json.loads((PROJECT / 'suite.json').read_text())
+    suite = json.loads((Path(checkout) / PROJECT.relative_to(ROOT) / 'suite.json').read_text())
     by_campaign = {}
     attempts = defaultdict(list)
 
@@ -94,6 +96,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pending', action='store_true',
                         help='omit targeted passes with matching controller, fixture and runner checksums')
+    parser.add_argument('--checkout', type=Path, default=ROOT, metavar='PATH',
+                        help='use the suite and checksums from this repository root, keeping the local evidence')
     args = parser.parse_args()
-    for (name, seed, fixture), files in sorted(replays(pending=args.pending).items()):
+    for (name, seed, fixture), files in sorted(replays(pending=args.pending, checkout=args.checkout).items()):
         print(name, seed, fixture, ','.join(files))

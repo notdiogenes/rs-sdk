@@ -281,3 +281,14 @@ The historical list now has a successful targeted replay and confirmed reload fo
 | Castle Wars | [Two-player draw](evidence/ice-kit-castle3.json). Pickaxe at engine tick 569. One ticket each at 2540. Reload retained 1265 and 4067 at the mountain following handoff at client tick 2931. |
 
 Fresh individual campaigns started separately. The ice kit uses 481 cases on 99cb0ec with seed 281430916079261. The rockslide uses 20 on [541ae11](https://github.com/notdiogenes/rs-sdk/commit/541ae11d389762d11cb4ff9f60a2c080ffb72217) with seed 75911718789007. The two rockslide bench checksums differ. Keep adjacent pairs pending until both individual stages pass on matching inputs.
+
+## Compare a pinned checkout with current receipts
+
+Use the report branch for its evidence directory. To test the exact [ice campaign revision](https://github.com/notdiogenes/rs-sdk/commit/99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90), select that checkout explicitly. The [checker](ice_replays.py) uses the selected suite to reconstruct the fixtures and the runner's path and hash functions to compare all controller and bench files. The report branch is the default.
+
+```sh
+git worktree add --detach ../heroes-99cb0ec 99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90
+python3 -B control/bench/projects/heroes-quest/ice_replays.py --pending --checkout ../heroes-99cb0ec
+```
+
+With [these ten replays](#all-ten-ice-kit-replays-on-99cb0ec) the pinned query returned zero rows. The default query returned all ten because the two rockslide bench files changed. Full history still shows all ten. The project suite passed 43 tests, including a modified check file and a missing checkout file.
