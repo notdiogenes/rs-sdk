@@ -36,7 +36,7 @@ def clean(value):
         timeout = re.fullmatch(r'Command .*?(timed out after [0-9.]+ seconds)', value)
         if timeout:
             return 'Command ' + timeout[1]
-        value = re.sub(r'(?i)(?:[a-z]+://|(?<![A-Za-z0-9_.-])/[^ /]+/|\b(?:rp|sp)[0-9a-f]{9,16}\b|127\.0\.0\.1|localhost:)\S*', '[local]', value)
+        value = re.sub(r'(?i)(?:[a-z]+://|(?<![A-Za-z0-9_.-])/[^ /]+/|\b(?:rp|sp|hp)[0-9a-f]{9,16}\b|127\.0\.0\.1|localhost:)\S*', '[local]', value)
         return re.sub(r'(?is)(password|authorization|bearer|token|secret|bot_username|cookie)\b.*', '[redacted]', value)
     return value
 

@@ -51,7 +51,8 @@ class EvidenceTests(unittest.TestCase):
         (self.folder / 'receipt.json').write_text(json.dumps(self.receipt))
 
     def test_replay_checksums_frames_and_private_fields(self):
-        self.receipt['observation'].update(chat='private', authToken='private', actor='Rpab0123001')
+        self.receipt['observation'].update(chat='private', authToken='private', actor='Rpab0123001',
+                                           peer=dict(partner='Hpab0123001', role='black-arm'))
         self.write()
         out = publish(self.run, 'ice-kit-trial', self.run)
         data = json.loads(out.read_text())
@@ -59,6 +60,7 @@ class EvidenceTests(unittest.TestCase):
                          ('clean', 193, 123))
         row, = data['fixtures']
         self.assertEqual(row['elapsedSeconds'], 120)
+        self.assertEqual(row['observation']['peer'], dict(partner='[local]', role='black-arm'))
         self.assertEqual(row['scriptExits'][0]['script'], 'control/tasks/quests/heroes-quest.ts')
         self.assertEqual(row['frames']['reloaded']['tile'], [2837, 3517, 0])
         self.assertEqual(row['audit'][0]['parameters'], {'locId': 4277})
