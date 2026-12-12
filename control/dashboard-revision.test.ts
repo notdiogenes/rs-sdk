@@ -83,6 +83,8 @@ test('a controlled upgrade leaves an unstamped or previous worker running', () =
         expect(worker('changed')).toBe(1);
         legacyWorker('Fleet Desk worker restart inputs v14');
         expect(worker('changed')).toBe(1);
+        legacyWorker('Fleet Desk worker restart inputs v16');
+        expect(worker('changed')).toBe(1);
         expect(worker('record')).toBe(0);
         expect(worker('changed')).toBe(1);
     });
@@ -111,7 +113,7 @@ test('only process-owner changes match the worker restart condition after activa
 
         update('dashboard-plan-runner.ts');
         expect(worker('changed')).toBe(0);
-        for (const path of ['dashboard-runtime-pools.ts', 'runtime-task-host.ts', 'runtime-task-worker.ts', 'dashboard-toolkit-planner.ts']) {
+        for (const path of ['fleet-gateway.ts', '../sdk/state-stream.ts', 'dashboard-runtime-pools.ts', 'runtime-task-host.ts', 'runtime-task-worker.ts', 'dashboard-toolkit-planner.ts']) {
             expect(worker('record')).toBe(0);
             update(path);
             expect(worker('changed')).toBe(0);

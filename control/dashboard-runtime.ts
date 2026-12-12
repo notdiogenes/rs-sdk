@@ -103,7 +103,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
     const botRoster = dashboardRoster(botsDir, runtimeDir);
     const plans = createPlanManager(runtimeDir, planBackend, updates, audit.recordPlanFinish);
     const recordActivity = dashboardLastActivity(runtimeDir);
-    const readState = dashboardStateReader();
+    const readState = dashboardStateReader(runtimeDir);
     const sessions = dashboardSessions(runtimeDir, async () => {
         const site = await Bun.file('/etc/nginx/sites-enabled/rs-sdk-control-hostname').text();
         const host = /^\s*server_name\s+([0-9]+-[0-9]+-[0-9]+-[0-9]+\.sslip\.io);/m.exec(site)?.[1];
@@ -223,7 +223,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
                     return undefined;
                 }) ?? null;
             }
-            return executeFleetCommand(command, profiles, execution, { pathfindingSocket: pathfinding?.socket, toolkitPlannerSocket, bankOnly });
+            return executeFleetCommand(command, profiles, execution, { pathfindingSocket: pathfinding?.socket, toolkitPlannerSocket, bankOnly, runtimeDir });
         }, bankOnly);
     }
 
@@ -240,7 +240,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
                 const deadline = Date.now() + 25_000;
                 while (Date.now() < deadline) {
                     signal.throwIfAborted();
-                    const sample = await hostedBotState(profile.name, profile.directory);
+                    const sample = await hostedBotState(profile.name, profile.directory, false, runtimeDir);
                     if (!sample?.state?.inGame || sample.botStatus === 'dead' || sample.botStatus === 'stale' || !isFreshBotState(sample.stateAge)) break;
                     await Bun.sleep(1000);
                 }

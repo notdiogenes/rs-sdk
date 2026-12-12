@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises';
 export type MonitorWorker = {
     bot: string;
     delivery?: 'full' | 'patch' | 'pending';
+    patches?: number;
+    resyncs?: number;
     heapBytes?: number;
 };
 

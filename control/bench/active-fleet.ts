@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { createSaveData } from '../../sdk/test/utils/save-generator';
+import { readFleetGateway } from '../fleet-gateway';
 import { createDashboardRuntimePools, type RuntimeProcess } from '../dashboard-runtime-pools';
 import { createDashboardMonitor } from '../dashboard-monitor';
 
@@ -19,6 +20,7 @@ const hosts: Bun.Subprocess[] = [];
 const members: RuntimeProcess[] = [];
 const tasks: RuntimeProcess[] = [];
 const group = { name: 'Local', id: 'active', mode: 'client-and-task' as const, backend: 'rust' as const };
+const embedded = process.env.RS_BENCH_FLEET_GATEWAY === '1';
 const gatewayUrl = 'ws://127.0.0.1:17780';
 const roles = ['walk', 'bank', 'cook', 'fish', 'fish', 'hero', 'hero', 'hero', 'hero'];
 const positions = [
@@ -121,7 +123,7 @@ try {
         },
         'http://127.0.0.1:8888/api/version',
     );
-    await start(
+    if (!embedded) await start(
         'server/gateway/gateway.ts',
         root,
         { AGENT_PORT: '17780', GATEWAY_HOSTNAME: '127.0.0.1' },
@@ -149,6 +151,7 @@ try {
             pool.startLite(group, {
                 bot: a.bot,
                 envFile,
+                gatewayDir: embedded ? tmp : undefined,
                 cacheDir,
                 receive(msg) {
                     const v = msg as { type: string; state?: { inGame: boolean } };
@@ -157,6 +160,12 @@ try {
             }),
         );
         await until(() => a.live, 'Lite ' + a.role);
+        if (embedded) {
+            const local = readFleetGateway(tmp, a.bot, a.password);
+            if (!local) throw Error('Missing private gateway');
+            env.GATEWAY_URL = local.gatewayUrl;
+            env.PASSWORD = local.password;
+        }
         const task = pool.startSdk(group, {
             bot: a.bot,
             script: join(import.meta.dir, 'active-fleet-worker.ts'),
@@ -200,13 +209,14 @@ try {
             role: accounts.find((a) => a.bot === w.bot)?.role,
             kind: p.kind,
             mode: w.delivery,
+            patches: w.patches, resyncs: w.resyncs,
             heapMiB: w.heapBytes == null ? undefined : Math.round((w.heapBytes / 1048576) * 100) / 100,
         })),
     );
     if (
         process.env.RS_BENCH_REQUIRE_PATCH === '1' &&
         (streams.length !== 2 * accounts.length ||
-            streams.some((s) => s.mode !== 'patch' || (s.kind === 'task' && !s.heapMiB)))
+            streams.some((s) => s.mode !== 'patch' || (embedded && (!s.patches || s.resyncs !== 0)) || (s.kind === 'task' && !s.heapMiB)))
     ) {
         throw Error('Missing stream or heap telemetry ' + JSON.stringify(streams));
     }

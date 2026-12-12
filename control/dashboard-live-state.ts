@@ -35,14 +35,14 @@ export function dashboardClientFeed(recordBank: (items: BankItem[], at: number) 
     return { receive, state: () => frame };
 }
 
-export function dashboardStateReader() {
+export function dashboardStateReader(runtimeDir?: string) {
     const pending = new Map<string, ReturnType<typeof hostedBotState>>();
     return async function readState(bot: string, directory: string, frame?: FleetStateFrame): Promise<FleetStateReading | null> {
         if (frame) return fleetStateReading(frame);
         const key = `${bot}\0${directory}`;
         let request = pending.get(key);
         if (!request) {
-            request = hostedBotState(bot, directory).finally(() => pending.delete(key));
+            request = hostedBotState(bot, directory, false, runtimeDir).finally(() => pending.delete(key));
             pending.set(key, request);
         }
         return request;

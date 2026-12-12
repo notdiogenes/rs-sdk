@@ -5,7 +5,8 @@ import { createDashboardActivity, type ControllerStatus } from './dashboard-acti
 import { inventoryControls } from './dashboard-inventory';
 import { dashboardClientFeed } from './dashboard-live-state';
 import type { dashboardFleetStats } from './dashboard-fleet-stats';
-import { botCredentials, hostedBotState, isFreshBotState } from './hosted-bot';
+import { readFleetGateway } from './fleet-gateway';
+import { botCredentials, gatewayCredentials, hostedBotState, isFreshBotState } from './hosted-bot';
 import type { BotProfile } from './dashboard-roster';
 import { auditPrefix } from '../sdk/audit-trace';
 import type { DashboardAudit } from './dashboard-audit';
@@ -305,7 +306,8 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             feed.receive(message);
         };
         const cacheDir = join(writableDir, 'cache');
-        const child = group && runtime ? runtime.pools.startLite(group, { bot, envFile, cacheDir, receive })
+        const child = group && runtime ? runtime.pools.startLite(group, { bot, envFile, cacheDir, receive,
+            gatewayDir: agentRun || process.env.RS_FLEET_GATEWAY === 'hosted' ? undefined : runtimeDir })
             : Bun.spawn([process.execPath, '--no-env-file', join(webclient, 'src/lite/runner.ts'), bot], {
             cwd: webclient,
             stdin: 'ignore', stdout: 'inherit', stderr: 'inherit',
@@ -437,10 +439,13 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 if (followAssignment) group = runtime?.assignment(bot) ?? null;
             } while (!matchesRuntime(placedClient, group));
             if (!canLaunch(bot, agentRun)) throw new Error('This bot’s control mode does not allow this launch.');
-            auditId = audit?.begin(bot, name, launchRevision ?? null, scriptSha, [credentials.password, token]);
+            // Resolve after clientForTask: a handoff can start a new pool and rotate the session key.
+            const local = readFleetGateway(runtimeDir, bot, credentials.password);
+            auditId = audit?.begin(bot, name, launchRevision ?? null, scriptSha, [credentials.password, token, ...(local ? [local.password] : [])]);
             const activityEnv = (selected?.value.taskEnvironment ?? taskEnvironment)(skill, bankTarget, options, meleeGoal, sharkStockLimit);
             const env = {
-                ...process.env, ...activityEnv, BOT_USERNAME: credentials.username, PASSWORD: credentials.password,
+                ...process.env, ...activityEnv, BOT_USERNAME: credentials.username, PASSWORD: local?.password ?? credentials.password,
+                ...(local && { GATEWAY_URL: local.gatewayUrl }),
                 SERVER: 'rs-sdk.maxbittker.com', SHOW_CHAT: 'false', GATEWAY_DIRECT: 'false',
                 ...(pathfinding && { RS_PATHFINDING_SOCKET: pathfinding.socket }),
                 ...(pathfinding?.toolkit && { RS_TOOLKIT_PLANNER_SOCKET: toolkitSocket }),
@@ -500,7 +505,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     }
 
     async function state(bot: string | null, allowUnregistered = false) {
-        const sample = bot && await hostedBotState(bot, workingDir, allowUnregistered);
+        const sample = bot && await hostedBotState(bot, workingDir, allowUnregistered, runtimeDir);
         if (!sample || !sample.state?.inGame || !sample.state.player || sample.botStatus === 'dead') {
             return { bot, availability: 'offline' as const };
         }
@@ -679,7 +684,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     }
 
     async function standaloneUpdateSample(running: Task) {
-        const sample = await hostedBotState(running.bot, workingDir);
+        const sample = await hostedBotState(running.bot, workingDir, false, runtimeDir);
         return sample?.botStatus !== 'dead' && sample?.botStatus !== 'stale' ? sample : undefined;
     }
 
@@ -711,7 +716,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         let temporary: ManagedClient | undefined;
         try {
             if (!client && !primaryClient) {
-                const sample = await hostedBotState(bot, workingDir, !!roster?.created);
+                const sample = await hostedBotState(bot, workingDir, !!roster?.created, runtimeDir);
                 if (sample?.state?.inGame && sample.botStatus !== 'dead' && sample.botStatus !== 'stale' && isFreshBotState(sample.stateAge)) {
                     throw new Error(`${bot} already has a live game client outside Fleet Desk.`);
                 }
@@ -893,7 +898,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 }
             },
             async observe() {
-                const sample = await hostedBotState(bot, workingDir);
+                const sample = await hostedBotState(bot, workingDir, false, runtimeDir);
                 if (!client || client.stopping || client.process.exitCode !== null || !sample?.state?.inGame ||
                     sample.botStatus === 'dead' || sample.botStatus === 'stale' || !isFreshBotState(sample.stateAge)) {
                     observation = undefined;
@@ -912,8 +917,8 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 let sdk: BotSDK | undefined;
                 let opened = false;
                 try {
-                    const { username, password } = await botCredentials(bot, workingDir);
-                    const session = sdk = new BotSDK({ botUsername: username, password, gatewayUrl: 'wss://rs-sdk.maxbittker.com/gateway',
+                    const { username, password, gatewayUrl } = await gatewayCredentials(bot, workingDir, runtimeDir);
+                    const session = sdk = new BotSDK({ botUsername: username, password, gatewayUrl,
                         connectionMode: 'control', autoLaunchBrowser: false, autoReconnect: false, showChat: false,
                         connectTimeout: 5_000, readyTimeout: 5_000 });
                     return await executionContext.run({ signal }, async () => {

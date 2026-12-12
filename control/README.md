@@ -475,9 +475,25 @@ prefers a matching locally installed release. [Bundle manifest](../server/vendor
 The native worker reuses unchanged skills and nearby locations. The Lite
 runner sends a full initial state to gateways that advertise state patches,
 then sends changed and removed fields. A reconnect or resync sends another
-full state. Older gateways continue receiving complete snapshots. Restart
-the bot runtime to load the new worker and runner. The gateway must also
-run the updated code to enable patches.
+full state. Older gateways continue receiving complete snapshots.
+
+Managed Rust groups run the repository gateway inside each Lite adapter on an
+ephemeral loopback port. Game login and gameplay still use the hosted server.
+Fleet Desk routes managed tasks, commands and state reads to the adapter.
+These sessions are absent from the hosted gateway's status, observation and
+control endpoints. Use Fleet Desk for their state and commands. Agent runs,
+dedicated clients and Bun groups keep using the hosted gateway.
+
+Each session gets a new key. The runtime stores the pool PID, port and nonce
+under `fleet-gateways/` in its state directory. The key and game password stay
+out of these files. To use the hosted gateway for managed groups again, set
+`RS_FLEET_GATEWAY=hosted` on the bot runtime and restart it. Restart the runtime
+after removing this override to resume local delivery.
+
+For a local trial after building the engine and installing the Rust worker,
+run `RS_BENCH_FLEET_GATEWAY=1 RS_BENCH_REQUIRE_PATCH=1 bun control/bench/active-fleet.ts 140`.
+This checks that each Lite client sent patches, that each task applied patches,
+and that neither end reported a resync during the run.
 
 For another architecture or a local build, run `bash control/install-native-lite.sh`
 as the Fleet Desk service user from the worker checkout, normally `~/rs-sdk-sync`.
@@ -580,7 +596,13 @@ sample. PID and start time identify a process across restarts.
 
 Expand the delivery summary below the process table to see the Lite → Gateway
 and Gateway → SDK modes per bot. Each connection negotiates patches separately.
-Older peers can keep sending full frames. The SDK worker's JavaScript heap
+For pooled sessions, the patch counters show changes sent by Lite and applied
+by the SDK. These counters refresh on the first patch and every 20 patches.
+Resyncs count requests for a replacement snapshot after a sequence gap.
+Each counter covers its own worker session. A task may start later or restart
+independently, and the gateway can suppress duplicate updates. Counts on the
+two sides can therefore differ. Older peers can keep sending full frames.
+The SDK worker's JavaScript heap
 estimate refreshes every ten seconds after startup. It is part of the pool's
 RSS and is never added to fleet memory. Worker details appear only in the
 current `processes` array.

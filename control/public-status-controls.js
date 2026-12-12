@@ -2551,7 +2551,13 @@
         const summary = list => ['patch', 'full', 'pending'].map(mode =>
             (list.filter(item => (item ?? 'pending') === mode).length) + ' ' + mode).join(' · ');
         setText(monitorField('streams'), 'Lite → Gateway  ' + summary(counts.client) + '    /    Gateway → SDK  ' + summary(counts.task));
-        const mode = worker => ({ patch: 'Patches', full: 'Full frames', pending: 'Pending' })[worker?.delivery] ?? '—';
+        const mode = worker => {
+            const label = ({ patch: 'Patches', full: 'Full frames', pending: 'Pending' })[worker?.delivery] ?? '—';
+            if (worker?.delivery !== 'patch' || !Number.isSafeInteger(worker.patches)) return label;
+            const recovery = Number.isSafeInteger(worker.resyncs) ? ' · ' + worker.resyncs + ' resyncs' : '';
+            return '<span title="Session totals reported on the first patch and every 20 patches">' +
+                worker.patches.toLocaleString() + ' patches' + recovery + '</span>';
+        };
         const rows = [...bots].sort(([a], [b]) => a.localeCompare(b)).map(([name, { client, task }]) => {
             const heap = Number.isFinite(task?.heapBytes) ? (task.heapBytes / 1048576).toFixed(1) + ' MiB' : '—';
             return '<tr><td>' + escape(name) + '</td><td>' + mode(client) + '</td><td>' + mode(task) + '</td><td>' + heap + '</td></tr>';

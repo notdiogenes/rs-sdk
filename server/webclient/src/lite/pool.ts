@@ -1,7 +1,8 @@
+import { openFleetGateway } from '../../../../control/fleet-gateway.js';
 import { OutdatedClientError } from './net/login-config.js';
 import { readLiteRunnerOptions, startLiteRunner, type LiteGatewayRunner, type LiteRunnerMessage } from './runner.js';
 
-type Start = { type: 'lite-start'; sessionId: string; bot: string; envFile: string; cacheDir?: string; gatewayDirect?: boolean };
+type Start = { type: 'lite-start'; sessionId: string; bot: string; envFile: string; cacheDir?: string; gatewayDirect?: boolean; gatewayDir?: string };
 type Stop = { type: 'lite-stop'; sessionId: string; force?: boolean };
 type Send = { type: 'lite-send'; sessionId: string; message: unknown };
 type HostMessage = { type: 'lite-ready' }
@@ -12,7 +13,7 @@ type HostMessage = { type: 'lite-ready' }
 
 type Runner = Pick<LiteGatewayRunner, 'acceptInventoryCommand' | 'stop' | 'stopped'>;
 type Launch = (...args: Parameters<typeof startLiteRunner>) => Promise<Runner>;
-type Session = { bot: string; cancel: AbortController; starting: boolean; runner?: Runner };
+type Session = { bot: string; cancel: AbortController; starting: boolean; runner?: Runner; gateway?: ReturnType<typeof openFleetGateway> };
 
 export function createLitePool(send: (message: HostMessage) => void, launch: Launch = startLiteRunner) {
     const sessions = new Map<string, Session>();
@@ -22,6 +23,7 @@ export function createLitePool(send: (message: HostMessage) => void, launch: Lau
     function finish(id: string, session: Session, exitCode: number, error?: string) {
         if (sessions.get(id) !== session) return;
         sessions.delete(id);
+        session.gateway?.release();
         if (error) console.error(`[lite-pool] ${session.bot}: ${error}`);
         send({ type: 'lite-ended', sessionId: id, exitCode, error });
     }
@@ -39,6 +41,14 @@ export function createLitePool(send: (message: HostMessage) => void, launch: Lau
             const gateway = new URL(options.gatewayUrl);
             if (!['ws:', 'wss:'].includes(gateway.protocol) || gateway.hash) throw new Error('Invalid Lite gateway URL');
             host ??= options.host;
+            if (command.gatewayDir) {
+                const { registerFleetSession } = await import('../../../gateway/gateway.js');
+                signal.throwIfAborted();
+                const local = session.gateway = openFleetGateway(command.gatewayDir, options.username, options.password, registerFleetSession);
+                options.gatewayUrl = local.gatewayUrl;
+                options.gatewayPassword = local.gatewayPassword;
+                options.gatewayDirect = false;
+            }
             const preserveCache = [...sessions.values()].some(current => !!current.runner);
             const runner = await launch({ ...options, shareLocIndex: true, preserveCache, signal }, message => {
                 if (sessions.get(id) === session && !signal.aborted) send({ type: 'lite-message', sessionId: id, message });
@@ -84,7 +94,7 @@ export function createLitePool(send: (message: HostMessage) => void, launch: Lau
             // Configuration tables are process-global. Serialize cold starts and CRC refreshes.
             const request: Start = {
                 type: command.type, sessionId: id, bot: command.bot, envFile: command.envFile,
-                cacheDir: command.cacheDir, gatewayDirect: command.gatewayDirect,
+                cacheDir: command.cacheDir, gatewayDirect: command.gatewayDirect, gatewayDir: command.gatewayDir,
             };
             starts = starts.then(() => start(request, session));
         } else if (current && command.type === 'lite-stop') stop(id, current, command.force);

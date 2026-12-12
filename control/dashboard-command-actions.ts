@@ -6,7 +6,7 @@ import { countInventoryById } from '../sdk/trade-helpers';
 import type { BankItem, BotWorldState, InventoryItem, TradeItem, TradeResult } from '../sdk/types';
 import { fleetBanks, nearbyCommandBank, travelBankPresets } from './bank-locations';
 import type { CommandExecution, CommandItem, CommandOutcome, CommandReporter, FleetCommand, TravelCommand } from './dashboard-commands';
-import { botCredentials } from './hosted-bot';
+import { gatewayCredentials } from './hosted-bot';
 import { isSafeTaskUpdateState } from './task-update-safety';
 
 type Profile = { name: string; directory: string };
@@ -455,8 +455,8 @@ export async function runFleetTravel({ sdk, bot }: {
 }
 
 export async function executeFleetCommand(command: FleetCommand, profiles: [Profile, ...Profile[]],
-    execution: CommandExecution, { pathfindingSocket, toolkitPlannerSocket, bankOnly }: {
-        pathfindingSocket?: string; toolkitPlannerSocket: string | null; bankOnly?: true;
+    execution: CommandExecution, { pathfindingSocket, toolkitPlannerSocket, bankOnly, runtimeDir }: {
+        pathfindingSocket?: string; toolkitPlannerSocket: string | null; bankOnly?: true; runtimeDir?: string;
     }): Promise<CommandOutcome> {
     const { immediate, report, log } = execution;
     const sessions: Session[] = [];
@@ -466,8 +466,8 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
     const effects = () => { effectsStarted = true; };
     try {
         for (const profile of profiles) {
-            const { username, password } = await botCredentials(profile.name, profile.directory);
-            const sdk = new BotSDK({ botUsername: username, password, gatewayUrl: 'wss://rs-sdk.maxbittker.com/gateway',
+            const { username, password, gatewayUrl } = await gatewayCredentials(profile.name, profile.directory, runtimeDir);
+            const sdk = new BotSDK({ botUsername: username, password, gatewayUrl,
                 connectionMode: 'control', autoLaunchBrowser: false, autoReconnect: false, showChat: false, pathfindingSocket,
                 connectTimeout: 10_000, readyTimeout: 10_000 });
             sessions.push({ name: profile.name, sdk, bot: new BotActions(sdk) });
