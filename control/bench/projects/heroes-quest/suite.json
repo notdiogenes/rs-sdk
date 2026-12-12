@@ -12,7 +12,8 @@
       ],
       "accept": [
         "accept-faults.ts",
-        "heroes-death.ts"
+        "heroes-death.ts",
+        "stale.ts"
       ],
       "ice-kit": [
         "accept-faults.ts",
