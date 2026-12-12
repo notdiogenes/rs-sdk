@@ -1,5 +1,41 @@
 # Preflight → acceptance
 
+<!-- campaign preflight--accept-pa3 -->
+## Preflight → acceptance · pa3
+
+**Provisional receipts, no fresh credit.** 0 verified, 0 expected blocks, 0 failures, 13 missing receipts.
+
+Observe eligibility and then accept the quest in one controller invocation. Verify the journal and points after reload.
+
+Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · [Run evidence and SHA-256 checksums](../evidence/preflight--accept-pa3.json) · campaign seed `41384389290112` · Bun 1.3.14, Lite bun, revision pending, 400 ms ticks.
+
+The [controller](../../../../tasks/quests/heroes-quest.ts) used [seeded accounts](../heroes_seeds.py) and the [bench checks](../adapter.py). See [Achietties’ dialogue](../../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) and the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2).
+
+Outstanding fixtures include `stale-choice` (275078397570279), `repeat-death` (170478453946248), `talk-zero` (64013671588057), `clean` (187634307383883), `stale-frame` (232925241924762), `gap-closed` (85923016266853), `approach` (221296797076695), `late-choice` (147140243998493), `talk-rejection` (76695558961853), `full-pack` (277799054631833), `gap-open` (96212995034910), `clean` (7577759578627), `reacquire` (271233366205444).
+
+This run covers only the stated checkpoint and its recorded fixtures. See the [suite](../suite.json) for remaining work.
+<!-- end preflight--accept-pa3 -->
+
+<!-- campaign preflight--accept-r3clean -->
+## Preflight → acceptance · r3clean
+
+**Diagnostic replay, no fresh credit.** 1 verified, 0 expected blocks, 0 failures, 0 missing receipts.
+
+Observe eligibility and then accept the quest in one controller invocation. Verify the journal and points after reload.
+
+Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · [Run evidence and SHA-256 checksums](../evidence/preflight--accept-r3clean.json) · campaign seed `155616524585165` · Bun 1.3.14, Lite bun, revision 289, 400 ms ticks.
+
+The [controller](../../../../tasks/quests/heroes-quest.ts) used [seeded accounts](../heroes_seeds.py) and the [bench checks](../adapter.py). See [Achietties’ dialogue](../../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) and the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2).
+
+### [clean · Clean controls](../test-reports/clean.md)
+
+Start an eligible account with either Shield of Arrav affiliation. Check normal progression from an untouched journal.
+
+1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
+
+This run covers only the stated checkpoint and its recorded fixtures. See the [suite](../suite.json) for remaining work.
+<!-- end preflight--accept-r3clean -->
+
 <!-- campaign preflight--accept-r3talk -->
 ## Preflight → acceptance · r3talk
 

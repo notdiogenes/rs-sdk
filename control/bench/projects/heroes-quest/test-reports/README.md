@@ -478,3 +478,17 @@ Candidate `31ae200b028e14958d741ea56a79e4c606b6e51c` · campaign seed `180486114
 
 - [A01 · Talk without effect](A01.md)
 <!-- end preflight--accept-r3talk -->
+
+<!-- campaign preflight--accept-r3clean -->
+## [Preflight → acceptance · r3clean](../stage-reports/preflight--accept.md)
+
+**Diagnostic replay, no fresh credit.** 1 verified, 0 expected blocks, 0 failures, 0 missing receipts. [Evidence](../evidence/preflight--accept-r3clean.json) · [Coverage](../suite.json)
+
+- [clean · Clean controls](clean.md)
+<!-- end preflight--accept-r3clean -->
+
+<!-- campaign preflight--accept-pa3 -->
+## [Preflight → acceptance · pa3](../stage-reports/preflight--accept.md)
+
+**Provisional receipts, no fresh credit.** 0 verified, 0 expected blocks, 0 failures, 13 missing receipts. [Evidence](../evidence/preflight--accept-pa3.json) · [Coverage](../suite.json)
+<!-- end preflight--accept-pa3 -->

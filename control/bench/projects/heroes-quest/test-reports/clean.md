@@ -238,3 +238,19 @@ Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · [Run evidence and SHA-25
 | clean | 202840079935139 | black-arm | 2904, 3510, 0 | 24.28 | eligible at 8, accepted at 34 | Fresh pass | in-progress (1) / 55 / 0 |
 | clean | 216212128628527 | phoenix | 2904, 3510, 0 | 24.67 | eligible at 8, accepted at 34 | Fresh pass | in-progress (1) / 55 / 0 |
 <!-- end accept-a3 -->
+
+<!-- campaign preflight--accept-r3clean -->
+## [Preflight → acceptance · r3clean](../stage-reports/preflight--accept.md)
+
+Start an eligible account with either Shield of Arrav affiliation. Check normal progression from an untouched journal.
+
+1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
+
+Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · [Run evidence and SHA-256 checksums](../evidence/preflight--accept-r3clean.json) · campaign seed `155616524585165` · Bun 1.3.14, Lite bun, revision 289, 400 ms ticks.
+
+**Diagnostic replay, no fresh credit.** 1 verified, 0 expected blocks, 0 failures, 0 missing receipts.
+
+| Fixture | Seed | Gang | Start (x, z, plane) | Seconds | Observed ticks | Result | Saved journal / points / slots |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| clean | 277472082445944 | black-arm | 2904, 3510, 0 | 27.29 | eligible at 9, accepted at 35 | Diagnostic pass | in-progress (1) / 55 / 0 |
+<!-- end preflight--accept-r3clean -->
