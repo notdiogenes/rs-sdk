@@ -12,7 +12,7 @@ The pinned [1151cee build](https://github.com/notdiogenes/rs-sdk/commit/1151ceeb
 | --- | --- | --- |
 | [Preflight](stage-reports/preflight.md) | 10/10 plus five expected prerequisite blocks | [p6](evidence/preflight-p6.json) |
 | [Acceptance](stage-reports/accept.md) | 14/14 including two deaths in one run | [a3](evidence/accept-a3.json) |
-| [Preflight through acceptance](stage-reports/preflight--accept.md) | Verification in progress | [pa3](evidence/preflight--accept-pa3.json) |
+| [Preflight through acceptance](stage-reports/preflight--accept.md) | 13/13 with both handoffs in one invocation | [pa3](evidence/preflight--accept-pa3.json) |
 
 [Missed conversation](evidence/preflight--accept-r3talk.json) and [clean entry](evidence/preflight--accept-r3clean.json) both passed their original seeds. Neither contributes to the fresh count. The [interrupted preflight](evidence/preflight-p5.json) also has zero fresh credit.
 

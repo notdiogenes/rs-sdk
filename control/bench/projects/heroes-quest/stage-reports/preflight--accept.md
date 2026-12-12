@@ -3,15 +3,13 @@
 <!-- campaign preflight--accept-pa3 -->
 ## Preflight → acceptance · pa3
 
-**Provisional receipts, no fresh credit.** 11 verified, 0 expected blocks, 0 failures, 2 missing receipts.
+**10/10 fresh passes.** 13 verified, 0 expected blocks, 0 failures, 0 missing receipts.
 
 Observe eligibility and then accept the quest in one controller invocation. Verify the journal and points after reload.
 
 Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · [Run evidence and SHA-256 checksums](../evidence/preflight--accept-pa3.json) · campaign seed `41384389290112` · Bun 1.3.14, Lite bun, revision 289, 400 ms ticks.
 
 The [controller](../../../../tasks/quests/heroes-quest.ts) used [seeded accounts](../heroes_seeds.py) and the [bench checks](../adapter.py). See [Achietties’ dialogue](../../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) and the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2).
-
-Outstanding fixtures include `clean` (7577759578627), `reacquire` (271233366205444).
 
 ### [A01 · Talk without effect](../test-reports/A01.md)
 
@@ -61,11 +59,17 @@ The [age probe](../stale.ts) makes a frame appear 3,000 ms old. The controller m
 
 The first application choice was rejected as stale. The subsequent guarded choice advanced the dialogue. The controller waited for a later tick in 2 cases with a stale frame. All full-pack fixtures in this group retained the 28 buckets after reload. 2 accounts reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 2 application clicks. The reloaded journal read `in-progress`.
 
+### [T01 · Missing quest giver](../test-reports/T01.md)
+
+Hide NPC 796 on the first matching lookup tick. Reacquire Achietties before starting the conversation.
+
+After a lookup returned no match, the controller found Achietties and opened the conversation. 1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
+
 ### [clean · Clean controls](../test-reports/clean.md)
 
 Start an eligible account with either Shield of Arrav affiliation. Check normal progression from an untouched journal.
 
-1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
+2 accounts reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 2 application clicks. The reloaded journal read `in-progress`.
 
 This run covers only the stated checkpoint and its recorded fixtures. See the [suite](../suite.json) for remaining work.
 <!-- end preflight--accept-pa3 -->
