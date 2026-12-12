@@ -237,7 +237,7 @@
       ]
     }
   ],
-  "status": "Partial diagnostic only. Awaiting route, handoff and reload.",
+  "status": "Interrupted at user request after the player left the mine. No ice-kit handoff or reload.",
   "freshGatePasses": 0,
   "verifiedPickup": {
     "engine": [
@@ -639,5 +639,6 @@
       }
     }
   },
-  "planSha256": "1255963b716ce229a32b07fa619961f809563ad137c4682b53238530208ec4e9"
+  "planSha256": "1255963b716ce229a32b07fa619961f809563ad137c4682b53238530208ec4e9",
+  "interrupted": true
 }

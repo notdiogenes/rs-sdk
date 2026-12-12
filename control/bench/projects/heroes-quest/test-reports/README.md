@@ -1,5 +1,17 @@
 # Heroes’ Quest test results
 
+<!-- campaign ice-kit-egg2 -->
+## [Ice kit · egg2](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-egg2.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `180486114475335` · Bun 1.3.14 · 400 ms ticks.
+<!-- end ice-kit-egg2 -->
+
+## Ice kit · iron2
+
+**Interrupted on d564a86, zero fresh credit.** [Campaign 138362884145047, fixture 56543276241764](../evidence/iron-contested-pickup.json) recorded the rival taking the first drop and the player taking the replacement. The run stopped at user request after leaving the mine while raising funds for another meal. No handoff or reload.
+
 <!-- campaign preflight-p11 -->
 ## [Preflight · p11](../stage-reports/preflight.md)
 

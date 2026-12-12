@@ -1,5 +1,23 @@
 # Ice kit
 
+<!-- campaign ice-kit-egg2 -->
+## Ice kit · egg2
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-egg2.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `180486114475335` · Bun 1.3.14 · 400 ms ticks.
+
+### [I02](../test-reports/I02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| 1944-spawn-2851-3372 · fixed setup | 62260052496281 | 253.62 | Picked up egg 1944 at tick 19. Crossed from Entrana with the egg at tick 112 and mixed it at 114. Ranges (3019,3237) and (3188,3352) could not be reached. Neither consumed the mix. At (3230,3196) one mix produced a cake at tick 422. Recovered bronze pickaxe 1265 from the bank. Reached (2837,3517) P0 at 597. Reload confirmed J1, 55 points, Mining 50, Prayer 43, the cake and eight meals. |
+<!-- end ice-kit-egg2 -->
+
+## Ice kit · iron2
+
+**Interrupted on d564a86, zero fresh credit.** [Campaign 138362884145047, fixture 56543276241764](../evidence/iron-contested-pickup.json) recorded the rival taking the first drop and the player taking the replacement. The run stopped at user request after leaving the mine while raising funds for another meal. No handoff or reload.
+
 <!-- campaign ice-kit-citizen -->
 ## Ice kit · citizen
 
