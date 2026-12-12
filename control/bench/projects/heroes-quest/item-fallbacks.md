@@ -850,7 +850,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 
 | Rank | Source | Requires | Force | I02 case | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 1949-held | [Probe fail · 80793478349193](evidence/ice-kit-ice-t14c/001.json) · [Replay failed on slot](evidence/ice-kit-ice-t16a/001.json) |
+| 1 | held | Exact item in pack before spending. | Empty bank and no replacements. Retain the required count. | 1949-held | [Probe fail · 80793478349193](evidence/ice-kit-ice-t14c/001.json) · [Replay failed on slot](evidence/ice-kit-ice-t16a/001.json) · [Replay pass · 80793478349193](evidence/ice-kit-ice-t22a/001.json) |
 | 2 | worn | Chef’s hat already worn. | No carried or banked hat. | 1949-worn | Pending |
 | 3 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 1949-bank | Pending |
 | 4 | varrock | Fancy clothes store, surplus only. Verify access, stock, 995 and price. | Disable through bank. | 1949-varrock | Pending |
