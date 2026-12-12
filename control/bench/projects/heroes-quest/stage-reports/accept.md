@@ -1,5 +1,96 @@
 # Accept the quest
 
+<!-- campaign accept-a9 -->
+## Apply to Achietties · a9
+
+**Fresh gate passed.** All 14 independently seeded accounts reached J1. Each reloaded from a new save with 55 quest points and the same inventory. No failures, refusals or incomplete cases.
+
+[A9 receipts](../evidence/accept-a9.json) · [controller and bench `77a34e3`](https://github.com/notdiogenes/rs-sdk/commit/77a34e3a910be37539cbfcd95befc6c3e54e927e) · campaign `134872294101030` · Bun 1.3.14 · 400 ms ticks.
+
+Stage checksum `25e9d0b8c021ba18853c2964432375269aa4e354066727f02a17451d4ab60d45`. Individual controllers used 27 to 37 distinct SDK methods.
+
+**Why repeat acceptance?** The [scope comparison](../accept-scope-impact.json) identified `bench/stale.ts` as the first change for acceptance. The [regression](../test_admission_scope.py) checks that the stale-frame probe is declared for every case that uses it. The [earlier 14/14](../evidence/accept-a8.json) remains historical. [P14 preflight](preflight.md) retained its result. Both adjacent pairs require a separate check.
+
+Each account starts at J0 with 55 quest points. The [controller](../../../../tasks/quests/heroes-quest.ts) must [apply to Achietties](../../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2), commit to the three objectives, and read the journal. The [verifier](../adapter.py) checks both choices in order, the correct gang, the firebird feather, lava eel and armband, then verifies J1, points, inventory and closed interfaces after reload. Times include world startup and the reload check.
+
+### [clean](../test-reports/clean.md) — Both gangs
+
+Speak to Achietties from the guild entrance with an empty pack. Each applicant should see the correct gang in the journal and the same three objectives.
+
+| Case and gang | Fixture seed | Seconds | Recovery and saved state |
+| --- | --- | ---: | --- |
+| clean · phoenix | 110785076345405 | 24.728 | Both application choices and the gang-specific objectives matched. Verified the objectives at tick 34. Reloaded at J1 with 55 points. |
+| clean · black-arm | 59156363370501 | 24.674 | Both application choices and the gang-specific objectives matched. Verified the objectives at tick 34. Reloaded at J1 with 55 points. |
+
+### [I01](../test-reports/I01.md) · [Q01](../test-reports/Q01.md) — Full backpack
+
+Fill all 28 slots with buckets. Applying should leave all of them in place, including when a dialogue choice or journal read is interrupted.
+
+| Case and gang | Fixture seed | Seconds | Recovery and saved state |
+| --- | --- | ---: | --- |
+| full-pack · black-arm | 231419547571190 | 24.767 | Made both choices with no free slot. Verified the objectives at tick 35. Reloaded at J1 with 55 points and all 28 buckets. |
+
+### [T01](../test-reports/T01.md) — Missing contact
+
+The [target probe](../accept-faults.ts) hides Achietties for a tick. The controller must find NPC 796 again before speaking.
+
+| Case and gang | Fixture seed | Seconds | Recovery and saved state |
+| --- | --- | ---: | --- |
+| reacquire · phoenix | 257640487007475 | 25.745 | Achietties was hidden at tick 9. Found her and sent the talk request at 11. Verified the objectives at tick 37. Reloaded at J1 with 55 points. |
+
+### [A01](../test-reports/A01.md) — Talk attempts
+
+The [talk probe](../accept-faults.ts) suppresses the first request and reports either success or rejection. The controller must detect the missing dialogue and try again.
+
+| Case and gang | Fixture seed | Seconds | Recovery and saved state |
+| --- | --- | ---: | --- |
+| talk-zero · black-arm | 135396584427151 | 26.880 | The first request reported success without opening dialogue at tick 8. Sent the retry at 12. Verified the objectives at tick 38. Reloaded at J1 with 55 points. |
+| talk-rejection · phoenix | 217724715531554 | 26.988 | The first request was rejected at tick 10. Sent the retry at 14. Verified the objectives at tick 40. Reloaded at J1 with 55 points. |
+
+### [D01](../test-reports/D01.md) · [I01](../test-reports/I01.md) · [R02](../test-reports/R02.md) — Interrupted dialogue
+
+The [dialogue probe](../accept-faults.ts) makes a choice stale, delays acknowledgement or interrupts observation at J1. A stale choice requires a fresh page. A committed choice should never be sent twice.
+
+| Case and gang | Fixture seed | Seconds | Recovery and saved state |
+| --- | --- | ---: | --- |
+| late-choice · phoenix | 208682801568004 | 27.370 | The click at tick 16 advanced the page before acknowledgement at 18. The controller avoided a duplicate. Verified the objectives at tick 38. Reloaded at J1 with 55 points. |
+| gap-open · phoenix | 44395954643585 | 24.688 | Lost an observation at tick 24 with dialogue open after J1. Resumed at 26 without repeating a click. Verified the objectives at tick 34. Reloaded at J1 with 55 points. |
+| gap-closed · black-arm | 124067988574038 | 23.656 | Lost an observation at tick 28 with dialogue closed after J1. Resumed at 30 without repeating a click. Verified the objectives at tick 34. Reloaded at J1 with 55 points. |
+| stale-choice · black-arm | 18576588940764 | 25.145 | Skipped the stale frame at tick 9. Confirmed eligibility at 10. Rejected a stale option at tick 16. Recovered the application and made both choices once. Verified the objectives at tick 37. Reloaded at J1 with 55 points and all 28 buckets. |
+
+### [R02](../test-reports/R02.md) — Stale entry
+
+The [stale-frame probe](../stale.ts) marks the first advancing frame as three seconds old. The controller must wait for a fresh decision before applying.
+
+| Case and gang | Fixture seed | Seconds | Recovery and saved state |
+| --- | --- | ---: | --- |
+| stale-frame · black-arm | 30995463619809 | 24.346 | Skipped the stale frame at tick 9. Confirmed eligibility at 10. Verified the objectives at tick 36. Reloaded at J1 with 55 points. |
+
+### [N01](../test-reports/N01.md) · [N02](../test-reports/N02.md) — Guild approach
+
+Begin ten tiles south of the guild. The [approach probe](../accept-faults.ts) reports success without moving the player. The controller must notice the unchanged tile and walk back into range.
+
+| Case and gang | Fixture seed | Seconds | Recovery and saved state |
+| --- | --- | ---: | --- |
+| approach · phoenix | 85743610876472 | 26.609 | The first walk left the player at (2904,3500). Detected the miss at tick 8 and tried again. Reload location (2903,3510). Verified the objectives at tick 40. Reloaded at J1 with 55 points. |
+
+### [R01](../test-reports/R01.md) · [I01](../test-reports/I01.md) · [Q01](../test-reports/Q01.md) — Restart after commitment
+
+The [restart probe](../accept-faults.ts) stops the controller after the server has accepted the application but before the journal read is confirmed. The restarted controller must resume from J1 on the same attached account without speaking to Achietties again.
+
+| Case and gang | Fixture seed | Seconds | Recovery and saved state |
+| --- | --- | ---: | --- |
+| restart-after-acceptance · phoenix | 165927680087897 | 27.622 | Planned exit 143 with J1 visible at tick 33. Resumed at 37 without repeating the dialogue. Verified the objectives at tick 43. Reloaded at J1 with 55 points and all 28 buckets. |
+
+### [C01](../test-reports/C01.md) — Two deaths before acceptance
+
+The [engine probe](../heroes-death.ts) interrupts the first dialogue twice. After each death the original controller must wait for a new life, return from Lumbridge and start the conversation again. No action may be dispatched while dead.
+
+| Case and gang | Fixture seed | Seconds | Recovery and saved state |
+| --- | --- | ---: | --- |
+| repeat-death · phoenix | 196593503348926 | 270.456 | One run recovered twice. Died at engine tick 23, respawned at 30, then returned to Achietties at 309. Died again at 309, respawned at 316 and returned at 589. No actions during the two dead intervals at client ticks 12–20 and 298–306. Verified the objectives at tick 642. Reloaded at J1 with 55 points. |
+<!-- end accept-a9 -->
+
 <!-- campaign accept-a8 -->
 ## Apply to Achietties · a8
 

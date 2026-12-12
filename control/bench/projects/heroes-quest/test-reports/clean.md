@@ -1,5 +1,18 @@
 # clean · Clean controls
 
+<!-- campaign accept-a9 -->
+## Apply to Achietties · a9
+
+Speak to Achietties from the guild entrance with an empty pack. Each applicant should see the correct gang in the journal and the same three objectives.
+
+[A9 receipts](../evidence/accept-a9.json) · [controller and bench `77a34e3`](https://github.com/notdiogenes/rs-sdk/commit/77a34e3a910be37539cbfcd95befc6c3e54e927e) · campaign `134872294101030` · Bun 1.3.14 · 400 ms ticks.
+
+| Case and gang | Fixture seed | Seconds | Recovery and saved state |
+| --- | --- | ---: | --- |
+| clean · phoenix | 110785076345405 | 24.728 | Both application choices and the gang-specific objectives matched. Verified the objectives at tick 34. Reloaded at J1 with 55 points. |
+| clean · black-arm | 59156363370501 | 24.674 | Both application choices and the gang-specific objectives matched. Verified the objectives at tick 34. Reloaded at J1 with 55 points. |
+<!-- end accept-a9 -->
+
 <!-- campaign preflight-p14 -->
 ## Preflight · p14
 

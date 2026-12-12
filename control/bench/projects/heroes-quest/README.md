@@ -6,7 +6,7 @@ Use [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for the next 
 
 ## Local results
 
-[Preflight P14](stage-reports/preflight.md) passed on [3600346](https://github.com/notdiogenes/rs-sdk/commit/36003467391ed620b543221658b4d7743c09f91c) with 10 fresh successes, five expected refusals and 15 verified reloads. [Check the published receipt](checks.md#scoped-validation) against the checkout before repeating any work. The next individual gate is acceptance. Use the [scoped validation guide](../../../../docs/agents/scoped-validation.md) to verify both inputs before running the pair.
+[Preflight P14](stage-reports/preflight.md) passed on [3600346](https://github.com/notdiogenes/rs-sdk/commit/36003467391ed620b543221658b4d7743c09f91c) with 10 fresh successes, five expected refusals and 15 verified reloads. [Acceptance A9](stage-reports/accept.md) passed all 14 fresh cases on [77a34e3](https://github.com/notdiogenes/rs-sdk/commit/77a34e3a910be37539cbfcd95befc6c3e54e927e). [Verify both receipts](checks.md#scoped-validation) before running the [preflight and acceptance pair](../../../../docs/agents/scoped-validation.md).
 
 ### Historical openings on 99cb0ec
 

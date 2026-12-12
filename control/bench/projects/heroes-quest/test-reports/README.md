@@ -1,5 +1,9 @@
 # Heroes’ Quest test results
 
+## [Apply to Achietties · A9](../stage-reports/accept.md)
+
+[14 fresh passes](../evidence/accept-a9.json) on `77a34e3`. Both gangs reached J1 with 55 points. [Two deaths](C01.md), [stale dialogue](D01.md), [a full pack](I01.md) and [a restart](R01.md) all preserved the required outcome on reload. [Scope comparison](../accept-scope-impact.json).
+
 ## [Guarded Rellekka stall](../stage-reports/ice-kit.md#guarded-rellekka-stall)
 
 [I02](../test-reports/I02.md#guarded-rellekka-stall) · [Failure](../evidence/ice-kit-viking6.json) · [Targeted pass](../evidence/ice-kit-viking7.json). Seven meals became eight through theft and cooking. The full ice kit survived reload. Fresh campaign pending.
