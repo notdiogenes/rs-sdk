@@ -71,7 +71,7 @@ Verify — Verify exact tool at 2634, then test crossing in pair.
 | 13 | nurmof | 995 at quoted price, Dwarven Mine, base 140 | Earlier routes unavailable, force stock recovery | i1267-nurmof | Pending |
 | 14 | rock-crab | Eligible rock crab kill | No earlier source, contested drop | i1267-rock-crab | Pending |
 | 15 | spawn-2770-4515 | 2770,4515 Haunted Mine access | Earlier routes unavailable, contest then release | i1267-spawn-2770-4515 | Pending |
-| 16 | possessed | Haunted Mine, Possessed pickaxe drop | All earlier sources unavailable. Contest or lose the first guaranteed iron drop, then verify another credited gain. | i1267-possessed | [Interrupted · 56543276241764](evidence/ice-kit-interrupted-mine.json) |
+| 16 | possessed | Haunted Mine, Possessed pickaxe drop | All earlier sources unavailable. Contest or lose the first guaranteed iron drop, then verify another credited gain. | i1267-possessed | [Interrupted after pickup](evidence/ice-kit-interrupted-iron.json) · [Interrupted · 56543276241764](evidence/ice-kit-interrupted-mine.json) |
 
 ## ice-kit 1269
 

@@ -1,5 +1,9 @@
 # Heroes’ Quest test results
 
+## Interrupted iron replay on 9275d58
+
+[Fixture 56543276241764 and checksums](../evidence/ice-kit-interrupted-iron.json) · I02 · exit 130 · no receipt or fresh credit. The rival took the first iron pickaxe at engine tick 362. The player collected the second at 567. The verifier rejected six drop checks for two defeats. Four negative checks followed the creature going dormant. The return journey then recorded three unavailable crossings at 3443,3457. The invalid drop history could no longer pass, so the run was stopped. Replay both the loss and the return after correcting the controller and gate route.
+
 ## Interrupted replays
 
 [Observed gains and checksums](../evidence/ice-kit-interrupted-replays.json) · no fresh credit. Fixture 209507206275072 died at tick 115, respawned at 122, recovered a bronze pickaxe and reached 396 of 440 coins. Fixture 94243606100098 acquired the Karamja pot and reached the hopper. Its last dispatched action was at tick 194. The workspace stopped before final verification. No handoff or reload is credited. Both scenarios require new runs.

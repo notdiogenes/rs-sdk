@@ -1,5 +1,9 @@
 # Ice kit
 
+## Interrupted iron replay on 9275d58
+
+[Fixture 56543276241764 and checksums](../evidence/ice-kit-interrupted-iron.json) · I02 · exit 130 · no receipt or fresh credit. The rival took the first iron pickaxe at engine tick 362. The player collected the second at 567. The verifier rejected six drop checks for two defeats. Four negative checks followed the creature going dormant. The return journey then recorded three unavailable crossings at 3443,3457. The invalid drop history could no longer pass, so the run was stopped. Replay both the loss and the return after correcting the controller and gate route.
+
 <!-- campaign ice-kit-ice-t18b -->
 ## Ice kit · ice-t18b
 
