@@ -197,7 +197,7 @@ The controller dispatched 0 gameplay actions across 2 eligible decisions. The re
 
 Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · [Run evidence and SHA-256 checksums](../evidence/preflight-p5.json) · campaign seed `261580820526611` · Bun 1.3.14, Lite bun, revision 289, 400 ms ticks.
 
-**Provisional receipts, no fresh credit.** 5 verified, 3 expected blocks, 0 failures, 7 missing receipts.
+**Provisional receipts, no fresh credit.** 7 verified, 5 expected blocks, 0 failures, 3 missing receipts.
 
 | Fixture | Seed | Gang | Start (x, z, plane) | Seconds | Observed ticks | Result | Saved journal / points / slots |
 | --- | --- | --- | --- | --- | --- | --- | --- |
