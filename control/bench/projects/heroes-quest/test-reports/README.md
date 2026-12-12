@@ -110,3 +110,20 @@
 
 - [clean · Clean controls](clean.md)
 <!-- end preflight--accept-retry-clean -->
+
+<!-- campaign preflight--accept-pa2 -->
+## [Preflight → acceptance · pa2](../stage-reports/preflight--accept.md)
+
+**10/10 fresh passes.** 13 verified, 0 expected blocks, 0 failures, 0 missing receipts. [Evidence](../evidence/preflight--accept-pa2.json) · [Coverage](../suite.json)
+
+- [A01 · Talk without effect](A01.md)
+- [C01 · Death during application](C01.md)
+- [D01 · Stale application choice](D01.md)
+- [I01 · Backpack capacity](I01.md)
+- [N01 · Approach to the guild](N01.md)
+- [N02 · Travel without arrival](N02.md)
+- [Q01 · Journal handoff](Q01.md)
+- [R02 · Stale state](R02.md)
+- [T01 · Missing quest giver](T01.md)
+- [clean · Clean controls](clean.md)
+<!-- end preflight--accept-pa2 -->

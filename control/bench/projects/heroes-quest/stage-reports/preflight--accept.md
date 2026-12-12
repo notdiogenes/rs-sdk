@@ -1,5 +1,79 @@
 # Preflight → acceptance
 
+<!-- campaign preflight--accept-pa2 -->
+## Preflight → acceptance · pa2
+
+**10/10 fresh passes.** 13 verified, 0 expected blocks, 0 failures, 0 missing receipts.
+
+Observe eligibility and then accept the quest in one controller invocation. Verify the journal and points after reload.
+
+Candidate `3cfbd5b08a7d09a226a9484dcca328093a66ed66` · [Run evidence and SHA-256 checksums](../evidence/preflight--accept-pa2.json) · campaign seed `191852362211680` · Bun 1.3.14, Lite bun, revision 289, 400 ms ticks.
+
+The [controller](../../../../tasks/quests/heroes-quest.ts) used [seeded accounts](../heroes_seeds.py) and the [bench checks](../adapter.py). See [Achietties’ dialogue](../../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) and the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2).
+
+### [A01 · Talk without effect](../test-reports/A01.md)
+
+Return success without dispatch or reject the first attempt. A talk result cannot establish progress. The controller must retry and verify the new journal.
+
+The first talk attempt was rejected. The controller reopened the conversation and advanced the journal. A synthetic success opened no conversation. The controller observed the unchanged journal and tried again. 2 accounts reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 2 application clicks. The reloaded journal read `in-progress`.
+
+### [C01 · Death during application](../test-reports/C01.md)
+
+The [local engine probe](../heroes-death.ts) interrupts the conversation. Require a fresh life, reconciliation and return to Achietties in the original invocation. Verify progress after reload.
+
+2 respawns were observed. The most in one invocation was 2. The engine recorded death at tick 21, zero-hp at tick 21, respawn at tick 28, return at tick 307, death at tick 307, zero-hp at tick 307, respawn at tick 314, return at tick 585, accepted at tick 597. 1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
+
+### [D01 · Stale application choice](../test-reports/D01.md)
+
+Reject a guarded application choice as stale or delay its response until the next page. Re-read the page and submit the intended answer without selecting another option.
+
+The first application choice was rejected as stale. The subsequent guarded choice advanced the dialogue. The closed dialogue was confirmed after the interrupted wait. The open dialogue was read again after the interrupted wait. The application acknowledgement was held until the next actionable page. The controller continued from that page. The controller waited for a later tick in 1 case with a stale frame. All full-pack fixtures in this group retained the 28 buckets after reload. 4 accounts reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 4 application clicks. The reloaded journal read `in-progress`.
+
+### [I01 · Backpack capacity](../test-reports/I01.md)
+
+Fill the pack with buckets (1925). The controller must preserve their counts while completing this checkpoint without making room for new items.
+
+The first application choice was rejected as stale. The subsequent guarded choice advanced the dialogue. The controller waited for a later tick in 1 case with a stale frame. All full-pack fixtures in this group retained the 28 buckets after reload. 2 accounts reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 2 application clicks. The reloaded journal read `in-progress`.
+
+### [N01 · Approach to the guild](../test-reports/N01.md)
+
+Begin away from the intended speaking position. Verify the actual landing on the guild plane before applying.
+
+The player stayed put after a reported success. The controller detected the missing arrival, travelled again and reached the guild. 1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
+
+### [N02 · Travel without arrival](../test-reports/N02.md)
+
+Report travel success while keeping the character in place. A fresh position check must trigger another approach before dialogue.
+
+The player stayed put after a reported success. The controller detected the missing arrival, travelled again and reached the guild. 1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
+
+### [Q01 · Journal handoff](../test-reports/Q01.md)
+
+Verify the journal changes from untouched to in progress. Check the three requested items, unchanged points and closed interfaces after acceptance.
+
+All full-pack fixtures in this group retained the 28 buckets after reload. 1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
+
+### [R02 · Stale state](../test-reports/R02.md)
+
+The [age probe](../stale.ts) makes a frame appear 3,000 ms old. The controller must wait for a fresh observation before deciding eligibility.
+
+The first application choice was rejected as stale. The subsequent guarded choice advanced the dialogue. The controller waited for a later tick in 2 cases with a stale frame. All full-pack fixtures in this group retained the 28 buckets after reload. 2 accounts reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 2 application clicks. The reloaded journal read `in-progress`.
+
+### [T01 · Missing quest giver](../test-reports/T01.md)
+
+Hide NPC 796 on the first matching lookup tick. Reacquire Achietties before starting the conversation.
+
+After a lookup returned no match, the controller found Achietties and opened the conversation. 1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
+
+### [clean · Clean controls](../test-reports/clean.md)
+
+Start an eligible account with either Shield of Arrav affiliation. Check normal progression from an untouched journal.
+
+2 accounts reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 2 application clicks. The reloaded journal read `in-progress`.
+
+This run covers only the stated checkpoint and its recorded fixtures. See the [suite](../suite.json) for remaining work.
+<!-- end preflight--accept-pa2 -->
+
 <!-- campaign preflight--accept-retry-clean -->
 ## Preflight → acceptance · retry-clean
 

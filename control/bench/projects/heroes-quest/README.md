@@ -6,7 +6,7 @@ Use [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for the next 
 
 ## Local results
 
-[Preflight report](stage-reports/preflight.md) · [Acceptance report](stage-reports/accept.md) · [Individual tests](test-reports/README.md) · [Preflight evidence](evidence/preflight-p4.json) · [Acceptance evidence](evidence/accept-a2.json) · [Checks](checks.md)
+[Preflight report](stage-reports/preflight.md) · [Acceptance report](stage-reports/accept.md) · [Paired report](stage-reports/preflight--accept.md) · [Individual tests](test-reports/README.md) · [Preflight evidence](evidence/preflight-p4.json) · [Acceptance evidence](evidence/accept-a2.json) · [Checks](checks.md)
 
 ## Local replay
 
