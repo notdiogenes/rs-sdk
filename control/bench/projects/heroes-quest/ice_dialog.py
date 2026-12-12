@@ -17,6 +17,75 @@ def single(events, name):
     return event
 
 
+def verify_journal(events, count, initial, *, strict=False):
+    """Validate J1 resumes. Strict routes have no later objective reads."""
+    # Journal contents can be identical across lives. Walk through the stream in order.
+    active, read, receipts = None, False, []
+    life = initial['player']['lifeId']
+    click = timeout = failed = retry = None
+    reason = 'waitForCondition timed out'
+    missing = 'Journal 7363: waitForCondition timed out without a verified same-life reread'
+    for e in events:
+        name = e['name']
+        if name == 'heroes-preflight-result':
+            assert active is None and e['step'] == 'resume' and e['journal'] == 'in-progress'
+            assert e['tick'] >= initial['tick'] and e['questPoints'] == 55
+            active, read = e, False
+            click = timeout = failed = retry = None
+        elif name == 'heroes-death':
+            assert not active, 'Life changed during journal verification'
+        elif name == 'heroes-respawn':
+            # The controller emits this after the new preflight and before its first click.
+            assert active and not (click or read or failed or retry) and e['previousLife'] == life
+            life = e['lifeId']
+        elif active and name == 'clickComponent' and e.get('parameters', {}).get('componentId') == 7363:
+            assert not failed and (not retry or not click), missing
+            click, timeout = e, None
+        elif active and name == 'state-observation':
+            timeout = e
+        elif name == 'quest-journal-read' and e.get('outcome') == 'failed':
+            assert e['component'] == 7363 and active and not read and not failed, 'Unexpected failed journal read'
+            assert click and click['kind'] == 'action' and click['outcome'] == 'dispatched', 'Missing journal click'
+            assert timeout and timeout.get('kind') == 'check' and timeout.get('outcome') == 'timeout' and \
+                timeout.get('timeoutMs') == 7000 and timeout.get('message') == reason, 'Unmatched journal failure'
+            assert e.get('expectedTitle') == "^Heroes' Quest$" and e['after'] == timeout['after'], missing
+            start = click['before']
+            assert start['player']['inCombat'] and active['tick'] <= start['tick'] <= timeout['before']['tick'] \
+                < e['after']['tick'], missing
+            if retry:
+                assert retry['tick'] <= start['tick'], missing
+            failed = e
+        elif name == 'heroes-journal-retry':
+            assert failed and e['kind'] == 'setback' and e['reason'] == reason and e['component'] == 7363, missing
+            shift = 0 if not retry else (2 if retry['shift'] == 1 else 1)
+            assert e.get('shift') == shift and failed['after']['tick'] + shift <= e['tick'], missing
+            assert not retry or e['previous'] == retry['tick'], missing
+            assert active['tick'] <= e['previous'] <= click['before']['tick'] < failed['after']['tick'] <= e['tick'], missing
+            assert e['lifeId'] == life and e['questPoints'] == 55 and e['journal'] == 'in-progress', missing
+            state = e['state']
+            assert state['tick'] == e['tick'] and state['player']['hp'] > 0 and state['modal'] == -1 and not state['dialog']
+            assert state['questPoints'] == 55 and dict(state['journal'])['7363'] == 'in-progress'
+            retry, click, timeout, failed = e, None, None, None
+        elif name == 'quest-journal-read':
+            assert not strict or (active and not read), 'Unexpected extra journal confirmation'
+            assert not failed and e['component'] == 7363 and e.get('outcome') == 'complete' and \
+                e.get('status') == 'in-progress', 'Missing successful Heroes journal read'
+            if active and retry:
+                assert not read and not timeout and click and click['kind'] == 'action' and click['outcome'] == 'dispatched', missing
+                assert click['before']['tick'] >= retry['tick'], missing
+            read = True
+        elif name == 'heroes-accepted':
+            assert not failed and not (retry and not read), missing
+            assert active and read and e['tick'] >= active['tick'] and e['journal'] == 'in-progress'
+            if retry:
+                assert e['lifeId'] == life and e['tick'] >= click['before']['tick'], missing
+            receipts.append(e)
+            active = None
+    assert not failed and not (active and retry), missing
+    assert active is None and len(receipts) == count
+    return receipts
+
+
 def prepare(game, case, initial, records):
     assert case['steps'] in (['ice-kit'], ['ice-kit', 'rockslide']) and case['fixture']['fault'] == 'dialog'
     assert initial['questJournal']['7363'] == 'in-progress' and initial['questPoints'] == 55
@@ -71,9 +140,8 @@ def verify(game, case, initial, setup, events, live):
     assert button['outcome'] == 'dispatched' and not button['before']['dialog']
     assert close['before']['tick'] >= after['tick'] and button['before']['revision'] > close['before']['revision']
     assert not any(e['name'] == 'clickDialogOption' and e.get('option') in HELP for e in events)
-    read = single(events, 'quest-journal-read')
-    assert read['component'] == 7363 and read['status'] == 'in-progress' and read['outcome'] == 'complete'
-    accepted = single(events, 'heroes-accepted')
+    accepted, = verify_journal(events, 1, initial, strict=True)
+    read, = [e for e in events if e['name'] == 'quest-journal-read' and e['outcome'] == 'complete']
     assert not accepted['state']['dialog'] and 'ice gloves' in accepted['objectives'].lower()
     selected = [e.get('option') for e in events[:events.index(accepted)] if e['name'] == 'clickDialogOption']
     assert not selected, 'A dialogue choice was attempted before journal verification'

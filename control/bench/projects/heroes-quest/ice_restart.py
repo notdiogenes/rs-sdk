@@ -1,5 +1,6 @@
 """Standalone R01 after a real bank withdrawal. Keep the original Lite session."""
 from pathlib import Path
+from ice_dialog import verify_journal
 
 SCRIPT = 'control/tasks/quests/heroes-quest.ts'
 
@@ -67,14 +68,9 @@ def exercise_restart(game, case, initial, records):
     two = records(game.directory / 'resume.log')
     assert not any(e['name'] in ('heroes-ice-restart', 'heroes-ice-bank', 'bankWithdraw', 'bankDeposit') for e in two)
     for run in (one, two):
-        decision = single(run, 'heroes-preflight-result')
-        assert decision['step'] == 'resume' and decision['journal'] == 'in-progress' and decision['questPoints'] == 55
-        read = single(run, 'quest-journal-read')
-        assert read['component'] == 7363 and read['status'] == 'in-progress' and read['outcome'] == 'complete'
-        accepted = single(run, 'heroes-accepted')
+        accepted, = verify_journal(run, 1, initial, strict=True)
         assert accepted['lifeId'] == life and accepted['journal'] == 'in-progress'
         assert 'ice gloves' in accepted['objectives'].lower() and accepted['state']['questPoints'] == 55
-        assert run.index(decision) < run.index(read) < run.index(accepted)
     resume = single(two, 'heroes-preflight-result')
     assert resume['tick'] > after['tick']
     assert sorted((i['id'], i['count']) for i in resume['state']['inventory']) == expected

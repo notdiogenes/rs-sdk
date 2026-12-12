@@ -4,7 +4,7 @@ import ice_bench as ice
 import ice_death
 import rockslide
 from heroes_seeds import make_seed
-from ice_dialog import single
+from ice_dialog import single, verify_journal
 from world import saved_stage
 
 HERE = Path(__file__).resolve().parent
@@ -98,25 +98,6 @@ def clicks(events, ids):
     return [e for e in events if e['kind'] == 'action' and e['name'] == 'interactLoc'
             and e['parameters']['locId'] in ids and 2816 <= e['parameters']['x'] <= 2864
             and (3456 <= e['parameters']['z'] < 3520 or 9856 <= e['parameters']['z'] < 9984)]
-
-
-def verify_journal(events, count, initial):
-    # Journal contents can be identical across lives. Walk through the stream in order.
-    active, read, receipts = None, False, []
-    for e in events:
-        if e['name'] == 'heroes-preflight-result':
-            assert active is None and e['step'] == 'resume' and e['journal'] == 'in-progress'
-            assert e['tick'] >= initial['tick'] and e['questPoints'] == 55
-            active, read = e, False
-        elif e['name'] == 'quest-journal-read':
-            assert e['component'] == 7363 and e['status'] == 'in-progress' and e['outcome'] == 'complete'
-            read = True
-        elif e['name'] == 'heroes-accepted':
-            assert active and read and e['tick'] >= active['tick'] and e['journal'] == 'in-progress'
-            receipts.append(e)
-            active = None
-    assert active is None and len(receipts) == count
-    return receipts
 
 
 def verify_ladders(f, events, live, ready, faults):

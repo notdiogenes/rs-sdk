@@ -1,5 +1,5 @@
 import { auditEvent, auditState } from '../../../sdk/audit-trace';
-import { executionContext, throwIfExecutionAborted } from '../../../sdk/execution-context';
+import { executionContext, executionWait, throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { runScript } from '../../../sdk/runner';
 import type { BotWorldState } from '../../../sdk/types';
 import { freshHeroesState, visibleHeroesPlayer } from './heroes-quest/state';
@@ -57,6 +57,41 @@ export function heroesObjectives(page: string) {
         /master thief's armband/i.test(page);
 }
 
+// A melee swing can close the journal even when the player takes no damage
+// (npc_combat_melee.rs2, playerhit_n_melee). Reopen only the read on a
+// resumed quest. Never replay the application or treat a click as proof.
+export async function readResumedHeroesJournal(ctx: QuestContext) {
+    let prior = await freshHeroesState(ctx);
+    let shift = 0;
+    for (;;) {
+        try {
+            return await journalText(ctx, journal, /^Heroes' Quest$/i);
+        } catch (error) {
+            throwIfExecutionAborted();
+            if (!(error instanceof Error) || error.message !== 'waitForCondition timed out' ||
+                prior.questJournal?.[journal] !== 'in-progress' || !prior.player.combat?.inCombat) throw error;
+            // Reopen immediately once. If combat keeps closing the same frame,
+            // alternate one and two advancing ticks before the next read.
+            let s = await freshHeroesState(ctx);
+            const retryAt = s.tick + shift;
+            for (;;) {
+                if (s.tick <= prior.tick || s.player.lifeId !== prior.player.lifeId ||
+                    s.questJournal?.[journal] !== 'in-progress' || s.questPoints !== prior.questPoints ||
+                    s.dialog.isOpen || s.dialog.isWaiting || s.modalOpen || s.modalInterface !== -1) throw error;
+                if (s.tick >= retryAt) break;
+                await executionWait<void>(resolve => ctx.sdk.onStateUpdate(() => resolve()));
+                s = await freshHeroesState(ctx);
+            }
+            throwIfExecutionAborted();
+            auditEvent('setback', 'heroes-journal-retry', { component: journal, previous: prior.tick, shift,
+                tick: s.tick, lifeId: s.player.lifeId, journal: s.questJournal?.[journal],
+                questPoints: s.questPoints, reason: error.message, state: auditState(s) });
+            prior = s;
+            shift = shift === 1 ? 2 : 1;
+        }
+    }
+}
+
 async function accept(ctx: QuestContext) {
     const { sdk, bot } = ctx;
     const before = await freshHeroesState(ctx);
@@ -112,7 +147,9 @@ async function accept(ctx: QuestContext) {
             await sdk.waitForTicks(2);
         }
     }
-    const page = await journalText(ctx, journal, /^Heroes' Quest$/i);
+    const page = before.questJournal?.[journal] === 'in-progress'
+        ? await readResumedHeroesJournal(ctx)
+        : await journalText(ctx, journal, /^Heroes' Quest$/i);
     const after = await freshHeroesState(ctx);
     if (after.questJournal?.[journal] !== 'in-progress' || !heroesObjectives(page) || after.questPoints !== before.questPoints ||
         after.dialog.isOpen || after.modalInterface !== -1) {
@@ -145,15 +182,40 @@ export async function runHeroesIceRoute(ctx: QuestContext, page: string, stop = 
     }
     if (stop === 'rockslide') return reachEast();
     const { continueHeroesIceLair, heroesIceLairStep } = await import('./heroes-quest/ice-lair');
-    if (!heroesIceLairStep(state)) {
-        const slide = await reachEast();
-        if (slide.next !== 'ice-lair') return slide;
+    const inLair = heroesIceLairStep(state);
+    async function reachLair() {
+        if (!inLair) {
+            const slide = await reachEast();
+            if (slide.next !== 'ice-lair') return slide;
+        }
+        const lair = await continueHeroesIceLair(ctx);
+        throwIfExecutionAborted();
+        return lair;
     }
-    const lair = await continueHeroesIceLair(ctx);
+    if (stop === 'ice-lair') return reachLair();
+    async function reachGloves() {
+        const lair = await reachLair();
+        if (lair.next !== 'ice-gloves') return lair;
+        const { continueHeroesIceGloves } = await import('./heroes-quest-gloves');
+        return continueHeroesIceGloves(ctx);
+    }
+    if (stop === 'ice-gloves') return reachGloves();
+
+    // The journal checks pack, worn and bank, and only shows this line without
+    // a feather. Let Entrana verify the actual gloves and handle its own bank
+    // withdrawal. After a death with no gloves, rebuild through the mountain.
+    const side = heroesRockslideSide(state);
+    const resume = !inLair && side !== 'east' && side !== 'crossing' &&
+        state.questJournal?.[journal] === 'in-progress' && !state.inventory.some(i => i.id === 1583) &&
+        /I obtained ice gloves from the Ice Queen/i.test(page);
+    if (!resume) {
+        const kit = await reachGloves();
+        throwIfExecutionAborted();
+        if (kit.next !== 'entrana') return kit;
+    }
+    const { continueHeroesEntrana } = await import('./heroes-quest/entrana');
     throwIfExecutionAborted();
-    if (stop === 'ice-lair' || lair.next !== 'ice-gloves') return lair;
-    const { continueHeroesIceGloves } = await import('./heroes-quest-gloves');
-    return continueHeroesIceGloves(ctx);
+    return continueHeroesEntrana(ctx);
 }
 
 async function runHeroes(ctx: QuestContext) {

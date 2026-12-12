@@ -1,0 +1,256 @@
+{
+  "accept": {
+    "status": "recheck",
+    "changed": [
+      "bench/adapter.py",
+      "control/tasks/quests/heroes-quest.ts#<module>",
+      "control/tasks/quests/heroes-quest.ts#accept",
+      "control/tasks/quests/heroes-quest.ts#readResumedHeroesJournal",
+      "init/entrana_cases.py",
+      "init/entrana_death_check.py",
+      "init/entrana_probes.py",
+      "init/heroes_entrana.py",
+      "init/ice_bench.py",
+      "init/ice_dialog.py",
+      "init/ice_lair.py",
+      "init/ice_restart.py"
+    ]
+  },
+  "accept--ice-kit": {
+    "status": "recheck",
+    "changed": [
+      "bench/adapter.py",
+      "bench/ice_bench.py",
+      "bench/ice_death.py",
+      "bench/ice_dialog.py",
+      "bench/ice_restart.py",
+      "control/tasks/quests/heroes-quest.ts#<module>",
+      "control/tasks/quests/heroes-quest.ts#accept",
+      "control/tasks/quests/heroes-quest.ts#readResumedHeroesJournal",
+      "init/entrana_cases.py",
+      "init/entrana_death_check.py",
+      "init/entrana_probes.py",
+      "init/heroes_entrana.py",
+      "init/ice_bench.py",
+      "init/ice_dialog.py",
+      "init/ice_lair.py",
+      "init/ice_restart.py",
+      "parent/accept",
+      "parent/ice-kit"
+    ]
+  },
+  "entrana": {
+    "status": "recheck",
+    "changed": [
+      "missing scope/entrana"
+    ]
+  },
+  "ice-gloves": {
+    "status": "recheck",
+    "changed": [
+      "bench/adapter.py",
+      "bench/ice_bench.py",
+      "bench/ice_death.py",
+      "bench/ice_dialog.py",
+      "bench/ice_lair.py",
+      "bench/rockslide.py",
+      "control/tasks/quests/heroes-quest.ts#<module>",
+      "control/tasks/quests/heroes-quest.ts#accept",
+      "control/tasks/quests/heroes-quest.ts#readResumedHeroesJournal",
+      "control/tasks/quests/heroes-quest.ts#runHeroesIceRoute",
+      "init/entrana_cases.py",
+      "init/entrana_death_check.py",
+      "init/entrana_probes.py",
+      "init/heroes_entrana.py",
+      "init/ice_bench.py",
+      "init/ice_dialog.py",
+      "init/ice_lair.py",
+      "init/ice_restart.py"
+    ]
+  },
+  "ice-gloves--entrana": {
+    "status": "recheck",
+    "changed": [
+      "missing scope/ice-gloves--entrana"
+    ]
+  },
+  "ice-kit": {
+    "status": "recheck",
+    "changed": [
+      "bench/adapter.py",
+      "bench/ice_bench.py",
+      "bench/ice_death.py",
+      "bench/ice_dialog.py",
+      "bench/ice_restart.py",
+      "control/tasks/quests/heroes-quest.ts#<module>",
+      "control/tasks/quests/heroes-quest.ts#accept",
+      "control/tasks/quests/heroes-quest.ts#readResumedHeroesJournal",
+      "init/entrana_cases.py",
+      "init/entrana_death_check.py",
+      "init/entrana_probes.py",
+      "init/heroes_entrana.py",
+      "init/ice_bench.py",
+      "init/ice_dialog.py",
+      "init/ice_lair.py",
+      "init/ice_restart.py"
+    ]
+  },
+  "ice-kit--entrana": {
+    "status": "recheck",
+    "changed": [
+      "missing scope/ice-kit--entrana"
+    ]
+  },
+  "ice-kit--rockslide": {
+    "status": "recheck",
+    "changed": [
+      "bench/adapter.py",
+      "bench/ice_bench.py",
+      "bench/ice_death.py",
+      "bench/ice_dialog.py",
+      "bench/ice_restart.py",
+      "bench/rockslide.py",
+      "control/tasks/quests/heroes-quest.ts#<module>",
+      "control/tasks/quests/heroes-quest.ts#accept",
+      "control/tasks/quests/heroes-quest.ts#readResumedHeroesJournal",
+      "init/entrana_cases.py",
+      "init/entrana_death_check.py",
+      "init/entrana_probes.py",
+      "init/heroes_entrana.py",
+      "init/ice_bench.py",
+      "init/ice_dialog.py",
+      "init/ice_lair.py",
+      "init/ice_restart.py",
+      "parent/ice-kit",
+      "parent/rockslide"
+    ]
+  },
+  "ice-lair": {
+    "status": "recheck",
+    "changed": [
+      "bench/adapter.py",
+      "bench/ice_bench.py",
+      "bench/ice_death.py",
+      "bench/ice_dialog.py",
+      "bench/ice_lair.py",
+      "bench/rockslide.py",
+      "control/tasks/quests/heroes-quest.ts#<module>",
+      "control/tasks/quests/heroes-quest.ts#accept",
+      "control/tasks/quests/heroes-quest.ts#readResumedHeroesJournal",
+      "control/tasks/quests/heroes-quest.ts#runHeroesIceRoute",
+      "init/entrana_cases.py",
+      "init/entrana_death_check.py",
+      "init/entrana_probes.py",
+      "init/heroes_entrana.py",
+      "init/ice_bench.py",
+      "init/ice_dialog.py",
+      "init/ice_lair.py",
+      "init/ice_restart.py"
+    ]
+  },
+  "ice-lair--ice-gloves": {
+    "status": "recheck",
+    "changed": [
+      "bench/adapter.py",
+      "bench/ice_bench.py",
+      "bench/ice_death.py",
+      "bench/ice_dialog.py",
+      "bench/ice_lair.py",
+      "bench/rockslide.py",
+      "control/tasks/quests/heroes-quest.ts#<module>",
+      "control/tasks/quests/heroes-quest.ts#accept",
+      "control/tasks/quests/heroes-quest.ts#readResumedHeroesJournal",
+      "control/tasks/quests/heroes-quest.ts#runHeroesIceRoute",
+      "init/entrana_cases.py",
+      "init/entrana_death_check.py",
+      "init/entrana_probes.py",
+      "init/heroes_entrana.py",
+      "init/ice_bench.py",
+      "init/ice_dialog.py",
+      "init/ice_lair.py",
+      "init/ice_restart.py",
+      "parent/ice-gloves",
+      "parent/ice-lair"
+    ]
+  },
+  "preflight": {
+    "status": "recheck",
+    "changed": [
+      "bench/adapter.py",
+      "control/tasks/quests/heroes-quest.ts#<module>",
+      "init/entrana_cases.py",
+      "init/entrana_death_check.py",
+      "init/entrana_probes.py",
+      "init/heroes_entrana.py",
+      "init/ice_bench.py",
+      "init/ice_dialog.py",
+      "init/ice_lair.py",
+      "init/ice_restart.py"
+    ]
+  },
+  "preflight--accept": {
+    "status": "recheck",
+    "changed": [
+      "bench/adapter.py",
+      "control/tasks/quests/heroes-quest.ts#<module>",
+      "control/tasks/quests/heroes-quest.ts#accept",
+      "control/tasks/quests/heroes-quest.ts#readResumedHeroesJournal",
+      "init/entrana_cases.py",
+      "init/entrana_death_check.py",
+      "init/entrana_probes.py",
+      "init/heroes_entrana.py",
+      "init/ice_bench.py",
+      "init/ice_dialog.py",
+      "init/ice_lair.py",
+      "init/ice_restart.py",
+      "parent/accept",
+      "parent/preflight"
+    ]
+  },
+  "rockslide": {
+    "status": "recheck",
+    "changed": [
+      "bench/adapter.py",
+      "bench/ice_bench.py",
+      "bench/ice_death.py",
+      "bench/ice_dialog.py",
+      "bench/rockslide.py",
+      "control/tasks/quests/heroes-quest.ts#<module>",
+      "control/tasks/quests/heroes-quest.ts#accept",
+      "control/tasks/quests/heroes-quest.ts#readResumedHeroesJournal",
+      "init/entrana_cases.py",
+      "init/entrana_death_check.py",
+      "init/entrana_probes.py",
+      "init/heroes_entrana.py",
+      "init/ice_bench.py",
+      "init/ice_dialog.py",
+      "init/ice_lair.py",
+      "init/ice_restart.py"
+    ]
+  },
+  "rockslide--ice-lair": {
+    "status": "recheck",
+    "changed": [
+      "bench/adapter.py",
+      "bench/ice_bench.py",
+      "bench/ice_death.py",
+      "bench/ice_dialog.py",
+      "bench/ice_lair.py",
+      "bench/rockslide.py",
+      "control/tasks/quests/heroes-quest.ts#<module>",
+      "control/tasks/quests/heroes-quest.ts#accept",
+      "control/tasks/quests/heroes-quest.ts#readResumedHeroesJournal",
+      "control/tasks/quests/heroes-quest.ts#runHeroesIceRoute",
+      "init/entrana_cases.py",
+      "init/entrana_death_check.py",
+      "init/entrana_probes.py",
+      "init/heroes_entrana.py",
+      "init/ice_bench.py",
+      "init/ice_dialog.py",
+      "init/ice_lair.py",
+      "init/ice_restart.py",
+      "parent/ice-lair",
+      "parent/rockslide"
+    ]
+  }
+}

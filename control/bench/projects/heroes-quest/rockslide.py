@@ -89,18 +89,8 @@ def verify(case, initial, live, events, code):
 
     checks, faults, handoffs = {}, {}, []
     entries = named('heroes-preflight-result')
-    pages = named('quest-journal-read')
-    accepted = named('heroes-accepted')
-    # Journal contents repeat across a resume. Compare the stream in order
-    # rather than looking up the first equal dictionary for each read.
-    cycle = ['heroes-preflight-result', 'quest-journal-read', 'heroes-accepted']
     cycles = 1 + f.get('deaths', 0) + int(fault == 'restart')
-    observed_order = [event['name'] for event in events if event['name'] in cycle]
-    assert observed_order == cycle * cycles, 'Missing or out-of-order journal confirmation'
-    for entry, read, receipt in zip(entries, pages, accepted):
-        assert entry['step'] == 'resume' and entry['journal'] == 'in-progress' and entry['questPoints'] == 55
-        assert read['component'] == 7363 and read['status'] == 'in-progress' and read['outcome'] == 'complete'
-        assert receipt['journal'] == 'in-progress' and initial['tick'] <= entry['tick'] <= receipt['tick']
+    accepted = ice_dialog.verify_journal(events, cycles, initial, strict=True)
     actions = [e for e in events if e['kind'] == 'action']
     clicks = [e for e in actions if e['name'] == 'interactLoc' and e['parameters'].get('locId') == 2634]
     if 'Q01' in case['scenarios']:

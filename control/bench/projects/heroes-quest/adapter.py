@@ -2,15 +2,23 @@
 import json
 from pathlib import Path
 
-import ice_bench, ice_gloves, ice_lair, rockslide
+import heroes_entrana, ice_bench, ice_gloves, ice_lair, rockslide
 from heroes_seeds import make_seed
-from world import create_game, saved_stage
+from world import create_game as create_base_game, saved_stage
 
 HERE = Path(__file__).resolve().parent
 COMPONENTS = {'shield': '7345', 'lost-city': '7367', 'merlin': '7368', 'dragon': '7383'}
 
 
+def create_game(case, *args):
+    if case['steps'] in heroes_entrana.STEPS:
+        return heroes_entrana.create_game(case, *args)
+    return create_base_game(case, *args)
+
+
 def seed_config(case):
+    if case['steps'] in heroes_entrana.STEPS:
+        return heroes_entrana.seed(case)
     if case['steps'] in ice_gloves.STEPS:
         return ice_gloves.seed(case)
     if case['steps'] in ice_lair.STEPS:
@@ -20,7 +28,7 @@ def seed_config(case):
     if 'ice-kit' in case['steps']:
         return ice_bench.seed(case)
     if case['steps'] not in (['preflight'], ['accept'], ['preflight', 'accept']):
-        raise ValueError('Only preflight through ice gloves is wired. Complete the selected checkpoint before running it.')
+        raise ValueError('Only preflight through Entrana is wired. Complete the selected checkpoint before running it.')
     config = make_seed(case['values']['gang'], case.get('reason'))
     pack = case['fixture']['slots']
     config['inventory'] = [{'id': 1925, 'count': 1} for _ in range(pack)]
@@ -51,6 +59,8 @@ def verify(case, state, accepted=False):
 
 
 def exercise(game, case, initial):
+    if case['steps'] in heroes_entrana.STEPS:
+        return heroes_entrana.exercise(game, case, initial)
     if case['steps'] in ice_gloves.STEPS:
         return ice_gloves.exercise(game, case, initial)
     if case['steps'] in ice_lair.STEPS:
@@ -227,6 +237,8 @@ def test_acceptance(game, case, initial, snapshot):
 
 
 def verify_reload(game, case, live, reloaded):
+    if case['steps'] in heroes_entrana.STEPS:
+        return heroes_entrana.reload(game, case, live, reloaded)
     if case['steps'] in ice_gloves.STEPS:
         return ice_gloves.reload(game, case, live, reloaded)
     if case['steps'] in ice_lair.STEPS:

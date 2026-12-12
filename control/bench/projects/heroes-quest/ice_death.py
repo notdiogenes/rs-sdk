@@ -134,7 +134,7 @@ def verify_ice_death(game, case, initial, events, live):
                 assert not a['tick'] <= e['before']['tick'] < b['tick'], 'Dispatched before revival'
         span = events[events.index(revival) + 1 : events.index(following)]
         assert any(e['name'] == 'quest-journal-read' and e['component'] == 7363 and
-                   e['status'] == 'in-progress' and e['outcome'] == 'complete' for e in span)
+                   e['outcome'] == 'complete' and e['status'] == 'in-progress' for e in span)
         pick = next(e for e in span if e['name'] == 'requirement-satisfied' and e['goal'] == 'pickaxe')
         meals = next(e for e in span if e['name'] == 'quest-meal-loadout' and e['remaining'] == 0)
         assert pick['carried'] or pick['equipped']

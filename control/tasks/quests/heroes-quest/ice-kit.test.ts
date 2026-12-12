@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { executionContext } from '../../../../sdk/execution-context';
 import { mealItems } from '../../food';
+import { runHeroesIceRoute } from '../heroes-quest';
 import type { QuestContext } from '../shared';
 import { prepareHeroesIceKit } from './ice-kit';
 
@@ -91,6 +92,27 @@ test('skip the mountain when gloves are worn, carried or banked, even at Mining 
         expect(f.calls).toEqual(source === 'bank' ? ['bank', 'take-1580'] : []);
         expect(f.data.open).toBe(false);
     }
+});
+
+test('a banked pair is still withdrawn at the ice-kit stop before admission', async () => {
+    const f = fixture([], [1580]);
+    expect(await runHeroesIceRoute(f.ctx, hasGloves, 'ice-kit')).toMatchObject({
+        next: 'entrana', source: 'bank', itemId: 1580,
+    });
+    expect(f.calls).toEqual(['bank', 'take-1580']);
+});
+
+test('resume past Entrana when the feather is already carried or in the bank', async () => {
+    const carried = fixture([1580, 1583]);
+    expect(await runHeroesIceRoute(carried.ctx, hasFeather, 'entrana')).toMatchObject({
+        next: 'eel-kit', source: 'pack', itemId: 1583,
+    });
+    expect(carried.calls).toEqual([]);
+    const banked = fixture([1580], [1583]);
+    expect(await runHeroesIceRoute(banked.ctx, hasFeather, 'entrana')).toMatchObject({
+        next: 'eel-kit', source: 'bank', itemId: 1583,
+    });
+    expect(banked.calls).toEqual(['bank', 'take-1583']);
 });
 
 test('a carried or banked feather takes precedence over gloves and supplies', async () => {

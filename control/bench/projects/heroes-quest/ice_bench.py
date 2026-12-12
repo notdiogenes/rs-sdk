@@ -96,6 +96,19 @@ def records(path):
     return [json.loads(row[len(prefix):]) for row in path.read_text().splitlines() if row.startswith(prefix)]
 
 
+def verify_kit_recovery(events, initial, fixture, pair):
+    # The paired application is J0. Only a J1 resume can retry the opening page.
+    if not any(e['name'] == 'heroes-journal-retry' or
+               (e['name'] == 'quest-journal-read' and e.get('component') == 7363 and
+                e.get('outcome') == 'failed') for e in events):
+        return
+    assert not pair, 'No combat journal retry during application'
+    cycles = 1 + fixture.get('deaths', 0) + int(fixture.get('fault') == 'restart')
+    # Coin supply may also read Shield of Arrav. It cannot prove a Heroes handoff.
+    heroes = [e for e in events if e['name'] != 'quest-journal-read' or e.get('component') != 7345]
+    ice_dialog.verify_journal(heroes, cycles, initial)
+
+
 def exercise(game, case, initial):
     f = case['fixture']
     group = f['group']
@@ -158,6 +171,7 @@ def exercise(game, case, initial):
     live = game.state()
     def named(name):
         return [e for e in events if e['name'] == name]
+    verify_kit_recovery(events, initial, f, pair)
     entry = named('heroes-preflight-result')[0]
     assert entry['step'] == ('eligible' if pair else 'resume') and entry['tick'] >= initial['tick']
     assert entry['questPoints'] == before['questPoints']

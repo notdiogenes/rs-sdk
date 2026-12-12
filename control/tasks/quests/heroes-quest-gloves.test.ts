@@ -1,6 +1,7 @@
 import { expect, spyOn, test } from 'bun:test';
 import * as trace from '../../../sdk/audit-trace';
 import { executionContext } from '../../../sdk/execution-context';
+import { runHeroesIceRoute } from './heroes-quest';
 import { continueHeroesIceGloves } from './heroes-quest-gloves';
 import type { QuestContext } from './shared';
 
@@ -119,6 +120,19 @@ function fixture() {
     } as unknown as QuestContext;
     return { ctx, player, data, kill, listeners, actions, attacks, pickups, equipment, npc, drop, pack };
 }
+
+test('a new life on the mainland without gloves repeats the Queen route and respects the ice-gloves stop', async () => {
+    const f = fixture();
+    Object.assign(f.player, { lifeId: 2, worldX: 3221, worldZ: 3218 });
+    f.data.active = false;
+    expect(await runHeroesIceRoute(f.ctx, page, 'ice-gloves')).toMatchObject({
+        source: 'queen', next: 'entrana', itemId: 1580, lifeId: 2, position: { x: 2837, z: 3518, level: 0 },
+    });
+    expect(f.attacks).toHaveLength(1);
+    expect(f.pickups).toHaveLength(1);
+    expect(f.actions.slice(-6)).toEqual(reverse);
+    expect(f.listeners.size).toBe(0);
+});
 
 test('lost attack and pickup acknowledgements still require a credited drop, five reverse landings, west slide and journal', async () => {
     const f = fixture();

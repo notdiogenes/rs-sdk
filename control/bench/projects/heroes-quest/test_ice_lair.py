@@ -79,6 +79,62 @@ class LairTests(unittest.TestCase):
             protected=True, state=frame(lair.CAVERN, 90), **dict(common, prayer=40))
         return case, initial, live, events
 
+    def test_combat_journal_requires_a_matched_timeout_and_same_life_reread(self):
+        initial = dict(tick=9, player=dict(lifeId=3))
+        def frame(tick):
+            return dict(tick=tick, player=dict(hp=70, inCombat=True), modal=-1, dialog=False, questPoints=55)
+
+        def click(tick):
+            return dict(name='clickComponent', kind='action', outcome='dispatched',
+                        parameters=dict(componentId=7363), before=frame(tick))
+
+        # The failed read has no status. Its after frame is the SDK timeout frame.
+        events = [
+            dict(name='heroes-preflight-result', tick=10, step='resume', journal='in-progress', questPoints=55),
+            click(10),
+            dict(name='state-observation', kind='check', outcome='timeout', message='waitForCondition timed out',
+                 timeoutMs=7000, before=frame(10), after=frame(27)),
+            dict(name='quest-journal-read', component=7363, expectedTitle="^Heroes' Quest$", outcome='failed',
+                 after=frame(27)),
+            dict(name='heroes-journal-retry', kind='setback', component=7363, previous=10, tick=27, shift=0,
+                 reason='waitForCondition timed out', lifeId=3, journal='in-progress', questPoints=55,
+                 state=dict(frame(27), journal=[['7363', 'in-progress']])),
+            click(27),
+            dict(name='quest-journal-read', component=7363, outcome='complete', status='in-progress'),
+            dict(name='heroes-accepted', tick=29, lifeId=3, journal='in-progress'),
+        ]
+        verify = self.lair.verify_journal
+        self.assertEqual(verify(events, 1, initial), [events[-1]])
+        self.assertIs(verify, self.adapter.rockslide.ice_dialog.verify_journal)
+        self.assertIs(verify, self.adapter.ice_bench.ice_restart.verify_journal)
+        kit = self.adapter.ice_bench.verify_kit_recovery
+        shield = dict(name='quest-journal-read', component=7345, status='complete', outcome='complete')
+        kit(events + [shield], initial, {}, False)
+        with self.assertRaises(AssertionError):
+            kit(events, initial, {}, True)
+        with self.assertRaises(AssertionError):
+            kit(events[:-2] + [shield, events[-1]], initial, {}, False)
+        with self.assertRaises(AssertionError):
+            kit(events[:4] + events[5:], initial, {}, False)
+        later = deepcopy(events)
+        later[4]['lifeId'] = later[7]['lifeId'] = 4
+        later.insert(1, dict(name='heroes-respawn', previousLife=3, lifeId=4))
+        both = events + [dict(name='heroes-death', lifeId=3)] + later
+        self.assertEqual(verify(both, 2, initial), [events[-1], later[-1]])
+        with self.assertRaisesRegex(AssertionError, 'waitForCondition timed out'):
+            verify(events[:4], 1, initial)
+        for index in range(1, 7):
+            with self.subTest(missing=index), self.assertRaises(AssertionError):
+                verify(events[:index] + events[index+1:], 1, initial)
+        for index, change in [(1, dict(outcome='rejected')), (2, dict(timeoutMs=3000)), (2, dict(after=frame(26))),
+                              (3, dict(component=7364)), (4, dict(kind='check')), (4, dict(lifeId=4)),
+                              (4, dict(tick=10)), (4, dict(shift=1)), (5, dict(before=frame(11))), (5, dict(outcome='rejected')),
+                              (6, dict(status='complete')), (7, dict(lifeId=4))]:
+            with self.subTest(index=index, change=change), self.assertRaises(AssertionError):
+                edited = deepcopy(events)
+                edited[index].update(change)
+                verify(edited, 1, initial)
+
     def test_solo_pair_and_suppressed_retry(self):
         for options in ({}, {'pair': True}, {'mode': 'zero'}):
             args = self.example(**options)

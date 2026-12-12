@@ -90,6 +90,38 @@ class RockslideTests(unittest.TestCase):
             verify_outcome(result, args[0])
             self.assertEqual([i['tick'] for i in result['handoffs']], [16] if key == 'rockslide' else [6, 16])
 
+    def test_journal_retry_requires_a_complete_same_life_sequence(self):
+        case, initial, live, events = self.example('ice-kit--rockslide')
+        def frame(tick):
+            return dict(tick=tick, player=dict(hp=70, inCombat=True), modal=-1, dialog=False, questPoints=55)
+        def click(tick):
+            return dict(name='clickComponent', kind='action', outcome='dispatched',
+                        parameters=dict(componentId=7363), before=frame(tick))
+        def miss(start, end, shift):
+            reason = 'waitForCondition timed out'
+            return [
+                click(start),
+                dict(name='state-observation', kind='check', outcome='timeout', message=reason,
+                     timeoutMs=7000, before=frame(start), after=frame(end)),
+                dict(name='quest-journal-read', kind='check', component=7363, outcome='failed',
+                     expectedTitle="^Heroes' Quest$", after=frame(end)),
+                dict(name='heroes-journal-retry', kind='setback', component=7363, previous=start,
+                     tick=end+shift, shift=shift, reason=reason, lifeId=4, journal='in-progress',
+                     questPoints=55, state=dict(frame(end+shift), journal=[['7363', 'in-progress']])),
+            ]
+        first, read, accepted = events[:3]
+        accepted.update(tick=6, lifeId=4)
+        events[:3] = [first, *miss(2, 3, 0), *miss(3, 4, 1), click(5), read, accepted]
+        verify_outcome(self.slide.verify(case, initial, live, events, 0), case)
+        for index in (2, 4, 6, 8, 9, 10):
+            with self.subTest(missing=index), self.assertRaises(AssertionError):
+                self.slide.verify(case, initial, live, events[:index] + events[index+1:], 0)
+        with self.assertRaises(AssertionError):
+            self.slide.verify(case, initial, live, events + [read], 0)
+        events[8]['shift'] = 0
+        with self.assertRaises(AssertionError):
+            self.slide.verify(case, initial, live, events, 0)
+
     def test_saved_east_rejects_duplicate_crossing(self):
         args = self.example(name='saved-east')
         verify_outcome(self.slide.verify(*args, 0), args[0])
