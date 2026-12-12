@@ -175,7 +175,7 @@ Verify — Verify reassembled tool.
 | --- | --- | --- | --- | --- | --- |
 | 1 | pack | Retained head | No fixed pick | i480-pack | [Probe pass · 150686889557290](evidence/ice-kit-ice-t7/001.json) |
 | 2 | bank | Stored head | No carried head | i480-bank | Pending |
-| 3 | lost-head | Recover loose head after mining event | Head on ground, empty bank | i480-lost-head | Pending |
+| 3 | lost-head | Recover loose head after mining event | Head on ground, empty bank | i480-lost-head | [Probe pass · 31017803318726](evidence/ice-kit-ice-t12a/001.json) |
 
 ## ice-kit 468
 
@@ -536,7 +536,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 | 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 1895-bank | Pending |
 | 3 | spawn-2691-3203 | Plane 0, (2691, 3203), accessible unclaimed spawn and return. | Disable through bank. Force a miss and verify recovery. | 1895-spawn-2691-3203 | Pending |
 | 4 | spawn-2691-3218 | Plane 0, (2691, 3218), accessible unclaimed spawn and return. | Disable through spawn-2691-3203. Force a miss and verify recovery. | 1895-spawn-2691-3218 | Pending |
-| 5 | retained | After healing with 1893, retain remainder. | Disable through spawn-2691-3218. Force a miss and verify recovery. | 1895-retained | Pending |
+| 5 | retained | After healing with 1893, retain remainder. | Disable through spawn-2691-3218. Force a miss and verify recovery. | 1895-retained | [Probe pass · 246947862317546](evidence/ice-kit-ice-t13a/001.json) |
 
 ## ice-kit 2132
 
