@@ -145,3 +145,9 @@ while read -r name campaign fixture files; do
     fi
 done < "$out/cases"
 ```
+
+## Dormant target and first pickup on d564a86
+
+[First run](evidence/ice-kit-iron.json) · the mine timer changed the active NPC to its stationary form. The player was still beside the spawn. The combat flag had cleared by client tick 170, before the first recorded defeat at 206. The resolver missed that pickup and the rival failed. [Mine script](../../../../server/content/scripts/quests/quest_hauntedmine/scripts/hauntedmine_misc.rs2) · [resolver](../../../tasks/mining-pickaxes.ts) · [regression](../../../tasks/mining-pickaxes.test.ts)
+
+The regression first failed on the old resolver. A first change passed a short interruption but failed when the combat flag expired before the return. The revised resolver watches the same index at the known spawn while the player remains adjacent. All 171 pickaxe tests passed. The [replay on d564a86](evidence/iron-contested-pickup.json) recorded two drop checks for two defeats. The rival obtained the first item at engine tick 275 and the player obtained the second at 332. The [source verifier](pickaxe_rolls.py) passed against both clients and the engine events. This partial record covers pickup only. [Ice-kit handoff status](stage-reports/ice-kit.md)

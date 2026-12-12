@@ -1,5 +1,46 @@
 # Preflight — eligibility before speaking to Achietties
 
+<!-- campaign preflight-p9 -->
+## Preflight · p9
+
+**In progress, zero fresh credit.** 2 passed, 2 expected refusals, 0 failures, 11 outstanding.
+
+[Receipts and checksums](../evidence/preflight-p9.json) · candidate `d564a86b0d651857997de030a8254b6f4d62d56a` · seed `260913981217417` · Bun 1.3.14 · 400 ms ticks.
+
+### [I01](../test-reports/I01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| pack-full · black-arm | 236406214234931 | 18.59 | Eligible at tick 12. No gameplay action. Reload preserved J0, 55 points and 28 occupied slots. |
+
+### [Q01](../test-reports/Q01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| missing-lost-city · black-arm | 82732864773706 | 24.08 | Withhold lost-city. Refused before action. Reload preserved 55 points and J0. |
+| missing-shield · phoenix | 279273050734709 | 18.27 | Withhold shield. Refused before action. Reload preserved 55 points and J0. |
+
+### [clean](../test-reports/clean.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| clean · phoenix | 163177284820691 | 21.34 | Eligible at tick 15. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+<!-- end preflight-p9 -->
+
+<!-- campaign preflight-r8 -->
+## Preflight · r8
+
+**Diagnostic replay, zero fresh credit.** 0 passed, 1 expected refusal, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/preflight-r8.json) · candidate `d564a86b0d651857997de030a8254b6f4d62d56a` · seed `132364182464834` · Bun 1.3.14 · 400 ms ticks.
+
+### [Q01](../test-reports/Q01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| missing-points · black-arm | 56545968171095 | 26.05 | Withhold points. Refused before action. Reload preserved 54 points and J0. |
+<!-- end preflight-r8 -->
+
 <!-- campaign preflight-p8 -->
 ## Preflight · p8
 

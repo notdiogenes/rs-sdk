@@ -1,5 +1,15 @@
 # clean · Clean controls
 
+<!-- campaign preflight-p9 -->
+## Preflight · p9
+
+[Receipts and checksums](../evidence/preflight-p9.json) · candidate `d564a86b0d651857997de030a8254b6f4d62d56a` · seed `260913981217417` · Bun 1.3.14 · 400 ms ticks.
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| clean · phoenix | 163177284820691 | 21.34 | Eligible at tick 15. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+<!-- end preflight-p9 -->
+
 <!-- campaign preflight--accept-pa4 -->
 ## Preflight through acceptance · pa4
 

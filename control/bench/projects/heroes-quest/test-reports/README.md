@@ -1,5 +1,21 @@
 # Heroes’ Quest test results
 
+<!-- campaign preflight-p9 -->
+## [Preflight · p9](../stage-reports/preflight.md)
+
+**In progress, zero fresh credit.** 2 passed, 2 expected refusals, 0 failures, 11 outstanding.
+
+[Receipts and checksums](../evidence/preflight-p9.json) · candidate `d564a86b0d651857997de030a8254b6f4d62d56a` · seed `260913981217417` · Bun 1.3.14 · 400 ms ticks.
+<!-- end preflight-p9 -->
+
+<!-- campaign preflight-r8 -->
+## [Preflight · r8](../stage-reports/preflight.md)
+
+**Diagnostic replay, zero fresh credit.** 0 passed, 1 expected refusal, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/preflight-r8.json) · candidate `d564a86b0d651857997de030a8254b6f4d62d56a` · seed `132364182464834` · Bun 1.3.14 · 400 ms ticks.
+<!-- end preflight-r8 -->
+
 <!-- campaign ice-kit-purse -->
 ## [Ice kit · purse](../stage-reports/ice-kit.md)
 
