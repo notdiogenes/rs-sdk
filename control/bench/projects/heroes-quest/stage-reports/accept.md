@@ -3,7 +3,7 @@
 <!-- campaign accept-a3 -->
 ## Accept the quest · a3
 
-**Provisional receipts, no fresh credit.** 2 verified, 0 expected blocks, 0 failures, 12 missing receipts.
+**Provisional receipts, no fresh credit.** 6 verified, 0 expected blocks, 0 failures, 8 missing receipts.
 
 Talk to Achietties and verify that Heroes’ Quest starts with all three objectives, unchanged points and closed interfaces after the dialogue.
 
@@ -11,25 +11,43 @@ Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · [Run evidence and SHA-25
 
 The [controller](../../../../tasks/quests/heroes-quest.ts) used [seeded accounts](../heroes_seeds.py) and the [bench checks](../adapter.py). See [Achietties’ dialogue](../../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) and the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2).
 
-Outstanding fixtures include `late-choice` (157429834617590), `clean` (202840079935139), `talk-rejection` (52796738389320), `restart-after-acceptance` (17130243171410), `gap-closed` (127516791401729), `stale-frame` (135479989184305), `reacquire` (181324667269751), `clean` (216212128628527), `gap-open` (88032248878497), `repeat-death` (144012812458541), `approach` (78471801724053), `stale-choice` (277659610535858).
+Outstanding fixtures include `gap-closed` (127516791401729), `stale-frame` (135479989184305), `reacquire` (181324667269751), `clean` (216212128628527), `gap-open` (88032248878497), `repeat-death` (144012812458541), `approach` (78471801724053), `stale-choice` (277659610535858).
 
 ### [A01 · Talk without effect](../test-reports/A01.md)
 
 Return success without dispatch or reject the first attempt. A talk result cannot establish progress. The controller must retry and verify the new journal.
 
-A synthetic success opened no conversation. The controller observed the unchanged journal and tried again. 1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
+The first talk attempt was rejected. The controller reopened the conversation and advanced the journal. A synthetic success opened no conversation. The controller observed the unchanged journal and tried again. 2 accounts reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 2 application clicks. The reloaded journal read `in-progress`.
+
+### [D01 · Stale application choice](../test-reports/D01.md)
+
+Reject a guarded application choice as stale or delay its response until the next page. Re-read the page and submit the intended answer without selecting another option.
+
+The application acknowledgement was held until the next actionable page. The controller continued from that page. 1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
 
 ### [I01 · Backpack capacity](../test-reports/I01.md)
 
 Fill the pack with buckets (1925). The controller must preserve their counts while completing this checkpoint without making room for new items.
 
-All full-pack fixtures in this group retained the 28 buckets after reload. 1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
+The controller stopped at the committed journal read. A second invocation resumed on the same life without a repeated application or hint choice. All full-pack fixtures in this group retained the 28 buckets after reload. 2 accounts reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 2 application clicks. The reloaded journal read `in-progress`.
 
 ### [Q01 · Journal handoff](../test-reports/Q01.md)
 
 Verify the journal changes from untouched to in progress. Check the three requested items, unchanged points and closed interfaces after acceptance.
 
-All full-pack fixtures in this group retained the 28 buckets after reload. 1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
+The controller stopped at the committed journal read. A second invocation resumed on the same life without a repeated application or hint choice. All full-pack fixtures in this group retained the 28 buckets after reload. 2 accounts reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 2 application clicks. The reloaded journal read `in-progress`.
+
+### [R01 · Restart after application](../test-reports/R01.md)
+
+Stop the controller while the journal receipt is pending. Resume on the same client, read the journal and verify zero repeated dialogue choices.
+
+The controller stopped at the committed journal read. A second invocation resumed on the same life without a repeated application or hint choice. All full-pack fixtures in this group retained the 28 buckets after reload. 1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
+
+### [clean · Clean controls](../test-reports/clean.md)
+
+Start an eligible account with either Shield of Arrav affiliation. Check normal progression from an untouched journal.
+
+1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
 
 This run covers only the stated checkpoint and its recorded fixtures. See the [suite](../suite.json) for remaining work.
 <!-- end accept-a3 -->
