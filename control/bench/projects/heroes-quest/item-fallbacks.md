@@ -1027,7 +1027,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 | 16 | burthorpe | Verify access, stock, 995 and price. | Disable through rimmington. | 1931-burthorpe | Pending |
 | 17 | alkharid | Verify access, stock, 995 and price. | Disable through burthorpe. | 1931-alkharid | Pending |
 | 18 | dwarven-mine | Verify access, stock, 995 and price. | Disable through alkharid. | 1931-dwarven-mine | Pending |
-| 19 | karamja | Verify access, stock, 995 and price. | Disable through dwarven-mine. | 1931-karamja | Pending |
+| 19 | karamja | Verify access, stock, 995 and price. | Disable through dwarven-mine. | 1931-karamja | [Probe fail · 94243606100098](evidence/ice-kit-ice-t14d/001.json) |
 | 20 | gnome | Verify access, stock, 995 and price. | Disable through karamja. | 1931-gnome | Pending |
 | 21 | rellekka | Fremennik trade access. Verify access, stock, 995 and price. | Disable through gnome. | 1931-rellekka | Pending |
 | 22 | canifis | Morytania access. Verify access, stock, 995 and price. | Disable through rellekka. | 1931-canifis | Pending |
