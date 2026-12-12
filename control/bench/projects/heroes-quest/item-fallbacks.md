@@ -2757,7 +2757,7 @@ Verify — 1586 reaches Phoenix.
 | 1 | held | Exact ID in pack | Mixed lookalikes | misc-key-1586-held | Pending |
 | 2 | bank | Withdraw observed deficit | None on player | misc-key-1586-bank | Pending |
 | 3 | grip | Duties then work at J11 | Unowned, Grip absent then returns | misc-key-1586-grip | Pending |
-| 4 | reissue | Repeat with total zero | Lost after issue | misc-key-1586-reissue | Pending |
+| 4 | reissue | Repeat with total zero | Lost after issue | misc-key-1586-reissue | [Replay passed](evidence/misc-key-reissue1.json) · zero fresh |
 
 ## keyring 1588
 

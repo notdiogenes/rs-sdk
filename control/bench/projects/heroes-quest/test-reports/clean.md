@@ -666,3 +666,7 @@ Start at the guild with an empty backpack. Apply to Achietties and read all thre
 ## Grip and the keyring
 
 [The first two attempts](../stage-reports/grip.md#interrupted-clean-attempts) stopped before a qualifying lure could be verified. The [third attempt](../stage-reports/grip.md#same-seed-replay-after-the-fix) confirmed the defeat, the matching drop, Phoenix credit and both reloads. Campaign 193, fixture 280468518914361, zero fresh passes across the three runs.
+
+## Joint run through the jail
+
+[Full2](../stage-reports/end-to-end.md#paired-completion--full2) started both roles at J0. They crossed the jail doors in both directions, cooked their eels and landed at Brimhaven. [Black Arm stopped outside Grubor’s door](../evidence/end-to-end-full2.json#L6629-L6652) while [Phoenix waited for the key](../evidence/end-to-end-full2.json#L3362-L3377). Campaign 193, fixture 262190084633637, failed before either trade. Zero fresh passes.

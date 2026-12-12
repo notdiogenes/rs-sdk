@@ -1,5 +1,26 @@
 # End-to-end — paired completion
 
+<!-- campaign end-to-end-full2 -->
+## Paired completion · full2
+
+**Both characters passed the jail, then Black Arm stopped at Grubor’s door before the key exchange.** [Campaign 193, fixture 262190084633637](../evidence/end-to-end-full2.json#L1-L8) ran on [c30b2c4](https://github.com/notdiogenes/rs-sdk/commit/c30b2c49a2783842b1a965090f5ee5e331ea9085) for 1,736.432 seconds. This [clean replay](../test-reports/clean.md#joint-run-through-the-jail) failed and earned zero fresh passes.
+
+| Effect | Phoenix tick | Black Arm tick |
+| --- | ---: | ---: |
+| Ice gloves received | [509](../evidence/end-to-end-full2.json#L488) | [1090](../evidence/end-to-end-full2.json#L3860) |
+| Feather ready | [1168](../evidence/end-to-end-full2.json#L1236) | [1735](../evidence/end-to-end-full2.json#L4593) |
+| Jail doors crossed south | [1732](../evidence/end-to-end-full2.json#L1795-L1798) | [2321](../evidence/end-to-end-full2.json#L5166-L5169) |
+| Cell entered | [1812](../evidence/end-to-end-full2.json#L1855) | [2389](../evidence/end-to-end-full2.json#L5229) |
+| Dusty key ready | [1840](../evidence/end-to-end-full2.json#L1911) | [2419](../evidence/end-to-end-full2.json#L5284) |
+| Jail doors crossed north | [1870](../evidence/end-to-end-full2.json#L1927) | [2440](../evidence/end-to-end-full2.json#L5300) |
+| Raw eel ready | [2029](../evidence/end-to-end-full2.json#L2069) | [2573](../evidence/end-to-end-full2.json#L5433) |
+| Cooked eel ready | [2353](../evidence/end-to-end-full2.json#L2416) | [2896](../evidence/end-to-end-full2.json#L5783) |
+| Landed in Brimhaven | [3121](../evidence/end-to-end-full2.json#L3163) | [3711](../evidence/end-to-end-full2.json#L6588) |
+
+Phoenix [finished Charlie’s dialogue](../evidence/end-to-end-full2.json#L3322), [waited at (2785,3185) from tick 3258](../evidence/end-to-end-full2.json#L3362) and [received SIGTERM there at 3891](../evidence/end-to-end-full2.json#L3377). Black Arm [equipped the disguise](../evidence/end-to-end-full2.json#L6128). The [travel step on this revision](https://github.com/notdiogenes/rs-sdk/blob/c30b2c49a2783842b1a965090f5ee5e331ea9085/control/tasks/quests/heroes-quest/gang-travel.ts#L373-L388) targeted the door tile (2811,3170). The walker [dispatched six open requests for 2626](../evidence/end-to-end-full2.json#L6629-L6649) from ticks 3753 to 3853. At 3874 [the controller reported no path from (2810,3170)](../evidence/end-to-end-full2.json#L6650-L6652).
+
+The next test must stop travel on the approach tile, then let Grubor’s checkpoint handle the door. Both exchanges, the reward, the two saved completions and the safe rerun remain unverified in this run.
+
 <!-- campaign end-to-end-full1 -->
 ## Paired completion · full1
 
