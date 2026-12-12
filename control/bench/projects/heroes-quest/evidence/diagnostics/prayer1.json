@@ -1,0 +1,115 @@
+{
+  "cohort": "ice-gloves",
+  "campaignSeed": 193,
+  "candidate": "e87f077c2ef4d10dc4217eebcaa23266c017df2f",
+  "engine": "e87f077c2ef4d10dc4217eebcaa23266c017df2f",
+  "bun": "1.3.14",
+  "python": "3.12.16",
+  "liteBackend": "bun",
+  "tickMs": 400,
+  "jobs": 1,
+  "fixture": "queen-minimum-prayer",
+  "seed": 265301345312085,
+  "start": {
+    "group": "gloves",
+    "start": [
+      2866,
+      9954,
+      0
+    ],
+    "prayer": 43
+  },
+  "scopeDigest": "3da99e026e039e1ecaca6ad2625d7eca07619447dc720b1c3025f31cdb738a0c",
+  "planSha256": "a321a7786737c7c98e8ebb10e747f7aa0a009c68b69176ddf832487f81a4c581",
+  "sourceLogSha256": {
+    "engine": "6a4617f268a4abf16ec5e66b7ddd51980142ac78dcb3f1c29d65640e033ff896",
+    "task": "4d568d2e2c1af43e79354bcd8b2294001ca280441bd023c604f97d618bee0c21"
+  },
+  "interrupted": true,
+  "qualifying": false,
+  "freshGatePasses": 0,
+  "receipt": null,
+  "reloadVerified": false,
+  "stopReason": "Manual stop during the next resupply after two returns to the Ice Queen ended with loss of Protect from Melee.",
+  "initialRetreatTick": 49,
+  "attempts": [
+    {
+      "altar": {
+        "tick": 1007,
+        "before": 0,
+        "after": 43
+      },
+      "kitReady": {
+        "tick": 1116,
+        "meals": 8,
+        "prayer": 43
+      },
+      "attack": {
+        "tick": 1330,
+        "npcId": 795,
+        "index": 4123,
+        "prayer": 10,
+        "protected": true
+      },
+      "creditedHits": [
+        {
+          "tick": 1376,
+          "damage": 1
+        }
+      ],
+      "resupply": {
+        "tick": 1379,
+        "reason": "Lost Protect from Melee.",
+        "prayer": 1,
+        "protected": false,
+        "queenHp": 103
+      }
+    },
+    {
+      "altar": {
+        "tick": 2496,
+        "before": 0,
+        "after": 43
+      },
+      "kitReady": {
+        "tick": 2605,
+        "meals": 8,
+        "prayer": 43
+      },
+      "attack": {
+        "tick": 2815,
+        "npcId": 795,
+        "index": 4123,
+        "prayer": 11,
+        "protected": true
+      },
+      "creditedHits": [
+        {
+          "tick": 2844,
+          "damage": 7
+        },
+        {
+          "tick": 2864,
+          "damage": 1
+        }
+      ],
+      "resupply": {
+        "tick": 2865,
+        "reason": "Lost Protect from Melee.",
+        "prayer": 1,
+        "protected": false,
+        "queenHp": 97
+      }
+    }
+  ],
+  "westReturnTicks": [
+    263,
+    1592,
+    3104
+  ],
+  "nextKitTick": 3104,
+  "lastCoinPickpocketTick": 3530,
+  "queenDefeats": 0,
+  "glovePickups": 0,
+  "handoffs": 0
+}

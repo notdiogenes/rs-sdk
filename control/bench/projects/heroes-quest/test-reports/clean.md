@@ -601,3 +601,38 @@ Fresh gate credit remains zero. [The 43 Prayer case](../ice_gloves_cases.py#L41)
 [Share candle](../stage-reports/share-candle.md) · [gift1](../evidence/share-candle-gift1.json) · [dcf0a65](https://github.com/notdiogenes/rs-sdk/commit/dcf0a65d6321bfe019f678d99469b027dd5c7935) · campaign 193 · `clean` seed `280468518914361` · 68.662 seconds · revision 289 · **Diagnostic pass, zero fresh credit.**
 
 Black Arm started at the chest with both candles. The [treasure and mansion exits](../evidence/share-candle-gift1.json#L43-L76) landed at ticks 37 and 60, including an extra return inside the mansion before the final exit. Black Arm [offered one candle](../evidence/share-candle-gift1.json#L88-L99) at tick 114. Both clients confirmed the trade. Black Arm’s count fell from two to one at its tick 122 and Phoenix’s rose from zero to one at its tick 108. [Both accounts reloaded](../evidence/share-candle-gift1.json#L10-L20) with one candle and 30 coins each, at J12 and J5 respectively.
+
+
+<!-- campaign preflight--accept-pa10 -->
+## Preflight through acceptance · PA10
+
+Start at the guild with an empty backpack. Apply to Achietties and read all three objectives, including the hint for the applicant’s own gang.
+
+[PA10 receipts](../evidence/preflight--accept-pa10.json) · [controller and engine `dcf0a65d`](https://github.com/notdiogenes/rs-sdk/commit/dcf0a65d6321bfe019f678d99469b027dd5c7935) · campaign `93576369974381` · Bun 1.3.14 · 400 ms ticks.
+
+**2/2 fresh passes** for this test in the [13/13 campaign](../stage-reports/preflight--accept.md). [Application checks](https://github.com/notdiogenes/rs-sdk/blob/dcf0a65d6321bfe019f678d99469b027dd5c7935/control/bench/projects/heroes-quest/adapter.py#L192-L312)
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Observed effect | Reload |
+| --- | --- | ---: | --- | --- | --- |
+| clean · Black Arm | [190878264593570](../evidence/preflight--accept-pa10.json#L832) | 29.625 | 10 → 36 | Spoke to Achietties at tick 10. Both choices and the gang hint matched. | J1, 55 QP, (2904,3510) |
+| clean · Phoenix | [25433658375311](../evidence/preflight--accept-pa10.json#L1114) | 24.502 | 8 → 34 | Spoke to Achietties at tick 8. Both choices and the gang hint matched. | J1, 55 QP, (2903,3510) |
+<!-- end preflight--accept-pa10 -->
+
+<!-- campaign accept-a10 -->
+## Apply to Achietties · A10
+
+Start at the guild with an empty backpack. Apply to Achietties and read all three objectives, including the hint for the applicant’s own gang.
+
+[A10 receipts](../evidence/accept-a10.json) · [controller and engine `dcf0a65d`](https://github.com/notdiogenes/rs-sdk/commit/dcf0a65d6321bfe019f678d99469b027dd5c7935) · campaign `234259464690482` · Bun 1.3.14 · 400 ms ticks.
+
+**2/2 fresh passes** for this test in the [14/14 campaign](../stage-reports/accept.md). [Application checks](https://github.com/notdiogenes/rs-sdk/blob/dcf0a65d6321bfe019f678d99469b027dd5c7935/control/bench/projects/heroes-quest/adapter.py#L192-L312)
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Observed effect | Reload |
+| --- | --- | ---: | --- | --- | --- |
+| clean · Black Arm | [250083982177086](../evidence/accept-a10.json#L286) | 25.441 | 9 → 35 | Spoke to Achietties at tick 9. Both choices and the gang hint matched. | J1, 55 QP, (2904,3510) |
+| clean · Phoenix | [144897291873027](../evidence/accept-a10.json#L1552) | 26.681 | 8 → 34 | Spoke to Achietties at tick 8. Both choices and the gang hint matched. | J1, 55 QP, (2903,3510) |
+<!-- end accept-a10 -->
+
+## Grip and the keyring
+
+[The first two attempts](../stage-reports/grip.md#interrupted-clean-attempts) stopped before a qualifying lure could be verified. The [third attempt](../stage-reports/grip.md#same-seed-replay-after-the-fix) confirmed the defeat, the matching drop, Phoenix credit and both reloads. Campaign 193, fixture 280468518914361, zero fresh passes across the three runs.

@@ -31,3 +31,14 @@ After [reload](../ice_gloves.py#L345-L354) at (2837, 3518, 0), the player held o
 ## Pending coverage
 
 The [stage manifest](../suite.json) also requires `N01`, `N02`, `T01`, `I01`, `I02`, `A01`, `R01`, `R02`, `C01`, `Q01`. The [clean replay](../evidence/ice-gloves-glove02.json) covers none of those scenarios. In particular, the [43 Prayer case](../ice_gloves_cases.py#L41) still needs its own run.
+
+## Minimum Prayer · two interrupted encounters
+
+The [minimum Prayer replay](../evidence/diagnostics/prayer1.json) on [e87f077](https://github.com/notdiogenes/rs-sdk/commit/e87f077c2ef4d10dc4217eebcaa23266c017df2f) used campaign 193 and seed 265301345312085. After the first retreat at tick 49, the altar restored Prayer from 0 to 43 at ticks 1007 and 2496. Both departures had eight meals and full Prayer. [Kit and altar observations](../evidence/diagnostics/prayer1.json)
+
+| Attack tick | Prayer at attack | Credited damage | Protect from Melee lost | Prayer remaining | Queen HP |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| [1330](../evidence/diagnostics/prayer1.json) | 10 | 1 | 1379 | 1 | 103 |
+| [2815](../evidence/diagnostics/prayer1.json) | 11 | 7 + 1 | 2865 | 1 | 97 |
+
+The controller returned west at tick 3104 and began another resupply. The run was stopped manually after the repeated loss of protection. No Queen defeat, glove pickup, handoff or reload was verified. This diagnostic has no receipt and contributes zero fresh passes. [Observations and source log SHA-256 digests](../evidence/diagnostics/prayer1.json)

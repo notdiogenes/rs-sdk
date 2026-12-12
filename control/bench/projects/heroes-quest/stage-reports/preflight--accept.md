@@ -1,5 +1,90 @@
 # Preflight → acceptance
 
+<!-- campaign preflight--accept-pa10 -->
+## Preflight through acceptance · PA10
+
+**Fresh pair passed · 13/13.** Each applicant passed eligibility at J0 and completed the conversation in one controller invocation. Every new save passed its CRC check and reloaded at J1 with 55 points, the original inventory and closed interfaces. No refusals, failures or incomplete attempts.
+
+[PA10 receipts](../evidence/preflight--accept-pa10.json) · [controller and engine `dcf0a65d`](https://github.com/notdiogenes/rs-sdk/commit/dcf0a65d6321bfe019f678d99469b027dd5c7935) · campaign `93576369974381` · Bun 1.3.14 · 400 ms ticks.
+
+Pair checksum `66d930b60c24e3971feb84bf857debeef948383aade701c0ccd895ab05c772cc`. Each account used 27 to 37 distinct SDK methods.
+
+Both parent checksums match [P16](../evidence/preflight-p16.json) and [A10](../evidence/accept-a10.json). All 42 fixture seeds across the three campaigns were distinct. [PA9](../evidence/preflight--accept-pa9.json) retains its earlier results.
+
+Start at J0 with 55 points. The [controller](https://github.com/notdiogenes/rs-sdk/blob/dcf0a65d6321bfe019f678d99469b027dd5c7935/control/tasks/quests/heroes-quest.ts#L99-L162) must select both [Achietties dialogue choices](https://github.com/notdiogenes/rs-sdk/blob/dcf0a65d6321bfe019f678d99469b027dd5c7935/server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) in order. The [verifier](https://github.com/notdiogenes/rs-sdk/blob/dcf0a65d6321bfe019f678d99469b027dd5c7935/control/bench/projects/heroes-quest/adapter.py#L192-L312) checks the firebird feather, cooked lava eel, master thief’s armband and gang hint. The tick columns show the first eligibility decision and the confirmed journal read. Times include startup and reload.
+
+### [clean](../test-reports/clean.md) — Both gangs
+
+Start at the guild with an empty backpack. Apply to Achietties and read all three objectives, including the hint for the applicant’s own gang. [Application checks](https://github.com/notdiogenes/rs-sdk/blob/dcf0a65d6321bfe019f678d99469b027dd5c7935/control/bench/projects/heroes-quest/adapter.py#L192-L312)
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Observed effect | Reload |
+| --- | --- | ---: | --- | --- | --- |
+| clean · Black Arm | [190878264593570](../evidence/preflight--accept-pa10.json#L832) | 29.625 | 10 → 36 | Spoke to Achietties at tick 10. Both choices and the gang hint matched. | J1, 55 QP, (2904,3510) |
+| clean · Phoenix | [25433658375311](../evidence/preflight--accept-pa10.json#L1114) | 24.502 | 8 → 34 | Spoke to Achietties at tick 8. Both choices and the gang hint matched. | J1, 55 QP, (2903,3510) |
+
+### [I01](../test-reports/I01.md) · [Q01](../test-reports/Q01.md) — A full backpack
+
+Fill all 28 slots with buckets. Verify that the application advances the journal with every bucket in place and the four prerequisites still complete. [Application checks](https://github.com/notdiogenes/rs-sdk/blob/dcf0a65d6321bfe019f678d99469b027dd5c7935/control/bench/projects/heroes-quest/adapter.py#L192-L312)
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Observed effect | Reload |
+| --- | --- | ---: | --- | --- | --- |
+| full-pack · Black Arm | [45732535247624](../evidence/preflight--accept-pa10.json#L1395) | 27.039 | 9 → 35 | The journal advanced with all four prerequisites complete. | J1, 55 QP, (2904,3509), 28 buckets |
+
+### [T01](../test-reports/T01.md) — A missing target
+
+Hide Achietties for the first lookup tick. The controller must find NPC 796 again before starting the application. [Injected interruption](https://github.com/notdiogenes/rs-sdk/blob/dcf0a65d6321bfe019f678d99469b027dd5c7935/control/bench/projects/heroes-quest/accept-faults.ts)
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Observed effect | Reload |
+| --- | --- | ---: | --- | --- | --- |
+| reacquire · Phoenix | [9324972514031](../evidence/preflight--accept-pa10.json#L1043) | 26.981 | 9 → 37 | Achietties was hidden at tick 9. The controller found her and sent the talk action at 11. | J1, 55 QP, (2904,3510) |
+
+### [A01](../test-reports/A01.md) — Talk without a dispatch
+
+Suppress the first conversation request and return either success or rejection. Require a later talk action and both application choices before crediting the journal change. [Injected interruption](https://github.com/notdiogenes/rs-sdk/blob/dcf0a65d6321bfe019f678d99469b027dd5c7935/control/bench/projects/heroes-quest/accept-faults.ts)
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Observed effect | Reload |
+| --- | --- | ---: | --- | --- | --- |
+| talk-zero · Black Arm | [264649272393092](../evidence/preflight--accept-pa10.json#L1461) | 27.867 | 8 → 38 | The first request returned success without a dispatch at 8. The controller sent a new request at 12. | J1, 55 QP, (2903,3510) |
+| talk-rejection · Phoenix | [94323409087583](../evidence/preflight--accept-pa10.json#L1324) | 27.558 | 9 → 39 | The first request returned rejection without a dispatch at 9. The controller sent a new request at 13. | J1, 55 QP, (2904,3509) |
+
+### [N01](../test-reports/N01.md) · [N02](../test-reports/N02.md) — A blocked approach
+
+Start ten tiles south at (2904,3500). Report a successful first walk without moving the character. The controller must observe the unchanged tile and complete the approach before talking. [Injected interruption](https://github.com/notdiogenes/rs-sdk/blob/dcf0a65d6321bfe019f678d99469b027dd5c7935/control/bench/projects/heroes-quest/accept-faults.ts)
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Observed effect | Reload |
+| --- | --- | ---: | --- | --- | --- |
+| approach · Phoenix | [92190282742629](../evidence/preflight--accept-pa10.json#L1242) | 26.831 | 8 → 40 | The walk at tick 8 left the player at (2904,3500). The controller approached again and spoke to Achietties at 14. | J1, 55 QP, (2904,3510) |
+
+### [D01](../test-reports/D01.md) — Interrupted dialogue
+
+Reject a stale choice, delay acknowledgement of a real choice or interrupt observation after J1 with the dialogue open or closed. Require both choices in order without a duplicate. During an observation gap, require a fresh frame before any further action. [Injected interruption](https://github.com/notdiogenes/rs-sdk/blob/dcf0a65d6321bfe019f678d99469b027dd5c7935/control/bench/projects/heroes-quest/accept-faults.ts)
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Observed effect | Reload |
+| --- | --- | ---: | --- | --- | --- |
+| late-choice · Phoenix | [98890691628362](../evidence/preflight--accept-pa10.json#L1606) | 27.381 | 8 → 36 | The first choice advanced the page from tick 14 to 16. The controller continued without repeating it. | J1, 55 QP, (2903,3510) |
+| gap-open · Phoenix | [32229253763348](../evidence/preflight--accept-pa10.json#L969) | 27.750 | 10 → 36 | Observation failed at 26 with the dialogue open. A fresh frame arrived at 27. Observation resumed at 28 without a duplicate click. | J1, 55 QP, (2904,3510) |
+| gap-closed · Black Arm | [243197419118727](../evidence/preflight--accept-pa10.json#L1532) | 27.065 | 9 → 35 | Observation failed at 29 with the dialogue closed. A fresh frame arrived at 30. Observation resumed at 31 without a duplicate click. | J1, 55 QP, (2904,3511) |
+| stale-choice · Black Arm | [281214543037838](../evidence/preflight--accept-pa10.json#L895) | 29.490 | 16 → 43 | Ignored the stale frame at 15 and spoke to Achietties at 16. Recovered from a stale application choice at 22. | J1, 55 QP, (2904,3511), 28 buckets |
+
+`stale-choice` also covers [I01](../test-reports/I01.md) · [R02](../test-reports/R02.md).
+
+### [R02](../test-reports/R02.md) — A stale entry frame
+
+Make the first advancing frame appear three seconds old. Require a fresh eligibility decision before the first conversation. [Stale frame](https://github.com/notdiogenes/rs-sdk/blob/dcf0a65d6321bfe019f678d99469b027dd5c7935/control/bench/projects/heroes-quest/stale.ts)
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Observed effect | Reload |
+| --- | --- | ---: | --- | --- | --- |
+| stale-frame · Black Arm | [75029718752242](../evidence/preflight--accept-pa10.json#L1177) | 26.245 | 10 → 36 | Ignored the stale frame at 9 and spoke to Achietties at 10. | J1, 55 QP, (2903,3511) |
+
+### [C01](../test-reports/C01.md) — Two deaths during the application
+
+Trigger two deaths while Achietties is speaking. The same controller must wait for a new life after each death, return from Lumbridge and complete the application without acting while dead. [Death trigger](https://github.com/notdiogenes/rs-sdk/blob/dcf0a65d6321bfe019f678d99469b027dd5c7935/control/bench/projects/heroes-quest/heroes-death.ts)
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Observed effect | Reload |
+| --- | --- | ---: | --- | --- | --- |
+| repeat-death · Phoenix | [199919692022834](../evidence/preflight--accept-pa10.json#L9) | 254.702 | 9 → 599 | No dispatch while dead at client ticks 11–19 and 298–306. Death → respawn → return took place at engine ticks 24 → 31 → 311 and 311 → 318 → 588. The engine recorded J1 at 600. | J1, 55 QP, (2904,3510) |
+<!-- end preflight--accept-pa10 -->
+
 <!-- campaign preflight--accept-pa9 -->
 ## Preflight through acceptance · pa9
 

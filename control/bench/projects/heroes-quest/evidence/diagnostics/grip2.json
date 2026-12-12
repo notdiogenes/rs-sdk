@@ -1,0 +1,131 @@
+{
+  "cohort": "grip",
+  "campaignSeed": 193,
+  "candidate": "dcf0a65d6321bfe019f678d99469b027dd5c7935",
+  "engine": "dcf0a65d6321bfe019f678d99469b027dd5c7935",
+  "bun": "1.3.14",
+  "python": "3.12.16",
+  "liteBackend": "bun",
+  "tickMs": 400,
+  "jobs": 1,
+  "fixture": "clean",
+  "seed": 280468518914361,
+  "start": {
+    "group": "grip",
+    "paired": true,
+    "stage": 4,
+    "start": [
+      2780,
+      3198,
+      0
+    ],
+    "peerStep": "keyring",
+    "peerStage": 11,
+    "peerStart": [
+      2775,
+      3197,
+      0
+    ]
+  },
+  "scopeDigest": "a8fa5655e1b228464c6a7468b46e3bd380f7278956530b2d329091c90e3b816e",
+  "planSha256": "2db26d666b0b0bb004465be4077487bc50808110b7644a2614597f617f2e80a8",
+  "sourceLogSha256": {
+    "engine": "83fed749937a17de671a8ccb9e7ca94e4021f98f94c11346b2da07241f81ac00",
+    "phoenix": "5ac0e012ab093e7e69f348448356b8e115e5e22c9d83400574eec7ec32678045",
+    "blackArm": "1e8016f8829aee31b27f0008fe6b1d76f31d762494d4c175982e86c4bee8d713",
+    "observer": "5d57b353c46879f6a24d202442362ac5d78581f076c16ad2cd95a01fc3012522"
+  },
+  "interrupted": true,
+  "qualifying": false,
+  "freshGatePasses": 0,
+  "receipt": null,
+  "reloadVerified": false,
+  "stopReason": "Manual stop. The first lure recorded cupboard 2636 without a subsequent quick-look choice between that request and the lure. The verifier also required a single lure.",
+  "blackArm": {
+    "cupboardRequests": 7,
+    "lastCupboardRequestTick": 240,
+    "firstRequest": {
+      "tick": 19,
+      "cupboard": 2635
+    },
+    "quickLookTick": 23,
+    "secondRequest": {
+      "tick": 31,
+      "cupboard": 2636
+    },
+    "choicesAfterSecondRequestBeforeLure": 0,
+    "firstLure": {
+      "tick": 33,
+      "index": 4547,
+      "npcId": 792,
+      "x": 2777,
+      "z": 3198,
+      "cupboard": 2636
+    },
+    "lureTicks": [
+      33,
+      89,
+      103,
+      143,
+      184,
+      250
+    ],
+    "keyringsReceived": 0
+  },
+  "phoenix": {
+    "readyTick": 31,
+    "firstSpellTick": 46,
+    "firstCastTick": 48,
+    "lastCastTick": 274,
+    "spellComponent": 1152,
+    "casts": 20,
+    "before": {
+      "air": 55,
+      "mind": 55
+    },
+    "after": {
+      "air": 35,
+      "mind": 35
+    },
+    "xpEvents": 13,
+    "combatHitEvents": 0,
+    "gripDefeatEvents": 0,
+    "lastSnapshotTick": 271
+  },
+  "observer": {
+    "role": "phoenix",
+    "index": 4547,
+    "samples": [
+      {
+        "tick": 66,
+        "x": 2776,
+        "z": 3198,
+        "hp": 21
+      },
+      {
+        "tick": 68,
+        "x": 2775,
+        "z": 3197,
+        "hp": 21
+      },
+      {
+        "tick": 72,
+        "x": 2774,
+        "z": 3197,
+        "hp": 19
+      },
+      {
+        "tick": 232,
+        "x": 2774,
+        "z": 3197,
+        "hp": 6
+      },
+      {
+        "tick": 284,
+        "x": 2774,
+        "z": 3197,
+        "hp": 6
+      }
+    ]
+  }
+}
