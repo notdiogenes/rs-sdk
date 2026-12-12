@@ -157,3 +157,9 @@ The regression first failed on the old resolver. A first change passed a short i
 [Preflight p9](evidence/preflight-p9.json) recorded nine successes, four expected refusals and two failed checkpoints. Clean seed 74177953260155 and missing Dragon Slayer seed 263538120439463 each retained a version 6 file with exactly the SHA-256 of the initial save. The [login worker](../../../../server/engine/src/server/login/LoginThread.ts) writes the local file on its own thread. Client exit alone did not establish that the write had finished.
 
 [Reload](../../script-project/local_game.py) now waits for a changed file generation and checks the length, magic number and CRC before storing the inspected bytes. [Regression tests](../../script-project/test_local_game.py) reproduced the early copy before the change. They cover an unchanged autosave, missing file, delayed write, truncation and incorrect CRC. The runner passed 18 tests with two optional skips. All 31 project tests passed. Gameplay replays remain separate.
+
+## Recheck failed ice routes on the current checkout
+
+Run `python3 -B control/bench/projects/heroes-quest/ice_replays.py --pending` at the repository root. The [list](ice_replays.py) omits a case only when a successful targeted replay matches its ID, both seeds, and the controller, fixture and runner checksums. The record must include a handoff and a reloaded checkpoint distinct from the initial save. Omit the flag for the full historical list. A diagnostic adds zero fresh passes.
+
+[Tests](test_ice_replays.py) cover the [Entrana egg replay](evidence/ice-kit-egg2.json), mismatched checksums, incomplete outcomes, absent reloads and unchanged saves. All 35 project tests passed with `python3 -B -m unittest discover -s control/bench/projects/heroes-quest`.

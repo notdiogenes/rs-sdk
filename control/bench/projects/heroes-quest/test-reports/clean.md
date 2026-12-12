@@ -1,5 +1,16 @@
 # clean · Clean controls
 
+<!-- campaign accept-a7 -->
+## Apply to Achietties · a7
+
+[Receipts and checksums](../evidence/accept-a7.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `221449615879511` · Bun 1.3.14 · 400 ms ticks.
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| clean · phoenix | 246466857698156 | 26.28 | Applied from a fresh journal. Confirmed at tick 36. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+| clean · black-arm | 79792841227420 | 26.59 | Applied from a fresh journal. Confirmed at tick 34. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+<!-- end accept-a7 -->
+
 <!-- campaign preflight-p11 -->
 ## Preflight · p11
 

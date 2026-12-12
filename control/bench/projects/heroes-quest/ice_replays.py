@@ -1,4 +1,5 @@
 """List historical ice-kit failures with the original campaign and fixture seeds."""
+import argparse
 from collections import defaultdict
 from hashlib import sha256
 import json
@@ -9,12 +10,47 @@ PROJECT = Path(__file__).resolve().parent
 BENCH = PROJECT.parents[1] / 'script-project'
 sys.path.insert(0, str(BENCH))
 try:
-    from suite import plan, require
+    from suite import ROOT, plan, require
 finally:
     sys.path.pop(0)
 
 
-def replays():
+def current_inputs():
+    spec = json.loads((PROJECT / 'suite.json').read_text())
+    controller = [spec['script'], *spec.get('checksumFiles', [])]
+    fixtures = ['suite.json', 'adapter.py', *spec.get('adapterFiles', [])]
+    runner = ['main.py', 'suite.py', 'local_game.py', 'seed.ts', 'logout.ts']
+
+    def digest(path):
+        return sha256(path.read_bytes()).hexdigest()
+
+    return ({name: digest(ROOT / name) for name in controller},
+            {**{name: digest(PROJECT / name) for name in fixtures},
+             **{'runner/' + name: digest(BENCH / name) for name in runner}})
+
+
+def completed_replay(index, inputs):
+    """Identify a single targeted replay with its saved handoff on this checkout."""
+    if not isinstance(index, dict) or index.get('cohort') != 'ice-kit':
+        return None
+    if (index.get('candidateChecksums'), index.get('suiteChecksums')) != inputs:
+        return None
+    if (index.get('gate') != 'replay' or not index.get('unchanged') or
+            index.get('verified') != 1 or index.get('incomplete') != 0 or
+            index.get('failures') != 0 or index.get('interrupted') or
+            len(index.get('fixtures', [])) != 1):
+        return None
+    row = index['fixtures'][0]
+    if (row.get('outcome') != 'pass' or not row.get('reloadChecks', {}).get('saved-checkpoint')
+            or not row.get('checkpointSaveSha256') or row['checkpointSaveSha256'] == row.get('saveSha256')
+            or not row.get('observation', {}).get('handoffs')):
+        return None
+    return row['case']['id'], index['campaignSeed'], row['case']['seed']
+
+
+def replays(*, pending=False):
+    inputs = current_inputs() if pending else None
+    passed = set()
     evidence = PROJECT / 'evidence'
     suite = json.loads((PROJECT / 'suite.json').read_text())
     by_campaign = {}
@@ -32,6 +68,10 @@ def replays():
         index = json.loads(file.read_text())
         if not isinstance(index, dict):
             continue
+        if pending:
+            completed = completed_replay(index, inputs)
+            if completed:
+                passed.add(completed)
         if file.name == 'ice-kit-interrupted-iron.json':
             add(index, index, file.stem)
         if not index.get('failures'):
@@ -47,9 +87,13 @@ def replays():
         require(len(failed) == index['failures'], f"Missing failure in {file}")
         for row in failed:
             add(index, row, file.stem)
-    return dict(attempts)
+    return {key: files for key, files in attempts.items() if key not in passed}
 
 
 if __name__ == '__main__':
-    for (name, seed, fixture), files in sorted(replays().items()):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--pending', action='store_true',
+                        help='omit targeted passes with matching controller, fixture and runner checksums')
+    args = parser.parse_args()
+    for (name, seed, fixture), files in sorted(replays(pending=args.pending).items()):
         print(name, seed, fixture, ','.join(files))
