@@ -1,5 +1,20 @@
 # clean · Clean controls
 
+<!-- campaign preflight--accept-pa11 -->
+## Preflight through acceptance · PA11
+
+Start at the guild with an empty backpack. Apply to Achietties and read all three objectives, including the hint for the applicant’s own gang.
+
+[PA11 receipts](../evidence/preflight--accept-pa11.json) · [controller and engine `cea7495d`](https://github.com/notdiogenes/rs-sdk/commit/cea7495d8c9d946b9b40d667688979291b66f3cf) · campaign `18224187589136` · Bun 1.3.14 · 400 ms ticks.
+
+**2/2 fresh passes** for this test in the [13/13 campaign](../stage-reports/preflight--accept.md#preflight-through-acceptance--pa11). [Application checks](https://github.com/notdiogenes/rs-sdk/blob/cea7495d8c9d946b9b40d667688979291b66f3cf/control/bench/projects/heroes-quest/adapter.py#L192-L312)
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Observed effect | Reload |
+| --- | --- | ---: | --- | --- | --- |
+| clean · Black Arm | [128104355081716](../evidence/preflight--accept-pa11.json#L80) | 25.713 | 8 → 34 | Spoke to Achietties at tick 8. Both choices and the gang hint matched. | J1, 55 QP, (2904,3509) |
+| clean · Phoenix | [217301657370026](../evidence/preflight--accept-pa11.json#L1244) | 24.885 | 8 → 34 | Spoke to Achietties at tick 8. Both choices and the gang hint matched. | J1, 55 QP, (2904,3510) |
+<!-- end preflight--accept-pa11 -->
+
 <!-- campaign accept-a11 -->
 ## Apply to Achietties · A11
 
