@@ -41,3 +41,7 @@ The root type check passed. The [bench](../../script-project) ran 18 tests with 
 ```sh
 bun test control/tasks/quests/ control/tasks/quest-meals.test.ts control/tasks/mining-pickaxes.test.ts sdk/test/toolkit-travel.test.ts sdk/test/travel-route.test.ts
 ```
+
+## Interrupted observations
+
+Two accounts on [the original pair](stage-reports/preflight--accept.md) exited during a two-tick dialogue wait. [Shared dialogue handling](../../../tasks/quests/shared.ts) now waits for a fresh advancing frame in the same life after this observation expires. It checks the current page before any additional click. [Cancellation and same-life tests](../../../tasks/quests/dialogue-observation.test.ts) passed along with the other quest tests, 213 in all. The root type check passed. [Fresh preflight](evidence/preflight-p4.json) and [14 acceptance receipts](evidence/accept-a2.json) include separate [interruptions before and after the final dialogue closes](test-reports/D01.md).
