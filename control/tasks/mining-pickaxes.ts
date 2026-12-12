@@ -125,7 +125,13 @@ export async function ensureUsablePickaxe(ctx: QuestContext, options: PickaxeOpt
         if (tile) await travel(ctx, ...tile, 2, level);
         if (tile && state().player.level !== level) throw new Error('Wrong floor for pickaxe');
         const drops = await sdk.scanGroundItems(tile ? 6 : 10);
-        const drop = drops.find(i => i.id === itemId && i.reachable !== false &&
+        // Table and crate tiles can be blocked for walking. Allow the normal
+        // pickup from beside that exact map object and verify the inventory gain.
+        const p = state().player;
+        const adjacent = tile && level === 0 && itemId === 1265 &&
+            ['2963,3216', '3081,3429', '3009,3342'].includes(tile.join(',')) &&
+            Math.max(Math.abs(p.worldX - tile[0]), Math.abs(p.worldZ - tile[1])) === 1;
+        const drop = drops.find(i => i.id === itemId && (i.reachable !== false || adjacent) &&
             (!tile || (i.x === tile[0] && i.z === tile[1])));
         if (!drop) throw new Error('Missing or unreachable pickaxe spawn');
         if (held() || count(itemId)) return;

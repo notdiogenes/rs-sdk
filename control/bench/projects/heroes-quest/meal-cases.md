@@ -2,7 +2,11 @@
 
 [The generator](meal_cases.py) keeps the case IDs, requested checks, scenarios and reload checks from the [Heroes’ Quest suite](suite.json). Run `python3 control/bench/projects/heroes-quest/meal_cases.py` for the counts, add `--case food-baker` for a full row or `--emit` for the complete set.
 
-The generator covers 323 meal rows and 16 coin rows. It prepares 159 meal and 15 coin rows for execution. The other 165 return a reason in `fixture.unproven` and `meal_seed` refuses to start them. Each prepared row has two gang variants. The SDK [save generator](../../../../sdk/test/utils/save-generator.ts) serialized all 348 variants in a dry check. These counts describe fixture coverage only. [Case definitions and verifier](meal_cases.py)
+The [suite](suite.json) has 323 meal and 16 coin cases. The [adapter](meal_cases.py) can prepare 290 meal and 15 funding cases. The remaining 34 decline startup with a reason. Each source still needs controller, handoff and reload evidence.
+
+The [fish provider](../../../tasks/food-fishing.ts) checks the catch and tackle, including ordinary feather consumption. The [raw drop](../../../tasks/food-drops.ts), [stall](../../../tasks/food-theft.ts), [cooked](../../../tasks/food-direct.ts) and [vessel](vessel-sources.md) cases use separate source and conversion checks. Return spells use a [worn staff of air](../../../../sdk/navgrid/teleports.ts), preserving the [reserved air runes](../../../tasks/quests/heroes-quest/ice-kit.ts).
+
+[Bob’s balance check](coin_proof.py) verifies each [gate crossing](../../../../sdk/al-kharid-toll.ts) after the purchase. A paid toll must debit ten coins across the gate. Free passage leaves the balance unchanged. The final balance must match the remaining funds.
 
 ## What the probes must establish
 
@@ -44,58 +48,17 @@ The [cake resolver](../../../tasks/food-cake.ts) applies the requested exclusion
 
 ## Remaining work by case
 
-The list groups pending cases by the missing provider or stimulus. The exact requested fault for each ID remains in `fixture.stimulus`. The runner must preserve each route’s source order and demonstrate acquisition, any conversion, the slide approach and persistence. Island starts and recovered shops still require actual world runs. [Suite](suite.json) and [verifier](meal_cases.py)
+The list groups pending cases by the missing provider or stimulus. The exact requested fault for each ID remains in the suite. The runner must preserve each route’s source order and demonstrate acquisition, any conversion, the slide approach and persistence. Island starts and recovered shops still require actual world runs. [Suite](suite.json) and [verifier](meal_cases.py)
 
-### No matching direct meal provider in food.ts.
-
-- `1891-drop-viking-guard`, `2142-drop-barbarian`, `2142-drop-imp`, `361-drop-greater-demon`, `379-drop-black-demon`, `379-drop-fire-giant`
-- `2140-spawn-2975-3381`, `1895-spawn-2691-3203`, `1895-spawn-2691-3218`
-
-### Retained cake needs an observed bite and replan.
-
-- `1893-retained`, `1895-retained`
-
-### Raw stock provider missing from food-cooking.ts. Require a genuine input gain and conversion.
-
-- `2132-drop-werewolf`, `2138-drop-imp`, `2138-drop-werewolf`, `2134-drop-giant-rat`, `2136-drop-bear`, `2136-drop-werewolf`
-- `331-fish`, `331-stall-viking`, `331-stall-misc`, `331-stall-etc`, `335-fish`, `359-fish`
-- `359-stall-viking`, `359-stall-misc`, `359-stall-etc`, `371-fish`, `377-fish`, `377-stall-viking`
-- `377-stall-misc`, `377-stall-etc`, `383-fish`, `383-castle`
-
-### No fishing route in cookingSources. Require the tool, a real catch and a verified cooked output.
-
-- `309-held`, `309-bank`, `309-gerrant`, `309-shilo`, `309-rellekka`, `309-misc`
-- `309-etc`, `314-held`, `314-bank`, `314-gerrant`, `314-shilo`, `314-shantay`
-- `314-guild`, `314-drop-chicken`, `314-rellekka`, `314-misc`, `314-etc`, `311-held`
-- `311-bank`, `311-gerrant`, `311-catherby`, `311-rellekka`, `311-misc`, `311-etc`
-- `311-spawn-2605-3396`, `301-held`, `301-bank`, `301-gerrant`, `301-catherby`, `301-rellekka`
-- `301-misc`, `301-etc`, `301-spawn-2608-3397`
-
-### Guild tin checks a worn chef’s hat. No acquisition or equip route for this hat.
-
-- `1949-held`, `1949-bank`, `1949-varrock`, `1949-drop-goblin`, `1949-drop-imp`, `1949-drop-pirate`
-
-### No matching ingredient provider in food-cake.ts. Require an isolated route and downstream bake.
-
-- `1944-spawn-2851-3372`, `1944-spawn-2852-3369`, `1944-spawn-2853-3370`, `1944-spawn-3016-3295`, `1944-spawn-3017-3295`, `1944-spawn-3221-9596`
-- `1944-rellekka`, `1944-drop-imp`, `1927-spawn-2685-3683`
-- `1933-razmire`, `1933-drop-imp`, `1933-drop-white-knight`, `1933-drop-black-knight`, `1933-drop-tribesman`, `meal-eel-1925-spawn-m36-153-0-5-9`
-- `meal-eel-1925-spawn-m37-48-0-3-55`, `meal-eel-1925-spawn-m37-48-0-3-56`, `meal-eel-1925-spawn-m37-48-0-60-7`, `meal-eel-1925-spawn-m37-48-0-60-8`, `meal-eel-1925-spawn-m40-50-0-56-55`, `meal-eel-1925-spawn-m41-154-0-9-52`
-- `meal-eel-1925-spawn-m43-53-0-14-49`, `meal-eel-1925-spawn-m44-56-0-42-2`, `meal-eel-1925-spawn-m44-56-0-48-1`, `meal-eel-1925-spawn-m46-54-0-14-54`, `meal-eel-1925-spawn-m47-51-0-12-27`, `meal-eel-1925-spawn-m47-51-0-18-25`
-- `meal-eel-1925-spawn-m48-52-0-49-31`, `meal-eel-1925-spawn-m49-149-0-29-45`, `meal-eel-1925-spawn-m50-150-0-16-25`, `meal-eel-1925-spawn-m50-54-1-21-41`, `meal-eel-1925-spawn-m50-54-1-22-35`, `meal-eel-1925-spawn-m51-49-0-43-59`
-- `meal-eel-1925-spawn-m52-152-0-27-32`, `meal-eel-1925-spawn-m52-152-0-28-27`, `meal-eel-1925-spawn-m52-152-0-30-29`, `meal-eel-1925-spawn-m52-153-0-27-32`, `meal-eel-1925-spawn-m52-153-0-28-27`, `meal-eel-1925-spawn-m52-153-0-30-29`
-- `meal-eel-1925-shop-arheinstore`, `meal-eel-1925-shop-death-generalshop`, `meal-eel-1925-shop-generaldwarf`, `meal-eel-1925-shop-generalshop1`, `meal-eel-1925-shop-generalshop2`, `meal-eel-1925-shop-generalshop3`
-- `meal-eel-1925-shop-generalshop4`, `meal-eel-1925-shop-generalshop5`, `meal-eel-1925-shop-generalshop6`, `meal-eel-1925-shop-generalshop7`, `meal-eel-1925-shop-generalshop8`, `meal-eel-1925-shop-generalshopogre`
-- `meal-eel-1925-shop-gnomeshop`, `meal-eel-1925-shop-khazardshop`, `meal-eel-1925-shop-lighthouseshop`, `meal-eel-1925-shop-mm-general-shop`, `meal-eel-1925-shop-razmiregeneralstore`, `meal-eel-1925-shop-upassgeneralshop`
-- `meal-eel-1925-shop-viking-general-store`, `meal-eel-1925-shop-werewolfgeneralstore`, `meal-eel-1925-drop-canafis-citizen`, `meal-eel-1925-drop-imp`, `meal-eel-1925-drop-viking-citizen`, `meal-eel-1925-empty`
-
-### collectFlour only picks up a nearby Lumbridge pot. No provider for this pot source.
-
-- `1931-spawn-3148-3211`, `1931-spawn-3232-3399`, `1931-spawn-3074-3431`, `1931-spawn-3144-3449`, `1931-spawn-2199-3257`, `1931-khazard`
-- `1931-arhein`, `1931-lumbridge`, `1931-falador`, `1931-varrock`, `1931-edgeville`, `1931-rimmington`
-- `1931-burthorpe`, `1931-alkharid`, `1931-dwarven-mine`, `1931-karamja`, `1931-gnome`, `1931-rellekka`
-- `1931-canifis`, `1931-west-ardougne`, `1931-razmire`, `1931-gutanoth`, `1931-frenita`, `1931-jiminua`
-- `1931-shilo`, `1931-lighthouse`, `1931-regicide-general-1`, `1931-regicide-general-2`, `1931-drop-imp`
+| Item ID | Cases awaiting a provider or local stimulus |
+| --- | --- |
+| 995 | `i995-rogue` |
+| 1925 | `meal-eel-1925-shop-generalshop7`, `meal-eel-1925-shop-mm-general-shop`, `meal-eel-1925-shop-razmiregeneralstore`, `meal-eel-1925-drop-canafis-citizen`, `meal-eel-1925-drop-imp`, `meal-eel-1925-drop-viking-citizen` |
+| 1927 | `1927-spawn-2685-3683` |
+| 1931 | `1931-karamja`, `1931-razmire`, `1931-jiminua`, `1931-shilo`, `1931-regicide-general-1`, `1931-regicide-general-2`, `1931-drop-imp` |
+| 1933 | `1933-razmire`, `1933-drop-imp`, `1933-drop-white-knight`, `1933-drop-black-knight`, `1933-drop-tribesman` |
+| 1944 | `1944-spawn-2851-3372`, `1944-spawn-2852-3369`, `1944-spawn-2853-3370`, `1944-spawn-3016-3295`, `1944-spawn-3017-3295`, `1944-spawn-3221-9596`, `1944-rellekka`, `1944-drop-imp` |
+| 1949 | `1949-held`, `1949-bank`, `1949-varrock`, `1949-drop-goblin`, `1949-drop-imp`, `1949-drop-pirate` |
 
 ### Rogue availability
 

@@ -69,3 +69,23 @@ The first type check found a new argument passed to the old cake provider. The [
 ```sh
 bun test control/tasks/quests/ control/tasks/{food-merchants,food,food-cake,food-cooking,quest-meals,mining-pickaxes,bread-thieving,shop-supply,supply-requirements}.test.ts control/requirements.test.ts sdk/test/{toolkit-travel,travel-route}.test.ts
 ```
+
+## Integrated supply fixtures
+
+The [adapter test](test_loader.py) uses the Bench loader in an isolated Python interpreter. A late import failed after the loader removed its temporary search path on [49e6318](https://github.com/notdiogenes/rs-sdk/commit/49e6318901ab398e70d7396e98a2a06817bf1b58). The project now imports those modules during startup. [Coin reconciliation](coin_proof.py) tracks paid crossings after Bob's sale separately from the price and the end balance. The [six original failed attempts](stage-reports/ice-kit.md) remain in the report.
+
+The first map check omitted the mining event. The [regression](test_pickaxe_race.py) now checks the six tool and head pairs before launch. One [food return fixture](../../../tasks/food-direct.test.ts) lacked an equipment list. The tests now cover an empty slot, the wrong slot, the correct staff and a missing law rune. After correction the following commands passed 686 Bun tests across 42 files, nine project tests and 16 Bench tests. Two optional Bench tests were skipped. The root TypeScript check passed with `tsc --noEmit`.
+
+```bash
+python3 -B -m unittest discover -s control/bench/projects/heroes-quest -v
+python3 -B -m unittest discover -s control/bench/script-project
+bun test control/tasks/quests/ control/tasks/{food-*,food,quest-meals,mining-pickaxes,bread-thieving,shop-supply,supply-requirements,supply-sources}.test.ts control/requirements.test.ts sdk/test/{toolkit-travel,travel-route,al-kharid-toll}.test.ts
+```
+
+Replay the balance and import failures on a prepared local checkout. Each run needs a new destination. These are diagnostics with zero fresh credit.
+
+```bash
+for fixture in 226595249551973 212896606458741 256969555223934; do
+    python3 control/bench/script-project/main.py run control/bench/projects/heroes-quest/suite.json ice-kit "../bob-$fixture" --engine . --jobs 1 --seed 151090084698025 --fixture-seed "$fixture"
+done
+```

@@ -1,4 +1,5 @@
 // Single-user local fixture. Preserve native prices, transactions, inventory and XP.
+import sites from '../../../tasks/food-vessels.json';
 const { HEROES_MEAL_ACTOR: actor, HEROES_MEAL_WORLD: config, LOGIN_SERVER, NODE_PROFILE } = process.env;
 if (!actor || !/^sp[0-9a-f]{9}$/.test(actor) || !/^sp[0-9a-f]{16}$/.test(NODE_PROFILE ?? '') ||
     LOGIN_SERVER !== 'false' || !config) throw new Error('Expected a private Heroes meal fixture.');
@@ -9,10 +10,16 @@ const { default: World } = await import(engine + '/engine/World');
 const { default: InvType } = await import(engine + '/cache/config/InvType');
 const { default: ScriptRunner } = await import(engine + '/engine/script/ScriptRunner');
 const { ScriptOpcode } = await import(engine + '/engine/script/ScriptOpcode');
-const { stock, burn, grocery } = JSON.parse(config) as {
+const { stock, burn, grocery, tackle, returnSpell, directDrop, bite, stallRoll } = JSON.parse(config) as {
+    tackle?: {shop:string; id:number} | null;
+    returnSpell?: number | null;
+    directDrop?: string | null;
+    bite?: number | null;
+    stallRoll?: { loc: number; raw: number } | null;
     grocery?: {shop:string; id:number} | null;
     stock: {shop:string; id:number; count:number}[]; burn: number | null;
 };
+if (directDrop && stallRoll) throw new Error('Expected one isolated food reward.');
 function trace(event: string, data: object) {
     console.log('[heroes-meals] ' + JSON.stringify({ name: 'heroes-meal-engine', event, tick: World.currentTick, ...data }));
 }
@@ -23,6 +30,27 @@ const interval = setInterval(() => {
     clearInterval(interval);
     const bank = player.getInventory(InvType.getId('bank'))?.items.filter(Boolean) ?? [];
     trace('entry', { bank, flour: player.getVar(203), stage: player.getVar(188) });
+    if (returnSpell) {
+        const id = returnSpell, inv = InvType.getId('inv');
+        const balance = (sku: number) => player.invTotal(inv, sku);
+        if (![1925,1931].includes(id) || balance(id) || balance(556) !== 3 || balance(557) !== 1 || balance(563) !== 1)
+            throw new Error('Invalid container return supplies');
+        const landing = setInterval(() => {
+            if (World.getPlayerByUsername(actor) !== player || World.getTotalPlayers() !== 1 ||
+                player.level !== 0 || Math.max(Math.abs(player.x - 3221), Math.abs(player.z - 3218)) > 2 ||
+                balance(id) !== 1 || [556,557,563].some(balance)) return;
+            clearInterval(landing);
+            trace('landing', {id,count:balance(id),level:player.level,x:player.x,z:player.z});
+        }, 15);
+        landing.unref();
+    }
+    if (bite) {
+        const pack = player.getInventory(InvType.INV)?.items;
+        if (![1891,1893].includes(bite) || pack?.[2]?.id !== bite || player.levels[3] !== 70)
+            throw new Error('Unexpected isolated cake injury');
+        player.levels[3] = 47; // 47/70 requires healing. One four-point bite crosses the 70% threshold.
+        trace('injury', { before: 70, after: player.levels[3], bite });
+    }
     if (grocery) {
         const {shop,id} = grocery;
         const valid = shop === 'gnomeshop_hudo' && [1927,1933].includes(id) ||
@@ -34,6 +62,22 @@ const interval = setInterval(() => {
         if (row?.id !== id || row.count !== 5) throw new Error('Expected native grocery stock');
         trace('grocery', {shop,id,slot,count:row.count,level:player.level});
     }
+    if (tackle) {
+        // Observe native shop stock without inserting an item or changing a restock timer.
+        const {shop,id} = tackle;
+        const standard: Record<number,number> = {309:5,314:1000,311:2,301:2};
+        const expected: Record<string,Record<number,number>> = {
+            fishingshop: standard, viking_fishmonger: standard, misc_fishmonger: standard, etc_fishmonger: standard,
+            shilofishingshop: {309:5,314:800}, shantayshop: {314:500}, fishingguild: {314:1500},
+            fishingshop2: {311:2,301:2},
+        };
+        const type = InvType.getByName(shop);
+        const slot = type?.stockobj?.indexOf(id) ?? -1;
+        if (!expected[shop]?.[id] || slot < 0 || player.level !== 0) throw new Error('Invalid fishing gear row');
+        const row = World.getInventory(type.id)?.items[slot];
+        if (row?.id !== id || row.count !== expected[shop]![id]) throw new Error('Missing native fishing gear');
+        trace('tackle', {shop,id,slot,count:row.count,level:player.level});
+    }
     for (const {shop, id, count} of stock) {
         const fish = [331,335,359,371,377,383];
         const stores: Record<string, number[]> = {
@@ -42,7 +86,8 @@ const interval = setInterval(() => {
             viking_fishmonger: fish, misc_fishmonger: fish, etc_fishmonger: fish,
         };
         const surplus = stores[shop]?.includes(id) && count === 1;
-        const retry = count === 0 && (shop === 'fishingguild' && [361,379,373].includes(id) ||
+        const vessel = sites.find(site => site.shop === shop && site.itemId === id);
+        const retry = count === 0 && (vessel !== undefined || shop === 'fishingguild' && [361,379,373].includes(id) ||
             shop === 'gnomeshop' && id === 2142);
         const depleted = count === 0 && (id === 1887 && ['arheinstore','cookeryshop'].includes(shop) ||
             id === 1933 && ['khazardshop','cookeryshop','wydinstore'].includes(shop));
@@ -50,6 +95,12 @@ const interval = setInterval(() => {
         const slot = type?.stockobj?.indexOf(id) ?? -1;
         if ((!surplus && !depleted && !retry) || slot < 0 || !type?.stockrate) throw new Error('Invalid isolated stock row');
         const inv = World.getInventory(type.id);
+        if (vessel) {
+            const row = inv?.items[slot];
+            if (stock.length !== 1 || player.level !== vessel.level || !vessel.stock ||
+                type.stockcount?.[slot] !== vessel.stock || row?.id !== id || row.count !== vessel.stock) throw new Error('Expected native vessel stock');
+            trace('vessel', {shop,id,slot,count:row.count,level:player.level});
+        }
         type.stockrate[slot] = 0;
         inv.set(slot, {id,count});
         trace('stock', {shop,id,count,slot});
@@ -65,6 +116,19 @@ const interval = setInterval(() => {
                 if (inv.items[slot]?.count !== 0) throw new Error('Expected an exhausted shop');
                 inv.set(slot, {id,count:1});
                 trace('release', {shop,id,count:1,slot,closedAfter:openedAt});
+                if (vessel) {
+                    const pack = InvType.getId('inv');
+                    const coins = player.invTotal(pack, 995);
+                    const sale = setInterval(() => {
+                        if (World.getPlayerByUsername(actor) !== player || World.getTotalPlayers() !== 1) return;
+                        const row = inv.items[slot];
+                        if (row?.id !== id || row.count !== 0) return;
+                        clearInterval(sale);
+                        trace('sold', {shop,id,slot,count:row.count,carried:player.invTotal(pack,id),
+                            paid:coins - player.invTotal(pack,995),level:player.level});
+                    }, 15);
+                    sale.unref();
+                }
             }, 15);
             afterClose.unref();
         }
@@ -88,6 +152,76 @@ if (burn !== null) {
         const rolled = state.popInt();
         state.pushInt(0);
         trace('burn', {raw:burn, rolled});
+    };
+}
+
+// Native random(128) or random(512) in the named death table after npc_findhero. The first
+// credited death misses. On the next death RuneScript must generate the loot.
+if (directDrop) {
+    const wolves = [1030,1031,1032,1033,1034,1035];
+    const tables: Record<string, [string, number[], number]> = {
+        'drop-imp-2138': ['[ai_queue3,imp]', [708], 41],
+        'drop-werewolf-2138': ['[ai_queue3,_werewolf]', wolves, 118],
+        'drop-werewolf-2132': ['[ai_queue3,_werewolf]', wolves, 128],
+        'drop-werewolf-2136': ['[ai_queue3,_werewolf]', wolves, 138],
+        'drop-viking-guard': ['[label,viking_guard_drops]', [1317,1318], 79],
+        'drop-barbarian': ['[ai_queue3,_barbarian]', [12,17], 89],
+        'drop-imp': ['[ai_queue3,imp]', [708], 59],
+        'drop-greater-demon': ['[ai_queue3,greater_demon]', [83], 115],
+        'drop-black-demon': ['[ai_queue3,_black_demon]', [84], 116],
+        'drop-fire-giant': ['[ai_queue3,firegiant]', [110], 110],
+    };
+    if (!Object.hasOwn(tables, directDrop)) throw new Error('Unknown food drop table');
+    const [script, ids, hit] = tables[directDrop]!;
+    const bound = directDrop.startsWith('drop-werewolf-') ? 512 : 128;
+    const op = ScriptOpcode.RANDOM;
+    const original = ScriptRunner.HANDLERS[op];
+    let miss = true;
+    ScriptRunner.HANDLERS[op] = (state: {
+        _activePlayer: {username:string} | null; _activeNpc: {type:number; nid:number;x:number;z:number;level:number} | null;
+        script:{name:string}; intStack:number[]; isp:number; popInt():number; pushInt(v:number):void;
+    }) => {
+        const npc = state._activeNpc;
+        const match = npc && ids.includes(npc.type) && state.script.name === script &&
+            state.intStack[state.isp-1] === bound && state._activePlayer?.username === actor && World.getTotalPlayers() === 1;
+        original(state);
+        if (!match || !npc) return;
+        const rolled = state.popInt();
+        const selected = miss ? 0 : hit;
+        state.pushInt(selected);
+        trace('direct-roll', { source: directDrop, bound, rolled, selected, npcId: npc.type,
+            npcIndex: npc.nid, x: npc.x, z: npc.z, level: npc.level });
+        if (!miss) ScriptRunner.HANDLERS[op] = original;
+        miss = false;
+    };
+}
+
+
+// Steal only from a real, accessible and unguarded stall. The native reward
+// script visits the rows in reverse order and decreases the denominator after a miss.
+if (stallRoll) {
+    const { loc, raw } = stallRoll;
+    if (![4277,4705,4707].includes(loc) || ![331,359,377].includes(raw)) throw new Error('Unknown stall reward');
+    const rolls = loc === 4277
+        ? raw === 331 ? [[20,6]] : [[20,0],[6,Number(raw === 359)]]
+        : raw === 377 ? [[20,19]] : [[20,0],[19,raw === 359 ? 14 : 0]];
+    const op = ScriptOpcode.RANDOM;
+    const original = ScriptRunner.HANDLERS[op];
+    ScriptRunner.HANDLERS[op] = (state: {
+        _activePlayer: {username:string} | null; _activeLoc: {type:number; x:number; z:number} | null;
+        script:{name:string}; intStack:number[]; isp:number; popInt():number; pushInt(v:number):void;
+    }) => {
+        const target = state._activeLoc, [bound, selected] = rolls[0]!;
+        const match = state.script.name === '[proc,stealing_check_for_reward]' &&
+            state._activePlayer?.username === actor && World.getTotalPlayers() === 1 &&
+            target?.type === loc && state.intStack[state.isp-1] === bound;
+        original(state);
+        if (!match || !target) return;
+        const rolled = state.popInt();
+        state.pushInt(selected!);
+        trace('stall-roll', { loc, raw, x:target.x, z:target.z, bound, selected, rolled });
+        rolls.shift();
+        if (!rolls.length) ScriptRunner.HANDLERS[op] = original;
     };
 }
 export {};

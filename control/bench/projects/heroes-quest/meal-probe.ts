@@ -1,4 +1,5 @@
 // Local I02 only. Narrow real providers and observe the live inventory before consumption.
+import { BotActions } from '../../../../sdk/actions';
 import { mock } from 'bun:test';
 import { auditEvent } from '../../../../sdk/audit-trace';
 import type { BotWorldState } from '../../../../sdk/types';
@@ -12,6 +13,7 @@ if (!/^127\.0\.0\.1:\d+$/.test(SERVER ?? '') || !/^ws:\/\/127\.0\.0\.1:\d+$/.tes
 }
 const plan = JSON.parse(RS_HEROES_MEAL_OPTIONS) as {
     group: 'meal' | 'coins'; unavailableMeals: string[]; unavailableCoins: string[]; contestWest?: boolean;
+    direct?: 'spawn' | 'drop' | 'bite'; bite?: number;
     itemId: number; interrupt: number | null; ground: [number,number] | null; npcIds: number[] | null;
 };
 const reason = 'Unavailable in isolated Heroes I02 fixture';
@@ -21,6 +23,18 @@ function exclude(keys: string[], original?: ReadonlyMap<string, string>) {
     return unavailable;
 }
 if (plan.group === 'meal') {
+    if (plan.direct === 'bite') {
+        const eat = BotActions.prototype.eatFood;
+        BotActions.prototype.eatFood = async function (target) {
+            if (!target || typeof target !== 'object' || !('id' in target) || target.id !== plan.bite)
+                return eat.call(this, target);
+            BotActions.prototype.eatFood = eat;
+            const state = this['sdk'].getState();
+            auditEvent('setback', 'heroes-bite-miss', { id: target.id, slot: target.slot, hp: state?.player?.hp,
+                tick: state?.tick, lifeId: state?.player?.lifeId, dispatched: false });
+            return { success: false, hpGained: 0, message: 'Suppressed first cake bite' };
+        };
+    }
     const resolve = food.ensureFood;
     mock.module('../../../tasks/food', () => ({
         ...food,
@@ -49,7 +63,7 @@ if (plan.group === 'meal') {
                 const rows = await scan.call(sdk, radius);
                 const candidates = rows.filter(r => r.id === plan.itemId);
                 const hits = candidates.filter(r => r.x === ground[0] && r.z === ground[1]);
-                const hold = plan.itemId === 1925 && !missed && hits.length > 0;
+                const hold = (plan.itemId === 1925 || plan.direct === 'spawn') && !missed && hits.length > 0;
                 if (hold) missed = true;
                 auditEvent('check', 'heroes-ground-filter', { tick: sdk.getState()?.tick, id: plan.itemId,
                     candidates: candidates.map(r => [r.x,r.z]), kept: hold ? [] : hits.map(r => [r.x,r.z]), hold });

@@ -4,6 +4,7 @@ import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import { ovens } from './bread-baking';
 import { onKaramja } from './bread-merchants';
 import type { FoodSource } from './food';
+import { foodDropBlocker, gatherFoodDrop } from './food-drops';
 import { buyLocalFood, leaveFishMarket, localFoodBlocker, rawFoodShops } from './food-merchants';
 import { buyFood } from './food-shop';
 import { inGnomeStronghold } from './gnome-stronghold';
@@ -24,6 +25,7 @@ const recipes = [
     { raw: 2134, cooked: 2142, burnt: 2146, level: 1, name: 'Raw rat meat' },
     { raw: 2136, cooked: 2142, burnt: 2146, level: 1, name: 'Raw bear meat' },
 ] as const;
+export { recipes as cookingRecipes };
 type Recipe = typeof recipes[number];
 
 function checkLife({ sdk }: QuestContext) {
@@ -184,11 +186,25 @@ export function cookingSources(ctx: QuestContext, keep: RegExp,
             });
         });
     };
+    const drop = (key: string, recipe: Recipe, ids: readonly number[], hp: number) => {
+        const id = 'drop-' + key + '-' + recipe.raw;
+        return source(id, recipe, () => {
+            if (count(recipe.raw)) return 'Raw ingredient already carried.';
+            const s = sdk.getState();
+            if (key === 'werewolf' && (s?.questJournal?.[8115] !== 'complete' ||
+                s.equipment.some(i => i.id === 2952))) return 'Cannot fight the Canifis wolf form';
+            return foodDropBlocker(ctx, ids, recipe.raw, hp);
+        }, () => gatherFoodDrop(ctx, id, ids, recipe.raw, hp));
+    };
+    const canifis = Array.from({ length: 12 }, (_, i) => 1024 + i);
     return [
         ...stocked,
         merchant(recipes[0], false), merchant(recipes[1], false),
         ...[335, 331, 359, 377, 371].map(raw => merchant(recipes.find(r => r.raw === raw)!, true)),
         ...localShops,
         farm('cow', recipes[0], 3243, 3295), farm('chicken', recipes[1], 3228, 3298),
+        drop('imp', recipes[1], [708], 10), drop('giant-rat', recipes[8], [86, 87], 12),
+        drop('bear', recipes[9], [105, 106], 28),
+        ...[recipes[0], recipes[1], recipes[9]].map(recipe => drop('werewolf', recipe, canifis, 50)),
     ];
 }

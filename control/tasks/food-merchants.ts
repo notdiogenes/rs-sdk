@@ -80,7 +80,7 @@ export function localMealSources(ctx: QuestContext, deficit: () => number): Food
 }
 
 /** Return with the actual purchased fish before looking for a mainland range. */
-export async function leaveFishMarket(ctx: QuestContext, shop: LocalFoodShop) {
+export async function leaveFishMarket(ctx: QuestContext, shop: Pick<LocalFoodShop, 'id' | 'itemId' | 'key'>) {
     if (shop.key !== 'misc' && shop.key !== 'etc') return;
     const { sdk } = ctx;
     const life = sdk.getState()?.player?.lifeId;

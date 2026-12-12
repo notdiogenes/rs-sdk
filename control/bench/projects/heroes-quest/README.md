@@ -8,6 +8,8 @@ Use [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for the next 
 
 [Preflight report](stage-reports/preflight.md) · [Acceptance report](stage-reports/accept.md) · [Paired report](stage-reports/preflight--accept.md) · [Ice-kit probes](stage-reports/ice-kit.md) · [Individual tests](test-reports/README.md) · [Preflight evidence](evidence/preflight-p4.json) · [Acceptance evidence](evidence/accept-a2.json) · [Checks](checks.md)
 
+The [source matrix](item-fallbacks.md) covers 460 ice-kit routes. The [manifest](suite.json) now supplies 109 tool, 290 meal and 15 funding setups. [Twelve tool routes](pickaxe-cases.md) and [34 meal and coin routes](meal-cases.md) remain blocked. Preparation is distinct from gameplay evidence. Earlier probes refer to their recorded revisions.
+
 ## Local replay
 
 From the repository root use Python 3.9+ and [Bun 1.3.14](../../../../.github/workflows/ci.yml). Complete the [four frozen installs and engine build](../../../../docs/agents/quest-development.md#bring-up-a-playable-local-account). The [bench](../../script-project/local_game.py) starts a 400 ms members world, gateway and Bun Lite client per fixture. Use a new output directory. Keep raw profiles, credentials and logs private.

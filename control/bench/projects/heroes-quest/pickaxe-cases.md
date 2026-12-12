@@ -13,7 +13,7 @@ Place the Python helper under this project's directory as `pickaxe_cases.py`. Ge
 | Before the normal quest entry point | `verify_pickaxe_initial(case, initial)` |
 | Optional Bun preload | `RS_HEROES_PICKAXE_OPTIONS=json.dumps(pickaxe_options(case) or {})` |
 | Coin test buying bronze from Bob | `json.dumps(pickaxe_for_bob(suite))`, with the coin probe before the pickaxe probe |
-| Engine setup | When `pickaxe_world(case)` returns a dictionary, preload `pickaxe-stock.ts` in the local engine with `HEROES_PICKAXE_ACTOR=self.account` and `HEROES_PICKAXE_WORLD=json.dumps(pickaxe_world(case))` |
+| Engine setup | For `restock` preload `pickaxe-stock.ts`. For `spawn-release` use the [rival setup](pickaxe_race.py) and [observer](pickaxe-spawn.ts). Both run with `HEROES_PICKAXE_ACTOR=self.account` and `HEROES_PICKAXE_WORLD=json.dumps(pickaxe_world(case))` |
 | Shop evidence | Add `pickaxe_engine_events(game.directory / 'engine.log')` to the parsed script events before verification |
 | Live evidence | Merge `verify_pickaxe(case, initial, events, live)` into checks and faults. Supply the measured ice-kit handoff in the adapter |
 | Saved evidence | `verify_pickaxe_reload(case, live, reloaded, stage)` checks the stage, tile, quest points and items |
@@ -42,14 +42,24 @@ The [probe](pickaxe-probe.ts) observes the client quote at each change of stock 
 
 Karamja and Bandit Camp cases are local starts. The latter begins adjacent to [Noterazzo](../../../../server/content/maps/m47_57.jm2) and retains the [resolver's nearby NPC requirement](../../../tasks/mining-pickaxes.ts). These starts prove no route from the guild. Every purchase still needs a real return to the slide and a reloaded checkpoint. See [fixture checks](pickaxe_cases.py) and [bench requirements](../../script-project/main.py).
 
+## Contested map items
+
+The 20 fixed spawns use [a second disposable Lite account](pickaxe_race.py) in the same world. The [quest probe](pickaxe-race.ts) waits before its first on-site scan. The [rival](pickaxe-rival.ts) starts empty and must dispatch an actual pickup and gain exactly one item at the requested coordinates and plane. The coordinator stops the rival's processes before releasing the quest scan. The files `claim`, `taken` and `miss` only coordinate the two clients. No marker establishes success. The [engine observer](pickaxe-spawn.ts) reads the original public [map object](../../../../server/engine/src/engine/GameMap.ts), rival and quest inventories, and [native respawn lifecycle](../../../../server/engine/src/engine/entity/Obj.ts). It does not alter world state.
+
+The [verifier](pickaxe_race.py) requires an actual empty scan, a failed attempt at the chosen provider while the server object is absent, the reappearance of that same object, and exactly one successful pickup by the quest player. An unreachable visible item, a nearby spawn, a different floor or a new life cannot stand in for the requested item. The [kit verifier](pickaxe_cases.py) checks the tier, live slide arrival and the saved checkpoint. The [runner](../../script-project/main.py) requires one invocation of the quest controller.
+
+These are runnable fixtures with no gameplay credit until tested. Surface tables and a crate require an adjacent rival start. The [target maps](../../../../server/content/maps) and [location IDs](../../../../server/content/pack/loc.pack) establish the static placements. Live reachability, first-scan timing, survival, mine and upper-floor navigation, and a return to the slide still need observation. The Haunted Mine cases retain their local start. They establish no entry route from the guild. Run the [offline regressions](test_pickaxe_race.py) with `python3 -B control/bench/projects/heroes-quest/test_pickaxe_race.py -v` from the repository root. Their in-memory verifier inputs are unit data only.
+
+## Recover a detached head
+
+Each tier starts beside the Catherby bank with the intact tool, eight meals and an empty bank. The [engine probe](loose-head.ts) invokes the [mining event](../../../../server/content/scripts/macro%20events/scripts/mining/macro_event_lost_pickaxe.rs2) before the controller starts. The server selects the landing tile. The [verifier](loose_head.py) requires the matching component, inventory changes, an empty bank, exact pickup, reassembly and return to the slide. This proves recovery only when the case passes in a live world.
+
 ## Other world-dependent rows
 
-The remaining 38 rows carry `fixture.unproven` and a proposed `fixture.stimulus`. Do not run them unattended on the strength of the seed alone. A local world must provide the missing precondition and record its effect. The [save format](../../../../sdk/test/utils/save-generator.ts) describes player state. The [stock preload](pickaxe-stock.ts) does not supply these other conditions.
+The remaining 12 rows carry `fixture.unproven` and a proposed `fixture.stimulus`. Do not run them unattended on the strength of the seed alone. A local world must provide the missing precondition and record its effect. The [save format](../../../../sdk/test/utils/save-generator.ts) describes player state. The [stock preload](pickaxe-stock.ts) does not supply these other conditions.
 
 | Rows | Missing proof or condition |
 |---|---|
-| 20 fixed spawns | Another actor must contest the exact tile and plane before release and acquisition. A single pickup cannot demonstrate contention. [Source coordinates](../../../tasks/mining-pickaxes.ts) |
-| 6 lost heads | Prove a genuine mining event and the matching loose head on the ground. [Mining event](../../../../server/content/scripts/macro%20events/scripts/mining/macro_event_lost_pickaxe.rs2) |
 | 1 Dwarf, 2 Rock Crab, 5 Possessed Pickaxe | Record the requested miss, contested drop or wrong tier before a fresh credited drop. A credited possessed pickaxe includes the default iron drop. The iron row's wrong-tier-only condition needs review. [Drops](../../../../server/content/scripts/drop%20tables/scripts/possessed_pickaxe.rs2), [default drop](../../../../server/content/scripts/quests/quest_hauntedmine/configs/hauntedmine.npc), [matrix](suite.json) |
 | 1 Castle Wars table | A real active match, table interaction and retained tool outside the match remain unverified. [Table handler](../../../tasks/mining-pickaxes.ts) |
 | 3 trail rewards | Seeding the eligible casket and progress cannot select the reward. Require actual consumption, the exact tool gained and the interface closed. [Clue helper](../../../../server/content/scripts/minigames/game_trail/scripts/trail_clue_helper.rs2), [resolver](../../../tasks/mining-pickaxes.ts) |

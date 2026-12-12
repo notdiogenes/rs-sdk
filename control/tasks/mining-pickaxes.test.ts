@@ -466,3 +466,15 @@ test('Bob reopens and verifies the quoted row after four separate west pile pick
     expect(f.traded).toEqual([1265]);
     expect(f.data.coins).toBe(1);
 });
+
+test('an exact table pickup beside a blocked tile still needs the real tool gain', async () => {
+    const f = fixture();
+    f.drops.push({ id: 1265, x: 2963, z: 3216, reachable: false });
+    f.data.onTravel = () => { f.player.worldZ = 3217; };
+    f.data.failPickup = true;
+    f.data.onWait = () => { f.data.failPickup = false; };
+    const result = await ensureUsablePickaxe(f.ctx, options(1265, 'spawn-2963-3216'));
+    expect(f.data.waits).toBe(1);
+    expect(result.source).toBe('spawn-2963-3216');
+    expect(f.kit).toEqual([1265]);
+});

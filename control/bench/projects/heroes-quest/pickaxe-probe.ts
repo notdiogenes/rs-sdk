@@ -1,5 +1,6 @@
 import { mock } from 'bun:test';
 import * as tools from '../../../tasks/mining-pickaxes';
+import { race, type MapTarget } from './pickaxe-race';
 import { auditEvent } from '../../../../sdk/audit-trace';
 
 const { SERVER, GATEWAY_URL, BOT_USERNAME } = process.env;
@@ -7,7 +8,7 @@ if (!/^127\.0\.0\.1:\d+$/.test(SERVER ?? '') || !/^ws:\/\/127\.0\.0\.1:\d+$/.tes
     !/^sp[0-9a-f]{9}$/.test(BOT_USERNAME ?? '')) throw new Error('Isolated engine only');
 const opts = JSON.parse(process.env.RS_HEROES_PICKAXE_OPTIONS!) as {
     itemId: NonNullable<tools.PickaxeOptions['itemId']>; unavailable: string[]; trailCasketId?: number;
-    watchShop?: string;
+    watchShop?: string; watchSpawn?: MapTarget;
 };
 if (Object.keys(opts).length) {
     if (![1265, 1267, 1269, 1271, 1273, 1275].includes(opts.itemId) ||
@@ -21,6 +22,7 @@ if (Object.keys(opts).length) {
             for (const key of opts.unavailable) unavailable.set(key, 'Isolated I02 route');
             auditEvent('check', 'heroes-pickaxe-isolation', { ...opts, tick: ctx.sdk.getState()?.tick });
             const args = { ...options, itemId: opts.itemId, unavailable, trailCasketId: opts.trailCasketId };
+            if (opts.watchSpawn) return race(resolve, opts.watchSpawn, ctx, args);
             if (!opts.watchShop) return resolve(ctx, args);
             // Bolkoy's upstairs trade has no supply-shop-stock audit. Observe every selected shop equally.
             let previous = '', exhausted = false, available = false;

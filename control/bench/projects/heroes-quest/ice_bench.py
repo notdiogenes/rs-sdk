@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from heroes_seeds import make_seed
 import ice_death, pickaxe_cases, meal_cases, ice_restart, ice_dialog
+import loose_head, pickaxe_race
 from world import saved_stage
 
 HERE = Path(__file__).resolve().parent
@@ -113,6 +114,9 @@ def exercise(game, case, initial):
         preloads.append(HERE / 'stale.ts')
     if group == 'tool':
         from pickaxe_cases import verify_pickaxe_initial, pickaxe_options
+        if f['source'] == 'lost-head':
+            initial = loose_head.prepare(game, case, initial)
+            before = inspect(initial, 1)
         verify_pickaxe_initial(case, initial)
         if options := pickaxe_options(case):
             env['RS_HEROES_PICKAXE_OPTIONS'] = json.dumps(options)
@@ -141,9 +145,15 @@ def exercise(game, case, initial):
         elif group == 'core' and f.get('fault'):
             env['RS_HEROES_ICE_FAULT'] = f['fault']
             preloads.append(HERE / 'ice-faults.ts')
-        task = game.start_script(SCRIPT, env=env, preload=preloads)
-        code = task.wait()
+        rival = None
+        if group == 'tool' and f['source'].startswith('spawn-'):
+            code, rival = pickaxe_race.exercise(game, pickaxe_cases.pickaxe_world(case), SCRIPT, env, preloads)
+        else:
+            task = game.start_script(SCRIPT, env=env, preload=preloads)
+            code = task.wait()
         events = records(game.directory / 'task.log')
+        if rival:
+            events.append(rival)
     live = game.state()
     def named(name):
         return [e for e in events if e['name'] == name]

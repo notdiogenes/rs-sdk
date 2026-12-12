@@ -19,7 +19,13 @@ class HeroesGame(LocalGame):
             from pickaxe_cases import pickaxe_world
             stimulus = pickaxe_world(self.case)
             if stimulus:
-                preload = Path(__file__).with_name('pickaxe-stock.ts')
+                race = stimulus['kind'] == 'spawn-release'
+                preload = Path(__file__).with_name('pickaxe-spawn.ts' if race else 'pickaxe-stock.ts')
+                if stimulus['kind'] == 'loose-head':
+                    preload = Path(__file__).with_name('loose-head.ts')
+                    env = dict(env, HEROES_PICKAXE_DIR=str(self.directory.resolve()))
+                if race:
+                    env = dict(env, HEROES_PICKAXE_DIR=str((self.directory/'rival').resolve()))
                 command = [command[0], '--preload', preload, *command[1:]]
                 env = dict(env, HEROES_PICKAXE_ACTOR=self.account,
                            HEROES_PICKAXE_WORLD=json.dumps(stimulus))

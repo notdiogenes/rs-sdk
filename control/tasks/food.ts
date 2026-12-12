@@ -6,8 +6,11 @@ import { breadMerchants, onKaramja } from './bread-merchants';
 import { bakeryCakeBlocker, collectBakeryCakes } from './bread-thieving';
 import { cakeSources } from './food-cake';
 import { cookingSources } from './food-cooking';
+import { directMealSources } from './food-direct';
+import { fishingMealSources } from './food-fishing';
 import { localMealSources } from './food-merchants';
 import { buyFood } from './food-shop';
+import { fishTheftSources } from './food-theft';
 import { questFood } from './quests/quest-combat';
 import { ensureQuestCoins } from './quests/quest-world-supplies';
 import { prepareQuestStep, questPhase, travel, type QuestContext, type QuestBankVisit, type QuestStepSupplies } from './quests/shared';
@@ -119,6 +122,9 @@ export async function ensureFood(ctx: QuestContext, target = 3, options: FoodOpt
         ...cakeSources(ctx, keep, () => stock, options.unavailable),
         ...alternateStores,
         ...localMealSources(ctx, deficit),
+        ...fishingMealSources(ctx, keep, () => stock, options, observeBank),
+        ...fishTheftSources(ctx),
+        ...directMealSources(ctx),
     ];
     const failed = new Map<string, string>();
     const skipped = new Set<string>();

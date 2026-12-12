@@ -20,6 +20,7 @@ CASKETS = {1269: (2714, 3), 1271: (2802, 4), 1275: (2724, 5)}
 # No ambient state, credentials or game outputs are injected. Only deny a route in the existing planner.
 PICKAXE_PRELOAD = r"""import { mock } from 'bun:test';
 import * as tools from '../../../tasks/mining-pickaxes';
+import { race, type MapTarget } from './pickaxe-race';
 import { auditEvent } from '../../../../sdk/audit-trace';
 
 const { SERVER, GATEWAY_URL, BOT_USERNAME } = process.env;
@@ -27,7 +28,7 @@ if (!/^127\.0\.0\.1:\d+$/.test(SERVER ?? '') || !/^ws:\/\/127\.0\.0\.1:\d+$/.tes
     !/^sp[0-9a-f]{9}$/.test(BOT_USERNAME ?? '')) throw new Error('Isolated engine only');
 const opts = JSON.parse(process.env.RS_HEROES_PICKAXE_OPTIONS!) as {
     itemId: NonNullable<tools.PickaxeOptions['itemId']>; unavailable: string[]; trailCasketId?: number;
-    watchShop?: string;
+    watchShop?: string; watchSpawn?: MapTarget;
 };
 if (Object.keys(opts).length) {
     if (![1265, 1267, 1269, 1271, 1273, 1275].includes(opts.itemId) ||
@@ -41,6 +42,7 @@ if (Object.keys(opts).length) {
             for (const key of opts.unavailable) unavailable.set(key, 'Isolated I02 route');
             auditEvent('check', 'heroes-pickaxe-isolation', { ...opts, tick: ctx.sdk.getState()?.tick });
             const args = { ...options, itemId: opts.itemId, unavailable, trailCasketId: opts.trailCasketId };
+            if (opts.watchSpawn) return race(resolve, opts.watchSpawn, ctx, args);
             if (!opts.watchShop) return resolve(ctx, args);
             // Bolkoy's upstairs trade has no supply-shop-stock audit. Observe every selected shop equally.
             let previous = '', exhausted = false, available = false;
@@ -98,6 +100,14 @@ def pickaxe_options(case):
 
 def pickaxe_world(case):
     f = case['fixture']
+    if f.get('group') == 'tool' and f.get('source') == 'lost-head':
+        return dict(kind='loose-head', itemId=f['itemId'], tool=f['target'])
+    if f.get('group') == 'tool' and f.get('source','').startswith('spawn-'):
+        _, sx, sz = f['source'].split('-')
+        target = dict(x=int(sx), z=int(sz), level=2 if int(sx) == 3229 else 0, itemId=f['itemId'])
+        require(f['stimulus'] == dict(kind='spawn-release', **target) and
+                f['pickaxeOptions']['watchSpawn'] == target, 'Unmatched map trial')
+        return f['stimulus']
     if f.get('group') != 'tool' or f.get('source') not in STORES:
         return None
     src, item = f['source'], f['itemId']
@@ -148,7 +158,9 @@ def _fixture(routes, item, row, previous):
         f['pickaxeOptions'] = _isolate(routes, target, result, allow_bank=source == 'bank')
     if source == 'lost-head':
         f['stimulus'] = dict(kind='loose-head', itemId=item)
-        f['unproven'].append('A real matching loose head must be visible at the pickup after the bank check')
+        # The native proc separates the tool before launch. Keep the empty bank in range.
+        f['position'] = dict(x=2807,z=3441,level=0)
+        f['pickaxeOptions'] = _isolate(routes, target, result, allow_bank=True)
     elif source == 'castle-wars':
         f['stimulus'] = dict(kind='active-match', table=4464)
         f['unproven'].append('No match in SaveConfig. Prove entry in an active match and actual lobby exit with the pick')
@@ -176,11 +188,11 @@ def _fixture(routes, item, row, previous):
     elif source.startswith('spawn-'):
         _, x, z = source.split('-')
         x, z = int(x), int(z)
-        f['stimulus'] = dict(kind='spawn-release', x=x, z=z, level=2 if x == 3229 else 0, itemId=item)
-        f['unproven'].append('Observe the contested exact spawn becoming available, then take its matching item')
+        target_tile = dict(x=x, z=z, level=2 if x == 3229 else 0, itemId=item)
+        f['stimulus'] = dict(kind='spawn-release', **target_tile)
+        f['pickaxeOptions']['watchSpawn'] = target_tile
         if x == 3288:
             f['varps'][197] = 30
-            f['unproven'].append('Desert mine route, access and exit remain unverified')
     elif source in ('dwarf', 'rock-crab', 'possessed'):
         f['stimulus'] = dict(kind=source, itemId=item)
         if source == 'dwarf':
@@ -195,7 +207,8 @@ def _fixture(routes, item, row, previous):
         f['varps'].update({302: 60, 382: 11})
         # Synthetic local checkpoint. It does not establish the entrance route.
         f['position'] = dict(x=2792, z=4597, level=0)
-        f['unproven'].append('Haunted Mine local variant. Verify the actual login, encounter/spawn, exit and return to slide')
+        if source == 'possessed':
+            f['unproven'].append('Haunted Mine local variant. Verify the actual login, encounter/spawn, exit and return to slide')
     return f
 
 
@@ -225,6 +238,9 @@ def pickaxe_seed(case, make_seed):
     config = make_seed(gang)
     for key in ('bank', 'inventory', 'equipment', 'coins', 'position'):
         config[key] = deepcopy(f[key])
+    if f['source'] == 'lost-head':
+        config['inventory'].remove(_item(466))
+        config['inventory'].append(_item(f['target']))
     config['skills'].update(f['skills'])
     config['varps'].update({int(k): v for k, v in f['varps'].items()})
     require(len(config['inventory']) + bool(config['coins']) <= 28, 'Backpack would truncate')
@@ -457,6 +473,18 @@ def verify_pickaxe(case, initial, events, final):
         source_proof.update(action=buy, traders=trades)
     else:
         require(not named('heroes-pickaxe-engine'), 'Unexpected shop stimulus')
+    if source.startswith('spawn-'):
+        from pickaxe_race import verify_spawn
+        fault['contest'] = verify_spawn(pickaxe_world(case), events, start['tick'], receipt, ready['lifeId'])
+    if source == 'lost-head':
+        from loose_head import verify
+        trace = named('heroes-head-event')
+        pickup, = named('pickaxe-pickup', itemId=item)
+        empty, = named('requirement-source-outcome', source='bank', goal='pickaxe', outcome='failed')
+        require(not f['bank'] and not empty['after'] and
+                empty['resultState']['tick'] <= source_proof['partGain']['state']['tick'], 'Missing empty bank check')
+        fault['lostHead'] = verify(item, tool, trace, dispatch('pickupItem'), pickup, source_proof['partGain'],
+                                   start['tick'])
     if source == 'trail-reward':
         casket = f['stimulus']['casket']
         require(_counts(initial['inventory'])[casket] == 1 and not _counts(final['inventory'])[casket], 'Casket unchanged')
@@ -491,7 +519,8 @@ def _main():
         print(json.dumps(rows, indent=2))
     else:
         print(json.dumps(dict(total=len(rows), unresolved=sum(bool(c['fixture']['unproven']) for c in rows),
-                              stockTrials=sum(bool(pickaxe_world(c)) for c in rows),
+                              stockTrials=sum(c['fixture']['source'] in STORES for c in rows),
+                              spawnTrials=sum(c['fixture']['source'].startswith('spawn-') for c in rows),
                               requiresOptions=sum(bool(pickaxe_options(c)) for c in rows),
                               stimuli=Counter((c['fixture']['stimulus'] or {'kind':'ordinary'})['kind'] for c in rows))))
 

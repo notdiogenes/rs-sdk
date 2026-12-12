@@ -8,16 +8,17 @@ import type { FoodSource } from './food';
 import { cookAtRange } from './food-cooking';
 import { buyLocalFood, localFoodBlocker, type LocalFoodShop } from './food-merchants';
 import { buyFood } from './food-shop';
-import { collectFlour } from './quests/flour';
+import { ensureVessel, VesselExchangeError } from './food-vessels';
+import { collectFlour, lumbridgeMill } from './quests/flour';
 import { questFood } from './quests/quest-combat';
 import { groundItem, prepareQuestStep, travel, useTogether, type QuestContext } from './quests/shared';
 import { TaskUpdateAccepted } from './update-checkpoint';
 
-const tin = 1887, raw = 1889, cake = 1891, burnt = 1903, bucket = 1925, milk = 1927, flour = 1933, egg = 1944;
+const tin = 1887, raw = 1889, cake = 1891, burnt = 1903, bucket = 1925, milk = 1927, pot = 1931, flour = 1933, egg = 1944;
 const recipe = [tin, flour, egg, milk];
 const names = new Map([
     [raw, 'Uncooked cake'], [tin, 'Cake tin'], [flour, 'Pot of flour'], [egg, 'Egg'],
-    [milk, 'Bucket of milk'], [bucket, 'Bucket'], [1931, 'Pot'], [1947, 'Grain'],
+    [milk, 'Bucket of milk'], [bucket, 'Bucket'], [pot, 'Pot'], [1947, 'Grain'],
 ]);
 type IngredientSource = RequirementSource<number, () => Promise<void>> & { blocked?: () => string | undefined };
 
@@ -84,7 +85,8 @@ export function cakeSources(ctx: QuestContext, keep: RegExp,
     async function mixAndBake() {
         if (blocked()) throw new Error(blocked());
         const buckets = 1 + Number(count(bucket) > 0 && keep.test('Bucket'));
-        const target = (id: number) => id === bucket ? buckets : 1;
+        const pots = 1 + Number(count(pot) > 0 && keep.test('Pot'));
+        const target = (id: number) => id === bucket ? buckets : id === pot ? pots : 1;
         const met = (id: number) => count(id) >= target(id);
         const missing = () => recipe.filter(id => !met(id));
         const request = (id: number) => ({ id, name: names.get(id)!, count: target(id) });
@@ -92,7 +94,7 @@ export function cakeSources(ctx: QuestContext, keep: RegExp,
             if (available(raw)) return [raw];
             const ids = missing().filter(available);
             if (!met(milk) && !available(milk) && !met(bucket) && available(bucket)) ids.push(bucket);
-            if (!met(flour) && !available(flour)) ids.push(...[1931, 1947].filter(id => !met(id) && available(id)));
+            if (!met(flour) && !available(flour)) ids.push(...[pot, 1947].filter(id => !met(id) && available(id)));
             return ids;
         };
         const snapshot = stock?.();
@@ -131,15 +133,15 @@ export function cakeSources(ctx: QuestContext, keep: RegExp,
             [flour, [
                 ...flourShops.map(({ id, npc, tile }) => shop('cake-flour-' + id, flour, npc, tile)),
                 grocery('hudo', flour),
-                { id: 'cake-flour-mill', work: () => collectFlour(ctx, reserve) },
+                { id: 'cake-flour-mill', requires: [pot], work: async () => {
+                    await travel(ctx, lumbridgeMill.x, lumbridgeMill.z, 4);
+                    if (!met(pot) || state().player!.level !== 0) throw new Error('No spare pot at the mill.');
+                    await collectFlour(ctx, reserve);
+                } },
             ]],
+            [pot, [{ id: 'cake-pot', work: () => ensureVessel(ctx, pot, pots, { keep, unavailable }) }]],
             [egg, [{ id: 'cake-egg', work: () => groundItem(ctx, /^Egg$/i, 3227, 3300) }]],
-            [bucket, [{ id: 'cake-bucket', work: async () => {
-                // The farmhouse wall blocks the west side of the crate.
-                await travel(ctx, 3225, 3293, 0);
-                state();
-                await groundItem(ctx, /^Bucket$/i, 3225, 3294, buckets);
-            } }]],
+            [bucket, [{ id: 'cake-bucket', work: () => ensureVessel(ctx, bucket, buckets, { keep, unavailable }) }]],
             [milk, [{ id: 'cake-milk', requires: [bucket], work: async () => {
                 await travel(ctx, 3255, 3288, 5);
                 if (!met(bucket)) throw new Error('No spare bucket for milk.');
@@ -171,7 +173,7 @@ export function cakeSources(ctx: QuestContext, keep: RegExp,
                 await source.work();
             } catch (error) {
                 state();
-                if (error instanceof TaskUpdateAccepted || state().player?.level !== 0) throw error;
+                if (error instanceof TaskUpdateAccepted || error instanceof VesselExchangeError || state().player?.level !== 0) throw error;
                 reason = String(error);
             }
             const after = count(goal);

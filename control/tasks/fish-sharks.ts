@@ -82,6 +82,7 @@ const locations = {
     },
 };
 
+export { locations as fishingSites, guildToolSpawns };
 type FishingArea = keyof typeof locations;
 
 function skill(state: BotWorldState, name: 'Fishing' | 'Cooking') {
