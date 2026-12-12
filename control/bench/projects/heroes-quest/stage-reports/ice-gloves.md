@@ -1,5 +1,20 @@
 # Ice gloves
 
+## Minimum Prayer resupply timeout
+
+**Q01 failed with zero fresh passes.** [Campaign 193](../evidence/ice-gloves-prayer2.json#L1-L10) replayed Black Arm fixture `265301345312085` on [c30b2c49](https://github.com/notdiogenes/rs-sdk/commit/c30b2c49a2783842b1a965090f5ee5e331ea9085) in 740.581 seconds. The [initial frame](../evidence/ice-gloves-prayer2.json#L10) shows life 1 at (2866, 9954, 0), 70/70 HP, J1, 55 points and no equipment. Eight lobsters, 2149, 1584 and pickaxe 1265 occupied 11 slots. [Protect from Melee was active before the journal read](../evidence/ice-gloves-prayer2.json#L18-L30), with 43 Prayer, 67 HP and 17 free slots.
+
+| Protected attack tick | Prayer at attack | Last observed Queen HP (tick) | Protection lost (tick) | Prayer left | West return (tick) | HP west |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [16](../evidence/ice-gloves-prayer2.json#L36) | 43 | [63 (208)](../evidence/ice-gloves-prayer2.json#L66) | [226](../evidence/ice-gloves-prayer2.json#L68) | 1 | [433](../evidence/ice-gloves-prayer2.json#L325) | 59 |
+| [885](../evidence/ice-gloves-prayer2.json#L850-L853) | 18 | [46 (957)](../evidence/ice-gloves-prayer2.json#L873) | [974](../evidence/ice-gloves-prayer2.json#L874) | 1 | [1184](../evidence/ice-gloves-prayer2.json#L1144) | 54 |
+
+Both retreats reached (2837, 3518, 0) on life 1 and [the first](../evidence/ice-gloves-prayer2.json#L325-L334) and [second](../evidence/ice-gloves-prayer2.json#L1144-L1152) journal reads there completed. After the first return, [altar 410](../evidence/ice-gloves-prayer2.json#L431-L433) restored Prayer from 0 to 43 at tick 548. The [kit check at tick 659](../evidence/ice-gloves-prayer2.json#L531) recorded 61 HP, eight meals and 17 free slots.
+
+On the second retreat, [eating from slot 0](../evidence/ice-gloves-prayer2.json#L982-L985) raised HP from 49 to 59 at tick 1059. The [bank supplied neither the missing eighth meal nor the 55 coins requested for the baker](../evidence/ice-gloves-prayer2.json#L1236-L1253). The pack had seven meals and 18 free slots. At tick 1393 the player had [30 coins, 25 short](../evidence/ice-gloves-prayer2.json#L1387). A [state observation timed out](../evidence/ice-gloves-prayer2.json#L1390-L1393) and food acquisition stopped at tick 1395 at (2803, 3431, 0) with 53 HP in combat. The script [exited 1 before the checkpoint](../evidence/ice-gloves-prayer2.json#L10-L11).
+
+The [kit check](https://github.com/notdiogenes/rs-sdk/blob/c30b2c49a2783842b1a965090f5ee5e331ea9085/control/tasks/quests/heroes-quest/ice-kit.ts#L205-L208) requires a usable pickaxe, eight meals, at least one free slot, full Prayer and HP above 70%. [Robe recovery](https://github.com/notdiogenes/rs-sdk/blob/c30b2c49a2783842b1a965090f5ee5e331ea9085/control/tasks/quests/heroes-quest-gloves.ts#L197-L218) follows kit preparation and checks for an empty weapon slot and an open clothing slot (4 or 7). This replay left monastery access, the Queen defeat, glove pickup and reload unverified. [Q01](../test-reports/Q01.md#ice-gloves-resupply-timeout)
+
 ## Minimum Prayer · altar
 
 [Replay 265301345312085](../evidence/ice-gloves-prayer43c.json) on [87e43ac](https://github.com/notdiogenes/rs-sdk/commit/87e43ac08182086c0ffb8f1e3860ef868e5a8879) completed the retreat west at tick 442 and returned to eight meals. At tick 1265 the altar interaction at (2932, 3513) targeted an unreachable location and opened [interface 1908](../../../../../server/content/pack/interface.pack). The controller reported zero Prayer before and after, then exited at tick 1285. The encounter remains unqualified. The [revised approach](../../../../tasks/quests/heroes-quest/ice-kit.ts) uses the Guthix altar on [map 45,54](../../../../../server/content/maps/m45_54.jm2#L5892) and checks for full Prayer before continuing.
@@ -30,7 +45,7 @@ After [reload](../ice_gloves.py#L345-L354) at (2837, 3518, 0), the player held o
 
 ## Pending coverage
 
-The [stage manifest](../suite.json) also requires `N01`, `N02`, `T01`, `I01`, `I02`, `A01`, `R01`, `R02`, `C01`, `Q01`. The [clean replay](../evidence/ice-gloves-glove02.json) covers none of those scenarios. In particular, the [43 Prayer case](../ice_gloves_cases.py#L41) still needs its own run.
+The [stage manifest](../suite.json) also requires `N01`, `N02`, `T01`, `I01`, `I02`, `A01`, `R01`, `R02`, `C01`, `Q01`. The [clean replay](../evidence/ice-gloves-glove02.json) covers none of those scenarios. The [43 Prayer case](../ice_gloves_cases.py#L41) still needs a [verified handoff and reload](../evidence/ice-gloves-prayer2.json#L8-L10).
 
 ## Minimum Prayer · two interrupted encounters
 

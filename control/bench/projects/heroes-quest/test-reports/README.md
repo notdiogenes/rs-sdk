@@ -1,5 +1,9 @@
 # Heroes’ Quest test results
 
+## [Ice gloves resupply timeout](../stage-reports/ice-gloves.md#minimum-prayer-resupply-timeout)
+
+[Q01](Q01.md#ice-gloves-resupply-timeout) · [Black Arm seed 265301345312085](../evidence/ice-gloves-prayer2.json#L3-L10). Both retreats reached the west side. The [second resupply stopped while waiting for fresh state](../evidence/ice-gloves-prayer2.json#L1387-L1393). Zero fresh passes.
+
 ## Minimum Prayer · first attempt
 
 [Fixture 265301345312085](../evidence/ice-gloves-prayer43.json) in campaign 193 on [d750200](https://github.com/notdiogenes/rs-sdk/commit/d750200a1f8cf1b9dfd62ee3daf34915a97ffcd0) starts at J1 with 43 Prayer inside the cavern. The [controller](../../../../tasks/quests/heroes-quest.ts) requested journal 7363 at tick 10 in combat. The SDK timed out at 27. The verifier tried to read a missing `status` field from the failed event. The run ended before the Queen encounter, with no checkpoint or fresh credit. Repeat on the same seed after repairing the journal retry and diagnostic.

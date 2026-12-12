@@ -1,0 +1,20 @@
+# Heroes’ Quest fixture inventory
+
+Run the [inventory](fixture_coverage.py) from the repository root to check which [suite](suite.json) cases can construct a starting save. The command uses the [campaign planner](../../script-project/suite.py) and calls [seed_config](adapter.py) for every planned variant. It launches no worlds and awards no gameplay or qualification credit.
+
+```sh
+project=control/bench/projects/heroes-quest
+python3 -B "$project/fixture_coverage.py"
+python3 -B "$project/fixture_coverage.py" --seed 193 --json > ../heroes-fixture-coverage.json
+python3 -B -m unittest discover -s "$project" -p test_fixture_coverage.py
+```
+
+The default campaign seed is 193. The summary separates individual stages, adjacent pairs and end-to-end setups. `declared` counts case definitions and `planned` counts variants after expansion. `seeded` counts configurations returned by the adapter. `fullySeeded` counts cohorts with a configuration for every variant.
+
+| Field | Meaning |
+| --- | --- |
+| `missingSources` | An I02 source has an explicit placeholder and the adapter rejects it as pending. |
+| `pendingTests` | A named scenario probe awaits its fixture and the adapter rejects it as pending. |
+| `errors` | A plan failed, a supported seed failed, an unexpected exception occurred or a placeholder produced a save. |
+
+Use `--json` to inspect each cohort’s `pending` and `errors` lists. Each seed entry includes the case ID, fixture seed, scenarios, reason and any supply target. Unexpected failures also print to standard error and return a nonzero exit code. Expected pending cases alone permit a zero exit code. Review the [gameplay checks](checks.md) separately.
