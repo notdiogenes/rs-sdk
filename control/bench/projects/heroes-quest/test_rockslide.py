@@ -131,3 +131,23 @@ class RockslideTests(unittest.TestCase):
         verify_outcome(self.slide.verify(case, initial, deepcopy(initial), events, 1), case)
         with self.assertRaises(AssertionError):
             self.slide.verify(case, initial, deepcopy(initial), events, 0)
+
+    def test_restart_reads_identical_journal_pages_in_separate_invocations(self):
+        case, initial, live, events = self.example(name='restart-on-landing')
+        events[-1]['source'] = 'east'
+        after = deepcopy(events[-1]['state'])
+        after['tick'] = 11
+        events[5] = dict(kind='setback', name='heroes-slide-fault', fault='restart',
+                         lifeId=4, id=2634, tick=7, dispatched=True,
+                         state=events[4]['before'], after=after)
+        resume = deepcopy(events[:3])
+        resume[0]['tick'], resume[2]['tick'] = 12, 15
+        events[6:6] = resume
+        self.assertEqual(events[1], events[7])
+        result = self.slide.verify(case, initial, live, events, 0)
+        self.assertEqual(result['handoffs'][0]['tick'], 16)
+        for i, j in ((6, 7), (7, 8), (2, 6)):
+            with self.subTest(swapped=(i, j)), self.assertRaises(AssertionError):
+                wrong = events.copy()
+                wrong[i], wrong[j] = wrong[j], wrong[i]
+                self.slide.verify(case, initial, live, wrong, 0)

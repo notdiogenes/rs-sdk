@@ -17,15 +17,27 @@ if (!/^127\.0\.0\.1:\d+$/.test(SERVER ?? '') || !/^ws:\/\/127\.0\.0\.1:\d+$/.tes
 const scan = BotSDK.prototype.scanNearbyLocs;
 const send = BotSDK.prototype.sendInteractLoc;
 if (fault === 'hidden' || fault === 'stale') {
+    let hiddenTick: number | undefined;
     BotSDK.prototype.scanNearbyLocs = async function (radius) {
         const result = await scan.call(this, radius);
         const rock = result.find(loc => loc.id === 2634 && loc.x === 2838 && loc.z === 3517 && loc.level === 0);
         const s = this.getState();
         if (!rock || radius !== 4 || s?.player?.worldX !== 2837 || s.player.worldZ !== 3517) return result;
-        BotSDK.prototype.scanNearbyLocs = scan;
+        // Several SDK snapshots can share a game tick. Keep the fixture hidden
+        // through the whole tick, including repeated scans following a UI update.
+        if (hiddenTick !== undefined) {
+            if (s.tick <= hiddenTick) return result.filter(loc => loc !== rock);
+            BotSDK.prototype.scanNearbyLocs = scan;
+            auditEvent('check', 'heroes-slide-visible', { tick: s.tick, lifeId: s.player.lifeId, id: rock.id });
+            return result;
+        }
         auditEvent('setback', 'heroes-slide-fault', { fault, tick: s.tick, lifeId: s.player.lifeId,
             id: rock.id, state: auditState(s), dispatched: false });
-        if (fault === 'hidden') return result.filter(loc => loc !== rock);
+        if (fault === 'hidden') {
+            hiddenTick = s.tick;
+            return result.filter(loc => loc !== rock);
+        }
+        BotSDK.prototype.scanNearbyLocs = scan;
         const tick = s.tick;
         const age = BotSDK.prototype.getStateAge;
         BotSDK.prototype.getStateAge = function () {

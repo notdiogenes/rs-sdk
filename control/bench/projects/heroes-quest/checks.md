@@ -258,3 +258,12 @@ The [first crossing](evidence/rockslide-slideclean.json) mined 2634 at client ti
 These are diagnostic runs with campaign seed 193. Use the fixture seeds in the [stage report](stage-reports/rockslide.md). No fresh or paired credit.
 
 [Hidden rock](evidence/rockslide-slidehidden.json) hid the first scan at tick 14. A new SDK snapshot arrived during tick 14. The next scan returned the rock and the controller mined at 14. The player reached the correct landing at 22. The expected absence through the first tick was never exercised, so this attempt failed before reload. [Stale scan](evidence/rockslide-slidestale.json), [carried pickaxe](evidence/rockslide-slidepack.json) and [worn pickaxe](evidence/rockslide-slideworn.json) passed their respective checks on this revision.
+
+## Rockslide restart and visibility
+
+Both original failure seeds passed in local worlds after two bench corrections. All 52 controller checksums match [99cb0ec](https://github.com/notdiogenes/rs-sdk/commit/99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90). The verifier and fault preload have new hashes in the replay receipts. The game controller did not change. The project suite passed 41 tests, including duplicate journal reads and a deliberately disordered stream. The TypeScript check found no diagnostics for the changed preload.
+
+- [Restart](evidence/rockslide-slideagain.json) used campaign 193 and fixture 121044047488133. One Mine at tick 13, landing at 21, planned exit 143 and an east-side handoff at 30. The [verifier](rockslide.py) now checks the full ordered sequence of admission, journal and acceptance events. Equal journal payloads no longer alias the first read. The resumed controller sent no second Mine.
+- [Hidden rock](evidence/rockslide-slidevisible.json) used campaign 193 and fixture 163746007710984. The [preload](rockslide-faults.ts) filtered every scan at tick 14. It reported actual visibility at 15 before Mine. Landing followed at 23.
+
+Both reloaded at (2840,3516) P0 with J1, 55 points, their retained pickaxe, eight meals and 43 Prayer. Both are diagnostic replays with zero fresh credit. See the [stage report](stage-reports/rockslide.md) for the original failures, the banked pickaxe and zero, one and two free slots.

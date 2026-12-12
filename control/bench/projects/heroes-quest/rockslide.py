@@ -91,12 +91,16 @@ def verify(case, initial, live, events, code):
     entries = named('heroes-preflight-result')
     pages = named('quest-journal-read')
     accepted = named('heroes-accepted')
-    assert len(entries) == len(pages) == len(accepted) == 1 + f.get('deaths', 0) + int(fault == 'restart')
+    # Journal contents repeat across a resume. Compare the stream in order
+    # rather than looking up the first equal dictionary for each read.
+    cycle = ['heroes-preflight-result', 'quest-journal-read', 'heroes-accepted']
+    cycles = 1 + f.get('deaths', 0) + int(fault == 'restart')
+    observed_order = [event['name'] for event in events if event['name'] in cycle]
+    assert observed_order == cycle * cycles, 'Missing or out-of-order journal confirmation'
     for entry, read, receipt in zip(entries, pages, accepted):
         assert entry['step'] == 'resume' and entry['journal'] == 'in-progress' and entry['questPoints'] == 55
         assert read['component'] == 7363 and read['status'] == 'in-progress' and read['outcome'] == 'complete'
         assert receipt['journal'] == 'in-progress' and initial['tick'] <= entry['tick'] <= receipt['tick']
-        assert events.index(entry) < events.index(read) < events.index(receipt)
     actions = [e for e in events if e['kind'] == 'action']
     clicks = [e for e in actions if e['name'] == 'interactLoc' and e['parameters'].get('locId') == 2634]
     if 'Q01' in case['scenarios']:
@@ -195,7 +199,11 @@ def verify(case, initial, live, events, code):
                 elif fault == 'hidden':
                     reset = named('heroes-rockslide-reset')[0]
                     assert probe['tick'] <= reset['tick'] < sent['before']['tick']
-                    faults['T01'] = dict(hidden=probe['tick'], reset=reset['tick'], observed=sent['before']['tick'])
+                    visible = one('heroes-slide-visible')
+                    assert visible['id'] == 2634 and visible['lifeId'] == kit['lifeId']
+                    assert reset['tick'] <= visible['tick'] <= sent['before']['tick'] and visible['tick'] > probe['tick']
+                    faults['T01'] = dict(hidden=probe['tick'], reset=reset['tick'],
+                                         visible=visible['tick'], observed=sent['before']['tick'])
                 else:
                     stale, fresh = one('heroes-stale-probe'), one('heroes-slide-fresh')
                     assert stale['tick'] < entries[0]['tick'] and probe['tick'] < fresh['tick'] <= sent['before']['tick']

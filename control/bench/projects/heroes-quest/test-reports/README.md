@@ -1,5 +1,21 @@
 # Heroes’ Quest test results
 
+<!-- campaign rockslide-slidevisible -->
+## [Rockslide · slidevisible](../stage-reports/rockslide.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/rockslide-slidevisible.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `193` · Bun 1.3.14 · 400 ms ticks.
+<!-- end rockslide-slidevisible -->
+
+<!-- campaign rockslide-slideagain -->
+## [Rockslide · slideagain](../stage-reports/rockslide.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/rockslide-slideagain.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `193` · Bun 1.3.14 · 400 ms ticks.
+<!-- end rockslide-slideagain -->
+
 <!-- campaign rockslide-slideroom0 -->
 ## [Rockslide · slideroom0](../stage-reports/rockslide.md)
 
