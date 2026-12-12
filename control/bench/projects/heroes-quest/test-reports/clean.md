@@ -264,7 +264,7 @@ Start an eligible account with either Shield of Arrav affiliation. Check normal 
 
 Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · [Run evidence and SHA-256 checksums](../evidence/preflight--accept-pa3.json) · campaign seed `41384389290112` · Bun 1.3.14, Lite bun, revision 289, 400 ms ticks.
 
-**Provisional receipts, no fresh credit.** 8 verified, 0 expected blocks, 0 failures, 5 missing receipts.
+**Provisional receipts, no fresh credit.** 11 verified, 0 expected blocks, 0 failures, 2 missing receipts.
 
 | Fixture | Seed | Gang | Start (x, z, plane) | Seconds | Observed ticks | Result | Saved journal / points / slots |
 | --- | --- | --- | --- | --- | --- | --- | --- |
