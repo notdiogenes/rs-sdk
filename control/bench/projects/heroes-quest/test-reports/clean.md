@@ -1,5 +1,27 @@
 # clean · Clean controls
 
+<!-- campaign preflight-p11 -->
+## Preflight · p11
+
+[Receipts and checksums](../evidence/preflight-p11.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `75128878244938` · Bun 1.3.14 · 400 ms ticks.
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| clean · phoenix | 111510449769254 | 14.97 | Eligible at tick 8. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+| clean · black-arm | 186751837448814 | 13.86 | Eligible at tick 7. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+<!-- end preflight-p11 -->
+
+<!-- campaign preflight-p10 -->
+## Preflight · p10
+
+[Receipts and checksums](../evidence/preflight-p10.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `63375245918904` · Bun 1.3.14 · 400 ms ticks.
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| clean · black-arm | 125702572238509 | 22.14 | Eligible at tick 8. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+| clean · phoenix | 252332693292484 | 21.61 | Eligible at tick 13. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+<!-- end preflight-p10 -->
+
 <!-- campaign preflight-r974177953260155 -->
 ## Preflight · r974177953260155
 

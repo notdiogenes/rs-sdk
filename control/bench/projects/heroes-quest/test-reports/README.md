@@ -1,5 +1,21 @@
 # Heroes’ Quest test results
 
+<!-- campaign preflight-p11 -->
+## [Preflight · p11](../stage-reports/preflight.md)
+
+**Fresh gate passed.** 10 passed, 5 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/preflight-p11.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `75128878244938` · Bun 1.3.14 · 400 ms ticks.
+<!-- end preflight-p11 -->
+
+<!-- campaign preflight-p10 -->
+## [Preflight · p10](../stage-reports/preflight.md)
+
+**Interrupted by user, zero fresh credit.** 9 passed, 5 expected refusals, 0 failures, 1 outstanding.
+
+[Receipts and checksums](../evidence/preflight-p10.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `63375245918904` · Bun 1.3.14 · 400 ms ticks.
+<!-- end preflight-p10 -->
+
 <!-- campaign preflight-r9 -->
 ## [Preflight · r9](../stage-reports/preflight.md)
 
