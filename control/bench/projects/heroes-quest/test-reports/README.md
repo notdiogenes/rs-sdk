@@ -490,7 +490,7 @@ Candidate `31ae200b028e14958d741ea56a79e4c606b6e51c` · campaign seed `180486114
 <!-- campaign preflight--accept-pa3 -->
 ## [Preflight → acceptance · pa3](../stage-reports/preflight--accept.md)
 
-**Provisional receipts, no fresh credit.** 6 verified, 0 expected blocks, 0 failures, 7 missing receipts. [Evidence](../evidence/preflight--accept-pa3.json) · [Coverage](../suite.json)
+**Provisional receipts, no fresh credit.** 8 verified, 0 expected blocks, 0 failures, 5 missing receipts. [Evidence](../evidence/preflight--accept-pa3.json) · [Coverage](../suite.json)
 
 - [A01 · Talk without effect](A01.md)
 - [D01 · Stale application choice](D01.md)

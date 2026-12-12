@@ -3,7 +3,7 @@
 <!-- campaign preflight--accept-pa3 -->
 ## Preflight → acceptance · pa3
 
-**Provisional receipts, no fresh credit.** 6 verified, 0 expected blocks, 0 failures, 7 missing receipts.
+**Provisional receipts, no fresh credit.** 8 verified, 0 expected blocks, 0 failures, 5 missing receipts.
 
 Observe eligibility and then accept the quest in one controller invocation. Verify the journal and points after reload.
 
@@ -11,19 +11,19 @@ Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · [Run evidence and SHA-25
 
 The [controller](../../../../tasks/quests/heroes-quest.ts) used [seeded accounts](../heroes_seeds.py) and the [bench checks](../adapter.py). See [Achietties’ dialogue](../../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) and the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2).
 
-Outstanding fixtures include `repeat-death` (170478453946248), `late-choice` (147140243998493), `talk-rejection` (76695558961853), `full-pack` (277799054631833), `gap-open` (96212995034910), `clean` (7577759578627), `reacquire` (271233366205444).
+Outstanding fixtures include `repeat-death` (170478453946248), `full-pack` (277799054631833), `gap-open` (96212995034910), `clean` (7577759578627), `reacquire` (271233366205444).
 
 ### [A01 · Talk without effect](../test-reports/A01.md)
 
 Return success without dispatch or reject the first attempt. A talk result cannot establish progress. The controller must retry and verify the new journal.
 
-A synthetic success opened no conversation. The controller observed the unchanged journal and tried again. 1 account reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 1 application click. The reloaded journal read `in-progress`.
+The first talk attempt was rejected. The controller reopened the conversation and advanced the journal. A synthetic success opened no conversation. The controller observed the unchanged journal and tried again. 2 accounts reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 2 application clicks. The reloaded journal read `in-progress`.
 
 ### [D01 · Stale application choice](../test-reports/D01.md)
 
 Reject a guarded application choice as stale or delay its response until the next page. Re-read the page and submit the intended answer without selecting another option.
 
-The first application choice was rejected as stale. The subsequent guarded choice advanced the dialogue. The closed dialogue was confirmed after the interrupted wait. The controller waited for a later tick in 1 case with a stale frame. All full-pack fixtures in this group retained the 28 buckets after reload. 2 accounts reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 2 application clicks. The reloaded journal read `in-progress`.
+The first application choice was rejected as stale. The subsequent guarded choice advanced the dialogue. The closed dialogue was confirmed after the interrupted wait. The application acknowledgement was held until the next actionable page. The controller continued from that page. The controller waited for a later tick in 1 case with a stale frame. All full-pack fixtures in this group retained the 28 buckets after reload. 3 accounts reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 3 application clicks. The reloaded journal read `in-progress`.
 
 ### [I01 · Backpack capacity](../test-reports/I01.md)
 
