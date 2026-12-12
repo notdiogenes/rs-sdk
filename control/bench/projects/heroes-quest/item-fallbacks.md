@@ -91,7 +91,7 @@ Verify — Verify exact tool at 2634, then test crossing in pair.
 | 6 | nurmof | 995 at quoted price, Dwarven Mine, base 500 | Earlier routes unavailable, force stock recovery | i1269-nurmof | Pending |
 | 7 | spawn-2812-4571 | 2812,4571 Haunted Mine access | Earlier routes unavailable, contest then release | i1269-spawn-2812-4571 | Pending |
 | 8 | possessed | Haunted Mine, Possessed pickaxe drop | Other routes unavailable, wrong tier first | i1269-possessed | Pending |
-| 9 | trail-reward | Easy eligible reward roll | Other sources unavailable, verify actual award | i1269-trail-reward | Pending |
+| 9 | trail-reward | Easy eligible reward roll | Other sources unavailable, verify actual award | i1269-trail-reward | [Probe pass · 226701366773230](evidence/ice-kit-ice-t14a/001.json) |
 
 ## ice-kit 1273
 
