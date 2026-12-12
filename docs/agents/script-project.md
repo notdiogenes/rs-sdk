@@ -33,7 +33,7 @@ The validator checks structure only. Verify the commands and paths separately on
 3. [Specify every item fallback](#specify-and-test-item-fallbacks) in `itemFallbacks` before running the initializer. It writes the issue, handoff README, manifest, and adapter under `control/bench/projects/<slug>/`. It includes each source case, individual checkpoints, every declared adjacent pair, and an end-to-end row. Running the initializer again with the same destination preserves the existing project.
 4. Flesh out the generated cases using [Fleet Desk bench coverage](fleet-desk-bench-suite.md). Derive the fixtures and adapter from the actual game and controller contract. Resolve scenario applicability per cohort, add a clean control and the relevant faults, and turn each known incident into a recorded replay. Use the [Regicide bench](https://github.com/notdiogenes/rs-sdk/blob/cae3de92ada49432cb7af4c61be1888370ac796a/control/bench/regicide-182/README.md) for examples of a real fixture, fault trigger, and saved checkpoint.
 5. Publish the project files on a branch, [complete and validate the handoff](#mandatory-agent-handoff) and file the issue in this repo. Link the suite files at the published revision, the branch, and the issue from the handoff README. Include the exact local command for a checkpoint and what an agent needs to wire or rerun. The [GitHub issue template](../../.github/ISSUE_TEMPLATE/script-project.md) supports manual kickoff.
-6. Follow the requested test scope. When starting a stage, run its cohort and update the issue row, its stage report, and the reports for the tests that ran. Keep adjacent pairs pending until both individual checkpoints pass on the same checksums. Keep Fleet Desk and production verification subject to the user's requested scope.
+6. Follow the requested test scope. When starting a stage, run its cohort and update the issue row, its stage report, and the reports for the tests that ran. Apply [scoped validation](scoped-validation.md) before resetting completed work. Keep adjacent pairs pending until each individual checkpoint matches its own current checksums. Keep Fleet Desk and production verification subject to the user's requested scope.
 
 ### Project specification
 
@@ -51,6 +51,10 @@ This example covers the known setup activity and its observed result. A quest sp
     "[Exit workflow](https://github.com/notdiogenes/rs-sdk/blob/main/control/tasks/tutorial.ts)",
     "[Task catalog](https://github.com/notdiogenes/rs-sdk/blob/main/control/dashboard-task-catalog.ts)"
   ],
+  "dependencyScopes": {
+    "stopEnv": "RS_BENCH_STOP",
+    "stages": {"leave-island": []}
+  },
   "checksumFiles": ["control/tasks/tutorial.ts", "control/dashboard-task-catalog.ts", "sdk/runner.ts"],
   "checkpoints": [
     {
@@ -131,13 +135,15 @@ Each case has a stable ID, `outcome` of `pass` or `block`, task-specific `fixtur
 
 Optional `dimensions` map aspects of the fixture to named values, such as `{"pack": ["empty", "full"], "ui": ["closed", "inherited"]}`. Optional `exclude` maps illegal combinations, such as `[{"pack": "empty", "ui": "inherited"}]` when establishing the menu requires held ingredients. The planner selects cases that cover every legal pair of values within each definition. Map the selected `values` and recorded `seed` to real fixture changes in the adapter. Check coverage across the cohort and retain explicit multi-condition failures.
 
-List candidate helpers in `checksumFiles` and adapter helpers or fault preloads in `adapterFiles`. Adapter paths are relative to the project directory. The adapter implements three functions.
+Declare [checkpoint dependencies](scoped-validation.md#declare-a-checkpoint) in `dependencyScopes` when wiring each stage. List candidate helpers in `checksumFiles` and adapter helpers or fault preloads in `adapterFiles`. Adapter paths are relative to the project directory. The adapter implements three functions.
 
 - `seed_config(case)` returns a [SaveConfig](../../sdk/test/utils/save-generator.ts) for the recorded case. Use the seed for legal variation and verify the actual starting state after attachment.
 - `exercise(game, case, initial)` uses `game.start_script(path, args, preload=..., env=..., log=...)` to launch the normal entry point on the disposable attached client. Use `game.state()` and `game.wait_for_state(predicate, timeout=...)` for state evidence. Stage boundaries and faults can use local preloads or prior-task helpers. Record the actual fault trigger, dispatch and observed effect, and the state preserved on restart or block. Stop the controller at the boundary. Each adjacent pair must observe both handoffs in one invocation.
 - `verify_reload(game, case, live, reloaded)` returns the named reload evidence after the runner logs out, saves, and reconnects. Compare the fields relevant to the checkpoint, including bank and quest journal proof where applicable.
 
 Return `outcome`, a dictionary of `checks` keyed by their declared names, and a `faults` dictionary keyed by each case's scenario IDs. For passes, return `handoffs` in order, with `step`, `tick`, and `evidence` for each observed game effect. For a deliberate interruption or boundary stop that exits nonzero, return `plannedStops` with the stop evidence keyed by its 1-based controller invocation number as a string. Return the declared `reason` for a block. Use assertions backed by live observations and include the observed values in the evidence.
+
+For the tutorial example, pass `env={"RS_BENCH_STOP": case["steps"][-1]}` to `game.start_script`. It has one natural endpoint. A multi-stage controller must also stop after the requested effect, including on recovery. See the [runnable activity test](../../control/bench/script-project/test_live.py) and [multi-stage example](scoped-validation.md#declare-a-checkpoint).
 
 ## Run and replay a campaign
 
@@ -154,13 +160,15 @@ python3 control/bench/script-project/main.py run "$suite" leave-island /tmp/tuto
 
 Replay seeds in the example are placeholders. Use `campaignSeed` and the fixture's `seed` from the receipt. Use a new output directory for every run. The runner selects local ports for each fixture. Use `--jobs` to run up to four isolated cases concurrently or `--world` for a fixed port set on a serial run.
 
-`plan.json` records the full selection. Each case writes `receipt.json` with source checksums, initial and checkpoint save hashes, live and reloaded snapshots, fault observations, and script exits. `summary.json` reports the gate, fresh verified passes, expected blocks, failures, and incomplete cases. Fresh checkpoint and pair campaigns schedule at least ten positive attempts and every planned variant. The gate passes only when the entire campaign succeeds on the same candidate and suite checksums. A seeded replay records its result separately. Use the task's existing unit tests and the [shared logic, Fleet Desk, and end-to-end checks](fleet-desk-bench-suite.md#execution-and-release-evidence) alongside the local campaign.
+`plan.json` records the full selection. Each case writes `receipt.json` with source checksums, initial and checkpoint save hashes, live and reloaded snapshots, fault observations, and script exits. `summary.json` reports the gate, fresh verified passes, expected blocks, failures, and incomplete cases. Fresh checkpoint and pair campaigns schedule at least ten positive attempts and every planned variant. Keep the checkout and full checksums fixed while that campaign runs. After it passes, compare each [completed checkpoint and pair](scoped-validation.md#decide-what-to-rerun) against its own inputs before scheduling more gameplay. A seeded replay records its result separately. Use the task's existing unit tests and the [shared logic, Fleet Desk, and end-to-end checks](fleet-desk-bench-suite.md#execution-and-release-evidence) alongside the local campaign.
 
 Run the bootstrap regressions with `python3 -m unittest discover -s control/bench/script-project`. To include the live smoke tests for a quest reward and a setup checkpoint, set `SCRIPT_BENCH_ENGINE` to the prepared engine checkout. Set `SCRIPT_BENCH_BUN` to select the Bun executable, `SCRIPT_BENCH_JOBS` for local concurrency, and `SCRIPT_BENCH_SMOKE_OUTPUT` to retain the smoke receipts.
 
 ## Publish test reports and update the issue
 
 Write one Markdown postmortem per cohort under `control/bench/projects/<slug>/stage-reports/<cohort-id>.md`. Use the same report for later runs of that preparation checkpoint, stage, pair, or completion cohort. Link it in the row’s **Stage report** column and keep the underlying run JSON in **Evidence**. Use a dash while either record is pending.
+
+For each retained or requalified result, link the original receipt, record the relevant digest, and identify any changed dependency and affected pairs. Keep the last passing count visible alongside the current status. Record the reason for any full-file fallback. Use the same rule on resumed projects and handoffs.
 
 Open the stage report with the checkpoint’s required observation, candidate, and fresh gate result. Give each executed test a short prose section. Explain the failure or recovery question the test answers, why it matters in the normal controller, and what source establishes that behavior. Identify the target, action, starting state, and how the fixture injects its condition. State the expected recovery, the exact outcome and saved state, and the conditions under which the run demonstrates that recovery. Use the table for counts or fixture lookup when useful.
 
