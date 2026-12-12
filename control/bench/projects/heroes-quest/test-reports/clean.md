@@ -2,10 +2,13 @@
 
 ## Normal route checks
 
+The first pass through 40 stages produced 39 verified saves. The [keyring replays](../evidence/keyring-retry-193.json) then passed on [bbd1a30](https://github.com/notdiogenes/rs-sdk/commit/bbd1a30f583ae04018939cfd69eec8ee3d505725) at both 140 and 400 ms. See the [gloves recovery](../stage-reports/ice-gloves.md) for the retreat and successful return.
+
 Campaign 193 on [47828f8](https://github.com/notdiogenes/rs-sdk/commit/47828f8f3ad1a3ccc12c1363bd8f389f32add91b) used the packed f15d628 engine. Each row links to a separate clean replay. A pass includes a fresh login and a verified checkpoint. These targeted runs earn zero fresh qualification credit. The arrows show the next stage reported by the controller. Formal pairs require both qualified stages. [Reproduction](../README.md#fast-diagnostics-for-193)
 
 | Stage receipt | Fixture seed | Tick (ms) | Pass / fail | Reload tile | Saved progress | Item IDs and handoff |
 | --- | ---: | ---: | ---: | --- | --- | --- |
+| [ice-gloves](../evidence/ice-gloves-route193.json) | 146472704908631 | 400 | 1 / 0 | (2837, 3518, 0) | J1 · in-progress · 55 QP | 1580 ×0→1 · → entrana |
 | [entrana](../evidence/entrana-route193.json) | 141009404381965 | 400 | 1 / 0 | (2834, 3335, 0) | J1 · in-progress · 55 QP | 1580 ×1 worn · → fire-feather |
 | [fire-feather](../evidence/fire-feather-route193.json) | 214902736819431 | 140 | 1 / 0 | (2854, 3378, 0) | J1 · in-progress · 55 QP | 1583 ×0→1, 1580 ×1 worn · → sarim-return |
 | [sarim-return](../evidence/sarim-return-route193.json) | 153908022364517 | 140 | 1 / 0 | (3048, 3234, 0) | J1 · in-progress · 55 QP | 1583 ×1 · → eel-kit |
@@ -30,6 +33,21 @@ Campaign 193 on [47828f8](https://github.com/notdiogenes/rs-sdk/commit/47828f8f3
 | [straven](../evidence/straven-route193.json) | 248063626327690 | 140 | 1 / 0 | (3246, 9781, 0) | J6 · in-progress · 55 QP | 1579 ×0→1 · → reward |
 | [black-arm](../evidence/black-arm-route193.json) | 280468518914361 | 140 | 1 / 0 | (3188, 3385, 0) | J7 · in-progress · 55 QP | 995 ×120 · → disguise |
 | [disguise](../evidence/disguise-route193.json) | 241783030717843 | 140 | 1 / 0 | (3186, 3385, 0) | J7 · in-progress · 55 QP | 1165 ×1 worn, 1125 ×1 worn, 1077 ×1 worn · → black-arm-outbound |
+| [black-arm-outbound](../evidence/black-arm-outbound-route193.json) | 79384331944436 | 140 | 1 / 0 | (2810, 3170, 0) | J7 · in-progress · 55 QP | 995 ×120→90 · → grubor |
+| [grubor](../evidence/grubor-route193.json) | 280468518914361 | 140 | 1 / 0 | (2811, 3170, 0) | J8 · in-progress · 55 QP | 995 ×120 · → papers |
+| [papers](../evidence/papers-route193.json) | 248063626327690 | 140 | 1 / 0 | (2808, 3170, 0) | J9 · in-progress · 55 QP | 1584 ×0→1 · → garv |
+| [garv](../evidence/garv-route193.json) | 280468518914361 | 140 | 1 / 0 | (2774, 3188, 0) | J10 · in-progress · 55 QP | 1584 ×1 · → present-papers |
+| [present-papers](../evidence/present-papers-route193.json) | 280468518914361 | 140 | 1 / 0 | (2774, 3193, 0) | J11 · in-progress · 55 QP | 1584 ×1→0 · → misc-key |
+| [misc-key](../evidence/misc-key-route193.json) | 248063626327690 | 140 | 1 / 0 | (2775, 3192, 0) | J11 · in-progress · 55 QP | 1586 ×0→1 · → give-key |
+| [give-key](../evidence/give-key-route193.json) | 280468518914361 | 140 | 1 / 0 | (2784, 3185, 0) | J11 · in-progress · 55 QP | 1586 ×1→0, partner 1586 ×1 · → cupboard |
+| [cupboard](../evidence/cupboard-route193.json) | 248063626327690 | 140 | 1 / 0 | (2775, 3197, 0) | J11 · in-progress · 55 QP | → keyring |
+| [keyring](../evidence/keyring-route193.json) | 248063626327690 | 140 | 0 / 1 | — | — | No verified reload |
+| [treasure](../evidence/treasure-route193.json) | 280468518914361 | 140 | 1 / 0 | (2764, 3197, 0) | J11 · in-progress · 55 QP | 1588 ×1 · → chest |
+| [chest](../evidence/chest-route193.json) | 248063626327690 | 140 | 1 / 0 | (2766, 3198, 0) | J12 · in-progress · 55 QP | 1577 ×0→2 · → share-candle |
+| [share-candle](../evidence/share-candle-route193.json) | 280468518914361 | 140 | 1 / 0 | (2784, 3185, 0) | J12 · in-progress · 55 QP | 1577 ×2→1, partner 1577 ×1 · → black-arm-return |
+| [black-arm-return](../evidence/black-arm-return-route193.json) | 223667756044701 | 140 | 1 / 0 | (3188, 3386, 0) | J12 · in-progress · 55 QP | 1577 ×1 · → katrine |
+| [katrine](../evidence/katrine-route193.json) | 153908022364517 | 140 | 1 / 0 | (3185, 3385, 0) | J13 · in-progress · 55 QP | 1579 ×0→1 · → reward |
+| [reward](../evidence/reward-route193.json) | 223667756044701 | 140 | 1 / 0 | (2903, 3510, 0) | J15 · complete · 56 QP | 1583 ×1→0, 2149 ×1→0, 1579 ×1→0 · → complete |
 
 ## Completed accounts · 1/1 passed
 

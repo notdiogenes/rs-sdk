@@ -1,5 +1,21 @@
 # Ice gloves
 
+## Normal route and recovery
+
+The [400 ms Phoenix control](../evidence/ice-gloves-route193.json) passed on [47828f8](https://github.com/notdiogenes/rs-sdk/commit/47828f8f3ad1a3ccc12c1363bd8f389f32add91b). Campaign 193, fixture 146472704908631, one verified replay and zero fresh passes. The player stayed on life 1 throughout the 891.624-second run.
+
+| Tick | Observed effect |
+| ---: | --- |
+| 16 | Started the fight protected with 98 Prayer. |
+| 505 | Lost protection and withdrew with one Prayer left. |
+| 1232 | Replaced the missing meal at the baker, restoring the reserve to eight. |
+| 1518 | Refilled Prayer from 0 to 99 at the altar. |
+| 1843 | Reached the cavern and attacked again with protection and 69 Prayer. |
+| 1981–1986 | Observed defeat, drop and pickup of exactly one pair of gloves. |
+| 2195 | Reached the west side of the rockslide with the glove journal line. |
+
+The [saved checkpoint](../evidence/ice-gloves-route193.json) reloaded at (2837, 3518, 0) with J1, 55 QP, one pair of gloves, pickaxe 1265, eight meals and 16 Prayer. The separate minimum-Prayer variant below remains open.
+
 ## Minimum Prayer resupply timeout
 
 **Q01 failed with zero fresh passes.** [Campaign 193](../evidence/ice-gloves-prayer2.json#L1-L10) replayed Black Arm fixture `265301345312085` on [c30b2c49](https://github.com/notdiogenes/rs-sdk/commit/c30b2c49a2783842b1a965090f5ee5e331ea9085) in 740.581 seconds. The [initial frame](../evidence/ice-gloves-prayer2.json#L10) shows life 1 at (2866, 9954, 0), 70/70 HP, J1, 55 points and no equipment. Eight lobsters, 2149, 1584 and pickaxe 1265 occupied 11 slots. [Protect from Melee was active before the journal read](../evidence/ice-gloves-prayer2.json#L18-L30), with 43 Prayer, 67 HP and 17 free slots.
