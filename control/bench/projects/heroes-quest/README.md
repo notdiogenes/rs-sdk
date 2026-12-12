@@ -4,6 +4,30 @@
 
 Use [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for the next assignment. Resume [codex/heroes-quest](https://github.com/notdiogenes/rs-sdk/tree/codex/heroes-quest) from the [main baseline](https://github.com/notdiogenes/rs-sdk/commit/3e71c9c502148211f63162df9d198a967b346b02). The [entry point](../../../tasks/quests/heroes-quest.ts) checks admission, applies to Achietties, reads the three objectives and [prepares the ice kit](../../../tasks/quests/heroes-quest/ice-kit.ts). The mountain route continues to the [rockslide](../../../tasks/quests/heroes-quest/rockslide.ts) and continues through the [ice lair](../../../tasks/quests/heroes-quest/ice-lair.ts) to the cavern approach. From the [glove controller](../../../tasks/quests/heroes-quest-gloves.ts) or the guild shortcut, continue to [Entrana](stage-reports/entrana.md), the [Fire Bird](stage-reports/fire-feather.md) and [Port Sarim](stage-reports/sarim-return.md). The [eel route](../../../tasks/quests/heroes-quest/eel-route.ts) continues to the [gang assignment](../../../tasks/quests/heroes-quest/gang-route.ts) and [reward](../../../tasks/quests/heroes-quest/reward.ts). [Five more replays](test-reports/clean.md#eel-fishing-black-arm-and-reward-replays) cover fishing, Katrine, the hand-in and both completion checks. The [adapter](adapter.py) verifies individual checkpoints. Continuous play and fresh qualification remain pending. Keep Fleet Desk unregistered until a runnable quest is available. Follow the [handoff rules](../../../../docs/agents/script-project.md) and [quest gates](../../../../docs/agents/quest-development.md).
 
+## Delivery order for 193
+
+These priorities apply only to Heroes’ Quest. Use [the issue](https://github.com/notdiogenes/rs-sdk/issues/193) for current results. The historical reports below document earlier revisions.
+
+1. **Finish the MVP.** Run the [two-account control](full_cases.py) from J0. Follow both named players through the key and candlestick exchanges, both armbands and both three-item hand-ins. Confirm J15, 55 → 56 QP each, closed interfaces, clean exits, independent reloads and unchanged reruns. At a failure record each player's last effect and the first missing effect. Reproduce that transition, fix it, then retry the joint route. Keep the available game worker on this path. Skip unrelated admission campaigns, supply expansion and report refactoring.
+2. **Check stages and transitions.** Walk the normal route in order, including both gang branches. Use seeded individual checks with the expected effect, next handoff and reload. Record transitions seen during continuous play. Repair actual blockers first. Run formal pairs when both parents qualify. A pending rare source can wait while testing the next independent stage.
+3. **Regress likely item failures.** Start with failures seen in the MVP or earlier runs. Exercise missing or short supplies, unavailable primary stock, the first viable substitute, and loss of required trade or reward items. Check skipped routes, quantities, the next effect and the saved state. Prioritize blockers over source rank.
+4. **Finish rare cases and release checks.** Queue unlikely chains such as a tenth-choice source, nested ingredients, unusual builds and compound faults here. Keep all [source cases](item-fallbacks.md), death, total loss and other required checks for sign-off. Promote a case immediately if it blocks a normal run.
+
+### Run the MVP first
+
+After [setup and packing](../../../../docs/agents/quest-development.md#bring-up-a-playable-local-account), run this from the repository root. Use a clean, pinned checkout for the duration of play.
+
+```sh
+suite=control/bench/projects/heroes-quest/suite.json
+out=$(mktemp -d ../heroes-mvp.XXXXXXXX)
+python3 -B control/bench/script-project/main.py run "$suite" end-to-end "$out/full" \
+    --engine . --jobs 1 --seed 193 --fixture-seed 262190084633637
+```
+
+Keep **observed progress** separate from **formal qualification**. A targeted replay earns zero fresh passes. Report both players’ last handoffs, exchanges, saved rewards and reruns before the gate counts. Link the revision and evidence, including failed attempts. Keep credentials and raw logs private.
+
+Use [scoped validation](checks.md#scoped-validation) against the last qualified inputs. Retain matching passes. Identify the first changed dependency before resetting an affected row. Batch rechecks on stable inputs. Keep historical counts visible. For release, require the [normal gates](../../../../docs/agents/quest-development.md#count-local-stage-and-pair-results), including ten fresh successes, all applicable variants and both current parents for each pair. Leave live verification to the user.
+
 ## Local results
 
 At the [P17 report revision](https://github.com/notdiogenes/rs-sdk/commit/ce7a0d5e83983645024ee6c59ada583e4bb54287), [preflight](stage-reports/preflight.md#preflight--p17) had ten fresh successes and five expected refusals on [cea7495d](https://github.com/notdiogenes/rs-sdk/commit/cea7495d8c9d946b9b40d667688979291b66f3cf). [All 15 accounts](evidence/preflight-p17.json) reloaded. Acceptance A11 and the next [joint J0 trial](stage-reports/end-to-end.md) were pending. See [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for subsequent runs and [scoped validation](checks.md#scoped-validation) before reusing results.
@@ -63,7 +87,7 @@ python3 -B "$project/item_fallbacks.py"
 python3 -B "$bench" run --help
 ```
 
-### Run the opening stages
+### Requalify the opening stages only when affected
 
 Use [Bun 1.3.14](../../../../.github/workflows/ci.yml) and complete the [four frozen installs and engine build](../../../../docs/agents/quest-development.md#bring-up-a-playable-local-account). The [bench](../../script-project/local_game.py) starts a 400 ms members world, gateway and Bun Lite client per fixture. Keep profiles, credentials and logs private.
 
