@@ -10,8 +10,9 @@ import type { BotWorldState, BotAction, ActionResult } from '../../sdk/types';
 // ============ Gateway Message Types ============
 
 // Messages from Bot Client → Gateway
-export interface BotClientMessage {
-    type: 'state' | 'actionResult' | 'setGoal' | 'connected' | 'screenshot_response';
+export interface BotClientMessage extends Partial<import('./state-patches').StatePatch> {
+    sequence?: number;
+    type: 'state' | 'state_patch' | 'actionResult' | 'setGoal' | 'connected' | 'screenshot_response';
     state?: BotWorldState;
     result?: ActionResult;
     actionId?: string;  // Echo back for correlation
@@ -26,7 +27,8 @@ export interface BotClientMessage {
 
 // Messages from Gateway → Bot Client
 export interface SyncToBotMessage {
-    type: 'action' | 'thinking' | 'error' | 'status' | 'screenshot_request' | 'save_and_disconnect';
+    statePatches?: boolean;
+    type: 'state_resync' | 'action' | 'thinking' | 'error' | 'status' | 'screenshot_request' | 'save_and_disconnect';
     action?: BotAction;
     actionId?: string;  // For correlation
     actionTimeoutMs?: number;  // SDK deadline, so browser queue can expire work first

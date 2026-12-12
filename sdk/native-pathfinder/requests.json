@@ -1,0 +1,430 @@
+{
+  "wanderer": {
+    "type": "plan",
+    "to": {
+      "x": 2656,
+      "z": 3283,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "maxPortals": 6,
+      "maxMs": 8000,
+      "transports": {},
+      "teleports": {}
+    },
+    "id": 1,
+    "from": {
+      "x": 3222,
+      "z": 3221,
+      "level": 0
+    }
+  },
+  "biohazard": {
+    "type": "plan",
+    "to": {
+      "x": 3203,
+      "z": 3397,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "maxPortals": 6,
+      "maxMs": 8000,
+      "transports": {
+        "coins": 210
+      },
+      "teleports": {
+        "inv": {
+          "554": 3,
+          "556": 1
+        },
+        "deny": [
+          "varrock"
+        ],
+        "only": [
+          "lumbridge"
+        ]
+      }
+    },
+    "id": 2,
+    "from": {
+      "x": 2615,
+      "z": 3332,
+      "level": 0
+    }
+  },
+  "gnome-walk": {
+    "type": "plan",
+    "to": {
+      "x": 2461,
+      "z": 3382,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "maxPortals": 6,
+      "maxMs": 8000,
+      "transports": {},
+      "teleports": {}
+    },
+    "id": 3,
+    "from": {
+      "x": 3253,
+      "z": 3420,
+      "level": 0
+    }
+  },
+  "gnome-spell": {
+    "type": "plan",
+    "to": {
+      "x": 2461,
+      "z": 3382,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "maxPortals": 6,
+      "maxMs": 8000,
+      "transports": {},
+      "teleports": {
+        "magicLevel": 60,
+        "inv": {
+          "555": 2,
+          "563": 2
+        },
+        "quests": {
+          "plague_city": true
+        }
+      }
+    },
+    "id": 4,
+    "from": {
+      "x": 3253,
+      "z": 3420,
+      "level": 0
+    }
+  },
+  "denied-spell": {
+    "type": "plan",
+    "to": {
+      "x": 2461,
+      "z": 3382,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "maxPortals": 6,
+      "maxMs": 8000,
+      "transports": {},
+      "teleports": {
+        "magicLevel": 60,
+        "inv": {
+          "555": 2,
+          "563": 2
+        },
+        "quests": {
+          "plague_city": true
+        },
+        "deny": [
+          "ardougne"
+        ]
+      }
+    },
+    "id": 5,
+    "from": {
+      "x": 3253,
+      "z": 3420,
+      "level": 0
+    }
+  },
+  "charged-glory": {
+    "type": "plan",
+    "to": {
+      "x": 3089,
+      "z": 3491,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "maxPortals": 6,
+      "maxMs": 8000,
+      "transports": {},
+      "teleports": {
+        "inv": {
+          "1712": 1
+        }
+      }
+    },
+    "id": 6,
+    "from": {
+      "x": 2656,
+      "z": 3283,
+      "level": 0
+    }
+  },
+  "tower-in": {
+    "type": "plan",
+    "to": {
+      "x": 3120,
+      "z": 9565,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "maxPortals": 6,
+      "maxMs": 8000,
+      "transports": {},
+      "teleports": {}
+    },
+    "id": 7,
+    "from": {
+      "x": 3109,
+      "z": 9827,
+      "level": 0
+    }
+  },
+  "tower-out": {
+    "type": "plan",
+    "to": {
+      "x": 3250,
+      "z": 3193,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "maxPortals": 6,
+      "maxMs": 8000,
+      "transports": {},
+      "teleports": {}
+    },
+    "id": 8,
+    "from": {
+      "x": 3120,
+      "z": 9565,
+      "level": 0
+    }
+  },
+  "stairs-up": {
+    "type": "plan",
+    "to": {
+      "x": 3205,
+      "z": 3209,
+      "level": 1
+    },
+    "opts": {
+      "graph": "v3",
+      "maxPortals": 6,
+      "maxMs": 8000,
+      "transports": {},
+      "teleports": {}
+    },
+    "id": 9,
+    "from": {
+      "x": 3206,
+      "z": 3209,
+      "level": 0
+    }
+  },
+  "stairs-down": {
+    "type": "plan",
+    "to": {
+      "x": 3206,
+      "z": 3209,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "maxPortals": 6,
+      "maxMs": 8000,
+      "transports": {},
+      "teleports": {}
+    },
+    "id": 10,
+    "from": {
+      "x": 3205,
+      "z": 3209,
+      "level": 1
+    }
+  },
+  "ship-paid": {
+    "type": "plan",
+    "to": {
+      "x": 2775,
+      "z": 3234,
+      "level": 1
+    },
+    "opts": {
+      "graph": "v3",
+      "maxPortals": 1,
+      "maxMs": 8000,
+      "transports": {
+        "coins": 30
+      },
+      "teleports": {}
+    },
+    "id": 11,
+    "from": {
+      "x": 2683,
+      "z": 3272,
+      "level": 0
+    }
+  },
+  "ship-short": {
+    "type": "plan",
+    "to": {
+      "x": 2775,
+      "z": 3234,
+      "level": 1
+    },
+    "opts": {
+      "graph": "v3",
+      "maxPortals": 1,
+      "maxMs": 8000,
+      "transports": {
+        "coins": 29
+      },
+      "teleports": {}
+    },
+    "id": 12,
+    "from": {
+      "x": 2683,
+      "z": 3272,
+      "level": 0
+    }
+  },
+  "staff-worn": {
+    "type": "plan",
+    "to": {
+      "x": 3152,
+      "z": 9578,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "maxPortals": 6,
+      "maxMs": 8000,
+      "transports": {
+        "worn": [
+          772
+        ]
+      },
+      "teleports": {}
+    },
+    "id": 13,
+    "from": {
+      "x": 3166,
+      "z": 3222,
+      "level": 0
+    }
+  },
+  "staff-bag": {
+    "type": "plan",
+    "to": {
+      "x": 3152,
+      "z": 9578,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "maxPortals": 6,
+      "maxMs": 8000,
+      "transports": {
+        "items": [
+          772
+        ]
+      },
+      "teleports": {}
+    },
+    "id": 14,
+    "from": {
+      "x": 3166,
+      "z": 3222,
+      "level": 0
+    }
+  },
+  "unreachable": {
+    "type": "plan",
+    "to": {
+      "x": 2651,
+      "z": 3441,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "maxPortals": 1,
+      "maxMs": 8000,
+      "transports": {},
+      "teleports": {}
+    },
+    "id": 15,
+    "from": {
+      "x": 2764,
+      "z": 2974,
+      "level": 0
+    }
+  },
+  "ungated": {
+    "type": "plan",
+    "to": {
+      "x": 2615,
+      "z": 3397,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "maxPortals": 6,
+      "maxMs": 8000,
+      "transports": {},
+      "teleports": {}
+    },
+    "id": 16,
+    "from": {
+      "x": 2603,
+      "z": 3420,
+      "level": 0
+    }
+  },
+  "ardougne": {
+    "type": "plan",
+    "to": {
+      "x": 2666,
+      "z": 3312,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "maxPortals": 6,
+      "maxMs": 8000,
+      "transports": {},
+      "teleports": {}
+    },
+    "id": 17,
+    "from": {
+      "x": 2641,
+      "z": 3285,
+      "level": 0
+    }
+  },
+  "two-floors": {
+    "type": "plan",
+    "to": {
+      "x": 3205,
+      "z": 3209,
+      "level": 2
+    },
+    "opts": {
+      "graph": "v3",
+      "maxPortals": 6,
+      "maxMs": 8000,
+      "transports": {},
+      "teleports": {}
+    },
+    "id": 18,
+    "from": {
+      "x": 3206,
+      "z": 3209,
+      "level": 0
+    }
+  }
+}

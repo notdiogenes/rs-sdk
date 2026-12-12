@@ -10,7 +10,7 @@ import type { BotWorldState } from '../../../sdk/types';
 
 const backend = process.argv[2];
 const count = Number(process.argv[3]);
-if ((backend !== 'rust' && backend !== 'bun') || ![1, 8].includes(count)) throw Error('Use bun|rust and 1|8');
+if ((backend !== 'rust' && backend !== 'bun') || ![1, 8, 9].includes(count)) throw Error('Use bun|rust and 1|8|9');
 const root = resolve(import.meta.dir, '../../..');
 const tmp = await mkdtemp(join(tmpdir(), 'lite-canary-'));
 const gatewayPort = 17780;

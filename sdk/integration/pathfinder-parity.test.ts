@@ -112,3 +112,31 @@ test('health and protocol errors match the retained Bun server', async () => {
         expect(await raw(native, path, method, body)).toEqual(expected);
     }
 });
+
+test('one process serves v3 travel and walking, preserving its last valid transport catalog', async () => {
+    const { nativeRoutes, plannerAvailable } = await import('../../control/dashboard-native-routes');
+    const { plannerInputs } = await import('../../control/planner-inputs');
+    const { default: transportRows } = await import('../navgrid/transports.json');
+    const { solveToolkitRoute } = await import('../navgrid/planner-engine');
+    const { currentToolkitTransportVersion } = await import('../navgrid/levels');
+    const worker = children[1]!;
+    expect(await plannerAvailable(native, await plannerInputs(root, 'HEAD'))).toBe(true);
+    const endpoint = nativeRoutes(join(root, 'sdk/navgrid/planner-service.ts'), () => ({ socket: native, pid: worker.pid }));
+    const post = (path: string, message: unknown) => endpoint.request(new Request('http://planner/' + path, {
+        method: 'POST', body: JSON.stringify(message),
+    })).then(r => r.json() as Promise<{ plan: unknown; current: boolean; shared: { pid: number } }>);
+    expect((await endpoint.install(JSON.stringify(transportRows)))?.ok).toBe(true);
+    const id = transportRows[0]!.id;
+    const version = currentToolkitTransportVersion(id);
+    expect((await endpoint.install('[{}]'))?.ok).toBe(false);
+    expect((await post('validate-transport', { id, version })).current).toBe(true);
+    const query = { id: 7, from: { level: 0, x: 3222, z: 3221 }, to: { level: 0, x: 2656, z: 3283 },
+        opts: { graph: 'v3' as const, maxPortals: 6, maxMs: 8000, transports: {} },
+        queuedAt: Date.now(), queueDeadline: Date.now() + 30000 };
+    const [travel, walk] = await Promise.all([post('route', query), requestPathfinding(native, route)]);
+    expect(travel.shared.pid).toBe(worker.pid);
+    expect(travel.plan).toEqual(solveToolkitRoute(query).plan);
+    expect(walk.waypoints.at(-1)).toEqual(room);
+    expect((await endpoint.install('[]'))?.ok).toBe(true);
+    expect((await post('validate-transport', { id, version })).current).toBe(false);
+});

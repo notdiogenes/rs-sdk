@@ -1,3 +1,5 @@
+import { nativeRoutes, plannerAvailable, type NativePlanner } from './dashboard-native-routes';
+import { plannerInputs } from './planner-inputs';
 import { lstatSync, unlinkSync } from 'node:fs';
 import type { MonitorProcess } from './dashboard-monitor';
 import type { dashboardRevisions } from './dashboard-revisions';
@@ -25,7 +27,8 @@ export function toolkitPlannerInputChanged(path: string) {
         || path === 'server/content/pack/loc.pack' || (path.startsWith('server/content/scripts/') && path.endsWith('.loc'));
 }
 
-export function dashboardToolkitPlanner(socket: string, revisions: ReturnType<typeof dashboardRevisions>) {
+export function dashboardToolkitPlanner(socket: string, revisions: ReturnType<typeof dashboardRevisions>,
+    native?: { repo: string; ready(): Promise<void>; current(): NativePlanner | undefined }) {
     let revision: string | undefined;
     let processReading: MonitorProcess | null = null;
     let start: Promise<void> | undefined;
@@ -86,6 +89,41 @@ export function dashboardToolkitPlanner(socket: string, revisions: ReturnType<ty
                     if (stale) {
                         if (!stale.isSocket()) throw new Error('The toolkit planner socket path is already in use.');
                         unlinkSync(socket);
+                    }
+                    if (native) {
+                        await native.ready().catch(() => {});
+                        const target = native.current();
+                        if (target && await plannerAvailable(target.socket, await plannerInputs(native.repo, pinnedRevision))) {
+                            const router = nativeRoutes(release.path, native.current);
+                            const planner: RunningPlanner = { installedRevision: undefined, install: router.install };
+                            const text = await revisions.toolkitTransportCatalog(pinnedRevision);
+                            if ((await router.install(text))?.ok) {
+                                planner.installedRevision = pinnedRevision;
+                                lastGood = { revision: pinnedRevision, text };
+                                const server = Bun.serve({ unix: socket, maxRequestBodySize: 65_536,
+                                    fetch(request, server) {
+                                        server.timeout(request, 0);
+                                        return router.request(request).catch(() => new Response(null, { status: 503 }));
+                                    },
+                                });
+                                active = planner;
+                                hotTransportCatalog = true;
+                                const refresh = () => refreshTransports(planner, pinnedRevision);
+                                refreshTimer = setInterval(refresh, TRANSPORT_CHECK_MS);
+                                refreshTimer.unref();
+                                started();
+                                // The pathfinder supervisor replaces a failed native process.
+                                // Switch to the original planner if it rolls back to Bun.
+                                for (;;) {
+                                    await Bun.sleep(1000);
+                                    if (native.current()) continue;
+                                    await native.ready().catch(() => {});
+                                    if (!native.current()) break;
+                                }
+                                server.stop(true);
+                                continue;
+                            }
+                        }
                     }
                     const ready = Promise.withResolvers<{ hotTransportCatalog?: boolean } | undefined>();
                     let pending: { token: string; finish(result?: InstallReply): void } | undefined;

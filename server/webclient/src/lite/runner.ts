@@ -10,6 +10,7 @@
 //
 // Run from server/webclient so the '#/*' import map resolves.
 
+import { StatePublisher } from '../../../gateway/state-patches.js';
 import { fileURLToPath } from 'node:url';
 
 import { canRetryNpcAppearance, npcAppearanceDecision, prepareNpcAppearanceAttack, type NpcAppearanceGuard } from './npc-appearance.js';
@@ -111,6 +112,7 @@ export class LiteGatewayRunner {
 
     private ws: WebSocket | null = null;
     private wsConnected = false;
+    private publisher?: StatePublisher;
     private preventReconnect = false;
     private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
     private resolvingGateway = false;
@@ -222,6 +224,7 @@ export class LiteGatewayRunner {
 
         socket.onopen = () => {
             if (this.preventReconnect || this.ws !== socket) return;
+            this.publisher = undefined;
             this.wsConnected = true;
             const { username, password } = this.client.getCredentials();
             console.log(`[lite-runner] Gateway connected, registering as '${username}'`);
@@ -252,6 +255,7 @@ export class LiteGatewayRunner {
 
         socket.onclose = () => {
             if (this.ws !== socket) return;
+            this.publisher = undefined;
             this.wsConnected = false;
             this.ws = null;
             if (this.npcAppearance) {
@@ -295,7 +299,17 @@ export class LiteGatewayRunner {
         }
     }
 
+    private publishState(state: BotWorldState): void {
+        if (this.ws?.readyState !== WebSocket.OPEN) return;
+        this.send(this.publisher?.next(state) ?? { type: 'state', state });
+    }
+
     private handleMessage(msg: any): void {
+        if (this.session.asynchronousActions && ((msg.type === 'status' && msg.statePatches === true) ||
+            msg.type === 'state_resync')) {
+            this.publisher = new StatePublisher();
+            return;
+        }
         if (msg.type === 'action') {
             this.onAction(msg.action, msg.actionId || null, msg.actionTimeoutMs);
         } else if (msg.type === 'screenshot_request') {
@@ -640,7 +654,7 @@ export class LiteGatewayRunner {
                     this.fastKbdWasVisible = visible;
                     this.nativeFastPublished = tick;
                 }
-                if (tick === this.serverTick && !this.preventReconnect) this.send({ type: 'state', state: frame });
+                if (tick === this.serverTick && !this.preventReconnect) this.publishState(frame);
             }
         } finally {
             this.nativeFastRunning = false;
@@ -671,7 +685,7 @@ export class LiteGatewayRunner {
         if (!this.wsConnected) return;
         if (this.fastKbdAttackEnabled && this.session.asynchronousActions) {
             void this.publishNativeFastState(state).catch(() => {
-                if (state.tick === this.serverTick) this.send({ type: 'state', state });
+                if (state.tick === this.serverTick) this.publishState(state);
             });
             return;
         }
@@ -736,7 +750,7 @@ export class LiteGatewayRunner {
             state.adjacentNpcAppearances = this.adjacentNpcAppearances;
             this.adjacentNpcAppearances = [];
         }
-        this.send({ type: 'state', state });
+        this.publishState(state);
     }
 }
 

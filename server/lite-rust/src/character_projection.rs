@@ -408,23 +408,23 @@ impl Character {
         catalog: &Catalog,
         tick: u32,
         revision: u32,
-        publish: bool,
+        incremental: bool,
     ) -> Value {
+        let publish = true;
         self.telemetry.combat(scene, tick, revision, publish);
         let (name, combat) = appearance_identity(&scene.local_entity.appearance)
             .unwrap_or_else(|| ("Unknown".into(), 0));
         let player = self.project_player(scene, catalog, &name, combat, tick);
-        let skills: Vec<_> = SKILLS
-            .iter()
-            .zip(self.stats)
-            .map(|(name, s)| {
-                json!({"name":name,
-            "level":s.effective,"baseLevel":s.base,"experience":s.xp})
-            })
-            .collect();
-        json!({"player":player,"skills":skills,"inventory":self.project_inventory(3214,catalog),
+        let mut out = json!({"player":player,"inventory":self.project_inventory(3214,catalog),
             "equipment":self.project_inventory(1688,catalog),"bank":self.project_bank(catalog),
-            "gameMessages":self.project_chat(&name,tick,revision,publish),"combatEvents":self.telemetry.events})
+            "gameMessages":self.project_chat(&name,tick,revision,publish),"combatEvents":self.telemetry.events});
+        if !incremental || self.skills_changed {
+            out["skills"] = Value::Array(SKILLS.iter().zip(self.stats).map(|(name,s)| {
+                json!({"name":name,"level":s.effective,"baseLevel":s.base,"experience":s.xp})
+            }).collect());
+            self.skills_changed = false;
+        }
+        out
     }
 }
 
