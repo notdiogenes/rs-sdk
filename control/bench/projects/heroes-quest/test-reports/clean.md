@@ -1,5 +1,18 @@
 # clean · Clean controls
 
+<!-- campaign preflight-p14 -->
+## Preflight · p14
+
+Start with 55 points and every prerequisite complete. Confirm eligibility without changing the journal or inventory.
+
+[P14 receipts](../evidence/preflight-p14.json) · [controller and bench](https://github.com/notdiogenes/rs-sdk/commit/36003467391ed620b543221658b4d7743c09f91c) · campaign `267253109633677` · Bun 1.3.14 · 400 ms ticks.
+
+| Case and gang | Fixture seed | Seconds | Decision and saved state |
+| --- | --- | ---: | --- |
+| clean · black-arm | 128381053413027 | 15.052 | Eligible at tick 9. Reload preserved J0, 55 points and 0 occupied slots. |
+| clean · phoenix | 245487161582566 | 14.476 | Eligible at tick 8. Reload preserved J0, 55 points and 0 occupied slots. |
+<!-- end preflight-p14 -->
+
 ## Ice lair
 
 The [clean route](../stage-reports/ice-lair.md#clean-traversal) starts east of the slide at (2840,3516) on plane 0. The [Phoenix control](../ice_lair_cases.py) injects no movement failure. Verify all five ladder landings, Protect from Melee, and the saved cavern tile at (2866,9954). Each diagnostic uses campaign seed `193` and fixture `clean` seed `61623132357633`. [Verifier](../ice_lair.py)

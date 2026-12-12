@@ -1,5 +1,60 @@
 # Preflight — eligibility before speaking to Achietties
 
+<!-- campaign preflight-p14 -->
+## Preflight · p14
+
+**Fresh gate passed.** All ten eligible accounts passed. The five accounts missing a prerequisite stopped before gameplay. All 15 used distinct seeds and verified new checkpoint saves after reload. No action was dispatched. Each controller trace contained 14 SDK methods, all in the predicted dependency set.
+
+[P14 receipts](../evidence/preflight-p14.json) · [controller and bench](https://github.com/notdiogenes/rs-sdk/commit/36003467391ed620b543221658b4d7743c09f91c) · campaign `267253109633677` · Bun 1.3.14 · 400 ms ticks.
+
+Stage checksum `66aa38ff6115e53e3240d53b7ec7a75c73cba3e8c4be6eb45c4d2f1cae871271`. The verifier accepted the published result on its tested inputs.
+
+### [clean](../test-reports/clean.md)
+
+Start with 55 points and every prerequisite complete. Confirm eligibility without changing the journal or inventory.
+
+| Case and gang | Fixture seed | Seconds | Decision and saved state |
+| --- | --- | ---: | --- |
+| clean · black-arm | 128381053413027 | 15.052 | Eligible at tick 9. Reload preserved J0, 55 points and 0 occupied slots. |
+| clean · phoenix | 245487161582566 | 14.476 | Eligible at tick 8. Reload preserved J0, 55 points and 0 occupied slots. |
+
+### [I01](../test-reports/I01.md)
+
+Fill the pack before login. Confirm eligibility without freeing a slot or dropping an item.
+
+| Case and gang | Fixture seed | Seconds | Decision and saved state |
+| --- | --- | ---: | --- |
+| pack-full · phoenix | 66621639918726 | 15.394 | Eligible at tick 9. Reload preserved J0, 55 points and 28 occupied slots. |
+| stale-full · black-arm | 146086699885905 | 16.987 | Eligible at tick 11. Reload preserved J0, 55 points and 28 occupied slots. |
+| pack-full · black-arm | 80117424756711 | 14.569 | Eligible at tick 8. Reload preserved J0, 55 points and 28 occupied slots. |
+| stale-full · phoenix | 203313476997030 | 15.106 | Eligible at tick 9. Reload preserved J0, 55 points and 28 occupied slots. |
+
+### [Q01](../test-reports/Q01.md)
+
+Check the 55-point boundary for each gang. Withhold one prerequisite or one point and require refusal before any action.
+
+| Case and gang | Fixture seed | Seconds | Decision and saved state |
+| --- | --- | ---: | --- |
+| missing-dragon · black-arm | 160829479875873 | 13.718 | Refused for missing dragon at tick 8. Reload preserved J0, 55 points and 0 occupied slots. |
+| missing-merlin · phoenix | 125740454338790 | 14.881 | Refused for missing merlin at tick 9. Reload preserved J0, 55 points and 0 occupied slots. |
+| missing-shield · phoenix | 146902616108971 | 14.2 | Refused for missing shield at tick 7. Reload preserved J0, 55 points and 0 occupied slots. |
+| missing-lost-city · black-arm | 54723943922101 | 13.484 | Refused for missing lost-city at tick 8. Reload preserved J0, 55 points and 0 occupied slots. |
+| missing-points · black-arm | 84166067184814 | 15.064 | Refused for missing points at tick 9. Reload preserved J0, 54 points and 0 occupied slots. |
+| gang-threshold · phoenix | 223453453874499 | 15.426 | Eligible at tick 9. Reload preserved J0, 55 points and 0 occupied slots. |
+| gang-threshold · black-arm | 193352385904436 | 14.515 | Eligible at tick 8. Reload preserved J0, 55 points and 0 occupied slots. |
+
+### [R02](../test-reports/R02.md)
+
+Supply a stale state before the decision. Wait for a fresh frame, then verify eligibility and reload without acting.
+
+| Case and gang | Fixture seed | Seconds | Decision and saved state |
+| --- | --- | ---: | --- |
+| stale-full · black-arm | 146086699885905 | 16.987 | Eligible at tick 11. Reload preserved J0, 55 points and 28 occupied slots. |
+| stale · phoenix | 20092878838565 | 14.37 | Eligible at tick 9. Reload preserved J0, 55 points and 0 occupied slots. |
+| stale · black-arm | 57999893210862 | 14.585 | Eligible at tick 11. Reload preserved J0, 55 points and 0 occupied slots. |
+| stale-full · phoenix | 203313476997030 | 15.106 | Eligible at tick 9. Reload preserved J0, 55 points and 28 occupied slots. |
+<!-- end preflight-p14 -->
+
 <!-- campaign preflight-p12 -->
 ## Preflight · p12
 
