@@ -28,7 +28,7 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | Goblin Diplomacy | Existing script | — | — | Listed | — |
 | Haunted Mine | Untracked | — | — | — | — |
 | Hazeel Cult | Untracked | — | — | — | — |
-| Heroes' Quest | [Ice kit under test](../../control/bench/projects/heroes-quest/README.md) | [31 diagnostics passed, 2 expected blocks, 6 failed](../../control/bench/projects/heroes-quest/stage-reports/ice-kit.md) · Prior revision · [Preflight 10/10, 5 expected blocks](../../control/bench/projects/heroes-quest/stage-reports/preflight.md) · [Acceptance 14/14](../../control/bench/projects/heroes-quest/stage-reports/accept.md) · [Pair 13/13](../../control/bench/projects/heroes-quest/stage-reports/preflight--accept.md) | Pending | — | [#193](https://github.com/notdiogenes/rs-sdk/issues/193) |
+| Heroes' Quest | [Ice kit under test](../../control/bench/projects/heroes-quest/README.md) | [32 diagnostics passed, 2 expected blocks, 6 failed](../../control/bench/projects/heroes-quest/stage-reports/ice-kit.md) · Prior revision · [Preflight 10/10, 5 expected blocks](../../control/bench/projects/heroes-quest/stage-reports/preflight.md) · [Acceptance 14/14](../../control/bench/projects/heroes-quest/stage-reports/accept.md) · [Pair 13/13](../../control/bench/projects/heroes-quest/stage-reports/preflight--accept.md) | Pending | — | [#193](https://github.com/notdiogenes/rs-sdk/issues/193) |
 | Holy Grail | Untracked | — | — | — | — |
 | Horror from the Deep | Untracked | — | — | — | — |
 | Imp Catcher | Existing script | — | — | Verified | — |
