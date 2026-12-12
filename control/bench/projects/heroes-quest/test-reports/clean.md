@@ -1,5 +1,20 @@
 # clean · Clean controls
 
+<!-- campaign preflight-p15 -->
+## Preflight · p15
+
+Start with all four prerequisite quests complete and exactly 55 points. Confirm both gangs can apply without changing the journal or inventory.
+
+[P15 receipts](../evidence/preflight-p15.json) · [controller and bench `e87f077c`](https://github.com/notdiogenes/rs-sdk/commit/e87f077c2ef4d10dc4217eebcaa23266c017df2f) · campaign `248166677637124` · Bun 1.3.14 · 400 ms ticks.
+
+[Stage report](../stage-reports/preflight.md) · Fresh gate failed. 0 fresh passes for the campaign.
+
+| Case and gang | Fixture seed | Seconds | Decision and saved state |
+| --- | --- | ---: | --- |
+| clean · phoenix | [89023474383196](../evidence/preflight-p15.json#L165) | 16.785 | Eligible at tick 9. Reload preserved J0, 55 points and 0 occupied slots. |
+| clean · black-arm | [64445478896497](../evidence/preflight-p15.json#L324) | 18.453 | Eligible at tick 8. Reload preserved J0, 55 points and 0 occupied slots. |
+<!-- end preflight-p15 -->
+
 <!-- campaign preflight--accept-pa9 -->
 ## Preflight through acceptance · pa9
 
