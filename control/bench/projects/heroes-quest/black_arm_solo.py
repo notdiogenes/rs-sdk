@@ -103,6 +103,16 @@ def crossed(span, door, x, z, entering=True):
     dx,dz = DOORS[door]
     if door == 2621 and entering:
         assert any(e['item']['id'] == 1588 for e in dispatch(span,'useItemOnLoc',x=dx,z=dz,locId=door))
+    elif door == 2626:
+        origin = 2810 if entering else 2811
+        assert (x,z) == (2811 if entering else 2810,3170)
+        packets = dispatch(span,'interactLoc',x=dx,z=dz,locId=door,optionIndex=1)
+        assert packets and span.index(packets[-1]) < span.index(proof)
+        for packet in packets:
+            frame = packet['before']
+            p = frame['player']
+            assert (p['x'],p['z'],p['plane']) == (origin,3170,0)
+            assert not frame['dialog'] and frame['tick'] < proof['tick']
     else:
         assert dispatch(span,'interactLoc',x=dx,z=dz,locId=door,optionIndex=1)
 
@@ -120,20 +130,36 @@ def solo_effect(step, f, span, before, live, end):
         assert worn(live) == {slot:item for item,slot in ARMOUR.items()}
         pieces = named(span,'heroes-disguise-piece')
         assert len(pieces) == 3 and {p['id']:p['slot'] for p in pieces} == ARMOUR
+        assert end['pieces'] == [{k:p[k] for k in ('id','slot','source')} for p in pieces]
+        if f.get('itemId') == 995 and f['source'] == 'bank':
+            assert not expected[995]
+            expected[995] += f['price'] + f['fares']
         for p in pieces:
             assert p['lifeId'] == end['lifeId'] and items(p['state']['equipment'])[p['id']] == 1
+            equipped = [e for e in dispatch(span,'useInventoryItem') if e.get('item',{}).get('id') == p['id']]
+            if p['source'] == 'worn':
+                assert worn(before).get(p['slot']) == p['id'] and not equipped
+            else:
+                assert worn(before).get(p['slot']) != p['id'] and len(equipped) == 1
+                assert span.index(equipped[0]) < span.index(p)
             if p['source'] == 'held':
+                assert expected[p['id']] == 1
                 expected[p['id']] -= 1
             elif p['source'] in ('valaine','horvik','louie'):
                 buy, = [e for e in named(span,'supply-shop-purchase') if e['itemId'] == p['id']]
                 assert buy['source'] == p['source'] and buy['coinsSpent'] > 0 and buy['acquired'] == 1
+                assert span.index(buy) < span.index(equipped[0])
                 expected[995] -= buy['coinsSpent']
         assert after[995] >= 60 and len(live['inventory']) <= 25
     elif step == 'grubor':
-        crossed(span,2626,2810,3170)
+        crossed(span,2626,2811,3170)
+        choices = [e for e in dispatch(span,'clickDialogOption') if e.get('option') == 'Four leaved clover.']
         if stage == 7:
-            assert len(dispatch(span,'interactLoc',locId=2626,x=2811,z=3170,optionIndex=1)) >= 2
-            assert any(e.get('option') == 'Four leaved clover.' for e in dispatch(span,'clickDialogOption'))
+            choice, = choices
+            packets = dispatch(span,'interactLoc',locId=2626,x=2811,z=3170,optionIndex=1)
+            assert span.index(packets[0]) < span.index(choice) < span.index(packets[-1])
+        else:
+            assert stage == 8 and not choices
     elif step == 'papers':
         if not expected[1584]:
             talked(span,790)
@@ -142,7 +168,7 @@ def solo_effect(step, f, span, before, live, end):
         if stage == 9:
             assert worn(live) == {slot:item for item,slot in ARMOUR.items()}
             talked(span,788)
-            crossed(span,2626,2811,3170,False)
+            crossed(span,2626,2810,3170,False)
         crossed(span,2627,2774,3188)
         assert after[1584] == 1
     elif step == 'present-papers' and stage == 10:
@@ -186,6 +212,59 @@ def source_proof(case, events, end, live):
     f, target = case['fixture'], case['supplyTarget']
     item, source = target['id'], target['source']
     assert (item,source) == (f['itemId'],f['source'])
+    if case['steps'] == ['disguise']:
+        if item in ARMOUR and source in ('held','worn','bank'):
+            assert not dispatch(events,'shopBuy')
+            if source == 'bank':
+                packet, = dispatch(events,'bankWithdraw')
+                assert packet['parameters'] == dict(slot=0,amount=1)
+            else:
+                assert not dispatch(events,'bankWithdraw')
+                assert all(items(live['inventory'])[i] == 1 for i in f.get('lookalikes',[]))
+        else:
+            gear = f.get('purchase',item)
+            shop,npc,slot = {1165:('valaine',536,1),1125:('horvik',549,8),1077:('louie',542,3)}[gear]
+            piece, = [p for p in end['pieces'] if p['id'] == gear]
+            assert piece['source'] == shop and worn(live).get(ARMOUR[gear]) == gear
+            stock = single(events,'supply-shop-stock')
+            buy = single(events,'supply-shop-purchase')
+            packet, = dispatch(events,'shopBuy')
+            assert packet['parameters'] == dict(slot=slot,amount=1)
+            trades = [e for e in dispatch(events,'interactNpc',optionIndex=3) if e.get('target',{}).get('id') == npc]
+            assert trades and events.index(trades[-1]) < events.index(stock) < events.index(packet) < events.index(buy)
+            assert all((e['source'],e['itemId'],e['requested']) == (shop,gear,1) for e in (buy,stock))
+            assert stock['rowPresent'] and stock['stock'] > 0 and buy['coinsSpent'] == stock['price'] > 0
+            assert buy['before'] == 0 and buy['quantity'] == buy['acquired'] == 1
+            assert stock['coins'] - buy['coinsSpent'] == items(live['inventory'])[995] == end['coins'] >= 60
+            if shop == 'valaine':
+                exit = single(events,'heroes-disguise-exit')
+                stairs = dispatch(events,'interactLoc',locId=1723,x=3188,z=3355,optionIndex=1)
+                assert stairs and events.index(buy) < events.index(stairs[-1]) < events.index(exit)
+                assert exit['lifeId'] == end['lifeId'] and exit['before']['player']['plane'] == 1
+                assert all(items(exit[k]['inventory'])[995] == end['coins'] for k in ('before','state'))
+                p = exit['state']['player']
+                assert (p['x'],p['z'],p['plane']) == (3191,3364,0) and tile(live) == [3191,3364,0]
+            if item == 995:
+                assert stock['price'] == target['count'] == f['price'] and end['coins'] == f['fares']
+                budget = f['price'] + f['fares']
+                proof = dict(target,tick=end['tick'],stock=stock,purchase=buy,retained=end['coins'])
+                if source == 'bank':
+                    need = single(events,'heroes-disguise-shortfall')
+                    assert (need['shop'],need['itemId'],need['coins'],need['price'],need['fares']) == (shop,gear,0,f['price'],f['fares'])
+                    assert need['stock'] > 0 and need['lifeId'] == end['lifeId']
+                    withdrawn, = dispatch(events,'bankWithdraw')
+                    assert withdrawn['parameters'] == dict(slot=0,amount=budget)
+                    balance, = [e for e in named(events,'requirement-source-outcome') if e.get('itemId') == 995]
+                    assert balance['source'] == 'bank' and balance['outcome'] == 'complete'
+                    assert balance['before'] == balance['remaining'] == 0
+                    assert balance['requested'] == balance['acquired'] == balance['after'] == budget
+                    assert events.index(need) < events.index(withdrawn) < events.index(balance) < events.index(trades[-1])
+                    proof.update(shortfall=need,withdrawal=withdrawn,balance=balance)
+                else:
+                    assert source == 'inventory' and not dispatch(events,'bankWithdraw')
+                    assert not named(events,'heroes-disguise-shortfall')
+                    assert items(single(events,'heroes-disguise')['state']['inventory'])[995] == budget
+                return proof
     if source == 'reissue' and case['steps'] == ['misc-key']:
         assert item == 1586 and target['count'] == 1 and end['source'] == 'reissue'
         begin = single(events,'heroes-misc-key')

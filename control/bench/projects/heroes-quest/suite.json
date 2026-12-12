@@ -505,6 +505,7 @@
         "black_arm_solo.py",
         "gang_cases.py",
         "gang_solo.py",
+        "grip-faults.ts",
         "grip_cases.py",
         "heroes_grip.py",
         "heroes_partner.py",
@@ -512,7 +513,8 @@
         "ice_death.py",
         "ice_dialog.py",
         "ice_lair.py",
-        "rockslide.py"
+        "rockslide.py",
+        "stale.ts"
       ],
       "keyring": [
         "black_arm_cases.py",
@@ -676,6 +678,7 @@
         "black_arm_solo.py",
         "gang_cases.py",
         "gang_solo.py",
+        "grip-faults.ts",
         "grip_cases.py",
         "heroes_grip.py",
         "heroes_partner.py",
@@ -683,7 +686,8 @@
         "ice_death.py",
         "ice_dialog.py",
         "ice_lair.py",
-        "rockslide.py"
+        "rockslide.py",
+        "stale.ts"
       ]
     },
     "groups": {
@@ -1070,7 +1074,8 @@
     "reward_pairs.py",
     "misc-key-loss.ts",
     "keyring-expiry.ts",
-    "phoenix-rune-bank.ts"
+    "phoenix-rune-bank.ts",
+    "grip-faults.ts"
   ],
   "sources": [
     "[Entry, rewards](https://github.com/notdiogenes/rs-sdk/blob/3e71c9c502148211f63162df9d198a967b346b02/server/content/scripts/quests/quest_hero/scripts/quest_hero.rs2)",
@@ -1402,9 +1407,9 @@
     {
       "id": "black-arm-outbound",
       "kind": "scene",
-      "entry": "J7, mainland, 995 ×60 for both fares",
-      "effect": "Pay 30 once. Land at Brimhaven (2775,3234,1) or Karamja (2956,3143,1), disembark and reach Grubor’s door (2811,3170,0).",
-      "resume": "Try Barnaby 381 then Port Sarim 376/377/378. Confirm island and plane before paying again.",
+      "entry": "J7, plain 1165/1125/1077 worn, 995 ×60 reserved before departure or at least 30 already ashore.",
+      "effect": "Pay 30 once on departure. Disembark at Brimhaven (2772,3234,0) or Karamja (2956,3146,0). Stop outside Grubor’s door at (2810,3170,0) without opening 2626.",
+      "resume": "Try Barnaby 381 then Port Sarim 376/377/378. From the island keep the remaining fare and walk directly to the outside tile.",
       "next": [
         "grubor"
       ]
@@ -1412,8 +1417,8 @@
     {
       "id": "grubor",
       "kind": "journal",
-      "entry": "J7, HQ door 2626, Grubor 789 nearby",
-      "effect": "Choose “Four leaved clover.”, J8. Open again and cross into HQ.",
+      "entry": "J7, outside at (2810,3170,0), HQ door 2626 at (2811,3170,0), Grubor 789 nearby.",
+      "effect": "Choose “Four leaved clover.” for J8. Open 2626 again and cross inside to (2811,3170,0).",
       "resume": "Retry wrong password only while J7. Check side before recrossing.",
       "next": [
         "papers"
@@ -1422,7 +1427,7 @@
     {
       "id": "papers",
       "kind": "journal",
-      "entry": "J8, HQ, one free slot",
+      "entry": "J8, inside HQ at (2811,3170,0), one free slot.",
       "effect": "Volunteer to Trobert 790 at (2806,3174), gain 1584 ×1 and J9.",
       "resume": "At J9–10 withdraw banked papers or ask for spare. Stop replacing at J11.",
       "next": [
@@ -1432,7 +1437,7 @@
     {
       "id": "garv",
       "kind": "journal",
-      "entry": "J9, mansion, 1584 ×1, plain 1165/1125/1077 worn",
+      "entry": "J9, leave HQ through 2626 to (2810,3170,0) with 1584 ×1 and plain 1165/1125/1077 worn.",
       "effect": "Speak to Garv 788 or try door 2627 (2774,3187), J10 with papers retained. Open door and enter.",
       "resume": "Recover missing gear or papers. Distinguish permission from crossing.",
       "next": [
@@ -115209,6 +115214,335 @@
           ]
         },
         {
+          "id": "delayed-partner",
+          "fixture": {
+            "group": "grip",
+            "paired": true,
+            "stage": 4,
+            "start": [
+              2780,
+              3198,
+              0
+            ],
+            "peerStep": "keyring",
+            "peerStage": 11,
+            "peerStart": [
+              2775,
+              3197,
+              0
+            ]
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "C01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "quick-look-retry",
+          "fixture": {
+            "group": "grip",
+            "paired": true,
+            "stage": 4,
+            "start": [
+              2780,
+              3198,
+              0
+            ],
+            "peerStep": "keyring",
+            "peerStage": 11,
+            "peerStart": [
+              2775,
+              3197,
+              0
+            ],
+            "fault": "choice",
+            "actor": "keyring"
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "D01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "grip-target",
+          "fixture": {
+            "group": "grip",
+            "paired": true,
+            "stage": 4,
+            "start": [
+              2780,
+              3198,
+              0
+            ],
+            "peerStep": "keyring",
+            "peerStage": 11,
+            "peerStart": [
+              2775,
+              3197,
+              0
+            ],
+            "fault": "target",
+            "actor": "grip"
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "T01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "grip-zero",
+          "fixture": {
+            "group": "grip",
+            "paired": true,
+            "stage": 4,
+            "start": [
+              2780,
+              3198,
+              0
+            ],
+            "peerStep": "keyring",
+            "peerStage": 11,
+            "peerStart": [
+              2775,
+              3197,
+              0
+            ],
+            "fault": "zero",
+            "actor": "grip"
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "grip-rejected",
+          "fixture": {
+            "group": "grip",
+            "paired": true,
+            "stage": 4,
+            "start": [
+              2780,
+              3198,
+              0
+            ],
+            "peerStep": "keyring",
+            "peerStage": 11,
+            "peerStart": [
+              2775,
+              3197,
+              0
+            ],
+            "fault": "rejected",
+            "actor": "grip"
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "grip-stale",
+          "fixture": {
+            "group": "grip",
+            "paired": true,
+            "stage": 4,
+            "start": [
+              2780,
+              3198,
+              0
+            ],
+            "peerStep": "keyring",
+            "peerStage": 11,
+            "peerStart": [
+              2775,
+              3197,
+              0
+            ],
+            "fault": "stale",
+            "actor": "grip"
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "ring-room-1",
+          "fixture": {
+            "group": "grip",
+            "paired": true,
+            "stage": 4,
+            "start": [
+              2780,
+              3198,
+              0
+            ],
+            "peerStep": "keyring",
+            "peerStage": 11,
+            "peerStart": [
+              2775,
+              3197,
+              0
+            ],
+            "free": 1
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "ring-room-2",
+          "fixture": {
+            "group": "grip",
+            "paired": true,
+            "stage": 4,
+            "start": [
+              2780,
+              3198,
+              0
+            ],
+            "peerStep": "keyring",
+            "peerStage": 11,
+            "peerStart": [
+              2775,
+              3197,
+              0
+            ],
+            "free": 2
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "phoenix-full",
+          "fixture": {
+            "group": "grip",
+            "paired": true,
+            "stage": 4,
+            "start": [
+              2780,
+              3198,
+              0
+            ],
+            "peerStep": "keyring",
+            "peerStage": 11,
+            "peerStart": [
+              2775,
+              3197,
+              0
+            ],
+            "free": 1,
+            "full": true
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
           "id": "pending-n01",
           "fixture": {
             "group": "gang-pending",
@@ -115253,28 +115587,6 @@
           ]
         },
         {
-          "id": "pending-t01",
-          "fixture": {
-            "group": "gang-pending",
-            "probe": "T01"
-          },
-          "dimensions": {
-            "gang": [
-              "phoenix"
-            ]
-          },
-          "outcome": "pass",
-          "scenarios": [
-            "T01"
-          ],
-          "checks": [
-            "handoff-1"
-          ],
-          "reloadChecks": [
-            "saved-checkpoint"
-          ]
-        },
-        {
           "id": "pending-i01",
           "fixture": {
             "group": "gang-pending",
@@ -115288,50 +115600,6 @@
           "outcome": "pass",
           "scenarios": [
             "I01"
-          ],
-          "checks": [
-            "handoff-1"
-          ],
-          "reloadChecks": [
-            "saved-checkpoint"
-          ]
-        },
-        {
-          "id": "pending-d01",
-          "fixture": {
-            "group": "gang-pending",
-            "probe": "D01"
-          },
-          "dimensions": {
-            "gang": [
-              "phoenix"
-            ]
-          },
-          "outcome": "pass",
-          "scenarios": [
-            "D01"
-          ],
-          "checks": [
-            "handoff-1"
-          ],
-          "reloadChecks": [
-            "saved-checkpoint"
-          ]
-        },
-        {
-          "id": "pending-a01",
-          "fixture": {
-            "group": "gang-pending",
-            "probe": "A01"
-          },
-          "dimensions": {
-            "gang": [
-              "phoenix"
-            ]
-          },
-          "outcome": "pass",
-          "scenarios": [
-            "A01"
           ],
           "checks": [
             "handoff-1"
@@ -115376,28 +115644,6 @@
           "outcome": "pass",
           "scenarios": [
             "R02"
-          ],
-          "checks": [
-            "handoff-1"
-          ],
-          "reloadChecks": [
-            "saved-checkpoint"
-          ]
-        },
-        {
-          "id": "pending-c01",
-          "fixture": {
-            "group": "gang-pending",
-            "probe": "C01"
-          },
-          "dimensions": {
-            "gang": [
-              "phoenix"
-            ]
-          },
-          "outcome": "pass",
-          "scenarios": [
-            "C01"
           ],
           "checks": [
             "handoff-1"
@@ -117155,6 +117401,10 @@
               3385,
               0
             ],
+            "lookalikes": [
+              2587,
+              2595
+            ],
             "itemId": 1165,
             "source": "held"
           },
@@ -117335,6 +117585,10 @@
               3186,
               3385,
               0
+            ],
+            "lookalikes": [
+              2583,
+              2591
             ],
             "itemId": 1125,
             "source": "held"
@@ -117536,6 +117790,10 @@
               3385,
               0
             ],
+            "lookalikes": [
+              2585,
+              2593
+            ],
             "itemId": 1077,
             "source": "held"
           },
@@ -117728,38 +117986,68 @@
         },
         {
           "id": "i995-inventory",
-          "outcome": "pass",
           "fixture": {
-            "item": 995,
-            "force": "inventory",
-            "disableEarlier": true
+            "group": "black-arm",
+            "stage": 7,
+            "start": [
+              3186,
+              3385,
+              0
+            ],
+            "purchase": 1165,
+            "price": 1372,
+            "fares": 60,
+            "itemId": 995,
+            "source": "inventory"
           },
-          "scenarios": [
-            "I02"
-          ],
           "checks": [
+            "handoff-1",
             "source-inventory",
             "required-items"
           ],
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
           "reloadChecks": [
             "saved-checkpoint"
           ]
         },
         {
           "id": "i995-bank",
-          "outcome": "pass",
           "fixture": {
-            "item": 995,
-            "force": "bank",
-            "disableEarlier": true
+            "group": "black-arm",
+            "stage": 7,
+            "start": [
+              3253,
+              3420,
+              0
+            ],
+            "purchase": 1165,
+            "price": 1372,
+            "fares": 60,
+            "itemId": 995,
+            "source": "bank"
           },
-          "scenarios": [
-            "I02"
-          ],
           "checks": [
+            "handoff-1",
             "source-bank",
             "required-items"
           ],
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
           "reloadChecks": [
             "saved-checkpoint"
           ]
@@ -118336,6 +118624,35 @@
           ]
         },
         {
+          "id": "brimhaven-ashore",
+          "fixture": {
+            "group": "black-arm",
+            "stage": 7,
+            "start": [
+              2772,
+              3234,
+              0
+            ],
+            "resumed": true,
+            "ashore": true
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "outcome": "pass",
+          "scenarios": [
+            "Q01"
+          ],
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
           "id": "i995-inventory",
           "fixture": {
             "group": "black-arm",
@@ -118889,7 +119206,7 @@
             "group": "black-arm",
             "stage": 7,
             "start": [
-              2811,
+              2810,
               3170,
               0
             ]
@@ -118914,7 +119231,7 @@
             "group": "black-arm",
             "stage": 8,
             "start": [
-              2811,
+              2810,
               3170,
               0
             ],
@@ -119172,7 +119489,7 @@
             "group": "black-arm",
             "stage": 8,
             "start": [
-              2810,
+              2811,
               3170,
               0
             ]
@@ -119197,7 +119514,7 @@
             "group": "black-arm",
             "stage": 8,
             "start": [
-              2810,
+              2811,
               3170,
               0
             ],
@@ -119225,7 +119542,7 @@
             "group": "black-arm",
             "stage": 9,
             "start": [
-              2810,
+              2811,
               3170,
               0
             ],
@@ -119256,7 +119573,7 @@
             "group": "black-arm",
             "stage": 9,
             "start": [
-              2810,
+              2811,
               3170,
               0
             ],
@@ -119287,7 +119604,7 @@
             "group": "black-arm",
             "stage": 8,
             "start": [
-              2810,
+              2811,
               3170,
               0
             ],
@@ -119318,7 +119635,7 @@
             "group": "black-arm",
             "stage": 9,
             "start": [
-              2810,
+              2811,
               3170,
               0
             ],
@@ -120878,10 +121195,23 @@
           ]
         },
         {
-          "id": "pending-n01",
+          "id": "delayed-partner",
           "fixture": {
-            "group": "gang-pending",
-            "probe": "N01"
+            "group": "grip",
+            "paired": true,
+            "stage": 11,
+            "start": [
+              2774,
+              3192,
+              0
+            ],
+            "peerStep": "cupboard",
+            "peerStage": 4,
+            "peerStart": [
+              2780,
+              3198,
+              0
+            ]
           },
           "dimensions": {
             "gang": [
@@ -120890,7 +121220,7 @@
           },
           "outcome": "pass",
           "scenarios": [
-            "N01"
+            "C01"
           ],
           "checks": [
             "handoff-1"
@@ -120900,10 +121230,25 @@
           ]
         },
         {
-          "id": "pending-n02",
+          "id": "quick-look-retry",
           "fixture": {
-            "group": "gang-pending",
-            "probe": "N02"
+            "group": "grip",
+            "paired": true,
+            "stage": 11,
+            "start": [
+              2774,
+              3192,
+              0
+            ],
+            "peerStep": "cupboard",
+            "peerStage": 4,
+            "peerStart": [
+              2780,
+              3198,
+              0
+            ],
+            "fault": "choice",
+            "actor": "cupboard"
           },
           "dimensions": {
             "gang": [
@@ -120912,7 +121257,7 @@
           },
           "outcome": "pass",
           "scenarios": [
-            "N02"
+            "D01"
           ],
           "checks": [
             "handoff-1"
@@ -120922,10 +121267,25 @@
           ]
         },
         {
-          "id": "pending-t01",
+          "id": "cupboard-target",
           "fixture": {
-            "group": "gang-pending",
-            "probe": "T01"
+            "group": "grip",
+            "paired": true,
+            "stage": 11,
+            "start": [
+              2774,
+              3192,
+              0
+            ],
+            "peerStep": "cupboard",
+            "peerStage": 4,
+            "peerStart": [
+              2780,
+              3198,
+              0
+            ],
+            "fault": "target",
+            "actor": "cupboard"
           },
           "dimensions": {
             "gang": [
@@ -120935,6 +121295,227 @@
           "outcome": "pass",
           "scenarios": [
             "T01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "cupboard-zero",
+          "fixture": {
+            "group": "grip",
+            "paired": true,
+            "stage": 11,
+            "start": [
+              2774,
+              3192,
+              0
+            ],
+            "peerStep": "cupboard",
+            "peerStage": 4,
+            "peerStart": [
+              2780,
+              3198,
+              0
+            ],
+            "fault": "zero",
+            "actor": "cupboard"
+          },
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "cupboard-rejected",
+          "fixture": {
+            "group": "grip",
+            "paired": true,
+            "stage": 11,
+            "start": [
+              2774,
+              3192,
+              0
+            ],
+            "peerStep": "cupboard",
+            "peerStage": 4,
+            "peerStart": [
+              2780,
+              3198,
+              0
+            ],
+            "fault": "rejected",
+            "actor": "cupboard"
+          },
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "cupboard-stale",
+          "fixture": {
+            "group": "grip",
+            "paired": true,
+            "stage": 11,
+            "start": [
+              2774,
+              3192,
+              0
+            ],
+            "peerStep": "cupboard",
+            "peerStage": 4,
+            "peerStart": [
+              2780,
+              3198,
+              0
+            ],
+            "fault": "stale",
+            "actor": "cupboard"
+          },
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "ring-room-1",
+          "fixture": {
+            "group": "grip",
+            "paired": true,
+            "stage": 11,
+            "start": [
+              2774,
+              3192,
+              0
+            ],
+            "peerStep": "cupboard",
+            "peerStage": 4,
+            "peerStart": [
+              2780,
+              3198,
+              0
+            ],
+            "free": 1
+          },
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "ring-room-2",
+          "fixture": {
+            "group": "grip",
+            "paired": true,
+            "stage": 11,
+            "start": [
+              2774,
+              3192,
+              0
+            ],
+            "peerStep": "cupboard",
+            "peerStage": 4,
+            "peerStart": [
+              2780,
+              3198,
+              0
+            ],
+            "free": 2
+          },
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "mansion-door",
+          "fixture": {
+            "group": "grip",
+            "paired": true,
+            "stage": 11,
+            "start": [
+              2774,
+              3187,
+              0
+            ],
+            "peerStep": "cupboard",
+            "peerStage": 4,
+            "peerStart": [
+              2780,
+              3198,
+              0
+            ],
+            "fault": "door",
+            "actor": "cupboard"
+          },
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "N01",
+            "N02"
           ],
           "checks": [
             "handoff-1"
@@ -120957,50 +121538,6 @@
           "outcome": "pass",
           "scenarios": [
             "I01"
-          ],
-          "checks": [
-            "handoff-1"
-          ],
-          "reloadChecks": [
-            "saved-checkpoint"
-          ]
-        },
-        {
-          "id": "pending-d01",
-          "fixture": {
-            "group": "gang-pending",
-            "probe": "D01"
-          },
-          "dimensions": {
-            "gang": [
-              "black-arm"
-            ]
-          },
-          "outcome": "pass",
-          "scenarios": [
-            "D01"
-          ],
-          "checks": [
-            "handoff-1"
-          ],
-          "reloadChecks": [
-            "saved-checkpoint"
-          ]
-        },
-        {
-          "id": "pending-a01",
-          "fixture": {
-            "group": "gang-pending",
-            "probe": "A01"
-          },
-          "dimensions": {
-            "gang": [
-              "black-arm"
-            ]
-          },
-          "outcome": "pass",
-          "scenarios": [
-            "A01"
           ],
           "checks": [
             "handoff-1"
@@ -121045,28 +121582,6 @@
           "outcome": "pass",
           "scenarios": [
             "R02"
-          ],
-          "checks": [
-            "handoff-1"
-          ],
-          "reloadChecks": [
-            "saved-checkpoint"
-          ]
-        },
-        {
-          "id": "pending-c01",
-          "fixture": {
-            "group": "gang-pending",
-            "probe": "C01"
-          },
-          "dimensions": {
-            "gang": [
-              "black-arm"
-            ]
-          },
-          "outcome": "pass",
-          "scenarios": [
-            "C01"
           ],
           "checks": [
             "handoff-1"
@@ -148154,10 +148669,23 @@
           ]
         },
         {
-          "id": "pending-n01",
+          "id": "delayed-partner",
           "fixture": {
-            "group": "gang-pending",
-            "probe": "N01"
+            "group": "grip",
+            "paired": true,
+            "stage": 4,
+            "start": [
+              2793,
+              3188,
+              0
+            ],
+            "peerStep": "keyring",
+            "peerStage": 11,
+            "peerStart": [
+              2775,
+              3197,
+              0
+            ]
           },
           "dimensions": {
             "gang": [
@@ -148166,7 +148694,7 @@
           },
           "outcome": "pass",
           "scenarios": [
-            "N01"
+            "C01"
           ],
           "checks": [
             "handoff-1",
@@ -148177,10 +148705,25 @@
           ]
         },
         {
-          "id": "pending-n02",
+          "id": "quick-look-retry",
           "fixture": {
-            "group": "gang-pending",
-            "probe": "N02"
+            "group": "grip",
+            "paired": true,
+            "stage": 4,
+            "start": [
+              2793,
+              3188,
+              0
+            ],
+            "peerStep": "keyring",
+            "peerStage": 11,
+            "peerStart": [
+              2775,
+              3197,
+              0
+            ],
+            "fault": "choice",
+            "actor": "keyring"
           },
           "dimensions": {
             "gang": [
@@ -148189,7 +148732,7 @@
           },
           "outcome": "pass",
           "scenarios": [
-            "N02"
+            "D01"
           ],
           "checks": [
             "handoff-1",
@@ -148200,10 +148743,25 @@
           ]
         },
         {
-          "id": "pending-t01",
+          "id": "grip-target",
           "fixture": {
-            "group": "gang-pending",
-            "probe": "T01"
+            "group": "grip",
+            "paired": true,
+            "stage": 4,
+            "start": [
+              2793,
+              3188,
+              0
+            ],
+            "peerStep": "keyring",
+            "peerStage": 11,
+            "peerStart": [
+              2775,
+              3197,
+              0
+            ],
+            "fault": "target",
+            "actor": "grip"
           },
           "dimensions": {
             "gang": [
@@ -148213,6 +148771,271 @@
           "outcome": "pass",
           "scenarios": [
             "T01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "grip-zero",
+          "fixture": {
+            "group": "grip",
+            "paired": true,
+            "stage": 4,
+            "start": [
+              2793,
+              3188,
+              0
+            ],
+            "peerStep": "keyring",
+            "peerStage": 11,
+            "peerStart": [
+              2775,
+              3197,
+              0
+            ],
+            "fault": "zero",
+            "actor": "grip"
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "grip-rejected",
+          "fixture": {
+            "group": "grip",
+            "paired": true,
+            "stage": 4,
+            "start": [
+              2793,
+              3188,
+              0
+            ],
+            "peerStep": "keyring",
+            "peerStage": 11,
+            "peerStart": [
+              2775,
+              3197,
+              0
+            ],
+            "fault": "rejected",
+            "actor": "grip"
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "grip-stale",
+          "fixture": {
+            "group": "grip",
+            "paired": true,
+            "stage": 4,
+            "start": [
+              2793,
+              3188,
+              0
+            ],
+            "peerStep": "keyring",
+            "peerStage": 11,
+            "peerStart": [
+              2775,
+              3197,
+              0
+            ],
+            "fault": "stale",
+            "actor": "grip"
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "ring-room-1",
+          "fixture": {
+            "group": "grip",
+            "paired": true,
+            "stage": 4,
+            "start": [
+              2793,
+              3188,
+              0
+            ],
+            "peerStep": "keyring",
+            "peerStage": 11,
+            "peerStart": [
+              2775,
+              3197,
+              0
+            ],
+            "free": 1
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "ring-room-2",
+          "fixture": {
+            "group": "grip",
+            "paired": true,
+            "stage": 4,
+            "start": [
+              2793,
+              3188,
+              0
+            ],
+            "peerStep": "keyring",
+            "peerStage": 11,
+            "peerStart": [
+              2775,
+              3197,
+              0
+            ],
+            "free": 2
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "phoenix-full",
+          "fixture": {
+            "group": "grip",
+            "paired": true,
+            "stage": 4,
+            "start": [
+              2793,
+              3188,
+              0
+            ],
+            "peerStep": "keyring",
+            "peerStage": 11,
+            "peerStart": [
+              2775,
+              3197,
+              0
+            ],
+            "free": 1,
+            "full": true
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "side-door",
+          "fixture": {
+            "group": "grip",
+            "paired": true,
+            "stage": 4,
+            "start": [
+              2793,
+              3188,
+              0
+            ],
+            "peerStep": "keyring",
+            "peerStage": 11,
+            "peerStart": [
+              2775,
+              3197,
+              0
+            ],
+            "fault": "door",
+            "actor": "grip"
+          },
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "N01",
+            "N02"
           ],
           "checks": [
             "handoff-1",
@@ -148236,52 +149059,6 @@
           "outcome": "pass",
           "scenarios": [
             "I01"
-          ],
-          "checks": [
-            "handoff-1",
-            "handoff-2"
-          ],
-          "reloadChecks": [
-            "saved-checkpoint"
-          ]
-        },
-        {
-          "id": "pending-d01",
-          "fixture": {
-            "group": "gang-pending",
-            "probe": "D01"
-          },
-          "dimensions": {
-            "gang": [
-              "phoenix"
-            ]
-          },
-          "outcome": "pass",
-          "scenarios": [
-            "D01"
-          ],
-          "checks": [
-            "handoff-1",
-            "handoff-2"
-          ],
-          "reloadChecks": [
-            "saved-checkpoint"
-          ]
-        },
-        {
-          "id": "pending-a01",
-          "fixture": {
-            "group": "gang-pending",
-            "probe": "A01"
-          },
-          "dimensions": {
-            "gang": [
-              "phoenix"
-            ]
-          },
-          "outcome": "pass",
-          "scenarios": [
-            "A01"
           ],
           "checks": [
             "handoff-1",
@@ -148328,29 +149105,6 @@
           "outcome": "pass",
           "scenarios": [
             "R02"
-          ],
-          "checks": [
-            "handoff-1",
-            "handoff-2"
-          ],
-          "reloadChecks": [
-            "saved-checkpoint"
-          ]
-        },
-        {
-          "id": "pending-c01",
-          "fixture": {
-            "group": "gang-pending",
-            "probe": "C01"
-          },
-          "dimensions": {
-            "gang": [
-              "phoenix"
-            ]
-          },
-          "outcome": "pass",
-          "scenarios": [
-            "C01"
           ],
           "checks": [
             "handoff-1",
@@ -152732,6 +153486,36 @@
           ]
         },
         {
+          "id": "brimhaven-ashore",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "arm-adjacent",
+            "stage": 7,
+            "start": [
+              2772,
+              3234,
+              0
+            ],
+            "resumed": true,
+            "ashore": true
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
           "id": "pending-n01",
           "outcome": "pass",
           "dimensions": {
@@ -152914,29 +153698,6 @@
           "reloadChecks": [
             "saved-checkpoint"
           ]
-        },
-        {
-          "id": "pending-q01",
-          "outcome": "pass",
-          "dimensions": {
-            "gang": [
-              "black-arm"
-            ]
-          },
-          "fixture": {
-            "group": "arm-pending",
-            "probe": "Q01"
-          },
-          "scenarios": [
-            "Q01"
-          ],
-          "checks": [
-            "handoff-1",
-            "handoff-2"
-          ],
-          "reloadChecks": [
-            "saved-checkpoint"
-          ]
         }
       ]
     },
@@ -152985,7 +153746,7 @@
             "group": "arm-adjacent",
             "stage": 7,
             "start": [
-              2811,
+              2810,
               3170,
               0
             ]
@@ -153359,7 +154120,7 @@
             "group": "arm-adjacent",
             "stage": 8,
             "start": [
-              2810,
+              2811,
               3170,
               0
             ]

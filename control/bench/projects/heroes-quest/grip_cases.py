@@ -18,7 +18,7 @@ def fixture(key):
 
 def build(suite):
     stages = suite['dependencyScopes']['stages']
-    files = {'grip_cases.py', 'heroes_grip.py', 'black_arm_cases.py', 'black_arm_solo.py',
+    files = {'grip_cases.py', 'heroes_grip.py', 'grip-faults.ts', 'stale.ts', 'black_arm_cases.py', 'black_arm_solo.py',
              'gang_cases.py', 'gang_solo.py', 'heroes_partner.py', 'ice_bench.py',
              'ice_dialog.py', 'ice_death.py', 'ice_lair.py', 'rockslide.py'}
     suite['adapterFiles'].extend(sorted(files.difference(suite['adapterFiles'])))
@@ -41,9 +41,27 @@ def build(suite):
                               reloadChecks=['saved-checkpoint']))
 
         add('clean', fixture(key), [])
+        step = cohort['steps'][-1]
+        add('delayed-partner', fixture(key), ['C01'])
+        add('quick-look-retry', dict(fixture(key), fault='choice', actor='cupboard' if key=='cupboard' else 'keyring'), ['D01'])
+        for mode,code in (('target','T01'),('zero','A01'),('rejected','A01'),('stale','R02')):
+            add(step+'-'+mode, dict(fixture(key), fault=mode, actor=step), [code])
+        for free in (1,2):
+            add('ring-room-'+str(free), dict(fixture(key), free=free), ['I01'])
+        if key == 'cupboard':
+            add('mansion-door', dict(fixture(key), start=[2774,3187,0], fault='door', actor=step), ['N01','N02'])
+        else:
+            add('phoenix-full', dict(fixture(key), free=1, full=True), ['I01'])
+            if key == 'side-room--grip':
+                add('side-door', dict(fixture(key), fault='door', actor=step), ['N01','N02'])
+        covered = {code for row in cases for code in row['scenarios']}
         # Leave unimplemented fault probes visible and reject them before login.
         for code, value in coverage.items():
             if value is None or value == 'apply':
                 coverage[code] = 'apply'
+                # Keep Black Arm clutter recovery, protected-pack blocking,
+                # and client reattachment pending alongside narrower probes.
+                if code in covered and code not in ('I01','R02'):
+                    continue
                 add('pending-' + code.lower(), dict(group='gang-pending', probe=code), [code])
     return suite

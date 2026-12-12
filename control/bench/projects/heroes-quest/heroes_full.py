@@ -191,15 +191,25 @@ def claim(events, role, life, live):
 
 def pickup(events, boss, npc_id, loot, item, life):
     receipt = single(events, 'heroes-' + loot + '-received')
-    defeat = next(e for e in reversed(events[:events.index(receipt)]) if e['name'] == 'heroes-' + boss + '-defeat')
+    prior = events[:events.index(receipt)]
+    position = next((i for i in reversed(range(len(prior))) if prior[i]['name'] == 'heroes-' + boss + '-defeat'), None)
+    require(position is not None, 'No defeat before pickup of ' + loot)
+    defeat = prior[position]
     require(defeat['npcId'] == npc_id and defeat['damage'] > 0 and
             defeat['evidence'] in ('server_credit', 'zero_hitpoints') and defeat['lifeId'] == receipt['lifeId'] == life and
             all(defeat[k] == receipt[k] for k in ('index', 'x', 'z')) and
             defeat['attackTick'] <= defeat['killTick'] <= receipt['tick'] and receipt['itemId'] == item and
             (receipt['before'], receipt['after']) == (0, 1) and reward.bag(receipt['state'])[item] == 1,
             'Missing credited defeat and pickup of ' + loot)
+    # A retry can precede final delivery. Every dispatched pickup in this
+    # interval must target the credited pile on the same floor.
+    packets = reward.actions(prior[position+1:], 'pickupItem')
+    require(packets and all(p['parameters'] == dict(itemId=item, x=defeat['x'], z=defeat['z']) and
+                            p['before']['player']['plane'] == 0 and
+                            defeat['killTick'] <= p['before']['tick'] < receipt['tick'] for p in packets),
+            'Missing or mismatched pickup dispatch for ' + loot)
     return dict(itemId=item, npcId=npc_id, index=receipt['index'], defeat=defeat['killTick'],
-                received=receipt['tick'], tile=[receipt['x'], receipt['z'], 0])
+                dispatched=packets[-1]['before']['tick'], received=receipt['tick'], tile=[receipt['x'], receipt['z'], 0])
 
 
 def route(events, role, partner, life):
@@ -235,15 +245,21 @@ def route(events, role, partner, life):
             any(i['id'] == 1580 for i in steps['entrana']['state']['equipment']) and
             reward.tile(steps['sarim-return']['state']) == [3048, 3234, 0], 'Missing mine or voyage')
     for step, item in (('fire-feather', 1583), ('eel-kit', 1581), ('eel-oil', 1582), ('eel-rod', 1585),
-                       ('eel-key', 1590), ('eel-fish', 2148), ('eel-cook', 2149)):
+                       ('eel-jail', 1591), ('eel-key', 1590), ('eel-fish', 2148), ('eel-cook', 2149)):
         row = steps[step]
         require(row['itemId'] == item and row['count'] == reward.bag(row['state'])[item] == 1,
                 'Missing earned item at ' + step)
     require(steps['eel-fish']['spent'] == 1 and steps['eel-fish']['source'] == 'taverley' and
             steps['eel-cook']['consumed'] == 1 and not reward.bag(steps['eel-cook']['state'])[2148],
             'Missing catch and cook deltas')
+    # The full J0 fixture starts without either dungeon key. Require the
+    # credited jail key before the Velrak handoff, including a reissued drop.
+    jailer = pickup(events, 'eel-jailer', 201, 'eel-jail', 1591, life)
+    require(steps['eel-entry']['tick'] <= jailer['defeat'] < jailer['received'] <= steps['eel-jail']['tick'],
+            'Jail key did not follow dungeon entry and precede the cell handoff')
     return dict(handoffs={k: dict(tick=v['tick'], next=v['next'], tile=reward.tile(v['state']),
                                   stage=BRANCH[role].get(k, 1)) for k, v in steps.items()}, trades=trades,
+                jailer=jailer,
                 gloves=pickup(events, 'ice-queen', 795, 'ice-gloves', 1580, life),
                 feather=pickup(events, 'fire-bird', 139, 'fire-feather', 1583, life))
 

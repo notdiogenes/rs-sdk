@@ -3,8 +3,8 @@ import { throwIfExecutionAborted } from '../../../../sdk/execution-context';
 import type { QuestContext } from '../shared';
 import { heroesGangProgress } from './gang-journal';
 import { heroesGangRoute } from './eel-kit';
-import { inTreasure } from './black-arm-rooms';
-import { wearingBlackArmour } from './black-arm-disguise';
+import { gruborOutside, inTreasure } from './black-arm-rooms';
+import { inChampionsShop, wearingBlackArmour } from './black-arm-disguise';
 import { inHeroesHideout, phoenixRoom } from './phoenix-routes';
 import { freshHeroesState } from './state';
 
@@ -49,7 +49,8 @@ export function gangResume(page: string, s: Snapshot, stop?: string) {
             return held(1577) && !meeting ? 'phoenix-return' : 'receive-candle';
         case 6: case 13: return 'reward';
         case 7:
-            if (level === 0 && x === 2811 && z === 3170) return 'grubor';
+            if (inChampionsShop(s)) return 'disguise';
+            if (level === 0 && x === gruborOutside[0] && z === gruborOutside[1]) return 'grubor';
             return wearingBlackArmour(s) && (held(995) >= 60 || island || level === 1) ? 'black-arm-outbound' : 'disguise';
         case 8: return 'papers';
         case 9: return 'garv';

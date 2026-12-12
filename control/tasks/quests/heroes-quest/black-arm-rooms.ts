@@ -14,10 +14,13 @@ export const inTreasure = (p: PlayerState) => p.level === 0 &&
     p.worldX >= 2764 && p.worldX <= 2773 && p.worldZ >= 3196 && p.worldZ <= 3199;
 export const inMansion = (p: PlayerState) => p.level === 0 &&
     p.worldX >= 2759 && p.worldX <= 2782 && p.worldZ >= 3188 && p.worldZ <= 3199;
-export const inHideout = (p: PlayerState) => p.level === 0 &&
-    p.worldX >= 2803 && p.worldX <= 2810 && p.worldZ >= 3168 && p.worldZ <= 3176;
+// m43_49 has a west-facing door on the east wing. The two rooms
+// connect north of the open courtyard at (2810,3170).
+export const gruborOutside = [2810, 3170] as const;
+export const inHideout = ({ worldX: x, worldZ: z, level }: PlayerState) => level === 0 &&
+    x >= 2805 && x <= 2815 && z <= 3178 && z >= (x <= 2808 ? 3170 : x <= 2810 ? 3174 : 3167);
 const doors = {
-    hideout: { id: 2626, x: 2811, z: 3170, outside: [2811, 3170], inside: [2810, 3170] },
+    hideout: { id: 2626, x: 2811, z: 3170, outside: gruborOutside, inside: [2811, 3170] },
     mansion: { id: 2627, x: 2774, z: 3187, outside: [2774, 3187], inside: [2774, 3188] },
     treasure: { id: 2621, x: 2764, z: 3197, outside: [2763, 3197], inside: [2764, 3197] },
 } as const;
@@ -46,7 +49,32 @@ export async function blackArmRooms(ctx: QuestContext) {
             throw new Error('Unconfirmed Black Arm approach at ' + x + ',' + z);
         return after;
     }
+    async function directStep(x: number, z: number, event: string) {
+        let walking: number | undefined;
+        for (;;) {
+            const s = await current();
+            if (s.player.level !== 0 || s.dialog.isOpen || s.dialog.isWaiting)
+                throw new Error('Unexpected dialogue or floor at Grubor’s door.');
+            if (!near(s.player, x, z)) return s;
+            if (walking === undefined || s.tick >= walking + 8) {
+                walking = s.tick;
+                const sent = await sdk.sendWalk(x, z);
+                auditEvent('check', event, { x, z, success: sent.success, ...blackFrame(s) });
+            }
+            await observe(s.tick);
+        }
+    }
+    async function approachGrubor() {
+        const s = await current();
+        if (s.player.level === 0 && !near(s.player, ...gruborOutside)) return s;
+        // Routing to the door itself invokes Open while still approaching.
+        // Stop before the courtyard, then use the unobstructed diagonal.
+        await reach(2807, 3167);
+        return directStep(...gruborOutside, 'heroes-grubor-approach');
+    }
     async function talk(id: number, x: number, z: number, choices: RegExp[]) {
+        if (id === 790 && !near((await current()).player, ...doors.hideout.inside))
+            await directStep(2812, 3173, 'heroes-trobert-approach');
         for (;;) {
             const s = await current();
             if (s.dialog.isOpen || s.dialog.isWaiting) {
@@ -107,7 +135,8 @@ export async function blackArmRooms(ctx: QuestContext) {
         // door at (2767,3194), then use sendWalk down the clear corridor.
         const mansionExit = name === 'mansion' && !entering;
         const directApproach = mansionExit || (x === door.x && z === door.z);
-        if (mansionExit) {
+        if (name === 'hideout' && entering) await approachGrubor();
+        else if (mansionExit) {
             const p = (await current()).player;
             if (p.worldX !== x || p.worldZ > 3191) await reach(2774, 3191);
         } else if (!directApproach) await reach(x, z);
@@ -146,7 +175,7 @@ export async function blackArmRooms(ctx: QuestContext) {
             await observe(s.tick);
         }
     }
-    return { current, reach, observe, talk, interact, tryInteract, cross, stale };
+    return { current, reach, observe, talk, interact, tryInteract, cross, stale, approachGrubor };
 }
 
 export async function leaveHeroesMansion(ctx: QuestContext) {

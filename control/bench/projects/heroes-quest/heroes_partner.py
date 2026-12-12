@@ -271,14 +271,21 @@ def verify_trade_events(account, partner, step, start, end, events):
 
 
 def delay_partner(game, task, step):
-    """Let the receiver reach a real wait before starting the sender. No gameplay deadline."""
-    item = STEPS[step][2]
-    require(STEPS[step][1] == 'phoenix', 'Only Phoenix receives partner stock')
-    # J5 still owes the keyring handshake when resuming at the window.
-    # Phoenix cannot get to the outside meeting until Black Arm replies.
-    window = step == 'receive-candle' and game.case['fixture']['start'] == [2780, 3198, 0]
-    signal = 'grip-defeated' if window else step
-    position = [2780, 3198, 0] if window else [2785, 3185, 0]
+    """Wait for the first client's real rendezvous before launching its partner."""
+    scene = game.case['fixture'].get('group') == 'grip'
+    if scene:
+        require(step in ('cupboard','grip') and game.case['scenarios']==['C01'], 'Unexpected Grip wait')
+        signal = 'cupboard-ready' if step == 'cupboard' else 'phoenix-ready'
+        position = [2775,3197,0] if step == 'cupboard' else [2780,3198,0]
+        item, missing = 1588, 'ring'
+    else:
+        item = STEPS[step][2]
+        require(STEPS[step][1] == 'phoenix', 'Only Phoenix receives partner stock')
+        # J5 still owes the keyring handshake when resuming at the window.
+        window = step == 'receive-candle' and game.case['fixture']['start'] == [2780,3198,0]
+        signal = 'grip-defeated' if window else step
+        position = [2780,3198,0] if window else [2785,3185,0]
+        missing = 'key' if item == 1586 else 'candles'
     wait = None
     while True:
         require(task.poll() is None and game.lite.poll() is None and game.peer.lite.poll() is None and
@@ -291,8 +298,7 @@ def delay_partner(game, task, step):
                 if wait:
                     require(wait['signal'] == signal and wait['partner'] == game.peer.account and
                             [wait[k] for k in ('x', 'z', 'level')] == position and
-                            not wait['key' if item == 1586 else 'candles'],
-                            'Unexpected partner, stock or location before delayed trade')
+                            not wait[missing], 'Unexpected partner, stock or location before delayed rendezvous')
         if wait:
             state = game.state()
             if state and state['tick'] >= wait['tick'] + 4:
@@ -301,7 +307,11 @@ def delay_partner(game, task, step):
                         p['lifeId'] == wait['lifeId'] and not p['isDead'] and p['hp'] > 0 and
                         [p[k] for k in ('worldX','worldZ','level')] == position and
                         not inventory(state['inventory'])[item] and not state.get('trade', {}).get('isOpen'),
-                        'Receiver did not wait with an empty trade slot')
+                        'First account did not wait at Grip' if scene else 'Receiver did not wait with an empty trade slot')
+                if scene:
+                    held = inventory(state['inventory'])
+                    require(wait['key'] == held[1586] == int(step == 'grip') and held[1583] == held[2149] == 1,
+                            'Grip prerequisites changed during the partner delay')
                 return dict(wait=wait['tick'], released=state['tick'], itemId=item, signal=signal, position=position)
         time.sleep(0.1)
 
@@ -314,6 +324,12 @@ def run_pair(game, step, other, delay=False):
     run = secrets.token_hex(16)
     def launch(client, partner, stop):
         env = dict(RS_HEROES_STOP=stop, RS_ACTIVITY_HEROES_PARTNER=partner.account, RS_ACTIVITY_HEROES_RUN=run)
+        f = game.case['fixture']
+        if f.get('group') == 'grip' and f.get('fault') and f['actor'] == stop and (client is game or stop == 'keyring'):
+            from ice_bench import HERE
+            env.update(HEROES_GRIP_ACTOR=client.account, HEROES_GRIP_FAULT=f['fault'])
+            probes = [HERE / 'stale.ts'] if f['fault'] == 'stale' else []
+            return client.start_script(SCRIPT, env=env, preload=[*probes, HERE / 'grip-faults.ts'])
         if stop == 'keyring' and game.case['fixture'].get('source') == 'retry':
             from ice_bench import HERE
             env['HEROES_RING_ACTOR'] = client.account

@@ -157,7 +157,7 @@ test('Barnaby pays once despite interrupted talk and an unacknowledged plank, wi
     bank.push(row(995,0,100));
     expect(await run()).toMatchObject({ route: 'brimhaven', cost: 30, coins: 30, next: 'grubor' });
     expect(calls).toEqual(['withdraw-995','talk-1381','talk-1381','choose-Yes please.',
-        'cross-2774,3234,2088,1','cross-2774,3234,2088,1','walk-2811,3170']);
+        'cross-2774,3234,2088,1','cross-2774,3234,2088,1','walk-2807,3167']);
     expect(bank[0]!.count).toBe(65);
     expect(data.listeners).toBe(0);
 });
@@ -264,6 +264,26 @@ test('Phoenix restock before a trade can use the Musa Point return but does not 
     expect(calls.at(-1)).toBe('cross-3031,3217,2084,1');
 });
 
+test('J7 stops outside Grubor after a suppressed final approach and resumes without another click', async () => {
+    const { ctx, set, calls, player, data, money, run } = fixture();
+    set(2772,3234);
+    money.count = 90;
+    const sent: number[] = [];
+    const walk = ctx.sdk.sendWalk;
+    ctx.sdk.sendWalk = async (x,z) => {
+        expect([player.worldX,player.worldZ,x,z]).toEqual([2807,3167,2810,3170]);
+        sent.push(data.tick);
+        return sent.length === 1 ? ok : walk(x,z);
+    };
+    expect(await run()).toMatchObject({ next: 'grubor',stage: 7,cost: 0,coins: 90 });
+    expect([player.worldX,player.worldZ,player.level]).toEqual([2810,3170,0]);
+    expect(sent).toHaveLength(2);
+    expect(sent[1]! - sent[0]!).toBeGreaterThanOrEqual(8);
+    expect(await run()).toMatchObject({ next: 'grubor',cost: 0,coins: 90 });
+    expect(calls).toEqual(['walk-2807,3167']);
+    expect(sent).toHaveLength(2);
+});
+
 test('resume in flight, on deck or already ashore without purchasing a second fare', async () => {
     for (const mode of ['flight','deck','shore']) {
         const { set, calls, money, run, data } = fixture();
@@ -272,7 +292,7 @@ test('resume in flight, on deck or already ashore without purchasing a second fa
         if (mode === 'deck') set(2775,3234,1);
         if (mode === 'shore') set(2772,3234);
         expect(await run()).toMatchObject({ next: 'grubor', cost: 0, coins: 30 });
-        expect(calls).toEqual([...(mode === 'shore' ? [] : ['cross-2774,3234,2088,1']),'walk-2811,3170']);
+        expect(calls).toEqual([...(mode === 'shore' ? [] : ['cross-2774,3234,2088,1']),'walk-2807,3167']);
         expect(data.listeners).toBe(0);
     }
 });

@@ -11,8 +11,8 @@ STAGES = {
     'black-arm': (1, [3186,3385,0], 'disguise', 7),
     'disguise': (7, [3186,3385,0], 'black-arm-outbound', 7),
     'black-arm-outbound': (7, [3186,3385,0], 'grubor', 7),
-    'grubor': (7, [2811,3170,0], 'papers', 8),
-    'papers': (8, [2810,3170,0], 'garv', 9),
+    'grubor': (7, [2810,3170,0], 'papers', 8),
+    'papers': (8, [2811,3170,0], 'garv', 9),
     'garv': (9, [2806,3174,0], 'present-papers', 10),
     'present-papers': (10, [2774,3188,0], 'misc-key', 11),
     'misc-key': (11, [2774,3192,0], 'give-key', 11),
@@ -37,12 +37,22 @@ def fixture(key, item=None, source=None):
         f.update(group='grip-pair', peerStep='grip', paired=True)
     if not source:
         return f
+    if key == 'black-arm-outbound' and item is None and source == 'ashore':
+        return dict(f, start=[2772,3234,0], resumed=True, ashore=True)
     if key in TRAVEL and (item, source) == (995, 'inventory'):
         pass
+    elif key == 'disguise' and item == 995 and source in ('inventory','bank'):
+        # Valaine stocks one plain full helm at 1,372 gp. Budget for
+        # both ferry crossings in addition to the price of the helm.
+        f.update(purchase=1165, price=1372, fares=60)
+        if source == 'bank':
+            f.update(start=BANK[:])
     elif key == 'disguise' and item in ARMOUR and source in ('held','worn','bank',
             {1165:'valaine', 1125:'horvik', 1077:'louie'}[item]):
         if source == 'bank':
             f.update(start=BANK[:])
+        if source == 'held':
+            f.update(lookalikes={1165:[2587,2595],1125:[2583,2591],1077:[2585,2593]}[item])
     elif key == 'papers' and source in ('held','bank','trobert','spare'):
         if source != 'trobert':
             f.update(stage=9)
@@ -78,9 +88,21 @@ def seed(case):
     item, source = f.get('itemId'), f.get('source')
     if 'supplyTarget' in case:
         assert f == fixture(key, item, source)
-        amount = {TRAVEL[0]:60, TRAVEL[1]:30, 'chest':2}.get(key,1)
+        amount = {TRAVEL[0]:60, TRAVEL[1]:30, 'chest':2}.get(key,f.get('price',1))
         assert case['supplyTarget'] == dict(id=item, count=amount, source=source)
     cfg = make_gang_seed(case, 'black-arm')
+    if case['id'] == 'brimhaven-ashore' or f.get('ashore'):
+        # Reproduce the first full J7 arrival at the Brimhaven gangplank.
+        # The ferry has already taken 30 coins. Grubor has not been addressed.
+        assert key == 'black-arm-outbound' and f == fixture(key, source='ashore')
+        assert case['id'] == 'brimhaven-ashore' and case['outcome'] == 'pass'
+        assert case['scenarios'] == ['Q01'] and 'supplyTarget' not in case
+        bag = [(1583,1),(229,1),(1585,1),(1591,1),(313,9),(995,90)] + [(379,1)]*12 + [(1590,1),(2149,1)]
+        cfg['inventory'] = [dict(id=item,count=count) for item,count in bag]
+        cfg['equipment'] = [dict(slot=slot,id=item,count=1) for slot,item in
+                            ((0,1165),(4,1125),(5,1540),(7,1077),(9,1580))]
+        cfg['skills'].update(Attack=99, Strength=99, Defence=99, Hitpoints=99, Prayer=99, Magic=99)
+        return cfg
     if f['group'] == 'grip-pair':
         assert key in (GRIP,'keyring') and f['paired'] and f['peerStep'] == 'grip'
         return cfg
@@ -89,7 +111,10 @@ def seed(case):
     def add(i, count=1):
         bag.extend(dict(id=i, count=1) for _ in range(count))
 
-    if source == 'bank':
+    if key == 'disguise' and item == 995:
+        bag.remove(next(i for i in bag if i['id'] == 995))
+        (bank if source == 'bank' else bag).append(dict(id=995,count=f['price']+f['fares']))
+    elif source == 'bank':
         bank.append(dict(id=item, count=2 if key == 'chest' else 1))
         if key in ('papers','misc-key','keyring','chest'):
             # Fight Arena and Shilo Village are each worth two points.
@@ -97,8 +122,12 @@ def seed(case):
             cfg['varps'][116] = 15
     if key != 'black-arm':
         for armor, position in ARMOUR.items():
+            if key == 'disguise' and armor == f.get('purchase'):
+                continue
             if key == 'disguise' and (not item or armor == item and source != 'worn'):
                 if not item or source == 'held':
+                    for decoy in f.get('lookalikes',[]):
+                        add(decoy)
                     add(armor)
             else:
                 cfg['equipment'].append(dict(slot=position, id=armor, count=1))
@@ -163,6 +192,8 @@ def wire_black_arm_cases(suite):
         elif key in TRAVEL:
             start = [2683,3272,0] if key == TRAVEL[0] else [2772,3232,0]
             add('at-dock', dict(base, start=start, resumed=True), 'Q01')
+            if key == 'black-arm-outbound':
+                add('brimhaven-ashore', fixture(key, source='ashore'), 'Q01')
         elif key == 'treasure':
             add('inside', dict(base, start=[2764,3197,0], resumed=True), 'Q01')
         elif key in ('papers','misc-key','chest'):

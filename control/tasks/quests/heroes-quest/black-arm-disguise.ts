@@ -3,7 +3,7 @@ import { auditEvent, auditState } from '../../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../../sdk/execution-context';
 import { buyShopSupply, ShopSupplyError, type ShopSupply } from '../../shop-supply';
 import { ensureQuestCoins } from '../quest-coins';
-import { continueDialog, type QuestContext } from '../shared';
+import { continueDialog, travel, type QuestContext } from '../shared';
 import { resolveEelBank } from './eel-kit';
 import { freshHeroesState } from './state';
 
@@ -21,6 +21,9 @@ const caskets = [2714, 2717, 2720, 3511, 3517, 3519];
 const keep = /^(?:coins|black full helm|black platebody|black platelegs|.*armband|fire feather|.*lava eel|.*gloves|.*key.*|.*papers|.*candlestick|casket.*)$/i;
 const equipped = (s: State, id: number, slot: number) => s.equipment.some(i => i.id === id && i.slot === slot);
 export const wearingBlackArmour = (s: State) => armour.every(i => equipped(s, i.id, i.slot));
+// The first-floor walls on m49_52 enclose Valaine and stairs 1723.
+export const inChampionsShop = ({ player: p }: State) => p.level === 1 &&
+    p.worldX >= 3188 && p.worldX <= 3194 && p.worldZ >= 3350 && p.worldZ <= 3362;
 
 class FareReserve extends Error {
     constructor(readonly needed: number) { super('Preserve both ferry fares.'); }
@@ -74,8 +77,11 @@ export async function prepareHeroesDisguise(ctx: QuestContext, options: { trailC
                     if (count(itemId)) return 0;
                     const s = current();
                     const row = s.shop?.isOpen && s.shop.shopItems.find(i => i.id === itemId);
-                    if (row && row.count > 0 && Number.isSafeInteger(row.buyPrice) && row.buyPrice > 0 && count(995) < row.buyPrice + fares)
+                    if (row && row.count > 0 && Number.isSafeInteger(row.buyPrice) && row.buyPrice > 0 && count(995) < row.buyPrice + fares) {
+                        auditEvent('check', 'heroes-disguise-shortfall', { shop: name, itemId, stock: row.count,
+                            price: row.buyPrice, coins: count(995), fares, tick: s.tick, lifeId: s.player.lifeId, state: auditState(s) });
                         throw new FareReserve(row.buyPrice + fares);
+                    }
                     return 1;
                 });
                 if (receipt.acquired !== 1 || count(itemId) !== 1 || count(995) < fares)
@@ -142,6 +148,17 @@ export async function prepareHeroesDisguise(ctx: QuestContext, options: { trailC
     }
     await fund(fares);
     if (current().inventory.length > 25) await bank(ctx, [], 3);
+    if (inChampionsShop(current())) {
+        // The next handoff only accepts a shore or an actual ship deck.
+        const before = current();
+        await travel(ctx, 3191, 3364, 0);
+        const after = current();
+        if (after.player.level !== 0 || after.player.worldX !== 3191 || after.player.worldZ !== 3364 ||
+            countItems(before.inventory, 995) !== count(995))
+            throw new Error('Could not verify the Champions’ Guild exit and retained fares.');
+        auditEvent('check', 'heroes-disguise-exit', { tick: after.tick, lifeId: after.player.lifeId,
+            before: auditState(before), state: auditState(after) });
+    }
     if (!wearingBlackArmour(current()) || count(995) < fares || current().inventory.length > 25)
         throw new Error('Incomplete disguise, fares or room for the Black Arm quest items.');
     return sources;

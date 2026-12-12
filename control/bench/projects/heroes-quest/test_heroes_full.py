@@ -149,6 +149,43 @@ class FullTests(unittest.TestCase):
                 with self.subTest(wrong=wrong), self.assertRaisesRegex(ValueError, wrong):
                     full.reload(game, case, live, deepcopy(live))
 
+    def test_each_drop_requires_a_matching_pickup_between_credit_and_gain(self):
+        for boss, npc, loot, item in (('ice-queen',795,'ice-gloves',1580),
+                                      ('fire-bird',139,'fire-feather',1583),
+                                      ('eel-jailer',201,'eel-jail',1591)):
+            defeat = dict(name='heroes-'+boss+'-defeat',kind='milestone',index=7,npcId=npc,damage=4,
+                          x=2933,z=9694,attackTick=4,killTick=10,lifeId=1,evidence='server_credit')
+            dispatch = dict(name='pickupItem',kind='action',outcome='dispatched',
+                            parameters=dict(x=2933,z=9694,itemId=item),before=dict(tick=11,player=dict(plane=0)))
+            receipt = dict(name='heroes-'+loot+'-received',kind='milestone',index=7,itemId=item,
+                           x=2933,z=9694,lifeId=1,tick=14,before=0,after=1,
+                           state=dict(inventory=[dict(id=item,count=1)]))
+            def proof(events):
+                return full.pickup(events,boss,npc,loot,item,1)
+            self.assertEqual(proof([defeat,dispatch,receipt])['dispatched'],11)
+            retry = dict(dispatch,before=dict(tick=13,player=dict(plane=0)))
+            self.assertEqual(proof([dict(defeat,evidence='zero_hitpoints'),dispatch,retry,receipt])['dispatched'],13)
+            for fault in ('omitted','failed','wrong-item','wrong-tile','plane','early','late','order','reused'):
+                rows = deepcopy([defeat,dispatch,receipt])
+                if fault == 'omitted':
+                    del rows[1]
+                elif fault == 'failed':
+                    rows[1]['outcome'] = 'failed'
+                elif fault == 'wrong-item':
+                    rows[1]['parameters']['itemId'] += 1
+                elif fault == 'wrong-tile':
+                    rows[1]['parameters']['x'] += 1
+                elif fault == 'plane':
+                    rows[1]['before']['player']['plane'] = 1
+                elif fault in ('early','late'):
+                    rows[1]['before']['tick'] = 9 if fault == 'early' else 14
+                elif fault == 'order':
+                    rows[0], rows[1] = rows[1], rows[0]
+                else:
+                    rows.insert(2,deepcopy(defeat))
+                with self.subTest(loot=loot, fault=fault), self.assertRaises(ValueError):
+                    proof(rows)
+
     def test_full_route_binds_both_grip_actions_to_the_correct_scene(self):
         arm, bird = encounter(True)
         streams = {

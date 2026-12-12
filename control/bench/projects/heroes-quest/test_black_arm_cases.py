@@ -55,13 +55,59 @@ class BlackArmCases(unittest.TestCase):
             if f.get('group') != 'black-arm':
                 continue
             cfg = arm.seed(row)
-            self.assertGreaterEqual(pack(cfg)[995],60)
+            if f.get('itemId') == 995:
+                banked = f['source'] == 'bank'
+                self.assertEqual((pack(cfg)[995],items(cfg['bank'])[995]),(0,1432) if banked else (1432,0))
+                self.assertEqual(f['price'],row['supplyTarget']['count'])
+            else:
+                self.assertGreaterEqual(pack(cfg)[995],60)
+            if f.get('source') == 'held':
+                self.assertEqual(len(f['lookalikes']),2)
+                self.assertTrue(all(pack(cfg)[i] == 1 and i not in arm.ARMOUR for i in f['lookalikes']))
             for item,slot in arm.ARMOUR.items():
                 source = 'held' if row['id'] == 'clean' else 'worn' if f['itemId'] != item else f['source']
+                if f.get('purchase') == item:
+                    source = 'valaine'
                 self.assertEqual(items(cfg['inventory'])[item],int(source == 'held'))
                 self.assertEqual(items(cfg['bank'])[item],int(source == 'bank'))
                 self.assertEqual([(e['slot'],e['id']) for e in cfg['equipment'] if e['id'] == item],
                                  [(slot,item)] if source == 'worn' else [])
+
+    def test_disguise_coins_require_the_stock_price_payment_and_exit(self):
+        def packet(name,**params):
+            return dict(name=name,kind='action',outcome='dispatched',parameters=params)
+
+        def wallet(amount):
+            return [dict(id=995,count=amount)]
+
+        live = dict(player=dict(worldX=3191,worldZ=3364,level=0),
+                    inventory=wallet(60),equipment=[dict(id=1165,slot=0)])
+        end = dict(lifeId=1,tick=45,coins=60,pieces=[dict(id=1165,source='valaine',slot=0)])
+        trade = dict(packet('interactNpc',optionIndex=3),target=dict(id=536))
+        stock = dict(name='supply-shop-stock',source='valaine',itemId=1165,requested=1,rowPresent=True,
+                     stock=1,price=1372,coins=1432)
+        purchase = dict(name='supply-shop-purchase',source='valaine',itemId=1165,requested=1,before=0,
+                        acquired=1,quantity=1,coinsSpent=1372)
+        stairs = packet('interactLoc',locId=1723,x=3188,z=3355,optionIndex=1)
+        landed = dict(name='heroes-disguise-exit',lifeId=1,before=dict(inventory=wallet(60),player=dict(plane=1)),
+                      state=dict(inventory=wallet(60),player=dict(x=3191,z=3364,plane=0)))
+        sale = [trade,stock,packet('shopBuy',slot=1,amount=1),purchase,stairs,landed]
+        need = dict(name='heroes-disguise-shortfall',lifeId=1,shop='valaine',itemId=1165,stock=1,coins=0,fares=60,price=1372)
+        withdrawal = packet('bankWithdraw',slot=0,amount=1432)
+        balance = dict(name='requirement-source-outcome',source='bank',itemId=995,outcome='complete',before=0,
+                       requested=1432,acquired=1432,after=1432,remaining=0)
+        for source in ('inventory','bank'):
+            row, = [r for r in self.rows['disguise'] if r['id'] == 'i995-'+source]
+            initial = dict(name='heroes-disguise',state=dict(inventory=wallet(1432)))
+            events = ([need,withdrawal,balance] if source == 'bank' else [initial])+sale
+            proof = verifier.source_proof(row,events,end,live)
+            self.assertEqual((proof['source'],proof['count'],proof['retained']),(source,1372,60))
+            for marker,delta in ((stock,dict(stock=0)),(trade,dict(target=dict(id=549))),
+                                 (purchase,dict(coinsSpent=1371)),(stairs,dict(outcome='failed')),
+                                 (landed,dict(lifeId=2)),(balance,dict(acquired=1372)) if source == 'bank'
+                                 else (initial,dict(state=dict(inventory=wallet(1431))))):
+                with patch.dict(marker,delta), self.assertRaises(AssertionError):
+                    verifier.source_proof(row,events,end,live)
 
     def test_banked_papers_do_not_seed_extra_quest_points_or_copies(self):
         row, = [row for row in self.rows['papers'] if row['id'] == 'papers-1584-bank']

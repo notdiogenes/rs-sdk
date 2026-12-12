@@ -140,7 +140,7 @@ export async function continueHeroesBlackArm(ctx: QuestContext, step: BlackArmSt
             break;
         case 'grubor':
             if (stage === 7) {
-                await route.reach(2811, 3170);
+                await route.approachGrubor();
                 await route.interact(2811, 3170, { 2626: /^open$/i });
                 await continueDialog(ctx, [clover]);
                 await readHeroesGangPage(ctx, 8);

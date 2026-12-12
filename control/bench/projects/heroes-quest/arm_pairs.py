@@ -19,6 +19,11 @@ def fixture(first):
 
 
 def seed(case, *, peer=False):
+    if case['id'] == 'brimhaven-ashore':
+        assert case['steps'] == ['black-arm-outbound','grubor'] and not peer
+        f = arm.fixture('black-arm-outbound', source='ashore')
+        assert case['fixture'] == dict(f, group='arm-adjacent')
+        return arm.seed(dict(case, steps=['black-arm-outbound'], fixture=f))
     if case['steps'] not in STEPS or case['id'] != 'clean' or case['outcome'] != 'pass' or case['scenarios']:
         raise ValueError('Pending Black Arm pair probe ' + case['id'])
     first, second = case['steps']
@@ -56,6 +61,8 @@ def build(suite):
                               reloadChecks=['saved-checkpoint']))
 
         add('clean', fixture(first), [])
+        if first == 'black-arm-outbound':
+            add('brimhaven-ashore', dict(arm.fixture(first, source='ashore'), group='arm-adjacent'), ['Q01'])
         coverage = cohort['coverage']
         for code in ('H01','H02','V01','S01'):
             coverage[code] = deepcopy(suite['cohorts'][first]['coverage'][code])

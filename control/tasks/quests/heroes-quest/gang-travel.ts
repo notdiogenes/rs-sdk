@@ -7,6 +7,7 @@ import { mealCount } from '../../food';
 import { ensureQuestCoins } from '../quest-coins';
 import { continueDialog, makeQuestBankSpace, openNearestQuestBank, questPhase, walk, type QuestContext } from '../shared';
 import { wearingBlackArmour } from './black-arm-disguise';
+import { blackArmRooms, gruborOutside } from './black-arm-rooms';
 import { readHeroesGangPage } from './gang-journal';
 import { inHeroesHideout, leaveHeroesStraven, reachHeroesStraven } from './phoenix-routes';
 import { phoenixStockReady, preparePhoenixRunes } from './phoenix-supplies';
@@ -370,11 +371,12 @@ export async function continueHeroesGangTravel(ctx: QuestContext, step: HeroesGa
     }
     const voyage = next === 'straven' && inHeroesHideout(await checked()) ?
         { route: 'ashore' as const, cost: 0 as const } : await cross(ctx, checked, direction, gang);
-    const target: Tile = next === 'alfonse' ? [2793,3188] : next === 'grubor' ? [2811,3170] :
+    const target: Tile = next === 'alfonse' ? [2793,3188] : next === 'grubor' ? gruborOutside :
         next === 'straven' ? [3246,9781] : [3186,3385];
     const tolerance = next === 'katrine' ? 2 : next === 'alfonse' ? 1 : 0;
     const before = await checked();
     if (next === 'straven') await reachHeroesStraven(ctx);
+    else if (next === 'grubor') await (await blackArmRooms(ctx)).approachGrubor();
     else if (!at(before.player, target, 0, tolerance)) await walk(ctx, ...target, tolerance);
     const { page } = await readHeroesGangPage(ctx, stage);
     const after = await checked();

@@ -48,8 +48,15 @@ def transition(step, span, end, peer=None):
                  start=tile(first), end=tile(last), page=end['page'], observed=last)
     if step in arm.TRAVEL:
         from heroes_phoenix_pairs import verify_sailing
-        verify_sailing(step,'black-arm',span,end,proof,first,last)
-        expected[995] -= 30
+        if step == 'black-arm-outbound':
+            from gang_solo import grubor_arrival
+            grubor_arrival(span,end,proof,first,last)
+        if step == 'black-arm-outbound' and end['route'] == 'ashore':
+            from heroes_phoenix_pairs import check_span
+            check_span(span,end,proof,first,last,7,7)
+        else:
+            verify_sailing(step,'black-arm',span,end,proof,first,last)
+            expected[995] -= 30
     else:
         assert end['partner'] and proof['end'] == [end['position'][k] for k in ('x','z','level')]
         proof.update(source=end['source'], partner=end['partner'], talks=named(span,'heroes-black-arm-talk'),
@@ -71,16 +78,19 @@ def transition(step, span, end, peer=None):
         assert expected[995] >= 60
         proof.update(pieces=end['pieces'])
     elif step == 'grubor':
-        assert len(solo.dispatch(span,'interactLoc',x=2811,z=3170,locId=2626,optionIndex=1)) >= 2
-        assert any(e.get('option') == 'Four leaved clover.' for e in solo.dispatch(span,'clickDialogOption'))
-        solo.crossed(span,2626,2810,3170)
+        assert proof['start'] == arm.STAGES['grubor'][1] and proof['end'] == arm.STAGES['papers'][1]
+        clicks = solo.dispatch(span,'interactLoc',x=2811,z=3170,locId=2626,optionIndex=1)
+        choice, = [e for e in solo.dispatch(span,'clickDialogOption') if e.get('option') == 'Four leaved clover.']
+        assert len(clicks) >= 2 and all(tile(e['before']) == proof['start'] for e in clicks)
+        assert span.index(clicks[0]) < span.index(choice) < span.index(clicks[-1])
+        solo.crossed(span,2626,2811,3170)
     elif step == 'papers':
         solo.talked(span,790)
         assert not before[1584] and end['source'] == 'trobert'
         expected[1584] += 1
     elif step == 'garv':
         assert before[1584] == 1 and gear == Counter(arm.ARMOUR.keys())
-        solo.crossed(span,2626,2811,3170,False)
+        solo.crossed(span,2626,2810,3170,False)
         solo.talked(span,788)
         solo.crossed(span,2627,2774,3188)
     elif step == 'present-papers':
@@ -153,8 +163,15 @@ def verify(case, initial, live, events, code, *, peer=None):
         previous, position, stage = end['state'], proof['end'], end['stage']
     assert position == solo.tile(live) and items(live['inventory']) == items(previous['inventory'])
     assert items(live['equipment']) == items(previous['equipment'])
-    assert solo.worn(live) == {slot:item for item,slot in arm.ARMOUR.items()}
-    return dict(outcome='pass',checks=checks,handoffs=handoffs,faults={})
+    faults = {}
+    if case['fixture'].get('ashore'):
+        arrival = checks['handoff-1']
+        assert arrival['sailing'] == 'ashore' and solo.worn(initial) == solo.worn(live)
+        faults['Q01'] = dict(start=arrival['start'], end=arrival['end'], tick=arrival['tick'],
+                             coins=arrival['shore']['coins'], stage=arrival['stage'], next=arrival['next'])
+    else:
+        assert solo.worn(live) == {slot:item for item,slot in arm.ARMOUR.items()}
+    return dict(outcome='pass',checks=checks,handoffs=handoffs,faults=faults)
 
 
 def exercise(game, case, initial):

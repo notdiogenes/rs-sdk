@@ -9,6 +9,7 @@ PROJECT = Path(__file__).resolve().parent
 sys.path.insert(0, str(PROJECT.parents[1] / 'script-project'))
 try:
     from suite import plan
+    from main import verify_outcome
     import heroes_arm_pairs as bench
 finally:
     sys.path.pop(0)
@@ -35,6 +36,10 @@ class ArmPairs(unittest.TestCase):
             self.assertEqual(STAGES[first][2],second)
             self.assertEqual(STAGES[first][3],STAGES[second][0])
             for row in rows:
+                if row['id'] == 'brimhaven-ashore':
+                    self.assertEqual((first,second),('black-arm-outbound','grubor'))
+                    self.assertEqual(bench.seed(row)['position'],dict(x=2772,z=3234,level=0))
+                    continue
                 if row['id'] != 'clean':
                     with self.assertRaisesRegex(ValueError,'Pending'):
                         bench.seed(row)
@@ -51,6 +56,78 @@ class ArmPairs(unittest.TestCase):
                 self.assertEqual([pack(cfg)[i] for i in ARMOUR],[1,1,1])
                 self.assertEqual(cfg['bank'],[])
                 self.assertEqual(bench.seed(row),cfg)
+
+    def test_ashore_arrival_and_password_use_the_same_earned_equipment(self):
+        spec = bench.arm.wire_black_arm_cases(deepcopy(self.spec))
+        def arrival(key):
+            return next(row for row in plan(spec,key,193) if row['id']=='brimhaven-ashore')
+        solo, pair = arrival('black-arm-outbound'), arrival('black-arm-outbound--grubor')
+        cfg = bench.seed(pair)
+        self.assertEqual(cfg,bench.arm.seed(solo))
+        self.assertEqual(cfg['varps'][188],7)
+        self.assertEqual([pack(cfg)[i] for i in (995,379,313,1585,1590,1591,1583,2149)], [90,12,9,1,1,1,1,1])
+        self.assertEqual({i['slot']:i['id'] for i in cfg['equipment']},{0:1165,4:1125,5:1540,7:1077,9:1580})
+        journal = {str(i):'complete' for i in (7345,7367,7368,7383)}
+        journal['7363'] = 'in-progress'
+        def live(t,x,z):
+            return dict(inGame=True,tick=t,player=dict(name='actor',lifeId=1,hp=70,isDead=False,worldX=x,worldZ=z,level=0),
+                        inventory=cfg['inventory'],equipment=cfg['equipment'],questPoints=55,questJournal=journal,
+                        skills=[dict(name='Mining',level=50)],prayers=dict(prayerPoints=43),
+                        dialog=dict(isOpen=False),modalInterface=-1)
+        def frame(t,x=2772,z=3234):
+            return dict(tick=t,player=dict(x=x,z=z,plane=0,hp=70),questPoints=55,journal=list(journal.items()),
+                        inventory=cfg['inventory'],equipment=cfg['equipment'],modal=-1,dialog=False)
+        events = [dict(name='heroes-preflight-result',step='resume',tick=1,journal='in-progress',questPoints=55),
+                  dict(name='quest-journal-read',component=7363,status='in-progress',outcome='complete'),
+                  dict(name='heroes-accepted',journal='in-progress',tick=2,lifeId=1)]
+        def log(label,state,**kw):
+            events.append(dict(name=label,tick=state['tick'],lifeId=1,state=state,**kw))
+        def dispatch(label,state,**kwargs):
+            events.append(dict(name=label,kind='action',outcome='dispatched',before=state,parameters=kwargs))
+        def page(stage,state):
+            dispatch('clickComponent',state,componentId=7363)
+            events.append(dict(name='quest-journal-read',component=7363,status='in-progress',outcome='complete',
+                               tail=PAGES[stage]))
+            log('heroes-gang-journal',state,stage=stage,page=PAGES[stage])
+        initial = live(1,2772,3234)
+        log('heroes-gang-route',frame(3),step='black-arm-outbound')
+        log('heroes-black-arm-outbound',frame(3),step='black-arm-outbound',stage=7)
+        page(7,frame(4))
+        log('heroes-gang-ashore',frame(5),direction='outbound',gang='black-arm',route='ashore',cost=0,coins=90,beforeCoins=90)
+        dispatch('walkTo',frame(6),x=2807,z=3167)
+        dispatch('walkTo',frame(22,2807,3167),x=2810,z=3170)
+        log('heroes-grubor-approach',frame(22,2807,3167),x=2810,z=3170,success=True)
+        page(7,frame(27,2810,3170))
+        log('heroes-gang-travel-ready',frame(28,2810,3170),step='black-arm-outbound',stage=7,page=PAGES[7],
+            next='grubor',kind='milestone',route='ashore',cost=0,coins=90)
+        outside = live(28,2810,3170)
+        verify_outcome(bench.solo.verify(solo,initial,outside,events,0),solo)
+        for name, update in [('heroes-gang-ashore',dict(cost=30)),('heroes-gang-travel-ready',dict(coins=60)),
+                             ('heroes-grubor-approach',dict(x=2811)),('heroes-grubor-approach',dict(success=False))]:
+            bad = deepcopy(events)
+            bench.single(bad,name).update(update)
+            with self.assertRaises(AssertionError):
+                bench.solo.verify(solo,initial,outside,bad,0)
+        log('heroes-gang-route',frame(29,2810,3170),step='grubor')
+        log('heroes-grubor',frame(29,2810,3170),partner='peer')
+        page(7,frame(30,2810,3170))
+        dispatch('interactLoc',frame(31,2810,3170),x=2811,z=3170,locId=2626,optionIndex=1)
+        events.append(dict(name='clickDialogOption',kind='action',outcome='dispatched',option='Four leaved clover.'))
+        page(8,frame(36,2810,3170))
+        dispatch('interactLoc',frame(37,2810,3170),x=2811,z=3170,locId=2626,optionIndex=1)
+        log('heroes-black-arm-crossed',frame(39,2811,3170),id=2626,entering=True,x=2811,z=3170)
+        page(8,frame(40,2811,3170))
+        log('heroes-grubor-ready',frame(41,2811,3170),next='papers',kind='milestone',partner='peer',source='journal',
+            stage=8,page=PAGES[8],position=dict(x=2811,z=3170,level=0))
+        inside = live(41,2811,3170)
+        verify_outcome(bench.verify(pair,initial,inside,events,0),pair)
+        wrong = deepcopy(events)
+        wrong.insert(8,bench.named(wrong,'interactLoc')[0])
+        with self.assertRaises(AssertionError):
+            bench.verify(pair,initial,inside,wrong,0)
+        bench.single(events,'clickDialogOption')['option'] = 'Other'
+        with self.assertRaises((AssertionError,ValueError)):
+            bench.verify(pair,initial,inside,events,0)
 
     def test_pair_does_not_preaward_the_second_handoff(self):
         for key,row in self.clean.items():

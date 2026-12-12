@@ -14,7 +14,7 @@ STEPS = tuple([name] for name in SOLO)
 TRAVEL = {
     'phoenix-outbound': (2, 'alfonse', [2793,3188,0], 1),
     'phoenix-return': (5, 'straven', [3246,9781,0], 0),
-    'black-arm-outbound': (7, 'grubor', [2811,3170,0], 0),
+    'black-arm-outbound': (7, 'grubor', [2810,3170,0], 0),
     'black-arm-return': (12, 'katrine', [3186,3385,0], 2),
 }
 # Authorized sailors, paid arrival, plank, exact landing.
@@ -205,6 +205,45 @@ def talk_packet(events, npc, index):
     raise AssertionError('No talk dispatch for NPC ' + str(npc))
 
 
+def grubor_arrival(events, ready, proof, initial, live):
+    """Require an exterior J7 approach without triggering the password door."""
+    step = 'black-arm-outbound'
+    stage, successor, outside, _ = TRAVEL[step]
+    assert ready['step'] == step and ready['stage'] == stage and ready['next'] == successor
+    assert tile(ready['state']) == outside and ready['lifeId'] == proof['lifeId']
+    assert not any(p['parameters'].get('locId') == 2626 for p in dispatched(events,'interactLoc'))
+    assert not named(events,'heroes-black-arm-crossed')
+    landed = single(events,'heroes-gang-ashore')
+    assert landed['direction'] == 'outbound' and landed['gang'] == 'black-arm'
+    assert landed['lifeId'] == ready['lifeId'] and landed['tick'] == landed['state']['tick']
+    walks = [p for p in dispatched(events,'walkTo') if
+             [p['parameters']['x'],p['parameters']['z']] == outside[:2]]
+    assert walks and events.index(landed) < events.index(walks[-1]) < events.index(ready)
+    assert landed['tick'] <= walks[-1]['before']['tick'] < ready['tick']
+    attempts = named(events,'heroes-grubor-approach')
+    assert attempts and tile(attempts[0]['state']) == [2807,3167,0]
+    final = attempts[-1]
+    assert final['success'] and [final['x'],final['z']] == outside[:2]
+    assert final['lifeId'] == ready['lifeId'] and final['state']['tick'] == final['tick']
+    assert tile(final['state']) == tile(walks[-1]['before'])
+    assert landed['tick'] <= final['tick'] <= walks[-1]['before']['tick']
+    assert events.index(walks[-1]) < events.index(final) < events.index(ready)
+    proof.update(approach=final, walk=walks[-1])
+    if ready['route'] != 'ashore':
+        return
+    assert proof['start'] == tile(landed['state']) == SAILINGS['outbound','brimhaven'][3]
+    assert landed['route'] == 'ashore' and landed['cost'] == ready['cost'] == 0
+    assert landed['beforeCoins'] == landed['coins'] == ready['coins'] == pack(initial)[995] == 90
+    assert pack(initial) == pack(landed['state']) == pack(ready['state']) == pack(live)
+    assert items(initial['equipment']) == items(landed['state']['equipment']) == items(live['equipment'])
+    assert items(live['equipment']) == Counter([1165,1125,1540,1077,1580])
+    assert not any(named(events, 'heroes-gang-'+label) for label in ('fare','sailor','deck','plank'))
+    assert not any(dispatched(events, label) for label in ('talkToNpc','bankWithdraw','bankDeposit','shopBuy'))
+    reads = named(events,'heroes-gang-journal')
+    assert len(reads) >= 2 and events.index(reads[0]) < events.index(landed) < events.index(reads[-1])
+    proof.update(sailing='ashore', shore=landed)
+
+
 def verify_travel(case, initial, live, events, code):
     step, = case['steps']
     stage, successor, destination, tolerance = TRAVEL[step]
@@ -213,6 +252,14 @@ def verify_travel(case, initial, live, events, code):
     gang = case['values']['gang']
     assert step == gang + '-' + direction
     ready, proof = verify_common(case, initial, live, events, code, stage, 'heroes-gang-travel-ready')
+    if step == 'black-arm-outbound':
+        assert initial['player']['name'] == live['player']['name'] and initial['questJournal'] == live['questJournal']
+        decision = single(events,'heroes-gang-route')
+        assert decision['step'] == step and decision['lifeId'] == proof['lifeId']
+        grubor_arrival(events,ready,proof,initial,live)
+        if case['fixture'].get('ashore'):
+            assert ready['route'] == 'ashore' and ready['page'] == proof['journal'][-1]['page']
+            return finish(case,proof)
     assert ready['step'] == step and ready['next'] == successor and ready['cost'] == 30
     assert ready['page'] == proof['journal'][-1]['page']
     route = ready['route']

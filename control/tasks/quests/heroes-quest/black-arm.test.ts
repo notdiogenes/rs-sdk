@@ -1,14 +1,15 @@
 import { afterEach, expect, mock, spyOn, test } from 'bun:test';
 import { planRoute } from '../../../../sdk/navgrid';
+import { planMultiLevel } from '../../../../sdk/navgrid/levels';
 import { findLongPath, isTileWalkable, reachedLoc } from '../../../../sdk/navgrid/routing-collision';
 import type { QuestContext } from '../shared';
 import { continueHeroesBlackArm, leaveHeroesMansion } from './black-arm';
 import { prepareHeroesDisguise, wearingBlackArmour } from './black-arm-disguise';
 import { collectGripKeyring, cupboardStand, summonGrip } from './black-arm-loot';
-import { blackArmRooms } from './black-arm-rooms';
+import { blackArmRooms, inHideout } from './black-arm-rooms';
 import * as trade from './gang-partner';
 import * as partner from './gang-partner-sync';
-import { continueHeroesGang } from './gang-route';
+import { continueHeroesGang, gangResume } from './gang-route';
 import * as voyage from './gang-travel';
 
 const pages: Record<number, string> = {
@@ -161,9 +162,9 @@ test('Black Arm controller proves each solo checkpoint, preserving earlier quest
     const { ctx, data, calls, pack, move, discard } = fixture();
     expect(await continueHeroesBlackArm(ctx, 'black-arm')).toMatchObject({ stage: 7, next: 'disguise' });
     expect(await continueHeroesBlackArm(ctx, 'disguise')).toMatchObject({ stage: 7, next: 'black-arm-outbound', coins: 60 });
-    move(2811, 3170);
+    move(2810, 3170);
     data.coins = 30;
-    expect(await continueHeroesBlackArm(ctx, 'grubor')).toMatchObject({ stage: 8, position: { x: 2810, z: 3170 } });
+    expect(await continueHeroesBlackArm(ctx, 'grubor')).toMatchObject({ stage: 8, position: { x: 2811, z: 3170 } });
     expect(await continueHeroesBlackArm(ctx, 'papers')).toMatchObject({ stage: 9, papers: 1, source: 'trobert' });
     expect(await continueHeroesBlackArm(ctx, 'garv')).toMatchObject({ stage: 10, papers: 1, position: { x: 2774, z: 3188 } });
     expect(await continueHeroesBlackArm(ctx, 'present-papers')).toMatchObject({ stage: 11, papers: 0 });
@@ -190,11 +191,53 @@ test('Black Arm controller proves each solo checkpoint, preserving earlier quest
 });
 
 test('Black Arm door retry needs the exact destination and a fresh tick after no movement', async () => {
-    const { ctx, calls, data } = fixture(8, 2811, 3170);
+    const { ctx, calls, data } = fixture(8, 2810, 3170);
     data.suppressed = data.missing = 1;
-    expect(await continueHeroesBlackArm(ctx, 'grubor')).toMatchObject({ position: { x: 2810, z: 3170 } });
+    expect(await continueHeroesBlackArm(ctx, 'grubor')).toMatchObject({ position: { x: 2811, z: 3170 } });
     expect(calls).toEqual(['loc-2626', 'loc-2626']);
     expect(data.tick).toBeGreaterThan(7);
+});
+
+test('Grubor unlocks from the courtyard and the north passage connects the two hideout rooms', async () => {
+    const { ctx, calls, player, move } = fixture(7, 2810, 3170);
+    const route = await blackArmRooms(ctx);
+    expect(gangResume(pages[7]!, await route.current())).toBe('grubor');
+    expect(inHideout((await route.current()).player)).toBeFalse();
+    const send = ctx.sdk.sendWalk;
+    ctx.sdk.sendWalk = async (x,z) => {
+        calls.push('direct-' + x + ',' + z);
+        return send(x,z);
+    };
+    const click = ctx.sdk.sendInteractLoc;
+    ctx.sdk.sendInteractLoc = async (x,z,id,op) => {
+        if (id === 2626) {
+            expect([x,z]).toEqual([2811,3170]);
+            expect([player.worldX,player.worldZ]).toEqual([calls.includes('talk-790') ? 2811 : 2810,3170]);
+        }
+        return click(x,z,id,op);
+    };
+    expect(await continueHeroesBlackArm(ctx, 'grubor')).toMatchObject({ stage: 8, position: { x: 2811,z: 3170 } });
+    expect(calls).toEqual(['loc-2626','Four leaved clover.','loc-2626']);
+    expect(inHideout((await route.current()).player)).toBeTrue();
+    expect(await continueHeroesBlackArm(ctx, 'papers')).toMatchObject({ stage: 9, papers: 1 });
+    expect(calls.slice(3,5)).toEqual(['direct-2812,3173','talk-790']);
+    expect(inHideout((await route.current()).player)).toBeTrue();
+    await route.cross('hideout', false);
+    expect([player.worldX,player.worldZ]).toEqual([2810,3170]);
+    expect(calls.slice(-2)).toEqual(['direct-2811,3170','loc-2626']);
+    move(2809,3174);
+    expect(inHideout((await route.current()).player)).toBeTrue();
+    move(2809,3173);
+    expect(inHideout((await route.current()).player)).toBeFalse();
+});
+
+test('The post-ferry approach avoids the Grubor door cut on both sides of the crossing', () => {
+    const door = { x: 2811, z: 3170 };
+    expect(planRoute(2772,3234,2811,3170,{ arrive: 0 })?.doors).toContainEqual(expect.objectContaining(door));
+    expect(planRoute(2772,3234,2807,3167,{ arrive: 0 })?.doors).toEqual([]);
+    expect(findLongPath(0,2807,3167,2810,3170)).toEqual([{ x: 2810,z: 3170,level: 0 }]);
+    expect(planRoute(2812,3173,2806,3174,{ arrive: 0 })?.doors).toEqual([]);
+    expect(findLongPath(0,2811,3170,2812,3173)?.at(-1)).toEqual({ x: 2812,z: 3173,level: 0 });
 });
 
 test('Black Arm can resume the papers handoff with Trobert’s spare at J10', async () => {
@@ -503,6 +546,72 @@ test('Black Arm only accepts the plain disguise in the proper slots', async () =
     await expect(prepareHeroesDisguise(ctx)).rejects.toThrow('Defence 10');
 });
 
+test('A J7 restart upstairs at Valaine stays in disguise until the guild exit is confirmed', async () => {
+    const { ctx, player, move } = fixture(7, 3193, 3361);
+    player.level = 1;
+    const state = async () => (await blackArmRooms(ctx)).current();
+    expect(gangResume(pages[7]!, await state())).toBe('disguise');
+    await expect(prepareHeroesDisguise(ctx)).rejects.toThrow('Champions’ Guild exit');
+    move(3193, 3361);
+    ctx.bot.travelTo = async ({ x,z,level }) => { player.level = level; return move(x,z); };
+    await prepareHeroesDisguise(ctx);
+    expect([player.worldX,player.worldZ,player.level]).toEqual([3191,3364,0]);
+    expect(gangResume(pages[7]!, await state())).toBe('black-arm-outbound');
+    move(2775, 3234);
+    player.level = 1;
+    expect(gangResume(pages[7]!, await state())).toBe('black-arm-outbound');
+    const path = planMultiLevel({ x: 3193, z: 3361, level: 1 }, { x: 3191, z: 3364, level: 0 });
+    expect(path?.find(leg => leg.portal)?.portal).toMatchObject({ locId: 1723, x: 3188, z: 3355 });
+});
+
+for (const banked of [false, true]) test('Valaine sells the plain helm with both fares reserved from ' +
+        (banked ? 'banked' : 'carried') + ' coins', async () => {
+    const { ctx, player, data, calls, pack, discard, equipment, move } = fixture(7);
+    equipment.splice(0, 1);
+    data.coins = banked ? 0 : 1432;
+    if (banked) discard(995);
+    let cash = banked ? 1432 : 0, open = false;
+    const get = ctx.sdk.getState;
+    const helm = { ...row(1165, 1), buyPrice: 1372 };
+    Object.assign(ctx.sdk, {
+        getBankItems: () => cash ? [{ ...row(995,0), count: cash }] : [],
+        getState: () => ({ ...get(), shop: { isOpen: open, shopItems: [helm] },
+            nearbyNpcs: [{ ...npc(536,3193,3361), name: 'Valaine', optionsWithIndex: [{ opIndex: 3, text: 'Trade' }] }] }),
+    });
+    Object.assign(ctx.bot, {
+        openBank: async () => { data.bankOpen = true; player.level = 0; return move(3253,3420); },
+        withdrawItem: async (item: { id: number }, amount: number) => {
+            expect([data.bankOpen,open,item.id,amount,cash]).toEqual([true,false,995,1432,1432]);
+            calls.push('withdraw');
+            cash -= amount;
+            data.coins += amount;
+            pack.push(995);
+            return ok;
+        },
+        openShop: async () => {
+            expect([player.level,data.bankOpen]).toEqual([1,false]);
+            calls.push('open');
+            open = true;
+            return ok;
+        },
+        closeShop: async () => { open = false; return ok; },
+        buyFromShop: async (item: typeof helm, count: number) => {
+            expect([item.id,count,open,data.coins]).toEqual([1165,1,true,1432]);
+            calls.push('buy');
+            data.coins -= item.buyPrice;
+            pack.push(item.id);
+            return ok;
+        },
+    });
+    ctx.bot.travelTo = async ({ x,z,level }) => { player.level = level; return move(x,z); };
+    expect(await continueHeroesBlackArm(ctx, 'disguise')).toMatchObject({
+        stage: 7, next: 'black-arm-outbound', coins: 60, position: { x: 3191, z: 3364, level: 0 },
+    });
+    expect(calls).toEqual(banked ? ['open','withdraw','open','buy'] : ['open','buy']);
+    expect(pack).toEqual([1583,2149,995]);
+    expect(equipment).toContainEqual(row(1165,0));
+});
+
 test('Black Arm checks inventory space and rejects partial chest gains or an unshared pair', async () => {
     const { ctx, data, pack, calls } = fixture(11, 2766, 3198);
     pack.push(1588);
@@ -585,7 +694,7 @@ test('Without a stop, the gang dispatcher takes Black Arm from J1 to J13 across 
         if (!outbound) expect(pack.filter(id => id === 1577)).toHaveLength(1);
         data.coins -= 30;
         if (!data.coins) discard(995);
-        if (outbound) move(2811, 3170);
+        if (outbound) move(2810, 3170);
         else move(3186, 3385);
         handoffs.push(step);
         return { step, next: outbound ? 'grubor' : 'katrine', stage: outbound ? 7 : 12, route: 'brimhaven',
