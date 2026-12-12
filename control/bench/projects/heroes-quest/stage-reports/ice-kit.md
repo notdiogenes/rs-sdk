@@ -1,5 +1,47 @@
 # Ice kit
 
+<!-- campaign ice-kit-ice-t10a -->
+## Ice kit · ice-t10a
+
+**Diagnostic replay with 1 failed attempt.** 0 verified, 0 expected blocks. No fresh credit.
+
+Candidate `49e6318901ab398e70d7396e98a2a06817bf1b58` · campaign seed `151090084698025` · [Evidence index and SHA-256 checksums](../evidence/ice-kit-ice-t10a.json)
+
+The [controller](../../../../tasks/quests/heroes-quest.ts) must preserve the active journal and points. Confirm the fire feather for eel preparation or ice gloves for Entrana. Without either, verify the pickaxe, food, health, Prayer and space at (2837, 3517) on plane 0. See the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2), [supply cases](../item-fallbacks.md) and [adapter](../adapter.py).
+
+### [I02 · Supply fallback](../test-reports/I02.md)
+
+Isolate the declared source with earlier alternatives unavailable. Verify the exact item count, source tick and next handoff in one invocation.
+
+Failed attempts total 1. First listed failure `i995-inventory`, seed 226595249551973. The verifier imported coin_proof after the bench had removed the project path. Load it when the adapter initializes and replay this fixture. No reload credit.
+
+These results cover preparation only. The rockslide crossing, encounters and later objectives need separate checks.
+<!-- end ice-kit-ice-t10a -->
+
+<!-- campaign ice-kit-ice-t6a -->
+## Ice kit · ice-t6a
+
+**Diagnostic replay, no fresh credit.** 1 verified, 0 expected blocks, 0 failures, 0 missing receipts.
+
+Candidate `9e55bba0d884e5bc2473c22cd82ce0c1994f7981` · campaign seed `171584770736408` · [Evidence index and SHA-256 checksums](../evidence/ice-kit-ice-t6a.json)
+
+The [controller](../../../../tasks/quests/heroes-quest.ts) must preserve the active journal and points. Confirm the fire feather for eel preparation or ice gloves for Entrana. Without either, verify the pickaxe, food, health, Prayer and space at (2837, 3517) on plane 0. See the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2), [supply cases](../item-fallbacks.md) and [adapter](../adapter.py).
+
+### [C01 · Death and recovery](../test-reports/C01.md)
+
+Verify life changes, losses and replacement supplies in the original invocation before the next handoff.
+
+1 reached the western rockslide tile with a usable pickaxe and at least eight meals. The controller recovered from 1 observed deaths. Engine events and replacement sources are retained in the receipt parts.
+
+### [I02 · Supply fallback](../test-reports/I02.md)
+
+Isolate the declared source with earlier alternatives unavailable. Verify the exact item count, source tick and next handoff in one invocation.
+
+1 reached the western rockslide tile with a usable pickaxe and at least eight meals. The controller recovered from 1 observed deaths. Engine events and replacement sources are retained in the receipt parts.
+
+These results cover preparation only. The rockslide crossing, encounters and later objectives need separate checks.
+<!-- end ice-kit-ice-t6a -->
+
 <!-- campaign ice-kit-ice-t9c -->
 ## Ice kit · ice-t9c
 
