@@ -44,3 +44,20 @@ Candidate `702b22a567b6456a6473fbbc7aaf62d73596121a` · [Run evidence and SHA-25
 | clean | 268106209111836 | phoenix | 2904, 3510, 0 | 21.27 | eligible at 12 | Fresh pass | not-started (0) / 55 / 0 |
 | clean | 78075266140746 | black-arm | 2904, 3510, 0 | 19.88 | eligible at 9 | Fresh pass | not-started (0) / 55 / 0 |
 <!-- end preflight-p3 -->
+
+<!-- campaign accept-a1 -->
+## [Accept the quest · a1](../stage-reports/accept.md)
+
+Start an eligible account with either Shield of Arrav affiliation. Check normal progression from an untouched journal.
+
+2 accounts reached the three listed objectives with unchanged points and closed interfaces. The audit recorded 2 application clicks. The reloaded journal read `in-progress`.
+
+Candidate `702b22a567b6456a6473fbbc7aaf62d73596121a` · [Run evidence and SHA-256 checksums](../evidence/accept-a1.json) · campaign seed `256169851352944` · Bun 1.3.14, Lite bun, revision 289, 400 ms ticks.
+
+**10/10 fresh passes.** 12 verified, 0 expected blocks, 0 failures, 0 missing receipts.
+
+| Fixture | Seed | Gang | Start (x, z, plane) | Seconds | Observed ticks | Result | Saved journal / points / slots |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| clean | 223615840093964 | black-arm | 2904, 3510, 0 | 27.58 | eligible at 8, accepted at 34 | Fresh pass | in-progress (1) / 55 / 0 |
+| clean | 261227419455616 | phoenix | 2904, 3510, 0 | 27.03 | eligible at 8, accepted at 34 | Fresh pass | in-progress (1) / 55 / 0 |
+<!-- end accept-a1 -->
