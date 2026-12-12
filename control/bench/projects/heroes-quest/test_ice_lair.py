@@ -88,6 +88,36 @@ class LairTests(unittest.TestCase):
             self.assertEqual([d['landing'] for d in legs], [[2849,9913,0], [2825,3507,0], [2828,9910,0],
                                                            [2858,3517,0], [2860,9919,0]])
 
+    def test_suppressed_walk_uses_the_waypoint_coordinates(self):
+        for pair in (False, True):
+            case, initial, live, events = self.example(pair=pair, mode='movement')
+            case['scenarios'] = ['N01', 'N02']
+            # The SDK receives x and z, while the route also labels the surface.
+            target = dict(x=2849, z=3513)
+            east = dict(tick=11, player=dict(x=2840, z=3516, plane=0))
+            probe = dict(name='heroes-lair-fault', kind='setback', tick=11, lifeId=3, state=east,
+                         fault='movement', dispatched=False, target=target)
+            walk = dict(name='heroes-ice-lair-walk', kind='check', state=deepcopy(east),
+                        success=True, target=dict(target, surface=1))
+            first = events.index(self.lair.clicks(events, (1759, 1755))[0])
+            events[first:first] = [probe, walk]
+            result = self.lair.verify(case, initial, live, events, 0)
+            verify_outcome(result, case)
+            self.assertEqual(result['faults']['N02']['suppressed'], target)
+            self.assertEqual(result['faults']['N02']['recovered'], [2849,3513,0])
+            events.insert(first + 1, dict(name='walkTo', kind='action', outcome='dispatched', parameters=target))
+            with self.assertRaises(AssertionError):
+                self.lair.verify(case, initial, live, events, 0)
+            events.pop(first + 1)
+            for axis in ('x', 'z'):
+                walk['target'][axis] += 1
+                with self.assertRaises(AssertionError):
+                    self.lair.verify(case, initial, live, events, 0)
+                walk['target'][axis] -= 1
+            walk['state']['player']['x'] += 1
+            with self.assertRaises(AssertionError):
+                self.lair.verify(case, initial, live, events, 0)
+
     def test_saves_skip_completed_legs_and_leave_wrong_branches(self):
         for x,z,remaining in [(2849,9913,4), (2825,3507,3), (2828,9910,2), (2858,3517,1), (2860,9919,0),
                               (2846,9916,6), (2849,9919,6), (2824,9913,4)]:
@@ -147,6 +177,10 @@ class LairTests(unittest.TestCase):
             result = self.adapter.verify_reload(game, case, live, saved)
             self.assertEqual(result['saved-checkpoint']['prayerAtExit'], 39)
             self.assertEqual(result['saved-checkpoint']['prayer'], 38)
+            saved['questJournal']['7332'] = 'complete'
+            with self.assertRaises(AssertionError):
+                self.adapter.verify_reload(game, case, live, saved)
+            del saved['questJournal']['7332']
             saved['inventory'].pop()
             with self.assertRaises(AssertionError):
                 self.adapter.verify_reload(game, case, live, saved)

@@ -1,7 +1,8 @@
 """Isolated world with an optional engine-side death stimulus."""
 import json
 from pathlib import Path
-from local_game import LocalGame
+from local_game import LocalGame, checkpoint_bytes, read_json, wait_for
+from suite import require
 
 
 class HeroesGame(LocalGame):
@@ -10,6 +11,9 @@ class HeroesGame(LocalGame):
 
     def _spawn(self, command, cwd, env, log):
         group = self.case['fixture'].get('group') if self.case else None
+        if log == 'engine.log':
+            # Keep a clean restart command, without the one-shot death probe.
+            self.engine_start = (command, cwd, env.copy())
         if log == 'engine.log' and group == 'death':
             from ice_death import ice_env
             preload = Path(__file__).with_name('ice-death.ts')
@@ -47,7 +51,31 @@ class HeroesGame(LocalGame):
             preload = Path(__file__).with_name('heroes-death.ts')
             command = [command[0], '--preload', preload, *command[1:]]
             env = dict(env, HEROES_DEATH_COUNT=str(self.deaths), HEROES_DEATH_ACTOR=self.account)
-        return super()._spawn(command, cwd, env, log)
+        process = super()._spawn(command, cwd, env, log)
+        if log == 'engine.log':
+            self.checkpoint_engine = process
+        return process
+
+    def reload(self):
+        if not self.case or self.case['steps'][-1] != 'ice-lair' or self.case['outcome'] != 'pass':
+            return super().reload()
+        # The verified cavern tile is in continuous combat. A normal logout
+        # click is denied there. app.ts maps SIGTERM to the world's native
+        # shutdown and save path. Restart only this fixture's private engine.
+        previous = self.save.stat()
+        engine = self.checkpoint_engine
+        require(engine.poll() is None and self.lite.poll() is None, 'Cavern disconnected before checkpoint')
+        engine.terminate()
+        require(engine.wait(timeout=60) == 0, 'Cavern engine failed to shut down cleanly')
+        self.lite.wait(timeout=30)
+        data = checkpoint_bytes(self.save, previous)
+        require(data and data != (self.directory / 'initial.sav').read_bytes(), 'Missing fresh cavern save')
+        (self.directory / 'checkpoint.sav').write_bytes(data)
+        restarted = super()._spawn(*self.engine_start, 'reload-engine.log')
+        version = wait_for(lambda: read_json(f'http://127.0.0.1:{self.web_port}/api/version'),
+                           (restarted,), 60, 'Cavern engine did not restart')
+        require(version == self.version, 'Engine version changed on cavern restart')
+        return self.attach('reload-lite.log')
 
 
 def create_game(case, *args):

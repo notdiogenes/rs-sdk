@@ -272,10 +272,15 @@ def movement_faults(case, events, route_proof, ready, faults):
         first = route_proof[0]
         if mode == 'movement':
             walk = named(events, 'heroes-ice-lair-walk')[0]
-            assert not fault['dispatched'] and walk['success'] and fault['target'] == walk['target']
+            # The controller records the full waypoint, including the path surface.
+            # The suppressed walkTo call sees only its two destination coordinates.
+            assert not fault['dispatched'] and walk['success']
+            assert fault['target'] == {axis: walk['target'][axis] for axis in ('x', 'z')}
+            start, end = events.index(fault), events.index(walk)
+            assert start < end and not any(e['kind'] == 'action' for e in events[start:end])
             assert rockslide.tile(fault['state']) == rockslide.tile(walk['state']) == EAST
             assert fault['tick'] <= walk['state']['tick'] < first['dispatched']
-            faults['N02'] = dict(fromTile=EAST, suppressed=walk['target'], recovered=first['stand'])
+            faults['N02'] = dict(fromTile=EAST, suppressed=fault['target'], recovered=first['stand'])
         elif mode in ('hidden', 'stale'):
             assert not fault['dispatched'] and rockslide.tile(fault['state']) == first['stand']
             released = single(events, 'heroes-lair-visible' if mode == 'hidden' else 'heroes-lair-fresh')
@@ -353,7 +358,11 @@ def verify(case, initial, live, events, code, setup=None):
     if not n:
         expected = ice.inventory(initial['inventory']) + ice.inventory(seed(case)['bank'])
         if f.get('source') == 'teleport-bank':
-            expected.subtract(FALADOR)
+            # This fixture funds exactly one cast. Remove the spent entries
+            # entirely so Counter equality also works on Python 3.9.
+            for rune, count in FALADOR.items():
+                assert expected[rune] == count
+                del expected[rune]
         if 'I01' in faults:
             expected[1925] -= faults['I01']['bankedBuckets']
         assert expected == ice.inventory(live['inventory']) and before['worn'] == after['worn']
@@ -440,6 +449,7 @@ def exercise(game, case, initial):
 
 def reload(game, case, live, reloaded):
     assert saved_stage(game.directory / 'checkpoint.sav') == 1
+    assert live['questJournal'] == reloaded['questJournal'], 'Quest journal changed on lair reload'
     at_exit, saved = ice.inspect(live, 1), ice.inspect(reloaded, 1)
     # Protect from Melee drains points until logout. Verify the remaining reserve
     # separately while demanding the identical saved journal, tile and kit.
@@ -450,4 +460,5 @@ def reload(game, case, live, reloaded):
     else:
         assert saved['prayer'] == at_exit['prayer']
     return {'saved-checkpoint': dict(saved, prayerAtExit=at_exit['prayer'],
+                                     method='world-restart' if case['outcome'] == 'pass' else 'logout',
                                      protectedOnReload=reloaded['prayers']['activePrayers'][MELEE])}
