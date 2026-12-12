@@ -1,5 +1,20 @@
 # clean · Clean controls
 
+<!-- campaign preflight-p16 -->
+## Preflight · p16
+
+Start with all four prerequisite quests complete and exactly 55 points. Confirm both gangs can apply without changing the journal or inventory.
+
+[P16 receipts](../evidence/preflight-p16.json) · [controller and bench `dcf0a65d`](https://github.com/notdiogenes/rs-sdk/commit/dcf0a65d6321bfe019f678d99469b027dd5c7935) · campaign `2875991903761` · Bun 1.3.14 · 400 ms ticks.
+
+[Stage report](../stage-reports/preflight.md) · Fresh gate passed. 10 fresh passes for the campaign.
+
+| Case and gang | Fixture seed | Seconds | Decision and saved state |
+| --- | --- | ---: | --- |
+| clean · black-arm | [196018115392362](../evidence/preflight-p16.json#L34) | 15.537 | Eligible at tick 10. Reload preserved J0, 55 points and 0 occupied slots. |
+| clean · phoenix | [185596145945259](../evidence/preflight-p16.json#L136) | 16.286 | Eligible at tick 9. Reload preserved J0, 55 points and 0 occupied slots. |
+<!-- end preflight-p16 -->
+
 <!-- campaign preflight-p15 -->
 ## Preflight · p15
 

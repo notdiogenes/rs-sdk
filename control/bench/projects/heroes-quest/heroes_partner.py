@@ -174,10 +174,52 @@ def verify_trade_events(account, partner, step, start, end, events):
     require(len(pages) >= 2 and all(e['stage'] == stage for e in pages) and
             pages[0]['tick'] <= requests[0]['tick'] and pages[-1]['tick'] >= balance['tick'],
             'Missing gang journal before and after transfer')
-    return dict(account=account, partner=partner, stage=stage, itemId=item, before=before, after=after,
-                next=destination, position=position, screens=confirmed, offerCount=len(offers),
-                request=requests[0]['tick'], confirmed=accept[-1]['tick'], balanced=balance['tick'],
-                tick=ready['tick'], lifeId=end['lifeId'], fare=end['fare'])
+
+    def candle_exit():
+        """Require only the doors still ahead of Black Arm at the start of the trade."""
+        x, z, plane = start['position']
+        require(plane == 0, 'Wrong plane before the candle trade')
+        doors = []
+        if 2764 <= x <= 2773 and 3196 <= z <= 3199:
+            doors.append((2621, (2764,3197), (2764,3197), (2763,3197)))
+        if 2759 <= x <= 2782 and 3188 <= z <= 3199:
+            doors.append((2627, (2774,3187), (2774,3188), (2774,3187)))
+        crossings = [e for e in events if e['name'] == 'heroes-black-arm-crossed']
+        require([e['id'] for e in crossings] == [door[0] for door in doors], 'Wrong Black Arm exit sequence')
+        previous = pages[0]
+        request = requests[0]
+        proof = []
+        for (door, loc, origin, destination), crossing in zip(doors, crossings):
+            state = crossing['state']
+            p = state['player']
+            bag = inventory(state['inventory'])
+            require(crossing['entering'] is False and crossing['lifeId'] == start['lifeId'] and
+                    (crossing['x'],crossing['z']) == (p['x'],p['z']) == destination and p['plane'] == 0 and
+                    previous['tick'] < crossing['tick'] == state['tick'] <= request['tick'] and
+                    events.index(crossing) < events.index(request) and bag[1577] == 2 and bag[1588] == 1,
+                    'Missing Black Arm exit landing or retained stock')
+            packets = [e for e in events[events.index(previous)+1:events.index(crossing)]
+                       if e['name'] == 'interactLoc' and e.get('kind') == 'action' and e.get('outcome') == 'dispatched'
+                       and e['parameters'].get('locId') == door]
+            require(packets, 'No SDK dispatch for the Black Arm exit')
+            packet = packets[-1]
+            params, before = packet['parameters'], packet['before']
+            p = before['player']
+            require((params['x'],params['z']) == loc and params['optionIndex'] == 1 and
+                    (p['x'],p['z']) == origin and p['plane'] == 0 and
+                    previous['tick'] <= before['tick'] < crossing['tick'], 'Wrong side of the Black Arm exit')
+            proof.append(dict(door=door, dispatched=before['tick'], landed=crossing['tick'],
+                              position=[*destination,0], candles=bag[1577], keyring=bag[1588]))
+            previous = crossing
+        return proof
+
+    result = dict(account=account, partner=partner, stage=stage, itemId=item, before=before, after=after,
+                  next=destination, position=position, screens=confirmed, offerCount=len(offers),
+                  request=requests[0]['tick'], confirmed=accept[-1]['tick'], balanced=balance['tick'],
+                  tick=ready['tick'], lifeId=end['lifeId'], fare=end['fare'])
+    if step == 'share-candle':
+        result['exits'] = candle_exit()
+    return result
 
 
 def delay_partner(game, task, step):

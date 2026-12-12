@@ -57,6 +57,16 @@ def example(step, scenario=None):
                            parameters=dict(componentId=component, **fields)))
 
     controller('heroes-gang-journal', 8, stage=stage)
+    if step == 'share-candle' and scenario != 'Q01':
+        for door, source, destination, loc, tick in (
+                (2621, (2764,3197), (2763,3197), (2764,3197), 9),
+                (2627, (2774,3188), (2774,3187), (2774,3187), 11)):
+            events.append(dict(name='interactLoc',kind='action',outcome='dispatched',
+                               parameters=dict(locId=door,x=loc[0],z=loc[1],optionIndex=1),
+                               before=dict(tick=tick-1,player=dict(x=source[0],z=source[1],plane=0))))
+            x,z = destination
+            controller('heroes-black-arm-crossed',tick,id=door,entering=False,x=x,z=z,
+                       state=dict(tick=tick,player=dict(x=x,z=z,plane=0),inventory=deepcopy(state['inventory'])))
     paired(3)
     controller('heroes-trade-request', 13, index=57)
     if give:
@@ -121,19 +131,61 @@ class PartnerTests(unittest.TestCase):
                     verify_outcome(result, case)
                     self.assertEqual(result['checks']['both-balances']['partner']['account'], other)
 
+    def test_candles_require_each_remaining_exit_before_the_trade(self):
+        _, args = example('share-candle')
+        proof = bench.verify_transfer(*args)['exits']
+        self.assertEqual([e['door'] for e in proof],[2621,2627])
+        self.assertEqual([e['position'] for e in proof],[[2763,3197,0],[2774,3187,0]])
+        events = args[-1]
+        for mode in ('dispatch','side','landing','room','order','life','candles','ring','request'):
+            rows = deepcopy(events)
+            door, mansion = [e for e in rows if e['name'] == 'heroes-black-arm-crossed']
+            packet = next(e for e in rows if e['name'] == 'interactLoc')
+            if mode == 'dispatch':
+                packet['outcome'] = 'failed'
+            elif mode == 'side':
+                packet['before']['player']['x'] -= 1
+            elif mode == 'landing':
+                mansion['state']['player']['plane'] = 1
+            elif mode == 'room':
+                rows.remove(door)
+            elif mode == 'order':
+                rows.remove(mansion)
+                rows.insert(rows.index(door),mansion)
+            elif mode == 'life':
+                mansion['lifeId'] += 1
+            elif mode in ('candles','ring'):
+                door['state']['inventory'].remove(dict(id=1577 if mode=='candles' else 1588,count=1))
+            else:
+                rows.remove(mansion)
+                rows.append(mansion)
+            with self.subTest(mode=mode), self.assertRaises(ValueError):
+                bench.verify_transfer(*args[:-1],rows)
+        # Between doors the first exit is already complete. The Q01 fixture
+        # starts at the outdoor meeting, where neither crossing should occur.
+        remaining = [e for e in events if e.get('id') != 2621 and e.get('parameters',{}).get('locId') != 2621]
+        middle = deepcopy(args)
+        middle[3]['position'].update(x=2763,z=3197)
+        middle[4]['player'].update(worldX=2763,worldZ=3197)
+        self.assertEqual(bench.verify_transfer(*middle[:-1],remaining)['exits'],proof[1:])
+        _, outside = example('share-candle','Q01')
+        self.assertEqual(bench.verify_transfer(*outside)['exits'],[])
+        with self.assertRaises(ValueError):
+            bench.verify_transfer(*outside[:-1],events)
+
     def test_reject_forged_accepts_wrong_partner_and_silent_inventory_loss(self):
         for mode in ('identity', 'new-life', 'missing-click', 'slot', 'changed-offer', 'unrelated-loss',
                      'missing-journal', 'wrong-peer', 'wrong-count', 'wrong-stage', 'one-sided'):
             _, args = example('share-candle')
             _, _, _, _, _, live, events = args
             if mode == 'identity':
-                events[2]['partner'] = 'wrong'
+                next(e for e in events if e['name'] == 'heroes-trade-request')['partner'] = 'wrong'
             elif mode == 'new-life':
                 live['player']['lifeId'] += 1
             elif mode == 'missing-click':
                 events[:] = [e for e in events if e.get('parameters', {}).get('componentId') != 3546]
             elif mode == 'slot':
-                events[3]['parameters']['slot'] += 1
+                next(e for e in events if e['name'] == 'clickComponentWithOption')['parameters']['slot'] += 1
             elif mode == 'changed-offer':
                 next(e for e in events if e.get('screen') == 'confirm')['myOffer'][0]['id'] = 1586
             elif mode == 'unrelated-loss':
@@ -147,7 +199,7 @@ class PartnerTests(unittest.TestCase):
             elif mode == 'wrong-stage':
                 events[0]['stage'] = 11
             else:
-                events.pop(1)
+                events.remove(next(e for e in events if e['name'] == 'heroes-partner-verified'))
             with self.subTest(mode=mode), self.assertRaises(ValueError):
                 bench.verify_transfer(*args)
 

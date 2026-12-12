@@ -57,7 +57,7 @@ def transfer(span, account, other, step, life):
     assert len(arm.dispatch(span, 'clickComponent', componentId=7363)) >= 2
     for page in named(span, 'heroes-gang-journal'):
         assert page['lifeId'] == life and page['stage'] == stage
-    proof = partner.verify_trade_events(account, other, step, dict(lifeId=life, tick=start['tick']),
+    proof = partner.verify_trade_events(account, other, step, dict(lifeId=life, tick=start['tick'], position=tile(start)),
         dict(lifeId=life, tick=end['tick'], fare=expected[995]), span)
     return dict(proof, start=tile(start), observed=end)
 

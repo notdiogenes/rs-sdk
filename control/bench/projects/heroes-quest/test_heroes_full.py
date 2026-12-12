@@ -25,11 +25,11 @@ finally:
 
 def trade_log(step):
     _, (account, partner, _, _, before, after, events) = transfer(step)
-    x, z, level = full.pair.STEPS[step][-1]
     for e in events:
         e.setdefault('kind', 'check')
         state = before if e.get('tick', 0) < 38 else after
-        e['state'] = dict(inventory=state['inventory'], player=dict(x=x, z=z, plane=level))
+        p = state['player']
+        e.setdefault('state',dict(inventory=state['inventory'],player=dict(x=p['worldX'],z=p['worldZ'],plane=p['level'])))
     return account, partner, events
 
 
@@ -221,6 +221,16 @@ class FullTests(unittest.TestCase):
                     (row['myOffer'] or row['theirOffer'])[0]['count'] = 2
                 with self.subTest(step=step, bad=bad), self.assertRaises(ValueError):
                     full.trade(rows, step, peer, 1)
+
+    def test_full_trade_cannot_substitute_an_outside_restart_for_the_chest_exit(self):
+        _, peer, events = trade_log('share-candle')
+        self.assertEqual([e['door'] for e in full.trade(events,'share-candle',peer,1)['exits']],[2621,2627])
+        events = [e for e in events if e['name'] not in ('heroes-black-arm-crossed','interactLoc')]
+        with self.assertRaisesRegex(ValueError,'exit sequence'):
+            full.trade(events,'share-candle',peer,1)
+        events[0]['state']['player'].update(x=2784,z=3185)
+        with self.assertRaisesRegex(ValueError,'must leave'):
+            full.trade(events,'share-candle',peer,1)
 
     def test_wrong_kill_credit_or_reused_stock_is_not_a_pair(self):
         reports = {}

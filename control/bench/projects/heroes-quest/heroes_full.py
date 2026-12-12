@@ -128,55 +128,25 @@ def audit(path):
 
 def trade(events, step, partner, life):
     """Verify one transfer within the continuous account log, including both SDK accepts."""
-    stage, role, item, before, after, successor, position = pair.STEPS[step]
-    give = role == 'black-arm'
+    stage, role, item, before, after, _, position = pair.STEPS[step]
     ready = single(events, 'heroes-' + step + '-ready')
     balance = single(events, 'heroes-trade-balance')
-    requests = reward.named(events, 'heroes-trade-request')
-    accepts = reward.named(events, 'heroes-trade-accept')
-    offers = reward.named(events, 'heroes-trade-offer')
-    require(all(e['step'] == step and e['partner'] == partner and e['itemId'] == item and e['lifeId'] == life
-                for e in [*requests, *offers, *accepts, balance]) and any(e['success'] for e in requests),
-            'Wrong partner, life, or requested item')
-    require(not reward.named(events, 'heroes-trade-decline'), 'Interrupted trade in clean run')
-    screens = []
-    for e in accepts:
-        gift, payment = (e['myOffer'], e['theirOffer']) if give else (e['theirOffer'], e['myOffer'])
-        require(not payment and len(gift) == 1 and gift[0]['id'] == item and gift[0]['count'] == 1,
-                'Trade was not the exact one-item gift')
-        if e['success'] and e['screen'] not in screens:
-            screens.append(e['screen'])
-    clicks = [e['parameters']['componentId'] for e in reward.actions(events, 'clickComponent')
-              if e['parameters'].get('componentId') in (3420, 3546)]
-    require(screens == ['offer', 'confirm'] and sorted(clicks) == clicks and set(clicks) == {3420, 3546},
-            'Missing one of the two trade confirmations')
-    dispatch = [e for e in reward.actions(events, 'clickComponentWithOption') if e['parameters'].get('componentId') == 3322]
-    require(len(dispatch) == len(offers) == int(give), 'Only Black Arm may offer one item')
-    if give:
-        call, = dispatch
-        row, = offers
-        require(row['success'] and row['count'] == 1 and call['parameters']['slot'] == row['slot'] and
-                call['parameters']['optionIndex'] == 1 and call['item']['id'] == item, 'Wrong offered slot or item')
-    link = reward.named(events, 'heroes-partner-verified')
-    field = 'key' if item == 1586 else 'candles'
-    require(len(link) >= 2 and all(e['signal'] == step and e['peer'] == PEER[step] and e['partner'] == partner
-                                   for e in link), 'Missing named peer reconciliation')
-    for e, i in ((link[0], 3), (link[-1], 4)):
-        require(e['local'][field] == pair.STEPS[step][i] and e['remote'][field] == pair.STEPS[PEER[step]][i],
-                'The two clients disagree about stock')
     pages = reward.named(events, 'heroes-gang-journal')
-    require(len(pages) >= 2 and all(e['stage'] == stage for e in pages) and
-            pages[0]['tick'] <= requests[0]['tick'] <= accepts[0]['tick'] <= accepts[-1]['tick'] <=
-            balance['tick'] <= pages[-1]['tick'] <= ready['tick'], 'Wrong journal or trade order')
-    require((balance['before'], balance['after']) == (before, after) and
-            [reward.bag(e['state'])[item] for e in (pages[0], balance, ready)] == [before, after, after],
+    require(len(pages) >= 2 and pages[-1]['tick'] <= ready['tick'], 'Wrong journal or trade order')
+    require([reward.bag(e['state'])[item] for e in (pages[0], balance, ready)] == [before, after, after],
             'Missing physical trade delta')
-    require(ready['partner'] == partner and ready['source'] == 'partner' and ready['itemId'] == item and
-            ready['count'] == after and ready['next'] == successor and ready['lifeId'] == life and
-            ready['balances'] == dict(mine=after, theirs=pair.STEPS[PEER[step]][4]) and
-            reward.tile(ready['state']) == position, 'Wrong trade handoff')
-    return dict(itemId=item, partnerRole=OTHER[role], before=before, after=after, stage=stage,
-                screens=screens, confirmed=accepts[-1]['tick'], tick=ready['tick'])
+    require(reward.tile(ready['state']) == position, 'Wrong trade handoff')
+    # The full verifier binds account identity to the two live profiles. Reuse
+    # the standalone packet, journal and partner checks within this step.
+    start = dict(lifeId=life, tick=pages[0]['tick'], position=reward.tile(pages[0]['state']))
+    end = dict(lifeId=life, tick=ready['tick'], fare=reward.bag(ready['state'])[995])
+    proof = pair.verify_trade_events(None, partner, step, start, end, events)
+    result = dict(itemId=item, partnerRole=OTHER[role], before=before, after=after, stage=stage,
+                  screens=proof['screens'], confirmed=proof['confirmed'], tick=proof['tick'])
+    if step == 'share-candle':
+        require(len(proof['exits']) == 2, 'The full run must leave the chest and mansion before the candle trade')
+        result['exits'] = proof['exits']
+    return result
 
 
 def claim(events, role, life, live):
