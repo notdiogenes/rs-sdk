@@ -98,6 +98,12 @@ def fixture(path, metadata, case):
     require(receipt['case'] == case, 'Receipt does not match the planned fixture')
     row = select(receipt, 'startedAt finishedAt outcome gameVersion saveSha256 checkpointSaveSha256 '
                           'case observation reloadChecks error')
+    if 'scope' in metadata:
+        calls = receipt.get('sdkCalls', [])
+        require(isinstance(calls, list) and (calls or receipt['outcome'] == 'fail') and
+                all(isinstance(c, str) and re.fullmatch(r'sdk/(index|actions)\.ts#(BotSDK|BotActions)\.\w+', c)
+                    for c in calls), 'Invalid SDK trace')
+        row['sdkCalls'] = calls
     row['receiptSha256'] = sha256(raw).hexdigest()
     row['elapsedSeconds'] = round((datetime.fromisoformat(row['finishedAt']) -
                                    datetime.fromisoformat(row['startedAt'])).total_seconds(), 3)
@@ -131,8 +137,15 @@ def export(folder):
     plan = json.loads(raw)
     summary = json.loads((folder / 'summary.json').read_text())
     metadata = {key: plan[key] for key in [*META, 'accountTag']}
+    if 'scope' in plan:
+        metadata['scope'] = plan['scope']
     require(all(summary[k] == v for k, v in metadata.items()), 'Summary does not match plan')
     index = {key: summary[key] for key in [*META, *COUNTS]}
+    if 'scope' in metadata:
+        dependencies = json.loads((folder / 'dependencies.json').read_text())
+        checksum = sha256(json.dumps(dependencies, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+        require(checksum == metadata['scope']['digest'], 'Changed dependency manifest')
+        index['scope'] = metadata['scope']
     index['planSha256'] = sha256(raw).hexdigest()
     require(len({case['seed'] for case in plan['fixtures']}) == len(plan['fixtures']), 'Duplicate fixture seeds')
     planned = {f"{i:03}-{case['id']}": case for i, case in enumerate(plan['fixtures'], 1)}

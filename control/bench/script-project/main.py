@@ -14,6 +14,7 @@ import subprocess
 import sys
 from threading import Event
 
+import scopes
 from local_game import LocalGame, TICK_MS, digest
 from suite import ROOT, bootstrap, cohort_layout, issue_body, load, plan, require, validate_handoff, validate_spec, write
 
@@ -60,7 +61,7 @@ def snapshot(state):
     return {key: state[key] for key in keys if key in state}
 
 
-def run_fixture(args, spec, case, case_num, adapter, metadata, bun):
+def run_fixture(args, spec, case, case_num, adapter, metadata, bun, scoped=None):
     directory = args.output / f"{case_num:03}-{case['id']}"
     directory.mkdir(mode=0o700)
     account = f"sp{metadata['accountTag']}{case_num:03x}"
@@ -68,6 +69,11 @@ def run_fixture(args, spec, case, case_num, adapter, metadata, bun):
     game = adapter.create_game(case, *inputs) if hasattr(adapter, "create_game") else LocalGame(*inputs)
     receipt = {**metadata, "case": case, "account": account, "startedAt": timestamp(), "outcome": "fail"}
     try:
+        if scoped:
+            game.scope = dict(entry=(args.candidate / spec["script"]).resolve(), env=scoped.env,
+                              stop=case["steps"][-1], traces=[],
+                              preloads={path for name, path in scoped.adapters.items()
+                                        if 'bench/' + name in scoped.inputs[args.cohort]})
         config = adapter.seed_config(case)
         require(isinstance(config, dict), "Adapter did not return a save configuration")
         with game.started(config) as initial:
@@ -83,6 +89,12 @@ def run_fixture(args, spec, case, case_num, adapter, metadata, bun):
                 require(len(invocations) == 1, "Both paired handoffs must occur in one invocation")
             if "supplyTarget" in case:
                 require(len(invocations) == 1, "I02 supply recovery must reach its handoff in one invocation")
+            if scoped:
+                traces = [trace.read_text().splitlines() for trace in game.scope['traces']]
+                require(len(traces) == len(invocations) and all(t and t[0] == 'ready' for t in traces),
+                        'Missing controller SDK trace')
+                receipt['sdkCalls'] = sorted({method for trace in traces for method in trace[1:]})
+                scoped.observation(args.cohort, case, receipt['sdkCalls'])
             verify_outcome(result, case)
             if case["outcome"] == "pass":
                 exits = [str(index) for index, process in enumerate(invocations, 1) if process.returncode != 0]
@@ -158,8 +170,17 @@ def campaign(args, spec):
     suite = args.suite.resolve()
     project_files = checked_paths(suite.parent, [suite.name, "adapter.py", *spec.get("adapterFiles", [])])
     adapter = load_adapter(project_files["adapter.py"])
-    runner_inputs = checked_paths(Path(__file__).resolve().parent,
-                                  ("main.py", "suite.py", "local_game.py", "seed.ts", "logout.ts"))
+    scoped = None
+    if scopes.active(spec, args.cohort):
+        scoped = scopes.Scopes(suite, args.candidate, bun, [args.cohort])
+        env = scopes.environment(bun, args.engine)
+        if '--' in args.cohort:
+            require(getattr(args, 'qualified', None), 'Pass both individual results with --qualified LEFT RIGHT')
+            for step, path in zip(args.cohort.split('--'), args.qualified):
+                scoped.require_pass(step, scopes.evidence(path), env)
+        paths.update(scoped.sources)
+        paths.update(scoped.data)
+    runner_inputs = scoped.runners if scoped else checked_paths(scopes.TOOLS, scopes.RUNNER)
     project_files.update({f"runner/{name}": file for name, file in runner_inputs.items()})
     project_inputs = hashes(project_files)
     checksums = hashes(paths)
@@ -172,6 +193,9 @@ def campaign(args, spec):
         "candidateChecksums": checksums, "suiteChecksums": project_inputs,
     }
     args.output.mkdir(mode=0o700)
+    if scoped:
+        metadata['scope'] = scoped.identity(args.cohort, env)
+        write(args.output / 'dependencies.json', scoped.inputs[args.cohort])
     write(args.output / "plan.json", {**metadata, "fixtures": fixtures})
     print(f"{args.cohort} seed={seed} fixtures={len(fixtures)} output={args.output}", flush=True)
     receipts = []
@@ -183,7 +207,7 @@ def campaign(args, spec):
         if cancelled.is_set() or hashes(paths) != checksums or hashes(project_files) != project_inputs:
             cancelled.set()
             return None
-        return run_fixture(args, spec, case, index, adapter, metadata, bun)
+        return run_fixture(args, spec, case, index, adapter, metadata, bun, scoped)
 
     try:
         with ThreadPoolExecutor(max_workers=args.jobs) as workers:
@@ -198,7 +222,8 @@ def campaign(args, spec):
                 raise
         unchanged = (hashes(paths) == checksums and hashes(project_files) == project_inputs
                      and revision(args.candidate) == metadata["candidate"]
-                     and revision(args.engine) == metadata["engine"])
+                     and revision(args.engine) == metadata["engine"]
+                     and (not scoped or scopes.environment(bun, args.engine) == env))
     except KeyboardInterrupt:
         interrupted = True
     finally:
@@ -233,6 +258,7 @@ def parser():
             current.add_argument("--seed", type=int, required=command == "plan")
         if command == "run":
             current.add_argument("output", type=Path)
+            current.add_argument("--qualified", nargs=2, type=Path, metavar=("LEFT", "RIGHT"))
             current.add_argument("--candidate", type=Path, default=ROOT)
             current.add_argument("--engine", type=Path, required=True)
             current.add_argument("--bun", default="bun")

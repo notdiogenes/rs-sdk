@@ -83,6 +83,21 @@ def validate_spec(spec):
                 f"{checkpoint['id']} has unknown successors")
         require(len(set(successors)) == len(successors), f"{checkpoint['id']} repeats a successor")
     validate_fallbacks(spec)
+    if 'dependencyScopes' in spec:
+        policy = spec['dependencyScopes']
+        require(isinstance(policy, dict) and set(policy) <= {'stopEnv', 'stages', 'groups', 'always'}
+                and isinstance(policy.get('stopEnv'), str)
+                and re.fullmatch(r'[A-Z][A-Z0-9_]*', policy['stopEnv']), 'Invalid dependency scope policy')
+        scoped = policy.get('stages')
+        groups = policy.get('groups', {})
+        require(isinstance(scoped, dict) and scoped and set(scoped) <= set(ids)
+                and isinstance(groups, dict) and all(slug(g) for g in groups), 'Unknown dependency scope')
+        for files in [*scoped.values(), *groups.values()]:
+            require(isinstance(files, list) and all(name in helpers for name in files)
+                    and len(files) == len(set(files)), 'Undeclared or duplicate adapter dependency')
+        always = policy.get('always', [])
+        require(isinstance(always, list) and all(text(n) and '#' in n for n in always),
+                'Invalid shared dependency')
 
 
 def cohort_layout(spec):

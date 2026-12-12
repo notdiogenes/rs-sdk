@@ -2,10 +2,6 @@ import { auditEvent, auditState } from '../../../sdk/audit-trace';
 import { executionContext, throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { runScript } from '../../../sdk/runner';
 import type { BotWorldState } from '../../../sdk/types';
-import { prepareHeroesIceKit } from './heroes-quest/ice-kit';
-import { continueHeroesIceGloves } from './heroes-quest-gloves';
-import { continueHeroesIceLair, heroesIceLairStep } from './heroes-quest/ice-lair';
-import { crossHeroesRockslide, heroesRockslideSide } from './heroes-quest/rockslide';
 import { freshHeroesState, visibleHeroesPlayer } from './heroes-quest/state';
 import { continueDialog, journalText, questPhase, travel, type QuestContext } from './shared';
 
@@ -130,25 +126,34 @@ async function accept(ctx: QuestContext) {
 // Choose the first unverified handoff for this life. Earlier checkpoint
 // runs still stop on their own side of the slide.
 export async function runHeroesIceRoute(ctx: QuestContext, page: string, stop = process.env.RS_HEROES_STOP) {
+    // Load later stages only after their incoming handoff. The bench observes
+    // the same entry point and recovery paths as a normal run.
+    const { prepareHeroesIceKit } = await import('./heroes-quest/ice-kit');
     const state = await freshHeroesState(ctx);
     if (stop === 'ice-kit') return prepareHeroesIceKit(ctx, page);
-    const side = heroesRockslideSide(state);
-    async function enterLair() {
-        const lair = await continueHeroesIceLair(ctx);
+    const { crossHeroesRockslide, heroesRockslideSide } = await import('./heroes-quest/rockslide');
+    async function reachEast() {
+        const side = heroesRockslideSide(state);
+        if (side !== 'east' && side !== 'crossing') {
+            const kit = await prepareHeroesIceKit(ctx, page);
+            throwIfExecutionAborted();
+            if (kit.next !== 'rockslide') return kit;
+        }
+        const slide = await crossHeroesRockslide(ctx);
         throwIfExecutionAborted();
-        if (stop === 'ice-lair' || lair.next !== 'ice-gloves') return lair;
-        return continueHeroesIceGloves(ctx);
+        return slide;
     }
-    if (stop !== 'rockslide' && heroesIceLairStep(state)) return enterLair();
-    if (side !== 'east' && side !== 'crossing') {
-        const kit = await prepareHeroesIceKit(ctx, page);
-        throwIfExecutionAborted();
-        if (kit.next !== 'rockslide') return kit;
+    if (stop === 'rockslide') return reachEast();
+    const { continueHeroesIceLair, heroesIceLairStep } = await import('./heroes-quest/ice-lair');
+    if (!heroesIceLairStep(state)) {
+        const slide = await reachEast();
+        if (slide.next !== 'ice-lair') return slide;
     }
-    const slide = await crossHeroesRockslide(ctx);
+    const lair = await continueHeroesIceLair(ctx);
     throwIfExecutionAborted();
-    if (stop === 'rockslide' || slide.next !== 'ice-lair') return slide;
-    return enterLair();
+    if (stop === 'ice-lair' || lair.next !== 'ice-gloves') return lair;
+    const { continueHeroesIceGloves } = await import('./heroes-quest-gloves');
+    return continueHeroesIceGloves(ctx);
 }
 
 async function runHeroes(ctx: QuestContext) {

@@ -4,6 +4,111 @@
   "kind": "quest",
   "script": "control/tasks/quests/heroes-quest.ts",
   "goal": "Complete Heroes’ Quest from either gang with a named opposite-gang partner. Verify the three-item exchange, J15, +1 QP, closed UI, clean exit and a safe rerun.",
+  "dependencyScopes": {
+    "stopEnv": "RS_HEROES_STOP",
+    "stages": {
+      "preflight": [
+        "stale.ts"
+      ],
+      "accept": [
+        "accept-faults.ts",
+        "heroes-death.ts"
+      ],
+      "ice-kit": [
+        "accept-faults.ts",
+        "ice-dialog.ts",
+        "ice-faults.ts",
+        "ice-restart.ts",
+        "ice_bench.py",
+        "ice_cases.py",
+        "ice_death.py",
+        "ice_dialog.py",
+        "ice_restart.py",
+        "meal-probe.ts",
+        "meal-stock.ts",
+        "meal_cases.py",
+        "pickaxe-probe.ts",
+        "pickaxe-race.ts",
+        "pickaxe_cases.py",
+        "pickaxe_rolls.py",
+        "stale.ts"
+      ],
+      "rockslide": [
+        "ice-dialog.ts",
+        "ice-faults.ts",
+        "ice_bench.py",
+        "ice_death.py",
+        "ice_dialog.py",
+        "rockslide-faults.ts",
+        "rockslide.py",
+        "rockslide_cases.py",
+        "stale.ts"
+      ],
+      "ice-lair": [
+        "ice_bench.py",
+        "ice_death.py",
+        "ice_dialog.py",
+        "ice_lair.py",
+        "ice_lair_cases.py",
+        "lair-faults.ts",
+        "rockslide.py",
+        "stale.ts"
+      ],
+      "ice-gloves": [
+        "gloves-engine.ts",
+        "gloves-faults.ts",
+        "ice_bench.py",
+        "ice_death.py",
+        "ice_dialog.py",
+        "ice_gloves.py",
+        "ice_gloves_cases.py",
+        "ice_lair.py",
+        "rockslide.py",
+        "stale.ts"
+      ]
+    },
+    "groups": {
+      "tool": [
+        "loose-head.ts",
+        "loose_head.py",
+        "pickaxe-crab.ts",
+        "pickaxe-race.ts",
+        "pickaxe-rival.ts",
+        "pickaxe-rolls.ts",
+        "pickaxe-spawn.ts",
+        "pickaxe-stock.ts",
+        "pickaxe_race.py",
+        "pickaxe_rolls.py",
+        "castle-match.ts",
+        "castle-watch.ts",
+        "castle_match.py"
+      ],
+      "meal": [
+        "meal_cake_drops.py",
+        "meal_chef.py",
+        "meal_direct.py",
+        "meal_ingredients.py",
+        "meal_remote.py",
+        "coin_proof.py"
+      ],
+      "coins": [
+        "meal_cake_drops.py",
+        "meal_chef.py",
+        "meal_direct.py",
+        "meal_ingredients.py",
+        "meal_remote.py",
+        "coin_proof.py"
+      ],
+      "death": [
+        "ice-death.ts"
+      ]
+    },
+    "always": [
+      "sdk/index.ts#BotSDK.sendClickComponent",
+      "sdk/index.ts#BotSDK.waitForTicks",
+      "sdk/index.ts#BotSDK.waitForReady"
+    ]
+  },
   "checksumFiles": [
     "sdk/runner.ts",
     "sdk/index.ts",
