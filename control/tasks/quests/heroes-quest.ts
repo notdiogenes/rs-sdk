@@ -69,10 +69,11 @@ export async function readResumedHeroesJournal(ctx: QuestContext) {
         } catch (error) {
             throwIfExecutionAborted();
             if (!(error instanceof Error) || error.message !== 'waitForCondition timed out' ||
-                prior.questJournal?.[journal] !== 'in-progress' || !prior.player.combat?.inCombat) throw error;
+                prior.questJournal?.[journal] !== 'in-progress') throw error;
             // Reopen immediately once. If combat keeps closing the same frame,
             // alternate one and two advancing ticks before the next read.
             let s = await freshHeroesState(ctx);
+            if (!prior.player.combat?.inCombat && !s.player.combat?.inCombat) throw error;
             const retryAt = s.tick + shift;
             for (;;) {
                 if (s.tick <= prior.tick || s.player.lifeId !== prior.player.lifeId ||

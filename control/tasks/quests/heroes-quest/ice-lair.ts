@@ -84,7 +84,7 @@ function ready(s: BotWorldState & { player: PlayerState }, kit: ReturnType<typeo
 
 // Run in the existing controller's life scope. It owns death recovery and
 // must reconcile the journal and supplies again after any life change.
-async function walkLair(ctx: QuestContext, returning: boolean) {
+async function walkLair(ctx: QuestContext, returning: boolean, conservePrayer = false) {
     const { sdk, bot } = ctx;
     const entry = await freshHeroesState(ctx);
     const { lifeId } = entry.player;
@@ -98,6 +98,18 @@ async function walkLair(ctx: QuestContext, returning: boolean) {
     }));
     const blocked = (s: BotWorldState) => s.dialog.isOpen || s.dialog.isWaiting || s.modalOpen ||
         s.modalInterface !== -1 || sdk.isBankOpen();
+    function needsProtection(s: typeof entry, ladder?: Ladder) {
+        // Never cross into the Queen's chamber or approach her unprotected.
+        if (!returning && (!ladder || ladder.next === 5)) return true;
+        const { combat, hp, maxHp } = s.player;
+        if (!combat.inCombat || s.prayers.prayerPoints <= 0) return false;
+        // On repeated visits the combat flag can outlast an attacker by a
+        // whole tunnel. Preserve Prayer between encounters, but keep cover
+        // for recent hits (including zeroes), nearby combat or low health.
+        if (!conservePrayer || hp <= maxHp * 0.85 || !Number.isInteger(combat.lastDamageTick)) return true;
+        return (combat.lastDamageTick >= 0 && s.tick - combat.lastDamageTick <= 5) ||
+            s.nearbyNpcs.some(npc => npc.inCombat && npc.distance <= 3 && npc.hp !== 0);
+    }
     async function check() {
         const s = await freshHeroesState(ctx);
         throwIfExecutionAborted();
@@ -163,17 +175,29 @@ async function walkLair(ctx: QuestContext, returning: boolean) {
         if (returning && p.hp <= p.maxHp * 0.7) {
             const food = s.inventory.find(i => mealCount([i]));
             if (food) {
-                await bot.eatFood(food);
+                const eaten = await bot.eatFood(food);
                 await sdk.waitForTicks(3);
                 const healed = await freshHeroesState(ctx);
-                if (healed.player.lifeId !== lifeId || healed.player.hp <= p.hp)
+                // Incoming damage can exceed the bite. Verify consumption
+                // independently of the net HP change, including both partial
+                // cake stages, then recheck the living player before moving.
+                const next = food.id === 1891 ? 1893 : food.id === 1893 ? 1895 : undefined;
+                const before = countItems(s.inventory, food.id);
+                const after = countItems(healed.inventory, food.id);
+                if (healed.tick <= s.tick || healed.player.lifeId !== lifeId || after !== before - 1 ||
+                    mealCount(healed.inventory) !== kit.meals - (next ? 0 : 1) ||
+                    (next && countItems(healed.inventory, next) !== countItems(s.inventory, next) + 1))
                     throw new Error('Unconfirmed meal while leaving the ice lair.');
-                starting.set(food.id, countItems(healed.inventory, food.id));
-                auditEvent('check', 'heroes-ice-lair-heal', { lifeId, id: food.id, before: p.hp, after: healed.player.hp });
+                starting.set(food.id, after);
+                if (next) starting.set(next, countItems(healed.inventory, next));
+                await check();
+                auditEvent('check', 'heroes-ice-lair-heal', { lifeId, id: food.id, next, countBefore: before,
+                    countAfter: after, before: p.hp, after: healed.player.hp, success: eaten.success,
+                    tick: healed.tick, state: auditState(healed) });
                 continue;
             }
         }
-        const protect = (!returning && (!ladder || ladder.next === 5)) || (p.combat.inCombat && kit.prayer > 0);
+        const protect = needsProtection(s, ladder);
         if ((protect && !kit.protected) || (!protect && activated && kit.protected)) {
             // The inactive flag can arrive one frame before the last point vanishes.
             // On the way out, recheck once before waiting for a futile activation.
@@ -223,8 +247,7 @@ async function walkLair(ctx: QuestContext, returning: boolean) {
         const before = await check();
         if (!at(before.s.player, stand) || blocked(before.s) ||
             (pending !== undefined && before.s.player.animId >= 0) ||
-            (((!returning && ladder.next === 5) || (before.s.player.combat.inCombat && before.kit.prayer > 0)) &&
-                !before.kit.protected)) continue;
+            (needsProtection(before.s, ladder) && !before.kit.protected)) continue;
         if (!returning) ready(before.s, before.kit);
         if (!loc) {
             auditEvent('setback', 'heroes-ice-lair-rescan', { ladder, tick: before.s.tick, lifeId });
@@ -241,8 +264,8 @@ async function walkLair(ctx: QuestContext, returning: boolean) {
 }
 
 // Keep the individual traversal observable without starting a supply trip.
-export async function traverseHeroesIceLair(ctx: QuestContext) {
-    const result = await walkLair(ctx, false);
+export async function traverseHeroesIceLair(ctx: QuestContext, conservePrayer = false) {
+    const result = await walkLair(ctx, false, conservePrayer);
     if (result.next !== 'ice-gloves') throw new Error('Unexpected outbound ice lair handoff.');
     return result;
 }
@@ -312,11 +335,11 @@ export async function retreatHeroesIceLair(ctx: QuestContext) {
     return result;
 }
 
-export async function continueHeroesIceLair(ctx: QuestContext) {
+export async function continueHeroesIceLair(ctx: QuestContext, conservePrayer = false) {
     const verify = sameLife(ctx, await freshHeroesState(ctx));
     for (;;) {
         try {
-            return await traverseHeroesIceLair(ctx);
+            return await traverseHeroesIceLair(ctx, conservePrayer);
         } catch (error) {
             throwIfExecutionAborted();
             if (!(error instanceof Resupply)) throw error;

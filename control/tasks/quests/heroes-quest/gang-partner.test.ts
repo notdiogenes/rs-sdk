@@ -18,7 +18,7 @@ function partners(item: 1586 | 1577 = 1586) {
     const calls: string[] = [];
     const accepted = new Set<number>(), requests = new Set<number>();
     const t = { phase: null as TradeState['screen'], offered: 0, wrong: false, extra: false,
-        changed: false, declined: 0, completed: 0, released: 0, miss: false, attempts: 0 };
+        changed: false, declined: 0, completed: 0, released: 0, miss: false, attempts: 0, closing: 0 };
     function close() {
         t.phase = null;
         t.offered = 0;
@@ -31,15 +31,17 @@ function partners(item: 1586 | 1577 = 1586) {
         const bank: number[] = [];
         const other = names[1 - side]!;
         const p = positions[side]!;
-        const d = { tick: 1, lifeId: 1, age: 0, level: 0, open: false, visible: true, step: () => {}, journal: 'in-progress' };
+        const d = { tick: 1, lifeId: 1, age: 0, level: 0, open: false, visible: true, step: () => {}, journal: 'in-progress',
+            nameDelay: 0, confirmDelay: 0 };
         const page = give ? item === 1586 ? 'I presented myself to Grip' :
             'With the help of a Phoenix Gang member who killed Grip' :
             item === 1586 ? "Charlie told me about a secret door into Scarface Pete's" :
                 'killed Grip and got the Treasure Room key for them';
         const trade = (): TradeState => {
-            const gift = t.offered ? [{ ...row(t.changed && t.phase === 'confirm' ? 1588 : item, 0), count: t.offered }] : [];
+            const gift = t.offered && !(t.phase === 'confirm' && d.confirmDelay > 0)
+                ? [{ ...row(t.changed && t.phase === 'confirm' ? 1588 : item, 0), count: t.offered }] : [];
             const extra = t.extra ? [row(995, 0)] : [];
-            return { partner: t.wrong ? other + 'x' : other, screen: t.phase, isOpen: !!t.phase,
+            return { partner: t.wrong ? other + 'x' : d.nameDelay > 0 ? null : other, screen: t.phase, isOpen: !!t.phase,
                 myOffer: give ? gift : extra, theirOffer: give ? extra : gift,
                 myAccepted: accepted.has(side), partnerAccepted: accepted.has(1 - side) };
         };
@@ -65,6 +67,7 @@ function partners(item: 1586 | 1577 = 1586) {
                 onStateUpdate: (notify: (s: ReturnType<typeof state>) => void) => {
                     if (++d.tick > 400) throw new Error('Unexpected partner observation loop at ' + t.phase);
                     d.step();
+                    if (t.completed && t.closing && --t.closing === 0) close();
                     queueMicrotask(() => notify(state()));
                     return () => {};
                 },
@@ -78,12 +81,15 @@ function partners(item: 1586 | 1577 = 1586) {
                     return ok;
                 },
                 sendOfferItem: async (slot: number, count: number) => {
+                    expect(d.nameDelay).toBe(0);
                     expect([side, pack[slot], count, t.phase]).toEqual([0, item, 1, 'offer']);
                     calls.push('offer');
                     t.offered += count;
                     return ok;
                 },
                 sendAcceptTrade: async () => {
+                    expect(d.nameDelay).toBe(0);
+                    if (t.phase === 'confirm') expect(d.confirmDelay).toBe(0);
                     expect(t.wrong || t.extra || (t.changed && t.phase === 'confirm')).toBe(false);
                     expect(t.offered).toBe(1);
                     calls.push('accept-' + t.phase + '-' + side);
@@ -96,7 +102,8 @@ function partners(item: 1586 | 1577 = 1586) {
                             t.completed++;
                             packs[0]!.splice(packs[0]!.indexOf(item), 1);
                             packs[1]!.push(item);
-                            close();
+                            if (t.closing) t.offered = 0;
+                            else close();
                         }
                     }
                     return ok;
@@ -186,6 +193,34 @@ test('decline wrong partner, added payment or substituted confirmation, then spl
         expect(f.t.declined).toBeGreaterThan(0);
         expect(f.t.completed).toBe(1);
         for (const account of [f.arm, f.phoenix]) expect(account.pack).toEqual([995, 1583, 2149, 1577]);
+    }
+});
+
+test('do not offer, accept or decline while trade text and confirmation inventories are still arriving', async () => {
+    const f = partners();
+    for (const { d } of [f.arm, f.phoenix]) {
+        d.nameDelay = d.confirmDelay = 2;
+        d.step = () => {
+            if (f.t.phase === 'offer' && d.nameDelay) d.nameDelay--;
+            if (f.t.phase === 'confirm' && d.confirmDelay) d.confirmDelay--;
+        };
+    }
+    await f.exchange();
+    expect(f.t.completed).toBe(1);
+    expect(f.t.declined).toBe(0);
+    expect(f.calls.filter(v => v === 'offer')).toHaveLength(1);
+});
+
+test('the server can clear both offers before closing confirm after the exact trade', async () => {
+    for (const item of [1586, 1577] as const) {
+        const f = partners(item);
+        f.t.closing = 10;
+        const [sender, receiver] = await f.exchange();
+        expect(sender.count).toBe(item === 1586 ? 0 : 1);
+        expect(receiver.count).toBe(1);
+        expect(f.t.completed).toBe(1);
+        expect(f.t.declined).toBe(0);
+        expect(f.calls.filter(c => c.startsWith('accept-confirm'))).toHaveLength(2);
     }
 });
 

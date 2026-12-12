@@ -23,7 +23,7 @@ export const eelFrame = (s: State) => ({ tick: s.tick, lifeId: s.player.lifeId, 
 
 export function heroesEelDungeonStage(p: PlayerState) {
     const { worldX: x, worldZ: z } = p;
-    if (p.level !== 0 || x < 2880 || x > 2943 || z < 9664 || z >= 9856) return;
+    if (p.level !== 0 || x < 2880 || (x > 2943 && !(x <= 2950 && z >= 9768 && z <= 9786)) || z < 9664 || z >= 9856) return;
     // m45_151: two jail doors at x2931. Only the southern cell holds Velrak.
     if (x >= 2928 && x <= 2934 && z >= 9683 && z <= 9689) return 'eel-key' as const;
     if (x <= 2888 && z >= 9792) return 'eel-entry' as const;
@@ -123,13 +123,20 @@ export async function crossEelDoor(ctx: QuestContext, route: EelDungeon, step: C
             throw new Error('Unexpected Taverley dungeon landing.');
         // Walking to the inside edge of Velrak's cell with automatic door
         // opening can already take us outside. Approach within the cell only.
-        if (id === 2631 && !step.use && heroesEelDungeonStage(now.player) === 'eel-key' &&
-            distance(now.player, standX, standZ)) {
+        const cell = id === 2631 && !step.use && heroesEelDungeonStage(now.player) === 'eel-key';
+        // The route walker can automatically open leaf 2144 and walk back
+        // through it. Use a direct walk for the final steps on the east side.
+        const exit = id === 2143 && standX === 2889;
+        if (exit && distance(now.player, standX, standZ) > 6) {
+            await route.walk(2895, 9831);
+            continue;
+        }
+        if ((cell || exit) && distance(now.player, standX, standZ)) {
             const before = await route.maintain();
             if (landing(before)) continue;
             if (!route.blocked(before)) {
                 const move = await sdk.sendWalk(standX, standZ);
-                auditEvent('check', 'heroes-cell-approach', { ...eelFrame(before), x: standX, z: standZ,
+                auditEvent('check', cell ? 'heroes-cell-approach' : 'heroes-prison-approach', { ...eelFrame(before), x: standX, z: standZ,
                     success: move.success, state: auditState(before) });
             }
             await route.observe(before.tick);

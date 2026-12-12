@@ -109,7 +109,8 @@ def catch(events,got):
     x,z = cast['x'],cast['z']
     assert (x,z) in ((2894,9764),(2884,9765)) or z==9766 and 2887<=x<=2891
     assert target['id']==800 and target['reachable'] and packet['option'].lower()=='bait'
-    assert (target['x'],target['z'])==(x,z)
+    # NearbyNpc.x/z in auditAction are render coordinates. The cast records
+    # the authoritative tileX/tileZ and we check adjacency at the catch.
     assert packet['before']['tick']==cast['tick']==click['tick']<got['tick']
     before = active(click,got['lifeId'])
     after = active(got,got['lifeId'])
@@ -185,6 +186,19 @@ def finish(step,events,ready,receipts,gang):
         result['surface'] = surface(span,life)
     if source=='held':
         assert pack(start)[item]==1 and not named(span,'heroes-eel-withdraw')
+        # On the mainland the kit first retrieves banked 2149. The cooking
+        # checkpoint then observes a held eel. Credit that bank source only
+        # when the same-life withdrawal and both handoffs agree exactly.
+        earlier = events[:events.index(phase)]
+        kits = named(earlier,'heroes-eel-kit-ready')
+        if step==COOK and kits and kits[-1]['itemId']==item and kits[-1]['source']=='bank':
+            kit = kits[-1]
+            assert kit['lifeId']==life and kit['count']==1 and pack(kit['state'])==pack(start)
+            assert kit['tick']<=start['tick'] and tile(kit['state'])==tile(start)
+            gain = [e for e in named(earlier,'heroes-eel-withdraw') if e['id']==item and e['confirmed']][-1]
+            assert gain['lifeId']==life and gain['tick']<=kit['tick']
+            receipt, = [r for r in receipts if r['source']=='bank' and r['itemId']==item and r['tick']==gain['tick']]
+            result['bankedAtKit']=receipt
     else:
         method = ready.get('method',source)
         proof = [r for r in receipts if r['itemId']==item and r['source']==method and
@@ -227,12 +241,17 @@ def source_check(case,initial,trace,proof,checks,faults):
         if source=='bank':
             assert checks['handoff-1']['keySource']=='bank'
             assert faults['I02']['gained']<=proof['gate']['dispatch']
+    elif source=='bank' and item==2149 and proof['source']=='held':
+        receipt = proof['bankedAtKit']
+        assert receipt['tick']==faults['I02']['gained'] and receipt['before']==receipt['after']+1
     else:
         assert proof['source']==('taverley' if source=='refish' else source)
     assert pack(initial)[item]==int(source=='held') and items(trace[0]['bank'])[item]==int(source=='bank')
     detail = dict(itemId=item,source=source,count=pack(proof['observed'])[item],tick=proof['tick'])
     if item==1590:
         detail.update(effect=proof['gate'])
+    elif 'bankedAtKit' in proof:
+        detail.update(effect=proof['bankedAtKit'])
     elif source!='held':
         detail.update(effect=proof['effect'])
     if source in ('bank','recook','refish'):

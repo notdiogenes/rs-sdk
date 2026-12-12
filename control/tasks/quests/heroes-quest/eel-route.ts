@@ -28,7 +28,7 @@ export async function continueHeroesEelRoute(ctx: QuestContext, stop?: string) {
         try {
             const result = await run(step);
             throwIfExecutionAborted();
-            if (step === stop || !result.next.startsWith('eel-')) return result;
+            if ((step === stop && result.next !== 'eel-kit') || !result.next.startsWith('eel-')) return result;
             if ('keySource' in result) keySource = result.keySource;
             if (result.next === 'eel-kit') keySource = undefined;
             step = result.next;

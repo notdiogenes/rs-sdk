@@ -99,11 +99,14 @@ def verify_common(case, initial, live, events, code, next_stage, label):
         assert e['lifeId'] == life and accepted['tick'] <= e['tick'] <= ready['tick']
         assert e['stage'] == page_number(e['page']), 'Mismatched journal content'
         segment = events[previous+1:i]
-        clicks = [a for a in dispatched(segment, 'clickComponent') if a['parameters']['componentId'] == 7363]
-        read = named(segment, 'quest-journal-read')[-1]
-        assert clicks and segment.index(clicks[-1]) < segment.index(read)
+        # Separate reads can have identical dictionaries. Keep stream positions.
+        clicks = [k for k, a in enumerate(segment) if a['name'] == 'clickComponent' and
+                  a['kind'] == 'action' and a['outcome'] == 'dispatched' and a['parameters']['componentId'] == 7363]
+        pages = [k for k, a in enumerate(segment) if a['name'] == 'quest-journal-read']
+        assert clicks and pages and clicks[-1] < pages[-1], 'Expected a page after the last Heroes click'
+        read = segment[pages[-1]]
         assert read['component'] == 7363 and read['status'] == 'in-progress' and read['outcome'] == 'complete'
-        assert read['tail'] == e['page'][-400:] and clicks[-1]['before']['tick'] <= e['tick']
+        assert read['tail'] == e['page'][-400:] and segment[clicks[-1]]['before']['tick'] <= e['tick']
         previous = i
         reads.append(e)
     assert reads and previous < events.index(ready), 'Missing journal before handoff'

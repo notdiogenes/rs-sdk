@@ -205,6 +205,15 @@ class GangCases(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 bench.verify(case,before,after,events,0)
 
+    def test_equal_journal_pages_still_need_a_read_after_the_final_click(self):
+        case, before, after, events = self.example('alfonse')
+        first = bench.named(events, 'quest-journal-read')[1]
+        events[1] = deepcopy(first)
+        bench.verify(case, before, after, events, 0)
+        del events[next(i for i, e in enumerate(events) if e is first)]
+        with self.assertRaisesRegex(AssertionError, 'after the last Heroes click'):
+            bench.verify(case, before, after, events, 0)
+
     def test_no_false_journal_or_reload(self):
         case,before,after,events = self.example('alfonse')
         bench.named(events,'heroes-gang-journal')[-1]['page'] = bench.JOURNAL[2]

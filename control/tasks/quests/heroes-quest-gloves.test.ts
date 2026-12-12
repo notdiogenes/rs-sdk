@@ -3,6 +3,7 @@ import * as trace from '../../../sdk/audit-trace';
 import { executionContext } from '../../../sdk/execution-context';
 import { runHeroesIceRoute } from './heroes-quest';
 import { continueHeroesIceGloves } from './heroes-quest-gloves';
+import { traverseHeroesIceLair } from './heroes-quest/ice-lair';
 import type { QuestContext } from './shared';
 
 const row = (id: number, slot: number) => ({ slot, id, count: 1, name: 'Item ' + id });
@@ -335,6 +336,73 @@ test('depleted Prayer in combat forces retreat, altar and a second protected vis
     expect(f.attacks).toHaveLength(2);
     expect(f.actions.slice(0, 6)).toEqual(reverse);
     expect(f.actions.slice(-6)).toEqual(reverse);
+});
+
+function returnWithCake() {
+    const f = fixture();
+    f.pack[1] = 1891;
+    f.pack.push(1580);
+    Object.assign(f.player, { worldX: 2825, worldZ: 3507, hp: 45 });
+    f.player.combat.inCombat = true;
+    f.data.active = false;
+    f.data.prayer = 0;
+    return f;
+}
+
+test('a confirmed second cake bite under an incoming hit must recheck HP and eat again before leaving', async () => {
+    const f = returnWithCake();
+    const eaten: number[] = [];
+    f.ctx.bot.eatFood = async () => {
+        expect(f.actions).toHaveLength(0);
+        eaten.push(f.pack[1]!);
+        // The first two HP observations reproduce prayer43d ticks 3545–3555.
+        if (eaten.length === 1) { f.pack[1] = 1893; f.player.hp = 49; }
+        else if (eaten.length === 2) { f.pack[1] = 1895; f.player.hp = 46; }
+        else { f.pack.splice(1, 1); f.player.hp = 50; }
+        return { ...ok, success: eaten.length !== 2, hpGained: eaten.length === 2 ? -3 : 4 };
+    };
+    expect(await continueHeroesIceGloves(f.ctx)).toMatchObject({ next: 'entrana', meals: 7, count: 1 });
+    expect(eaten).toEqual([1891, 1893, 1895]);
+    expect(f.actions).toEqual(reverse.slice(3));
+    expect(f.pack).toContain(1580);
+    expect(f.listeners.size).toBe(0);
+});
+
+test('HP gain alone, a wrong cake stage or changed life and objectives cannot confirm a meal', async () => {
+    for (const fault of ['unchanged', 'skipped', 'life', 'journal', 'protected']) {
+        const f = returnWithCake();
+        f.ctx.bot.eatFood = async () => {
+            if (fault !== 'unchanged') f.pack[1] = fault === 'skipped' ? 1895 : 1893;
+            if (fault === 'life') f.player.lifeId++;
+            if (fault === 'journal') f.data.journal = 'complete';
+            if (fault === 'protected') f.pack.splice(f.pack.indexOf(2149), 1);
+            f.player.hp = 56;
+            return { ...ok, hpGained: 11 };
+        };
+        await expect(continueHeroesIceGloves(f.ctx)).rejects.toThrow();
+        expect(f.actions).toHaveLength(0);
+        expect(f.listeners.size).toBe(0);
+    }
+});
+
+test('a repeat approach saves Prayer after combat recedes, with protection restored before the last ladder', async () => {
+    for (const situation of ['stale', 'recent', 'nearby', 'low']) {
+        const f = fixture();
+        Object.assign(f.player, { worldX: 2840, worldZ: 3517, hp: situation === 'low' ? 56 : 70 });
+        Object.assign(f.player.combat, { inCombat: true, lastDamageTick: situation === 'recent' ? 1 : -1 });
+        f.npc.inCombat = situation === 'nearby';
+        f.data.active = false;
+        const cover: boolean[] = [];
+        f.data.ladder = () => { cover.push(f.data.active); };
+        f.data.advance = () => { if (f.data.active && f.data.tick % 5 === 0) f.data.prayer--; };
+        const end = await traverseHeroesIceLair(f.ctx, true);
+        expect(cover[0]).toBe(situation !== 'stale');
+        if (situation === 'stale') expect(cover).toEqual([false,false,false,false,true]);
+        if (situation === 'recent') expect(cover[3]).toBe(false);
+        expect(cover[4]).toBe(true);
+        expect(end.protected).toBe(true);
+        expect(f.listeners.size).toBe(0);
+    }
 });
 
 for (const fault of ['wrong-credit', 'vanished', 'old-pile', 'wrong-tile', 'unreachable', 'zero-without-hit']) {

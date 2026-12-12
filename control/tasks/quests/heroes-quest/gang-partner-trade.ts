@@ -26,6 +26,9 @@ export async function tradeHeroesItem(ctx: QuestContext, current: PartnerRead, s
     const link = partnerLink(ctx, give ? 'black-arm' : 'phoenix');
     const nonce = randomUUID();
     let lastRequest = -Infinity, lastOffer = -Infinity, open = -Infinity;
+    let showing: 'offer' | 'confirm' | null = null;
+    let firstFrame = -Infinity;
+    let clearing: number | undefined;
     let confirmed = false, offered = false;
     for (;;) {
         const s = await current();
@@ -42,13 +45,40 @@ export async function tradeHeroesItem(ctx: QuestContext, current: PartnerRead, s
                 offered = false;
                 confirmed = false;
                 lastOffer = -Infinity;
+                showing = null;
             }
             open = s.tick;
+            if (showing !== t.screen) {
+                showing = t.screen;
+                firstFrame = s.tick;
+            }
             const ours = give ? t.myOffer : t.theirOffer;
             const theirs = give ? t.theirOffer : t.myOffer;
             const valid = exact(ours, id) && !theirs.length;
             const identity = !!t.partner && canonicalPlayer(t.partner) === link.partner;
             const changed = theirs.length > 0 || (!valid && (offered || !!ours.length || t.screen === 'confirm'));
+            // trade.rs2 moves both offers before closing tradeconfirm. Lite
+            // can publish empty lists on 3443 for that tick. Do not decline
+            // an accepted trade or use this as proof of either balance.
+            if (confirmed && t.screen === 'confirm' && !ours.length && !theirs.length && (!t.partner || identity)) {
+                if (clearing === undefined) {
+                    clearing = s.tick;
+                    auditEvent('check', 'heroes-trade-settling', { ...details, local });
+                }
+                if (local === after || s.tick < clearing + 3) {
+                    await observeHeroesTick(ctx, s.tick);
+                    continue;
+                }
+            } else clearing = undefined;
+            // The main interface can arrive before its otherplayer text or
+            // confirmation inventory. No action is safe on a partial frame.
+            // Never treat a visible wrong name or replacement item as partial.
+            const incomplete = (!t.partner || (t.screen === 'confirm' && !ours.length)) &&
+                (!t.partner || identity) && !theirs.length && (!ours.length || valid);
+            if (paired && incomplete && s.tick < firstFrame + 3) {
+                await observeHeroesTick(ctx, s.tick);
+                continue;
+            }
             if (!paired || !identity || changed || (t.screen !== 'offer' && t.screen !== 'confirm')) {
                 const declined = await sdk.sendDeclineTrade();
                 auditEvent('setback', 'heroes-trade-decline', { ...details, identity, paired, changed,

@@ -105,6 +105,13 @@ class LairTests(unittest.TestCase):
         ]
         verify = self.lair.verify_journal
         self.assertEqual(verify(events, 1, initial), [events[-1]])
+        attacked = deepcopy(events)
+        attacked[1]['before']['player']['inCombat'] = False
+        self.assertEqual(verify(attacked, 1, initial), [events[-1]])
+        for row in attacked[2:4]:
+            row['after']['player']['inCombat'] = False
+        with self.assertRaises(AssertionError):
+            verify(attacked, 1, initial)
         self.assertIs(verify, self.adapter.rockslide.ice_dialog.verify_journal)
         self.assertIs(verify, self.adapter.ice_bench.ice_restart.verify_journal)
         kit = self.adapter.ice_bench.verify_kit_recovery

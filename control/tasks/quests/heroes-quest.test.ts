@@ -85,6 +85,14 @@ test('a vanished combat journal requires a fresh page on the same life', async (
     expect(f.clicks).toEqual([10, 27]);
 });
 
+test('combat can start while the resumed journal is opening', async () => {
+    const { f, ctx, goal } = resumedJournal();
+    f.combat = false;
+    f.fail = () => { f.tick += 17; f.combat = true; };
+    expect(await readResumedHeroesJournal(ctx)).toBe(goal);
+    expect(f.clicks).toEqual([10, 27]);
+});
+
 test('two combat timeouts shift the third journal click by one tick', async () => {
     const { f, ctx, goal } = resumedJournal();
     f.failures = 2;

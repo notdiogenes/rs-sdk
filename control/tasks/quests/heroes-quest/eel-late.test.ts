@@ -57,6 +57,12 @@ function fixture() {
                 advance();
                 return ok;
             },
+            sendWalk: async (x: number, z: number) => {
+                expect([[2923, 9803], [2889, 9831]]).toContainEqual([x, z]);
+                go(x, z);
+                advance();
+                return ok;
+            },
             scanNearbyLocs: async () => {
                 d.scan();
                 return [loc(2623, 2924, 9803), loc(2143, 2889, 9831), loc(1755, 2884, 9797, 'Climb-up'),
@@ -91,7 +97,12 @@ function fixture() {
         },
         bot: {
             closeInterface: async () => ok,
-            walkTo: async (x: number, z: number) => { go(x, z); advance(); return ok; },
+            walkTo: async (x: number, z: number) => {
+                if ((x === 2923 && z === 9803) || (x === 2889 && z === 9831)) throw new Error('Generic walking would cross the gate early.');
+                go(x, z);
+                advance();
+                return ok;
+            },
             travelTo: async ({ x, z }: { x: number; z: number }) => { go(x, z); advance(); return ok; },
             openBank: async () => { d.open = true; return ok; },
             closeBank: async () => { d.open = false; return ok; },
@@ -135,6 +146,25 @@ test('gate → fish → cook uses exact key, Bait and range then preserves the c
         itemId: 2149, count: 1, raw: 0, consumed: 1 });
     expect(f.calls).toEqual(['key', 'bait-71', 'open-2623', 'open-2143', 'open-1755', 'cook-2728']);
     expect(f.pack).toEqual([1583, 1585, 2149]);
+});
+
+test('a normal run exits the dungeon, cooks once, then enters the saved gang assignment', async () => {
+    const { completeHeroesObjectives } = await import('../heroes-quest');
+    const { gangResume } = await import('./gang-route');
+    for (const [gang, page] of [
+        ['phoenix', 'I worked with the Phoenix Gang when I was searching for the Shield of Arrav.'],
+        ['black-arm', 'Katrine (the leader of the Black Arm Gang in south-west Varrock) can help me.'],
+    ] as const) {
+        const f = fixture();
+        f.d.gang = page;
+        // No named partner is supplied. Reaching this check requires the normal
+        // quest dispatcher to leave eel-cook and enter the gang controller.
+        await expect(completeHeroesObjectives(f.ctx, page, '')).rejects.toThrow('RS_ACTIVITY_HEROES_PARTNER');
+        expect(f.calls).toEqual(['key', 'bait-71', 'open-2623', 'open-2143', 'open-1755', 'cook-2728']);
+        expect(f.pack).toEqual([1583, 1585, 1590, 2149]);
+        const s = f.ctx.sdk.getState()!;
+        expect(gangResume(s.openQuestJournal!.text, { ...s, player: s.player! })).toBe(gang);
+    }
 });
 
 test('failed gate acknowledgement, delayed arrival and west-side resume never resend a committed crossing', async () => {

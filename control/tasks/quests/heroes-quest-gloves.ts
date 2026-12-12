@@ -200,7 +200,7 @@ async function rebuild(ctx: QuestContext, verify: Verify) {
     const slide = await crossHeroesRockslide(ctx);
     await verify();
     if (slide.next !== 'ice-lair') return slide;
-    return continueHeroesIceLair(ctx);
+    return continueHeroesIceLair(ctx, true);
 }
 
 // Run inside the controller's life scope. A respawn cancels this attempt,

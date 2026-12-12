@@ -165,6 +165,41 @@ class FinishCases(unittest.TestCase):
                         rows[0]['bank'].append(dict(id=2149,count=1))
                     bench.exchanges(broken,rows)
 
+    def test_banked_cooked_eel_can_be_retrieved_by_the_preceding_kit_only_with_a_receipt(self):
+        case = next(r for r in self.rows[cases.COOK] if r['id']=='eel-2149-bank')
+        seed = cases.seed(case)
+        stock = seed['inventory']+[dict(id=2149,count=1)]
+        page = ('Entranan firebird feather - I now have one! A cooked lava eel - I now have one! '
+                'Katrine (the leader of the Black Arm Gang in south-west Varrock) can help me.')
+
+        def frame(tick,name,**extra):
+            state = dict(tick=tick,player=dict(x=3013,z=3356,plane=0,hp=70),inventory=stock,equipment=seed['equipment'],
+                         journal=[['7363','in-progress']],questPoints=55,dialog=False,modal=-1)
+            return dict(name=name,tick=tick,lifeId=3,state=state,questPoints=55,
+                        position=dict(x=3013,z=3356,level=0),**extra)
+
+        take = frame(7,'heroes-eel-withdraw',id=2149,confirmed=True)
+        kit = frame(9,'heroes-eel-kit-ready',itemId=2149,count=1,source='bank')
+        start = frame(10,'heroes-eel-cook')
+        click = dict(kind='action',name='clickComponent',parameters=dict(componentId=7363),
+                     before=dict(tick=11),outcome='dispatched')
+        journal = dict(name='quest-journal-read',component=7363,status='in-progress',outcome='complete')
+        ready = frame(13,'heroes-eel-cook-ready',next='black-arm',source='held',method='held',page=page,
+                      count=1,itemId=2149,raw=0,consumed=0)
+        receipt = dict(source='bank',itemId=2149,tick=7,before=1,after=0)
+        events = [take,kit,start,click,journal,ready]
+        proof = bench.finish(cases.COOK,events,ready,[receipt],'black-arm')
+        checks = {}
+        bench.source_check(case,seed,[seed],proof,checks,{'I02':dict(gained=7)})
+        self.assertEqual(checks['source-bank']['effect'],receipt)
+        with self.assertRaises(ValueError):
+            bench.finish(cases.COOK,events,ready,[],'black-arm')
+        with self.assertRaises(AssertionError):
+            bench.source_check(case,seed,[seed],proof,{}, {'I02':dict(gained=8)})
+        take['lifeId'] = 2
+        with self.assertRaises(AssertionError):
+            bench.finish(cases.COOK,events,ready,[receipt],'black-arm')
+
 
 if __name__=='__main__':
     unittest.main()

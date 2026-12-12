@@ -50,7 +50,8 @@ def verify_journal(events, count, initial, *, strict=False):
                 timeout.get('timeoutMs') == 7000 and timeout.get('message') == reason, 'Unmatched journal failure'
             assert e.get('expectedTitle') == "^Heroes' Quest$" and e['after'] == timeout['after'], missing
             start = click['before']
-            assert start['player']['inCombat'] and active['tick'] <= start['tick'] <= timeout['before']['tick'] \
+            assert start['player']['inCombat'] or e['after']['player']['inCombat'], missing
+            assert active['tick'] <= start['tick'] <= timeout['before']['tick'] \
                 < e['after']['tick'], missing
             if retry:
                 assert retry['tick'] <= start['tick'], missing
