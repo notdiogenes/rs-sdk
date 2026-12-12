@@ -1,5 +1,29 @@
 # Ice kit
 
+<!-- campaign ice-kit-ice-t5 -->
+## Ice kit · ice-t5
+
+**Diagnostic replay, no fresh credit.** 2 verified, 0 expected blocks, 0 failures, 0 missing receipts.
+
+Candidate `9e55bba0d884e5bc2473c22cd82ce0c1994f7981` · campaign seed `236793884522804` · [Evidence index and SHA-256 checksums](../evidence/ice-kit-ice-t5.json)
+
+The [controller](../../../../tasks/quests/heroes-quest.ts) must preserve the active journal and points. Confirm the fire feather for eel preparation or ice gloves for Entrana. Without either, verify the pickaxe, food, health, Prayer and space at (2837, 3517) on plane 0. See the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2), [supply cases](../item-fallbacks.md) and [adapter](../adapter.py).
+
+### [C01 · Death and recovery](../test-reports/C01.md)
+
+Verify life changes, losses and replacement supplies in the original invocation before the next handoff.
+
+2 reached the western rockslide tile with a usable pickaxe and at least eight meals. The controller recovered from 3 observed deaths. Engine events and replacement sources are retained in the receipt parts.
+
+### [I02 · Supply fallback](../test-reports/I02.md)
+
+Isolate the declared source with earlier alternatives unavailable. Verify the exact item count, source tick and next handoff in one invocation.
+
+2 reached the western rockslide tile with a usable pickaxe and at least eight meals. The controller recovered from 3 observed deaths. Engine events and replacement sources are retained in the receipt parts.
+
+These results cover preparation only. The rockslide crossing, encounters and later objectives need separate checks.
+<!-- end ice-kit-ice-t5 -->
+
 <!-- campaign ice-kit-ice-t7 -->
 ## Ice kit · ice-t7
 
