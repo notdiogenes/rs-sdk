@@ -319,16 +319,46 @@ export async function ensureUsablePickaxe(ctx: QuestContext, options: PickaxeOpt
         let x = target.tileX ?? target.x, z = target.tileZ ?? target.z;
         const started = state().tick;
         let lastHp = target.hp;
-        await fightQuestNpc(ctx, target, fight, plan, {
-            meals, retreat: () => travel(ctx, tile[0], tile[1] - 9, 2),
-            won: () => {
-                const npc = state().nearbyNpcs.find(n => n.id === target.id && n.index === target.index);
-                if (npc) { x = npc.tileX ?? npc.x; z = npc.tileZ ?? npc.z; lastHp = npc.hp; }
-                return !!held();
-            },
-        });
-        if (held()) return;
-        await sdk.waitForTicks(2);
+        // The mine timer can switch the same living NPC to 1537 between
+        // hits. Keep the original baseline and source attempt through that
+        // transition, including a finishing hit from automatic retaliation.
+        let opponent = target;
+        for (;;) {
+            await fightQuestNpc(ctx, opponent, fight, plan, {
+                meals, retreat: () => travel(ctx, tile[0], tile[1] - 9, 2),
+                won: () => {
+                    const npc = state().nearbyNpcs.find(n => n.id === target.id && n.index === target.index);
+                    if (npc) { x = npc.tileX ?? npc.x; z = npc.tileZ ?? npc.z; lastHp = npc.hp; }
+                    return !!held();
+                },
+            });
+            if (held()) return;
+            await sdk.waitForTicks(2);
+            if (area !== 'possessed' || lastHp === 0) break;
+            const match = () => state().nearbyNpcs.find(n => n.index === target.index);
+            let npc = match();
+            if (npc?.id !== 1537 || !state().player.combat.inCombat) break;
+            auditEvent('check', 'pickaxe-dormant', { index: target.index, lastHp, state: auditFrame(state()) });
+            // Combat can clear before the stationary form wakes. Only
+            // follow this index while adjacent to its known spawn.
+            while (npc?.id === 1537 && combatReady() &&
+                (npc.tileX ?? npc.x) === 2792 && (npc.tileZ ?? npc.z) === 4597 &&
+                state().player.level === 0 && Math.max(Math.abs(state().player.worldX - 2792),
+                    Math.abs(state().player.worldZ - 4597)) <= 1) {
+                await sdk.waitForTicks(1);
+                npc = match();
+            }
+            if (npc?.id !== target.id) break;
+            x = npc.tileX ?? npc.x;
+            z = npc.tileZ ?? npc.z;
+            lastHp = npc.hp;
+            if (lastHp === 0) {
+                await sdk.waitForTicks(2);
+                break;
+            }
+            if (!combatReady() || select()?.index !== target.index) break;
+            opponent = npc;
+        }
         const after = state();
         const current = after.nearbyNpcs.find(n => n.index === target.index);
         const same = current?.id === target.id ? current : undefined;

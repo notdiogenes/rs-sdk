@@ -795,3 +795,32 @@ for (const signal of ['dormant', 'stale', 'unrelated', 'kill'] as const) {
         expect(f.kit).toEqual([1267]);
     });
 }
+
+test('keep a live mine encounter through dormancy until the returning target reaches zero HP', async () => {
+    const f = fixture();
+    Object.assign(f.player, { worldX: 2792, worldZ: 4596 });
+    const target = { id: 1536, index: 830, hp: 14, x: 2792, z: 4597 };
+    f.targets.push({ ...target });
+    let updates = 0;
+    Object.assign(f.ctx.bot, { attack: async () => {
+        f.data.attacks++;
+        f.player.combat.inCombat = true;
+        return ok;
+    } });
+    f.data.next = () => {
+        if (!f.data.attacks) return;
+        updates++;
+        if (updates === 1) f.targets[0] = { ...target, id: 1537 };
+        if (updates === 3) f.player.combat.inCombat = false;
+        if (updates === 63) f.targets[0] = { ...target, hp: 0 };
+        if (updates === 64) {
+            f.targets.length = 0;
+            f.drops.push({ id: 1267, x: target.x, z: target.z });
+        }
+    };
+    f.data.onWait = () => { throw new Error('abandoned an active encounter between hits'); };
+    const result = await ensureUsablePickaxe(f.ctx, options(1267, 'possessed'));
+    expect(result.source).toBe('possessed');
+    expect(f.kit).toEqual([1267]);
+    expect(f.data.attacks).toBe(1);
+});
