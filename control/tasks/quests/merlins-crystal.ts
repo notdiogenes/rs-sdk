@@ -1,7 +1,7 @@
 import { auditEvent, auditState } from '../../../sdk/audit-trace';
 import { executionContext, executionWait, throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { runScript } from '../../../sdk/runner';
-import { Spells } from '../../../sdk/spells';
+import { inMerlinWilderness, leaveMerlinWilderness, prepareMerlinWilderness } from './merlins-crystal-wilderness';
 import type { BotWorldState, NearbyNpc } from '../../../sdk/types';
 import { carriedCandle, findMerlinCandle } from '../merlin-candles';
 import { ensureBread } from '../bread';
@@ -1089,6 +1089,7 @@ function ritualCount(state: BotWorldState, id: number) {
 async function restoreRitualSupplies(ctx: QuestContext) {
     const { sdk } = ctx;
     const before = sdk.getState()!;
+    if (inMerlinWilderness(before)) throw new Error("Cannot retrieve ritual supplies inside the Wilderness.");
     if (!ritualCount(before, litBlackCandleId) && ritualCount(before, unlitBlackCandleId) &&
         ritualCount(before, merlinsTinderboxId)) {
         const lit = await lightMerlinsCandle(ctx);
@@ -1099,10 +1100,17 @@ async function restoreRitualSupplies(ctx: QuestContext) {
     if (!missing.length) return;
     await prepareQuestStep(ctx, {
         bank: ritualArea(before, 65) ? [2725, 3493] : 'nearest', keep: retainRitualSupplies, withdraw: missing,
-        selectWithdrawals: stock => missing.map(item =>
-            item.id === litBlackCandleId && !ritualCount(before, unlitBlackCandleId) &&
-            !stock.some(entry => entry.id === litBlackCandleId && entry.count > 0)
-                ? { name: 'Black candle', id: unlitBlackCandleId, count: 1 } : item),
+        selectWithdrawals: stock => {
+            // Recover the banked sword in this visit. The existing replacement
+            // exchange still handles a sword lost before this trip.
+            const take = missing.map(item =>
+                item.id === litBlackCandleId && !ritualCount(before, unlitBlackCandleId) &&
+                !stock.some(entry => entry.id === litBlackCandleId && entry.count > 0)
+                    ? { name: 'Black candle', id: unlitBlackCandleId, count: 1 } : item);
+            if (!ritualCount(before, excalibur.id) && !before.equipment.some(i => i.id === excalibur.id) &&
+                stock.some(i => i.id === excalibur.id && i.count > 0)) take.push(excalibur);
+            return take;
+        },
     });
     const banked = sdk.getState()!;
     const withdrawn = missing.filter(item => ritualCount(banked, item.id));
@@ -1158,7 +1166,8 @@ async function leaveJewellerAfterExchange(ctx: QuestContext, entry: BotWorldStat
 
 async function reachBindingAltar(ctx: QuestContext) {
     const { sdk } = ctx;
-    if (!nearBindingAltar(sdk.getState(), 6)) await travel(ctx, ...bindingAltarApproaches[0], 3);
+    await prepareMerlinWilderness(ctx);
+    if (!nearBindingAltar(sdk.getState(), 6)) await walk(ctx, ...bindingAltarApproaches[0], 3);
     for (const approach of bindingAltarApproaches) {
         const before = await sdk.waitForTicks(1);
         if (atTile(before, approach)) return;
@@ -1244,8 +1253,11 @@ async function readBindingWords(ctx: QuestContext, entryJournal?: string) {
                 });
             }
         }
-        learned = await journalText(ctx, journal, title);
     }
+    // Leave as soon as the inscription closes. Journal and bank interactions
+    // wait until the southbound walk has cleared the Wilderness.
+    const returned = await leaveMerlinWilderness(ctx);
+    if (source === 'inscription') learned = await journalText(ctx, journal, title);
     const state = await sdk.waitForTicks(1);
     if (!learned || !wordsMemorised.test(learned) || !journalTextByStage[2][1].test(learned) || !alive(state) || !closed(state)) {
         throw new Error("The journal did not confirm the binding words with the inscription closed.");
@@ -1253,18 +1265,8 @@ async function readBindingWords(ctx: QuestContext, entryJournal?: string) {
     auditEvent('check', 'merlins-crystal-altar-verified', {
         source, clause: learned.match(wordsMemorised)?.[0], state: auditState(state),
     });
-    return state;
-}
-
-async function returnFromBindingAltar(ctx: QuestContext, current: BotWorldState) {
-    const { sdk } = ctx;
-    if (nearBindingAltar(current, 6) && ritualCount(current, 563) && ritualCount(current, 556) >= 5 &&
-        (sdk.getSkill('Magic')?.level ?? 0) >= 45) {
-        const sent = await sdk.sendClickComponent(Spells.CAMELOT_TELEPORT);
-        if (!sent.success) throw new Error(sent.message);
-        const arrived = await sdk.waitForCondition(state => ritualArea(state, 65), 10_000);
-        auditEvent('check', 'merlins-crystal-binding-returned-to-camelot', { state: auditState(arrived) });
-    }
+    if (returned) await restoreRitualSupplies(ctx);
+    return sdk.getState()!;
 }
 
 async function summonThrantax(ctx: QuestContext) {
@@ -1338,10 +1340,7 @@ async function bindThrantax(ctx: QuestContext) {
         const text = await journalText(ctx, journal, title);
         if (journalTextByStage[1][1].test(text)) return sdk.getState()!;
         if (!journalTextByStage[2][1].test(text)) throw new Error("The ritual requires Morgan's rescue instructions.");
-        const savedWords = wordsMemorised.test(text);
-        if (!savedWords) await restoreRitualSupplies(ctx);
-        const learned = savedWords ? sdk.getState()! : await readBindingWords(ctx, text);
-        await returnFromBindingAltar(ctx, learned);
+        if (!wordsMemorised.test(text) || inMerlinWilderness(sdk.getState()!)) await readBindingWords(ctx, text);
     }
     for (let attempt = 1; attempt <= 3; attempt++) {
         state = sdk.getState()!;
