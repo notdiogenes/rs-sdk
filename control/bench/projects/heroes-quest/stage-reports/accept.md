@@ -1,5 +1,33 @@
 # Accept the quest
 
+<!-- campaign accept-a8 -->
+## Apply to Achietties · a8
+
+**In progress, zero fresh credit.** 3 passed, 0 expected refusals, 0 failures, 11 outstanding.
+
+[Receipts and checksums](../evidence/accept-a8.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `69413635007103` · Bun 1.3.14 · 400 ms ticks.
+
+Start at J0 with 55 points. The [controller](../../../../tasks/quests/heroes-quest.ts) must apply to [Achietties](../../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) once. The [bench](../adapter.py) checks the dialogue choices, gang and objectives in the journal, closed interfaces, unchanged points and J1 on reload. In a pair, the first tick shows eligibility and the second shows acceptance in the same invocation.
+
+### [A01](../test-reports/A01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| talk-zero · black-arm | 2990293969338 | 28.25 | A successful talk opened nothing. Retried and opened the conversation. Talk ticks 9, 15. Confirmed at tick 39. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+
+### [D01](../test-reports/D01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| gap-open · phoenix | 56875281454372 | 26.26 | Lost an observation with dialogue open after J1. Resumed without repeating a click. Confirmed at tick 35. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+
+### [clean](../test-reports/clean.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| clean · black-arm | 85727653915051 | 28.12 | Applied from a fresh journal. Confirmed at tick 34. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+<!-- end accept-a8 -->
+
 <!-- campaign accept-a7 -->
 ## Apply to Achietties · a7
 

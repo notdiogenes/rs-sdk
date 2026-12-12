@@ -1,5 +1,15 @@
 # clean · Clean controls
 
+<!-- campaign accept-a8 -->
+## Apply to Achietties · a8
+
+[Receipts and checksums](../evidence/accept-a8.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `69413635007103` · Bun 1.3.14 · 400 ms ticks.
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| clean · black-arm | 85727653915051 | 28.12 | Applied from a fresh journal. Confirmed at tick 34. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+<!-- end accept-a8 -->
+
 <!-- campaign preflight-p12 -->
 ## Preflight · p12
 
