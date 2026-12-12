@@ -54,6 +54,7 @@ fn sdk_projection_matches_stock() {
     let mut stock_tokens = HashMap::new();
     let mut native_tokens = HashMap::new();
     let mut pubs = 0;
+    let mut previous = None;
     for (index, line) in lines.enumerate() {
         let packet: Dispatch = serde_json::from_str(&line).unwrap();
         if !scene
@@ -71,7 +72,11 @@ fn sdk_projection_matches_stock() {
             scene.advance_cycle();
             let tick = character.ticks;
             let mut actual =
-                sdk_state::collect(&mut character, &mut scene, &catalog, username, tick);
+                sdk_state::collect(&mut character, &mut scene, &catalog, username, tick, previous.is_some());
+            if let Some(old) = previous.as_mut() {
+                crate::runtime::restore_arrays(&mut actual, old);
+            }
+            previous = Some(actual.clone());
             // Dialog page IDs are opaque per session. Compare presence, reuse
             // of a token, and token rotation exactly; preserve all other keys.
             if let (Some(a), Some(b)) = (

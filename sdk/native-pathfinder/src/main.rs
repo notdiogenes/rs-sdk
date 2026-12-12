@@ -1,3 +1,6 @@
+mod lane;
+mod planner;
+mod routes;
 #[cfg(test)]
 mod tests;
 mod world;
@@ -27,7 +30,20 @@ type AppError = Box<dyn Error>;
 type Reply = Response<Full<Bytes>>;
 type Sender = mpsc::Sender<Job>;
 
+#[derive(Clone)]
+struct Workers {
+    walking: Sender,
+    planning: Sender,
+}
+#[derive(Clone, Copy)]
+enum Kind {
+    Walk,
+    Plan,
+    Validate,
+    Install,
+}
 struct Job {
+    kind: Kind,
     body: Bytes,
     reply: oneshot::Sender<Reply>,
 }
@@ -53,7 +69,7 @@ fn unavailable() -> Reply {
     )
 }
 
-async fn start_solver(path: PathBuf) -> Result<Sender, AppError> {
+async fn start_solver(path: PathBuf) -> Result<Workers, AppError> {
     let (sender, mut jobs) = mpsc::channel::<Job>(64);
     let (ready, initialized) = oneshot::channel();
     // The upstream crate has one mutable collision map and one BFS workspace.
@@ -68,7 +84,7 @@ async fn start_solver(path: PathBuf) -> Result<Sender, AppError> {
                     return;
                 }
             };
-            if ready.send(Ok(())).is_err() {
+            if ready.send(routes::spawn()).is_err() {
                 return;
             }
             while let Some(job) = jobs.blocking_recv() {
@@ -90,19 +106,32 @@ async fn start_solver(path: PathBuf) -> Result<Sender, AppError> {
                 let _ = job.reply.send(reply);
             }
         })?;
-    initialized.await??;
-    Ok(sender)
+    let planning = initialized.await??;
+    Ok(Workers {
+        walking: sender,
+        planning,
+    })
 }
 
-async fn handle(req: Request<Incoming>, jobs: Sender) -> Result<Reply, Infallible> {
+async fn handle(req: Request<Incoming>, jobs: Workers) -> Result<Reply, Infallible> {
     let reply = match (req.method(), req.uri().path()) {
         (&Method::GET, "/health") => json_response(StatusCode::OK, json!({"status":"ok"})),
-        (&Method::POST, "/query") => {
+        (&Method::GET, "/planner-health") if !jobs.planning.is_closed() => json_response(
+            StatusCode::OK,
+            json!({"version":1,"inputs":include_str!("../data/inputs.sha256").trim()}),
+        ),
+        (
+            &Method::POST,
+            path @ ("/query" | "/route" | "/validate-transport" | "/install-transports"),
+        ) => {
+            let (jobs, kind, limit) = match path {
+                "/route" => (&jobs.planning, Kind::Plan, 65536),
+                "/validate-transport" => (&jobs.planning, Kind::Validate, 65536),
+                "/install-transports" => (&jobs.planning, Kind::Install, 4 * 1024 * 1024),
+                _ => (&jobs.walking, Kind::Walk, 128 * 1024 * 1024),
+            };
             // Match Bun.serve's 128 MiB body ceiling. Normal requests are a few hundred bytes.
-            let body = match Limited::new(req.into_body(), 128 * 1024 * 1024)
-                .collect()
-                .await
-            {
+            let body = match Limited::new(req.into_body(), limit).collect().await {
                 Ok(body) => body.to_bytes(),
                 Err(error) if error.is::<http_body_util::LengthLimitError>() => {
                     return Ok(json_response(
@@ -113,7 +142,7 @@ async fn handle(req: Request<Incoming>, jobs: Sender) -> Result<Reply, Infallibl
                 Err(_) => return Ok(invalid_query()),
             };
             let (reply, result) = oneshot::channel();
-            if jobs.send(Job { body, reply }).await.is_err() {
+            if jobs.send(Job { kind, body, reply }).await.is_err() {
                 unavailable()
             } else {
                 result.await.unwrap_or_else(|_| unavailable())
@@ -232,7 +261,7 @@ async fn main() -> Result<(), AppError> {
     Ok(())
 }
 
-async fn serve<T>(stream: T, jobs: Sender)
+async fn serve<T>(stream: T, jobs: Workers)
 where
     T: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin + Send + 'static,
 {

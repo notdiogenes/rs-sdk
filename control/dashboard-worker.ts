@@ -19,7 +19,11 @@ const PATHFINDING_START_TIMEOUT = 60_000;
 let pathfindingReady = false;
 let monitoredPathfinder: MonitorProcess | null = null;
 const revisions = dashboardRevisions(import.meta.dir, dirname(socket));
-const toolkit = dashboardToolkitPlanner(join(dirname(socket), 'toolkit.sock'), revisions);
+const toolkit = dashboardToolkitPlanner(join(dirname(socket), 'toolkit.sock'), revisions, {
+    repo, ready: waitForPathfinding,
+    current: () => pathfindingReady && monitoredPathfinder?.implementation === 'native'
+        ? { socket: pathfindingSocket, pid: monitoredPathfinder.pid } : undefined,
+});
 const legacy = mode === '--runtime' ? undefined : await import('./dashboard-worker-policy');
 const reloadLegacy = legacy && revisions.load('dashboard-worker-policy.ts', legacy.isWorkerPolicy, 'worker policy', legacy);
 const reload = reloadLegacy ?? revisions.load('dashboard-task-policy.ts', isTaskPolicy, 'task policy', builtInPolicy);
@@ -106,6 +110,7 @@ async function waitForPathfinding() {
 }
 
 await updates.load();
+void supervisePathfinding();
 const runtime = await createDashboardRuntime(botsDir, configDir, {
     socket: pathfindingSocket,
     ensureReady: waitForPathfinding,
@@ -125,4 +130,3 @@ Bun.serve({
         return handle(request);
     },
 });
-void supervisePathfinding();

@@ -13,6 +13,7 @@ import type {
 import { PLAYER_CHAT_TYPES } from './types';
 import { ChatHistory } from '../../sdk/chat-history';
 import { chunkMessage } from '../../sdk/chunking';
+import { applyPatch } from './state-patches';
 import { repeatsLastFanout } from './state-fanout';
 import { StateFieldSampler, TrafficMeter, formatFieldReport, formatTrafficReport, type ConnectionLabel } from './traffic';
 import { isIP } from 'node:net';
@@ -190,6 +191,7 @@ interface BotSession {
     connectedAt: number;              // When bot first connected (timestamp)
     lastHeartbeat: number;            // Last message received (any type)
     maxMessageLength?: number;        // Server-configured chat cap, relayed from the bot page to SDKs
+    sequence?: number;
     lastFanoutState?: BotWorldState;  // Last state actually sent to SDK subscribers
 }
 
@@ -378,7 +380,7 @@ const SyncModule = {
 
         console.log(`[Gateway] Bot connected: ${clientId} (${username})`);
 
-        this.sendToBot(session, { type: 'status', status: 'Connected to gateway' });
+        this.sendToBot(session, { type: 'status', status: 'Connected to gateway', statePatches: true });
 
         for (const sdkSession of this.getSDKSessionsForBot(username)) {
             this.sendToSDK(sdkSession, { type: 'sdk_connected', success: true, maxMessageLength: session.maxMessageLength });
@@ -441,7 +443,7 @@ const SyncModule = {
         if (!wsInfo || wsInfo.type !== 'bot') return;
 
         const session = botSessions.get(wsInfo.id);
-        if (!session) return;
+        if (!session || session.ws !== ws) return;
 
         // Update heartbeat on any message
         session.lastHeartbeat = Date.now();
@@ -473,7 +475,18 @@ const SyncModule = {
             return;
         }
 
+        if (message.type === 'state_patch') {
+            const state = applyPatch(session.lastState, session.sequence, message);
+            if (!state) {
+                session.sequence = undefined;
+                this.sendToBot(session, { type: 'state_resync' });
+                return;
+            }
+            message = { type: 'state', state, sequence: session.sequence! + 1 };
+        }
         if (message.type === 'state' && message.state) {
+            session.sequence = message.sequence === 1 || (session.sequence && message.sequence === session.sequence + 1)
+                ? message.sequence : undefined;
             stateFields.observe(session.username, message.state as unknown as Record<string, unknown>);
             session.lastState = message.state;
             session.lastStateReceivedAt = Date.now();

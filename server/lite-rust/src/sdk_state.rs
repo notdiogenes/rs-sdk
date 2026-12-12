@@ -365,11 +365,12 @@ pub fn collect(
     cat: &Catalog,
     username: &str,
     tick: u32,
+    incremental: bool,
 ) -> Value {
     s.publication.revision += 1;
     let rev = s.publication.revision;
-    let mut out = c.project_character(s, cat, tick, rev, true);
-    let Value::Object(surrounding) = s.nearby(cat, tick, c) else {
+    let mut out = c.project_character(s, cat, tick, rev, incremental);
+    let Value::Object(surrounding) = s.nearby(cat, incremental, c) else {
         unreachable!()
     };
     let fields = out

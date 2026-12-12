@@ -83,6 +83,17 @@ impl Output {
     }
 }
 
+// Missing arrays on incremental projections mean "retain". Omission of
+// any other field still means deletion. Keep the command snapshot complete.
+const RETAINED: [&str; 2] = ["nearbyLocs", "skills"];
+pub(crate) fn restore_arrays(state: &mut Value, previous: &mut Value) {
+    for key in RETAINED {
+        if state.get(key).is_none() {
+            state[key] = previous[key].take();
+        }
+    }
+}
+
 // A new account generation always begins with a full snapshot. Later frames
 // reference only changed values. The gateway adapter reconstructs the same
 // complete SDK object and may keep previous snapshots for action observation.
@@ -126,7 +137,7 @@ impl<'a> TickFrame<'a> {
             );
             frame.removed = before
                 .keys()
-                .filter(|key| !after.contains_key(*key))
+                .filter(|key| !after.contains_key(*key) && !RETAINED.contains(&key.as_str()))
                 .map(String::as_str)
                 .collect();
             frame.state = None;
@@ -389,12 +400,13 @@ impl Session {
                 if op == 188 {
                     self.character.ticks = self.character.ticks.saturating_add(1);
                     let tick = self.character.ticks;
-                    let state = sdk_state::collect(
+                    let mut state = sdk_state::collect(
                         &mut self.character,
                         &mut self.scene,
                         &self.assets.catalog,
                         &self.username,
                         tick,
+                        self.last_state.is_some(),
                     );
                     self.out.tick(
                         &self.account,
@@ -403,6 +415,9 @@ impl Session {
                         self.last_state.as_ref(),
                         self.character.filter_chat_indices(),
                     );
+                    if let Some(previous) = self.last_state.as_mut() {
+                        restore_arrays(&mut state, previous);
+                    }
                     self.last_state = Some(state);
                 }
             }
@@ -837,6 +852,21 @@ mod tests {
         object.extend(changed["patch"].as_object().unwrap().clone());
         assert_eq!(restored, after);
     }
+    #[test]
+    fn incremental_snapshots_keep_unchanged_arrays_and_drop_optional_fields() {
+        let mut old = json!({"tick":1,"nearbyLocs":[1],"skills":[2],"old":true});
+        let mut next = json!({"tick":2});
+        let frame = serde_json::to_value(TickFrame::new("p", &next, Some(&old), vec![])).unwrap();
+        assert_eq!(frame["patch"], json!({"tick":2}));
+        assert_eq!(frame["removed"], json!(["old"]));
+        restore_arrays(&mut next, &mut old);
+        assert_eq!(next, json!({"tick":2,"nearbyLocs":[1],"skills":[2]}));
+        let mut changed = json!({"tick":3,"nearbyLocs":[],"skills":[3]});
+        restore_arrays(&mut changed, &mut next);
+        assert_eq!(changed["nearbyLocs"], json!([]));
+        assert_eq!(changed["skills"], json!([3]));
+    }
+
     #[test]
     fn parses_login_status_without_echoing_credentials() {
         assert_eq!(login_code("game login rejected (6)"), Some(6));

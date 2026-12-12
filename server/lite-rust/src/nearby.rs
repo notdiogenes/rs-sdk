@@ -147,6 +147,7 @@ pub(super) struct ScanCache {
     origin: Option<(i32, i32, i32, i32, i32)>,
     visited: Vec<bool>,
     locations: Option<(i32, Vec<Value>)>,
+    published: bool,
 }
 impl ScanCache {
     pub(super) fn invalidate(&mut self) {
@@ -535,16 +536,20 @@ impl Scene {
         }
         let rows = self.collect_locs(catalog, radius, self.reach().as_ref());
         self.nearby_cache.locations = Some((radius, rows));
+        // Scans can change the radius between ticks, even without player movement.
+        self.nearby_cache.published = false;
     }
 
-    pub(crate) fn nearby(&mut self, catalog: &Catalog, _tick: u32, character: &Character) -> Value {
+    pub(crate) fn nearby(&mut self, catalog: &Catalog, incremental: bool, character: &Character) -> Value {
         self.refresh_for_scan();
         self.refresh_locations(catalog, DEFAULT_RADIUS);
+        let reuse = incremental && self.nearby_cache.published;
+        self.nearby_cache.published = true;
         let reach = self.reach();
         // Values are moved directly into the object. The immutable per-area loc
         // result is the only array cloned for an owned SDK publication.
         let locations = &self.nearby_cache.locations.as_ref().unwrap().1;
-        Value::Object(
+        let mut out = Value::Object(
             [
                 (
                     "nearbyNpcs".into(),
@@ -554,7 +559,6 @@ impl Scene {
                     "nearbyPlayers".into(),
                     Value::Array(self.collect_players(catalog, reach.as_ref())),
                 ),
-                ("nearbyLocs".into(), Value::Array(locations.clone())),
                 (
                     "groundItems".into(),
                     Value::Array(self.collect_ground(catalog, DEFAULT_RADIUS, reach.as_ref())),
@@ -562,7 +566,11 @@ impl Scene {
             ]
             .into_iter()
             .collect(),
-        )
+        );
+        if !reuse {
+            out["nearbyLocs"] = Value::Array(locations.clone());
+        }
+        out
     }
     pub(crate) fn scan_locs(&mut self, catalog: &Catalog, radius: i32) -> Value {
         self.refresh_for_scan();

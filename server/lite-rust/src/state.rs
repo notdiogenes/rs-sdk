@@ -123,6 +123,7 @@ pub struct Character {
     pub weight: i16,
     pub varps: BTreeMap<u16, i32>,
     stats: [Skill; 25],
+    skills_changed: bool,
     inventories: BTreeMap<u16, BTreeMap<u16, Slot>>,
     pub chat: VecDeque<String>,
     telemetry: CharacterTelemetry,
@@ -205,6 +206,7 @@ impl Character {
             weight: 0,
             varps: BTreeMap::new(),
             stats: [Skill::default(); 25],
+            skills_changed: true,
             inventories: BTreeMap::new(),
             chat: VecDeque::with_capacity(100),
             telemetry: CharacterTelemetry::default(),
@@ -231,6 +233,7 @@ impl Character {
                 let xp = p.int()?;
                 let effective = p.byte()?;
                 let skill = self.stats.get_mut(index).ok_or("stat outside table")?;
+                self.skills_changed = true;
                 *skill = Skill {
                     xp,
                     base: level_for(xp),

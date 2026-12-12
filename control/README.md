@@ -472,6 +472,13 @@ the synced release after checking its SHA-256 and embedded source tree against
 the bundle manifest and the checkout’s `HEAD:server/lite-rust`. The pool
 prefers a matching locally installed release. [Bundle manifest](../server/vendor/native-lite/manifest.json)
 
+The native worker reuses unchanged skills and nearby locations. The Lite
+runner sends a full initial state to gateways that advertise state patches,
+then sends changed and removed fields. A reconnect or resync sends another
+full state. Older gateways continue receiving complete snapshots. Restart
+the bot runtime to load the new worker and runner. The gateway must also
+run the updated code to enable patches.
+
 For another architecture or a local build, run `bash control/install-native-lite.sh`
 as the Fleet Desk service user from the worker checkout, normally `~/rs-sdk-sync`.
 It installs the committed crate under `~/.config/rs-sdk-control/lite-releases/<source-tree>/`.
@@ -579,16 +586,16 @@ the task is running.
 
 ### Shared toolkit route planner
 
-The Fleet Desk runtime starts one Bun toolkit planner and warms its collision
-and reachability data before restoring saved tasks. Find **Shared toolkit
-planner** in Monitor for its own PID, CPU, RSS, and cold-start marker. The
-runtime journal records the planner's startup duration, peak RSS, and RSS when
-it starts listening. The runtime restarts the child if it exits.
-
 Compatible tasks submit routes to the private `toolkit.sock` socket and keep
-their own transport, teleport, and route options. Requests use one search
-thread. Audit's `toolkit-planner-shared-route` event records the planner PID,
-queue time and search time.
+their own transport, teleport and route options. Fleet Desk checks the native
+planner version and input fingerprint at startup. With a match, the shared
+Rust pathfinder handles v3 routes and tile searches on separate threads that
+share collision data. Monitor reports both under **Shared pathfinder**.
+
+Base, v2 and unsupported long routes use a compatibility worker that exits
+after 30 seconds idle. If the native planner is missing, incompatible or
+fails startup, Fleet Desk starts the Bun toolkit planner with its own
+**Shared toolkit planner** row in Monitor.
 
 Fleet Desk loads compatible, committed changes to
 `sdk/navgrid/transports.json` into the running shared planner. Keep an
@@ -615,6 +622,11 @@ the implementation on each start. The shared pathfinder row in
 `GET /bots/activity?view=monitor` exposes `implementation` with the running
 process PID. If the matching executable is unavailable
 or native startup fails, the worker starts the existing Bun service.
+
+When changing static planner inputs, stage them first and run
+`bash control/rebuild-planner-data.sh` with Bun and dependencies installed.
+Review and stage the generated data and reference plans in
+`sdk/native-pathfinder`. Transport-only updates do not require a rebuild.
 
 To publish updated Linux binaries, stage the Rust crate changes, install the
 Rust musl targets listed in `control/build-native-release.sh`, and run that script
