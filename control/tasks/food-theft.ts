@@ -54,26 +54,72 @@ export function fishTheftSources(ctx: QuestContext): FoodSource[] {
                 const reason = blocked();
                 if (reason) throw new Error(reason);
             };
-            check();
             const [sx, sz] = site.stand;
-            await travel(ctx, sx, sz, 0, floor);
-            check();
             const find = async () => (await sdk.scanNearbyLocs(6)).find(l => l.id === loc && l.x === x &&
                 l.z === z && l.level === floor && l.reachable !== false && l.optionsWithIndex.some(o =>
                     o.opIndex === 2 && (castle ? /^Search for traps$/i : /^Steal-from$/i).test(o.text)));
-            let target = await find();
-            if (!target && !castle) {
-                // Fish stalls are replaced with an empty table for 32 ticks.
-                await sdk.waitForTicks(32);
+            // stealing.rs2 checks guards and the owner within five tiles before
+            // rolling loot. Wait for an opening at the actual Rellekka stand.
+            const watcher = () => key === 'viking' && state().nearbyNpcs.find(n =>
+                (n.id === 1317 || n.id === 1315) && Math.max(Math.abs((n.tileX ?? n.x) - sx),
+                    Math.abs((n.tileZ ?? n.z) - sz)) <= 5);
+            const interrupted = () => {
+                const s = state(), { inCombat, lastDamageTick } = s.player!.combat;
+                return inCombat || (lastDamageTick >= 0 && s.tick - lastDamageTick < 10);
+            };
+            async function attempt() {
                 check();
-                target = await find();
+                for (;;) {
+                    const npc = watcher();
+                    if (npc) {
+                        auditEvent('decision', 'food-stall-wait', { source: id, npc: npc.id,
+                            index: npc.index, state: auditFrame(state()) });
+                        do {
+                            await sdk.waitForTicks(1);
+                            check();
+                        } while (watcher());
+                    }
+                    let target = await find();
+                    if (!target && !castle) {
+                        // Fish stalls are replaced with an empty table for 32 ticks.
+                        await sdk.waitForTicks(32);
+                        check();
+                        target = await find();
+                    }
+                    check();
+                    const before = state(), p = before.player!;
+                    if (!target || p.worldX !== sx || p.worldZ !== sz) throw new Error('Missing local fish target');
+                    if (watcher()) continue;
+                    const action = await sdk.sendInteractLoc(x, z, loc, 2);
+                    if (!action.success) throw new Error(action.message);
+                    if (!castle) await sdk.waitForTicks(4);
+                    state();
+                    return before;
+                }
             }
             check();
-            const before = state(), p = before.player!;
-            if (!target || p.worldX !== sx || p.worldZ !== sz) throw new Error('Missing local fish target');
+            await travel(ctx, sx, sz, 0, floor);
+            let before = await attempt();
+            // A guard can move between the scan and the action. Get clear at the
+            // longship landing, then recheck life, combat, supplies and the stall.
+            while (key === 'viking' && !count(raw) && interrupted()) {
+                auditEvent('setback', 'food-stall-retreat', { source: id, itemId: raw, state: auditFrame(state()) });
+                await travel(ctx, 2629, 3692, 1);
+                const p = state().player!;
+                if (p.level !== 0 || Math.max(Math.abs(p.worldX - 2629), Math.abs(p.worldZ - 3692)) > 1)
+                    throw new Error('Failed fish stall retreat');
+                const clearAt = state().tick + 10;
+                while (state().tick < clearAt || interrupted()) {
+                    if (state().player!.hp <= 15) throw new Error('Unsafe to return to fish stall');
+                    await sdk.waitForTicks(1);
+                }
+                if (count(raw)) break;
+                if (state().player!.hp <= 15) throw new Error('Unsafe to return to fish stall');
+                await travel(ctx, sx, sz, 0, floor);
+                if (count(raw)) break;
+                before = await attempt();
+            }
             const original = (i: number) => countItems(before.inventory, i);
-            const action = await sdk.sendInteractLoc(x, z, loc, 2);
-            if (!action.success) throw new Error(action.message);
             if (castle) {
                 // The reward arrives before the mandatory second trap and teleport.
                 const landed = () => {
@@ -84,8 +130,6 @@ export function fishTheftSources(ctx: QuestContext): FoodSource[] {
                 if (!landed() || count(995) !== original(995) + 1000 || count(449) !== original(449) + 1 ||
                     count(1623) !== original(1623) + 1) throw new Error('Unconfirmed castle chest loot or landing');
             } else {
-                await sdk.waitForTicks(4);
-                state();
                 // A different raw fish is a miss. Discard only the newly occupied
                 // slot so repeated misses cannot fill the pack or consume supplies.
                 if (!count(raw)) {
