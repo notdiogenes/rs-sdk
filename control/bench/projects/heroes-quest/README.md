@@ -6,7 +6,7 @@ Use [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for the next 
 
 ## Local results
 
-On [a192f57](https://github.com/notdiogenes/rs-sdk/commit/a192f5748509e0238e08b857d65416f7636b80a5), [preflight p11](evidence/preflight-p11.json) passed 10/10 with five expected refusals. All 15 checkpoints were new version 10 saves with valid CRCs. [Interrupted p10](evidence/preflight-p10.json) earned no credit. [Acceptance](evidence/accept-a7.json) passed 14/14, including two deaths and returns in the same invocation. The pair needs fresh results on this candidate.
+On [a192f57](https://github.com/notdiogenes/rs-sdk/commit/a192f5748509e0238e08b857d65416f7636b80a5), [preflight p11](evidence/preflight-p11.json) passed 10/10 with five expected refusals. All 15 checkpoints were new version 10 saves with valid CRCs. [Interrupted p10](evidence/preflight-p10.json) earned no credit. [Acceptance](evidence/accept-a7.json) passed 14/14, including two deaths and returns in the same invocation. [Preflight through acceptance](evidence/preflight--accept-pa7.json) passed 13/13. Every pair recorded both handoffs in one invocation. All 42 accounts across these three campaigns used different seeds and reloaded from new saves. [Setup and checks](checks.md#opening-checks-on-a192f57) · [Supply replays](checks.md#recheck-failed-ice-routes-on-the-current-checkout) · [Rockslide helper, pending integration](checks.md#rockslide-helper-in-isolation).
 
 ### Earlier results
 

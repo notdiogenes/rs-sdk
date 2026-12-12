@@ -3,7 +3,7 @@
 <!-- campaign preflight--accept-pa7 -->
 ## [Preflight through acceptance · pa7](../stage-reports/preflight--accept.md)
 
-**In progress, zero fresh credit.** 9 passed, 0 expected refusals, 0 failures, 4 outstanding.
+**Fresh gate passed.** 13 passed, 0 expected refusals, 0 failures, 0 outstanding.
 
 [Receipts and checksums](../evidence/preflight--accept-pa7.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `40322611248505` · Bun 1.3.14 · 400 ms ticks.
 <!-- end preflight--accept-pa7 -->
