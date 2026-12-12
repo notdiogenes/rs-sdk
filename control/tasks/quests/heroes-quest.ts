@@ -162,7 +162,7 @@ async function accept(ctx: QuestContext) {
 
 // Choose the first unverified handoff for this life. Earlier checkpoint
 // runs still stop on their own side of the slide.
-export async function runHeroesIceRoute(ctx: QuestContext, page: string, stop = process.env.RS_HEROES_STOP) {
+async function reachEntrana(ctx: QuestContext, page: string, stop?: string) {
     // Load later stages only after their incoming handoff. The bench observes
     // the same entry point and recovery paths as a normal run.
     const { prepareHeroesIceKit } = await import('./heroes-quest/ice-kit');
@@ -218,6 +218,46 @@ export async function runHeroesIceRoute(ctx: QuestContext, page: string, stop = 
     const { continueHeroesEntrana } = await import('./heroes-quest/entrana');
     throwIfExecutionAborted();
     return continueHeroesEntrana(ctx);
+}
+
+export async function runHeroesIceRoute(ctx: QuestContext, page: string, stop = process.env.RS_HEROES_STOP) {
+    if (stop && ['ice-kit', 'rockslide', 'ice-lair', 'ice-gloves', 'entrana'].includes(stop))
+        return reachEntrana(ctx, page, stop);
+
+    const { continueHeroesFireFeather, onHeroesEntrana } = await import('./heroes-quest/fire-feather');
+    const { continueHeroesSarimReturn, LostFireFeather, sarimReturnPosition } = await import('./heroes-quest/sarim-return');
+    const initial = await freshHeroesState(ctx);
+    const hasFeather = initial.inventory.some(i => i.id === 1583);
+    if (!onHeroesEntrana(initial.player) &&
+        !(hasFeather && (sarimReturnPosition(initial.player) || initial.player.level !== 0))) {
+        const route = await reachEntrana(ctx, page, stop);
+        throwIfExecutionAborted();
+        // A mainland bank recovery has already bypassed the island.
+        if (route.next === 'eel-kit') {
+            if (stop === 'fire-feather') return route;
+            await travel(ctx, 3048, 3234, 0);
+        } else if (route.next !== 'fire-feather') return route;
+    }
+    for (;;) {
+        const s = await freshHeroesState(ctx);
+        if (initial.player.lifeId !== s.player.lifeId) throw new Error('Life changed on the fire feather route.');
+        if (stop === 'fire-feather' || !s.inventory.some(i => i.id === 1583)) {
+            const feather = await continueHeroesFireFeather(ctx);
+            throwIfExecutionAborted();
+            if (stop === 'fire-feather') return feather;
+        }
+        try {
+            return await continueHeroesSarimReturn(ctx);
+        } catch (error) {
+            throwIfExecutionAborted();
+            if (!(error instanceof LostFireFeather)) throw error;
+            const now = await freshHeroesState(ctx);
+            if (now.player.lifeId !== s.player.lifeId || !onHeroesEntrana(now.player) ||
+                now.inventory.some(i => i.id === 1583)) throw error;
+            auditEvent('setback', 'heroes-sarim-feather-lost', { lifeId: now.player.lifeId,
+                tick: now.tick, itemId: 1583, state: auditState(now) });
+        }
+    }
 }
 
 async function runHeroes(ctx: QuestContext) {

@@ -4503,24 +4503,99 @@
     },
     {
       "cohort": "fire-feather",
-      "item": "Fire feather",
       "itemId": 1583,
       "count": 1,
-      "resolver": "New control/tasks/quests/heroes-quest.ts",
-      "limits": "Quest active. No telegrab. Reserve for Achietties.",
-      "handoff": "Verify 1583 ×1 and possession line.",
+      "item": "Fire feather",
+      "resolver": "control/tasks/quests/heroes-quest/fire-feather.ts#continueHeroesFireFeather",
+      "limits": "J1 only. Reserve the feather for Achietties. Require 1580 worn for every pickup.",
+      "handoff": "Confirm one feather, the journal possession line and J1 after reload.",
       "sources": [
         {
           "id": "fire-bird",
-          "requires": "139 credit, 1580 worn",
-          "fault": "Empty bank, bird absent then respawns",
-          "case": "i1583-fire-bird"
+          "case": "i1583-fire-bird",
+          "requires": "Wear 1580, obtain credit for NPC 139 and collect one fire feather.",
+          "fault": "No stored feather. Wait for the missing fire bird to respawn."
         },
         {
           "id": "replace-feather",
-          "requires": "Repeat bird with gloves",
-          "fault": "Lose feather, force expiry of first replacement drop",
-          "case": "i1583-replace-feather"
+          "case": "i1583-replace-feather",
+          "requires": "Collect one credited drop with gloves equipped.",
+          "fault": "Lose that feather and let the first replacement drop expire. Verify the next pickup."
+        }
+      ]
+    },
+    {
+      "cohort": "sarim-return",
+      "itemId": 1583,
+      "count": 1,
+      "item": "Fire feather",
+      "resolver": "control/tasks/quests/heroes-quest/sarim-return.ts#continueHeroesSarimReturn",
+      "limits": "J1 only. Reserve the feather for Achietties. Require 1580 worn for every pickup.",
+      "handoff": "Retain 1583 at Port Sarim and verify J1 after reload.",
+      "sources": [
+        {
+          "id": "held",
+          "case": "i1583-held",
+          "requires": "Carry one fire feather on Entrana.",
+          "fault": "No spare in the bank. Keep the original feather through both crossings."
+        },
+        {
+          "id": "bank",
+          "case": "return-death-partial-bank",
+          "requires": "One banked fire feather after a death at the return monk.",
+          "fault": "Lose the carried feather. Withdraw one replacement and reach Port Sarim on the mainland."
+        },
+        {
+          "id": "fire-bird",
+          "case": "i1583-return-loss",
+          "requires": "Wear 1580 on Entrana with a free slot after losing the feather.",
+          "fault": "Lose the feather before talking to monk 658. No banked spare. Fight the bird again."
+        }
+      ]
+    },
+    {
+      "cohort": "entrana--fire-feather",
+      "itemId": 1583,
+      "count": 1,
+      "item": "Fire feather",
+      "resolver": "control/tasks/quests/heroes-quest/fire-feather.ts#continueHeroesFireFeather",
+      "limits": "J1 only. Reserve the feather for Achietties. Require 1580 worn for every pickup.",
+      "handoff": "Confirm one feather, the journal possession line and J1 after reload.",
+      "sources": [
+        {
+          "id": "fire-bird",
+          "case": "i1583-fire-bird",
+          "requires": "Wear 1580, obtain credit for NPC 139 and collect one fire feather.",
+          "fault": "No stored feather. Wait for the missing fire bird to respawn."
+        },
+        {
+          "id": "replace-feather",
+          "case": "i1583-replace-feather",
+          "requires": "Collect one credited drop with gloves equipped.",
+          "fault": "Lose that feather and let the first replacement drop expire. Verify the next pickup."
+        }
+      ]
+    },
+    {
+      "cohort": "fire-feather--sarim-return",
+      "itemId": 1583,
+      "count": 1,
+      "item": "Fire feather",
+      "resolver": "control/tasks/quests/heroes-quest/fire-feather.ts#continueHeroesFireFeather",
+      "limits": "J1 only. Reserve the feather for Achietties. Require 1580 worn for every pickup.",
+      "handoff": "Retain 1583 at Port Sarim and verify J1 after reload.",
+      "sources": [
+        {
+          "id": "fire-bird",
+          "case": "i1583-fire-bird",
+          "requires": "Wear 1580, obtain credit for NPC 139 and collect one fire feather.",
+          "fault": "No stored feather. Wait for the missing fire bird to respawn."
+        },
+        {
+          "id": "replace-feather",
+          "case": "i1583-replace-feather",
+          "requires": "Collect one credited drop with gloves equipped.",
+          "fault": "Lose that feather and let the first replacement drop expire. Verify the next pickup."
         }
       ]
     },
@@ -91790,30 +91865,50 @@
         "fire-feather"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
-        "N01": null,
-        "N02": null,
-        "T01": null,
-        "I01": null,
+        "H01": {
+          "inapplicable": "No prior production task in this standalone entry fixture. Exercise inherited menus on Fleet Desk integration."
+        },
+        "H02": {
+          "inapplicable": "No pending task switch in this controller invocation. Verify ownership on Fleet Desk handover."
+        },
+        "N01": "apply",
+        "N02": "apply",
+        "T01": "apply",
+        "I01": "apply",
         "I02": "apply",
-        "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
-        "C01": null,
+        "D01": {
+          "inapplicable": "The bird encounter and pickup have no dialogue choices."
+        },
+        "A01": "apply",
+        "R01": "apply",
+        "R02": "apply",
+        "C01": "apply",
         "Q01": "apply",
         "S01": {
-          "inapplicable": "A single quest read has no repeatable production cycle."
+          "inapplicable": "The fire bird and ship passage have no production cycle."
         },
-        "V01": null
+        "V01": {
+          "inapplicable": "No release worker or task-specific assets at this checkpoint. Test the installed release on integration."
+        }
       },
       "cases": [
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
           "scenarios": [],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ]
+          },
           "checks": [
             "handoff-1"
           ],
@@ -91824,15 +91919,27 @@
         {
           "id": "i1583-fire-bird",
           "outcome": "pass",
-          "fixture": {
-            "item": 1583,
-            "force": "fire-bird",
-            "disableEarlier": true
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
           },
           "scenarios": [
-            "I02"
+            "I02",
+            "T01"
           ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "fault": "bird-absent",
+            "source": "fire-bird"
+          },
           "checks": [
+            "handoff-1",
             "source-fire-bird",
             "required-items"
           ],
@@ -91843,17 +91950,457 @@
         {
           "id": "i1583-replace-feather",
           "outcome": "pass",
-          "fixture": {
-            "item": 1583,
-            "force": "replace-feather",
-            "disableEarlier": true
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
           },
           "scenarios": [
             "I02"
           ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "fault": "replace-feather",
+            "source": "replace-feather"
+          },
           "checks": [
+            "handoff-1",
             "source-replace-feather",
             "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bird-zero",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "fault": "bird-zero"
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bird-rejected",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "fault": "bird-rejected"
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bird-walk",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "N01",
+            "N02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2834,
+              3335,
+              0
+            ],
+            "fault": "bird-walk"
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bird-stale",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "R02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "fault": "bird-stale"
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bird-from-shore",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2834,
+              3335,
+              0
+            ]
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bird-restart",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "R01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "fault": "bird-restart"
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bird-no-gloves",
+          "outcome": "block",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "missingGloves": true
+          },
+          "checks": [
+            "blocked"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "reason": "Missing equipped ice gloves on Entrana."
+        },
+        {
+          "id": "bird-protected",
+          "outcome": "block",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "slots": 0,
+            "protected": true
+          },
+          "checks": [
+            "blocked"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "reason": "Need one free slot for the fire feather."
+        },
+        {
+          "id": "feather-room-0",
+          "outcome": "block",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "slots": 0
+          },
+          "checks": [
+            "blocked"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "reason": "Need one free slot for the fire feather."
+        },
+        {
+          "id": "feather-room-1",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "slots": 1
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "feather-room-2",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "slots": 2
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bird-death-partial-bank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "C01",
+            "I02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "fault": "bird-death",
+            "deaths": 1,
+            "skull": false,
+            "banked": true,
+            "bankItem": 1580
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bird-death-partial-empty",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "C01",
+            "I02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "fault": "bird-death",
+            "deaths": 1,
+            "skull": false,
+            "banked": false,
+            "bankItem": null
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bird-death-total-bank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "C01",
+            "I02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "fault": "bird-death",
+            "deaths": 2,
+            "skull": true,
+            "banked": true,
+            "bankItem": 1580
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bird-death-total-empty",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "C01",
+            "I02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "fault": "bird-death",
+            "deaths": 1,
+            "skull": true,
+            "banked": false,
+            "bankItem": null
+          },
+          "checks": [
+            "handoff-1"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -91866,32 +92413,644 @@
         "sarim-return"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
-        "N01": null,
-        "N02": null,
-        "T01": null,
-        "I01": null,
-        "I02": null,
-        "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
-        "C01": null,
+        "H01": {
+          "inapplicable": "No prior production task in this standalone entry fixture. Exercise inherited menus on Fleet Desk integration."
+        },
+        "H02": {
+          "inapplicable": "No pending task switch in this controller invocation. Verify ownership on Fleet Desk handover."
+        },
+        "N01": "apply",
+        "N02": "apply",
+        "T01": "apply",
+        "I01": "apply",
+        "I02": "apply",
+        "D01": "apply",
+        "A01": "apply",
+        "R01": "apply",
+        "R02": "apply",
+        "C01": "apply",
         "Q01": "apply",
         "S01": {
-          "inapplicable": "A single quest read has no repeatable production cycle."
+          "inapplicable": "The fire bird and ship passage have no production cycle."
         },
-        "V01": null
+        "V01": {
+          "inapplicable": "No release worker or task-specific assets at this checkpoint. Test the installed release on integration."
+        }
       },
       "cases": [
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
           "scenarios": [],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2834,
+              3335,
+              0
+            ]
+          },
           "checks": [
             "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "return-zero",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2834,
+              3335,
+              0
+            ],
+            "fault": "return-zero"
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "return-rejected",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2834,
+              3335,
+              0
+            ],
+            "fault": "return-rejected"
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "return-target",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "T01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "fault": "return-target"
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "return-dialog",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "D01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2834,
+              3335,
+              0
+            ],
+            "fault": "return-dialog"
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "return-plank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "N01",
+            "N02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2834,
+              3335,
+              0
+            ],
+            "fault": "return-plank"
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "return-stale",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "R02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2834,
+              3335,
+              0
+            ],
+            "fault": "return-stale"
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "return-restart",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "R01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2834,
+              3335,
+              0
+            ],
+            "fault": "return-restart"
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "return-from-bird",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ]
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "return-deck",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              3048,
+              3231,
+              1
+            ]
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "return-shore",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              3048,
+              3234,
+              0
+            ]
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "return-inbound-deck",
+          "outcome": "block",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2834,
+              3331,
+              1
+            ]
+          },
+          "checks": [
+            "blocked"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "reason": "Unexpected location for the Port Sarim return."
+        },
+        {
+          "id": "return-protected",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2834,
+              3335,
+              0
+            ],
+            "slots": 0,
+            "protected": true
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1583-held",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2834,
+              3335,
+              0
+            ],
+            "source": "held"
+          },
+          "checks": [
+            "handoff-1",
+            "source-held",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "feather-room-0",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2834,
+              3335,
+              0
+            ],
+            "slots": 0
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "feather-room-1",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2834,
+              3335,
+              0
+            ],
+            "slots": 1
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "feather-room-2",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2834,
+              3335,
+              0
+            ],
+            "slots": 2
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "return-death-partial-bank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "C01",
+            "I02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2834,
+              3335,
+              0
+            ],
+            "fault": "return-death",
+            "deaths": 1,
+            "skull": false,
+            "banked": true,
+            "bankItem": 1583,
+            "source": "bank"
+          },
+          "checks": [
+            "handoff-1",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "return-death-partial-empty",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "C01",
+            "I02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2834,
+              3335,
+              0
+            ],
+            "fault": "return-death",
+            "deaths": 1,
+            "skull": false,
+            "banked": false,
+            "bankItem": null
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "return-death-total-bank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "C01",
+            "I02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2834,
+              3335,
+              0
+            ],
+            "fault": "return-death",
+            "deaths": 2,
+            "skull": true,
+            "banked": true,
+            "bankItem": 1580
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "return-death-total-empty",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "C01",
+            "I02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2834,
+              3335,
+              0
+            ],
+            "fault": "return-death",
+            "deaths": 1,
+            "skull": true,
+            "banked": false,
+            "bankItem": null
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1583-return-loss",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2834,
+              3335,
+              0
+            ],
+            "fault": "return-loss",
+            "source": "fire-bird"
+          },
+          "checks": [
+            "handoff-1",
+            "source-fire-bird",
+            "required-items"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -109916,30 +111075,399 @@
         "fire-feather"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
-        "N01": null,
-        "N02": null,
-        "T01": null,
-        "I01": null,
-        "I02": null,
-        "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
-        "C01": null,
+        "H01": {
+          "inapplicable": "No prior production task in this standalone entry fixture. Exercise inherited menus on Fleet Desk integration."
+        },
+        "H02": {
+          "inapplicable": "No pending task switch in this controller invocation. Verify ownership on Fleet Desk handover."
+        },
+        "N01": "apply",
+        "N02": "apply",
+        "T01": "apply",
+        "I01": "apply",
+        "I02": "apply",
+        "D01": "apply",
+        "A01": "apply",
+        "R01": {
+          "inapplicable": "Both handoffs require one invocation. Exercise restarts in the solo stages."
+        },
+        "R02": "apply",
+        "C01": "apply",
         "Q01": "apply",
         "S01": {
-          "inapplicable": "A single quest read has no repeatable production cycle."
+          "inapplicable": "The fire bird and ship passage have no production cycle."
         },
-        "V01": null
+        "V01": {
+          "inapplicable": "No release worker or task-specific assets at this checkpoint. Test the installed release on integration."
+        }
       },
       "cases": [
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
           "scenarios": [],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2837,
+              3518,
+              0
+            ]
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1583-fire-bird",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "I02",
+            "T01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2837,
+              3518,
+              0
+            ],
+            "fault": "bird-absent",
+            "source": "fire-bird"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-fire-bird",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1583-replace-feather",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2837,
+              3518,
+              0
+            ],
+            "fault": "replace-feather",
+            "source": "replace-feather"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-replace-feather",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bird-zero",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2837,
+              3518,
+              0
+            ],
+            "fault": "bird-zero"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bird-rejected",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2837,
+              3518,
+              0
+            ],
+            "fault": "bird-rejected"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bird-walk",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "N01",
+            "N02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2837,
+              3518,
+              0
+            ],
+            "fault": "bird-walk"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bird-stale",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "R02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2837,
+              3518,
+              0
+            ],
+            "fault": "bird-stale"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "entry-dialog",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "D01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2837,
+              3518,
+              0
+            ],
+            "fault": "entry-dialog"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "entry-armour",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2837,
+              3518,
+              0
+            ],
+            "restricted": "worn"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "feather-room-0",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2837,
+              3518,
+              0
+            ],
+            "slots": 0
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "feather-room-1",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2837,
+              3518,
+              0
+            ],
+            "slots": 1
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "feather-room-2",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2837,
+              3518,
+              0
+            ],
+            "slots": 2
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bird-death-partial-empty",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "C01",
+            "I02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2837,
+              3518,
+              0
+            ],
+            "fault": "bird-death",
+            "deaths": 1,
+            "skull": false,
+            "banked": false,
+            "bankItem": null
+          },
           "checks": [
             "handoff-1",
             "handoff-2"
@@ -109956,30 +111484,511 @@
         "sarim-return"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
-        "N01": null,
-        "N02": null,
-        "T01": null,
-        "I01": null,
-        "I02": null,
-        "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
-        "C01": null,
+        "H01": {
+          "inapplicable": "No prior production task in this standalone entry fixture. Exercise inherited menus on Fleet Desk integration."
+        },
+        "H02": {
+          "inapplicable": "No pending task switch in this controller invocation. Verify ownership on Fleet Desk handover."
+        },
+        "N01": "apply",
+        "N02": "apply",
+        "T01": "apply",
+        "I01": "apply",
+        "I02": "apply",
+        "D01": "apply",
+        "A01": "apply",
+        "R01": {
+          "inapplicable": "Both handoffs require one invocation. Exercise restarts in the solo stages."
+        },
+        "R02": "apply",
+        "C01": "apply",
         "Q01": "apply",
         "S01": {
-          "inapplicable": "A single quest read has no repeatable production cycle."
+          "inapplicable": "The fire bird and ship passage have no production cycle."
         },
-        "V01": null
+        "V01": {
+          "inapplicable": "No release worker or task-specific assets at this checkpoint. Test the installed release on integration."
+        }
       },
       "cases": [
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
           "scenarios": [],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ]
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1583-fire-bird",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "I02",
+            "T01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "fault": "bird-absent",
+            "source": "fire-bird"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-fire-bird",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "i1583-replace-feather",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "fault": "replace-feather",
+            "source": "replace-feather"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-replace-feather",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bird-zero",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "fault": "bird-zero"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bird-rejected",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "fault": "bird-rejected"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bird-walk",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "N01",
+            "N02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2834,
+              3335,
+              0
+            ],
+            "fault": "bird-walk"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bird-stale",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "R02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "fault": "bird-stale"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bird-from-shore",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2834,
+              3335,
+              0
+            ]
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "return-zero",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "fault": "return-zero"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "return-rejected",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "fault": "return-rejected"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "return-target",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "T01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "fault": "return-target"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "return-dialog",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "D01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "fault": "return-dialog"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "return-plank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "scenarios": [
+            "N01",
+            "N02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "fault": "return-plank"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "return-stale",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "R02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "fault": "return-stale"
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "feather-room-1",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "slots": 1
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "feather-room-2",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "slots": 2
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bird-death-partial-empty",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "scenarios": [
+            "C01",
+            "I02"
+          ],
+          "fixture": {
+            "group": "feather",
+            "start": [
+              2846,
+              3386,
+              0
+            ],
+            "fault": "bird-death",
+            "deaths": 1,
+            "skull": false,
+            "banked": false,
+            "bankItem": null
+          },
           "checks": [
             "handoff-1",
             "handoff-2"

@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-import heroes_entrana, ice_bench, ice_gloves, ice_lair, rockslide
+import heroes_entrana, heroes_feather, ice_bench, ice_gloves, ice_lair, rockslide
 from heroes_seeds import make_seed
 from world import create_game as create_base_game, saved_stage
 
@@ -11,12 +11,16 @@ COMPONENTS = {'shield': '7345', 'lost-city': '7367', 'merlin': '7368', 'dragon':
 
 
 def create_game(case, *args):
+    if case['steps'] in heroes_feather.STEPS:
+        return heroes_feather.create_game(case, *args)
     if case['steps'] in heroes_entrana.STEPS:
         return heroes_entrana.create_game(case, *args)
     return create_base_game(case, *args)
 
 
 def seed_config(case):
+    if case['steps'] in heroes_feather.STEPS:
+        return heroes_feather.seed(case)
     if case['steps'] in heroes_entrana.STEPS:
         return heroes_entrana.seed(case)
     if case['steps'] in ice_gloves.STEPS:
@@ -59,6 +63,8 @@ def verify(case, state, accepted=False):
 
 
 def exercise(game, case, initial):
+    if case['steps'] in heroes_feather.STEPS:
+        return heroes_feather.exercise(game, case, initial)
     if case['steps'] in heroes_entrana.STEPS:
         return heroes_entrana.exercise(game, case, initial)
     if case['steps'] in ice_gloves.STEPS:
@@ -237,6 +243,8 @@ def test_acceptance(game, case, initial, snapshot):
 
 
 def verify_reload(game, case, live, reloaded):
+    if case['steps'] in heroes_feather.STEPS:
+        return heroes_feather.reload(game, case, live, reloaded)
     if case['steps'] in heroes_entrana.STEPS:
         return heroes_entrana.reload(game, case, live, reloaded)
     if case['steps'] in ice_gloves.STEPS:

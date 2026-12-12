@@ -24,6 +24,16 @@ The [audit item label report and proposed patch](https://github.com/notdiogenes/
 
 ## Scoped validation
 
+The [Entrana impact report](entrana-impact.json) lists the opening stages and their adjacent pair for recheck. The old P14, A9 and PA9 receipts describe the commits below. Run the comparison from the repository root after each controller and verifier change.
+
+```sh
+python3 -B control/bench/script-project/impact.py control/bench/projects/heroes-quest/suite.json --base d750200
+```
+
+Qualify each affected stage on the current build before its pair. A fixed fixture seed is a diagnostic replay.
+
+### Earlier comparisons
+
 [PA9](stage-reports/preflight--accept.md) used [P14](evidence/preflight-p14.json) and [A9](evidence/accept-a9.json) as qualified inputs on [c211d1f](https://github.com/notdiogenes/rs-sdk/commit/c211d1f0979ad9785db799b2525c1710f37c790e). All [13 accounts](evidence/preflight--accept-pa9.json) passed the transition from J0 through eligibility to J1 in one invocation. The paired result and its two parent checksums verified together. Seed `48894799489845` includes two deaths in one run, both gang paths and a full inventory.
 
 [Acceptance A9](stage-reports/accept.md) passed all 14 fresh cases on [77a34e3](https://github.com/notdiogenes/rs-sdk/commit/77a34e3a910be37539cbfcd95befc6c3e54e927e). The [scope comparison](accept-scope-impact.json) found a missing [stale-frame fixture dependency](test_admission_scope.py) in acceptance. Both adjacent pairs changed through their acceptance input. Eight rows retained their checksums. The [14 receipts](evidence/accept-a9.json) include 14 distinct saved checkpoints with valid CRCs and 27 to 37 observed SDK methods per account. Both individual results passed verification together. The controller tests passed 73 cases with 386 assertions. All 72 project tests and 27 offline runner tests passed. The offline run skipped two live smoke tests.

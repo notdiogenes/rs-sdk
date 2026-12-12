@@ -79,7 +79,9 @@ function fixture(worldX = 2837, worldZ = 3518, level = 0) {
         },
         bot: {
             closeInterface: async () => { data.modal = -1; return ok; },
-            travelTo: async ({ x, z, level }: { x: number; z: number; level: number }) => {
+            walkTo: async (x: number, z: number, tolerance: number) => {
+                expect(tolerance).toBe(3);
+                const level = player.level;
                 calls.push([x, z, level].join(','));
                 Object.assign(player, { worldX: x, worldZ: z, level });
                 data.dock();
@@ -243,4 +245,11 @@ test('cancelling a pending voyage releases its listener without a plank click', 
         .rejects.toThrow('cancel crossing');
     expect(data.listeners).toBe(0);
     expect(calls).toEqual([]);
+});
+
+test('the walk must actually reach the dock before the first monk interaction', async () => {
+    const { ctx, player, data, calls } = fixture();
+    data.dock = () => { player.worldX = 2846; player.worldZ = 3498; };
+    await expect(continueHeroesEntrana(ctx)).rejects.toThrow('Could not reach the Port Sarim dock');
+    expect(calls).toEqual(['3047,3235,0']);
 });

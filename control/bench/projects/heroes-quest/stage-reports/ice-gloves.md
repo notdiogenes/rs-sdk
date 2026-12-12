@@ -1,5 +1,9 @@
 # Ice gloves
 
+## Minimum Prayer · altar
+
+[Replay 265301345312085](../evidence/ice-gloves-prayer43c.json) on [87e43ac](https://github.com/notdiogenes/rs-sdk/commit/87e43ac08182086c0ffb8f1e3860ef868e5a8879) completed the retreat west at tick 442 and returned to eight meals. At tick 1265 the altar interaction at (2932, 3513) targeted an unreachable location and opened [interface 1908](../../../../../server/content/pack/interface.pack). The controller reported zero Prayer before and after, then exited at tick 1285. The encounter remains unqualified.
+
 ## Minimum Prayer · retreat
 
 [Replay 265301345312085](../evidence/ice-gloves-prayer43b.json) on [d4f6b63](https://github.com/notdiogenes/rs-sdk/commit/d4f6b63910cad35555994dcbdcf6d1d62c96d7e3) read the journal, then exited at tick 244 after an unconfirmed protection request during retreat. The previous attempt failed at the journal. The [retreat checks](../../../../tasks/quests/heroes-quest/ice-lair.ts) now check for a depleted point before retrying and again after the request. The same fixture must reach the west side and reload before it can be marked as a successful replay.

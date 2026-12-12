@@ -3,7 +3,7 @@ import { auditEvent, auditState } from '../../../../sdk/audit-trace';
 import { executionWait } from '../../../../sdk/execution-context';
 import type { PlayerState } from '../../../../sdk/types';
 import { onEntrana } from '../../food-ingredients';
-import { continueDialog, journalText, questPhase, travel, type QuestContext } from '../shared';
+import { continueDialog, journalText, questPhase, type QuestContext } from '../shared';
 import { entranaRestricted, prepareEntranaKit } from './entrana-kit';
 import { freshHeroesState, freshHeroesVoyageState, visibleHeroesPlayer } from './state';
 
@@ -71,7 +71,15 @@ export async function continueHeroesEntrana(ctx: QuestContext) {
     auditEvent('milestone', 'heroes-entrana-prepared', { ...proof(prepared), state: auditState(prepared) });
 
     if (source === 'mainland' && !arrived(prepared.player)) {
-        if (!atDock(prepared.player)) await travel(ctx, dock.x, dock.z, 3);
+        // The verified starting bank and the port share the surface. The
+        // transport planner can otherwise send this walk back to the glider.
+        if (!atDock(prepared.player)) {
+            const walk = await bot.walkTo(dock.x, dock.z, 3);
+            const reached = await current();
+            auditEvent('check', 'heroes-entrana-dock', { ...proof(reached), success: walk.success,
+                message: walk.message, state: auditState(reached) });
+            if (!atDock(reached.player)) throw new Error('Could not reach the Port Sarim dock. ' + walk.message);
+        }
         let pending: number | undefined;
         for (;;) {
             const s = await current();
