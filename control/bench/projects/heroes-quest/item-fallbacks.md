@@ -19,7 +19,7 @@ Verify — Verify exact tool at 2634, then test crossing in pair.
 | 3 | bank | Exact ID in bank | No usable pick on person | i1265-bank | [Probe pass · 229431870771517](evidence/ice-kit-ice-t3/001.json) |
 | 4 | reattach | 466 + 480 in inventory | No intact pick, detached head | i1265-reattach | [Probe pass · 215982377582173](evidence/ice-kit-ice-t7/001.json) |
 | 5 | repair | Use 468 on Nurmof, 0 coins | Only broken tool | i1265-repair | [Probe pass · 2933461498974](evidence/ice-kit-ice-t7/001.json) |
-| 6 | spawn-2963-3216 | 2963,3216 P0 | Earlier routes unavailable, contest then release | i1265-spawn-2963-3216 | Pending |
+| 6 | spawn-2963-3216 | 2963,3216 P0 | Earlier routes unavailable, contest then release | i1265-spawn-2963-3216 | [Probe pass · 75028121751286](evidence/ice-kit-ice-t12b/001.json) |
 | 7 | spawn-3081-3429 | 3081,3429 P0 | Earlier routes unavailable, contest then release | i1265-spawn-3081-3429 | Pending |
 | 8 | spawn-3009-3342 | 3009,3342 P0 | Earlier routes unavailable, contest then release | i1265-spawn-3009-3342 | Pending |
 | 9 | spawn-3229-3215 | 3229,3215 P2 | Earlier routes unavailable, contest then release | i1265-spawn-3229-3215 | Pending |

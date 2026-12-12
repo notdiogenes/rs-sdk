@@ -341,3 +341,13 @@ Candidate `350d50bdb2eab4de879e2affacd43ace3449f693` · campaign seed `195065259
 
 - [I02 · Supply fallback](I02.md)
 <!-- end ice-kit-ice-t13b -->
+
+<!-- campaign ice-kit-ice-t12b -->
+## [Ice kit · ice-t12b](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, no fresh credit.** 1 verified, 0 expected blocks, 0 failures, 0 missing receipts.
+
+Candidate `350d50bdb2eab4de879e2affacd43ace3449f693` · campaign seed `152172039171704` · [Evidence index and SHA-256 checksums](../evidence/ice-kit-ice-t12b.json)
+
+- [I02 · Supply fallback](I02.md)
+<!-- end ice-kit-ice-t12b -->
