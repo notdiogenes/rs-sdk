@@ -1,5 +1,19 @@
 # Ice kit
 
+<!-- campaign ice-kit-bank2 -->
+## Ice kit · bank2
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-bank2.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `151090084698025` · Bun 1.3.14 · 400 ms ticks.
+
+### [I02](../test-reports/I02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| i995-bank · fixed setup | 212896606458741 | 231.13 | Withdrew banked funds. Bob sold the bronze pickaxe for 1 coin at tick 418. Toll debit 10. Reached (2837,3517) P0 at 549. Reload preserved pickaxe 1265, eight meals, 1 coin, Prayer 43, J1 and 55 points. |
+<!-- end ice-kit-bank2 -->
+
 <!-- campaign ice-kit-iron3 -->
 ## Ice kit · iron3
 

@@ -18,10 +18,11 @@ def single(events, name):
 
 
 def prepare(game, case, initial, records):
-    assert case['steps'] == ['ice-kit'] and case['fixture']['fault'] == 'dialog'
+    assert case['steps'] in (['ice-kit'], ['ice-kit', 'rockslide']) and case['fixture']['fault'] == 'dialog'
     assert initial['questJournal']['7363'] == 'in-progress' and initial['questPoints'] == 55
     assert not initial['dialog']['isOpen'] and not initial['equipment']
-    assert [(i['id'], i['count']) for i in initial['inventory']] == [(2149, 1)]
+    if case['steps'] == ['ice-kit']:
+        assert [(i['id'], i['count']) for i in initial['inventory']] == [(2149, 1)]
     script = Path(__file__).with_name('ice-dialog.ts')
     setup = game.start_script(script, log='dialog.log', env={'RS_HEROES_ICE_FAULT': 'prepare-dialog'})
     assert setup.wait() == 0 and game.lite.poll() is None, 'Help menu setup failed, inspect dialog.log'
@@ -50,7 +51,7 @@ def prepare(game, case, initial, records):
 
 
 def verify(game, case, initial, setup, events, live):
-    assert case['steps'] == ['ice-kit'] and game.lite.poll() is None
+    assert case['steps'] in (['ice-kit'], ['ice-kit', 'rockslide']) and game.lite.poll() is None
     assert [path.name for path, _, _ in game.scripts] == ['ice-dialog.ts', 'heroes-quest.ts']
     entry = single(events, 'heroes-entry')['state']
     decision = single(events, 'heroes-preflight-result')
@@ -76,6 +77,11 @@ def verify(game, case, initial, setup, events, live):
     assert not accepted['state']['dialog'] and 'ice gloves' in accepted['objectives'].lower()
     selected = [e.get('option') for e in events[:events.index(accepted)] if e['name'] == 'clickDialogOption']
     assert not selected, 'A dialogue choice was attempted before journal verification'
+    if case['steps'] == ['ice-kit', 'rockslide']:
+        assert events.index(delay) < events.index(close) < events.index(button) < events.index(read) < events.index(accepted)
+        assert button['before']['tick'] < accepted['tick'] <= single(events, 'heroes-ice-kit-ready')['tick']
+        return dict(**setup, delayed=delay, closedAt=close['before']['tick'], journalClick=button['before']['tick'],
+                    journal=read['status'], journalVerified=accepted['tick'], optionsSelected=selected)
     stock = single(events, 'heroes-ice-bank')
     assert stock['requested'] == 1580 and [(i['id'], i['count']) for i in stock['stock']] == [(1580, 1)]
     withdrawal = single(events, 'bankWithdraw')

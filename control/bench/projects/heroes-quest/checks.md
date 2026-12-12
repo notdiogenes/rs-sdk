@@ -204,3 +204,11 @@ RS_ACTIVITY_AUDIT=1 bun test control/tasks/quests/heroes-quest.test.ts "$dir/ice
 ```
 
 All 18 focused tests passed, 35 including the quest and kit tests. The entry point still stops at ice-kit. No rockslide gameplay or paired credit. Controller and bench integration require new checksums and fresh opening runs.
+
+## Source after healing
+
+The [iron replay](evidence/ice-kit-iron3.json) failed at the [source assertion](pickaxe_cases.py). The pickaxe came from the possessed encounter. After the player ate, the next check reported its current location, the pack. At client tick 2346 the controller reported a complete kit at the west tile with the wrong source. The runner rejected it before saving. No reload or pass.
+
+[Ice-kit preparation](../../../tasks/quests/heroes-quest/ice-kit.ts) retains the original receipt while the same usable pickaxe is held in this life. After a loss or a change of tool it resolves the source again. The [healing regression](../../../tasks/quests/heroes-quest/ice-kit.test.ts) first failed with pack instead of bank. Both healing and replacing a lost tool of the same tier now pass. Replay the original contested drop through the entire handoff before counting this route.
+
+The [entry point](../../../tasks/quests/heroes-quest.ts) now includes the [rockslide checkpoint](rockslide.py). The bench can still stop at the west tile. The [plan](rockslide_cases.py) keeps the original five case sets and adds rockslide and ice-kit--rockslide. The same regression commands as above passed 783 Bun tests across 44 files and 40 project tests. Run fresh checks after the checksum changes.

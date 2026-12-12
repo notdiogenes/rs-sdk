@@ -53,7 +53,9 @@
     "control/tasks/food-cake-drops.ts",
     "control/tasks/food-chef.ts",
     "control/tasks/food-ingredients.ts",
-    "control/tasks/food-remote.ts"
+    "control/tasks/food-remote.ts",
+    "control/tasks/quests/heroes-quest/rockslide.ts",
+    "control/tasks/quests/heroes-quest/state.ts"
   ],
   "adapterFiles": [
     "accept-faults.ts",
@@ -93,7 +95,10 @@
     "world.py",
     "castle-match.ts",
     "castle-watch.ts",
-    "castle_match.py"
+    "castle_match.py",
+    "rockslide_cases.py",
+    "rockslide.py",
+    "rockslide-faults.ts"
   ],
   "sources": [
     "[Entry, rewards](https://github.com/notdiogenes/rs-sdk/blob/3e71c9c502148211f63162df9d198a967b346b02/server/content/scripts/quests/quest_hero/scripts/quest_hero.rs2)",
@@ -109,7 +114,8 @@
     "[Actions](https://github.com/notdiogenes/rs-sdk/blob/3e71c9c502148211f63162df9d198a967b346b02/sdk/API.md)",
     "[Development gates](https://github.com/notdiogenes/rs-sdk/blob/3e71c9c502148211f63162df9d198a967b346b02/docs/agents/quest-development.md)",
     "[Handoff](https://github.com/notdiogenes/rs-sdk/blob/3e71c9c502148211f63162df9d198a967b346b02/docs/agents/script-project.md)",
-    "[Scenarios](https://github.com/notdiogenes/rs-sdk/blob/3e71c9c502148211f63162df9d198a967b346b02/docs/agents/fleet-desk-bench-suite.md)"
+    "[Scenarios](https://github.com/notdiogenes/rs-sdk/blob/3e71c9c502148211f63162df9d198a967b346b02/docs/agents/fleet-desk-bench-suite.md)",
+    "[Rockslide](https://github.com/notdiogenes/rs-sdk/blob/3e71c9c502148211f63162df9d198a967b346b02/server/content/scripts/areas/area_white_wolf_mountain/scripts/white_wolf_mountain.rs2)"
   ],
   "checkpoints": [
     {
@@ -9167,6 +9173,64 @@
           "case": "feather-banked",
           "requires": "One banked Fire feather. Verify after the application.",
           "fault": "No matching item in earlier locations. Preserve the other quest items."
+        }
+      ]
+    },
+    {
+      "cohort": "rockslide",
+      "itemId": 1275,
+      "item": "Rune pickaxe",
+      "count": 1,
+      "resolver": "control/tasks/quests/heroes-quest/ice-kit.ts#prepareHeroesIceKit",
+      "limits": "Owned tool recovery at the crossing. The ice-kit cohort separately gates acquisition and replacements.",
+      "handoff": "Retain the same pickaxe at (2840,3516) P0 on J1 and reload.",
+      "sources": [
+        {
+          "id": "pack",
+          "case": "mine-pack",
+          "requires": "One rune pickaxe in pack. Retain it across the slide.",
+          "fault": "No other tool. Leave higher priority locations empty."
+        },
+        {
+          "id": "worn",
+          "case": "mine-worn",
+          "requires": "One rune pickaxe in worn. Retain it across the slide.",
+          "fault": "No other tool. Leave higher priority locations empty."
+        },
+        {
+          "id": "bank",
+          "case": "mine-bank",
+          "requires": "One rune pickaxe in bank. Retain it across the slide.",
+          "fault": "No other tool. Leave higher priority locations empty."
+        }
+      ]
+    },
+    {
+      "cohort": "ice-kit--rockslide",
+      "itemId": 1275,
+      "item": "Rune pickaxe",
+      "count": 1,
+      "resolver": "control/tasks/quests/heroes-quest/ice-kit.ts#prepareHeroesIceKit",
+      "limits": "Owned tool recovery at the crossing. The ice-kit cohort separately gates acquisition and replacements.",
+      "handoff": "Retain the same pickaxe at (2840,3516) P0 on J1 and reload.",
+      "sources": [
+        {
+          "id": "pack",
+          "case": "mine-pack",
+          "requires": "One rune pickaxe in pack. Retain it across the slide.",
+          "fault": "No other tool. Leave higher priority locations empty."
+        },
+        {
+          "id": "worn",
+          "case": "mine-worn",
+          "requires": "One rune pickaxe in worn. Retain it across the slide.",
+          "fault": "No other tool. Leave higher priority locations empty."
+        },
+        {
+          "id": "bank",
+          "case": "mine-bank",
+          "requires": "One rune pickaxe in bank. Retain it across the slide.",
+          "fault": "No other tool. Leave higher priority locations empty."
         }
       ]
     }
@@ -88036,35 +88100,511 @@
         "rockslide"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
-        "N01": null,
-        "N02": null,
-        "T01": null,
-        "I01": null,
-        "I02": null,
-        "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
-        "C01": null,
+        "H01": {
+          "inapplicable": "No prior production task in this standalone entry fixture. Exercise inherited menus on Fleet Desk integration."
+        },
+        "H02": {
+          "inapplicable": "No pending task switch in this controller invocation. Verify ownership on Fleet Desk handover."
+        },
+        "N01": "apply",
+        "N02": "apply",
+        "T01": "apply",
+        "I01": "apply",
+        "I02": "apply",
+        "D01": {
+          "inapplicable": "Mine has no dialogue choice. Exercise the inherited guild menu in ice-kit--rockslide."
+        },
+        "A01": "apply",
+        "R01": "apply",
+        "R02": "apply",
+        "C01": "apply",
         "Q01": "apply",
         "S01": {
-          "inapplicable": "A single quest read has no repeatable production cycle."
+          "inapplicable": "The rockslide crossing has no production cycle."
         },
-        "V01": null
+        "V01": {
+          "inapplicable": "No release worker or task-specific assets at this checkpoint. Test the installed release on integration."
+        }
       },
       "cases": [
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1265
+          },
           "scenarios": [],
           "checks": [
             "handoff-1"
           ],
           "reloadChecks": [
             "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "mine-pack",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1275,
+            "source": "pack"
+          },
+          "scenarios": [
+            "I02",
+            "Q01"
+          ],
+          "checks": [
+            "handoff-1",
+            "source-pack",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "mine-worn",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1275,
+            "source": "worn"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "source-worn",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "mine-bank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1275,
+            "source": "bank"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "slide-hidden",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1267,
+            "fault": "hidden"
+          },
+          "scenarios": [
+            "T01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "slide-stale",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1269,
+            "fault": "stale"
+          },
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "mine-no-effect",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1273,
+            "fault": "zero"
+          },
+          "scenarios": [
+            "A01",
+            "N02"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "mine-rejected",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1271,
+            "fault": "rejected"
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "late-mine",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1265,
+            "fault": "late"
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "slide-room-0",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1265,
+            "slots": 0
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "slide-room-1",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1265,
+            "slots": 1
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "slide-room-2",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1265,
+            "slots": 2
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "saved-east",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1265,
+            "fault": "east"
+          },
+          "scenarios": [
+            "N01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "restart-on-landing",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1265,
+            "fault": "restart"
+          },
+          "scenarios": [
+            "R01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "slide-mining-49",
+          "outcome": "block",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1265,
+            "fault": "low"
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "checks": [
+            "blocked"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "reason": "50 current Mining"
+        },
+        {
+          "id": "slide-protected",
+          "outcome": "block",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1265,
+            "fault": "protected",
+            "slots": 0
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "blocked"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "reason": "carried quest items fill the backpack"
+        },
+        {
+          "id": "slide-death-partial-bank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "death",
+            "deaths": 1,
+            "skull": false,
+            "banked": true,
+            "worn": true
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
+          ]
+        },
+        {
+          "id": "slide-death-partial-empty",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "death",
+            "deaths": 1,
+            "skull": false,
+            "banked": false,
+            "worn": false
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
+          ]
+        },
+        {
+          "id": "slide-death-total-bank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "death",
+            "deaths": 2,
+            "skull": true,
+            "banked": true,
+            "worn": true
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
+          ]
+        },
+        {
+          "id": "slide-death-total-empty",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "death",
+            "deaths": 1,
+            "skull": true,
+            "banked": false,
+            "worn": true
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
           ]
         }
       ]
@@ -103923,29 +104463,45 @@
         "rockslide"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
-        "N01": null,
-        "N02": null,
-        "T01": null,
-        "I01": null,
-        "I02": null,
-        "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
-        "C01": null,
+        "H01": {
+          "inapplicable": "No prior production task in this standalone entry fixture. Exercise inherited menus on Fleet Desk integration."
+        },
+        "H02": {
+          "inapplicable": "No pending task switch in this controller invocation. Verify ownership on Fleet Desk handover."
+        },
+        "N01": "apply",
+        "N02": "apply",
+        "T01": "apply",
+        "I01": "apply",
+        "I02": "apply",
+        "D01": "apply",
+        "A01": "apply",
+        "R01": {
+          "inapplicable": "A pair needs one controller invocation. Exercise restart on landing in rockslide."
+        },
+        "R02": "apply",
+        "C01": "apply",
         "Q01": "apply",
         "S01": {
-          "inapplicable": "A single quest read has no repeatable production cycle."
+          "inapplicable": "The rockslide crossing has no production cycle."
         },
-        "V01": null
+        "V01": {
+          "inapplicable": "No release worker or task-specific assets at this checkpoint. Test the installed release on integration."
+        }
       },
       "cases": [
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1265
+          },
           "scenarios": [],
           "checks": [
             "handoff-1",
@@ -103953,6 +104509,435 @@
           ],
           "reloadChecks": [
             "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "mine-pack",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1275,
+            "source": "pack"
+          },
+          "scenarios": [
+            "I02",
+            "Q01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-pack",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "mine-worn",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1275,
+            "source": "worn"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-worn",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "mine-bank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1275,
+            "source": "bank"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "slide-hidden",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1267,
+            "fault": "hidden"
+          },
+          "scenarios": [
+            "T01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "slide-stale",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1269,
+            "fault": "stale"
+          },
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "mine-no-effect",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1273,
+            "fault": "zero"
+          },
+          "scenarios": [
+            "A01",
+            "N02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "mine-rejected",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1271,
+            "fault": "rejected"
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "late-mine",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1265,
+            "fault": "late"
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "slide-room-0",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1265,
+            "slots": 0
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "slide-room-1",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1265,
+            "slots": 1
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "slide-room-2",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1265,
+            "slots": 2
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "slide-approach",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1265,
+            "fault": "movement"
+          },
+          "scenarios": [
+            "N01",
+            "N02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "slide-guild-menu",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "slide",
+            "pick": 1265,
+            "fault": "dialog"
+          },
+          "scenarios": [
+            "D01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "slide-death-partial-bank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "death",
+            "deaths": 1,
+            "skull": false,
+            "banked": true,
+            "worn": true
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
+          ]
+        },
+        {
+          "id": "slide-death-partial-empty",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "death",
+            "deaths": 1,
+            "skull": false,
+            "banked": false,
+            "worn": false
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
+          ]
+        },
+        {
+          "id": "slide-death-total-bank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "death",
+            "deaths": 2,
+            "skull": true,
+            "banked": true,
+            "worn": true
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
+          ]
+        },
+        {
+          "id": "slide-death-total-empty",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "death",
+            "deaths": 1,
+            "skull": true,
+            "banked": false,
+            "worn": true
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
           ]
         }
       ]

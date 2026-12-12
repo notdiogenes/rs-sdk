@@ -222,3 +222,21 @@ test('on Entrana resolve a missing meal before taking the banked pickaxe and rec
     expect(f.calls.filter(call => call.startsWith('take-'))).toEqual(['take-379','take-1265']);
     expect(f.pack).toContain(2149);
 });
+
+test('retain the original tool source while healing and replacing a meal', async () => {
+    const f = fixture([...meals], [1267, 379]);
+    f.player.hp = 42;
+    expect(await prepareHeroesIceKit(f.ctx, noGloves, { pickaxe: { itemId: 1267 } })).toMatchObject({
+        next: 'rockslide', itemId: 1267, source: 'bank', meals: 8,
+    });
+    expect(f.calls.filter(call => call.startsWith('take-'))).toEqual(['take-1267', 'take-379']);
+});
+
+test('a replacement of the same tier has its own source after loss on approach', async () => {
+    const f = fixture([1267, ...meals], [1267]);
+    f.data.arrive = () => { f.pack.shift(); };
+    expect(await prepareHeroesIceKit(f.ctx, noGloves)).toMatchObject({
+        next: 'rockslide', itemId: 1267, source: 'bank', meals: 8,
+    });
+    expect(f.calls).toEqual(['2837,3517,0', 'bank', 'take-1267']);
+});

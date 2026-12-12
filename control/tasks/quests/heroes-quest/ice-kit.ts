@@ -143,6 +143,9 @@ export async function prepareHeroesIceKit(ctx: QuestContext, page?: string, opti
     }
     if (gloveSource(verify())) return ready('entrana', held ?? 'bank');
 
+    // Recounting meals after a heal must retain the acquisition that supplied
+    // this pickaxe. A lost or changed tool needs its own resolver receipt.
+    let tool: { itemId: number; source: string } | undefined;
     for (;;) {
         checkLevels(verify());
         // Pickaxes cannot board for Entrana. Resolve a local meal shortage before leaving for the tool.
@@ -151,8 +154,11 @@ export async function prepareHeroesIceKit(ctx: QuestContext, page?: string, opti
             verify();
         }
         if (!usablePick(current()) && current().inventory.length === 28) await prepareQuestStep(ctx, space);
-        verify();
-        const tool = await ensureUsablePickaxe(ctx, { ...options.pickaxe, keep });
+        const carried = usablePick(verify());
+        if (!tool || carried?.id !== tool.itemId) {
+            const { itemId, source } = await ensureUsablePickaxe(ctx, { ...options.pickaxe, keep });
+            tool = { itemId, source };
+        }
         verify();
         await ensureQuestMeals(ctx, meals, { ...options.meals, protectIds: protectedKit, freeSlots: 1 });
         const stocked = verify();
@@ -186,7 +192,7 @@ export async function prepareHeroesIceKit(ctx: QuestContext, page?: string, opti
         auditEvent('check', 'heroes-ice-position', { expected: { x: west[0], z: west[1], level: 0 },
             arrived: atSlide(arrival), state: auditState(arrival) });
         if (!atSlide(arrival)) throw new Error('Did not reach the west side of the rockslide on plane 0.');
-        if (usablePick(arrival) && mealCount(arrival.inventory) >= meals && arrival.inventory.length < 28 &&
+        if (usablePick(arrival)?.id === tool.itemId && mealCount(arrival.inventory) >= meals && arrival.inventory.length < 28 &&
             arrival.prayers.prayerPoints >= arrival.prayers.prayerLevel &&
             arrival.player!.hp > arrival.player!.maxHp * 0.7) return ready('rockslide', tool.source);
         auditEvent('setback', 'heroes-ice-kit-changed', { state: auditState(arrival) });

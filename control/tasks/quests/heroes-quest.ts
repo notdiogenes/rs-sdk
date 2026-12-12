@@ -3,6 +3,8 @@ import { executionContext, throwIfExecutionAborted } from '../../../sdk/executio
 import { runScript } from '../../../sdk/runner';
 import type { BotWorldState } from '../../../sdk/types';
 import { prepareHeroesIceKit } from './heroes-quest/ice-kit';
+import { crossHeroesRockslide, heroesRockslideSide } from './heroes-quest/rockslide';
+import { freshHeroesState, visibleHeroesPlayer } from './heroes-quest/state';
 import { continueDialog, journalText, questPhase, travel, type QuestContext } from './shared';
 
 const journal = 7363;
@@ -59,7 +61,7 @@ export function heroesObjectives(page: string) {
 
 async function accept(ctx: QuestContext) {
     const { sdk, bot } = ctx;
-    const before = sdk.getState()!;
+    const before = await freshHeroesState(ctx);
     questPhase('heroes-accept', { state: auditState(before) }, 'Applying to the Heroes’ Guild');
     const atGuild = () => {
         const p = sdk.getState()?.player;
@@ -73,17 +75,19 @@ async function accept(ctx: QuestContext) {
     if (sdk.getState()?.modalOpen) await bot.closeInterface();
     while (!started()) {
         throwIfExecutionAborted();
+        const state = await freshHeroesState(ctx);
+        if (state.questJournal?.[journal] === 'in-progress') break;
         if (!atGuild()) {
-            const p = sdk.getState()!.player!;
+            const p = state.player;
             if (p.level === 0 && Math.abs(p.worldX - 3221) <= 3 && Math.abs(p.worldZ - 3218) <= 3) {
                 const direct = await bot.walkTo(...guild, 2);
-                auditEvent('check', 'heroes-lumbridge-return', { success: direct.success, state: auditState(sdk.getState()!) });
+                auditEvent('check', 'heroes-lumbridge-return', { success: direct.success, state: auditState(await freshHeroesState(ctx)) });
                 if (!atGuild()) await travel(ctx, ...guild, 2);
             } else {
                 await travel(ctx, ...guild, 2);
             }
             if (!atGuild()) {
-                auditEvent('setback', 'heroes-approach-missing', { state: auditState(sdk.getState()!) });
+                auditEvent('setback', 'heroes-approach-missing', { state: auditState(await freshHeroesState(ctx)) });
                 await sdk.waitForTicks(1);
                 continue;
             }
@@ -106,13 +110,13 @@ async function accept(ctx: QuestContext) {
         }
         await continueDialog(ctx, [apply, leave]);
         if (!started()) {
-            auditEvent('setback', 'heroes-application-unconfirmed', { state: auditState(sdk.getState()!) });
+            auditEvent('setback', 'heroes-application-unconfirmed', { state: auditState(await freshHeroesState(ctx)) });
             await sdk.waitForTicks(2);
         }
     }
     const page = await journalText(ctx, journal, /^Heroes' Quest$/i);
-    const after = sdk.getState()!;
-    if (!started() || !heroesObjectives(page) || after.questPoints !== before.questPoints ||
+    const after = await freshHeroesState(ctx);
+    if (after.questJournal?.[journal] !== 'in-progress' || !heroesObjectives(page) || after.questPoints !== before.questPoints ||
         after.dialog.isOpen || after.modalInterface !== -1) {
         throw new Error('Could not verify Heroes’ Quest objectives, points and closed interfaces.');
     }
@@ -129,8 +133,9 @@ async function runHeroes(ctx: QuestContext) {
         const result = await checkHeroesEntry(ctx);
         if (result.step === 'blocked') throw new Error('Heroes’ Quest requires ' + result.need);
         if (process.env.RS_HEROES_STOP === 'preflight' || result.step === 'complete') return;
-        const current = sdk.getState()!;
-        const lifeId = current.player!.lifeId;
+        const current = sdk.getState();
+        if (!visibleHeroesPlayer(current) || current.player.isDead || current.player.hp <= 0 || sdk.getStateAge() >= 2000) continue;
+        const lifeId = current.player.lifeId;
         if (previousLife !== undefined) {
             if (lifeId === previousLife) continue;
             auditEvent('check', 'heroes-respawn', { previousLife, lifeId, state: auditState(current) });
@@ -153,7 +158,15 @@ async function runHeroes(ctx: QuestContext) {
                 const page = await accept(ctx);
                 throwIfExecutionAborted();
                 if (process.env.RS_HEROES_STOP === 'accept') return;
-                await prepareHeroesIceKit(ctx, page);
+                // A resumed crossing must never route back over the slide for a second Mine.
+                const side = heroesRockslideSide(await freshHeroesState(ctx));
+                const stopAtKit = process.env.RS_HEROES_STOP === 'ice-kit';
+                if (stopAtKit || (side !== 'east' && side !== 'crossing')) {
+                    const kit = await prepareHeroesIceKit(ctx, page);
+                    throwIfExecutionAborted();
+                    if (stopAtKit || kit.next !== 'rockslide') return;
+                }
+                await crossHeroesRockslide(ctx);
                 throwIfExecutionAborted();
             });
             return;

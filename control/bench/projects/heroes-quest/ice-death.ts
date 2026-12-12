@@ -1,6 +1,7 @@
 // Disposable LocalGame engine preload. Only the skull and the engine death
 // procedure are stimuli. Travel, inventory, banking and journal stay in game.
-const { HEROES_DEATH_ACTOR: actor, HEROES_DEATH_COUNT: count, HEROES_DEATH_SKULL: skull,
+import { existsSync } from 'node:fs';
+const { HEROES_MINE_TRIGGER: trigger, HEROES_DEATH_ACTOR: actor, HEROES_DEATH_COUNT: count, HEROES_DEATH_SKULL: skull,
     NODE_PROFILE: profile, LOGIN_SERVER: login } = process.env;
 if (!actor || !/^sp[0-9a-f]{9}$/.test(actor) || !/^sp[0-9a-f]{16}$/.test(profile ?? '') ||
     login !== 'false' || !/^[12]$/.test(count ?? '') || !/^[01]$/.test(skull ?? '')) {
@@ -51,14 +52,19 @@ const observe = setInterval(() => {
         return;
     }
     if (p.level !== 0 || !p.levels[3] || gap(p) > 12) return;
-    if (gap(p) === 0) {
+    // The crossing fixture interrupts the controller at the op2 boundary.
+    // Require a separate attempt by the new life for every subsequent loss.
+    if (trigger && gap(p) !== 0) return;
+    if (gap(p) === 0 && (!trigger || attempt === Number(count))) {
         if (attempt) trace('return');
         trace('ready');
         clearInterval(observe);
         return;
     }
     // Interrupt a real walking leg, not a timer or the controller's phase label.
-    if (attempt >= Number(count) || !p.hasWaypoints() || gap(CoordGrid.unpackCoord(p.waypoints[0])) > 12) return;
+    if (trigger) {
+        if (!existsSync(trigger + '-' + (attempt + 1))) return;
+    } else if (attempt >= Number(count) || !p.hasWaypoints() || gap(CoordGrid.unpackCoord(p.waypoints[0])) > 12) return;
     const death = ScriptProvider.getByName('[debugproc,death]');
     if (!death || p.getVar(78) > 0 || p.getVar(VarPlayerType.getId('prayer8')) > 0) throw new Error('Unexpected skull or protection before death.');
     if (attempt) trace('return');

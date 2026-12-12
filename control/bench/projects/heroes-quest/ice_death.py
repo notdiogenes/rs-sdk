@@ -22,7 +22,9 @@ def cases():
 def ice_seed(case):
     f = case['fixture']
     cfg = make_seed(case['values']['gang'])
-    cfg['varps'][188] = int(case['steps'] == ['ice-kit'])
+    cfg['varps'][188] = int(case['steps'][0] != 'accept')
+    if case['steps'] == ['rockslide']:
+        cfg['position'] = dict(x=2837, z=3517, level=0)
     cfg['inventory'] = [dict(id=379, count=1) for _ in range(8)]
     if f['worn']:
         cfg['equipment'] = [dict(id=1275, count=1, slot=3)]
@@ -77,6 +79,10 @@ def verify_ice_death(game, case, initial, events, live):
     assert ready['hp'] > 0 and ready['mining'] >= 50 and ready['prayer'] >= 43
     assert pack(ready) == pack(live) and not ready['skulled']
     milestones = [e for e in events if e['name'] in ('heroes-death', 'heroes-respawn', 'heroes-ice-kit-ready')]
+    crossing = case['steps'][-1] == 'rockslide'
+    if crossing:
+        assert [e['name'] for e in milestones] == ['heroes-ice-kit-ready', 'heroes-death', 'heroes-respawn'] * n + ['heroes-ice-kit-ready']
+        milestones = [e for e in milestones[:-1] if e['name'] != 'heroes-ice-kit-ready'] + milestones[-1:]
     assert [e['name'] for e in milestones] == ['heroes-death', 'heroes-respawn'] * n + ['heroes-ice-kit-ready']
     final = milestones[-1]
     assert final['next'] == 'rockslide' and final['meals'] >= 8 and final['freeSlots'] > 0
@@ -91,7 +97,10 @@ def verify_ice_death(game, case, initial, events, live):
         assert old['attempt'] == zero['attempt'] == new['attempt'] == back['attempt'] == i + 1
         assert old['hp'] > 0 and not zero['hp'] and new['hp'] > 0 and back['hp'] > 0
         assert old['tick'] == zero['tick'] < new['tick'] < back['tick']
-        assert near_slide(old) and near_slide(old['destination']) and near_slide(back)
+        if crossing:
+            assert all([v[k] for k in ('x', 'z', 'level')] == [2837, 3517, 0] for v in (old, back))
+        else:
+            assert near_slide(old) and near_slide(old['destination']) and near_slide(back)
         assert new['level'] == 0 and abs(new['x'] - 3221) <= 2 and abs(new['z'] - 3218) <= 2
         assert old['skulled'] == zero['skulled'] == f['skull'] and not new['skulled']
         assert pack(old) == pack(zero) == Counter({1275: 1, 379: 8})
@@ -153,9 +162,10 @@ def verify_ice_reload(case, live, reloaded):
     for state in (live, reloaded):
         p = state['player']
         assert state['inGame'] and p['hp'] > 0 and not p['isDead']
-        assert [p[k] for k in ('worldX', 'worldZ', 'level')] == [2837, 3517, 0]
+        expected = [2840, 3516, 0] if case['steps'][-1] == 'rockslide' else [2837, 3517, 0]
+        assert [p[k] for k in ('worldX', 'worldZ', 'level')] == expected
         assert state['questJournal']['7363'] == 'in-progress' and state['questPoints'] == 55
     for key in ('inventory', 'equipment'):
         assert items(live[key]) == items(reloaded[key])
     return dict(journal='in-progress', questPoints=55, inventory=dict(items(reloaded['inventory'])),
-                equipment=dict(items(reloaded['equipment'])), tile=[2837, 3517, 0])
+                equipment=dict(items(reloaded['equipment'])), tile=expected)

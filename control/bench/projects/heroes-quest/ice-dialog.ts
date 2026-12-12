@@ -47,7 +47,7 @@ if (mode === 'prepare-dialog' && import.meta.main) {
         auditEvent('check', 'heroes-ice-help-open', { npc: npc.id, ...menu(sdk.getState()) });
     }, { printState: false });
     if (!run.success) throw run.error ?? new Error('Could not open the help menu.');
-} else if (mode === 'dialog' && process.env.RS_HEROES_STOP === 'ice-kit') {
+} else if (mode === 'dialog' && ['ice-kit', 'rockslide'].includes(process.env.RS_HEROES_STOP ?? '')) {
     // Delay only the first real dismissal. Never supply a page, close it on the
     // controller's behalf or mask an unexpected click.
     const close = BotSDK.prototype.sendCloseModal;
