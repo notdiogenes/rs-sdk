@@ -204,3 +204,20 @@ Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · [Run evidence and SHA-25
 | clean | 231431650408252 | phoenix | 2904, 3510, 0 | 18.09 | eligible at 8 | Provisional | not-started (0) / 55 / 0 |
 | clean | 82652575214759 | black-arm | 2904, 3510, 0 | 13.53 | eligible at 7 | Provisional | not-started (0) / 55 / 0 |
 <!-- end preflight-p5 -->
+
+<!-- campaign preflight-p6 -->
+## [Preflight · p6](../stage-reports/preflight.md)
+
+Start an eligible account with either Shield of Arrav affiliation. Check normal progression from an untouched journal.
+
+The controller dispatched 0 gameplay actions across 2 eligible decisions. The reloaded journal read `not-started`.
+
+Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · [Run evidence and SHA-256 checksums](../evidence/preflight-p6.json) · campaign seed `211157695110275` · Bun 1.3.14, Lite bun, revision 289, 400 ms ticks.
+
+**10/10 fresh passes.** 10 verified, 5 expected blocks, 0 failures, 0 missing receipts.
+
+| Fixture | Seed | Gang | Start (x, z, plane) | Seconds | Observed ticks | Result | Saved journal / points / slots |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| clean | 120270852654599 | phoenix | 2904, 3510, 0 | 14.29 | eligible at 8 | Fresh pass | not-started (0) / 55 / 0 |
+| clean | 147135072899977 | black-arm | 2904, 3510, 0 | 15.62 | eligible at 8 | Fresh pass | not-started (0) / 55 / 0 |
+<!-- end preflight-p6 -->

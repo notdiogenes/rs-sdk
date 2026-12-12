@@ -3,7 +3,7 @@
 <!-- campaign preflight-p6 -->
 ## Preflight · p6
 
-**Provisional receipts, no fresh credit.** 7 verified, 3 expected blocks, 0 failures, 5 missing receipts.
+**10/10 fresh passes.** 10 verified, 5 expected blocks, 0 failures, 0 missing receipts.
 
 Verify eligibility before any gameplay action. Preserve the journal, points, backpack and equipment through a save and reload.
 
@@ -11,25 +11,29 @@ Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · [Run evidence and SHA-25
 
 The [controller](../../../../tasks/quests/heroes-quest.ts) used [seeded accounts](../heroes_seeds.py) and the [bench checks](../adapter.py). See [Achietties’ dialogue](../../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) and the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2).
 
-Outstanding fixtures include `clean` (120270852654599), `stale-full` (163061885230964), `missing-dragon` (276788707674966), `clean` (147135072899977), `missing-shield` (30031510415179).
-
 ### [I01 · Backpack capacity](../test-reports/I01.md)
 
 Fill the pack with buckets (1925). The controller must preserve their counts while completing this checkpoint without making room for new items.
 
-The controller waited for a later tick in 1 case with a stale frame. All full-pack fixtures in this group retained the 28 buckets after reload. The controller dispatched 0 gameplay actions across 3 eligible decisions. The reloaded journal read `not-started`.
+The controller waited for a later tick in 2 cases with a stale frame. All full-pack fixtures in this group retained the 28 buckets after reload. The controller dispatched 0 gameplay actions across 4 eligible decisions. The reloaded journal read `not-started`.
 
 ### [Q01 · Quest prerequisites and journal](../test-reports/Q01.md)
 
 Verify the [server requirements](../../../../../server/content/scripts/quests/quest_hero/scripts/quest_hero.rs2) and current journal before advancing. Each intentionally missing prerequisite must stop the controller without changing the account.
 
-The controller dispatched 0 gameplay actions across 2 eligible decisions. The reloaded journal read `not-started`. The journal stayed untouched when the following prerequisites were missing — Merlin’s Crystal, Lost City, one quest point.
+The controller dispatched 0 gameplay actions across 2 eligible decisions. The reloaded journal read `not-started`. The journal stayed untouched when the following prerequisites were missing — Merlin’s Crystal, Lost City, one quest point, Dragon Slayer, Shield of Arrav.
 
 ### [R02 · Stale state](../test-reports/R02.md)
 
 The [age probe](../stale.ts) makes a frame appear 3,000 ms old. The controller must wait for a fresh observation before deciding eligibility.
 
-The controller waited for a later tick in 3 cases with a stale frame. All full-pack fixtures in this group retained the 28 buckets after reload. The controller dispatched 0 gameplay actions across 3 eligible decisions. The reloaded journal read `not-started`.
+The controller waited for a later tick in 4 cases with a stale frame. All full-pack fixtures in this group retained the 28 buckets after reload. The controller dispatched 0 gameplay actions across 4 eligible decisions. The reloaded journal read `not-started`.
+
+### [clean · Clean controls](../test-reports/clean.md)
+
+Start an eligible account with either Shield of Arrav affiliation. Check normal progression from an untouched journal.
+
+The controller dispatched 0 gameplay actions across 2 eligible decisions. The reloaded journal read `not-started`.
 
 This run covers only the stated checkpoint and its recorded fixtures. See the [suite](../suite.json) for remaining work.
 <!-- end preflight-p6 -->
