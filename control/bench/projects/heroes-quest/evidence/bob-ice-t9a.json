@@ -1,0 +1,41 @@
+{
+  "case": "i995-inventory",
+  "seed": 226595249551973,
+  "timeline": [
+    {
+      "tick": 9,
+      "x": 3231,
+      "z": 3203,
+      "coins": 12
+    },
+    {
+      "tick": 18,
+      "spent": 1,
+      "id": 1265,
+      "gained": 1
+    },
+    {
+      "tick": 59,
+      "x": 3249,
+      "z": 3225,
+      "coins": 11
+    },
+    {
+      "gate": "Al Kharid",
+      "east": true,
+      "accepted": true
+    },
+    {
+      "tick": 110,
+      "x": 3285,
+      "z": 3212,
+      "coins": 1
+    },
+    {
+      "tick": 149,
+      "x": 2837,
+      "z": 3517,
+      "coins": 1
+    }
+  ]
+}

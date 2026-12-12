@@ -1,5 +1,41 @@
 # Ice kit
 
+<!-- campaign ice-kit-ice-t9a -->
+## Ice kit · ice-t9a
+
+**Diagnostic replay with 1 failed attempt.** 0 verified, 0 expected blocks. No fresh credit.
+
+Candidate `9e55bba0d884e5bc2473c22cd82ce0c1994f7981` · campaign seed `151090084698025` · [Evidence index and SHA-256 checksums](../evidence/ice-kit-ice-t9a.json)
+
+The [controller](../../../../tasks/quests/heroes-quest.ts) must preserve the active journal and points. Confirm the fire feather for eel preparation or ice gloves for Entrana. Without either, verify the pickaxe, food, health, Prayer and space at (2837, 3517) on plane 0. See the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2), [supply cases](../item-fallbacks.md) and [adapter](../adapter.py).
+
+### [I02 · Supply fallback](../test-reports/I02.md)
+
+Isolate the declared source with earlier alternatives unavailable. Verify the exact item count, source tick and next handoff in one invocation.
+
+Failed attempts total 1. First listed failure `i995-inventory`, seed 226595249551973. [Observed balances](../evidence/bob-ice-t9a.json) fell from 12 to 11 at Bob’s shop and to 1 across the [Al Kharid gate](../../../../../sdk/al-kharid-toll.ts). The verifier expected 11 at the slide and omitted the toll. Preserve this failure and replay after adding a separate crossing check.
+
+These results cover preparation only. The rockslide crossing, encounters and later objectives need separate checks.
+<!-- end ice-kit-ice-t9a -->
+
+<!-- campaign ice-kit-ice-t8 -->
+## Ice kit · ice-t8
+
+**Diagnostic replay, no fresh credit.** 2 verified, 0 expected blocks, 0 failures, 0 missing receipts.
+
+Candidate `9e55bba0d884e5bc2473c22cd82ce0c1994f7981` · campaign seed `65483662600539` · [Evidence index and SHA-256 checksums](../evidence/ice-kit-ice-t8.json)
+
+The [controller](../../../../tasks/quests/heroes-quest.ts) must preserve the active journal and points. Confirm the fire feather for eel preparation or ice gloves for Entrana. Without either, verify the pickaxe, food, health, Prayer and space at (2837, 3517) on plane 0. See the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2), [supply cases](../item-fallbacks.md) and [adapter](../adapter.py).
+
+### [I02 · Supply fallback](../test-reports/I02.md)
+
+Isolate the declared source with earlier alternatives unavailable. Verify the exact item count, source tick and next handoff in one invocation.
+
+2 reached the western rockslide tile with a usable pickaxe and at least eight meals. 2 source receipts include a source tick, an item count and a subsequent handoff.
+
+These results cover preparation only. The rockslide crossing, encounters and later objectives need separate checks.
+<!-- end ice-kit-ice-t8 -->
+
 <!-- campaign ice-kit-ice-t5 -->
 ## Ice kit · ice-t5
 

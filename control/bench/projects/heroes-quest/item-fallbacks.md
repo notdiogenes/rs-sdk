@@ -26,7 +26,7 @@ Verify — Verify exact tool at 2634, then test crossing in pair.
 | 10 | spawn-3229-3223 | 3229,3223 P2 | Earlier routes unavailable, contest then release | i1265-spawn-3229-3223 | Pending |
 | 11 | bob | 995 at quoted price, Lumbridge, resolver budgets 12 | Earlier routes unavailable, force stock recovery | i1265-bob | Pending |
 | 12 | dwarf | Combat-ready, Dwarf drop | No stock, force miss then drop | i1265-dwarf | Pending |
-| 13 | arhein | 995 at quoted price, Catherby | Earlier routes unavailable, force stock recovery | i1265-arhein | Pending |
+| 13 | arhein | 995 at quoted price, Catherby | Earlier routes unavailable, force stock recovery | i1265-arhein | [Probe pass · 211880827611318](evidence/ice-kit-ice-t8/001.json) |
 | 14 | drogo | 995 at quoted price, Dwarven Mine | Earlier routes unavailable, force stock recovery | i1265-drogo | Pending |
 | 15 | aemad | 995 at quoted price, East Ardougne | Earlier routes unavailable, force stock recovery | i1265-aemad | Pending |
 | 16 | kortan | 995 at quoted price, Aemad absent, shared stock available | Earlier routes unavailable, force stock recovery | i1265-kortan | Pending |
@@ -36,7 +36,7 @@ Verify — Verify exact tool at 2634, then test crossing in pair.
 | 20 | jiminua | 995 at quoted price, Karamja access | Earlier routes unavailable, force stock recovery | i1265-jiminua | Pending |
 | 21 | obli | 995 at quoted price, Shilo access | Earlier routes unavailable, force stock recovery | i1265-obli | Pending |
 | 22 | taxfree | 995 at quoted price, Bandit camp access and safe route | Earlier routes unavailable, force stock recovery | i1265-taxfree | Pending |
-| 23 | nurmof | 995 at quoted price, Dwarven Mine, base 1 | Earlier routes unavailable, force stock recovery | i1265-nurmof | Pending |
+| 23 | nurmof | 995 at quoted price, Dwarven Mine, base 1 | Earlier routes unavailable, force stock recovery | i1265-nurmof | [Probe pass · 278304209836770](evidence/ice-kit-ice-t8/001.json) |
 | 24 | rock-crab | Eligible rock crab kill | No earlier source, contested drop | i1265-rock-crab | Pending |
 | 25 | spawn-3288-9431 | 3288,9431 Desert mining camp access | Earlier routes unavailable, contest then release | i1265-spawn-3288-9431 | Pending |
 | 26 | spawn-3288-9442 | 3288,9442 Desert mining camp access | Earlier routes unavailable, contest then release | i1265-spawn-3288-9442 | Pending |
@@ -1052,7 +1052,7 @@ Verify — Fund Bob reserve, verify the pick and approach.
 
 | Rank | Source | Requires | Force | I02 case | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | inventory | Exact balance before purchase | No banked reserve | i995-inventory | Pending |
+| 1 | inventory | Exact balance before purchase | No banked reserve | i995-inventory | [Probe fail · 226595249551973](evidence/ice-kit-ice-t9a/001.json) |
 | 2 | bank | Cash in bank | Empty pack | i995-bank | Pending |
 | 3 | citizens | Thieving 1, safe HP, space | Earlier routes disabled, then release NPC | i995-citizens | Pending |
 | 4 | farmer | Thieving 10, safe HP, space | Earlier routes disabled, then release NPC | i995-farmer | Pending |

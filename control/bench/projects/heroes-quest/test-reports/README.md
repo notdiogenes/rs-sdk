@@ -197,3 +197,23 @@ Candidate `9e55bba0d884e5bc2473c22cd82ce0c1994f7981` · campaign seed `236793884
 - [C01 · Death and recovery](C01.md)
 - [I02 · Supply fallback](I02.md)
 <!-- end ice-kit-ice-t5 -->
+
+<!-- campaign ice-kit-ice-t8 -->
+## [Ice kit · ice-t8](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, no fresh credit.** 2 verified, 0 expected blocks, 0 failures, 0 missing receipts.
+
+Candidate `9e55bba0d884e5bc2473c22cd82ce0c1994f7981` · campaign seed `65483662600539` · [Evidence index and SHA-256 checksums](../evidence/ice-kit-ice-t8.json)
+
+- [I02 · Supply fallback](I02.md)
+<!-- end ice-kit-ice-t8 -->
+
+<!-- campaign ice-kit-ice-t9a -->
+## [Ice kit · ice-t9a](../stage-reports/ice-kit.md)
+
+**Diagnostic replay with 1 failed attempt.** 0 verified, 0 expected blocks. No fresh credit.
+
+Candidate `9e55bba0d884e5bc2473c22cd82ce0c1994f7981` · campaign seed `151090084698025` · [Evidence index and SHA-256 checksums](../evidence/ice-kit-ice-t9a.json)
+
+- [I02 · Supply fallback](I02.md)
+<!-- end ice-kit-ice-t9a -->
